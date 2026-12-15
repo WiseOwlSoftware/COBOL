@@ -4,7 +4,12 @@
       *> accept: [85]
       *> files: [mcs.json]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it executes a message control statement against
+      *>   queues, destinations or terminals that "must have been previously
+      *>   defined to the message control system" (§1985:XIV.2.2.4 GR4), which
+      *>   the implementor defines, so a run unit elsewhere finds none of them.
       *> §1985:III.2 p235; §1985:III.2 p291; §1985:III.2 p303;
       *> §1985:III.2 p314; §1985:III.2 p38; §1985:III.2 p78 ((section
       *> preamble)). An output test: the program must translate and run

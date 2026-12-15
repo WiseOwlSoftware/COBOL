@@ -3,7 +3,12 @@
       *> rules: [1985-GR-VII.4.4.4-13]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it needs OPEN to leave the record sizes of the file
+      *>   unvalidated, but "The implementor defines which of the fixed file
+      *>   attributes are validated during the execution of the OPEN statement"
+      *>   (§1985:VII.4.3.4 GR8).
       *> §1985:VII.4.4.4 GR13 - a record read that is shorter than the
       *> minimum size of the record description entries leaves the
       *> record area right of its last character undefined; one longer

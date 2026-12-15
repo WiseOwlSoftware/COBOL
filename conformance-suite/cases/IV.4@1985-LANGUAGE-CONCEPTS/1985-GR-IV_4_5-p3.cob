@@ -3,7 +3,15 @@
       *> rules: [1985-GR-IV.4.5-p3]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. It writes the external switch
+      *>   SWITCH-3, an implementor-name (§1985:C.2 item 12), and an
+      *>   external switch is "defined and named by the implementor"
+      *>   (§1985:C.2 item 5); the scope of a switch, which the
+      *>   implementor defines (§1985:C.2 item 6), reaches a switch
+      *>   only through such a name, so no conforming implementation is
+      *>   bound to accept it.
       *> §1985:IV.4.5 p3 (LANGUAGE CONCEPTS). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

@@ -4,7 +4,12 @@
       *>     1985-SR-XIV.3.6.3-5]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it executes a message control statement against
+      *>   queues, destinations or terminals that "must have been previously
+      *>   defined to the message control system" (§1985:XIV.2.2.4 GR4), which
+      *>   the implementor defines, so a run unit elsewhere finds none of them.
       * X3.23-1985 XIV 3.6.3 SR2: identifier-2 "must reference a
       * one-character integer without an operational sign"; SR3:
       * identifier-3 "must reference an integer data item"; SR5:

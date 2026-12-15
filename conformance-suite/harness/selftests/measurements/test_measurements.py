@@ -230,6 +230,30 @@ def case_08_a_complete_record_reports_a_test_added_without_a_verdict(expect):
     expect("complete is a list of editions", bool(T.load(root, "stub")[1]))
 
 
+def case_09_a_cleared_test_recorded_non_portable_is_refused(expect):
+    class Case:
+        def __init__(self, test_id, accept, in_suite):
+            self.test_id, self.accept, self.in_suite = test_id, accept, in_suite
+
+    root = scratch_dir("measure-nonportable-")
+    (root / "baselines").mkdir()
+    non_portable = {"bucket": "compile: x", "cause": "non-portable-test"}
+    gap = {"bucket": "compile: x", "cause": "gnucobol-nonconformance", "citation": "§1985:IV.1.1 GR1"}
+    recorded = {"85": {"cleared": non_portable, "withdrawn": non_portable, "gap": gap},
+                "2002": {"elsewhere": non_portable}}
+    T.write(root, "stub", "stub 1", {e: {"verdicts": {t: "FAIL" for t in failures}, "failures": failures}
+                                      for e, failures in recorded.items()})
+    cases = [Case("cleared", ["85"], True), Case("withdrawn", ["85"], False), Case("gap", ["85"], True),
+             Case("elsewhere", ["85"], True)]
+    found = T.cleared_non_portable(T.load_all(root), cases)
+    expect.equal("a test cleared at the edition it is recorded `non-portable-test` at is refused against its own record file; "
+                 "a withdrawn test, a cleared test of another cause and a test cleared at another edition are not",
+                 [path for path, _ in found], ["measurements/stub/85/cleared.json"])
+    expect("the message names the edition, the test and the two ways out",
+           "85 cleared:" in found[0][1] and "withdraw the test" in found[0][1] and "correct the recorded cause" in found[0][1],
+           found[0][1])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

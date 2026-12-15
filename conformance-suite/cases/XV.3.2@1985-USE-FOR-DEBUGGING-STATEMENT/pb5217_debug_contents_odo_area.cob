@@ -3,7 +3,12 @@
       *> rules: [1985-GR-XV.3.2.4-23]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its expected lines come from a debugging section,
+      *>   which runs only while the object time switch is on, and "This switch
+      *>   cannot be addressed in the program; it is controlled outside the
+      *>   COBOL environment" (§1985:XV.1.3.4 p1).
       *> kb/Work PB5217. X3.23-1985 USE FOR DEBUGGING general rule 23 c:
       *> "For READ, DEBUG-CONTENTS contains the entire record read." The
       *> file's record R holds an OCCURS DEPENDING ON table whose DEPENDING
@@ -22,7 +27,7 @@
        PROGRAM-ID. PB5217DB.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. X WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F ASSIGN TO "pb5217db.dat"

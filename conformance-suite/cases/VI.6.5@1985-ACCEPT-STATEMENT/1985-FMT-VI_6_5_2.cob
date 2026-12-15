@@ -3,7 +3,12 @@
       *> rules: [1985-FMT-VI.6.5.2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> kb/Work PB7142: NOT PORTABLE. Its row is the ACCEPT format
+      *>   with FROM mnemonic-name, and the test's mnemonic-name is of
+      *>   CONSOLE, an implementor-name (§1985:C.2 item 12), that "must
+      *>   be associated with a hardware device" (§1985:C.2 item 28).
       *> §1985:VI.6.5.2 (THE ACCEPT STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

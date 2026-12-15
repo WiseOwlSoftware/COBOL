@@ -3,7 +3,12 @@
       *> rules: [1985-GR-XIV.3.2.4-6]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it executes a message control statement against
+      *>   queues, destinations or terminals that "must have been previously
+      *>   defined to the message control system" (§1985:XIV.2.2.4 GR4), which
+      *>   the implementor defines, so a run unit elsewhere finds none of them.
       *> §1985:XIV.3.2.4 GR6 (THE DISABLE STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed

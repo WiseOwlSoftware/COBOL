@@ -3,7 +3,12 @@
       *> rules: [1985-GR-XV.3.2.4-19]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its expected lines come from a debugging section,
+      *>   which runs only while the object time switch is on, and "This switch
+      *>   cannot be addressed in the program; it is controlled outside the
+      *>   COBOL environment" (§1985:XV.1.3.4 p1).
       *> §1985:XV.3.2.4 GR19 (THE USE FOR DEBUGGING STATEMENT). An
       *> output test: the program must translate and run at 85 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
@@ -17,8 +22,8 @@
        PROGRAM-ID. DBGSRT.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. XYZ WITH DEBUGGING MODE.
-       OBJECT-COMPUTER. XYZ
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
        SPECIAL-NAMES.
            ALPHABET ISO-SEQ IS STANDARD-1.

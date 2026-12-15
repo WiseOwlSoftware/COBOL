@@ -17,7 +17,7 @@
       * section headers; one- and two-digit segment-numbers.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. X.
+       SOURCE-COMPUTER. SUITE-COMPUTER.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F ASSIGN TO "G05SECT.DAT".

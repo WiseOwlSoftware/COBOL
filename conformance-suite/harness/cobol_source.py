@@ -20,7 +20,122 @@ import re
 from dataclasses import dataclass, field, replace
 from typing import Callable, Iterable
 
-from cobol_text import ALPHANUMERIC, BOOLEAN, DIRECTIVE, NATIONAL, NUMBER, PERIOD, PICTURE, PUNCT, Token, WORD, skip_parens
+from cobol_text import (ALPHANUMERIC, BOOLEAN, DIRECTIVE, FIXED_TEXT_END, NATIONAL, NUMBER, PERIOD, PICTURE, PUNCT,
+                        SEQUENCE_AREA, Token, WORD, _SOURCE_FORMAT, skip_parens)
+
+# ── the suite's computer-name ────────────────────────────────────────────────────────────────────────────────────────
+
+#: The one computer-name a portable test writes (DESIGN-conformance-suite.md §3.3): the formation of a computer-name is
+#: the implementor's (§1985:C.2 item 8), so before compiling, the harness replaces this word with the computer-name the
+#: compiler's adapter declares (`substitute_computer_name`; run.py `Run.stage`, and ConformanceSuiteRunner.Stage, which
+#: mirrors it), as the NIST CCVS runner replaces its X-cards 082 and 083. No edition reserves it.
+SUITE_COMPUTER = "SUITE-COMPUTER"
+#: The characters of a COBOL word (letters, digits, hyphen and, from 2002, underscore); a run of them is one word to the
+#: substitution, which therefore never replaces part of a longer word such as SUITE-COMPUTER-2.
+_WORD_CHARACTERS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")
+#: The width of the fixed-form program-text area, columns 8 through FIXED_TEXT_END.
+_FIXED_AREA_WIDTH = FIXED_TEXT_END - SEQUENCE_AREA - 1
+
+
+def _replace_placeholder(code: str, quote: str | None, name: str) -> tuple[str, str | None]:
+    """`code` with every whole word SUITE_COMPUTER outside a literal and before a floating comment replaced by `name`,
+    and the quote still open at its end (`quote`: the literal open when it begins, as `_strip_floating` reads it). A
+    word is matched without regard to case, in the basic letters alone, so no other character's case folding can make
+    one."""
+    out: list[str] = []
+    i = 0
+    while i < len(code):
+        ch = code[i]
+        if quote:
+            out.append(ch)
+            if ch == quote:
+                if i + 1 < len(code) and code[i + 1] == quote:
+                    out.append(code[i + 1])
+                    i += 2
+                    continue
+                quote = None
+            i += 1
+            continue
+        if ch in "\"'":
+            quote = ch
+            out.append(ch)
+            i += 1
+            continue
+        if code.startswith("*>", i):
+            out.append(code[i:])
+            break
+        if ch in _WORD_CHARACTERS:
+            j = i
+            while j < len(code) and code[j] in _WORD_CHARACTERS:
+                j += 1
+            word = code[i:j]
+            out.append(name if word.upper() == SUITE_COMPUTER and word.isascii() else word)
+            i = j
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out), quote
+
+
+def substitute_computer_name(text: str, source_format: str, name: str) -> str:
+    """`text` (a test's source, starting in `source_format`) with every whole word SUITE_COMPUTER of its program text
+    replaced by `name`, the computer-name the compiler's adapter declares (§3.3). Comment lines, floating comments and
+    literals are left alone, and the reference format is read as `read_lines` reads it: the fixed form's sequence number
+    area, indicator area and the columns past FIXED_TEXT_END are kept, a continued literal stays open across its
+    continuation line, and a SOURCE FORMAT directive switches the form of the lines after it. A line holding no
+    placeholder is kept byte for byte, and a `name` that is the placeholder (in any case) returns `text` itself, so the
+    identity substitution changes nothing. A fixed-form line whose program text the longer name would carry past
+    FIXED_TEXT_END raises ValueError: that column is margin R, and moving text across it changes the program."""
+    if name.upper() == SUITE_COMPUTER:
+        return text
+    out: list[str] = []
+    quote: str | None = None
+    for number, raw in enumerate(text.split("\n"), start=1):
+        body = raw.rstrip("\r")
+        ending = raw[len(body):]
+        directive = _SOURCE_FORMAT.match((body[SEQUENCE_AREA + 1:FIXED_TEXT_END] if source_format == "fixed"
+                                          else body).strip())
+        if directive:
+            source_format = directive.group(1).lower()
+            quote = None
+            out.append(raw)
+            continue
+        if source_format == "fixed":
+            indicator = body[SEQUENCE_AREA] if len(body) > SEQUENCE_AREA else " "
+            if indicator in "*/":
+                out.append(raw)
+                continue
+            area, tail = body[SEQUENCE_AREA + 1:FIXED_TEXT_END], body[FIXED_TEXT_END:]
+            lead = ""
+            if indicator == "-":
+                start = len(area) - len(area.lstrip())
+                if quote and area[start:start + 1] == quote:
+                    start += 1  # a continued literal resumes after its continuation quote, as read_lines reads it
+                    lead, area = area[:start], area[start:]
+            else:
+                quote = None
+            replaced, quote = _replace_placeholder(area, quote, name)
+            if replaced == area:
+                out.append(raw)
+                continue
+            replaced = lead + replaced
+            if len(replaced) > _FIXED_AREA_WIDTH:
+                if replaced[_FIXED_AREA_WIDTH:].strip():
+                    raise ValueError(f"line {number}: the computer-name {name} carries program text past column "
+                                     f"{FIXED_TEXT_END}, margin R")
+                replaced = replaced[:_FIXED_AREA_WIDTH]
+            elif tail:
+                replaced = replaced.ljust(_FIXED_AREA_WIDTH)
+            out.append(body[:SEQUENCE_AREA + 1] + replaced + tail + ending)
+        else:
+            if body.lstrip().startswith("*>"):
+                out.append(raw)
+                continue
+            replaced, _ = _replace_placeholder(body, None, name)
+            quote = None
+            out.append(raw if replaced == body else replaced + ending)
+    return "\n".join(out)
+
 
 # ── the names a program defines ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -1730,6 +1845,248 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
                                            "program does not fix, the native sequence's "
                                            "(§1985:VI.4.4.4 GR6; §1985:VI.4.5.4 GR4d; §1985:C.2 item 83; "
                                            "§1989:A.2.31.4 RV1)"))
+    return issues
+
+
+# ── System-names: the computer-name and the implementor-names (kb/Work PB7151) ──────────────────────────────────────────
+
+#: Per held edition, oldest first: its year, the rule that gives the formation of a system-name to the implementor, and the
+#: rules that make STANDARD-1 in the RECORD DELIMITER clause a magnetic tape's. A computer-name and an implementor-name are
+#: system-names, so a conforming implementation may refuse one it does not define, at every edition.
+_SYSTEM_NAME_RULES = {
+    "85": ("1985", "§1985:IV.4.2.2.1.2 p1", "§1985:VII.2.8.3 SR2; §1985:I.1.5.2.5.1"),
+    "2002": ("2002", "§2002:8.3.1.1.2 p1", "§2002:12.3.4.11.3 GR2"),
+    "2014": ("2014", "§2014:8.3.1.1.2", "§2014:12.4.4.10.3 GR2"),
+    "2023": ("2023", "§2023:8.3.2.3.1 p1", "§2023:12.4.5.11.4 GR2"),
+}
+#: The words that may follow the period of a SOURCE-COMPUTER or OBJECT-COMPUTER paragraph header without being its
+#: computer-name in a program of 1985, where every clause of the two paragraphs follows a computer-name (§1985:VI.4.3.2,
+#: §1985:VI.4.4.2): the next paragraph or section of the Environment Division. A word reserved only from 2002, such as
+#: REPOSITORY or INTERFACE-ID, is a computer-name there.
+_NOT_COMPUTER_NAMES_85 = frozenset({"SOURCE-COMPUTER", "OBJECT-COMPUTER", "SPECIAL-NAMES", "INPUT-OUTPUT", "FILE-CONTROL",
+                                    "I-O-CONTROL", "CONFIGURATION"})
+#: ... and in a program of a later edition only: the REPOSITORY paragraph and the clauses that need no computer-name from
+#: 2002.
+_NOT_COMPUTER_NAMES = _NOT_COMPUTER_NAMES_85 | frozenset({
+    "REPOSITORY", "WITH", "DEBUGGING", "MEMORY", "PROGRAM", "SEGMENT-LIMIT", "CHARACTER", "CLASSIFICATION", "SEQUENCE",
+    "COLLATING"})
+#: The headers that end a SPECIAL-NAMES paragraph.
+_AFTER_SPECIAL_NAMES = frozenset({"REPOSITORY", "INPUT-OUTPUT", "FILE-CONTROL", "I-O-CONTROL", "SOURCE-COMPUTER",
+                                  "OBJECT-COMPUTER"})
+#: The words that open a SPECIAL-NAMES clause the standard defines (§1985:VI.4.5.2 format; from 2002 the CRT STATUS,
+#: CURSOR and LOCALE clauses, and the DYNAMIC LENGTH STRUCTURE and ORDER TABLE clauses of §2023:12.3.7.2). Any other word
+#: opening an entry is implementor-name-1.
+_SPECIAL_NAMES_CLAUSES_STANDARD = frozenset({"ALPHABET", "SYMBOLIC", "CLASS", "CURRENCY", "DECIMAL-POINT", "CRT", "CURSOR",
+                                            "LOCALE", "DYNAMIC", "ORDER"})
+#: The words a DYNAMIC LENGTH STRUCTURE clause may write after IS (§2023:12.3.7.2).
+_DYNAMIC_LENGTH_WORDS = frozenset({"SIGNED", "SHORT", "PREFIXED", "DELIMITED"})
+#: The words of a literal phrase (an ALPHABET or CLASS clause's) besides its literals and integers.
+_LITERAL_PHRASE_WORDS = frozenset({"THRU", "THROUGH", "ALSO"})
+#: What an ALPHABET clause may name after IS besides an implementor-name: the character sets the standard names.
+_STANDARD_ALPHABETS = frozenset({"STANDARD-1", "STANDARD-2", "NATIVE", "LOCALE", "UCS-4", "UTF-8", "UTF-16"})
+
+
+def system_name_issues(tokens: list[Token], editions: Iterable[str]) -> list[PortabilityIssue]:
+    """Every system-name a portable test may not write in `tokens` (a compilation group, COPY already expanded), judged at
+    the oldest of `editions`, the editions the test is accepted at (§3.3, kb/Work PB7151). The formation of a system-name
+    is the implementor's (§1985:IV.4.2.2.1.2 p1; from 2002 the implementor may add restrictions), so a conforming
+    implementation may refuse any one it does not define:
+    - a computer-name in a SOURCE-COMPUTER or OBJECT-COMPUTER paragraph other than SUITE_COMPUTER, the placeholder the
+      harness replaces with each compiler's own name (§1985:C.2 item 8, item 9); the placeholder in a library text, which
+      the harness does not substitute; and the placeholder anywhere but a computer-name, since every whole word of it is
+      replaced;
+    - a SPECIAL-NAMES entry `implementor-name IS mnemonic-name`, or its ON STATUS and OFF STATUS form, whatever the name
+      (§1985:C.2 item 12), and an ALPHABET clause naming an implementor-name (§1985:C.2 item 14);
+    - a RECORD DELIMITER clause: implementor-name-1 is the implementor's (§1985:C.2 item 53), and STANDARD-1 is a magnetic
+      tape file's (§1985:VII.2.8.3 SR2), a hardware element an implementation need not implement (§1985:I.1.5.2.5.1)."""
+    accepted = set(editions)
+    held = [e for e in _SYSTEM_NAME_RULES if e in accepted]  # oldest first
+    if not held:
+        return []
+    year, formation, tape = _SYSTEM_NAME_RULES[held[0]]
+    at85 = held[0] == "85"
+
+    def cite(item: int) -> str:
+        return f"§1985:C.2 item {item}; {formation}" if at85 else formation
+
+    not_names = _NOT_COMPUTER_NAMES_85 if at85 else _NOT_COMPUTER_NAMES
+    issues: list[PortabilityIssue] = []
+    slots: set[int] = set()
+    for env in _environment_divisions(tokens):
+        n = len(env)
+        for i, t in enumerate(env):
+            if not (t.kind == WORD and t.upper in ("SOURCE-COMPUTER", "OBJECT-COMPUTER") and i + 2 < n
+                    and env[i + 1].kind == PERIOD):
+                continue
+            name = env[i + 2]
+            if name.kind != WORD or name.upper in not_names:
+                continue
+            slots.add(id(name))
+            if name.upper != SUITE_COMPUTER:
+                issues.append(PortabilityIssue(
+                    name.line, name.source, f"{t.upper} {name.upper}",
+                    f"the formation of a computer-name is the implementor's, and a conforming {year} implementation "
+                    f"may refuse one it does not define ({cite(8 if t.upper == 'SOURCE-COMPUTER' else 9)}); a portable "
+                    f"test writes {SUITE_COMPUTER}, which the harness replaces with each compiler's declared name"))
+            elif name.source is not None:
+                issues.append(PortabilityIssue(
+                    name.line, name.source, f"{t.upper} {SUITE_COMPUTER}",
+                    f"the harness replaces the computer-name placeholder in the test's own source, never in a library "
+                    f"text"))
+        issues += _special_names_issues(env, year, cite)
+        for i, t in enumerate(env):
+            if not (t.kind == WORD and t.upper == "RECORD" and i + 1 < n and env[i + 1].upper == "DELIMITER"):
+                continue
+            j = i + 2 + (i + 2 < n and env[i + 2].upper == "IS")
+            if j < n and env[j].kind == WORD:
+                word = env[j].upper
+                why = (f"STANDARD-1 is a magnetic tape file's method ({tape}), an element of a hardware component an "
+                       f"implementation need not support" if word == "STANDARD-1"
+                       else f"{word} is an implementor-name, which a conforming {year} implementation need not define "
+                            f"({cite(53)})")
+                issues.append(PortabilityIssue(env[j].line, env[j].source, f"RECORD DELIMITER {word}", why))
+    for t in tokens:
+        if t.kind == WORD and t.upper == SUITE_COMPUTER and id(t) not in slots:
+            issues.append(PortabilityIssue(
+                t.line, t.source, SUITE_COMPUTER,
+                f"{SUITE_COMPUTER} is the suite's computer-name placeholder, which the harness replaces wherever it is "
+                f"written; it names nothing but the computer-name of a SOURCE-COMPUTER or OBJECT-COMPUTER paragraph"))
+    return issues
+
+
+def _environment_divisions(tokens: list[Token]) -> list[list[Token]]:
+    """The tokens of each Environment Division in `tokens`, from its header to the next division header or end marker.
+    Read from the text alone, never from `source_units`: a 1985 computer-name may be a word a later edition reserves as a
+    unit's paragraph (`SOURCE-COMPUTER. INTERFACE-ID.`), which opens no unit there."""
+    divisions: list[list[Token]] = []
+    current: list[Token] | None = None
+    i = 0
+    while i < len(tokens):
+        tok = tokens[i]
+        nxt = tokens[i + 1] if i + 1 < len(tokens) else None
+        header = tok.kind == WORD and nxt is not None and nxt.kind == WORD and nxt.upper == "DIVISION"
+        if header or (tok.kind == WORD and tok.upper == "END" and nxt is not None and nxt.upper in _UNIT_ENDS):
+            if current is not None:
+                divisions.append(current)
+            current = [] if header and tok.upper == "ENVIRONMENT" else None
+            i += 2
+            continue
+        if current is not None:
+            current.append(tok)
+        i += 1
+    if current is not None:
+        divisions.append(current)
+    return divisions
+
+
+def _special_names_issues(env: list[Token], year: str, cite: Callable[[int], str]) -> list[PortabilityIssue]:
+    """The implementor-names of the SPECIAL-NAMES paragraphs in `env` (one Environment Division's tokens), read clause by
+    clause from the 1985 general format (§1985:VI.4.5.2): each entry `implementor-name-1 [IS] mnemonic-name` or its ON
+    STATUS and OFF STATUS form, and each ALPHABET clause naming an implementor-name. A clause the standard defines is
+    skipped as a whole, so a name it declares (an alphabet-, class- or symbolic-character name) is never read as an
+    implementor-name."""
+    issues: list[PortabilityIssue] = []
+    n = len(env)
+
+    def word(k: int) -> str:
+        return env[k].upper if k < n and env[k].kind == WORD else ""
+
+    def literal_phrase(k: int) -> int:
+        while k < n and (env[k].kind in (ALPHANUMERIC, NATIONAL, NUMBER)
+                         or word(k) in _LITERAL_PHRASE_WORDS | _FIGURATIVES | {"ALL"}):
+            k += 1
+        return k
+
+    def in_alphabet(k: int) -> int:
+        return k + 2 if word(k) == "IN" else k
+
+    def for_phrase(k: int) -> int:
+        return k + 2 if word(k) == "FOR" else k
+
+    i = 0
+    while i < n:
+        if not (word(i) == "SPECIAL-NAMES" and i + 1 < n and env[i + 1].kind == PERIOD):
+            i += 1
+            continue
+        i += 2
+        while i < n and word(i) not in _AFTER_SPECIAL_NAMES:
+            w = word(i)
+            if not w:
+                i += 1
+            elif w == "ALPHABET":
+                j = for_phrase(i + 2)
+                j += word(j) == "IS"
+                if word(j) in _STANDARD_ALPHABETS:
+                    j += 1
+                elif word(j) and word(j) not in _FIGURATIVES | {"ALL"}:
+                    issues.append(PortabilityIssue(
+                        env[j].line, env[j].source, f"ALPHABET IS {env[j].upper}",
+                        f"{env[j].upper} is an implementor-name, whose character set a conforming {year} implementation "
+                        f"need not define ({cite(14)})"))
+                    j += 1
+                i = literal_phrase(j)
+            elif w == "SYMBOLIC":
+                j = for_phrase(i + 1 + (word(i + 1) == "CHARACTERS"))
+                while True:  # a group: names, IS or ARE, integers, and an optional IN phrase
+                    k = j
+                    while word(k) and word(k) not in ("IS", "ARE"):
+                        k += 1
+                    if not (word(k) in ("IS", "ARE") and k > j and k + 1 < n and env[k + 1].kind == NUMBER):
+                        break
+                    k += 1
+                    while k < n and env[k].kind == NUMBER:
+                        k += 1
+                    j = in_alphabet(k)
+                i = j
+            elif w == "CLASS":
+                j = for_phrase(i + 2)
+                j += word(j) == "IS"
+                i = in_alphabet(literal_phrase(j))
+            elif w == "CURRENCY":
+                j = i + 1 + (word(i + 1) == "SIGN")
+                j += word(j) == "IS"
+                j += j < n and env[j].kind == ALPHANUMERIC
+                if word(j) in ("WITH", "PICTURE"):
+                    j += 1 + (word(j) == "WITH")
+                    j += word(j) == "SYMBOL"
+                    j += j < n and env[j].kind == ALPHANUMERIC
+                i = j
+            elif w == "DECIMAL-POINT":
+                j = i + 1 + (word(i + 1) == "IS")
+                i = j + (word(j) == "COMMA")
+            elif w in ("CRT", "CURSOR"):  # CRT STATUS IS data-name-2, CURSOR IS data-name-1
+                j = i + 1 + (w == "CRT" and word(i + 1) == "STATUS")
+                i = j + (word(j) == "IS") + 1
+            elif w in ("LOCALE", "ORDER"):  # LOCALE locale-name-1 IS name-or-literal, ORDER TABLE ordering-name-1 IS literal-9
+                j = i + 2 + (w == "ORDER")
+                i = j + (word(j) == "IS") + 1
+            elif w == "DYNAMIC":  # DYNAMIC LENGTH STRUCTURE name IS {[SIGNED] [SHORT] PREFIXED | DELIMITED | name}
+                j = i + 1 + (word(i + 1) == "LENGTH")
+                j += (word(j) == "STRUCTURE") + 1
+                j += word(j) == "IS"
+                if word(j) in _DYNAMIC_LENGTH_WORDS:
+                    while word(j) in _DYNAMIC_LENGTH_WORDS:
+                        j += 1
+                else:
+                    j += 1
+                i = j
+            else:
+                j = i + 1 + (word(i + 1) == "IS")
+                named = bool(word(j)) and word(j) not in {"ON", "OFF"} | _SPECIAL_NAMES_CLAUSES_STANDARD
+                j += named
+                status = word(j) in ("ON", "OFF")
+                while word(j) in ("ON", "OFF"):
+                    j += 1
+                    j += word(j) == "STATUS"
+                    j += word(j) == "IS"
+                    j += 1
+                if named or status:
+                    issues.append(PortabilityIssue(
+                        env[i].line, env[i].source, f"SPECIAL-NAMES {w}",
+                        f"{w} is an implementor-name, which a conforming {year} implementation need not define "
+                        f"({cite(12)}); its mnemonic-name and status condition-names reach the device or switch only "
+                        f"through it"))
+                i = max(j, i + 1)
     return issues
 
 

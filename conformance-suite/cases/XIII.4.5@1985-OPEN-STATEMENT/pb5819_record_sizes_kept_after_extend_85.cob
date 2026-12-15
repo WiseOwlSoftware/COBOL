@@ -3,7 +3,11 @@
       *> rules: [1985-GR-XIII.4.5.4-18]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its expected lines depend on the report writer logical
+      *>   record structure of the report file, which "is defined by the
+      *>   implementor" (§1985:C.2 item 73).
       *> kb/Work PB5819 (the ruling: kb/Work/PB5819/
       *> 2026-11-16-the-row-takes-a-test.md). §1985:XIII.4.5.4 GR18:
       *> "The minimum and maximum record sizes for a file are

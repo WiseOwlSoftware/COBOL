@@ -8,13 +8,12 @@
       *> program must translate and run at 85 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995). Formats 1,
+      *> 2 and 4 are written; format 3 sets an external switch, which
+      *> is "defined and named by the implementor" (§1985:C.2 item 5),
+      *> so no portable test writes it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETTST.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           SWITCH-1 IS SW1 ON STATUS IS SW1-ON OFF STATUS IS SW1-OFF.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  TBL.
@@ -51,8 +50,4 @@
            SET FLAG-ON RED TO TRUE.
            MOVE FLAG TO FLAG-E
            DISPLAY FLAG-E COLOR.
-           SET SW1 TO ON.
-           IF SW1-ON DISPLAY "ON" ELSE DISPLAY "NOT ON".
-           SET SW1 TO OFF.
-           IF SW1-OFF DISPLAY "OFF" ELSE DISPLAY "NOT OFF".
            STOP RUN.

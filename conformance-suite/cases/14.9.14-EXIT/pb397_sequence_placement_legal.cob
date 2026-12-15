@@ -4,7 +4,12 @@
       *>    1985-SR-VI.6.15.3-4]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its expected output assumes the literal of STOP
+      *>   literal-1 does not reach the standard output, but the standard says
+      *>   only that "literal-1 is communicated to the operator" and leaves the
+      *>   medium to the implementor (§1985:VI.6.24.4 GR4).
       *> kb/Work PB397 - the three syntax rules stated over a statement SEQUENCE, in every LEGAL position they leave
       *> open. They are present unchanged at all four editions (the three rules carry no edition qualifier in ISO/IEC 1989:2023), so this
       *> is the single positive golden at the earliest edition; the rejected positions are the negatives

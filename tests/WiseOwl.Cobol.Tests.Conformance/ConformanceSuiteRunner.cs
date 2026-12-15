@@ -120,13 +120,13 @@ internal static class ConformanceSuiteRunner
     /// <summary>The ordinary compile of an accepted test at <paramref name="edition"/>, its source and declared files
     /// staged in <paramref name="work"/> (the one compile <see cref="Judge"/> and <see cref="ArchOracle"/> make).</summary>
     internal static CompilerDriver.Options AcceptOptions(SuiteTest test, string edition, string work) =>
-        Options(Stage(test.Id, test.Source, test.Files, work), Path.Combine(work, test.Id + ".dll"), edition,
+        Options(Stage(test.Id, test.Source, test.SourceFormat, test.Files, work), Path.Combine(work, test.Id + ".dll"), edition,
             test.SourceFormat, flag: false, test.Options);
 
     /// <summary>A flagged test's compile at <paramref name="edition"/> with the warning mechanism invoked, staged in
     /// <paramref name="work"/> (its control compiles as an accepted test, in a directory inside it).</summary>
     internal static CompilerDriver.Options FlagOptions(SuiteTest test, string edition, string work) =>
-        Options(Stage(test.Id, test.Source, test.Files, work), Path.Combine(work, test.Id + ".dll"), edition,
+        Options(Stage(test.Id, test.Source, test.SourceFormat, test.Files, work), Path.Combine(work, test.Id + ".dll"), edition,
             test.SourceFormat, flag: true, test.Options);
 
     /// <summary>The compile of one declared unit of a multi-unit test (<paramref name="step"/>, a step with a file): the unit
@@ -149,7 +149,7 @@ internal static class ConformanceSuiteRunner
     /// <summary>The ordinary compile of a refused program at <paramref name="edition"/>, staged in
     /// <paramref name="work"/> (the one compile <see cref="CompileRefusal"/> and <see cref="ArchOracle"/> make).</summary>
     internal static CompilerDriver.Options RefusalOptions(SuiteRefusal refusal, string edition, string work) =>
-        Options(Stage(refusal.Id, refusal.Source, refusal.Files, work), Path.Combine(work, refusal.Id + ".dll"), edition,
+        Options(Stage(refusal.Id, refusal.Source, refusal.SourceFormat, refusal.Files, work), Path.Combine(work, refusal.Id + ".dll"), edition,
             refusal.SourceFormat, flag: false, refusal.Options);
 
     private static SuiteResult Accept(string edition, SuiteTest test, string work, SuiteObservation seen)
@@ -262,8 +262,10 @@ internal static class ConformanceSuiteRunner
     /// compiles from the same path every run; returns the source path to compile. The compile directory is the
     /// program's copy library. A declared file keeps its place beside the test: a WiseOwl test's library folder
     /// (<c>&lt;library&gt;/&lt;file&gt;</c>) is staged as that folder, and every file as its bytes (a library text in
-    /// UTF-16 is what a test of reading one witnesses).</summary>
-    private static string Stage(string id, string source, IReadOnlyList<string> files, string work)
+    /// UTF-16 is what a test of reading one witnesses). The source is staged with every SUITE-COMPUTER of its program
+    /// text replaced by the adapter's computer-name (<see cref="SuiteComputerName"/>, DESIGN-conformance-suite.md §3.3),
+    /// as <c>run.py</c>'s <c>stage</c> stages it.</summary>
+    private static string Stage(string id, string source, string sourceFormat, IReadOnlyList<string> files, string work)
     {
         Directory.CreateDirectory(work);
         string sourceName = id + ".cob";
@@ -282,8 +284,17 @@ internal static class ConformanceSuiteRunner
         }
         string compileDir = Path.Combine(work, "compile");
         Directory.CreateDirectory(compileDir);
-        return CompiledProgramCache.StageSource(Path.Combine(compileDir, sourceName),
-            File.ReadAllText(Path.Combine(SuiteManifest.Root, source)), companions);
+        string text;
+        try
+        {
+            text = SuiteComputerName.Substitute(File.ReadAllText(Path.Combine(SuiteManifest.Root, source)), sourceFormat,
+                ConformanceSuite.ComputerName);
+        }
+        catch (ArgumentException e)
+        {
+            throw new SuiteHarnessException($"its source cannot name the computer-name {ConformanceSuite.ComputerName}: {e.Message}");
+        }
+        return CompiledProgramCache.StageSource(Path.Combine(compileDir, sourceName), text, companions);
     }
 
     /// <summary>The compile of <paramref name="source"/> the adapter's <c>compile</c> (or, with <paramref name="flag"/>,

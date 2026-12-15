@@ -3,7 +3,12 @@
       *> rules: [1985-SR-X.1.3.8-1, 1985-SR-X.1.3.8-L3.1, 1985-SR-X.1.3.8-L3.2, 1985-SR-X.1.3.8-L3.3, 1985-SR-X.1.3.8-p4]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it executes a message control statement against
+      *>   queues, destinations or terminals that "must have been previously
+      *>   defined to the message control system" (§1985:XIV.2.2.4 GR4), which
+      *>   the implementor defines, so a run unit elsewhere finds none of them.
       *> §1985:X.1.3.8 p4: "The following types of user-defined words
       *> when they are declared in a Communication Section may be
       *> referenced only by statements and entries in that program

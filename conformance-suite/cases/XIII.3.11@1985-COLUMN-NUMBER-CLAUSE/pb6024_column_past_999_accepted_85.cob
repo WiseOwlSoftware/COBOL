@@ -5,7 +5,11 @@
       *> source-format: fixed
       *> output-file: {name: pb6024a.txt,
       *>    expected: pb6024_column_past_999_accepted_85.exp}
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its expected lines depend on the report writer logical
+      *>   record structure of the report file, which "is defined by the
+      *>   implementor" (§1985:C.2 item 73).
       *> kb/Work PB6024. ANSI X3.23-1985 gives a report no page width:
       *> the PAGE clause (1985:XIII.3.8.2) prints no width phrase, and
       *> the COLUMN NUMBER clause (1985:XIII.3.11.2) is "COLUMN NUMBER

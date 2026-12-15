@@ -3,7 +3,12 @@
       *> rules: [1985-GR-XV.3.2.4-16]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its expected lines come from a debugging section,
+      *>   which runs only while the object time switch is on, and "This switch
+      *>   cannot be addressed in the program; it is controlled outside the
+      *>   COBOL environment" (§1985:XV.1.3.4 p1).
       *> §1985:XV.3.2.4 GR16 (THE USE FOR DEBUGGING STATEMENT). An
       *> output test: the program must translate and run at 85 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
@@ -15,8 +20,8 @@
 000200 PROGRAM-ID. DBGSTART.
 000300 ENVIRONMENT DIVISION.
 000400 CONFIGURATION SECTION.
-000500 SOURCE-COMPUTER. ANY-COMPUTER WITH DEBUGGING MODE.
-000600 OBJECT-COMPUTER. ANY-COMPUTER.
+000500 SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
+000600 OBJECT-COMPUTER. SUITE-COMPUTER.
 000700 DATA DIVISION.
 000800 WORKING-STORAGE SECTION.
 000900 01  WS-NAME     PIC X(9).
