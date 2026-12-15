@@ -621,7 +621,7 @@ def self_test() -> int:
     old = {"slice": "r-01", "read": {"cases": [{"rule-id": "e", "verdict": "SAME", "to": ["U"]}]},
            "refute": {"cases": [{"rule-id": "e", "verdict": "UPHELD"}]}}
     for name, doc in (("r-01", old), ("r-02", rec)):
-        (planted / f"{name}.json").write_text(json.dumps(doc), encoding="utf-8")
+        (planted / f"{name}.json").write_text(json.dumps(doc), encoding="utf-8", newline="\n")
     ok(upheld_reads(2002, planted) == {"a": ["T"], "e": ["T"]},
        "the upheld reads: only a SAME its refuter UPHELD, the newest read of a rule (a superseded read is replaced); an OVERTURNED, a DIFFERENT and an unrefuted SAME credit nothing")
     ok(chain_bands(ed, [row(), row(kind="CHANGED", to=["SR-13.18.38.3-2"], reason="x"), dict(row(), next={})], schema)
