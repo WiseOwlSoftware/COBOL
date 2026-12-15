@@ -331,8 +331,8 @@ the governor's slots or git's own `index.lock`.
 `scripts/` that is no self-test (Python by function, PowerShell and shell by line) and refuses a write of a worktree lock
 outside the lease: git's `worktree lock`, `unlock` or `add --lock`, a write of a worktree's `locked` file, or a lock file
 named beside a worktree's own git directory. Its `OTHER_LOCKS` table names the one exception, the gate run's lock, with
-its reason. The replays are `test_lease.py`: case_m, an agent nesting over its own harness lock by its session's pid
-(kb/Work PB7186); case_n, a reused pid read as a dead agent by its start time, taken over, and a written-back lock
+its reason. The replays are `test_lease.py`: case_m, an agent nesting over its own harness lock by its session's pid;
+case_n, a reused pid read as a dead agent by its start time, taken over, and a written-back lock
 keeping its bound; case_o, a fixture naming a worktree outside the scratch refused at every write.
 
 ### 5.6 One budget for the host (R5)
