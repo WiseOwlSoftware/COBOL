@@ -306,7 +306,7 @@ def check(root: Path, min_tracked: int = MIN_TRACKED) -> int:
     paths: the landing check maps 1 to a refusal a finisher answers and 2 to NOT RUN (enqueue.py CHECKS)."""
     try:
         paths = tracked(root)
-    except (subprocess.CalledProcessError, OSError, SystemExit) as e:
+    except (git.GitError, OSError, SystemExit) as e:
         print(f"=== DIAGNOSTIC PREFIX: NOT RUN — the tracked tree of {root} could not be listed ({e}) ===")
         return 2
     if len(paths) < min_tracked:
