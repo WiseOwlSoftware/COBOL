@@ -268,5 +268,5 @@ internal sealed class UseStatementBinder(BinderContext ctx)
         ctx.Edition.Error(DiagnosticCatalog.DeclarativeUseRule, $"declarative section '{sectionName}': USE may not name the "
             + $"sort/merge file '{fname}' (" + ctx.Edition.Edition.CiteRule(
                 "§1985:II.2.2.2.1.1 and §1985:II.2.2.2.1.2: a sort or merge file is referred to and accessed only by the SORT or MERGE statement",
-                "§2023:14.9.49.3 SR2") + ")");
+                "§2023:14.9.49.3 SR2", y2002: "§2002:14.8.45.2 SR2", y2014: "§2014:14.9.45.2 SR2") + ")");
 }

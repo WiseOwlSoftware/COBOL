@@ -108,8 +108,9 @@ public sealed class ThrowArmRatchetDriftTests
         // the group channel's GroupImage, WriteGroupImage, GroupLeaves and WriteGroupLeaves, each a partial function over the open Place for the same reason (kb/Work PB6873),
         // and SendingGroupValue's bit and national arms, the same partial function (kb/Work PB6894, PB6895), WriteGroupValue, its receiving twin (kb/Work PB6874, PB6894),
         // and CurrentImage over the open Place a variable-length group's composition names (a struct place builds; kb/Work PB6895), and StorageImage over an elementary
-        // item's PICTURE, StorageImage.Of's partial function (an item with no storage image is the Tier-C island; kb/Work PB6999).
-        ["WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs"] = 12,
+        // item's PICTURE, StorageImage.Of's partial function (an item with no storage image is the Tier-C island; kb/Work PB6999), and NumericImage and CarrierOfNumericImage,
+        // each a partial function over the open EmitType of a numeric item's read (the CobolNum.FormatImage / StoreImage overload; kb/Work PB6878).
+        ["WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs"] = 14,
         ["WiseOwl.Cobol.Lowering/Tree/StorageEmitTypes.cs"] = 1,
         ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpExprPrinter.cs"] = 2,
         ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpStmtPrinter.cs"] = 1,

@@ -68,6 +68,13 @@ internal static class RecordAreaImage
         return PlaceTree.TryBuild(() => Node(tree, record, transfer, use), out image);
     }
 
+    /// <summary>⛔ THE RECORD-AREA IMAGE AS AN OPERAND OF A CONVERTED MEMBER (kb/Work PB6977; DESIGN-emit-tree.md section 9): <see cref="TryNode"/>'s expression wherever
+    /// <see cref="PlaceTree"/> builds the record's place, else <see cref="Text"/>'s through the hatch's expression door, the one place a converted member's record-area image
+    /// still becomes text. It is the sending twin of the store primitive <c>SequentialIoEmitter.EmitImageInto</c>, which owns the receiving door the same way, so a member
+    /// that converts states neither door itself.</summary>
+    public static EmitExpr Expr(TreeEmission tree, Place record, bool transfer = false, AreaUse use = AreaUse.Sending) =>
+        TryNode(tree, record, transfer, use, out var image) ? image : tree.Builder.Text(Text(record, transfer, use), new PrimitiveType(Primitive.String));
+
     private static EmitExpr Node(TreeEmission tree, Place record, bool transfer, AreaUse use) =>
         record is OdoGroupPlace o && use.UsesWholeTable(o) && !IsVarGroupRecord(record)
             ? Node(tree, o.Inner, transfer, use)

@@ -24,19 +24,27 @@ namespace WiseOwl.Cobol.Runtime;
 /// <param name="Only">The ONLY phrase.</param>
 /// <param name="Classes">The class and its ancestors (see above), or null.</param>
 /// <param name="Interfaces">The interfaces the description's objects implement (see above), or null.</param>
+/// <param name="DisplayName">The word <paramref name="Name"/> stands for as the program wrote it, or null when the operand has
+/// no written spelling apart from its name (a run-time description). <paramref name="Name"/> is the comparison key, which below
+/// ISO COBOL-2023 may hold a private-use stand-in for a character the edition does not fold (§2002:8.1.2.1 GR4c); a message
+/// prints <see cref="Written"/>, and every comparison reads <paramref name="Name"/>.</param>
 public readonly record struct ObjectReferenceOperand(ObjectReferenceKind Kind, string? Name, bool Factory, bool Only,
-    IReadOnlyList<string>? Classes, IReadOnlyList<string>? Interfaces)
+    IReadOnlyList<string>? Classes, IReadOnlyList<string>? Interfaces, string? DisplayName = null)
 {
+    /// <summary>The name a diagnostic prints: the word as written, else the name itself.</summary>
+    public string? Written => DisplayName ?? Name;
+
+
     /// <summary>How the description reads back in a diagnostic — the phrases as written, so a message never has to say
     /// "universal" about a typed reference.</summary>
     public string Spelled => Kind switch
     {
         ObjectReferenceKind.Universal => "a UNIVERSAL object reference",
-        ObjectReferenceKind.Interface => $"an object reference described with interface-name '{Name}'",
+        ObjectReferenceKind.Interface => $"an object reference described with interface-name '{Written}'",
         ObjectReferenceKind.ActiveClass => $"an object reference described {(Factory ? "FACTORY OF " : "")}ACTIVE-CLASS "
-            + (Name is null ? "(in an interface method prototype)" : $"(containing class '{Name}')"),
+            + (Name is null ? "(in an interface method prototype)" : $"(containing class '{Written}')"),
         _ => "an object reference described "
-             + (Factory ? "FACTORY OF " : "") + $"'{Name}'" + (Only ? " ONLY" : ""),
+             + (Factory ? "FACTORY OF " : "") + $"'{Written}'" + (Only ? " ONLY" : ""),
     };
 }
 
@@ -106,44 +114,44 @@ public static class ObjectReferenceSet
             case ObjectReferenceKind.Interface:
             {
                 if (recv.Interfaces is not [var int1, ..])
-                    return $"unresolvable interface '{recv.Name}' in the receiver's description";
+                    return $"unresolvable interface '{recv.Written}' in the receiver's description";
                 switch (send.Kind)
                 {
                     // a) an object reference described with an interface-name identifying int-1 or an interface
                     //    inheriting from int-1.
                     case ObjectReferenceKind.Interface:
                         if (send.Interfaces is null)
-                            return $"unresolvable interface '{send.Name}' in the sending description";
+                            return $"unresolvable interface '{send.Written}' in the sending description";
                         return Holds(send.Interfaces, int1) ? null
-                            : $"interface {send.Name} neither identifies nor inherits from interface "
-                              + $"{recv.Name} (ISO {setRules} SR10 a))";
+                            : $"interface {send.Written} neither identifies nor inherits from interface "
+                              + $"{recv.Written} (ISO {setRules} SR10 a))";
                     // b) an object reference described with an object-class-name: b)1. FACTORY written ⇒ the FACTORY
                     //    object of that class implements int-1; b)2. otherwise ⇒ its instance objects do.
                     case ObjectReferenceKind.ObjectClass:
                         if (send.Interfaces is null)
-                            return $"unresolvable class '{send.Name}' in the sending description";
+                            return $"unresolvable class '{send.Written}' in the sending description";
                         return Holds(send.Interfaces, int1) ? null
-                            : $"the {(send.Factory ? "factory object" : "objects")} of class {send.Name} "
-                              + $"do{(send.Factory ? "es" : "")} not implement interface {recv.Name} "
+                            : $"the {(send.Factory ? "factory object" : "objects")} of class {send.Written} "
+                              + $"do{(send.Factory ? "es" : "")} not implement interface {recv.Written} "
                               + $"(ISO {setRules} SR10 b){(send.Factory ? "1" : "2")}.)";
                     // c) an object reference described with an ACTIVE-CLASS phrase — the same two legs, asked of the
                     //    class CONTAINING the sending data item.
                     case ObjectReferenceKind.ActiveClass:
                         if (!activeClassSenderAdmitted)
                             return $"an ACTIVE-CLASS object reference does not conform to a receiver described "
-                                   + $"with interface-name '{recv.Name}' (ISO §2023:9.3.8.2.3 GR5b — its "
+                                   + $"with interface-name '{recv.Written}' (ISO §2023:9.3.8.2.3 GR5b — its "
                                    + "alternatives are an interface-name and an object-class-name)";
                         if (send.Name is null)
                             return OwnerlessActiveClassSender;
                         if (send.Interfaces is null)
-                            return $"unresolvable containing class '{send.Name}' of the ACTIVE-CLASS sender";
+                            return $"unresolvable containing class '{send.Written}' of the ACTIVE-CLASS sender";
                         return Holds(send.Interfaces, int1) ? null
                             : $"the {(send.Factory ? "factory object" : "objects")} of the class containing the "
-                              + $"ACTIVE-CLASS sender ({send.Name}) do{(send.Factory ? "es" : "")} not implement "
-                              + $"interface {recv.Name} (ISO {setRules} SR10 c){(send.Factory ? "1" : "2")}.)";
+                              + $"ACTIVE-CLASS sender ({send.Written}) do{(send.Factory ? "es" : "")} not implement "
+                              + $"interface {recv.Written} (ISO {setRules} SR10 c){(send.Factory ? "1" : "2")}.)";
                     default:
                         return "a UNIVERSAL object reference does not conform to a receiver described with "
-                               + $"interface-name '{recv.Name}' (ISO {setRules} SR10 — its closed list of "
+                               + $"interface-name '{recv.Written}' (ISO {setRules} SR10 — its closed list of "
                                + "senders does not include a universal reference)";
                 }
             }
@@ -165,19 +173,19 @@ public static class ObjectReferenceSet
                             return send.Only && CobolNames.Same(send.Name, recv.Name)
                                 ? null
                                 : $"the receiver is described with the ONLY phrase, so the sender shall also be "
-                                  + $"described ONLY and with the same object-class-name '{recv.Name}' (the "
+                                  + $"described ONLY and with the same object-class-name '{recv.Written}' (the "
                                   + $"sender is {send.Spelled}) (ISO {setRules} SR12a.1)";
                         // a)2. — otherwise the same class or a subclass.
                         if (send.Classes is null || recv.Classes is not [var receiverClass, ..])
-                            return $"unresolvable class in the pair (sender {send.Name} to receiver {recv.Name})";
+                            return $"unresolvable class in the pair (sender {send.Written} to receiver {recv.Written})";
                         return Holds(send.Classes, receiverClass) ? null
-                            : $"class {send.Name} is not {recv.Name} or one of its subclasses "
+                            : $"class {send.Written} is not {recv.Written} or one of its subclasses "
                               + $"(ISO {setRules} SR12a.2)";
                     // b) an ACTIVE-CLASS sender.
                     case ObjectReferenceKind.ActiveClass:
                         if (!activeClassSenderAdmitted)
                             return $"an ACTIVE-CLASS object reference does not conform to a receiver described "
-                                   + $"with object-class-name '{recv.Name}' (ISO §2023:9.3.8.2.3 GR5c — its "
+                                   + $"with object-class-name '{recv.Written}' (ISO §2023:9.3.8.2.3 GR5c — its "
                                    + "subject is an object-class-name description)";
                         if (send.Factory != recv.Factory)
                             return $"the FACTORY phrase is {FactoryPresence(recv.Factory)} in the receiver's "
@@ -189,14 +197,14 @@ public static class ObjectReferenceSet
                         if (send.Name is null)
                             return OwnerlessActiveClassSender;
                         if (send.Classes is null || recv.Classes is not [var receiverClass2, ..])
-                            return $"unresolvable class in the pair (ACTIVE-CLASS sender in {send.Name} to "
-                                   + $"receiver {recv.Name})";
+                            return $"unresolvable class in the pair (ACTIVE-CLASS sender in {send.Written} to "
+                                   + $"receiver {recv.Written})";
                         return Holds(send.Classes, receiverClass2) ? null
-                            : $"the class containing the ACTIVE-CLASS sender ({send.Name}) is not {recv.Name} or "
+                            : $"the class containing the ACTIVE-CLASS sender ({send.Written}) is not {recv.Written} or "
                               + $"one of its subclasses (ISO {setRules} SR12b.2)";
                     default:
                         return $"{send.Spelled} does not conform to a receiver described with object-class-name "
-                               + $"'{recv.Name}' (ISO {setRules} SR12 — its closed list of senders is an "
+                               + $"'{recv.Written}' (ISO {setRules} SR12 — its closed list of senders is an "
                                + "object-class-name reference, an ACTIVE-CLASS reference, SELF and NULL)";
                 }
 

@@ -219,7 +219,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
                     ctx.Edition.Error(DiagnosticCatalog.SearchVaryingOperand,
                         $"SEARCH VARYING identifier-2 '{text}' is subscripted by '{table.IndexNames[0]}', the first "
                         + $"index-name in the INDEXED phrase of '{table.DisplayName}'s OCCURS clause, which "
-                        + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.37.3 SR5") + " prohibits");
+                        + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.37.3 SR5", y2002: "§2002:14.8.34.2 SR3", y2014: "§2014:14.9.34.2 SR3") + " prohibits");
                     admitted = false;
                 }
                 if (!admitted) return BoundRejected.Reported(ctx.Edition);

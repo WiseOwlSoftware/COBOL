@@ -80,9 +80,9 @@ internal static class AlphanumericMove
     /// <summary>The store of <paramref name="sender"/> into a dynamic-length or ANY LENGTH receiver (<c>ElementaryMoveConverter.ConvertSource</c>'s two arms of a run-time width):
     /// a dynamic-length receiver takes the sending characters whole as its new content (§2023:14.9.25.4 GR8; §2023:8.5.1.10.4: "the new value becomes the content of the
     /// item"), <see cref="ReceivingStore.DynamicCharacters"/>; an ANY LENGTH receiver is n repetitions of its picture symbol, n its carrier's current length
-    /// (§2023:13.18.2.4 GR1b), so the characters are fitted to that length (§2023:14.9.25.4 GR6) and a figurative constant fills it (§2023:8.3.3.6.4 GR2). The stored value,
-    /// width read included, is the sending value GR1 evaluates first, as the text's is. An <c>ALL literal</c>, and a figurative constant into a dynamic-length item, keep
-    /// the text. False when a place has no tree.</summary>
+    /// (§2023:13.18.2.4 GR1b), so the characters are fitted to that length (§2023:14.9.25.4 GR6) and a figurative constant or an <c>ALL literal</c> fills it
+    /// (§2023:8.3.3.6.4 GR2). A figurative constant into a dynamic-length item is one character and an <c>ALL literal</c> its literal (§2023:8.3.3.6.4 GR3b, GR3c). The
+    /// stored value, width read included, is the sending value GR1 evaluates first, as the text's is. False when a place has no tree.</summary>
     private static bool TryBuildRunTimeWidth(TreeEmission tree, Place target, BoundOperand sender, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
     {
         statement = null;
@@ -99,13 +99,26 @@ internal static class AlphanumericMove
         EmitExpr? value = null;
         if (item.IsDynamicLength)
         {
+            // §2023:8.3.3.6.4 GR2 repeats a figurative constant only for a FIXED-length data item; for a dynamic-length one its length is GR3's: one character for a
+            // figurative other than ALL literal (GR3b), the literal's own length for ALL literal (GR3c). The fill character is the sending operand's, OperandText.AsString's.
+            characters ??= sender switch
+            {
+                BoundAllLiteral all => b.Constant(StringType, all.Literal),
+                BoundFigurative f => b.New(StringOfFill, b.Constant(CharType, MoveClassifier.FillFor(f, PicCategory.Alphanumeric)), b.Constant(IntType, 1)),
+                _ => null,
+            };
             if (characters is not null) value = ReceivingStore.DynamicCharacters(b, item, characters);
         }
         else if (PlaceTree.TryBuild(() => ReceivingStore.AnyLengthWidth(b, places, target), out var width))
         {
-            value = sender is BoundFigurative f ? b.New(StringOfFill, b.Constant(CharType, MoveClassifier.FillFor(f, item)), width)
-                : characters is not null ? Fit(b, characters, width, item.Justified)
-                : null;
+            // an ALL literal repeated to the carrier's current length and fitted to it (§2023:8.3.3.6.4 GR2; §2023:13.18.2.4 GR1b), each length read where the text reads it
+            value = sender switch
+            {
+                BoundFigurative f => b.New(StringOfFill, b.Constant(CharType, MoveClassifier.FillFor(f, item)), width),
+                BoundAllLiteral all => Fit(b, b.Call(RuntimeRefs.CobolString.Repeat, null, b.Constant(StringType, all.Literal), width),
+                    ReceivingStore.AnyLengthWidth(b, places, target), justified: false),
+                _ => characters is not null ? Fit(b, characters, width, item.Justified) : null,
+            };
         }
         if (value is null) return false;
         statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, value, StringType, v => places.TryWrite(target, v, out var store) ? store : null);
@@ -130,11 +143,13 @@ internal static class AlphanumericMove
 
     /// <summary>A literal, an <c>ALL literal</c>, a figurative constant, or an elementary alphanumeric or national item held in its own string field (its characters are its
     /// read, <c>OperandText.FieldAsString</c>'s arm for both categories). A dynamic-length item "used as a sending operand … is treated as a fixed-length data item whose
-    /// length is the dynamic-length elementary item's current length" (§2023:8.5.1.10.4), the length of its string field, so it is fitted as a fixed one is.</summary>
+    /// length is the dynamic-length elementary item's current length" (§2023:8.5.1.10.4), the length of its string field, so it is fitted as a fixed one is. A
+    /// reference-modified slice is "an elementary data item without the JUSTIFIED clause" (§2023:8.4.3.3.4 GR6) whose read is its characters, a numeric identifier-1's
+    /// bytes included (<c>OperandText.FieldAsString</c>'s slice arm).</summary>
     private static bool IsSender(BoundOperand sender) => sender switch
     {
         BoundStringLiteral or BoundAllLiteral or BoundFigurative => true,
-        BoundFieldOperand f => HoldsItsCharacters(f.Place),
+        BoundFieldOperand f => HoldsItsCharacters(f.Place) || f.Place is RefModPlace,
         _ => false,
     };
 
