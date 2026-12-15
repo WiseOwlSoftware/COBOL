@@ -634,6 +634,13 @@ denominator is fixed first.
   train merging two of them. Instead `coverage.py --verify` re-parses every test with the built `cobol` and names each test
   whose credit differs from the record, writing nothing; the nightly runs it after its solution build, so a stale record is
   red within a day.
+- **A test WiseOwl cannot parse credits no points**. The credit is WiseOwl's parse, so a test whose
+  source WiseOwl refuses or crashes on has none to credit. `coverage.measure` raises on an accepted test that did not parse
+  UNLESS WiseOwl's own failure record (§5) holds that test with a failure in translation (a bucket `refused-legal:`, `abend:` or
+  `hang:`, `measurements.UNPARSED_BUCKETS`); then the test credits nothing, `--record` writes no points file for it, and
+  `coverage.unmet` accepts its missing file. Any other unparsed test, and any unparsed test whose record says its failure is in
+  the output or a must-reject the compiler accepted, still raises naming it. A test that parses has its points whatever its
+  failure record says, so a fixed parser needs no edit here: the test is re-recorded and the failure file removed (§5).
 
 ### 3.5 Placing a test at each edition
 
@@ -659,6 +666,16 @@ A locator into an untracked text is committed as digest and line; `cite.py --tex
 the quoted words where the texts are held. For example, 2023 E.2 item 22 ("The prior standard had a note that
 conflicted with a rule") proves only READ PREVIOUS's 2014|2023 change; its 2014 side is `two-texts`, from the rule
 printed in both drafts (`t2002.txt:26766-26767`, `t2014.txt:32274-32275`).
+
+**A test is written once and placed at every edition where it holds unchanged** (owner decision, kb/Work PB7194), through the
+mechanisms above, never copied: its `accept` names the editions that accept it (`{from: <edition>}` for a facility an edition
+adds); syntax a later edition adds is accepted from that edition and is a FLAGGED TWIN at the earlier ones (`flag: {kind: syntax,
+at: [...]}` beside its control, §3.2: the diagnostic is the correct result there), and a facility a later edition removes is the
+mirror, flagged from the edition that removes it; the same source whose EFFECT changes between editions is one test with a
+per-edition expected output (`<file>.<edition>.out`, §3.3), the `variants` entry below where the source itself differs. Every
+difference is cited from each edition's own text (`cite.py --edition`), so no edition's expectation rests on another's. A feature
+identical across editions has one test, never one per edition. A WiseOwl failure is judged against the expectation at THAT
+edition (§5): a flagged twin fails only when WiseOwl accepts the source at an edition that must diagnose it.
 
 **A rule of an older held edition is witnessed in its own text's clause**. The 1985 rules are a
 catalog of their own (DESIGN-spec-conformance-review.md §10.2), so a test of one names its catalog id in `rules`: its
@@ -1062,6 +1079,28 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   to the population; a changed test's record is stale until `record` is run again. A run of some
   tests re-measures those and keeps every other recorded verdict (a test that left the population goes), so a clearing that
   rewrote a test re-measures it with a run of that test alone.
+- **WiseOwl's own failures are recorded the same way, failures only** (kb/Work PB7194): `measurements/wiseowl/<edition>/<test id>.json`
+  holds `{"verdict": FAIL | NO VERDICT, "bucket", "cause"[, "note"]}` for each test of `cases/` accepted or flagged at the edition that
+  WiseOwl fails, and no file for a test it passes; there is no `record.json`. WiseOwl is judged against EACH TEST'S OWN
+  expectation, so a compile failure is a failure only of a positive test: the bucket says which. A positive test (accepted at the
+  edition) fails as `refused-legal: <first diagnostic>` (WiseOwl refused or could not parse legal source), `output-differs: <clause
+  folder>` (it printed other output), `abend:` or `hang:` (it crashed or hung, also a `NO VERDICT`) or `runaway:`; a negative test
+  (flagged at the edition, §3.2; its correct result is the diagnostic) fails only as `accepted-must-reject: <clause folder>`, when WiseOwl
+  reports no diagnostic at the marked line that its control did not. The cause is `unclassified` (what `record` writes), `test-defect`
+  (the test is wrong: it is corrected until it passes, or withdrawn) or `wiseowl-defect` (a compiler fault; its `note` is the kb/Work
+  defect that holds it, `PB<number>`). `measurements.py record --compiler wiseowl --edition 85 results.json`
+  writes a failing test's file from a real run (a whole run is fine, as for GnuCOBOL; it keeps a cause already adjudicated for the same
+  bucket), removes the file of a test the run shows passing, and leaves the files of tests the run did not cover; no file is written by hand.
+  **Clearing is unchanged: a test WiseOwl fails does not clear** (it stays `portable: unverified` or in no suite), so the check refuses
+  a file on a CLEARED test (`measurements.failure_records`: WiseOwl passes every cleared test, so the file is out of date) and reports
+  a file on a test no `cases/` test of the edition has as stale. What no file of the tree can show is a failing test with no file (nothing
+  but a run knows a test fails): `measurements.py verify --compiler wiseowl --edition 85 results.json` compares a run with the files and
+  names each test they disagree on, a failure with no file, a file on a passing test and a bucket that moved; it is exit 1, and the
+  nightly's run of the whole suite is its caller. A test accepted at 85 that WiseOwl cannot parse credits no coverage points (§3.4). The
+  status line's `wiseowl failures N (unclassified M)` term counts the files and the unclassified among them: all N are owed, so the line
+  is INCOMPLETE while any exists. A run of every test of `cases/` accepted or flagged at 85 (2,894 of them) is how the record starts;
+  refusal-only tests (`wiseowl/diagnostics/`, no `accept`) are judged by the gate's WiseOwlRefusal test, not by `run.py`, and have no
+  file here.
 - **Results** are JUnit XML and JSON, one result per test naming its file, totalled per edition, clause and placement
   class, INTERFERENCE apart, with CHANGES against the compiler's baseline, so a second compiler is a regression net, not
   a permanently red leg. A run is RED when a verdict differs from its record and is FAIL or NO VERDICT or was a recorded
@@ -1730,7 +1769,7 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    points from `coverage.py` `unmet(edition)`, NIST from `crosswalk.py` `unmet(edition)`, awaiting from its `awaiting(edition)` and the
    transcription from the committed `TEXT-LAYER-DIFF-1985.json`, through `text_layer_diff.left_for_a_reader` (the rows of
    an open class plus the Amendment entries not located: the one count `text_layer_diff.py --check --require-zero` closes
-   on). A term whose tool does not exist yet prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a
+   on); and the tests WiseOwl fails, `wiseowl failures N (unclassified M)`, from `measurements.py` (§5). A term whose tool does not exist yet prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a
    tool that exists and cannot answer fails the line loudly (exit 2), and so does a text-layer result STALE against its
    inputs. The line's figures at a tree are what `python conformance-suite/harness/suite_status.py --edition 85` prints there; this document keeps none.
 1. **The pilot** (re-scoped): one slice of about 100 rows end to end with the real tools; its cost per row, per
@@ -1788,6 +1827,20 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    leaves the gate and the nightly guard.
 5. **The shipped shape**: case files (decision 17, S5b) over the 85 folders, held neutral by both compilers'
    verdicts; results; the archive (S4, held for the license, kb/Work PB3159).
+
+**The owner's order of work** (kb/Work PB7194):
+1. **Write every 1985 test**, each expected result derived from the rule's text and never from a compiler's output. A test WiseOwl fails
+   (it refuses legal source, cannot parse it, prints other output, or accepts a program it must diagnose) lands as written, uncleared,
+   with its failure recorded (§5, `measurements/wiseowl/`); no compiler change rides with a test.
+2. **Triage every failure and rewrite each incorrect test**, until the 1985 suite is 100% correct as intended: passes over the
+   recorded failures decide test by test, against the 1985 text with an independent refuter on each verdict, whether the test or
+   the compiler is wrong. A wrong test is corrected (`test-defect`); a compiler fault becomes a kb/Work defect carrying its harm flag
+   (`wiseowl-defect`, its note named in the file). The status line counts the unclassified failures while this phase runs.
+3. **Only then fix the compiler bugs**, grouped by feature area, each group fixed at its root in one change with its siblings swept.
+   The number of compiler bugs is known only when every test is correct and every failure classified.
+4. **The 2002 suite is written concurrently with (3)**, each later edition reusing a prior edition's test wherever it applies unchanged
+   (§3.5's placement: `accept {from:}`, flagged twins, a per-edition `.out`), never duplicating a test for a feature identical across
+   editions; each edition's differences are cited from its own text.
 
 **The 85 content's notes** (kb/Work PB7023, the partition and its measurement). For one row Stages 2, 3 and 4 are one piece of
 work (the test written for a row credits its format's points and subsumes the NIST units mapped to it), so what the status line
