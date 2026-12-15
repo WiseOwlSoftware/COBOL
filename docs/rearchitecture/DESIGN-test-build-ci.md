@@ -1358,6 +1358,41 @@ the cap bounds the concurrent solution builds as well as the test legs (an inert
   the live tickets in queue order. ⛔ The cap does not span operating systems: a Windows lock and a WSL lock on a drvfs mount
   do not see each other. So the Linux tool (§3.15) takes its slot on the host it is started on: on the Windows host, around its
   hand-off to WSL (`gate_slot.py run`, a hold of the kind `linux-gate.sh`), where it is counted against the cap like a gate.
+- **THE CHECK POOL: the standalone checks run BelowNormal and bounded, by construction.** The gate's checks also run
+  OUTSIDE any gate: `gate.py --audits-only` (the named audits included) and `preflight.py` are the READY proof of every
+  implementer and finisher, the READY stamp's two checks (`ready.py stamp`, by hand or the train lane's), the train's
+  pre-check (`train.gate_audits`) and the probe's controls. One audits-only run starts all 45 audits at once, the script
+  self-tests among them, and a preflight builds the solution and starts a test host per target, so N of them at once are N
+  fan-outs, and one started at Normal outruns a `BelowNormal` gate
+  beside it. So the WORK guards itself,
+  not its callers: each ENTRY of whole-population work calls its guard first in `main`, whoever starts it.
+  `process_job.below_normal` lowers the process to `BelowNormal` (Windows: the priority class a child inherits; POSIX:
+  niceness 10), never raising one already lower; `gate.py` (every form that runs work), `self_tests.py` and `probe.py`
+  call it. `gate_slot.hold_check` calls it and then holds a slot of the CHECK POOL (`CHECK_POOL`, its own slots, tickets,
+  hold history and settings under `cobol-gate-slots/check-slots/`) for the life of the process: `gate.py --audits-only` and
+  `preflight.py` call it. The class is the environment's (`COBOL_GATE_CLASS`; the lane's stamp names `landing` for its
+  children), and a check started inside a holder's tree (`WISEOWL_CHECK_SLOT`, which no product scrub drops) takes none,
+  so a nested check never waits on its own holder. The pool has no commit admission (`Pool.commit_admission`): its
+  threshold is a whole gate's peak. Order: a gate-slot holder (the lane's stamp, a probe) may wait for a check slot; a
+  check-slot holder never waits for a gate slot, so the two pools cannot wait on each other. The gate's own audit phase
+  stays outside the check pool (it is bounded by the gates themselves and runs beside the slot wait). The drift test
+  `scripts/selftests/_tree/check_pool/test_whole_population_entries.py` holds the entries to their guards, refuses a live
+  script that runs the work (a host's `audits` or `run_host`, a check's body) and is no entry, and refuses an in-process
+  call of a check's body around its entry; it also proves the guards on real processes (a Normal-started holder and its
+  child run `BelowNormal`; at a cap of one the second check waits; a nested check takes none).
+  ⛔ **THE DECISION: a pool of its own, `DEFAULT_CHECK_SLOTS = 2`, never a gate slot.** A gate slot would put every READY proof behind
+  the gates it is meant to spare (a slot is held 5 to 15 minutes) and would count a check as a whole gate's build and
+  hosts; the lane's stamp and the probe keep the landing-class gate slot they already hold. The measurement (four
+  concurrent runs of the 44 audits other than SELF-TESTS as named audits, `gate.py --audits-only --audit ...`, each run's
+  tree measured by `process_job`, from a BelowNormal harness): without the pool, 314.5 s wall, 3,097 CPU s, a mean of 9.8
+  and a 5-second peak of 18.7 cores (host 49 % busy at the start); with the pool at 2, 617.8 s wall (the second pair
+  waited 312 and 319 s), 2,798 CPU s, a mean of 4.5 and a peak of 9.4 cores (host 100 % busy at the start). Each run's
+  own wall stayed 290 to 315 s at both widths: the audits are bound by their slowest audit, not by the CPU, so for the
+  audits alone a wider pool costs little. The cap is 2 because the pool also holds the preflight, a solution build and a
+  test host per target, the shape the gate cap of 2 was measured for above, and the stamp runs both checks in turn.
+  The cost is the wait of a third and fourth concurrent check (about one audits run, 5 minutes). The reading that
+  raises it (`gate_slot.py set-check-cap 3`, then the coded default) is the train lane's stamp logs: `took check slot
+  ... waited` regularly above a minute while the host has idle cores.
 - **A rolling wave runs as many implementers as the cap in force.** `plan_wave.py wave_concurrency` returns the
   cap, never fewer than 1; it is NOT reduced by the slots held or tickets waiting when the wave is planned, because an
   implementer codes far longer than it gates, so the planning-time holds say nothing about the slots free when its gates

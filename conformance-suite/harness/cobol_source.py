@@ -12,7 +12,8 @@ guessed.
 Standard library only: the harness runs wherever Python 3 does (§5).
 
 THE REFERENCE FORMAT, the tokens and the COPY and REPLACE text are read by cobol_text.py; this module
-builds the source units, the data descriptions and the lint on its tokens.
+builds the source units, the data descriptions and the lint on its tokens, and replaces the suite's computer-name
+placeholder before a test is compiled (`substitute_computer_name`), which no measure reads.
 """
 from __future__ import annotations
 
