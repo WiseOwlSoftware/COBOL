@@ -187,6 +187,23 @@ def _rep(kid: list) -> list:
     return [REP, kid]
 
 
+def _bar(*kids: list) -> list:
+    """A pair of choice indicators holding `kids` (§2002:5.1.5.3): each at most once, in any order."""
+    return [BAR, *kids]
+
+
+def _alphabet_or_for(first: str, second: str) -> list:
+    """`{ IS first [second] | { | FOR ALPHANUMERIC IS first | | FOR NATIONAL IS second | } }`, the brace the 2002 OBJECT-COMPUTER
+    paragraph sets under CHARACTER CLASSIFICATION (locale-phrases) and PROGRAM COLLATING SEQUENCE (alphabet-names)."""
+    return _alt(_seq(_o("IS"), _x(first), _opt(_x(second))),
+                _bar(_seq(_o("FOR"), _w("ALPHANUMERIC"), _o("IS"), _x(first)), _seq(_o("FOR"), _w("NATIONAL"), _o("IS"), _x(second))))
+
+
+def _sentences_and_paragraphs() -> list:
+    """`[ sentence ] ... [ paragraph-name-1. [ sentence ] ... ] ...`, the body of a section in 2002 14.1.1 Format 1."""
+    return _seq(_rep(_opt(_x("sentence"))), _rep(_opt(_x("paragraph-name"), _rep(_opt(_x("sentence"))))))
+
+
 def _evaluate_object() -> list:
     """One selection object of a WHEN phrase: ANY, a condition, TRUE, FALSE, or [NOT] an operand with an optional THROUGH range."""
     operand = _alt(_x("identifier"), _x("literal"), _x("arithmetic-expression"))
@@ -384,6 +401,16 @@ DECIDED_READINGS: dict[tuple[str, int], list] = {
         _w(")")),
     # RECORD DELIMITER, folio VII-17 (PDF page 387): the brace's point is drawn one column right of its corners.
     ("1985-FMT-VII.2.8.2", 1): _seq(_w("RECORD"), _w("DELIMITER"), _o("IS"), _alt(_w("STANDARD-1"), _x("implementor-name"))),
+    # 2002 14.1.1 Format 1 (folio 377, PDF page 399): the printed second bracket group closes one `]` too many (`[ paragraph-name-1. ] [ sentence ] ... ] ...`), so the page is read as its first group is: a paragraph-name with its sentences, repeated, inside the section-name braces.
+    # 2002 12.2.5.1 (folio 191, PDF page 213): CHARACTER CLASSIFICATION and PROGRAM COLLATING SEQUENCE are the two rows of one pair of
+    # choice indicators inside the bracket, each followed by its own brace
+    ("2002-FMT-12.2.5.1", 1): _seq(_w("OBJECT-COMPUTER"), _opt(_x("computer-name")),
+                                   _opt(_bar(_seq(_o("CHARACTER"), _w("CLASSIFICATION"), _alphabet_or_for("locale-phrase", "locale-phrase")),
+                                             _seq(_o("PROGRAM"), _o("COLLATING"), _w("SEQUENCE"), _alphabet_or_for("alphabet-name", "alphabet-name"))))),
+    ("2002-FMT-14.1.1", 1): _seq(_x("procedure-division-header"),
+                                 _opt(_w("DECLARATIVES"), _rep(_seq(_x("section-name"), _w("SECTION"), _x("use-statement"), _sentences_and_paragraphs())),
+                                      _w("END"), _w("DECLARATIVES")),
+                                 _opt(_rep(_seq(_x("section-name"), _w("SECTION"), _sentences_and_paragraphs())))),
 }
 
 
@@ -569,6 +596,7 @@ def _alternatives(items: list[Item], toks, lines, stacked_only: bool) -> Node:
     repeats the one before."""
     alts: list[Node] = []
     starts: list[int] = []
+    glyphs: list[int | None] = []
     for cl in _clusters(items):
         if all(i.ellipsis for i in cl):
             if not alts:
@@ -577,8 +605,12 @@ def _alternatives(items: list[Item], toks, lines, stacked_only: bool) -> Node:
             continue
         alts.append(_cluster_seq(cl, toks, lines))
         starts.append(_text_left(cl[0], toks))
+        glyphs.append(cl[0].left if cl[0].region is not None else None)
     if stacked_only and len(set(starts)) > 1:
         margin = min(starts)
+        # a row that opens with a drawn pair (`╭ COLUMN ╮`) begins at its glyph: a pair whose glyph stands on the margin, with its
+        # words set in beside it, starts an alternative as a bare word on the margin does
+        starts = [g if g is not None and margin <= g < s else s for g, s in zip(glyphs, starts)]
         groups: list[list[Node]] = []
         for alt, start in zip(alts, starts):
             if start == margin or not groups:

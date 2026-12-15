@@ -136,13 +136,13 @@ def case_11_a_row_with_no_frame_fails_loudly_and_a_text_row_has_its_text_frame(e
 
 def case_12_every_row_of_the_committed_catalog_has_a_frame_the_grammar_has(expect):
     rules = T.grammar_rules()
-    cat = T.Catalog(P.load())
+    cat = T.Catalog(P.load("85"))
     expect("every frame is a grammar rule or a text frame", all(f in rules or f in T.TEXT_FRAMES for f in cat.frames),
            str(sorted(set(cat.frames) - rules - set(T.TEXT_FRAMES))))
 
 
 def case_13_the_committed_catalog_credits_a_move_a_corresponding_move_and_a_function(expect):
-    cat = T.Catalog(P.load())
+    cat = T.Catalog(P.load("85"))
     move = cat.credit("moveStatement", _kw("MOVE") + [("", "id")] + _kw("TO") + [("", "id")])
     expect("MOVE format 1", "1985-FMT-VI.6.19.2/f1" in move and "1985-FMT-VI.6.19.2/f2" not in move, str(sorted(move)[:4]))
     corr = cat.credit("moveStatement", _kw("MOVE", "CORRESPONDING") + [("", "id")] + _kw("TO") + [("", "id")])
@@ -152,7 +152,7 @@ def case_13_the_committed_catalog_credits_a_move_a_corresponding_move_and_a_func
 
 
 def case_14_a_file_description_credits_without_the_record_descriptions_after_it(expect):
-    cat = T.Catalog(P.load())
+    cat = T.Catalog(P.load("85"))
     toks = _kw("FD") + [("", "id")] + [("dataDescriptionEntry", "ph")] * 2
     got = cat.credit("fileDescriptionEntry", toks)
     expect("the sequential FD format", "1985-FMT-VII.3.2.2/f1" in got, str(sorted(got)[:3]))
@@ -184,7 +184,7 @@ def case_16_a_record_that_is_not_a_measure_of_the_tests_fails_loudly(expect):
 def case_17_the_reading_digest_moves_with_the_mapping_and_the_matcher(expect):
     """A record measured under another row-to-frame mapping or matcher is stale: the mapping and the matcher's tables are
     this module's source text, which the digest holds (`measure_sources`), so an edit to any keyed module moves it."""
-    cat = T.Catalog(P.load())
+    cat = T.Catalog(P.load("85"))
     base = T.reading_digest(cat)
     real = T.measure_sources
     for module, edit in (("conformance-suite/harness/coverage.py", 'FRAME_OVERRIDES["Z.9.9.2"] = ["planted"]\n'),
@@ -373,7 +373,7 @@ def case_26_a_printed_misprint_reads_as_the_word_it_stands_for(expect):
 
 def case_27_every_point_of_the_committed_catalog_is_reachable_and_a_planted_dead_point_is_named(expect):
     import reachable
-    data = P.load()
+    data = P.load("85")
     expect.equal("no point of the catalog is unreachable", reachable.unearnable(data), [])
     tree = [F.SEQ, [F.WORD, "A"], [F.OPT, [F.WORD, "B"]]]
     planted = {"rows": {"1985-FMT-X.1.1": [{"format": 1, "tree": tree, "points": [{"id": "1985-FMT-X.1.1/f9/omit:A", "node": 1, "event": "omit"}]}]}}
@@ -387,7 +387,7 @@ def case_28_two_branches_recording_different_tests_merge_clean(expect):
     record reads back with its own inputs."""
     from scratch_repo import ScratchRepo, scratch_dir
     base, ours, theirs = "t-base", "pb6963-pseudo-text-2-separator-space", "pb6965-reversed-line-delimited-85"
-    first = T.numbered(P.load())[:3]
+    first = T.numbered(P.load("85"))[:3]
     credit = {base: {first[0]}, ours: {first[1]}, theirs: {first[1], first[2]}}
     repo = ScratchRepo.init(scratch_dir("coverage-merge-") / "repo")
     saved = (T.POINTS_DIR, T.accepted, T.measure, T.inputs_of, T.unproven)
@@ -415,7 +415,7 @@ def case_28_two_branches_recording_different_tests_merge_clean(expect):
         expect("the two sides' records merge with no conflict", merged.returncode == 0, merged.stdout + merged.stderr)
         expect.equal("the merged tree holds each test's record with its own inputs and its own points",
                      T.read_entries("85", T.POINTS_DIR),
-                     {t: {"points": T.encode(sorted(T.numbered(P.load()).index(p) for p in credit[t])),
+                     {t: {"points": T.encode(sorted(T.numbered(P.load("85")).index(p) for p in credit[t])),
                           "text": f"text-{t}", "catalog": "c", "reading": "r"} for t in (base, ours, theirs)})
     finally:
         T.POINTS_DIR, T.accepted, T.measure, T.inputs_of, T.unproven = saved
@@ -574,7 +574,7 @@ def case_32_a_format_that_begins_with_the_entrys_name_is_matched_against_the_ent
     toks = [("", "int"), ("", "id"), ("REDEFINES", "kw"), ("", "id"), ("PIC", "kw")]
     expect.equal("the head up to the clause's last operand", T.Catalog.prefix(redefines, toks, 0), [toks[:4]])
     expect.equal("an entry with no such clause has no head", T.Catalog.prefix(redefines, [("", "int"), ("", "id"), ("PIC", "kw")], 0), [])
-    cat = T.Catalog(P.load())
+    cat = T.Catalog(P.load("85"))
     got = cat.credit("dataDescriptionEntry", [("", "int"), ("", "id"), ("REDEFINES", "kw"), ("", "id"), ("PIC", "kw"), ("", "int")])
     expect("a REDEFINES entry credits the clause's format", "1985-FMT-VI.5.10.2/f1" in got, str(sorted(got)[:3]))
     omitted = cat.credit("dataDescriptionEntry", [("", "int"), ("PIC", "kw"), ("", "int")])
@@ -634,7 +634,7 @@ def case_35_an_argued_point_leaves_the_owed_count_only_with_an_upheld_record_tha
     from pathlib import Path
     import reachable as R
     row = "1985-FMT-VI.6.12.2"
-    data = {"rows": {row: [{"format": 1, "tree": [F.WORD, "ENTER"], "points": [{"id": f"{row}/f1"}, {"id": f"{row}/f1/omit:x"}]}]}}
+    data = {"edition": 1985, "rows": {row: [{"format": 1, "tree": [F.WORD, "ENTER"], "points": [{"id": f"{row}/f1"}, {"id": f"{row}/f1/omit:x"}]}]}}
     rule = R.RULE.match(R.ARGUED[row]).group()
 
     def ruled(*records):
@@ -654,6 +654,65 @@ def case_35_an_argued_point_leaves_the_owed_count_only_with_an_upheld_record_tha
     expect("a record of a row no one argues fails loudly", "does not argue" in str(ruled({**good, "row": "1985-FMT-XII.2.2"})), "")
     expect("a record of a point the row lacks fails loudly", "is no point of" in str(ruled({**good, "point-id": f"{row}/f1/nope"})), "")
     expect("a line that is no record fails loudly", "not a refuter record" in str(ruled({"row": row})), "")
+
+
+def case_36_the_2002_catalog_is_framed_row_by_row_and_a_row_without_a_frame_is_named_not_silently_owed(expect):
+    """`frames_of` at 2002: the intrinsic-function clauses are function calls, a subject names its grammar rule in any case, a row
+    `UNFRAMED` lists has no frame and one listed that has one is refused, and a 1985 row no frame carries is still an error."""
+    rules = T.grammar_rules()
+    expect.equal("a 2002 function clause is a function call", T.frames_of("2002-FMT-15.6.1", "ABS function", rules), ["functionCall"])
+    expect.equal("so is a 1989 amendment function", T.frames_of("1989-FMT-A.2.10.2", "THE COS FUNCTION", rules), ["functionCall"])
+    expect.equal("a 2002 statement is its subject in camel case", T.frames_of("2002-FMT-14.8.2.1", "ADD statement", rules), ["addStatement"])
+    expect.equal("a 1985 subject is read as before", T.frames_of("1985-FMT-VI.6.2.2", "THE ADD STATEMENT", rules), ["addStatement"])
+    some = sorted(T.UNFRAMED)[0]
+    expect.equal("an unframed 2002 row carries no frame", T.frames_of(f"2002-FMT-{some}", "Anything", rules), [])
+    try:
+        saved = T.UNFRAMED
+        T.UNFRAMED = saved | {"14.8.2.1"}
+        T.frames_of("2002-FMT-14.8.2.1", "ADD statement", rules)
+        expect("an unframed entry that has a frame is refused", False, "no error")
+    except T.points.CatalogError as e:
+        expect("an unframed entry that has a frame is refused", "delete the entry" in str(e), str(e))
+    finally:
+        T.UNFRAMED = saved
+    try:
+        T.frames_of("1985-FMT-ZZ.9.9.9", "Something unframed", rules)
+        expect("a 1985 row no frame carries is an error", False, "no error")
+    except T.points.CatalogError:
+        expect("a 1985 row no frame carries is an error", True)
+    data = T.points.load("2002")
+    expect("every UNFRAMED entry is a row of the 2002 catalog", all(f"2002-FMT-{x}" in data["rows"] for x in T.UNFRAMED))
+    expect("and the Catalog builds, each row framed or listed", bool(T.Catalog(data).formats))
+
+
+def case_37_a_test_accepted_at_two_editions_keeps_both_records_through_a_record(expect):
+    import json
+    import tempfile
+    from pathlib import Path
+    inputs = {"text": "t", "catalog": "c", "reading": "r"}
+    with tempfile.TemporaryDirectory(prefix="points-") as tmp:
+        path = Path(tmp) / "x.json"
+        path.write_text(T.record_text("85", [1, 2, 3], inputs), encoding="utf-8", newline="\n")
+        held = T.held_records(path)
+        path.write_text(T.record_text("2002", [7], inputs, held), encoding="utf-8", newline="\n")
+        both = json.loads(path.read_text(encoding="utf-8"))
+        expect.equal("both editions are in the file, in the order they were recorded", list(both), ["85", "2002"])
+        expect.equal("the 85 record is untouched", both["85"]["points"], "1-3")
+        path.write_text(T.record_text("85", [1, 2, 3], inputs, T.held_records(path)), encoding="utf-8", newline="\n")
+        expect.equal("a re-record of one edition keeps its place and the other's value", json.loads(path.read_text(encoding="utf-8")), both)
+        expect.equal("a file of no record reads as empty", T.held_records(Path(tmp) / "none.json"), {})
+
+
+def case_38_a_refuter_record_of_another_editions_row_is_that_editions_to_read(expect):
+    import json
+    import tempfile
+    from pathlib import Path
+    import reachable as R
+    row = "1985-FMT-VI.6.12.2"
+    record = {"row": row, "point-id": f"{row}/f1", "verdict": "UPHELD", "citations": [R.RULE.match(R.ARGUED[row]).group() + ' "x" (OK)']}
+    with tempfile.TemporaryDirectory(prefix="refutations-") as tmp:
+        (Path(tmp) / "r.jsonl").write_text(json.dumps(record) + "\n", encoding="utf-8", newline="\n")
+        expect.equal("the 2002 catalog reads no ruling on a 1985 row", R.upheld({"edition": 2002, "rows": {}}, Path(tmp)), set())
 
 
 if __name__ == "__main__":

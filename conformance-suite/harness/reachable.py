@@ -219,6 +219,8 @@ def upheld(data: dict, directory: Path = REFUTATIONS) -> set[str]:
                 row, pid, verdict, citations = record["row"], record["point-id"], record["verdict"], record["citations"]
             except (ValueError, KeyError, TypeError) as e:
                 raise RuntimeError(f"{where}: not a refuter record ({e!r})") from None
+            if not row.startswith(f"{data['edition']}-"):
+                continue          # a ruling on another edition's row: that edition's catalog reads it
             if row not in ARGUED:
                 raise RuntimeError(f"{where}: names the row {row}, which reachable.ARGUED does not argue")
             if owned.get(pid) != row:
@@ -301,6 +303,9 @@ def witnesses(cat: "coverage.Catalog", data: dict, owed: set[str]) -> tuple[list
                 # a row matched against the head of an entry (`coverage.ENTRY_PREFIX`) is set after the level number it leaves out,
                 # and before the clause that makes an elementary item whole
                 lead, tail = ("1", "PIC X") if coverage.ENTRY_PREFIX.get(row.split("-FMT-", 1)[1]) == 1 else ("", "")
+                if row not in frames_of_row:
+                    problems.append(f"{p['id']}: the row has no frame yet (coverage.UNFRAMED)")
+                    continue
                 try:
                     made.append((p["id"], text, program(sorted(frames_of_row[row]), text, lead, tail)))
                 except NoShell as e:
@@ -334,17 +339,19 @@ def prove(cat: "coverage.Catalog", data: dict, owed: set[str], dll: Path, editio
 
 def main(argv: list[str]) -> int:
     """`reachable.py` alone runs the matcher's check; `reachable.py --prove` also parses a witness program for every point (the
-    whole catalog, not only the owed ones) with the built `cobol`, which names every point whose frame has no shell yet."""
-    data = points.load()
+    whole catalog, not only the owed ones) with the built `cobol`, which names every point whose frame has no shell yet.
+    `--edition <spelling>` (default 85) names the catalog."""
+    edition = argv[argv.index("--edition") + 1] if "--edition" in argv else "85"
+    data = points.load(edition)
     bad = unearnable(data)
     if "--prove" in argv:
         cat = coverage.Catalog(data)
         everything = {p["id"] for fm in data["rows"].values() for f in fm for p in f["points"]}
-        bad += prove(cat, data, everything, coverage.cobol_dll(None), "85")
+        bad += prove(cat, data, everything, coverage.cobol_dll(None), edition)
     for line in bad:
         print(line)
     n = sum(len(f["points"]) for fm in data["rows"].values() for f in fm)
-    print(f"=== REACHABLE 85: {'every point of ' + str(n) + ' can be earned' if not bad else str(len(bad)) + ' point(s) of ' + str(n) + ' cannot be earned'} ===")
+    print(f"=== REACHABLE {edition}: {'every point of ' + str(n) + ' can be earned' if not bad else str(len(bad)) + ' point(s) of ' + str(n) + ' cannot be earned'} ===")
     return 1 if bad else 0
 
 

@@ -202,6 +202,12 @@ def case_12_a_row_ruled_implementor_only_owes_no_suite_test_beside_the_test_that
             expect(f"a ruling pinned by {label} is refused", True)
 
 
+def case_13_the_verdict_line_names_its_edition(expect):
+    c = dict.fromkeys(T.WITNESS, 0) | {"rows": 3, "observable": 3, "unmet": 2, "no-test": 3}
+    expect("85", T.verdict_line(c, "85").startswith("=== OBLIGATIONS 85: 2 of 3 observable rows lack a cleared test (3 rows:"))
+    expect("2002", T.verdict_line(c, "2002").startswith("=== OBLIGATIONS 2002: 2 of 3"))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
