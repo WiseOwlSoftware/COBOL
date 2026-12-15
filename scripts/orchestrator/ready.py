@@ -277,7 +277,7 @@ def complete(wt: pathlib.Path, audits: str, runner: Runner, say: Say) -> str:
 def dirt(wt: pathlib.Path) -> str:
     """The changes of `wt` that can be work, as `git status --porcelain` prints them: every change but the NEVER_WORK
     paths' (coord.NEVER_WORK_PATHSPECS: the harness's own settings file changes in every worktree it runs in)."""
-    return git(wt, "status", "--porcelain", "--untracked-files=all", "--", ".", *coord.NEVER_WORK_PATHSPECS)
+    return git(wt, "--no-optional-locks", "status", "--porcelain", "--untracked-files=all", "--", ".", *coord.NEVER_WORK_PATHSPECS)
 
 
 def write_stamp(report: pathlib.Path, line: str) -> None:

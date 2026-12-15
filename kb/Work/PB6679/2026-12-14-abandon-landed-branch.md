@@ -1,0 +1,5 @@
+# PB6679: the landed branch is abandoned
+
+Branch `worktree-wf_b67b516c-edd-5` ABANDONED: PB6679 is `landed`, and each file the branch changes against its merge base matches origin/main at b0f215360d (FlagConformancePass.cs, the two unit test files, DESIGN-flag-directives.md, the FLAG-14 cases and their diagnostics, the GR-7.3.15.4-4 inventory row and this note). The one exception is its unstamped `DEVLOG/pending-pb6679-flag-pass-reads-the-bound-description.md`, whose landing main already records. Its head 10bb389604, the turn-back fix `accept: {from: 2023}`, is the form main's case carries. The branch has nothing left to land.
+
+The worktree still holds a lease that nothing releases. `git worktree list` shows `locked lease id=L-30e4d48a7022 kind=job holder=tb-worktree-wf_b67b516c-edd-5-95cd2eca2316-1`, yet that turn-back job's record (`<coord>/jobs/tb-worktree-wf_b67b516c-edd-5-95cd2eca2316-1.json`) reads `outcome: DONE` with `closed: null`. Its lease must be released before `prune_worktrees.py --apply --abandon` can remove the worktree.

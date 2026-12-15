@@ -303,20 +303,11 @@ def recipient(cdir: pathlib.Path, to: str, env: dict[str, str] | None = None) ->
     return account_lane(cdir, env) if to == TO_ACCOUNT else to
 
 
-def _ancestors(table: list[dict[str, Any]], pid: int | None) -> list[int]:
-    parent = {p["pid"]: p["ppid"] for p in table}
-    chain: list[int] = []
-    while pid and pid not in chain:
-        chain.append(pid)
-        pid = parent.get(pid)
-    return chain
-
-
 def session_root(table: list[dict[str, Any]], me: int) -> int | None:
     """The pid of the Claude Code process `me` runs under: its nearest ancestor whose image is claude (or a node
     process running claude, as the CLI runs on Linux)."""
     procs = {p["pid"]: p for p in table}
-    for pid in _ancestors(table, me):
+    for pid in coord.ancestors(table, me):
         p = procs.get(pid, {})
         name = (p.get("name") or "").lower()
         if name in CLAUDE_IMAGES or (name.startswith("node") and "claude" in (p.get("cmd") or "")):
@@ -328,7 +319,7 @@ def watchers(table: list[dict[str, Any]], root: int, inbox_lane: str) -> list[in
     """The `mailbox.py watch --inbox <lane>` processes descended from `root`: this session's own watchers. One another
     session armed wakes that session, never this one, so it does not count."""
     found = [p for p in table if (m := WATCHER.search(p.get("cmd") or "")) and m.group(1) == inbox_lane
-             and root in _ancestors(table, p["ppid"])]
+             and root in coord.ancestors(table, p["ppid"])]
     pythons = [p["pid"] for p in found if (p.get("name") or "").lower().startswith("python")]
     return sorted(pythons or [p["pid"] for p in found])   # the shell wrappers carry the same command line
 
