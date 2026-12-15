@@ -1,0 +1,4662 @@
+{
+ "edge": "85|2002",
+ "items": [
+  {
+   "id": "F.1-1-double-character",
+   "sources": [
+    "F.1-1-double-character"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "Double character substitution: classified obsolete in COBOL-85, removed by COBOL-2002",
+   "rows-older": [
+    "1985-SR-IV.4.1-p3"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:IV.4.1 p3",
+     "When a character set contains fewer than 52 characters (all characters of the COBOL character set except the lowercase letters), double characters must be substituted for the single characters. This"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 1",
+     "classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-1-all-literal-numeric",
+   "sources": [
+    "F.1-1-all-literal-numeric"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "ALL literal associated with a numeric or numeric-edited item: classified obsolete in COBOL-85, removed by COBOL-2002",
+   "rows-older": [
+    "1985-SR-IV.4.2.2.2.3-L3.2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:IV.4.2.2.2.3 SRL3.2",
+     "Associating the figurative constant ALL literal where the length of the literal is greater than one with a data item that is numeric or numeric edited is an obsolete feature"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 1",
+     "classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-1-id-comment-paragraphs",
+   "sources": [
+    "F.1-1-id-comment-paragraphs"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED and SECURITY paragraphs: classified obsolete in COBOL-85, removed by COBOL-2002",
+   "rows-older": [
+    "1985-GR-VI.3.2-p2",
+    "1985-FMT-VI.3.2.1.1",
+    "1985-SR-VI.3.2.1.2-1",
+    "1985-FMT-VI.3.4.2",
+    "1985-SR-VI.3.4.3-1",
+    "1985-GR-VI.3.4.4-1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.3.2 p2",
+     "The AUTHOR paragraph, INSTALLATION paragraph, DATE-WRITTEN paragraph, DATE-COMPILED paragraph, and SECURITY paragraph are obsolete elements in Standard COBOL because they are to be deleted from the next revision of Standard"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 1",
+     "classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-1-memory-size",
+   "sources": [
+    "F.1-1-memory-size"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "MEMORY SIZE clause: classified obsolete in COBOL-85, removed by COBOL-2002",
+   "rows-older": [
+    "1985-GR-VI.4.4.1-p1",
+    "1985-FMT-VI.4.4.2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.4.4.1 p1",
+     "The OBJECT-COMPUTER paragraph provides a means of describing the computer on which the program is to be executed. The MEMORY SIZE clause is an obsolete element in Standard COBOL because"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 1",
+     "classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-1-rerun",
+   "sources": [
+    "F.1-1-rerun"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "RERUN clause: classified obsolete in COBOL-85, removed by COBOL-2002",
+   "rows-older": [
+    "1985-GR-VII.2.12-p1",
+    "1985-FMT-VII.2.12.2",
+    "1985-SR-VII.2.12.3-1",
+    "1985-SR-VII.2.12.3-2",
+    "1985-SR-VII.2.12.3-3",
+    "1985-SR-VII.2.12.3-4",
+    "1985-SR-VII.2.12.3-5",
+    "1985-GR-VII.2.12.4-1",
+    "1985-GR-VII.2.12.4-2",
+    "1985-FMT-VII.2.10.2",
+    "1985-GR-VII.2.10.4-1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VII.2.12 p1",
+     "The RERUN clause specifies the points at which rerun is to be established. The RERUN clause is an obsolete element in Standard COBOL because it is to be deleted from"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 1",
+     "classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-1-multiple-file-tape",
+   "sources": [
+    "F.1-1-multiple-file-tape"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "MULTIPLE FILE TAPE clause: classified obsolete in COBOL-85, removed by COBOL-2002",
+   "rows-older": [
+    "1985-GR-VII.2.11.1-p1",
+    "1985-FMT-VII.2.11.2",
+    "1985-GR-VII.2.11.3-1",
+    "1985-SR-VII.4.3.3-2",
+    "1985-FMT-VII.2.10.2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VII.2.11.1 p1",
+     "The MULTIPLE FILE TAPE clause specifies the location of files on a multiple file reel. The MULTIPLE FILE TAPE clause is an obsolete element in Standard COBOL because it is"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 1",
+     "classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-1-label-records",
+   "sources": [
+    "F.1-1-label-records"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "LABEL RECORDS clause: classified obsolete in COBOL-85, removed by COBOL-2002",
+   "rows-older": [
+    "1985-GR-VII.3.6.1-p1",
+    "1985-FMT-VII.3.6.2",
+    "1985-GR-VII.3.6.3-1",
+    "1985-GR-VII.3.6.3-2",
+    "1985-GR-VII.3.6.3-3",
+    "1985-GR-VII.3.6.3-4",
+    "1985-GR-VII.4.3.4-16",
+    "1985-GR-VII.4.3.4-18",
+    "1985-GR-VIII.3.2.4-4",
+    "1985-GR-VIII.4.4.4-12",
+    "1985-GR-VIII.4.4.4-14",
+    "1985-GR-IX.3.2.4-4",
+    "1985-GR-IX.4.4.4-12",
+    "1985-GR-IX.4.4.4-14",
+    "1985-GR-XIII.4.5.4-11"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VII.3.6.1 p1",
+     "The LABEL RECORDS clause specifies whether labels are present. The LABEL RECORDS clause is an obsolete element in Standard COBOL because it is to be deleted from the next revision"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 1",
+     "classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-1-value-of",
+   "sources": [
+    "F.1-1-value-of"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "VALUE OF clause: classified obsolete in COBOL-85, removed by COBOL-2002",
+   "rows-older": [
+    "1985-GR-VII.3.9.1-p1",
+    "1985-FMT-VII.3.9.2",
+    "1985-SR-VII.3.9.3-1",
+    "1985-SR-VII.3.9.3-2",
+    "1985-GR-VII.3.9.4-1",
+    "1985-GR-VII.3.9.4-2",
+    "1985-GR-VIII.3.2.4-6",
+    "1985-GR-IX.3.2.4-6"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VII.3.9.1 p1",
+     "The VALUE OF clause particularizes the description of an item in the label records associated with a file. The VALUE OF clause is an obsolete element in Standard COBOL because"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 1",
+     "classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-1-data-records",
+   "sources": [
+    "F.1-1-data-records"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "DATA RECORDS clause: classified obsolete in COBOL-85, removed by COBOL-2002",
+   "rows-older": [
+    "1985-GR-VII.3.5.1-p1",
+    "1985-FMT-VII.3.5.2",
+    "1985-SR-VII.3.5.3-1",
+    "1985-GR-VII.3.5.4-1",
+    "1985-GR-VII.3.5.4-2",
+    "1985-GR-VIII.3.2.4-3",
+    "1985-GR-IX.3.2.4-3",
+    "1985-GR-XI.3.2.4-1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VII.3.5.1 p1",
+     "The DATA RECORDS clause serves only as documentation for the names of data records within their associated file. The DATA RECORDS clause is an obsolete element in Standard COBOL because"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 1",
+     "classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-1-alter",
+   "sources": [
+    "F.1-1-alter"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "ALTER statement: classified obsolete in COBOL-85, removed by COBOL-2002",
+   "rows-older": [
+    "1985-GR-VI.6.7.1-p1",
+    "1985-FMT-VI.6.7.2",
+    "1985-SR-VI.6.7.3-1",
+    "1985-SR-VI.6.7.3-2",
+    "1985-GR-VI.6.7.4-1",
+    "1985-GR-VI.6.7.4-2",
+    "1985-SR-VI.6.15.3-2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.7.4 GR1",
+     "Execution of the ALTER statement modifies the GO TO statement in the paragraph named procedure-name-1 so that subsequent executions of the modified GO TO statement cause transfer of control to"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 1",
+     "classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-1-disable-key",
+   "sources": [
+    "F.1-1-disable-key"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "KEY phrase of the DISABLE statement: classified obsolete in COBOL-85, removed by COBOL-2002",
+   "rows-older": [
+    "1985-GR-XIV.3.2.4-7"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:XIV.3.2.4 GR7",
+     " Literal-1 or the content of the data item referenced by identifier-1 will be matched with a password built into the system. The DISABLE statement will be honored only if"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 1",
+     "classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-1-enable-key",
+   "sources": [
+    "F.1-1-enable-key"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "KEY phrase of the ENABLE statement: classified obsolete in COBOL-85, removed by COBOL-2002",
+   "rows-older": [
+    "1985-GR-XIV.3.3.4-6"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:XIV.3.3.4 GR6",
+     " Literal-1 or the content of the data item referenced by identifier-1 will be matched with a password built into the system. The ENABLE statement will be honored only if"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 1",
+     "classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-1-go-to-optional",
+   "sources": [
+    "F.1-1-go-to-optional"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "The optionality of procedure-name-1 in the GO TO statement: classified obsolete in COBOL-85, removed by COBOL-2002",
+   "rows-older": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-SR-VI.6.15.3-3",
+    "1985-GR-VI.6.15.4-2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.15.1 p1",
+     "The GO TO statement causes control to be transferred from one part of the Procedure Division to another. The optionality of procedure-name-1 in format 1 of the GO TO statement"
+    ],
+    [
+     "§1985:VI.6.15.4 GR2",
+     " If procedure-name-1 is not specified in format 1, an ALTER statement, referring to this GO TO statement, must be executed prior to the execution of this GO TO statement."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 1",
+     "classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-1-enter",
+   "sources": [
+    "F.1-1-enter"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "ENTER statement: classified obsolete in COBOL-85, removed by COBOL-2002",
+   "rows-older": [
+    "1985-GR-VI.6.12.1-p1",
+    "1985-FMT-VI.6.12.2",
+    "1985-SR-VI.6.12.3-1",
+    "1985-SR-VI.6.12.3-2",
+    "1985-SR-VI.6.12.3-3",
+    "1985-GR-VI.6.12.4-1",
+    "1985-GR-VI.6.12.4-2",
+    "1985-GR-VI.6.12.4-3"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.12.1 p1",
+     "The ENTER statement provides a means of allowing the use of more than one language in the same program. The ENTER statement is an obsolete element in Standard COBOL because"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 1",
+     "classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-1-reversed",
+   "sources": [
+    "F.1-1-reversed"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "REVERSED phrase of the OPEN statement: classified obsolete in COBOL-85, removed by COBOL-2002",
+   "rows-older": [
+    "1985-GR-VII.4.3.1-p1",
+    "1985-FMT-VII.4.3.2",
+    "1985-SR-VII.4.3.3-1",
+    "1985-GR-VII.4.3.4-9",
+    "1985-GR-VII.4.3.4-10",
+    "1985-GR-VII.4.3.4-11",
+    "1985-GR-VII.4.3.4-12"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VII.4.3.1 p1",
+     "The OPEN statement initiates the processing of files. The REVERSED phrase is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard"
+    ],
+    [
+     "§1985:VII.4.3.3 SR1",
+     " The REVERSED phrase can only be used with sequential files. "
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 1",
+     "classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-1-stop-literal",
+   "sources": [
+    "F.1-1-stop-literal"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "STOP literal statement: classified obsolete in COBOL-85, removed by COBOL-2002",
+   "rows-older": [
+    "1985-FMT-VI.6.24.2",
+    "1985-SR-VI.6.24.3-3",
+    "1985-GR-VI.6.24.4-4"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.24.4 GR4",
+     "If STOP literal-1 is specified, the execution of the run unit is suspended and literal-1 is communicated to the operator. Continuation of the execution of the run unit begins with"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 1",
+     "classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-1-segmentation",
+   "sources": [
+    "F.1-1-segmentation"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "Segmentation module: classified obsolete in COBOL-85, removed by COBOL-2002",
+   "rows-older": [
+    "1985-GR-XVI.1.1-p1",
+    "1985-GR-XVI.1.1-p2",
+    "1985-GR-XVI.1.3-p1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.1.4.2-p2",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-1",
+    "1985-GR-XVI.1.4.3-2",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.4.3-L2.1",
+    "1985-GR-XVI.1.4.3-L2.2",
+    "1985-GR-XVI.1.6-p1",
+    "1985-FMT-XVI.2.2.2",
+    "1985-SR-XVI.2.2.3-1",
+    "1985-GR-XVI.2.2.4-1",
+    "1985-GR-XVI.2.2.4-2",
+    "1985-GR-XVI.2.2.4-3",
+    "1985-FMT-XVI.2.3.2",
+    "1985-SR-XVI.2.3.3-1",
+    "1985-GR-XVI.2.3.4-1",
+    "1985-GR-XVI.2.3.4-2",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-SR-XVI.3.2.3-2",
+    "1985-SR-XVI.3.2.3-3",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-SR-XVI.3.3.1-p1",
+    "1985-GR-XVI.3.3.1-p2",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1",
+    "1985-SR-XVI.3.3.2-2",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1",
+    "1985-SR-XVI.3.3.2-L2.2",
+    "1985-SR-XVI.3.3.3-p1",
+    "1985-SR-XVI.3.3.3-1",
+    "1985-SR-XVI.3.3.3-2",
+    "1985-SR-XVI.3.3.3-p2",
+    "1985-SR-XVI.3.3.3-L2.1",
+    "1985-SR-XVI.3.3.3-L2.2",
+    "1985-SR-XVI.3.3.4-1",
+    "1985-SR-XVI.3.3.4-2",
+    "1985-SR-XVI.3.3.4-L2.1",
+    "1985-SR-XVI.3.3.4-L2.2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:XVI.1.1 p2",
+     "The Segmentation module is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 1",
+     "classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-1-debug-module",
+   "sources": [
+    "F.1-1-debug-module"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "Debug module: USE FOR DEBUGGING and its special register: classified obsolete in COBOL-85, removed by COBOL-2002",
+   "rows-older": [
+    "1985-GR-XV.1.1-p1",
+    "1985-GR-XV.1.1-p2",
+    "1985-GR-XV.1.1-p3",
+    "1985-GR-XV.1.2-p1",
+    "1985-GR-XV.1.2-p2",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-2",
+    "1985-SR-XV.3.2.3-3",
+    "1985-SR-XV.3.2.3-4",
+    "1985-SR-XV.3.2.3-5",
+    "1985-SR-XV.3.2.3-6",
+    "1985-SR-XV.3.2.3-7",
+    "1985-SR-XV.3.2.3-8",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-10",
+    "1985-SR-XV.3.2.3-11",
+    "1985-SR-XV.3.2.3-12",
+    "1985-GR-XV.3.2.4-1",
+    "1985-GR-XV.3.2.4-2",
+    "1985-GR-XV.3.2.4-3",
+    "1985-GR-XV.3.2.4-4",
+    "1985-GR-XV.3.2.4-5",
+    "1985-GR-XV.3.2.4-6",
+    "1985-GR-XV.3.2.4-7",
+    "1985-GR-XV.3.2.4-8",
+    "1985-GR-XV.3.2.4-9",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-12",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-14",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-16",
+    "1985-GR-XV.3.2.4-17",
+    "1985-GR-XV.3.2.4-18",
+    "1985-GR-XV.3.2.4-19",
+    "1985-GR-XV.3.2.4-20",
+    "1985-GR-XV.3.2.4-21",
+    "1985-GR-XV.3.2.4-22",
+    "1985-GR-XV.3.2.4-23",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:XV.1.1 p3",
+     "The Debug module is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 1",
+     "classified as obsolete in the previous COBOL standard, have been removed from this International Standard"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-2",
+   "sources": [
+    "F.1-2",
+    "F.1-3",
+    "VCR-7.86"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "I-O status values: the 5x and 6x values, 23 and 42 expanded, 48 for a WRITE in the I-O mode of a sequential-access file",
+   "rows-older": [
+    "1985-GR-VII.1.3.5-p5",
+    "1985-GR-VII.1.3.5-L2.1",
+    "1985-GR-VII.1.3.5-L2.2",
+    "1985-GR-VII.1.3.5-L2.3",
+    "1985-GR-VII.1.3.5-L2.4",
+    "1985-GR-VII.1.3.5-L2.5",
+    "1985-GR-VIII.1.3.4-p5",
+    "1985-GR-VIII.1.3.4-L2.1",
+    "1985-GR-VIII.1.3.4-L2.2",
+    "1985-GR-VIII.1.3.4-L2.3",
+    "1985-GR-VIII.1.3.4-L2.4",
+    "1985-GR-VIII.1.3.4-L2.5",
+    "1985-GR-VIII.1.3.4-L2.6",
+    "1985-GR-IX.1.3.4-p5",
+    "1985-GR-IX.1.3.4-L2.1",
+    "1985-GR-IX.1.3.4-L2.2",
+    "1985-GR-IX.1.3.4-L2.3",
+    "1985-GR-IX.1.3.4-L2.4",
+    "1985-GR-IX.1.3.4-L2.5",
+    "1985-GR-IX.1.3.4-L2.6"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VII.1.3.5 p5",
+     "The following is a list of the values placed in the I-O status for the previously named conditions resulting from the execution"
+    ],
+    [
+     "§1985:VII.1.3.5 GRL2.4",
+     "Status = 41. An OPEN statement is attempted for a file in the open mode. b. I-O Status = 42. A CLOSE statement is attempted for"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 2",
+     "I-O status. New I-O status values have been added for file sharing and record operation conflict conditions. I-O statuses 23 and 42 have expanded in meaning."
+    ]
+   ]
+  },
+  {
+   "id": "F.1-6",
+   "sources": [
+    "F.1-6"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "Reserved words: the 2002 list adds words the 1985 list does not reserve",
+   "rows-older": [
+    "1985-GR-IV.8-p1",
+    "1985-SR-IV.8-T1",
+    "1985-SR-IV.8-T2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:IV.8 p1",
+     "The following is a list of COBOL reserved words for the seven required modules and the five optional modules."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 6",
+     "The following reserved words have been added"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-7",
+   "sources": [
+    "F.1-7",
+    "FLAG-85-STANDARD-1"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "ALPHABET clause, STANDARD-1: ANSI X3.4:1978 becomes ISO/IEC 646",
+   "rows-older": [
+    "1985-GR-VI.4.5.4-4"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.4.5.4 GR4",
+     "The ALPHABET clause provides a means for relating a name to a specified character code set and/or collating sequence. When alphabet-name-1 is referenced in the PROGRAM COLLATING SEQUENCE clause (see"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 7",
+     "SPECIAL-NAMES paragraph, STANDARD-1. The coded character set referenced by the STANDARD-1 phrase in the ALPHABET clause is changed from ANSI X3.4:1978 to ISO/IEC 646."
+    ]
+   ]
+  },
+  {
+   "id": "F.1-8",
+   "sources": [
+    "F.1-8",
+    "FLAG-85-STANDARD-2"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "ALPHABET clause, STANDARD-2: an unspecified issue of ISO/IEC 646 becomes an implementor-specified version",
+   "rows-older": [
+    "1985-GR-VI.4.5.4-4"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.4.5.4 GR4",
+     "The ALPHABET clause provides a means for relating a name to a specified character code set and/or collating sequence. When alphabet-name-1 is referenced in the PROGRAM COLLATING SEQUENCE clause (see"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 8",
+     "SPECIAL-NAMES paragraph, STANDARD-2. The coded character set referenced by the STANDARD-2 phrase in the ALPHABET clause is changed from an unspecified issue and version of ISO/IEC 646 to an implementor-specified"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-9",
+   "sources": [
+    "F.1-9"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "CURRENCY SIGN clause: the letters N and n are a picture symbol and cannot be the currency sign",
+   "rows-older": [
+    "1985-GR-VI.4.5.4-11"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.4.5.4 GR11",
+     "Literal-6 which appears in the CURRENCY SIGN clause is used in the PICTURE clause to represent the currency symbol. The literal must be nonnumeric and is limited to a single"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 9",
+     "The letters 'N' and 'n' are now used as a picture symbol."
+    ]
+   ]
+  },
+  {
+   "id": "F.1-10",
+   "sources": [
+    "F.1-10"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "CURRENCY SIGN clause: the letters E and e are a picture symbol and cannot be the currency sign",
+   "rows-older": [
+    "1985-GR-VI.4.5.4-11"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.4.5.4 GR11",
+     "Literal-6 which appears in the CURRENCY SIGN clause is used in the PICTURE clause to represent the currency symbol. The literal must be nonnumeric and is limited to a single"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 10",
+     "The letters 'E' and 'e' are now used as a picture symbol."
+    ]
+   ]
+  },
+  {
+   "id": "F.1-26",
+   "sources": [
+    "F.1-26",
+    "FLAG-85-NUMVAL"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "NUMVAL and NUMVAL-C: CR and DB matched without case sensitivity and read as a negative value",
+   "rows-older": [
+    "1989-AR-A.2.29.3-1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1989:A.2.29.3 AR1",
+     "Argument-1 must be a nonnumeric literal or alphanumeric data item whose content has one of the following two formats"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 26",
+     "NUMVAL and NUMVAL-C functions. This International Standard specifies that matching for CR and DB against argument-1 of the NUMVAL and NUMVAL-C functions is not case sensitive and that these result"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-30",
+   "sources": [
+    "F.1-30"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "WRITE with END-OF-PAGE and NOT END-OF-PAGE: only the END-OF-PAGE imperative statements run on a page overflow",
+   "rows-older": [
+    "1985-GR-VII.4.7.4-9",
+    "1985-GR-VII.4.7.4-17"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VII.4.7.4 GR17",
+     " If the logical end of the representation of the printed page is reached during the execution of a WRITE statement with the END-OF-PAGE phrase, imperative-statement-1 specified in the END-OF-PAGE"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 30",
+     "This International Standard clearly states that only the imperative statements in the END-OF-PAGE phrase are executed."
+    ]
+   ]
+  },
+  {
+   "id": "F.1-33",
+   "sources": [
+    "F.1-33"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "BLANK WHEN ZERO: refused for a numeric item whose picture contains S",
+   "rows-older": [
+    "1985-SR-VI.5.4.3-1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.5.4.3 SR1",
+     "The BLANK WHEN ZERO clause can be specified only for an elementary item whose PICTURE is specified as numeric or numeric edited (see page VI-29,"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 33",
+     "The BLANK WHEN ZERO clause is not permitted for a numeric item when that item's picture character-string includes the symbol 'S'."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-6",
+   "sources": [
+    "F.2-6"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "READ: the AT END phrase need not be specified when no USE procedure applies",
+   "rows-older": [
+    "1985-SR-VII.4.4.3-2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VII.4.4.3 SR2",
+     "The AT END phrase must be specified if no applicable USE AFTER STANDARD EXCEPTION procedure is specified for file-name-1."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 6",
+     "AT END phrase. The AT END phrase of the READ statement does not have to be specified if there is no applicable USE statement."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-18",
+   "sources": [
+    "F.2-18"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "COBOL word: 31 characters, not 30",
+   "rows-older": [
+    "1985-SR-IV.4.2.2.1-p1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:IV.4.2.2.1 p1",
+     "A COBOL word is a character-string of not more than 30 characters which forms a user-defined word, a system-name, a reserved word, or a function-name."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 18",
+     "The maximum length of a COBOL word is increased from 30 to 31 characters."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-46",
+   "sources": [
+    "F.2-46"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "DISPLAY: a numeric literal may be signed",
+   "rows-older": [
+    "1985-SR-VI.6.10.3-2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.10.3 SR2",
+     "If literal-1 is numeric, then it must be an unsigned integer."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 46",
+     "DISPLAY statement. If the literal in a DISPLAY statement is numeric, it may be signed."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-50",
+   "sources": [
+    "F.2-50"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "EXIT PROGRAM need not be the last statement of a sequence of imperative statements",
+   "rows-older": [
+    "1985-SR-X.5.4.3-1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:X.5.4.3 SR1",
+     "If an EXIT PROGRAM statement appears in a consecutive sequence of imperative statements within a sentence, it must appear as the last statement in that"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 50",
+     "EXIT PROGRAM allowed as other than last statement. EXIT PROGRAM is allowed to appear as other than the last statement in a consecutive sequence of imperative statements."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-55",
+   "sources": [
+    "F.2-55"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Fixed-point numeric items and literals: 31 digits, not 18",
+   "rows-older": [
+    "1985-SR-IV.4.2.2.2.2-p1",
+    "1985-SR-VI.6.6.3-3",
+    "1985-SR-VI.6.11.3-3",
+    "1985-SR-VI.6.20.3-3",
+    "1985-SR-VI.6.26.3-3"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.6.3 SR3",
+     "The composite of operands must not contain more than 18 digits (see page VI-69,"
+    ],
+    [
+     "§1985:VI.6.20.3 SR3",
+     "The composite of operands, which is the hypothetical data item resulting from the superimposition of all receiving data items of a given statement aligned on"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 55",
+     "Fixed-point numeric items. The maximum number of digits that may be specified in a numeric literal or in a picture character-string that describes a numeric or numeric-edited data item is"
+    ]
+   ]
+  },
+  {
+   "id": "F.2-91",
+   "sources": [
+    "F.2-91"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "PERFORM: the AFTER phrase in an inline PERFORM",
+   "rows-older": [
+    "1985-SR-VI.6.21.3-2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.21.3 SR2",
+     " In format 4, if procedure-name-1 is omitted, the AFTER phrase must not be specified. "
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 91",
+     "PERFORM statement. The AFTER phrase is allowed in an inline PERFORM."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-93",
+   "sources": [
+    "F.2-93"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "PERFORM VARYING: the BY value may be zero",
+   "rows-older": [
+    "1985-SR-VI.6.21.3-9"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.21.3 SR9",
+     " Literal in the BY phrase must not be zero."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 93",
+     "PERFORM VARYING statement. The BY value may be 0, the FROM value"
+    ]
+   ]
+  },
+  {
+   "id": "F.2-96",
+   "sources": [
+    "F.2-96"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "PICTURE clause may be omitted when VALUE gives an alphanumeric, boolean or national literal",
+   "rows-older": [
+    "1985-SR-VI.5.9.3-5"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.5.9.3 SR5",
+     "The PICTURE clause must be specified for every elementary item except an index data item or the subject of the"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 96",
+     "PICTURE clause. The PICTURE clause may be omitted when the VALUE clause in a data description or report group description entry is specified with an"
+    ]
+   ]
+  },
+  {
+   "id": "F.2-37",
+   "sources": [
+    "F.2-37"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "COPY: an alphanumeric literal may stand for text-name-1 or library-name-1",
+   "rows-older": [
+    "1985-FMT-XII.2.2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:XII.2.3 SR1",
+     " If more than one COBOL library is available during compilation, text-name-1 must be qualified by library-name-1 identifying the COBOL library in which the text"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 37",
+     "COPY statement. An alphanumeric literal may be specified in place of text-name-1 or library-name-1."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-65",
+   "sources": [
+    "F.2-65"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "The identification division header is optional",
+   "rows-older": [
+    "1985-GR-VI.3.1-p1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.3.1 p1",
+     "The Identification Division identifies the program. The Identification Division is required in"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 65",
+     "Identification division header. The identification division header is now optional."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-107",
+   "sources": [
+    "F.2-107"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Qualification limits: the limit of fifty qualifiers is removed",
+   "rows-older": [
+    "1985-SR-IV.4.3.8.1-L2.1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:IV.4.3.8.1 SRL2.1",
+     "For each nonunique user-defined name that is explicitly referenced, uniqueness must be established through a sequence of qualifiers which precludes any ambiguity of reference."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 107",
+     "Qualification limits. The previous limit of fifty qualifiers has been removed."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-90",
+   "sources": [
+    "F.2-90"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "A paragraph-name is not required at the beginning of the procedure division or a section",
+   "rows-older": [
+    "1985-SR-VI.2.2-p1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.2.2 p1",
+     "With the exception of COPY and REPLACE statements and the end program header, the statements, entries, paragraphs, and sections of a COBOL source program are"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 90",
+     "Paragraph-name. A paragraph-name is not required at the beginning of the procedure division or a section."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-5",
+   "sources": [
+    "F.2-5"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Arithmetic operators: no space between a left parenthesis and a unary operator",
+   "rows-older": [
+    "1985-SR-VI.6.2.2-p1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.2.2 p1",
+     "There are five binary arithmetic operators and two unary arithmetic operators that may be used in arithmetic expressions. They are represented by specific characters that"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 5",
+     "Arithmetic operators. No space is required between a left parenthesis and unary operator or between a unary operator and a left parenthesis."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-10",
+   "sources": [
+    "F.2-10",
+    "VCR-7.47"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "CALL USING: an argument may be a group item of any level number",
+   "rows-older": [
+    "1985-SR-X.5.2.3-3"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:X.5.2.3 SR3",
+     "Each of the operands in the USING phrase must have been defined as a data item in the File Section, Working-Storage Section, Communication Section, or"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 10",
+     "CALL argument level numbers. CALL arguments may be elementary or groups with any level number. Formerly, they had to be elementary or have a level"
+    ]
+   ]
+  },
+  {
+   "id": "F.2-15",
+   "sources": [
+    "F.2-15"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "CALL USING: an arithmetic expression or a literal may be an argument",
+   "rows-older": [
+    "1985-SR-X.5.2.3-3"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:X.5.2.3 SR3",
+     "Each of the operands in the USING phrase must have been defined as a data item in the File Section, Working-Storage Section, Communication Section, or"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 15",
+     "CALL statement. Arithmetic expressions and literals may be used as arguments in a new format of the CALL statement."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-17",
+   "sources": [
+    "F.2-17"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "NUMERIC class condition: a group may contain a numeric item with an operational sign",
+   "rows-older": [
+    "1985-GR-VI.6.3.1.2-p5"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.3.1.2 p5",
+     "The NUMERIC test cannot be used with an item whose data description describes the item as alphabetic or as a group item composed of elementary items whose data description indicates the presence of operational sign(s). If the data description of"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 17",
+     "Class condition test with NUMERIC. The rule that prohibited a group data item from containing a numeric item with an operational sign was removed."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-33",
+   "sources": [
+    "F.2-33"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Conditional phrases may be written in any order",
+   "rows-older": [
+    "1985-SR-IV.2.1-p1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:IV.2.1",
+     "Clauses must be written in the sequence given in the general formats."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 33",
+     "Conditional phrases. The conditional phrases in the ACCEPT, ADD, CALL, COMPUTE, DELETE, DISPLAY, DIVIDE, MULTIPLY, READ, RECEIVE, REWRITE, START, STRING, SUBTRACT, UNSTRING, and WRITE statements"
+    ]
+   ]
+  },
+  {
+   "id": "F.2-48",
+   "sources": [
+    "F.2-48"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "EVALUATE: a partial expression as a selection object",
+   "rows-older": [
+    "1985-SR-VI.6.13.3-2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.13.3 SR2",
+     " The operands or the words TRUE, FALSE, and ANY which appear in a WHEN phrase of an EVALUATE statement are referred to individually as"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 48",
+     "EVALUATE statement, partial expressions. A partial expression may now be used as a selection object in an EVALUATE statement. This partial expression, when combined with"
+    ]
+   ]
+  },
+  {
+   "id": "F.2-61",
+   "sources": [
+    "F.2-61"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "GLOBAL clause in the linkage section",
+   "rows-older": [
+    "1985-GR-X.4.3.1-p1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:X.4.3.1 p1",
+     "Within the Inter-Program Communication module, a level 01 data description entry within the Working-Storage Section or File Section determines whether the data record and its"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 61",
+     "Global clause in the linkage section. The GLOBAL clause may be specified in level 1 data description entries in the linkage section."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-75",
+   "sources": [
+    "F.2-75"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "INSPECT CONVERTING: a figurative constant beginning with ALL as the TO literal",
+   "rows-older": [
+    "1985-SR-VI.6.18.3-3"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.18.3 SR3",
+     "Each literal must be a nonnumeric literal and must not be a figurative constant that begins with the word ALL. If literal-1, literal-2, or literal-4"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 75",
+     "INSPECT CONVERTING statement. A figurative constant beginning with ALL may be specified as the TO literal in the INSPECT CONVERTING statement."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-112",
+   "sources": [
+    "F.2-112"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "RELATIVE KEY clause specified by itself",
+   "rows-older": [
+    "1985-SR-VIII.2.4.3-5"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VIII.2.4.3 SR5",
+     " If a relative file is referenced by a START statement, the RELATIVE KEY phrase within the ACCESS MODE clause must be specified for that"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 112",
+     "RELATIVE KEY clause. A RELATIVE KEY clause may be specified by itself in a file control entry. Previously, RELATIVE KEY was required to be specified"
+    ]
+   ]
+  },
+  {
+   "id": "F.2-133",
+   "sources": [
+    "F.2-133"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Subscripting with arithmetic expressions",
+   "rows-older": [
+    "1985-SR-IV.4.3.8.2.3-5",
+    "1985-SR-IV.4.3.8.2.3-6"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:IV.4.3.8.2.3 SR5",
+     "Data-name-2 may be qualified and must be a numeric elementary item representing an integer."
+    ],
+    [
+     "§1985:IV.4.3.8.2.3 SR6",
+     "Integer-1 may be signed and, if signed, it must be positive."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 133",
+     "Subscripting with arithmetic expressions. An arithmetic expression may now be used as a subscript, not just the forms data-name + integer and data-name – integer."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-139",
+   "sources": [
+    "F.2-139"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "UNSTRING: the sending operand may be reference modified",
+   "rows-older": [
+    "1985-SR-VI.6.27.3-7"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.27.3 SR7",
+     " Identifier-1 must not be reference modified. "
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 139",
+     "UNSTRING statement. The sending operand may be reference modified."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-145",
+   "sources": [
+    "F.2-145"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "VALUE clause in the linkage section, the file section and on an EXTERNAL item",
+   "rows-older": [
+    "1985-SR-VI.5.15.3-4",
+    "1985-SR-X.4.5.3-3"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.5.15.3 SR4",
+     "The VALUE clause must not be specified in any entry which is part of the description or redefinition of an external data record. The VALUE"
+    ],
+    [
+     "§1985:X.4.5.3 SR3",
+     " The VALUE clause must not be used in any data description entry that includes, or is subordinate to an entry that includes, the EXTERNAL"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 145",
+     "VALUE clause ignored in external data items and in linkage and file sections. The data-item and table formats of the VALUE clause may be specified"
+    ]
+   ]
+  },
+  {
+   "id": "F.2-121",
+   "sources": [
+    "F.2-121"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "SET index-name: the result may lie outside the range of the table",
+   "rows-older": [
+    "1985-GR-VI.6.23.4-2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.23.4 GR2",
+     "If index-name-1 is specified, the value of the index after the execution of the SET statement must correspond to an occurrence number of an element"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 121",
+     "SET index-name. The result of setting an index can be outside of the range of the associated table. Also, the setting of an index in"
+    ]
+   ]
+  },
+  {
+   "id": "F.2-92",
+   "sources": [
+    "F.2-92"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "PERFORM: a common exit for several active PERFORM statements",
+   "rows-older": [
+    "1985-GR-VI.6.21.4-14"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.21.4 GR14",
+     "If the range of a PERFORM statement includes another PERFORM statement, the sequence of procedures associated with the included PERFORM must itself either be totally"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 92",
+     "PERFORM statement. A common exit for multiple active PERFORM statements is allowed."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-95",
+   "sources": [
+    "F.2-95"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "PICTURE symbol A: the content is not required to be a letter",
+   "rows-older": [
+    "1985-GR-VI.5.9.4-2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.5.9.4 GR2",
+     "To define an item as alphabetic: a. Its PICTURE character-string can contain only the symbol 'A'; and b. Its content, when represented in standard data"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 95",
+     "PICTURE clause. The content of a character position described with the picture symbol ‘A’ is not required to be a letter except in the format"
+    ]
+   ]
+  },
+  {
+   "id": "F.2-119",
+   "sources": [
+    "F.2-119"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "SELECT clause: a file may be assigned dynamically through a data-name",
+   "rows-older": [
+    "1985-GR-VII.2.3.4-3"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VII.2.3.4 GR3",
+     "The ASSIGN clause specifies the association of the file referenced by file-name-1 to a storage medium referenced by implementor-name-1 or literal-1."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 119",
+     "SELECT clause. A file may be dynamically assigned by specifying a data-name in the SELECT clause."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-135",
+   "sources": [
+    "F.2-135"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "System-names: no longer disjoint from other user-defined words",
+   "rows-older": [
+    "1985-SR-IV.4.2.2.1-1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:IV.4.2.2.1 SR1",
+     "For all COBOL words excluding the words LENGTH, RANDOM, and SUM: a. Reserved words form disjoint sets with user-defined words, system-names, and function-names. b. Function-names,"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 135",
+     "System-names. Computer-names no longer have to be different from other types of system-names. Text-names and library-names are now system-names, instead of user-defined words, and do"
+    ]
+   ]
+  },
+  {
+   "id": "F.2-138",
+   "sources": [
+    "F.2-138"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "COBOL words: the underscore is a word character",
+   "rows-older": [
+    "1985-SR-IV.4.2.2.1-p1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:IV.4.2.2.1 p1",
+     "user-defined word, a system-name, a reserved word, or a function-name. Each character of a COBOL word that is not a special character word is selected from the set of letters,"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 138",
+     "Underscore (_) character. The basic special characters of the COBOL character repertoire have been expanded to include the underscore (_) character, which can be used"
+    ]
+   ]
+  },
+  {
+   "id": "F.2-54",
+   "sources": [
+    "F.2-54",
+    "VCR-7.35"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Fixed-form reference format: areas A and B are one program-text area",
+   "rows-older": [
+    "1985-SR-IV.7.2-p9",
+    "1985-SR-IV.7.3.1-p1",
+    "1985-SR-IV.7.3.2-p1",
+    "1985-SR-IV.7.3.3-p2",
+    "1985-SR-IV.7.4-p4"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:IV.7.2 p9",
+     "Area A occupies character positions 8, 9, 10, and 11, and is between margin A and margin B."
+    ],
+    [
+     "§1985:IV.7.3.1 p1",
+     "The division header must start in area A."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 54",
+     "Fixed-form reference format area A and B removed. Areas A and B of the previous COBOL standard reference format have been combined into one area called the program-text"
+    ]
+   ]
+  },
+  {
+   "id": "F.2-30",
+   "sources": [
+    "F.2-30"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "SOURCE-COMPUTER and OBJECT-COMPUTER: the computer-name may be omitted when other clauses follow",
+   "rows-older": [
+    "1985-FMT-VI.4.3.2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.4.3.2",
+     null
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 30",
+     "Computer-name in SOURCE-COMPUTER and OBJECT-COMPUTER paragraphs. The computer-name may be omitted even when additional clauses are specified."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-141",
+   "sources": [
+    "F.2-141",
+    "VCR-7.52"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "USE: the word PROCEDURE is optional",
+   "rows-older": [
+    "1985-FMT-VII.4.6.2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VII.4.6.2",
+     null
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 141",
+     "USE statement syntax. The word PROCEDURE, previously required, is optional."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-60",
+   "sources": [
+    "F.2-60",
+    "VCR-7.76"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "A numeric or integer function-identifier where an identifier stands",
+   "rows-older": [
+    "1985-SR-IV.4.3.8.3.3-4"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:IV.4.3.8.3.3 SR4",
+     "A function-identifier which references an integer or numeric function may be used only in an arithmetic expression."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 60",
+     "Function use expanded. The restrictions that numeric and integer functions could be used only in arithmetic expressions was removed as well as the restriction that"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.31",
+   "sources": [
+    "VCR-7.31"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "The STRING statement's DELIMITED phrase made omissible",
+   "rows-older": [
+    "1985-GR-VI.6.25.4-4",
+    "1985-FMT-VI.6.25.2"
+   ],
+   "rows-newer": [
+    "2002-SR-14.8.39.2-8"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.25.4 GR4",
+     " When the STRING statement is executed, the transfer of data is governed by the following rules: a. Those characters from literal-1 or from the"
+    ],
+    [
+     "§1985:VI.6.25.2",
+     null
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.39.2 SR8",
+     "The DELIMITED phrase may be omitted only immediately preceding the INTO phrase. If it is omitted, DELIMITED BY SIZE is implied."
+    ]
+   ]
+  },
+  {
+   "id": "F.2-124",
+   "sources": [
+    "F.2-124",
+    "VCR-7.40"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "The SIGN clause's group subject and report entry widened",
+   "rows-older": [
+    "1985-SR-VI.5.12.3-1",
+    "1985-SR-VI.5.12.3-2"
+   ],
+   "rows-newer": [
+    "2002-SR-13.16.50.2-1",
+    "2002-SR-13.16.50.2-2"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.5.12.3 SR1",
+     "a group item containing at least one such numeric data description entry"
+    ],
+    [
+     "§1985:VI.5.12.3 SR2",
+     "must be described, implicitly or explicitly, as USAGE IS DISPLAY"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.50.2 SR1",
+     "an alphanumeric group item, national group item, or strongly-typed group item"
+    ],
+    [
+     "§2002:F.2",
+     "A sign clause may be specified on any group item. Formerly, the group had to contain at least one numeric item."
+    ],
+    [
+     "§2002:13.16.50.2 SR2",
+     "an elementary item for which the SIGN clause is specified"
+    ],
+    [
+     "§2002:F.2 item 124",
+     "SIGN clause on group items. A sign clause may be specified on any group item. Formerly, the group had to contain at least one numeric"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.42",
+   "sources": [
+    "VCR-7.42"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "The PERFORM varying-phrase's BY phrase made omissible",
+   "rows-older": [
+    "1985-GR-VI.6.21.4-10"
+   ],
+   "rows-newer": [
+    "2002-GR-14.8.27.3-9"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.21.4 GR10",
+     "The value of the data item referenced by identifier-2 is augmented by the specified increment or decrement value (literal-2 or the value of the data item referenced by identifier-4)"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.27.3 GR9",
+     "For any BY phrase that is omitted, the augment value is 1"
+    ]
+   ]
+  },
+  {
+   "id": "F.2-94",
+   "sources": [
+    "F.2-94",
+    "VCR-7.46"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "The PICTURE character-string length bound relaxed from 30 to 50 (2002) to 63 (2014)",
+   "rows-older": [
+    "1985-SR-VI.5.9.3-4"
+   ],
+   "rows-newer": [
+    "2002-SR-13.16.38.2-4"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.5.9.3 SR4",
+     "The maximum number of characters allowed in the character-string is 30."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.38.2 SR4",
+     "The maximum number of characters allowed in character-string-1 is 50."
+    ],
+    [
+     "§2002:F.2",
+     "The maximum number of characters that may be specified in a picture character-string is increased from 30 to 50."
+    ],
+    [
+     "§2002:F.2 item 94",
+     "PICTURE clause. The maximum number of characters that may be specified in a picture character-string is increased from 30 to 50."
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.53",
+   "sources": [
+    "VCR-7.53"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "PERFORM VARYING ... AFTER, TEST BEFORE: the ORDER of the two operations of an AFTER step differs between COBOL-85 and 2002 and later",
+   "rows-older": [
+    "1985-GR-VI.6.21.4-10"
+   ],
+   "rows-newer": [
+    "2002-GR-14.8.27.3-9"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.21.4 GR10",
+     "the content of the data item referenced by identifier-2 is augmented ..."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.27.3 GR9",
+     "If varying-phrase is specified, the execution of the PERFORM statement augments the data items referenced by one or more identifiers or the indexes referenced by one or more index-names in"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.54",
+   "sources": [
+    "VCR-7.54"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "Report Writer: which control values a page footing or page heading sees when a control footing's page advance reaches it",
+   "rows-older": [
+    "1985-GR-XIII.3.20.4-13"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.15.3-4"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.20.4 GR13",
+     "All other data item references within report groups and their USE procedures access the current values"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.15.3 GR4",
+     "If a control break has been detected during the execution of a GENERATE statement, the control data items are processed as follows: a) If any control footing is defined for"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.55",
+   "sources": [
+    "VCR-7.55"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "I-O status 02 on a RANDOM READ of an alternate key that has duplicates: COBOL-85 sets it, 2002 and later do not",
+   "rows-older": [
+    "1985-GR-IX.1.3.4-L2.1"
+   ],
+   "rows-newer": [
+    "2002-GR-9.1.12.1-2"
+   ],
+   "quotes-older": [
+    [
+     "§1985:IX.1.3.4 GRL2.1",
+     "For a READ statement, the key value for the current key of reference is equal to the value of the same key in the next record within the current key of reference"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:9.1.12.1 GR2",
+     "I-O status = 02. The input-output statement is successfully executed but a duplicate key is detected. a) For a READ statement with the NEXT phrase specified or implied, the key"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.56",
+   "sources": [
+    "VCR-7.56"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "SEARCH format 1: an index below the table at the start of the statement",
+   "rows-older": [
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.23.4-2"
+   ],
+   "rows-newer": [
+    "2002-GR-14.8.34.3-4"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.22.4 GR2",
+     "greater than the highest permissible occurrence number for identifier-1, the search is terminated immediately"
+    ],
+    [
+     "§1985:VI.6.23.4 GR2",
+     "outside the range of its associated table"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.34.3 GR4",
+     "The search operation is serial, starting from the occurrence number that corresponds to the value of the search index at the beginning of the execution of the SEARCH statement. If,"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.57",
+   "sources": [
+    "VCR-7.57"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "A format 3 INSPECT of an occurs-depending group: COBOL-85 takes the group's length anew for the REPLACING half, 2002 and later identify it once",
+   "rows-older": [
+    "1985-GR-VI.6.18.4-17"
+   ],
+   "rows-newer": [
+    "2002-GR-14.8.21.3-18"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.18.4 GR17",
+     "Subscripting associated with any identifier in the format 2 statement"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.21.3 GR18",
+     "as though two successive INSPECT statements"
+    ],
+    [
+     "§2002:14.5.4",
+     "a variable-length data item"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.58",
+   "sources": [
+    "VCR-7.58"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "Report Writer: a SUM counter that took a size error is printed as spaces only from COBOL-2002",
+   "rows-older": [
+    "1985-GR-XIII.3.19.4-4"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.52.3-4"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.19.4 GR4",
+     "the sum counter serves as a source data item. The report writer control system moves the data contained in the sum counter, according to the rules of the MOVE statement, to the printable item for presentation."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.52.3 GR4",
+     "If the entry also contains a COLUMN clause, the sum counter acts as a source data item. If the associated size error indicator is not set, the content of the"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.59",
+   "sources": [
+    "VCR-7.59"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "Report Writer: a saved NEXT GROUP integer and the control footings TERMINATE produces",
+   "rows-older": [
+    "1985-GR-XIII.3.10.8-3"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.35.3-4"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.10.8 GR3",
+     "moves the saved next group integer into LINE-COUNTER, resets saved next group integer to zero, and reapplies fit test rule 3a"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.35.3 GR4",
+     "If the report group is a body group: a) If the NEXT GROUP clause is absolute, a check is made as to whether LINE-COUNTER is less than integer-1. If so,"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.60",
+   "sources": [
+    "VCR-7.60"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "Report Writer: the GROUP INDICATE occasion a suppressed GENERATE uses up",
+   "rows-older": [
+    "1985-GR-XIII.3.13.4-1",
+    "1985-GR-XIII.4.6.4-3"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.26.3-1"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.13.4 GR1",
+     "the first presentation of the detail report group"
+    ],
+    [
+     "§1985:XIII.4.6.4 GR3",
+     "The presentation of the print lines of the report group"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.26.3 GR1",
+     "The GROUP INDICATE clause has the same effect as a PRESENT WHEN clause where the associated condition is true only on the first occasion that a GENERATE is issued for"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.61",
+   "sources": [
+    "VCR-7.61"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "The integer date form's upper bound: the year 9999 from 2002, none in the COBOL-85 intrinsic function module",
+   "rows-older": [
+    "1989-AR-A.2.12.3-1",
+    "1989-AR-A.2.13.3-1"
+   ],
+   "rows-newer": [
+    "2002-AR-15.17.2-1",
+    "2002-AR-15.19.2-1"
+   ],
+   "quotes-older": [
+    [
+     "§1989:A.2.12.3 AR1",
+     "Argument-1 is a positive integer that represents a number of days succeeding December 31, 1600, in the Gregorian calendar."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:15.17.2 AR1",
+     "Argument-1 is a positive integer that represents a number of days succeeding December 31, 1600, in the Gregorian calendar. It shall not exceed the value of FUNCTION INTEGER-OF-DATE(99991231), which is"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.62",
+   "sources": [
+    "VCR-7.62"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "NUMVAL-C's argument-2: the content rules arrive in 2002; the COBOL-85 intrinsic function module asks only its class",
+   "rows-older": [
+    "1989-AR-A.2.30.3-4"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1989:A.2.30.3 AR4",
+     "Argument-2, if specified, must be a nonnumeric literal or alphanumeric data item."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 26",
+     "NUMVAL and NUMVAL-C functions. This International Standard specifies that matching for CR and DB against argument-1 of the NUMVAL and"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.63",
+   "sources": [
+    "VCR-7.63"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "A WRITE or REWRITE outside a RECORD CONTAINS integer-4 TO integer-5 range (Format 3): bounded from 2002, documentation in 1985",
+   "rows-older": [
+    "1985-GR-VII.3.8.4-14"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.41.3-19"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VII.1.3.5",
+     "the RECORD IS VARYING clause"
+    ],
+    [
+     "§1985:VII.3.8.4 GR14",
+     "the size of each data record is completely defined in the record description entry"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.41.3 GR19",
+     "If the number of bytes in the logical record to be written is less than integer-4 or greater than integer-5, the following occurs: a) If a REWRITE or WRITE statement"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.65",
+   "sources": [
+    "VCR-7.65"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "INSPECT: where an operand's BEFORE delimiter is looked for when the operand also has an AFTER phrase",
+   "rows-older": [
+    "1985-GR-VI.6.18.4-8"
+   ],
+   "rows-newer": [
+    "2002-GR-14.8.21.3-8"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.18.4 GR8",
+     "from its leftmost character position up to, but not including, the first occurrence of literal-2 within the content of the data item referenced by identifier-1"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.21.3 GR8",
+     "The comparison operation defined in general rule 7 is restricted by the BEFORE and AFTER phrase as follows: a) If neither the BEFORE nor AFTER phrase is specified or identifier-4"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.66",
+   "sources": [
+    "VCR-7.66"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "CANCEL of a program in the active state: every active program is refused from 2002, only a called program that has not exited in 1985",
+   "rows-older": [
+    "1985-GR-X.5.3.4-5",
+    "1985-GR-X.5.3.4-8"
+   ],
+   "rows-newer": [
+    "2002-GR-14.8.5.3-5"
+   ],
+   "quotes-older": [
+    [
+     "§1985:X.5.3.4 GR5",
+     "A program named in the CANCEL statement must not refer directly or indirectly to any program that has been called and has not yet executed an EXIT PROGRAM statement"
+    ],
+    [
+     "§1985:X.5.3.4 GR8",
+     "No action is taken when an explicit or implicit CANCEL statement is executed naming a program that has not been called in this run unit"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.5.3 GR5",
+     "The program to be canceled shall not be in the active state or contain a program in the active state. If a program in the active state is explicitly or"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-14",
+   "sources": [
+    "F.1-14",
+    "VCR-7.67"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "A negative base raised to a non-integer exponent: the size error from 2002 whatever the exponent, only when no real number is the result in 1985",
+   "rows-older": [
+    "1985-GR-VI.6.2.3-5"
+   ],
+   "rows-newer": [
+    "2002-GR-8.8.1.1-6"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.2.3 GR5",
+     "If no real number exists as the result of the evaluation, the size error condition exists"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 14",
+     "Exponentiation. If the value of an expression to be raised to a power is less than zero, the following condition shall be true for the"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-25",
+   "sources": [
+    "F.1-25",
+    "VCR-7.69"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "EVALUATE: when a selection object is evaluated — every object before any comparison in 1985, only the pairs a WHEN phrase reaches from 2002",
+   "rows-older": [
+    "1985-GR-VI.6.13.4-1"
+   ],
+   "rows-newer": [
+    "2002-GR-14.8.12.3-4"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.13.4 GR1",
+     "The execution of the EVALUATE statement operates as if each selection subject and selection object were evaluated and assigned a numeric or nonnumeric value, a range of numeric or nonnumeric values, or a truth value"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.12.3 GR4",
+     "If the result of the analysis is false for any pair in a WHEN phrase, no more pairs in that WHEN phrase are evaluated"
+    ],
+    [
+     "§2002:F.1 item 25",
+     "EVALUATE statement, sequence of execution. The sequence of evaluation of selection subjects and objects is now defined to be from left to right and selection"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.70",
+   "sources": [
+    "VCR-7.70"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "What a CLOSE WITH LOCK locks: the file connector from 2002, the physical file in 1985",
+   "rows-older": [
+    "1985-GR-VII.1.3.5-L2.3"
+   ],
+   "rows-newer": [
+    "2002-GR-14.8.26.3-24"
+   ],
+   "quotes-older": [
+    [
+     "§1985:IX.1.3.4",
+     "an OPEN statement is attempted on a file previously closed with lock"
+    ],
+    [
+     "§1985:VIII.1.3.4",
+     "an OPEN statement is attempted on a file previously closed with lock"
+    ],
+    [
+     "§1985:VII.1.3.5",
+     "an OPEN statement is attempted on a file previously closed with lock"
+    ],
+    [
+     "§1985:II.2",
+     "The terms file referenced by file-name and file mean the physical file regardless of the file-name used in the COBOL program"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.26.3 GR24",
+     "If the file connector referenced by file-name-1 is locked by a previously-executed CLOSE statement with the LOCK phrase, the execution of the OPEN statement is unsuccessful"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-15",
+   "sources": [
+    "F.1-15",
+    "VCR-7.71"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "A size error condition with no ON SIZE ERROR phrase: a fatal exception condition from 2002, the program continues in 1985",
+   "rows-older": [
+    "1985-GR-VI.6.4.2-p3"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.4.2",
+     "control is transferred to the end of the arithmetic statement"
+    ],
+    [
+     "§1985:B.2.2",
+     "the program will continue and the value of any affected resultant identifier is undefined"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.6.4",
+     "control is transferred to the end of the arithmetic statement"
+    ],
+    [
+     "§2002:F.1 item 15",
+     "Size error condition with no SIZE ERROR phrase. If a size error condition occurs, the statement in which it occurs contains no SIZE ERROR or"
+    ]
+   ]
+  },
+  {
+   "id": "F.2-3",
+   "sources": [
+    "F.2-3",
+    "VCR-7.72"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "The apostrophe as the quotation symbol of a literal introduced",
+   "rows-older": [
+    "1985-SR-IV.4.2.2.2.1-p1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:IV.4.2.2.2.1",
+     "A nonnumeric literal is a character-string delimited at the beginning and at the end by the separator quotation mark"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2",
+     "Apostrophe as quotation symbol. The apostrophe character as well as the quotation mark may be used in the opening and closing delimiters of alphanumeric, boolean, and national literals"
+    ],
+    [
+     "§2002:F.2 item 3",
+     "Apostrophe as quotation symbol. The apostrophe character as well as the quotation mark may be used in the opening and closing delimiters of alphanumeric, boolean,"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-22",
+   "sources": [
+    "F.1-22",
+    "VCR-7.73"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "The logical NOT before the relational operator of an abbreviated relation deleted",
+   "rows-older": [
+    "1985-GR-VI.6.3.3-L2.1",
+    "1985-GR-VI.6.3.3-L2.2"
+   ],
+   "rows-newer": [
+    "2002-SR-8.8.4.2.4.2-3"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.3.3 GRL2.1",
+     " If the word immediately following NOT is GREATER, &gt;, LESS, &lt;, EQUAL, =, then the NOT participates as part of the relational operator; otherwise,"
+    ],
+    [
+     "§1985:VI.6.3.3 GRL2.2",
+     " The NOT is interpreted as a logical operator and, therefore, the implied insertion of subject or relational operator results in a negated relation condition."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1",
+     "The word NOT is prohibited before the relational operators meaning 'greater than or equal to' and 'less than or equal to'"
+    ],
+    [
+     "§2002:8.8.4.2.4.2 SR3",
+     "The word NOT shall not be followed immediately by the word NOT or the words IS NOT"
+    ],
+    [
+     "§2002:F.1 item 22",
+     "NOT in abbreviated combined relation conditions. The word NOT is prohibited before the relational operators meaning 'greater than or equal to' and 'less than or"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.74",
+   "sources": [
+    "VCR-7.74"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "NOT before an IS-led simple relational operator of an abbreviated relation: a logical NOT at 85, part of the operator at 2002, deleted in 2014",
+   "rows-older": [
+    "1985-GR-VI.6.3.3-L2.1",
+    "1985-GR-VI.6.3.3-L2.2"
+   ],
+   "rows-newer": [
+    "2002-GR-8.8.4.2.4.3-2"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.3.3 GRL2.2",
+     " The NOT is interpreted as a logical operator and, therefore, the implied insertion of subject or relational operator results in a negated relation condition."
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.8.4.2.4.3 GR2",
+     "If the relational operator following the word NOT is a simple relational operator, then the NOT participates as part of the simple relational operator"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.75",
+   "sources": [
+    "VCR-7.75"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "EVALUATE: a literal selection subject against a literal selection object is refused from 2002, legal in 1985",
+   "rows-older": [
+    "1985-SR-VI.6.13.3-6",
+    "1985-GR-VI.6.13.4-1"
+   ],
+   "rows-newer": [
+    "2002-SR-14.8.12.2-9"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.13.3 SR6",
+     "Identifiers, literals, or arithmetic expressions appearing within a selection object must be valid operands for comparison to the corresponding operand in the set of selection subjects"
+    ],
+    [
+     "§1985:VI.6.13.4 GR1",
+     "the value and class of the specified literal"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.12.2 SR9",
+     "The permissible combinations of selection subject and selection object operands are indicated in table 16, Combination of operands in the EVALUATE statement. Table 16 — Combination of operands in the"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.80",
+   "sources": [
+    "VCR-7.80"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "UNSTRING from a zero-length sending item: terminates immediately from 2002, an overflow in 1985",
+   "rows-older": [
+    "1985-GR-VI.6.25.4-6"
+   ],
+   "rows-newer": [
+    "2002-GR-14.8.44.3-2"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.27.4",
+     "An UNSTRING is initiated, and the value in the data item referenced by identifier-7 is less than 1 or greater than the size of the data item referenced by identifier-1"
+    ],
+    [
+     "§1985:VI.6.25.4 GR6",
+     "as if the user had specified identifier-4 referencing a data item with an initial value of 1"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.44.3 GR2",
+     "If the data item referenced by identifier-1 is a zero-length item, execution of the UNSTRING statement terminates immediately"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.82",
+   "sources": [
+    "VCR-7.82"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "Report Writer: the page advance a saved NEXT GROUP integer forces before the next body group",
+   "rows-older": [
+    "1985-GR-XIII.3.10.8-3"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.35.3-4"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.10.8 GR3",
+     "a body group has been presented on the page to which the report is currently positioned"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.35.3 GR4",
+     "If the report group is a body group: a) If the NEXT GROUP clause is absolute, a check is made as to whether LINE-COUNTER is less than integer-1. If so,"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.84",
+   "sources": [
+    "VCR-7.84"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "An OPEN OUTPUT whose LINAGE values violate the value rules: the file is left open from 2002, and is not open at 1985",
+   "rows-older": [
+    "1985-GR-VII.3.7.4-2"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.32.3-6"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VII.3.7.4 GR2",
+     "The value must be greater than zero"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.32.3 GR6",
+     "The values for the page size, top margin, footing start, and bottom margin are determined as follows: a) If a literal is specified, the value is always that literal. b)"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.87",
+   "sources": [
+    "VCR-7.87"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "Report Writer: the order of a group's additions between sum counters: by dependency from 2002, with a chain that never terminates refused; by definition in 1985, where a counter may be its own addend",
+   "rows-older": [
+    "1985-GR-XIII.3.19.4-9"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.52.3-6",
+    "2002-SR-13.16.52.2-3"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.19.4 GR9",
+     "Crossfooting is performed according to the sequence in which sum counters are defined within the control footing report group"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.52.3 GR6",
+     "The additions necessary to compute its value are completed before the adding of the operand into the current sum counter"
+    ],
+    [
+     "§2002:13.16.52.2 SR3",
+     "Any chain of reference shall terminate at an entry that does not contain a SUM clause referring to a data-name-1 defined in the report section"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.89",
+   "sources": [
+    "VCR-7.89"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Report Writer: the rules for a SUM operand of the report section: the 1985 sum counter rule, then the 2002 data-name-1 rules",
+   "rows-older": [
+    "1985-SR-XIII.3.19.3-1",
+    "1985-GR-XIII.3.19.4-9"
+   ],
+   "rows-newer": [
+    "2002-SR-13.16.52.2-3"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.19.3 SR1",
+     "If identifier-1 is defined in the Report Section, identifier-1 must reference a sum counter"
+    ],
+    [
+     "§1985:XIII.3.19.4 GR9",
+     "When the addend is a sum counter defined in the same control footing report group"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.52.2 SR3",
+     "Data-name-1 shall be the name of a numeric data item in the report section"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.90",
+   "sources": [
+    "VCR-7.90"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "Report Writer: a report's page width, from 2002; none in 1985",
+   "rows-older": [
+    "1985-GR-XIII.3.11.4-2"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.37.3-5"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.11.4 GR2",
+     "Integer-1 specifies the column number of the leftmost character position of the printable item"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.37.3 GR5",
+     "If integer-2 is omitted, a value of 999 is assumed for the page width"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.91",
+   "sources": [
+    "VCR-7.91"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "SEARCH ALL (format 2): the subscript of a key or a condition-name, two sentences from 2002",
+   "rows-older": [
+    "1985-SR-VI.6.22.3-4"
+   ],
+   "rows-newer": [
+    "2002-SR-14.8.34.2-6"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VI.6.22.3 SR4",
+     "Each data-name-1, data-name-2 must be subscripted by the first index-name associated with identifier-1 along with other subscripts as required"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.34.2 SR6",
+     "Data-name-1 and all repetitions of data-name-2 may be qualified, shall be subscripted by the first index-name associated with identifier-1 along with any subscripts required to uniquely identify the data item"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.92",
+   "sources": [
+    "VCR-7.92"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "Report Writer: the CONTROL clause's uniqueness rule: the items in 1985, the written references from 2002",
+   "rows-older": [
+    "1985-SR-XIII.3.7.3-2"
+   ],
+   "rows-newer": [
+    "2002-SR-13.16.15.2-6"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.7.3 SR2",
+     "Each recurrence of data-name-1 must identify a different data item"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.15.2 SR6",
+     "Data-name-1 shall be unique in any given CONTROL clause"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.93",
+   "sources": [
+    "VCR-7.93"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Report Writer: the vertical integers' bound: three significant digits in 1985, the page limit or 9999 from 2002",
+   "rows-older": [
+    "1985-SR-XIII.3.8.3-2",
+    "1985-SR-XIII.3.15.3-1",
+    "1985-SR-XIII.3.16.3-2"
+   ],
+   "rows-newer": [
+    "2002-SR-13.16.37.2-5",
+    "2002-SR-13.16.35.2-1"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.8.3 SR2",
+     "must not exceed three significant digits in length"
+    ],
+    [
+     "§1985:XIII.3.15.3 SR1",
+     "must not exceed three significant digits in length"
+    ],
+    [
+     "§1985:XIII.3.16.3 SR2",
+     "must not exceed three significant digits in length"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.37.2 SR5",
+     "Integer-1 shall not exceed 9999"
+    ],
+    [
+     "§2002:13.16.35.2 SR1",
+     "Integer-1 and integer-2 shall not exceed the page limit, or 9999 if the report is not divided into pages"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.94",
+   "sources": [
+    "VCR-7.94"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Report Writer: the CODE clause's operand: a two-character literal in 1985, any alphanumeric literal or an identifier from 2002",
+   "rows-older": [
+    "1985-SR-XIII.3.6.3-1"
+   ],
+   "rows-newer": [
+    "2002-SR-13.16.12.2-1"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.6.3 SR1",
+     "Literal-1 must be a two-character nonnumeric literal"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.12.2 SR1",
+     "Literal-1 shall be a alphanumeric literal"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.95",
+   "sources": [
+    "VCR-7.95"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Report Writer: SOURCE and USE references to control data: restricted in 1985, free from 2002",
+   "rows-older": [
+    "1985-SR-XIII.3.20.3-5"
+   ],
+   "rows-newer": [
+    "2002-SR-13.16.51.2-4"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.20.3 SR5",
+     "In control footing, page heading, page footing, and report footing report groups, SOURCE clauses and associated USE statements must not reference any of the following"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.51.2 SR4",
+     "Identifier-1 specifies a data item defined in any section of the data division"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.96",
+   "sources": [
+    "VCR-7.96"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "Report Writer: the RESET phrase's level: not lower than the footing's in 1985, higher than the footing's from 2002",
+   "rows-older": [
+    "1985-SR-XIII.3.19.3-4"
+   ],
+   "rows-newer": [
+    "2002-SR-13.16.52.2-7"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.19.3 SR4",
+     "Data-name-2 must not be a lower level control than the associated control for the report group in which the RESET phrase appears"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.52.2 SR7",
+     "its level of control shall be a lower level than that of data-name-3"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.97",
+   "sources": [
+    "VCR-7.97"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Report Writer: NEXT GROUP without a LINE clause: refused in 1985, legal from 2002",
+   "rows-older": [
+    "1985-SR-XIII.3.16.3-1"
+   ],
+   "rows-newer": [
+    "2002-SR-13.16.35.2-4"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.16.3 SR1",
+     "A report group entry must not contain a NEXT GROUP clause unless the description of that report group contains at least one LINE NUMBER clause"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.35.2 SR4",
+     "The NEXT GROUP clause shall not be specified in a page heading or report footing"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.98",
+   "sources": [
+    "VCR-7.98"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Report Writer: a group that cannot fit a page: refused in 1985, a run-time condition from 2002",
+   "rows-older": [
+    "1985-SR-XIII.3.8.3-9"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.33.3-2"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.8.3 SR9",
+     "All report groups must be described such that they can be presented on one page"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.33.3 GR2",
+     "each report group shall be described such that it may be printed on one page"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.99",
+   "sources": [
+    "VCR-7.99"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "Report Writer: the vertical limits of heading and footing groups: each type's printed rule in 1985, TYPE clause GR8 from 2002",
+   "rows-older": [
+    "1985-GR-XIII.3.10.6-2",
+    "1985-GR-XIII.3.10.10-3"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.55.3-8"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.10.6 GR2",
+     "The last line number on which the report heading report group can be presented is the line number that is obtained by subtracting 1 from the value of integer-3"
+    ],
+    [
+     "§1985:XIII.3.10.10 GR3",
+     "the final LINE-COUNTER setting established by the page footing report group"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.55.3 GR8",
+     "The lower limit for a report heading that does not appear on a page by itself is the line preceding the first line of the page heading"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.100",
+   "sources": [
+    "VCR-7.100"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Report Writer: a page footing's first LINE clause: absolute in 1985, relative allowed from 2002",
+   "rows-older": [
+    "1985-SR-XIII.3.15.3-9"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.33.3-5"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.15.3 SR9",
+     "The first LINE NUMBER clause specified within a PAGE FOOTING report group must be an absolute LINE NUMBER clause"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.33.3 GR5",
+     "If the report group is a page footing, the line number is given by (FOOTING integer + integer-2)"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.101",
+   "sources": [
+    "VCR-7.101"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Report Writer: where a SUM clause may stand: a control footing in 1985; a detail, control footing or report footing from 2002",
+   "rows-older": [
+    "1985-SR-XIII.3.19.3-3"
+   ],
+   "rows-newer": [
+    "2002-SR-13.16.52.2-3"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.19.3 SR3",
+     "A SUM clause can appear only in the description of a control footing report group"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.52.2 SR3",
+     "The current report group may be a detail and data-name-1 may be defined in a different detail"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.102",
+   "sources": [
+    "VCR-7.102"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "Report Writer: the clause rules of a report group description entry: the formats and Table 1 in 1985, the entry's syntax rules from 2002",
+   "rows-older": [
+    "1985-SR-XIII.3.9.3-11"
+   ],
+   "rows-newer": [
+    "2002-SR-13.13.2-10",
+    "2002-SR-13.16.26.2-1"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.9.3 SR11",
+     "Table 1 below shows all permissible clause combinations for a format 3 entry"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.13.2 SR10",
+     "Every elementary entry with a COLUMN clause shall also contain either a SOURCE, VALUE or SUM clause"
+    ],
+    [
+     "§2002:13.16.26.2 SR1",
+     "in an elementary entry that also contains a COLUMN clause and a SOURCE or VALUE clause"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.103",
+   "sources": [
+    "VCR-7.103"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Report Writer: the digits of an alphanumeric entry's sum counter: at most 18 in 1985, one per character position from 2002",
+   "rows-older": [
+    "1985-GR-XIII.3.19.4-1"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.52.3-1"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.19.4 GR1",
+     "or 18 characters, whichever is smaller"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.52.3 GR1",
+     "excluding insertion editing characters, in the PICTURE clause"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.104",
+   "sources": [
+    "VCR-7.104"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Report Writer: GROUP INDICATE as a PRESENT WHEN condition: from 2002; none in 1985",
+   "rows-older": [
+    "1985-SR-XIII.3.11.3-2"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.26.3-1"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.11.3 SR2",
+     "each printable item defined occupies a unique sequence of contiguous character positions"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.26.3 GR1",
+     "The GROUP INDICATE clause has the same effect as a PRESENT WHEN clause"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.105",
+   "sources": [
+    "VCR-7.105"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Report Writer: SUM UPON a detail of another report: refused in 1985, legal from 2002",
+   "rows-older": [
+    "1985-SR-XIII.3.19.3-2"
+   ],
+   "rows-newer": [
+    "2002-SR-13.16.52.2-6"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.19.3 SR2",
+     "described in the same report as the control footing report group in which the SUM clause appears"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.52.2 SR6",
+     "Data-name-2 shall be the name of a detail"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.106",
+   "sources": [
+    "VCR-7.106"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Report Writer: GENERATE report-name of a report with several details: refused in 1985, legal from 2002",
+   "rows-older": [
+    "1985-SR-XIII.3.20.3-6"
+   ],
+   "rows-newer": [
+    "2002-SR-14.8.15.2-2"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.20.3 SR6",
+     "no more than one detail report group"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.15.2 SR2",
+     "Report-name-1 may be used only if the referenced report description entry contains a CONTROL clause"
+    ]
+   ]
+  },
+  {
+   "id": "F.2-108",
+   "sources": [
+    "F.2-108",
+    "VCR-7.107"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "An index-name's uniqueness: of the declaration in 1985, of the reference from 2002",
+   "rows-older": [
+    "1985-SR-VI.5.8.3-14"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.5.8.3 SR14",
+     "Index-name-1 must be a unique word within the program"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2",
+     "Index-names may be qualified in the same manner as data and condition-names"
+    ],
+    [
+     "§2002:F.2 item 108",
+     "Qualification of index-names. Index-names may be qualified in the same manner as data and condition-names, even in cases where uniqueness of reference may already be"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.108",
+   "sources": [
+    "VCR-7.108"
+   ],
+   "verdict": "variant",
+   "change": "restricts",
+   "title": "BLOCK CONTAINS integer-1 TO integer-2: ordered from 2002; no syntax rule in 1985",
+   "rows-older": [
+    "1985-GR-VII.3.3.3-4"
+   ],
+   "rows-newer": [
+    "2002-SR-13.16.10.2-1"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VII.3.3.3 GR4",
+     "refer to the minimum and maximum size of the physical record, respectively"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.10.2 SR1",
+     "If integer-1 is specified, integer-2 shall be greater than integer-1"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.109",
+   "sources": [
+    "VCR-7.109"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "The literal-only condition: a reference to a variable in 1985, an operand that is not a literal from 2002",
+   "rows-older": [
+    "1985-SR-VI.6.3.1.1-p1",
+    "1985-GR-VI.6.3.1.1.2-1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.3.1.1",
+     "The relation condition must contain at least one reference to a variable"
+    ],
+    [
+     "§1985:VI.6.3.1.5",
+     "Arithmetic-expression-1 must contain at least one reference to a variable"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.8.4.1.1",
+     "A relation condition shall contain at least one reference to an operand that is not a literal"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-17",
+   "sources": [
+    "F.1-17",
+    "VCR-7.110"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "DIVIDE REMAINDER: the subsidiary quotient's sign: identifier-3's in 1985, always signed from 2002",
+   "rows-older": [
+    "1985-GR-VI.6.11.4-6"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.11.4 GR6",
+     "the same presence or absence of a sign as the quotient"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.1",
+     "the value obtained for the remainder when the dividend and divisor have different signs differs depending on whether the receiving operand for the quotient is"
+    ],
+    [
+     "§2002:F.1 item 17",
+     "Calculation of remainder in DIVIDE statement. When a remainder is calculated, the value is independent of whether the receiving operand for the quotient is signed"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.111",
+   "sources": [
+    "VCR-7.111"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "RELEASE outside the record range: unsuccessful in 1985, EC-SORT-MERGE-RELEASE from 2002",
+   "rows-older": [
+    "1985-GR-VII.3.8.4-10"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.41.3-14"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VII.3.8.4 GR10",
+     "except during execution of a RELEASE statement, the associated I-O status is set"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.41.3 GR14",
+     "the EC-SORT-MERGE-RELEASE exception condition is set to exist"
+    ]
+   ]
+  },
+  {
+   "id": "F.2-67",
+   "sources": [
+    "F.2-67",
+    "VCR-7.112"
+   ],
+   "verdict": "variant",
+   "change": "relaxes",
+   "title": "Implicit qualification of a data description entry's operands: from 2002; none in 1985",
+   "rows-older": [
+    "1985-SR-IV.4.3.8.1-3"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:IV.4.3.8.1 SR3",
+     "in the case of redefinition"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:F.2",
+     "Data-names referenced in a data description entry need not be qualified when they are defined in the same group as the subject of the entry"
+    ],
+    [
+     "§2002:F.2 item 67",
+     "Implicit qualification of data-names within the same group. Data-names referenced in a data description entry need not be qualified when they are defined in the"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.113",
+   "sources": [
+    "VCR-7.113"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "INSPECT's size rules over data items: syntax rules in 1985, run-time EC-RANGE-INSPECT-SIZE from 2002",
+   "rows-older": [
+    "1985-SR-VI.6.18.3-7"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.18.3 SR7",
+     "must be equal to the size of literal-1 or the data item referenced by identifier-3"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.5.12.1.5",
+     "Size of replace items in INSPECT differs"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.114",
+   "sources": [
+    "VCR-7.114"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "A numeric operand against a group: its character image in 1985, the elementary rule from 2002",
+   "rows-older": [
+    "1985-GR-VI.6.3.1.1.2-2"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.3.1.1.2 GR2",
+     "to a group item of the same size"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.8.4.1.1",
+     "shall be treated as an elementary alphanumeric data item"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.115",
+   "sources": [
+    "VCR-7.115"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "Comparing a floating-point operand: by algebraic value in 1985, by native arithmetic from 2002",
+   "rows-older": [
+    "1985-GR-VI.6.3.1.1.1-p1"
+   ],
+   "rows-newer": [],
+   "quotes-older": [
+    [
+     "§1985:VI.6.3.1.1.1",
+     "a comparison is made with respect to the algebraic value of the operands"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.8.4.1.1.3",
+     "the comparison proceeds by the rules of native arithmetic"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.138",
+   "sources": [
+    "VCR-7.138"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "The number a digit fill sends to a numeric MOVE receiver: the receiver's character positions as an integer at 1985, its digit count from 2002",
+   "rows-older": [
+    "1985-GR-VI.6.19.4-4"
+   ],
+   "rows-newer": [
+    "2002-GR-14.8.24.3-4"
+   ],
+   "quotes-older": [
+    [
+     "§1985:IV.4.2.2.2.3",
+     "until the size of the resultant string is greater than or equal to the number of character positions in the associated data item"
+    ],
+    [
+     "§1985:VI.6.19.4 GR4",
+     "as if the sending operand were described as an unsigned numeric integer"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.24.3 GR4",
+     "the number of digits is the same as the number of digits in the receiving operand"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-31",
+   "sources": [
+    "F.1-31",
+    "F.1-32",
+    "VCR-7.139"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "A MERGE whose implicit GIVING WRITE fails with a nonfatal status and no USE procedure completes normally: goes on and closes the file at 1985, is terminated from 2002",
+   "rows-older": [
+    "1985-GR-XI.4.1.4-11"
+   ],
+   "rows-newer": [
+    "2002-GR-14.8.23.3-12"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XI.4.1.4 GR11",
+     "These implicit functions are performed such that any associated USE AFTER EXCEPTION/ERROR procedures are executed"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:14.8.23.3 GR12",
+     "If an exception condition exists as a result of this implicit WRITE statement and there is an applicable USE procedure that completes normally, the MERGE continues execution, otherwise the MERGE statement is terminated"
+    ],
+    [
+     "§2002:F.1 item 31",
+     "MERGE and SORT statements. New rules define the behavior of these statements after non-fatal I-O exception conditions occur during sort or merge processing. The behavior"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.140",
+   "sources": [
+    "VCR-7.140"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "Report Writer: a report footing whose first LINE clause has NEXT PAGE, on a page that holds no report group: presented on that page at 1985, after a page advance from 2002",
+   "rows-older": [
+    "1985-GR-XIII.3.10.10-3",
+    "1985-GR-XIII.3.10.8-3"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.33.3-5"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.10.10 GR3",
+     "directs that the report footing report group is presented on a page on which no other report group has been presented"
+    ],
+    [
+     "§1985:XIII.3.10.1",
+     "The interpretation that the report writer control system (RWCS) gives to these clauses"
+    ],
+    [
+     "§1985:XIII.3.10.8 GR3",
+     "on the page to which the report is currently positioned"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.33.3 GR5",
+     "The line number on which the report group's first line is printed depends on the first LINE clause in the report group description. Which LINE clause is taken to be"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.143",
+   "sources": [
+    "VCR-7.143"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "A sequential REWRITE of a record description shorter than the file's fixed record size: its record is integer-1 positions at 1985, the description's own size from 2002",
+   "rows-older": [
+    "1985-GR-VII.4.5.4-10"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.41.3-3"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VII.4.5.4 GR10",
+     "the record referenced by record-name-1"
+    ],
+    [
+     "§1985:II.2.1.4.1",
+     "All input-output operations on the file can process only this one record size"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.41.3 GR3",
+     "The size of a record is determined by the sum of the number of bytes in all fixed length elementary items"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.144",
+   "sources": [
+    "VCR-7.144"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "A figurative constant opposite a literal: its own length at 1985, the literal's size from 2002",
+   "rows-older": [
+    "1985-GR-IV.4.2.2.2.3-L2.1"
+   ],
+   "rows-newer": [
+    "2002-GR-8.3.1.2.5.3-2"
+   ],
+   "quotes-older": [
+    [
+     "§1985:IV.4.2.2.2.3 GRL2.1",
+     "the number of character positions in the associated data item"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:8.3.1.2.5.3 GR2",
+     "in association with a data item, literal, or intermediate result"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-7.145",
+   "sources": [
+    "VCR-7.145"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "After a WRITE finds LINAGE values that violate the value rules: every later WRITE fails until the CLOSE from 2002; at 1985 a conforming ADVANCING PAGE starts the next page",
+   "rows-older": [
+    "1985-GR-VII.3.7.4-7"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.32.3-6"
+   ],
+   "quotes-older": [
+    [
+     "§1985:VII.3.7.4 GR7",
+     "at the time a WRITE statement with the ADVANCING PAGE phrase is executed or a page overflow condition occurs are used to specify the number of lines that are to comprise each of the indicated sections for the next logical page"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.32.3 GR6",
+     "all subsequent WRITE statements referencing the file cause the EC-I-O-LINAGE exception condition to continue to exist until the file is closed"
+    ]
+   ]
+  },
+  {
+   "id": "F.1-4",
+   "sources": [
+    "F.1-4"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 4",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 4",
+     "Record area for files. The maximum storage allocation associated with a file is determined by an explicit RECORD clause."
+    ]
+   ],
+   "why": "the previous standard left the storage allocation undefined"
+  },
+  {
+   "id": "F.1-5",
+   "sources": [
+    "F.1-5"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 5",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 5",
+     "GLOBAL file record with local file description. A contained program shall not have an input-output statement that directly or indirectly references a containing program's file"
+    ]
+   ],
+   "why": "the previous standard left the reference undefined"
+  },
+  {
+   "id": "F.1-11",
+   "sources": [
+    "F.1-11"
+   ],
+   "verdict": "not-variant",
+   "class": "same-rule",
+   "title": "Annex F.1 item 11",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 11",
+     "SAME clause. File-names referenced in a SAME clause shall be described in the FILE-CONTROL paragraph of the source element that contains the SAME clause."
+    ]
+   ],
+   "why": "the 1985 SAME clause already requires the file-names in the FILE-CONTROL paragraph of the same program"
+  },
+  {
+   "id": "F.1-12",
+   "sources": [
+    "F.1-12"
+   ],
+   "verdict": "not-variant",
+   "class": "implementor-defined",
+   "title": "Annex F.1 item 12",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 12",
+     "Continuation of execution after a fatal input-output exception condition. If the implementor chooses to continue execution after a fatal input-output exception condition occurs, execution will"
+    ]
+   ],
+   "why": "the previous standard left the continuation point to the implementor"
+  },
+  {
+   "id": "F.1-13",
+   "sources": [
+    "F.1-13"
+   ],
+   "verdict": "not-variant",
+   "class": "implementor-defined",
+   "title": "Annex F.1 item 13",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 13",
+     "Executable code production. The implementor is not required to produce an executable object program if a fatal exception condition for which checking is not enabled"
+    ]
+   ],
+   "why": "the previous standard left executable code production to the implementor"
+  },
+  {
+   "id": "F.1-16",
+   "sources": [
+    "F.1-16"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 16",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 16",
+     "CORRESPONDING order and item identification. The order of execution of the implied statements created for corresponding operands for ADD, MOVE, and SUBTRACT with the CORRESPONDING"
+    ]
+   ],
+   "why": "the previous standard specified no order for the implied statements; FLAG-85 CORRESPONDING"
+  },
+  {
+   "id": "F.1-18",
+   "sources": [
+    "F.1-18"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 18",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 18",
+     "USE statement. File-name-1 in a USE statement shall not reference a sort or merge file."
+    ]
+   ],
+   "why": "the previous standard allowed the reference and gave it no semantics"
+  },
+  {
+   "id": "F.1-19",
+   "sources": [
+    "F.1-19"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 19",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 19",
+     "WRITE, RELEASE, and REWRITE statements. A new syntax rule requires that the identifier specified in the FROM phrase be valid as a sending operand for"
+    ]
+   ],
+   "why": "the previous standard stated no syntax rule and the result was undefined"
+  },
+  {
+   "id": "F.1-20",
+   "sources": [
+    "F.1-20"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 20",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 20",
+     "Functions with optional arguments. If a function may optionally have zero arguments, a left parenthesis immediately following the intrinsic-function-name shall be the left delimiter of"
+    ]
+   ],
+   "why": "the previous standard did not clearly specify the interpretation; FLAG-85 FUNCTION-ARGUMENT"
+  },
+  {
+   "id": "F.1-21",
+   "sources": [
+    "F.1-21"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 21",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 21",
+     "MOVE statement, alphanumeric sender greater than 31 characters. If a nonnumeric item or literal is moved to a numeric item and the sender is more"
+    ]
+   ],
+   "why": "the previous standard did not specify which digits were used; FLAG-85 MOVE"
+  },
+  {
+   "id": "F.1-23",
+   "sources": [
+    "F.1-23"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 23",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 23",
+     "Sending and receiving operands. The terms sending operand and receiving operand have been defined."
+    ]
+   ],
+   "why": "the previous standard did not state when an item was a sending or receiving operand"
+  },
+  {
+   "id": "F.1-24",
+   "sources": [
+    "F.1-24"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 24",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 24",
+     "Incompatible data. The conditions that cause the incompatible data condition are specified explicitly. They are limited to boolean, numeric, and numeric-edited sending operands."
+    ]
+   ],
+   "why": "the previous standard left the incompatible-data determination to each implementor"
+  },
+  {
+   "id": "F.1-27",
+   "sources": [
+    "F.1-27"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 27",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 27",
+     "OCCURS clause, maximum lower limit and minimum upper limit on range of index. This International Standard specifies that:"
+    ]
+   ],
+   "why": "the previous standard placed no limit on the values of an index"
+  },
+  {
+   "id": "F.1-28",
+   "sources": [
+    "F.1-28"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 28",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 28",
+     "SET conditional variable. The length of a variable-length conditional variable referenced in a condition-setting format SET statement is determined by the rules for the OCCURS"
+    ]
+   ],
+   "why": "the previous standard specified no rule for the length of a variable-length conditional variable; FLAG-85 SET"
+  },
+  {
+   "id": "F.1-29",
+   "sources": [
+    "F.1-29"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 29",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 29",
+     "Zero-length items. Rules for zero-length items are explicit. Also, the minimum record size for a relative or sequential file where the record is varying can"
+    ]
+   ],
+   "why": "the previous standard had no explicit rules for zero-length items; FLAG-85 ZERO-LENGTH"
+  },
+  {
+   "id": "F.1-34",
+   "sources": [
+    "F.1-34"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 34",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 34",
+     "SEARCH ALL statement. For a table in which the elements are not in order, it is undefined whether an element is identified by the SEARCH"
+    ]
+   ],
+   "why": "the previous standard left the behaviour for an unordered table undefined"
+  },
+  {
+   "id": "F.1-35",
+   "sources": [
+    "F.1-35"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 35",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 35",
+     "SEARCH ALL statement. Tables are permitted to have multiple elements that satisfy all the conditions in the WHEN phrase of a SEARCH ALL statement. Execution"
+    ]
+   ],
+   "why": "the previous standard left the result undefined when the keys do not identify a unique element"
+  },
+  {
+   "id": "F.1-36",
+   "sources": [
+    "F.1-36"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 36",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 36",
+     "REDEFINES clause. The required alignment of a redefining item shall be the same as the alignment of the redefined item."
+    ]
+   ],
+   "why": "the previous standard did not specify how to deal with differences in alignment"
+  },
+  {
+   "id": "F.1-37",
+   "sources": [
+    "F.1-37"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 37",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 37",
+     "CANCEL statement. Execution of an implicit CLOSE statement is attempted for each file specified in the statement, even when an error occurs during the close"
+    ]
+   ],
+   "why": "the previous standard did not specify the semantics when an implicit close was unsuccessful"
+  },
+  {
+   "id": "F.1-38",
+   "sources": [
+    "F.1-38"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 38",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 38",
+     "STOP statement. Execution of an implicit CLOSE statement is attempted for each file specified in the statement, even when an error occurs during the close"
+    ]
+   ],
+   "why": "the previous standard did not specify the semantics when an implicit close was unsuccessful"
+  },
+  {
+   "id": "F.1-39",
+   "sources": [
+    "F.1-39"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 39",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 39",
+     "MERGE and SORT statements. Files to be sorted or merged shall have the sequential or dynamic access mode."
+    ]
+   ],
+   "why": "the previous standard did not define the access mode for files to be sorted or merged"
+  },
+  {
+   "id": "F.1-40",
+   "sources": [
+    "F.1-40"
+   ],
+   "verdict": "not-variant",
+   "class": "undefined-in-85",
+   "title": "Annex F.1 item 40",
+   "quotes-newer": [
+    [
+     "§2002:F.1 item 40",
+     "SIZE ERROR phrase. If the SIZE ERROR phrase is specified for a statement containing an arithmetic expression and a size error is detected during evaluation"
+    ]
+   ],
+   "why": "the previous standard did not require the size error condition for an intermediate result"
+  },
+  {
+   "id": "F.2-new-facility",
+   "sources": [
+    "F.2-1",
+    "F.2-2",
+    "F.2-4",
+    "F.2-7",
+    "F.2-8",
+    "F.2-9",
+    "F.2-11",
+    "F.2-12",
+    "F.2-13",
+    "F.2-14",
+    "F.2-16",
+    "F.2-19",
+    "F.2-20",
+    "F.2-21",
+    "F.2-22",
+    "F.2-23",
+    "F.2-24",
+    "F.2-25",
+    "F.2-26",
+    "F.2-27",
+    "F.2-28",
+    "F.2-29",
+    "F.2-31",
+    "F.2-32",
+    "F.2-34",
+    "F.2-35",
+    "F.2-36",
+    "F.2-38",
+    "F.2-39",
+    "F.2-40",
+    "F.2-41",
+    "F.2-42",
+    "F.2-43",
+    "F.2-44",
+    "F.2-45",
+    "F.2-47",
+    "F.2-49",
+    "F.2-51",
+    "F.2-52",
+    "F.2-53",
+    "F.2-56",
+    "F.2-57",
+    "F.2-58",
+    "F.2-59",
+    "F.2-62",
+    "F.2-63",
+    "F.2-64",
+    "F.2-66",
+    "F.2-68",
+    "F.2-69",
+    "F.2-70",
+    "F.2-71",
+    "F.2-72",
+    "F.2-73",
+    "F.2-74",
+    "F.2-76",
+    "F.2-77",
+    "F.2-78",
+    "F.2-79",
+    "F.2-80",
+    "F.2-81",
+    "F.2-82",
+    "F.2-83",
+    "F.2-84",
+    "F.2-85",
+    "F.2-86",
+    "F.2-87",
+    "F.2-88",
+    "F.2-89",
+    "F.2-97",
+    "F.2-98",
+    "F.2-99",
+    "F.2-100",
+    "F.2-101",
+    "F.2-102",
+    "F.2-103",
+    "F.2-104",
+    "F.2-105",
+    "F.2-106",
+    "F.2-109",
+    "F.2-110",
+    "F.2-111",
+    "F.2-113",
+    "F.2-114",
+    "F.2-115",
+    "F.2-116",
+    "F.2-117",
+    "F.2-118",
+    "F.2-120",
+    "F.2-122",
+    "F.2-123",
+    "F.2-125",
+    "F.2-126",
+    "F.2-127",
+    "F.2-128",
+    "F.2-129",
+    "F.2-130",
+    "F.2-131",
+    "F.2-132",
+    "F.2-134",
+    "F.2-136",
+    "F.2-137",
+    "F.2-140",
+    "F.2-142",
+    "F.2-143",
+    "F.2-144",
+    "F.2-146",
+    "F.2-147",
+    "F.2-148",
+    "F.2-149"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "Annex F.2 items that add a facility no 1985 rule restricts",
+   "why": "each adds an element the 1985 text neither states nor forbids by a rule a test could witness; the facility windows place the construct",
+   "quotes-newer": [
+    [
+     "§2002:F.2 item 1",
+     "ACCEPT screen. The ACCEPT statement is extended to allow a screen item specified in the screen section to be used for operator input at a"
+    ],
+    [
+     "§2002:F.2 item 2",
+     "ACCEPT statement. The capability to access the four-digit year of the Gregorian calendar is added to the ACCEPT statement."
+    ],
+    [
+     "§2002:F.2 item 4",
+     "ARITHMETIC clause. The STANDARD phrase specifies that certain arithmetic will be performed in a well-defined manner and may yield results that are portable. When standard"
+    ],
+    [
+     "§2002:F.2 item 7",
+     "BINARY and floating point data. Two new representations of numeric data type are introduced, a binary representation which holds data in a machine-specific way and"
+    ],
+    [
+     "§2002:F.2 item 8",
+     "Bit/boolean support. The capability of defining bit strings and setting or testing boolean values is added. Data of class and category boolean may be represented"
+    ],
+    [
+     "§2002:F.2 item 9",
+     "Boolean functions. The following intrinsic functions are provided for processing boolean items: BOOLEAN-OF-INTEGER and INTEGER-OF-BOOLEAN. These functions convert between numeric and boolean items."
+    ],
+    [
+     "§2002:F.2 item 11",
+     "CALL BY CONTENT parameter difference. A parameter passed by content does not have to have the same description as the matching parameter in the called"
+    ],
+    [
+     "§2002:F.2 item 12",
+     "CALL parameter defined with OCCURS DEPENDING ON. For an argument or formal parameter defined with OCCURS DEPENDING ON, the maximum length is used."
+    ],
+    [
+     "§2002:F.2 item 13",
+     "CALL parameter length difference. The size of an argument in the USING phrase of the CALL statement may be greater than the size of the"
+    ],
+    [
+     "§2002:F.2 item 14",
+     "CALL recursively. The capability of calling an active COBOL program has been added to COBOL."
+    ],
+    [
+     "§2002:F.2 item 16",
+     "Class condition test with alphabet-name. The content of a data item can be tested against the coded character set named as alphabet-name."
+    ],
+    [
+     "§2002:F.2 item 19",
+     "COBOL words reserved in context. Certain words added to the COBOL standard are reserved only in the contexts in which they are specified and were"
+    ],
+    [
+     "§2002:F.2 item 20",
+     "CODE clause. The identifier phrase is provided in the CODE clause in the report description entry."
+    ],
+    [
+     "§2002:F.2 item 21",
+     "Coded character sets for national character data. Predefined alphabet-names UCS-4, UTF-8, and UTF-16 are added to the SPECIAL-NAMES paragraph for referencing the Universal Multiple-Octet Coded"
+    ],
+    [
+     "§2002:F.2 item 22",
+     "CODE-SET clause. A code set defined with literals in the SPECIAL-NAMES paragraph can be specified in the CODE-SET clause for use in conversion on input"
+    ],
+    [
+     "§2002:F.2 item 23",
+     "CODE-SET clause. A CODE-SET clause may specify an alphabet defining a single-octet (alphanumeric) coded character set, such as ISO/IEC 646, and multiple-octet (national) coded character"
+    ],
+    [
+     "§2002:F.2 item 24",
+     "Collating sequences for national character data. A predefined alphabet, UCS-4, is added to the SPECIAL-NAMES paragraph for use in referencing a collating sequence associated with"
+    ],
+    [
+     "§2002:F.2 item 25",
+     "COLUMN clause. A relative form is provided using PLUS integer, by analogy with LINE; COLUMN RIGHT and COLUMN CENTER are provided, allowing alignment of a"
+    ],
+    [
+     "§2002:F.2 item 26",
+     "COLUMN, LINE, SOURCE and VALUE clauses. These clauses may have more than one operand in a report group description entry."
+    ],
+    [
+     "§2002:F.2 item 27",
+     "Comment lines anywhere in a compilation group. Comment lines may be written as any line in a compilation group, including before the identification division header."
+    ],
+    [
+     "§2002:F.2 item 28",
+     "Common exception processing. The user may select exception checking for violations of general rules in the standard, such as subscripts out of bounds, reference modifiers"
+    ],
+    [
+     "§2002:F.2 item 29",
+     "Compiler directives. Compiler directives instruct the compiler to take specific actions during compilation. Compiler directives are provided:"
+    ],
+    [
+     "§2002:F.2 item 31",
+     "Concatenation expression. A concatenation expression operates on two literals of the same class to concatenate their values."
+    ],
+    [
+     "§2002:F.2 item 32",
+     "Conditional compilation. Directives are provided to enable specific lines of source to be included or omitted depending on the value of literals referenced in those"
+    ],
+    [
+     "§2002:F.2 item 34",
+     "Constants. The user may define constants in the data division with constant entries."
+    ],
+    [
+     "§2002:F.2 item 35",
+     "Control data-name. This is allowed to be omitted on TYPE CH/CF if only one control is defined."
+    ],
+    [
+     "§2002:F.2 item 36",
+     "Conversion from 2-digit year to 4-digit year. There are three functions for converting from a 2-digit year to a 4-digit year. DATE-TO-YYYYMMDD, DAY-TO-YYYYDDD, and YEAR-TO-YYYY"
+    ],
+    [
+     "§2002:F.2 item 38",
+     "COPY statement. When more than one COBOL library is referenced, text-name need not be qualified when the library text resides in the default library."
+    ],
+    [
+     "§2002:F.2 item 39",
+     "COPY statement. The ability to nest COPY statements is provided. Library text incorporated as a result of processing a COPY statement without a REPLACING phrase"
+    ],
+    [
+     "§2002:F.2 item 40",
+     "COPY statement. A SUPPRESS PRINTING phrase is added to the COPY statement to suppress listing of library text incorporated as a result of COPY statement"
+    ],
+    [
+     "§2002:F.2 item 41",
+     "COPY and REPLACE statement partial word replacement. LEADING and TRAILING phrases of the REPLACE statement and the REPLACING phrase of the COPY statement allow replacement"
+    ],
+    [
+     "§2002:F.2 item 42",
+     "Cultural adaptability and multilingual support. Support is provided for using local conventions that depend on language and culture (cultural conventions). A \"locale\" contains the specification"
+    ],
+    [
+     "§2002:F.2 item 43",
+     "Cultural convention switching. The capability of switching the set of cultural conventions, known as locales, in effect at runtime is provided by the SET statement."
+    ],
+    [
+     "§2002:F.2 item 44",
+     "Currency sign extensions. The CURRENCY SIGN clause has been extended to allow for national characters and for multiple distinct currency signs, which may have any"
+    ],
+    [
+     "§2002:F.2 item 45",
+     "DISPLAY screen. The DISPLAY statement is extended to allow a screen item specified in the screen section to be used for output to the operator"
+    ],
+    [
+     "§2002:F.2 item 47",
+     "Dynamic storage allocation. ALLOCATE and FREE statements are provided for obtaining storage dynamically. This storage is addressed by data-pointers."
+    ],
+    [
+     "§2002:F.2 item 49",
+     "EXIT statement. The ability to immediately exit an inline PERFORM statement, a paragraph, or a section has been added."
+    ],
+    [
+     "§2002:F.2 item 51",
+     "EXTERNAL AS literal. The option to specify a literal in the EXTERNAL clause was added for external names that are not valid COBOL words or"
+    ],
+    [
+     "§2002:F.2 item 52",
+     "File sharing. File sharing provides a cooperative environment that allows the user to permit or deny access by concurrent file connectors to a physical file."
+    ],
+    [
+     "§2002:F.2 item 53",
+     "FILLER. FILLER is allowed in the report section."
+    ],
+    [
+     "§2002:F.2 item 56",
+     "FLAG-85 directive. A directive, FLAG-85, has been added that causes compiler flagging of language elements that may be incompatible between the previous COBOL standard and"
+    ],
+    [
+     "§2002:F.2 item 57",
+     "FORMAT clause. For sequentially-organized files, the FORMAT clause provides the capability to present data so that people may read it. This is called external media"
+    ],
+    [
+     "§2002:F.2 item 58",
+     "Free-form reference format. Free-form reference format provides varying-length source lines and permits source text and library text to be written with a minimum of restrictions"
+    ],
+    [
+     "§2002:F.2 item 59",
+     "FUNCTION keyword. The keyword FUNCTION may be omitted from a function reference when the referenced function-name or the ALL phrase is specified in the REPOSITORY"
+    ],
+    [
+     "§2002:F.2 item 62",
+     "GOBACK statement. A GOBACK statement has been added that always returns control, either to the operating system or to the calling runtime element."
+    ],
+    [
+     "§2002:F.2 item 63",
+     "Hexadecimal Literals. The ability was added to specify alphanumeric, boolean, and national literals using hexadecimal (radix 16) notation."
+    ],
+    [
+     "§2002:F.2 item 64",
+     "HIGHEST-ALGEBRAIC and LOWEST-ALGEBRAIC functions. The HIGHEST-ALGEBRAIC and LOWEST-ALGEBRAIC functions provide the ability to manipulate numeric data items in a manner similar to the means that"
+    ],
+    [
+     "§2002:F.2 item 66",
+     "Implementor-defined successful I-O status codes. A range of I-O status codes is allocated for use by the implementor to indicate conditions associated with successful completion"
+    ],
+    [
+     "§2002:F.2 item 68",
+     "Inline comment. A comment may be written on a line following any character-strings of the source text or library text that are written on that"
+    ],
+    [
+     "§2002:F.2 item 69",
+     "Index data item. An index data item may be referenced as an argument in a BYTE-LENGTH, LENGTH, MAX, MIN, ORD-MAX, or ORD-MIN function."
+    ],
+    [
+     "§2002:F.2 item 70",
+     "Index data item. The definition of an index data item may include the SYNCHRONIZED clause."
+    ],
+    [
+     "§2002:F.2 item 71",
+     "Initialization of tables. The VALUE clause may be used to initialize selected elements of a table to specific values."
+    ],
+    [
+     "§2002:F.2 item 72",
+     "INITIALIZE statement, FILLER phrase. FILLER data items may be initialized with the INITIALIZE statement."
+    ],
+    [
+     "§2002:F.2 item 73",
+     "INITIALIZE statement, VALUE phrase. A VALUE phrase may be specified in the INITIALIZE statement to cause initialization of elementary data items to the literal specified"
+    ],
+    [
+     "§2002:F.2 item 74",
+     "INITIALIZE statement, variable-length tables. A variable-length table may be initialized with the INITIALIZE statement."
+    ],
+    [
+     "§2002:F.2 item 76",
+     "INSPECT CONVERTING statement. The same character in the data item referenced by the identifier to the left of TO or the literal to the left"
+    ],
+    [
+     "§2002:F.2 item 77",
+     "Intrinsic function facility. Previously, the intrinsic function facility was a separate module and its implementation was optional. The intrinsic function facility is integrated into the"
+    ],
+    [
+     "§2002:F.2 item 78",
+     "Intrinsic functions. New intrinsic functions are:"
+    ],
+    [
+     "§2002:F.2 item 79",
+     "INVALID KEY phrase. The INVALID KEY phrase does not have to be specified if there is no applicable USE statement."
+    ],
+    [
+     "§2002:F.2 item 80",
+     "Local-storage section. A facility was added to define data that is set to its initial values each time a function, method, or program is activated."
+    ],
+    [
+     "§2002:F.2 item 81",
+     "National character handling. The capability is added for using large character sets, such as ISO/IEC 10646-1, in source text and library text and in data"
+    ],
+    [
+     "§2002:F.2 item 82",
+     "Object orientation. Support for object oriented programming has been added."
+    ],
+    [
+     "§2002:F.2 item 83",
+     "OCCURS clause. Repetition vertically or horizontally and a STEP phrase are added for report writer."
+    ],
+    [
+     "§2002:F.2 item 84",
+     "OCCURS clause, KEY phrase. An entry between a data description entry that contains an OCCURS clause and the entry describing a data item referenced in"
+    ],
+    [
+     "§2002:F.2 item 85",
+     "Optional word OF. Allowed after SUM."
+    ],
+    [
+     "§2002:F.2 item 86",
+     "Optional words FOR and ON. Allowed after TYPE CH or CF."
+    ],
+    [
+     "§2002:F.2 item 87",
+     "OR PAGE phrase of the CONTROL HEADING phrase. This enables the control heading group to be printed at the top of each page as well"
+    ],
+    [
+     "§2002:F.2 item 88",
+     "PAGE FOOTING report group. Such a group is allowed to have all relative LINE clauses."
+    ],
+    [
+     "§2002:F.2 item 89",
+     "PAGE LIMIT clause. New COLUMNS phrase is provided to define maximum number of horizontal print positions in each report line and a LAST CONTROL HEADING"
+    ],
+    [
+     "§2002:F.2 item 97",
+     "PICTURE clause. The currency symbol may be specified at the end of a PICTURE character-string, optionally followed by one of the symbols '+', '-', 'CR',"
+    ],
+    [
+     "§2002:F.2 item 98",
+     "PICTURE clause. The symbol '1' can be used in a PICTURE character-string to specify a boolean data item."
+    ],
+    [
+     "§2002:F.2 item 99",
+     "PICTURE clause. The symbol 'E' can be used in a PICTURE character-string to specify a floating-point numeric-edited data item."
+    ],
+    [
+     "§2002:F.2 item 100",
+     "PICTURE clause. The symbol 'N' can be used in a PICTURE character-string to specify a national or a national-edited data item."
+    ],
+    [
+     "§2002:F.2 item 101",
+     "PICTURE clause. When the last symbol of a PICTURE character-string is a period or a comma, one or more spaces may precede the following separator"
+    ],
+    [
+     "§2002:F.2 item 102",
+     "PLUS and MINUS. The symbol + or - is synonymous with PLUS or MINUS, respectively, in the COLUMN and LINE clauses."
+    ],
+    [
+     "§2002:F.2 item 103",
+     "Pointer data. A new class of data is introduced, a pointer type which holds data and program addresses in a machine-specific or system-specific way."
+    ],
+    [
+     "§2002:F.2 item 104",
+     "PRESENT WHEN clause. The PRESENT WHEN clauses allows lines and printable items, or groups of them, to be printed or not, depending on the truth"
+    ],
+    [
+     "§2002:F.2 item 105",
+     "Program-names as literals. The option to specify a literal as the program-name to be externalized was added for names that are not valid COBOL words"
+    ],
+    [
+     "§2002:F.2 item 106",
+     "Program prototypes. The interface and characteristics of a program are defined in a program-prototype. This permits passing parameters by value, omission of parameters, type checking"
+    ],
+    [
+     "§2002:F.2 item 109",
+     "READ PREVIOUS. The READ statement has been enhanced to allow reading the record prior to that pointed to by the file position indicator."
+    ],
+    [
+     "§2002:F.2 item 110",
+     "RECORD KEY and ALTERNATE RECORD KEY. Keys for indexed files may be made up from more than one component."
+    ],
+    [
+     "§2002:F.2 item 111",
+     "Record locking. Record locking allows control of record access for shared files. A record lock is used to prevent access to a record from other"
+    ],
+    [
+     "§2002:F.2 item 113",
+     "REPLACE statement syntax relaxation. A REPLACE statement may be specified anywhere in a compilation unit that a character-string or a separator, other than the closing"
+    ],
+    [
+     "§2002:F.2 item 114",
+     "REPLACE statement nesting. A REPLACE statement may be specified and terminated without canceling the effect of a previous REPLACE statement."
+    ],
+    [
+     "§2002:F.2 item 115",
+     "Report writer. Previously, the report writer was a separate module and its implementation was optional. The report writer facility is integrated into the specification and"
+    ],
+    [
+     "§2002:F.2 item 116",
+     "Report writer national character support. The capability of printing national characters and alphanumeric characters in a report is provided."
+    ],
+    [
+     "§2002:F.2 item 117",
+     "SAME AS clause. The SAME AS clause indicates that the description of a data item is identical to that of another item."
+    ],
+    [
+     "§2002:F.2 item 118",
+     "Screen section. The screen section provides a non-procedural means of declaring screen items that are to appear on a terminal, their position, and various attributes."
+    ],
+    [
+     "§2002:F.2 item 120",
+     "SELECT WHEN clause. The SELECT WHEN clause of a record description permits selection of one of several record description entries in the file section during"
+    ],
+    [
+     "§2002:F.2 item 122",
+     "SET screen-name. The SET statement is extended to allow screen item attributes to be dynamically specified."
+    ],
+    [
+     "§2002:F.2 item 123",
+     "SIGN clause in a report description entry. The SEPARATE phrase is no longer required in a report description entry and the SIGN clause may be"
+    ],
+    [
+     "§2002:F.2 item 125",
+     "SORT statement. A SORT statement may be used to sort a table. This sort may be done using the fields specified in the KEY phrase"
+    ],
+    [
+     "§2002:F.2 item 126",
+     "SORT statement. GIVING files in a SORT statement may now be specified in the same SAME RECORD AREA clause."
+    ],
+    [
+     "§2002:F.2 item 127",
+     "SOURCE clause in a report description entry. The sending operand may be a function-identifier."
+    ],
+    [
+     "§2002:F.2 item 128",
+     "SOURCE clause in a report description entry. An arithmetic-expression is allowed as an operand and a ROUNDED phrase was added."
+    ],
+    [
+     "§2002:F.2 item 129",
+     "START FIRST, LAST, and LESS THAN. The START statement has been enhanced to allow starting to a position before the key and to point to"
+    ],
+    [
+     "§2002:F.2 item 130",
+     "START and sequential files. The START statement has been enhanced to allow a sequential file if the FIRST or LAST phrase is specified."
+    ],
+    [
+     "§2002:F.2 item 131",
+     "STOP WITH STATUS. The WITH STATUS phrase was added to the STOP statement to allow a run unit to return a value to the operating"
+    ],
+    [
+     "§2002:F.2 item 132",
+     "STRING statement. The DELIMITED phrase is optional in the STRING statement. DELIMITED BY SIZE is assumed."
+    ],
+    [
+     "§2002:F.2 item 134",
+     "SUM clause in a report description entry. The SUM clause was extended in the following ways:"
+    ],
+    [
+     "§2002:F.2 item 136",
+     "THROUGH phrase in VALUE clause and EVALUATE statement. A collating sequence can be identified in the THROUGH phrase for use in determining a range of"
+    ],
+    [
+     "§2002:F.2 item 137",
+     "TYPE, and TYPEDEF clauses. The TYPEDEF clause identifies a type declaration which creates a user-defined type. The TYPE clause is used to apply this user-defined"
+    ],
+    [
+     "§2002:F.2 item 140",
+     "USE BEFORE REPORTING. The effect of GLOBAL in a report description and a USE declarative is further elucidated."
+    ],
+    [
+     "§2002:F.2 item 142",
+     "User-defined functions. The ability was added to write functions that are activated in a manner similar to intrinsic functions. The word FUNCTION is not specified"
+    ],
+    [
+     "§2002:F.2 item 143",
+     "Validate facility. The new statement VALIDATE was added, giving the ability to perform comprehensive data validation. The new data division clauses CLASS, DEFAULT, DESTINATION, INVALID,"
+    ],
+    [
+     "§2002:F.2 item 144",
+     "VALUE clause, WHEN SET TO FALSE phrase in data division. The WHEN SET TO FALSE phrase allows specification of a FALSE condition value. This value"
+    ],
+    [
+     "§2002:F.2 item 146",
+     "VARYING clause. A VARYING clause is provided in the validate and report writer facilities to be used in conjunction with an OCCURS clause."
+    ],
+    [
+     "§2002:F.2 item 147",
+     "WITH RESET phrase. This was added to the NEXT PAGE phrase of the NEXT GROUP clause, to reset PAGE-COUNTER back to 1."
+    ],
+    [
+     "§2002:F.2 item 148",
+     "Writing literals to a file. A record can be written from a literal using the WRITE, RELEASE, or REWRITE statement. Using the FILE phrase of"
+    ],
+    [
+     "§2002:F.2 item 149",
+     "Writing without a record-name. A FILE phrase on the WRITE and REWRITE statements permit writing records from working storage without having a corresponding record description"
+    ]
+   ]
+  },
+  {
+   "id": "FLAG-85-DE-EDITING",
+   "sources": [
+    "FLAG-85-DE-EDITING"
+   ],
+   "verdict": "not-variant",
+   "class": "flag-only",
+   "title": "FLAG-85 option DE-EDITING",
+   "quotes-newer": [
+    [
+     "§2002:7.2.11.3 GR4",
+     "A de-editing MOVE statement shall be flagged."
+    ]
+   ],
+   "why": "no change item of F.1 or F.2 names de-editing, and the 1985 MOVE rule already describes de-editing",
+   "quotes-older": [
+    [
+     "§1985:VI.6.19.4 GR4",
+     "Any necessary conversion of data from one form of internal representation to another takes place during legal elementary moves, along with any editing specified for, or de-editing implied by, the"
+    ]
+   ]
+  },
+  {
+   "id": "VCR-facility-window",
+   "sources": [
+    "VCR-7.1",
+    "VCR-7.2",
+    "VCR-7.3",
+    "VCR-7.4",
+    "VCR-7.5",
+    "VCR-7.6",
+    "VCR-7.7",
+    "VCR-7.8",
+    "VCR-7.10",
+    "VCR-7.11",
+    "VCR-7.12",
+    "VCR-7.13",
+    "VCR-7.15",
+    "VCR-7.16",
+    "VCR-7.17",
+    "VCR-7.18",
+    "VCR-7.19",
+    "VCR-7.21",
+    "VCR-7.22",
+    "VCR-7.23",
+    "VCR-7.24",
+    "VCR-7.27",
+    "VCR-7.28",
+    "VCR-7.29",
+    "VCR-7.30",
+    "VCR-7.32",
+    "VCR-7.33",
+    "VCR-7.34",
+    "VCR-7.36",
+    "VCR-7.37",
+    "VCR-7.38",
+    "VCR-7.39",
+    "VCR-7.44",
+    "VCR-7.45"
+   ],
+   "verdict": "not-variant",
+   "class": "facility-window",
+   "title": "Table 7 rows of class facility-window",
+   "why": "the row introduces or removes a whole construct between 85 and 2002; the facility windows (constructs/, reserved words, intrinsic introductions) place every test of it, and the 1985 rows the removed elements own are the F.1-1 items",
+   "quotes-newer": []
+  },
+  {
+   "id": "VCR-later-edge",
+   "sources": [
+    "VCR-7.9",
+    "VCR-7.20",
+    "VCR-7.25",
+    "VCR-7.26",
+    "VCR-7.43",
+    "VCR-7.48",
+    "VCR-7.49",
+    "VCR-7.50",
+    "VCR-7.51",
+    "VCR-7.64",
+    "VCR-7.68",
+    "VCR-7.77",
+    "VCR-7.78",
+    "VCR-7.79",
+    "VCR-7.81",
+    "VCR-7.83",
+    "VCR-7.85",
+    "VCR-7.88",
+    "VCR-7.116",
+    "VCR-7.117",
+    "VCR-7.118",
+    "VCR-7.119",
+    "VCR-7.120",
+    "VCR-7.121",
+    "VCR-7.122",
+    "VCR-7.123",
+    "VCR-7.124",
+    "VCR-7.125",
+    "VCR-7.126",
+    "VCR-7.127",
+    "VCR-7.128",
+    "VCR-7.129",
+    "VCR-7.130",
+    "VCR-7.131",
+    "VCR-7.132",
+    "VCR-7.133",
+    "VCR-7.134",
+    "VCR-7.135",
+    "VCR-7.136",
+    "VCR-7.137",
+    "VCR-7.141",
+    "VCR-7.142"
+   ],
+   "verdict": "not-variant",
+   "class": "later-edge",
+   "title": "Table 7 rows of class later-edge",
+   "why": "the row is an edge of 2002|2014 or later, or an obsolete-in-2002 element removed later; no 85|2002 content differs",
+   "quotes-newer": []
+  },
+  {
+   "id": "VCR-not-an-edition-delta",
+   "sources": [
+    "VCR-7.14",
+    "VCR-7.41"
+   ],
+   "verdict": "not-variant",
+   "class": "not-an-edition-delta",
+   "title": "Table 7 rows of class not-an-edition-delta",
+   "why": "the row records a lexer correction or a rule every edition shares",
+   "quotes-newer": []
+  }
+ ],
+ "flag-85": {
+  "ALL": "all",
+  "CORRESPONDING": "F.1-16",
+  "DE-EDITING": "FLAG-85-DE-EDITING",
+  "DIVIDE": "F.1-17",
+  "FUNCTION-ARGUMENT": "F.1-20",
+  "MOVE": "F.1-21",
+  "NUMVAL": "F.1-26",
+  "SET": "F.1-28",
+  "STANDARD-1": "F.1-7",
+  "STANDARD-2": "F.1-8",
+  "ZERO-LENGTH": "F.1-29"
+ }
+}
