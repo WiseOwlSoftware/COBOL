@@ -586,7 +586,6 @@
 8.8.4.1.7@2002-OMITTED-ARGUMENT-CONDITION/g2-omitted-not-formal.cob
 8.8.4.12-Abbreviated-combined-relation-conditions/pb4707-abbrev-after-boolean-relation-object-fault.cob
 8.8.4.2-Simple-relation-conditions/l1c32-relation-boolean-literal.cob
-8.8.4.2-Simple-relation-conditions/pb1470_relation_of_two_literals_runs.cob
 8.8.4.2-Simple-relation-conditions/pb399-pointer-relation-category-mix.cob
 8.8.4.2.13-Comparisons-involving-index-names-or-index/pb4765-index-name-sole-function.cob
 8.8.4.4-Simple-class-condition/message-tag-refused-class-condition.cob
