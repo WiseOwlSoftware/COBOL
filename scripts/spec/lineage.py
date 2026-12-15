@@ -610,8 +610,8 @@ def self_test() -> int:
                          {"2002-a": ["SR-13.18.38.3-1"], "2002-b": ["GR-14.9.21.4-2"], "2002-c": []}, schema)
        == {"2002-a": ["1985-SR-VI.5.8.3-1"]},
        "the read credit: a rule continues the older rule whose KEPT record reaches a rule its read points at; a CHANGED record, an unreached pointer and an empty pointer credit nothing")
-    import tempfile  # noqa: PLC0415
-    planted = pathlib.Path(tempfile.mkdtemp(prefix="upheld-reads-"))
+    from scratch_repo import scratch_dir  # noqa: PLC0415  (scripts/: the one scratch fixture)
+    planted = scratch_dir("upheld-reads-")
     rec = {"slice": "r-02", "read": {"cases": [
         {"rule-id": "a", "verdict": "SAME", "to": ["T"]}, {"rule-id": "b", "verdict": "SAME", "to": ["T"]},
         {"rule-id": "c", "verdict": "DIFFERENT", "to": []}, {"rule-id": "d", "verdict": "SAME", "to": ["T"]},
