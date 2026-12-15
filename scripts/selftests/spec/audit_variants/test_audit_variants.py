@@ -11,7 +11,7 @@ T = selftest_cases.subject(__file__)   # scripts/spec/audit_variants.py
 
 RULES = {
     "changes": {"alters": {"expression": "per-edition-out"}, "restricts": {"expression": "flagged-twin"},
-                "relaxes": {"expression": "flagged-twin"}},
+                "relaxes": {"expression": "newer-form-twin"}},
     "not-variant-classes": ["new-facility", "same-rule"],
     "evidence": {"min-words": 3},
     "refutation": {"outcomes": ["UPHELD", "AMENDED", "OVERTURNED"]},
