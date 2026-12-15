@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 public sealed class EmitBuilder
 {
     private readonly List<EmitFamily> _families = [];
-    private int _nextLocal, _nextLabel, _nextEnvironment;
+    private int _nextLocal, _nextLabel, _nextEnvironment, _nextLocalFunction;
 
     /// <summary>Open <paramref name="family"/>'s scope: every node built until the scope is disposed has it as its <see cref="EmitNode.Origin"/>. Scopes nest, and
     /// they close in the reverse of the order they opened.</summary>
@@ -56,6 +56,9 @@ public sealed class EmitBuilder
 
     /// <summary>The id of a new closure environment, for <see cref="DisplayClass"/>, <see cref="Lambda"/> and <see cref="Captured"/>.</summary>
     public int NewEnvironment() => _nextEnvironment++;
+
+    /// <summary>A new local function with the next id of the unit (kb/Work PB6907), for <see cref="LocalFunctionDecl"/> and <see cref="CallLocal"/>.</summary>
+    public LocalFunction NewLocalFunction(string name, EmitType returns) => new(_nextLocalFunction++, name, returns);
 
     /// <summary>Stamp a declaration (or any other node built by its constructor) with the current family.</summary>
     public T Stamp<T>(T node) where T : EmitNode => (T)node.WithOrigin(Current);
@@ -153,8 +156,10 @@ public sealed class EmitBuilder
     /// <summary>A lambda.</summary>
     public Lambda Lambda(int? environment, ImmutableArray<ParameterDecl> parameters, Block body, EmitType delegateType, bool isStatic) =>
         new(environment, parameters, body, delegateType, isStatic) { Origin = Current };
-    /// <summary>A static method as a delegate (<see cref="Tree.MethodGroup"/>).</summary>
-    public MethodGroup MethodGroup(MethodRef method, EmitType delegateType) => new(method, delegateType) { Origin = Current };
+    /// <summary>A call of a local function (<see cref="LocalFunctionCall"/>), every argument written.</summary>
+    public LocalFunctionCall CallLocal(LocalFunction function, params ImmutableArray<EmitExpr> args) => new(function, args) { Origin = Current };
+    /// <summary>A method as a delegate (<see cref="Tree.MethodGroup"/>): a static one with no <paramref name="receiver"/>, an instance one bound to the object it evaluates to.</summary>
+    public MethodGroup MethodGroup(MethodRef method, EmitType delegateType, EmitExpr? receiver = null) => new(method, delegateType, receiver) { Origin = Current };
     /// <summary>Text an unconverted emitter wrote as an expression (the hatch). Made by the recorder, never by a converted member.</summary>
     public UnconvertedExpr UnconvertedExpr(ImmutableArray<RecordedOperation> recording, string site, EmitType declaredType) => new(recording, site, declaredType) { Origin = Current };
 
@@ -178,6 +183,8 @@ public sealed class EmitBuilder
     public Block Block(params ImmutableArray<EmitStmt> statements) => new(statements) { Origin = Current };
     /// <summary>A local's declaration.</summary>
     public LocalDecl LocalDecl(Local local, EmitExpr? init = null) => new(local, init) { Origin = Current };
+    /// <summary>The declaration of a local function (<see cref="Tree.LocalFunctionDecl"/>).</summary>
+    public LocalFunctionDecl LocalFunctionDecl(LocalFunction function, ImmutableArray<ParameterDecl> parameters, Block body) => new(function, parameters, body) { Origin = Current };
     /// <summary>An expression statement.</summary>
     public ExprStmt Do(EmitExpr expr) => new(expr) { Origin = Current };
     /// <summary>An <c>if</c>.</summary>

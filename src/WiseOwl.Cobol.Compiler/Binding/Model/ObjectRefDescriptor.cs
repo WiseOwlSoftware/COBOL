@@ -109,9 +109,17 @@ public enum ObjectRefKind
 /// <paramref name="Name"/> over the class table like <paramref name="Identity"/>, so not part of the equality.</param>
 /// <param name="Standard">The class <paramref name="Name"/> names is the standard class BASE (<c>OoSymbolOrigin.Standard</c>, §2023:16.1), which the runtime declares:
 /// a function of <paramref name="Name"/> over the class table like <paramref name="Identity"/>, so not part of the equality.</param>
+/// <param name="DisplayName">The class or interface name as the program wrote it, for a message: <paramref name="Name"/> is the
+/// comparison key, which below ISO COBOL-2023 holds a private-use stand-in for a character the edition does not fold
+/// (§2002:8.1.2.1 GR4c). Null when no written spelling is known apart from the key. Like <paramref name="Identity"/> a function of
+/// <paramref name="Name"/> over the class table, so not part of the equality.</param>
 public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Name, bool Factory, bool Only,
-    bool Formal = false, string? Identity = null, string? ClrName = null, bool Carried = false, bool Standard = false)
+    bool Formal = false, string? Identity = null, string? ClrName = null, bool Carried = false, bool Standard = false,
+    string? DisplayName = null)
 {
+    /// <summary>The name a message prints: the word as written, else the key itself.</summary>
+    public string? Written => DisplayName ?? Name;
+
     /// <summary>Equality over the four ISO axes and the formal marker; <see cref="Identity"/> is excluded (see its parameter).</summary>
     public bool Equals(ObjectRefDescriptor other) =>
         Kind == other.Kind && Name == other.Name && Factory == other.Factory && Only == other.Only && Formal == other.Formal;
@@ -202,7 +210,7 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
     /// <summary>How the description reads back in a diagnostic — the phrases as written, so a message never
     /// has to say "universal" about a typed reference. The ONE spelling is the run-time
     /// operand's (<see cref="ObjectReferenceOperand.Spelled"/>), which the §2023:14.9.39.3 table's own refusals read.</summary>
-    public string Spelled => new ObjectReferenceOperand(RuntimeKind, Name, Factory, Only, null, null).Spelled;
+    public string Spelled => new ObjectReferenceOperand(RuntimeKind, Name, Factory, Only, null, null, DisplayName).Spelled;
 
     /// <summary>The run-time kind of this description (<see cref="ObjectReferenceKind"/>) — the ONE mapping between the
     /// compiler's and the runtime's names for the four §2023:13.18.60.2 alternatives.</summary>
@@ -218,7 +226,7 @@ public readonly record struct ObjectRefDescriptor(ObjectRefKind Kind, string? Na
     public override string ToString() => Kind switch
     {
         ObjectRefKind.Universal => "OBJECT REFERENCE",
-        ObjectRefKind.Interface => $"OBJECT REFERENCE {Name}",
+        ObjectRefKind.Interface => $"OBJECT REFERENCE {Written}",
         ObjectRefKind.ActiveClass => $"OBJECT REFERENCE {(Factory ? "FACTORY OF " : "")}ACTIVE-CLASS",
         _ => $"OBJECT REFERENCE {(Factory ? "FACTORY OF " : "")}{Name}{(Only ? " ONLY" : "")}",
     };

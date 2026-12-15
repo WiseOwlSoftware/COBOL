@@ -6,6 +6,8 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
+using System.Collections.Immutable;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -13,12 +15,12 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
 /// <summary>
 /// ⛔ THE COMPILER HALF OF COMMIT AND ROLLBACK (ISO §2023:9.1.18; DESIGN-runtime-library.md 2.2.1.10, "The compiler half"):
-/// the element's APPLY COMMIT clause as members of its program class, its activation, the COMMIT and
+/// the element's APPLY COMMIT clause as members of its program class (emit-tree nodes, kb/Work PB6977), its activation, the COMMIT and
 /// ROLLBACK statements, and the end of an instance that retires the clause. The run unit's half is
 /// <c>WiseOwl.Cobol.Runtime.IO.TransactionControl</c>, reached through <c>CobolFile</c>.
 /// <para><b>The data items' image.</b> Each item the clause saves (<see cref="ApplyCommitModel.Items"/>) has one string
-/// field holding its STORAGE image as of the last COMMIT (or the activation): <c>__CommitSave</c> renders
-/// <see cref="RecordAreaImage.Of"/> into it and <c>__CommitRestore</c> stores it back through
+/// field holding its STORAGE image as of the last COMMIT (or the activation): <c>__CommitSave</c> stores
+/// <see cref="RecordAreaImage.Expr"/> into it and <c>__CommitRestore</c> stores it back through
 /// <see cref="SequentialIoEmitter.EmitImageInto"/> — the one record-area channel and its receiving inverse, arm for arm,
 /// which carry every usage and shape a record area can have. The restore deposits the saved image VERBATIM
 /// (<c>storesIntoOwnItem: false</c>, <see cref="ReceivingStore.VerbatimStorageArea"/>): it returns the item to the state it was
@@ -29,61 +31,101 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
 {
     private ApplyCommitModel? Clause => ctx.Data.ApplyCommit;
 
-    /// <summary>The program-class members of an element with an APPLY COMMIT clause: the per-instance activation flag,
-    /// one image field per item, and the three methods the run unit calls back.</summary>
-    public void EmitMembers(CodeWriter w)
+    private static readonly PrimitiveType Flag = new(Primitive.Boolean);
+    private static readonly PrimitiveType Str = new(Primitive.String);
+    private static readonly PrimitiveType VoidType = new(Primitive.Void);
+    private const string ActiveField = "__applyCommitActive";
+    private const string SaveMethod = "__CommitSave", RestoreMethod = "__CommitRestore", StatusMethod = "__CommitStatus";
+
+    /// <summary>The program-class members of an element with an APPLY COMMIT clause, as nodes of its program class: the per-instance activation flag, one image field
+    /// per item, and the three methods the run unit calls back (<c>__CommitSave</c>, <c>__CommitRestore</c>, <c>__CommitStatus</c>). An element with no clause has none.</summary>
+    public IEnumerable<EmitMember> EmitMembers()
     {
-        if (Clause is not { } clause) return;
-        w.Line("private bool __applyCommitActive;   // the element's APPLY COMMIT clause is active (ISO §2023:12.4.6.3.4 GR5)");
+        if (Clause is not { } clause) yield break;
+        var tree = ctx.Tree!;
+        var b = tree.Builder;
+        var self = tree.Self;
+        using var family = b.Family(EmitFamily.MessagingAndTransactions);
+        yield return b.Stamp(new FieldDecl(ActiveField, Flag, Nullability.Oblivious, false, false, Visibility.Private, []))
+            with { Comments = [Note(b, "the element's APPLY COMMIT clause is active (ISO §2023:12.4.6.3.4 GR5)")] };
         for (int i = 0; i < clause.Items.Count; i++)
-            w.Line($"private string __commitImage{i} = \"\";   // '{clause.Items[i].CobolName}' as of the last COMMIT (§2023:14.9.7.4 GR5)");
-        using (w.Block("private void __CommitSave()   // ISO §2023:14.9.7.4 GR5: the data items are saved"))
-            for (int i = 0; i < clause.Items.Count; i++)
-                if (places.Of(clause.Items[i]) is { } place)
-                    w.Line($"__commitImage{i} = {RecordAreaImage.Of(ctx.Tree, place)};");
-        using (w.Block("private void __CommitRestore()   // ISO §2023:14.9.36.4 GR3: the data items are restored"))
-            for (int i = 0; i < clause.Items.Count; i++)
-                if (places.Of(clause.Items[i]) is { } place)
-                    w.Node(seqIo.EmitImageInto(place, $"__commitImage{i}", storesIntoOwnItem: false));
+            yield return b.Stamp(new FieldDecl(ImageField(i), Str, Nullability.Oblivious, false, false, Visibility.Private, [], b.Constant(Str, "")))
+                with { Comments = [Note(b, $"'{clause.Items[i].CobolName}' as of the last COMMIT (§2023:14.9.7.4 GR5)")] };
+        var save = ImmutableArray.CreateBuilder<EmitStmt>();
+        var restore = ImmutableArray.CreateBuilder<EmitStmt>();
+        for (int i = 0; i < clause.Items.Count; i++)
+        {
+            if (places.Of(clause.Items[i]) is not { } place) continue;
+            save.Add(b.Do(b.Store(Image(b, self, i), RecordAreaImage.Expr(tree, place))));
+            // the saved image goes back through the record area's one receiving store, which takes the field's node where the place has a tree
+            restore.Add(seqIo.EmitImageInto(place, EmitHole.Text(b.Load(Image(b, self, i))), storesIntoOwnItem: false));
+        }
+        yield return b.Stamp(new MethodDecl(SaveMethod, [], VoidType, Nullability.Oblivious, false, Visibility.Private, b.Block(save.ToImmutable()), []))
+            with { Comments = [Note(b, "ISO §2023:14.9.7.4 GR5: the data items are saved", CommentPlacement.OwnLine)] };
+        yield return b.Stamp(new MethodDecl(RestoreMethod, [], VoidType, Nullability.Oblivious, false, Visibility.Private, b.Block(restore.ToImmutable()), []))
+            with { Comments = [Note(b, "ISO §2023:14.9.36.4 GR3: the data items are restored", CommentPlacement.OwnLine)] };
         // The refused file of a COMMIT or ROLLBACK is told to the program by its I-O status in the element that describes
         // it (DESIGN-runtime-library.md 2.2.1.10, "What the program is told"): true when this element stored it.
-        using (w.Block("private bool __CommitStatus(string __file)"))
+        var file = b.Load(b.ParamAt(0, "__file", Str));
+        var status = ImmutableArray.CreateBuilder<EmitStmt>();
+        foreach (var f in clause.Files)
         {
-            foreach (var file in clause.Files)
-                using (w.Block($"if (__file == {FileKeyExpr(file)})"))
-                {
-                    if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
-                    w.Line($"return {(file.FileStatusOperand is not null ? "true" : "false")};");
-                }
-            w.Line("return false;");
+            var arm = ImmutableArray.CreateBuilder<EmitStmt>();
+            if (seqIo.EmitStoreFileStatus(f) is { } statusStore) arm.Add(statusStore);
+            arm.Add(b.Return(b.Constant(Flag, f.FileStatusOperand is not null)));
+            status.Add(b.If(UseTierEmitter.Equal(b, file, UseTierEmitter.FileKey(b, f, self)), b.Block(arm.ToImmutable())));
         }
+        status.Add(b.Return(b.Constant(Flag, false)));
+        yield return b.Stamp(new MethodDecl(StatusMethod, [b.Stamp(new ParameterDecl("__file", Str, Nullability.Oblivious, null))], Flag, Nullability.Oblivious, false,
+            Visibility.Private, b.Block(status.ToImmutable()), []));
     }
 
     /// <summary>The clause's ACTIVATION, in <c>__Activate</c> after the connectors are registered (§2023:12.4.6.3.4 GR5:
     /// "active when the runtime element in which it is contained has been activated"), once per instance. GR3/GR4's
     /// EC-FLOW-APPLY-COMMIT is the ACTIVATING element's: the runtime raises it under the checking the activation boundary
-    /// latched from the CALL (<c>ExceptionEngine.ActivatorFlowApplyCommit</c>).</summary>
-    public void EmitActivation(CodeWriter w)
+    /// latched from the CALL (<c>ExceptionEngine.ActivatorFlowApplyCommit</c>). The run unit keeps the element's three callbacks, each bound to this instance.
+    /// An element with no clause has no statement.</summary>
+    public IEnumerable<EmitStmt> EmitActivation()
     {
-        if (Clause is not { } clause) return;
-        using (w.Block("if (!__applyCommitActive)"))
-        {
-            string files = "new string[] { " + string.Join(", ", clause.Files.Select(FileKeyExpr)) + " }";
-            w.Line($"__applyCommitActive = {RuntimeApi.ActivateApplyCommit(files, "__CommitSave", "__CommitRestore", "__CommitStatus")};");
-        }
+        if (Clause is not { } clause) yield break;
+        var b = ctx.Tree!.Builder;
+        var self = ctx.Tree.Self;
+        using var family = b.Family(EmitFamily.MessagingAndTransactions);
+        var activate = RuntimeRefs.CobolFile.ActivateApplyCommit;
+        EmitExpr Callback(MethodRef method, int parameter) => b.MethodGroup(method, activate.ParameterTypes[parameter], b.Load(b.ThisAt(self)));
+        var call = b.Call(activate, null,
+            b.Convert(b.Load(b.ThisAt(self)), activate.ParameterTypes[0], ConversionKind.Reference),
+            b.ArrayInit(Str, [.. clause.Files.Select(f => UseTierEmitter.FileKey(b, f, self))]),
+            Callback(new MethodRef(self, SaveMethod, [], VoidType, false, 0), 2),
+            Callback(new MethodRef(self, RestoreMethod, [], VoidType, false, 0), 3),
+            Callback(new MethodRef(self, StatusMethod, [Str], Flag, false, 0), 4));
+        yield return b.If(b.Unary(UnaryOp.Not, b.Load(Active(b, self))), b.Block(b.Do(b.Store(Active(b, self), call))));
     }
 
     /// <summary>The end of the instance's storage (a CANCEL, or an INITIAL program's return): the clause is retired —
     /// its items are not restored and the next COMMIT or ROLLBACK deactivates it (§2023:14.9.7.4 GR3, §2023:14.9.36.4
-    /// GR4-GR6). Emitted inside <c>EndStorage</c>.</summary>
-    public void EmitRetire(CodeWriter w)
+    /// GR4-GR6). A statement of <c>EndStorage</c>, or null for an element with no clause.</summary>
+    public EmitStmt? EmitRetire()
     {
-        if (Clause is null) return;
-        w.Line($"if (__applyCommitActive) {RuntimeApi.RetireApplyCommit()};");
+        if (Clause is null) return null;
+        var b = ctx.Tree!.Builder;
+        var self = ctx.Tree.Self;
+        using var family = b.Family(EmitFamily.MessagingAndTransactions);
+        var retire = RuntimeRefs.CobolFile.RetireApplyCommit;
+        return b.If(b.Load(Active(b, self)),
+            b.Block(b.Do(b.Call(retire, null, b.Convert(b.Load(b.ThisAt(self)), retire.ParameterTypes[0], ConversionKind.Reference)))));
     }
 
     /// <summary>Whether the element needs <c>EndStorage</c> for its clause.</summary>
     public bool NeedsEndStorage => Clause is not null;
+
+    private static string ImageField(int item) => $"__commitImage{item}";
+
+    private static FieldPlace Active(EmitBuilder b, ModuleType self) => b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, ActiveField, Flag, false));
+
+    private static FieldPlace Image(EmitBuilder b, ModuleType self, int item) => b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, ImageField(item), Str, false));
+
+    private static Comment Note(EmitBuilder b, string text, CommentPlacement placement = CommentPlacement.EndOfLine) => b.Stamp(new Comment(text, placement));
 
     /// <summary>⛔ THE COMMIT AND ROLLBACK STATEMENTS (§2023:14.9.7, §2023:14.9.36). The run unit commits or rolls back every active
     /// clause (§2023:14.9.7.1). A file whose COMMIT or ROLLBACK the medium refuses is told as an input-output statement's
