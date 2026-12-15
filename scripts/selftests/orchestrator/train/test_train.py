@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cases of train.py and the measurements it feeds (kb/Work PB6357 items 1 and 3): the READY branches, the membership
-by the merge (`select`: stale, waits, chosen; no file rule), the bisection of a red train, a parked released train, the solo-landing refusal, a real build over a
+by the merge (`select`: stale, waits, chosen; no file rule), a parked released train, the solo-landing refusal, a real build over a
 scratch repository (adopted when built, a conflict a TrainError, the train's report, its record), the train and group records of landing_measure.py, and
 the shape of enqueue.py's refusal, and the survey's READY state read where the train lane takes the branch.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/train/test_train.py"""
@@ -265,39 +265,6 @@ def case_028_a_ready_branch_whose_stamp_the_lane_owes_could_join_a_lone_branch(e
                  tr.possible_partners(rows, ["lone", "owed-and-stamped"], [], "tip-lone", "operator", shares), [])
 
 
-def case_030_a_red_train_is_bisected_by_halves_to_one_branch(expect):
-    members = [f"b{i}" for i in range(8)]
-    for red in members:
-        state = {"members": members, "lo": 0, "hi": len(members)}
-        out, asked, green = tr.bisect_next(state, None), 0, None
-        while "red" not in out:
-            asked += 1
-            subset = out["ask"]
-            green = red not in subset      # the gate of the subset is red exactly when it holds the red branch
-            out = tr.bisect_next(out, green)
-        # an odd index is the second half of the last pair: left by elimination, so gated alone before it is named
-        by_elimination = members.index(red) % 2
-        expect.equal(f"bisecting 8 members with {red} red ends on it in log2(8) = 3 gates, plus its own gate when only "
-                     "elimination named it", (out["red"], asked), (red, 3 + by_elimination))
-    one = tr.bisect_next({"members": ["only"], "lo": 0, "hi": 1}, None)
-    expect.equal("a train of one is its own red branch, with no gate", one["red"], "only")
-    flake = tr.bisect_next(tr.bisect_next(tr.bisect_next({"members": ["a", "b"], "lo": 0, "hi": 2}, None), True), True)
-    expect.equal("a red no gate reproduces (a GREEN, then the member elimination left GREEN alone) names nobody "
-                 "(kb/Work PB6487 addendum 2026-11-29)", ("red" in flake, flake.get("unreproduced")), (False, True))
-    left = tr.bisect_next({"members": ["only"], "lo": 0, "hi": 1, "confirmed": False}, None)
-    expect.equal("a range of one left by elimination (unconfirmed) is gated alone before its member is named",
-                 left.get("ask"), ["only"])
-    expect.equal("... and names it when that gate fails", tr.bisect_next(left, False).get("red"), "only")
-    odd = tr.bisect_next({"members": list("abcde"), "lo": 0, "hi": 5}, None)
-    expect.equal("an odd train gates the larger first half", odd["ask"], list("abc"))
-    try:
-        tr.bisect_next({"members": ["a"], "lo": 1, "hi": 1}, None)
-        refused = False
-    except ValueError:
-        refused = True
-    expect("an empty range is refused, never read as a result", refused)
-
-
 def case_040_ready_branches_are_the_newest_report_covering_the_tip(expect):
     d = scratch_dir("train-ready-branches-")
     old = _report(d, 1, "a", "PB1", "READY", "b-old", "1111111")
@@ -447,9 +414,10 @@ def case_070_the_train_and_group_records_feed_the_measured_parameters(expect):
     r = lm.record_train(d, "T1", n_cap=20, size=12, fixes=15, members=["a"], dropped=["z"])
     expect.equal("a train is recorded when it is built: no outcome yet, so no gates counted",
                  (r["train"], r["size"], r["fixes"], r.get("outcome"), r.get("gates")), ("T1", 12, 15, None, None))
-    r = lm.record_train(d, "T1", outcome="red", bisect_gates=4)
-    expect.equal("the gate's outcome patches it: gates = 1 + bisect gates, and the build's fields stay",
-                 (r["outcome"], r["gates"], r["size"], r["dropped"]), ("red", 5, 12, ["z"]))
+    r = lm.record_train(d, "T1", outcome="red", own_gates=2)
+    expect.equal("the gate's outcome patches it: gates = the train's own gates (a red's attribution runs probes, never a "
+                 "gate), and the build's fields stay",
+                 (r["outcome"], r["gates"], r["size"], r["dropped"]), ("red", 2, 12, ["z"]))
     expect.equal("one record per train, upserted", len(mp.read(d / mp.TRAIN_FILE)), 1)
     for bad in (dict(outcome="amber", size=1), dict(size=-1)):
         try:
@@ -474,7 +442,7 @@ def case_070_the_train_and_group_records_feed_the_measured_parameters(expect):
     text = "\n".join(lm.train_summary(d, rules, 11))
     expect.equal("the summary prints the trains by size, the N in force and its reason, tokens per fix by group size and the "
                  "cap in force",
-                 all(s in text for s in ("size 12: 1 train(s), 1 red, 0.33 gates per fix",
+                 all(s in text for s in ("size 12: 1 train(s), 1 red, 0.13 gates per fix",
                                          "train size N in force: 20", "3 note(s): 1 group(s), median 110000 tokens per fix",
                                          "group pack cap in force: 8")), True)
 
@@ -803,8 +771,8 @@ def case_107_a_parked_train_of_several_members_gives_each_the_commits_that_chang
 def case_108_replay_a_shelved_train_s_branch_is_shelved_never_a_decision(expect):
     # The survey of 2026-12-13T09:30:43Z read three train branches DECISION, each with its report shelved (`.red`,
     # "Refused at enqueue"): train-20261212T190414Z among them. A train whose report is shelved is over: the survey reads
-    # its branch SHELVED and the housekeeping deletes it; a train with a live report beside a shelved one (a bisection's
-    # subset shelved, the remainder released) is not over.
+    # its branch SHELVED and the housekeeping deletes it; a train with a live report beside a shelved one (a report
+    # written again after a shelve) is not over.
     import prune_worktrees as pw  # noqa: PLC0415  (scripts/)
     d = scratch_dir("train-shelved-")
     over, live = "train-20261212T190414Z", "train-T5"
@@ -849,10 +817,7 @@ def case_109_replay_a_bisected_red_train_a_finisher_reported_whole_stays_over(ex
     for t, event, fields in (
             (1.0, "planned", {"train": tid, "members": [[m1, "a" * 40], [m2, "b" * 40]], "base": "c" * 40}),
             (2.0, "built", {"subject": tid}),
-            (3.0, "gate-read", {"subject": tid, "class": "RED", "failed": ["x"]}),
-            (4.0, "bisect", {"subset": f"{tid}-b1", "ask": [m1], "state": {"members": [m1, m2]}}),
-            (5.0, "gate-read", {"subject": f"{tid}-b1", "class": "GREEN"}),
-            (6.0, "released", {"subject": f"{tid}-b1", "report": "w20262471t2-PB6874-report.md"})):
+            (3.0, "gate-read", {"subject": tid, "class": "RED", "failed": ["x"]})):
         ts.append(journal, t, event, **fields)
     shelved = tr.shelved_branches(d, cdir)
     expect.equal("the red train is over though a live report names it; its released subset is not",
@@ -898,11 +863,11 @@ def case_110_a_train_s_gates_are_counted_from_its_gate_records(expect):
     cdir = d / "coord"
     cdir.mkdir()
     lm.record_train(cdir, "T8", n_cap=20, size=1, fixes=3, members=["b-a"])
-    rec = tr.record_outcome(cdir, "T8", "green", 0, rdir)
+    rec = tr.record_outcome(cdir, "T8", "green", rdir)
     expect.equal("`record --outcome green` counts the train worktree's gates (3: two RED fixed on the train branch, then GREEN), "
                  "never 1", (rec["gates"], rec["own_gates"]), (3, 3))
-    rec = tr.record_outcome(cdir, "T8", "red", 2, rdir)
-    expect.equal("a bisection's subset gates add to them", rec["gates"], 5)
+    rec = tr.record_outcome(cdir, "T8", "red", rdir)
+    expect.equal("a red train counts its own gates alone: its attribution runs probes, never a gate", rec["gates"], 3)
 
 
 def _scratch_train(d: Path, branches: dict[str, dict[str, str]]):
@@ -999,7 +964,7 @@ def case_135_a_red_self_test_names_no_culprit_so_it_blames_nobody(expect):
     members = {"b-a": ["scripts/orchestrator/reports.py"], "b-b": ["scripts/orchestrator/train.py"],
                "b-t": ["scripts/selftests/orchestrator/train/test_train.py"]}
     expect.equal("a red SELF-TESTS audit (gate_audits.TEST_RUNS) blames no member, whatever path its lines name: the test, "
-                 "its changed inputs and its traceback never say which change broke it, so the gate's bisection decides",
+                 "its changed inputs and its traceback never say which change broke it, so the gate's probes decide",
                  (run.reds, tr.audit_offenders(run, members)), (("SELF-TESTS",), {}))
     both = tr.AuditRun(run.verdict, ("SELF-TESTS", "RETIRED NAMES"),
                        {**run.findings, "RETIRED NAMES": ("    scripts/orchestrator/reports.py:3: spells an old name",)})
@@ -1035,7 +1000,7 @@ def case_140_build_drops_the_member_an_audit_red_names_before_the_gate(expect):
            "RETIRED NAMES names kb/Work/PB9.md" in dropped.get("b-bad", "") and "--audits-only" in dropped.get("b-bad", "")
            and "GREEN — planted" in tr.pending_report("T2", rdir).read_text(encoding="utf-8"), dropped.get("b-bad", ""))
     bad, good = reports.parse_report(ms[1].report.path), reports.parse_report(ms[0].report.path)
-    expect.equal("the dropped member goes through mark_red, the drop a red bisection makes (kb/Work PB6398): its report turns "
+    expect.equal("the dropped member goes through mark_red, the mark a red attribution makes (kb/Work PB6398): its report turns "
                  "SPLIT with a `## Train audits RED` section, so no later plan retakes it; the member that rode keeps READY",
                  (bad.status, lane_import.ready(bad), "## Train audits RED\nAUDIT RED" in bad.path.read_text(encoding="utf-8"),
                   lane_import.ready(good), [r.branch for r in lane_import.readiness(
@@ -1060,7 +1025,7 @@ def case_140_build_drops_the_member_an_audit_red_names_before_the_gate(expect):
         tr.REPO = saved
     expect("a red no member's path explains drops nobody: the train is built as merged and its report says the gate decides",
            [m.branch for m in merged2] == ["b-x"] and not dropped2
-           and "the gate (and its bisection) decides" in tr.pending_report("T3", rdir2).read_text(encoding="utf-8"))
+           and "the gate (and its probes) decides" in tr.pending_report("T3", rdir2).read_text(encoding="utf-8"))
 
 
 def case_150_release_writes_the_gated_tip_and_the_commits_after_the_build(expect):

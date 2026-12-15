@@ -116,8 +116,9 @@ class World:
     lone READY branch has a possible partner and waits its bound (`train.possible_partners`), which every report, a month
     old, has passed.
 
-    `verdicts`: {"train#<launch n>": RED|GREEN|HUNG|NONE|RUNNING}, the n-th gate of each train's worktree; any other gate
-    is RED exactly when a check fails on its member set (`failing`). THE CHECKS (DESIGN-landing-pipeline.md section 4), each seen the
+    `verdicts`: {"train#<launch n>": RED|GREEN|HUNG|NONE|RUNNING}, the n-th gate of each train's worktree, or
+    {"train<k>#<launch n>": ...} of the k-th train built alone (it wins over the first form); any other gate is RED
+    exactly when a check fails on its member set (`failing`). THE CHECKS (DESIGN-landing-pipeline.md section 4), each seen the
     same way by a whole gate and by a probe unless said: `red` members each fail `Unit::<member>.red`; `main_red` checks
     fail at the base until main moves (`main_moves`: the tick at which origin/main's head becomes `moved`, where they
     pass), and `main_job` plants the finisher job of that red (jobs.main_id of the base) ended so, which the planner's
@@ -424,7 +425,10 @@ class World:
 
     def _outcome(self, g: dict[str, Any], now: float) -> tuple[str, str, dict[str, Any]]:
         n = sum(1 for w, _ in self.launches if w == g["worktree"])     # the gate read is the worktree's latest
-        key = f"train#{max(n, 1)}"
+        trains = list(self.members)
+        k = trains.index(g["subject"]) + 1 if g["subject"] in trains else 0
+        key = next((x for x in (f"train{k}#{max(n, 1)}", f"train#{max(n, 1)}") if x in self.verdicts),
+                   f"train#{max(n, 1)}")
         if now < (end := float(g.get("launched") or 0) + self.gate_s):
             return "RUNNING", f"planted {key}: runs until {ts.now_iso(end)}", {}
         read = {"run": f"{max(n, 1):06d}-{g['subject']}", "host": "no resource signature", "again": self.again.get(key, [])}
@@ -608,7 +612,8 @@ class World:
                 "marked": sorted(self.marked), "records": sorted(self.records.values()),
                 "flakes": sorted((ms(t), c) for t, _, c in self.flake_files),
                 "launches": sorted(launched.items()),
-                "probes": sorted((r.get("target"), tuple(r.get("members") or []), r.get("base"), tuple(r["checks"]))
+                "probes": sorted((r.get("target"), tuple(r.get("members") or []),
+                                  "the train's head" if r.get("target") == train.HEAD else r.get("base"), tuple(r["checks"]))
                                  for r in self.probes.values()),
                 "main_red": (tl.lane_dir(self.cdir, self.account) / tl.MAIN_RED).is_file(),
                 "finished": sorted((st.outcome or "none", st.phase) for st in ts.history(self.lane())),

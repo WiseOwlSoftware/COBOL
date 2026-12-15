@@ -1,0 +1,72 @@
+{
+  "why": "A planted train of three members whose gate fails a check only the merge of a and c fails: it passes at the base and with each member alone, and fails again when observed once more at the train's head. No member is the red one: the red belongs to the COMBINATION (DESIGN-pipeline.md 5.2, the operator's decision), so the train is split by the fold's rule and each member lands through its own validated head: a, b and c each ride a train of their own, each GREEN, and nobody is turned back.",
+  "train": "T-combination",
+  "account": "mythos",
+  "ready": [
+    "a",
+    "b",
+    "c"
+  ],
+  "merge_only": {
+    "Unit::T.pair": [
+      "a",
+      "c"
+    ]
+  },
+  "ticks": 16,
+  "expect": {
+    "phase": "FINISHED",
+    "outcome": "red",
+    "events": [
+      "probe",
+      "located",
+      "notified",
+      "finished"
+    ],
+    "not_events": [
+      "fault",
+      "marked",
+      "flake"
+    ],
+    "probe_targets": [
+      [
+        "base"
+      ],
+      [
+        "member",
+        "a"
+      ],
+      [
+        "member",
+        "b"
+      ],
+      [
+        "member",
+        "c"
+      ],
+      [
+        "head",
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "located": {
+      "named": [],
+      "main_red": false,
+      "flake": [],
+      "split": [
+        "Unit::T.pair"
+      ]
+    },
+    "marked": [],
+    "attribution_gates": 0,
+    "probes": 5,
+    "main_red": false,
+    "rides": {
+      "a": 2,
+      "b": 2,
+      "c": 2
+    }
+  }
+}

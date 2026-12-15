@@ -1,0 +1,76 @@
+{
+  "why": "Train 20261204T045640Z (account mythos; logs/train-lane-20261204T045640Z-gate1.log), one of the 51 subset gates of kb/Work/PB7203/2026-12-15-repeated-work.md: four members, its gate RED on Unit ListingCliTests.ToStandardOutput_TheListingIsUtf8_AndTheDisplayLinesFollowIt and RepoDrift AnalyzerBuildsOnceDriftTests.OneReleaseBuild_BuildsTheAnalyzerOnce_AndASecondNotAtAll. The retired search gated subset b1 = [d3a-2, cca-3] (RED, 42 min) and b2 = [d3a-2] (RED, 37 min), both whole populations, and named worktree-wf_4c63b440-d3a-2 with no control at the base. Re-expressed as probes: the two checks probed at the base (the control) pass there, then with each member merged on the base; with d3a-2 they fail, with the others they pass, so d3a-2 is named from five probes and no whole-population gate, and the other three ride the remainder train, gated once and GREEN.",
+  "train": "20261204T045640Z",
+  "account": "mythos",
+  "ready": [
+    "worktree-wf_4c63b440-d3a-2",
+    "worktree-wf_26b0b935-cca-3",
+    "worktree-wf_26b0b935-cca-2",
+    "worktree-wf_26b0b935-cca-1"
+  ],
+  "merge_only": {
+    "Unit::WiseOwl.Cobol.Tests.Unit.Listing.ListingCliTests.ToStandardOutput_TheListingIsUtf8_AndTheDisplayLinesFollowIt": [
+      "worktree-wf_4c63b440-d3a-2"
+    ],
+    "RepoDrift::WiseOwl.Cobol.Tests.RepoDrift.AnalyzerBuildsOnceDriftTests.OneReleaseBuild_BuildsTheAnalyzerOnce_AndASecondNotAtAll": [
+      "worktree-wf_4c63b440-d3a-2"
+    ]
+  },
+  "n": 4,
+  "ticks": 12,
+  "expect": {
+    "phase": "FINISHED",
+    "outcome": "red",
+    "events": [
+      "probe",
+      "located",
+      "marked",
+      "finished"
+    ],
+    "not_events": [
+      "fault",
+      "flake"
+    ],
+    "probe_targets": [
+      [
+        "base"
+      ],
+      [
+        "member",
+        "worktree-wf_4c63b440-d3a-2"
+      ],
+      [
+        "member",
+        "worktree-wf_26b0b935-cca-3"
+      ],
+      [
+        "member",
+        "worktree-wf_26b0b935-cca-2"
+      ],
+      [
+        "member",
+        "worktree-wf_26b0b935-cca-1"
+      ]
+    ],
+    "located": {
+      "named": [
+        "worktree-wf_4c63b440-d3a-2"
+      ],
+      "main_red": false,
+      "flake": [],
+      "split": []
+    },
+    "marked": [
+      "worktree-wf_4c63b440-d3a-2"
+    ],
+    "attribution_gates": 0,
+    "probes": 5,
+    "main_red": false,
+    "rides": {
+      "worktree-wf_4c63b440-d3a-2": 1,
+      "worktree-wf_26b0b935-cca-3": 2,
+      "worktree-wf_26b0b935-cca-2": 2,
+      "worktree-wf_26b0b935-cca-1": 2
+    }
+  }
+}

@@ -217,7 +217,7 @@ def account_health(cdir: pathlib.Path, account: str, now: float, days: float = W
         st = ts.fold(events) if events else None
         if st is None:
             continue
-        if st.phase == ts.PARKED and st.subject not in st.shelved and any(
+        if st.phase == ts.PARKED and st.train not in st.shelved and any(
                 str(e).startswith("shelve") for e in (st.parked or {}).get("errors") or []):
             h.unshelved.append(st.train)      # named however old: its members stay carried until it is shelved
         if not st.terminal:
@@ -245,7 +245,7 @@ def account_health(cdir: pathlib.Path, account: str, now: float, days: float = W
         if st.held_phase == ts.GREEN and held_key(st) in st.notified:
             # a held release is its own stop, with its evidence: it waits for a defect, never for the lane, and an OBSERVE
             # hold over it changes nothing of that
-            h.held_release += [f"{st.subject}: {ts.unobserved_line(ev)}" for ev in st.unobserved.values()]
+            h.held_release += [f"{st.train}: {ts.unobserved_line(ev)}" for ev in st.unobserved.values()]
         elif not st.terminal and st.phase not in WAITS and (age := st.acting_s(now) / 60) > h.stalled_min:
             h.stalled_min, h.stalled = age, f"{st.train} in {st.phase}"
         if not st.terminal and st.hold is not None:

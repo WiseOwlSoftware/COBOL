@@ -19,13 +19,26 @@
       "finished"
     ],
     "not_events": [
-      "bisect",
       "marked",
       "fault"
     ],
     "marked": [],
     "attribution_gates": 0,
     "probes": 1,
-    "main_red": true
+    "main_red": true,
+    "located": {
+      "named": [],
+      "main": [
+        "RepoDrift::WiseOwl.Cobol.Tests.RepoDrift.Architecture.BackendContractDriftTests.NoTextField_OnTheBackendInput_IsUnclassified"
+      ],
+      "main_red": true,
+      "flake": [],
+      "split": []
+    },
+    "probe_targets": [
+      [
+        "base"
+      ]
+    ]
   }
 }

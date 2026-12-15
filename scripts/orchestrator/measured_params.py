@@ -11,7 +11,7 @@ THE RECORDS (`landing_measure.py` writes them, this module reads them; both file
   group-fixes.jsonl  one object per DISPATCHED GROUP that returned, keyed on `group`: {group, at, notes, files, cap: the
                      group cap in force when it was planned, tokens}
 
-THE TRAIN SIZE N (`train_n`). The owner's model: with p the chance a READY branch reds a train, gates per fix is about
+THE TRAIN SIZE N (`train_n`). The model: with p the chance a READY branch reds a train, gates per fix is about
 (1 + (1-(1-p)^N)) / N (a red costs the remainder's one gate: its attribution runs probes, never a gate), so N is raised
 while trains pass and lowered while they red. It starts at
 `model_rules.json` `train.n_start` (20). The move is made from the trains built AT THE CURRENT N only (the latest
@@ -58,7 +58,7 @@ def gates_per_fix(trains: Sequence[Mapping[str, Any]]) -> float | None:
 
 
 def predicted_gates_per_fix(p: float, n: int) -> float:
-    """The owner's model of gates per fix at red chance `p` per READY branch and train size `n` (kb/Work PB6357): a train reds with
+    """The model of gates per fix at red chance `p` per READY branch and train size `n` (kb/Work PB6357): a train reds with
     1-(1-p)^n and a red costs one more gate, its remainder's (the attribution runs probes, DESIGN-landing-pipeline.md
     section 4)."""
     return (1 + (1 - (1 - p) ** n)) / n if n > 1 else 1.0

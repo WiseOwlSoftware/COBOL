@@ -25,7 +25,6 @@ from standard_streams import ensure_utf8
 
 jobs = selftest_cases.subject(__file__)   # scripts/orchestrator/jobs.py
 import coord  # noqa: E402
-import gate_runs  # noqa: E402
 import land_lane  # noqa: E402
 import landing_driver  # noqa: E402
 import owner  # noqa: E402
@@ -54,7 +53,6 @@ class Planted:
     base: str
     record: Path            # this account's main-red.json
     answer: Path            # the answer file of the probe of the base
-    run: Path               # the run directory of the base's own gate
 
     @property
     def jid(self) -> str:
@@ -80,8 +78,8 @@ def _survey(c: Path) -> None:
 
 def _plant(checks: list[str] = CHECKS) -> Planted:
     """A coordination directory holding this account's MAIN RED record at the base of a scratch repository (its one
-    commit), the journal of the red train the record names (the probe of the base that failed the checks, and the
-    base's own gate, RED, as the control), and a fresh survey."""
+    commit), the journal of the red train the record names (the probe of the base that failed the checks), and a fresh
+    survey."""
     d = scratch_dir("main-red-")
     c = d / "coord"
     (c / "scratch" / "reports").mkdir(parents=True)
@@ -98,18 +96,12 @@ def _plant(checks: list[str] = CHECKS) -> Planted:
               target=train.BASE, members=[], base=base, merge=[], checks=list(checks))
     ts.append(jp, t + 2, "probe", target=train.BASE, members=[], checks=list(checks),
               answers={k: train.FAIL for k in checks}, detail="planted", other={})
-    ts.append(jp, t + 3, "gate-launched", subject=f"{TRAIN}-c", **{"try": 1}, pid=2, launched=t + 3,
-              worktree=str(d / "control"), head=base, base=base, branch=None, members=[],
-              log=str(c / "logs" / f"train-lane-{TRAIN}-c-gate1.log"))
-    ts.append(jp, t + 4, "gate-read", subject=f"{TRAIN}-c", **{"class": "RED"}, detail="run 000123-planted: RED",
-              minutes=20.0, members=[], failed=["Unit RED"], unjudged=[], checks=list(checks), findings=[],
-              run="000123-planted", host=None, again=[])
-    ts.append(jp, t + 5, "finished", outcome="red", bisect_gates=0, red=None)
+    ts.append(jp, t + 5, "finished", outcome="red", red=None)
     record = lane / train_lane.MAIN_RED
     coord.write_json(record, {"base": base, "checks": list(checks), "train": TRAIN, "journal": str(jp),
                               "at": ts.now_iso(t + 5)})
     _survey(c)
-    return Planted(c, repo, base, record, answer, d / "control" / gate_runs.RUN_ROOT / "000123-planted")
+    return Planted(c, repo, base, record, answer)
 
 
 def _tick(p: Planted, started: list, said: list, budget=lambda: "go") -> int:
@@ -313,12 +305,12 @@ def case_020_a_record_with_checks_starts_one_job_on_the_lane_s_branch_from_the_l
                  (p.base, p.branch))
     brief = Path(got[0].brief).read_text(encoding="utf-8") if got else ""
     expect.equal("the brief is the lane's own text: each check as the probe spells it, the probe of the base with its "
-                 "answer and log, the run directory of the base's own gate, the task (a kb/Work note, no other branch), "
+                 "answer and log, the task (a kb/Work note, no other branch), "
                  "and the return through `jobs.py finish`",
                  ([f"- {k}" in brief for k in CHECKS], str(p.answer) in brief, str(p.answer.with_suffix(".log")) in brief,
-                  str(p.run) in brief, "alloc.py pb 1" in brief, "touch no other branch and land nothing" in brief,
+                  "alloc.py pb 1" in brief, "touch no other branch and land nothing" in brief,
                   f"jobs.py finish {p.jid} --outcome DONE|BLOCKED" in brief, "finisher-brief.md" in brief),
-                 ([True, True], True, True, True, True, True, True, True))
+                 ([True, True], True, True, True, True, True, True))
     expect.equal("the tick says it", any(f"job {p.jid} started on {p.branch}" in s for s in said), True)
     _tick(p, started, said)
     expect.equal("a second tick registers and starts none: its job has the red (WAIT)",

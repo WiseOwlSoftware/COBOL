@@ -2820,12 +2820,13 @@ carries the owner in its account field. The solo refusal counts only this accoun
 member whose merge conflicts to the next train, and writes the train's report as `w<wave>t<k>-<lead>-report.md.pending` (a `Train:` header, every member named; no reader
 of reports sees a `.pending` file, so nothing reviews or lands a train the gate has not measured). The build-local
 gate runs ONCE in the train's worktree (the train lane starts it, 17.6); `train.py release <id>` publishes the DONE report only when `enqueue.tested_locally`
-finds a GREEN record covering the train's tip (a RED train, and a bisection's subset, stay unreleased until their own gate is GREEN).
+finds a GREEN record covering the train's tip (a RED train stays unreleased until its own gate is GREEN).
 The existing review lane then reviews that ONE branch, and the landing lane lands it with `enqueue.py land`, whose `devlog.py stamp` folds the members' pending entries into ONE DEVLOG entry. A red train
 is located by PROBES of its failed checks (`train.locate`, DESIGN-landing-pipeline.md section 4): at its base first (a
-check that fails there is MAIN RED and stops the line), with each member alone, then on prefixes of the merge; only a red
-no probe reproduces costs whole-population gates (the base's own, then halves). The named branches drop to the next train,
-and the rest ride as its remainder train, gated once.
+check that fails there is MAIN RED and stops the line), with each member alone, then, when no probe reproduces it, at
+the train's own head: passing there it is a flake the lane files as a kb/Work defect, red there again it is the
+combination's and the train is split into trains of one. Attribution never gates the whole population (DESIGN-pipeline.md
+5.2). The named branches drop to the next train, and the rest ride as its remainder train, gated once.
 **The solo refusal:** `enqueue.py land <branch>` is refused (exit 18, a wait the landing lane retries once none waits; nothing ran, no report line) when the branch is no train and READY
 branches it does not contain wait (`train.solo_refusal`; a branch a live train carries is not waiting: it waits on a gate or a
 landing the loop runs); `--lane`, `--fix-first`, the owner's `--solo "<his words>"` and an INERT change (`train.inert_change`:
@@ -2848,12 +2849,13 @@ members and each other member rides the next train; the train's branch is delete
 commits (DESIGN-landing-pipeline.md section 7.4). A member whose tip differs from the tip a live train merged is never carried by
 it (`lane_import.carried_by_trains`): its newer READY report rides the next train.
 
-**17.2 N is measured (`measured_params.py`, `landing_measure.py`).** The owner's model: gates per fix ~ (1 + (1-(1-p)^N)
-log2 N) / N, which at p = 5 % is 0.22 at N = 12, 0.19 at 20, 0.16 at 30. N starts at `model_rules.json` `train.n_start`
+**17.2 N is measured (`measured_params.py`, `landing_measure.py`).** The model: gates per fix ~ (1 + (1-(1-p)^N)) / N
+(the train's gate, and its remainder's when it is red; attribution runs probes), which at p = 5 % is 0.12 at N = 12,
+0.08 at 20, 0.06 at 30. N starts at `model_rules.json` `train.n_start`
 (20); `train.py build` records each train (`train-runs.jsonl`: the N in force, size, fixes) and `train.py record` its
 outcome and its gates (`train.record_outcome`: the GREEN or RED gate runs its own worktree recorded, REUSED answers and
-NOT RUN left out, so a red fixed on the train branch and gated again counts; plus the bisection's subset
-gates); `measured_params.train_n` shrinks N a quarter when more than half of the last trains at it
+NOT RUN left out, so a red fixed on the train branch and gated again counts; a red's attribution runs probes, never
+a gate); `measured_params.train_n` shrinks N a quarter when more than half of the last trains at it
 reded and grows it a quarter when the last three all passed and the latest was full, within `n_min`/`n_max`, and holds a new
 N until `min_samples` trains have measured it. `landing_measure.py summary` prints gates per fix by train size, N in force and why.
 
@@ -2924,10 +2926,9 @@ observation (a case or host a carried run of the tree could not judge, DESIGN-la
 `flaky_cases`. **RED** the report
 shelved (`train.shelve_train`, an ensure), then THE SEARCH of DESIGN-landing-pipeline.md section 4 (`train.locate`, pure;
 `train_lane.search` runs it): **PROBING** a probe (scripts/probe.py, detached) of the gate's failed checks at the base, then
-with each member alone, then on prefixes of the merge by halves, each answer journaled as `probe` (a check the probed
-tree does not have, ABSENT, is not red there, and ABSENT at the base is not `main`'s); when no probe reproduces the
-red, the base's own whole-population gate (`<id>-c`, cached per base; none when the base has no check of the red) and,
-GREEN there, halves gated as subsets `<id>-b<k>` (a GREEN half released, a RED one shelved). The search ends
+with each member alone, then, when no probe reproduces the red, at the train's own head, each answer journaled as
+`probe` (a check the probed tree does not have, ABSENT, is not red there, and ABSENT at the base is not `main`'s). The
+search ends
 (**LOCATED**) on the members it names,
 whose newest reports `train.mark_red` turns SPLIT (an ensure, from the train's own record, not the survey's reading of
 the branch, DESIGN-landing-pipeline.md section 4; a member that is no READY branch at the tip the train merged, or
@@ -2936,10 +2937,12 @@ check that fails at the base: `main-red.json`, and no train is planned until a p
 `origin/main` finds each one passing or ABSENT there, but the train of the lane's fix of `main` alone: the review lane
 starts a finisher job for `main` from the
 record, the lane writes its branch READY, and its train's gate is the proof, DESIGN-landing-pipeline.md section 4.1), or
-on nobody: a FLAKE (the account told to file the failure as a defect; a later train failing only
-flaked checks no open defect names is not searched, and the planner holds), or a half's member not READY. The named
-members' train finishes carrying its REMAINDER (the members neither named nor released), planned at once as the next train
-and gated once. A red that names no check (a host lost twice, `RED — UNJUDGED TWICE`) starts at the base's gate.
+on nobody: a FLAKE (passing at the head: the lane files a kb/Work defect for each case, `train_lane.file_flake`; a
+later train failing only flaked checks no open defect names is not searched, and the defect is filed again), or the
+COMBINATION (red again at the head: the train is split, each member riding a train of its own on the current
+`origin/main`, `train_lane.split_next`). The named members' train finishes carrying its REMAINDER (the members not
+named), planned at once as the next train and gated once. A red that names no check (a host lost twice, `RED —
+UNJUDGED TWICE`) names the member of a train of one and splits a longer train.
 **UNJUDGED** a gate with no verdict about the train (NOT RUN, its gate dead, or HUNG: a hang is a sample, never a test red)
 is relaunched once in the same worktree, where the pass carry runs only what it could not judge; the second time the train
 is HELD an hour, kept with its worktree and its members, and gated again from try 1. The hung tests and the code on their
@@ -2978,7 +2981,7 @@ template, the report template's Gate section). (3) `train.build` runs it on the 
 `train.audit_offenders` names each member whose changed path (the register's included) a red audit's finding line spells; those
 members are dropped with the audit, the path and the line through `train.mark_red` (their reports turn SPLIT under `## Train audits RED`, one of the turn-backs `reports.TURN_BACKS` names, as a red search's mark is under `## Train gate RED`, section 17.6: no plan retakes them, and the lane's turn-back finisher job answers each, DESIGN-landing-pipeline.md section 7.4), the train is reset to its base and rebuilt without
 them, and the audits run again. A red no member's path explains (main's own, a prerequisite) drops nobody and is the gate's and
-its bisection's, and so is a red of a `gate_audits.TEST_RUNS` audit (SELF-TESTS): a red self-test's lines name the test, the
+its probes', and so is a red of a `gate_audits.TEST_RUNS` audit (SELF-TESTS): a red self-test's lines name the test, the
 inputs changed since its newest PASS and its traceback, none of which says which member broke it. The landing's code-read check is a gate audit too (`CODE READ LANDING`, `gate_audits.BASE_SCOPED`: handed the
 gate's base), and so are the edges and comment-history checks (`EDGES LANDING`, `COMMENT HISTORY ADDED`), so READY and the pre-check see what `enqueue.py land` would refuse. The train's report carries the pre-check's verdict line. `train.release` writes the gated tip as the report's
 HEAD (the build's head stays as `built`) and lists the commits made on the train after its build: a report whose HEAD is the
