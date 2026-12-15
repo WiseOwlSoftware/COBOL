@@ -69,10 +69,9 @@ def _index(root: Path) -> tuple[bytes, int]:
     return index.read_bytes(), index.stat().st_mtime_ns
 
 
-def _answers(expect, label: str, argv: tuple[str, ...], r, want: str | None) -> None:
-    if want is not None:
-        got = r.stdout[:len(want)] if argv[0] == "describe" else r.stdout
-        expect.equal(f"{label}: git {' '.join(argv)} answers as git does", got, want)
+def _got(argv: tuple[str, ...], r, want: str) -> str:
+    """The part of a read's output its answer is compared on: a prefix for `describe`, whose answer carries an id."""
+    return r.stdout[:len(want)] if argv[0] == "describe" else r.stdout
 
 
 def case_00_a_read_beside_a_held_lock_succeeds_and_leaves_it(expect):
@@ -86,7 +85,8 @@ def case_00_a_read_beside_a_held_lock_succeeds_and_leaves_it(expect):
             r = g.run(*argv, cwd=root, env=_env(), check=False, timeout=60)
             ok = r.returncode in ((0, 1) if argv[:2] == ("diff", "--quiet") else (0,))
             expect(f"{label}, lock held: git {' '.join(argv)} succeeds", ok, f"{r.returncode}: {r.stderr.strip()}")
-            _answers(expect, f"{label}, lock held", argv, r, want)
+            if want is not None:
+                expect.equal(f"{label}, lock held: git {' '.join(argv)} answers as git does", _got(argv, r, want), want)
             expect(f"{label}, lock held: git {' '.join(argv)} leaves the other process's lock",
                    lock.is_file() and lock.read_bytes() == HELD and lock.stat().st_mtime_ns == held)
         expect(f"{label}, lock held: the index is unchanged", _index(root) == before)
@@ -102,14 +102,16 @@ def case_01_a_read_of_a_stale_index_leaves_it_and_takes_no_lock(expect):
             r = g.run(*argv, cwd=root, env=_env(), check=False, timeout=60)
             expect(f"{label}, stale stat: git {' '.join(argv)} leaves the index and makes no lock",
                    _index(root) == before and not lock.exists(), f"{r.returncode}: {r.stderr.strip()}")
-            _answers(expect, f"{label}, stale stat", argv, r, want)
+            if want is not None:
+                expect.equal(f"{label}, stale stat: git {' '.join(argv)} answers as git does", _got(argv, r, want), want)
 
 
 def case_02_control_git_itself_rewrites_the_stale_index(expect):
     # git run WITHOUT the door (the allow-listed control of test_door.py): a work-tree diff and describe --dirty rewrite
     # the stale index even with --no-optional-locks, and status does without it; so the arms above measure the door.
     repo, _ = _repo()
-    for argv in (("--no-optional-locks", "diff", "--name-only"), ("--no-optional-locks", "describe", "--tags", "--dirty"),
+    for argv in (("--no-optional-locks", "diff", "--name-only"), ("--no-optional-locks", "describe", "--tags",
+                                                                  "--dirty"),
                  ("status", "--porcelain")):
         _stale(repo.path)
         before = _index(repo.path)
@@ -145,11 +147,18 @@ def case_04_the_runner_s_contract(expect):
                e.returncode not in (0, None) and not e.timed_out and e.cwd == str(repo.path), str(e))
     u = g.run("rev-parse", "--verify", "no-such-ref", cwd=repo.path, env=_env(), check=False)
     expect("check=False returns the exit code", u.returncode != 0, str(u))
+    expect("answer: git's output when it exits 0, None when it answers with a failure",
+           g.answer("rev-parse", "--verify", "-q", "v1", cwd=repo.path, env=_env()) not in (None, "")
+           and g.answer("rev-parse", "--verify", "-q", "no-such-ref", cwd=repo.path, env=_env()) is None)
+    c = g.run("-C", str(repo.path), "rev-parse", "HEAD", env=_env())
+    expect.equal("the door's flag follows the caller's leading -C pair", c.args[:4],
+                 ["git", "-C", str(repo.path), g.NO_OPTIONAL_LOCKS])
     try:
         g.run("-c", "alias.nap=!sleep 30", "nap", cwd=repo.path, env=_env(), timeout=2)
         expect("a command past its bound raises GitError", False, "no error")
     except g.GitError as e:
-        expect("a command past its bound raises GitError(timed_out), its tree killed", e.timed_out and e.returncode is None,
+        expect("a command past its bound raises GitError(timed_out), its tree killed",
+               e.timed_out and e.returncode is None,
                str(e))
     with tempfile.TemporaryFile() as sink:
         g.run("cat-file", "--batch", cwd=repo.path, env=_env(), input=b"HEAD\n", text=False, stdout=sink)

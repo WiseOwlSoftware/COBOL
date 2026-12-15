@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
 import sys
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -17,6 +16,8 @@ from pathlib import Path
 
 #: scripts/spec holds the ONE reader of docs/CONFORMANCE.md (conformance_source), and the registers' own modules.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "spec"))
+sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for the git door
+from pipeline import git  # noqa: E402  (the one door to git)
 
 #: The compiler-side facts the documents state (`tests/doc-facts/compiler-facts.json`, written by the Unit test
 #: DocumentedFactsDriftTests and held equal to the compiler there): the Markdown is checked against THIS FILE, so a
@@ -53,8 +54,8 @@ def facts(root: Path) -> dict:
 
 def tracked(root: Path, *pathspecs: str) -> list[str]:
     """Tracked paths under the pathspecs that exist in the working tree (`git ls-files`)."""
-    out = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--", *pathspecs], capture_output=True, check=True)
-    return sorted(p for p in out.stdout.decode("utf-8").split("\0") if p and (root / p).is_file())
+    out = git.run("ls-files", "-z", "--", *pathspecs, cwd=root, text=False).stdout
+    return sorted(p for p in out.decode("utf-8").split("\0") if p and (root / p).is_file())
 
 
 def need(findings: list[str], ok: bool, message: str) -> None:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SELF-TEST-POPULATION: tree — the door's drift check reads every live tool (live_tools.tracked): a git process started anywhere outside scripts/pipeline/git.py is refused
+# SELF-TEST-POPULATION: tree — the door's drift check reads every live tool (live_tools.tracked) for a git process started outside the door
 """THE ONE DOOR TO GIT, HELD (git.py; DESIGN-pipeline.md 5.7): no live tool starts git except through
 scripts/pipeline/git.py, in any of the live tools' languages, outside ALLOWED (each entry with its reason).
 
@@ -158,7 +158,7 @@ def _lines(rel: str, source: str, comment: re.Pattern, call: re.Pattern, block: 
     return out
 
 
-def findings(rel: str, source: str) -> list[str]:
+def _findings(rel: str, source: str) -> list[str]:
     """Every door finding of one live tool (module docstring), by its language."""
     if rel.endswith(".py"):
         return _python(rel, source)
@@ -179,7 +179,7 @@ def _tree() -> dict[str, list[str]]:
                 source = path.read_text(encoding="utf-8")
             except UnicodeDecodeError:
                 continue
-            if hit := findings(rel, source):
+            if hit := _findings(rel, source):
                 out[rel] = hit
     return out
 
@@ -205,7 +205,7 @@ def case_00_python_arms_on_planted_sources(expect):
         ("a fixed command is no forwarder", "from pipeline import git\ndef head(r):\n"
                                             "    return git.run('rev-parse', 'HEAD', cwd=r)\n", 0),
     ):
-        expect.equal(f"python: {label}", len(findings("scripts/x.py", source)), want)
+        expect.equal(f"python: {label}", len(_findings("scripts/x.py", source)), want)
 
 
 def case_01_shell_and_powershell_arms_on_planted_sources(expect):
@@ -224,7 +224,7 @@ def case_01_shell_and_powershell_arms_on_planted_sources(expect):
         ("ps: the door", "scripts/a.ps1", "& $py scripts/pipeline/git.py -C $d rev-parse HEAD\n", 0),
         ("ps: Start-Process", "scripts/a.ps1", "Start-Process git -ArgumentList 'fetch'\n", 1),
     ):
-        expect.equal(label, len(findings(rel, source)), want)
+        expect.equal(label, len(_findings(rel, source)), want)
 
 
 def case_02_no_live_tool_starts_git_outside_the_door(expect):

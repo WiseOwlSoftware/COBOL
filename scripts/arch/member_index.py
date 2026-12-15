@@ -77,6 +77,7 @@ sys.path.append(str(Path(__file__).resolve().parents[1] / "spec"))
 import work  # noqa: E402  (note_sites: THE reader of a note's structured sites and names)
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 RECORD_DIR = Path("docs/rearchitecture/evidence/arch-census")
 SUFFIX = ".members.json.gz"   # gzip: the index names every symbol (about 4.5 MB as text)
@@ -104,15 +105,10 @@ def simple(name: str) -> str:
 
 
 # ── the record ─────────────────────────────────────────────────────────────────────────────────────────────────
-def git(*args: str, cwd: Path = REPO) -> str:
-    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True,
-                          encoding="utf-8").stdout
-
-
 def tracked_blobs(repo: Path = REPO) -> dict[str, str]:
     """{path: blob id} of every tracked .cs under src/ and tests/ (the staged blob; unstaged edits are drift too)."""
     out = {}
-    for line in git("ls-files", "-s", "--", *SCANNED_ROOTS, cwd=repo).splitlines():
+    for line in git.run("ls-files", "-s", "--", *SCANNED_ROOTS, cwd=repo).stdout.splitlines():
         meta, _, path = line.partition("\t")
         if path.endswith(".cs"):
             out[path] = meta.split()[1]
@@ -122,9 +118,9 @@ def tracked_blobs(repo: Path = REPO) -> dict[str, str]:
 def tree_key(repo: Path = REPO) -> str | None:
     """The hash of what the walk reads (every tracked C#, project and solution file under KEY_INPUTS, by staged blob
     id, and the schema), or None when one has an unstaged or untracked edit (a dirty tree has no recordable index)."""
-    if git("--no-optional-locks", "status", "--porcelain", "--", *KEY_INPUTS, cwd=repo).strip():
+    if git.run("status", "--porcelain", "--", *KEY_INPUTS, cwd=repo).stdout.strip():
         return None
-    lines = [ln for ln in git("ls-files", "-s", "--", *KEY_INPUTS, cwd=repo).splitlines()
+    lines = [ln for ln in git.run("ls-files", "-s", "--", *KEY_INPUTS, cwd=repo).stdout.splitlines()
              if ln.partition(chr(9))[2].endswith(KEY_EXTS)]
     return hashlib.sha256((f"schema {SCHEMA}" + chr(10) + chr(10).join(sorted(lines))).encode("utf-8")).hexdigest()
 
@@ -133,11 +129,11 @@ def record(repo: Path = REPO, out_dir: Path | None = None) -> Path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import census  # noqa: PLC0415 — the census owns the scope rule; one rule in one place
 
-    if git("--no-optional-locks", "status", "--porcelain", "--", *SCANNED_ROOTS, cwd=repo).strip():
+    if git.run("status", "--porcelain", "--", *SCANNED_ROOTS, cwd=repo).stdout.strip():
         raise SystemExit("⛔ member_index --record: src/ or tests/ has uncommitted changes; an index describes one tree")
-    sha = git("rev-parse", "HEAD", cwd=repo).strip()
+    sha = git.run("rev-parse", "HEAD", cwd=repo).stdout.strip()
     key = tree_key(repo)
-    date = git("show", "-s", "--format=%cI", sha, cwd=repo).strip()
+    date = git.run("show", "-s", "--format=%cI", sha, cwd=repo).stdout.strip()
     work = Path(tempfile.mkdtemp(prefix="member-index-"))
     scope = census.walk_scope(repo)
     (work / "scope.json").write_text(json.dumps(scope), encoding="utf-8", newline="\n")
@@ -318,7 +314,7 @@ def folder_files(sites: tuple[str, ...], repo: Path = REPO) -> set[str]:
     if not folders:
         return set()
     code = work.campaign_domain().partitioned
-    return {p for p in git("ls-files", "--", *folders, cwd=repo).splitlines() if code(p)}
+    return {p for p in git.run("ls-files", "--", *folders, cwd=repo).stdout.splitlines() if code(p)}
 
 
 def drift_hits(names: list[str], drifted: dict[str, str]) -> set[str]:
@@ -334,8 +330,9 @@ def drifted_files(index: dict, repo: Path = REPO) -> dict[str, str]:
     """{path: text} of every tracked .cs under src/ and tests/ whose blob differs from the index's, is new since it,
     or has an unstaged edit."""
     now = tracked_blobs(repo)
-    edited = {p for p in git("diff", "--name-only", "--no-renames", "--", *SCANNED_ROOTS, cwd=repo).splitlines()
-              if p.endswith(".cs")}   # --no-renames: a moved file is drifted at both paths
+    # --no-renames: a moved file is drifted at both paths
+    edited = {p for p in git.run("diff", "--name-only", "--no-renames", "--", *SCANNED_ROOTS,
+                                 cwd=repo).stdout.splitlines() if p.endswith(".cs")}
     paths = {p for p, b in now.items() if index["blobs"].get(p) != b} | edited
     return {p: (repo / p).read_text(encoding="utf-8", errors="replace") for p in sorted(paths) if (repo / p).is_file()}
 

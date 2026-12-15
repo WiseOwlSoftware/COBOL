@@ -32,10 +32,10 @@ from __future__ import annotations
 
 import argparse
 import os
-import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from pipeline import git
 from standard_streams import ensure_utf8
 
 REPO = Path(__file__).resolve().parents[1]
@@ -100,14 +100,14 @@ def scan(root: Path, paths: list[str]) -> Sweep:
 
 
 def tracked(root: Path) -> list[str]:
-    out = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True, check=True).stdout
+    out = git.run("ls-files", "-z", cwd=root, text=False).stdout
     return [p for p in out.decode("utf-8").split("\0") if p]
 
 
 def check(root: Path) -> int:
     try:
         paths = tracked(root)
-    except (subprocess.CalledProcessError, OSError) as e:
+    except git.GitError as e:
         print(f"=== CONFLICT MARKERS: RED — `git ls-files` failed ({e}), so nothing was swept ===")
         return 1
     if len(paths) < MIN_TRACKED:

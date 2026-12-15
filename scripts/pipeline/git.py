@@ -5,16 +5,18 @@
     git.run("rev-parse", "HEAD", cwd=repo).stdout             # checked: a failure raises git.GitError
     git.run("merge-base", "--is-ancestor", a, b, cwd=repo, check=False).returncode   # unchecked: the caller reads it
     git.run("cat-file", "--batch", cwd=repo, input=b"...", text=False)               # bytes in and out
+    git.answer("rev-parse", "--verify", "-q", ref, cwd=repo)  # its output, or None when git exits non-zero
     git.popen("cat-file", "--batch", cwd=repo)                # a long-lived batch process the caller feeds and reads
 
     python scripts/pipeline/git.py -C <dir> <git arguments>   # the door for a PowerShell or shell script: git's own
                                                               # streams and exit code, under the same rules
 
-THE RUNNER. Every command runs as `git --no-optional-locks <args>` (the flag after the caller's leading `-C` pairs), its standard input closed unless the caller gives
-one, its output captured, with TIMEOUT_S unless the caller names another bound (no command runs unbounded). Text is
-UTF-8 both ways: an `input` string is encoded to bytes here, never through a text-mode pipe (which on Windows writes
-CRLF, and git then reads the CR as part of an object id or a path), and the output is decoded with errors replaced and
-its line ends read as Python's text mode reads them. `text=False` is bytes in and out.
+THE RUNNER. Every command runs as `git --no-optional-locks <args>` (the flag after the caller's leading `-C` pairs),
+its standard input closed unless the caller gives one, its output captured, with TIMEOUT_S unless the caller names
+another bound (no command runs unbounded; past it, git and every process it started are killed). Text is UTF-8 both
+ways: an `input` string is encoded to bytes here, never through a text-mode pipe (which on Windows writes CRLF, and git
+then reads the CR as part of an object id or a path), and the output is decoded with errors replaced and its line ends
+read as Python's text mode reads them. `text=False` is bytes in and out.
 
 THE TYPED ERROR. A command that git refuses (`check=True`, the default: a non-zero exit), one that outlives its bound,
 and one that cannot start (no git on PATH) each raise GitError, which carries the argv, the directory, git's exit code,
@@ -36,13 +38,13 @@ refreshed:
             the repository's `index.lock` is neither created nor waited on. A diff between two revisions reads no
             work tree; it is run with `diff.autoRefreshIndex=false`, so a work-tree diff this door misreads as one
             still cannot take the lock.
-scripts/selftests/pipeline/git/test_lock_rule.py holds it against a real repository: with another process's `index.lock` in place every read verb
-succeeds and leaves that lock as it was, and with an entry's stat information stale every read leaves the index file
-as it was and answers as git does; a control arm shows that git itself does write the index there, so the arm
-measures something.
+The cases of scripts/selftests/pipeline/git/test_lock_rule.py hold it against a real repository: with another
+process's `index.lock` in place every read verb succeeds and leaves that lock as it was, and with an entry's stat
+information stale every read leaves the index file as it was and answers as git does; a control case shows that git
+itself does write the index there, so the cases measure something.
 
-THE DOOR IS HELD. scripts/pipeline/test_git_door.py refuses any other git process started by a live tool in Python,
-shell or PowerShell, outside its allow-list (each entry with its reason).
+THE DOOR IS HELD. scripts/selftests/pipeline/git/test_door.py refuses any other git process started by a live tool in
+Python, shell or PowerShell, outside its allow-list (each entry with its reason).
 """
 from __future__ import annotations
 
@@ -225,6 +227,15 @@ def run(*args: str | os.PathLike, cwd: str | os.PathLike | None = None, env: Map
                        + (f": {message[:600]}" if message else ""),
                        argv=argv, cwd=where, returncode=done.returncode, stdout=done.stdout, stderr=done.stderr)
     return done
+
+
+def answer(*args: str | os.PathLike, cwd: str | os.PathLike | None = None, env: Mapping[str, str] | None = None,
+           input: str | bytes | None = None, text: bool = True, timeout: float = TIMEOUT_S) -> str | bytes | None:
+    """git's output when it exits 0, None when it answers with a failure (`run`, unchecked): the form of a question
+    whose "no" is git's non-zero exit (a ref that does not resolve, a key that is not set). A timeout and a failure to
+    start still raise GitError: neither is an answer."""
+    r = run(*args, cwd=cwd, env=env, input=input, text=text, check=False, timeout=timeout)
+    return r.stdout if r.returncode == 0 else None
 
 
 def popen(*args: str | os.PathLike, cwd: str | os.PathLike | None = None,

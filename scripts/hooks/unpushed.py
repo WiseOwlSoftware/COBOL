@@ -6,10 +6,10 @@ lost to a machine failure. Read-only; silent when the branch is up to date or ha
 """
 import json
 import pathlib
-import subprocess
 import sys
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 ensure_utf8()
 
@@ -21,10 +21,7 @@ def bail() -> None:
 
 
 try:
-    r = subprocess.run(
-        ["git", "log", "--oneline", "@{u}..HEAD"],
-        capture_output=True, text=True, cwd=str(REPO), timeout=30,
-    )
+    r = git.run("log", "--oneline", "@{u}..HEAD", cwd=REPO, timeout=30, check=False)
 except Exception:  # noqa: BLE001
     bail()
 

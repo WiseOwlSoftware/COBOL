@@ -20,12 +20,12 @@ from __future__ import annotations
 
 import os
 import pathlib
-import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import worktree_lease  # noqa: E402  (THE worktree lease)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 
 def refusal(worktree: pathlib.Path, present: str | None) -> str | None:
@@ -42,8 +42,9 @@ def refusal(worktree: pathlib.Path, present: str | None) -> str | None:
 
 def main(argv: list[str]) -> int:
     try:
-        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, timeout=30)
-        why = refusal(pathlib.Path(top.stdout.strip()), os.environ.get(worktree_lease.PRESENT_ENV)) if top.returncode == 0 else None
+        top = git.answer("rev-parse", "--show-toplevel", timeout=30)
+        why = refusal(pathlib.Path(top.strip()),
+                      os.environ.get(worktree_lease.PRESENT_ENV)) if top is not None else None
     except Exception as e:  # noqa: BLE001 — a hook must never wedge every commit
         print(f"lease commit guard: not checked ({type(e).__name__}: {e})", file=sys.stderr)
         return 0

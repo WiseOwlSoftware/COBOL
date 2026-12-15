@@ -12,10 +12,10 @@ nothing: the write is re-issued.
 import json
 import os
 import pathlib
-import subprocess
 import sys
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 ensure_utf8()
 
@@ -39,9 +39,8 @@ while not d.exists() and d != d.parent:
 #: self-test sets the variable so that git's answer decides each case, and plants a tiny value to see the refusal.
 GIT_WAIT_S = float(os.environ.get("COBOL_READONLY_GIT_WAIT_S") or 15)
 try:
-    top = subprocess.run(["git", "-C", str(d), "rev-parse", "--show-toplevel"], capture_output=True, text=True,
-                         timeout=GIT_WAIT_S)
-except subprocess.TimeoutExpired:
+    top = git.run("-C", str(d), "rev-parse", "--show-toplevel", timeout=GIT_WAIT_S, check=False)
+except git.GitError:
     sys.stderr.write(f"BLOCKED by scripts/hooks/readonly_repo.py: git gave no answer within {GIT_WAIT_S:g} s (a loaded "
                      f"host), so it is not known whether {target} is inside a git working tree; this role is READ-ONLY, "
                      "so the write is refused: re-issue it (kb/Work PB3536).\n")
