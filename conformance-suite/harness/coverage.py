@@ -143,6 +143,11 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
     "13.16.16.1": ["validateDefaultClause"],
     "13.16.39.1": ["reportPresentWhenClause", "validatePresentWhenClause"],
     "14.6.8.1": ["retryPhrase"],
+    "8.8.4.1.1.1": ["primaryCondition"], "8.8.4.1.3.1": ["primaryCondition"], "8.8.4.1.4.1": ["primaryCondition"],
+    "8.8.4.1.5.1": ["primaryCondition"], "8.8.4.1.6.1": ["primaryCondition"], "8.8.4.1.7.1": ["primaryCondition"],
+    "8.8.4.1.2.1": ["unaryLogicalExpression"], "8.7.5.1": ["comparisonOperator"], "8.8.4.2.1.1": ["unaryLogicalExpression"],
+    "8.8.4.2.2.1": ["logicalOrExpression"], "8.3.1.2.1.1": ["nonNumericLiteral"], "8.3.1.2.3.1": ["nonNumericLiteral"],
+    "8.3.1.2.4.1": ["nonNumericLiteral"], "8.3.1.2.5.1": ["figurativeConstant"], "8.8.4.2.4.1": ["logicalOrExpression"],
 }
 #: The 2002 rows (by section) whose frame is not written yet: the compilation group and the directives the preprocessor reads, the
 #: structure and entry rows that name no one grammar rule, the identifier, literal and condition forms whose operands the matcher's
@@ -151,13 +156,10 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
 #: the owed points. A row listed here that `frames_of` resolves otherwise is refused (the entry is to be deleted), and the 1985
 #: catalog lists none: a 1985 row no frame carries is an error.
 UNFRAMED = frozenset({
-    "10.5.1", "10.6.1", "11.5.1", "11.6.1", "13.16.18.1",
-    "7.2.1", "7.2.10.1", "7.2.11.1", "7.2.12.1",
-    "7.2.13.1", "7.2.14.1", "7.2.15.1", "7.2.16.1", "7.2.17.1", "7.2.18.1", "7.2.19.1", "7.2.7.3.1", "7.2.8.1", "7.2.9.1",
-    "8.3.1.2.1.1", "8.3.1.2.3.1", "8.3.1.2.4.1", "8.3.1.2.5.1", "8.4.1.1.1", "8.4.1.2.1", "8.4.2.1.1", "8.4.2.10.1",
-    "8.4.2.11.1", "8.4.2.12.1", "8.4.2.13.1", "8.4.2.14.1", "8.4.2.2.1", "8.4.2.3.1", "8.4.2.4.1", "8.4.2.5.1", "8.4.2.6.1",
-    "8.4.2.9.1", "8.4.3.1", "8.7.5.1", "8.8.4.1.1.1", "8.8.4.1.2.1", "8.8.4.1.3.1", "8.8.4.1.4.1", "8.8.4.1.5.1",
-    "8.8.4.1.6.1", "8.8.4.1.7.1", "8.8.4.2.1.1", "8.8.4.2.2.1", "8.8.4.2.4.1"
+    "10.5.1", "10.6.1", "11.5.1", "11.6.1", "13.16.18.1", "7.2.1", "7.2.10.1", "7.2.11.1", "7.2.12.1", "7.2.13.1",
+    "7.2.14.1", "7.2.15.1", "7.2.16.1", "7.2.17.1", "7.2.18.1", "7.2.19.1", "7.2.7.3.1", "7.2.8.1", "7.2.9.1", "8.4.1.1.1",
+    "8.4.1.2.1", "8.4.2.1.1", "8.4.2.10.1", "8.4.2.11.1", "8.4.2.12.1", "8.4.2.13.1", "8.4.2.14.1", "8.4.2.2.1", "8.4.2.3.1",
+    "8.4.2.4.1", "8.4.2.5.1", "8.4.2.6.1", "8.4.2.9.1", "8.4.3.1"
 })
 #: Rows whose clause the grammar holds as clauses of its own beside one another (`ACCESS MODE IS RANDOM` and `RELATIVE KEY IS
 #: data-name-1` are two file-control clauses, whatever order a program writes them in): the format is matched against the SELECT
@@ -240,8 +242,13 @@ DIVISION_OPERANDS = OPERAND_RULES + ("fileDescriptionClauses", "sortMergeDescrip
 #: `condition-name-1`, which the format prints, so the condition is not one placeholder (the SEARCH statement's format 2).
 SEARCH_ALL_OPERANDS = tuple(r for r in OPERAND_RULES if r != "condition")
 #: The frames read with an operand set of their own, by frame: every other frame is read with `OPERAND_RULES`.
+#: What the logical tiers hold token by token: each simple condition (a `primaryCondition`, parenthesized or not) stands as one
+#: token, so a connective's operands are the conditions the combined-condition formats print, and an abbreviated relation's
+#: operator and object stay words (§2002:8.8.4.2.4 prints them).
+CONDITION_OPERANDS = SEARCH_ALL_OPERANDS + ("primaryCondition",)
 OWN_OPERANDS: dict[str, tuple[str, ...]] = {"environmentDivision": DIVISION_OPERANDS, "dataDivision": DIVISION_OPERANDS,
-                                           "searchAllStatement": SEARCH_ALL_OPERANDS}
+                                           "searchAllStatement": SEARCH_ALL_OPERANDS,
+                                           "logicalOrExpression": CONDITION_OPERANDS, "unaryLogicalExpression": CONDITION_OPERANDS}
 DIVISIONS = {"identification-division": "identificationDivision", "environment-division": "environmentDivision",
              "data-division": "dataDivision", "procedure-division": "procedureDivision",
              "end-program-header": "endProgramHeader", "source-program": "nestedProgram",
@@ -300,7 +307,7 @@ def operand_ok(stem: str, tok: Token) -> bool:
     if stem in ("integer", "level-number", "segment-number"):
         return kind == "int" or (kind == "ph" and text in ("integerLiteral", "integerOperand", "signedIntegerLiteral"))
     if stem == "condition":
-        return kind == "id" or (kind == "ph" and text == "condition")
+        return kind == "id" or (kind == "ph" and text in ("condition", "primaryCondition"))
     if stem in ("arithmetic-expression", "expression", "reference-modifier", "leftmost-character-position", "length"):
         return kind in ("id", "int", "num") or (kind == "ph" and text in EXPRESSIONS)
     return True                                    # an unlisted stem: any one token (`--report` names them)
@@ -526,13 +533,22 @@ def token_of(text: str, typ: str, keywords: "set[str] | frozenset[str]" = frozen
     return (text, "kw")
 
 
+#: A literal's lexer token as its prefix, its delimiter and its characters.
+LITERAL_TOKEN = re.compile(r"^(X|BX|B|NX|N|)(['\"])(.*)\2$", re.DOTALL)
+
+
 def literal_characters(raw: list) -> list[Token] | None:
-    """A nonnumeric literal's one lexer token as the format prints it, `" character... "` (§1985:IV.4.2.2.2.1): the quotation
-    mark, each character the literal holds (a doubled quotation mark is one), the quotation mark. None for a literal delimited by
-    apostrophes, a hexadecimal one or a concatenation, which that format does not print."""
-    if len(raw) != 1 or raw[0][1] != "STRINGLIT" or not (len(raw[0][0]) >= 2 and raw[0][0][0] == raw[0][0][-1] == '"'):
+    """A literal's one lexer token as its format prints it: the opening word with its prefix and delimiter (`"`, `'`, `X"`, `B"`,
+    `BX"`, `N"`, `NX"`), each character the literal holds (a doubled delimiter is one), the closing delimiter: `" character... "`
+    (§1985:IV.4.2.2.2.1, §2002:8.3.1.2.1.1 format 1), `B" boolean-character... "` (§2002:8.3.1.2.3.1), `N" character... "`
+    (§2002:8.3.1.2.4.1); a hexadecimal `X` literal is its prefix, one `hex-character-sequence` and the closing word `…"` (§2002:8.3.1.2.1.1
+    format 2). None for a token that is no literal and for a concatenation, which no format prints."""
+    if len(raw) != 1 or raw[0][1] not in ("STRINGLIT", "HEXLIT", "BOOLLIT", "NATLIT") or not (m := LITERAL_TOKEN.match(raw[0][0])):
         return None
-    return [('"', "kw"), *(("", "id") for _ in raw[0][0][1:-1].replace('""', '"')), ('"', "kw")]
+    prefix, quote, body = m.groups()
+    if prefix == "X":
+        return [(prefix + quote, "kw"), ("", "id"), ("…" + quote, "kw")]
+    return [(prefix + quote, "kw"), *(("", "id") for _ in body.replace(quote * 2, quote)), (quote, "kw")]
 
 
 def tokens_of(raw: list, keywords: "set[str] | frozenset[str]", rule: str = "") -> list[Token]:

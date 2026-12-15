@@ -47,6 +47,7 @@ CANDIDATES: tuple[Token, ...] = (("", "id"), ("", "int"), ("", "str"), ("", "num
 #: Operands that are a run of tokens in a program (a reference modifier is `( p : l )`, §1985:IV.4.3.8.4.2).
 OPERAND_RUNS: dict[str, tuple[Token, ...]] = {
     "reference-modifier": (("(", "kw"), ("", "int"), (":", "kw"), ("", "int"), (")", "kw")),
+    "simple-relational-operator": ((">", "kw"),), "extended-relational-operator": ((">=", "kw"),),
 }
 
 
@@ -83,6 +84,20 @@ def operand_token(stem: str) -> Token:
     raise points.CatalogError(f"no token the matcher takes as the operand {stem!r}")
 
 
+#: The delimiters of a literal: an optional word that ends in one (`B"`, `X'`) is the opening of the literal, whose witness keeps it.
+QUOTES = "\"'"
+
+
+def legalize(text: list[Token]) -> list[Token]:
+    """A witness text as source needs it: the literal after `ALL` and an operand of `&` is nonnumeric (§2002:8.3.1.2.5 a figurative
+    constant `ALL literal`, §2002:8.8.3 a concatenation's operands), where the matcher takes any literal."""
+    out = list(text)
+    for at, tok in enumerate(out):
+        if tok == ("", "int") and ((at and out[at - 1] in (("ALL", "kw"), ("&", "kw"))) or (at + 1 < len(out) and out[at + 1] == ("&", "kw"))):
+            out[at] = ("", "str")
+    return out
+
+
 class Witness:
     """The shortest texts of one format's tree: `minimal` (possibly empty), `nonempty` (at least one token) and, for a point,
     the text carrying its event (`carrying`)."""
@@ -101,6 +116,8 @@ class Witness:
 
     def _shortest(self, n: formats.Node) -> list[Token]:
         k = n.kind
+        if k == formats.OPTIONAL and n.text[-1] in QUOTES:
+            return [(n.text, "kw")]                  # the prefix of a literal is its opening delimiter: no literal is written without it
         if k in (formats.OPTIONAL, formats.OPT):
             return []
         if k == formats.WORD:
@@ -260,6 +277,8 @@ PLACEHOLDERS = {"dataReference": "Q1", "literal": "1", "arithmeticExpression": "
 PROCEDURE_SHELL = "IDENTIFICATION DIVISION.\nPROGRAM-ID. WITNESS.\nPROCEDURE DIVISION.\nP1.\n{W}\n.\n"
 DATA_SHELL = "IDENTIFICATION DIVISION.\nPROGRAM-ID. WITNESS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n{W}\n.\n"
 EXPRESSION_SHELL = PROCEDURE_SHELL.replace("{W}", "MOVE {W} TO Q1")
+DISPLAY_SHELL = PROCEDURE_SHELL.replace("{W}", "DISPLAY {W}")
+CONDITION_SHELL = PROCEDURE_SHELL.replace("{W}", "IF {W} CONTINUE END-IF")
 #: The program around a witness, by the grammar rule that carries its row (`coverage.frames_of`); a rule named `...Statement`
 #: sits in a paragraph of the Procedure Division. A frame with no shell is named by `prove`: the shell is the next thing to write.
 _ENV = "IDENTIFICATION DIVISION.\nPROGRAM-ID. WITNESS.\nENVIRONMENT DIVISION.\n"
@@ -347,7 +366,11 @@ HEADS: dict[str, str] = {
     "sourceComputerParagraph": "SOURCE-COMPUTER. ", "repositoryParagraph": "REPOSITORY. ",
     "procedureDivision": "PROCEDURE DIVISION ", "arithmeticClause": "OPTIONS.\n", "entryConventionClause": "OPTIONS.\n",
 }
-SHELLS: dict[str, str] = {"dataDescriptionEntry": DATA_SHELL, "dataReference": EXPRESSION_SHELL, "functionCall": EXPRESSION_SHELL,
+SHELLS: dict[str, str] = {"dataDescriptionEntry": DATA_SHELL, "primaryCondition": CONDITION_SHELL,
+                          "nonNumericLiteral": DISPLAY_SHELL,
+                          "figurativeConstant": _CONFIG + "SPECIAL-NAMES.\nSYMBOLIC CHARACTERS Q1 IS 1.\nPROCEDURE DIVISION.\nP1.\nDISPLAY {W}\n.\n",
+                          "unaryLogicalExpression": CONDITION_SHELL, "logicalOrExpression": CONDITION_SHELL,
+                          "comparisonOperator": PROCEDURE_SHELL.replace("{W}", "IF Q1 {W} Q2 CONTINUE END-IF"), "dataReference": EXPRESSION_SHELL, "functionCall": EXPRESSION_SHELL,
                           "constantEntry": DATA_SHELL, **{f: CLAUSE_SHELLS[k] for f, k in CLAUSE_FRAMES.items()},
                           **STRUCTURE_SHELLS}
 
@@ -405,12 +428,22 @@ def render(tokens: list[Token], structure: bool = False) -> str:
     return " ".join(out)
 
 
+def render_literal(tokens: list[Token]) -> str:
+    """The source of a literal's witness: the opening word, its characters run together (a digit each, two for a hexadecimal
+    byte), the closing delimiter (`coverage.literal_characters` spells the token this way)."""
+    out = []
+    for text, kind in tokens:
+        out.append(text.replace("…", "") if kind == "kw" else "41" if out and out[-1] in ('X"', "X'") else "1")
+    return "".join(out)
+
+
 def program(frames: list[str], tokens: list[Token], lead: str = "", tail: str = "") -> str:
     """The witness `tokens`, between `lead` and `tail`, set in the shell of the first of `frames` that has one."""
     for frame in frames:
         shell = SHELLS.get(frame) or (PROCEDURE_SHELL if frame.endswith("Statement") else None)
         if shell is not None:
-            text = " ".join(part for part in (lead, render(tokens, frame in STRUCTURE_SHELLS), tail) if part).rstrip(".").rstrip()
+            body = render_literal(tokens) if frame in coverage.LITERAL_FRAMES else render(tokens, frame in STRUCTURE_SHELLS)
+            text = " ".join(part for part in (lead, body, tail) if part).rstrip(".").rstrip()
             head = HEADS.get(frame, "")
             if head and text.split(" ", 1)[0] == head.split()[0].rstrip("."):
                 head = ""
@@ -446,7 +479,7 @@ def witnesses(cat: "coverage.Catalog", data: dict, owed: set[str]) -> tuple[list
                     problems.append(f"{p['id']}: the row has no frame yet (coverage.UNFRAMED)")
                     continue
                 try:
-                    made.append((p["id"], text, program(sorted(frames_of_row[row]), text, lead, tail)))
+                    made.append((p["id"], text, program(sorted(frames_of_row[row]), legalize(text), lead, tail)))
                 except NoShell as e:
                     problems.append(f"{p['id']}: {e}")
     return made, problems
