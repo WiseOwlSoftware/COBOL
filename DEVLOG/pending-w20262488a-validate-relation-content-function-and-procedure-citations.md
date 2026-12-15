@@ -35,3 +35,5 @@ Targeted tests:
 - RepoDrift `TwoArmCiteRatchetDriftTests|CiteRuleArgumentDriftTests`: Passed 44/44.
 - Conformance `WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic`: Passed 13045/13045.
 - `DisplayName~pb6488-s4`: Passed 9/9.
+- Three Conformance classes pinned the 2023 clause at 2002 and 2014 (`ArithmeticOperandClassTests`, `FileControlKeyRuleSpecTests`,
+  `SequentialFileIoSpecTests`); they now expect each edition's own clause: Passed 165/165.
