@@ -51,7 +51,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import coord  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
-from detached import run_bounded  # noqa: E402  (THE one bounded wait on a child)
+from detached import UNATTENDED, run_bounded  # noqa: E402  (THE one bounded wait on a child, and its unattended environment)
 from standard_streams import ensure_utf8  # noqa: E402
 from pipeline import git  # noqa: E402  (the one door to git)
 
@@ -102,8 +102,8 @@ class Adoption:
 
 def said(ask: Callable[[], subprocess.CompletedProcess]) -> tuple[int, str]:
     """(git's exit code, its output, its errors after it on a failure), of the git command `ask` runs through the door,
-    bounded by TIMEOUT_S (past it the door kills git's whole tree, so a fetch whose transport stalls never holds the
-    adoption, nor the adopter's lock); a git that cannot start or outlives the bound is (128, why)."""
+    UNATTENDED and bounded by TIMEOUT_S (past it the door kills git's whole tree, so a fetch whose transport stalls
+    never holds the adoption, nor the adopter's lock); a git that cannot start or outlives the bound is (128, why)."""
     try:
         p = ask()
     except git.GitError as e:
@@ -147,7 +147,7 @@ def ci_state(repo: pathlib.Path, sha: str, gh: Gh) -> tuple[str, str]:
 def tracked_changes(repo: pathlib.Path) -> list[str]:
     """The tracked files modified in the checkout, but the per-machine settings file."""
     rc, out = said(lambda: git.run("status", "--porcelain", "--untracked-files=no", cwd=repo, check=False,
-                                   timeout=TIMEOUT_S))
+                                   timeout=TIMEOUT_S, env={**os.environ, **UNATTENDED}))
     if rc != 0:
         return [out]
     return [l for l in out.splitlines() if l.strip() and SETTINGS not in l]
@@ -162,7 +162,8 @@ def adopt(repo: pathlib.Path, cdir: pathlib.Path, gh: Gh | None = None, *, dry_r
     pathlib.Path(cdir).mkdir(parents=True, exist_ok=True)
     lock = ExclusiveLock.try_take(pathlib.Path(cdir) / ADOPT_LOCK, f"adopt_main.py adopt (pid {os.getpid()})")
     if lock is None:
-        rc, head = said(lambda: git.run("rev-parse", "HEAD", cwd=repo, check=False, timeout=TIMEOUT_S))
+        rc, head = said(lambda: git.run("rev-parse", "HEAD", cwd=repo, check=False, timeout=TIMEOUT_S,
+                                        env={**os.environ, **UNATTENDED}))
         head = head if rc == 0 else ""
         r = Adoption(KEPT, head, head, "", f"another adoption runs ({ExclusiveLock.holder(pathlib.Path(cdir) / ADOPT_LOCK)})")
     else:
@@ -182,12 +183,13 @@ def supervisor_files_changed(repo: pathlib.Path, loaded: str, now: str,
     if not now or loaded == now or not files:
         return ()
     rc, out = said(lambda: git.run("diff", "--name-only", loaded, now, "--", *files, cwd=repo, check=False,
-                                   timeout=TIMEOUT_S))
+                                   timeout=TIMEOUT_S, env={**os.environ, **UNATTENDED}))
     return tuple(f for f in out.splitlines() if f) if rc == 0 else ()
 
 
 def _decide(repo: pathlib.Path, cdir: pathlib.Path, gh: Gh, dry_run: bool) -> Adoption:
-    rc, head = said(lambda: git.run("rev-parse", "HEAD", cwd=repo, check=False, timeout=TIMEOUT_S))
+    rc, head = said(lambda: git.run("rev-parse", "HEAD", cwd=repo, check=False, timeout=TIMEOUT_S,
+                                    env={**os.environ, **UNATTENDED}))
     if rc != 0:
         return Adoption(KEPT, "", "", "", f"{repo} is not a git checkout ({head.splitlines()[0] if head else 'no answer'})")
 
@@ -195,24 +197,24 @@ def _decide(repo: pathlib.Path, cdir: pathlib.Path, gh: Gh, dry_run: bool) -> Ad
         return Adoption(KEPT, head, head, target, reason)
 
     rc, out = said(lambda: git.run("fetch", "--quiet", "--no-tags", "--refmap=", "--no-write-fetch-head", "origin",
-                                   f"+refs/heads/{BRANCH}:{FETCH_REF}", cwd=repo, check=False, timeout=TIMEOUT_S))
+                                   f"+refs/heads/{BRANCH}:{FETCH_REF}", cwd=repo, check=False, timeout=TIMEOUT_S, env={**os.environ, **UNATTENDED}))
     if rc != 0:
         return kept(f"origin/{BRANCH} could not be fetched ({out.splitlines()[0] if out else 'no answer'}); the last adopted commit stays")
     rc, target = said(lambda: git.run("rev-parse", "--verify", "--quiet", f"{FETCH_REF}^{{commit}}", cwd=repo,
-                                      check=False, timeout=TIMEOUT_S))
+                                      check=False, timeout=TIMEOUT_S, env={**os.environ, **UNATTENDED}))
     if rc != 0:
         return kept(f"origin/{BRANCH}, fetched to {FETCH_REF}, names no commit ({target.splitlines()[0] if target else 'no answer'})")
     if target == head:
         record(cdir, head, head)
         return Adoption(CURRENT, head, head, target, "the checkout is origin/main")
     if said(lambda: git.run("merge-base", "--is-ancestor", target, head, cwd=repo, check=False,
-                            timeout=TIMEOUT_S))[0] == 0:
+                            timeout=TIMEOUT_S, env={**os.environ, **UNATTENDED}))[0] == 0:
         return kept("the checkout is ahead of origin/main (unpushed commits); nothing to adopt", target)
     if said(lambda: git.run("merge-base", "--is-ancestor", head, target, cwd=repo, check=False,
-                            timeout=TIMEOUT_S))[0] != 0:
+                            timeout=TIMEOUT_S, env={**os.environ, **UNATTENDED}))[0] != 0:
         return kept("the checkout has diverged from origin/main (not a fast-forward); it needs an operator", target)
     rc, branch = said(lambda: git.run("symbolic-ref", "--short", "-q", "HEAD", cwd=repo, check=False,
-                                      timeout=TIMEOUT_S))
+                                      timeout=TIMEOUT_S, env={**os.environ, **UNATTENDED}))
     if rc != 0 or branch != BRANCH:
         return kept(f"the checkout is on {branch or 'a detached HEAD'}, not {BRANCH}", target)
     if dirty := tracked_changes(repo):
@@ -222,7 +224,8 @@ def _decide(repo: pathlib.Path, cdir: pathlib.Path, gh: Gh, dry_run: bool) -> Ad
         return kept(f"origin/main is not stable yet: {why}", target)
     if dry_run:
         return Adoption(KEPT, head, head, target, f"DRY RUN: would fast-forward to {target[:9]} ({why})")
-    rc, out = said(lambda: git.run("merge", "--ff-only", "--quiet", target, cwd=repo, check=False, timeout=TIMEOUT_S))
+    rc, out = said(lambda: git.run("merge", "--ff-only", "--quiet", target, cwd=repo, check=False, timeout=TIMEOUT_S,
+                                   env={**os.environ, **UNATTENDED}))
     if rc != 0:
         return kept(f"git merge --ff-only {target[:9]} refused ({out.splitlines()[0] if out else 'no answer'})", target)
     record(cdir, target, head)
@@ -245,9 +248,10 @@ def require_current(repo: pathlib.Path, cdir: pathlib.Path) -> str:
     want = adopted_sha(cdir)
     if not want:
         return ""
-    rc, head = said(lambda: git.run("rev-parse", "HEAD", cwd=repo, check=False, timeout=TIMEOUT_S))
+    rc, head = said(lambda: git.run("rev-parse", "HEAD", cwd=repo, check=False, timeout=TIMEOUT_S,
+                                    env={**os.environ, **UNATTENDED}))
     if rc == 0 and said(lambda: git.run("merge-base", "--is-ancestor", want, head, cwd=repo, check=False,
-                                        timeout=TIMEOUT_S))[0] == 0:
+                                        timeout=TIMEOUT_S, env={**os.environ, **UNATTENDED}))[0] == 0:
         return ""
     return (f"this checkout ({head[:9] if rc == 0 else 'no HEAD'}) is behind the commit the loop adopted ({want[:9]}, "
             f"{cdir / MARKER}): it would plan from a register and run planner code older than the loop's. Bring it up to "

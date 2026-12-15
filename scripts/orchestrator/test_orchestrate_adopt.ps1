@@ -17,13 +17,13 @@ $Here = $PSScriptRoot
 # adopt_main.py itself failed, and any tool's stderr the supervisor said.
 $script:Evidence = 'adopt main:|main not adopted|wrote to stderr'
 
-function G { & git -c user.email=t@t -c user.name=t @args 2>&1 | Out-Null; if ($LASTEXITCODE) { throw "git $args failed" } }
+function G { & $PY $GitDoor -c user.email=t@t -c user.name=t @args 2>&1 | Out-Null; if ($LASTEXITCODE) { throw "git $args failed" } }
 function Land([string]$clone, [string]$file, [string]$text) {
     New-Item -ItemType Directory -Force -Path (Split-Path (Join-Path $clone $file)) | Out-Null
     Set-Content -Path (Join-Path $clone $file) -Value $text -Encoding utf8
     G -C $clone add -A; G -C $clone commit -q -m "land $file"; G -C $clone push -q origin main
 }
-function Head([string]$clone) { (& git -C $clone rev-parse HEAD).Trim() }
+function Head([string]$clone) { (& $PY $GitDoor -C $clone rev-parse HEAD).Trim() }
 
 $Origin = Join-Path $Root 'adopt-origin.git'
 $Checkout = Join-Path $Root 'adopt-checkout'
@@ -112,13 +112,13 @@ Check 'stderr: the checkout is origin/main' (Head $Checkout) (Head $Lander)
 Land $Lander 'kb/Work/PB5.md' (Note 'PB5' 'landed while the driver ticks')
 $env:FAKE_GH_JSON = $Green
 $env:FAKE_PYTHON_CHECKPOINT_SECONDS = '0'
-$shared = (& git -C $Checkout rev-parse --verify -q refs/remotes/origin/main) -join ''
+$shared = (& $PY $GitDoor -C $Checkout rev-parse --verify -q refs/remotes/origin/main) -join ''
 $r = Run-Orch 'adoptrefs' 'good' ($unitArgs + @('-Python', $FakePython))
 Remove-Item Env:FAKE_PYTHON_CHECKPOINT_SECONDS -ErrorAction SilentlyContinue
 Check 'refs: the landing was adopted' ($r.out -match 'adopt main: adopted') $true
-Check 'refs: the shared remote-tracking ref is untouched by the adoption and the ledger check' ((& git -C $Checkout rev-parse --verify -q refs/remotes/origin/main) -join '') $shared
+Check 'refs: the shared remote-tracking ref is untouched by the adoption and the ledger check' ((& $PY $GitDoor -C $Checkout rev-parse --verify -q refs/remotes/origin/main) -join '') $shared
 Check 'refs: the adoption and the ledger check each fetched into their own ref' (
-    [bool](& git -C $Checkout rev-parse --verify -q refs/adopt-main/main) -and [bool](& git -C $Checkout rev-parse --verify -q refs/ledger-state/origin/main)) $true
+    [bool](& $PY $GitDoor -C $Checkout rev-parse --verify -q refs/adopt-main/main) -and [bool](& $PY $GitDoor -C $Checkout rev-parse --verify -q refs/ledger-state/origin/main)) $true
 
 # 7. AN ARGUMENT THE ADOPTED SUPERVISOR DECLARES NO PARAMETER FOR IS SAID AND NOT CARRIED. A landing that deletes one of
 #    the supervisor's parameters meets a running supervisor started with it: the successor is an advanced script, which

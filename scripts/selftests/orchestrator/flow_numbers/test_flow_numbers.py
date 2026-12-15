@@ -72,10 +72,10 @@ def _world(landing_gate: object = 600) -> dict:
 
 def _run(log: str = LOG, plan: dict | None = None, plan_rc: int = 0, plan_out: str = ""):
     def run(argv):
-        if argv[0] == "git" and argv[1] == "log":
+        if argv[0] == "log":
             return 0, log
-        if argv[0] == "git":   # git show <sha>:kb/Work/<id>.md
-            sha, _, path = argv[2].partition(":")
+        if argv[0] == "show":   # git show <sha>:kb/Work/<id>.md
+            sha, _, path = argv[1].partition(":")
             nid = Path(path).stem
             if (nid, sha) not in NOTES:
                 return 128, "fatal: path does not exist"
@@ -148,7 +148,8 @@ def case_050_the_full_reading_runs_the_planner_and_keeps_it_for_the_brief_line(e
     brief0 = fn.measure(7, NOW, w["cdir"], w["tele"], run=_run(), brief=True)
     expect("before a full reading the waiting share is UNMEASURED and says to run the command",
            "run `python scripts/orchestrator/flow_numbers.py`" in brief0["waiting"][fn.UNMEASURED])
-    full = fn.measure(7, NOW, w["cdir"], w["tele"], run=_run(plan=_plan_record()))
+    planned = _run(plan=_plan_record())
+    full = fn.measure(7, NOW, w["cdir"], w["tele"], run=planned, plan=planned)
     expect.equal("the full reading is 6 of 8 waiting", (full["waiting"]["waiting"], full["waiting"]["actionable"]), (6, 8))
     brief = fn.measure(7, NOW + dt.timedelta(hours=2), w["cdir"], w["tele"], run=_run(), brief=True)
     expect.equal("the brief reading is the kept one, two hours old, and ran no planner",
@@ -159,12 +160,13 @@ def case_050_the_full_reading_runs_the_planner_and_keeps_it_for_the_brief_line(e
 
 def case_060_the_planner_failing_is_unmeasured_with_its_last_line(expect):
     w = _world()
-    r = fn.measure(7, NOW, w["cdir"], w["tele"], run=_run(plan_rc=2, plan_out="⛔ stale checkout\n"))
+    refusing = _run(plan_rc=2, plan_out="⛔ stale checkout\n")
+    r = fn.measure(7, NOW, w["cdir"], w["tele"], run=refusing, plan=refusing)
     expect("a refusing planner: UNMEASURED naming the exit code and its last line",
            "exit 2" in r["waiting"][fn.UNMEASURED] and "stale checkout" in r["waiting"][fn.UNMEASURED])
     ok = _run(plan=_plan_record())
     no_git = fn.measure(7, NOW, w["cdir"], w["tele"],
-                        run=lambda argv: (128, "fatal: bad ref") if argv[0] == "git" else ok(argv))
+                        run=lambda argv: (128, "fatal: bad ref"), plan=ok)
     expect("git failing: numbers 1 and 2 are UNMEASURED naming git",
            "git log" in no_git["landed_per_day"][fn.UNMEASURED] and fn.UNMEASURED in no_git["actionable_to_merged"])
 

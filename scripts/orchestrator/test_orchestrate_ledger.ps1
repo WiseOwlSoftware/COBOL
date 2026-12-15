@@ -11,7 +11,7 @@ $ErrorActionPreference = 'Stop'
 $Here = $PSScriptRoot
 . (Join-Path $Here 'testdata/orchestrate_test_lib.ps1')
 
-function G { & git -c user.email=t@t -c user.name=t @args 2>&1 | Out-Null; if ($LASTEXITCODE) { throw "git $args failed" } }
+function G { & $PY $GitDoor -c user.email=t@t -c user.name=t @args 2>&1 | Out-Null; if ($LASTEXITCODE) { throw "git $args failed" } }
 function Land([string]$clone, [string]$file, [string]$text) {
     New-Item -ItemType Directory -Force -Path (Split-Path (Join-Path $clone $file)) | Out-Null
     Set-Content -Path (Join-Path $clone $file) -Value $text -Encoding utf8

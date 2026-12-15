@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# SELF-TEST-POPULATION: tree — the door's drift check reads every live tool (live_tools.tracked) for a git process started outside the door
 """THE ONE DOOR TO GIT, HELD (git.py; DESIGN-pipeline.md 5.7): no live tool starts git except through
 scripts/pipeline/git.py, in any of the live tools' languages, outside ALLOWED (each entry with its reason).
 
@@ -44,6 +43,13 @@ ALLOWED = {
     "scripts/cloud/setup-env.sh":
         "it provisions a cloud image before the repository's Python is installed: it logs the image's `git "
         "--version`",
+    "scripts/toolchain.py":
+        "the toolchain census starts each tool it pins by name to read its `--version` (git's row among them, "
+        "_image_tool); it reads no repository, and the version a door would report is the same executable's",
+    "scripts/orchestrator/orchestrate.ps1":
+        "the supervisor reads its checkout's HEAD once, as it loads its script, with no Python of its own: the "
+        "interpreter it runs is its -Python parameter, which a self-test replaces with a fake; rev-parse writes "
+        "nothing and takes no lock",
 }
 
 _SPAWN_MODULES = frozenset({"subprocess", "asyncio", "process_job", "detached"})
