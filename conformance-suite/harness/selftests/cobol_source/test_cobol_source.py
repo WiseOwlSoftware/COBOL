@@ -36,7 +36,7 @@ def case_a_copy_statement_names_the_library_its_of_or_in_phrase_gives(expect):
     # §1985:XII.2.2: COPY text-name-1 [{OF|IN} library-name-1] [REPLACING ...]
     cp = _toks(*HEAD, "           COPY T1 OF LIBA.", "           COPY T2 IN LIBB REPLACING ==X== BY ==Y==.", "           COPY T3.",
                "           STOP RUN.")
-    got = [(c.name, c.library, c.replacing) for c in T.copy_statements(cp)]
+    got = [(c.name, c.library, c.replacing) for c in cobol_text.copy_statements(cp)]
     expect.equal("OF and IN give the library as written, a COPY with neither gives none", got,
                  [("T1", "LIBA", False), ("T2", "LIBB", True), ("T3", None, False)])
 
