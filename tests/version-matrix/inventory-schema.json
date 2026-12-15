@@ -1265,8 +1265,10 @@
       "corrected one) or OVERTURNED (the item was reversed; the register holds the reversed verdict).",
       "`changes` states what each kind of change asks of a test that stands on both sides of the edge: `alters` (the same legal source runs",
       "differently) needs a per-edition expected output (`<id>.<edition>.out`, section 3.3); `restricts` (the newer edition refuses, or no longer",
-      "defines, what the older legal source did) and `relaxes` (the newer edition accepts what the older refused) change which side a source is",
-      "legal on, so the test is a FLAGGED TWIN on the side that refuses it (section 3.2)."
+      "defines, what the older legal source did) makes a test of the older form legal on the older side only, so it is a FLAGGED TWIN, accepted",
+      "at the older edition and flagged at the newer (section 3.2); `relaxes` (the newer edition accepts what the older refused) only adds",
+      "legality, so a test accepted at the older edition obeys the lifted restriction and stands on both sides unchanged, and the twin it asks",
+      "is a test of the newly legal form, accepted at the newer edition and flagged at the older (`newer-form-twin`)."
     ],
     "edges": {
       "85|2002": {
@@ -1298,7 +1300,7 @@
         "meaning": "the newer edition refuses, or no longer defines, what the older edition's text made legal"
       },
       "relaxes": {
-        "expression": "flagged-twin",
+        "expression": "newer-form-twin",
         "meaning": "the newer edition accepts what the older edition's text refused"
       }
     },
