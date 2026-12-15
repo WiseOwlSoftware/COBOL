@@ -786,6 +786,9 @@ class Runner:
         self.by = self.by or f"{self.repo} pid {os.getpid()}"
         self.tree = inputs.Tree.load(self.repo)
         self.deriver = inputs.Deriver(self.tree, HEADER_LINES)
+        # what every self-test of this run reads of the one tree, read and judged once (`_text`, `_keys_proof`)
+        self._texts: dict[tuple[str, str], str | None] = {}
+        self._proof_inputs: dict[tuple[str, str], bool] = {}
 
     def run(self, tests: list[SelfTest]) -> list[Result]:
         here = [t for t in tests if t.runs_on(self.platform)]
@@ -976,10 +979,7 @@ class Runner:
         paths = {test.path, *(p for p in seen.files if p.endswith(".py"))}
         if test.path.endswith(inputs.UNTRACED_SCRIPTS):
             paths |= {p for p in self.deriver.closure(test.path) if p.endswith(inputs.UNTRACED_SCRIPTS)}
-        texts = {}
-        for p in paths:
-            with contextlib.suppress(OSError, UnicodeDecodeError):  # looked for and absent, or not text: no source
-                texts[p] = (self.repo / p).read_text(encoding="utf-8")
+        texts = {p: t for p in paths if (t := self._text(p)) is not None}   # absent or not text: no source
         return clocks.Clock.of(test.path, texts, HEADER_LINES, inputs.RUNNER)
 
     def _shifted(self, env: dict[str, str], scratch: Path, clock: "clocks.Clock") -> dict[str, str]:
@@ -1000,15 +1000,30 @@ class Runner:
             if p != test.path and p not in clocks.MECHANISM:
                 if p in inputs.RUNNER:
                     continue
-                text = None
-                if blob != inputs.UNTRACKED:
-                    with contextlib.suppress(OSError, UnicodeDecodeError):  # absent, a directory or not text: unknown
-                        text = (self.repo / p).read_text(encoding="utf-8")
-                if not clocks.keys_proof(p, text):
+                if not self._keys_proof(p, blob):
                     continue
             files[p] = blob
         # the import key whole: a module appearing under an imported name is new code the proof never ran
         return inputs.Deps(files, {k: v for k, v in deps.trees.items() if k.startswith("content:")}, deps.imports)
+
+    def _text(self, path: str) -> str | None:
+        """The text of tracked or looked-for file `path` on this run's tree, read once a run per content (by the tree's
+        blob id: every self-test of a run reads one tree); None when it is absent, a directory or not text."""
+        at = (path, self.tree.blob(path))
+        if at not in self._texts:
+            text = None
+            if at[1] != inputs.UNTRACKED:
+                with contextlib.suppress(OSError, UnicodeDecodeError):
+                    text = (self.repo / path).read_text(encoding="utf-8")
+            self._texts[at] = text
+        return self._texts[at]
+
+    def _keys_proof(self, path: str, held: str) -> bool:
+        """`clocks.keys_proof` of one input, judged once a run per content (`held`, the id its Deps hold)."""
+        at = (path, held)
+        if at not in self._proof_inputs:
+            self._proof_inputs[at] = clocks.keys_proof(path, None if held == inputs.UNTRACKED else self._text(path))
+        return self._proof_inputs[at]
 
     def _record(self, test: SelfTest, seen: "inputs.Trace", deps: "inputs.Deps | None", seconds: float,
                 clock: "clocks.Clock | None" = None, key: "inputs.Deps | None" = None, reused: dict | None = None) -> str:
@@ -1984,6 +1999,11 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
                            ("test_sourced.sh", ". helper_date.sh\n"), ("helper_date.sh", "stamp=$(date +%s)\n"),
                            ("test_pyrun.sh", "python scripts/py_clock.py\n"), ("py_clock.py", "import time\nt = time.time()\n")):
             (root / "scripts" / name).write_text(body, encoding="utf-8", newline="\n")
+        # A RUN STOPPED PART-WAY keeps what finished: a self-test held running until the arm releases it
+        release = Path(s) / "release-held"
+        (root / "scripts" / "test_held.py").write_text(
+            f"import os, time\nwhile not os.path.exists({str(release)!r}):\n    time.sleep(0.05)\n",
+            encoding="utf-8", newline="\n")
         ScratchRepo.init(root).git("add", "-A")
         found = {t.path.rsplit("/", 1)[-1]: t for t in discover(root)}
         tests = [found[n] for n in sorted(bodies)]
@@ -2036,6 +2056,25 @@ def fleet_arms(check: Callable[[str, object, object], None]) -> None:
         full = gate(False, [])
         check("arm: a full run (CI, the Linux gate, a hand run) runs every self-test and records each PASS at its key",
               ([r.state for r in full], len(list(store_dir.glob("[0-9a-f][0-9a-f]/*.jsonl")))), ([GREEN] * 3, 3))
+        # A RUN STOPPED PART-WAY (another audit's red stops the SELF-TESTS audit, its whole process tree with it):
+        # each self-test that finished is recorded at its key the moment it ends, so the stop loses only the ones
+        # still running. The arm holds one self-test running and reads the store while it runs.
+        stop_store = Path(s) / "stop-store"
+        stopped: dict[str, list[Result]] = {}
+        held_run = threading.Thread(target=lambda: stopped.setdefault("results", Runner(
+            root, plat, lambda _: None, budget=Budget(budget_dir, _FLEET_CAP), passes=passes(stop_store),
+            hang_after_s=120.0, by="stop arm", classification=planted).run([found["test_plain.py"], found["test_held.py"]])))
+        held_run.start()
+        recorded = False
+        while held_run.is_alive() and not recorded:   # test_held runs until released, or the hang detector stops it
+            recorded = passes(stop_store).find("scripts/test_plain.py", plat, inputs.Tree.load(root)) is not None
+            time.sleep(0.1)
+        still_running = held_run.is_alive()
+        release.write_text("go", encoding="utf-8", newline="\n")
+        held_run.join()
+        check("arm: a self-test that finished is recorded at its key while another self-test of the run still runs, so "
+              "a run stopped part-way keeps it",
+              (recorded, still_running, sorted(r.state for r in stopped["results"])), (True, True, [GREEN, GREEN]))
         rec = passes().find("scripts/test_c.py", plat, inputs.Tree.load(root))
         check("arm: the recorded PASS holds a file read through a name built at run time (the trace saw it)",
               rec is not None and "data/c.txt" in rec["deps"]["files"], True)

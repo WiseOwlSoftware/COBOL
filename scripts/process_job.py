@@ -376,12 +376,30 @@ class _Unthrottler:
             self._jobs.pop(job, None)
 
     def sweep(self) -> None:
+        """One pass over every watched job, from ONE process snapshot and one reading of each process's birth, shared
+        by all the jobs. The self-test runner watches a job per running self-test, so a snapshot per job would walk
+        every process of the host once per running self-test every SWEEP_S (kb/Work PB7203, the keys measurement)."""
         with self._lock:
+            if not self._jobs:
+                return
+            try:
+                kids = _children()
+            except OSError as e:
+                self._say(0, f"process_job: the process list could not be read to opt watched jobs out of power "
+                             f"throttling ({e}); they may run throttled")
+                return
+            births: dict[int, int | None] = {}
+
+            def born(pid: int) -> int | None:
+                if pid not in births:
+                    births[pid] = _created(pid)
+                return births[pid]
+
             for job, done in self._jobs.items():
                 try:
                     # the job's members and their descendants: a process started with CREATE_BREAKAWAY_FROM_JOB (measured:
                     # the java.exe of gen-grammar-diagrams.ps1 under a test host) leaves every job, not its parent
-                    listed = _descendants(set(_job_pids(job)), _children())
+                    listed = _descendants(set(_job_pids(job)), kids, born)
                 except OSError as e:
                     self._say(-job, f"process_job: the members of job {job} could not be listed to opt them out of "
                                     f"power throttling ({e}); they may run throttled")
@@ -1333,6 +1351,23 @@ def _self_test() -> int:
                 walker.sweep()
                 check("one sweep opts out a descendant that is no member of the watched job, by its parent link",
                       kid in walker._jobs[late], True)
+                # ONE SNAPSHOT A SWEEP, however many jobs it watches (the runner watches one per running self-test)
+                more = [_k32.CreateJobObjectW(None, None) for _ in range(3)]
+                snapshots = []
+                real_children = globals()["_children"]
+                try:
+                    for j in more:
+                        _check(j)
+                        walker._jobs[j] = set()
+                    globals()["_children"] = lambda: snapshots.append(1) or real_children()
+                    walker.sweep()
+                finally:
+                    globals()["_children"] = real_children
+                    for j in more:
+                        walker._jobs.pop(j, None)
+                        if j:
+                            _k32.CloseHandle(j)
+                check("a sweep of four watched jobs takes one process snapshot", len(snapshots), 1)
             finally:
                 if kid is not None:
                     subprocess.run(["taskkill", "/F", "/PID", str(kid)], capture_output=True, check=False)
