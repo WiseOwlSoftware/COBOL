@@ -804,8 +804,10 @@ The register has one ITEM for each entry of every change list the held 2002 text
 FLAG-85 options) and of Table 7's rows, each a variant or a not-variant with its class. A variant names the 1985 rule ids it
 changes, the 2002 ids it has, and a checked quotation of each edition (a printed format, which has no sentence, is cited with
 a null quotation and names the format row). Its `change` says what a test across the edge needs: `alters` (the same legal
-source has another effect) a per-edition expected output `<id>.2002.out`; `restricts` (a facility or a form legal at 85 and not at 2002) a
-flagged twin; `relaxes` (legal at 2002 and not at 85) reaches only a test 85 refuses. One independent refuter attacks the whole register once; its verdicts are
+source has another effect) a per-edition expected output `<id>.2002.out`; `restricts` (2002 refuses, or leaves undefined,
+what 1985 made legal) a flagged twin, accepted at 85 and flagged at 2002; `relaxes` (2002 accepts what 1985 refused) only adds
+legality, so a test accepted at 85 obeys the lifted restriction and stands at 2002 unchanged, and it reaches only a test 85
+refuses, the test of the newly legal form, accepted at 2002 and flagged at 85. One independent refuter attacks the whole register once; its verdicts are
 `<older>-<newer>-refutations.jsonl` beside it, one record per item.
 `placement.py` classes every test accepted at 85 across the edge from what its PROGRAM writes and observes, never from the rules it
 cites: `not-placed`, `flagged-twin`, `per-edition-out`, `unresolved` (a

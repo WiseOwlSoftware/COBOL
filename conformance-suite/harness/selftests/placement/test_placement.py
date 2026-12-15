@@ -143,7 +143,12 @@ def case_08_a_register_item_clears_or_removes_what_its_rule_leaves_open(expect):
 
 
 def case_09_a_relaxation_reaches_only_a_test_the_older_edition_refuses(expect):
-    expect.equal("a relaxation is no hit of a program the older edition accepts", _stand(["R-x"], "X").klass, "unchanged")
+    # A test accepted at 85 obeys the restriction 2002 lifts, so its source is legal at 2002 too (pb1129_rd_code_literal on
+    # VCR-7.94); only a test of the newly legal form, which 85 refuses, is reached.
+    relaxed = _stand(["R-x"], "X")
+    expect.equal("a relaxation is no hit of a program the older edition accepts", relaxed.klass, "unchanged")
+    expect.equal("accepted on both sides across it is not refused", T.variant_refusals(["85", "2002"], False, relaxed, CHANGES), [])
+    expect.equal("it does not hide a stronger change", _stand(["R-x"], "FORM-R").klass, "flagged-twin")
 
     def neg(test, rules=("R-x",)):
         return T.standing_negative(test, rules, OLDER, {}, EDGE, CHANGES, REACH)
@@ -194,6 +199,17 @@ def case_11_an_unchanged_test_whose_twin_differs_is_a_miss(expect):
         expect("its own newer output that differs is named", len(got) == 1 and "its own 2002 expected output differs" in got[0], str(got))
         expect.equal("a class other than unchanged is never a miss",
                      T.twin_misses(mine, T.Standing("flagged-twin", (), ()), {"t-a-2002": other}, root), [])
+
+
+
+def case_12_an_expression_placement_does_not_know_is_refused_loudly(expect):
+    edge = V.Register("85|2002", "85", "2002", (_item("I-alters", "widens", ["R-a"]),), {})
+    try:
+        T.standing("t-1", "ALTERS-X", "", frozenset(), ["R-a"], OLDER, {}, edge, {"widens": {"expression": "something-new"}}, REACH)
+    except ValueError as e:
+        expect("the error names the change and the expression", "widens" in str(e) and "something-new" in str(e), str(e))
+    else:
+        expect("an unknown expression raises", False, "no error")
 
 
 if __name__ == "__main__":

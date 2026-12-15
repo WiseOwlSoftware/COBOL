@@ -7,7 +7,9 @@ says so", slice S12): the rules whose content differs on the two sides of an edi
 
 A band models existence only. A 1985 rule that exists at 2002 in other words (a restriction lifted, a restriction added, an
 effect changed) is a VARIANT of the `85|2002` edge: a test of it placed on both sides needs a per-edition expected output (a
-change that `alters` the effect) or a flagged twin (a change that `restricts` or `relaxes` what is legal). The register of an
+change that `alters` the effect) or is a flagged twin (a change that `restricts` what is legal); a change that `relaxes` it
+leaves a test of the older form standing on both sides and asks a twin of the newly legal form; a facility the newer text no
+longer describes (`removed`) places a test of it at the older edition only. The register of an
 edge is one file, `tests/version-matrix/variants/<older>-<newer>.json`: one ITEM per entry of each change list the held 2002 text
 prints (Annex F.1, Annex F.2, the FLAG-85 options) and of docs/VERSION_CHANGE_REFERENCE.md Table 7, each either a variant (the
 1985 rows it changes, the 2002 rows when it has them, a quotation of each edition) or a not-variant with its class. An
