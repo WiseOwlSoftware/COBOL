@@ -333,7 +333,7 @@ outside the lease: git's `worktree lock`, `unlock` or `add --lock`, a write of a
 named beside a worktree's own git directory. Its `OTHER_LOCKS` table names the one exception, the gate run's lock, with
 its reason. The replays are `test_lease.py`: case_m, an agent nesting over its own harness lock by its session's pid
 (kb/Work PB7186); case_n, a reused pid read as a dead agent by its start time, taken over, and a written-back lock
-keeping its bound; case_o, a fixture naming a worktree outside the scratch refused at every write (kb/Work PB7190).
+keeping its bound; case_o, a fixture naming a worktree outside the scratch refused at every write.
 
 ### 5.6 One budget for the host (R5)
 
