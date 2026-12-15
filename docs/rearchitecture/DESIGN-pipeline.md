@@ -332,8 +332,8 @@ in those states.
 a git process started outside the door in Python (a git argv or command string handed to a spawn call, `which("git")`, a
 function forwarding its arguments to the door as a private runner), shell (git at a command position) and PowerShell,
 outside its allow-list, each entry with its reason; an entry whose file starts no git process is refused too. The C# test
-helpers (`tests/_shared/`) call git only through their language's one named runner, held the same way. Not yet built
-(kb/Work PB7206): the seven test files that start git directly (`TrackedTree.cs`, `StagedRepository.cs`,
+helpers (`tests/_shared/`) call git only through their language's one named runner, held the same way. Not yet built:
+the seven test files that start git directly (`TrackedTree.cs`, `StagedRepository.cs`,
 `ChildSlotCrossLanguageTests.cs`, `RotatingRealRuns.cs`, `StreamPumpDriftTests.cs`, `TrackedTreeHandedListDriftTests.cs`,
 `LiveProcessTests.cs`) still construct `ProcessStartInfo("git")`; the runner and its RepoDrift test are the remaining
 item of this section.
