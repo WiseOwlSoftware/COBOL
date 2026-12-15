@@ -212,6 +212,28 @@ def case_12_an_expression_placement_does_not_know_is_refused_loudly(expect):
         expect("an unknown expression raises", False, "no error")
 
 
+def case_13_place_leaves_a_negative_test_and_a_test_whose_rules_miss_the_newer_edition(expect):
+    import tempfile
+    from pathlib import Path
+    from types import SimpleNamespace as NS
+    header = ("      *>--- conformance-case\n      *> id: {id}\n      *> accept: [85]\n      *> source-format: fixed\n"
+              "      *>---\n       IDENTIFICATION DIVISION.\n")
+    edge = V.Register("85|2002", "85", "2002", (), {})
+    unchanged = T.Standing("unchanged", (), ())
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for name in ("a", "b", "n"):
+            (root / f"{name}.cob").write_text(header.format(id=name), encoding="utf-8", newline="\n")
+        cases = [(NS(test_id="a", accept=["85"], path="a.cob", rules=["r-ok"]), unchanged),
+                 (NS(test_id="b", accept=["85"], path="b.cob", rules=["r-85-only"]), unchanged),
+                 (NS(test_id="n", accept=[], path="n.cob", rules=["r-ok"]), unchanged)]
+        got = T.place(cases, edge, ["85", "2002", "2014", "2023"], root, lambda c: c.rules == ["r-ok"])
+        expect.equal("one test written and one held back by its rules", got, (1, 1))
+        expect("the placed test names 2002", "accept: [85, 2002]" in (root / "a.cob").read_text(encoding="utf-8"))
+        expect("the held-back test is unchanged", "accept: [85]\n" in (root / "b.cob").read_text(encoding="utf-8"))
+        expect("the negative test is unchanged", "accept: [85]\n" in (root / "n.cob").read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
