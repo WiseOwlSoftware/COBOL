@@ -287,7 +287,7 @@ DISPLAY_SHELL = PROCEDURE_SHELL.replace("{W}", "DISPLAY {W}")
 #: A compiler directive's program: a file for a TURN directive to name, and the statement and the period after the directive set
 #: in the columns of both reference formats, for the directive that switches to fixed form (§2002:7.2.18).
 DIRECTIVE_SHELL = ("IDENTIFICATION DIVISION.\nPROGRAM-ID. WITNESS.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n"
-                   "SELECT Q1 ASSIGN TO Q2.\nDATA DIVISION.\nFILE SECTION.\nFD Q1.\n01 Q3 PIC X.\nPROCEDURE DIVISION.\nP1.\n{W}\n"
+                   "SELECT Q1 ASSIGN TO Q2.\nSELECT Q4 ASSIGN TO Q5.\nDATA DIVISION.\nFILE SECTION.\nFD Q1.\n01 Q3 PIC X.\nFD Q4.\n01 Q6 PIC X.\nPROCEDURE DIVISION.\nP1.\n{W}\n"
                    "       CONTINUE\n       .\n")
 #: The exception names a TURN witness takes in turn, so a name written twice is two names.
 EXCEPTION_NAMES = ("EC-I-O", "EC-I-O-AT-END", "EC-I-O-EOP", "EC-I-O-INVALID-KEY", "EC-I-O-LINAGE")
@@ -460,6 +460,8 @@ def render_directive(tokens: list[Token]) -> str:
         value = tok == ("", "id") and not (before[0] in ("DEFINE", "EC-ALL", ">>CALL-CONVENTION") or
                                            (before == ("", "id") and at > 1 and tokens[at - 2][0] == "EC-ALL"))
         piece = "1" if value else render([tok])
+        if tok == ("", "id") and before == ("", "id") and not value:
+            piece = "Q4"                              # a second file name is another file
         if tok == ("EC-ALL", "kw"):
             piece = EXCEPTION_NAMES[min(sum(t == ("EC-ALL", "kw") for t in tokens[:at]), len(EXCEPTION_NAMES) - 1)]
         if (tok[1] == "kw" and tok[0].startswith(">>")) or tok == ("text", "ph") or not lines:
