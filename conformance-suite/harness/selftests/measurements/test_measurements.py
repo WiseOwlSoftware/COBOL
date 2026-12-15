@@ -297,6 +297,8 @@ def case_10_wiseowl_is_judged_against_each_tests_own_expectation(expect):
     expect("a flagged FAIL of no known kind is refused",
            _raises(lambda: T.bucket_of(_own("a", "FAIL", "something new", expect="flag"), own=True)))
     expect("the other compiler's buckets are unchanged", T.bucket_of(_own("a", "FAIL", COMPILE_FAIL)).startswith("compile: "))
+    expect.equal("a second compiler that accepts a flagged test fails it with the same bucket as WiseOwl's",
+                 T.bucket_of(_own("a", "FAIL", FLAG_FAIL, "VI.6@1985-MOVE", expect="flag")), "accepted-must-reject: VI.6@1985-MOVE")
 
 
 def case_11_only_a_failure_has_a_file_and_it_is_written_by_the_run(expect):
@@ -392,6 +394,24 @@ def case_14_verify_names_each_test_a_run_and_the_files_disagree_on(expect):
     shifted = _results(root, _own("a", "FAIL", DIFFERS, "k"))
     disagree, _ = T.verify(root, OWN, "85", [shifted], ids)
     expect("a file whose bucket is not the run's is named", len(disagree) == 1 and "bucket" in disagree[0][1], str(disagree))
+
+
+def case_15_a_whole_population_edition_holds_every_test_judged_there(expect):
+    class Flag:
+        at = ["2002"]
+
+    class Case:
+        def __init__(self, test_id, accept, rules, flag=None, tree="cases"):
+            self.test_id, self.accept, self.rules, self.flag, self.tree = test_id, accept, rules, flag, tree
+
+    cases = [Case("named", ["85", "2002"], ["2002-GR-14.1-1"]), Case("shared85", ["85", "2002"], ["1985-GR-VI.1.2-p2"]),
+             Case("twin", [], ["2002-GR-14.1-1"], flag=Flag()), Case("only85", ["85"], ["1985-GR-VI.1.2-p2"]),
+             Case("own", ["2002"], [], tree="wiseowl")]
+    expect.equal("at 2002 a test shared from 85 and a flagged twin are in the population beside the test naming a row; a test not judged "
+                 "there and a test outside cases/ are not",
+                 T.population(cases, "2002", {"2002-GR-14.1-1"}), ["named", "shared85", "twin"])
+    expect.equal("at 85 the population stays the tests naming a row of the catalog",
+                 T.population(cases, "85", {"1985-GR-VI.1.2-p2"}), ["only85", "shared85"])
 
 
 if __name__ == "__main__":

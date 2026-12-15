@@ -5,7 +5,7 @@
     python conformance-suite/harness/measurements.py record --compiler gnucobol --edition 85 RESULTS.json [RESULTS.json ...]
 
 `conformance-suite/measurements/<compiler>/` holds, per edition, the verdict of every test that edition's catalog rows
-name and the test accepts there (the POPULATION, `population()`), recorded from `run.py --compiler <c>` results
+name and the test accepts there (the POPULATION, `population()`; at an edition of `WHOLE_POPULATION` every test judged there), recorded from `run.py --compiler <c>` results
 (`results.json`: a whole run is the usual input, `select` takes the population's results out of it), and for every FAIL
 and NO VERDICT its BUCKET and CAUSE, one file per test (config.py, ONE FILE PER TEST):
 
