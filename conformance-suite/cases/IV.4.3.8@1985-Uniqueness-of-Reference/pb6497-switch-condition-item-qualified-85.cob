@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6497-switch-condition-item-qualified-85
       *> rules: [1985-SR-IV.4.3.8.1-L2.1]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *> portable: unverified
       *>---

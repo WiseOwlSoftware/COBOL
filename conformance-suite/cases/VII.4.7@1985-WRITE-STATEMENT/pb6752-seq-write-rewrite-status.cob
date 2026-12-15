@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6752-seq-write-rewrite-status
       *> rules: [1985-SR-VII.4.7.3-2, 1985-SR-VII.4.5.3-2]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *> portable: unverified
       *>---

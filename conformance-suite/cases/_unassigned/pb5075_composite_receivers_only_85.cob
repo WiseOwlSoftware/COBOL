@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5075_composite_receivers_only_85
       *> rules: []
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> kb/Work PB5075 - the X3.23-1985 composite of operands. Each
