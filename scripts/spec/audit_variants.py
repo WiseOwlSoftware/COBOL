@@ -18,7 +18,7 @@ import pathlib
 import re
 import sys
 from dataclasses import dataclass, field
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Iterable, Mapping
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -280,7 +280,86 @@ def _refutation_problems(ids: set[str], rules: Mapping[str, Any], ctx: Context) 
     return out
 
 
+# ── what reaches each variant in a program ────────────────────────────────────────────────────────────────────────────
+
+REACH_KEYS = frozenset({"points", "tokens", "reserved", "judged", "why"})
+
+
+def reach_problems(doc: Mapping[str, Any], reach_doc: Mapping[str, Any], judgment_doc: Mapping[str, Any],
+                   judgment_refutations: list[Mapping[str, Any]], rules: Mapping[str, Any], point_ids: frozenset[str] | None = None,
+                   edge: str = "85|2002") -> list[str]:
+    """Every way the reach file and the judgments are wrong against the register `doc`: a variant whose change is not a relaxation
+    has one entry naming a trigger and why; a relaxation has none; each point id is the catalog's; each token pattern compiles;
+    each judgment names a variant item that is judged, and has one record of the refuter."""
+    out: list[str] = []
+    if reach_doc.get("edge") != edge or judgment_doc.get("edge") != edge:
+        return [f"the reach and judgments files are for {reach_doc.get('edge')!r} and {judgment_doc.get('edge')!r}, not {edge!r}"]
+    changes = rules["changes"]
+    items = {e["id"]: e for e in doc["items"]}
+    entries = reach_doc.get("reach", {})
+    for iid, e in items.items():
+        if e.get("verdict") != "variant":
+            continue
+        relaxation = changes[e["change"]]["expression"] == "relaxation"
+        if relaxation and iid in entries:
+            out.append(f"{iid}: a relaxation is reached by no test the older edition accepts; it has no reach entry")
+        elif not relaxation and iid not in entries:
+            out.append(f"{iid}: a {e['change']} variant has no reach entry (what in a program reaches it)")
+    for iid, e in entries.items():
+        if iid not in items or items[iid].get("verdict") != "variant":
+            out.append(f"reach {iid}: not a variant item of the register")
+            continue
+        if not isinstance(e, dict) or set(e) - REACH_KEYS:
+            out.append(f"reach {iid}: keys {sorted(set(e) - REACH_KEYS) if isinstance(e, dict) else e!r} are none of {sorted(REACH_KEYS)}")
+            continue
+        if not e.get("why"):
+            out.append(f"reach {iid}: no why (the reason the trigger is the changed form)")
+        if not (e.get("points") or e.get("tokens") or e.get("reserved") or e.get("judged")):
+            out.append(f"reach {iid}: names no trigger (points, tokens, reserved or judged)")
+        if e.get("judged") is not None and not (isinstance(e["judged"], str) and e["judged"]):
+            out.append(f"reach {iid}: judged is the question a judgment answers")
+        for t in e.get("tokens", ()):
+            try:
+                re.compile(t)
+            except re.error as err:
+                out.append(f"reach {iid}: token pattern {t!r} does not compile ({err})")
+        for pt in e.get("points", ()):
+            if point_ids is not None and pt not in point_ids:
+                out.append(f"reach {iid}: point {pt} is not in the format-point catalog")
+    judged = judgment_doc.get("judgments", {})
+    pairs: set[tuple[str, str]] = set()
+    for test, by_item in judged.items():
+        for iid, j in by_item.items():
+            pairs.add((test, iid))
+            item = items.get(iid)
+            if item is None or item.get("verdict") != "variant":
+                out.append(f"judgment {test} / {iid}: not a variant item of the register")
+            elif entries.get(iid, {}).get("judged") is None and changes[item["change"]]["expression"] != "relaxation":
+                out.append(f"judgment {test} / {iid}: the item's reach names no `judged` question")
+            if not isinstance(j, dict) or not isinstance(j.get("reached"), bool) or not j.get("why"):
+                out.append(f"judgment {test} / {iid}: a judgment is {{reached: true|false, why: the reason}}")
+    outcomes = set(rules["refutation"]["outcomes"])
+    seen: dict[tuple[str, str], int] = {}
+    for rec in judgment_refutations:
+        key = (rec.get("test"), rec.get("item"))
+        seen[key] = seen.get(key, 0) + 1
+        if rec.get("outcome") not in outcomes or not rec.get("reason"):
+            out.append(f"judgment refutation {key}: an outcome of {sorted(outcomes)} and a reason")
+    for key in sorted(pairs):
+        if seen.get(key, 0) != 1:
+            out.append(f"judgment {key[0]} / {key[1]}: {seen.get(key, 0)} refuter records (one pass records one)")
+    for key in sorted(k for k in seen if k not in pairs):
+        out.append(f"judgment refutation {key}: no such judgment")
+    return out
+
+
 # ── the command line ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+def point_ids() -> frozenset[str]:
+    """The ids of the 1985 format-point catalog (scripts/spec/data/format-points-1985.json)."""
+    data = json.loads((HERE / "data" / "format-points-1985.json").read_text(encoding="utf-8"))
+    return frozenset(p["id"] for fmts in data["rows"].values() for f in fmts for p in f["points"])
+
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -303,6 +382,12 @@ def main(argv: list[str]) -> int:
     path = variants.register_path(schema, args.edge)
     doc = json.loads(path.read_text(encoding="utf-8"))
     found = problems(doc, schema.variants, repository_context(schema, args.edge), args.edge)
+    spec = schema.variants["edges"][args.edge]
+    jr = REPO / spec["judgment-refutations"]
+    found += reach_problems(
+        doc, json.loads((REPO / spec["reach"]).read_text(encoding="utf-8")), json.loads((REPO / spec["judgments"]).read_text(encoding="utf-8")),
+        [json.loads(line) for line in jr.read_text(encoding="utf-8").splitlines() if line.strip()] if jr.is_file() else [],
+        schema.variants, point_ids(), args.edge)
     for p in found:
         print(f"  {p}")
     reg = variants.parse(doc)

@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""What reaches a content variant in a program (DESIGN-conformance-suite.md section 3.5, "What reaches a variant").
+
+A variant of an edition edge (`scripts/spec/variants.py`) says a rule's content differs on the two sides. A test is affected only when
+its PROGRAM writes the changed form or observes the changed effect, so each variant item names what reaches it
+(`tests/version-matrix/variants/<older>-<newer>-reach.json`), one entry per item, by one of four triggers:
+
+  points    the format points a test credits (`coverage.py`, `wiseowl/points/`): the alternative, bracket or word of a general format
+            that writes the changed form. The point ids are the catalog's (`scripts/spec/data/format-points-1985.json`);
+  tokens    regular expressions over the program's words (`stream`): a removed clause or a reserved word 2002 adds, a
+            statement a changed effect belongs to;
+  reserved  the words 2002 reserves that 1985 does not (`tests/version-matrix/reserved-words.json`), as a user-defined word;
+  judged    a question only a reading of the program answers (a numeric-edited operand, the value of a LINAGE clause); the answer for each
+            candidate test is a record of `<older>-<newer>-judgments.json`, with its reason, and ONE refuter attacks them together.
+
+`points`, `tokens` and `reserved` find the candidates, any one of them reaching the item; `judged` says each candidate is decided by a
+judgment, and an item with `judged` and none of the three has as candidates the tests whose rules name it. A candidate without a judgment is
+pending (the class `unresolved`). An item whose change `relaxes` is reached by no test accepted at the older edition: that test is legal
+there, and a relaxation is the newer edition accepting what the older refused (`reached_by_negative`).
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Iterable, Mapping
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+import cobol_text  # noqa: E402
+sys.path.insert(0, str(REPO / "scripts" / "spec"))
+
+#: The literal and picture tokens of a program stand in the stream as one word each, so a trigger never reads a character inside one.
+_STAND_IN = {cobol_text.ALPHANUMERIC: "<A>", cobol_text.NATIONAL: "<N>", cobol_text.BOOLEAN: "<B>", cobol_text.NUMBER: "<#>",
+             cobol_text.PICTURE: "<P>", cobol_text.PERIOD: ".", cobol_text.DIRECTIVE: "<D>"}
+
+
+def stream(tokens: Iterable[cobol_text.Token]) -> str:
+    """The program as one line of words, upper case, a space between tokens: a word is itself, a literal or a picture is its stand-in
+    (`<A>` alphanumeric, `<N>` national, `<B>` boolean, `<#>` numeric, `<P>` picture), a period is `.`, a punctuation mark is itself."""
+    out = []
+    for t in tokens:
+        if t.kind == cobol_text.WORD:
+            out.append(t.text.upper())
+        elif t.kind == cobol_text.PUNCT:
+            out.append(t.text)
+        else:
+            out.append(_STAND_IN.get(t.kind, "<?>"))
+    return " ".join(out)
+
+
+@dataclass(frozen=True)
+class Spec:
+    """What reaches one item: see the module text."""
+
+    points: tuple[str, ...]
+    tokens: tuple[re.Pattern[str], ...]
+    reserved: bool
+    judged: str | None
+    why: str
+
+    @property
+    def mechanical(self) -> bool:
+        return bool(self.points or self.tokens or self.reserved)
+
+
+@dataclass(frozen=True)
+class Judgment:
+    reached: bool
+    why: str
+
+
+@dataclass(frozen=True)
+class Reach:
+    edge: str
+    specs: Mapping[str, Spec]
+    judgments: Mapping[str, Mapping[str, Judgment]]
+    #: The words the newer edition reserves and the older does not.
+    new_words: frozenset[str] = frozenset()
+
+
+EMPTY = Reach("", {}, {})
+
+
+def _word(token: str) -> re.Pattern[str]:
+    """A token trigger: the regular expression, matched where a stream word can begin and where one ends."""
+    return re.compile(rf"(?<![^ ])(?:{token})(?![^ ])")
+
+
+def parse(reach_doc: Mapping[str, Any], judgment_doc: Mapping[str, Any], new_words: frozenset[str] = frozenset()) -> Reach:
+    specs = {item: Spec(points=tuple(e.get("points", ())), tokens=tuple(_word(t) for t in e.get("tokens", ())),
+                        reserved=bool(e.get("reserved", False)), judged=e.get("judged"), why=e.get("why", ""))
+             for item, e in reach_doc["reach"].items()}
+    judgments = {test: {item: Judgment(bool(j["reached"]), str(j["why"])) for item, j in by_item.items()}
+                 for test, by_item in judgment_doc["judgments"].items()}
+    return Reach(str(reach_doc["edge"]), specs, judgments, new_words)
+
+
+def paths(edge: str) -> tuple[Path, Path]:
+    """The reach file and the judgments file of `edge`, as the schema's `variants.edges` names them."""
+    import inventory_schema  # noqa: PLC0415
+    spec = inventory_schema.load_schema().variants["edges"][edge]
+    return REPO / spec["reach"], REPO / spec["judgments"]
+
+
+def newly_reserved(older: str = "85", newer: str = "2002") -> frozenset[str]:
+    """The words reserved at `newer` and not at `older`: `reserved-words.json`, `r<edition>` flags."""
+    rows = json.loads((REPO / "tests" / "version-matrix" / "reserved-words.json").read_text(encoding="utf-8"))["words"]
+    return frozenset(r["word"] for r in rows if r.get(f"r{newer}") and not r.get(f"r{older}"))
+
+
+def load(edge: str = "85|2002") -> Reach:
+    reach_path, judgment_path = paths(edge)
+    if not reach_path.is_file():
+        return EMPTY
+    judgments = json.loads(judgment_path.read_text(encoding="utf-8")) if judgment_path.is_file() else {"judgments": {}}
+    older, _, newer = edge.partition("|")
+    return parse(json.loads(reach_path.read_text(encoding="utf-8")), judgments, newly_reserved(older, newer))
+
+
+def credited(edition: str = "85") -> dict[str, frozenset[str]]:
+    """Each test's credited point ids at `edition` (wiseowl/points/, as `coverage.py --record` wrote them)."""
+    import coverage  # noqa: PLC0415 (heavy: read only when a trigger names a point)
+    import points  # noqa: PLC0415
+    ids = coverage.numbered(points.load(edition))
+    return {test: frozenset(ids[n] for n in coverage.decode(rec["points"]))
+            for test, rec in coverage.read_entries(edition).items()}
+
+
+def reached(spec: Spec, stream_text: str, points: frozenset[str], new_words: frozenset[str]) -> bool:
+    """Does the program (its `stream` and the points it credits) write what `spec` names? False when `spec` names nothing mechanical."""
+    return (bool(points.intersection(spec.points)) or any(p.search(stream_text) for p in spec.tokens)
+            or (spec.reserved and any(w in new_words for w in stream_text.split(" "))))
+
+
+def verdict(item_id: str, test_id: str, spec: Spec, stream_text: str, points: frozenset[str], new_words: frozenset[str],
+            rule_hit: bool, judgments: Mapping[str, Mapping[str, Judgment]]) -> bool | None:
+    """Is item `item_id` reached by test `test_id`: True, False, or None when it is a candidate no judgment has decided."""
+    if spec.mechanical:
+        if not reached(spec, stream_text, points, new_words):
+            return False
+    elif not rule_hit:
+        return False
+    if spec.judged is None:
+        return True
+    decided = judgments.get(test_id, {}).get(item_id)
+    return None if decided is None else decided.reached

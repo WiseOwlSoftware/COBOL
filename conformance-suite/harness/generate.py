@@ -72,6 +72,7 @@ import obligations  # noqa: E402  (this directory's: the held editions' row obli
 import completeness  # noqa: E402  (this directory's: the completeness report, kb/Work PB4688)
 import measurements  # noqa: E402  (this directory's: the second compiler's recorded verdicts, kb/Work PB6054)
 import placement  # noqa: E402  (this directory's: the facilities a test stands on and their windows)
+import reach  # noqa: E402  (this directory's: what reaches a content variant in a program)
 import critical_status  # noqa: E402  (this directory's: whether a portable test goes on past a critical I-O status, kb/Work PB6883)
 import generated_output  # noqa: E402  (the one way a generator clears the directory it writes: never wholesale)
 import inventory_schema  # noqa: E402  (the inventory's one schema: its editions, its evidence predicates)
@@ -214,6 +215,8 @@ class Case:
     #: the words a runner checks against a profile's extra reserved words (§5), so no runner reads the program.
     words: frozenset[str] = frozenset()
     defined: frozenset[str] = frozenset()
+    #: The program the compiler reads as one line of words (`reach.stream`): what a variant's token trigger is matched against.
+    stream: str = ""
     #: A WiseOwl test's compilation steps (§3.1 `build`, DESIGN-external-repository §17.1): in order, each `(declared file,
     #: output base name)`, the test's own source as `(None, None)`; None for a test that is one compilation.
     build: tuple[tuple[str | None, str | None], ...] | None = None
@@ -297,6 +300,9 @@ class Inputs:
     #: The tests already accepted on both sides across a variant when the register arrived (placement.BASELINE): a ratchet the
     #: 2002 writing wave empties, never one a new test joins.
     variant_baseline: frozenset[str] = frozenset()
+    #: What reaches each variant of the edge in a program (reach.py), and the format points each test credits at the older edition.
+    reach: Any = reach.EMPTY
+    credited: Any = field(default_factory=dict)
 
     @property
     def editions(self) -> list[str]:
@@ -877,6 +883,7 @@ class Reader:
         case.words = frozenset(t.text.upper() for t in expanded
                                if t.kind == cobol_text.WORD and any(ch.isalpha() for ch in t.text))
         case.defined = frozenset(cobol.defined_names(expanded))
+        case.stream = reach.stream(expanded)
         observed = cobol.observes_exception(expanded)
         case.observes_at = (observed.source or rel, observed.line) if observed is not None else None
         reading = cobol.device_accepts(expanded)
@@ -1111,7 +1118,7 @@ def check_cases(reader: Reader) -> None:
         edge = inputs.edge_register
         if edge.items and {edge.older, edge.newer} <= set(case.accept):
             changes = inputs.schema.variants["changes"]
-            found = placement.standing(known, inputs.rows, inputs.older, inputs.successors, edge, changes)
+            found = placement.standing_of(case, inputs, edge)
             across = placement.across(case, found, edge, changes)
             if across and case.test_id in inputs.variant_baseline:
                 baseline_used.add(case.test_id)
@@ -1679,7 +1686,8 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
         implementor_only=lambda row: row.get("rule-id") in implementor_only,
         edge_register=placement.variants.load("85|2002", schema), successors=placement.successors(rows, older),
-        variant_baseline=placement.load_baseline())
+        variant_baseline=placement.load_baseline(), reach=(edge_reach := reach.load("85|2002")),
+        credited=reach.credited("85") if any(s.points for s in edge_reach.specs.values()) else {})
     return inputs, problems
 
 
