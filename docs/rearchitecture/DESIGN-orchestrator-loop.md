@@ -104,7 +104,9 @@ every coordination tool, never an assumption:
   the size (exit 1 over the cap) and `session_probe.py` shows it at every start, because a cap nobody sees drifts back.
 - **Telemetry is per MACHINE.** Every account's user settings export to the one sink (`otlp_sink.py`, 127.0.0.1:4318,
   `~\.claude\telemetry`), and each `api_request` event names its account in `user.account_uuid`. A consumer that needs
-  one account's spend filters on it (`budget.py`, `usage_report.py --account-uuid`).
+  one account's spend filters on it (`budget.py`, `usage_report.py --account-uuid`). The sink answers HTTP/1.1 and keeps
+  an exporter's connection open between exports, so the host holds one connection per exporting process, never a
+  connect and a TIME_WAIT entry per export.
 - **Coordination state is per account where it belongs to the account**: readings (`account` field), the published
   ledger artifact (`ledger-published.json` `accounts.<name>`, section 14). The STOP files are scoped by fleet, not by
   account (section 4.6). The two sessions pass work through `E:\COBOL-coord\mailbox` with `mailbox.py` (section 15).
@@ -758,7 +760,7 @@ opener itself and the plain control of its self-test, the output and summary fil
 git configuration and a test double's one planted line, each a file that no second writer appends to. The replays are
 `detached.py --self-test` arm 9 (four processes and eight threads: every record whole through the opener, records lost
 through the plain append on Windows) and `scripts/selftests/telemetry/otlp_sink/test_concurrent_posts.py` (eight clients
-exporting to the sink at once).
+exporting to the sink at once, each over the one connection the sink keeps open for it).
 The sweep reads Python. The PowerShell `Add-Content` of `orchestrate.ps1` (`units.jsonl`, `OWNER-QUESTIONS.md`: the one
 supervisor instance `orchestrate.lock` allows) and of `fuzz_night.ps1` (its night's log) is outside it, each a file one
 process writes.
