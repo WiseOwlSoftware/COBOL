@@ -1,4 +1,4 @@
-## A lane's read of a worktree takes no index lock, and the Windows self-test shards' limit fits the runner it met
+## Entry 4772 — 2026-12-14 17:33 PST — A lane's read of a worktree takes no index lock, and the Windows self-test shards' limit fits the runner it met
 
 **PB7179.** A landing's merge of main stopped with `Unable to create '.../index.lock': File exists` while nothing else
 wrote that worktree. The cause: `git status` refreshes the index and writes it back when it can, holding `index.lock`
@@ -22,3 +22,4 @@ every process-heavy self-test 1.5 to 3.2 times slower (`test_landing_driver.py` 
 The runner was slow; no self-test and no deal caused it. The limit is now the rule's 21 minutes (2 x 10.2, rounded
 up), with the arithmetic in its comment. DESIGN-test-build-ci.md's measured list now names the current shard counts and
 limits. `toolchain.py latest` is LATEST on main (uv 0.13.15, PB7155).
+
