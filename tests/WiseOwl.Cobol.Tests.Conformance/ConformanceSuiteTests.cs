@@ -55,7 +55,7 @@ public abstract class ConformanceSuiteTestsBase<TSlot>
     {
         SuiteTest test = SuiteManifest.Manifest.Editions[edition][id];
         SuiteResult result = JudgedSuite.Of(edition, test).Result;   // once per host: the runner-drift comparison reads the same judgement
-        // A test with a recorded WiseOwl failure is held to that failure and fails when it passes (kb/Work PB7228); any other to a pass.
+        // A test with a recorded WiseOwl failure is held to that failure and fails when it passes; any other to a pass.
         string? violation = RecordedFailureJudgement.Violation(edition, test, result);
         Assert.True(violation is null, violation);
     }
