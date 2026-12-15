@@ -10,7 +10,6 @@ the design document, so a change states a rule once and cites no note. The ratch
 """
 from __future__ import annotations
 
-# The ratchet reads every file under scripts/orchestrator as text.
 import json
 import pathlib
 import re
