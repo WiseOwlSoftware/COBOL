@@ -183,11 +183,15 @@ internal static class EndMarkerPass
 
     /// <summary>Report one end-marker rule. <paramref name="rule1985"/> is where COBOL-85 states it (kb/Work PB4950); null for a
     /// rule COBOL-85 has no counterpart of (the class, interface, method and function markers, which COBOL-2002 introduced),
-    /// whose message then cites the 2023 rule at every edition.</summary>
+    /// whose message then cites the COBOL-2002 rule at COBOL-85 too. The rule numbers are the same in every edition's
+    /// end-marker syntax rules (§2002:10.6.2, §2014:10.7.2, §2023:10.7.3); each edition cites its own clause.</summary>
     private static void Report(ParserRuleContext at, string rule, string? rule1985, string message, EditionContext edition)
     {
         using var _ = edition.At(at);
-        string later = $"§2023:10.7.3 {rule}";
-        edition.Error(DiagnosticCatalog.EndMarkerRule, $"{message} ({edition.Edition.CiteRule(rule1985 ?? later, later)})");
+        string later = $"§2023:10.7.3 {rule}", y2002 = $"§2002:10.6.2 {rule}", y2014 = $"§2014:10.7.2 {rule}";
+        string cited = rule1985 is null
+            ? edition.Edition.CiteRuleFrom2002(y2002, later, y2014)
+            : edition.Edition.CiteRule(rule1985, later, y2002, y2014);
+        edition.Error(DiagnosticCatalog.EndMarkerRule, $"{message} ({cited})");
     }
 }

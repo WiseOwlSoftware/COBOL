@@ -1,4 +1,4 @@
-## COBOL-85 suite: 50 portable-form rows witnessed, COBOL2645 records its 1985 rules
+## Entry 4780 — 2026-12-14 23:11 PST — COBOL-85 suite: 50 portable-form rows witnessed, COBOL2645 records its 1985 rules
 
 PB7142 withdrew the 85 tests whose GnuCOBOL cause is non-portable-test and left 154 rows without a portable witness. An
 adjudicator and a refuter ruled 52 of them PORTABLE-FORM; this change writes the tests (PB7175, batches B1 to B6).
@@ -19,3 +19,4 @@ each once the mark is off (a nonnumeric SORT key or a THRU range under a partial
 
 `suite_status.py --edition 85`: rows 152 to 102, NIST 747 to 724, second compiler 4 to 0 unclassified. 30 conformance tests pass
 in-process. Re-recorded: the GnuCOBOL measurements and baselines of the tests touched, the status readings, the points.
+

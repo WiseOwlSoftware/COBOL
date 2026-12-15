@@ -241,9 +241,15 @@ public sealed class SequentialFileIoSpecTests
     {
         var (stdout, warnings) = RunAt(SeqWriteInvalidKeyProgram, edition, permissive: true);
         Assert.Equal("W-NIK\nW=00", stdout);
-        // The rule of the edition in force: §2023:14.9.51.3 SR2, and at COBOL-85 the sequential WRITE general format,
-        // which prints no INVALID KEY phrase (§1985:VII.4.7.2).
-        string rule = edition == 85 ? "§1985:VII.4.7.2" : "14.9.51.3 SR2";
+        // The rule of the edition in force: §2023:14.9.51.3 SR2 (§2014:14.9.47.2 SR2, §2002:14.8.47.2 SR2), and at COBOL-85
+        // the sequential WRITE general format, which prints no INVALID KEY phrase (§1985:VII.4.7.2).
+        string rule = edition switch
+        {
+            85 => "§1985:VII.4.7.2",
+            2002 => "§2002:14.8.47.2 SR2",
+            2014 => "§2014:14.9.47.2 SR2",
+            _ => "§2023:14.9.51.3 SR2",
+        };
         Assert.Contains(warnings, x => x.Contains("COBOL1720") && x.Contains("INVALID KEY")
             && x.Contains("WRITE") && x.Contains(rule));
     }

@@ -2683,7 +2683,7 @@ method of the emitter.
 a program class or an OO method (`EmitDispatcher` with `Dispatcher`, `EmitDispatchMethod` with `DispatchBody`, and the helpers
 `DispatchMethod`, `BoundedDispatch`, `SegmentOf`, `LastElementPc`); the USE machinery (`EmitUseMachinery` with `UseMachinery`,
 `UseProcedureExitFilter`); and the debugging members of a debug-active program class (`DebugFields`, `EmitDebugRunner`,
-`RunDebugMethod` and the field names). The door records (`ProgramDoors`, `BodyDoors`, `UseDoors`, `LocalUseText`) are no
+`RunDebugMethod` and the field names). The door records (`ProgramDoors`, `BodyDoors`, `UseDoors`; `LocalUse`, an OO method's body the machinery joins) are no
 fourth: each is how a member takes what a producer still writes as text, and it goes when that producer is nodes.
 *Target types:* the USE machinery is already designed out: `DeclarativeDispatchEmitter` (the `CodeGen.EcEmitter` row below,
 as its R2 finding amended it) takes it with the EC selectors, and this entry files it no second note.

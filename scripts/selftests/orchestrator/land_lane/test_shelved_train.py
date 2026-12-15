@@ -161,7 +161,7 @@ def case_000_the_recorded_incident_one_tick_closes_its_pull_request_once_with_th
     branch, number = INCIDENT["branch"], INCIDENT["pr"]
     expect.equal("the planted report reads as the record's: a shelved train report naming the train's branch, which no "
                  "live train report names",
-                 train.shelved_branches(coord.reports_dir(str(c))), {branch: INCIDENT["report"]})
+                 train.shelved_branches(coord.reports_dir(str(c)), c), {branch: INCIDENT["report"]})
     github = _GitHub({branch: _pr(number, INCIDENT["pr_head"]), "w9b-other": _pr(2750, "b" * 40)},
                      {number: INCIDENT["pr_files"]})
     said = _tick(c, github)

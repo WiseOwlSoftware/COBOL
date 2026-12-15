@@ -54,6 +54,7 @@ HARNESS = Path(__file__).resolve().parent
 REPO = HARNESS.parents[1]
 sys.path.insert(0, str(HARNESS))
 import cobol_source as cobol  # noqa: E402  (this directory's: the data descriptions the lint itself reads)
+import cobol_text  # noqa: E402  (this directory's: the reference format, tokens, COPY and REPLACE text)
 sys.path.append(str(REPO / "scripts" / "orchestrator"))
 import run_probe  # noqa: E402  (the one way a probe runs, and where a checkout's compiler is)
 NAME = r"[A-Z0-9][A-Z0-9-]*"
@@ -85,16 +86,16 @@ def _code(line: str) -> bool:
     return len(line) > 7 and line[6] not in "*/"
 
 
-def _data(lines: list[str]) -> list[cobol.Token]:
+def _data(lines: list[str]) -> list[cobol_text.Token]:
     """The data division tokens of the source units in `lines`, as the lint reads them."""
     return [t for u in _units(lines) for t in u.data]
 
 
 def _units(lines: list[str]) -> list[cobol.SourceUnit]:
-    return cobol.source_units(cobol.tokenize(cobol.read_lines("\n".join(lines), "fixed")))
+    return cobol.source_units(cobol_text.tokenize(cobol_text.read_lines("\n".join(lines), "fixed")))
 
 
-def _procedure(lines: list[str]) -> list[cobol.Token]:
+def _procedure(lines: list[str]) -> list[cobol_text.Token]:
     """The procedure division tokens of the source units in `lines`: the statements that may write an item's bytes
     through another description (`cobol_source.data_items`)."""
     return [t for u in _units(lines) for t in u.procedure]

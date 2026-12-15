@@ -35,6 +35,7 @@ workstream (W1 to W11, section 12).
 | A job's record holds its facts; the measurement prints the phases of a job's wall time, and the health line a finisher past its phase | 10.1 | | BUILT (`Job.facts`, `jobs.worktree_acts`, `lane_measure.phases`, `phase_table`, `window_jobs`, `lane_health.finisher_line`) |
 | A job the lanes read no more is retired past the measurement's window, with one door back | 8.4 | | BUILT (`jobs.retire_step`, `retirable`, `red_subjects`, `retire`, `revive`, `known`, `load_retired`; `jobs.py list --retired`) |
 | A job that waits is told as waiting, with what it waits for | 8.2 | | BUILT (`jobs.narration`, `review_lane.at_work`) |
+| A read of a worktree takes no index lock: every `status` passes `--no-optional-locks` | 9.6 | | BUILT (`git_batch.locking_reads`; the replay in `prune_worktrees.py --self-test`) |
 
 ### 0.1 What is left
 
@@ -593,7 +594,9 @@ classes weighing 2,786 s by the measured weights (78 of them over 10 s, `NameTab
 `scripts/orchestrator/ready.py stamp <report>` runs `gate.py --audits-only` and `preflight.py` in the branch's worktree
 at a committed head clean of work (`ready.dirt`: every change but the NEVER_WORK paths', `coord.NEVER_WORK_PATHSPECS`,
 so the harness's own settings file, which it changes in every worktree it runs in, leaves the tree clean) and writes
-`**ready-check:** <head> · audits GREEN · preflight GREEN (<n> classes)` into the report when both are GREEN. Each
+`**ready-check:** <head> · audits GREEN · preflight GREEN (<n> classes)` into the report when both are GREEN. Each check
+runs BelowNormal in a slot of the CHECK POOL that its own `main` takes (`gate_slot.hold_check`,
+DESIGN-test-build-ci.md §3.14.6), whoever starts it; the lane's stamp also holds its landing-class gate slot. Each
 check's verdict line is read by the gate's own reader (`ready.verdict`, over `gate_verdict.read_verdict`) as one of
 three readings: GREEN; UNJUDGED, a check that did not judge the head (it printed no verdict line, or its line reads NOT
 RUN, BUSY or HUNG, as the preflight's `NOT RUN [host-exhausted]` and `NOT RUN [unobserved]` do: sections 3.1 and 5.1);
@@ -655,7 +658,8 @@ FAIL, ABSENT): a check no control observed is asked again by the next stamp.
 the base's. `Report.ready` is the one "READY for a train" predicate: the report says READY and is stamped.
 `Report.unstamped` is its complement among READY reports: no stamp at its HEAD. Every reader of readiness reads these
 two and nothing else (`train._readiness`, under `ready_branches`, `unstamped_branches` and `waiting_ready`; the survey's
-READY arm). No train carries an unstamped report (`ready_branches` refuses it as `train.UNSTAMPED`, and the planner
+READY arm). A READY branch with nothing to land (`train.landed`: on main, or `prune_worktrees.nothing_to_land`) is no
+READY branch: it is neither stamped nor carried, and the survey reads it LANDED. No train carries an unstamped report (`ready_branches` refuses it as `train.UNSTAMPED`, and the planner
 counts only stamped members) until the lane has stamped it, so no READY branch written before the stamp existed is
 stranded outside every train.
 
@@ -1261,7 +1265,10 @@ change its paths) and a train with no commit of its own (parked as before).
 
 **A train that is over is SHELVED.** A train's branch whose train report is shelved (`.red`: a RED train or bisection
 subset, or a released train parked) and that no live report names (`train.shelved_branches`) reads SHELVED: terminal,
-since nothing lands it and its members ride later trains on their own branches. `prune_worktrees.py --apply` deletes it
+since nothing lands it and its members ride later trains on their own branches. A train whose own gate read RED
+(`train.red_trains`, by any account's journal) is over whatever report names it later: its members went to its
+bisection subsets, its remainder train and their own branches, so a finisher that takes its branch whole and reports
+it cannot revive it, and a subset's member never lands a second time inside its parent. `prune_worktrees.py --apply` deletes it
 once idle (the chooser's housekeeping runs it, `next_unit.housekeeping`), but never while a member's newest report is
 turned back under `## Train PARKED` naming it (`Row.takers`, `Report.parked_by`): the row's why names those members,
 and the housekeeping does not count it. The recorded case: three train branches whose reports were shelved at enqueue
@@ -1613,7 +1620,12 @@ read is said, never closed in silence. For each, `close_tip` runs:
    It then waits for a live lease or lock of the worktree, naming its holder (`jobs.lock_holder`: a train's, an
    implementer's, a hand's, an operator's hold); a stale lease holds nothing, and the gate the close starts takes it
    over (section 9.1).
-2. The tree is clean and the tip is pushed (`publish`, as now).
+2. The tree is clean. A tip with nothing to land (`prune_worktrees.nothing_to_land`, the survey's LANDED rule, read at
+   the tip the close found, which the survey's row read at the tip before cannot know) is closed as landed there: no
+   publish, gate or write, and no READY for a train to gate an empty diff. A finisher that found its branch's work
+   already on main and merged main, or a finisher whose merge of main dropped a duplicate entry after its branch
+   landed, is answered this way, and the branch is never gated or reviewed again. Otherwise the tip is pushed
+   (`publish`, as now).
 3. A GREEN gate record covers the tip (`enqueue.tested_locally` against origin/main, its default base, as the rule of
    evidence reads it: a record of an earlier commit covers the tip only when every commit since is main's or
    register-only, and where origin/main cannot be read none does). If none does, the lane gates the worktree itself,
@@ -1737,7 +1749,15 @@ environment: the implementers of one wave are subagents of one session and share
 - **Nesting.** A gate, a landing or a probe handed a lease's id, and one that finds a lock that is no lease (an agent
   harness's `(pid N)` lock, an operator's hold), nests: its lease records the old reason in `under`, and its release
   writes it back. A starter of work (`job`, `implementer`, `train`, `hand`) never nests over a live lock that is not a
-  lease. Stale layers nested over a live lock (a gate killed under a train's lease or an operator's hold) are no holder:
+  lease, save its own harness lock (`worktree_lease.own_harness_lock`): an implementer the harness gave a worktree of its
+  own (`isolation: worktree`, locked `claude agent <agent id> (pid N)`) nests its lease over that lock, which its release
+  writes back. The lock is the taker's own only when all three hold: its agent id is the worktree's git directory name
+  (the harness names the worktree after its agent), its pid is the taker's ancestor (the same session), and the taker
+  works inside the worktree (the harness starts each agent's shell there). Every subagent of one session carries the
+  session's pid, so the pid alone cannot tell a sibling's worktree from the taker's own; the working directory does, and
+  a sibling is refused. A self-test's process writes no lock outside the temporary directory
+  (`worktree_lease.SCRATCH_ONLY_ENV`, set by `selftest_cases.run`): a fixture naming a recorded worktree would otherwise
+  take that real worktree's lease on the host that recorded it. Stale layers nested over a live lock (a gate killed under a train's lease or an operator's hold) are no holder:
   a take sets them aside and reads the live lock beneath; over nothing live, the whole stale stack is taken over at once.
   A holder creating its worktree creates it BORN LEASED (`worktree_lease.mint`, then `git worktree add --lock --reason`),
   with no moment unlocked.
@@ -2140,6 +2160,34 @@ one process and missed by the others.
 - **The health line** (`lane_health.lane_grants`) ends each account lane's line with its account's grant in force.
   It reads the grant from the record through `budget.grant_in_force`, never from the driver's run record, so the
   line is right with no driver running. A grant file problem prints ⛔ on the line.
+
+### 9.6 A read of a worktree takes no lock
+
+The lanes read every worktree: the survey's `uncommitted` (`prune_worktrees.py`, which the session probe and the landing
+driver run over all of them), `checkpoint.py`, `ready.py`, `settle.py`, the job runner's and the close's dirty reads
+(`jobs.py`), the adopter (`adopt_main.py`) and the landing's own state read (`enqueue.worktree_state`). Each asks
+`git status`, and `git status` refreshes the index and writes it back when it can, holding `index.lock` while it does,
+even when nothing changed (the index of this repository is about 9 MB). A read of a worktree could so hold the lock at the
+instant a writer there asked for it, and git refuses the writer: a landing's merge of main stopped with `Unable to create
+'<worktree git dir>/index.lock': File exists` while nothing else wrote the worktree.
+
+- **Every `status` a live tool runs passes git's global `--no-optional-locks`** (GIT_OPTIONAL_LOCKS=0), before the
+  subcommand: the refresh stays in memory, so the answer is the same and the index is never written. `toolchain.py`'s
+  reads, `inflight.py`'s and `linux-gate.sh`'s `wgit` already did.
+- **The rule is held, not remembered.** `git_batch.locking_reads` reads every live Python, shell and PowerShell file
+  (`live_tools.tracked`) and names a `status` run by a git runner or a git argv without the flag before it, outside the
+  file's self-test code (`scratch_repo.self_test_scopes`: a scratch repository has no concurrent writer).
+  `git_batch.py --self-test` runs it over the real tree and over planted cases, and `prune_worktrees.py --self-test`
+  replays the read: with one entry's stat information stale, the bare `git status` (the control) rewrites the index, the survey's read leaves it as it was,
+  and with a writer's `index.lock` in place the read answers the same and leaves the lock.
+- **What the flag does not cover** (measured on git 2.56): a work-tree `git diff` writes back the index when an entry's
+  stat information is stale, and `describe --dirty` always, with or without the flag. No live tool runs `describe
+  --dirty`; the work-tree diffs are not yet held to a lock-free read (the register holds their defect).
+- **The landing names no lock outcome of its own.** A merge git refuses for a held `index.lock` is `MERGE NOT COMPLETED
+  [merge-blocked]`, exit 2 (`gate_verdict.NOT_RUN_CAUSES`: git refused a write of the merge, an ENVIRONMENT cause), with
+  git's own words on the line, which name the lock; the lane retries it once. With the reads lock-free, the lock's holder
+  is a real writer of that worktree or a lock a killed git left, and both are what `merge-blocked` already says: no
+  finisher fixes them, and a second refusal at the same head is the operator's.
 
 ## 10. Observability (W1)
 

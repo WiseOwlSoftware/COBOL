@@ -122,7 +122,7 @@ def tracked_blobs(repo: Path = REPO) -> dict[str, str]:
 def tree_key(repo: Path = REPO) -> str | None:
     """The hash of what the walk reads (every tracked C#, project and solution file under KEY_INPUTS, by staged blob
     id, and the schema), or None when one has an unstaged or untracked edit (a dirty tree has no recordable index)."""
-    if git("status", "--porcelain", "--", *KEY_INPUTS, cwd=repo).strip():
+    if git("--no-optional-locks", "status", "--porcelain", "--", *KEY_INPUTS, cwd=repo).strip():
         return None
     lines = [ln for ln in git("ls-files", "-s", "--", *KEY_INPUTS, cwd=repo).splitlines()
              if ln.partition(chr(9))[2].endswith(KEY_EXTS)]
@@ -133,7 +133,7 @@ def record(repo: Path = REPO, out_dir: Path | None = None) -> Path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import census  # noqa: PLC0415 — the census owns the scope rule; one rule in one place
 
-    if git("status", "--porcelain", "--", *SCANNED_ROOTS, cwd=repo).strip():
+    if git("--no-optional-locks", "status", "--porcelain", "--", *SCANNED_ROOTS, cwd=repo).strip():
         raise SystemExit("⛔ member_index --record: src/ or tests/ has uncommitted changes; an index describes one tree")
     sha = git("rev-parse", "HEAD", cwd=repo).strip()
     key = tree_key(repo)

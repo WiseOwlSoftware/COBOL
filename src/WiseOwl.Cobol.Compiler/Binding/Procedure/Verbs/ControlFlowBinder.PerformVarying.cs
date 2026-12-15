@@ -67,6 +67,10 @@ internal sealed partial class ControlFlowBinder
                     "§1985:VI.6.21.2 prints the TIMES, UNTIL and VARYING phrases in three formats of their own (Formats 2, 3 and 4), so "
                     + "at most one may be specified. A VARYING phrase already carries its own UNTIL",
                     "ISO §2023:14.9.28.2 Format 2 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / "
+                    + "varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL",
+                    y2002: "ISO §2002:14.8.27.1 Format 2 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / "
+                    + "varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL",
+                    y2014: "ISO §2014:14.9.27.1 Format 2 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / "
                     + "varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL"));
     }
 
@@ -214,7 +218,8 @@ internal sealed partial class ControlFlowBinder
         // not on §2023:13.18.60.3 SR10's index-data-item list, and §2023:14.9.28.3 SR2 wants a numeric item.
         BoundExpr e = host.Expr.BindIndexNameWindowOperandExpr(op,
             ctx.Edition.Edition.Cite("\"Each literal represents a numeric literal\" (§1985:VI.6.21.3 SR5)",
-                "\"Each literal shall be numeric\" (ISO §2023:14.9.28.3 SR3)"));
+                "\"Each literal shall be numeric\" (ISO §2023:14.9.28.3 SR3)",
+                y2002: "\"Each literal shall be numeric\" (ISO §2002:14.8.27.2 SR3)", y2014: "\"Each literal shall be numeric\" (ISO §2014:14.9.27.2 SR3)"));
         // GR12's window, applied before anything else can read the operand: an operand whose setting/augmenting
         // operation repeats carries its function activations to that operation.
         if (IsPerEvaluationWindow(slot)) e = host.Window.AttachPerEvaluation(e, mark);
@@ -248,7 +253,7 @@ internal sealed partial class ControlFlowBinder
         if (!Admits(slot, kind) && e is not BoundExprError)
         {
             ctx.Edition.Error(DiagnosticCatalog.PerformVaryingOperandShape,
-                $"'{text}' is not one of the operands {ctx.Edition.Edition.CiteRule("§1985:VI.6.21.2", "§2023:14.9.28.2")}'s varying-phrase prints in this slot — "
+                $"'{text}' is not one of the operands {ctx.Edition.Edition.CiteRule("§1985:VI.6.21.2", "§2023:14.9.28.2", y2002: "§2002:14.8.27.1", y2014: "§2014:14.9.27.1")}'s varying-phrase prints in this slot — "
                 + (slot is VaryingSlot.By
                     ? "the BY phrase's brace group is { identifier-4 | literal-2 }"
                     : "the FROM phrase's brace group is { identifier-3 | index-name-2 | literal-1 }")

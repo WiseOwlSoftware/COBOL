@@ -185,6 +185,13 @@ internal sealed class DispatchState
         return b.Call(method, b.Load(b.ThisAt(self)), b.Constant(@int, id), b.Constant(@int, NonEmpty(id, range).Start), b.Constant(@int, range.End));
     }
 
+    /// <summary>The same call of an OO method's local function <c>__RunUse</c> (<paramref name="runUse"/>; kb/Work PB6907), which DispatchEmitter.UseMachinery declares.</summary>
+    public EmitExpr RunUseNode(EmitBuilder b, LocalFunction runUse, int id, PcRange range)
+    {
+        var @int = new PrimitiveType(Primitive.Int32);
+        return b.CallLocal(runUse, b.Constant(@int, id), b.Constant(@int, NonEmpty(id, range).Start), b.Constant(@int, range.End));
+    }
+
     private static PcRange NonEmpty(int id, PcRange range) =>
         range.IsEmpty
             ? throw new InvalidOperationException(

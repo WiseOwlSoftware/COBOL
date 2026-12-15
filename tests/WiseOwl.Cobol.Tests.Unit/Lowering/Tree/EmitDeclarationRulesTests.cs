@@ -174,6 +174,8 @@ public sealed class EmitDeclarationRulesTests
         { "B5", "does not fit its delegate's" },
         { "B5b", "is an instance method" },
         { "B5c", "is no runtime delegate" },
+        { "B5d", "is a static method bound to a receiver" },
+        { "B5e", "not of a module type" },
         { "B6", "the catch type string is no class derived from Exception" },
         { "B6b", "Prog is no class derived from Exception" },
         { "B6c", "is unreachable: an earlier catch of System.Exception with no filter catches it first" },
@@ -213,6 +215,11 @@ public sealed class EmitDeclarationRulesTests
         { "B14", "B14: the temporary that holds a value is loaded" },
         { "B14b", "B14: the temporary that holds a value is taken by Ref" },
         { "B14c", "B14: a value is stored to the temporary that holds a value" },
+        { "B15", "B15: the local function 'f' is declared in no enclosing block" },
+        { "B15b", "B15: the local function 'f' is called where the local 'x' it reads is not definitely assigned" },
+        { "B15c", "B15: two local functions of one block are named 'f'" },
+        { "B15d", "B15: the local function 'f' uses the local 'x', which no enclosing block declares before it" },
+        { "B15e", "B15: the local function 'g' is called where the local 'x' it reads is not definitely assigned" },
     };
 
     private static EmitModule Planted(string rule) => rule switch
@@ -345,6 +352,9 @@ public sealed class EmitDeclarationRulesTests
         "B5" => Wrap(b => b.Block(Use(b, b.MethodGroup(Parse, ActionT))), isStatic: true),
         "B5b" => Wrap(b => b.Block(Use(b, b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, false, 0), ActionT))), isStatic: true),
         "B5c" => Wrap(b => b.Block(Use(b, b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, true, 0), Int))), isStatic: true),
+        // B5 (kb/Work PB6977): a static method binds no receiver, and an instance method group binds one of a module type, the method being that type's own
+        "B5d" => Wrap(b => b.Block(Use(b, b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, true, 0), ActionT, b.Load(b.ThisAt(Self)))))),
+        "B5e" => Wrap(b => b.Block(Use(b, b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, false, 0), ActionT, b.Load(b.ThisAt(Self)))))),
         // B6: an exception region C# compiles. A catch names an exception class (CS0155: a string, a module type, which has no base type); no catch
         // follows an unfiltered catch of a base of its type (CS0160); a rethrow stands in a catch body (CS0156) with no finally nearer (CS0724); a try has a handler (CS1524)
         "B6" => Wrap(b => b.Block(b.Try(b.Block(), [b.Catch(Str, null, null, b.Block())]))),
@@ -427,6 +437,31 @@ public sealed class EmitDeclarationRulesTests
         "B14" => Wrap(b => b.Block(b.Return(b.Load(b.ValueAt(K(b, 1))))), ret: Int),
         "B14b" => Wrap(b => b.Block(b.Do(b.Call(new MethodRef(ConsoleT, "Bump", [RefInt], VoidT, true, 0), null, b.AddressOf(b.ValueAt(K(b, 1)), EmitRefKind.Ref))))),
         "B14c" => Wrap(b => b.Block(b.Do(b.Store(b.ValueAt(K(b, 1)), K(b, 2))))),
+        // B15 (kb/Work PB6907): a local function is in scope in the block that declares it; its callers owe the definite assignment of what it reads (CS0165), directly or
+        // through the local functions it calls; it reads no local declared after it (CS0841)
+        "B15" => Wrap(b => b.Block(b.Do(b.CallLocal(b.NewLocalFunction("f", Int))))),
+        "B15b" => Wrap(b =>
+        {
+            var x = b.NewLocal("x", Int);
+            var f = b.NewLocalFunction("f", Int);
+            return b.Block(b.LocalDecl(x), b.Do(b.CallLocal(f)), b.LocalFunctionDecl(f, [], b.Block(b.Return(b.Load(b.LocalAt(x))))));
+        }),
+        "B15c" => Wrap(b => b.Block(b.LocalFunctionDecl(b.NewLocalFunction("f", Int), [], b.Block(b.Return(K(b, 1)))),
+            b.LocalFunctionDecl(b.NewLocalFunction("f", Int), [], b.Block(b.Return(K(b, 2)))))),
+        "B15d" => Wrap(b =>
+        {
+            var x = b.NewLocal("x", Int);
+            var f = b.NewLocalFunction("f", Int);
+            return b.Block(b.LocalFunctionDecl(f, [], b.Block(b.Return(b.Load(b.LocalAt(x))))), b.LocalDecl(x, K(b, 0)), b.Do(b.CallLocal(f)));
+        }),
+        "B15e" => Wrap(b =>
+        {
+            var x = b.NewLocal("x", Int);
+            var f = b.NewLocalFunction("f", Int);
+            var g = b.NewLocalFunction("g", Int);
+            return b.Block(b.LocalDecl(x), b.LocalFunctionDecl(f, [], b.Block(b.Return(b.Load(b.LocalAt(x))))),
+                b.LocalFunctionDecl(g, [], b.Block(b.Return(b.CallLocal(f)))), b.Do(b.CallLocal(g)));
+        }),
         _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "no planted defect"),
     };
 
@@ -492,6 +527,31 @@ public sealed class EmitDeclarationRulesTests
         Assert.Contains("public ref int total", text, StringComparison.Ordinal);
         Assert.Contains("return ref global::Cobol.T.Prog.total;", text, StringComparison.Ordinal);
         Assert.Contains("return ref outer.Count;", text, StringComparison.Ordinal);
+        Assert.Empty(CSharpErrors(text));
+    }
+
+    /// <summary>A local function (kb/Work PB6907) the checker admits prints as C# Roslyn compiles: declared after its call, it reads and writes a local of the enclosing body
+    /// assigned before the call, takes a parameter with a default, calls another local function, and the IL printer refuses the body that holds it.</summary>
+    [Fact]
+    public void ALocalFunction_ThatCapturesAnAssignedLocal_PrintsAsCSharpRoslynCompiles()
+    {
+        var module = Wrap(b =>
+        {
+            var x = b.NewLocal("x", Int);
+            var f = b.NewLocalFunction("f", Int);
+            var g = b.NewLocalFunction("g", Int);
+            return b.Block(
+                b.LocalDecl(x, K(b, 1)),
+                b.Return(b.CallLocal(g, K(b, 2), b.Constant(Bool, true))),
+                b.LocalFunctionDecl(f, [b.Stamp(new ParameterDecl("y", Int, Nullability.Oblivious, null))],
+                    b.Block(b.Do(b.Store(b.LocalAt(x), b.Load(b.ParamAt(0, "y", Int)))), b.Return(b.Load(b.LocalAt(x))))),
+                b.LocalFunctionDecl(g, [b.Stamp(new ParameterDecl("y", Int, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl("d", Bool, Nullability.Oblivious, b.Constant(Bool, false)))],
+                    b.Block(b.Return(b.CallLocal(f, b.Load(b.ParamAt(0, "y", Int)))))));
+        }, ret: Int);
+        Assert.Empty(EmitTreeChecker.Check(module));
+        string text = PrintDeclared(module);
+        Assert.Contains("int g(int y, bool d = false)", text, StringComparison.Ordinal);
+        Assert.Contains("return g(2, true);", text, StringComparison.Ordinal);
         Assert.Empty(CSharpErrors(text));
     }
 
@@ -571,6 +631,11 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("B13", "CS8121")]
     [InlineData("B14b", "CS1510")]
     [InlineData("B14c", "CS0131")]
+    [InlineData("B15", "CS0103")]
+    [InlineData("B15b", "CS0165")]
+    [InlineData("B15c", "CS0128")]
+    [InlineData("B15d", "CS0841")]
+    [InlineData("B15e", "CS0165")]
     public void EachDispatcherDefect_IsTheErrorCSharpReports(string rule, string error) =>
         Assert.Contains(error, CSharpErrors(PrintDeclared(Planted(rule))));
 
@@ -659,6 +724,7 @@ public sealed class EmitDeclarationRulesTests
                         b.Do(b.Call(new MethodRef(prog, "get_Ready", [], Bool, true, 0), null)),
                         b.Do(b.Call(new MethodRef(prog, "Make", [], rec, true, 0), null)),
                         Use(b, b.MethodGroup(new MethodRef(M("Program"), "Main", [], VoidT, true, 0), ActionT)),   // a static method as an Action (B5, kb/Work PB6902)
+                        Use(b, b.MethodGroup(new MethodRef(prog, "Dispose", [], VoidT, false, 0), ActionT, b.Load(b.ThisAt(prog)))),   // an instance method bound to this (B5, kb/Work PB6977)
                         b.Return(b.Load(b.FieldAt(b.Load(b.ThisAt(prog)), new FieldRef(prog, "count", Int, false)))))),
                     MethodOf(b, "Dispose"),
                     MethodOf(b, "Make", rec, isStatic: true, visibility: Visibility.Private, body: b.Block(b.Return(b.New(new CtorRef(rec, []))))),
