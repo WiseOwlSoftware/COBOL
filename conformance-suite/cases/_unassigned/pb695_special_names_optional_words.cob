@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb695_special_names_optional_words
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> !! EVERY OPTIONAL WORD OF THE SPECIAL-NAMES PARAGRAPH'S COBOL-85 CLAUSES, OMITTED (kb/Work PB695).

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1362_fixed_form_default
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       * ISO/IEC 1989:2023 7.3.24.3 2) "The default reference format of

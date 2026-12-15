@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c30_standard2_is_irv
       *> rules: [DOC-A.1-182]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

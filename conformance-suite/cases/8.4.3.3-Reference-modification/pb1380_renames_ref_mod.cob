@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1380_renames_ref_mod
       *> rules: [GR-8.4.3.3.4-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1380 - a REFERENCE-MODIFIED level-66 RENAMES entry is

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5972-condition-data-name-one-set-85
       *> rules: [1985-SR-IV.4.3.8.1-L2.1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5972. §1985:IV.4.2.2.1.1 (cite.py: OK) groups the

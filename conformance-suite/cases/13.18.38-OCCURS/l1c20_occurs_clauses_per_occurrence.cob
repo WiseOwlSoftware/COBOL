@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c20_occurs_clauses_per_occurrence
       *> rules: [GR-13.18.38.4-1, GR-13.18.38.4-4, 1985-GR-VI.5.8.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.38.4 GR1, GR4 — every data description clause of an

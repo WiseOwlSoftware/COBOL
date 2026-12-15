@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f18_01
       *> rules: [1985-GR-VII.3.3.3-3, 1985-GR-VII.3.3.3-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.3.3.3 GR3 - BLOCK CONTAINS ... CHARACTERS sizes

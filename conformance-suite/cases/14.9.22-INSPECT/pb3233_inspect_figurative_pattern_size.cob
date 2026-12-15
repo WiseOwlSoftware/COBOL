@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3233_inspect_figurative_pattern_size
       *> rules: [SR-14.9.22.3-3, SR-14.9.22.3-6, SR-14.9.22.3-9]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB3233 - ISO 14.9.22.3 SR3, SR6 and SR9. A figurative

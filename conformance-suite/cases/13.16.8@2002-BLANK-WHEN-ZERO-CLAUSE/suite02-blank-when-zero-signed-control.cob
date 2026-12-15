@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite02-blank-when-zero-signed-control
       *> rules: [2002-SR-13.16.8.2-1]
-      *> accept: {from: 2002}
+      *> accept: [2002]
       *> source-format: fixed
       *>---
       *> The control of suite02-blank-when-zero-signed-flagged: the

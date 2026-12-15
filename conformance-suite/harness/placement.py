@@ -19,7 +19,7 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, Mapping
+from typing import Callable, Iterable, Mapping
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "spec"))
@@ -307,14 +307,20 @@ def with_accept(text: str, spelling: str) -> str | None:
     return "\n".join(lines)
 
 
-def place(cases: Iterable[tuple[object, Standing]], edge: variants.Register, order: list[str], root: Path) -> int:
+def place(cases: Iterable[tuple[object, Standing]], edge: variants.Register, order: list[str], root: Path,
+          rules_reach: Callable[[object], bool]) -> tuple[int, int]:
     """THE WRITER of the older edition's tests at the newer one: each test classed `unchanged` across the edge, accepted at the
     older edition and not yet at the newer, gets the newer edition added to its `accept` field, spelled by
-    `inventory_schema.spell_placement`. Returns the tests written; a header it cannot rewrite stops it (SystemExit)."""
+    `inventory_schema.spell_placement`. A negative test (it has no `accept` at the older edition: its flag covers both) is left as it
+    is, and so is a test whose rules `rules_reach` says do not all exist at the newer edition (the generator refuses it there until the
+    lineage chains its rules, so the writer never produces it). Returns the tests written and the tests held back by their rules; a header it cannot rewrite stops it (SystemExit)."""
     import inventory_schema  # noqa: PLC0415
-    written = 0
+    written = held = 0
     for case, found in cases:
-        if found.klass != "unchanged" or edge.newer in case.accept:
+        if found.klass != "unchanged" or edge.older not in case.accept or edge.newer in case.accept:
+            continue
+        if not rules_reach(case):
+            held += 1
             continue
         path = root / case.path
         new = with_accept(path.read_bytes().decode("utf-8"),
@@ -323,7 +329,7 @@ def place(cases: Iterable[tuple[object, Standing]], edge: variants.Register, ord
             raise SystemExit(f"{case.path}: no one-line `accept:` field in its header; place it by hand")
         path.write_bytes(new.encode("utf-8"))
         written += 1
-    return written
+    return written, held
 
 
 def main(argv: list[str]) -> int:
@@ -360,7 +366,9 @@ def main(argv: list[str]) -> int:
                  "hits": [list(h) for h in s.hits], "unresolved": [list(u) for u in s.unresolved]} for c, s in result]
         Path(args.list).write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8", newline="\n")
     if args.place:
-        print(f"placed at {edge.newer}: {place(result, edge, inputs.schema.editions, generate.SUITE)} test(s)")
+        written, held = place(result, edge, inputs.schema.editions, generate.SUITE,
+                              lambda c: all(edge.newer in inputs.band(r) for r in c.rules if r in inputs.rows))
+        print(f"placed at {edge.newer}: {written} test(s); held back, a rule of theirs not at {edge.newer} by the lineage: {held}")
     if args.write_baseline:
         BASELINE.write_text(json.dumps({"edge": f"{edge.older}|{edge.newer}", "tests": both}, indent=1) + "\n",
                             encoding="utf-8", newline="\n")

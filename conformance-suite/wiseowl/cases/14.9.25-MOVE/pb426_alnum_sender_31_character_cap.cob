@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb426_alnum_sender_31_character_cap
 *> rules: [GR-14.9.25.4-6]
-*> accept: [85]
+*> accept: [85, 2002]
 *> source-format: free
 *> portable: unverified
 *>---

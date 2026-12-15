@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1914_debugging_line_continued_under_clause
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1914 - the continuation of a DEBUGGING line belongs to it. With WITH DEBUGGING MODE the

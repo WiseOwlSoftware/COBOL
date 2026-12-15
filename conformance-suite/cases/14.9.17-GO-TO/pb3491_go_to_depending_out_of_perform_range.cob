@@ -3,7 +3,7 @@
       *> rules: [GR-14.9.17.4-1, GR-14.9.17.4-2, GR-14.9.28.4-1,
       *>    GR-14.9.28.4-5, GR-14.6.3-1, 1985-GR-VI.6.21.4-12,
       *>    1985-GR-VI.6.21.4-13]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB3491 - a GO TO ... DEPENDING ON whose selected target lies OUTSIDE the range of an active

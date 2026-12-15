@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2632_power_of_zero_one_minus_one
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO 8.8.1.2 r6a: "If the value of an expression to be raised to a power

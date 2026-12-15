@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb970_image_carried_binary_packed_argument
       *> rules: [GR-14.2.3-8, GR-14.2.3-9]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

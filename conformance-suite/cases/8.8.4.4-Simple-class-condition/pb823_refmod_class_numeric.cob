@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb823_refmod_class_numeric
       *> rules: [GR-8.8.4.4.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO 1989:2023 8.4.3.3.4 GR6 c): a reference-modified numeric item is "considered class and category

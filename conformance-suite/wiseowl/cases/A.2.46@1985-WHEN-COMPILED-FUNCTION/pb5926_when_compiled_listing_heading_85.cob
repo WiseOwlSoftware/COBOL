@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5926_when_compiled_listing_heading_85
       *> rules: [1989-RV-A.2.46.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

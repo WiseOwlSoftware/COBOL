@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb461_all_literal_value_roundtrip_85
       *> rules: [GR-14.9.39.4-6]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB461 - ONE reading of a level-88 VALUE operand, proved by the ROUND TRIP. ISO 14.9.39.4 GR6:

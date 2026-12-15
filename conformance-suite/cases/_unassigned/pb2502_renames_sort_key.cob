@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2502_renames_sort_key
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB2502 - a level-66 RENAMES item named as a SORT key data-name. The same record-layout reader

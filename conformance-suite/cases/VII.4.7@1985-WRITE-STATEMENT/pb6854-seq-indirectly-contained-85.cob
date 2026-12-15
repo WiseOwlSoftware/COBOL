@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6854-seq-indirectly-contained-85
       *> rules: [1985-SR-VII.4.7.3-2, 1985-SR-VII.4.5.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

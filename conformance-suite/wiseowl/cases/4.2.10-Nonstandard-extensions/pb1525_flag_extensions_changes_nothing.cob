@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1525_flag_extensions_changes_nothing
       *> rules: [GR-4.2.10-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

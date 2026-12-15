@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6019_argument_breach_85
       *> rules: [1989-AR-A.2.14.3-1, 1989-AR-A.2.40.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

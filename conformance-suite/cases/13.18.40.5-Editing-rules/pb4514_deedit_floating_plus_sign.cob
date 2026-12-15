@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4514_deedit_floating_plus_sign
       *> rules: [GR-13.18.40.5-6, GR-14.9.25.4-6]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB4514 - de-editing a numeric-edited item recovers the sign of a FLOATING '+' string as

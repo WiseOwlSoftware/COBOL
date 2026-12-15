@@ -2,7 +2,7 @@
       *> id: pb803_sign_default_representation_85
       *> rules: [GR-13.18.52.4-4, GR-13.18.52.4-5, DOC-A.1-177,
       *>    DOC-A.1-178, 1985-GR-VI.5.12.4-4, 1985-GR-XIII.3.17.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5803-replace-pseudo-text-1-line-initial-gt-at-85
       *> rules: [1985-SR-XII.3.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5803. §1985:XII.3.3 SR3: "Pseudo-text-1 must contain one or

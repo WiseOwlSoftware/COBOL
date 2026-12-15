@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_call_foreign_module_not_located_85
       *> rules: [DOC-A.1-16]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.4.4 GR3 b)/h) (Annex A.1 item 16) — CALL of a

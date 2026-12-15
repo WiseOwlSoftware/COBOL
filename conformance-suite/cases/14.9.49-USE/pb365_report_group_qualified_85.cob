@@ -5,7 +5,7 @@
       *>    1985-SR-VII.4.6.3-2, 1985-SR-VIII.4.8.3-2,
       *>    1985-SR-IX.4.8.3-2, 1985-SR-XIII.4.8.3-2,
       *>    1985-SR-XIII.4.9.3-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> THE OLDEST EDITION'S ARM of the same rule its 2023 twin (2023/pb365_report_group_qualified) proves.
