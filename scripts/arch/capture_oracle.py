@@ -57,6 +57,7 @@ import time
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 import toolchain  # noqa: E402  — THE target framework, read from Directory.Build.props (kb/Work PB5971)
 
 REPO = Path(__file__).resolve().parents[2]
@@ -76,15 +77,11 @@ KINDS = {
 }
 
 
-def git(*args: str) -> str:
-    return subprocess.run(["git", "-C", str(REPO), *args], check=True, capture_output=True, text=True).stdout
-
-
 def commit_state() -> tuple[str, bool]:
     """HEAD's sha and whether the work tree differs from it (tracked changes or untracked files) anywhere but
     `.claude/`, the agent harness's own settings, which no compile reads."""
-    return (git("rev-parse", "HEAD").strip(),
-            git("--no-optional-locks", "status", "--porcelain", "--", ".", ":(exclude).claude").strip() != "")
+    return (git.run("rev-parse", "HEAD", cwd=REPO).stdout.strip(),
+            git.run("status", "--porcelain", "--", ".", ":(exclude).claude", cwd=REPO).stdout.strip() != "")
 
 
 def host_dll(configuration: str) -> Path:

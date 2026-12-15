@@ -47,6 +47,7 @@ from typing import Any
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from inventory_schema import REPO, STORE_KEYS, Edition, Tree  # noqa: E402  (the keys a store file carries; each edition)
+from pipeline import git  # noqa: E402  (the one door to git)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 import git_batch  # noqa: E402  (scripts/: one git process for many objects)
@@ -132,7 +133,8 @@ def read_store_at(tree: Tree, rel: str) -> dict[str, dict[str, Any]]:
     refusals, read from the commit and never from a working tree (a check that judges a
     commit reads that commit's store, so an uncommitted edit cannot change its verdict). A commit with no such directory
     holds no record; a `rev` that names no commit is a SystemExit. The blobs are read in one batch (`git_batch.blobs`)."""
-    listing = tree.git("ls-tree", "-z", f"{tree.rev}^{{commit}}", "--", rel.rstrip("/") + "/")
+    listing = git.answer("ls-tree", "-z", f"{tree.rev}^{{commit}}", "--", rel.rstrip("/") + "/", cwd=tree.root,
+                         text=False)
     if listing is None:
         raise SystemExit(f"inventory: {tree.rev} names no commit of {tree.root}")
     entries: dict[pathlib.PurePosixPath, tuple[str, str]] = {}
@@ -195,7 +197,7 @@ def landed_head(repo: pathlib.Path = REPO) -> str:
     A history reader walks `--first-parent` from here, so every commit it reads is a landing, a state main had, and never
     a merged branch's WIP checkpoint."""
     for ref in ("origin/main", "main"):
-        if (base := Tree(repo).git("merge-base", "HEAD", ref)) is not None:
+        if (base := git.answer("merge-base", "HEAD", ref, cwd=repo, text=False)) is not None:
             return base.decode("utf-8").strip()
     return "HEAD"
 
@@ -204,7 +206,7 @@ def store_at(tree: Tree, edition: Edition) -> list[dict[str, Any]] | None:
     """`edition`'s store as committed at `tree.rev`, in file order, or None when the commit has none. Reads the per-rule
     directory and, for a legacy-layout commit, the edition's single legacy file. The records are as committed: a whole-row
     commit holds each rule's catalog fields and state beside its adjudication."""
-    listing = tree.git("ls-tree", "-r", tree.rev, "--", edition.store)
+    listing = git.answer("ls-tree", "-r", tree.rev, "--", edition.store, cwd=tree.root, text=False)
     if listing:
         # Through git_batch.blobs, so a partial clone (CI's `filter: blob:none`) fetches the commit's records in ONE
         # request, not one round trip per record (a merge queue's CI checkout).

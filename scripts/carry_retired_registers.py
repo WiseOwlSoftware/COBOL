@@ -55,7 +55,6 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
-import subprocess
 import sys
 from typing import Any, Callable, NamedTuple
 
@@ -69,6 +68,7 @@ import inventory_schema  # noqa: E402  (each edition's store and the single file
 import inventory_store  # noqa: E402
 import measurements  # noqa: E402  (a measurement's entry, header, reader and writer)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 NL = chr(10)
 Entries = dict[str, Any]
@@ -236,19 +236,10 @@ def three_way(base: Entries, edited: Entries, current: Entries) -> tuple[Entries
     return out, carried, conflicts
 
 
-def _git(repo: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, encoding="utf-8")
-
-
 def _stages(repo: pathlib.Path, path: str) -> dict[int, str]:
     """The unmerged index stages of `path`: stage number -> blob id (empty when `path` is not unmerged)."""
-    listing = subprocess.run(["git", "ls-files", "-u", "--", path], cwd=repo, capture_output=True, text=True,
-                             encoding="utf-8", check=True).stdout
+    listing = git.run("ls-files", "-u", "--", path, cwd=repo).stdout
     return {int(meta.split()[2]): meta.split()[1] for meta, _ in (ln.split("\t", 1) for ln in listing.splitlines())}
-
-
-def _blob(repo: pathlib.Path, blob: str) -> str:
-    return subprocess.run(["git", "cat-file", "blob", blob], cwd=repo, capture_output=True, check=True).stdout.decode("utf-8")
 
 
 def _counts(carried: list[tuple[str, str]], conflicts: list[str]) -> str:
@@ -257,7 +248,7 @@ def _counts(carried: list[tuple[str, str]], conflicts: list[str]) -> str:
 
 
 def _merging(repo: pathlib.Path) -> bool:
-    return _git(repo, "rev-parse", "-q", "--verify", "MERGE_HEAD").returncode == 0
+    return git.run("rev-parse", "-q", "--verify", "MERGE_HEAD", check=False, cwd=repo).returncode == 0
 
 
 def carry(repo: pathlib.Path, out=print) -> int:
@@ -282,10 +273,12 @@ def carry(repo: pathlib.Path, out=print) -> int:
             continue
         current = reg.read(directory)
         edited_side = "HEAD (ours)" if 2 in stages else "MERGE_HEAD (theirs)"
-        edited = reg.entries_of(_blob(repo, stages[max(stages)]))
-        after, carried, conflicts = three_way(reg.entries_of(_blob(repo, stages[1])), edited, current)
+        edited, base = (reg.entries_of(git.run("cat-file", "blob", stages[n], cwd=repo,
+                                               text=False).stdout.decode("utf-8"))
+                        for n in (max(stages), 1))
+        after, carried, conflicts = three_way(base, edited, current)
         reg.write(directory, current, after)                 # every entry that is not in conflict is carried, either way
-        _git(repo, "add", "-A", "--", reg.directory)
+        git.run("add", "-A", "--", reg.directory, check=False, cwd=repo)
         if reg.read(directory) != after:
             out(f"carry: {reg.directory}/ does not read back as written: its writer and reader disagree")
             worst = 1
@@ -302,7 +295,7 @@ def carry(repo: pathlib.Path, out=print) -> int:
                 + named + listing)
             worst = 1
             continue
-        _git(repo, "rm", "-q", "--", reg.single)
+        git.run("rm", "-q", "--", reg.single, check=False, cwd=repo)
         out(f"carry: {reg.single} -> {reg.directory}/: {_counts(carried, conflicts)}; {edited_side}'s changes carried, the "
             f"single file takes its deletion" + listing)
     return worst
@@ -314,7 +307,8 @@ def split(repo: pathlib.Path, out=print) -> int:
     if _merging(repo):
         out("split: a merge is in progress: a single file in a merge is carried (run this script without --split)")
         return 2
-    held = [reg for reg in REGISTERS if _git(repo, "ls-files", "--error-unmatch", "--", reg.single).returncode == 0]
+    held = [reg for reg in REGISTERS
+            if git.run("ls-files", "--error-unmatch", "--", reg.single, check=False, cwd=repo).returncode == 0]
     if not held:
         out("split: the tree holds no retired register's single file: nothing to convert")
         return 2
@@ -331,8 +325,8 @@ def split(repo: pathlib.Path, out=print) -> int:
             out(f"split: {reg.directory}/ does not read back as written: its writer and reader disagree")
             worst = 1
             continue
-        _git(repo, "add", "-A", "--", reg.directory)
-        _git(repo, "rm", "-q", "--", reg.single)
+        git.run("add", "-A", "--", reg.directory, check=False, cwd=repo)
+        git.run("rm", "-q", "--", reg.single, check=False, cwd=repo)
         out(f"split: {reg.single} -> {reg.directory}/: {len(entries)} entr{'y' if len(entries) == 1 else 'ies'} written "
             f"and read back equal; the single file removed")
     return worst

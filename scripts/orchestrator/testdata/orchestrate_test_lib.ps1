@@ -5,6 +5,10 @@
 # Each part ends with `Complete-OrchTest '<part>'`, which prints its count and exits 0 only when every check passed, and
 # fails the part for any landing driver still running on a coordination directory under the part's root (Stop-OrchDrivers).
 $Orch = Join-Path $Here 'orchestrate.ps1'
+# A part that builds a scratch repository runs git through the one door to git (DESIGN-pipeline.md 5.7), its command
+# line run by the one interpreter the scripts run ($PY).
+. (Join-Path $Here '../python-resolve.ps1')
+$GitDoor = Join-Path $Here '../pipeline/git.py'
 $Fake = Join-Path $Here 'testdata/fake-claude.ps1'
 $Root = Join-Path ([IO.Path]::GetTempPath()) "orch-test-$([guid]::NewGuid().ToString('N').Substring(0, 8))"
 $Tele = Join-Path $Root 'telemetry'

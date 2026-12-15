@@ -103,7 +103,6 @@ import dataclasses
 import json
 import pathlib
 import re
-import subprocess
 import sys
 from collections import Counter
 from typing import Any, Callable, Iterable, Iterator, Mapping
@@ -123,6 +122,7 @@ import work as register  # noqa: E402  (THE reader of a kb/Work note's frontmatt
 from inventory_schema import Edition, Schema  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 TOOL = "code_reads"
 REPO = inventory_schema.REPO
@@ -614,7 +614,7 @@ def import_reads(ctx: Context, reads: pathlib.Path, out: pathlib.Path, pin: str,
         raise SystemExit(f"{TOOL}: {reads} is not a directory of read files")
     if not PIN.match(pin):
         raise SystemExit(f"{TOOL}: --pin {pin!r} is not a full commit id (40 hexadecimal digits)")
-    if subprocess.run(["git", "-C", str(ctx.root), "cat-file", "-e", f"{pin}^{{commit}}"], capture_output=True).returncode:
+    if git.run("-C", ctx.root, "cat-file", "-e", f"{pin}^{{commit}}", check=False, text=False).returncode:
         raise SystemExit(f"{TOOL}: --pin {pin} is no commit of the repository at {ctx.root}")
     year = ctx.ed.year
     existing = load(ctx, out)
@@ -842,9 +842,8 @@ class DeclaredRenames:
         key = (at_base, name)
         if key not in self._declared:
             ref = self.base if at_base else self.rev
-            run = subprocess.run(["git", "-C", str(self.root), "grep", "-z", "-l", "-w", "-F", "-e", name.lstrip("@")]
-                                 + ([ref] if ref else ["--untracked"]) + ["--", "*.cs"],
-                                 capture_output=True, text=True, encoding="utf-8")
+            run = git.run("-C", self.root, "grep", "-z", "-l", "-w", "-F", "-e", name.lstrip("@"),
+                          *([ref] if ref else ["--untracked"]), "--", "*.cs", check=False)
             if run.returncode not in (0, 1):
                 raise SystemExit(f"{TOOL}: git grep {name} {ref or 'the working tree'}: {run.stderr.strip()}")
             paths = [f[len(ref) + 1:] if ref else f for f in run.stdout.split("\0") if f]
@@ -900,8 +899,8 @@ class Change:
 def renamed_paths(root: pathlib.Path, base: str, rev: str | None = None) -> dict[str, str]:
     """{old path: new path} for every file GIT records as renamed from `base` to `rev` (None: the working tree, whose renamed
     files must be tracked or added): git's own similarity record, read by the one parser of it, never a likeness of names."""
-    run = subprocess.run(["git", "-C", str(root), "-c", "diff.renameLimit=0", "diff", "-M", "--name-status", "-z", base]
-                         + ([rev] if rev else []), capture_output=True, text=True, encoding="utf-8")
+    run = git.run("-C", root, "-c", "diff.renameLimit=0", "diff", "-M", "--name-status", "-z", base,
+                  *([rev] if rev else []), check=False)
     if run.returncode:
         raise SystemExit(f"{TOOL}: git diff -M {base} {rev or ''}: {run.stderr.strip()}")
     return audit_witness_loss.renamed_from_name_status(run.stdout)
@@ -999,14 +998,12 @@ class SiteOption:
 
 def changed_paths(root: pathlib.Path, base: str, rev: str | None = None) -> list[str]:
     """The files a change touched: `base` against `rev`, or against the working tree. A revision that is no commit fails loudly."""
-    run = subprocess.run(["git", "-C", str(root), "diff", "--name-only", "--no-renames", base] + ([rev] if rev else []),
-                         capture_output=True, text=True)
+    run = git.run("-C", root, "diff", "--name-only", "--no-renames", base, *([rev] if rev else []), check=False)
     if run.returncode:
         raise SystemExit(f"{TOOL}: git diff {base} {rev or ''}: {run.stderr.strip()}")
     files = [line for line in run.stdout.splitlines() if line]
     if rev is None:   # the working tree: a file the change created and has not yet added is touched too
-        files += subprocess.run(["git", "-C", str(root), "ls-files", "--others", "--exclude-standard"],
-                                capture_output=True, text=True).stdout.splitlines()
+        files += git.run("-C", root, "ls-files", "--others", "--exclude-standard", check=False).stdout.splitlines()
     return files
 
 

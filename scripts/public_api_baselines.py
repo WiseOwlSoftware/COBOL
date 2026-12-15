@@ -25,12 +25,12 @@ from __future__ import annotations
 import argparse
 import pathlib
 import re
-import subprocess
 import sys
 from collections.abc import Callable
 from typing import Any
 
 import git_batch
+from pipeline import git
 from standard_streams import ensure_utf8
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
@@ -138,8 +138,8 @@ def baseline_stops(repo: pathlib.Path, rev: str, git: Callable[..., Any]) -> lis
 def working_texts(root: pathlib.Path) -> dict[str, str]:
     """{path: text} of every tracked public-API baseline in the working tree at `root`, bytes decoded as UTF-8 with no newline
     translation (a CR is a finding, so it must be read)."""
-    listed = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--", "src"], capture_output=True, check=True)
-    paths = [p for p in listed.stdout.decode("utf-8").split(chr(0)) if is_symbol_baseline(p)]
+    listed = git.run("ls-files", "-z", "--", "src", cwd=root, text=False).stdout
+    paths = [p for p in listed.decode("utf-8").split(chr(0)) if is_symbol_baseline(p)]
     return {p: (root / p).read_bytes().decode("utf-8") for p in paths}
 
 

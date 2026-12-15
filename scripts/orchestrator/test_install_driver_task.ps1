@@ -34,7 +34,8 @@ function Read-Task([object[]]$out) {
 }
 
 $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
-$common = (& git -C $repo rev-parse --path-format=absolute --git-common-dir).Trim()
+. (Join-Path $repo 'scripts/python-resolve.ps1')   # $PY, which runs the one door to git (DESIGN-pipeline.md 5.7)
+$common = (& $PY (Join-Path $repo 'scripts/pipeline/git.py') -C $repo rev-parse --path-format=absolute --git-common-dir).Trim()
 $main = [IO.Path]::GetFullPath((Split-Path $common -Parent)).TrimEnd('\')
 $driver = Join-Path $main 'scripts\orchestrator\landing_driver.py'
 

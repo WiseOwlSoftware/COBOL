@@ -74,6 +74,7 @@ import r2_subsystems  # noqa: E402
 import work  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 CENSUS_DIR = Path("docs/rearchitecture/evidence/arch-census")
 PERF_DIR = Path("docs/rearchitecture/evidence/perf-baseline")
@@ -254,8 +255,7 @@ def analyzer_worktree(commit: str, out: Path) -> Path:
     """One detached worktree of the pin under `<out>/mech/tree`, reused by every project step (removed by --clean)."""
     wt = out / "mech" / "tree"
     if not (wt / "WiseOwl.Cobol.sln").exists():
-        subprocess.run(["git", "-C", str(REPO), "worktree", "add", "--detach", str(wt), commit], check=True,
-                       capture_output=True)
+        git.run("worktree", "add", "--detach", str(wt), commit, cwd=REPO)
         # A plain build first, so each analyzer step compiles ONLY its own project (BuildProjectReferences=false). It
         # builds each PROJECT, never the solution, because a reference resolves differently in the two: in a solution
         # build MSBuild assigns every in-solution reference the solution's configuration, so the analyzer project that
@@ -273,8 +273,7 @@ def analyzer_worktree(commit: str, out: Path) -> Path:
 
 def write_modern_config(wt: Path, commit: str):
     """The analyzer tree's `.globalconfig` (MODERN_RULES), never over one the pin itself tracks."""
-    tracked = subprocess.run(["git", "-C", str(REPO), "ls-tree", "--name-only", commit, ".globalconfig"],
-                             capture_output=True, text=True, check=True).stdout.strip()
+    tracked = git.run("ls-tree", "--name-only", commit, ".globalconfig", cwd=REPO).stdout.strip()
     if tracked:
         raise SystemExit("the pin tracks its own .globalconfig: merge MODERN_RULES into it here before measuring")
     (wt / ".globalconfig").write_text(modern_globalconfig(), encoding="utf-8", newline="\n")
@@ -427,8 +426,7 @@ def perf_input():
 
 
 def build(pin: Path, out: Path, max_lines: int, projects=None):
-    commit = subprocess.run(["git", "-C", str(pin), "rev-parse", "HEAD"], capture_output=True, text=True,
-                            check=True).stdout.strip()
+    commit = git.run("rev-parse", "HEAD", cwd=pin).stdout.strip()
     m = r2_subsystems.measure(commit, max_lines)
     if m["holes"] or m["overlaps"]:
         raise SystemExit("the subsystem table is not a partition at %s: holes %s overlaps %s" % (
@@ -439,8 +437,7 @@ def build(pin: Path, out: Path, max_lines: int, projects=None):
     out.mkdir(parents=True, exist_ok=True)
     (out / "shards.json").write_text(json.dumps(m, indent=1), encoding="utf-8", newline="\n")
     files = [p for s in m["shards"] for p, _ in s["files"]]
-    head = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True,
-                          check=True).stdout.strip()
+    head = git.run("rev-parse", "HEAD", cwd=REPO).stdout.strip()
     pin_key = lambda step: {"pin": commit, "version": STEP_VERSION[step]}  # noqa: E731
     sg = cached(out, "semgrep", pin_key("semgrep"), lambda: run_semgrep(pin))
     mech = {"semgrep": sg["hits"], "semgrep_unread": sg["unread"],
@@ -462,8 +459,7 @@ def build(pin: Path, out: Path, max_lines: int, projects=None):
             mech["analyzers"].update(data)
             measured.add(proj)
     if measured == set(all_projects) and (out / "mech" / "tree").exists():   # every project measured: drop the tree
-        subprocess.run(["git", "-C", str(REPO), "worktree", "remove", "--force", str(out / "mech" / "tree")],
-                       capture_output=True)
+        git.run("worktree", "remove", "--force", str(out / "mech" / "tree"), cwd=REPO, check=False)
     census = json.loads((REPO / (m["census"][:-5] + ".findings.json")).read_text(encoding="utf-8"))
     record = json.loads((REPO / m["census"]).read_text(encoding="utf-8"))
     (out / "inputs").mkdir(exist_ok=True)

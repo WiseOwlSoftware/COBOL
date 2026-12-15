@@ -18,6 +18,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from pipeline import git
+
 
 def bash() -> str:
     """The bash this host runs a repository script with (module doc). Raises OSError on a Windows host whose git
@@ -27,7 +29,7 @@ def bash() -> str:
 
 @functools.cache
 def _git_bash() -> str:
-    r = subprocess.run(["git", "--exec-path"], capture_output=True, text=True, encoding="utf-8")
+    r = git.run("--exec-path", check=False)
     exec_path = r.stdout.strip()
     if r.returncode != 0 or not exec_path:
         raise OSError(f"`git --exec-path` failed (exit {r.returncode}): {r.stderr.strip()}")

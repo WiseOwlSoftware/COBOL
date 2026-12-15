@@ -113,6 +113,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 import self_test_clock as clock  # this directory's: the shim every traced process starts with
 from standard_streams import ensure_utf8
+from pipeline import git  # (the one door to git)
 
 REPO = Path(__file__).resolve().parents[1]
 #: The runner itself: a change to how a self-test is run (its environment, isolation, tracer) re-runs every self-test.
@@ -341,11 +342,6 @@ if _root and _out:
 # ── the tracked tree ───────────────────────────────────────────────────────────────────────────────────────────────
 
 
-def _git(repo: Path, *args: str, stdin: str | None = None) -> str:
-    return subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True, encoding="utf-8",
-                          input=stdin).stdout
-
-
 @dataclass
 class Tree:
     """The tracked files of one checkout and their content ids (git blob ids; a submodule's commit)."""
@@ -377,7 +373,7 @@ class Tree:
         tree, uncommitted edits and not-yet-added files included, so an untracked helper a self-test imports is keyed
         by its content, never by the "-" of a path that is absent (train 1052 review: a false REUSED)."""
         blobs, gitlinks = {}, set()
-        for entry in _git(repo, "ls-files", "-s", "-z").split("\0"):
+        for entry in git.run("ls-files", "-s", "-z", cwd=repo).stdout.split("\0"):
             if not entry:
                 continue
             meta, path = entry.split("\t", 1)
@@ -385,13 +381,13 @@ class Tree:
             blobs[path] = blob
             if mode == "160000":
                 gitlinks.add(path)
-        edited = [p for p in _git(repo, "ls-files", "-m", "-z").split("\0") if p and p not in gitlinks]
+        edited = [p for p in git.run("ls-files", "-m", "-z", cwd=repo).stdout.split("\0") if p and p not in gitlinks]
         present = [p for p in edited if (repo / p).is_file()]
         blobs.update((p, "DELETED") for p in edited if p not in present)
-        present += [p for p in _git(repo, "ls-files", "-o", "--exclude-standard", "-z").split("\0")
+        present += [p for p in git.run("ls-files", "-o", "--exclude-standard", "-z", cwd=repo).stdout.split("\0")
                     if p and "__pycache__/" not in p and (repo / p).is_file()]   # a .pyc is keyed by its source (owner)
         if present:
-            ids = _git(repo, "hash-object", "--stdin-paths", stdin="\n".join(present) + "\n").split()
+            ids = git.run("hash-object", "--stdin-paths", cwd=repo, input="\n".join(present) + "\n").stdout.split()
             blobs.update(zip(present, ids))
         return cls(repo, blobs, frozenset(gitlinks))
 
@@ -433,7 +429,8 @@ class Tree:
         object is immutable, so the id is what a history read saw (GIT_GRAMMAR, HISTORY). `-` for one that names none."""
         todo = sorted({e for e in expressions if e not in self._revisions})
         if todo:
-            out = _git(self.repo, "cat-file", "--batch-check=%(objectname)", stdin="\n".join(todo) + "\n").splitlines()
+            out = git.run("cat-file", "--batch-check=%(objectname)", cwd=self.repo,
+                          input="\n".join(todo) + "\n").stdout.splitlines()
             if len(out) != len(todo):
                 raise ValueError(f"git cat-file answered {len(out)} lines for {len(todo)} revisions")
             for e, line in zip(todo, out):
@@ -1557,12 +1554,12 @@ def self_test() -> int:
                   "scripts/o/runner.py and no runner.py of the root",
                   (seen.saw("scripts/o/runner.py"), seen.saw("runner.py"), sorted(seen.git_in_repo),
                    sorted(map(str, seen.unkeyed))),
-                  (True, False, ["scripts/o: git ls-files runner.py"], []))
+                  (True, False, ["scripts/o: git --no-optional-locks ls-files runner.py"], []))
             seen = git_child("trace-git-outside", other, "status")
             check("arm: a git child in a directory that is neither the repository nor the run's scratch is UNKEYED, "
                   "named with its directory",
                   [(u.what, os.path.normcase(u.where), u.why) for u in seen.unkeyed],
-                  [("git status", os.path.normcase(os.path.abspath(other)), OUTSIDE)])
+                  [("git --no-optional-locks status", os.path.normcase(os.path.abspath(other)), OUTSIDE)])
             seen = git_child("trace-git-named", other, "status", scratch=(run, other))
             check("arm: the same child is no record once the runner names that directory among the run's scratch",
                   sorted(map(str, seen.unkeyed)), [])

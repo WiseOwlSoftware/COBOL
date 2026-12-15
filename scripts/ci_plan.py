@@ -45,6 +45,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import buildgraph  # noqa: E402  — the targets, their keys and the store's transport
+from pipeline import git  # noqa: E402  — THE one door to git
 from standard_streams import ensure_utf8  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
@@ -316,7 +317,7 @@ def read_records(repo: Path, remote: str, say=print) -> tuple[buildgraph.Publish
     ref = f"{remote} {buildgraph.STORE_REF}"
     try:
         records = buildgraph.fetch_published(repo, remote)
-    except subprocess.CalledProcessError as e:
+    except git.GitError as e:
         why = (e.stderr or b"").decode(errors="replace").strip() or f"git exit {e.returncode}"
         say(f"::warning::build store: {ref} could not be read ({why}); every target runs")
         return buildgraph.Published({}, None), f"{ref} could not be read"

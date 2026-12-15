@@ -31,7 +31,6 @@ import argparse
 import datetime as dt
 import json
 import pathlib
-import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -42,6 +41,7 @@ import coord  # noqa: E402
 import gen_ledger  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 MARKER = "ledger-published.json"
 
@@ -57,13 +57,9 @@ class NoMain(LookupError):
     """The main ref names no commit that touches a ledger input (a wrong --main-ref, or not this repository)."""
 
 
-def _git(repo: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace")
-
-
 def stamp(repo: pathlib.Path, rev: str = "HEAD") -> str:
     """The last commit at or before `rev` that touched a ledger input, abbreviated; "" when none or `rev` is unknown."""
-    r = _git(repo, "log", "-1", "--format=%h", rev, "--", *gen_ledger.STAMP_PATHS)
+    r = git.run("log", "-1", "--format=%h", rev, "--", *gen_ledger.STAMP_PATHS, cwd=repo, check=False)
     return r.stdout.strip() if r.returncode == 0 else ""
 
 
@@ -82,14 +78,15 @@ def refresh(repo: pathlib.Path, ref: str) -> tuple[str, str]:
     read as it is, no fetch. A failed fetch reads this routine's last fetch, `fetch_ref(ref)`, or `ref` itself when there
     is none yet (the reason says so: the stamp may be stale)."""
     remote, sep, branch = ref.partition("/")
-    if not sep or remote not in _git(repo, "remote").stdout.split():
+    if not sep or remote not in git.run("remote", cwd=repo, check=False).stdout.split():
         return ref, ""
     # `--refmap=` keeps git from also updating the shared remote-tracking ref, `--no-write-fetch-head` FETCH_HEAD.
-    r = _git(repo, "fetch", "--quiet", "--no-tags", "--refmap=", "--no-write-fetch-head", remote,
-             f"+refs/heads/{branch}:{fetch_ref(ref)}")
+    r = git.run("fetch", "--quiet", "--no-tags", "--refmap=", "--no-write-fetch-head", remote,
+                f"+refs/heads/{branch}:{fetch_ref(ref)}", cwd=repo, check=False)
     if r.returncode == 0:
         return fetch_ref(ref), ""
-    last = fetch_ref(ref) if _git(repo, "rev-parse", "--verify", "-q", fetch_ref(ref)).returncode == 0 else ref
+    last = fetch_ref(ref) if git.run("rev-parse", "--verify", "-q", fetch_ref(ref), cwd=repo,
+                                     check=False).returncode == 0 else ref
     return last, (r.stderr.strip().splitlines() or [f"git fetch exit {r.returncode}"])[-1]
 
 

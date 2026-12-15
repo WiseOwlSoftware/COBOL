@@ -50,7 +50,6 @@ from __future__ import annotations
 import ast
 import posixpath
 import re
-import subprocess
 import sys
 from collections import deque
 from collections.abc import Callable, Iterable, Iterator
@@ -60,6 +59,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # scripts/, for the shared modules
 import ci_workflow  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 REPO = Path(__file__).resolve().parents[1]
 #: The tracked workflows the audit reads.
@@ -411,8 +411,7 @@ def _open_triple_quote(line: str) -> str | None:
 
 def workflows(repo: Path = REPO) -> list[str]:
     """The tracked workflow files (`git ls-files`, so an untracked scratch workflow is never audited)."""
-    out = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files", "-z", "--", WORKFLOWS], cwd=repo,
-                         capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    out = git.run("-c", "core.quotePath=false", "ls-files", "-z", "--", WORKFLOWS, cwd=repo).stdout
     return sorted(p for p in out.split("\0") if p.endswith(WORKFLOW_KINDS))
 
 

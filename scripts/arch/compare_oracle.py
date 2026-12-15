@@ -90,6 +90,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import capture_oracle  # noqa: E402  (the sibling script: one capture mechanism, never a second)
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 DIFF_LINES_PER_CASE = 80
 MAIN = "refs/remotes/origin/main"
@@ -122,7 +123,7 @@ def load(path: Path) -> dict:
 def resolve_base(rev: str | None) -> str:
     """The full sha of the commit to compare against: `rev`, or the merge base of HEAD and origin/main."""
     args = ["rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}"] if rev else ["merge-base", "HEAD", MAIN]
-    r = subprocess.run(["git", "-C", str(capture_oracle.REPO), *args], capture_output=True, text=True)
+    r = git.run(*args, cwd=capture_oracle.REPO, check=False)
     if r.returncode != 0 or not r.stdout.strip():
         print(f"compare_oracle: cannot resolve the base ({rev or f'git merge-base HEAD {MAIN}'}): "
               f"{r.stderr.strip() or 'no such commit'}; pass --base <commit>", file=sys.stderr)
@@ -146,7 +147,7 @@ def capture_commit(commit: str, kind: str = "emit") -> Path:
     print(f"compare_oracle: capturing the baseline {commit[:12]} in a detached worktree ...", flush=True)
     with tempfile.TemporaryDirectory(prefix="arch-oracle-baseline-", ignore_cleanup_errors=True) as scratch:
         tree = Path(scratch) / "tree"
-        capture_oracle.git("worktree", "add", "--detach", str(tree), commit)
+        git.run("worktree", "add", "--detach", str(tree), commit, cwd=capture_oracle.REPO)
         try:
             r = subprocess.run([sys.executable, str(tree / "scripts" / "arch" / "capture_oracle.py"),
                                 *(["--parse"] if kind == "parse" else [])], cwd=tree,
@@ -162,7 +163,7 @@ def capture_commit(commit: str, kind: str = "emit") -> Path:
         finally:
             # No --force: the tree holds only ignored build and capture outputs, so a refusal means something else
             # wrote into it, and that is reported (the scratch directory itself is still cleaned up below).
-            if subprocess.run(["git", "-C", str(capture_oracle.REPO), "worktree", "remove", str(tree)]).returncode:
+            if git.run("worktree", "remove", str(tree), cwd=capture_oracle.REPO, capture=False, check=False).returncode:
                 print(f"    (git refused to remove the baseline worktree {tree}; run `git worktree prune`)")
     return kept
 
@@ -299,7 +300,7 @@ def main() -> int:
     try:
         baseline = args.baseline or capture_commit(resolve_base(args.base), kind)
         new = args.new or capture_oracle.capture(build=not args.no_build, jobs=args.jobs, kind=kind)
-    except (SystemExit, subprocess.CalledProcessError) as e:
+    except (SystemExit, git.GitError) as e:
         # capture_oracle stops with sys.exit(<message>), whose status is 1, and 1 means DIFFERENT here: a capture that
         # could not be made is exit 2, never a verdict.
         if isinstance(e, SystemExit) and e.code in (0, 2, None):

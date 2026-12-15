@@ -45,6 +45,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from test_population import scrubbed_env  # noqa: E402  (scripts/: the gate-environment scrub)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 PIN_PATH = "src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin"
 PROPS_PATH = "Directory.Build.props"
@@ -180,7 +181,7 @@ def settle(repo: pathlib.Path, *, stage: bool = True, measure: Runner = run_meas
     if after is None or UNMEASURED in after.values() or any(after[k] != pin[k] for k in COUNTERS):
         return Failure(MERGE_FAILED, f"the measurement did not write {PIN_PATH} (hashes measured, counters as merged)")
     if stage:
-        added = subprocess.run(["git", "add", "--", *OWNED], cwd=repo, capture_output=True, text=True)
+        added = git.run("add", "--", *OWNED, cwd=repo, check=False)
         if added.returncode != 0:
             return Failure(MERGE_BLOCKED, f"git add of the settled files failed: {added.stderr.strip()}")
     return None
@@ -317,7 +318,7 @@ def main() -> int:
     a = ap.parse_args()
     if a.self_test:
         return self_test()
-    repo = pathlib.Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip())
+    repo = pathlib.Path(git.run("rev-parse", "--show-toplevel", check=False).stdout.strip())
     if a.cmd == "bump" and (a.runtime_major or a.call_abi):
         err = bump(repo, runtime_major=a.runtime_major, call_abi=a.call_abi)
     elif a.cmd == "repin":

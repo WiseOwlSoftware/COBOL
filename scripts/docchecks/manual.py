@@ -16,6 +16,7 @@ from pathlib import Path
 
 from . import common, vcr
 from .common import Check, need
+from pipeline import git  # noqa: E402  (the one door to git; scripts/ is on the path through common)
 
 MANUAL = "docs/manual"
 PROGRAMS_DIR = "tests/doc-facts/manual-programs"
@@ -35,7 +36,8 @@ COBOL_BLOCK = re.compile(r"```cobol\r?\n(?P<code>.*?)```", re.DOTALL)
 def pages(root: Path) -> dict[str, str]:
     """The hand-written pages (the generated `reference/` is not), keyed by path relative to docs/manual/."""
     prefix = MANUAL + "/"
-    return {p[len(prefix):]: common.text(root, p) for p in common.tracked(root, MANUAL)
+    return {p[len(prefix):]: common.text(root, p) for p in common.existing(root, git.run("ls-files", "-z", "--",
+                                                                                         MANUAL, cwd=root, text=False).stdout)
             if p.endswith(".md") and not p[len(prefix):].startswith("reference/")}
 
 
@@ -178,7 +180,8 @@ def obsolete_85_findings(page: str, constructs: dict[str, dict]) -> list[str]:
 
 def _programs_on_disk(root: Path) -> dict[str, str]:
     prefix = PROGRAMS_DIR + "/"
-    return {p[len(prefix):]: common.text(root, p) for p in common.tracked(root, PROGRAMS_DIR)}
+    return {p[len(prefix):]: common.text(root, p) for p in common.existing(root, git.run("ls-files", "-z", "--",
+                                                                                         PROGRAMS_DIR, cwd=root, text=False).stdout)}
 
 
 def write_programs(root: Path) -> None:

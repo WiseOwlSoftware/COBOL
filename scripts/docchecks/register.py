@@ -17,6 +17,7 @@ from pathlib import Path
 
 from . import common  # first: it puts scripts/spec on sys.path
 from .common import Check, need
+from pipeline import git  # noqa: E402  (the one door to git; scripts/ is on the path through common)
 
 import conformance_source  # noqa: E402
 import inventory_schema as schema  # noqa: E402
@@ -171,7 +172,7 @@ def a3_codes_are_emitted(rows: list[dict[str, str]], emitted: set[str]) -> list[
 
 def source_codes(root: Path) -> set[str]:
     found: set[str] = set()
-    for rel in common.tracked(root, "src/*.cs"):
+    for rel in common.existing(root, git.run("ls-files", "-z", "--", "src/*.cs", cwd=root, text=False).stdout):
         if "/obj/" not in rel and "/bin/" not in rel:
             found.update(CODE.findall(common.text(root, rel)))
     return found

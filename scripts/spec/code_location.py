@@ -49,6 +49,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 import grammar_source  # noqa: E402  (THE grammar reader: a rule's declaration and text)
 import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position)
 import git_batch  # noqa: E402  (scripts/: one git process for many objects; a partial clone's blobs in one fetch)
+from pipeline import git  # noqa: E402  (the one door to git)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 ANCHOR_KINDS = REPO / "tests" / "doc-facts" / "inventory-anchor-kinds.json"
@@ -958,8 +959,7 @@ class CatFileReader:
     def read(self, spec: str) -> str | None:
         """The text of the file `spec` (`<commit>:<path>`) names, or None when it names no file."""
         if self._proc is None:
-            self._proc = subprocess.Popen(["git", "-C", str(self.root), "cat-file", "--batch"],
-                                          stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+            self._proc = git.popen("-C", self.root, "cat-file", "--batch")
         assert self._proc.stdin is not None and self._proc.stdout is not None
         try:
             self._proc.stdin.write(f"{spec}\n".encode("utf-8"))
@@ -980,7 +980,7 @@ class CatFileReader:
             raise self._died(spec)
         return _decode(data)
 
-    def _died(self, spec: str) -> git_batch.GitError:
+    def _died(self, spec: str) -> git.GitError:
         """The error of a `git cat-file` that stopped answering: an unanswered read is never "no such file".
         In a partial clone it fetches an absent blob by itself, and a failed fetch ends it; git's own message is on stderr."""
         assert self._proc is not None
@@ -991,7 +991,7 @@ class CatFileReader:
                 pass   # the process is gone: there is nothing left to tell it
         code = self._proc.wait()
         self._proc = None
-        return git_batch.GitError(f"git cat-file --batch in {self.root} ended (exit {code}) before answering {spec}: "
+        return git.GitError(f"git cat-file --batch in {self.root} ended (exit {code}) before answering {spec}: "
                                   "its own message is above (a partial clone's lazy fetch of an absent blob failing ends it)")
 
     def close(self) -> None:
@@ -1023,7 +1023,7 @@ class PinnedTree(Tree):
         asked = [p for p in dict.fromkeys(paths) if p not in self._texts]
         ids = git_batch.path_ids(self.root, self.pin, asked)
         if ids is None:
-            raise git_batch.GitError(f"the pin {self.pin} is no commit of the repository at {self.root}")
+            raise git.GitError(f"the pin {self.pin} is no commit of the repository at {self.root}")
         for p in asked:
             if p not in ids:
                 self._texts[p] = None
@@ -1053,8 +1053,8 @@ class PinnedTrees:
 
     def is_commit(self, pin: str) -> bool:
         if pin not in self._commits:
-            self._commits[pin] = not subprocess.run(["git", "-C", str(self.root), "cat-file", "-e", f"{pin}^{{commit}}"],
-                                                    capture_output=True).returncode
+            self._commits[pin] = not git.run("-C", self.root, "cat-file", "-e", f"{pin}^{{commit}}", check=False,
+                                             text=False).returncode
         return self._commits[pin]
 
     def at(self, pin: str) -> PinnedTree:

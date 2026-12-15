@@ -111,6 +111,7 @@ import r2_cost  # noqa: E402  (the ONE estimator of what a launch plan spends)
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams and detached
 from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes append to)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 TEMPLATE = REPO / ".claude" / "skills" / "workstream" / "templates" / "wf_r2_review.js"
 # the template's one plan line, which `--launch` replaces with the plan (the line's own comment says so)
 PLAN_LINE = re.compile(r"^const A = args\b.*$", re.M)
@@ -286,8 +287,7 @@ def batch_files(out: Path):
 
 
 def pin_tracked(commit: str) -> set[str]:
-    ls = subprocess.run(["git", "-C", str(REPO), "ls-tree", "-r", "--name-only", commit],
-                        capture_output=True, text=True, check=True).stdout
+    ls = git.run("ls-tree", "-r", "--name-only", commit, cwd=REPO).stdout
     return set(ls.splitlines())
 
 

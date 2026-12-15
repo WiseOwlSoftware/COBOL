@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import functools
 import json
 import os
 import platform
@@ -55,6 +56,7 @@ from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 REPO = Path(__file__).resolve().parents[1]
 MANIFEST = REPO / "toolchain.env"
@@ -367,31 +369,25 @@ class Expected:
     bump: bool
 
 
-def _git(repo: Path, *args: str) -> str | None:
-    """git's stdout for a READ of `repo` (no optional locks, so it never rewrites the index), None when git fails."""
-    try:
-        p = subprocess.run(["git", "--no-optional-locks", *args], cwd=repo, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", timeout=PROBE_LIMIT_S)
-    except (OSError, subprocess.SubprocessError):
-        return None
-    return p.stdout if p.returncode == 0 else None
-
-
-def expected(repo: Path = REPO, git: Callable[..., str | None] | None = None) -> Expected:
-    """The manifest the gate of the working tree at `repo` measures under (Expected). `git(*args)` reads the repository
-    (default `_git` on `repo`). With no UPSTREAM to merge with (a clone without it, or a git that cannot read the
-    worktree, such as Linux git on a Windows worktree), the tree's own manifest is the merged one and `source` says why.
-    Raises OSError or ValueError when the chosen manifest cannot be read or parsed."""
-    read = git or (lambda *args: _git(repo, *args))
+def expected(repo: Path = REPO, runner: Callable[..., str | None] | None = None) -> Expected:
+    """The manifest the gate of the working tree at `repo` measures under (Expected). `runner(*args)` reads the
+    repository: git's output, None when git answers with a failure (default `git.answer` in `repo`, bounded by
+    PROBE_LIMIT_S). With no UPSTREAM to merge with (a clone without it, or a git that cannot read the worktree, such as
+    Linux git on a Windows worktree, or one that cannot start or outlives its bound), the tree's own manifest is the
+    merged one and `source` says why. Raises OSError or ValueError when the chosen manifest cannot be read or parsed."""
+    read = runner or functools.partial(git.answer, cwd=repo, timeout=PROBE_LIMIT_S)
     own_text = (repo / MANIFEST.name).read_text(encoding="utf-8")
     own = parse(own_text)
-    base = read("merge-base", "HEAD", UPSTREAM)
-    if base is None:
-        return Expected(own, f"this tree's toolchain.env (no merge base with {UPSTREAM} could be read)", False)
-    at_base = read("show", f"{base.strip()}:{MANIFEST.name}")
-    if at_base is None or block(at_base) != block(own_text):
-        return Expected(own, "this tree's toolchain.env (the change moves it: a toolchain bump)", True)
-    upstream = read("show", f"{UPSTREAM}:{MANIFEST.name}")
+    try:
+        base = read("merge-base", "HEAD", UPSTREAM)
+        if base is None:
+            return Expected(own, f"this tree's toolchain.env (no merge base with {UPSTREAM} could be read)", False)
+        at_base = read("show", f"{base.strip()}:{MANIFEST.name}")
+        if at_base is None or block(at_base) != block(own_text):
+            return Expected(own, "this tree's toolchain.env (the change moves it: a toolchain bump)", True)
+        upstream = read("show", f"{UPSTREAM}:{MANIFEST.name}")
+    except git.GitError as e:
+        return Expected(own, f"this tree's toolchain.env (git could not read {UPSTREAM}: {e})", False)
     if upstream is None:
         raise ValueError(f"{UPSTREAM}:{MANIFEST.name} cannot be read")
     return Expected(parse(upstream), f"{UPSTREAM}'s toolchain.env (the merged tree's: the change does not move it)", False)
@@ -922,11 +918,11 @@ def self_test() -> int:
         (tree / MANIFEST.name).write_text("# header\n" + manifest_text("1.2.3"), encoding="utf-8", newline="\n")
 
         def planted_git(base: str | None, at_base: str | None, upstream: str | None) -> Callable[..., str | None]:
-            def git(*args: str) -> str | None:
+            def answer(*args: str) -> str | None:
                 if args[0] == "merge-base":
                     return None if base is None else base + "\n"
                 return {f"{base}:{MANIFEST.name}": at_base, f"{UPSTREAM}:{MANIFEST.name}": upstream}.get(args[1])
-            return git
+            return answer
 
         stale = expected(tree, planted_git("b1", "# older header\n" + manifest_text("1.2.3"), manifest_text("1.2.4")))
         expect("a change that does not move the block (its header may differ) measures under origin/main's manifest, "

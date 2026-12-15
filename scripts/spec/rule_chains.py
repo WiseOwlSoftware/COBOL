@@ -44,7 +44,6 @@ from __future__ import annotations
 import argparse
 import pathlib
 import re
-import subprocess
 import sys
 from collections.abc import Iterable, Mapping
 from typing import Any, NamedTuple
@@ -54,6 +53,7 @@ import citation  # noqa: E402  (the one citation parser and writer)
 from inventory_schema import REPO  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 GENERATED_REL = "src/WiseOwl.Cobol.Editions/RuleChains.g.cs"
 SOURCES_REL = "src"
@@ -209,8 +209,7 @@ def site_findings(rel: str, text: str, chains: Chains) -> tuple[list[Finding], l
 
 
 def tracked_sources(root: pathlib.Path) -> list[str]:
-    out = subprocess.run(["git", "-C", str(root), "ls-files", "--", f"{SOURCES_REL}/*.cs"], capture_output=True,
-                         text=True, encoding="utf-8", check=True).stdout
+    out = git.run("-C", root, "ls-files", "--", f"{SOURCES_REL}/*.cs").stdout
     return [p for p in out.splitlines() if p and p != GENERATED_REL]
 
 

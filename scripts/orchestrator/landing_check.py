@@ -65,9 +65,9 @@ STOP (each reason printed): a never-carried path or a duplicate public-API symbo
 from __future__ import annotations
 
 import argparse
+import functools
 import pathlib
 import re
-import subprocess
 import sys
 from typing import Any, Callable
 
@@ -83,6 +83,7 @@ from reports import Report, ledger_slug, load_reports  # noqa: E402  (THE fleet-
 import work  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 PB = re.compile(r"\bPB\d+\b")
 LEADING_IDS = re.compile(r"^((?:PB\d+[\s+,&-]*)+)", re.M)   # "PB<n>+..." — the notes a commit works on
@@ -93,10 +94,8 @@ WORK_DIR = "kb/Work/"
 
 
 def _git(repo: pathlib.Path) -> Callable[..., Any]:
-    def run(*args: str, cwd: Any = repo, stdin: str | None = None) -> subprocess.CompletedProcess:
-        return subprocess.run(["git", "-C", str(cwd), *args], input=stdin, capture_output=True, text=True,
-                              encoding="utf-8", errors="replace")
-    return run
+    """The `git` seam's real value in `repo`: the door there, unchecked (`(*args, cwd=, input=) -> CompletedProcess`)."""
+    return functools.partial(git.run, cwd=repo, check=False)
 
 
 def subject_ids(subjects: str) -> set[str]:
@@ -155,8 +154,8 @@ def commit_work(repo: pathlib.Path, git: Callable[..., Any], graph: Ancestry, re
     commits = list(reversed(graph.newest_first(graph.beyond(rev))))
     sides = {sha: graph.parents(sha) or (git_batch.EMPTY_TREE,) for sha in commits}
     pairs = [(sha, p) for sha in commits for p in sides[sha]]
-    names = iter(git_batch.diff_names(repo, pairs, git=git))
-    patches = iter(git_batch.diff_patches(repo, pairs, WORK_DIR, git=git))
+    names = iter(git_batch.diff_names(repo, pairs, runner=git))
+    patches = iter(git_batch.diff_patches(repo, pairs, WORK_DIR, runner=git))
     out = []
     for sha in commits:
         each = [(inflight.work_names(next(names)), flips_in(next(patches))) for _ in sides[sha]]
@@ -233,7 +232,7 @@ def check(repo: pathlib.Path, base: str, rev: str, coord_dir: pathlib.Path, item
         work carries it by content, not by commit (the retired train applier, kb/Work PB3023). Both sides' blob ids from ONE
         `git cat-file --batch-check` (git_batch.object_ids)."""
         ordered = sorted(files)
-        ids = git_batch.object_ids(repo, [f"{r}:{f}" for r in (rev, their_rev) for f in ordered], git=git)
+        ids = git_batch.object_ids(repo, [f"{r}:{f}" for r in (rev, their_rev) for f in ordered], runner=git)
         return {f for f, mine_id, their_id in zip(ordered, ids, ids[len(ordered):]) if mine_id == their_id}
 
     report_of: dict[str, Report] = {}            # branch / worktree key -> its NEWEST report
@@ -767,8 +766,7 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
-    repo = pathlib.Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True,
-                                       check=True).stdout.strip())
+    repo = pathlib.Path(git.run("rev-parse", "--show-toplevel").stdout.strip())
     cdir = coord.coord_dir(a.coord)
     stops, warnings = check(repo, a.base, a.rev, cdir, work.load(repo / "kb" / "Work"),
                             coord.rules(), reports=load_reports(coord.reports_dir(a.coord)))

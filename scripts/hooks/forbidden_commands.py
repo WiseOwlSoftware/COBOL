@@ -245,16 +245,15 @@ def _git_out(cwd: pathlib.Path, *args: str, config: tuple[str, ...] = ()) -> lis
     """The lines git prints for `git -C cwd [-c k=v ...] args`; None when git answers with a failure or prints nothing.
     A git that cannot be started refuses the command, and one that does not answer within GUARD_BUDGET_S is refused by
     the watchdog: neither is ever read as an answer."""
-    import subprocess  # only a unit's push reaches git: importing it for every tool call cost ~11 ms
+    from pipeline import git  # noqa: PLC0415  (only a unit's push reaches git: importing it for every tool call costs)
     _start_watchdog()
     _selftest_stall()
     try:
-        r = subprocess.run(["git", "-C", str(cwd), *[w for kv in config for w in ("-c", kv)], *args],
-                           capture_output=True, text=True, encoding="utf-8", errors="replace")   # bounded by the watchdog
-    except (OSError, subprocess.SubprocessError) as e:
-        block(f"git cannot be started ({type(e).__name__}), so this push's rules cannot be checked and it is refused "
+        out = git.answer("-C", str(cwd), *[w for kv in config for w in ("-c", kv)], *args)   # bounded by the watchdog
+    except git.GitError as e:
+        block(f"git cannot be started ({e}), so this push's rules cannot be checked and it is refused "
               "unchecked (kb/Work PB6780).")
-    lines = [ln.strip() for ln in r.stdout.splitlines()] if r.returncode == 0 else []
+    lines = [ln.strip() for ln in out.splitlines()] if out is not None else []
     return [ln for ln in lines if ln] or None
 
 

@@ -61,7 +61,6 @@ import dataclasses
 import datetime as dt
 import json
 import pathlib
-import subprocess
 import sys
 from typing import Callable
 
@@ -73,6 +72,7 @@ sys.path.insert(0, str(HERE.parent / "spec"))
 import coord  # noqa: E402
 import work  # noqa: E402  (cluster_order: the one reader of cluster: and blocked_by:)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 WAVE_TYPES = ("wave", "campaign")
 
@@ -565,7 +565,7 @@ def stall_inputs(cdir: pathlib.Path, work_dir: pathlib.Path) -> str:
     import hashlib  # noqa: PLC0415  (only the stall back-off needs it)
     h = hashlib.sha256()
     for ref in ("refs/remotes/origin/main", "HEAD"):
-        r = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--verify", "--quiet", ref], capture_output=True, text=True)
+        r = git.run("-C", REPO, "rev-parse", "--verify", "--quiet", ref, check=False)
         h.update(f"{ref}={r.stdout.strip()}\n".encode())
     if work_dir.is_dir():
         for p in sorted(work_dir.rglob("*.md")):
