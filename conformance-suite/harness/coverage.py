@@ -129,6 +129,20 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
     "11.1.1": ["identificationDivisionText"], "13.1.1": ["dataDivision"], "14.1.1": ["procedureDivision"],
     "14.8.46.1": ["validateFacilityStatement"], "8.8.3.1": ["concatenationExpression"], "8.4.2.8.1": ["selfAndSuper"],
     "8.4.2.7.1": ["predefinedNull"],
+    "A.2.5.1": ["communicationReceiveStatement"],
+    "A.2.6.1": ["communicationSendStatement"],
+    "7.1.2.1": ["copyStatement"],
+    "7.1.3.1": ["replaceStatement"],
+    "13.3.1": ["fileSection"],
+    "13.3.5.1": ["sortMergeDescriptionEntry"],
+    "13.7.1": ["reportSection"],
+    "13.8.1": ["screenSection"],
+    "13.13.1": ["reportGroupEntry"],
+    "12.3.4.1": ["fileControlClauseGroup"],
+    "13.16.11.1": ["validateClassClause"],
+    "13.16.16.1": ["validateDefaultClause"],
+    "13.16.39.1": ["reportPresentWhenClause", "validatePresentWhenClause"],
+    "14.6.8.1": ["retryPhrase"],
 }
 #: The 2002 rows (by section) whose frame is not written yet: the compilation group and the directives the preprocessor reads, the
 #: structure and entry rows that name no one grammar rule, the identifier, literal and condition forms whose operands the matcher's
@@ -137,13 +151,13 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
 #: the owed points. A row listed here that `frames_of` resolves otherwise is refused (the entry is to be deleted), and the 1985
 #: catalog lists none: a 1985 row no frame carries is an error.
 UNFRAMED = frozenset({
-    "10.5.1", "10.6.1", "11.5.1", "11.6.1", "12.3.4.1", "13.13.1", "13.16.11.1", "13.16.16.1", "13.16.18.1", "13.16.39.1",
-    "13.3.1", "13.3.5.1", "13.7.1", "13.8.1", "14.6.8.1", "7.1.2.1", "7.1.3.1", "7.2.1", "7.2.10.1", "7.2.11.1", "7.2.12.1",
+    "10.5.1", "10.6.1", "11.5.1", "11.6.1", "13.16.18.1",
+    "7.2.1", "7.2.10.1", "7.2.11.1", "7.2.12.1",
     "7.2.13.1", "7.2.14.1", "7.2.15.1", "7.2.16.1", "7.2.17.1", "7.2.18.1", "7.2.19.1", "7.2.7.3.1", "7.2.8.1", "7.2.9.1",
     "8.3.1.2.1.1", "8.3.1.2.3.1", "8.3.1.2.4.1", "8.3.1.2.5.1", "8.4.1.1.1", "8.4.1.2.1", "8.4.2.1.1", "8.4.2.10.1",
     "8.4.2.11.1", "8.4.2.12.1", "8.4.2.13.1", "8.4.2.14.1", "8.4.2.2.1", "8.4.2.3.1", "8.4.2.4.1", "8.4.2.5.1", "8.4.2.6.1",
     "8.4.2.9.1", "8.4.3.1", "8.7.5.1", "8.8.4.1.1.1", "8.8.4.1.2.1", "8.8.4.1.3.1", "8.8.4.1.4.1", "8.8.4.1.5.1",
-    "8.8.4.1.6.1", "8.8.4.1.7.1", "8.8.4.2.1.1", "8.8.4.2.2.1", "8.8.4.2.4.1", "A.2.5.1", "A.2.6.1"
+    "8.8.4.1.6.1", "8.8.4.1.7.1", "8.8.4.2.1.1", "8.8.4.2.2.1", "8.8.4.2.4.1"
 })
 #: Rows whose clause the grammar holds as clauses of its own beside one another (`ACCESS MODE IS RANDOM` and `RELATIVE KEY IS
 #: data-name-1` are two file-control clauses, whatever order a program writes them in): the format is matched against the SELECT
