@@ -1,0 +1,1170 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-58 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-58",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-A.2.1.3-2",
+   "2002-GR-A.2.2-p1",
+   "2002-FMT-A.2.2.1",
+   "2002-SR-A.2.2.2-1",
+   "2002-SR-A.2.2.2-2",
+   "2002-SR-A.2.2.2-3",
+   "2002-GR-A.2.2.3-1",
+   "2002-GR-A.2.2.3-2",
+   "2002-GR-A.2.2.3-3",
+   "2002-GR-A.2.2.3-4",
+   "2002-GR-A.2.2.3-5",
+   "2002-GR-A.2.2.3-6",
+   "2002-GR-A.2.3-p1",
+   "2002-FMT-A.2.3.1",
+   "2002-SR-A.2.3.2-1",
+   "2002-SR-A.2.3.2-2",
+   "2002-SR-A.2.3.2-3",
+   "2002-GR-A.2.3.3-1",
+   "2002-GR-A.2.3.3-2",
+   "2002-GR-A.2.3.3-3",
+   "2002-GR-A.2.3.3-4",
+   "2002-GR-A.2.3.3-5",
+   "2002-FMT-A.2.4.1",
+   "2002-SR-A.2.4.2-1",
+   "2002-GR-A.2.4.3-1"
+  ]
+ },
+ "read": {
+  "slice": "x-58",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-GR-A.2.1.3-2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.3.1.4-2"
+    ],
+    "clause-2002": "A.2.1.3",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "ACCEPT MESSAGE COUNT: area holds at least the queue name; STATUS KEY and MESSAGE COUNT updated"
+    ],
+    "evidence-2002": {
+     "status and count": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/g2002-amc-status-and-count-001; also the 1985 witness E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_1_4-2-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/g2002-amc-status-and-count-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.1.3 GR2",
+      "quote": "the content of the area specified by a communication description entry shall contain at least the name of the symbolic queue to be tested",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.1.4 GR2",
+      "quote": "the content of the area specified by a communication description entry must contain at least the name of the symbolic queue to be tested",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' to 'shall'; cross-reference renamed). The rule already has its own 2002 inventory row (tests/version-matrix/inventory-2002/2002-GR-A.2.1.3-2.json, CONFORMS, test-ref conformance:cases/A.2.1@2002-ACCEPT-MESSAGE-COUNT-STATEMENT/g2002-amc-status-and-count); its witness matched at --std 2002 on this build. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/g2002-amc-status-and-count-001",
+    "widening": null,
+    "needs": "nothing for the row: its own 2002 verdict (CONFORMS) stands with a witness that runs at --std 2002; the lineage cannot carry because 2023 has no communication facility and the 1985 twin's next is REMOVED, not KEPT",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "t-annexA"
+   },
+   {
+    "rule-id": "2002-GR-A.2.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-XIV.3.2.1-p1"
+    ],
+    "clause-2002": "A.2.2 p1",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "none testable: what DISABLE does, in summary (the requirements are A.2.2.3's)"
+    ],
+    "evidence-2002": {
+     "description": "not shown: no requirement of its own"
+    },
+    "compiler-at-2002": "not probed",
+    "citations": [
+     {
+      "cite": "§2002:A.2.2 p1",
+      "quote": "The DISABLE statement notifies the message control system (MCS) to inhibit data transfer",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.2.1 p1",
+      "quote": "The WITH KEY phrase is an obsolete element in Standard COBOL",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 function paragraph without its last sentence: 1985 calls the WITH KEY phrase obsolete, 2002 has deleted it (decided under 2002-FMT-A.2.2.1). The paragraph is a description; the 1985 row is recorded CONFORMS through GR1's witness. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it summarizes the statement; the KEY deletion is decided under 2002-FMT-A.2.2.1",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)"
+   },
+   {
+    "rule-id": "2002-FMT-A.2.2.1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-FMT-XIV.3.2.2"
+    ],
+    "clause-2002": "A.2.2.1",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "DISABLE { INPUT [TERMINAL] | I-O TERMINAL | OUTPUT } cd-name-1, with no KEY phrase"
+    ],
+    "evidence-2002": {
+     "every arm accepted": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/2002-FMT-A_2_2_1-001",
+     "KEY phrase refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/withkey-001 (COBOL0902 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/2002-FMT-A_2_2_1-001)",
+    "citations": [
+     {
+      "cite": "§2002:F.1 item 1",
+      "quote": "KEY phrase of the DISABLE statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.2.1 p1",
+      "quote": "The WITH KEY phrase is an obsolete element in Standard COBOL",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.2.4 GR7",
+      "quote": "will be matched with a password built into the system",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's format has the optional WITH KEY {identifier-1 | literal-1} phrase (obsolete in 1985); 2002 deletes it (F.1 item 1). The arms INPUT [TERMINAL], I-O TERMINAL and OUTPUT are unchanged. The rule already has its own 2002 inventory row (tests/version-matrix/inventory-2002/2002-FMT-A.2.2.1.json, CONFORMS, test-ref conformance:cases/A.2.2@2002-DISABLE-STATEMENT/2002-FMT-A_2_2_1); its witness matched at --std 2002 on this build. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/2002-FMT-A_2_2_1-001",
+    "widening": null,
+    "needs": "nothing for the row: its own 2002 verdict (CONFORMS) stands with a witness that runs at --std 2002; the lineage cannot carry because 2023 has no communication facility and the 1985 twin's next is REMOVED, not KEPT",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "t-annexA"
+   },
+   {
+    "rule-id": "2002-SR-A.2.2.2-1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.3.2.3-1"
+    ],
+    "clause-2002": "A.2.2.2",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "DISABLE: cd-name-1 is an input CD when the INPUT phrase is specified"
+    ],
+    "evidence-2002": {
+     "violation refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/2002-SR-A_2_2_2-1-001 (COBOL6170 quoting the 2002 rule); the 1985 witness E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-SR-XIV_3_2_3-1-001 is refused the same way"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/2002-SR-A_2_2_2-1-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.2.2 SR1",
+      "quote": "Cd-name-1 shall reference an input CD when the INPUT phrase is specified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.2.3 SR1",
+      "quote": "Cd-name-1 must reference an input CD when the INPUT phrase is specified.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' to 'shall'). The rule already has its own 2002 inventory row (tests/version-matrix/inventory-2002/2002-SR-A.2.2.2-1.json, CONFORMS, test-ref conformance:cases/A.2.2@2002-DISABLE-STATEMENT/2002-SR-A_2_2_2-1); its witness matched at --std 2002 on this build. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/2002-SR-A_2_2_2-1-001",
+    "widening": null,
+    "needs": "nothing for the row: its own 2002 verdict (CONFORMS) stands with a witness that runs at --std 2002; the lineage cannot carry because 2023 has no communication facility and the 1985 twin's next is REMOVED, not KEPT",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "t-annexA"
+   },
+   {
+    "rule-id": "2002-SR-A.2.2.2-2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.3.2.3-2"
+    ],
+    "clause-2002": "A.2.2.2",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "DISABLE: cd-name-1 is an input-output CD when the I-O TERMINAL phrase is specified"
+    ],
+    "evidence-2002": {
+     "violation refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/2002-SR-A_2_2_2-2-001 (COBOL6170 quoting the 2002 rule); the 1985 witness E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-SR-XIV_3_2_3-2-001 is refused the same way"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/2002-SR-A_2_2_2-2-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.2.2 SR2",
+      "quote": "Cd-name-1 shall reference an input-output CD when the I-O TERMINAL phrase is specified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.2.3 SR2",
+      "quote": "Cd-name-1 must reference an input-output CD when the I-O TERMINAL phrase is specified.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' to 'shall'). The rule already has its own 2002 inventory row (tests/version-matrix/inventory-2002/2002-SR-A.2.2.2-2.json, CONFORMS, test-ref conformance:cases/A.2.2@2002-DISABLE-STATEMENT/2002-SR-A_2_2_2-2); its witness matched at --std 2002 on this build. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/2002-SR-A_2_2_2-2-001",
+    "widening": null,
+    "needs": "nothing for the row: its own 2002 verdict (CONFORMS) stands with a witness that runs at --std 2002; the lineage cannot carry because 2023 has no communication facility and the 1985 twin's next is REMOVED, not KEPT",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "t-annexA"
+   },
+   {
+    "rule-id": "2002-SR-A.2.2.2-3",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.3.2.3-3"
+    ],
+    "clause-2002": "A.2.2.2",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "DISABLE: cd-name-1 is an output CD when the OUTPUT phrase is specified"
+    ],
+    "evidence-2002": {
+     "violation refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/2002-SR-A_2_2_2-3-001 (COBOL6170 quoting the 2002 rule); the 1985 witness E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-SR-XIV_3_2_3-3-001 is refused the same way"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/2002-SR-A_2_2_2-3-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.2.2 SR3",
+      "quote": "Cd-name-1 shall reference an output CD when the OUTPUT phrase is specified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.2.3 SR3",
+      "quote": "Cd-name-1 must reference an output CD when the OUTPUT phrase is specified.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' to 'shall'). The rule already has its own 2002 inventory row (tests/version-matrix/inventory-2002/2002-SR-A.2.2.2-3.json, CONFORMS, test-ref conformance:cases/A.2.2@2002-DISABLE-STATEMENT/2002-SR-A_2_2_2-3); its witness matched at --std 2002 on this build. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/2002-SR-A_2_2_2-3-001",
+    "widening": null,
+    "needs": "nothing for the row: its own 2002 verdict (CONFORMS) stands with a witness that runs at --std 2002; the lineage cannot carry because 2023 has no communication facility and the 1985 twin's next is REMOVED, not KEPT",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "t-annexA"
+   },
+   {
+    "rule-id": "2002-GR-A.2.2.3-1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.3.2.4-1"
+    ],
+    "clause-2002": "A.2.2.3",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "DISABLE: logical disconnection; already disconnected gives only the status; the program-to-MCS path is unaffected"
+    ],
+    "evidence-2002": {
+     "already disconnected, path unaffected": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/g2002-disable-output-already-and-path-001; also g2002-disable-portion-survives and the 1985 witness E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_2_4-1-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/g2002-disable-output-already-and-path-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.2.3 GR1",
+      "quote": "The logical path for the transfer of data between the COBOL programs and the MCS is not affected by the DISABLE statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.2.4 GR1",
+      "quote": "The logical path for the transfer of data between the COBOL programs and the MCS is not affected by the DISABLE statement",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('which' to 'that'). The rule already has its own 2002 inventory row (tests/version-matrix/inventory-2002/2002-GR-A.2.2.3-1.json, CONFORMS, test-ref conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-output-already-and-path); its witness matched at --std 2002 on this build. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/g2002-disable-output-already-and-path-001",
+    "widening": null,
+    "needs": "nothing for the row: its own 2002 verdict (CONFORMS) stands with a witness that runs at --std 2002; the lineage cannot carry because 2023 has no communication facility and the 1985 twin's next is REMOVED, not KEPT",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "t-annexA"
+   },
+   {
+    "rule-id": "2002-GR-A.2.2.3-2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.3.2.4-2"
+    ],
+    "clause-2002": "A.2.2.3",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "DISABLE: disconnection at the earliest time the source or destination is inactive; never cuts a message in transmission to or from a terminal"
+    ],
+    "evidence-2002": {
+     "DISABLE after a complete message": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/gr2_disable_nokey-001 (1985-GR-XIV_3_2_4-2 with its WITH KEY phrase removed: matches the 1985 .out at --std 2002)",
+     "disconnection timing during transmission": "not shown (no transmission is in progress in any witness; g2002-disable-portion-survives says the same)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/gr2_disable_nokey-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.2.3 GR2",
+      "quote": "The execution of the DISABLE statement will never cause the remaining portion of the message to be terminated during transmission to or from a terminal",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.2.4 GR2",
+      "quote": "The execution of the DISABLE statement will never cause the remaining portion of the message to be terminated during transmission to or from a terminal",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('insure' to 'ensure'). The 1985 witness writes DISABLE ... WITH KEY, which 2002 deleted, so it is refused at --std 2002 (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_2_4-2-001, COBOL0902) and cannot be the 2002 witness as it stands; the same program without the phrase matches. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/gr2_disable_nokey-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: the 1985 witness cannot run at 2002 (it writes the deleted KEY phrase); the copy without the phrase (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/gr2_disable_nokey-001) is the candidate 2002 witness; the lineage cannot carry (2023 has no communication facility, the 1985 next is REMOVED)",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "t-annexA"
+   },
+   {
+    "rule-id": "2002-GR-A.2.2.3-3",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.3.2.4-3"
+    ],
+    "clause-2002": "A.2.2.3",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "DISABLE INPUT: the paths between the named queue structure and its enabled sources deactivated"
+    ],
+    "evidence-2002": {
+     "behaviour": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/g2002-disable-input-queue-paths-001; also the 1985 witness E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_2_4-3-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/g2002-disable-input-queue-paths-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.2.3 GR3",
+      "quote": "of the area referenced by cd-name-1 and all the associated enabled sources are deactivated",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.2.4 GR3",
+      "quote": "of the area referenced by cd-name-1 and all the associated enabled sources are deactivated",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word the 1985 rule. The rule already has its own 2002 inventory row (tests/version-matrix/inventory-2002/2002-GR-A.2.2.3-3.json, CONFORMS, test-ref conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-input-queue-paths); its witness matched at --std 2002 on this build. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/g2002-disable-input-queue-paths-001",
+    "widening": null,
+    "needs": "nothing for the row: its own 2002 verdict (CONFORMS) stands with a witness that runs at --std 2002; the lineage cannot carry because 2023 has no communication facility and the 1985 twin's next is REMOVED, not KEPT",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "t-annexA"
+   },
+   {
+    "rule-id": "2002-GR-A.2.2.3-4",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.3.2.4-4"
+    ],
+    "clause-2002": "A.2.2.3",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "DISABLE INPUT TERMINAL: the paths between the source (data-name-7) and its queues deactivated"
+    ],
+    "evidence-2002": {
+     "behaviour": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/g2002-disable-input-terminal-source-001; also the 1985 witness E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_2_4-4-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/g2002-disable-input-terminal-source-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.2.3 GR4",
+      "quote": "and all of its associated queues and sub-queues are deactivated",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.2.4 GR4",
+      "quote": "and all of its associated queues and sub-queues are deactivated",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word the 1985 rule. The rule already has its own 2002 inventory row (tests/version-matrix/inventory-2002/2002-GR-A.2.2.3-4.json, CONFORMS, test-ref conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-input-terminal-source); its witness matched at --std 2002 on this build. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/g2002-disable-input-terminal-source-001",
+    "widening": null,
+    "needs": "nothing for the row: its own 2002 verdict (CONFORMS) stands with a witness that runs at --std 2002; the lineage cannot carry because 2023 has no communication facility and the 1985 twin's next is REMOVED, not KEPT",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "t-annexA"
+   },
+   {
+    "rule-id": "2002-GR-A.2.2.3-5",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.3.2.4-5"
+    ],
+    "clause-2002": "A.2.2.3",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "DISABLE I-O TERMINAL: the path between the terminal (data-name-3) and the program deactivated"
+    ],
+    "evidence-2002": {
+     "behaviour": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/g2002-disable-io-terminal-path-001; also the 1985 witness E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_2_4-5-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/g2002-disable-io-terminal-path-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.2.3 GR5",
+      "quote": "(SYMBOLIC TERMINAL)) and the program is deactivated",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.2.4 GR5",
+      "quote": "(SYMBOLIC TERMINAL)) and the program is deactivated",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word the 1985 rule. The rule already has its own 2002 inventory row (tests/version-matrix/inventory-2002/2002-GR-A.2.2.3-5.json, CONFORMS, test-ref conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-io-terminal-path); its witness matched at --std 2002 on this build. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/g2002-disable-io-terminal-path-001",
+    "widening": null,
+    "needs": "nothing for the row: its own 2002 verdict (CONFORMS) stands with a witness that runs at --std 2002; the lineage cannot carry because 2023 has no communication facility and the 1985 twin's next is REMOVED, not KEPT",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "t-annexA"
+   },
+   {
+    "rule-id": "2002-GR-A.2.2.3-6",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.3.2.4-6"
+    ],
+    "clause-2002": "A.2.2.3",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "DISABLE OUTPUT: paths deactivated for destinations 1 through DESTINATION COUNT"
+    ],
+    "evidence-2002": {
+     "behaviour": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/g2002-disable-output-count-range-001; also the 1985 witness E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_2_4-6-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/g2002-disable-output-count-range-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.2.3 GR6",
+      "quote": "up to and including the occurrence specified by the content of data-name-1 of the area referenced by cd-name-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.2.4 GR6",
+      "quote": "up to and including the occurrence specified by the content of data-name-1 of the area referenced by cd-name-1",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word the 1985 rule. The rule already has its own 2002 inventory row (tests/version-matrix/inventory-2002/2002-GR-A.2.2.3-6.json, CONFORMS, test-ref conformance:cases/A.2.2@2002-DISABLE-STATEMENT/g2002-disable-output-count-range); its witness matched at --std 2002 on this build. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/g2002-disable-output-count-range-001",
+    "widening": null,
+    "needs": "nothing for the row: its own 2002 verdict (CONFORMS) stands with a witness that runs at --std 2002; the lineage cannot carry because 2023 has no communication facility and the 1985 twin's next is REMOVED, not KEPT",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "t-annexA"
+   },
+   {
+    "rule-id": "2002-GR-A.2.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-XIV.3.3.1-p1"
+    ],
+    "clause-2002": "A.2.3 p1",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "none testable: what ENABLE does, in summary (the requirements are A.2.3.3's)"
+    ],
+    "evidence-2002": {
+     "description": "not shown: no requirement of its own"
+    },
+    "compiler-at-2002": "not probed",
+    "citations": [
+     {
+      "cite": "§2002:A.2.3 p1",
+      "quote": "The ENABLE statement notifies the message control system (MCS) to allow data transfer",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.3.1 p1",
+      "quote": "The WITH KEY phrase is an obsolete element in Standard COBOL",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 function paragraph without its WITH KEY sentence (the deletion is decided under 2002-FMT-A.2.3.1). A description. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it summarizes the statement; the KEY deletion is decided under 2002-FMT-A.2.3.1",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)"
+   },
+   {
+    "rule-id": "2002-FMT-A.2.3.1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-FMT-XIV.3.3.2"
+    ],
+    "clause-2002": "A.2.3.1",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "ENABLE { INPUT [TERMINAL] | I-O TERMINAL | OUTPUT } cd-name-1, with no KEY phrase"
+    ],
+    "evidence-2002": {
+     "every arm accepted and run": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/enable_forms-001 (ENABLE INPUT 20, INPUT TERMINAL 21, I-O TERMINAL 21, OUTPUT 20 with error key 1, against an MCS with no definitions)",
+     "KEY phrase refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/withkey-001 (COBOL0902 at --std 2002)",
+     "a non-arm refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-FMT-XIV_3_3_2-001 (the 1985 refusal is refused at --std 2002 too, COBOL0901)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/enable_forms-001)",
+    "citations": [
+     {
+      "cite": "§2002:F.1 item 1",
+      "quote": "KEY phrase of the ENABLE statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.3.1 p1",
+      "quote": "The WITH KEY phrase is an obsolete element in Standard COBOL",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.3.4 GR6",
+      "quote": "will be matched with a password built into the system",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's format has the optional WITH KEY {identifier-1 | literal-1} phrase; 2002 deletes it (F.1 item 1). The arms are unchanged. No 2002 inventory row yet; the 1985 positive witnesses (w85_pb7024_enable_forms_accepted, w85_pb7035_enable_each_cd_kind) write the KEY phrase and cannot serve at 2002. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/enable_forms-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: candidate 2002 witnesses E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/enable_forms-001 (the arms) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/withkey-001 (KEY refused)",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "u-42"
+   },
+   {
+    "rule-id": "2002-SR-A.2.3.2-1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.3.3.3-1"
+    ],
+    "clause-2002": "A.2.3.2",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "ENABLE: cd-name-1 is an input CD when the INPUT phrase is specified"
+    ],
+    "evidence-2002": {
+     "violation refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-SR-XIV_3_3_3-1-001 (1985-SR-XIV_3_3_3-1 at --std 2002: COBOL6170 quoting the 2002 rule; the program also writes the deleted KEY phrase, refused COBOL0902 beside it)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-SR-XIV_3_3_3-1-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.3.2 SR1",
+      "quote": "Cd-name-1 shall reference an input CD when the INPUT phrase is specified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.3.3 SR1",
+      "quote": "Cd-name-1 must reference an input CD when the INPUT phrase is specified.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' to 'shall'). 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-SR-XIV_3_3_3-1-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: the SR refusal is shown at --std 2002 by the 1985 witness, but that program also writes the KEY phrase 2002 deleted, so a 2002 witness should drop the phrase (as the DISABLE rows' 2002 witnesses do); the lineage cannot carry (2023 has no communication facility, the 1985 next is REMOVED)",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "u-42"
+   },
+   {
+    "rule-id": "2002-SR-A.2.3.2-2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.3.3.3-2"
+    ],
+    "clause-2002": "A.2.3.2",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "ENABLE: cd-name-1 is an input-output CD when the I-O TERMINAL phrase is specified"
+    ],
+    "evidence-2002": {
+     "violation refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-SR-XIV_3_3_3-2-001 (1985-SR-XIV_3_3_3-2 at --std 2002: COBOL6170 quoting the 2002 rule; the program also writes the deleted KEY phrase, refused COBOL0902 beside it)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-SR-XIV_3_3_3-2-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.3.2 SR2",
+      "quote": "Cd-name-1 shall reference an input-output CD when the I-O TERMINAL phrase is specified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.3.3 SR2",
+      "quote": "Cd-name-1 must reference an input-output CD when the I-O TERMINAL phrase is specified.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' to 'shall'). 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-SR-XIV_3_3_3-2-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: the SR refusal is shown at --std 2002 by the 1985 witness, but that program also writes the KEY phrase 2002 deleted, so a 2002 witness should drop the phrase (as the DISABLE rows' 2002 witnesses do); the lineage cannot carry (2023 has no communication facility, the 1985 next is REMOVED)",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "u-42"
+   },
+   {
+    "rule-id": "2002-SR-A.2.3.2-3",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.3.3.3-3"
+    ],
+    "clause-2002": "A.2.3.2",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "ENABLE: cd-name-1 is an output CD when the OUTPUT phrase is specified"
+    ],
+    "evidence-2002": {
+     "violation refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-SR-XIV_3_3_3-3-001 (1985-SR-XIV_3_3_3-3 at --std 2002: COBOL6170 quoting the 2002 rule; the program also writes the deleted KEY phrase, refused COBOL0902 beside it)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-SR-XIV_3_3_3-3-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.3.2 SR3",
+      "quote": "Cd-name-1 shall reference an output CD when the OUTPUT phrase is specified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.3.3 SR3",
+      "quote": "Cd-name-1 must reference an output CD when the OUTPUT phrase is specified.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' to 'shall'). 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-SR-XIV_3_3_3-3-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: the SR refusal is shown at --std 2002 by the 1985 witness, but that program also writes the KEY phrase 2002 deleted, so a 2002 witness should drop the phrase (as the DISABLE rows' 2002 witnesses do); the lineage cannot carry (2023 has no communication facility, the 1985 next is REMOVED)",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "u-43"
+   },
+   {
+    "rule-id": "2002-GR-A.2.3.3-1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.3.3.4-1"
+    ],
+    "clause-2002": "A.2.3.3",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "ENABLE: logical connection; already connected gives only the status; the program-to-MCS path unaffected"
+    ],
+    "evidence-2002": {
+     "behaviour": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-1-001 (1985-GR-XIV_3_3_4-1 at --std 2002: matches)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-1-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.3.3 GR1",
+      "quote": "The logical path for the transfer of data between the COBOL programs and the MCS is not affected by the ENABLE statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.3.4 GR1",
+      "quote": "The logical path for the transfer of data between the COBOL programs and the MCS is not affected by the ENABLE statement",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('which' to 'that'). 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-1-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: the 1985 twin's witness runs clean at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-1-001) and is the candidate 2002 witness; the lineage cannot carry because 2023 has no communication facility and the 1985 twin's next is REMOVED, not KEPT",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "u-43"
+   },
+   {
+    "rule-id": "2002-GR-A.2.3.3-2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.3.3.4-2"
+    ],
+    "clause-2002": "A.2.3.3",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "ENABLE INPUT: paths between the named queue structure and its sources activated"
+    ],
+    "evidence-2002": {
+     "behaviour": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-2-001 (1985-GR-XIV_3_3_4-2 at --std 2002: matches)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-2-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.3.3 GR2",
+      "quote": "of the area referenced by cd-name-1 and all the associated sources are activated",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.3.4 GR2",
+      "quote": "of the area referenced by cd-name-1 and all the associated sources are activated",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word the 1985 rule. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-2-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: the 1985 twin's witness runs clean at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-2-001) and is the candidate 2002 witness; the lineage cannot carry because 2023 has no communication facility and the 1985 twin's next is REMOVED, not KEPT",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "u-43"
+   },
+   {
+    "rule-id": "2002-GR-A.2.3.3-3",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.3.3.4-3"
+    ],
+    "clause-2002": "A.2.3.3",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "ENABLE INPUT TERMINAL: paths between the source (data-name-7) and its queues activated"
+    ],
+    "evidence-2002": {
+     "behaviour": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-3-001 (1985-GR-XIV_3_3_4-3 at --std 2002: matches)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-3-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.3.3 GR3",
+      "quote": "and all of its associated queues and sub-queues are activated",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.3.4 GR3",
+      "quote": "and all of its associated queues and sub-queues are activated",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word the 1985 rule. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-3-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: the 1985 twin's witness runs clean at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-3-001) and is the candidate 2002 witness; the lineage cannot carry because 2023 has no communication facility and the 1985 twin's next is REMOVED, not KEPT",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "u-43"
+   },
+   {
+    "rule-id": "2002-GR-A.2.3.3-4",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.3.3.4-4"
+    ],
+    "clause-2002": "A.2.3.3",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "ENABLE I-O TERMINAL: the path between the terminal (data-name-3) and the program activated"
+    ],
+    "evidence-2002": {
+     "behaviour": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-4-001 (1985-GR-XIV_3_3_4-4 at --std 2002: matches)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-4-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.3.3 GR4",
+      "quote": "(SYMBOLIC TERMINAL)) and the program is activated",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.3.4 GR4",
+      "quote": "(SYMBOLIC TERMINAL)) and the program is activated",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word the 1985 rule. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-4-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: the 1985 twin's witness runs clean at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-4-001) and is the candidate 2002 witness; the lineage cannot carry because 2023 has no communication facility and the 1985 twin's next is REMOVED, not KEPT",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "u-43"
+   },
+   {
+    "rule-id": "2002-GR-A.2.3.3-5",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.3.3.4-5"
+    ],
+    "clause-2002": "A.2.3.3",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "ENABLE OUTPUT: paths activated for destinations 1 through DESTINATION COUNT"
+    ],
+    "evidence-2002": {
+     "behaviour": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-5-001 (1985-GR-XIV_3_3_4-5 at --std 2002: matches)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-5-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.3.3 GR5",
+      "quote": "up to and including the occurrence specified by the content of data-name-1 of the area referenced by cd-name-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.3.4 GR5",
+      "quote": "up to and including the occurrence specified by the content of data-name-1 of the area referenced by cd-name-1",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word the 1985 rule. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-5-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: the 1985 twin's witness runs clean at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_3_4-5-001) and is the candidate 2002 witness; the lineage cannot carry because 2023 has no communication facility and the 1985 twin's next is REMOVED, not KEPT",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "u-43"
+   },
+   {
+    "rule-id": "2002-FMT-A.2.4.1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-FMT-XIV.3.4.2"
+    ],
+    "clause-2002": "A.2.4.1",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "PURGE cd-name-1"
+    ],
+    "evidence-2002": {
+     "format accepted": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/w85_pb7175_purge_forms-001 (w85_pb7175_purge_forms at --std 2002: matches)",
+     "non-cd operand refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-FMT-XIV_3_4_2-001 (COBOL6170 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/w85_pb7175_purge_forms-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.4 p1",
+      "quote": "The PURGE statement eliminates from the message control system (MCS) a partial message",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.4.4 GR1",
+      "quote": "Execution of a PURGE statement causes the MCS to eliminate any partial message awaiting transmission",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 general format, identical (PURGE cd-name-1; diagrams are not checked by cite.py, compared in the transcriptions). 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/w85_pb7175_purge_forms-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: the 1985 twin's witness runs clean at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/w85_pb7175_purge_forms-001) and is the candidate 2002 witness; the lineage cannot carry because 2023 has no communication facility and the 1985 twin's next is REMOVED, not KEPT",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "u-43"
+   },
+   {
+    "rule-id": "2002-SR-A.2.4.2-1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.3.4.3-1"
+    ],
+    "clause-2002": "A.2.4.2",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "PURGE: cd-name-1 an output CD or input-output CD"
+    ],
+    "evidence-2002": {
+     "input CD refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-SR-XIV_3_4_3-1-001 (COBOL6170 quoting the 2002 rule)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-SR-XIV_3_4_3-1-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.4.2 SR1",
+      "quote": "Cd-name-1 shall reference an output CD or input-output CD.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.4.3 SR1",
+      "quote": "Cd-name-1 must reference an output CD or input-output CD.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' to 'shall'). 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-SR-XIV_3_4_3-1-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: the 1985 twin's witness runs clean at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-SR-XIV_3_4_3-1-001) and is the candidate 2002 witness; the lineage cannot carry because 2023 has no communication facility and the 1985 twin's next is REMOVED, not KEPT",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "u-43"
+   },
+   {
+    "rule-id": "2002-GR-A.2.4.3-1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.3.4.4-1"
+    ],
+    "clause-2002": "A.2.4.3",
+    "clause-2023": "none: ISO 2023 has no communication facility (no catalogued 2023 rule to point at)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "PURGE: the MCS eliminates any partial message awaiting transmission to the CD's destinations"
+    ],
+    "evidence-2002": {
+     "partial message eliminated": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_4_4-1-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_4_4-1-001)",
+    "citations": [
+     {
+      "cite": "§2002:A.2.4.3 GR1",
+      "quote": "Execution of a PURGE statement causes the MCS to eliminate any partial message awaiting transmission to the destinations specified in the CD",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.3.4.4 GR1",
+      "quote": "Execution of a PURGE statement causes the MCS to eliminate any partial message awaiting transmission to the destinations specified in the CD",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word the 1985 rule. 2002 makes the whole facility optional and obsolete (§2002:A p2); WiseOwl provides it at --std 2002 with the obsolete warning COBOL0903 (docs/conformance/3.3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_4_4-1-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: the 1985 twin's witness runs clean at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-57/runs/1985-GR-XIV_3_4_4-1-001) and is the candidate 2002 witness; the lineage cannot carry because 2023 has no communication facility and the 1985 twin's next is REMOVED, not KEPT",
+    "compiler-exe": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (worktree build, 2026-12-15)",
+    "supersedes": "u-43"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-58",
+  "cases": [],
+  "disputed-different": [],
+  "note": "No SAME (21 DOUBTFUL, 4 DIFFERENT, none new-in-2002); the WITH KEY deletion rows (FMT-A.2.2.1, FMT-A.2.3.1) stand; nothing disputed."
+ },
+ "imported": {
+  "asked": "c02079c87db616da5e3035947fcaa845712e5bb3cc683ed07c42d54ccc762527",
+  "read": "cef9f1629c8a77427dbff6c862f6c1b3d9007183433ac185a0621f0f45e8b77b",
+  "refute": "1a4f379b6dad57bc9dcd8bc238e0ca000aea076107ab946cb15512bcbd017e47"
+ }
+}

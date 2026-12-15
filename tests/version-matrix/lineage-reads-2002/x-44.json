@@ -1,0 +1,1070 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-44 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-44",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-14.6.7-p2",
+   "2002-GR-14.6.8-p1",
+   "2002-GR-14.7-p1",
+   "2002-GR-14.7-p2",
+   "2002-SR-14.7.1-p1",
+   "2002-SR-14.7.1-p2",
+   "2002-GR-14.7.1.1-p3",
+   "2002-SR-14.7.1.1-2",
+   "2002-SR-14.7.1.1-p2",
+   "2002-GR-14.7.1.2-p1",
+   "2002-SR-14.7.1.2.1-1",
+   "2002-SR-14.7.1.2.1-2",
+   "2002-SR-14.7.1.2.1-3",
+   "2002-SR-14.7.1.2.1-4",
+   "2002-SR-14.7.1.2.1-L2.1",
+   "2002-SR-14.7.1.2.1-L2.2",
+   "2002-SR-14.7.1.2.1-p1",
+   "2002-SR-14.7.1.2.1-p2",
+   "2002-SR-14.7.1.2.2-1",
+   "2002-SR-14.7.1.2.2-2",
+   "2002-SR-14.7.1.2.2-L2.1",
+   "2002-SR-14.7.1.2.2-L2.2",
+   "2002-SR-14.7.1.2.2-p2",
+   "2002-GR-14.7.2-p2",
+   "2002-GR-14.7.2-p3"
+  ]
+ },
+ "read": {
+  "slice": "x-44",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-GR-14.6.7-p2",
+    "to": [
+     "GR-14.7.8-1",
+     "GR-14.7.8-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.5.15.5-2",
+     "1985-GR-VI.6.13.4-1"
+    ],
+    "clause-2002": "14.6.7 p2",
+    "clause-2023": "14.7.8 p2 (no catalog row) with GR1, GR2",
+    "scope-2002": [
+     "a THROUGH phrase of a VALUE clause or an EVALUATE statement: the range literal-1 through literal-2 by the rules that follow (numeric: algebraic; alphanumeric and national: the collating sequence, IN alphabet-name, EC-RANGE-INVALID and an empty range when literal-1 collates after literal-2)"
+    ],
+    "evidence-2002": {
+     "numeric and alphanumeric ranges, VALUE and EVALUATE": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/through-002 (>>TURN EC-RANGE-INVALID: 88 VALUE 1 THROUGH 3 true for 2.5 and 3, false for 3.1; 88 VALUE 'A' THROUGH 'Z' true for 'M'; EVALUATE WHEN 3 THROUGH 4 selected 3.1; WHEN 'A' THROUGH 'M' selected 'M'; WHEN 4 THROUGH 1 selected nothing, no exception (numeric literals))",
+     "reversed alphanumeric range: EC-RANGE-INVALID, empty": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/through3-001 (EVALUATE C WHEN 'Z' THROUGH 'A' with C = 'M': the EC-RANGE declarative ran with 'EC-RANGE-INVALID' (non-fatal), then WHEN OTHER ran: the range was treated as empty); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb401_range_invalid_by_class-002 (the suite case conformance-suite/cases/14.7.8-THROUGH/pb401_range_invalid_by_class.cob, accept [2002], run at --std 2002 with a >>SOURCE FORMAT IS FREE line (probes/free/): its .out exactly)",
+     "IN alphabet-name and national ranges": "not shown"
+    },
+    "compiler-at-2002": "correct for the cases shown (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/through-002 (>>TURN EC-RANGE-INVALID: 88 VALUE 1 THROUGH 3 true for 2.5 and 3, false for 3.1; 88 VALUE 'A' THROUGH 'Z' true for 'M'; EVALUATE WHEN 3 THROUGH 4 selected 3.1; WHEN 'A' THROUGH 'M' selected 'M'; WHEN 4 THROUGH 1 selected nothing, no exception (numeric literals)); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/through3-001 (EVALUATE C WHEN 'Z' THROUGH 'A' with C = 'M': the EC-RANGE declarative ran with 'EC-RANGE-INVALID' (non-fatal), then WHEN OTHER ran: the range was treated as empty))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.7 p2",
+      "quote": "A THROUGH phrase specifies a range of values, literal-1 through literal-2. The set of values included in the range is determined by the following rules:",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.6.7 GR2",
+      "quote": "When the value of literal-1 is greater than the value of literal-2 in the collating sequence in effect at runtime, the EC-RANGE-INVALID exception condition is set to exist, and, upon completion of any exception processing, execution proceeds as if the range of values were empty.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.15.5 GR2",
+      "quote": "Wherever the THRU phrase is used, literal-2 must be less than literal-3.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The lead-in to the 2002 range rules. 1985 states a range for 88-level VALUE THRU (requiring literal-2 less than literal-3) and for EVALUATE THRU; the 2002 rules it introduces admit a reversed range (EC-RANGE-INVALID, then an empty range) and add the IN alphabet-name phrase and national literals.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/through.cob",
+    "widening": null,
+    "needs": "a 2002 witness for an IN alphabet-name range and a national range; the numeric, alphanumeric and reversed cases are correct by probes through.cob and through3.cob",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.8-p1",
+    "to": [
+     "GR-14.7.9.3-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.6.8 p1",
+    "clause-2023": "14.7.9.1 (no catalog row); GR-14.7.9.3-1",
+    "scope-2002": [
+     "the RETRY phrase of an input-output statement: whether the MSCS keeps trying to obtain a locked file or record"
+    ],
+    "evidence-2002": {
+     "RETRY forms accepted, unlocked reads complete": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/retry2-002 (LOCK MODE IS AUTOMATIC; READ ... RETRY FOR 1.5 SECONDS, RETRY 3 TIMES and RETRY FOREVER accepted at --std 2002; with no lock the reads complete: record R001 status 00, then at end status 10 under each form)",
+     "a locked record retried": "not shown at --std 2002"
+    },
+    "compiler-at-2002": "correct for the forms and the unlocked path (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/retry2-002 (LOCK MODE IS AUTOMATIC; READ ... RETRY FOR 1.5 SECONDS, RETRY 3 TIMES and RETRY FOREVER accepted at --std 2002; with no lock the reads complete: record R001 status 00, then at end status 10 under each form))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.8 p1",
+      "quote": "The RETRY phrase is specified in an input-output statement to indicate whether the MSCS is to continue to attempt to obtain access in the event that a file or record is locked.",
+      "check": "OK"
+     }
+    ],
+    "reason": "File sharing and record locking, and with them RETRY, are new in 2002; 1985 has no locking.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/retry2.cob",
+    "widening": null,
+    "needs": "a 2002 witness for a READ RETRY on a record locked by another file connector",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.7-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7 p1",
+    "clause-2023": "14.8.1 (no catalog row)",
+    "scope-2002": [
+     "the parameter and returning-item conformance rules are applied at compile time where a syntax rule refers to them (a user-defined function, a program-prototype CALL, CALL AS NESTED, an INVOKE on a typed object reference)"
+    ],
+    "evidence-2002": {
+     "user-defined function": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1115-function-arg-universal-mismatch-002 (the suite case pb1115-function-arg-universal-mismatch run at --std 2002 (free form): refused, error COBOL2470 'the formal parameter (OBJECT REFERENCE) and the argument (OBJECT REFERENCE n1115uc) are not object references of the same description'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1115-function-arg-only-mismatch-002 (the suite case pb1115-function-arg-only-mismatch run at --std 2002: refused, COBOL2470, formal OBJECT REFERENCE n1115oc against argument n1115oc ONLY)",
+     "CALL AS NESTED": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb133-arg-conformance-002 (the suite case pb133-arg-conformance run at --std 2002: CALL ... AS NESTED of a 9(6) argument to a 9(4) formal refused, error COBOL1688 'not ... the same PICTURE'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/optargs2-001 (one argument against two non-OPTIONAL formals: refused, error COBOL1684 citing §2002:14.7.1); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/strong-002 (formal LG TYPE T1 (TYPEDEF STRONG GLOBAL): argument G1 TYPE T1 accepted, argument G2 TYPE T2 refused, error COBOL1688 'not of the same type'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/ptrarg-001 (formal LP USAGE POINTER: argument P USAGE POINTER accepted, argument PP USAGE PROGRAM-POINTER refused, error COBOL1688 'not pointers of the same category')",
+     "INVOKE on a typed object reference": "not shown as a refusal (the method invocations of E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1112_active_class_invocation-002 (the suite case pb1112_active_class_invocation, accept [2002], run at --std 2002: its .out exactly, ACTIVE-CLASS formals by reference and by content against SELF, ACTIVE-CLASS and class-name ONLY invocations) conform)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1115-function-arg-universal-mismatch-002 (the suite case pb1115-function-arg-universal-mismatch run at --std 2002 (free form): refused, error COBOL2470 'the formal parameter (OBJECT REFERENCE) and the argument (OBJECT REFERENCE n1115uc) are not object references of the same description'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb133-arg-conformance-002 (the suite case pb133-arg-conformance run at --std 2002: CALL ... AS NESTED of a 9(6) argument to a 9(4) formal refused, error COBOL1688 'not ... the same PICTURE'))",
+    "citations": [
+     {
+      "cite": "§2002:14.7 p1",
+      "quote": "The conformance rules for parameters and returning items apply at compile time when an explicit reference is made to them from a syntax rule.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states one requirement on every BY REFERENCE parameter, 'the same number of character positions' (§1985:X.5.2.4 GR13), and the same data description for BY CONTENT (GR14); conformance rules by kind of item, compile-time and run-time checking, prototypes, NESTED calls, methods and functions are new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/free/pb133-arg-conformance.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by the compile-time refusals of probes pb1115-*, pb133, optargs2, strong and ptrarg at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.7-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7 p2",
+    "clause-2023": "14.8.1 (no catalog row)",
+    "scope-2002": [
+     "the same rules applied at run time where a general rule refers to them: the on-overflow and on-exception CALL with EC-PROGRAM-ARG-MISMATCH enabled; a universal object reference with EC-OO-UNIVERSAL enabled"
+    ],
+    "evidence-2002": {
+     "dynamic CALL with EC-PROGRAM-ARG-MISMATCH": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_dynamic_call_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check.cob, accept [2002], run at --std 2002, its .out exactly: dynamic CALL with EC-PROGRAM-ARG-MISMATCH: X4->X6 REF EXC, N4->N3 REF EXC, X4->X6 CONTENT EXC, X4->X4 REF OK, group G8->G10 REF EXC, G10->G8 REF OK, N4->X4 REF OK, N4->N3 CONTENT EXC, G8->G10 CONTENT OK, a user-defined function X4->X6 by content [ABCD  ], NESTED N4->N3 OK, N8->G8 REF EXC, X8->G8 REF OK); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/odoarg2-001 (G = NN PIC 9 plus E OCCURS 1 TO 5 DEPENDING ON N, N = 2, EC-PROGRAM-ARG-MISMATCH on: BY REFERENCE to a X(6) formal (the maximum length) OK, to X(7) EXC; BY CONTENT to X(6): OK, the callee got [2AB   ], the current length moved)",
+     "universal object reference, EC-OO-UNIVERSAL": "not shown"
+    },
+    "compiler-at-2002": "correct for the CALL (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_dynamic_call_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check.cob, accept [2002], run at --std 2002, its .out exactly: dynamic CALL with EC-PROGRAM-ARG-MISMATCH: X4->X6 REF EXC, N4->N3 REF EXC, X4->X6 CONTENT EXC, X4->X4 REF OK, group G8->G10 REF EXC, G10->G8 REF OK, N4->X4 REF OK, N4->N3 CONTENT EXC, G8->G10 CONTENT OK, a user-defined function X4->X6 by content [ABCD  ], NESTED N4->N3 OK, N8->G8 REF EXC, X8->G8 REF OK))",
+    "citations": [
+     {
+      "cite": "§2002:14.7 p2",
+      "quote": "The conformance rules for parameters and returning items apply at runtime when an explicit reference is made to them from a general rule.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states one requirement on every BY REFERENCE parameter, 'the same number of character positions' (§1985:X.5.2.4 GR13), and the same data description for BY CONTENT (GR14); conformance rules by kind of item, compile-time and run-time checking, prototypes, NESTED calls, methods and functions are new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/odoarg2.cob",
+    "widening": null,
+    "needs": "a 2002 witness for an INVOKE through a universal object reference with EC-OO-UNIVERSAL enabled; the CALL case is correct by pb165_dynamic_call_description_check at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.1-p1",
+    "to": [
+     "SR-14.9.4.3-25"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.5.2.4-9"
+    ],
+    "clause-2002": "14.7.1 p1",
+    "clause-2023": "14.8.2.1 (no catalog row); SR-14.9.4.3-25",
+    "scope-2002": [
+     "the number of arguments equals the number of formal parameters, except trailing OPTIONAL formals omitted (CALL, INVOKE, function references)"
+    ],
+    "evidence-2002": {
+     "trailing OPTIONAL omitted, OMITTED": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/optargs-001 (CALL 'SUBP' AS NESTED with one argument, two arguments and A OMITTED against PROCEDURE DIVISION USING LA OPTIONAL LB: 'LB OMITTED', 'AAAA BBBB', 'LB OMITTED')",
+     "unequal count refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/optargs2-001 (one argument against two non-OPTIONAL formals: refused, error COBOL1684 citing §2002:14.7.1)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/optargs-001 (CALL 'SUBP' AS NESTED with one argument, two arguments and A OMITTED against PROCEDURE DIVISION USING LA OPTIONAL LB: 'LB OMITTED', 'AAAA BBBB', 'LB OMITTED'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/optargs2-001 (one argument against two non-OPTIONAL formals: refused, error COBOL1684 citing §2002:14.7.1))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1 p1",
+      "quote": "with the exception of trailing formal parameters that are specified with an OPTIONAL phrase in the procedure division header of the activated element and omitted from the list of arguments of the activating element",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.2.4 GR9",
+      "quote": "in which case the number of operands in each USING phrase must be identical",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 requires identical counts with no exception; 2002 lets trailing OPTIONAL formals be omitted (OPTIONAL and OMITTED are new) and extends the rule to methods and functions. The 1985 row is CHANGED to SR-14.9.4.3-25.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/optargs.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by probes optargs.cob and optargs2.cob at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.1 p2",
+    "clause-2023": "14.8.2.1 (no catalog row)",
+    "scope-2002": [
+     "argument and formal both elementary: the elementary-item rules; otherwise the group rules; a bit group or national group counts as elementary"
+    ],
+    "evidence-2002": {
+     "elementary versus group lanes": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_dynamic_call_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check.cob, accept [2002], run at --std 2002, its .out exactly: dynamic CALL with EC-PROGRAM-ARG-MISMATCH: X4->X6 REF EXC, N4->N3 REF EXC, X4->X6 CONTENT EXC, X4->X4 REF OK, group G8->G10 REF EXC, G10->G8 REF OK, N4->X4 REF OK, N4->N3 CONTENT EXC, G8->G10 CONTENT OK, a user-defined function X4->X6 by content [ABCD  ], NESTED N4->N3 OK, N8->G8 REF EXC, X8->G8 REF OK)",
+     "national and bit groups as elementary": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/w61b_pb1166_picture_identity-002 (the suite case w61b_pb1166_picture_identity, accept [2002], run at --std 2002: currency strings, DECIMAL-POINT IS COMMA, national groups against national items and bit groups against bit items across source elements, its .out)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_dynamic_call_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check.cob, accept [2002], run at --std 2002, its .out exactly: dynamic CALL with EC-PROGRAM-ARG-MISMATCH: X4->X6 REF EXC, N4->N3 REF EXC, X4->X6 CONTENT EXC, X4->X4 REF OK, group G8->G10 REF EXC, G10->G8 REF OK, N4->X4 REF OK, N4->N3 CONTENT EXC, G8->G10 CONTENT OK, a user-defined function X4->X6 by content [ABCD  ], NESTED N4->N3 OK, N8->G8 REF EXC, X8->G8 REF OK); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/w61b_pb1166_picture_identity-002 (the suite case w61b_pb1166_picture_identity, accept [2002], run at --std 2002: currency strings, DECIMAL-POINT IS COMMA, national groups against national items and bit groups against bit items across source elements, its .out))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1 p2",
+      "quote": "If both an argument and its corresponding formal parameters are elementary items, the conformance rules for elementary items apply; otherwise, the conformance rules for group items apply.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states one requirement on every BY REFERENCE parameter, 'the same number of character positions' (§1985:X.5.2.4 GR13), and the same data description for BY CONTENT (GR14); conformance rules by kind of item, compile-time and run-time checking, prototypes, NESTED calls, methods and functions are new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/odoarg2.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed at --std 2002 by the suite cases pb165_dynamic_call_description_check and w61b_pb1166_picture_identity",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.7.1.1-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.1.1 p3",
+    "clause-2023": "14.8.2.2 (no catalog row)",
+    "scope-2002": [
+     "a variable-occurrence argument or formal passed by reference: its maximum length",
+     "passed by content: its length by the OCCURS rules for a sending item"
+    ],
+    "evidence-2002": {
+     "by reference: maximum length": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/odoarg2-001 (G = NN PIC 9 plus E OCCURS 1 TO 5 DEPENDING ON N, N = 2, EC-PROGRAM-ARG-MISMATCH on: BY REFERENCE to a X(6) formal (the maximum length) OK, to X(7) EXC; BY CONTENT to X(6): OK, the callee got [2AB   ], the current length moved)",
+     "by content: current length": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/odoarg2-001 (G = NN PIC 9 plus E OCCURS 1 TO 5 DEPENDING ON N, N = 2, EC-PROGRAM-ARG-MISMATCH on: BY REFERENCE to a X(6) formal (the maximum length) OK, to X(7) EXC; BY CONTENT to X(6): OK, the callee got [2AB   ], the current length moved)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/odoarg2-001 (G = NN PIC 9 plus E OCCURS 1 TO 5 DEPENDING ON N, N = 2, EC-PROGRAM-ARG-MISMATCH on: BY REFERENCE to a X(6) formal (the maximum length) OK, to X(7) EXC; BY CONTENT to X(6): OK, the callee got [2AB   ], the current length moved))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1.1 p3",
+      "quote": "For an argument or formal parameter that is described as a variable-occurrence data item passed by reference, the maximum length is used.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states one requirement on every BY REFERENCE parameter, 'the same number of character positions' (§1985:X.5.2.4 GR13), and the same data description for BY CONTENT (GR14); conformance rules by kind of item, compile-time and run-time checking, prototypes, NESTED calls, methods and functions are new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/odoarg2.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by probe odoarg2.cob at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.1.1-2",
+    "to": [
+     "SR-14.8.2.2-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.5.2.4-14"
+    ],
+    "clause-2002": "14.7.1.1 SR2",
+    "clause-2023": "14.8.2.2 SR2",
+    "scope-2002": [
+     "an alphanumeric group argument or formal (neither strongly typed) passed by content: conformance as for a MOVE from the argument to the formal"
+    ],
+    "evidence-2002": {
+     "G8 to a 10-byte group formal by content": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_dynamic_call_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check.cob, accept [2002], run at --std 2002, its .out exactly: dynamic CALL with EC-PROGRAM-ARG-MISMATCH: X4->X6 REF EXC, N4->N3 REF EXC, X4->X6 CONTENT EXC, X4->X4 REF OK, group G8->G10 REF EXC, G10->G8 REF OK, N4->X4 REF OK, N4->N3 CONTENT EXC, G8->G10 CONTENT OK, a user-defined function X4->X6 by content [ABCD  ], NESTED N4->N3 OK, N8->G8 REF EXC, X8->G8 REF OK) (case 9 OK)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_dynamic_call_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check.cob, accept [2002], run at --std 2002, its .out exactly: dynamic CALL with EC-PROGRAM-ARG-MISMATCH: X4->X6 REF EXC, N4->N3 REF EXC, X4->X6 CONTENT EXC, X4->X4 REF OK, group G8->G10 REF EXC, G10->G8 REF OK, N4->X4 REF OK, N4->N3 CONTENT EXC, G8->G10 CONTENT OK, a user-defined function X4->X6 by content [ABCD  ], NESTED N4->N3 OK, N8->G8 REF EXC, X8->G8 REF OK))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1.1 SR2",
+      "quote": "If the argument is passed by content, the conformance rules are the same as for a MOVE statement with the argument as the sending operand and the corresponding formal parameter as the receiving operand.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.2.4 GR14",
+      "quote": "The data description of each parameter in the BY CONTENT phrase of the CALL statement must be the same, meaning no conversion or extension or truncation, as the data description of the corresponding parameter in the USING phrase of the Procedure Division header.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 requires the same data description for a BY CONTENT parameter; 2002 admits any pair a MOVE admits for an alphanumeric group. The 2023 rule of the same words is the pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/free/pb133-arg-conformance.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by pb165_dynamic_call_description_check case 9 at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.1.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.1.1 p2",
+    "clause-2023": "14.8.2.2 (no catalog row)",
+    "scope-2002": [
+     "a strongly-typed group argument or formal: both of the same type"
+    ],
+    "evidence-2002": {
+     "same type accepted, another type refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/strong-002 (formal LG TYPE T1 (TYPEDEF STRONG GLOBAL): argument G1 TYPE T1 accepted, argument G2 TYPE T2 refused, error COBOL1688 'not of the same type')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/strong-002 (formal LG TYPE T1 (TYPEDEF STRONG GLOBAL): argument G1 TYPE T1 accepted, argument G2 TYPE T2 refused, error COBOL1688 'not of the same type'))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1.1 p2",
+      "quote": "If either the formal parameter or the corresponding argument is a strongly-typed group item, both shall be of the same type.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Strongly-typed groups (TYPEDEF STRONG) are new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/strong.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by probe strong.cob at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.7.1.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.1.2 p1",
+    "clause-2023": "14.8.2.3.1 (no catalog row)",
+    "scope-2002": [
+     "says that the elementary-item rules split by passing mode (by reference, by content or by value)"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a lead-in to the two subclauses"
+    },
+    "compiler-at-2002": "not probed: a lead-in",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1.2 p1",
+      "quote": "The conformance rules for elementary items depend on whether the argument is passed by reference, by content, or by value.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A lead-in naming the subclauses 14.7.1.2.1 and 14.7.1.2.2, which carry the requirements. No 1985 counterpart (1985 has no BY VALUE and no elementary-item rules).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it only introduces the subclauses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.1.2.1-1",
+    "to": [
+     "GR-14.8.2.3.2-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.1.2.1 SR1",
+    "clause-2023": "14.8.2.3.2 GR1",
+    "scope-2002": [
+     "by reference: a universal object reference only against a universal object reference"
+    ],
+    "evidence-2002": {
+     "mismatch refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1115-function-arg-universal-mismatch-002 (the suite case pb1115-function-arg-universal-mismatch run at --std 2002 (free form): refused, error COBOL2470 'the formal parameter (OBJECT REFERENCE) and the argument (OBJECT REFERENCE n1115uc) are not object references of the same description')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1115-function-arg-universal-mismatch-002 (the suite case pb1115-function-arg-universal-mismatch run at --std 2002 (free form): refused, error COBOL2470 'the formal parameter (OBJECT REFERENCE) and the argument (OBJECT REFERENCE n1115uc) are not object references of the same description'))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1.2.1 SR1",
+      "quote": "If either the argument or the formal parameter is a universal object reference, the corresponding formal parameter or argument shall be a universal object reference.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation (object references, class-names, interface-names, ACTIVE-CLASS, FACTORY, ONLY) is new in 2002; 1985 has none of it.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/free/pb1115-function-arg-universal-mismatch.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by pb1115-function-arg-universal-mismatch at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.1.2.1-2",
+    "to": [
+     "GR-14.8.2.3.2-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.1.2.1 SR2",
+    "clause-2023": "14.8.2.3.2 GR2",
+    "scope-2002": [
+     "by reference: an interface-name object reference only against the same interface-name"
+    ],
+    "evidence-2002": {
+     "mismatch refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1115-function-arg-interface-mismatch-002 (the suite case pb1115-function-arg-interface-mismatch run at --std 2002: refused, COBOL2470, formal OBJECT REFERENCE n1115ii against an argument described with a class-name)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1115-function-arg-interface-mismatch-002 (the suite case pb1115-function-arg-interface-mismatch run at --std 2002: refused, COBOL2470, formal OBJECT REFERENCE n1115ii against an argument described with a class-name))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1.2.1 SR2",
+      "quote": "If either the argument or the formal parameter is described with an interface-name, the corresponding formal parameter or argument shall be described with the same interface-name.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation (object references, class-names, interface-names, ACTIVE-CLASS, FACTORY, ONLY) is new in 2002; 1985 has none of it.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/free/pb1115-function-arg-interface-mismatch.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by pb1115-function-arg-interface-mismatch at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.1.2.1-3",
+    "to": [
+     "GR-14.8.2.3.2-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.1.2.1 SR3",
+    "clause-2023": "14.8.2.3.2 GR3",
+    "scope-2002": [
+     "by reference: a class-name object reference only against the same class-name with the same FACTORY and ONLY phrases"
+    ],
+    "evidence-2002": {
+     "ONLY differing refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1115-function-arg-only-mismatch-002 (the suite case pb1115-function-arg-only-mismatch run at --std 2002: refused, COBOL2470, formal OBJECT REFERENCE n1115oc against argument n1115oc ONLY)",
+     "FACTORY differing": "not shown"
+    },
+    "compiler-at-2002": "correct for ONLY (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1115-function-arg-only-mismatch-002 (the suite case pb1115-function-arg-only-mismatch run at --std 2002: refused, COBOL2470, formal OBJECT REFERENCE n1115oc against argument n1115oc ONLY))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1.2.1 SR3",
+      "quote": "If either the argument or the formal parameter is described with a class-name, the corresponding formal parameter or argument shall be described with the same class-name, and the FACTORY and ONLY phrases shall be the same.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation (object references, class-names, interface-names, ACTIVE-CLASS, FACTORY, ONLY) is new in 2002; 1985 has none of it. 2023 says 'object-class-name' for the same thing.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/free/pb1115-function-arg-only-mismatch.cob",
+    "widening": null,
+    "needs": "a 2002 witness for a FACTORY phrase that differs between argument and formal; the ONLY case is correct by pb1115-function-arg-only-mismatch",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.1.2.1-4",
+    "to": [
+     "GR-14.8.2.3.2-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.1.2.1 SR4",
+    "clause-2023": "14.8.2.3.2 GR4",
+    "scope-2002": [
+     "by reference to an ACTIVE-CLASS formal: an ACTIVE-CLASS argument with the method invoked through SELF, SUPER or an ACTIVE-CLASS reference, or a class-name ONLY argument with the method invoked through that class"
+    ],
+    "evidence-2002": {
+     "both arms": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1112_active_class_invocation-002 (the suite case pb1112_active_class_invocation, accept [2002], run at --std 2002: its .out exactly, ACTIVE-CLASS formals by reference and by content against SELF, ACTIVE-CLASS and class-name ONLY invocations)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1112_active_class_invocation-002 (the suite case pb1112_active_class_invocation, accept [2002], run at --std 2002: its .out exactly, ACTIVE-CLASS formals by reference and by content against SELF, ACTIVE-CLASS and class-name ONLY invocations))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1.2.1 SR4",
+      "quote": "If the formal parameter is described with the ACTIVE-CLASS phrase, one of the following conditions shall be true:",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation (object references, class-names, interface-names, ACTIVE-CLASS, FACTORY, ONLY) is new in 2002; 1985 has none of it.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/free/pb1112_active_class_invocation.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by pb1112_active_class_invocation at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.1.2.1-L2.1",
+    "to": [
+     "GR-14.8.2.3.2-L2.1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-X.5.2.4-13"
+    ],
+    "clause-2002": "14.7.1.2.1 SRL2.1",
+    "clause-2023": "14.8.2.3.2 GRL2.1",
+    "scope-2002": [
+     "by reference, an elementary non-object non-pointer item, a program with no program-specifier and no NESTED phrase: the formal of the same length as the argument"
+    ],
+    "evidence-2002": {
+     "same length accepted across categories, other lengths caught": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_dynamic_call_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check.cob, accept [2002], run at --std 2002, its .out exactly: dynamic CALL with EC-PROGRAM-ARG-MISMATCH: X4->X6 REF EXC, N4->N3 REF EXC, X4->X6 CONTENT EXC, X4->X4 REF OK, group G8->G10 REF EXC, G10->G8 REF OK, N4->X4 REF OK, N4->N3 CONTENT EXC, G8->G10 CONTENT OK, a user-defined function X4->X6 by content [ABCD  ], NESTED N4->N3 OK, N8->G8 REF EXC, X8->G8 REF OK) (cases 1, 2, 4, 7)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_dynamic_call_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check.cob, accept [2002], run at --std 2002, its .out exactly: dynamic CALL with EC-PROGRAM-ARG-MISMATCH: X4->X6 REF EXC, N4->N3 REF EXC, X4->X6 CONTENT EXC, X4->X4 REF OK, group G8->G10 REF EXC, G10->G8 REF OK, N4->X4 REF OK, N4->N3 CONTENT EXC, G8->G10 CONTENT OK, a user-defined function X4->X6 by content [ABCD  ], NESTED N4->N3 OK, N8->G8 REF EXC, X8->G8 REF OK))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1.2.1 SRL2.1",
+      "quote": "the formal parameter shall be of the same length as the corresponding argument",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.2.4 GR13",
+      "quote": "The description of the data item in the called program must describe the same number of character positions as described by the description of the corresponding data item in the calling program.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 BY REFERENCE requirement for an elementary item: 'the same number of character positions' is 'the same length'. Every 1985 CALL is of the lane this rule names (1985 has no REPOSITORY program-specifier and no NESTED phrase). The 1985 rule's group case went to 14.7.1.1 with a changed requirement, which is that rule's business, not this one's. That 2002 checks the rule at run time when EC-PROGRAM-ARG-MISMATCH is enabled comes from the CALL general rules.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/free/pb133-arg-conformance.cob",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.1.2.1-L2.2",
+    "to": [
+     "GR-14.8.2.3.2-L2.2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.1.2.1 SRL2.2",
+    "clause-2023": "14.8.2.3.2 GRL2.2",
+    "scope-2002": [
+     "by reference to a program with a program-specifier, a NESTED call, a method or a function: the same BLANK WHEN ZERO, JUSTIFIED, PICTURE, USAGE and SIGN, with the currency, decimal-point, locale, bit-group, national-group and ANY LENGTH matches"
+    ],
+    "evidence-2002": {
+     "program-specifier lane": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_repository_prototype_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_repository_prototype_description_check.cob, accept [2002], run at --std 2002, its .out exactly: programs with a program-specifier: X4->94 REF EXC, 94->94 REF OK, X4->X6 REF EXC, G8->G10 REF EXC, G10->G8 REF OK, X4->94 CONTENT EXC, 94->93 CONTENT OK, X4->X6 CONTENT OK, 9V9->X6 CONTENT EXC, literal 12 and ZERO into 93 CONTENT OK, RET 94->X4 EXC, RET X4->A4 EXC, RET 94->94 OK 0042)",
+     "NESTED lane": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb133-arg-conformance-002 (the suite case pb133-arg-conformance run at --std 2002: CALL ... AS NESTED of a 9(6) argument to a 9(4) formal refused, error COBOL1688 'not ... the same PICTURE')",
+     "currency, DECIMAL-POINT IS COMMA, bit and national groups": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/w61b_pb1166_picture_identity-002 (the suite case w61b_pb1166_picture_identity, accept [2002], run at --std 2002: currency strings, DECIMAL-POINT IS COMMA, national groups against national items and bit groups against bit items across source elements, its .out)",
+     "locale and ANY LENGTH matches": "not shown"
+    },
+    "compiler-at-2002": "correct for the lanes and matches shown (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_repository_prototype_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_repository_prototype_description_check.cob, accept [2002], run at --std 2002, its .out exactly: programs with a program-specifier: X4->94 REF EXC, 94->94 REF OK, X4->X6 REF EXC, G8->G10 REF EXC, G10->G8 REF OK, X4->94 CONTENT EXC, 94->93 CONTENT OK, X4->X6 CONTENT OK, 9V9->X6 CONTENT EXC, literal 12 and ZERO into 93 CONTENT OK, RET 94->X4 EXC, RET X4->A4 EXC, RET 94->94 OK 0042); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb133-arg-conformance-002 (the suite case pb133-arg-conformance run at --std 2002: CALL ... AS NESTED of a 9(6) argument to a 9(4) formal refused, error COBOL1688 'not ... the same PICTURE'))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1.2.1 SRL2.2",
+      "quote": "then the definition of the formal parameter and the definition of the argument shall have the same BLANK WHEN ZERO, JUSTIFIED, PICTURE, USAGE, and SIGN clauses, with the following exceptions:",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states one requirement on every BY REFERENCE parameter, 'the same number of character positions' (§1985:X.5.2.4 GR13), and the same data description for BY CONTENT (GR14); conformance rules by kind of item, compile-time and run-time checking, prototypes, NESTED calls, methods and functions are new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/free/pb133-arg-conformance.cob",
+    "widening": null,
+    "needs": "a 2002 witness for the LOCALE-phrase and ANY LENGTH matches; the rest is correct by the suite cases at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.1.2.1-p1",
+    "to": [
+     "GR-14.8.2.3.2-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.1.2.1 p1",
+    "clause-2023": "14.8.2.3.2 p1 (no catalog row)",
+    "scope-2002": [
+     "by reference: an object-reference argument or formal only against an object reference, by the rules 1 to 4"
+    ],
+    "evidence-2002": {
+     "object reference against object reference of another description": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1115-function-arg-universal-mismatch-002 (the suite case pb1115-function-arg-universal-mismatch run at --std 2002 (free form): refused, error COBOL2470 'the formal parameter (OBJECT REFERENCE) and the argument (OBJECT REFERENCE n1115uc) are not object references of the same description'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1115-function-arg-only-mismatch-002 (the suite case pb1115-function-arg-only-mismatch run at --std 2002: refused, COBOL2470, formal OBJECT REFERENCE n1115oc against argument n1115oc ONLY)",
+     "object reference against a non-object item": "not shown"
+    },
+    "compiler-at-2002": "correct for the cases shown (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1115-function-arg-universal-mismatch-002 (the suite case pb1115-function-arg-universal-mismatch run at --std 2002 (free form): refused, error COBOL2470 'the formal parameter (OBJECT REFERENCE) and the argument (OBJECT REFERENCE n1115uc) are not object references of the same description'))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1.2.1 p1",
+      "quote": "If either the formal parameter or the corresponding argument is an object reference, the corresponding argument or formal parameter shall be an object reference following these rules:",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation (object references, class-names, interface-names, ACTIVE-CLASS, FACTORY, ONLY) is new in 2002; 1985 has none of it.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/free/pb1115-function-arg-universal-mismatch.cob",
+    "widening": null,
+    "needs": "a 2002 witness for an object-reference formal given a non-object argument (and the reverse)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.1.2.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.1.2.1 p2",
+    "clause-2023": "14.8.2.3.2 (no catalog row)",
+    "scope-2002": [
+     "by reference: a pointer only against a pointer of the same category; restricted pointers both restricted to the same type"
+    ],
+    "evidence-2002": {
+     "category mismatch refused, same category accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/ptrarg-001 (formal LP USAGE POINTER: argument P USAGE POINTER accepted, argument PP USAGE PROGRAM-POINTER refused, error COBOL1688 'not pointers of the same category')",
+     "restricted pointers": "not shown"
+    },
+    "compiler-at-2002": "correct for the category (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/ptrarg-001 (formal LP USAGE POINTER: argument P USAGE POINTER accepted, argument PP USAGE PROGRAM-POINTER refused, error COBOL1688 'not pointers of the same category'))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1.2.1 p2",
+      "quote": "If either the argument or the formal parameter is of class pointer, the corresponding formal parameter or argument shall be of class pointer and the corresponding items shall be of the same category.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Pointers are new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/ptrarg.cob",
+    "widening": null,
+    "needs": "a 2002 witness for restricted data-pointers (USAGE POINTER TO type-name) of differing types",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.1.2.2-1",
+    "to": [
+     "GR-14.8.2.3.3-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.1.2.2 SR1",
+    "clause-2023": "14.8.2.3.3 GR1",
+    "scope-2002": [
+     "by content or value to an ACTIVE-CLASS formal: the method invoked through SELF, SUPER or an ACTIVE-CLASS reference, and a SET into an ACTIVE-CLASS reference valid for the argument"
+    ],
+    "evidence-2002": {
+     "conforming invocations": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1112_active_class_invocation-002 (the suite case pb1112_active_class_invocation, accept [2002], run at --std 2002: its .out exactly, ACTIVE-CLASS formals by reference and by content against SELF, ACTIVE-CLASS and class-name ONLY invocations)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1112_active_class_invocation-002 (the suite case pb1112_active_class_invocation, accept [2002], run at --std 2002: its .out exactly, ACTIVE-CLASS formals by reference and by content against SELF, ACTIVE-CLASS and class-name ONLY invocations))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1.2.2 SR1",
+      "quote": "The method to be activated shall be invoked with the predefined object references SELF or SUPER, or with an object reference described with the ACTIVE-CLASS phrase",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation (object references, class-names, interface-names, ACTIVE-CLASS, FACTORY, ONLY) is new in 2002; 1985 has none of it.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/free/pb1112_active_class_invocation.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by pb1112_active_class_invocation at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.1.2.2-2",
+    "to": [
+     "GR-14.8.2.3.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.1.2.2 SR2",
+    "clause-2023": "14.8.2.3.3 GR2",
+    "scope-2002": [
+     "by content or value to an ACTIVE-CLASS formal: the method invoked through a class-name or a class-name ONLY reference, and a SET into such a reference valid for the argument"
+    ],
+    "evidence-2002": {
+     "conforming invocations": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1112_active_class_invocation-002 (the suite case pb1112_active_class_invocation, accept [2002], run at --std 2002: its .out exactly, ACTIVE-CLASS formals by reference and by content against SELF, ACTIVE-CLASS and class-name ONLY invocations)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1112_active_class_invocation-002 (the suite case pb1112_active_class_invocation, accept [2002], run at --std 2002: its .out exactly, ACTIVE-CLASS formals by reference and by content against SELF, ACTIVE-CLASS and class-name ONLY invocations))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1.2.2 SR2",
+      "quote": "The method to be activated shall be invoked with a class-name or with an object reference described with a class-name and the ONLY phrase",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation (object references, class-names, interface-names, ACTIVE-CLASS, FACTORY, ONLY) is new in 2002; 1985 has none of it. 2023 says 'object-class-name'.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/free/pb1112_active_class_invocation.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by pb1112_active_class_invocation at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.1.2.2-L2.1",
+    "to": [
+     "GR-14.8.2.3.3-L2.1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.5.2.4-14"
+    ],
+    "clause-2002": "14.7.1.2.2 SRL2.1",
+    "clause-2023": "14.8.2.3.3 GRL2.1",
+    "scope-2002": [
+     "by content or value, a non-object non-pointer elementary formal, a program with no program-specifier and no NESTED phrase: the formal of the same length as the argument"
+    ],
+    "evidence-2002": {
+     "other lengths caught": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_dynamic_call_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check.cob, accept [2002], run at --std 2002, its .out exactly: dynamic CALL with EC-PROGRAM-ARG-MISMATCH: X4->X6 REF EXC, N4->N3 REF EXC, X4->X6 CONTENT EXC, X4->X4 REF OK, group G8->G10 REF EXC, G10->G8 REF OK, N4->X4 REF OK, N4->N3 CONTENT EXC, G8->G10 CONTENT OK, a user-defined function X4->X6 by content [ABCD  ], NESTED N4->N3 OK, N8->G8 REF EXC, X8->G8 REF OK) (cases 3, 8)",
+     "same length, another description: conforms": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/contarg-002 (dynamic CALL BY CONTENT of a 9(4) argument to a X(4) formal with EC-PROGRAM-ARG-MISMATCH on: OK, callee got [1234]; CALL AS NESTED BY CONTENT of a POINTER to a POINTER formal: accepted and received)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_dynamic_call_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check.cob, accept [2002], run at --std 2002, its .out exactly: dynamic CALL with EC-PROGRAM-ARG-MISMATCH: X4->X6 REF EXC, N4->N3 REF EXC, X4->X6 CONTENT EXC, X4->X4 REF OK, group G8->G10 REF EXC, G10->G8 REF OK, N4->X4 REF OK, N4->N3 CONTENT EXC, G8->G10 CONTENT OK, a user-defined function X4->X6 by content [ABCD  ], NESTED N4->N3 OK, N8->G8 REF EXC, X8->G8 REF OK); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/contarg-002 (dynamic CALL BY CONTENT of a 9(4) argument to a X(4) formal with EC-PROGRAM-ARG-MISMATCH on: OK, callee got [1234]; CALL AS NESTED BY CONTENT of a POINTER to a POINTER formal: accepted and received))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1.2.2 SRL2.1",
+      "quote": "the formal parameter shall be of the same length as the corresponding argument",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.2.4 GR14",
+      "quote": "The data description of each parameter in the BY CONTENT phrase of the CALL statement must be the same, meaning no conversion or extension or truncation, as the data description of the corresponding parameter in the USING phrase of the Procedure Division header.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 requires the same data description for BY CONTENT; 2002 requires only the same length, so a 9(4) argument by content to an X(4) formal conforms in 2002 and not in 1985. BY VALUE is new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/contarg.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by probe contarg.cob and pb165_dynamic_call_description_check at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.1.2.2-L2.2",
+    "to": [
+     "GR-14.8.2.3.3-L2.2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.1.2.2 SRL2.2",
+    "clause-2023": "14.8.2.3.3 GRL2.2",
+    "scope-2002": [
+     "by content or value to a program with a program-specifier, a NESTED call, a method or a function: COMPUTE rules for a numeric formal, SET rules for an index formal, ANY LENGTH matches, otherwise MOVE rules"
+    ],
+    "evidence-2002": {
+     "program-specifier lane": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_repository_prototype_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_repository_prototype_description_check.cob, accept [2002], run at --std 2002, its .out exactly: programs with a program-specifier: X4->94 REF EXC, 94->94 REF OK, X4->X6 REF EXC, G8->G10 REF EXC, G10->G8 REF OK, X4->94 CONTENT EXC, 94->93 CONTENT OK, X4->X6 CONTENT OK, 9V9->X6 CONTENT EXC, literal 12 and ZERO into 93 CONTENT OK, RET 94->X4 EXC, RET X4->A4 EXC, RET 94->94 OK 0042) (cases 06-09, 11, 12)",
+     "method, COMPUTE rule": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/oo_invoke_content_unsigned_formal-002 (the suite case oo_invoke_content_unsigned_formal, accept [2002], run at --std 2002: a signed -7 by content into an unsigned formal of a method delivered 7 (COMPUTE rules), SEVEN twice, its .out)",
+     "function and NESTED": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_dynamic_call_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check.cob, accept [2002], run at --std 2002, its .out exactly: dynamic CALL with EC-PROGRAM-ARG-MISMATCH: X4->X6 REF EXC, N4->N3 REF EXC, X4->X6 CONTENT EXC, X4->X4 REF OK, group G8->G10 REF EXC, G10->G8 REF OK, N4->X4 REF OK, N4->N3 CONTENT EXC, G8->G10 CONTENT OK, a user-defined function X4->X6 by content [ABCD  ], NESTED N4->N3 OK, N8->G8 REF EXC, X8->G8 REF OK) (cases 10, 11)",
+     "index formal, ANY LENGTH": "not shown"
+    },
+    "compiler-at-2002": "correct for the cases shown (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_repository_prototype_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_repository_prototype_description_check.cob, accept [2002], run at --std 2002, its .out exactly: programs with a program-specifier: X4->94 REF EXC, 94->94 REF OK, X4->X6 REF EXC, G8->G10 REF EXC, G10->G8 REF OK, X4->94 CONTENT EXC, 94->93 CONTENT OK, X4->X6 CONTENT OK, 9V9->X6 CONTENT EXC, literal 12 and ZERO into 93 CONTENT OK, RET 94->X4 EXC, RET X4->A4 EXC, RET 94->94 OK 0042); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/oo_invoke_content_unsigned_formal-002 (the suite case oo_invoke_content_unsigned_formal, accept [2002], run at --std 2002: a signed -7 by content into an unsigned formal of a method delivered 7 (COMPUTE rules), SEVEN twice, its .out))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1.2.2 SRL2.2",
+      "quote": "If the formal parameter is numeric, the conformance rules are the same as for a COMPUTE statement with the argument as the sending operand and the corresponding formal parameter as the receiving operand.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states one requirement on every BY REFERENCE parameter, 'the same number of character positions' (§1985:X.5.2.4 GR13), and the same data description for BY CONTENT (GR14); conformance rules by kind of item, compile-time and run-time checking, prototypes, NESTED calls, methods and functions are new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/free/oo_invoke_content_unsigned_formal.cob",
+    "widening": null,
+    "needs": "a 2002 witness for an index-data-item formal (SET rules) and an ANY LENGTH formal passed by content",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.1.2.2-p2",
+    "to": [
+     "GR-14.8.2.3.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.1.2.2 p2",
+    "clause-2023": "14.8.2.3.3 GR2 (its trailing sentence)",
+    "scope-2002": [
+     "by content or value to a pointer formal or an object reference without ACTIVE-CLASS: conformance as for a SET from the argument to the formal"
+    ],
+    "evidence-2002": {
+     "pointer by content, valid SET": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/contarg-002 (dynamic CALL BY CONTENT of a 9(4) argument to a X(4) formal with EC-PROGRAM-ARG-MISMATCH on: OK, callee got [1234]; CALL AS NESTED BY CONTENT of a POINTER to a POINTER formal: accepted and received)",
+     "pointer by content, invalid SET refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/contarg2-001 (CALL AS NESTED BY CONTENT of a PROGRAM-POINTER to a POINTER formal: refused, error COBOL1688 'not a valid sending operand of a SET into the formal parameter' citing §2002:14.7.1.2.2)",
+     "object reference by content": "not shown"
+    },
+    "compiler-at-2002": "correct for pointers (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/contarg-002 (dynamic CALL BY CONTENT of a 9(4) argument to a X(4) formal with EC-PROGRAM-ARG-MISMATCH on: OK, callee got [1234]; CALL AS NESTED BY CONTENT of a POINTER to a POINTER formal: accepted and received); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/contarg2-001 (CALL AS NESTED BY CONTENT of a PROGRAM-POINTER to a POINTER formal: refused, error COBOL1688 'not a valid sending operand of a SET into the formal parameter' citing §2002:14.7.1.2.2))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1.2.2 p2",
+      "quote": "the conformance rules shall be the same as if a SET statement were performed in the activating runtime element with the argument as the sending operand and the corresponding formal parameter as the receiving operand.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Pointers and object references are new in 2002. The 2023 catalog row GR-14.8.2.3.3-2 carries the same sentence after its rule 2.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/contarg2.cob",
+    "widening": null,
+    "needs": "a 2002 witness for an object reference passed by content to a formal described without ACTIVE-CLASS",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.7.2-p2",
+    "to": [
+     "GR-14.8.3.3-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.2 p2",
+    "clause-2023": "14.8.3.1 (no catalog row)",
+    "scope-2002": [
+     "the activated element's returning item is the sending operand, the activating element's the receiving operand, for the returning-item rules"
+    ],
+    "evidence-2002": {
+     "returning items of CALL and functions": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_repository_prototype_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_repository_prototype_description_check.cob, accept [2002], run at --std 2002, its .out exactly: programs with a program-specifier: X4->94 REF EXC, 94->94 REF OK, X4->X6 REF EXC, G8->G10 REF EXC, G10->G8 REF OK, X4->94 CONTENT EXC, 94->93 CONTENT OK, X4->X6 CONTENT OK, 9V9->X6 CONTENT EXC, literal 12 and ZERO into 93 CONTENT OK, RET 94->X4 EXC, RET X4->A4 EXC, RET 94->94 OK 0042) (RET cases 16-18); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1164_call_returning_set_rule-002 (the suite case pb1164_call_returning_set_rule, accept [2002], run at --std 2002: a returned subclass object reference into a class-name receiver and a universal receiver, DERIVED twice, FOBJ=OBJECT, FNUL=NULL, its .out)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_repository_prototype_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_repository_prototype_description_check.cob, accept [2002], run at --std 2002, its .out exactly: programs with a program-specifier: X4->94 REF EXC, 94->94 REF OK, X4->X6 REF EXC, G8->G10 REF EXC, G10->G8 REF OK, X4->94 CONTENT EXC, 94->93 CONTENT OK, X4->X6 CONTENT OK, 9V9->X6 CONTENT EXC, literal 12 and ZERO into 93 CONTENT OK, RET 94->X4 EXC, RET X4->A4 EXC, RET 94->94 OK 0042); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb1164_call_returning_set_rule-002 (the suite case pb1164_call_returning_set_rule, accept [2002], run at --std 2002: a returned subclass object reference into a class-name receiver and a universal receiver, DERIVED twice, FOBJ=OBJECT, FNUL=NULL, its .out))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.2 p2",
+      "quote": "The returning item in the activated element is the sending operand, the corresponding returning item in the activating element is the receiving operand.",
+      "check": "OK"
+     }
+    ],
+    "reason": "RETURNING (on CALL and the procedure division header) and user-defined functions are new in 2002; 1985 has no returning item.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/free/pb1164_call_returning_set_rule.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by pb165_repository_prototype_description_check and pb1164_call_returning_set_rule at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.7.2-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.2 p3",
+    "clause-2023": "14.8.3.1 (no catalog row)",
+    "scope-2002": [
+     "returning items: the group rules when either operand is an alphanumeric group, the elementary rules when both are elementary (bit and national groups count as elementary)"
+    ],
+    "evidence-2002": {
+     "elementary returning items": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_repository_prototype_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_repository_prototype_description_check.cob, accept [2002], run at --std 2002, its .out exactly: programs with a program-specifier: X4->94 REF EXC, 94->94 REF OK, X4->X6 REF EXC, G8->G10 REF EXC, G10->G8 REF OK, X4->94 CONTENT EXC, 94->93 CONTENT OK, X4->X6 CONTENT OK, 9V9->X6 CONTENT EXC, literal 12 and ZERO into 93 CONTENT OK, RET 94->X4 EXC, RET X4->A4 EXC, RET 94->94 OK 0042)",
+     "group returning items": "not shown"
+    },
+    "compiler-at-2002": "correct for elementary items (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/pb165_repository_prototype_description_check-001 (the suite case conformance-suite/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_repository_prototype_description_check.cob, accept [2002], run at --std 2002, its .out exactly: programs with a program-specifier: X4->94 REF EXC, 94->94 REF OK, X4->X6 REF EXC, G8->G10 REF EXC, G10->G8 REF OK, X4->94 CONTENT EXC, 94->93 CONTENT OK, X4->X6 CONTENT OK, 9V9->X6 CONTENT EXC, literal 12 and ZERO into 93 CONTENT OK, RET 94->X4 EXC, RET X4->A4 EXC, RET 94->94 OK 0042))",
+    "citations": [
+     {
+      "cite": "§2002:14.7.2 p3",
+      "quote": "The rules for conformance between the sending operand and the receiving operand depend on whether at least one of the operands is an alphanumeric group item or both operands are elementary items.",
+      "check": "OK"
+     }
+    ],
+    "reason": "RETURNING is new in 2002; no 1985 counterpart.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/free/pb1164_call_returning_set_rule.cob",
+    "widening": null,
+    "needs": "a 2002 witness for an alphanumeric group returning item (same length required, 14.7.2.1)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-44",
+  "note": "new-in-2002 DIFFERENT rows checked against the 1985 text (including Amendment 1, the 1989 intrinsic functions) by subject; none disputed: RETRY (file sharing), conformance timing (14.7 p1/p2), object/pointer/strongly-typed/ANY LENGTH conformance, returning items: 1985 X.5.2.4 has no counterpart. 2002-SR-14.7.1-p2 (elementary vs group dispatch) has no 1985 sentence; 1985 GR13 states one rule for both.",
+  "cases": [
+   {
+    "rule-id": "2002-SR-14.7.1.2.1-L2.1",
+    "verdict": "UPHELD",
+    "reason": "Attacked on scope: 2002 L2.1 is the lane with no REPOSITORY program-specifier and no NESTED phrase, which is every 1985 CALL. For two elementary items passed by reference, 'same length' is 1985's 'same number of character positions'. 1985 GR13 also covers groups; 2002 sends any group pair (and an alphanumeric elementary item against a group) to 14.7.1.1 with 'same or smaller', a separate row and the reason the 1985 row is CHANGED overall, but the elementary-to-elementary requirement here is the 1985 one. Pointer and object classes (2002 additions) are excluded from this lane by its own lead-in.",
+    "citations": [
+     {
+      "cite": "§2002:14.7.1.2.1 SRL2.1",
+      "quote": "the formal parameter shall be of the same length as the corresponding argument",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.2.4 GR13",
+      "quote": "The description of the data item in the called program must describe the same number of character positions as described by the description of the corresponding data item in the calling program.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "a7484834b941741fb1ccd42ef3a3c3b550aa9ce6d9159314ee44a0e5c233c17b",
+  "read": "88d9644f8ecdcd3d11ca79edb1037555269d00afc4c7ed44d1d875d4af1857c4",
+  "refute": "85c5be4d0af1eed69d5f3ad7e91bb4db4b1a131a7e122a1697aa9da8b0588427"
+ }
+}
