@@ -52,10 +52,9 @@ def facts(root: Path) -> dict:
     return json.loads(text(root, FACTS_PATH))
 
 
-def tracked(root: Path, *pathspecs: str) -> list[str]:
-    """Tracked paths under the pathspecs that exist in the working tree (`git ls-files`)."""
-    out = git.run("ls-files", "-z", "--", *pathspecs, cwd=root, text=False).stdout
-    return sorted(p for p in out.decode("utf-8").split("\0") if p and (root / p).is_file())
+def existing(root: Path, listing: bytes) -> list[str]:
+    """The paths of a `git ls-files -z` listing in `root` that exist in the working tree, sorted."""
+    return sorted(p for p in listing.decode("utf-8").split("\0") if p and (root / p).is_file())
 
 
 def need(findings: list[str], ok: bool, message: str) -> None:

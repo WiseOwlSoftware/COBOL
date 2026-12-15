@@ -78,7 +78,6 @@ import os
 import pathlib
 import re
 import statistics
-import subprocess
 import sys
 from typing import Callable
 
@@ -90,6 +89,7 @@ import ruleset  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams and detached
 from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes append to)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 REPO = HERE.parents[1]
 FILE = "landing-measurements.jsonl"
@@ -779,8 +779,9 @@ def _names_branch(header: str, branch: str) -> bool:
 
 
 def git_runner(cwd: pathlib.Path) -> Git:
+    """The `git` seam's real value in `cwd`: a git argument list through the door, unchecked -> (exit code, stdout)."""
     def run(args: list[str]) -> tuple[int, str]:
-        p = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        p = git.run(*args, cwd=cwd, check=False)
         return p.returncode, p.stdout
     return run
 

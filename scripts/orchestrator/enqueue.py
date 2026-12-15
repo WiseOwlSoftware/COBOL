@@ -237,6 +237,7 @@ import coord  # noqa: E402
 import detached  # noqa: E402  (scripts/: THE one opener of a file several processes append to, `detached.open_shared_text`)
 import devlog  # noqa: E402  (scripts/: the one definition of a landing's new entry, its pending entries and its stamp)
 from pipeline import capacity  # noqa: E402  (the OS lock: the land lock)
+from pipeline import git  # noqa: E402  (the one door to git)
 import landing_measure  # noqa: E402
 import linux_gate_record  # noqa: E402  (scripts/: the record of a Linux run, and the run a landing asks for)
 import git_batch  # noqa: E402  (scripts/: the coverage rule's base, origin/main, `tested_locally`'s default)
@@ -387,10 +388,6 @@ def _script_runner(cwd: pathlib.Path) -> Callable[[Check, list[str]], int]:
         return subprocess.run([sys.executable, str(root / check.command[0]), *check.command[1:], *args],
                               cwd=cwd).returncode
     return run
-
-
-def _git(cwd: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def queue_state() -> tuple[str, str]:
@@ -545,16 +542,16 @@ def queue(cwd: pathlib.Path, title: str, body_file: str, *, gh: Gh, state: Calla
         say("⚠ enqueue: the working tree is DIRTY — these paths are NOT part of what is queued:")
         for ln in dirty:
             say(f"    {ln}")
-    f = _git(cwd, "fetch", "--quiet", "origin", "+refs/heads/main:refs/remotes/origin/main")
+    f = git.run("fetch", "--quiet", "origin", "+refs/heads/main:refs/remotes/origin/main", cwd=cwd, check=False)
     if f.returncode != 0:
         say(f"⛔ enqueue: git fetch origin main failed: {f.stderr.strip()}")
         return 2
-    base = _git(cwd, "rev-parse", "refs/remotes/origin/main").stdout.strip()
+    base = git.run("rev-parse", "refs/remotes/origin/main", cwd=cwd, check=False).stdout.strip()
     sha = here.head
     if sha == base:
         say(f"enqueue: origin/main is already at {sha[:12]} — nothing to land.")
         return 0
-    if _git(cwd, "merge-base", "--is-ancestor", base, sha).returncode != 0:
+    if git.run("merge-base", "--is-ancestor", base, sha, cwd=cwd, check=False).returncode != 0:
         say(f"⛔ enqueue: HEAD ({sha[:12]}) is not a descendant of origin/main ({base[:12]}): bring main in first "
             "(`enqueue.py land <branch>` merges it), then re-run.")
         return 2
@@ -569,7 +566,7 @@ def queue(cwd: pathlib.Path, title: str, body_file: str, *, gh: Gh, state: Calla
             + (f"`enqueuePullRequest(jump: true, expectedHeadOid: {sha[:12]})` (fix first: {fix_first.cause})."
                if fix_first else "`gh pr merge --auto`."))
         return 0
-    p = _git(cwd, "push", "--quiet", "--force", "origin", f"{sha}:refs/heads/{branch}")
+    p = git.run("push", "--quiet", "--force", "origin", f"{sha}:refs/heads/{branch}", cwd=cwd, check=False)
     if p.returncode != 0:
         say(f"⛔ enqueue: could not push {branch} (git exit {p.returncode}): {p.stderr.strip()} — main untouched.")
         return EXIT_GITHUB
@@ -693,7 +690,7 @@ def requeue(repo: str, number: int, head: str, *, gh: Gh, state: Callable[[], tu
 def worktree_of(repo: pathlib.Path, branch: str) -> pathlib.Path | None:
     """The worktree that has `branch` checked out, or None."""
     path = None
-    for line in _git(repo, "worktree", "list", "--porcelain").stdout.splitlines():
+    for line in git.run("worktree", "list", "--porcelain", cwd=repo, check=False).stdout.splitlines():
         if line.startswith("worktree "):
             path = pathlib.Path(line[len("worktree "):])
         elif line == f"branch refs/heads/{branch}" and path is not None:
@@ -704,10 +701,10 @@ def worktree_of(repo: pathlib.Path, branch: str) -> pathlib.Path | None:
 def land_lock_path(wt: pathlib.Path) -> pathlib.Path:
     """The worktree's land lock (LAND_LOCK_NAME): in its own git directory, like the gate driver's gate lock. OSError
     when git cannot name that directory."""
-    git = _git(wt, "rev-parse", "--absolute-git-dir")
-    if git.returncode != 0 or not git.stdout.strip():
-        raise OSError(f"git cannot name the git directory of {wt}: {git.stderr.strip()}")
-    return pathlib.Path(git.stdout.strip()) / LAND_LOCK_NAME
+    gd = git.run("rev-parse", "--absolute-git-dir", cwd=wt, check=False)
+    if gd.returncode != 0 or not gd.stdout.strip():
+        raise OSError(f"git cannot name the git directory of {wt}: {gd.stderr.strip()}")
+    return pathlib.Path(gd.stdout.strip()) / LAND_LOCK_NAME
 
 
 @dataclasses.dataclass(frozen=True)
@@ -721,7 +718,8 @@ def worktree_state(wt: pathlib.Path) -> WorktreeState:
     """The worktree's branch, HEAD and uncommitted work from ONE `git status --porcelain=v2 --branch -z` (kb/Work
     it was a `branch --show-current`, a `status --porcelain` and a `rev-parse HEAD`). Each entry is given back
     in the v1 line form (`XY path`, `?? path`) the dirty readers print and coord.porcelain_work reads."""
-    out = _git(wt, "--no-optional-locks", "status", "--porcelain=v2", "--branch", "--no-renames", "-z").stdout
+    out = git.run("--no-optional-locks", "status", "--porcelain=v2", "--branch", "--no-renames", "-z", cwd=wt,
+                  check=False).stdout
     branch = head = ""
     lines = []
     for e in out.split(chr(0)):
@@ -780,7 +778,8 @@ def review_gate(branch: str, wt: pathlib.Path, base: str, reports_dir: pathlib.P
     if rv is None or rv.verdict != "CLEAN":
         return (f"{rep.name} carries {'a FINDINGS' if rv else 'no'} review stamp: a cobol-reviewer reviews the branch "
                 "(and a finisher answers its findings) before it lands")
-    extra = prune_worktrees.unreviewed_since(rv.sha, _git(wt, "rev-parse", "HEAD").stdout.strip(), repo=wt, base=base)
+    extra = prune_worktrees.unreviewed_since(rv.sha, git.run("rev-parse", "HEAD", cwd=wt,
+                                                             check=False).stdout.strip(), repo=wt, base=base)
     if extra is None:
         return f"{rep.name}'s CLEAN stamp names {rv.sha}, which is not a commit of {branch}"
     if extra:
@@ -843,7 +842,7 @@ def pull_request_text(wt: pathlib.Path, base: str, branch: str, closing: str = "
     header, _, body = files[new[0]].partition("\n")
     m = re.match(r"^## Entry (\d+) \S+ \S+ \S+ \S+ \S+ (.+)$", header)
     title = f"DEVLOG {m.group(1)}: {m.group(2).strip()}" if m else header.lstrip("# ").strip()
-    commits = _git(wt, "log", "--no-merges", "--format=- %h %s", f"{base}..HEAD").stdout.strip()
+    commits = git.run("log", "--no-merges", "--format=- %h %s", f"{base}..HEAD", cwd=wt, check=False).stdout.strip()
     return title, bounded_body(body.strip(), f"{devlog.DIR}/{new[0]}", branch, commits, closing)
 
 
@@ -898,8 +897,9 @@ def open_predecessors(wt: pathlib.Path, base: str, branch: str, *, gh: Gh) -> tu
                          and p.startswith(f"{devlog.DIR}/")}
         if owned := [n for n in carried if f"{devlog.DIR}/{n}" in paths] + [n for s, n in pending.items() if s in stamped_slugs]:
             found[number] = owned
-        elif len(paths) >= FILES_LISTED and _git(wt, "merge-base", "--is-ancestor", oid, "HEAD").returncode == 0 \
-                and _git(wt, "merge-base", "--is-ancestor", oid, base).returncode != 0:
+        elif len(paths) >= FILES_LISTED and git.run("merge-base", "--is-ancestor", oid, "HEAD", cwd=wt,
+                                                    check=False).returncode == 0 \
+                and git.run("merge-base", "--is-ancestor", oid, base, cwd=wt, check=False).returncode != 0:
             try:   # a file list cut off: the entries the contained head adds, read from the head itself
                 if owned := [n for n in devlog.landing_entries(wt, base, oid)[1] if n in carried]:
                     found[number] = owned
@@ -926,7 +926,7 @@ def awaited_predecessors(wt: pathlib.Path, base: str, branch: str, *, gh: Gh) ->
 
 def fetch_main(wt: pathlib.Path) -> str | None:
     """Fetch origin's main into refs/remotes/origin/main: None, or why it failed (a usage/state stop, never a pass)."""
-    f = _git(wt, "fetch", "--quiet", "origin", "+refs/heads/main:refs/remotes/origin/main")
+    f = git.run("fetch", "--quiet", "origin", "+refs/heads/main:refs/remotes/origin/main", cwd=wt, check=False)
     return None if f.returncode == 0 else f"git fetch origin main failed: {f.stderr.strip()}"
 
 
@@ -934,7 +934,7 @@ def merge_main(wt: pathlib.Path, branch: str, base: str) -> git_merge.Merged:
     """MERGE the fetched main into the branch when the branch does not already contain it (steps 2 and 4), with plain git
     (git_merge.merge, kb/Work PB5110). `clean` when the branch now contains main; else the conflicted files, or why git
     refused, with the merge aborted and the branch unchanged."""
-    if _git(wt, "merge-base", "--is-ancestor", base, "HEAD").returncode == 0:
+    if git.run("merge-base", "--is-ancestor", base, "HEAD", cwd=wt, check=False).returncode == 0:
         return git_merge.Merged()
     return git_merge.merge(wt, base, f"Merge origin/main into {branch} (enqueue.py)")
 
@@ -1061,7 +1061,7 @@ def linux_tested(wt: pathlib.Path, head: str, base: str = git_batch.BASE) -> Tes
     finisher's, and the same run of the same commit is never made again."""
     import lane_classification  # noqa: PLC0415  (scripts/: the one reader of a change's paths)
     import prune_worktrees  # noqa: PLC0415  (scripts/: the one coverage rule)
-    mb = _git(wt, "merge-base", base, head)
+    mb = git.run("merge-base", base, head, cwd=wt, check=False)
     fork = mb.stdout.strip()
     try:
         if mb.returncode != 0 or not fork:
@@ -1073,7 +1073,8 @@ def linux_tested(wt: pathlib.Path, head: str, base: str = git_batch.BASE) -> Tes
     else:
         if not touched:
             return None
-        if not any(_git(wt, "cat-file", "-e", f"{rev}:{linux_gate_record.WRITER}").returncode == 0 for rev in (head, fork)):
+        if not any(git.run("cat-file", "-e", f"{rev}:{linux_gate_record.WRITER}", cwd=wt,
+                           check=False).returncode == 0 for rev in (head, fork)):
             return Tested(True, f"{head[:12]} was cut before the Linux tool wrote a record (neither it nor its merge base "
                                 f"{fork[:12]} carries {linux_gate_record.WRITER}), so no Linux run is asked of it")
         what = (f"the change touches {len(touched)} path(s) under {linux_gate_record.SCRIPTS} ({touched[0]}"
@@ -1171,7 +1172,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
         """After a merge of main git completed clean and moved the head, the settlers (DESIGN-landing-pipeline.md section 5.3): what the merged
         tree alone determines is recomputed and committed; a settler that cannot run leaves the tree as merged, which
         the merge queue's gate judges."""
-        if _git(wt, "rev-parse", "HEAD").stdout.strip() == before:
+        if git.run("rev-parse", "HEAD", cwd=wt, check=False).stdout.strip() == before:
             return
         try:
             (settle or (lambda w: settlers.run(w, say=say)))(wt)
@@ -1228,13 +1229,13 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     if failed := fetch_main(wt):
         return end(2, f"REFUSED — {failed}")
     base = "refs/remotes/origin/main"
-    if here.head == _git(wt, "rev-parse", base).stdout.strip():
+    if here.head == git.run("rev-parse", base, cwd=wt, check=False).stdout.strip():
         return end(0, "NOTHING TO LAND — the branch is origin/main")
     # A branch the queue already merged has its tip INSIDE main (the merge commit has it as a parent): a second run of the
     # landing has nothing to merge, gate, stamp or queue, and would fall through to exit 6 NO ENTRY, which the lane reads
     # as a stop. The run that merged it holds the land lock while it queues, so a run that gets here
     # either follows it or is a re-run after the merge.
-    if _git(wt, "merge-base", "--is-ancestor", here.head, base).returncode == 0:
+    if git.run("merge-base", "--is-ancestor", here.head, base, cwd=wt, check=False).returncode == 0:
         return end(0, "NOTHING TO LAND — the branch's tip is already on origin/main (its pull request merged)")
     # 0b. NO SOLO LANDING WHILE A TRAIN WAITS (kb/Work PB6357 item 3): refused before anything is merged or queued
     ready, is_train = (waiting or train.waiting_for)(branch, wt)
@@ -1261,7 +1262,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
         gate lock is free (land_lane.gate_lock_free). Asked before every write of the worktree, whatever record exists."""
         if not (running := busy(wt)):
             return None
-        head = _git(wt, "rev-parse", "HEAD").stdout.strip()
+        head = git.run("rev-parse", "HEAD", cwd=wt, check=False).stdout.strip()
         return end(EXIT_GATE_BUSY, f"GATE BUSY — {running} on {head[:12]}: nothing written and nothing is red; landed "
                                    "again once the gate ends")
     # 1c. The gate lock, then the evidence the branch was tested locally, once, at its tip (kb/Work PB3612): a
@@ -1294,9 +1295,9 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
         say(f"enqueue: {on_linux.text}")
     # 2. Main in, by merge.
     if dry_run:
-        behind = _git(wt, "merge-base", "--is-ancestor", base, "HEAD").returncode != 0
+        behind = git.run("merge-base", "--is-ancestor", base, "HEAD", cwd=wt, check=False).returncode != 0
         return end(0, f"DRY RUN — would {'merge origin/main into ' + branch + ', ' if behind else ''}stamp and queue it")
-    before = _git(wt, "rev-parse", "HEAD").stdout.strip()
+    before = git.run("rev-parse", "HEAD", cwd=wt, check=False).stdout.strip()
     if not (merged := merge(wt, branch, base)).clean:
         return stopped(merged, "before the queue")
     settled(before)
@@ -1308,7 +1309,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
             return end(2, f"NOT QUEUED — {failed}")
         if (rc := gate_running()) is not None:   # the catch-up merge and the stamp write the worktree too
             return rc
-        before = _git(wt, "rev-parse", "HEAD").stdout.strip()
+        before = git.run("rev-parse", "HEAD", cwd=wt, check=False).stdout.strip()
         if not (merged := merge(wt, branch, base)).clean:
             return stopped(merged, "while the pull request was being queued")
         settled(before)
@@ -1349,12 +1350,13 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
                            f"request(s) {', '.join('#' + str(n) for n in waiting)} beside its own: nothing queued; landed "
                            "again once they merge")
             return end(EXIT_REFUSED, "NO ENTRY — the branch adds no single stamped DEVLOG entry to title its pull request")
-        body_file = pathlib.Path(_git(wt, "rev-parse", "--absolute-git-dir").stdout.strip()) / "enqueue-pr-body.md"
+        body_file = pathlib.Path(git.run("rev-parse", "--absolute-git-dir", cwd=wt,
+                                         check=False).stdout.strip()) / "enqueue-pr-body.md"
         body_file.write_text(body, encoding="utf-8", newline="\n")
         rc = queue(wt, title, str(body_file), gh=gh, state=state,
                    checks=lambda sha, b: checks(wt, sha, b),
                    measure=(lambda b, n, f: measure(wt, b, n, f)) if measure else None, fix_first=first, say=say)
-        if rc != 2 or _git(wt, "merge-base", "--is-ancestor", base, "HEAD").returncode == 0:
+        if rc != 2 or git.run("merge-base", "--is-ancestor", base, "HEAD", cwd=wt, check=False).returncode == 0:
             if rc == 0:
                 return end(0, f"ENQUEUED — fix first, at the FRONT of the merge queue ({first.cause})" if first
                            else "ENQUEUED")
@@ -2899,7 +2901,7 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
-    top = _git(pathlib.Path.cwd(), "rev-parse", "--show-toplevel")
+    top = git.run("rev-parse", "--show-toplevel", cwd=pathlib.Path.cwd(), check=False)
     if top.returncode != 0:
         print(f"⛔ enqueue: not in a git worktree: {top.stderr.strip()}")
         return 2

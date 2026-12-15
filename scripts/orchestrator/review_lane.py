@@ -186,6 +186,7 @@ import train  # noqa: E402  (a released train's park, train.park_released; a wor
 from enqueue import EXIT_REFUSED, refusing_output  # noqa: E402  (the landing's refusal and its one reader of the refusing lines)
 from detached import spawn_detached  # noqa: E402  (THE one way a process outlives its caller)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 #: The directory of the lane's run records, the record of an agent that is not a job: `adopt_runs` turns each one into
 #: its job once and removes it, and nothing else reads it.
@@ -865,10 +866,6 @@ PublicationOf = Callable[[str | None, str, str | None], Publication]
 PushTip = Callable[[str, str, str], str | None]
 
 
-def _git(worktree: str, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", "-C", worktree, *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
-
-
 def publication(worktree: str | None, branch: str, tip: str | None) -> Publication:
     """THE predicate for 'is this finisher's work where the landing and the review read it': `tip` against the branch on
     origin, read live (`ls-remote`, then a fetch of that one ref so ancestry can be asked). `judge` and `status_lines` both
@@ -876,7 +873,7 @@ def publication(worktree: str | None, branch: str, tip: str | None) -> Publicati
     if not worktree or not tip or not pathlib.Path(worktree).is_dir():
         return Publication(UNKNOWN, None, "the worktree or its tip cannot be read")
     ref = f"refs/heads/{branch}"
-    ls = _git(worktree, "ls-remote", "--heads", "origin", ref)
+    ls = git.run("ls-remote", "--heads", "origin", ref, cwd=worktree, check=False)
     if ls.returncode != 0:
         return Publication(UNKNOWN, None, f"git ls-remote failed: {ls.stderr.strip()}")
     line = ls.stdout.strip().splitlines()
@@ -885,12 +882,12 @@ def publication(worktree: str | None, branch: str, tip: str | None) -> Publicati
     remote = line[0].split()[0]
     if same_commit(remote, tip):
         return Publication(PUSHED, remote)
-    fetch = _git(worktree, "fetch", "--quiet", "origin", ref)
+    fetch = git.run("fetch", "--quiet", "origin", ref, cwd=worktree, check=False)
     if fetch.returncode != 0:
         return Publication(UNKNOWN, remote, f"git fetch failed: {fetch.stderr.strip()}")
-    if _git(worktree, "merge-base", "--is-ancestor", remote, tip).returncode == 0:
+    if git.run("merge-base", "--is-ancestor", remote, tip, cwd=worktree, check=False).returncode == 0:
         return Publication(AHEAD, remote)
-    if _git(worktree, "merge-base", "--is-ancestor", tip, remote).returncode == 0:
+    if git.run("merge-base", "--is-ancestor", tip, remote, cwd=worktree, check=False).returncode == 0:
         return Publication(BEHIND, remote)
     return Publication(DIVERGED, remote)
 
@@ -898,7 +895,7 @@ def publication(worktree: str | None, branch: str, tip: str | None) -> Publicati
 def push_tip(worktree: str, branch: str, tip: str) -> str | None:
     """Publish `tip` to `origin/<branch>`: a plain push, never forced, never main (git refuses anything but a
     fast-forward). None on success, else git's own words."""
-    out = _git(worktree, "push", "--quiet", "origin", f"{tip}:refs/heads/{branch}")
+    out = git.run("push", "--quiet", "origin", f"{tip}:refs/heads/{branch}", cwd=worktree, check=False)
     return None if out.returncode == 0 else (out.stderr.strip() or f"git push exit {out.returncode}")
 
 

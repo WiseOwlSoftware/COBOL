@@ -45,6 +45,7 @@ from typing import Callable, Hashable, Iterable, Mapping, Sequence
 REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 import test_population  # noqa: E402  (the scrub rule: no caller's test channel narrows a settler's `dotnet test`)
 import filter_population  # noqa: E402  (the population guard: a settler's vstest filter names a real test)
 import git_batch  # noqa: E402  (scripts/: the blobs a settle commit changed, read to prove it only shrank)
@@ -216,16 +217,12 @@ class Settled:
         return "settle: " + done + "".join(f"; {n} NOT SETTLED: {why}" for n, why in self.failed.items())
 
 
-def _git(wt: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
-    """git in the worktree `wt`."""
-    return subprocess.run(["git", *args], cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
-
-
 def changed_paths(wt: pathlib.Path) -> list[str]:
     """Every path the working tree changes against HEAD, untracked included (repository paths), less the paths that are
     never work (`coord.NEVER_WORK`: the harness edits its tracked settings file in every agent's worktree), so that file
     neither refuses a settle nor is put back or committed by one."""
-    out = _git(wt, "--no-optional-locks", "status", "--porcelain", "-z", "--untracked-files=all", "--", ".", *coord.NEVER_WORK_PATHSPECS).stdout
+    out = git.run("--no-optional-locks", "status", "--porcelain", "-z", "--untracked-files=all", "--", ".",
+                  *coord.NEVER_WORK_PATHSPECS, cwd=wt, check=False).stdout
     return [rec[3:] for rec in out.split("\0") if rec]
 
 
@@ -271,12 +268,13 @@ def settled_over(repo: pathlib.Path | str, base: str, tip: str, settlers: Sequen
     (`settled_commit`): what a gate measured at `tip` is what it was launched at `base` to measure. A try that settled
     and ended without a verdict leaves its worktree at the settle commit, which the next try measures with nothing left
     to settle (so no `settled_from`). False when either does not name a commit of `repo`."""
-    ends = [_git(repo, "rev-parse", "-q", "--verify", f"{c}^{{commit}}") for c in (base, tip)]
+    ends = [git.run("rev-parse", "-q", "--verify", f"{c}^{{commit}}", cwd=repo, check=False) for c in (base, tip)]
     if any(r.returncode != 0 for r in ends):
         return False
     below, above = (r.stdout.strip() for r in ends)
     while above != below:
-        r = _git(repo, "log", "-1", "-z", "--format=%P%x00%s", "--name-only", "--no-renames", above)
+        r = git.run("log", "-1", "-z", "--format=%P%x00%s", "--name-only", "--no-renames", above, cwd=repo,
+                    check=False)
         parents, subject, *names = r.stdout.split("\0") if r.returncode == 0 else ("", "")
         paths = [n.strip("\n") for n in names if n.strip("\n")]
         if len(parents.split()) != 1 or not settled_commit(repo, above, parents, subject, paths, settlers):
@@ -298,21 +296,21 @@ def _put_back(wt: pathlib.Path, paths: Sequence[str]) -> None:
     removed. A git command that fails raises SettleError: a write left in place must never ride a settle commit."""
     if not paths:
         return
-    tracked = [p for p in paths if _git(wt, "cat-file", "-e", f"HEAD:{p}").returncode == 0]
+    tracked = [p for p in paths if git.run("cat-file", "-e", f"HEAD:{p}", cwd=wt, check=False).returncode == 0]
     for args in (("reset", "-q", "--", *paths), ("checkout", "-q", "HEAD", "--", *tracked) if tracked else (),
                  ("clean", "-q", "-f", "--", *paths)):
-        if args and (r := _git(wt, *args)).returncode != 0:
+        if args and (r := git.run(*args, cwd=wt, check=False)).returncode != 0:
             raise SettleError(f"the settlers' writes could not be put back (`git {args[0]}` exited {r.returncode}: "
                               f"{(r.stderr or r.stdout).strip()[:300]}): {wt} holds them uncommitted")
 
 
 def _refusal(wt: pathlib.Path) -> str | None:
     """Why `wt` is no worktree a settler may run in, or None."""
-    if _git(wt, "rev-parse", "-q", "--verify", "MERGE_HEAD").returncode == 0:
+    if git.run("rev-parse", "-q", "--verify", "MERGE_HEAD", cwd=wt, check=False).returncode == 0:
         return f"{wt} has a merge in progress: a settler never resolves a conflict"
     if dirty := changed_paths(wt):
         return f"{wt} has {len(dirty)} uncommitted path(s) ({dirty[0]}): a settler runs only on a committed tree"
-    branch = _git(wt, "symbolic-ref", "-q", "--short", "HEAD")
+    branch = git.run("symbolic-ref", "-q", "--short", "HEAD", cwd=wt, check=False)
     if branch.returncode != 0:
         return f"{wt} has a detached HEAD: a settler commits only onto a branch of work"
     if branch.stdout.strip() == MAIN:
@@ -372,16 +370,17 @@ def run(wt: pathlib.Path, *, settlers: Sequence[Settler] = MERGED, say: Callable
             out.failed["commit"] = refused
         else:
             names = ", ".join(n for n in out.ran)
-            add = _git(wt, "add", "-A", "--", *written)
-            c = add if add.returncode != 0 else _git(
-                wt, "commit", "-q", "-m", f"{SUBJECT} {names}\n\nThe settlers (scripts/settle.py, kb/Work PB7083) "
-                "recomputed what the tree determines; nothing here was judged.", "--", *written)
+            add = git.run("add", "-A", "--", *written, cwd=wt, check=False)
+            c = add if add.returncode != 0 else git.run("commit", "-q", "-m",
+                                                        f"{SUBJECT} {names}\n\nThe settlers (scripts/settle.py, kb/Work PB7083) "
+                "recomputed what the tree determines; nothing here was judged.", "--", *written, cwd=wt, check=False)
             if c.returncode != 0:
                 _put_back(wt, written)
                 text = (c.stderr or c.stdout).strip()
-                out.failed["commit"] = text.splitlines()[-1] if text else f"git {c.args[1]} exited {c.returncode}"
+                out.failed["commit"] = text.splitlines()[-1] if text else \
+                    f"git {'add' if c is add else 'commit'} exited {c.returncode}"
             else:
-                out.commit = _git(wt, "rev-parse", "HEAD").stdout.strip()
+                out.commit = git.run("rev-parse", "HEAD", cwd=wt, check=False).stdout.strip()
     say(out.line())
     return out
 

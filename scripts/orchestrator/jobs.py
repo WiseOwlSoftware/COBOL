@@ -155,7 +155,9 @@ import dataclasses
 import json
 import os
 import pathlib
+import functools
 import re
+import subprocess
 import sys
 import time
 from typing import Any, Callable, Iterable, Protocol
@@ -170,6 +172,12 @@ from landing_states import STATES, TURNED_BACK, carried, held  # noqa: E402  (th
 # and a branch a carrier carries is the carrier's, section 7.4)
 from standard_streams import ensure_utf8  # noqa: E402
 import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, which a writing job's every start takes)
+from pipeline import git  # noqa: E402  (the one door to git)
+
+
+def git_said(p: subprocess.CompletedProcess) -> tuple[int, str]:
+    """(git's exit code, its output, or its errors when it failed) of a command the door ran unchecked."""
+    return p.returncode, (p.stdout if p.returncode == 0 else p.stderr).strip()
 
 JOBS = "jobs"
 #: A job whose last act is older than this is not alive: an agent acts at least once per foreground wait (580 s,
@@ -496,13 +504,13 @@ def close_job(cdir: pathlib.Path, job_id: str, tip: str, now: float | None = Non
 
 
 def worktree_acts(worktree: str | None, branch: str | None, head: str | None, since: float,
-                  git: Callable[..., tuple[int, str]] | None = None) -> list[list[Any]]:
+                  runner: Callable[..., subprocess.CompletedProcess] | None = None) -> list[list[Any]]:
     """WHAT ONE START DID IN ITS WORKTREE since `since` (module doc, THE FACTS OF A JOB), each from the record its own
     tool leaves, oldest first: every gate run begun there (the run store's own reading of a run's start,
     gate_runs.run_started; its verdict file's last write is its end, and a run with no verdict has only its start),
     the first merge commit the branch gained over `head`, the job's head when it was registered (its commit time), and
-    every push of `branch` in the reflog of its remote-tracking ref. `git(*args)` reads the worktree (-> exit code,
-    stdout). What cannot be read is no fact."""
+    every push of `branch` in the reflog of its remote-tracking ref. `runner(*args)` reads the worktree (default the
+    door there, unchecked). What cannot be read is no fact."""
     if not worktree:
         return []
     import gate_runs  # noqa: PLC0415  (scripts/: the run store, the one listing of a worktree's gate runs)
@@ -517,13 +525,14 @@ def worktree_acts(worktree: str | None, branch: str | None, head: str | None, si
             acts.append([GATE_END, (run / gate_runs.VERDICT_FILE).stat().st_mtime])
         except OSError:
             pass
-    ask = git or (lambda *args: RealClose._git(worktree, *args))
+    ask = runner or functools.partial(git.run, cwd=worktree, check=False)
     if head:
-        rc, out = ask("log", "--first-parent", "--min-parents=2", "--reverse", "--format=%ct", f"{head}..HEAD")
+        rc, out = git_said(ask("log", "--first-parent", "--min-parents=2", "--reverse", "--format=%ct",
+                               f"{head}..HEAD"))
         merged = [float(t) for t in out.split() if t.isdigit() and float(t) >= int(since)] if rc == 0 else []
         acts += [[MERGE, merged[0]]] if merged else []
     if branch:
-        rc, out = ask("reflog", "show", "--date=unix", "--format=%gd%x09%gs", f"refs/remotes/origin/{branch}")
+        rc, out = git_said(ask("reflog", "show", "--date=unix", "--format=%gd%x09%gs", f"refs/remotes/origin/{branch}"))
         for line in out.splitlines() if rc == 0 else []:
             entry, _, subject = line.partition("\t")
             at = REFLOG_AT.search(entry)
@@ -1417,13 +1426,6 @@ class RealClose:
         self._origin: dict[str, str] | None = None
         self._jobs: list[Job] | None = None
 
-    @staticmethod
-    def _git(where: str | pathlib.Path, *args: str) -> tuple[int, str]:
-        import subprocess  # noqa: PLC0415
-        p = subprocess.run(["git", "-C", str(where), *args], capture_output=True, text=True, encoding="utf-8",
-                           errors="replace")
-        return p.returncode, (p.stdout if p.returncode == 0 else p.stderr).strip()
-
     def live(self, s: Subject) -> str | None:
         import enqueue  # noqa: PLC0415  (the gate lock's one reader)
         if busy := enqueue.gate_busy(pathlib.Path(s.worktree)):
@@ -1448,20 +1450,21 @@ class RealClose:
             or (j.worktree and os.path.normcase(os.path.abspath(j.worktree)) == here))), None)
 
     def clean(self, worktree: str) -> bool:
-        rc, out = self._git(worktree, "--no-optional-locks", "status", "--porcelain", "--untracked-files=no")
+        rc, out = git_said(git.run("status", "--porcelain", "--untracked-files=no", cwd=worktree, check=False))
         return rc == 0 and not out
 
     def pushed(self, branch: str) -> str | None:
         if self._origin is None:   # every origin ref read once per step: one git process, not one per subject
-            rc, out = self._git(self.repo, "for-each-ref", "--format=%(refname:lstrip=3) %(objectname)", "refs/remotes/origin")
+            rc, out = git_said(git.run("for-each-ref", "--format=%(refname:lstrip=3) %(objectname)",
+                                       "refs/remotes/origin", cwd=self.repo, check=False))
             self._origin = dict(line.split(" ", 1) for line in out.splitlines() if " " in line) if rc == 0 else {}
         return self._origin.get(branch)
 
     def ancestor(self, older: str, newer: str) -> bool:
-        return self._git(self.repo, "merge-base", "--is-ancestor", older, newer)[0] == 0
+        return git_said(git.run("merge-base", "--is-ancestor", older, newer, cwd=self.repo, check=False))[0] == 0
 
     def fast_forward(self, worktree: str, sha: str) -> str | None:
-        rc, out = self._git(worktree, "merge", "--ff-only", "--quiet", sha)
+        rc, out = git_said(git.run("merge", "--ff-only", "--quiet", sha, cwd=worktree, check=False))
         return None if rc == 0 else (out or f"git merge exit {rc}")
 
     def landed(self, worktree: str, tip: str) -> str | None:
@@ -1504,7 +1507,7 @@ class RealClose:
         return train_lane.launch_detached_gate(worktree, log, None)
 
     def commits(self, worktree: str, since: str, tip: str) -> list[str]:
-        rc, out = self._git(worktree, "log", "--format=%H %s", f"{since}..{tip}")
+        rc, out = git_said(git.run("log", "--format=%H %s", f"{since}..{tip}", cwd=worktree, check=False))
         return out.splitlines() if rc == 0 else []
 
     def write(self, s: Subject, tip: str, gate_line: str, commits: list[str], prose: str, status: str) -> None:
@@ -1692,7 +1695,8 @@ def main_lead(paths: Iterable[str]) -> str | None:
 def added_paths(worktree: str, base: str, tip: str) -> list[str] | None:
     """The kb/Work paths the branch in `worktree` adds from `base` to `tip` (`main_subjects`), None when git cannot
     read them."""
-    rc, out = RealClose._git(worktree, "diff", "--name-only", "--diff-filter=A", f"{base}..{tip}", "--", "kb/Work")
+    rc, out = git_said(git.run("diff", "--name-only", "--diff-filter=A", f"{base}..{tip}", "--", "kb/Work",
+                               cwd=worktree, check=False))
     return out.splitlines() if rc == 0 else None
 
 
@@ -1899,7 +1903,7 @@ def head_of(worktree: str | None) -> str | None:
     """The worktree's HEAD commit at the end of a start, or None when there is none or git cannot read it."""
     if not worktree:
         return None
-    rc, out = RealClose._git(worktree, "rev-parse", "HEAD")
+    rc, out = git_said(git.run("rev-parse", "HEAD", cwd=worktree, check=False))
     return out if rc == 0 and out else None
 
 
@@ -2045,11 +2049,11 @@ class RealRecover:
         self.cdir, self.say = cdir, say
 
     def commits(self, worktree: str, since: str) -> list[str]:
-        rc, out = RealClose._git(worktree, "log", "--format=%H %s", f"{since}..HEAD")
+        rc, out = git_said(git.run("log", "--format=%H %s", f"{since}..HEAD", cwd=worktree, check=False))
         return out.splitlines() if rc == 0 else []
 
     def clean(self, worktree: str) -> bool:
-        rc, out = RealClose._git(worktree, "--no-optional-locks", "status", "--porcelain", "--untracked-files=no")
+        rc, out = git_said(git.run("status", "--porcelain", "--untracked-files=no", cwd=worktree, check=False))
         return rc == 0 and not out
 
     def start(self, job: Job, preamble_text: str) -> int:
@@ -2087,7 +2091,7 @@ def real_step(cdir: pathlib.Path, repo: pathlib.Path, rows: list[dict[str, Any]]
                 recover(cdir, job, rec, now, say)
             except (OSError, ValueError) as exc:
                 say(f"jobs: {job.id}: not recovered ({type(exc).__name__}: {exc})")
-    head_of = lambda wt: RealClose._git(wt, "rev-parse", "HEAD")[1] or None  # noqa: E731
+    head_of = lambda wt: git_said(git.run("rev-parse", "HEAD", cwd=wt, check=False))[1] or None  # noqa: E731
     close_step(cdir, rows, RealClose(cdir, repo, say, now), head_of, now, say,
                also=main_subjects(cdir, load(cdir), mine, head_of, added_paths, say))
     try:

@@ -4072,11 +4072,12 @@ def self_test() -> int:
               f'nothing_to_land: a merge of main that changes nothing, an entry main carries, a stamped entry it would '
               f'delete; never a real change or an entry main lacks: {got}')
 
-        # REPLAY: a read of a worktree takes no index lock (git_batch.py, A READ TAKES NO LOCK). A writer there (the
-        # landing's merge) was refused because a lane's `git status` held `index.lock`; status takes it to write back
-        # the index it refreshed. One entry is made stale (its file's stat information changed, its content not), so
-        # a status that writes the index back is seen to: the control, the bare form, rewrites it; `uncommitted`
-        # leaves it as it is, and answers the same while a writer holds the lock.
+        # REPLAY: a read of a worktree takes no index lock (scripts/pipeline/git.py, A READ TAKES NO LOCK). A writer
+        # there (the landing's merge) is refused while another process holds `index.lock`, and a bare `git status`
+        # takes it to write back the index it refreshed. One entry is made stale (its file's stat information changed,
+        # its content not), the state in which git itself rewrites the index (the control is the door's own,
+        # scripts/selftests/pipeline/git/test_lock_rule.py, the one test that runs git outside the door);
+        # `uncommitted` leaves it as it is, and answers the same while a writer holds the lock.
         lscratch = ScratchRepo.init(tmp / 'lock-free')
         lscratch.commit('base', {'f.txt': 'same\n'})
         index = pathlib.Path(lscratch.git('rev-parse', '--absolute-git-dir')) / 'index'
@@ -4088,11 +4089,6 @@ def self_test() -> int:
             os.utime(lscratch.path / 'f.txt', (t, t))
             return index.read_bytes()
 
-        before = stale()
-        control = lscratch.run('status', '--porcelain')
-        check(control.returncode == 0 and index.read_bytes() != before,
-              f'REPLAY control: the bare `git status` writes back the index it refreshed (so it took index.lock): '
-              f'{control.stderr}')
         before = stale()
         dirty = uncommitted(lscratch.path)
         check(dirty == 0 and index.read_bytes() == before,

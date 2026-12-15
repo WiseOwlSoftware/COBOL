@@ -155,6 +155,7 @@ import train_state as ts  # noqa: E402
 import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, section 9.1)
 from reports import GATE_RED, MERGE_CONFLICT, answers_for, same_commit, stamp_red_heading  # noqa: E402  (the turn-back headings: reports.is_turn_back)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 
 HOLD = "hold.json"
 #: The file the lane kept its cycle in before the journal; `adopt_cycle` turns one into a journal once.
@@ -1902,10 +1903,11 @@ def shares_unlanded(base: str, a: str, b: str, repo: pathlib.Path) -> bool:
     two that is no ancestor of the base. Two commits with no common ancestor share nothing. A question git cannot answer
     (a commit it does not know) is False: the row stays a possible partner and the lone branch's bound applies, so an
     unknown never shortens the wait."""
-    rc, out = train.git("merge-base", "--all", a, b, cwd=repo)
+    rc, out = train.said(git.run("merge-base", "--all", a, b, cwd=repo, check=False))
     if rc != 0:
         return False
-    return any(train.git("merge-base", "--is-ancestor", m, base, cwd=repo)[0] == 1 for m in out.split())
+    return any(train.said(git.run("merge-base", "--is-ancestor", m, base, cwd=repo,
+                                  check=False))[0] == 1 for m in out.split())
 
 
 def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
@@ -1985,7 +1987,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
                                 lane_dir(cdir, account) / CONTROLS)
 
     def select(chosen: list[train.Ready], n: int) -> train.Selection:
-        _, base = train.git("rev-parse", "origin/main")
+        _, base = train.said(git.run("rev-parse", "origin/main", cwd=train.REPO, check=False))
         return train.select(chosen, n, base, train.merge_in_memory)
 
     def members_of(branches: list[list[str]]) -> list[train.Ready]:
@@ -2008,7 +2010,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
                 wave = max(m.report.wave for m in members)
                 k = 1 + sum(1 for _ in rdir.glob(f"w{wave}t*-report.md*"))
                 branch, merged, dropped = train.build(members, sid, wt, wave, k, rdir, base=base, lock=held.reason())
-            _, head = train.git("rev-parse", "HEAD", cwd=wt)
+            _, head = train.said(git.run("rev-parse", "HEAD", cwd=wt, check=False))
             built = {"branch": branch, "worktree": str(wt), "head": head, "base": base,
                      "merged": [m.branch for m in merged], "dropped": dropped, "lease": leased(wt, sid, why).id}
         finally:
@@ -2036,10 +2038,11 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         built: dict[str, Any] | None = None
         try:
             if not (wt / ".git").exists():
-                rc, out = train.git("worktree", "add", "--detach", "--lock", "--reason", held.reason(), str(wt), base)
+                rc, out = train.said(git.run("worktree", "add", "--detach", "--lock", "--reason", held.reason(),
+                                             str(wt), base, cwd=train.REPO, check=False))
                 if rc:
                     raise train.TrainError(train.TrainError.GIT, f"git worktree add {wt} at {base[:12]} failed: {out}")
-            _, head = train.git("rev-parse", "HEAD", cwd=wt)
+            _, head = train.said(git.run("rev-parse", "HEAD", cwd=wt, check=False))
             if not same_commit(head, base):
                 raise train.TrainError(train.TrainError.GIT, f"{wt} holds {head[:12]}, not the base {base[:12]}")
             built = {"branch": None, "worktree": str(wt), "head": head, "base": base, "merged": [], "dropped": {},
@@ -2050,11 +2053,12 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         return built
 
     def main_head() -> str:
-        _, head = train.git("rev-parse", "origin/main")
+        _, head = train.said(git.run("rev-parse", "origin/main", cwd=train.REPO, check=False))
         return head
 
     def on_main(commit: str) -> bool:
-        return train.git("merge-base", "--is-ancestor", commit, "origin/main")[0] == 0
+        return train.said(git.run("merge-base", "--is-ancestor", commit, "origin/main", cwd=train.REPO,
+                                  check=False))[0] == 0
 
     def record_built(tid: str, n: int, built: dict[str, Any]) -> None:
         merged = [m for m in members_of([[b, ""] for b in built["merged"]])]

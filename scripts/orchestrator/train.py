@@ -112,6 +112,7 @@ import owner as owner_mod  # noqa: E402  (THE owning account of a branch)
 import reports as reports_mod  # noqa: E402
 from reports import TRAIN_FIELD, Report, report_order, same_commit, train_members  # noqa: E402  (a train report's fields)
 from standard_streams import ensure_utf8  # noqa: E402
+from pipeline import git  # noqa: E402  (the one door to git)
 from gate_audits import AUDITS_VERDICT, TEST_RUNS  # noqa: E402  (scripts/: the audits-only run's verdict line and the audits whose red names no cause)
 from probe import ABSENT, FAIL, PASS, UNOBSERVED  # noqa: E402,F401  (scripts/: a probe's answers, the lane's too)
 
@@ -282,14 +283,16 @@ def merge_in_memory(ours: str, theirs: str, repo: pathlib.Path | None = None) ->
     """`Merge` by git alone: `git merge-tree --write-tree` of the two commits, and on a clean merge a commit of its tree
     with both parents (`git commit-tree`, an object no ref names) so the next member merges onto it. -> (clean, that
     commit) or (False, the conflicted paths)."""
-    rc, out = git("merge-tree", "--write-tree", "--name-only", "--no-messages", ours, theirs, cwd=repo)
+    rc, out = said(git.run("merge-tree", "--write-tree", "--name-only", "--no-messages", ours, theirs,
+                           cwd=repo or REPO, check=False))
     if rc == 1:
         paths = [ln for ln in out.splitlines()[1:] if ln.strip()]
         return False, "its merge conflicts in " + (", ".join(paths[:5]) + (" ..." if len(paths) > 5 else "") or "no named path")
     if rc != 0:
         raise TrainError(TrainError.GIT, f"git merge-tree {ours[:12]} {theirs[:12]}: {out[:300]}")
     tree = out.splitlines()[0].strip()
-    rc, commit = git("commit-tree", tree, "-p", ours, "-p", theirs, "-m", "train.select: in-memory merge", cwd=repo)
+    rc, commit = said(git.run("commit-tree", tree, "-p", ours, "-p", theirs, "-m", "train.select: in-memory merge",
+                              cwd=repo or REPO, check=False))
     if rc:
         raise TrainError(TrainError.GIT, f"git commit-tree {tree[:12]}: {commit[:300]}")
     return True, commit.strip()
@@ -609,7 +612,7 @@ def inert_change(worktree: pathlib.Path, base: str, head: str) -> bool:
     no test reads), the one change step 0b lets land alone (`solo_refusal`). A diff that cannot be read
     is not inert: the refusal stands on a failed read."""
     import lane_classification  # noqa: PLC0415  (scripts/: THE lane rule the gate picks its lane by)
-    rc, mb = git("merge-base", base, head, cwd=worktree)
+    rc, mb = said(git.run("merge-base", base, head, cwd=worktree, check=False))
     if rc:
         return False
     try:
@@ -626,14 +629,15 @@ def lane_retries(branch: str, reports_dir: pathlib.Path | None = None) -> bool:
 
 
 # ── git ──────────────────────────────────────────────────────────────────────────────────────────────────────────
-def git(*args: str, cwd: pathlib.Path | None = None) -> tuple[int, str]:
-    """git in `cwd` (default the repository this module reads, REPO: a self-test points it at a scratch repository)."""
-    p = subprocess.run(["git", *args], cwd=cwd or REPO, capture_output=True, text=True, encoding="utf-8", errors="replace")
+def said(p: subprocess.CompletedProcess) -> tuple[int, str]:
+    """(git's exit code, its output and its errors) of a command the door ran unchecked. The repository a git command
+    reads is REPO unless it names another: a self-test points REPO at a scratch repository."""
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
 def tip_of(branch: str) -> str | None:
-    rc, out = git("rev-parse", "--verify", "--quiet", f"refs/heads/{branch}^{{commit}}")
+    rc, out = said(git.run("rev-parse", "--verify", "--quiet", f"refs/heads/{branch}^{{commit}}", cwd=REPO,
+                           check=False))
     return out if rc == 0 else None
 
 
@@ -641,7 +645,7 @@ def landed(branch: str) -> bool:
     """Whether `branch` has nothing to land: its tip is on main, or merging it into main lands nothing
     (prune_worktrees.nothing_to_land, the survey's LANDED rule: its work reached main through another branch). Such a
     branch is no READY branch, is never stamped and rides no train, whatever its report says."""
-    rc, _ = git("merge-base", "--is-ancestor", f"refs/heads/{branch}", "origin/main")
+    rc, _ = said(git.run("merge-base", "--is-ancestor", f"refs/heads/{branch}", "origin/main", cwd=REPO, check=False))
     if rc == 0:
         return True
     import prune_worktrees  # noqa: PLC0415  (scripts/: it imports this module back, through enqueue)
@@ -649,7 +653,7 @@ def landed(branch: str) -> bool:
 
 
 def contained_in(branch: str, carrier: str) -> bool:
-    rc, _ = git("merge-base", "--is-ancestor", f"refs/heads/{branch}", carrier)
+    rc, _ = said(git.run("merge-base", "--is-ancestor", f"refs/heads/{branch}", carrier, cwd=REPO, check=False))
     return rc == 0
 
 
@@ -720,13 +724,13 @@ def release(pending: pathlib.Path, tested: Callable[[pathlib.Path, str, str], tu
                          f"{pending}: not an unreleased train report (no worktree, base, HEAD or gate placeholder)")
     built = (re.search(r"\*\*built:\*\* `([^`]+)`", text) or m_head).group(1)
     wt = pathlib.Path(m_wt.group(1))
-    rc, head = git("rev-parse", "HEAD", cwd=wt)
+    rc, head = said(git.run("rev-parse", "HEAD", cwd=wt, check=False))
     if rc:
         raise TrainError(TrainError.MISSING, f"{wt}: no train worktree to read ({head})")
     ok, evidence = tested(wt, head, m_base.group(1))
     if not ok:
         raise TrainError(TrainError.NOT_GREEN, f"NOT RELEASED: {evidence}")
-    rc, log = git("log", "--format=- `%h` %s", f"{built}..{head}", cwd=wt)
+    rc, log = said(git.run("log", "--format=- `%h` %s", f"{built}..{head}", cwd=wt, check=False))
     after = (log or "none") if rc == 0 else f"unreadable: the build's head {built} is not in the train's history ({log})"
     body = text.replace(GATE_PLACEHOLDER, f"GREEN: {evidence}")
     body = body.replace(m_head.group(0), f"**HEAD:** `{head[:12]}`", 1)
@@ -1008,7 +1012,7 @@ def train_tips(branch: str) -> list[str]:
     origin's copy (a finisher pushes there), each that exists, once."""
     out = []
     for ref in (f"refs/heads/{branch}", f"refs/remotes/origin/{branch}"):
-        rc, sha = git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
+        rc, sha = said(git.run("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", cwd=REPO, check=False))
         if rc == 0 and sha and sha not in out:
             out.append(sha)
     return out
@@ -1022,8 +1026,8 @@ def own_commits(tips: Sequence[str], built: str, main: str = "refs/remotes/origi
     read them: a train whose commits cannot be read is never parked."""
     if not tips:
         return []
-    rc, out = git("log", "--no-merges", "--reverse", "--format=%x00%H%x09%s", "--name-status", *tips, f"^{built}",
-                  f"^{main}", "--")
+    rc, out = said(git.run("log", "--no-merges", "--reverse", "--format=%x00%H%x09%s", "--name-status", *tips,
+                           f"^{built}", f"^{main}", "--", cwd=REPO, check=False))
     if rc:
         raise TrainError(TrainError.GIT, f"the train's own commits (past its build {built[:12]} and {main}) cannot be "
                          f"read: {out}")
@@ -1234,11 +1238,11 @@ def adopt(train_id: str, worktree: pathlib.Path, reports_dir: pathlib.Path,
         return branch, [r for r in ready if r.branch in named], dict(DROPPED_LINE.findall(drops))
     if worktree.is_dir():
         unlease_own(worktree, train_id)
-        rc, out = git("worktree", "remove", "--force", str(worktree))
+        rc, out = said(git.run("worktree", "remove", "--force", str(worktree), cwd=REPO, check=False))
         if rc:
             raise TrainError(TrainError.GIT, f"the half-built train's worktree {worktree} could not be removed: {out}")
     if has_branch:
-        rc, out = git("branch", "-D", branch)
+        rc, out = said(git.run("branch", "-D", branch, cwd=REPO, check=False))
         if rc:
             raise TrainError(TrainError.GIT, f"the half-built train's branch {branch} could not be deleted: {out}")
     return None
@@ -1251,7 +1255,8 @@ def add_worktree(branch: str, worktree: pathlib.Path, base: str | None, lock: st
     its holder mints (worktree_lease.mint): the worktree is born leased to that holder, with no moment unlocked
     (DESIGN-landing-pipeline.md section 9.1; a job's, jobs.born_leased). TrainError GIT when git refuses."""
     made = ("-b", branch, str(worktree), base) if base is not None else (str(worktree), branch)
-    rc, out = git("worktree", "add", *(("--lock", "--reason", lock) if lock else ()), *made)
+    rc, out = said(git.run("worktree", "add", *(("--lock", "--reason", lock) if lock else ()), *made, cwd=REPO,
+                           check=False))
     if rc:
         raise TrainError(TrainError.GIT, f"git worktree add failed: {out}")
 
@@ -1296,7 +1301,7 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
         return done
     branch = f"{TRAIN_PREFIX}{train_id}"
     if base is None:
-        _, base = git("rev-parse", "origin/main")
+        _, base = said(git.run("rev-parse", "origin/main", cwd=REPO, check=False))
     add_worktree(branch, worktree, base, lock)
     dropped: dict[str, str] = {}
     candidates = list(ready)
@@ -1315,10 +1320,11 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
         if not candidates:
             raise TrainError(TrainError.NOT_READY,
                              f"every member was dropped for an audit red before the gate: {'; '.join(offenders.values())}")
-        rc, out = git("reset", "-q", "--hard", base, cwd=worktree)   # the train's own new worktree, back to its base
+        rc, out = said(git.run("reset", "-q", "--hard", base, cwd=worktree,
+                               check=False))   # the train's own new worktree, back to its base
         if rc:
             raise TrainError(TrainError.GIT, f"the train could not be rebuilt without {', '.join(offenders)}: {out}")
-    _, head = git("rev-parse", "HEAD", cwd=worktree)
+    _, head = said(git.run("rev-parse", "HEAD", cwd=worktree, check=False))
     audit_line = run.verdict or "the audits-only run printed no verdict line: the gate decides"
     if not run.green and run.verdict:
         audit_line += " — no member's path explains it: the gate (and its bisection) decides"
@@ -1342,9 +1348,10 @@ def _merge_members(members: Sequence[Ready], train_id: str, worktree: pathlib.Pa
     -> the members. A merge that conflicts is aborted and is TrainError CONFLICT (`select` proved it clean on this base,
     so the base or a tip moved): the lane plans the train again, and no member is dropped for it."""
     for m in members:
-        rc, out = git("merge", "--no-ff", "-m", f"Train {train_id}: merge {m.branch} ({m.lead})", m.tip, cwd=worktree)
+        rc, out = said(git.run("merge", "--no-ff", "-m", f"Train {train_id}: merge {m.branch} ({m.lead})", m.tip,
+                               cwd=worktree, check=False))
         if rc:
-            git("merge", "--abort", cwd=worktree)
+            said(git.run("merge", "--abort", cwd=worktree, check=False))
             raise TrainError(TrainError.CONFLICT, f"{m.branch} at {m.tip[:12]}: {CONFLICT_DROP} "
                                                   f"({out.splitlines()[0] if out else 'no detail'})")
     return list(members)
@@ -1352,7 +1359,7 @@ def _merge_members(members: Sequence[Ready], train_id: str, worktree: pathlib.Pa
 
 def _changed_since(base: str, tip: str) -> list[str]:
     """Every path `tip` changes against `base` (the register's included: an audit reads kb/Work and DEVLOG too)."""
-    rc, out = git("diff", "--name-only", f"{base}...{tip}")
+    rc, out = said(git.run("diff", "--name-only", f"{base}...{tip}", cwd=REPO, check=False))
     return out.splitlines() if rc == 0 else []
 
 
@@ -1435,7 +1442,7 @@ def run_verb(a: argparse.Namespace, ap: argparse.ArgumentParser) -> int:
         return 0
     trains = measured_params.read(cdir / measured_params.TRAIN_FILE)
     n, why = (a.n, "given") if a.n else measured_params.train_n(coord.rules()["train"], trains)
-    _, base = git("rev-parse", "origin/main")
+    _, base = said(git.run("rev-parse", "origin/main", cwd=REPO, check=False))
     sel = select(ready, n, base, merge_in_memory)
     chosen = list(sel.chosen)
     if a.action == "plan":

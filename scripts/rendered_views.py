@@ -129,23 +129,15 @@ def is_view_output(path: str) -> bool:
                for v in VIEWS)
 
 
-def _ls_files(root: pathlib.Path, *args: str, sep: str | None = None) -> list[str]:
-    """``git ls-files``, or an error: a failed listing is not an empty one (a rule that finds nothing tracked because git
-    could not run would pass for the wrong reason)."""
-    r = git.run("ls-files", *args, check=False, cwd=root)
-    if r.returncode != 0:
-        raise RuntimeError(f"git ls-files {' '.join(args)} failed in {root}: {r.stderr.strip()}")
-    return r.stdout.split(sep)
-
-
 def tree_problems(views, root: pathlib.Path = ROOT) -> list[str]:
     """Rules (a) and (b), on the tree at ``root`` — read from git, not from the file system, so a tracked output is
-    found whether or not it exists in the working tree."""
+    found whether or not it exists in the working tree. A failed listing raises git.GitError: it is not an empty one (a
+    rule that finds nothing tracked because git could not run would pass for the wrong reason)."""
     problems = []
     for v in views:
         if v.out is None:
             continue
-        tracked = _ls_files(root, "--", v.out)
+        tracked = git.run("ls-files", "--", v.out, cwd=root).stdout.split()
         if tracked:
             shown = ", ".join(tracked[:3]) + (f" … ({len(tracked)} files)" if len(tracked) > 3 else "")
             problems.append(f"{v.name}: its output is TRACKED ({shown}) — a view is rendered, never committed: "
@@ -172,7 +164,7 @@ def unregistered_problems(views, root: pathlib.Path = ROOT) -> list[str]:
     a view nobody registered (it would collide in the merge queue and go stale exactly as the registered ones did), so a
     new generated index cannot be added by copying the old habit. The fix is a row in ``VIEWS``, never an exemption."""
     out = []
-    listing = _ls_files(root, "-z", "--", *SWEPT, sep="\0")
+    listing = git.run("ls-files", "-z", "--", *SWEPT, cwd=root).stdout.split("\0")
     for rel in sorted(f for f in listing if f.endswith(".md") and not f.startswith(NOT_VIEWS)):
         try:
             with open(root / rel, encoding="utf-8", errors="replace") as fh:

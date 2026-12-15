@@ -16,6 +16,7 @@ from pathlib import Path
 
 from . import common
 from .common import Check, need
+from pipeline import git  # noqa: E402  (the one door to git; scripts/ is on the path through common)
 
 import conformance_source  # noqa: E402
 
@@ -96,7 +97,8 @@ def route_findings(documents: dict[str, str], pattern: re.Pattern[str]) -> list[
 
 def user_documents(root: Path) -> dict[str, str]:
     """The documents a user reads: README.md, CONFORMANCE.md, the manual and the samples, whole."""
-    manual = [p for p in common.tracked(root, "docs/manual", "samples") if p.endswith((".md", ".cs", ".cob", ".cbl", ".txt"))]
+    manual = [p for p in common.existing(root, git.run("ls-files", "-z", "--", "docs/manual", "samples", cwd=root,
+                                                       text=False).stdout) if p.endswith((".md", ".cs", ".cob", ".cbl", ".txt"))]
     return {common.README: common.text(root, common.README), conformance_source.PATH_REL: conformance_source.load(root).text,
             **{p: common.text(root, p) for p in manual}}
 
@@ -125,7 +127,8 @@ def _operand(root: Path) -> list[str]:
 
 
 def _sort(root: Path) -> list[str]:
-    docs = {p: common.text(root, p) for p in common.tracked(root, "docs") if p.endswith(".md")}
+    docs = {p: common.text(root, p) for p in common.existing(root, git.run("ls-files", "-z", "--", "docs", cwd=root,
+                                                                           text=False).stdout) if p.endswith(".md")}
     return sort_call_findings(docs, common.facts(root)["cobolSortMembers"])
 
 

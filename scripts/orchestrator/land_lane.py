@@ -240,6 +240,7 @@ from enqueue import (EXIT_CONFLICT, EXIT_GATE_BUSY, EXIT_GITHUB, EXIT_LAND_BUSY,
                      one_line)  # noqa: E402  (the landing's contract)
 from pipeline.capacity import CLASS_ENV, ExclusiveLock  # noqa: E402  (an OS lock: the tick lock frees itself when its holder dies)
 from pipeline.capacity import LANDING as LANDING_CLASS  # noqa: E402  (the gate class of the Linux run a landing asks for)
+from pipeline import git  # noqa: E402  (the one door to git)
 from detached import open_shared_log, open_shared_text, spawn_detached  # noqa: E402  (THE one way a process outlives its caller, THE one opener of a file several processes append to)
 import probe  # noqa: E402  (scripts/: THE one spelling of a check, `probe.check_of`)
 import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line)
@@ -680,8 +681,7 @@ def tip_of(worktree: str | None) -> str | None:
     """The worktree's HEAD commit, or None when there is no worktree or git cannot read it."""
     if not worktree:
         return None
-    tip = subprocess.run(["git", "-C", worktree, "rev-parse", "HEAD"], capture_output=True, text=True,
-                         encoding="utf-8", errors="replace")
+    tip = git.run("rev-parse", "HEAD", cwd=worktree, check=False)
     return tip.stdout.strip() if tip.returncode == 0 else None
 
 
@@ -1316,10 +1316,9 @@ def cause_text(case: str) -> str:
 
 def branch_change(wt: pathlib.Path, head: str) -> frozenset[str]:
     """The paths the queued branch adds or changes: its diff from its merge base with main (lane_classification.changed,
-    the one reader of a change's paths). Raises CalledProcessError or OSError."""
+    the one reader of a change's paths). Raises git.GitError."""
     import lane_classification  # noqa: PLC0415
-    base = subprocess.run(["git", "-C", str(wt), "merge-base", MAIN, head], capture_output=True, text=True,
-                          encoding="utf-8", errors="replace", check=True).stdout.strip()
+    base = git.run("merge-base", MAIN, head, cwd=wt).stdout.strip()
     return frozenset(lane_classification.changed(wt, base, head))
 
 
@@ -1470,7 +1469,7 @@ def red_facts(att: dict[str, Any], pr: Any, fetch: Callable[[str, pathlib.Path],
         try:
             change = branch_change(wt, head)
             own = frozenset(c for c, p in files.items() if p and p in change)
-        except (OSError, subprocess.SubprocessError) as e:
+        except git.GitError as e:
             unread |= {c: f"the branch's change could not be read ({e})" for c, p in files.items() if p and c not in unread}
     facts = dataclasses.replace(facts, checks=frozenset(files), own=own, unread=tuple(sorted(unread.items())),
                                 died="; ".join(run.died[:NAMED]))
@@ -1664,8 +1663,7 @@ HOLD_ALARMS = "hold-alarms.json"     # {case: the last alarm's time}: the age al
 
 def note_landed(repo: pathlib.Path, note: str) -> bool:
     """Whether kb/Work/<note>.md reads `status: landed` or `retired` on origin/main (False when it cannot be read)."""
-    shown = subprocess.run(["git", "show", f"{MAIN}:kb/Work/{note}.md"], cwd=repo, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace")
+    shown = git.run("show", f"{MAIN}:kb/Work/{note}.md", cwd=repo, check=False)
     return shown.returncode == 0 and bool(TERMINAL_NOTE.search(shown.stdout.split("\n---", 1)[0]))
 
 
@@ -1683,14 +1681,12 @@ def cause_note(repo: pathlib.Path, cases: tuple[str, ...]) -> str:
         name = cause_text(case)
         if len(name) < 6:
             continue
-        hits = subprocess.run(["git", "grep", "-l", "-F", name, MAIN, "--", "kb/Work/*.md"], cwd=repo,
-                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+        hits = git.run("grep", "-l", "-F", name, MAIN, "--", "kb/Work/*.md", cwd=repo, check=False)
         for line in hits.stdout.splitlines():
             m = re.search(r"kb/Work/((?:PB|R|A)\d+)\.md$", line)
             if not m:
                 continue
-            shown = subprocess.run(["git", "show", f"{MAIN}:kb/Work/{m.group(1)}.md"], cwd=repo, capture_output=True,
-                                   text=True, encoding="utf-8", errors="replace").stdout
+            shown = git.run("show", f"{MAIN}:kb/Work/{m.group(1)}.md", cwd=repo, check=False).stdout
             if any(name in claim for claim in NOTE_CLAIM.findall(shown)) and not note_landed(repo, m.group(1)):
                 found.add(m.group(1))
     return next(iter(found)) if len(found) == 1 else ""
