@@ -147,13 +147,26 @@ def load(edge: str = "85|2002") -> Reach:
                  newly_reserved(older, newer))
 
 
+CATALOG = REPO / "scripts" / "spec" / "data" / "format-points-1985.json"
+POINTS = REPO / "conformance-suite" / "wiseowl" / "points"
+
+
 def credited(edition: str = "85") -> dict[str, frozenset[str]]:
-    """Each test's credited point ids at `edition` (wiseowl/points/, as `coverage.py --record` wrote them)."""
-    import coverage  # noqa: PLC0415 (heavy: read only when a trigger names a point)
-    import points  # noqa: PLC0415
-    ids = coverage.numbered(points.load(edition))
-    return {test: frozenset(ids[n] for n in coverage.decode(rec["points"]))
-            for test, rec in coverage.read_entries(edition).items()}
+    """Each test's credited point ids at `edition`: the ranges of `wiseowl/points/<test id>.json` (as `coverage.py --record` wrote them)
+    read against the catalog's point order, a point's number being its place in that order (`coverage.numbered`)."""
+    data = json.loads(CATALOG.read_text(encoding="utf-8"))
+    ids = [p["id"] for fmts in data["rows"].values() for f in fmts for p in f["points"]]
+    out: dict[str, frozenset[str]] = {}
+    for path in POINTS.glob("*.json"):
+        record = json.loads(path.read_text(encoding="utf-8")).get(edition)
+        if record is None:
+            continue
+        numbers: list[int] = []
+        for part in filter(None, record["points"].split(",")):
+            lo, _, hi = part.partition("-")
+            numbers.extend(range(int(lo), int(hi or lo) + 1))
+        out[path.stem] = frozenset(ids[n] for n in numbers)
+    return out
 
 
 def reached(spec: Spec, stream_text: str, points: frozenset[str], new_words: frozenset[str]) -> bool:
