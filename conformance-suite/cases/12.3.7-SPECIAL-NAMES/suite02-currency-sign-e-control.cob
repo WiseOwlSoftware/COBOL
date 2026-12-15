@@ -1,0 +1,18 @@
+      *>--- conformance-case
+      *> id: suite02-currency-sign-e-control
+      *> rules: [FMT-12.3.7.2]
+      *> accept: {from: 2002}
+      *> source-format: fixed
+      *>---
+      *> The control of suite02-currency-sign-e-flagged: the program
+      *> with another character as the currency sign. It displays MAIN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TW2CCE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           CURRENCY SIGN IS "#".
+       PROCEDURE DIVISION.
+       P0.
+           DISPLAY "MAIN".
+           STOP RUN.
