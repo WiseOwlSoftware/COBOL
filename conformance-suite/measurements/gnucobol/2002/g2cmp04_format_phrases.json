@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: B# should be COMP-X/COMP-# for logical operator", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.7"}
+{"verdict": "FAIL", "bucket": "compile: B# should be COMP-X/COMP-# for logical operator", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.7.3 GR2"}

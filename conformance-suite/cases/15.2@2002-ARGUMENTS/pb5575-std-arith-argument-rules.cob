@@ -7,7 +7,10 @@
       *>     2002-RV-15.81.3-2, 2002-AR-15.69.2-5, 2002-RV-15.35.3-1]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: its SC leg declares ORDER TABLE "ISO 14651_2020_TABLE1", whose allowable
+      *>   content the implementor specifies (§2002:12.2.6.3 GR17).
       *> kb/Work PB5575 - under ARITHMETIC IS STANDARD an argument that is
       *> an arithmetic expression is the value of that expression in the
       *> 32-digit standard intermediate data item (§2002:15.2 AR5 "The

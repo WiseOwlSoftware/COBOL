@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: PROCEDURE DIVISION header missing", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.4"}
+{"verdict": "FAIL", "bucket": "compile: PROCEDURE DIVISION header missing", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.4.3 GR3"}
