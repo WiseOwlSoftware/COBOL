@@ -8,6 +8,8 @@ source; there is no list here) are the cases whose red means a derived or pinned
 architecture-edges pin, the runtime ABI pin, the listing schema. The gate runs them first and ends RED in seconds when one
 is red; an implementer who reports READY without running them pays a whole gate and a fix round.
 This runs them the way the gate does, so the two cannot disagree:
+  * it runs BelowNormal and holds a slot of the CHECK POOL for its life (`gate_slot.hold_check`, its main's first act;
+    DESIGN-test-build-ci.md section 3.14.6), whoever starts it, so N agents' READY proofs never build at once beside a gate;
   * it BUILDS first (`Host.build`, the gate's incremental build), so the verdict is of the tree as it is now, never of
     binaries an earlier edit left; run it LAST, on the committed head;
   * each declaring assembly's host is the gate's own (`Host.run_host`: `dotnet test <built dll>`, the classes handed as the
@@ -64,6 +66,7 @@ from gate_legs import TRUNCATION, host_judgement, listed_class, observed, read_p
 from gate_verdict import NOT_RUN_CAUSES, unjudged_named, unobserved_named  # noqa: E402
 from probe import check_of  # noqa: E402  (THE one spelling of a check: a red case's line)
 from test_population import PopulationError  # noqa: E402
+from gate_slot import hold_check  # noqa: E402  (THE entry of a standalone whole-population check: BelowNormal, a check slot)
 from standard_streams import ensure_utf8  # noqa: E402
 
 #: A target's host: (assembly, its environment, the directory its trx and log go to) -> the host's exit code. The default is
@@ -171,7 +174,7 @@ def retry_file(results: Path, asm: str, classes: tuple[str, ...]) -> Path:
 
 
 def gate_runner(asm: str, env: dict[str, str], results: Path) -> int:
-    """The gate's host on `asm`'s built dll, no slot (this is not a gate)."""
+    """The gate's host on `asm`'s built dll, in no gate slot (this is not a gate; `main` holds a check slot)."""
     return Host().run_host(asm, results, env, lambda **kw: kw, f"{PREFIX}{asm}", lambda line: None)
 
 
@@ -247,6 +250,16 @@ def main(argv: list[str]) -> int:
     if argv:
         print(__doc__)
         return 2
+    slot = hold_check(f"preflight {REPO}", say=lambda line: print(line, flush=True))
+    try:
+        return run_preflight()
+    finally:
+        if slot is not None:
+            slot.release()
+
+
+def run_preflight() -> int:
+    """The preflight of this worktree's committed head (module doc), its verdict line printed -> its exit code."""
     results = Path(tempfile.mkdtemp(prefix="preflight-"))
     graph = buildgraph.load_targets()
     paths = diff_paths()
