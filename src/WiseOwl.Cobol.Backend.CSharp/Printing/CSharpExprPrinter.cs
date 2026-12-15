@@ -338,9 +338,14 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
             : head + "{ " + string.Concat(n.Body.Statements.Select(s => CSharpStmtPrinter.OneLine(s, this) + " ")) + "}";
     }
 
-    /// <summary>A method group: the method's name, qualified by its type unless it is the type being printed (kb/Work PB6902).</summary>
-    string IEmitExprVisitor<string>.Visit(MethodGroup n) =>
-        n.Method.DeclaringType is ModuleType m && m.QualifiedName == selfType ? n.Method.Name : $"{StaticQualifier(n.Method.DeclaringType)}.{n.Method.Name}";
+    /// <summary>A method group: the method's name, qualified by its type unless it is the type being printed (kb/Work PB6902); an instance method's by its receiver unless
+    /// the receiver is <c>this</c>, which C# leaves implicit as it does for a call (kb/Work PB6977).</summary>
+    string IEmitExprVisitor<string>.Visit(MethodGroup n) => n.Receiver switch
+    {
+        Load { Place: ThisPlace } => n.Method.Name,
+        { } receiver => $"{Receiver(receiver)}.{n.Method.Name}",
+        null => n.Method.DeclaringType is ModuleType m && m.QualifiedName == selfType ? n.Method.Name : $"{StaticQualifier(n.Method.DeclaringType)}.{n.Method.Name}",
+    };
 
     /// <summary><c>subject switch { pattern =&gt; value, …, _ =&gt; default }</c>.</summary>
     string IEmitExprVisitor<string>.Visit(SwitchExpr n) =>
