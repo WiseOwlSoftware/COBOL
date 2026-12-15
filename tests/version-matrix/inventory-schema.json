@@ -1265,13 +1265,16 @@
       "corrected one) or OVERTURNED (the item was reversed; the register holds the reversed verdict).",
       "`changes` states what each kind of change asks of a test that stands on both sides of the edge: `alters` (the same legal source runs",
       "differently) needs a per-edition expected output (`<id>.<edition>.out`, section 3.3); `restricts` (the newer edition refuses, or no longer",
-      "defines, what the older legal source did) and `relaxes` (the newer edition accepts what the older refused) change which side a source is",
-      "legal on, so the test is a FLAGGED TWIN on the side that refuses it (section 3.2)."
+      "defines, what the older legal source did) changes which side a source is legal on, so the test is a FLAGGED TWIN on the side that refuses it",
+      "(section 3.2); `relaxes` (the newer edition accepts what the older refused) is reached by no test the older edition accepts, only by one it refuses."
     ],
     "edges": {
       "85|2002": {
         "register": "tests/version-matrix/variants/85-2002.json",
         "refutations": "tests/version-matrix/variants/85-2002-refutations.jsonl",
+        "reach": "tests/version-matrix/variants/85-2002-reach.json",
+        "judgments": "tests/version-matrix/variants/85-2002-judgments.json",
+        "judgment-refutations": "tests/version-matrix/variants/85-2002-judgment-refutations.jsonl",
         "seed-text": "specs/ISO_COBOL_2002.md",
         "flag-heading": "The word or words following FLAG-85 indicate the syntax to be diagnosed:",
         "vcr": "docs/VERSION_CHANGE_REFERENCE.md",
@@ -1298,8 +1301,8 @@
         "meaning": "the newer edition refuses, or no longer defines, what the older edition's text made legal"
       },
       "relaxes": {
-        "expression": "flagged-twin",
-        "meaning": "the newer edition accepts what the older edition's text refused"
+        "expression": "relaxation",
+        "meaning": "the newer edition accepts what the older edition's text refused: no test the older edition accepts writes it, so the item reaches only a test the older edition refuses, which the newer edition accepts with its older flag kept"
       },
       "removed": {
         "expression": "not-placed",
