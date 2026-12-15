@@ -9,7 +9,6 @@
 
     python scripts/pipeline/git.py -C <dir> <git arguments>   # the door for a PowerShell or shell script: git's own
                                                               # streams and exit code, under the same rules
-    python scripts/pipeline/git.py --self-test                # the lock rule against a real repository, the typed error
 
 THE RUNNER. Every command runs as `git --no-optional-locks <args>`, its standard input closed unless the caller gives
 one, its output captured, with TIMEOUT_S unless the caller names another bound (no command runs unbounded). Text is
@@ -37,7 +36,7 @@ refreshed:
             the repository's `index.lock` is neither created nor waited on. A diff between two revisions reads no
             work tree; it is run with `diff.autoRefreshIndex=false`, so a work-tree diff this door misreads as one
             still cannot take the lock.
-The self-test holds it against a real repository: with another process's `index.lock` in place every read verb
+scripts/selftests/pipeline/git/test_lock_rule.py holds it against a real repository: with another process's `index.lock` in place every read verb
 succeeds and leaves that lock as it was, and with an entry's stat information stale every read leaves the index file
 as it was and answers as git does; a control arm shows that git itself does write the index there, so the arm
 measures something.
@@ -236,156 +235,7 @@ def popen(*args: str | os.PathLike, cwd: str | os.PathLike | None = None,
         raise GitError(f"{' '.join(argv)} could not start: {e}", argv=argv) from e
 
 
-# ── self-test: the lock rule against a real repository, the typed error ────────────────────────────────────────────
-def self_test() -> int:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from scratch_repo import ScratchRepo, scratch_dir  # noqa: PLC0415  (scripts/: the one scratch fixture)
-    fails: list[str] = []
-
-    def check(name: str, ok: bool, detail: object = "") -> None:
-        print(f"  {'ok  ' if ok else 'FAIL'} {name}" + ("" if ok else f": {detail}"))
-        if not ok:
-            fails.append(name)
-
-    tmp = scratch_dir("git-door-")
-    repo = ScratchRepo.init(tmp / "repo")
-    repo.commit("one", {"a.txt": "a\n", "b.txt": "b\n", "c.txt": "c\n"})
-    repo.git("tag", "v1")
-    repo.commit("two", {"a.txt": "a2\n"})
-    wt = repo.worktree(tmp / "wt", branch="topic")
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-
-    # The read verbs, each with the answer git gives in a fresh state (b.txt changed in the work tree, a.txt staged).
-    def prepare(root: Path) -> None:
-        (root / "a.txt").write_text("a3\n", encoding="utf-8", newline="\n")
-        run("add", "a.txt", cwd=root, env=env)
-        (root / "b.txt").write_text("b2\n", encoding="utf-8", newline="\n")
-
-    def make_stale(root: Path) -> None:
-        """Every tracked file's stat information stale: its modification time moved, its content the same."""
-        for name in ("a.txt", "b.txt", "c.txt"):
-            p = root / name
-            st = p.stat()
-            os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns + 5_000_000_000))
-
-    READS = (
-        (("status", "--porcelain"), "M  a.txt\n M b.txt\n"),
-        (("diff", "--name-only"), "b.txt\n"),
-        (("diff", "--name-status"), "M\tb.txt\n"),
-        (("diff", "--name-only", "HEAD"), "a.txt\nb.txt\n"),
-        (("diff", "--name-only", "--cached"), "a.txt\n"),
-        (("diff", "--quiet"), None),
-        (("diff", "--stat"), None),
-        (("diff", "-U0", "HEAD", "--", "b.txt"), None),
-        (("diff", "--name-only", "v1", "HEAD"), "a.txt\n"),
-        (("diff", "--name-only", "v1..HEAD"), "a.txt\n"),
-        (("describe", "--tags", "--dirty"), "v1-1-g"),
-        (("log", "-1", "--format=%s"), "two\n"),
-        (("ls-files",), "a.txt\nb.txt\nc.txt\n"),
-    )
-
-    def index_state(root: Path) -> tuple[bytes, int]:
-        index = Path(run("rev-parse", "--path-format=absolute", "--git-path", "index", cwd=root, env=env).stdout.strip())
-        return index.read_bytes(), index.stat().st_mtime_ns
-
-    for label, root in (("main worktree", repo.path), ("linked worktree", wt.path)):
-        prepare(root)
-        lock = Path(run("rev-parse", "--path-format=absolute", "--git-path", "index.lock", cwd=root, env=env).stdout.strip())
-
-        # A: another process holds index.lock. Every read succeeds and leaves the lock as it was.
-        lock.write_bytes(b"held by another process\n")
-        held = lock.stat().st_mtime_ns
-        make_stale(root)
-        before = index_state(root)
-        for argv, want in READS:
-            r = run(*argv, cwd=root, env=env, check=False, timeout=60)
-            ok = r.returncode in ((0, 1) if argv[:2] == ("diff", "--quiet") else (0,))
-            check(f"{label}, lock held: git {' '.join(argv)} succeeds", ok, f"{r.returncode}: {r.stderr.strip()}")
-            if want is not None:
-                check(f"{label}, lock held: git {' '.join(argv)} answers as git does",
-                      r.stdout.startswith(want) if argv[0] == "describe" else r.stdout == want, repr(r.stdout))
-            check(f"{label}, lock held: git {' '.join(argv)} leaves the other process's lock",
-                  lock.is_file() and lock.read_bytes() == b"held by another process\n" and lock.stat().st_mtime_ns == held)
-        check(f"{label}, lock held: the index is unchanged", index_state(root) == before)
-        lock.unlink()
-
-        # B: no lock, every entry's stat information stale. Every read leaves the index file as it was, makes no lock,
-        # and answers as git does.
-        for argv, want in READS:
-            make_stale(root)
-            before = index_state(root)
-            r = run(*argv, cwd=root, env=env, check=False, timeout=60)
-            check(f"{label}, stale stat: git {' '.join(argv)} leaves the index and makes no lock",
-                  index_state(root) == before and not lock.exists(), f"{r.returncode}: {r.stderr.strip()}")
-            if want is not None:
-                check(f"{label}, stale stat: git {' '.join(argv)} answers as git does",
-                      r.stdout.startswith(want) if argv[0] == "describe" else r.stdout == want, repr(r.stdout))
-
-        # C, the control: git ITSELF writes the index on these reads, with or without --no-optional-locks, so arm B
-        # measures the door and not a repository whose stat information was never stale.
-        for argv in (("diff", "--name-only"), ("describe", "--tags", "--dirty")):
-            make_stale(root)
-            before = index_state(root)
-            subprocess.run(["git", NO_OPTIONAL_LOCKS, *argv], cwd=root, env=env, capture_output=True,
-                           stdin=subprocess.DEVNULL, timeout=60)
-            check(f"{label}, control: git --no-optional-locks {' '.join(argv)} run directly rewrites the stale index",
-                  index_state(root) != before)
-        make_stale(root)
-        before = index_state(root)
-        subprocess.run(["git", "status", "--porcelain"], cwd=root, env=env, capture_output=True,
-                       stdin=subprocess.DEVNULL, timeout=60)
-        check(f"{label}, control: git status without the flag rewrites the stale index", index_state(root) != before)
-
-    # The classifier: which commands read the work tree into the index.
-    for argv, want in ((("diff",), True), (("diff", "HEAD"), True), (("diff", "--name-only", "x", "--", "p"), True),
-                       (("-C", "d", "diff", "--stat"), True), (("diff", "a", "b"), False), (("diff", "a...b"), False),
-                       (("diff", "--cached"), False), (("diff", "--no-index", "x", "y"), False),
-                       (("describe", "--dirty"), True), (("describe", "--tags"), None), (("status",), None),
-                       (("-c", "diff", "log"), None), (("log", "--", "diff"), None)):
-        check(f"reads_work_tree_index{argv} is {want}", reads_work_tree_index(argv) is want, reads_work_tree_index(argv))
-
-    # The runner's contract.
-    r = run("rev-parse", "HEAD", cwd=repo.path, env=env)
-    check("run: argv is git --no-optional-locks <args>", r.args[:3] == ["git", NO_OPTIONAL_LOCKS, "rev-parse"], r.args)
-    check("run: text output, line end stripped by the caller", len(r.stdout.strip()) in (40, 64), repr(r.stdout))
-    b = run("cat-file", "--batch-check", cwd=repo.path, env=env, input=b"HEAD\n", text=False)
-    check("run: bytes in, bytes out", isinstance(b.stdout, bytes) and b" commit " in b.stdout, b.stdout)
-    t = run("cat-file", "--batch-check", cwd=repo.path, env=env, input="HEAD\nv1\n")
-    check("run: a str input reaches git as LF lines (no CR in an object name)", t.stdout.count(" commit ") == 2
-          and "missing" not in t.stdout, t.stdout)
-    try:
-        run("rev-parse", "--verify", "no-such-ref", cwd=repo.path, env=env)
-        check("run: a failure raises GitError", False, "no error")
-    except GitError as e:
-        check("run: a failure raises GitError with git's exit code and message",
-              e.returncode != 0 and not e.timed_out and "no-such-ref" in str(e) and e.cwd == str(repo.path), e)
-    u = run("rev-parse", "--verify", "no-such-ref", cwd=repo.path, env=env, check=False)
-    check("run: check=False returns the exit code", u.returncode != 0, u)
-    try:
-        run("-c", "alias.nap=!sleep 30", "nap", cwd=repo.path, env=env, timeout=2)
-        check("run: a command past its bound raises GitError", False, "no error")
-    except GitError as e:
-        check("run: a command past its bound raises GitError(timed_out)", e.timed_out and e.returncode is None, e)
-    with tempfile.TemporaryFile() as sink:
-        run("cat-file", "--batch", cwd=repo.path, env=env, input=b"HEAD\n", text=False, stdout=sink)
-        sink.seek(0)
-        check("run: stdout= receives the output", b" commit " in sink.readline())
-    p = popen("cat-file", "--batch-check", cwd=repo.path, env=env)
-    out, _ = p.communicate(b"HEAD\n", timeout=60)
-    check("popen: a batch process answers on its pipes", b" commit " in out and p.returncode == 0, out)
-    try:
-        popen("diff", cwd=repo.path, env=env)
-        check("popen: a work-tree diff is refused", False, "started")
-    except GitError:
-        check("popen: a work-tree diff is refused", True)
-
-    print(f"=== git.py self-test: {'GREEN' if not fails else 'RED'} ({len(fails)} failure(s)) ===")
-    return 1 if fails else 0
-
-
 def main(argv: list[str]) -> int:
-    if argv == ["--self-test"]:
-        return self_test()
     if not argv:
         print(__doc__)
         return 2
