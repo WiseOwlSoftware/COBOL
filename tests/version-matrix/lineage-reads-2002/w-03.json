@@ -1,0 +1,1409 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice w-03 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "w-03",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-10.6.2-3",
+   "2002-GR-11.9.3-2",
+   "2002-GR-11.9.3-3",
+   "2002-GR-12.2.5.3-11",
+   "2002-SR-12.2.6.2-11",
+   "2002-SR-12.2.6.2-12",
+   "2002-SR-12.2.6.2-18",
+   "2002-SR-12.2.6.2-5",
+   "2002-GR-12.2.6.3-14",
+   "2002-SR-12.3.4.2-10",
+   "2002-SR-12.3.4.2-13",
+   "2002-SR-12.3.4.2-5",
+   "2002-GR-12.3.4.4.3-2",
+   "2002-GR-12.3.4.4.3-3",
+   "2002-SR-12.3.4.5.2-2",
+   "2002-SR-12.3.4.5.2-4",
+   "2002-GR-12.3.4.5.3-1",
+   "2002-GR-12.3.4.5.3-3",
+   "2002-GR-12.3.4.5.3-5",
+   "2002-SR-12.3.4.11.2-2",
+   "2002-GR-12.3.4.12.3-3",
+   "2002-GR-12.3.4.12.3-4",
+   "2002-SR-12.3.4.13.2-2",
+   "2002-SR-12.3.4.13.2-3",
+   "2002-GR-12.3.4.14.2-1"
+  ]
+ },
+ "read": {
+  "slice": "w-03",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-SR-10.6.2-3",
+    "to": [
+     "SR-10.7.3-3"
+    ],
+    "counterpart-1985": [
+     "1985-SR-X.2.5.3-3"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "10.6.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "nesting order of END PROGRAM markers for programs declared inside another program"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "Same requirement as 1985 X.2.5.3 SR3 (the inner program's end marker precedes the outer's), restated with program-name-1. The other 2002 end markers (END FUNCTION, END CLASS, END METHOD...) are other rules; only programs nest programs.",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:10.6.2 SR3",
+      "quote": "then an END PROGRAM marker referencing program-name shall precede the END PROGRAM marker referencing program-name-1.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.2.5.3 SR3",
+      "quote": "the end program header referencing the former program-name must precede that referencing the latter program-name.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-11.9.3-2",
+    "to": [
+     "GR-11.10.4-2"
+    ],
+    "counterpart-1985": [
+     "1985-GR-X.3.1.4-2"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "11.9.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "COMMON: a contained program callable from programs other than its container, per the scope rules"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "Word for word 1985 X.3.1.4 GR2 (only the cross-reference target is renumbered). The scope it points at changed in 2002 (recursive attribute, program-address-identifier: see 2002-SR-8.4.5.2-1/-2, read DIFFERENT), but this rule's own requirement, that COMMON makes the program callable beyond its container, is 1985's. The earlier refuter's CALL ... ON OVERFLOW case exists in 1985 too.",
+    "residual": "Shared with 1985: CALL ... ON OVERFLOW and communication-section reach exist in 1985 as well.",
+    "citations": [
+     {
+      "cite": "§2002:11.9.3 GR2",
+      "quote": "A common program is contained within another program but may be called from programs other than that containing it.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.3.1.4 GR2",
+      "quote": "A common program is contained within another program but may be called from programs other than that containing it.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null,
+    "supersedes": "u-09"
+   },
+   {
+    "rule-id": "2002-GR-11.9.3-3",
+    "to": [
+     "GR-11.10.4-3"
+    ],
+    "counterpart-1985": [
+     "1985-GR-X.3.1.4-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "11.9.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "working-storage, file and communication data and internal file connectors of an initial program and its contained programs, reset on each activation",
+     "screen item attributes of an initial program, treated as initial items (screen section new in 2002)"
+    ],
+    "evidence-2002": "data and file connectors: as for 1985; screen item attributes: not shown by a 1985 test",
+    "reason": "1985: 'When an initial program is called, it and any programs contained within it are placed in their initial state.' 2002 says the data items and file connectors are set to their initial states, and its 8.6.3 makes screen item attributes of an initial program initial items: the 2002 rule resets screen attributes, a kind of data 1985 does not have. (The earlier refuter's communication-section case is shared with 1985.)",
+    "needs": "a 2002 witness that a screen item attribute changed in one activation of an INITIAL program is back to its described state in the next",
+    "citations": [
+     {
+      "cite": "§2002:11.9.3 GR3",
+      "quote": "When an initial program is activated, the data items and file connectors contained in it and any program contained within it are set to their initial states.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.6.3",
+      "quote": "Also, screen item attributes in an initial program are treated as initial items.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.3.1.4 GR3",
+      "quote": "When an initial program is called, it and any programs contained within it are placed in their initial state.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null,
+    "supersedes": "u-09"
+   },
+   {
+    "rule-id": "2002-GR-12.2.5.3-11",
+    "to": [
+     "GR-12.3.6.4-11"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VI.4.4.4-7"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "12.2.5.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "alphanumeric comparisons in relation conditions, condition-name conditions and CONTROL breaks, by the alphanumeric program collating sequence",
+     "national comparisons by the national program collating sequence (new in 2002)",
+     "LC_COLLATE of a locale when the alphabet is associated with one (new in 2002)"
+    ],
+    "evidence-2002": "alphanumeric part: as for 1985; national and locale parts: not shown by a 1985 test",
+    "reason": "1985: 'The program collating sequence ... is used to determine the truth value of any nonnumeric comparisons' a) to c). 2002 adds a national program collating sequence for national comparisons and locale LC_COLLATE comparisons, neither in 1985.",
+    "needs": "a 2002 witness for a national comparison governed by PROGRAM COLLATING SEQUENCE FOR NATIONAL",
+    "citations": [
+     {
+      "cite": "§2002:12.2.5.3 GR11",
+      "quote": "When alphabet-name-1 or alphabet-name-2, or both, is associated with a locale, locale category LC_COLLATE is used to carry out these comparisons.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.4.4.4 GR7",
+      "quote": "The program collating sequence established in the OBJECT-COMPUTER paragraph is used to determine the truth value of any nonnumeric comparisons that are:",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null,
+    "supersedes": "q-07"
+   },
+   {
+    "rule-id": "2002-SR-12.2.6.2-11",
+    "to": [
+     "SR-12.3.7.3-11"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VI.4.5.3-5"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "12.2.6.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "ALPHABET literal-1/-2/-3 and CLASS literal-5/-6: no symbolic-character figurative constant",
+     "LOCALE literal-4 and ORDER TABLE literal-9 (both clauses new in 2002): no symbolic-character figurative constant"
+    ],
+    "evidence-2002": "ALPHABET and CLASS literals: as for 1985; LOCALE and ORDER TABLE literals: not shown by a 1985 test",
+    "reason": "1985 SR5 covers literal-1 to literal-5 (ALPHABET and CLASS). 2002 numbers them differently and adds literal-4 (LOCALE external name) and literal-9 (ORDER TABLE), clauses 1985 does not have.",
+    "needs": "a 2002 witness that LOCALE ... IS symbolic-character and ORDER TABLE ... IS symbolic-character are refused",
+    "citations": [
+     {
+      "cite": "§2002:12.2.6.2 SR11",
+      "quote": "Literal-1, literal-2, literal-3, literal-4, literal-5, literal-6, and literal-9 shall not specify a symbolic-character figurative constant.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.4.5.3 SR5",
+      "quote": "Literal-1, literal-2, literal-3, literal-4, and literal-5 must not specify a symbolic-character figurative constant.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null,
+    "supersedes": "u-09"
+   },
+   {
+    "rule-id": "2002-SR-12.2.6.2-12",
+    "to": [
+     "SR-12.3.7.3-12"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VI.4.5.3-6"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "12.2.6.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "THROUGH and THRU in the SPECIAL-NAMES clauses"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "Word for word 1985 VI.4.5.3 SR6 (order of the two words only).",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:12.2.6.2 SR12",
+      "quote": "The words THROUGH and THRU are equivalent.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.4.5.3 SR6",
+      "quote": "The words THRU and THROUGH are equivalent.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.2.6.2-18",
+    "to": [
+     "SR-12.3.7.3-18"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VI.4.5.3-12"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "12.2.6.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "CURRENCY SIGN literal-7: an alphanumeric literal, not figurative",
+     "a national literal-7 (new in 2002)"
+    ],
+    "evidence-2002": "the no-figurative part: as for 1985; the national literal-7: not shown by a 1985 test",
+    "reason": "1985 SR12: 'Literal-6 must not be a figurative constant' (1985's currency literal, otherwise a one-character nonnumeric literal). 2002 lets literal-7 be a national literal, and its currency string may be longer with WITH PICTURE SYMBOL literal-8 (new in 2002).",
+    "needs": "a 2002 witness for CURRENCY SIGN IS a national literal",
+    "citations": [
+     {
+      "cite": "§2002:12.2.6.2 SR18",
+      "quote": "Literal-7 shall be an alphanumeric or national literal that is not a figurative constant.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.4.5.3 SR12",
+      "quote": "Literal-6 must not be a figurative constant.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.2.6.2-5",
+    "to": [
+     "SR-12.3.7.3-5"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VI.4.5.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "12.2.6.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "mnemonic-name-1, the name of switch-name-1, used only in SET"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "In 2002's format mnemonic-name-1 is the one written 'switch-name-1 IS mnemonic-name-1'; 1985 SR1 says a mnemonic-name for an implementor-name that references an external switch may be specified only in SET. Same requirement; the feature-name and device-name mnemonics have their own 2002 rules (SR6, SR7).",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:12.2.6.2 SR5",
+      "quote": "Mnemonic-name-1 may be specified only in a SET statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.4.5.3 SR1",
+      "quote": "If implementor-name-1 references an external switch, the associated mnemonic-name may be specified only in the SET statement.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-12.2.6.3-14",
+    "to": [
+     "GR-12.3.7.4-14"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VI.4.5.4-12"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "12.2.6.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "comma as the decimal separator in fixed-point numeric literals and in basic-format PICTURE strings and edited results",
+     "in floating-point numeric literals (new in 2002)",
+     "no effect on locale-format PICTURE (new in 2002)"
+    ],
+    "evidence-2002": "fixed-point literals and basic PICTURE: as for 1985; floating-point literals and locale PICTURE: not shown by a 1985 test",
+    "reason": "1985: 'the functions of comma and period are exchanged in the character-string of the PICTURE clause and in numeric literals'. 2002's 'numeric literals' include floating-point literals (1,5E3) and its rule is split by PICTURE format, excluding the locale format (a 2002 PICTURE form).",
+    "needs": "a 2002 witness for a floating-point literal written with a decimal comma under DECIMAL-POINT IS COMMA",
+    "citations": [
+     {
+      "cite": "§2002:12.2.6.3 GR14",
+      "quote": "The character written in numeric literals to represent the decimal separator shall be the comma.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.4.5.4 GR12",
+      "quote": "The clause DECIMAL-POINT IS COMMA means that the functions of comma and period are exchanged in the character-string of the PICTURE clause and in numeric literals.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null,
+    "supersedes": "u-09"
+   },
+   {
+    "rule-id": "2002-SR-12.3.4.2-10",
+    "to": [
+     "SR-12.4.5.2-9"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VIII.2.3.3-2"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "12.3.4.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the relative-file format of the file control entry: its file is relative and has an FD, not an SD"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "2002 merges 1985's per-module SELECT formats into one file control entry with formats; this rule restates what 1985's module structure required: the relative SELECT format is the relative file's (1985 VIII.2.3.1), and 'Each file-name specified in the SELECT clause must have a file description entry' (1985 VIII.2.3.3 SR2), i.e. an FD, not an SD. Restructuring only.",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.2 SR10",
+      "quote": "Format 2 shall be specified only for a relative file. The associated file description entry shall not be a sort-merge file description entry.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.2.3.3 SR2",
+      "quote": "Each file-name specified in the SELECT clause must have a file description entry in the Data Division of the same program.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.3.4.2-13",
+    "to": [
+     "SR-12.4.5.2-13"
+    ],
+    "counterpart-1985": [
+     "1985-SR-XI.2.3.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "12.3.4.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the sort-merge format of the file control entry: its file has an SD"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "1985 XI.2.3.3 SR1: 'Each sort or merge file specified in the SELECT clause must have a sort-merge file description entry'. 2002 SR13 states the same pairing from the format side.",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.2 SR13",
+      "quote": "The associated file description entry shall be a sort-merge file description entry.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.2.3.3 SR1",
+      "quote": "Each sort or merge file specified in the SELECT clause must have a sort-merge file description entry in the Data Division of the same program.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.3.4.2-5",
+    "to": [
+     "SR-12.4.5.2-5"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VII.2.3.3-3",
+     "1985-SR-VIII.2.3.3-3",
+     "1985-SR-IX.2.3.3-3"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "12.3.4.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "ASSIGN device-name-1 / literal-1: meaning and allowed values implementor-defined"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "The second sentence of 1985 SR3 in each I-O module ('The meaning and rules for the allowable content of implementor-name-1 and the value of literal-1 are defined by the implementor'), with device-name-1 for implementor-name-1. The literal's kind is another 2002 rule.",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.2 SR5",
+      "quote": "The meaning and rules for the allowable specification of device-name-1 and the value of literal-1 are defined by the implementor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.3.3 SR3",
+      "quote": "The meaning and rules for the allowable content of implementor-name-1 and the value of literal-1 are defined by the implementor.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-12.3.4.4.3-2",
+    "to": [
+     "GR-12.4.5.5.3-2"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VII.2.4.3-2",
+     "1985-GR-VIII.2.4.4-2",
+     "1985-GR-IX.2.4.4-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "12.3.4.4.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "sequential access order for sequential, relative and indexed files",
+     "indexed order by the collating sequence of the key of reference (alphanumeric or national key)",
+     "a key of reference that is a subscripted table element"
+    ],
+    "evidence-2002": "a) and b): as for 1985; c) with national keys, per-key collating sequence and subscripted keys: not shown by a 1985 test",
+    "reason": "a) and b) are 1985's. c) changes 1985's 'according to the collating sequence of the file' to 'according to the collating sequence for that key' (2002 keys may be national, ordered by the national sequence). 2002's operand term data-name-n is a 'User-defined word, including qualification and subscription if needed' (5.1.3), and the 2002 key clauses add only 'may be qualified'; 1985's data-name 'must not be reference-modified, subscripted, or qualified unless specifically permitted'. So in 2002 a key may be a subscripted table element, a case no 1985 key rule reaches. LEAD, not re-probed (pinned compiler absent): the earlier 2002-vs-2023 refuters (p-01, p-09 refute records) report that a subscripted key (RECORD KEY IS K(2), ALTERNATE RECORD KEY IS A(2), RELATIVE KEY IS RK(2) in working-storage) is refused at --std 2002 with COBOL2024 citing a 2023 rule: if confirmed, a compiler defect against the 2002 text.",
+    "needs": "2002 witnesses for indexed sequential order over a national alternate key and over a subscripted key",
+    "compiler-at-2002": "wrong (by the earlier refuters' probes ak_sub.cob / reckey.cbl / rel_sub.cob, COBOL2024 at --std 2002; not re-probed here: the pinned compiler is absent)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.4.3 GR2",
+      "quote": "For indexed files this sequence is ascending within a given key of reference according to the collating sequence for that key.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IX.2.4.4 GR2",
+      "quote": "For indexed files this sequence is ascending within a given key of reference according to the collating sequence of the file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p69",
+      "quote": "'data-name' represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format.",
+      "check": "OK"
+     }
+    ],
+    "probe": null,
+    "supersedes": "t-none"
+   },
+   {
+    "rule-id": "2002-GR-12.3.4.4.3-3",
+    "to": [
+     "GR-12.4.5.5.3-3"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VIII.2.4.4-3",
+     "1985-GR-IX.2.4.4-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "12.3.4.4.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "random access by the relative key (relative) or record key (indexed) value",
+     "a relative or record key that is a subscripted table element"
+    ],
+    "evidence-2002": "unsubscripted keys: as for 1985; subscripted keys: not shown by a 1985 test",
+    "reason": "The two cases are 1985's relative and indexed rules joined (restructuring). 2002's operand term data-name-n is a 'User-defined word, including qualification and subscription if needed' (5.1.3), and the 2002 key clauses add only 'may be qualified'; 1985's data-name 'must not be reference-modified, subscripted, or qualified unless specifically permitted'. So in 2002 a key may be a subscripted table element, a case no 1985 key rule reaches. LEAD, not re-probed (pinned compiler absent): the earlier 2002-vs-2023 refuters (p-01, p-09 refute records) report that a subscripted key (RECORD KEY IS K(2), ALTERNATE RECORD KEY IS A(2), RELATIVE KEY IS RK(2) in working-storage) is refused at --std 2002 with COBOL2024 citing a 2023 rule: if confirmed, a compiler defect against the 2002 text.",
+    "needs": "a 2002 witness for random READ through a subscripted RELATIVE KEY and RECORD KEY",
+    "compiler-at-2002": "wrong (by the earlier refuters' probes ak_sub.cob / reckey.cbl / rel_sub.cob, COBOL2024 at --std 2002; not re-probed here: the pinned compiler is absent)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.4.3 GR3",
+      "quote": "For a relative file, the value of a relative key data item indicates the record to be accessed.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.2.4.4 GR3",
+      "quote": "If the access mode is random, the value of the relative key data item for relative files indicates the record to be accessed.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p69",
+      "quote": "'data-name' represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format.",
+      "check": "OK"
+     }
+    ],
+    "probe": null,
+    "supersedes": "t-none"
+   },
+   {
+    "rule-id": "2002-SR-12.3.4.5.2-2",
+    "to": [
+     "SR-12.4.5.6.3-2"
+    ],
+    "counterpart-1985": [
+     "1985-SR-IX.2.5.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "12.3.4.5.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "ALTERNATE RECORD KEY data-name-1 / data-name-2 (SOURCE phrase, new in 2002): category alphanumeric or national, in a record of the file",
+     "a subscripted alternate key"
+    ],
+    "evidence-2002": "alphanumeric unsubscripted key in a record of the file: as for 1985; national keys, data-name-2 and subscripted keys: not shown by a 1985 test",
+    "reason": "1985 requires the alternate key to be alphanumeric in a record of the file; 2002 also admits national keys and the SOURCE phrase's data-name-2 (both new). The pointed 1985 GR4 is the multiple-record rule, not this rule's twin. 2002's operand term data-name-n is a 'User-defined word, including qualification and subscription if needed' (5.1.3), and the 2002 key clauses add only 'may be qualified'; 1985's data-name 'must not be reference-modified, subscripted, or qualified unless specifically permitted'. So in 2002 a key may be a subscripted table element, a case no 1985 key rule reaches. LEAD, not re-probed (pinned compiler absent): the earlier 2002-vs-2023 refuters (p-01, p-09 refute records) report that a subscripted key (RECORD KEY IS K(2), ALTERNATE RECORD KEY IS A(2), RELATIVE KEY IS RK(2) in working-storage) is refused at --std 2002 with COBOL2024 citing a 2023 rule: if confirmed, a compiler defect against the 2002 text.",
+    "needs": "2002 witnesses for a national alternate key and a SOURCE-phrase key",
+    "compiler-at-2002": "wrong (by the earlier refuters' probes ak_sub.cob / reckey.cbl / rel_sub.cob, COBOL2024 at --std 2002; not re-probed here: the pinned compiler is absent)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.5.2 SR2",
+      "quote": "Data-name-1 and data-name-2 shall be defined as a data item of category alphanumeric or national within a record description entry associated with the file-name",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IX.2.5.3 SR2",
+      "quote": "Data-name-1 must be defined as a data item of the category alphanumeric within a record description entry associated with the file-name to which the ALTERNATE RECORD KEY clause is subordinate.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p69",
+      "quote": "'data-name' represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format.",
+      "check": "OK"
+     }
+    ],
+    "probe": null,
+    "supersedes": "p-09"
+   },
+   {
+    "rule-id": "2002-SR-12.3.4.5.2-4",
+    "to": [
+     "SR-12.4.5.6.3-4"
+    ],
+    "counterpart-1985": [
+     "1985-SR-IX.2.5.3-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "12.3.4.5.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "an alternate key must not start at the prime key's or another alternate key's leftmost byte",
+     "the exception when either key uses the SOURCE phrase (new in 2002)",
+     "subscripted keys"
+    ],
+    "evidence-2002": "the basic prohibition: as for 1985; the SOURCE exception and subscripted keys: not shown by a 1985 test",
+    "reason": "1985 SR4 is the prohibition (by 'character position'); 2002 adds 'This restriction does not apply in the case where either key is specified using the SOURCE phrase', a phrase new in 2002, and counts byte positions (national keys). 2002's operand term data-name-n is a 'User-defined word, including qualification and subscription if needed' (5.1.3), and the 2002 key clauses add only 'may be qualified'; 1985's data-name 'must not be reference-modified, subscripted, or qualified unless specifically permitted'. So in 2002 a key may be a subscripted table element, a case no 1985 key rule reaches. LEAD, not re-probed (pinned compiler absent): the earlier 2002-vs-2023 refuters (p-01, p-09 refute records) report that a subscripted key (RECORD KEY IS K(2), ALTERNATE RECORD KEY IS A(2), RELATIVE KEY IS RK(2) in working-storage) is refused at --std 2002 with COBOL2024 citing a 2023 rule: if confirmed, a compiler defect against the 2002 text.",
+    "needs": "a 2002 witness that two keys sharing a leftmost position are accepted when one is a SOURCE-phrase key",
+    "compiler-at-2002": "wrong (by the earlier refuters' probes ak_sub.cob / reckey.cbl / rel_sub.cob, COBOL2024 at --std 2002; not re-probed here: the pinned compiler is absent)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.5.2 SR4",
+      "quote": "This restriction does not apply in the case where either key is specified using the SOURCE phrase.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IX.2.5.3 SR4",
+      "quote": "Data-name-1 must not reference an item whose leftmost character position corresponds to the leftmost character position of the prime record key",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p69",
+      "quote": "'data-name' represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format.",
+      "check": "OK"
+     }
+    ],
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-12.3.4.5.3-1",
+    "to": [
+     "GR-12.4.5.6.4-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-IX.2.5.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "12.3.4.5.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "ALTERNATE RECORD KEY names an alternate key: by data-name-1, or by the SOURCE phrase's data-name-2 items (new in 2002)",
+     "a subscripted alternate key"
+    ],
+    "evidence-2002": "unsubscripted data-name-1 key: as for 1985; SOURCE-phrase keys and subscripted keys: not shown by a 1985 test",
+    "reason": "The sentence is 1985 GR1 word for word, but the clause it describes has 2002 forms 1985 lacks (the SOURCE phrase). 2002's operand term data-name-n is a 'User-defined word, including qualification and subscription if needed' (5.1.3), and the 2002 key clauses add only 'may be qualified'; 1985's data-name 'must not be reference-modified, subscripted, or qualified unless specifically permitted'. So in 2002 a key may be a subscripted table element, a case no 1985 key rule reaches. LEAD, not re-probed (pinned compiler absent): the earlier 2002-vs-2023 refuters (p-01, p-09 refute records) report that a subscripted key (RECORD KEY IS K(2), ALTERNATE RECORD KEY IS A(2), RELATIVE KEY IS RK(2) in working-storage) is refused at --std 2002 with COBOL2024 citing a 2023 rule: if confirmed, a compiler defect against the 2002 text.",
+    "needs": "2002 witnesses for a SOURCE-phrase alternate key and a subscripted alternate key used as a key of reference",
+    "compiler-at-2002": "wrong (by the earlier refuters' probes ak_sub.cob / reckey.cbl / rel_sub.cob, COBOL2024 at --std 2002; not re-probed here: the pinned compiler is absent)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.5.3 GR1",
+      "quote": "An ALTERNATE RECORD KEY clause specifies an alternate record key for the file with which this clause is associated.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IX.2.5.4 GR1",
+      "quote": "An ALTERNATE RECORD KEY clause specifies an alternate record key for the file with which this clause is associated.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p69",
+      "quote": "'data-name' represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format.",
+      "check": "OK"
+     }
+    ],
+    "probe": null,
+    "supersedes": "p-01"
+   },
+   {
+    "rule-id": "2002-GR-12.3.4.5.3-3",
+    "to": [
+     "GR-12.4.5.6.4-3"
+    ],
+    "counterpart-1985": [
+     "1985-GR-IX.2.5.4-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "12.3.4.5.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the alternate key description, location and count equal to those at file creation",
+     "for data-name-2 (SOURCE, new in 2002) and subscripted keys"
+    ],
+    "evidence-2002": "data-name-1 keys: as for 1985; data-name-2 and subscripted keys: not shown by a 1985 test",
+    "reason": "1985 GR2 speaks of data-name-1 only; 2002 adds data-name-2. 2002's operand term data-name-n is a 'User-defined word, including qualification and subscription if needed' (5.1.3), and the 2002 key clauses add only 'may be qualified'; 1985's data-name 'must not be reference-modified, subscripted, or qualified unless specifically permitted'. So in 2002 a key may be a subscripted table element, a case no 1985 key rule reaches. LEAD, not re-probed (pinned compiler absent): the earlier 2002-vs-2023 refuters (p-01, p-09 refute records) report that a subscripted key (RECORD KEY IS K(2), ALTERNATE RECORD KEY IS A(2), RELATIVE KEY IS RK(2) in working-storage) is refused at --std 2002 with COBOL2024 citing a 2023 rule: if confirmed, a compiler defect against the 2002 text.",
+    "needs": "a 2002 witness for the fixed-attribute check over a SOURCE-phrase alternate key",
+    "compiler-at-2002": "wrong (by the earlier refuters' probes ak_sub.cob / reckey.cbl / rel_sub.cob, COBOL2024 at --std 2002; not re-probed here: the pinned compiler is absent)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.5.3 GR3",
+      "quote": "The data description of data-name-1 or data-name-2 as well as their relative location within a record shall be the same as that used when the physical file was created.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IX.2.5.4 GR2",
+      "quote": "The data description of data-name-1 as well as its relative location within a record must be the same as that used when the file was created.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p69",
+      "quote": "'data-name' represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format.",
+      "check": "OK"
+     }
+    ],
+    "probe": null,
+    "supersedes": "p-01"
+   },
+   {
+    "rule-id": "2002-GR-12.3.4.5.3-5",
+    "to": [
+     "GR-12.4.5.6.4-5"
+    ],
+    "counterpart-1985": [
+     "1985-GR-IX.2.5.4-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "12.3.4.5.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the same byte positions are the alternate key in every record description of the file",
+     "for data-name-2 (SOURCE, new in 2002), national keys (bytes, not characters) and subscripted keys"
+    ],
+    "evidence-2002": "data-name-1 alphanumeric keys: as for 1985; data-name-2, national and subscripted keys: not shown by a 1985 test",
+    "reason": "1985: 'The identical character positions referenced by data-name-1'; 2002: 'The identical byte positions referenced by data-name-1 or data-name-2' (national keys make bytes and characters differ). 2002's operand term data-name-n is a 'User-defined word, including qualification and subscription if needed' (5.1.3), and the 2002 key clauses add only 'may be qualified'; 1985's data-name 'must not be reference-modified, subscripted, or qualified unless specifically permitted'. So in 2002 a key may be a subscripted table element, a case no 1985 key rule reaches. LEAD, not re-probed (pinned compiler absent): the earlier 2002-vs-2023 refuters (p-01, p-09 refute records) report that a subscripted key (RECORD KEY IS K(2), ALTERNATE RECORD KEY IS A(2), RELATIVE KEY IS RK(2) in working-storage) is refused at --std 2002 with COBOL2024 citing a 2023 rule: if confirmed, a compiler defect against the 2002 text.",
+    "needs": "a 2002 witness for a national or SOURCE-phrase alternate key implied across record descriptions",
+    "compiler-at-2002": "wrong (by the earlier refuters' probes ak_sub.cob / reckey.cbl / rel_sub.cob, COBOL2024 at --std 2002; not re-probed here: the pinned compiler is absent)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.5.3 GR5",
+      "quote": "The identical byte positions referenced by data-name-1 or data-name-2 in any one record description entry are implicitly referenced as keys for all other record description entries of that file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IX.2.5.4 GR4",
+      "quote": "The identical character positions referenced by data-name-1 in any one record description entry are implicitly referenced in keys for all other record description entries of that file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p69",
+      "quote": "'data-name' represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format.",
+      "check": "OK"
+     }
+    ],
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.3.4.11.2-2",
+    "to": [
+     "SR-12.4.5.11.3-2"
+    ],
+    "counterpart-1985": [
+     "1985-FMT-VII.2.8.2"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "12.3.4.11.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "RECORD DELIMITER feature-name-1: the implementor names the available values"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "1985's format is 'RECORD DELIMITER IS {STANDARD-1 | implementor-name-1}', an implementor-name being by definition one the implementor provides; 2002 calls it feature-name-1 and says the implementor shall specify the names. Same requirement (the 1985 format record is KEPT to this rule).",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.11.2 SR2",
+      "quote": "The implementor shall specify the names available for use as feature-name-1.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.8.4 GR3",
+      "quote": "the method used for determining the length of a variable length record is that associated with implementor-name-1 by the implementor.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-12.3.4.12.3-3",
+    "to": [
+     "GR-12.4.5.12.4-3"
+    ],
+    "counterpart-1985": [
+     "1985-GR-IX.2.7.4-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "12.3.4.12.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the prime key's description and location equal to those at file creation",
+     "for data-name-2 (split prime key, new in 2002) and subscripted keys"
+    ],
+    "evidence-2002": "data-name-1 keys: as for 1985; data-name-2 and subscripted keys: not shown by a 1985 test",
+    "reason": "1985 GR2 speaks of data-name-1 only; 2002's RECORD KEY adds data-name-2. 2002's operand term data-name-n is a 'User-defined word, including qualification and subscription if needed' (5.1.3), and the 2002 key clauses add only 'may be qualified'; 1985's data-name 'must not be reference-modified, subscripted, or qualified unless specifically permitted'. So in 2002 a key may be a subscripted table element, a case no 1985 key rule reaches. LEAD, not re-probed (pinned compiler absent): the earlier 2002-vs-2023 refuters (p-01, p-09 refute records) report that a subscripted key (RECORD KEY IS K(2), ALTERNATE RECORD KEY IS A(2), RELATIVE KEY IS RK(2) in working-storage) is refused at --std 2002 with COBOL2024 citing a 2023 rule: if confirmed, a compiler defect against the 2002 text.",
+    "needs": "a 2002 witness for the fixed-attribute check over a multi-item (data-name-2) prime key",
+    "compiler-at-2002": "wrong (by the earlier refuters' probes ak_sub.cob / reckey.cbl / rel_sub.cob, COBOL2024 at --std 2002; not re-probed here: the pinned compiler is absent)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.12.3 GR3",
+      "quote": "The data description of data-name-1 or data-name-2 as well as their relative location within a record shall be the same as that used when the file was created.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IX.2.7.4 GR2",
+      "quote": "The data description of data-name-1 as well as its relative location within a record must be the same as that used when the file was created.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p69",
+      "quote": "'data-name' represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format.",
+      "check": "OK"
+     }
+    ],
+    "probe": null,
+    "supersedes": "p-01"
+   },
+   {
+    "rule-id": "2002-GR-12.3.4.12.3-4",
+    "to": [
+     "GR-12.4.5.12.4-4"
+    ],
+    "counterpart-1985": [
+     "1985-GR-IX.2.7.4-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "12.3.4.12.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the prime key described in one record description is the same byte positions in all",
+     "for data-name-2, national keys (bytes) and subscripted keys"
+    ],
+    "evidence-2002": "data-name-1 alphanumeric keys: as for 1985; data-name-2, national and subscripted keys: not shown by a 1985 test",
+    "reason": "1985: 'identical character positions referenced by data-name-1'; 2002: 'identical byte positions referenced by data-name-1 or data-name-2'. 2002's operand term data-name-n is a 'User-defined word, including qualification and subscription if needed' (5.1.3), and the 2002 key clauses add only 'may be qualified'; 1985's data-name 'must not be reference-modified, subscripted, or qualified unless specifically permitted'. So in 2002 a key may be a subscripted table element, a case no 1985 key rule reaches. LEAD, not re-probed (pinned compiler absent): the earlier 2002-vs-2023 refuters (p-01, p-09 refute records) report that a subscripted key (RECORD KEY IS K(2), ALTERNATE RECORD KEY IS A(2), RELATIVE KEY IS RK(2) in working-storage) is refused at --std 2002 with COBOL2024 citing a 2023 rule: if confirmed, a compiler defect against the 2002 text.",
+    "needs": "a 2002 witness for a national prime key implied across record descriptions",
+    "compiler-at-2002": "wrong (by the earlier refuters' probes ak_sub.cob / reckey.cbl / rel_sub.cob, COBOL2024 at --std 2002; not re-probed here: the pinned compiler is absent)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.12.3 GR4",
+      "quote": "The identical byte positions referenced by data-name-1 or data-name-2 in any one record description entry are implicitly referenced as keys for all other record description entries of that file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IX.2.7.4 GR3",
+      "quote": "The identical character positions referenced by data-name-1 in any one record description entry are implicitly referenced as keys for all other record description entries of that file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p69",
+      "quote": "'data-name' represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format.",
+      "check": "OK"
+     }
+    ],
+    "probe": null,
+    "supersedes": "p-01"
+   },
+   {
+    "rule-id": "2002-SR-12.3.4.13.2-2",
+    "to": [
+     "SR-12.4.5.13.3-2"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VIII.2.4.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "12.3.4.13.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "RELATIVE KEY data-name-1: an unsigned integer without P",
+     "a subscripted RELATIVE KEY"
+    ],
+    "evidence-2002": "unsubscripted keys: as for 1985; subscripted keys: not shown by a 1985 test",
+    "reason": "The sentence is 1985 SR2's ('PICTURE symbol' -> 'picture symbol'). 2002's operand term data-name-n is a 'User-defined word, including qualification and subscription if needed' (5.1.3), and the 2002 key clauses add only 'may be qualified'; 1985's data-name 'must not be reference-modified, subscripted, or qualified unless specifically permitted'. So in 2002 a key may be a subscripted table element, a case no 1985 key rule reaches. LEAD, not re-probed (pinned compiler absent): the earlier 2002-vs-2023 refuters (p-01, p-09 refute records) report that a subscripted key (RECORD KEY IS K(2), ALTERNATE RECORD KEY IS A(2), RELATIVE KEY IS RK(2) in working-storage) is refused at --std 2002 with COBOL2024 citing a 2023 rule: if confirmed, a compiler defect against the 2002 text.",
+    "needs": "a 2002 witness for a subscripted unsigned-integer RELATIVE KEY accepted, and a subscripted signed one refused",
+    "compiler-at-2002": "wrong (by the earlier refuters' probes ak_sub.cob / reckey.cbl / rel_sub.cob, COBOL2024 at --std 2002; not re-probed here: the pinned compiler is absent)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.13.2 SR2",
+      "quote": "Data-name-1 shall reference an unsigned integer data item whose description does not contain the picture symbol 'P'.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.2.4.3 SR2",
+      "quote": "Data-name-1 must reference an unsigned integer data item whose description does not contain the PICTURE symbol 'P'.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p69",
+      "quote": "'data-name' represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format.",
+      "check": "OK"
+     }
+    ],
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.3.4.13.2-3",
+    "to": [
+     "SR-12.4.5.13.3-3"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VIII.2.4.3-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "12.3.4.13.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "RELATIVE KEY data-name-1 not defined in a record of the associated file",
+     "a subscripted RELATIVE KEY (working-storage: legal; in the file's own record: refused)"
+    ],
+    "evidence-2002": "unsubscripted keys: as for 1985; subscripted keys: not shown by a 1985 test",
+    "reason": "Same sentence as 1985 SR3 ('associated with that file-name' -> 'subordinate to the associated file-name'). 2002's operand term data-name-n is a 'User-defined word, including qualification and subscription if needed' (5.1.3), and the 2002 key clauses add only 'may be qualified'; 1985's data-name 'must not be reference-modified, subscripted, or qualified unless specifically permitted'. So in 2002 a key may be a subscripted table element, a case no 1985 key rule reaches. LEAD, not re-probed (pinned compiler absent): the earlier 2002-vs-2023 refuters (p-01, p-09 refute records) report that a subscripted key (RECORD KEY IS K(2), ALTERNATE RECORD KEY IS A(2), RELATIVE KEY IS RK(2) in working-storage) is refused at --std 2002 with COBOL2024 citing a 2023 rule: if confirmed, a compiler defect against the 2002 text.",
+    "needs": "a 2002 witness for a subscripted working-storage RELATIVE KEY accepted (the earlier refuter's rel_sub.cob)",
+    "compiler-at-2002": "wrong (by the earlier refuters' probes ak_sub.cob / reckey.cbl / rel_sub.cob, COBOL2024 at --std 2002; not re-probed here: the pinned compiler is absent)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.13.2 SR3",
+      "quote": "Data-name-1 shall not be defined in a record description entry subordinate to the associated file-name.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.2.4.3 SR3",
+      "quote": "Data-name-1 must not be defined in a record description entry associated with that file-name.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p69",
+      "quote": "'data-name' represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format.",
+      "check": "OK"
+     }
+    ],
+    "probe": null,
+    "supersedes": "p-09"
+   },
+   {
+    "rule-id": "2002-GR-12.3.4.14.2-1",
+    "to": [
+     "GR-12.4.5.14.3-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VII.2.9.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "12.3.4.14.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "RESERVE integer-1: that many input-output areas; otherwise implementor-defined"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "The second and third sentences of 1985 VII.2.9.3 GR1, unchanged; the relative and indexed modules adopt the same RESERVE clause (1985 IX.2.3.4 GR6).",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.14.2 GR1",
+      "quote": "If the RESERVE clause is specified, the number of input-output areas allocated is equal to the value of integer-1.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.9.3 GR1",
+      "quote": "If the RESERVE clause is specified, the number of input-output areas allocated is equal to the value of integer-1.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   }
+  ]
+ },
+ "refute": {
+  "slice": "w-03",
+  "compiler": "E:\\COBOL-wt\\pipeline-redesign-s6-keys\\src\\WiseOwl.Cobol.Cli\\bin\\Debug\\net11.0\\cobol.exe --std 2002 (the brief's pinned compiler is gone; this one was named by the dispatcher)",
+  "cases": [
+   {
+    "rule-id": "2002-SR-10.6.2-3",
+    "verdict": "UPHELD",
+    "reason": "Same requirement as 1985 X.2.5.3 SR3: the END PROGRAM marker of a contained program comes before the marker of its container. 2002 renames 'end program header' to 'END PROGRAM marker' and uses program-name-1. The new 2002 source elements (functions, classes, methods) have their own end markers and cannot be contained in a program, so the rule covers no new case.",
+    "citations": [
+     {
+      "cite": "§2002:10.6.2 SR3",
+      "quote": "an END PROGRAM marker referencing program-name shall precede the END PROGRAM marker referencing program-name-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.2.5.3 SR3",
+      "quote": "the end program header referencing the former program-name must precede that referencing the latter program-name",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-11.9.3-2",
+    "verdict": "OVERTURNED",
+    "reason": "The sentence is 1985's, but it says only that a common program 'may be called from programs other than that containing it' and leaves the set of callers to the scope rule it names (8.4.5). That scope rule changed in 2002. In 1985 a common program and the programs it contains may never reference the common program's name. 2002 lets them if the program has the recursive attribute, and 2002 GR4 makes every program inside a RECURSIVE program recursive. So in 2002, COMMON combined with RECURSIVE makes the program callable from inside itself. A 1985 test cannot show that case, and the KEPT 1985 record does not cover it. The reader conceded the referenced 2002 rule (2002-SR-8.4.5.2-2) is DIFFERENT. This rule stands on it, so the brief's 'referenced rule 2002 changed from 1985' applies. Probe at 2002: INNERC IS COMMON RECURSIVE PROGRAM is called by DEEPP, a program it contains, and by sibling SIBP. Accepted and ran: INNERC 1, 2, 3, N=3. Under 1985 the DEEPP call is outside the common program's scope.",
+    "citations": [
+     {
+      "cite": "§2002:11.9.3 GR2",
+      "quote": "A common program is contained within another program but may be called from programs other than that containing it. (See 8.4.5, Scope of names.)",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.5.2 SR2",
+      "quote": "except that the program possessing the common attribute and any programs contained within it may reference the program-name only if the program possesses the recursive attribute",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.8.1 SR2",
+      "quote": "except that program possessing the common attribute and any programs contained within it.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:11.9.3 GR4",
+      "quote": "The RECURSIVE clause specifies that the program and any programs contained within it are recursive.",
+      "check": "OK"
+     }
+    ],
+    "class": "changed",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/refwork/p/cm.cob"
+   },
+   {
+    "rule-id": "2002-SR-12.2.6.2-12",
+    "verdict": "UPHELD",
+    "reason": "Word for word 1985 VI.4.5.3 SR6. In the 2002 SPECIAL-NAMES format, THROUGH and THRU still appear only in the CLASS clause and the alphabet literal-phrase, as in 1985. The national forms added in 2002 widen where the pair appears, not what it means.",
+    "citations": [
+     {
+      "cite": "§2002:12.2.6.2 SR12",
+      "quote": "The words THROUGH and THRU are equivalent.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.4.5.3 SR6",
+      "quote": "The words THRU and THROUGH are equivalent.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.2.6.2-5",
+    "verdict": "UPHELD",
+    "reason": "In the 2002 format, mnemonic-name-1 is only the mnemonic of switch-name-1 ('switch-name-1 IS mnemonic-name-1'); feature-name and device-name mnemonics are mnemonic-name-2 and -3. That is exactly 1985's case: the mnemonic of an implementor-name that references an external switch. Both restrict it to SET. No 2002 statement form adds a use.",
+    "citations": [
+     {
+      "cite": "§2002:12.2.6.2 SR5",
+      "quote": "Mnemonic-name-1 may be specified only in a SET statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.4.5.3 SR1",
+      "quote": "If implementor-name-1 references an external switch, the associated mnemonic-name may be specified only in the SET statement.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.3.4.2-10",
+    "verdict": "UPHELD",
+    "reason": "2002 merges 1985's per-module SELECT formats into four formats of one file control entry. Format 2 is 1985's relative-module SELECT. In 1985 that SELECT needs a file description entry (an FD), and a sort-merge file's SELECT is the separate XI format with an SD. A 1985 relative SELECT with an SD is therefore already an error, so restructuring only. The KEPT 1985 record reaches SR-12.4.5.2-9. 2002's new homes for file control entries (factory, object, function) do not change the format pairing.",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.2 SR10",
+      "quote": "Format 2 shall be specified only for a relative file. The associated file description entry shall not be a sort-merge file description entry.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.2.3.3 SR2",
+      "quote": "Each file-name specified in the SELECT clause must have a file description entry in the Data Division of the same program.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.3.4.2-13",
+    "verdict": "UPHELD",
+    "reason": "1985 XI.2.3.3 SR1 states the same pairing (a sort or merge file's SELECT needs an SD), and the 2002 sort-merge format is 1985's sort-merge SELECT. Restructuring only.",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.2 SR13",
+      "quote": "The associated file description entry shall be a sort-merge file description entry.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.2.3.3 SR1",
+      "quote": "Each sort or merge file specified in the SELECT clause must have a sort-merge file description entry",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.3.4.2-5",
+    "verdict": "UPHELD",
+    "reason": "The second sentence of 1985 SR3, with device-name-1 for implementor-name-1, in the same 'ASSIGN TO {name | literal-1}' position. I checked one 2002 addition: ASSIGN ... USING data-name-1 is new, but its combinations with device-name-1 and literal-1 are left to the implementor by a separate rule (SR6). This rule is unchanged. It is a pure implementor-latitude statement.",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.2 SR5",
+      "quote": "The meaning and rules for the allowable specification of device-name-1 and the value of literal-1 are defined by the implementor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.3.3 SR3",
+      "quote": "The meaning and rules for the allowable content of implementor-name-1 and the value of literal-1 are defined by the implementor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:12.3.4.2 SR6",
+      "quote": "The allowable and required syntactical combinations of data-name-1 with device-name-1 and of data-name-1 with literal-1 are defined by the implementor.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-12.3.4.11.2-2",
+    "verdict": "UPHELD",
+    "reason": "The 1985 format offers 'STANDARD-1 | implementor-name-1', and 1985 VII.2.8.4 GR3 leaves the method of implementor-name-1 to the implementor. So the names are the implementor's in both editions, and 2002 renames them feature-name-1. The 2002 clause keeps 1985's rules: variable-length only, STANDARD-1 on tape only, and implementor default when the clause is omitted. The only change is the ISO 1001 edition cited for STANDARD-1, which is a sibling rule (GR3), not this one.",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.11.2 SR2",
+      "quote": "The implementor shall specify the names available for use as feature-name-1.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.8.4 GR3",
+      "quote": "the method used for determining the length of a variable length record is that associated with implementor-name-1 by the implementor",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-12.3.4.14.2-1",
+    "verdict": "UPHELD",
+    "reason": "Sentences 2 and 3 of 1985 VII.2.9.3 GR1, unchanged. The 1985 relative and indexed modules adopt the same RESERVE clause, and the 2002 RESERVE clause has the same integer-1 form. It is not observable from a program beyond acceptance.",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.14.2 GR1",
+      "quote": "If the RESERVE clause is not specified, the number of input-output areas allocated is specified by the implementor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.9.3 GR1",
+      "quote": "If the RESERVE clause is specified, the number of input-output areas allocated is equal to the value of integer-1.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "bc92119cdd5143aae39dc7de7553772283d60180992e5c87fa4cdcc72abe3a36",
+  "read": "8de4f9b755be364699be1115448e140248a2a644b1fceb98c7ca0343e4292aa0",
+  "refute": "3d27bb54d4233bf0d275f94f1b9f941a0b9f5fa609975912846d7d87077b5c25"
+ }
+}

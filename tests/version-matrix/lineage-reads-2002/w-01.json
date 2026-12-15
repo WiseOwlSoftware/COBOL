@@ -1,0 +1,1367 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice w-01 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "w-01",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-7.1.2.2-7",
+   "2002-SR-7.1.2.2-8",
+   "2002-GR-7.1.2.3-1",
+   "2002-GR-7.1.3.3-1",
+   "2002-GR-7.1.3.3-2",
+   "2002-GR-7.1.3.3-9",
+   "2002-SR-8.3.1.1.3.1-1",
+   "2002-GR-8.3.1.2.1.3-2",
+   "2002-SR-8.3.1.2.2.1-1",
+   "2002-SR-8.3.1.2.2.1-2",
+   "2002-SR-8.3.1.2.2.1-3",
+   "2002-GR-8.3.1.2.5.3-6",
+   "2002-GR-8.3.1.2.5.3-7",
+   "2002-GR-8.3.1.2.5.3-8",
+   "2002-GR-8.3.1.2.5.3-9",
+   "2002-SR-8.3.2-1",
+   "2002-SR-8.3.2-3",
+   "2002-SR-8.3.2-6",
+   "2002-SR-8.3.2-7",
+   "2002-GR-8.4.2.2.3-1",
+   "2002-FMT-8.4.2.3.1",
+   "2002-GR-8.4.2.3.3-4",
+   "2002-SR-8.4.2.14.2-3",
+   "2002-SR-8.4.5.2-1",
+   "2002-SR-8.4.5.2-2"
+  ]
+ },
+ "read": {
+  "slice": "w-01",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-SR-7.1.2.2-7",
+    "to": [
+     "SR-7.2.3.3-7"
+    ],
+    "counterpart-1985": [
+     "1985-SR-XII.2.3-4"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "7.1.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "COPY ... REPLACING ==pseudo-text-1== BY ==pseudo-text-2==: the content of pseudo-text-2 (empty allowed)"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "1985 SR4 'may contain zero, one, or more text words' and 2002 SR7 state the same permission; 2002's 'shall contain' over 'zero, one, or more' restricts nothing. Pseudo-text-2 is the same operand in both COPY formats; the 2002 additions to the format (literal-1, SUPPRESS, LEADING/TRAILING partial-word) do not touch pseudo-text-2.",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:7.1.2.2 SR7",
+      "quote": "Pseudo-text-2 shall contain zero, one, or more text-words.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XII.2.3 SR4",
+      "quote": "Pseudo-text-2 may contain zero, one, or more text words.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-7.1.2.2-8",
+    "to": [
+     "SR-7.2.3.3-8"
+    ],
+    "counterpart-1985": [
+     "1985-SR-XII.2.3-5"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "7.1.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "continuation of character-strings in COPY pseudo-text in fixed-form reference format",
+     "continuation in free-form reference format with the floating literal continuation indicator (2002 6.3.1)"
+    ],
+    "evidence-2002": "fixed-form continuation: covered as for 1985 (the 1985 test); free-form floating-indicator continuation: not shown by the 1985 test",
+    "reason": "The rule defers to 'the rules of reference format', and 2002's reference format is not 1985's: 2002 adds free-form reference format, where a literal is continued by a floating continuation indicator ('-' ending the incomplete literal, the continuation line beginning with a quotation symbol), a form 1985 does not have. So a 2002 program may continue a literal in pseudo-text in a way no 1985 program can. (The earlier refuter's COBOL-word continuation case is shared with 1985 and is not the change.)",
+    "needs": "a 2002 witness for a literal in COPY pseudo-text continued with a floating continuation indicator (free-form), e.g. the 2023 row's pb1359_floating_continuation_copy_replacing run at --std 2002",
+    "citations": [
+     {
+      "cite": "§2002:7.1.2.2 SR8",
+      "quote": "Character-strings within pseudo-text-1 and pseudo-text-2 may be continued in accordance with the rules of reference format.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:6.3.1",
+      "quote": "the incomplete portion of the literal shall be terminated by a floating continuation indicator",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XII.2.3 SR5",
+      "quote": "Character-strings within pseudo-text-1 and pseudo-text-2 may be continued.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null,
+    "supersedes": "u-01"
+   },
+   {
+    "rule-id": "2002-GR-7.1.2.3-1",
+    "to": [
+     "GR-7.2.3.4-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XII.2.4-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "7.1.2.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "COPY text-name-1 (with or without OF/IN library-name-1)",
+     "COPY literal-1 (and OF/IN literal-2): new in 2002"
+    ],
+    "evidence-2002": "text-name-1: as for 1985; literal-1: not shown by any 1985 test",
+    "reason": "2002's COPY format admits literal-1 in place of text-name-1 (and literal-2 for the library); 1985's format is 'COPY text-name-1' only, and its GR2 speaks only of 'the library text associated with text-name-1'. The 2002 rule therefore governs a form, COPY \"name\", that no 1985 rule or test reaches.",
+    "needs": "a 2002 witness for COPY literal-1 identifying library text (the 2023 row's pb1355_library_text_located if it uses a literal, run at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:7.1.2.3 GR1",
+      "quote": "Text-name-1 or literal-1 identifies the library text to be processed by the COPY statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XII.2.4 GR2",
+      "quote": "the library text associated with text-name-1 is copied into the source program",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null,
+    "supersedes": "p-07"
+   },
+   {
+    "rule-id": "2002-GR-7.1.3.3-1",
+    "to": [
+     "GR-7.2.4.4-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XII.3.4-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "7.1.3.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the text a REPLACE statement acts on: the conditionally-processed compilation group (after COPY and after >>IF/>>EVALUATE conditional compilation)"
+    ],
+    "evidence-2002": "after-COPY ordering: as for 1985; exclusion of text dropped by conditional compilation: not shown by a 1985 test",
+    "reason": "1985 GR4 orders REPLACE after COPY. 2002 defines REPLACE's source text as the conditionally-processed compilation group: text skipped by the 2002 conditional compilation directives (>>IF, >>EVALUATE, new in 2002) is not source text for REPLACE. That requirement has no 1985 counterpart.",
+    "needs": "a 2002 witness that REPLACE does not act on text excluded by >>IF (the 2023 row's l1c24_replace_source_text_is_cc_group at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:7.1.3.3 GR1",
+      "quote": "'source text' refers to the conditionally-processed compilation group.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XII.3.4 GR4",
+      "quote": "Any REPLACE statements contained in a source program are processed after the processing of any COPY statements contained in a source program.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null,
+    "supersedes": "p-07"
+   },
+   {
+    "rule-id": "2002-GR-7.1.3.3-2",
+    "to": [
+     "GR-7.2.4.4-2"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XII.3.4-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "7.1.3.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "format 1 REPLACE ==pseudo-text-1== BY ==pseudo-text-2==: pseudo-text-1 names the text replaced by pseudo-text-2"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "1985 GR1 'Each matched occurrence of pseudo-text-1 in the source program is replaced by the corresponding pseudo-text-2' and 2002 GR2 state the same pairing. What 2002 adds around it (ALSO, LAST, partial-word LEADING/TRAILING, the stacking states of GR4-GR7) is carried by other rules; this rule says only which operand replaces which, and pseudo-text-1/-2 are the same operands.",
+    "residual": "Shared with 1985, not a 2002 change: the earlier 2002-vs-2023 refuter's case (debugging lines / a CD record) exists in 1985 too (1985 has debugging lines and the communication module), so the 1985 rule reaches it in the same way; it is a residual of the 1985 KEPT record, not of this 1985-to-2002 continuation.",
+    "citations": [
+     {
+      "cite": "§2002:7.1.3.3 GR2",
+      "quote": "Pseudo-text-1 specifies the text to be replaced by pseudo-text-2.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XII.3.4 GR1",
+      "quote": "Each matched occurrence of pseudo-text-1 in the source program is replaced by the corresponding pseudo-text-2.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-7.1.3.3-9",
+    "to": [
+     "GR-7.2.4.4-9"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XII.3.4-5",
+     "1985-GR-XII.3.4-7"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "7.1.3.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "text produced by REPLACE: no COPY, no REPLACE (as 1985)",
+     "no SOURCE FORMAT directive (directive new in 2002)",
+     "no comment and no blank line (1985 places them into the result)"
+    ],
+    "evidence-2002": "COPY/REPLACE part: as for 1985 (1985-GR-XII.3.4-5 is itself CHANGED, not KEPT); the SOURCE FORMAT, comment and blank-line parts: not shown by a 1985 test",
+    "reason": "1985 GR5 forbids only a COPY or REPLACE statement in the produced text, and 1985 GR7 says comment lines and blank lines in pseudo-text-2 'are placed into the resultant program unchanged'. 2002 GR9 forbids a comment and a blank line in the produced text, and a SOURCE FORMAT directive (a 2002 construct): the reverse of 1985 for comments/blank lines. The pointed 1985 rule 1985-GR-XII.3.4-4 is an ordering rule, not this rule's twin. LEAD (from the earlier refuter, not re-probed): repl_copy.cob, a REPLACE whose pseudo-text-2 holds 'COPY RPIN.', compiled at 2002 and 2023 and the produced COPY was processed.",
+    "needs": "a 2002 witness for comment/blank-line/SOURCE FORMAT exclusion from REPLACE output; and a check of the earlier refuter's lead that a COPY produced by REPLACE is processed rather than refused",
+    "citations": [
+     {
+      "cite": "§2002:7.1.3.3 GR9",
+      "quote": "shall not contain a COPY statement, a REPLACE statement, a SOURCE FORMAT directive, a comment, or a blank line.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XII.3.4 GR5",
+      "quote": "must contain neither a COPY statement nor a REPLACE statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XII.3.4 GR7",
+      "quote": "Comment lines or blank lines in pseudo-text-2 are placed into the resultant program unchanged",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null,
+    "supersedes": "p-07"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.3.1-1",
+    "to": [
+     "SR-8.3.2.4.2-1"
+    ],
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.1.3.1-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "8.3.1.1.3.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "keywords in every general format: shown uppercase and underlined, i.e. required where the format shows them"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "Word for word the 1985 rule ('Key words' -> 'Keywords', 'must'-free in both). It is a notation rule whose testable content is that an underlined word is required; the 2023 row and the 1985 record both carry it as a tested rule (required word omitted). That 2002 has more formats (and so more keywords) changes the set of formats, not this rule.",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.3.1 SR1",
+      "quote": "Within each format, such words are uppercase and underlined.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.3.1 SR1",
+      "quote": "Within each format, such words are uppercase and underlined.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.2.1.3-2",
+    "to": [
+     "GR-8.3.3.2.4-2"
+    ],
+    "counterpart-1985": [
+     "1985-GR-IV.4.2.2.2.1.3-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "8.3.1.2.1.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "format 1 alphanumeric literals bounded by quotation mark or apostrophe",
+     "format 2 hexadecimal-alphanumeric literals X\"..\" / X'..' (new in 2002)"
+    ],
+    "evidence-2002": "format 1: as for 1985; format 2 (hexadecimal): not shown by a 1985 test",
+    "reason": "The rule is under ALL FORMATS of 2002's alphanumeric literal, whose format 2 is the hexadecimal-alphanumeric literal X\"hex\", which 1985 lacks (1985's nonnumeric literal is only the quoted form). So the 2002 rule makes X\"41\" class and category alphanumeric, a case no 1985 rule governs. (2002 also splits 1985's 'nonnumeric literal' into alphanumeric, national and boolean literals; only the alphanumeric part continues here.)",
+    "needs": "a 2002 witness that a hexadecimal-alphanumeric literal is class and category alphanumeric (e.g. the 2023 row's pb1663_inspect_hexadecimal_alphanumeric_literal at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.1.3 GR2",
+      "quote": "Alphanumeric literals are of the class and category alphanumeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.2.1.2 SR5",
+      "quote": "Hex-character-sequence-1 shall be composed of hexadecimal digits.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.1.3 GR3",
+      "quote": "All nonnumeric literals are of category alphanumeric.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.2.2.1-1",
+    "to": [
+     "SR-8.3.3.3.2-1"
+    ],
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.2.2-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "8.3.1.2.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "fixed-point numeric literals: at least one digit"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "Same sentence as 1985 SR1 ('must' -> 'shall'). The 2002 rule sits under fixed-point numeric literals; 1985's numeric literal is the same fixed-point form. 2002's floating-point literal is built from two fixed-point literals by its own rule (8.3.1.2.2.2 rule 1), which does not change this rule.",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.2.1 SR1",
+      "quote": "A literal shall contain at least one digit.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.2 SR1",
+      "quote": "A literal must contain at least one digit.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.2.2.1-2",
+    "to": [
+     "SR-8.3.3.3.2-2"
+    ],
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.2.2-2"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "8.3.1.2.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "fixed-point numeric literals: at most one sign, leftmost; unsigned is nonnegative"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "Same three sentences as 1985 SR2 ('must' -> 'shall').",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.2.1 SR2",
+      "quote": "If a sign is used, it shall appear as the leftmost character of the literal.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.2 SR2",
+      "quote": "If a sign is used, it must appear as the leftmost character of the literal.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.2.2.1-3",
+    "to": [
+     "SR-8.3.3.3.2-3"
+    ],
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.2.2-3"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "8.3.1.2.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "fixed-point numeric literals: at most one decimal point, an assumed decimal point, not rightmost"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "The 2002 rule is the first two sentences of 1985 SR3 unchanged; the rest of 1985 SR3 (integer literal, quoted digits are nonnumeric) is carried by other 2002 text. DECIMAL-POINT IS COMMA applies the same way in both.",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.2.1 SR3",
+      "quote": "may appear anywhere within the literal except as the rightmost character.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.2 SR3",
+      "quote": "may appear anywhere within the literal except as the rightmost character.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.2.5.3-6",
+    "to": [
+     "GR-8.3.3.6.4-7"
+    ],
+    "counterpart-1985": [
+     "1985-GR-IV.4.2.2.2.3-4",
+     "1985-GR-VI.4.5.4-7"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "8.3.1.2.5.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "LOW-VALUE at compile time / in SPECIAL-NAMES: lowest in the compile-time collating sequence",
+     "LOW-VALUE at runtime: lowest in the runtime (program) collating sequence",
+     "multiple-character combinations; locale LC_COLLATE program collating sequence; national program collating sequence in a national context (all new in 2002)"
+    ],
+    "evidence-2002": "single-character alphanumeric program collating sequence: as for 1985; locale, multi-character and national cases: not shown by a 1985 test",
+    "reason": "1985 makes LOW-VALUE 'the character that has the lowest ordinal position in the program collating sequence' (and in SPECIAL-NAMES the native sequence). 2002 adds three requirements 1985 does not have: a multiple-character combination can be the low value, a locale's LC_COLLATE sequence governs when in effect, and a national context uses the national program collating sequence.",
+    "needs": "a 2002 witness for LOW-VALUE under a national context (national program collating sequence) and, if supported, under a locale collating sequence",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.5.3 GR6",
+      "quote": "When locale category LC_COLLATE is in effect for the program collating sequence, LOW-VALUES is the character, or multiple-character combination",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.2.5.3 GR6",
+      "quote": "If the context of the figurative constant requires national characters, the national program collating sequence is used",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.3 GR4",
+      "quote": "represents one or more of the character that has the lowest ordinal position in the program collating sequence.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null,
+    "supersedes": "p-08"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.2.5.3-7",
+    "to": [
+     "GR-8.3.3.6.4-8"
+    ],
+    "counterpart-1985": [
+     "1985-GR-IV.4.2.2.2.3-5"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "8.3.1.2.5.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "QUOTE / QUOTES (optional ALL): one or more quotation mark characters",
+     "QUOTE shall not bound a literal"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "Format 5 is 1985's [ALL] QUOTE/QUOTES; both rules say it is one or more of the character '\"' and that QUOTE cannot bound a literal. 2002's 'literal' (any literal kind) for 1985's 'nonnumeric literal' forbids nothing new a program could write. How many characters and whether the value is national are set by 2002 GR1/GR2 (context), not by this rule; the national-context case belongs to GR1.",
+    "residual": "Shared with 1985, not a 2002 change: the earlier 2002-vs-2023 refuter's case (debugging lines / a CD record) exists in 1985 too (1985 has debugging lines and the communication module), so the 1985 rule reaches it in the same way; it is a residual of the 1985 KEPT record, not of this 1985-to-2002 continuation.",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.5.3 GR7",
+      "quote": "The word QUOTE or QUOTES shall not be used in place of a quotation symbol to bound a literal.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.3 GR5",
+      "quote": "The word QUOTE or QUOTES cannot be used in place of a quotation mark in a source program to bound a nonnumeric literal.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null,
+    "supersedes": "u-04"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.2.5.3-8",
+    "to": [
+     "GR-8.3.3.6.4-9"
+    ],
+    "counterpart-1985": [
+     "1985-GR-IV.4.2.2.2.3-6"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "8.3.1.2.5.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "ALL literal-1, literal-1 alphanumeric",
+     "ALL literal-1 with a national, boolean or concatenation-expression literal-1 (new in 2002)"
+    ],
+    "evidence-2002": "alphanumeric literal-1: as for 1985; national, boolean and concatenation literal-1: not shown by a 1985 test",
+    "reason": "The general rule governs format 6 'ALL literal-1', and 2002 SR2 lets literal-1 be an alphanumeric, boolean or national literal, or a concatenation expression; 1985 requires 'The literal must be a nonnumeric literal'. So ALL N\"..\", ALL B\"..\" and ALL a & b are governed by the 2002 rule and by no 1985 rule.",
+    "needs": "a 2002 witness for ALL with a national and a boolean literal (the 2023 row's pb71_all_national_boolean_figurative at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.5.3 GR8",
+      "quote": "The all-literal format represents all or part of the string generated by successive concatenations of the characters comprising literal-1.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.2.5.2 SR2",
+      "quote": "Literal-1 shall be an alphanumeric, boolean, or national literal, any of which may be a concatenation expression.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.3 GR6",
+      "quote": "The literal must be a nonnumeric literal.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null,
+    "supersedes": "p-08"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.2.5.3-9",
+    "to": [
+     "GR-8.3.3.6.4-10"
+    ],
+    "counterpart-1985": [
+     "1985-GR-IV.4.2.2.2.3-7"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "8.3.1.2.5.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "[ALL] symbolic-character-1 declared FOR ALPHANUMERIC (or with no FOR phrase)",
+     "[ALL] symbolic-character-1 declared FOR NATIONAL (new in 2002)"
+    ],
+    "evidence-2002": "alphanumeric symbolic characters: as for 1985; national symbolic characters: not shown by a 1985 test",
+    "reason": "The value the rule refers to is 'specified ... in the SYMBOLIC CHARACTERS clause', and 2002's clause can declare national symbolic characters, whose value is a character of the national character set. 1985's SYMBOLIC CHARACTERS has no national form, so the 2002 rule governs a figurative constant no 1985 rule reaches.",
+    "needs": "a 2002 witness for a national symbolic character used as a figurative constant",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.5.3 GR9",
+      "quote": "represents one or more of the character specified as the value of symbolic-character-1 in the SYMBOLIC CHARACTERS clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:12.2.6.3 GR11c",
+      "quote": "When NATIONAL is specified, the value of figurative constant symbolic-character-1 is the internal representation of the character at ordinal position integer-1 in the native national character set",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.3 GR7",
+      "quote": "Represents one or more of the character specified as the value of this symbolic-character in the SYMBOLIC CHARACTERS clause",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null,
+    "supersedes": "p-08"
+   },
+   {
+    "rule-id": "2002-SR-8.3.2-1",
+    "to": [
+     "SR-8.3.5-1"
+    ],
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.1-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "8.3.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the separator space; multiple spaces; spaces after comma, semicolon, period belong to that separator"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "Word for word 1985 rule 1 ('punctuation character' -> 'COBOL character').",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:8.3.2 SR1",
+      "quote": "Anywhere a space is used as a separator or as part of a separator, more than one space may be used.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.1 SR1",
+      "quote": "Anywhere a space is used as a separator or as part of a separator, more than one space may be used.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.3.2-3",
+    "to": [
+     "SR-8.3.5-3"
+    ],
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.1-3"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "8.3.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the separator period: followed by a space; only to end a sentence or where a format shows it"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "Same requirement as 1985 rule 3 ('It must be used' -> 'The separator period shall be used'). 2002's extra formats that show a period are the formats, not this rule. The second pointed 1985 rule (XII.3.3 SR2, REPLACE ends in a period) is a format use of this rule, not its twin.",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:8.3.2 SR3",
+      "quote": "The separator period shall be used only to indicate the end of a sentence, or as shown in formats.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.1 SR3",
+      "quote": "It must be used only to indicate the end of a sentence, or as shown in formats.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.3.2-6",
+    "to": [
+     "SR-8.3.5-6"
+    ],
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.1-6"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "8.3.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "pseudo-text delimiters: preceded by a space, followed by space/comma/semicolon/period, balanced"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "Word for word 1985 rule 6 ('must' -> 'shall').",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:8.3.2 SR6",
+      "quote": "An opening pseudo-text delimiter shall be immediately preceded by a space",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.1 SR6",
+      "quote": "An opening pseudo-text delimiter must be immediately preceded by a space",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.3.2-7",
+    "to": [
+     "SR-8.3.5-7"
+    ],
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.1-7"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "8.3.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the colon as a separator, required where a format shows it",
+     "the exception: a colon that is part of the invocation operator '::' (new in 2002) is not a separator"
+    ],
+    "evidence-2002": "colon separator: as for 1985; the invocation-operator exception: not shown by a 1985 test",
+    "reason": "1985: 'The punctuation character colon is a separator' with no exception. 2002 excepts the colon of the invocation operator (an object-orientation construct new in 2002), so a 2002 program may write '::' where the two colons are one token, which 1985's rule does not permit.",
+    "needs": "a 2002 witness that '::' in an inline method invocation is accepted as the invocation operator (not two colon separators)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.2 SR7",
+      "quote": "The COBOL character colon, except as part of the invocation operator, is a separator and is required when shown in the general formats.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.1 SR7",
+      "quote": "The punctuation character colon is a separator and is required when shown in the general formats.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.4.2.2.3-1",
+    "to": [
+     "GR-8.4.3.2.4-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.8.3.4-1",
+     "1989-GR-A.2.3-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "8.4.2.2.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "intrinsic-function-name-1: the temporary item described by the function's definition",
+     "function-prototype-name-1 (user-defined functions, new in 2002): the temporary item described by the prototype's RETURNING item"
+    ],
+    "evidence-2002": "intrinsic part: as for 1985/1989; function-prototype part: not shown by a 1985 test (the 2023 row's udf_returning_every_category would be its 2002 witness)",
+    "reason": "1985 (with the 1989 intrinsic-function amendment) knows only intrinsic functions: 'The class and other characteristics of the function being referenced are determined by the function definition.' 2002's function-identifier also takes function-prototype-name-1, and this rule's third sentence gives that temporary item the RETURNING item's description: new in 2002. The intrinsic part also now defers to 2002 clause 15, whose numeric returned values are 2002 standard intermediate items (the earlier refuter's 32-digit point, kb/Work PB5575).",
+    "needs": "a 2002 witness for a user-defined function's returned item taking the RETURNING description (udf_returning_every_category at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.2.2.3 GR1",
+      "quote": "If function-prototype-name-1 is specified, the description, class, and category of the temporary data item is that specified by the description in the linkage section of the item specified in the RETURNING phrase",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.8.3.4 GR1",
+      "quote": "The class and other characteristics of the function being referenced are determined by the function definition.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null,
+    "supersedes": "u-05"
+   },
+   {
+    "rule-id": "2002-FMT-8.4.2.3.1",
+    "to": [
+     "FMT-8.4.3.3.2"
+    ],
+    "counterpart-1985": [
+     "1985-SR-IV.4.3.8.4.3-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "8.4.2.3.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "identifier-1(leftmost-position : [length]) where identifier-1 is any identifier 2002 8.4.2.3.2 SR1 admits: boolean, national, edited, numeric display/national, group items and alphanumeric/boolean/national function-identifiers"
+    ],
+    "evidence-2002": "alphanumeric/display data items and alphanumeric intrinsic functions: as for 1985; boolean, national, national-edited and user-function operands: not shown by a 1985 test",
+    "reason": "1985's reference-modification format is 'data-name-1 (leftmost-character-position : [length])' (and, by the 1989 amendment, an intrinsic function reference); 2002's identifier-1 admits operand kinds 1985 has no counterpart for (boolean, national and national-edited items, bit and national groups, user-defined functions). The format text is the same as 2023's, but it is not the 1985 format.",
+    "needs": "a 2002 witness for reference modification of a national and a boolean item",
+    "citations": [
+     {
+      "cite": "§2002:8.4.2.3.2 SR1",
+      "quote": "Identifier-1 shall reference a data item that is one of the following:",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.2.3.2 SR1",
+      "quote": "bit group items and national group items are treated as elementary data items",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.8.4.3 SR4",
+      "quote": "Data-name-1 may be qualified or subscripted.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null,
+    "supersedes": "u-46"
+   },
+   {
+    "rule-id": "2002-GR-8.4.2.3.3-4",
+    "to": [
+     "GR-8.4.3.3.4-4"
+    ],
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.8.4.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "8.4.2.3.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "ordinal numbering of character positions of alphanumeric/display operands",
+     "ordinal numbering of national positions and of bit positions of a usage BIT operand (new in 2002)"
+    ],
+    "evidence-2002": "character positions: as for 1985; national and bit positions: not shown by a 1985 test",
+    "reason": "1985 numbers 'Each character of a data item referenced by data-name-1 or by function-name-1'; 2002 numbers 'Each position', and 2002 GR1/GR5a make a position a boolean, alphanumeric or national position, and a bit position when the usage is BIT. Numbering bit positions is a requirement 1985 does not have.",
+    "needs": "a 2002 witness for reference modification counting bit positions of a usage BIT item and national positions of a national item",
+    "citations": [
+     {
+      "cite": "§2002:8.4.2.3.3 GR4",
+      "quote": "Each position of the data item referenced by identifier-1 is assigned an ordinal number incrementing by one from the leftmost position to the rightmost position.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.2.3.3 GR5a",
+      "quote": "If the usage of identifier-1 is bit, positions used in evaluation are bit positions",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.8.4.4 GR1",
+      "quote": "Each character of a data item referenced by data-name-1 or by function-name-1 and its arguments, if any, is assigned an ordinal number",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.4.2.14.2-3",
+    "to": [
+     "SR-8.4.3.15.3-3"
+    ],
+    "counterpart-1985": [
+     "1985-SR-XIII.3.5.6-2"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "8.4.2.14.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "LINE-COUNTER as a receiving operand in the procedure division: prohibited"
+    ],
+    "evidence-2002": "the 1985 twin's KEPT record and its test-ref (the PB7218 credit itself requires that test to be accepted at --std 2002); no probe this session (pinned compiler absent)",
+    "reason": "1985: 'only the report writer control system can change the content of LINE-COUNTER' (and in the report section it may only appear in SOURCE); 2002 states the same prohibition as 'shall not be referenced as a receiving operand'. The pointed 1985 rule also carries the SOURCE-only and integral-value parts, which 2002 states in its other report-counter rules; this 2002 rule is the receiving-operand part of it.",
+    "residual": null,
+    "citations": [
+     {
+      "cite": "§2002:8.4.2.14.2 SR3",
+      "quote": "LINE-COUNTER shall not be referenced as a receiving operand.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.5.6 SR2",
+      "quote": "However, only the report writer control system can change the content of LINE-COUNTER.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.2-1",
+    "to": [
+     "SR-8.4.6.3-1"
+    ],
+    "counterpart-1985": [
+     "1985-SR-X.1.3.8.1-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "8.4.5.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "CALL / CANCEL of a non-common directly contained program from its containing program",
+     "the program-address-identifier (new in 2002) as a reference",
+     "a recursive program referencing its own name (recursive attribute new in 2002)"
+    ],
+    "evidence-2002": "containing-program reference: shown for 1985 (1985-SR-X.1.3.8.1-1 is CONFORMS, its next CHANGED); the recursive and program-address cases: not shown by a 1985 test",
+    "reason": "The real 1985 twin is X.1.3.8.1 SR1 (not the pointed X.5.2.4 GR4 / II.6.4.1.2 SR2), and its record is CHANGED, not KEPT. 2002 adds 'or, if the program possesses the recursive attribute, in the program itself' and applies the rule to the program-address-identifier; both are new in 2002.",
+    "needs": "a 2002 witness for a recursive contained program calling itself (pb1133_recursive_attribute_scope at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.2 SR1",
+      "quote": "or, if the program possesses the recursive attribute, in the program itself.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.8.1 SR1",
+      "quote": "that program-name may be referenced only by statements included in that containing program.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.2-2",
+    "to": [
+     "SR-8.4.6.3-2"
+    ],
+    "counterpart-1985": [
+     "1985-SR-X.1.3.8.1-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "8.4.5.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "CALL / CANCEL of a common directly contained program from its container and the container's contained programs",
+     "the exception for the common program itself and its contained programs, which may reference it only when it is recursive (new in 2002)",
+     "the program-address-identifier (new in 2002)"
+    ],
+    "evidence-2002": "the 1985 part: shown for 1985 (1985-SR-X.1.3.8.1-2 CONFORMS, next CHANGED); the recursive exception and program-address cases: not shown by a 1985 test",
+    "reason": "The real 1985 twin is X.1.3.8.1 SR2, whose record is CHANGED. 1985 says the common program and its contained programs may not reference it at all ('except that program possessing the common attribute and any programs contained within it'); 2002 permits it 'only if the program possesses the recursive attribute'.",
+    "needs": "a 2002 witness for a recursive common program referenced from itself (w73d2_pb1460_common_recursive_nested at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.2 SR2",
+      "quote": "may reference the program-name only if the program possesses the recursive attribute.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.8.1 SR2",
+      "quote": "except that program possessing the common attribute and any programs contained within it.",
+      "check": "OK"
+     }
+    ],
+    "compiler-at-2002": "not probed: the pinned compiler E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist (that tree is gone: checked 2026-12-15) and the brief forbids building; no other tree is pinned",
+    "probe": null
+   }
+  ]
+ },
+ "refute": {
+  "slice": "w-01",
+  "compiler": "E:\\COBOL-wt\\pipeline-redesign-s6-keys\\src\\WiseOwl.Cobol.Cli\\bin\\Debug\\net11.0\\cobol.exe --std 2002 (the brief's pinned compiler is gone; this one was named by the dispatcher)",
+  "cases": [
+   {
+    "rule-id": "2002-SR-7.1.2.2-7",
+    "verdict": "UPHELD",
+    "reason": "Pseudo-text-2 is the same operand of the COPY REPLACING phrase in both editions and both rules permit any number of text-words, including none. The one 1985-to-2002 change found near this operand is in the general rules, not this syntax rule: 1985 copies comment and blank lines in pseudo-text-2 into the result, 2002 forbids the replacing action from introducing a comment or blank line. That change belongs to 2002 7.1.2.3 GR15 and not to SR7, so it does not overturn this SAME. The 2002 additions to the format (literal-1, SUPPRESS, LEADING/TRAILING partial-words) do not reach pseudo-text-2. Probe (REPLACE with an empty pseudo-text-2, run at 2002) accepted and ran correctly: A, B.",
+    "citations": [
+     {
+      "cite": "§2002:7.1.2.2 SR7",
+      "quote": "Pseudo-text-2 shall contain zero, one, or more text-words.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XII.2.3 SR4",
+      "quote": "Pseudo-text-2 may contain zero, one, or more text words.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.1.2.3 GR15",
+      "quote": "shall not introduce a COPY statement, a SOURCE FORMAT directive, a comment, or a blank line",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XII.2.4 GR6",
+      "quote": "Comment lines or blank lines appearing in pseudo-text-2 are copied into the resultant program unchanged",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/refwork/p/rp.cob"
+   },
+   {
+    "rule-id": "2002-GR-7.1.3.3-2",
+    "verdict": "UPHELD",
+    "reason": "The rule pairs pseudo-text-1 with pseudo-text-2 and says nothing else. 1985 GR1 says the same thing for format 1. 2002 changed how REPLACE works around this rule (ALSO/LAST stacking, partial-words, 'source text' meaning the conditionally-processed compilation group, alphanumeric/national equivalence in matching, comments dropped), but each change sits in a separate 2002 rule (GR1, GR3-GR7, and the COPY comparison rules), not in this sentence. 1985's KEPT record reaches the same 2023 rule GR-7.2.4.4-2. The 2002 probe replaced matched text correctly.",
+    "citations": [
+     {
+      "cite": "§2002:7.1.3.3 GR2",
+      "quote": "Pseudo-text-1 specifies the text to be replaced by pseudo-text-2.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XII.3.4 GR1",
+      "quote": "Each matched occurrence of pseudo-text-1 in the source program is replaced by the corresponding pseudo-text-2.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/refwork/p/rp.cob"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.3.1-1",
+    "verdict": "UPHELD",
+    "reason": "A notation rule with the same words in 1985 ('Key words' becomes 'Keywords'). 2002 has more formats and adds context-sensitive words, but that changes the formats, not what an underlined uppercase word means. No 2002-only form or phrase changes it.",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.3.1 SR1",
+      "quote": "Within each format, such words are uppercase and underlined.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.2.2.1-1",
+    "verdict": "UPHELD",
+    "reason": "Same sentence as 1985 SR1. In 2002 the rule governs fixed-point numeric literals, and 2002 floating-point literals are built from two of them (8.3.1.2.2.2 SR1), so the rule also reaches the significand and exponent. That widening comes from a facility new in 2002 that 2023 also has with the same structure (the 2023 verdict covers it). It restricts nothing in a 1985-form literal.",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.2.1 SR1",
+      "quote": "A literal shall contain at least one digit.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.2.2.2 SR1",
+      "quote": "formed from two fixed-point numeric literals separated by the letter 'E'",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.2.2.1-2",
+    "verdict": "UPHELD",
+    "reason": "Same three sentences as 1985 SR2. Through 8.3.1.2.2.2 SR1, the only 2002 widening is that each part of a floating-point literal is a fixed-point literal with at most one sign. The floating-point format is new in 2002 and 2023 has it the same way. A 1985-form literal meets identical requirements.",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.2.1 SR2",
+      "quote": "A literal shall not contain more than one sign character.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.2 SR2",
+      "quote": "A literal must not contain more than one sign character.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.2.2.1-3",
+    "verdict": "UPHELD",
+    "reason": "The 2002 rule is the first two sentences of 1985 SR3, unchanged. Widening as for SR1 and SR2: the parts of a floating-point literal (new in 2002) obey it too. A 2002 probe of COMPUTE X = 1.2.3E1 was refused at compile time (COBOL2269), so the widened case is also diagnosed.",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.2.1 SR3",
+      "quote": "may appear anywhere within the literal except as the rightmost character",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.2 SR3",
+      "quote": "may appear anywhere within the literal except as the rightmost character",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/refwork/p/fl.cob"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.2.5.3-7",
+    "verdict": "UPHELD",
+    "reason": "I tried two attacks. (1) 2002 says 'bound a literal' where 1985 says 'bound a nonnumeric literal'. The literals 2002 adds (national, boolean, hexadecimal) have opening delimiters (N\", B\", X\") that QUOTE cannot take the place of, so no program legal in 1985 changes status and no new program is forbidden that could parse as a literal. (2) The national value of QUOTE in a national context comes from 2002 GR1, not this rule. This rule's 'runtime coded character set' is the alphanumeric representation 1985 also means. Not decisive enough to overturn.",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.5.3 GR7",
+      "quote": "The word QUOTE or QUOTES shall not be used in place of a quotation symbol to bound a literal.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.3 GR5",
+      "quote": "cannot be used in place of a quotation mark in a source program to bound a nonnumeric literal",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.2.5.3 GR1",
+      "quote": "When a figurative constant is used in a context requiring national characters, the figurative constant represents a national character value.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.3.2-1",
+    "verdict": "UPHELD",
+    "reason": "Word for word the 1985 rule ('punctuation character' becomes 'COBOL character'). 2002's clause lead-in exempts literals and picture strings, which 1985 does too, in its rule 2 and in its literal rules. No form changed.",
+    "citations": [
+     {
+      "cite": "§2002:8.3.2 SR1",
+      "quote": "The COBOL character space is a separator.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.1 SR1",
+      "quote": "The punctuation character space is a separator.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.3.2-3",
+    "verdict": "UPHELD",
+    "reason": "Same requirement as 1985 rule 3 ('It must be used' becomes 'The separator period shall be used'). The places a period may appear are set by the formats ('or as shown in formats'). That 2002 has more formats changes the formats, not this rule.",
+    "citations": [
+     {
+      "cite": "§2002:8.3.2 SR3",
+      "quote": "The separator period shall be used only to indicate the end of a sentence, or as shown in formats.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.1 SR3",
+      "quote": "It must be used only to indicate the end of a sentence, or as shown in formats.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.3.2-6",
+    "verdict": "UPHELD",
+    "reason": "Word for word the 1985 rule 6. I checked one 2002 change: 2002 COPY and REPLACE add ==partial-word-1== BY ==partial-word-2==, so '==' also brackets partial-words, which are not pseudo-text. 2023 has the identical format and rule, and the change adds a use of the delimiters without changing what a 1985-form program needs (an opening delimiter after a space, a closing delimiter before a separator, balanced pairs).",
+    "citations": [
+     {
+      "cite": "§2002:8.3.2 SR6",
+      "quote": "Pseudo-text delimiters may appear only in balanced pairs delimiting pseudo-text.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.1 SR6",
+      "quote": "Pseudo-text delimiters may appear only in balanced pairs delimiting pseudo-text.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.1.3.1",
+      "quote": "== partial-word-1 == BY == partial-word-2 ==",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.4.2.14.2-3",
+    "verdict": "UPHELD",
+    "reason": "1985 lets only the report writer control system change LINE-COUNTER. Any receiving-operand reference would change it, so 2002's ban on LINE-COUNTER as a receiving operand is a subset of the 1985 rule, and a 1985 test of MOVE or ADD to LINE-COUNTER shows it. I tried one attack: 1985 is broader (it forbids any change, for example by a called program through BY REFERENCE). That is the reverse direction and does not make the 1985 KEPT record miss a 2002 case. 2002 probes of MOVE 3 TO LINE-COUNTER and ADD 1 TO LINE-COUNTER were both refused: COBOL2197 'LINE-COUNTER shall not be referenced as a receiving operand'.",
+    "citations": [
+     {
+      "cite": "§2002:8.4.2.14.2 SR3",
+      "quote": "LINE-COUNTER shall not be referenced as a receiving operand.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.5.6 SR2",
+      "quote": "However, only the report writer control system can change the content of LINE-COUNTER.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.4.3.15.3 SR3",
+      "quote": "LINE-COUNTER shall not be referenced as a receiving operand.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/refwork/p/lc.cob, E:/Temp/claude/s/219738629643/scratchpad/rd02/out/refwork/p/lc2.cob"
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "e2e6d2bce6c630d829a438d1ad6b06fb2408e4712f7d45f73d827ada8b059ef8",
+  "read": "b4d5f6d9d0a951208272aaa9e2d7c2a11275667ad6303dbd7fd267c4c14c3cb2",
+  "refute": "dc7f951d2ac0fff4854dc8d54cfbf3ad9c08c4e496ed748304835004a2794bd5"
+ }
+}

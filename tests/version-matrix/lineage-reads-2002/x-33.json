@@ -1,0 +1,1114 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-33 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-33",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-13.10-p1",
+   "2002-GR-13.12-p1",
+   "2002-GR-13.15-p1",
+   "2002-GR-13.16.12-p1",
+   "2002-GR-13.16.19-p1",
+   "2002-SR-13.16.38.2-22",
+   "2002-SR-13.16.38.5-T12.1",
+   "2002-SR-13.16.38.5-T12.2",
+   "2002-SR-13.16.38.5-T12.3",
+   "2002-SR-13.16.38.5-T12.4",
+   "2002-SR-13.16.38.5-T12.5",
+   "2002-SR-13.16.38.5-p1",
+   "2002-SR-13.16.38.5-p2",
+   "2002-SR-13.16.38.5-p3",
+   "2002-SR-13.16.38.5-p4",
+   "2002-SR-13.16.38.5-p5",
+   "2002-SR-13.16.38.5-p6",
+   "2002-SR-13.16.38.5-p7",
+   "2002-SR-13.16.38.5-p9",
+   "2002-GR-13.16.61-p1",
+   "2002-GR-14-p1",
+   "2002-GR-14-p2",
+   "2002-GR-14-p3",
+   "2002-GR-14.2-p2",
+   "2002-SR-14.2-p1"
+  ]
+ },
+ "read": {
+  "slice": "x-33",
+  "seed": null,
+  "probe-compiler": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the worktree build named by the brief's COMPILER section; read only)",
+  "cases": [
+   {
+    "rule-id": "2002-GR-13.10-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-IV.4.3.1.3-p1",
+     "1985-SR-IV.4.3.2.1-p1"
+    ],
+    "clause-2002": "13.10 p1",
+    "clause-2023": "13.11.1 (uncatalogued)",
+    "scope-2002": [
+     "a record description entry in the file, working-storage, local-storage, linkage and communication sections begins with a level-1 entry",
+     "every level-1 item is a record (definition)"
+    ],
+    "evidence-2002": {
+     "first entry level 1 (working-storage)": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb1246-section-first-entry-not-level-1-2002-1 (a working-storage record opened by level 5 refused at --std 2002, COBOL2771) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/wslvl-001 (01 R1 / 01 R2 accepted; printed 'AB 1')",
+     "first entry level 1 (record after a CD)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/cdlvl-001 (a level-5 entry first after an OUTPUT CD refused at --std 2002, COBOL2771)",
+     "file, local-storage, linkage sections": "not shown separately (the same COBOL2771 check; not probed)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb1246-section-first-entry-not-level-1-2002-1 (a working-storage record opened by level 5 refused at --std 2002, COBOL2771); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/cdlvl-001 (a level-5 entry first after an OUTPUT CD refused at --std 2002, COBOL2771))",
+    "citations": [
+     {
+      "cite": "§2002:13.10 p1",
+      "quote": "A record description entry consists of a set of data description entries, the first of which shall have level-number 1, that describe the characteristics of a particular record.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.1.3 p1",
+      "quote": "The record description consists of a set of data description entries which describe the characteristics of a particular record.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.2.1 p1",
+      "quote": "Since records are the most inclusive data items, level-numbers for records start at 01.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.11.1",
+      "quote": "A record description entry consists of a set of data description entries, the first of which shall have level-number 1, that describe the characteristics of a particular record.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 requirement restated (1985 splits it between IV.4.3.1.3 and IV.4.3.2.1). 2023 has the same sentence (13.11.1) with no catalog row, so there is no 2023 pointer, and both 1985 twins are their own CONFORMS records, not KEPT, so by the brief this is not SAME although the compiler is correct at --std 2002 for working storage and for a record under a CD.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/cdlvl.cob",
+    "widening": null,
+    "needs": "a 2023 catalog row for §2023:13.11.1 p1, or a decision that pb1246-section-first-entry-not-level-1 (refused at --std 2002) and probe cdlvl.cob may witness the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-13.12-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "13.12 p1",
+    "clause-2023": "13.14.1 (uncatalogued)",
+    "scope-2002": [
+     "description of the RD entry's purpose"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:13.12 p1",
+      "quote": "The report description entry names a report and describes its general physical and logical structure.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.5.1",
+      "quote": "The report description entry names a report, specifies any identifying characters to be prefixed to each print line in the report, and describes the physical structure and organization of that report.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A statement of the entry's purpose. 1985's function paragraph (XIII.3.5.1, no catalog row) also names the CODE characters; 2002 leaves them to the CODE clause. Nothing a program can show; 2023 13.14.1 has the same sentence, uncatalogued.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description of the entry or clause's purpose",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-13.15-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "13.15 p1",
+    "clause-2023": "13.17.1 (uncatalogued)",
+    "scope-2002": [
+     "description of the screen description entry's purpose (screen section, ACCEPT screen, DISPLAY screen)"
+    ],
+    "evidence-2002": {
+     "screen description entry": "the compiler declines the screen section at --std 2002 with a diagnostic: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-a42-screen-erase-2002-1 (a SCREEN SECTION with ERASE END OF LINE refused at --std 2002, COBOL1560 'no support claimed')"
+    },
+    "compiler-at-2002": "not probed beyond the refusal: a description; the facility is declined under the 2002 licence (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-a42-screen-erase-2002-1 (a SCREEN SECTION with ERASE END OF LINE refused at --std 2002, COBOL1560 'no support claimed'))",
+    "citations": [
+     {
+      "cite": "§2002:13.15 p1",
+      "quote": "A screen description entry specifies attributes, behavior, size, and location of a screen item so that it can be referenced by an ACCEPT screen or a DISPLAY screen statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "An implementation shall provide a warning mechanism at compile time to indicate use of syntactically-detectable processor-dependent language elements not supported by that implementation.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A description of the entry's purpose. The screen section is new in 2002 (1985 has none). 2002 makes it processor-dependent (B.3 item 1) and requires only a compile-time warning when it is not supported (3.1.5); the compiler refuses it at --std 2002 with COBOL1560 (its message cites only 2023's Annex A.4.2, not the 2002 licence). 2023 13.17.1 has the same sentence, uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-a42-screen-erase-2002-1 (a SCREEN SECTION with ERASE END OF LINE refused at --std 2002, COBOL1560 'no support claimed')",
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description of the entry or clause's purpose",
+    "licence-2002": "§2002:B.3 item 1 with §2002:3.1.5 (processor-dependent; a compile-time warning suffices)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-13.16.12-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "13.16.12 p1",
+    "clause-2023": "13.18.12.1 (uncatalogued)",
+    "scope-2002": [
+     "description of the CODE clause's purpose"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:13.16.12 p1",
+      "quote": "The CODE clause specifies one or more characters that can be used for separating multiple reports written to the same file or for specifying correct functioning of the printer device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.6.1",
+      "quote": "The CODE clause specifies a two-character literal that identifies each print line as belonging to a specific report.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A statement of purpose. 1985's function paragraph (no catalog row) says 'a two-character literal'; 2002 says 'one or more characters' and allows an identifier. The testable part of that change is 2002's own syntax rule 13.16.12.2 SR1 ('Literal-1 shall be a alphanumeric literal', versus 1985 XIII.3.6.3 SR1 'two-character nonnumeric literal'), decided under that row, not here.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description of the entry or clause's purpose",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-13.16.19-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "13.16.19 p1",
+    "clause-2023": "13.18.21.1 (uncatalogued)",
+    "scope-2002": [
+     "description of the ERASE clause (screen description entries)"
+    ],
+    "evidence-2002": {
+     "ERASE in a screen description entry": "declined at --std 2002 with a diagnostic: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-a42-screen-erase-2002-1 (a SCREEN SECTION with ERASE END OF LINE refused at --std 2002, COBOL1560 'no support claimed')"
+    },
+    "compiler-at-2002": "not probed beyond the refusal: a description of a declined processor-dependent facility (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-a42-screen-erase-2002-1 (a SCREEN SECTION with ERASE END OF LINE refused at --std 2002, COBOL1560 'no support claimed'))",
+    "citations": [
+     {
+      "cite": "§2002:13.16.19 p1",
+      "quote": "The ERASE clause clears part of the line or the screen starting at the cursor position.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "An implementation shall provide a warning mechanism at compile time to indicate use of syntactically-detectable processor-dependent language elements not supported by that implementation.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A description of the clause's purpose; the ERASE clause belongs to the screen section, new in 2002 and processor-dependent in 2002 (B.3 item 1). The compiler refuses it at --std 2002 with COBOL1560. The 2023 general rules GR-13.18.21.4-1/-2 are DOCUMENTED-NON-SUPPORT; this sentence (13.18.21.1) has no 2023 row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-a42-screen-erase-2002-1 (a SCREEN SECTION with ERASE END OF LINE refused at --std 2002, COBOL1560 'no support claimed')",
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description of the entry or clause's purpose",
+    "licence-2002": "§2002:B.3 item 1 with §2002:3.1.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-13.16.38.2-22",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VI.5.9.5-6"
+    ],
+    "clause-2002": "13.16.38.2 SR22",
+    "clause-2023": "13.18.40.6 Table 10 (uncatalogued)",
+    "scope-2002": [
+     "format 1 PICTURE: 'CR' or 'DB' is the rightmost symbol, in every section a PICTURE may be written (including record entries under a CD)"
+    ],
+    "evidence-2002": {
+     "CR/DB rightmost accepted": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/crr-001 (PIC 999CR, $999DB, 999.99$ accepted at --std 2002: [012CR][$012DB][001.50$]) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002u-pic-cd-sign-currency-forms-001 (2002 test, EXPECT: MATCH at --std 2002: [012$  ] [012$CR] [+012$] trailing currency forms accepted)",
+     "CR/DB not rightmost refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/crbad-001 (PIC CR999 and 9DB9 refused at --std 2002, COBOL1935) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002u-pic-cd-sr22-cr-not-rightmost-001 (2002 test naming this rule: PIC 99CR9 under a CD refused at --std 2002, COBOL1935)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002u-pic-cd-sr22-cr-not-rightmost-001 (2002 test naming this rule: PIC 99CR9 under a CD refused at --std 2002, COBOL1935); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/crbad-001 (PIC CR999 and 9DB9 refused at --std 2002, COBOL1935))",
+    "citations": [
+     {
+      "cite": "§2002:13.16.38.2 SR22",
+      "quote": "The symbol 'CR' or the symbol 'DB', when used, shall be the rightmost symbol in character-string-1.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.9.5 GR6",
+      "quote": "When the symbols 'CR' or 'DB' are used they represent two character positions in determining the size of the item and they must represent the rightmost character positions that are counted in the size of the item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 requirement restated ('rightmost character positions that are counted in the size' becomes 'rightmost symbol'). 2023 has no word twin (its SR list drops this rule; the placement is carried only by Table 10, uncatalogued), and the 1985 record is its own CONFORMS with a CHANGED next, not KEPT, so there is no SAME route. The compiler is correct at --std 2002, and two 2002 tests already name this rule.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/crbad.cob",
+    "widening": null,
+    "needs": "a decision that the 2002 tests g2002u-pic-cd-sr22-cr-not-rightmost and g2002u-pic-cd-sign-currency-forms (both name 2002-SR-13.16.38.2-22 and behave at --std 2002) close the row as its own witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "u-16"
+   },
+   {
+    "rule-id": "2002-SR-13.16.38.5-T12.1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "13.16.38.5 Table 12 row 1",
+    "clause-2023": "13.18.40.6 Table 11 (uncatalogued)",
+    "scope-2002": [
+     "format 2 PICTURE: '9' may follow 9, cs, '.', '+' and Z"
+    ],
+    "evidence-2002": {
+     "the 'X' entries of the row": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locok-001 (ten format 2 PICTUREs, one per 'X' of Table 12, accepted at --std 2002 and edited: [07][$7][0.25][+7][ 7][+$7][ .25][$ 7][+ 7][+.25]) and the 2002 test E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002-pic-cd-locale-symbols-and-locale-001 (2002 test, EXPECT: MATCH at --std 2002)",
+     "the blank entries of the row": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locbad-001 (9$, 9Z, Z+, 9.$ LOCALE each refused at --std 2002, COBOL1673 citing Table 11/12)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locok-001 (ten format 2 PICTUREs, one per 'X' of Table 12, accepted at --std 2002 and edited: [07][$7][0.25][+7][ 7][+$7][ .25][$ 7][+ 7][+.25]); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locbad-001 (9$, 9Z, Z+, 9.$ LOCALE each refused at --std 2002, COBOL1673 citing Table 11/12))",
+    "citations": [
+     {
+      "cite": "§2002:13.16.38.5 Table 12 row 1",
+      "quote": "9 | X | X | X | X | X",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.40.6",
+      "quote": "Table 11, Format 2 picture symbol order of precedence, shows the order of precedence of symbols in a Format 2 picture character-string.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Format 2 (locale-based) PICTURE strings are new in 2002. Searched the 1985 text for 'locale' and 'LOCALE': 0 occurrences; 1985's PICTURE clause has one format (VI.5.9.2). 2023 prints the same table (Table 11 of 13.18.40.6) but it has no catalog row, so there is no pointer; the probes show the row at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/locok.cob",
+    "widening": null,
+    "needs": "its own verdict: probes locok.cob (accepted forms) and locbad.cob (refused forms) as the 2002 witnesses, with g2002-pic-cd-locale-symbols-and-locale",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-13.16.38.5-T12.2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "13.16.38.5 Table 12 row 2",
+    "clause-2023": "13.18.40.6 Table 11 (uncatalogued)",
+    "scope-2002": [
+     "format 2 PICTURE: the currency symbol may follow only '+'"
+    ],
+    "evidence-2002": {
+     "the 'X' entries of the row": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locok-001 (ten format 2 PICTUREs, one per 'X' of Table 12, accepted at --std 2002 and edited: [07][$7][0.25][+7][ 7][+$7][ .25][$ 7][+ 7][+.25]) and the 2002 test E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002-pic-cd-locale-symbols-and-locale-001 (2002 test, EXPECT: MATCH at --std 2002)",
+     "the blank entries of the row": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locbad-001 (9$, 9Z, Z+, 9.$ LOCALE each refused at --std 2002, COBOL1673 citing Table 11/12)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locok-001 (ten format 2 PICTUREs, one per 'X' of Table 12, accepted at --std 2002 and edited: [07][$7][0.25][+7][ 7][+$7][ .25][$ 7][+ 7][+.25]); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locbad-001 (9$, 9Z, Z+, 9.$ LOCALE each refused at --std 2002, COBOL1673 citing Table 11/12))",
+    "citations": [
+     {
+      "cite": "§2002:13.16.38.5 Table 12 row 2",
+      "quote": "cs | | | | X |",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.40.6",
+      "quote": "Table 11, Format 2 picture symbol order of precedence, shows the order of precedence of symbols in a Format 2 picture character-string.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Format 2 (locale-based) PICTURE strings are new in 2002. Searched the 1985 text for 'locale' and 'LOCALE': 0 occurrences; 1985's PICTURE clause has one format (VI.5.9.2). 2023 prints the same table (Table 11 of 13.18.40.6) but it has no catalog row, so there is no pointer; the probes show the row at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/locok.cob",
+    "widening": null,
+    "needs": "its own verdict: probes locok.cob (accepted forms) and locbad.cob (refused forms) as the 2002 witnesses, with g2002-pic-cd-locale-symbols-and-locale",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-13.16.38.5-T12.3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "13.16.38.5 Table 12 row 3",
+    "clause-2023": "13.18.40.6 Table 11 (uncatalogued)",
+    "scope-2002": [
+     "format 2 PICTURE: '.' may follow 9, cs, '+' and Z, not '.'"
+    ],
+    "evidence-2002": {
+     "the 'X' entries of the row": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locok-001 (ten format 2 PICTUREs, one per 'X' of Table 12, accepted at --std 2002 and edited: [07][$7][0.25][+7][ 7][+$7][ .25][$ 7][+ 7][+.25]) and the 2002 test E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002-pic-cd-locale-symbols-and-locale-001 (2002 test, EXPECT: MATCH at --std 2002)",
+     "the blank entries of the row": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locbad-001 (9$, 9Z, Z+, 9.$ LOCALE each refused at --std 2002, COBOL1673 citing Table 11/12)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locok-001 (ten format 2 PICTUREs, one per 'X' of Table 12, accepted at --std 2002 and edited: [07][$7][0.25][+7][ 7][+$7][ .25][$ 7][+ 7][+.25]); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locbad-001 (9$, 9Z, Z+, 9.$ LOCALE each refused at --std 2002, COBOL1673 citing Table 11/12))",
+    "citations": [
+     {
+      "cite": "§2002:13.16.38.5 Table 12 row 3",
+      "quote": ". | X | X | | X | X",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.40.6",
+      "quote": "Table 11, Format 2 picture symbol order of precedence, shows the order of precedence of symbols in a Format 2 picture character-string.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Format 2 (locale-based) PICTURE strings are new in 2002. Searched the 1985 text for 'locale' and 'LOCALE': 0 occurrences; 1985's PICTURE clause has one format (VI.5.9.2). 2023 prints the same table (Table 11 of 13.18.40.6) but it has no catalog row, so there is no pointer; the probes show the row at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/locok.cob",
+    "widening": null,
+    "needs": "its own verdict: probes locok.cob (accepted forms) and locbad.cob (refused forms) as the 2002 witnesses, with g2002-pic-cd-locale-symbols-and-locale",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-13.16.38.5-T12.4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "13.16.38.5 Table 12 row 4",
+    "clause-2023": "13.18.40.6 Table 11 (uncatalogued)",
+    "scope-2002": [
+     "format 2 PICTURE: no symbol may precede '+'"
+    ],
+    "evidence-2002": {
+     "the 'X' entries of the row": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locok-001 (ten format 2 PICTUREs, one per 'X' of Table 12, accepted at --std 2002 and edited: [07][$7][0.25][+7][ 7][+$7][ .25][$ 7][+ 7][+.25]) and the 2002 test E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002-pic-cd-locale-symbols-and-locale-001 (2002 test, EXPECT: MATCH at --std 2002)",
+     "the blank entries of the row": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locbad-001 (9$, 9Z, Z+, 9.$ LOCALE each refused at --std 2002, COBOL1673 citing Table 11/12) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002-pic-cd-sr30-locale-plus-right-001 (PIC 9.99+ LOCALE refused at --std 2002, COBOL1673 '+ shall be the first symbol')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locok-001 (ten format 2 PICTUREs, one per 'X' of Table 12, accepted at --std 2002 and edited: [07][$7][0.25][+7][ 7][+$7][ .25][$ 7][+ 7][+.25]); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locbad-001 (9$, 9Z, Z+, 9.$ LOCALE each refused at --std 2002, COBOL1673 citing Table 11/12))",
+    "citations": [
+     {
+      "cite": "§2002:13.16.38.5 Table 12 row 4",
+      "quote": "+ | | | | |",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.40.6",
+      "quote": "Table 11, Format 2 picture symbol order of precedence, shows the order of precedence of symbols in a Format 2 picture character-string.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Format 2 (locale-based) PICTURE strings are new in 2002. Searched the 1985 text for 'locale' and 'LOCALE': 0 occurrences; 1985's PICTURE clause has one format (VI.5.9.2). 2023 prints the same table (Table 11 of 13.18.40.6) but it has no catalog row, so there is no pointer; the probes show the row at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/locok.cob",
+    "widening": null,
+    "needs": "its own verdict: probes locok.cob (accepted forms) and locbad.cob (refused forms) as the 2002 witnesses, with g2002-pic-cd-locale-symbols-and-locale",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-13.16.38.5-T12.5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "13.16.38.5 Table 12 row 5",
+    "clause-2023": "13.18.40.6 Table 11 (uncatalogued)",
+    "scope-2002": [
+     "format 2 PICTURE: Z may follow cs, '.', '+' and Z, not 9"
+    ],
+    "evidence-2002": {
+     "the 'X' entries of the row": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locok-001 (ten format 2 PICTUREs, one per 'X' of Table 12, accepted at --std 2002 and edited: [07][$7][0.25][+7][ 7][+$7][ .25][$ 7][+ 7][+.25]) and the 2002 test E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002-pic-cd-locale-symbols-and-locale-001 (2002 test, EXPECT: MATCH at --std 2002)",
+     "the blank entries of the row": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locbad-001 (9$, 9Z, Z+, 9.$ LOCALE each refused at --std 2002, COBOL1673 citing Table 11/12)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locok-001 (ten format 2 PICTUREs, one per 'X' of Table 12, accepted at --std 2002 and edited: [07][$7][0.25][+7][ 7][+$7][ .25][$ 7][+ 7][+.25]); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locbad-001 (9$, 9Z, Z+, 9.$ LOCALE each refused at --std 2002, COBOL1673 citing Table 11/12))",
+    "citations": [
+     {
+      "cite": "§2002:13.16.38.5 Table 12 row 5",
+      "quote": "Z | | X | X | X | X",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.40.6",
+      "quote": "Table 11, Format 2 picture symbol order of precedence, shows the order of precedence of symbols in a Format 2 picture character-string.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Format 2 (locale-based) PICTURE strings are new in 2002. Searched the 1985 text for 'locale' and 'LOCALE': 0 occurrences; 1985's PICTURE clause has one format (VI.5.9.2). 2023 prints the same table (Table 11 of 13.18.40.6) but it has no catalog row, so there is no pointer; the probes show the row at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/locok.cob",
+    "widening": null,
+    "needs": "its own verdict: probes locok.cob (accepted forms) and locbad.cob (refused forms) as the 2002 witnesses, with g2002-pic-cd-locale-symbols-and-locale",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-13.16.38.5-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "13.16.38.5 p1",
+    "clause-2023": "13.18.40.6 (uncatalogued)",
+    "scope-2002": [
+     "note on reading Tables 11 and 12: an 'x' does not override other syntax or general rules"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a rule about reading the tables"
+    },
+    "compiler-at-2002": "not probed: a rule about reading the tables",
+    "citations": [
+     {
+      "cite": "§2002:13.16.38.5 p1",
+      "quote": "Where an 'x' appears in Table 11 and in Table 12, additional Syntax Rules or General Rules may apply further restrictions.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.40.6",
+      "quote": "Where an 'x' appears in Table 10 and in Table 11, additional syntax rules or general rules may apply further restrictions.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A rule about the standard's own tables: an 'x' permits only as far as the other rules allow. 1985's chart paragraph (VI.5.9.6) has no such sentence. 2023 has the same sentence (tables renumbered), uncatalogued.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it states how the tables are read",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-13.16.38.5-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-VI.5.9.6-p1"
+    ],
+    "clause-2002": "13.16.38.5 p2",
+    "clause-2023": "13.18.40.6 (uncatalogued)",
+    "scope-2002": [
+     "format 1 PICTURE strings obey Table 11's order of precedence: the 1985 symbols, plus E and the exponent '+', 1 (boolean), N (national) and the trailing currency symbol"
+    ],
+    "evidence-2002": {
+     "the 1985 symbols' precedence": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-VI_5_9_1-p1-001 (the 1985 twin's own test of the precedence chart, EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002u-pic-cd-sr2-precedence-001 (PIC 9Z refused at --std 2002, COBOL1935)",
+     "trailing currency symbol": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/crr-001 (PIC 999CR, $999DB, 999.99$ accepted at --std 2002: [012CR][$012DB][001.50$]) (refused at 85: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/crr-002 (the same program at --std 85: PIC 999.99$ refused, COBOL1935 '$ may not follow .'))",
+     "E and the exponent '+'": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/fpe2-001 (PIC +9.99E+99 and -99.9E+9 accepted at --std 2002: [+1.23E+03][-50.0E-2]); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/fpe2-002 (refused at --std 85, COBOL0900 'requires COBOL-2002') and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/fpebad-001 (PIC +9.99E+9Z refused at --std 2002, COBOL1658)",
+     "1 and N columns": "not shown here (boolean and national PICTUREs are decided under their own rules)"
+    },
+    "compiler-at-2002": "correct (as shown by the runs named)",
+    "citations": [
+     {
+      "cite": "§2002:13.16.38.5 p2",
+      "quote": "Table 11, Format 1 picture symbol order of precedence, shows the order of precedence of symbols in a Format 1 picture character-string.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.9.6 p1",
+      "quote": "The chart on page VI-37 shows the order of precedence when using characters as symbols in a character-string.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same kind of rule as 1985's chart, but the 2002 table it makes binding is not 1985's: it adds the symbols E, the exponent '+', 1 and N, gives the fixed currency symbol a trailing position (column and row 'last or penultimate'), and drops 1985's braces convention ('Arguments appearing in braces { } indicate that the symbols are mutually exclusive'). A PICTURE such as 999.99$ is refused by 1985's chart and permitted by 2002's (crr-002 versus crr-001). 2023 13.18.40.6 has the same sentence, uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/crr.cob",
+    "widening": null,
+    "needs": "its own verdict: 1985-GR-VI_5_9_1-p1 (MATCH at 2002), g2002u-pic-cd-sr2-precedence, probes crr.cob, fpe2.cob and fpebad.cob as 2002 witnesses; a witness for the 1 and N columns",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-13.16.38.5-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.5.9.5-6"
+    ],
+    "clause-2002": "13.16.38.5 p3",
+    "clause-2023": "13.18.40.6 (uncatalogued)",
+    "scope-2002": [
+     "fixed currency symbol: two positions in Table 11, first or second symbol, or last or penultimate symbol"
+    ],
+    "evidence-2002": {
+     "leading fixed currency": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002u-pic-cd-sign-currency-forms-001 (2002 test, EXPECT: MATCH at --std 2002: [012$  ] [012$CR] [+012$] trailing currency forms accepted) ([$012+] [+$012])",
+     "trailing fixed currency": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/crr-001 (PIC 999CR, $999DB, 999.99$ accepted at --std 2002: [012CR][$012DB][001.50$]) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002u-pic-cd-sign-currency-forms-001 (2002 test, EXPECT: MATCH at --std 2002: [012$  ] [012$CR] [+012$] trailing currency forms accepted); refused at 85: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/crr-002 (the same program at --std 85: PIC 999.99$ refused, COBOL1935 '$ may not follow .')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/crr-001 (PIC 999CR, $999DB, 999.99$ accepted at --std 2002: [012CR][$012DB][001.50$]); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002u-pic-cd-sign-currency-forms-001 (2002 test, EXPECT: MATCH at --std 2002: [012$  ] [012$CR] [+012$] trailing currency forms accepted))",
+    "citations": [
+     {
+      "cite": "§2002:13.16.38.5 p3",
+      "quote": "The rightmost column and the lowermost row for this symbol represent its use as the last or penultimate symbol in character-string-1.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.9.5 GR6",
+      "quote": "The currency symbol must be the leftmost character position to be counted in the size of the item except that it can be preceded by either a '+' or a '-' symbol.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 allows the fixed currency symbol only at the left (optionally after '+' or '-'); 2002 adds the trailing position (last, or penultimate before a sign or CR/DB). The compiler accepts 999.99$ at --std 2002 and refuses it at --std 85.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/crr.cob",
+    "widening": null,
+    "needs": "its own verdict: probe crr.cob and g2002u-pic-cd-sign-currency-forms (MATCH at 2002) as the 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-13.16.38.5-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "13.16.38.5 p4",
+    "clause-2023": "13.18.40.6 (uncatalogued)",
+    "scope-2002": [
+     "the '+' column and row standing alone in Table 11 are the exponent sign of a floating-point numeric-edited item"
+    ],
+    "evidence-2002": {
+     "exponent '+' accepted after E": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/fpe2-001 (PIC +9.99E+99 and -99.9E+9 accepted at --std 2002: [+1.23E+03][-50.0E-2]); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/fpe2-002 (refused at --std 85, COBOL0900 'requires COBOL-2002') and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002-pic-float-edited-bounds-accepted-001 (2002 test, EXPECT: MATCH at --std 2002)",
+     "a symbol after the exponent digits refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/fpebad-001 (PIC +9.99E+9Z refused at --std 2002, COBOL1658)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/fpe2-001 (PIC +9.99E+99 and -99.9E+9 accepted at --std 2002: [+1.23E+03][-50.0E-2]); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/fpe2-002 (refused at --std 85, COBOL0900 'requires COBOL-2002'))",
+    "citations": [
+     {
+      "cite": "§2002:13.16.38.5 p4",
+      "quote": "The symbol '+' that appears in a column and in a row by itself, represents its use in the exponent part of character-string-1 for a floating-point numeric-edited item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Floating-point numeric-edited items are new in 2002. 1985 has no floating-point numeric-edited item: the symbol E is not a 1985 picture symbol, and the compiler refuses PIC +9.99E+99 at --std 85 (fpe2-002).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/fpe2.cob",
+    "widening": null,
+    "needs": "its own verdict: probes fpe2.cob and fpebad.cob, with g2002-pic-float-edited-bounds-accepted",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-13.16.38.5-p5",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-VI.5.9.6-p3"
+    ],
+    "clause-2002": "13.16.38.5 p5",
+    "clause-2023": "13.18.40.6 (uncatalogued)",
+    "scope-2002": [
+     "nonfloating '+' and '-': two positions in Table 11, first symbol or last symbol"
+    ],
+    "evidence-2002": {
+     "leading and trailing nonfloating sign": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002u-pic-cd-sign-currency-forms-001 (2002 test, EXPECT: MATCH at --std 2002: [012$  ] [012$CR] [+012$] trailing currency forms accepted) (SR21 lines [+05][05-]) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-VI_5_9_1-p1-001 (the 1985 twin's own test of the precedence chart, EXPECT: MATCH at --std 2002) ([1.50-][-1.50])"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002u-pic-cd-sign-currency-forms-001 (2002 test, EXPECT: MATCH at --std 2002: [012$  ] [012$CR] [+012$] trailing currency forms accepted); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-VI_5_9_1-p1-001 (the 1985 twin's own test of the precedence chart, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:13.16.38.5 p5",
+      "quote": "The leftmost column and the uppermost row for these symbols represent their use as the first symbol in character-string-1.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.9.6 p3",
+      "quote": "The leftmost column and uppermost row for each symbol represents its use to the left of the decimal point position.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 says the doubled nonfloating '+'/'-' entries mean left and right of the decimal point position; 2002 says first and last symbol. Because a nonfloating sign is leftmost or rightmost in both editions (1985 VI.5.9.5 rule 6, 2002 SR21), the two readings pick the same strings, so this is a restatement. 2023 has the same sentence (13.18.40.6), uncatalogued, and the 1985 record is its own CONFORMS, not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002u-pic-cd-sign-currency-forms-001 (2002 test, EXPECT: MATCH at --std 2002: [012$  ] [012$CR] [+012$] trailing currency forms accepted)",
+    "widening": null,
+    "needs": "a 2023 catalog row for §2023:13.18.40.6, or a decision that 1985-GR-VI_5_9_1-p1 and g2002u-pic-cd-sign-currency-forms (both MATCH at --std 2002) may witness the row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-13.16.38.5-p6",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-VI.5.9.6-p3"
+    ],
+    "clause-2002": "13.16.38.5 p6",
+    "clause-2023": "13.18.40.6 (uncatalogued)",
+    "scope-2002": [
+     "P, floating currency, Z and '*', floating '+' and '-': two positions in Table 11, left and right of the decimal point position"
+    ],
+    "evidence-2002": {
+     "left and right of the point": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-VI_5_9_1-p1-001 (the 1985 twin's own test of the precedence chart, EXPECT: MATCH at --std 2002) ([**1.50][***.**][ $1.50] [.005])"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-VI_5_9_1-p1-001 (the 1985 twin's own test of the precedence chart, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:13.16.38.5 p6",
+      "quote": "The leftmost column and the uppermost row for these symbols represent their use to the left of the decimal point position.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.9.6 p3",
+      "quote": "The second appearance of the symbol in the chart represents its use to the right of the decimal point position.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's paragraph restated for the same symbols (P, floating cs, Z, '*', floating '+'/'-'). 2023 has the same sentence, uncatalogued; the 1985 record is its own CONFORMS, not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-VI_5_9_1-p1-001 (the 1985 twin's own test of the precedence chart, EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "a 2023 catalog row for §2023:13.18.40.6, or a decision that 1985-GR-VI_5_9_1-p1 (MATCH at --std 2002) may witness the row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-13.16.38.5-p7",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "13.16.38.5 p7",
+    "clause-2023": "13.18.40.6 (uncatalogued)",
+    "scope-2002": [
+     "a floating-point edited character-string is checked against Table 11 as two strings split at E"
+    ],
+    "evidence-2002": {
+     "significand and exponent checked separately": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/fpe2-001 (PIC +9.99E+99 and -99.9E+9 accepted at --std 2002: [+1.23E+03][-50.0E-2]); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/fpe2-002 (refused at --std 85, COBOL0900 'requires COBOL-2002') ('+' leads both parts of +9.99E+99) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/fpebad-001 (PIC +9.99E+9Z refused at --std 2002, COBOL1658)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/fpe2-001 (PIC +9.99E+99 and -99.9E+9 accepted at --std 2002: [+1.23E+03][-50.0E-2]); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/fpe2-002 (refused at --std 85, COBOL0900 'requires COBOL-2002'))",
+    "citations": [
+     {
+      "cite": "§2002:13.16.38.5 p7",
+      "quote": "The presence of symbols preceding the symbol 'E' has no effect on the validity of symbols following the symbol 'E'.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Floating-point numeric-edited items are new in 2002. 1985 has no floating-point numeric-edited item: the symbol E is not a 1985 picture symbol, and the compiler refuses PIC +9.99E+99 at --std 85 (fpe2-002).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/fpe2.cob",
+    "widening": null,
+    "needs": "its own verdict: probes fpe2.cob and fpebad.cob",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-13.16.38.5-p9",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "13.16.38.5 p9",
+    "clause-2023": "13.18.40.6 (uncatalogued)",
+    "scope-2002": [
+     "format 2 PICTURE strings obey Table 12's order of precedence"
+    ],
+    "evidence-2002": {
+     "Table 12 applied": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locok-001 (ten format 2 PICTUREs, one per 'X' of Table 12, accepted at --std 2002 and edited: [07][$7][0.25][+7][ 7][+$7][ .25][$ 7][+ 7][+.25]), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locbad-001 (9$, 9Z, Z+, 9.$ LOCALE each refused at --std 2002, COBOL1673 citing Table 11/12) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002-pic-cd-locale-symbols-and-locale-001 (2002 test, EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locok-001 (ten format 2 PICTUREs, one per 'X' of Table 12, accepted at --std 2002 and edited: [07][$7][0.25][+7][ 7][+$7][ .25][$ 7][+ 7][+.25]); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/locbad-001 (9$, 9Z, Z+, 9.$ LOCALE each refused at --std 2002, COBOL1673 citing Table 11/12))",
+    "citations": [
+     {
+      "cite": "§2002:13.16.38.5 p9",
+      "quote": "Table 12, Format 2 picture symbol order of precedence, shows the order of precedence of symbols in a Format 2 picture character-string.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Format 2 (locale-based) PICTURE strings are new in 2002. Searched the 1985 text for 'locale' and 'LOCALE': 0 occurrences; 1985's PICTURE clause has one format (VI.5.9.2).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/locok.cob",
+    "widening": null,
+    "needs": "its own verdict: probes locok.cob and locbad.cob",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-13.16.61-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "13.16.61 p1",
+    "clause-2023": "13.18.63.1 (uncatalogued)",
+    "scope-2002": [
+     "description of the VALUE clause's uses: initial values in the communication, local-storage and working-storage sections, INITIALIZE, condition-names, report and screen items, VALIDATE"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:13.16.61 p1",
+      "quote": "The VALUE clause specifies the initial value of communication section, local-storage section, and working-storage section data items, the values used by explicit and implicit INITIALIZE statements, the values associated with condition-names",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.15.1",
+      "quote": "The VALUE clause defines the initial value of Communication Section and Working-Storage Section data items",
+      "check": "OK"
+     }
+    ],
+    "reason": "A statement of the clause's uses; each use is decided by the clause's general rules. 2002 widens 1985's function paragraph (no catalog row) with local storage, INITIALIZE, screen items and VALIDATE; 2023's 13.18.63.1 (uncatalogued) drops the communication section. Nothing here a program can show beyond those general rules.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description of the entry or clause's purpose",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-SR-VI.6.1-p1"
+    ],
+    "clause-2002": "14 p1",
+    "clause-2023": "14.1 (uncatalogued)",
+    "scope-2002": [
+     "description: the procedure division of a function, method or program holds its procedures"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:14 p1",
+      "quote": "The procedure division in a function, a method, or a program contains procedures to be executed.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.1 p1",
+      "quote": "The Procedure Division contains procedures to be executed by the object program",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's first sentence, widened to functions and methods; a description. The 1985 row also carries 'The Procedure Division is optional', which 2002 states in its format, not here. 2023 14.1 says 'contains statements', uncatalogued.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description of the entry or clause's purpose",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14 p2",
+    "clause-2023": "14.1 (uncatalogued)",
+    "scope-2002": [
+     "the procedure division of an instance or factory definition holds methods (and nothing else outside method definitions)"
+    ],
+    "evidence-2002": {
+     "methods in an instance procedure division": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2mid01-override-same-name-superclass-001 (methods in an instance procedure division invoked at --std 2002, EXPECT: MATCH)",
+     "a statement outside a method refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c22-object-pd-not-format3-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c22-interface-pd-not-format3-001 (a statement directly in an OBJECT / INTERFACE procedure division refused at --std 2002, COBOL5506 'expected ... METHOD-ID') (the 2023 row SR-14.2.2-13's tests, editions 2002-2023)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2mid01-override-same-name-superclass-001 (methods in an instance procedure division invoked at --std 2002, EXPECT: MATCH); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c22-object-pd-not-format3-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c22-interface-pd-not-format3-001 (a statement directly in an OBJECT / INTERFACE procedure division refused at --std 2002, COBOL5506 'expected ... METHOD-ID'))",
+    "citations": [
+     {
+      "cite": "§2002:14 p2",
+      "quote": "The procedure division in an instance definition and a factory definition contains the methods that may be invoked on the instance object or factory object.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: 1985 has no class, factory, instance or method definitions (no CLASS-ID, FACTORY, OBJECT or METHOD-ID in the 1985 text). The nearest 2023 rule with evidence is SR-14.2.2-13 (its tests refuse a statement outside a method at --std 2002), but that is a different sentence; the same 2023 sentence (14.1) is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2mid01-override-same-name-superclass-001 (methods in an instance procedure division invoked at --std 2002, EXPECT: MATCH)",
+    "widening": null,
+    "needs": "its own verdict: g2mid01-override-same-name-superclass and the l1c22 object/factory tests (all run at --std 2002) as 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14 p3",
+    "clause-2023": "14.1 (uncatalogued)",
+    "scope-2002": [
+     "the procedure division of an interface holds method prototypes"
+    ],
+    "evidence-2002": {
+     "a statement in an interface procedure division refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c22-object-pd-not-format3-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c22-interface-pd-not-format3-001 (a statement directly in an OBJECT / INTERFACE procedure division refused at --std 2002, COBOL5506 'expected ... METHOD-ID')",
+     "method prototypes accepted": "not shown here (interface tests under 11.5@2002 exist; not run)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c22-object-pd-not-format3-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c22-interface-pd-not-format3-001 (a statement directly in an OBJECT / INTERFACE procedure division refused at --std 2002, COBOL5506 'expected ... METHOD-ID'))",
+    "citations": [
+     {
+      "cite": "§2002:14 p3",
+      "quote": "The procedure division in an interface contains method prototypes.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Interfaces are new in 2002 (no INTERFACE-ID in 1985). The 2023 sentence (14.1) is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c22-object-pd-not-format3-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c22-interface-pd-not-format3-001 (a statement directly in an OBJECT / INTERFACE procedure division refused at --std 2002, COBOL5506 'expected ... METHOD-ID')",
+    "widening": null,
+    "needs": "its own verdict: l1c22-interface-pd-not-format3 plus an accepted interface with method prototypes at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.2-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-SR-IV.6.4.1-p1"
+    ],
+    "clause-2002": "14.2 p2",
+    "clause-2023": "14.3 (uncatalogued)",
+    "scope-2002": [
+     "definition of the declarative and nondeclarative portions"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:14.2 p2",
+      "quote": "The sections specified between the keywords DECLARATIVES and END DECLARATIVES constitute the declarative portion of a source element.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.1 p1",
+      "quote": "The Procedure Division may contain declarative and nondeclarative procedures.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Defines two terms used by other rules; 1985 states the division into declarative and nondeclarative procedures without defining 'portion'. The 2023 sentence (14.3) is uncatalogued.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.2-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-IV.6.4.1.1-p1"
+    ],
+    "clause-2002": "14.2 p1",
+    "clause-2023": "14.3 (uncatalogued)",
+    "scope-2002": [
+     "declarative sections are grouped at the beginning of the procedure division between DECLARATIVES and END DECLARATIVES",
+     "a declarative is executed on the exception or condition its USE statement names (definition)"
+    ],
+    "evidence-2002": {
+     "declaratives first accepted": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb5924-declaratives-first-85-001 (DECLARATIVES first accepted at --std 2002, EXPECT: MATCH)",
+     "declaratives after a nondeclarative section refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb5924-declaratives-not-first-85-001 (DECLARATIVES after a nondeclarative section refused at --std 2002, COBOL2797)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb5924-declaratives-not-first-85-001 (DECLARATIVES after a nondeclarative section refused at --std 2002, COBOL2797); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb5924-declaratives-first-85-001 (DECLARATIVES first accepted at --std 2002, EXPECT: MATCH))",
+    "citations": [
+     {
+      "cite": "§2002:14.2 p1",
+      "quote": "Declarative sections shall be grouped at the beginning of the procedure division preceded by the keyword DECLARATIVES and followed by the keywords END DECLARATIVES.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.1.1 p1",
+      "quote": "Declarative sections must be grouped at the beginning of the Procedure Division preceded by the key word DECLARATIVES and followed by the key words END DECLARATIVES.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.3",
+      "quote": "Declarative sections shall be grouped at the beginning of the procedure division preceded by the keyword DECLARATIVES and followed by the keywords END DECLARATIVES.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' to 'shall'), with a defining first sentence. 2023 14.3 has the same words, uncatalogued, and the 1985 record is its own CONFORMS (pb5924 tests), not KEPT. Both pb5924 tests behave at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb5924-declaratives-not-first-85-001 (DECLARATIVES after a nondeclarative section refused at --std 2002, COBOL2797)",
+    "widening": null,
+    "needs": "a 2023 catalog row for §2023:14.3, or a decision that pb5924-declaratives-not-first-85 and pb5924-declaratives-first-85 (both behave at --std 2002) may witness the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-33",
+  "note": "No SAME. new-in-2002 rows: Table 12 rows and p4/p7/p9 concern Format 2 (LOCALE) and floating-point edited PICTURE precedence, new in 2002; GR-14-p2/p3 (methods and prototypes in instance, factory and interface procedure divisions), new.",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "83a49deab97408a931ca3510a136eeca3861eff2c735e86d5f8ca840af714569",
+  "read": "05942a335d2c172906de7975c7e6fe199401ba8e0c8908f74be71dab0f7286ea",
+  "refute": "c51b5b85d471ecf756625dab72f23bfd93bf4405a7516211895919317731eda0"
+ }
+}

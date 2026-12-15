@@ -1,0 +1,1134 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-24 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-24",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-8.10-T1.7",
+   "2002-SR-8.10-T1.8",
+   "2002-SR-8.10-T1.9",
+   "2002-SR-8.10-p2",
+   "2002-SR-8.12-p2",
+   "2002-GR-8.13-p1",
+   "2002-GR-8.13-p2",
+   "2002-GR-8.13-p3",
+   "2002-GR-8.13-p4",
+   "2002-GR-8.13-p5",
+   "2002-GR-9.1.1-1",
+   "2002-GR-9.1.1-2",
+   "2002-GR-9.1.1-p1",
+   "2002-GR-9.1.1-p2",
+   "2002-GR-9.1.1-p3",
+   "2002-GR-9.1.1-p4",
+   "2002-GR-9.1.1-p5",
+   "2002-GR-9.1.1-p6",
+   "2002-GR-9.1.2-p1",
+   "2002-GR-9.1.3-p1",
+   "2002-GR-9.1.3-p2",
+   "2002-GR-9.1.3-p3",
+   "2002-GR-9.1.4-p1",
+   "2002-GR-9.1.4-p2",
+   "2002-GR-9.1.6-p1"
+  ]
+ },
+ "read": {
+  "slice": "x-24",
+  "seed": null,
+  "probe-compiler": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the worktree build named by the brief's COMPILER section; every run through scripts/orchestrator/run_probe.py)",
+  "cases": [
+   {
+    "rule-id": "2002-SR-8.10-T1.7",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 7",
+    "clause-2023": "8.10 (no catalog row; the 2023 table has the same row)",
+    "scope-2002": [
+     "BLINK is a keyword in a screen description entry and in the SET attribute statement",
+     "BLINK is a user-defined word in every other context"
+    ],
+    "evidence-2002": {
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/csw2-001 (BLINK, CENTER, BYTE-LENGTH, EC-SIZE and EC-I-O-IMP declared as data-names and displayed; 01 K1 CONSTANT AS BYTE-LENGTH OF W6 gives K1=6; >>TURN EC-SIZE CHECKING ON accepted; printed 'BLINK CENTER 11 EC-SIZE IMP', 'K1=6')",
+     "keyword in a screen description entry": "not shown: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/scrblink-001 (a screen description entry with BLINK: refused, COBOL1560, the screen section is not supported)",
+     "keyword in the SET attribute statement": "not shown (the screen section and SET attribute are declined together)"
+    },
+    "compiler-at-2002": "correct for the user-defined leg (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/csw2-001 (BLINK, CENTER, BYTE-LENGTH, EC-SIZE and EC-I-O-IMP declared as data-names and displayed; 01 K1 CONSTANT AS BYTE-LENGTH OF W6 gives K1=6; >>TURN EC-SIZE CHECKING ON accepted; printed 'BLINK CENTER 11 EC-SIZE IMP', 'K1=6')); the keyword contexts are declined under the processor-dependent licence (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/scrblink-001 (a screen description entry with BLINK: refused, COBOL1560, the screen section is not supported))",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 7",
+      "quote": "BLINK | screen description entry and SET attribute statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "the screen section, the screen format of the ACCEPT statement",
+      "check": "OK"
+     }
+    ],
+    "reason": "Context-sensitive words, the screen section and the SET attribute statement are all new in 2002 (1985 has no screen section; BLINK is not a 1985 word: the 1985 reserved word list and catalog have no BLINK). The word is still reserved only in context at 2002: a data-name BLINK compiles and runs. Its keyword contexts are the screen section, which the compiler declines at 2002 as at 2023.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/probes/csw2.cob",
+    "widening": null,
+    "needs": "a 2002 witness of BLINK as a user-defined word (the probe) and the recorded non-support of the screen section under §2002:B.3 item 1",
+    "licence-2002": "the screen section is processor-dependent in 2002 (§2002:B.3 item 1); 3.1.5 lets an implementation not claim it, with a compile-time warning mechanism; the compiler refuses it by name (COBOL1560)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.8",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 8",
+    "clause-2023": "8.10 (no catalog row; the 2023 table has the same row)",
+    "scope-2002": [
+     "BYTE-LENGTH is a keyword in a constant entry",
+     "BYTE-LENGTH is a user-defined word elsewhere (the intrinsic function name is a separate list, 8.11)"
+    ],
+    "evidence-2002": {
+     "keyword in a constant entry": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/csw2-001 (BLINK, CENTER, BYTE-LENGTH, EC-SIZE and EC-I-O-IMP declared as data-names and displayed; 01 K1 CONSTANT AS BYTE-LENGTH OF W6 gives K1=6; >>TURN EC-SIZE CHECKING ON accepted; printed 'BLINK CENTER 11 EC-SIZE IMP', 'K1=6') (K1 CONSTANT AS BYTE-LENGTH OF W6 = 6)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/csw2-001 (BLINK, CENTER, BYTE-LENGTH, EC-SIZE and EC-I-O-IMP declared as data-names and displayed; 01 K1 CONSTANT AS BYTE-LENGTH OF W6 gives K1=6; >>TURN EC-SIZE CHECKING ON accepted; printed 'BLINK CENTER 11 EC-SIZE IMP', 'K1=6') (01 BYTE-LENGTH PIC 9(2) displayed 11)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/csw2-001 (BLINK, CENTER, BYTE-LENGTH, EC-SIZE and EC-I-O-IMP declared as data-names and displayed; 01 K1 CONSTANT AS BYTE-LENGTH OF W6 gives K1=6; >>TURN EC-SIZE CHECKING ON accepted; printed 'BLINK CENTER 11 EC-SIZE IMP', 'K1=6'))",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 8",
+      "quote": "BYTE-LENGTH | constant entry",
+      "check": "OK"
+     }
+    ],
+    "reason": "The constant entry (13.9) and the BYTE-LENGTH phrase are new in 2002; 1985 has neither (no 'CONSTANT' entry or BYTE-LENGTH word in the 1985 text). The probe shows both legs at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/probes/csw2.cob",
+    "widening": null,
+    "needs": "a 2002 witness: the probe csw2 (both legs) recorded as the row's test",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.9",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 9",
+    "clause-2023": "8.10 (no catalog row; the 2023 table has the same row)",
+    "scope-2002": [
+     "CENTER is a keyword in the COLUMN clause (format 1, report writer)",
+     "CENTER is a user-defined word elsewhere"
+    ],
+    "evidence-2002": {
+     "keyword in the COLUMN clause": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/rwcenter-002 (report COLUMN CENTER 10 / COL RIGHT 20: rwcenter.txt holds ABCDE in columns 8-12 and XYZ in columns 18-20, as 2002 13.16.14 GR places them)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/csw2-001 (BLINK, CENTER, BYTE-LENGTH, EC-SIZE and EC-I-O-IMP declared as data-names and displayed; 01 K1 CONSTANT AS BYTE-LENGTH OF W6 gives K1=6; >>TURN EC-SIZE CHECKING ON accepted; printed 'BLINK CENTER 11 EC-SIZE IMP', 'K1=6')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/rwcenter-002 (report COLUMN CENTER 10 / COL RIGHT 20: rwcenter.txt holds ABCDE in columns 8-12 and XYZ in columns 18-20, as 2002 13.16.14 GR places them); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/csw2-001 (BLINK, CENTER, BYTE-LENGTH, EC-SIZE and EC-I-O-IMP declared as data-names and displayed; 01 K1 CONSTANT AS BYTE-LENGTH OF W6 gives K1=6; >>TURN EC-SIZE CHECKING ON accepted; printed 'BLINK CENTER 11 EC-SIZE IMP', 'K1=6'))",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 9",
+      "quote": "CENTER | COLUMN clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:F.2 item 25",
+      "quote": "COLUMN RIGHT and COLUMN CENTER are provided, allowing alignment of a printable item at the right or center",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's COLUMN NUMBER clause has no LEFT/CENTER/RIGHT phrase (2002's list of substantive changes names COLUMN CENTER as provided, §2002:F.2 item 25); context-sensitive words are new in 2002. Both legs shown at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/probes/rwcenter.cob",
+    "widening": null,
+    "needs": "a 2002 witness: the probes rwcenter and csw2 recorded as the row's tests",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 p2",
+    "clause-2023": "8.10 last paragraph (no catalog row; 2023 lists RAISING only in GOBACK and EXIT PROGRAM and adds the PERFORM WHEN phrase)",
+    "scope-2002": [
+     "exception-names are keywords after RAISE",
+     "after RAISING in GOBACK, EXIT FUNCTION, EXIT METHOD and EXIT PROGRAM",
+     "after USE EXCEPTION",
+     "in the TURN compiler directive",
+     "user-defined words elsewhere"
+    ],
+    "evidence-2002": {
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/csw2-001 (BLINK, CENTER, BYTE-LENGTH, EC-SIZE and EC-I-O-IMP declared as data-names and displayed; 01 K1 CONSTANT AS BYTE-LENGTH OF W6 gives K1=6; >>TURN EC-SIZE CHECKING ON accepted; printed 'BLINK CENTER 11 EC-SIZE IMP', 'K1=6') (EC-SIZE and EC-I-O-IMP as data-names)",
+     "TURN directive": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/csw2-001 (BLINK, CENTER, BYTE-LENGTH, EC-SIZE and EC-I-O-IMP declared as data-names and displayed; 01 K1 CONSTANT AS BYTE-LENGTH OF W6 gives K1=6; >>TURN EC-SIZE CHECKING ON accepted; printed 'BLINK CENTER 11 EC-SIZE IMP', 'K1=6') (>>TURN EC-SIZE CHECKING ON, then ON SIZE ERROR taken)",
+     "USE EXCEPTION": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/ec91-001 (USE AFTER EXCEPTION CONDITION EC-I-O-IMP accepted and executed on status 91: 'USE-IMP FS=91 EC=EC-I-O-IMP')",
+     "RAISE and RAISING (GOBACK, EXIT FUNCTION, EXIT METHOD, EXIT PROGRAM)": "not shown"
+    },
+    "compiler-at-2002": "correct for the legs probed (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/csw2-001 (BLINK, CENTER, BYTE-LENGTH, EC-SIZE and EC-I-O-IMP declared as data-names and displayed; 01 K1 CONSTANT AS BYTE-LENGTH OF W6 gives K1=6; >>TURN EC-SIZE CHECKING ON accepted; printed 'BLINK CENTER 11 EC-SIZE IMP', 'K1=6'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/ec91-001 (USE AFTER EXCEPTION CONDITION EC-I-O-IMP accepted and executed on status 91: 'USE-IMP FS=91 EC=EC-I-O-IMP'))",
+    "citations": [
+     {
+      "cite": "§2002:8.10 p2",
+      "quote": "they may appear only following RAISE, RAISING (in GOBACK, EXIT FUNCTION, EXIT METHOD and EXIT PROGRAM), USE EXCEPTION, and in the TURN compiler directive",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.10 p2",
+      "quote": "RAISE, RAISING (in GOBACK and EXIT PROGRAM), USE EXCEPTION, WHEN phrase of the PERFORM statement, and in the TURN compiler directive",
+      "check": "OK"
+     }
+    ],
+    "reason": "Exception-names and the TURN directive are new in 2002 (1985 has no exception-names). The 2002 context list differs from 2023's: 2002 also names RAISING in EXIT FUNCTION and EXIT METHOD (forms 2023 lacks) and lacks the PERFORM WHEN phrase.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/probes/csw2.cob",
+    "widening": null,
+    "needs": "a 2002 witness for the RAISE and RAISING contexts (EXIT FUNCTION and EXIT METHOD RAISING exception-name at --std 2002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.12-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.12 p2",
+    "clause-2023": "8.12 p2 (no catalog row)",
+    "scope-2002": [
+     "every exception-name of 14.5.12.1 is a compiler-directive word"
+    ],
+    "evidence-2002": {
+     "exception-name in a compiler directive": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/csw2-001 (BLINK, CENTER, BYTE-LENGTH, EC-SIZE and EC-I-O-IMP declared as data-names and displayed; 01 K1 CONSTANT AS BYTE-LENGTH OF W6 gives K1=6; >>TURN EC-SIZE CHECKING ON accepted; printed 'BLINK CENTER 11 EC-SIZE IMP', 'K1=6') (>>TURN EC-SIZE CHECKING ON) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/ec91-001 (USE AFTER EXCEPTION CONDITION EC-I-O-IMP accepted and executed on status 91: 'USE-IMP FS=91 EC=EC-I-O-IMP') (>>TURN EC-I-O-IMP CHECKING ON)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/csw2-001 (BLINK, CENTER, BYTE-LENGTH, EC-SIZE and EC-I-O-IMP declared as data-names and displayed; 01 K1 CONSTANT AS BYTE-LENGTH OF W6 gives K1=6; >>TURN EC-SIZE CHECKING ON accepted; printed 'BLINK CENTER 11 EC-SIZE IMP', 'K1=6'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/ec91-001 (USE AFTER EXCEPTION CONDITION EC-I-O-IMP accepted and executed on status 91: 'USE-IMP FS=91 EC=EC-I-O-IMP'))",
+    "citations": [
+     {
+      "cite": "§2002:8.12 p2",
+      "quote": "all of the exception-names specified in 14.5.12.1, Exception conditions, are also compiler-directive words",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.12 p2",
+      "quote": "are reserved in the context of compiler directives",
+      "check": "OK"
+     }
+    ],
+    "reason": "Compiler directives and exception-names are new in 2002 (1985 has neither). The probes use exception-names in >>TURN at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/probes/ec91.cob",
+    "widening": null,
+    "needs": "a 2002 witness: the probes recorded as the row's test",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.13-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.13 p1",
+    "clause-2023": "8.13 p1 (no catalog row; 2023 merges it into p2)",
+    "scope-2002": [
+     "description: what the external repository holds"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:8.13 p1",
+      "quote": "The external repository contains information specified in program definitions, function definitions, class definitions, and interface definitions.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A description; the requirements are 8.13 p2 to p5. The external repository is new in 2002 (1985 has no repository, prototypes or class definitions).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.13-p2",
+    "to": [
+     "DOC-A.1-67"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.13 p2",
+    "clause-2023": "8.13 p1 (no catalog row; DOC-A.1-67 and DOC-A.1-66 are its Annex A pointers)",
+    "scope-2002": [
+     "the repository holds, per source unit: externalized name, type, parameters and their passing and optionality, returning item, raised exceptions, entry convention, object properties, methods, type declarations, DECIMAL-POINT IS COMMA, currency symbols, locales, and implementor information"
+    ],
+    "evidence-2002": {
+     "signature content": "documented: DOC-A.1-66 / DOC-A.1-67 (CONFORMS; the repository is assembly metadata, docs/conformance/7/DOC-A.1-66.md); tests ExternalRepositoryResolutionTests (unit level, edition-neutral)",
+     "behaviour at --std 2002": "not shown by a run at 2002"
+    },
+    "compiler-at-2002": "not probed: the repository options (--repository, --repository-check) are command-line options run_probe.py does not pass",
+    "citations": [
+     {
+      "cite": "§2002:8.13 p2",
+      "quote": "the type of the source unit - program, function, class, or interface",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.13 p1",
+      "quote": "The external repository contains all information required for activating programs, functions, or methods and for checking conformance.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002. The list is the 2023 list word for word, and the 2023 rows that point at it (DOC-A.1-66, DOC-A.1-67) are CONFORMS on edition-neutral evidence.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: a prototype checked against a definition compiled earlier, at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.13-p3",
+    "to": [
+     "DOC-A.1-66"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.13 p3",
+    "clause-2023": "8.13 p2 (no catalog row)",
+    "scope-2002": [
+     "the signature is the repository information less the externalized name",
+     "the same signature is stored whether it came from a prototype or a definition"
+    ],
+    "evidence-2002": {
+     "signature equality of prototype and definition": "documented: DOC-A.1-66 names conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2103_prototype_group_split_across_units; not run at 2002 here"
+    },
+    "compiler-at-2002": "not probed (see DOC-A.1-66)",
+    "citations": [
+     {
+      "cite": "§2002:8.13 p3",
+      "quote": "This information about a source unit, excluding the externalized name of the source unit, is called its signature.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.13 p2",
+      "quote": "the information stored in the external repository about the signature of a program or a function is the same",
+      "check": "OK"
+     }
+    ],
+    "reason": "A definition of 'signature' plus one requirement; both new in 2002 (no prototypes in 1985).",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: a prototype and its definition compared through the repository at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.13-p4",
+    "to": [
+     "DOC-A.1-66"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.13 p4",
+    "clause-2023": "8.13 p3 (DOC-A.1-66)",
+    "scope-2002": [
+     "a user mechanism to choose whether compiling updates the external repository"
+    ],
+    "evidence-2002": {
+     "the mechanism": "documented: DOC-A.1-66 (--repository-update on|off; CONFORMS), a compiler option that does not depend on --std"
+    },
+    "compiler-at-2002": "not probed: the option is a command-line switch run_probe.py does not pass",
+    "citations": [
+     {
+      "cite": "§2002:8.13 p4",
+      "quote": "The implementor shall provide a mechanism that allows the user to specify whether to update the external repository when a compilation unit is compiled.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.13 p3",
+      "quote": "The implementor shall provide a mechanism that allows the user to specify whether to update the external repository when a compilation unit is compiled.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word in 2023 (DOC-A.1-66, CONFORMS). New in 2002 (no repository in 1985), so not SAME by the brief.",
+    "probe": null,
+    "widening": null,
+    "needs": "KEPT to DOC-A.1-66 by a decision that an edition-neutral compiler option witnesses 2002, or a run at --std 2002 with --repository-update off",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.13-p5",
+    "to": [
+     "DOC-A.1-66"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.13 p5",
+    "clause-2023": "8.13 p4 (DOC-A.1-66)",
+    "scope-2002": [
+     "a user mechanism to choose whether differences between prototypes or definitions and the repository are flagged"
+    ],
+    "evidence-2002": {
+     "the mechanism": "documented: DOC-A.1-66 (--repository-check on|off, warning COBOL5969; CONFORMS)"
+    },
+    "compiler-at-2002": "not probed: the option is a command-line switch run_probe.py does not pass",
+    "citations": [
+     {
+      "cite": "§2002:8.13 p5",
+      "quote": "The implementor shall provide a mechanism that allows the user to specify whether to flag differences in prototypes and definitions in the compilation group from the information in the external repository.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.13 p4",
+      "quote": "The implementor shall provide a mechanism that allows the user to specify whether to flag differences in prototypes and definitions in the compilation group from the information in the external repository.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word in 2023 (DOC-A.1-66). New in 2002.",
+    "probe": null,
+    "widening": null,
+    "needs": "KEPT to DOC-A.1-66 by a decision that an edition-neutral compiler option witnesses 2002, or a run at --std 2002 with --repository-check",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.1-1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.1.1-p1"
+    ],
+    "clause-2002": "9.1.1 GR1",
+    "clause-2023": "9.1.1 item 1 (no catalog row)",
+    "scope-2002": [
+     "description: a physical aspect of a file"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:9.1.1 GR1",
+      "quote": "The grouping of logical records within the physical limitations of the file medium.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.1.1 item 1",
+      "quote": "The grouping of logical records within the physical limitations of the file medium.",
+      "check": "OK"
+     }
+    ],
+    "reason": "An item of a descriptive list, the 1985 item word for word (1985 catalogs the list only as its lead-in, 1985-GR-IV.4.3.1.1-p1, CONFORMS).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.1-2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.1.1-p1"
+    ],
+    "clause-2002": "9.1.1 GR2",
+    "clause-2023": "9.1.1 item 2 (no catalog row)",
+    "scope-2002": [
+     "description: a physical aspect of a file"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:9.1.1 GR2",
+      "quote": "The means by which the file shall be identified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.1.1 item 2",
+      "quote": "The means by which the file can be identified.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 item with 'can' made 'shall'; still a description of what the physical aspects include, with no requirement on a program or implementation.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.1.1-p1"
+    ],
+    "clause-2002": "9.1.1 p1",
+    "clause-2023": "9.1.1 p1 (no catalog row)",
+    "scope-2002": [
+     "description: lead-in of the physical-aspects list"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:9.1.1 p1",
+      "quote": "The physical aspects of a file describe the data as it appears on the input or output media",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.1.1 p1",
+      "quote": "The physical aspects of a file describe the data as it appears on the input or output media",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word the 1985 lead-in; a description.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.1.2-p1"
+    ],
+    "clause-2002": "9.1.1 p2",
+    "clause-2023": "9.1.1 p2 (no catalog row)",
+    "scope-2002": [
+     "description: logical characteristics; I-O statements refer to one logical record at a time"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:9.1.1 p2",
+      "quote": "COBOL input or output statements refer to one logical record at a time.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.1.2 p1",
+      "quote": "In a COBOL program, the input or output statements refer to one logical record.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated ('conceptual' becomes 'conceptual, or logical'; 'at a time' added). Descriptive.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.1-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.1.2-p2"
+    ],
+    "clause-2002": "9.1.1 p3",
+    "clause-2023": "9.1.1 p3 (no catalog row)",
+    "scope-2002": [
+     "definition of a logical record"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:9.1.1 p3",
+      "quote": "A COBOL logical record is a group of related information, uniquely identifiable, and treated as a unit.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.1.2 p2",
+      "quote": "A COBOL logical record is a group of related information, uniquely identifiable, and treated as a unit.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 definition word for word.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.1-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.1.2-p3"
+    ],
+    "clause-2002": "9.1.1 p4",
+    "clause-2023": "9.1.1 p4 (no catalog row)",
+    "scope-2002": [
+     "definition of a physical record"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:9.1.1 p4",
+      "quote": "A physical record is a physical unit of information transferred to or recorded on an output device or transferred from an input device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.1.2 p3",
+      "quote": "A physical record is a physical unit of information whose size and recording mode is convenient to a particular computer",
+      "check": "OK"
+     }
+    ],
+    "reason": "A reworded definition (the 1985 'size and recording mode convenient to a particular computer' becomes a unit transferred to or from a device); the size sentence is word for word. No requirement a program can show.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.1-p5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.1.2-p4"
+    ],
+    "clause-2002": "9.1.1 p5",
+    "clause-2023": "9.1.1 p5 (no catalog row)",
+    "scope-2002": [
+     "description of logical-to-physical record relationships",
+     "terminology: 'records' and 'files' mean the logical ones",
+     "one logical file per file connector, several logical files per physical file"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:9.1.1 p5",
+      "quote": "For each file connector there is one associated logical file that is referenced by the file-name that refers to that file connector, even though there may be several logical files associated with one physical file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.1.2 p4",
+      "quote": "In this document, references to records means to logical records, unless the term 'physical record' is specifically used.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph plus two sentences (files mean logical files; one logical file per file connector). Both are statements about the document's terms and the model, not testable requirements; the behaviour of several connectors on one physical file is governed by the sharing rules (9.1.14) and is witnessed there.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.1-p6",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.1.2-p6"
+    ],
+    "clause-2002": "9.1.1 p6",
+    "clause-2023": "9.1.1 p6 (no catalog row)",
+    "scope-2002": [
+     "translation on transfer required by a CODE-SET clause",
+     "translation required by a FORMAT clause",
+     "padding characters added or deleted"
+    ],
+    "evidence-2002": {
+     "CODE-SET translation": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/g2cs401_selected_entry_conversion-001 (EXPECT: MATCH at --std 2002)",
+     "FORMAT translation": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/format_roundtrip_character_numeric_2002-001 (EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/format_roundtrip_character_numeric-001 (EXPECT: MATCH at --std 2002)",
+     "padding": "not shown"
+    },
+    "compiler-at-2002": "correct for the CODE-SET and FORMAT legs (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/g2cs401_selected_entry_conversion-001; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/format_roundtrip_character_numeric_2002-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.1 p6",
+      "quote": "any translation required by the presence of a CODE-SET or FORMAT clause is accomplished",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.1.2 p6",
+      "quote": "None of the clauses used to describe the data in the logical record have any effect on this transfer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "2002 adds the FORMAT clause (13.16.22, new in 2002) as a source of translation, and drops the 1985 sentence that no other clause affects the transfer (a FORMAT clause does). The 1985 twin's own test does not compile at 2002 (LABEL RECORDS, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/1985-GR-IV_4_3_1_2-p6-002).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/format_roundtrip_character_numeric_2002-001",
+    "widening": null,
+    "needs": "a 2002 witness for padding on transfer; the CODE-SET and FORMAT legs are shown",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VII.4.3.4-2"
+    ],
+    "clause-2002": "9.1.2 p1",
+    "clause-2023": "9.1.2 p1 (no catalog row)",
+    "scope-2002": [
+     "the record area is accessible after a successful OPEN",
+     "input mode: the record is available after a successful read",
+     "extend or output mode: available until a successful write or rewrite",
+     "I-O mode: available after a successful read until a read or successful rewrite"
+    ],
+    "evidence-2002": {
+     "after OPEN and after a successful read": "covered by the 1985 KEPT twin's test g85_bf18_01 at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/g85_bf18_01-001 (EXPECT: MATCH at --std 2002)) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/idxp-001 (R-K01 00 K01AA after a READ)",
+     "availability windows for output, extend and I-O": "not shown"
+    },
+    "compiler-at-2002": "correct for the read leg (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/idxp-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.2 p1",
+      "quote": "For files open in the extend or output mode, the logical record is available until execution of a successful write or rewrite.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.3.4 GR2",
+      "quote": "The successful execution of an OPEN statement makes the associated record area available to the program.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states only that OPEN makes the record area available (KEPT 1985-GR-VII.4.3.4-2); 2002 adds when the logical record is available in each open mode, which 1985 leaves to the statement rules. No 2023 catalog row for 9.1.2.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/idxp-001",
+    "widening": null,
+    "needs": "a 2002 witness of the record-area windows in output, extend and I-O modes",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.2-p1"
+    ],
+    "clause-2002": "9.1.3 p1",
+    "clause-2023": "9.1.3 p1 (no catalog row; 2023 rewords it)",
+    "scope-2002": [
+     "definition of a file connector"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:9.1.3 p1",
+      "quote": "A file connector is referenced by a file-name and it is a storage area that is not visible to the user",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.2 p1",
+      "quote": "A file connector is a storage area which contains information about a file and is used as the linkage between a file-name and a physical file",
+      "check": "OK"
+     }
+    ],
+    "reason": "A reworded definition of the 1985 term; no testable requirement.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.3-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "9.1.3 p2",
+    "clause-2023": "9.1.3 p2 (no catalog row)",
+    "scope-2002": [
+     "description: the attributes a file connector carries (organization, access mode, lock mode, locking mode, open mode, sharing mode, report file) and the information it holds"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:9.1.3 p2",
+      "quote": "These attributes are: organization (sequential, indexed, or relative); access mode (sequential, dynamic, or random); lock mode (automatic, manual, or none)",
+      "check": "OK"
+     }
+    ],
+    "reason": "A description of the conceptual entity; each attribute's behaviour is a rule of its clause. Lock mode, locking mode and sharing mode are new in 2002 (1985 has no LOCK MODE or SHARING).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.3-p3",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.4-p2",
+     "1985-GR-X.1.3.4-p6"
+    ],
+    "clause-2002": "9.1.3 p3",
+    "clause-2023": "9.1.3 p3 (no catalog row)",
+    "scope-2002": [
+     "one internal file connector per file description entry",
+     "one external file connector for the run unit however many file description entries describe the file-name"
+    ],
+    "evidence-2002": {
+     "external connector shared": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/extfc-001 (outer program opens and writes OUT1, contained program writes SUB2 through its own FD ... IS EXTERNAL, read back R1 OUT1 R2 SUB2)",
+     "internal connector per entry": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb6161_second_select_opens_an_open_file-001 (EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/extfc-001; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb6161_second_select_opens_an_open_file-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.3 p3",
+      "quote": "For external file connectors, there is only one file connector that is associated with the run unit no matter how many file description entries describe the same file-name.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.4 p2",
+      "quote": "A data item or file connector is external if the storage associated with that object is associated with the run unit rather than with any particular program within the run unit.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 external/internal rules restated for file connectors. The 1985 twins are CONFORMS (own test), not KEPT, and there is no 2023 catalog row, so not SAME by the brief, although the probes show both legs at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/probes/extfc.cob",
+    "widening": null,
+    "settle": "a 2023 catalog row for §2023:9.1.3 p3 (same words) or a decision that extfc-001 may witness the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "9.1.4 p1",
+    "clause-2023": "9.1.4 p1 (no catalog row)",
+    "scope-2002": [
+     "definition of an open file connector"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:9.1.4 p1",
+      "quote": "A file connector is open when its open mode is either input, output, i-o, or extend.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A definition of 'open' and of the connector's role; no requirement beyond the OPEN and CLOSE statement rules.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.4-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.6.24.4-2",
+     "1985-GR-X.5.3.4-10"
+    ],
+    "clause-2002": "9.1.4 p2",
+    "clause-2023": "9.1.4 p2 (no catalog row)",
+    "scope-2002": [
+     "OPEN places the connector in an open mode and associates the physical file; CLOSE ends both",
+     "implicit CLOSE at run-unit termination",
+     "implicit CLOSE of an initial program's connectors at its GOBACK or EXIT PROGRAM",
+     "implicit CLOSE for connectors of a canceled program and its contained programs",
+     "implicit CLOSE for connectors of a deleted object"
+    ],
+    "evidence-2002": {
+     "initial program at GOBACK": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/implcl2-001 (INIT-P IS INITIAL opens its file and returns; the second call opens again with 00)",
+     "CANCEL": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/implcl2-001 (PLAIN-P called twice: 00 then 41 (control); after CANCEL the open gives 00)",
+     "run-unit termination": "covered by every probe that ends with files open and reruns cleanly (not separately witnessed)",
+     "object deletion": "not shown"
+    },
+    "compiler-at-2002": "correct for the initial-program and CANCEL legs (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/implcl2-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.4 p2",
+      "quote": "For initial file connectors described in a program when a GOBACK or an EXIT PROGRAM statement is executed in a called program in which they are described.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.3.4 GR10",
+      "quote": "During execution of an explicit or implicit CANCEL statement, an implicit CLOSE statement without any optional phrases is executed for each file in the open mode",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states the implicit CLOSE at STOP RUN (1985-GR-VI.6.24.4-2) and at CANCEL (1985-GR-X.5.3.4-10, which also says no USE procedure runs); 2002 gathers them, widens run-unit termination beyond STOP RUN, adds GOBACK/EXIT PROGRAM of an initial program and object deletion (objects are new in 2002), and extends CANCEL to contained programs.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/probes/implcl2.cob",
+    "widening": null,
+    "needs": "a 2002 witness for the implicit CLOSE at object deletion",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.6-p1",
+    "to": [
+     "DOC-A.1-78"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-III.2-p110"
+    ],
+    "clause-2002": "9.1.6 p1",
+    "clause-2023": "9.1.6 p1 (DOC-A.1-78 for the implementor sentence)",
+    "scope-2002": [
+     "the fixed file attributes: organization, prime and alternate record keys, code set, minimum and maximum logical and physical record sizes, record type, key collating sequence, padding character, record delimiter",
+     "the implementor specifies whether the ability to share a physical file is a fixed file attribute"
+    ],
+    "evidence-2002": {
+     "fixed attributes checked at OPEN": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/open_fixed_attribute_conflict-001 (EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/open_fixed_attribute_conflict_ix-001 (EXPECT: MATCH at --std 2002)",
+     "sharing is not a fixed attribute (documented)": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/l1c11_sharing_not_fixed_attribute-001 (EXPECT: MATCH at --std 2002) (DOC-A.1-78)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/open_fixed_attribute_conflict-001; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/l1c11_sharing_not_fixed_attribute-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.6 p1",
+      "quote": "The implementor shall specify whether the ability to share a physical file is a fixed file attribute.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p110",
+      "quote": "the collating sequence of the keys for indexed files, the minimum and maximum physical record size, the padding character, and the record delimiter",
+      "check": "OK"
+     }
+    ],
+    "reason": "The attribute list is the 1985 definition's list (2023 adds SUPPRESS WHEN and drops the padding character). 2002 adds the implementor's specification about sharing (sharing is new in 2002). The 2023 rows DOC-A.1-78 and DOC-A.1-129 carry the evidence, which holds at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/l1c11_sharing_not_fixed_attribute-001",
+    "widening": null,
+    "needs": "KEPT to DOC-A.1-78 for the implementor sentence; the list's 1985 part is the 1985 definition (CONFORMS)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-24",
+  "note": "no SAME read in this slice. new-in-2002 DIFFERENT rows (context-sensitive BLINK, BYTE-LENGTH, CENTER; exception-names and directives; repository/prototype signatures 8.13) checked against the 1985 text: no 1985 rule; COLUMN CENTER is listed as new in §2002:F.2; none disputed",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "8e5b9ed7361933454ced3030c9f515f1bb3209dfedd53fc7eabceffc555d61c6",
+  "read": "fb8dfc9c8efa28f919ed49b62913d0e89c9e93d8898939e2dee9cedfc5c0fba4",
+  "refute": "e661742e532c03700c0e28ad7607c5eae6cbdd3c193292e80306dce95c968342"
+ }
+}

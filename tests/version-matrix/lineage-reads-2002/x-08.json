@@ -1,0 +1,1069 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-08 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-08",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-8.3.1.1.1-L5.1",
+   "2002-GR-8.3.1.1.1-p1",
+   "2002-GR-8.3.1.1.1-p10",
+   "2002-GR-8.3.1.1.1-p15",
+   "2002-GR-8.3.1.1.1-p2",
+   "2002-GR-8.3.1.1.1-p8",
+   "2002-GR-8.3.1.1.1-p9",
+   "2002-SR-8.3.1.1.1-3",
+   "2002-SR-8.3.1.1.1-L3.6",
+   "2002-SR-8.3.1.1.1-p12",
+   "2002-SR-8.3.1.1.1-p13",
+   "2002-SR-8.3.1.1.1-p3",
+   "2002-SR-8.3.1.1.1-p5",
+   "2002-SR-8.3.1.1.1-p7",
+   "2002-GR-8.3.1.1.1.2-p1",
+   "2002-GR-8.3.1.1.1.3-p1",
+   "2002-GR-8.3.1.1.1.4-p1",
+   "2002-GR-8.3.1.1.1.5-p1",
+   "2002-GR-8.3.1.1.1.6-p1",
+   "2002-GR-8.3.1.1.1.7-p1",
+   "2002-GR-8.3.1.1.1.8-p1",
+   "2002-GR-8.3.1.1.1.9-p1",
+   "2002-GR-8.3.1.1.1.10-p1",
+   "2002-GR-8.3.1.1.1.11-p1",
+   "2002-GR-8.3.1.1.1.12-p1"
+  ]
+ },
+ "read": {
+  "slice": "x-08",
+  "seed": null,
+  "compiler": "pinned tree E:/COBOL-wt/coderead85-tree-d is absent (no cobol.exe there); probes ran E:/COBOL/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (main build, 2026-12-13 14:18) through scripts/orchestrator/run_probe.py --tree E:/COBOL",
+  "cases": [
+   {
+    "rule-id": "2002-GR-8.3.1.1.1-L5.1",
+    "to": [
+     "GR-8.3.2.2-L5.1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1",
+    "clause-2023": "8.3.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "CALL, CANCEL or program-address-identifier naming a program-prototype-name: the called program's entry convention decides the name's convention and mapping"
+    ],
+    "evidence-2002": {
+     "prototype call resolves through the entry convention": "covered: the 2023 row's pb237_program_prototype run at --std 2002 matches its .out (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_pb237_program_prototype-001)",
+     "CANCEL and program-address-identifier arms": "not shown separately"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_pb237_program_prototype-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1 GRL5.1",
+      "quote": "If the CALL statement, CANCEL statement, or program-address-identifier specifies a program-prototype-name, the naming convention and mapping used for the program-name is determined by the entry convention of the called program;",
+      "check": "OK"
+     }
+    ],
+    "reason": "Program prototypes and entry conventions are new in 2002 ('prototype' has 0 occurrences in 1985). Searched the 1985 text: 'externaliz' has 0 occurrences; 1985 has no AS phrase, no INVOKE statement, no prototypes, no REPOSITORY and no CALL-CONVENTION directive, so externalized names are new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_pb237_program_prototype-001",
+    "widening": null,
+    "needs": "a 2002 witness: pb237_program_prototype placed to run at --std 2002 (it passes there)"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.1.1-p1"
+    ],
+    "clause-2002": "8.3.1.1.1",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of user-defined word"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1 p1",
+      "quote": "A user-defined word is a COBOL word that is supplied by the user to satisfy the format of a clause or statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.1 p1",
+      "quote": "A user-defined word is a COBOL word that must be supplied by the user to satisfy the format of a clause or statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The definition is 1985's first sentence; the 1985 row also carries the character-set sentence, which 2002 replaces (8.3.1.1 p1: underscore, extended letters) and which is decided under 2002-SR-8.3.1.1-p1. The 2023 catalog has no rule for the definition, and the 1985 twin is CONFORMS (own witness), not KEPT, so there is no SAME route; as a definition the class is not-a-rule.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of user-defined word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1-p10",
+    "to": [
+     "GR-8.3.2.2-L2.2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.4-p2",
+     "1985-SR-X.1.3.8.1-p1"
+    ],
+    "clause-2002": "8.3.1.1.1",
+    "clause-2023": "8.3.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "within a run unit one externalized name identifies one kind of entity or item",
+     "except method-names and property-names, source elements naming the same externalized name refer to the same instance"
+    ],
+    "evidence-2002": {
+     "same name, same instance (programs)": "covered by the 2002 test g2002_entry_convention_default_names run here (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/tw_g2002_ecv-001: one instance, count 1 2 3 across case variants of the CALL literal)",
+     "same name, same instance (EXTERNAL data)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/ext_group-001 and the 2023 row's pb1404_external_same_kind_is_one_instance (accept [2002], output equals .out at 2002)",
+     "one kind per name": "covered by the 2023 row's negative twins run at --std 2002: pb1404-program-and-external-data-one-name and pb1404-external-file-and-external-data-one-name refused, COBOL2213 (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_pb1404-program-and-external-data-one-name-001, twf_pb1404-external-file-and-external-data-one-name-001)"
+    },
+    "compiler-at-2002": "correct (as shown by the runs named)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1 p10",
+      "quote": "Within a run unit, all instances of a given name that is externalized to the operating environment shall identify the same kind of entity or item.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.4 p2",
+      "quote": "References to an external object from different programs using separate descriptions of the object are always to the same object.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states the same-instance rule for external data and file connectors only (X.1.3.4 p2) and lets two programs of a run unit share a program-name under containment (X.1.3.8.1 p1). 2002 extends it to every externalized name and adds the one-kind rule (a program and an EXTERNAL data item may not share a name), which 1985 does not state. The 2002 scope is shown at --std 2002 by the runs named.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/tw_g2002_ecv-001",
+    "widening": null,
+    "needs": "its own verdict: g2002_entry_convention_default_names, pb1404_external_same_kind_is_one_instance and the two pb1404 negatives as the 2002 witnesses (all behave as expected at --std 2002)"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1-p15",
+    "to": [
+     "GR-8.3.2.2-L4.2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1",
+    "clause-2023": "8.3.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "INVOKE or inline invocation through a typed (not universal) object reference: the method-name's convention and mapping come from the entry convention of the class or interface",
+     "through a universal reference the class's ENTRY-CONVENTION is ignored (NOTE)"
+    ],
+    "evidence-2002": {
+     "typed reference uses the class's entry convention": "not shown at --std 2002: the 2023 row's witnesses l1c06_entry_convention_oo and w1095g_pb661_entry_convention_invoke_mapping are refused at 2002 because they write ENTRY-CONVENTION IS COBOL (COBOL0900 requires COBOL-2014; 2002's format has only entry-convention-name-1) (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_l1c06_entry_convention_oo-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_w1095g_pb661_entry_convention_invoke_mapping-001)"
+    },
+    "compiler-at-2002": "not probed: a 2002 form needs an implementor entry-convention-name in OPTIONS, and none of the existing witnesses runs at 2002",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1 p15",
+      "quote": "the naming convention and mapping to be used for the method-name is determined by the entry convention of the class or interface that contains the method",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:11.8.5.1",
+      "quote": "ENTRY-CONVENTION IS entry-convention-name-1",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation and entry conventions are new in 2002 (no INVOKE statement in 1985). The compiler's refusal of ENTRY-CONVENTION IS COBOL at 2002 agrees with 2002's format (11.8.5.1 has only entry-convention-name-1), so it is not a defect; it only means the 2023 witnesses cannot serve.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: a typed INVOKE of a method in a class with no ENTRY-CONVENTION (default mapping) or with an implementor entry-convention-name, at --std 2002"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.4.2.2.1.1-9",
+     "1985-GR-IV.4.2.2.1.1-15",
+     "1985-GR-IV.4.2.2.1.1-17",
+     "1985-GR-IV.4.2.2.1.1-19"
+    ],
+    "clause-2002": "8.3.1.1.1",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the 30 kinds of user-defined word in 2002 (alphabet-name ... user-function-name)",
+     "not user-defined words in 2002: library-name and text-name (system-names, 8.3.1.1.2), routine-name and segment-number (deleted)"
+    ],
+    "evidence-2002": {
+     "text-name not a user-defined word": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/textname_dataname-001 (COPY CPYA. with 01 CPYA accepted at --std 2002) against E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/textname_dataname-002 (refused at --std 85, COBOL2692 text-name and data-name)",
+     "segment-number gone": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/segnum-001 (MAIN-S SECTION 50. refused at --std 2002, COBOL0902 segment-number removed in COBOL-2002)",
+     "the new kinds": "each covered under its own clause; not shown here"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/textname_dataname-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/segnum-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1 p2",
+      "quote": "— record-name\\ — report-name\\ — screen-name\\ — section-name",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.1 SRL2.15",
+      "quote": "15. text-names",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1.2 p2",
+      "quote": "— feature-name\\ — library-name\\ — switch-name\\ — text-name",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 lists 19 kinds, including library-name, routine-name, segment-number and text-name; 2002 drops those four (library-name and text-name become system-names, segmentation and ENTER are deleted) and adds class-name for OO, compilation-variable-name, constant-name, function-prototype-name, interface-name, locale-name, method-name, ordering-name, parameter-name, program-prototype-name, property-name, record-key-name, screen-name, type-name and user-function-name. The text-name change is visible: 2002 accepts what 1985 refuses (probe pair). The 2023 list is not a catalogued rule, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/textname_dataname-001",
+    "widening": null,
+    "needs": "its own verdict: the probes textname_dataname-001 and segnum-001 as --std 2002 tests"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1-p8",
+    "to": [
+     "GR-8.3.2.2-L2.2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1",
+    "clause-2023": "8.3.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "for an externalized word with an AS phrase, the AS literal's content is the externalized name; the implementor defines formation and mapping"
+    ],
+    "evidence-2002": {
+     "EXTERNAL AS": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/ext_group-001 (two different data-names joined by EXTERNAL AS \"XSHARE2\": WORLD) and the 2023 row's pb511_external_as_name at --std 2002 (matches .out, E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_pb511_external_as_name-001)",
+     "PROGRAM-ID AS / REPOSITORY AS": "covered by the 2023 row's pb303_as_externalized_name and pb974_repository_as_phrase at --std 2002 (both match .out: E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_pb303_as_externalized_name-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_pb974_repository_as_phrase-001)"
+    },
+    "compiler-at-2002": "correct (as shown by the runs named)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1 p8",
+      "quote": "the content of the literal specified in that AS phrase is a name that is externalized to the operating environment",
+      "check": "OK"
+     }
+    ],
+    "reason": "The AS phrase is new in 2002. Searched the 1985 text: 'externaliz' has 0 occurrences; 1985 has no AS phrase, no INVOKE statement, no prototypes, no REPOSITORY and no CALL-CONVENTION directive, so externalized names are new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/ext_group-001",
+    "widening": null,
+    "needs": "a 2002 witness: pb511_external_as_name, pb303_as_externalized_name, pb974_repository_as_phrase placed to run at --std 2002 (they pass there)"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1-p9",
+    "to": [
+     "GR-8.3.2.2-L2.2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1",
+    "clause-2023": "8.3.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "for an externalized word without an AS phrase, the implementor defines the mapping from the word to the externalized name"
+    ],
+    "evidence-2002": {
+     "default mapping (program-names)": "covered by the 2002 test g2002_entry_convention_default_names (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/tw_g2002_ecv-001: g2ecvsub, G2EcvSub and G2ECVSUB reach one program)",
+     "default mapping (EXTERNAL data)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/ext_group-001 (SHARED-REC)"
+    },
+    "compiler-at-2002": "correct (as shown)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1 p9",
+      "quote": "the implementor defines the mapping between the user-defined word and the corresponding name that is externalized to the operating environment",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.2.4 GR1",
+      "quote": "If the program being called is not a COBOL program, the rules for formation of the program-name are defined by the implementor.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's nearest text leaves only a non-COBOL program's name to the implementor; it does not state a mapping of user-defined words to externalized names. Searched the 1985 text: 'externaliz' has 0 occurrences; 1985 has no AS phrase, no INVOKE statement, no prototypes, no REPOSITORY and no CALL-CONVENTION directive, so externalized names are new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/tw_g2002_ecv-001",
+    "widening": null,
+    "needs": "a 2002 witness: g2002_entry_convention_default_names already runs at 2002; the row needs it credited, plus the documentation of the mapping"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.1-3",
+    "to": [
+     "SR-8.3.2.2-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.1.1-L2.4"
+    ],
+    "clause-2002": "8.3.1.1.1",
+    "clause-2023": "8.3.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "one word may be a constant-name, data-name, property-name, record-key-name and record-name together",
+     "a condition-name is not in this group: it may not be the same word as a data-name"
+    ],
+    "evidence-2002": {
+     "condition-name equal to a data-name refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/cond_eq_data-001 (88 FLAG under X and 05 FLAG under G2: refused at --std 2002, COBOL2692) and the 2002 negative test pb5978-two-types-cites-2002 (refused at 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_pb5978-two-types-cites-2002-001)",
+     "the same at 85 is legal": "control E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/cond_eq_data_85-001 (runs at --std 85: COND TRUE, 7)",
+     "the group shares": "covered by the 2023 row's pb990_user_word_types_one_per_word at --std 2002 (matches .out, E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/tw_pb990_user_word_types_one_per_word-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/cond_eq_data-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1 SR3",
+      "quote": "the same name may be used as any of the following types of user-defined words:",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.1 SRL2.4",
+      "quote": "4. condition-names, data-names, and record-names",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 puts condition-names in one disjoint set with data-names and record-names, so a condition-name may repeat a data-name when qualification makes each reference unique; 2002's group is constant-name, data-name, property-name, record-key-name and record-name, without condition-name, so the same program is not 2002 COBOL. The probe pair shows the compiler follows each edition.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/cond_eq_data-001",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 a condition-name may not repeat a data-name (probe cond_eq_data-001, pb5978-two-types-cites-2002), and at 85 it may"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.1-L3.6",
+    "to": [
+     "SR-8.3.2.2-L3.6"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1",
+    "clause-2023": "8.3.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "an externalized name may be referenced as the method-name of an INVOKE statement or inline method invocation"
+    ],
+    "evidence-2002": {
+     "INVOKE by externalized method name": "covered by the 2023 row's w67q_pb1405_universal_externalized_name at --std 2002 (accept [2002]; matches .out, E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_w67q_pb1405_universal_externalized_name-001: METHOD-ID M2 AS \"MixedExt\" found as \"MixedExt\")",
+     "inline method invocation": "not shown at 2002 (pb303_as_module_name_and_invoke refused at 2002 for FUNCTION MODULE-NAME)"
+    },
+    "compiler-at-2002": "correct (partly shown: E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_w67q_pb1405_universal_externalized_name-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1 SRL3.6",
+      "quote": "as method-name in an INVOKE statement or inline method invocation.",
+      "check": "OK"
+     }
+    ],
+    "reason": "INVOKE and inline method invocation are new in 2002. Searched the 1985 text: 'externaliz' has 0 occurrences; 1985 has no AS phrase, no INVOKE statement, no prototypes, no REPOSITORY and no CALL-CONVENTION directive, so externalized names are new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_w67q_pb1405_universal_externalized_name-001",
+    "widening": null,
+    "needs": "a 2002 witness for the inline method invocation arm"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.1-p12",
+    "to": [
+     "SR-8.3.2.2-L3.6"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1",
+    "clause-2023": "8.3.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "outside the six listed places, a name that may be externalized is referenced by its user-defined word, not its externalized name"
+    ],
+    "evidence-2002": {
+     "externalized name not a data reference": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/as_name_ref-001 (01 LOCAL-NAME EXTERNAL AS \"XSHARE3\"; MOVE ... TO XSHARE3 refused at --std 2002, COBOL1639 'XSHARE3' is not defined)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/as_name_ref-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1 p12",
+      "quote": "All other references to names for which externalization is permitted shall be specified using the user-defined words, as opposed to the externalized names.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text: 'externaliz' has 0 occurrences; 1985 has no AS phrase, no INVOKE statement, no prototypes, no REPOSITORY and no CALL-CONVENTION directive, so externalized names are new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/as_name_ref-001",
+    "widening": null,
+    "needs": "a 2002 witness: probe as_name_ref as a --std 2002 negative test"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.1-p13",
+    "to": [
+     "SR-8.3.2.2-L3.6"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1",
+    "clause-2023": "8.3.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "in AS phrases only externalized names are referenced",
+     "CALL, CANCEL, INVOKE, inline invocation and program-address-identifier may use either form, per the following rules"
+    ],
+    "evidence-2002": {
+     "AS phrases": "covered by the 2023 row's pb303_as_externalized_name, pb511_external_as_name and pb974_repository_as_phrase at --std 2002 (all match .out)",
+     "CALL by word or by name": "covered by g2002_entry_convention_default_names at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/tw_g2002_ecv-001) and pb303_as_externalized_name at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_pb303_as_externalized_name-001)",
+     "INVOKE by either form": "covered by w67q_pb1405_universal_externalized_name at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_w67q_pb1405_universal_externalized_name-001)"
+    },
+    "compiler-at-2002": "correct (as shown)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1 p13",
+      "quote": "In the AS phrases, only the externalized names shall be referenced.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text: 'externaliz' has 0 occurrences; 1985 has no AS phrase, no INVOKE statement, no prototypes, no REPOSITORY and no CALL-CONVENTION directive, so externalized names are new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_pb303_as_externalized_name-001",
+    "widening": null,
+    "needs": "a 2002 witness: the named 2023-row tests placed to run at --std 2002 (they pass there)"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.1-p3",
+    "to": [
+     "SR-8.3.2.2-1",
+     "SR-8.3.2.2-2",
+     "SR-8.3.2.2-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.1.1-p3",
+     "1985-SR-IV.4.2.2.1.1-p4"
+    ],
+    "clause-2002": "8.3.1.1.1",
+    "clause-2023": "8.3.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "within a source element a user-defined word is of one type only, except: compilation-variable-names; level-number with paragraph- or section-name; the constant/data/property/record-key/record group"
+    ],
+    "evidence-2002": {
+     "two types refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/cond_eq_data-001 and the 2002 test pb5978-two-types-cites-2002 (refused at 2002, COBOL2692)",
+     "exceptions": "compilation variable: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/compvar_dataname-001; group: pb990_user_word_types_one_per_word at 2002 (matches .out); level-number as paragraph-name: the 2023 row SR-8.3.2.2-2's l1c03_level_number_as_procedure_name, not run here",
+     "text-name is not a user word": "probe pair textname_dataname-001 (2002 accepts) / -002 (85 refuses)"
+    },
+    "compiler-at-2002": "correct (as shown)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1 p3",
+      "quote": "Within a source element, a given user-defined word may be used as only one type of user-defined word with the following exceptions:",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.1 p3",
+      "quote": "Within a given source program, but excluding any contained program, the user-defined words are grouped into the following disjoint sets:",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 groups user-defined words into 15 disjoint sets (condition-names with data-names and record-names; text-names and library-names as sets of their own); 2002 says one type per word with three exceptions. The two partitions differ: a condition-name may repeat a data-name in 1985 and not in 2002; a text-name may repeat a data-name in 2002 and not in 1985. Both are shown by probe pairs.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/cond_eq_data-001",
+    "widening": null,
+    "needs": "its own verdict: the probe pairs cond_eq_data and textname_dataname, with pb5978-two-types-cites-2002, as the 2002 witnesses"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.1-p5",
+    "to": [
+     "SR-8.3.2.2-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.1.1-p5"
+    ],
+    "clause-2002": "8.3.1.1.1",
+    "clause-2023": "8.3.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "every user-defined word but section-names, paragraph-names and level-numbers has a basic or extended letter",
+     "level-numbers need not be unique"
+    ],
+    "evidence-2002": {
+     "no letter refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/noletter-001 (05 12-34 refused at --std 2002, COBOL2693)",
+     "extended letter counts": "not shown at --std 2002",
+     "segment-numbers": "not in 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/segnum-001 refuses a segment-number at 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/noletter-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1 p5",
+      "quote": "each user-defined word shall contain at least one basic letter or extended letter",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.1 p5",
+      "quote": "With the exception of section-names, paragraph-names, segment-numbers, and level-numbers, all user-defined words must contain at least one alphabetic character.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Two changes: 2002 accepts an extended letter as the required letter (extended letters do not exist in 1985), and segment-numbers are gone from the exceptions because segmentation is deleted. The letter requirement itself is the same and the probe shows it at 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/noletter-001",
+    "widening": null,
+    "needs": "its own verdict: probe noletter-001 at --std 2002, plus an extended-letter-only data-name case"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.1-p7",
+    "to": [
+     "DOC-A.1-219"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1",
+    "clause-2023": "8.3.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "documentation item: whether extended letters may be used in externalized user-defined words"
+    ],
+    "evidence-2002": {
+     "documented": "covered by the 2023 pointer DOC-A.1-219 (documentation; its test pb1402_extended_letters not run at 2002 here)"
+    },
+    "compiler-at-2002": "not probed: a documentation requirement",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1 p7",
+      "quote": "The implementor shall specify whether extended letters may be specified in user-defined words externalized to the operating environment.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Extended letters and externalization are new in 2002: 'extended letter' and 'externaliz' have 0 occurrences in 1985.",
+    "probe": null,
+    "widening": null,
+    "needs": "KEPT to DOC-A.1-219 once the documentation is confirmed to state the 2002 answer (the same documentation item)"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-III.2-p22"
+    ],
+    "clause-2002": "8.3.1.1.1.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of a kind of user-defined word; the rules that use it are elsewhere"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.2 p1",
+      "quote": "A cd-name identifies an MCS interface area described in a communication description entry",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 glossary entry III.2 p22 says the same thing. The definition imposes nothing by itself; cd-name rules are in the communication clauses (Annex A in 2002). No 2023 rule is catalogued for the definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of user-defined word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of a kind of user-defined word; the rules that use it are elsewhere"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.3 p1",
+      "quote": "A class-name identifies a class, the entity that defines common behavior",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002 (1985's class-name is only the truth-value kind). 2023 renames this kind object-class-name (8.3.2.2.17). No 2023 rule is catalogued for the definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of user-defined word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.4",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of a kind of user-defined word; the rules that use it are elsewhere"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.4 p1",
+      "quote": "A class-name identifies a proposition, for which a truth value can be determined",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has the CLASS clause class-name (listed as a user-defined word, IV.4.2.2.1.1 item 3); this is a description of what it names, with the behaviour in the CLASS clause and class condition rules. No 2023 rule is catalogued for the definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of user-defined word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.5-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.5",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of a kind of user-defined word; the rules that use it are elsewhere"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.5 p1",
+      "quote": "A compilation-variable-name identifies a compilation variable defined in a DEFINE compiler directive.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The DEFINE directive is new in 2002. No 2023 rule is catalogued for the definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of user-defined word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.6-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.4.2.2.1.1.1-p1",
+     "1985-SR-IV.4.2.2.1.1.1-p2"
+    ],
+    "clause-2002": "8.3.1.1.1.6",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of a kind of user-defined word; the rules that use it are elsewhere"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.6 p1",
+      "quote": "A condition-name identifies a value, set of values, or range of values defined in the data division",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 IV.4.2.2.1.1.1 defines condition-names in the same terms (values of a conditional variable, or switch status in SPECIAL-NAMES). No 2023 rule is catalogued for the definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of user-defined word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.7-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.7",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of a kind of user-defined word; the rules that use it are elsewhere"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.7 p1",
+      "quote": "A constant-name identifies a constant, which is defined by a constant entry in the data division.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Constant entries are new in 2002: 'constant entry' and 'constant-name' have 0 occurrences in 1985. No 2023 rule is catalogued for the definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of user-defined word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.8-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.8",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of a kind of user-defined word; the rules that use it are elsewhere"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.8 p1",
+      "quote": "A data-name identifies a data item described in a data description entry",
+      "check": "OK"
+     }
+    ],
+    "reason": "A description of the data-name kind; 1985 lists data-name as a user-defined word (IV.4.2.2.1.1 item 5) without a rule of this wording. No 2023 rule is catalogued for the definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of user-defined word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.9-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.9",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of a kind of user-defined word; the rules that use it are elsewhere"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.9 p1",
+      "quote": "A file-name identifies a file connector described in a file description entry",
+      "check": "OK"
+     }
+    ],
+    "reason": "A description of the file-name kind; 1985 lists file-name (IV.4.2.2.1.1 item 6). No 2023 rule is catalogued for the definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of user-defined word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.10-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.10",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of a kind of user-defined word; the rules that use it are elsewhere"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.10 p1",
+      "quote": "A function-prototype-name identifies a function prototype.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Function prototypes are new in 2002. No 2023 rule is catalogued for the definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of user-defined word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.11-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.11",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of a kind of user-defined word; the rules that use it are elsewhere"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.11 p1",
+      "quote": "An index-name identifies an index associated with a specific table.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A description of the index-name kind; 1985 lists index-name (IV.4.2.2.1.1 item 7). No 2023 rule is catalogued for the definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of user-defined word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.12-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.12",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of a kind of user-defined word; the rules that use it are elsewhere"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.12 p1",
+      "quote": "An interface-name identifies an interface, a grouping of method prototypes.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Interfaces are new in 2002. No 2023 rule is catalogued for the definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of user-defined word"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-08",
+  "note": "Refuter probes ran with E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (--std 2002 and --std 85) because the brief's pinned compiler is gone. new-in-2002 DIFFERENT rows checked against the 1985 text by subject; none disputed.",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "c782fc48cfea67fccee3c7571f7d352986faaca4316a748a02dc181acd82a2ca",
+  "read": "9574973aa6847aa8e71bb5a245c895b537156b4f958b530480d3c3c85a5ab41d",
+  "refute": "68762da9c1558b3ae89024c426e90e65403300fe59851df89df4ff0fbfbd64e0"
+ }
+}

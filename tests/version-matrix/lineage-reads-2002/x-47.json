@@ -1,0 +1,1002 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-47 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-47",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-15.5-p1",
+   "2002-GR-15.5-p2",
+   "2002-GR-15.5-p3",
+   "2002-GR-15.5-p4",
+   "2002-GR-15.5-p6",
+   "2002-RV-15.5-T22.1",
+   "2002-RV-15.5-T22.10",
+   "2002-RV-15.5-T22.11",
+   "2002-RV-15.5-T22.12",
+   "2002-RV-15.5-T22.13",
+   "2002-RV-15.5-T22.14",
+   "2002-RV-15.5-T22.15",
+   "2002-RV-15.5-T22.16",
+   "2002-RV-15.5-T22.17",
+   "2002-RV-15.5-T22.18",
+   "2002-RV-15.5-T22.19",
+   "2002-RV-15.5-T22.2",
+   "2002-RV-15.5-T22.20",
+   "2002-RV-15.5-T22.21",
+   "2002-RV-15.5-T22.22",
+   "2002-RV-15.5-T22.23",
+   "2002-RV-15.5-T22.24",
+   "2002-RV-15.5-T22.25",
+   "2002-RV-15.5-T22.26",
+   "2002-RV-15.5-T22.27"
+  ]
+ },
+ "read": {
+  "slice": "x-47",
+  "seed": null,
+  "probe-compiler": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the worktree build named by the brief's COMPILER section; read only)",
+  "cases": [
+   {
+    "rule-id": "2002-GR-15.5-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1989-GR-A.2.4-p1"
+    ],
+    "clause-2002": "15.5 p1",
+    "clause-2023": "15.6",
+    "scope-2002": [
+     "the set of intrinsic functions available is the set Table 22 lists (77 functions; 1989 Table 1 lists 42)"
+    ],
+    "evidence-2002": {
+     "the 1989 functions": "covered by the 1989 rows' own tests and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001 (ACOS, COS, CURRENT-DATE, DATE-OF-INTEGER, DAY-OF-INTEGER, FACTORIAL at --std 2002)",
+     "functions 2002 adds (sample)": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001 (ABS, DATE-TO-YYYYMMDD, DAY-TO-YYYYDDD, DISPLAY-OF, E, EXP, EXP10, FRACTION-PART at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001 (EXCEPTION-FILE(-N), EXCEPTION-LOCATION(-N), EXCEPTION-STATEMENT, EXCEPTION-STATUS); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/ftypes-001 (BOOLEAN-OF-INTEGER, NATIONAL-OF, BYTE-LENGTH)",
+     "the remaining functions 2002 adds": "not shown here (each has its own clause)"
+    },
+    "compiler-at-2002": "correct for the functions probed (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 p1",
+      "quote": "Table 22, Table of functions, summarizes the functions that are available.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 p1",
+      "quote": "Table 1 on pages A-30 through A-32 summarizes the functions that are available.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The sentence is 1989's, but the table it names, and so the set of functions 'available', grew from 42 functions (1989 Table 1) to 77 (Table 22): ABS, BOOLEAN-OF-INTEGER, BYTE-LENGTH, the EXCEPTION-* functions, the locale and national functions and others are 2002's. No 2023 row for the sentence.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001",
+    "widening": null,
+    "needs": "its own verdict: probes fnsum-001, fnexc-001 and ftypes-001 for the sample, each added function's own clause for the rest",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-15.5-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1989-GR-A.2.4-p2"
+    ],
+    "clause-2002": "15.5 p2",
+    "clause-2023": "15.6",
+    "scope-2002": [
+     "explains Table 22's 'arguments' and 'type' columns"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: notation of the table"
+    },
+    "compiler-at-2002": "not probed: notation of the table",
+    "citations": [
+     {
+      "cite": "§2002:15.5 p2",
+      "quote": "The 'arguments' column defines argument type and the 'type' column defines the type of the function, as follows:",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 p2",
+      "quote": "The Arguments column defines the type and number of arguments as follows:",
+      "check": "OK"
+     }
+    ],
+    "reason": "A lead-in explaining the table's notation (1989 A.2.4 p2 and the Type-column lead-in, restated); each function's own clause states its argument rules and its type.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it explains the notation of the standard's Table 22",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-15.5-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1989-GR-A.2.4-p3",
+     "1989-GR-A.2.4-p5"
+    ],
+    "clause-2002": "15.5 p3",
+    "clause-2023": "15.6",
+    "scope-2002": [
+     "the abbreviations of Table 22: Alph, Anum, Bool, Ind, Int, Key, Loc, Nat, Num, Obj, Ord, Ptr, Type"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: notation of the table"
+    },
+    "compiler-at-2002": "not probed: notation of the table",
+    "citations": [
+     {
+      "cite": "§2002:15.5 p3",
+      "quote": "Alph means alphabetic Anum means alphanumeric Bool means boolean",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 p3",
+      "quote": "A means alphabetic I means integer N means numeric X means alphanumeric",
+      "check": "OK"
+     }
+    ],
+    "reason": "The table's abbreviations. 1989 has four (A, I, N, X); 2002 renames them and adds nine for its new argument and function types (those types are decided under 15.2 and 15.1). Notation, not a requirement.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it explains the notation of the standard's Table 22",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-15.5-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 p4",
+    "clause-2023": "15.6",
+    "scope-2002": [
+     "Num in the arguments column includes Int; Int and Num are both listed where the argument's type decides the function's type"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: notation of the table"
+    },
+    "compiler-at-2002": "not probed: notation of the table",
+    "citations": [
+     {
+      "cite": "§2002:15.5 p4",
+      "quote": "Num in the arguments column includes Int. Both Int and Num are listed in the arguments column when the type of the argument determines the type of the function.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Explains the table's notation. 1989 says no such sentence (its rows simply list 'I1 or N1'); that an integer argument is a numeric argument follows from 15.2's argument types, and each function's type rule (for example ABS 15.6) decides the type.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it explains the notation of the standard's Table 22",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-15.5-p6",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 p6",
+    "clause-2023": "15.6",
+    "scope-2002": [
+     "the 'Value returned' column is a synopsis; the function definition gives the details"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: notation of the table"
+    },
+    "compiler-at-2002": "not probed: notation of the table",
+    "citations": [
+     {
+      "cite": "§2002:15.5 p6",
+      "quote": "The 'Value returned' column gives a synopsis of the value returned; additional details are specified in the definition of the function.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Says the column is a synopsis and defers to the function definitions; no requirement of its own. 1989 has no such sentence (its 'VALUE RETURNED' column is unexplained).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it explains the notation of the standard's Table 22",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (ABS)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "ABS takes an integer or numeric argument; integer for an integer argument, numeric otherwise; returns the absolute value"
+    ],
+    "evidence-2002": {
+     "ABS": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001 (ABS(-5)=+00000005, ABS(-2.5)=+002.500000 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 1",
+      "quote": "ABS | Int1 or<br>Num1 | Depends<br>upon<br>argument | The absolute value of argument",
+      "check": "OK"
+     }
+    ],
+    "reason": "The function is new in 2002: its name occurs 0 times in specs/ANSI_COBOL_1985.md (1989 Table 1, A.2.4, lists ACOS through WHEN-COMPILED without it). Neither the 2023 catalog nor the 1985 catalog has rows for the function tables, so there is no pointer. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001",
+    "widening": null,
+    "needs": "its own verdict: the probe named in evidence-2002 as the 2002 witness of the function's existence, argument and type",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.10",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (COS)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "COS takes one numeric argument and is numeric: the cosine"
+    ],
+    "evidence-2002": {
+     "COS": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001 (COS(0)=+001.000000 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 10",
+      "quote": "COS | Num1 | Num | Cosine of Num1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 Table 1 row 6",
+      "quote": "COS | N1 | N | Cosine of N1",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1989 Table 1 row restated (Table 1 rows are not 1985 catalog rows, and the 2023 catalog has no rows for its function table), so by the brief it is not SAME. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001",
+    "widening": null,
+    "needs": "settled by crediting probe fnsum-001 as the row's 2002 witness (or by a decision that function-table summary rows are carried by the function's own clause)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.11",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (CURRENT-DATE)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "CURRENT-DATE takes no argument and is alphanumeric: the current date, time and local time differential"
+    ],
+    "evidence-2002": {
+     "CURRENT-DATE": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001 (LENGTH 21; positions 1-8 numeric at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 11",
+      "quote": "CURRENT-DATE | | Anum | Current date and time and local time differential",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 Table 1 row 7",
+      "quote": "CURRENT-DATE | None | X | Current date and time and difference from Greenwich Mean Time",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1989 Table 1 row restated (Table 1 rows are not 1985 catalog rows, and the 2023 catalog has no rows for its function table), so by the brief it is not SAME. The synopsis changes 'difference from Greenwich Mean Time' to 'local time differential'; the 2002 changes of substance (Coordinated Universal Time, the LEAP-SECOND directive in positions 13-14) are rules of 15.16, decided there.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001",
+    "widening": null,
+    "needs": "settled by crediting probe fnsum-001 as the row's 2002 witness (or by a decision that function-table summary rows are carried by the function's own clause)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.12",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (DATE-OF-INTEGER)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "DATE-OF-INTEGER takes one integer argument and is integer: the standard date of an integer date"
+    ],
+    "evidence-2002": {
+     "DATE-OF-INTEGER": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001 (DATE-OF-INTEGER(1)=+16010101 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 12",
+      "quote": "DATE-OF-INTEGER | Int1 | Int | Standard date equivalent (YYYYMMDD) of integer date",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 Table 1 row 8",
+      "quote": "DATE-OF-INTEGER | I1 | I | Standard date equivalent (YYYYMMDD) of integer date",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1989 Table 1 row restated (Table 1 rows are not 1985 catalog rows, and the 2023 catalog has no rows for its function table), so by the brief it is not SAME. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001",
+    "widening": null,
+    "needs": "settled by crediting probe fnsum-001 as the row's 2002 witness (or by a decision that function-table summary rows are carried by the function's own clause)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.13",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (DATE-TO-YYYYMMDD)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "DATE-TO-YYYYMMDD takes three integer arguments and is integer: YYMMDD widened by a sliding window"
+    ],
+    "evidence-2002": {
+     "DATE-TO-YYYYMMDD": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001 ((991231 50 2002)=19991231 and (101231 50 2002)=20101231 at --std 2002, as 15.18 with YEAR-TO-YYYY gives (maximum year 2052))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 13",
+      "quote": "DATE-TO-YYYYMMDD | Int1, Int2, Int3 | Int | Argument-1 converted from YYMMDD to YYYYMMDD based on the values of argument-2 and argument-3",
+      "check": "OK"
+     }
+    ],
+    "reason": "The function is new in 2002: its name occurs 0 times in specs/ANSI_COBOL_1985.md (1989 Table 1, A.2.4, lists ACOS through WHEN-COMPILED without it). Neither the 2023 catalog nor the 1985 catalog has rows for the function tables, so there is no pointer. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001",
+    "widening": null,
+    "needs": "its own verdict: the probe named in evidence-2002 as the 2002 witness of the function's existence, argument and type",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.14",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (DAY-OF-INTEGER)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "DAY-OF-INTEGER takes one integer argument and is integer: the Julian date of an integer date"
+    ],
+    "evidence-2002": {
+     "DAY-OF-INTEGER": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001 (DAY-OF-INTEGER(366)=+01602001 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 14",
+      "quote": "DAY-OF-INTEGER | Int1 | Int | Julian date equivalent (YYYYDDD) of integer date",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 Table 1 row 9",
+      "quote": "DAY-OF-INTEGER | I1 | I | Julian date equivalent (YYYYDDD) of integer date",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1989 Table 1 row restated (Table 1 rows are not 1985 catalog rows, and the 2023 catalog has no rows for its function table), so by the brief it is not SAME. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001",
+    "widening": null,
+    "needs": "settled by crediting probe fnsum-001 as the row's 2002 witness (or by a decision that function-table summary rows are carried by the function's own clause)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.15",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (DAY-TO-YYYYDDD)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "DAY-TO-YYYYDDD takes three integer arguments and is integer: YYDDD widened by a sliding window"
+    ],
+    "evidence-2002": {
+     "DAY-TO-YYYYDDD": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001 ((99365 50 2002)=1999365 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 15",
+      "quote": "DAY-TO-YYYYDDD | Int1, Int2, Int3 | Int | Argument-1 converted from YYDDD to YYYYDDD based on the values of argument-2 and argument-3",
+      "check": "OK"
+     }
+    ],
+    "reason": "The function is new in 2002: its name occurs 0 times in specs/ANSI_COBOL_1985.md (1989 Table 1, A.2.4, lists ACOS through WHEN-COMPILED without it). Neither the 2023 catalog nor the 1985 catalog has rows for the function tables, so there is no pointer. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001",
+    "widening": null,
+    "needs": "its own verdict: the probe named in evidence-2002 as the 2002 witness of the function's existence, argument and type",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.16",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (DISPLAY-OF)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "DISPLAY-OF takes a national argument (and an optional alphanumeric one) and is alphanumeric"
+    ],
+    "evidence-2002": {
+     "DISPLAY-OF": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001 (DISPLAY-OF(N'AB') moved to PIC X(2) gives AB at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 16",
+      "quote": "DISPLAY-OF | Nat1, Anum2 | Anum | Usage display representation of argument Nat1",
+      "check": "OK"
+     }
+    ],
+    "reason": "The function is new in 2002: its name occurs 0 times in specs/ANSI_COBOL_1985.md (1989 Table 1, A.2.4, lists ACOS through WHEN-COMPILED without it). Neither the 2023 catalog nor the 1985 catalog has rows for the function tables, so there is no pointer. National data is 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001",
+    "widening": null,
+    "needs": "its own verdict: the probe named in evidence-2002 as the 2002 witness of the function's existence, argument and type",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.17",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (E)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "E takes no argument and is numeric: the value of e"
+    ],
+    "evidence-2002": {
+     "E": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001 (E=+002.718281 into PIC S9(3)V9(6) at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 17",
+      "quote": "E | | Num | The value of e, the natural base",
+      "check": "OK"
+     }
+    ],
+    "reason": "The function is new in 2002: its name occurs 0 times in specs/ANSI_COBOL_1985.md (1989 Table 1, A.2.4, lists ACOS through WHEN-COMPILED without it). Neither the 2023 catalog nor the 1985 catalog has rows for the function tables, so there is no pointer. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001",
+    "widening": null,
+    "needs": "its own verdict: the probe named in evidence-2002 as the 2002 witness of the function's existence, argument and type",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.18",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (EXCEPTION-FILE)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "EXCEPTION-FILE takes no argument and is alphanumeric: I-O status and file-name of the last file exception"
+    ],
+    "evidence-2002": {
+     "EXCEPTION-FILE": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001 (after an OPEN of a missing file: IO FILE=[35FX]; after a non-I-O exception: FILE=[00] at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 18",
+      "quote": "EXCEPTION-FILE | | Anum | Information about the file exception that raised an exception",
+      "check": "OK"
+     }
+    ],
+    "reason": "The function is new in 2002: its name occurs 0 times in specs/ANSI_COBOL_1985.md (1989 Table 1, A.2.4, lists ACOS through WHEN-COMPILED without it). Neither the 2023 catalog nor the 1985 catalog has rows for the function tables, so there is no pointer. Exception conditions and their functions are 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001",
+    "widening": null,
+    "needs": "its own verdict: the probe named in evidence-2002 as the 2002 witness of the function's existence, argument and type",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.19",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (EXCEPTION-FILE-N)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "EXCEPTION-FILE-N takes no argument and is national: the same information"
+    ],
+    "evidence-2002": {
+     "EXCEPTION-FILE-N": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001 (IO FILE-N=[35FX]; after a non-I-O exception its LENGTH is 2 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 19",
+      "quote": "EXCEPTION-FILE-N | | Nat | Information about the file exception that raised an exception",
+      "check": "OK"
+     }
+    ],
+    "reason": "The function is new in 2002: its name occurs 0 times in specs/ANSI_COBOL_1985.md (1989 Table 1, A.2.4, lists ACOS through WHEN-COMPILED without it). Neither the 2023 catalog nor the 1985 catalog has rows for the function tables, so there is no pointer. Exception conditions and national data are 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001",
+    "widening": null,
+    "needs": "its own verdict: the probe named in evidence-2002 as the 2002 witness of the function's existence, argument and type",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (ACOS)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "ACOS takes one numeric argument and is numeric: the arccosine"
+    ],
+    "evidence-2002": {
+     "ACOS": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001 (ACOS(1)=+000.000000 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 2",
+      "quote": "ACOS | Num1 | Num | Arccosine of Num1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 Table 1 row 1",
+      "quote": "ACOS | N1 | N | Arccosine of N1",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1989 Table 1 row restated (Table 1 rows are not 1985 catalog rows, and the 2023 catalog has no rows for its function table), so by the brief it is not SAME. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001",
+    "widening": null,
+    "needs": "settled by crediting probe fnsum-001 as the row's 2002 witness (or by a decision that function-table summary rows are carried by the function's own clause)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.20",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (EXCEPTION-LOCATION)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "EXCEPTION-LOCATION takes no argument and is alphanumeric: the location of the statement of the last exception"
+    ],
+    "evidence-2002": {
+     "EXCEPTION-LOCATION": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001 (LOCATION=[FNEXC; MAIN-P OF MAIN; 43] with TURN ... WITH LOCATION at --std 2002, the form 15.25 rule 2 b) gives)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 20",
+      "quote": "EXCEPTION-LOCATION | | Anum | Implementor-defined location of statement causing an exception",
+      "check": "OK"
+     }
+    ],
+    "reason": "The function is new in 2002: its name occurs 0 times in specs/ANSI_COBOL_1985.md (1989 Table 1, A.2.4, lists ACOS through WHEN-COMPILED without it). Neither the 2023 catalog nor the 1985 catalog has rows for the function tables, so there is no pointer. Exception conditions are 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001",
+    "widening": null,
+    "needs": "its own verdict: the probe named in evidence-2002 as the 2002 witness of the function's existence, argument and type",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.21",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (EXCEPTION-LOCATION-N)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "EXCEPTION-LOCATION-N takes no argument and is national: the same location"
+    ],
+    "evidence-2002": {
+     "EXCEPTION-LOCATION-N": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001 (LOCATION-N LENGTH=025, the length of the alphanumeric form, at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 21",
+      "quote": "EXCEPTION-LOCATION-N | | Nat | Implementor-defined location of statement causing an exception",
+      "check": "OK"
+     }
+    ],
+    "reason": "The function is new in 2002: its name occurs 0 times in specs/ANSI_COBOL_1985.md (1989 Table 1, A.2.4, lists ACOS through WHEN-COMPILED without it). Neither the 2023 catalog nor the 1985 catalog has rows for the function tables, so there is no pointer. Exception conditions and national data are 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001",
+    "widening": null,
+    "needs": "its own verdict: the probe named in evidence-2002 as the 2002 witness of the function's existence, argument and type",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.22",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (EXCEPTION-STATEMENT)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "EXCEPTION-STATEMENT takes no argument and is alphanumeric: the statement name of the last exception"
+    ],
+    "evidence-2002": {
+     "EXCEPTION-STATEMENT": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001 (STATEMENT=[COMPUTE ...] and IO STATEMENT=[OPEN ...], 31 characters, at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 22",
+      "quote": "EXCEPTION-STATEMENT | | Anum | Name of statement causing an exception",
+      "check": "OK"
+     }
+    ],
+    "reason": "The function is new in 2002: its name occurs 0 times in specs/ANSI_COBOL_1985.md (1989 Table 1, A.2.4, lists ACOS through WHEN-COMPILED without it). Neither the 2023 catalog nor the 1985 catalog has rows for the function tables, so there is no pointer. Exception conditions are 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001",
+    "widening": null,
+    "needs": "its own verdict: the probe named in evidence-2002 as the 2002 witness of the function's existence, argument and type",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.23",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (EXCEPTION-STATUS)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "EXCEPTION-STATUS takes no argument and is alphanumeric: the exception-name of the last exception"
+    ],
+    "evidence-2002": {
+     "EXCEPTION-STATUS": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001 (BEFORE=[31 spaces], STATUS=[EC-ARGUMENT-FUNCTION], IO STATUS=[EC-I-O-PERMANENT-ERROR] at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 23",
+      "quote": "EXCEPTION-STATUS | | Anum | Exception-name identifying last exception",
+      "check": "OK"
+     }
+    ],
+    "reason": "The function is new in 2002: its name occurs 0 times in specs/ANSI_COBOL_1985.md (1989 Table 1, A.2.4, lists ACOS through WHEN-COMPILED without it). Neither the 2023 catalog nor the 1985 catalog has rows for the function tables, so there is no pointer. Exception conditions are 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnexc-001",
+    "widening": null,
+    "needs": "its own verdict: the probe named in evidence-2002 as the 2002 witness of the function's existence, argument and type",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.24",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (EXP)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "EXP takes one numeric argument and is numeric: e to that power"
+    ],
+    "evidence-2002": {
+     "EXP": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001 (EXP(1)=+002.718281 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 24",
+      "quote": "EXP | Num1 | Num | e raised to the power Num1",
+      "check": "OK"
+     }
+    ],
+    "reason": "The function is new in 2002: its name occurs 0 times in specs/ANSI_COBOL_1985.md (1989 Table 1, A.2.4, lists ACOS through WHEN-COMPILED without it). Neither the 2023 catalog nor the 1985 catalog has rows for the function tables, so there is no pointer. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001",
+    "widening": null,
+    "needs": "its own verdict: the probe named in evidence-2002 as the 2002 witness of the function's existence, argument and type",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.25",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (EXP10)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "EXP10 takes one numeric argument and is numeric: 10 to that power"
+    ],
+    "evidence-2002": {
+     "EXP10": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001 (EXP10(2)=+100.000000 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 25",
+      "quote": "EXP10 | Num1 | Num | 10 raised to the power Num1",
+      "check": "OK"
+     }
+    ],
+    "reason": "The function is new in 2002: its name occurs 0 times in specs/ANSI_COBOL_1985.md (1989 Table 1, A.2.4, lists ACOS through WHEN-COMPILED without it). Neither the 2023 catalog nor the 1985 catalog has rows for the function tables, so there is no pointer. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001",
+    "widening": null,
+    "needs": "its own verdict: the probe named in evidence-2002 as the 2002 witness of the function's existence, argument and type",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.26",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (FACTORIAL)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "FACTORIAL takes one integer argument and is integer: its factorial"
+    ],
+    "evidence-2002": {
+     "FACTORIAL": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001 (FACTORIAL(5)=+00000120 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 26",
+      "quote": "FACTORIAL | Int1 | Int | Factorial of Int1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 Table 1 row 10",
+      "quote": "FACTORIAL | I1 | I | Factorial of I1",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1989 Table 1 row restated (Table 1 rows are not 1985 catalog rows, and the 2023 catalog has no rows for its function table), so by the brief it is not SAME. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001",
+    "widening": null,
+    "needs": "settled by crediting probe fnsum-001 as the row's 2002 witness (or by a decision that function-table summary rows are carried by the function's own clause)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.27",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 (FRACTION-PART)",
+    "clause-2023": "15.6 Table 21",
+    "scope-2002": [
+     "FRACTION-PART takes one numeric argument and is numeric: its fraction part, signed"
+    ],
+    "evidence-2002": {
+     "FRACTION-PART": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001 (FRACTION-PART(3.75)=+000.750000, (-3.75)=-000.750000 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 27",
+      "quote": "FRACTION-PART | Num1 | Num | Fraction part of Num1",
+      "check": "OK"
+     }
+    ],
+    "reason": "The function is new in 2002: its name occurs 0 times in specs/ANSI_COBOL_1985.md (1989 Table 1, A.2.4, lists ACOS through WHEN-COMPILED without it). Neither the 2023 catalog nor the 1985 catalog has rows for the function tables, so there is no pointer. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnsum-001",
+    "widening": null,
+    "needs": "its own verdict: the probe named in evidence-2002 as the 2002 witness of the function's existence, argument and type",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-47",
+  "note": "new-in-2002 DIFFERENT rows checked against the 1985 text (including Amendment 1, the 1989 intrinsic functions) by subject; none disputed: no SAME read. ABS, DATE-TO-YYYYMMDD, DAY-TO-YYYYDDD, DISPLAY-OF, E, EXCEPTION-*, EXP, EXP10, FRACTION-PART: none in the 1985/1989 text (grep of the names finds no function clause).",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "1ff320ec74648dfc5c623fafa3c22005afeb9fe74e135fe3f8e2f258f3ec34e3",
+  "read": "cb3dceb4a5ecd30e495d3d8b4406ee4813e491202fc3d71a07f68e0db2738cd9",
+  "refute": "e0642aadabe580a9aac7eab0a54aff99d5755746968d8ab8fa9fb625d7be13a6"
+ }
+}

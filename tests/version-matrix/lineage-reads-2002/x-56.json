@@ -1,0 +1,1158 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-56 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-56",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-A.1.2.2-15",
+   "2002-SR-A.1.2.2-2",
+   "2002-SR-A.1.2.2-3",
+   "2002-SR-A.1.2.2-4",
+   "2002-SR-A.1.2.2-5",
+   "2002-SR-A.1.2.2-6",
+   "2002-SR-A.1.2.2-7",
+   "2002-SR-A.1.2.2-8",
+   "2002-SR-A.1.2.2-9",
+   "2002-GR-A.1.2.3-1",
+   "2002-GR-A.1.2.3-10",
+   "2002-GR-A.1.2.3-11",
+   "2002-GR-A.1.2.3-12",
+   "2002-GR-A.1.2.3-13",
+   "2002-GR-A.1.2.3-14",
+   "2002-GR-A.1.2.3-15",
+   "2002-GR-A.1.2.3-16",
+   "2002-GR-A.1.2.3-17",
+   "2002-GR-A.1.2.3-18",
+   "2002-GR-A.1.2.3-19",
+   "2002-GR-A.1.2.3-2",
+   "2002-GR-A.1.2.3-20",
+   "2002-GR-A.1.2.3-21",
+   "2002-GR-A.1.2.3-22",
+   "2002-GR-A.1.2.3-23"
+  ]
+ },
+ "read": {
+  "slice": "x-56",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-SR-A.1.2.2-15",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.2.2.3-15"
+    ],
+    "clause-2002": "A.1.2.2 Syntax rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SR15 of the CD entry: Data-name-1, data-name-2, data-name-3, data-name-4, data-name-5, and data-name-6 shall be unique within the CD entry."
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-15.cob (accept [85]) run now at --std 2002: a data-name twice in an input-output CD refused COBOL6169 citing 2002 SR15 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-SR-XIV_2_2_3-15-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-15)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.2 SR15",
+      "quote": "Data-name-1, data-name-2, data-name-3, data-name-4, data-name-5, and data-name-6 shall be unique within the CD entry.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.3 SR15",
+      "quote": "Data-name-1, data-name-2, data-name-3, data-name-4, data-name-5, and data-name-6 must be unique within the CD entry.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' as 'shall', no level brackets). No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-15",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-15 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-SR-A.1.2.2-2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.2.2.3-2"
+    ],
+    "clause-2002": "A.1.2.2 Syntax rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SR2 of the CD entry: Within a single program, the INITIAL clause may be specified in only one CD entry. The INITIAL clause shall not be used in a program that specifies the USING phrase of the procedure division header."
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-2.cob (accept [85]) run now at --std 2002: INITIAL in two CD entries refused COBOL6169 citing 2002 SR2 (the USING half is not exercised by this test) (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-SR-XIV_2_2_3-2-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-2)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.2 SR2",
+      "quote": "Within a single program, the INITIAL clause may be specified in only one CD entry. The INITIAL clause shall not be used in a program that specifies the USING phrase of the procedure division header.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.3 SR2",
+      "quote": "Within a single program, the INITIAL clause may be specified in only one CD entry. The INITIAL clause must not be used in a program that specifies the USING phrase of the Procedure Division header.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' as 'shall', no level brackets). The 2002 procedure division header's USING phrase admits BY VALUE and more forms than 1985's; the rule bars INITIAL with any USING phrase, which still includes the 1985 forms. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-2",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-2 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-SR-A.1.2.2-3",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.2.2.3-3"
+    ],
+    "clause-2002": "A.1.2.2 Syntax rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SR3 of the CD entry: Except for the INITIAL clause, the optional clauses may be written in any order."
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-3.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-SR-XIV_2_2_3-3-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-3)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.2 SR3",
+      "quote": "Except for the INITIAL clause, the optional clauses may be written in any order.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.3 SR3",
+      "quote": "the optional clauses may be written in any order.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' as 'shall', no level brackets). No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-3",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-3 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-SR-A.1.2.2-4",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.2.2.3-4"
+    ],
+    "clause-2002": "A.1.2.2 Syntax rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SR4 of the CD entry: If neither option for specifying the interface area is used, a level 01 data description entry shall follow the CD entry. Either option may be followed by a level 01 data description entry."
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-4.cob (accept [85]) run now at --std 2002: an input CD with no clause and no 01 refused COBOL6169 citing 2002 SR4 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-SR-XIV_2_2_3-4-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-4)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.2 SR4",
+      "quote": "If neither option for specifying the interface area is used, a level 01 data description entry shall follow the CD entry. Either option may be followed by a level 01 data description entry.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.3 SR4",
+      "quote": "If neither option for specifying the interface area is used, a level 01 data description entry must follow the CD entry. Either option may be followed by a level 01 data description entry.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' as 'shall', no level brackets). No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-4",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-4 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-SR-A.1.2.2-5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-XIV.2.2.3-5"
+    ],
+    "clause-2002": "A.1.2.2 Syntax rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the record after an input CD is exactly 87 alphanumeric character positions (the storage it occupies), with VALUE only in the first redefinition"
+    ],
+    "evidence-2002": {
+     "size counted in alphanumeric character positions": "covered by the 1985 tests conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/pb5290-cd-record-standard-data-format-size.cob and pb5290-cd-record-comp-size-at-85.cob run at --std 2002: X(79) + 9(8) COMP (87 standard data format characters, 83 positions) refused COBOL6169 citing 2002 SR5 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/pb5290-cd-record-standard-data-format-size-001), and X(83) + 9(8) COMP (91 characters, 87 positions) accepted, exit 0 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/pb5290-cd-record-comp-size-at-85-001): the reverse of their verdicts at 85",
+     "wrong size refused": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-5.cob (accept [85]) run now at --std 2002: an 86-position record refused COBOL6169 citing 2002 SR5 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-SR-XIV_2_2_3-5-001)",
+     "VALUE only in the first redefinition": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/pb5290-cd-later-record-condition-value-001 (a condition-name VALUE in a later record refused COBOL6169 at 2002)"
+    },
+    "compiler-at-2002": "correct (the pb5290 programs run at --std 2002 measure positions)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.2 SR5",
+      "quote": "Record description entries following an input CD entry implicitly redefine the record area established by the input CD entry and shall describe a record of exactly 87 alphanumeric character positions.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.3 SR5",
+      "quote": "Record description entries following an input CD entry implicitly redefine the record area established by the input CD entry and must describe a record of exactly 87 standard data format characters.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 counts the record in 'standard data format characters' (a COMP item counts its digits, §1985:IV.4.3.4); 2002 counts 'alphanumeric character positions', the storage the items occupy. A record with a COMP item that is legal at 85 can be illegal at 2002 and the reverse.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/pb5290-cd-record-standard-data-format-size-001; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/pb5290-cd-record-comp-size-at-85-001",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 counts alphanumeric character positions (pb5290 runs at 2002), the candidate 2002 witness",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-SR-A.1.2.2-6",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.2.2.3-6"
+    ],
+    "clause-2002": "A.1.2.2 Syntax rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SR6 of the CD entry: Data-name-1, data-name-2, data-name-3, data-name-4, data-name-5, data-name-6, data-name-7, data-name-8, data-name-9, data-name-10, and data-name-11 shall be unique within the CD entry."
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-6.cob (accept [85]) run now at --std 2002: a data-name twice in an input CD refused COBOL6169 citing 2002 SR6 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-SR-XIV_2_2_3-6-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-6)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.2 SR6",
+      "quote": "Data-name-1, data-name-2, data-name-3, data-name-4, data-name-5, data-name-6, data-name-7, data-name-8, data-name-9, data-name-10, and data-name-11 shall be unique within the CD entry.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.3 SR6",
+      "quote": "Data-name-1, data-name-2, data-name-3, data-name-4, data-name-5, data-name-6, data-name-7, data-name-8, data-name-9, data-name-10, and data-name-11 must be unique within the CD entry.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' as 'shall', no level brackets). No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-6",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-6 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-SR-A.1.2.2-7",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.2.2.3-7"
+    ],
+    "clause-2002": "A.1.2.2 Syntax rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SR7 of the CD entry: The optional clauses may be written in any order."
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-7.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-SR-XIV_2_2_3-7-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-7)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.2 SR7",
+      "quote": "The optional clauses may be written in any order.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.3 SR7",
+      "quote": "The optional clauses may be written in any order.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' as 'shall', no level brackets). No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-7",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-7 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-SR-A.1.2.2-8",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.2.2.3-8"
+    ],
+    "clause-2002": "A.1.2.2 Syntax rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SR8 of the CD entry: If none of the optional clauses of the CD entry is specified, a level 01 data description entry shall follow the CD entry."
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-8.cob (accept [85]) run now at --std 2002: an output CD with no clause and no 01 refused COBOL6169 citing 2002 SR8 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-SR-XIV_2_2_3-8-001)",
+     "2002 row": "tests/version-matrix/inventory-2002/2002-SR-A.1.2.2-8.json is already recorded CONFORMS with its own 2002 tests (conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-8)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-8)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.2 SR8",
+      "quote": "If none of the optional clauses of the CD entry is specified, a level 01 data description entry shall follow the CD entry.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.3 SR8",
+      "quote": "If none of the optional clauses of the CD entry is specified, a level 01 data description entry must follow the CD entry.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' as 'shall', no level brackets). No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-8",
+    "widening": null,
+    "needs": "nothing for the row itself: inventory-2002 already records 2002-SR-A.1.2.2-8 CONFORMS with 2002 witnesses; by the brief this read is DOUBTFUL only because the 1985 twin is CONFORMS, not KEPT",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-SR-A.1.2.2-9",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.2.2.3-9"
+    ],
+    "clause-2002": "A.1.2.2 Syntax rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SR9 of the CD entry: Record description entries subordinate to an output CD entry implicitly redefine the record area established by the output CD entry. Multiple redefinitions of this record are permitted; however, only the first redefinition may contain VALUE clauses."
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-9.cob (accept [85]) run now at --std 2002: a VALUE in a later record refused COBOL6169 citing 2002 A.1.2.2 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-SR-XIV_2_2_3-9-001)",
+     "2002 row": "tests/version-matrix/inventory-2002/2002-SR-A.1.2.2-9.json is already recorded CONFORMS with its own 2002 tests (conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-9)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-9)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.2 SR9",
+      "quote": "Record description entries subordinate to an output CD entry implicitly redefine the record area established by the output CD entry. Multiple redefinitions of this record are permitted; however, only the first redefinition may contain VALUE clauses.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.3 SR9",
+      "quote": "Record description entries subordinate to an output CD entry implicitly redefine the record area established by the output CD entry. Multiple redefinitions of this record are permitted; however, only the first redefinition may contain VALUE clauses.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' as 'shall', no level brackets). No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-9",
+    "widening": null,
+    "needs": "nothing for the row itself: inventory-2002 already records 2002-SR-A.1.2.2-9 CONFORMS with 2002 witnesses; by the brief this read is DOUBTFUL only because the 1985 twin is CONFORMS, not KEPT",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-GR-A.1.2.3-1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.2.2.4-1"
+    ],
+    "clause-2002": "A.1.2.3 General rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "GR1 of the CD entry: the input CD area is filled by the MCS, not from the message text"
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-1.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-1-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-1)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.3 GR1",
+      "quote": "The input CD information constitutes the communication between the message control system (MCS) and the program about the message being handled. This information does not come from the terminal as part of the message.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.4 GR1",
+      "quote": "The input CD information constitutes the communication between the message control system (MCS) and the program about the message being handled. This information does not come from the terminal as part of the message.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-1",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-1 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-GR-A.1.2.3-10",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.2.2.4-10"
+    ],
+    "clause-2002": "A.1.2.3 General rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "GR10 of the CD entry: RECEIVE sets SYMBOLIC SOURCE, spaces when the source is unknown"
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-10.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-10-001); covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-10-unknown-source.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-10-unknown-source-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-10; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-10-unknown-source)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.3 GR10",
+      "quote": "During the execution of a RECEIVE statement, the MCS provides, in the data item referenced by data-name-7, the symbolic name of the communication terminal that is the source of the message being transferred.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.4 GR10",
+      "quote": "During the execution of a RECEIVE statement, the MCS provides, in the data item referenced by data-name-7, the symbolic name of the communication terminal that is the source of the message being transferred.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-10; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-10-unknown-source",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-10; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-10-unknown-source (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-GR-A.1.2.3-11",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.2.2.4-11"
+    ],
+    "clause-2002": "A.1.2.3 General rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "GR11 of the CD entry: RECEIVE sets TEXT LENGTH to the positions filled"
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-11.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-11-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-11)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.3 GR11",
+      "quote": "The MCS indicates via the content of the data item referenced by data-name-8 the number of character positions filled as a result of the execution of the RECEIVE statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.4 GR11",
+      "quote": "The MCS indicates via the content of the data item referenced by data-name-8 the number of character positions filled as a result of the execution of the RECEIVE statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-11",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-11 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-GR-A.1.2.3-12",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.2.2.4-12"
+    ],
+    "clause-2002": "A.1.2.3 General rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "GR12 of the CD entry: RECEIVE MESSAGE and RECEIVE SEGMENT set END KEY to 3, 2, 1 or 0 in the listed order of precedence"
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-12.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-12-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-12)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.3 GR12",
+      "quote": "The content of the data item referenced by data-name-9 is set only by the MCS as part of the execution of a RECEIVE statement according to the following rules",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.4 GR12",
+      "quote": "The content of the data item referenced by data-name-9 is set only by the MCS as part of the execution of a RECEIVE statement according to the following rules",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-12",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-12 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-GR-A.1.2.3-13",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-XIV.2.2.4-13"
+    ],
+    "clause-2002": "A.1.2.3 General rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the status key (data-name-10, input CD) after RECEIVE, ACCEPT MESSAGE COUNT, ENABLE INPUT, or DISABLE INPUT, with the values of 2002 Table A.1"
+    ],
+    "evidence-2002": {
+     "status values of Table A.1": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-13.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-13-001)",
+     "no status 40 (2002 has no KEY phrase on ENABLE or DISABLE)": "covered by the 1985 tests 1985-GR-XIV_2_2_4-22-refused-key-already and -refused-statement run at --std 2002: ENABLE/DISABLE ... WITH KEY refused COBOL0902 'the KEY phrase of the ENABLE and DISABLE statements was removed in COBOL-2002' (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-22-refused-key-already-001)"
+    },
+    "compiler-at-2002": "correct (the twin test matches at --std 2002; the KEY phrase that could yield 40 is refused at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.3 GR13",
+      "quote": "The actual association between the content of the data item referenced by data-name-10 and the status condition itself is defined in table A.1, Communication status key conditions.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.4 GR13",
+      "quote": "The content of the data item referenced by data-name-10 indicates the status condition of the previously executed RECEIVE, ACCEPT MESSAGE COUNT, ENABLE INPUT, or DISABLE INPUT statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.5",
+      "quote": "Password invalid. No enabling/disabling action taken.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:A.1.2.4 Table A.1",
+      "quote": "No error detected. Action completed.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The sentence is 1985's, but the table it refers to changed: 1985 Table 1 (XIV.2.2.5) has status 40 'Password invalid. No enabling/disabling action taken.' for ENABLE and DISABLE, and 2002 Table A.1 has no 40, because 2002 ENABLE and DISABLE (A.2.2, A.2.3) have no KEY phrase. The other values (00, 10, 15, 20, 21, 30, 50, 60, 65, 70, 80, 9x) are the same.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-22-refused-key-already-001",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 gives the Table A.1 values and cannot give 40 (KEY refused), the candidate 2002 witness",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-GR-A.1.2.3-14",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.2.2.4-14"
+    ],
+    "clause-2002": "A.1.2.3 General rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "GR14 of the CD entry: MESSAGE COUNT is set only by ACCEPT MESSAGE COUNT"
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-14.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-14-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-14)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.3 GR14",
+      "quote": "The MCS updates the content of the data item referenced by data-name-11 only as part of the execution of an ACCEPT MESSAGE COUNT statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.4 GR14",
+      "quote": "The MCS updates the content of the data item referenced by data-name-11 only as part of the execution of an ACCEPT MESSAGE COUNT statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-14",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-14 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-42"
+   },
+   {
+    "rule-id": "2002-GR-A.1.2.3-15",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.2.2.4-15"
+    ],
+    "clause-2002": "A.1.2.3 General rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "GR15 of the CD entry: the output CD area is not sent with the message"
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-15.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-15-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-15)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.3 GR15",
+      "quote": "The nature of the output CD information is such that it is not sent to the terminal, but constitutes the communication between the program and the MCS about the message being handled.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.4 GR15",
+      "quote": "The nature of the output CD information is such that it is not sent to the terminal, but constitutes the communication between the program and the MCS about the message being handled.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-15",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-15 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-42"
+   },
+   {
+    "rule-id": "2002-GR-A.1.2.3-16",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.2.2.4-16"
+    ],
+    "clause-2002": "A.1.2.3 General rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "GR16 of the CD entry: the output CD area is 10 + 13 x integer-1 positions laid out 9(4) 9(4) XX then X X(12) per destination"
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-16.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-16-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-16)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.3 GR16",
+      "quote": "A record area of contiguous alphanumeric character positions is allocated for each output CD according to the following formula: (10 plus (13 times integer-1)).",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.4 GR16",
+      "quote": "a record area of contiguous character positions is allocated for each output CD according to the following formula: (10 plus (13 times integer-1)).",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated. 1985's level-1 sentence (23 positions) is gone (2002 has no levels; the compiler implements level 2, and integer-1 = 1 gives 23). 'character positions' is now 'alphanumeric character positions'; the implicit description is all display items (9(4), XX, X, X(12)), so the size is the same. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-16",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-16 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-42"
+   },
+   {
+    "rule-id": "2002-GR-A.1.2.3-17",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.2.2.4-17"
+    ],
+    "clause-2002": "A.1.2.3 General rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "GR17 of the CD entry: DESTINATION COUNT selects the destinations; outside 1 through integer-1 an error, no action"
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-17.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-17-001); covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7175_destination_count_invalid.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/w85_pb7175_destination_count_invalid-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-17; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7175_destination_count_invalid)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.3 GR17",
+      "quote": "During the execution of a SEND, PURGE, ENABLE OUTPUT, or DISABLE OUTPUT statement, the content of the data item referenced by data-name-1 will indicate to the MCS the number of symbolic destinations that are to be used from the area referenced by data-name-5.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.4 GR17",
+      "quote": "statement, the content of the data item referenced by data-name-1 will indicate to the MCS the number of symbolic destinations that are to be used from the area referenced by data-name-5.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-17; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7175_destination_count_invalid",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-17; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7175_destination_count_invalid (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-42"
+   },
+   {
+    "rule-id": "2002-GR-A.1.2.3-18",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.2.2.4-18"
+    ],
+    "clause-2002": "A.1.2.3 General rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "GR18 of the CD entry: the user keeps DESTINATION COUNT valid ('insure' now 'ensure')"
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-18.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-18-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-18)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.3 GR18",
+      "quote": "It is the responsibility of the user to ensure that the value of the data item referenced by data-name-1 is valid at the time of execution of the SEND, PURGE, ENABLE OUTPUT, or DISABLE OUTPUT statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.4 GR18",
+      "quote": "It is the responsibility of the user to insure that the value of the data item referenced by data-name-1 is valid at the time of execution of the SEND,",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-18",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-18 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-42"
+   },
+   {
+    "rule-id": "2002-GR-A.1.2.3-19",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.2.2.4-19"
+    ],
+    "clause-2002": "A.1.2.3 General rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "GR19 of the CD entry: SEND transfers the TEXT LENGTH leftmost positions of identifier-1"
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-19.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-19-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-19)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.3 GR19",
+      "quote": "As part of the execution of a SEND statement, the MCS will interpret the content of the data item referenced by data-name-2 to be the user's indication of the number of leftmost alphanumeric character positions of the data item referenced by the identifier in the associated SEND statement from which data is to be transferred.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.4 GR19",
+      "quote": "of the number of leftmost character positions of the data item referenced by the identifier in the associated SEND statement from which data is to be transferred.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated. 'character positions' is now 'alphanumeric character positions'; for the alphanumeric sending items of the facility (national is outside it, Annex A NOTE) the count is the same. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-19",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-19 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-42"
+   },
+   {
+    "rule-id": "2002-GR-A.1.2.3-2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.2.2.4-2"
+    ],
+    "clause-2002": "A.1.2.3 General rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "GR2 of the CD entry: the input CD area is 87 positions laid out X(12) x4, 9(6), 9(8), X(12), 9(4), X, XX, 9(6), by clauses or by a data-name series"
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-2.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-2-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-2)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.3 GR2",
+      "quote": "For each input CD entry, a record area of 87 contiguous alphanumeric character positions is allocated.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.4 GR2",
+      "quote": "For each input CD entry, a record area of 87 contiguous character positions is allocated.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated. 'character positions' is now 'alphanumeric character positions'; the implicit description is all display items, so the layout and size are the same. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-2",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-2 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-42"
+   },
+   {
+    "rule-id": "2002-GR-A.1.2.3-20",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.2.2.4-20"
+    ],
+    "clause-2002": "A.1.2.3 General rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "GR20 of the CD entry: each SYMBOLIC DESTINATION occurrence names a destination known to the MCS"
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-20.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-20-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-20)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.3 GR20",
+      "quote": "Each occurrence of the data item referenced by data-name-5 contains a symbolic destination name previously known to the MCS. These symbolic destination names shall follow the rules for the formation of system-names.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.4 GR20",
+      "quote": "the data item referenced by data-name-5 contains a symbolic destination name previously known to the MCS. These symbolic destination names must follow the rules for the formation of system-names.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-20",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-20 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-42"
+   },
+   {
+    "rule-id": "2002-GR-A.1.2.3-21",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-XIV.2.2.4-21"
+    ],
+    "clause-2002": "A.1.2.3 General rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the status key (data-name-3, output CD) after SEND, PURGE, ENABLE OUTPUT, or DISABLE OUTPUT, with the values of 2002 Table A.1"
+    ],
+    "evidence-2002": {
+     "status values of Table A.1": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-21.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-21-001); probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p56/gr22.cob (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/gr22-001): ENABLE OUTPUT without KEY gives 80 (15 and 20), DISABLE OUTPUT of disabled destinations 15",
+     "no status 40 (2002 has no KEY phrase on ENABLE or DISABLE)": "covered by the 1985 tests 1985-GR-XIV_2_2_4-22-refused-key-already and -refused-statement run at --std 2002: ENABLE/DISABLE ... WITH KEY refused COBOL0902 'the KEY phrase of the ENABLE and DISABLE statements was removed in COBOL-2002' (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-22-refused-key-already-001)"
+    },
+    "compiler-at-2002": "correct (the twin test matches at --std 2002; the KEY phrase that could yield 40 is refused at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.3 GR21",
+      "quote": "The actual association between the content of the data item referenced by data-name-3 and the status condition itself is defined in table A.1, Communication status key conditions.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.4 GR21",
+      "quote": "The content of the data item referenced by data-name-3, indicates the status condition of the previously executed SEND, PURGE, ENABLE OUTPUT, or DISABLE OUTPUT statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.5",
+      "quote": "Password invalid. No enabling/disabling action taken.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:A.1.2.4 Table A.1",
+      "quote": "No error detected. Action completed.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The sentence is 1985's, but the table it refers to changed: 1985 Table 1 (XIV.2.2.5) has status 40 'Password invalid. No enabling/disabling action taken.' for ENABLE and DISABLE, and 2002 Table A.1 has no 40, because 2002 ENABLE and DISABLE (A.2.2, A.2.3) have no KEY phrase. The other values (00, 10, 15, 20, 21, 30, 50, 60, 65, 70, 80, 9x) are the same.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-22-refused-key-already-001",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 gives the Table A.1 values and cannot give 40 (KEY refused), the candidate 2002 witness",
+    "supersedes": "u-42"
+   },
+   {
+    "rule-id": "2002-GR-A.1.2.3-22",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.2.2.4-22"
+    ],
+    "clause-2002": "A.1.2.3 General rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "GR22 of the CD entry: on an error in DISABLE OUTPUT, ENABLE OUTPUT, PURGE or SEND, the status key and each ERROR KEY occurrence up to DESTINATION COUNT are updated with the values of Table A.2"
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-22.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-22-001)",
+     "ENABLE/DISABLE OUTPUT error keys without KEY": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p56/gr22.cob (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/gr22-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-22)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.3 GR22",
+      "quote": "If, during execution of a DISABLE OUTPUT, ENABLE OUTPUT, PURGE, or SEND statement, the MCS determines an error has occurred, the content of the data item referenced by data-name-3 and the content of each occurrence of data-name-4, up to and including the occurrence specified by the content of data-name-1, are updated.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.4 GR22",
+      "quote": "SEND statement, the MCS determines an error has occurred, the content of the data item referenced by data-name-3 and the content of",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated. Table A.2 (error key values) is 1985 Table 2 without its level marks. The two 1985 tests of this rule that use ENABLE/DISABLE WITH KEY are refused at --std 2002 (the KEY phrase is not 2002); probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p56/gr22.cob (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/gr22-001) shows the ENABLE/DISABLE OUTPUT error-key cases without KEY at 2002: ENABLE 80 with keys 5 0 1, DISABLE of disabled destinations 15 with 5 5, the occurrence past DESTINATION COUNT untouched. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-22; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p56/gr22.cob",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-22 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-42"
+   },
+   {
+    "rule-id": "2002-GR-A.1.2.3-23",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.2.2.4-23"
+    ],
+    "clause-2002": "A.1.2.3 General rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "GR23 of the CD entry: the input-output CD area is filled by the MCS, not from the message text"
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-23.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-23-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-23)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.3 GR23",
+      "quote": "The input-output CD information constitutes the communication between the MCS and the program about the message being handled. This information does not come from the terminal as part of the message.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.4 GR23",
+      "quote": "The input-output CD information constitutes the communication between the MCS and the program about the message being handled. This information does not come from the terminal as part of the message.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-23",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-23 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-42"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-56",
+  "note": "no SAME read and no new-in-2002 DIFFERENT row in this slice.",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "261678aa890ac1aa31334ea593ea40a18133b7d86cf98c7f80ab5dc2ecec2368",
+  "read": "0dcef6f42b5e2a2940377236bc299a957992050463ad032c9d9b9ac2e55b8658",
+  "refute": "7f57d05d73eeedc6abf265bb4aa8fab77d97ef802b07cd21c1fa13e1d6a56baf"
+ }
+}

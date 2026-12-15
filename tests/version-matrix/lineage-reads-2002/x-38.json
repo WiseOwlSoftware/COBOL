@@ -1,0 +1,1012 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-38 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-38",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-14.5.12.1.5-T14.11",
+   "2002-GR-14.5.12.1.5-T14.110",
+   "2002-GR-14.5.12.1.5-T14.111",
+   "2002-GR-14.5.12.1.5-T14.112",
+   "2002-GR-14.5.12.1.5-T14.113",
+   "2002-GR-14.5.12.1.5-T14.114",
+   "2002-GR-14.5.12.1.5-T14.115",
+   "2002-GR-14.5.12.1.5-T14.116",
+   "2002-GR-14.5.12.1.5-T14.117",
+   "2002-GR-14.5.12.1.5-T14.118",
+   "2002-GR-14.5.12.1.5-T14.119",
+   "2002-GR-14.5.12.1.5-T14.12",
+   "2002-GR-14.5.12.1.5-T14.120",
+   "2002-GR-14.5.12.1.5-T14.121",
+   "2002-GR-14.5.12.1.5-T14.122",
+   "2002-GR-14.5.12.1.5-T14.123",
+   "2002-GR-14.5.12.1.5-T14.124",
+   "2002-GR-14.5.12.1.5-T14.13",
+   "2002-GR-14.5.12.1.5-T14.14",
+   "2002-GR-14.5.12.1.5-T14.15",
+   "2002-GR-14.5.12.1.5-T14.16",
+   "2002-GR-14.5.12.1.5-T14.17",
+   "2002-GR-14.5.12.1.5-T14.18",
+   "2002-GR-14.5.12.1.5-T14.19",
+   "2002-GR-14.5.12.1.5-T14.2"
+  ]
+ },
+ "read": {
+  "slice": "x-38",
+  "seed": null,
+  "probe-compiler": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the brief's COMPILER section)",
+  "cases": [
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.11",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 11",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-DATA: a level-1/level-2 exception-name (its category is that of the level-3 condition raised), meaning 'Data exception'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "level 2 name in USE selects its level 3": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecstor-002 (>>TURN EC-STORAGE EC-DATA-PTR-NULL: FREE of a pointer to a WORKING-STORAGE item ran the declarative with EC-STORAGE-NOT-ALLOC and continued; a reference to a BASED item whose address is NULL ran the declarative with EC-DATA-PTR-NULL, then exit 1, '(fatal)') (EC-DATA-PTR-NULL); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/incompat-001 (>>TURN EC-DATA-INCOMPATIBLE; ADD of a PIC 99 item holding 'AB': the EC-DATA declarative ran with EC-DATA-INCOMPATIBLE, then exit 1, '(fatal)')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecstor-002 (>>TURN EC-STORAGE EC-DATA-PTR-NULL: FREE of a pointer to a WORKING-STORAGE item ran the declarative with EC-STORAGE-NOT-ALLOC and continued; a reference to a BASED item whose address is NULL ran the declarative with EC-DATA-PTR-NULL, then exit 1, '(fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/incompat-001 (>>TURN EC-DATA-INCOMPATIBLE; ADD of a PIC 99 item holding 'AB': the EC-DATA declarative ran with EC-DATA-INCOMPATIBLE, then exit 1, '(fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 11",
+      "quote": "EC-DATA | | Data exception",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.12.1.5 p3",
+      "quote": "The category of a level-1 or level-2 exception condition is that of the level-3 exception condition that was raised.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecstor.cob",
+    "widening": null,
+    "needs": "its own verdict: correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecstor-002 (>>TURN EC-STORAGE EC-DATA-PTR-NULL: FREE of a pointer to a WORKING-STORAGE item ran the declarative with EC-STORAGE-NOT-ALLOC and continued; a reference to a BASED item whose address is NULL ran the declarative with EC-DATA-PTR-NULL, then exit 1, '(fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/incompat-001 (>>TURN EC-DATA-INCOMPATIBLE; ADD of a PIC 99 item holding 'AB': the EC-DATA declarative ran with EC-DATA-INCOMPATIBLE, then exit 1, '(fatal)'))",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.110",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 110",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-SORT-MERGE-RELEASE: a level-3 exception-name, category Fatal, meaning 'RELEASE record too long or too short'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "raised": "not shown (a RELEASE record longer or shorter than the sort file allows)"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')); raising not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 110",
+      "quote": "EC-SORT-MERGE-RELEASE | Fatal | RELEASE record too long or too short",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "a 2002 witness for raising EC-SORT-MERGE-RELEASE, with the name accepted by probe ecnames.cob",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.111",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 111",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-SORT-MERGE-RETURN: a level-3 exception-name, category Fatal, meaning 'RETURN executed when at end condition exists'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "raised and fatal": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/sortret-002 (>>TURN EC-SORT-MERGE; in the output procedure a RETURN after the at end condition: the EC-SORT-MERGE declarative ran with EC-SORT-MERGE-RETURN, then exit 1, '(fatal)')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/sortret-002 (>>TURN EC-SORT-MERGE; in the output procedure a RETURN after the at end condition: the EC-SORT-MERGE declarative ran with EC-SORT-MERGE-RETURN, then exit 1, '(fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 111",
+      "quote": "EC-SORT-MERGE-RETURN | Fatal | RETURN executed when at end condition exists",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/sortret.cob",
+    "widening": null,
+    "needs": "its own verdict: correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/sortret-002 (>>TURN EC-SORT-MERGE; in the output procedure a RETURN after the at end condition: the EC-SORT-MERGE declarative ran with EC-SORT-MERGE-RETURN, then exit 1, '(fatal)'))",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.112",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 112",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-SORT-MERGE-SEQUENCE: a level-3 exception-name, category Fatal, meaning 'Sequence error on MERGE USING file'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "raised and fatal": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/mergeseq-001 (>>TURN EC-SORT-MERGE; MERGE ... USING a file out of key order: the EC-SORT-MERGE declarative ran with EC-SORT-MERGE-SEQUENCE, then exit 1, '(fatal)')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/mergeseq-001 (>>TURN EC-SORT-MERGE; MERGE ... USING a file out of key order: the EC-SORT-MERGE declarative ran with EC-SORT-MERGE-SEQUENCE, then exit 1, '(fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 112",
+      "quote": "EC-SORT-MERGE-SEQUENCE | Fatal | Sequence error on MERGE USING file",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/mergeseq.cob",
+    "widening": null,
+    "needs": "its own verdict: correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/mergeseq-001 (>>TURN EC-SORT-MERGE; MERGE ... USING a file out of key order: the EC-SORT-MERGE declarative ran with EC-SORT-MERGE-SEQUENCE, then exit 1, '(fatal)'))",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.113",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 113",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-STORAGE: a level-1/level-2 exception-name (its category is that of the level-3 condition raised), meaning 'Storage allocation exception'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "level 2 name in USE selects its level 3": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecstor-002 (>>TURN EC-STORAGE EC-DATA-PTR-NULL: FREE of a pointer to a WORKING-STORAGE item ran the declarative with EC-STORAGE-NOT-ALLOC and continued; a reference to a BASED item whose address is NULL ran the declarative with EC-DATA-PTR-NULL, then exit 1, '(fatal)') (EC-STORAGE-NOT-ALLOC)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecstor-002 (>>TURN EC-STORAGE EC-DATA-PTR-NULL: FREE of a pointer to a WORKING-STORAGE item ran the declarative with EC-STORAGE-NOT-ALLOC and continued; a reference to a BASED item whose address is NULL ran the declarative with EC-DATA-PTR-NULL, then exit 1, '(fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 113",
+      "quote": "EC-STORAGE | | Storage allocation exception",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.12.1.5 p3",
+      "quote": "The category of a level-1 or level-2 exception condition is that of the level-3 exception condition that was raised.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecstor.cob",
+    "widening": null,
+    "needs": "its own verdict: correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecstor-002 (>>TURN EC-STORAGE EC-DATA-PTR-NULL: FREE of a pointer to a WORKING-STORAGE item ran the declarative with EC-STORAGE-NOT-ALLOC and continued; a reference to a BASED item whose address is NULL ran the declarative with EC-DATA-PTR-NULL, then exit 1, '(fatal)'))",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.114",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 114",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-STORAGE-IMP: a level-3 exception-name, category Imp, meaning 'Implementor-defined storage allocation exception'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "implementor category": "the implementor's statement (DOC-A.1-100)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 114",
+      "quote": "EC-STORAGE-IMP | Imp | Implementor-defined storage allocation exception",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer. An implementor-defined row: the name is accepted at --std 2002; whether the implementation ever raises it is its A.1 statement (docs/conformance/7/DOC-A.1-100.md).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "its own verdict: correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)'))",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.115",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 115",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-STORAGE-NOT-ALLOC: a level-3 exception-name, category NF, meaning 'The data-pointer specified in a FREE statement does not identify currently allocated storage'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "raised and non fatal": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecstor-002 (>>TURN EC-STORAGE EC-DATA-PTR-NULL: FREE of a pointer to a WORKING-STORAGE item ran the declarative with EC-STORAGE-NOT-ALLOC and continued; a reference to a BASED item whose address is NULL ran the declarative with EC-DATA-PTR-NULL, then exit 1, '(fatal)') (execution continued after the declarative)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecstor-002 (>>TURN EC-STORAGE EC-DATA-PTR-NULL: FREE of a pointer to a WORKING-STORAGE item ran the declarative with EC-STORAGE-NOT-ALLOC and continued; a reference to a BASED item whose address is NULL ran the declarative with EC-DATA-PTR-NULL, then exit 1, '(fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 115",
+      "quote": "EC-STORAGE-NOT-ALLOC | NF | The data-pointer specified in a FREE statement does not identify currently allocated storage",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecstor.cob",
+    "widening": null,
+    "needs": "its own verdict: correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecstor-002 (>>TURN EC-STORAGE EC-DATA-PTR-NULL: FREE of a pointer to a WORKING-STORAGE item ran the declarative with EC-STORAGE-NOT-ALLOC and continued; a reference to a BASED item whose address is NULL ran the declarative with EC-DATA-PTR-NULL, then exit 1, '(fatal)'))",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.116",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 116",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-STORAGE-NOT-AVAIL: a level-3 exception-name, category NF, meaning 'The amount of storage requested by an ALLOCATE statement is not available'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "raised": "not probed: HOST SAFETY forbids making an ALLOCATE fail for want of storage"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')); raising not probed (host safety)",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 116",
+      "quote": "EC-STORAGE-NOT-AVAIL | NF | The amount of storage requested by an ALLOCATE statement is not available",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer. Raising it needs an ALLOCATE that cannot be satisfied, which the reader brief's HOST SAFETY rule forbids probing on this host.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "a 2002 witness for raising EC-STORAGE-NOT-AVAIL that does not exhaust the host (e.g. a unit test with a failing allocator), with the name accepted by probe ecnames.cob",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.117",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 117",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-USER: a level-1/level-2 exception-name (its category is that of the level-3 condition raised), meaning 'User-defined exception condition'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "level 2 name in USE selects its level 3": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (>>TURN EC-ALL: START STATUS blank; STRING overflow ran the EC-OVERFLOW declarative (EXCEPTION-STATUS EC-OVERFLOW-STRING), NOT ON OVERFLOW not executed, execution continued; ON OVERFLOW phrase ran for the next overflow; RAISE EC-USER-MINE ran the EC-USER declarative and continued; DIVIDE by zero with ON SIZE ERROR ran the phrase and continued; LAST=[EC-SIZE-ZERO-DIVIDE]; after SET LAST EXCEPTION TO OFF the status is blank)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (>>TURN EC-ALL: START STATUS blank; STRING overflow ran the EC-OVERFLOW declarative (EXCEPTION-STATUS EC-OVERFLOW-STRING), NOT ON OVERFLOW not executed, execution continued; ON OVERFLOW phrase ran for the next overflow; RAISE EC-USER-MINE ran the EC-USER declarative and continued; DIVIDE by zero with ON SIZE ERROR ran the phrase and continued; LAST=[EC-SIZE-ZERO-DIVIDE]; after SET LAST EXCEPTION TO OFF the status is blank))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 117",
+      "quote": "EC-USER | | User-defined exception condition",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.12.1.5 p3",
+      "quote": "The category of a level-1 or level-2 exception condition is that of the level-3 exception condition that was raised.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "its own verdict: correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (>>TURN EC-ALL: START STATUS blank; STRING overflow ran the EC-OVERFLOW declarative (EXCEPTION-STATUS EC-OVERFLOW-STRING), NOT ON OVERFLOW not executed, execution continued; ON OVERFLOW phrase ran for the next overflow; RAISE EC-USER-MINE ran the EC-USER declarative and continued; DIVIDE by zero with ON SIZE ERROR ran the phrase and continued; LAST=[EC-SIZE-ZERO-DIVIDE]; after SET LAST EXCEPTION TO OFF the status is blank))",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.118",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 118",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-USER-suffix (user specifies suffix): a level-3 exception-name, category NF, meaning 'Level-3 user-defined exception condition'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "user suffix defined by use and non fatal": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (>>TURN EC-ALL: START STATUS blank; STRING overflow ran the EC-OVERFLOW declarative (EXCEPTION-STATUS EC-OVERFLOW-STRING), NOT ON OVERFLOW not executed, execution continued; ON OVERFLOW phrase ran for the next overflow; RAISE EC-USER-MINE ran the EC-USER declarative and continued; DIVIDE by zero with ON SIZE ERROR ran the phrase and continued; LAST=[EC-SIZE-ZERO-DIVIDE]; after SET LAST EXCEPTION TO OFF the status is blank) and the 2002 test E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/l1c08_nonfatal_enabled_no_handler-001 (accept [2002]; EXPECT: MATCH)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/l1c08_nonfatal_enabled_no_handler-001 (accept [2002]; EXPECT: MATCH))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 118",
+      "quote": "EC-USER-suffix (user specifies suffix) | NF | Level-3 user-defined exception condition",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer. The form of the suffix is §2002:14.5.12.1 p7 (x-37); the row's NF category is shown by execution continuing after RAISE.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "its own verdict: correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/l1c08_nonfatal_enabled_no_handler-001 (accept [2002]; EXPECT: MATCH))",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.119",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 119",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-VALIDATE: a level-1/level-2 exception-name (its category is that of the level-3 condition raised), meaning 'VALIDATE exception'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "level 2 name in USE": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)') (accepted)",
+     "raised": "not shown"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 119",
+      "quote": "EC-VALIDATE | | VALIDATE exception",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.12.1.5 p3",
+      "quote": "The category of a level-1 or level-2 exception condition is that of the level-3 exception condition that was raised.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "a 2002 witness for a VALIDATE exception selecting an EC-VALIDATE declarative, with the name accepted by probe ecnames.cob",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.12",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 12",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-DATA-CONVERSION: a level-3 exception-name, category NF, meaning 'Conversion failed because of incomplete character correspondence'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "raised": "not shown (a conversion between alphanumeric and national with no corresponding character)"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')); raising not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 12",
+      "quote": "EC-DATA-CONVERSION | NF | Conversion failed because of incomplete character correspondence",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "a 2002 witness for raising EC-DATA-CONVERSION (non-fatal), with the name accepted by probe ecnames.cob",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.120",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 120",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-VALIDATE-CONTENT: a level-3 exception-name, category NF, meaning 'VALIDATE content error'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "raised": "not shown (a VALIDATE content error)"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')); raising not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 120",
+      "quote": "EC-VALIDATE-CONTENT | NF | VALIDATE content error",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "a 2002 witness for raising EC-VALIDATE-CONTENT, with the name accepted by probe ecnames.cob",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.121",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 121",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-VALIDATE-FORMAT: a level-3 exception-name, category NF, meaning 'VALIDATE format error'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "raised": "not shown (a VALIDATE format error)"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')); raising not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 121",
+      "quote": "EC-VALIDATE-FORMAT | NF | VALIDATE format error",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "a 2002 witness for raising EC-VALIDATE-FORMAT, with the name accepted by probe ecnames.cob",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.122",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 122",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-VALIDATE-IMP: a level-3 exception-name, category Imp, meaning 'Implementor-defined VALIDATE exception'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "implementor category": "the implementor's statement (DOC-A.1-100)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 122",
+      "quote": "EC-VALIDATE-IMP | Imp | Implementor-defined VALIDATE exception",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer. An implementor-defined row: the name is accepted at --std 2002; whether the implementation ever raises it is its A.1 statement (docs/conformance/7/DOC-A.1-100.md).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "its own verdict: correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)'))",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.123",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 123",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-VALIDATE-RELATION: a level-3 exception-name, category NF, meaning 'VALIDATE relation error'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "raised": "not shown (a VALIDATE relation error)"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')); raising not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 123",
+      "quote": "EC-VALIDATE-RELATION | NF | VALIDATE relation error",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "a 2002 witness for raising EC-VALIDATE-RELATION, with the name accepted by probe ecnames.cob",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.124",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 124",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-VALIDATE-VARYING: a level-3 exception-name, category Fatal, meaning 'VARYING clause expression non-integer'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "raised": "not shown (a VARYING expression of a VALIDATE-checked item evaluating to a non-integer)"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')); raising not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 124",
+      "quote": "EC-VALIDATE-VARYING | Fatal | VARYING clause expression non-integer",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "a 2002 witness for raising EC-VALIDATE-VARYING (fatal), with the name accepted by probe ecnames.cob",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.13",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 13",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-DATA-IMP: a level-3 exception-name, category Imp, meaning 'Implementor-defined data exception'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "implementor category": "the implementor's statement (DOC-A.1-100)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 13",
+      "quote": "EC-DATA-IMP | Imp | Implementor-defined data exception",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer. An implementor-defined row: the name is accepted at --std 2002; whether the implementation ever raises it is its A.1 statement (docs/conformance/7/DOC-A.1-100.md).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "its own verdict: correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)'))",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.14",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 14",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-DATA-INCOMPATIBLE: a level-3 exception-name, category Fatal, meaning 'Incompatible data exception'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "raised and fatal": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/incompat-001 (>>TURN EC-DATA-INCOMPATIBLE; ADD of a PIC 99 item holding 'AB': the EC-DATA declarative ran with EC-DATA-INCOMPATIBLE, then exit 1, '(fatal)')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/incompat-001 (>>TURN EC-DATA-INCOMPATIBLE; ADD of a PIC 99 item holding 'AB': the EC-DATA declarative ran with EC-DATA-INCOMPATIBLE, then exit 1, '(fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 14",
+      "quote": "EC-DATA-INCOMPATIBLE | Fatal | Incompatible data exception",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/incompat.cob",
+    "widening": null,
+    "needs": "its own verdict: correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/incompat-001 (>>TURN EC-DATA-INCOMPATIBLE; ADD of a PIC 99 item holding 'AB': the EC-DATA declarative ran with EC-DATA-INCOMPATIBLE, then exit 1, '(fatal)'))",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.15",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 15",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-DATA-PTR-NULL: a level-3 exception-name, category Fatal, meaning 'Based item data-pointer is set to NULL when referenced'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "raised and fatal": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecstor-002 (>>TURN EC-STORAGE EC-DATA-PTR-NULL: FREE of a pointer to a WORKING-STORAGE item ran the declarative with EC-STORAGE-NOT-ALLOC and continued; a reference to a BASED item whose address is NULL ran the declarative with EC-DATA-PTR-NULL, then exit 1, '(fatal)')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecstor-002 (>>TURN EC-STORAGE EC-DATA-PTR-NULL: FREE of a pointer to a WORKING-STORAGE item ran the declarative with EC-STORAGE-NOT-ALLOC and continued; a reference to a BASED item whose address is NULL ran the declarative with EC-DATA-PTR-NULL, then exit 1, '(fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 15",
+      "quote": "EC-DATA-PTR-NULL | Fatal | Based item data-pointer is set to NULL when referenced",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecstor.cob",
+    "widening": null,
+    "needs": "its own verdict: correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecstor-002 (>>TURN EC-STORAGE EC-DATA-PTR-NULL: FREE of a pointer to a WORKING-STORAGE item ran the declarative with EC-STORAGE-NOT-ALLOC and continued; a reference to a BASED item whose address is NULL ran the declarative with EC-DATA-PTR-NULL, then exit 1, '(fatal)'))",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.16",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 16",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-FLOW: a level-1/level-2 exception-name (its category is that of the level-3 condition raised), meaning 'Execution control flow violation'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "level 2 name in USE": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)') (accepted)",
+     "raised": "not shown"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 16",
+      "quote": "EC-FLOW | | Execution control flow violation",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.12.1.5 p3",
+      "quote": "The category of a level-1 or level-2 exception condition is that of the level-3 exception condition that was raised.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "a 2002 witness for an EC-FLOW condition selecting an EC-FLOW declarative, with the name accepted by probe ecnames.cob",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.17",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 17",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-FLOW-GLOBAL-EXIT: a level-3 exception-name, category Fatal, meaning 'EXIT PROGRAM in a global Declarative'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "raised": "not shown (EXIT PROGRAM in a GLOBAL declarative entered from a contained program)"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')); raising not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 17",
+      "quote": "EC-FLOW-GLOBAL-EXIT | Fatal | EXIT PROGRAM in a global Declarative",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "a 2002 witness for raising EC-FLOW-GLOBAL-EXIT (fatal), with the name accepted by probe ecnames.cob",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.18",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 18",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-FLOW-GLOBAL-GOBACK: a level-3 exception-name, category Fatal, meaning 'GOBACK in a global declarative'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "raised": "not shown (GOBACK in a GLOBAL declarative entered from a contained program)"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')); raising not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 18",
+      "quote": "EC-FLOW-GLOBAL-GOBACK | Fatal | GOBACK in a global declarative",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "a 2002 witness for raising EC-FLOW-GLOBAL-GOBACK (fatal), with the name accepted by probe ecnames.cob",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.19",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 19",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-FLOW-IMP: a level-3 exception-name, category Imp, meaning 'Implementor-defined control flow violation'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "implementor category": "the implementor's statement (DOC-A.1-100)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 19",
+      "quote": "EC-FLOW-IMP | Imp | Implementor-defined control flow violation",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer. An implementor-defined row: the name is accepted at --std 2002; whether the implementation ever raises it is its A.1 statement (docs/conformance/7/DOC-A.1-100.md).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "its own verdict: correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)'))",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1.5-T14.2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1.5 Table 14 row 2",
+    "clause-2023": "14.6.13.1.6 Table 13 (rows not catalogued)",
+    "scope-2002": [
+     "the exception-name EC-ARGUMENT: a level-1/level-2 exception-name (its category is that of the level-3 condition raised), meaning 'Argument error'"
+    ],
+    "evidence-2002": {
+     "name accepted in >>TURN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "level 2 name in USE": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)') (accepted)",
+     "raised": "not shown"
+    },
+    "compiler-at-2002": "correct for the name (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 2",
+      "quote": "EC-ARGUMENT | | Argument error",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.12.1.5 p3",
+      "quote": "The category of a level-1 or level-2 exception condition is that of the level-3 exception condition that was raised.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-names (no TURN directive, no USE AFTER EXCEPTION CONDITION, no EXCEPTION-STATUS); the row is part of the 2002 condition-handling facility. The 2023 Table 13 row has the same name and category but is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "a 2002 witness for an EC-ARGUMENT condition selecting an EC-ARGUMENT declarative, with the name accepted by probe ecnames.cob",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-38",
+  "note": "No SAME. All rows are Table 14 (exception-names and exception conditions) rows; the 1985 text has no exception-names (grep 'EC-' in ANSI_COBOL_1985.md: 0 hits).",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "e2b12bb0ef62a97873fcdabf5c613ef50af8de77ad17a739d99376ffa9536539",
+  "read": "0e3c2a5e0b762adc8e04a37b7d7197f6f82dd25fb5e6334b72e5bbd5bc8a10c9",
+  "refute": "dc050838d4cfae2e3d12cec8edfd4c446f357002a0f78740000874bd904a07d0"
+ }
+}
