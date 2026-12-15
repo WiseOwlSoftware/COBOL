@@ -202,7 +202,7 @@ def case_06_a_writer_waits_out_a_held_lock(expect):
     repo.commit("one", {"w.txt": "one\n"})
     (repo.path / "w.txt").write_text("two\n", encoding="utf-8", newline="\n")
     lock = _git_path(repo.path, "index.lock")
-    lock.write_text("held", encoding="utf-8")
+    lock.write_text("held", encoding="utf-8", newline="\n")
     try:
         g.run("add", "--", "w.txt", cwd=repo.path, env=_env())
         expect("without lock_waits a writer meeting a held index.lock is refused", False)

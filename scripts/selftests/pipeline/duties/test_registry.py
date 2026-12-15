@@ -146,7 +146,7 @@ def case_h_person_via_held_to_verbs_and_code(expect):
     expect("a verb the design does not name is refused", any("pipeline frobnicate" in g for g in got), str(got))
     repo = scratch_dir("duties-code-")
     (repo / "tools").mkdir()
-    (repo / "tools" / "grant.py").write_text("def record_grant():\n    pass\n", encoding="utf-8")
+    (repo / "tools" / "grant.py").write_text("def record_grant():\n    pass\n", encoding="utf-8", newline="\n")
     rows = _rows()
     rows[2]["via"] = ["tools/grant.py#record_grant", "tools/grant.py#revoke", "tools/none.py#record_grant"]
     duties, bad = du.parse(rows)
@@ -160,13 +160,13 @@ def case_h_person_via_held_to_verbs_and_code(expect):
 
 def case_i_built_step_names_its_duties(expect):
     repo = scratch_dir("duties-step-")
-    (repo / "alpha.py").write_text('"""The alpha step: performs S01."""\n', encoding="utf-8")
+    (repo / "alpha.py").write_text('"""The alpha step: performs S01."""\n', encoding="utf-8", newline="\n")
     duties, _ = du.parse(_rows())
     built = {"alpha": du.Step("5.1", 8, "alpha.py"), "beta": du.Step("5.10", 9, "beta.py")}
     got = du.code_findings(duties, repo, built)
     expect.equal("a built step's missing module is refused, a module naming its duty passes", got,
                  ["step 'beta': its code beta.py does not exist"])
-    (repo / "beta.py").write_text('"""The beta step: performs S021."""\n', encoding="utf-8")
+    (repo / "beta.py").write_text('"""The beta step: performs S021."""\n', encoding="utf-8", newline="\n")
     got = du.code_findings(duties, repo, built)
     expect.equal("a built step whose module does not name a duty it owns is refused", got,
                  ["step 'beta': beta.py does not name S02, a duty it owns"])
@@ -184,19 +184,19 @@ GOOD_COUNTS = "2 step, 1 person, 1 outside, 1 retired"
 
 def case_j_documents_held_to_the_data(expect):
     repo = scratch_dir("duties-docs-")
-    (repo / "OWN.md").write_text("# Own\n\n## Start here\n\ntext\n", encoding="utf-8")
-    (repo / "D.md").write_text(_design(GOOD_ROWS, GOOD_COUNTS), encoding="utf-8")
+    (repo / "OWN.md").write_text("# Own\n\n## Start here\n\ntext\n", encoding="utf-8", newline="\n")
+    (repo / "D.md").write_text(_design(GOOD_ROWS, GOOD_COUNTS), encoding="utf-8", newline="\n")
     duties, _ = du.parse(_rows())
     expect.equal("documents that agree with the data pass", du.document_findings(duties, repo, "D.md"), [])
-    (repo / "OWN.md").write_text("# Own\n\n## Start\n", encoding="utf-8")
+    (repo / "OWN.md").write_text("# Own\n\n## Start\n", encoding="utf-8", newline="\n")
     expect.equal("an outside owner's missing section is refused", du.document_findings(duties, repo, "D.md"),
                  ["E01: OWN.md has no section 'Start here'"])
     (repo / "OWN.md").unlink()
     expect.equal("an outside owner's missing document is refused", du.document_findings(duties, repo, "D.md"),
                  ["E01: its owner's document OWN.md does not exist"])
-    (repo / "OWN.md").write_text("## Start here\n", encoding="utf-8")
+    (repo / "OWN.md").write_text("## Start here\n", encoding="utf-8", newline="\n")
     bad_rows = GOOD_ROWS.replace("`beta` (5.10)", "`alpha` (5.10)").replace("| e | retired |", "| e | outside |")
-    (repo / "D.md").write_text(_design(bad_rows + "| W01 | f | step | `alpha` |\n", "9 step"), encoding="utf-8")
+    (repo / "D.md").write_text(_design(bad_rows + "| W01 | f | step | `alpha` |\n", "9 step"), encoding="utf-8", newline="\n")
     expect.equal("section 6 disagreeing on a kind, a step, an id or the counts is refused",
                  du.document_findings(duties, repo, "D.md"), [
                      "W01: in D.md section 6 and not in the registry",
@@ -235,9 +235,9 @@ def case_l_overdue_report_prints_every_unchecked_duty(expect):
 def case_m_registry_file_shape(expect):
     root = scratch_dir("duties-load-")
     f = root / "duties.json"
-    f.write_text(json.dumps({"S01": {}}), encoding="utf-8")
+    f.write_text(json.dumps({"S01": {}}), encoding="utf-8", newline="\n")
     expect.equal("a registry file that is not a list is refused", du.load(f), ([], ["duties.json: not a JSON list"]))
-    f.write_text(json.dumps(_rows()), encoding="utf-8")
+    f.write_text(json.dumps(_rows()), encoding="utf-8", newline="\n")
     duties, bad = du.load(f)
     expect.equal("a list loads every duty", ([d.id for d in duties], bad), (BEFORE, []))
 

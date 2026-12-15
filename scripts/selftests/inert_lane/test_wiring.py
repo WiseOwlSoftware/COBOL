@@ -97,7 +97,7 @@ def _wiring(root: Path) -> list[str]:
                  "if test.population and not whole:"):
         need(want in runner, f"scripts/self_tests.py no longer says `{want}`")
     need("if not whole:" not in runner, "scripts/self_tests.py exempts a whole-tree reader without its declaration")
-    need(runner.find("self.classification.unclassified_reads(") < runner.find("self.store.record(test.path"),
+    need(runner.find("self.classification.unclassified_reads(") < runner.find("self.passes.record(test.path"),
          "scripts/self_tests.py records a PASS before the tooling flag's proof")
     for rel in ("scripts/selftests/orchestrator/plan_wave/test_planner.py",):
         need("# SELF-TEST-POPULATION: tree" in text(rel), f"{rel} no longer declares its population")

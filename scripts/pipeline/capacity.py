@@ -1092,7 +1092,7 @@ def ensure_child_cap(directory: Path, processors: int | None = None) -> int:
     path = directory / CHILD_CAP_FILE
     if sharedfile.read_text(path) is None:
         tmp = directory / f"{CHILD_CAP_FILE}.{os.getpid()}.tmp"
-        tmp.write_text(f"{budget_processors(processors)}\n", encoding="ascii")
+        tmp.write_text(f"{budget_processors(processors)}\n", encoding="ascii", newline="\n")
         try:
             os.replace(tmp, path)
         except OSError:
