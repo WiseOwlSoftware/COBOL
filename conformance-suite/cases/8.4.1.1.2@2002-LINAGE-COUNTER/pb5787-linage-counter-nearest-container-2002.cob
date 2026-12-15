@@ -12,9 +12,11 @@
       *> source element"; a source element excludes its contained units
       *> (§2002:4, definition 4.172), so
       *> P5788D's unqualified reference is the counter of the NEAREST
-      *> container's file, BF (B's own reference is BF's too): BF is
-      *> opened (1) and written three times, so both DISPLAYs show "04".
-      *> AF, written once, would show "02".
+      *> container's file, BF (§2002:8.4.5.1 GR3b; B's own reference is
+      *> BF's too): BF is opened (1) and written three times, so both
+      *> reads show "04". AF, written once, would show "02". The register
+      *> is as large as its page size (§2002:8.4.2.13.3 GR1), so each is
+      *> moved to a two-digit item and that is displayed.
       *> Fails if the resolver counts every visible LINAGE file (COBOL5997).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P5788A.
@@ -43,19 +45,26 @@
        FILE SECTION.
        FD BF IS GLOBAL LINAGE IS 20 LINES.
        01 BR PIC X(4).
+       WORKING-STORAGE SECTION.
+       01 NB PIC 99.
        PROCEDURE DIVISION.
        PB.
            OPEN OUTPUT BF.
            MOVE "BBBB" TO BR. WRITE BR. WRITE BR. WRITE BR.
-           DISPLAY "B UNQ=" LINAGE-COUNTER.
+           MOVE LINAGE-COUNTER TO NB.
+           DISPLAY "B UNQ=" NB.
            CALL "P5788D".
            CLOSE BF.
            EXIT PROGRAM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P5788D.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 ND PIC 99.
        PROCEDURE DIVISION.
        PD.
-           DISPLAY "D UNQ=" LINAGE-COUNTER.
+           MOVE LINAGE-COUNTER TO ND.
+           DISPLAY "D UNQ=" ND.
            EXIT PROGRAM.
        END PROGRAM P5788D.
        END PROGRAM P5788B.

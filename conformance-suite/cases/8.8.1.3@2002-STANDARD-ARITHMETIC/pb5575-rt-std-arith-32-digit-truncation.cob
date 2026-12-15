@@ -12,6 +12,8 @@
 *> quotient "the exact ... truncated to 32 significant digits" (§2002:8.8.1.3.2, §2002:8.8.1.3.4, §2002:8.8.1.3.5), and
 *> ROUNDED to 31 digits where §2002:8.8.1.3.1.3 says: 1) when it is compared, 3) when it is moved to a resultant without
 *> ROUNDED (§2014:8.8.1.3.1 says the same for 2014). Every expected value below is that rule applied by hand.
+*> A scaled item is moved to a numeric-edited item before it is displayed: what DISPLAY transfers for a numeric item is
+*> converted as the implementor defines (§2002:14.8.10.3 GR1), the edited item's characters are fixed by its picture.
 *>   B * 100 is 10^32: 33 digits, kept whole (the zeros are insignificant), so B * 100 + 9 has 33 digits and is cut to
 *>   10^32, and minus 10^32 is 0 (the 34-digit engine this replaced gave 9).
 *>   2 / 3 is .66666666666666666666666666666666 (32 sixes); times 3 is 1.9999999999999999999999999999999 (31 nines: the
@@ -42,6 +44,12 @@ WORKING-STORAGE SECTION.
 01 TAB.
    05 ENT PIC 9 OCCURS 3 INDEXED BY IX.
 01 XB PIC V9(31).
+01 EC31 PIC 9.9(30).
+01 EF PIC 99.9(29).
+01 ER PIC 9(4).9(10).
+01 EP PIC 9(3).9(28).
+01 EP2 PIC 9(3).9(28).
+01 EXB PIC .9(31).
 >>TURN EC-SIZE CHECKING ON
 PROCEDURE DIVISION.
 DECLARATIVES.
@@ -58,11 +66,14 @@ MAIN-PARA.
     DISPLAY "CANCEL=" A
 *> GR3: a move to a resultant without ROUNDED rounds to 31 digits first; with ROUNDED the receiver rounds the 32 digits
     COMPUTE C = E2 / D3 * D3
-    DISPLAY "STORE=" C
+    MOVE C TO EC31
+    DISPLAY "STORE=" EC31
     COMPUTE C = E2 / D3
-    DISPLAY "QUOT=" C
+    MOVE C TO EC31
+    DISPLAY "QUOT=" EC31
     COMPUTE F ROUNDED = E2 / D3
-    DISPLAY "ROUNDED=" F
+    MOVE F TO EF
+    DISPLAY "ROUNDED=" EF
 *> GR1: a comparison rounds to 31 digits; a sign condition compares with zero
     IF E2 / D3 * D3 = 2 DISPLAY "COMPARE=EQUAL" ELSE DISPLAY "COMPARE=NOT-EQUAL" END-IF
     IF E2 / D3 * D3 IS ZERO DISPLAY "SIGN=ZERO" ELSE DISPLAY "SIGN=NOT-ZERO" END-IF
@@ -71,7 +82,9 @@ MAIN-PARA.
 *> 96.636535477422589672232728616631, times PB 949.97467433864546250475409034044, rounded to 31 digits for the move 949.9746743386454625047540903404
     COMPUTE PR = PB ** 3
     COMPUTE PS = (PB * PB) * PB
-    DISPLAY "POW=" PR " MUL=" PS
+    MOVE PR TO EP
+    MOVE PS TO EP2
+    DISPLAY "POW=" EP " MUL=" EP2
     IF PB ** 3 = (PB * PB) * PB DISPLAY "POWCMP=EQUAL" ELSE DISPLAY "POWCMP=NOT-EQUAL" END-IF
 *> the range: 10^1000 is outside it, the exception condition is the first that occurs (§2002:14.8.45.3 GR11)
     COMPUTE X = 10 ** N / Z
@@ -87,36 +100,48 @@ MAIN-PARA.
     COMPUTE A = FUNCTION ABS(B * 100 + 9 - B * 100)
     DISPLAY "ABS=" A
     COMPUTE R = FUNCTION MEDIAN(B * 100 + 9 - B * 100, 5, 7, 9)
-    DISPLAY "MEDIAN=" R
+    MOVE R TO ER
+    DISPLAY "MEDIAN=" ER
     COMPUTE R = FUNCTION MIDRANGE(B * 100 + 9 - B * 100, 10)
-    DISPLAY "MIDRANGE=" R
+    MOVE R TO ER
+    DISPLAY "MIDRANGE=" ER
     COMPUTE R = FUNCTION RANGE(B * 100 + 9 - B * 100, 10)
-    DISPLAY "RANGE=" R
+    MOVE R TO ER
+    DISPLAY "RANGE=" ER
     COMPUTE R = FUNCTION REM(B * 100 + 9 - B * 100 + 7, 4)
-    DISPLAY "REM=" R
+    MOVE R TO ER
+    DISPLAY "REM=" ER
     COMPUTE A = FUNCTION INTEGER(2 / 3 * 3)
     DISPLAY "INTEGER=" A
     COMPUTE R30 = FUNCTION ANNUITY(0, 3)
-    DISPLAY "ANNUITY0=" R30
+    MOVE R30 TO EC31
+    DISPLAY "ANNUITY0=" EC31
     COMPUTE R30 = FUNCTION ANNUITY(THIRD, 2)
-    DISPLAY "ANNUITY=" R30
+    MOVE R30 TO EC31
+    DISPLAY "ANNUITY=" EC31
     COMPUTE F = FUNCTION FACTORIAL(5) / D3
-    DISPLAY "FACTORIAL=" F
+    MOVE F TO EF
+    DISPLAY "FACTORIAL=" EF
     COMPUTE F = FUNCTION EXP10(E2) / D3
-    DISPLAY "EXP10=" F
+    MOVE F TO EF
+    DISPLAY "EXP10=" EF
 *> GR10 of §2002:14.1.3: an argument passed by value is a standard intermediate data item moved to the formal
     COMPUTE XB = E2 / D3
-    DISPLAY "DIRECT=" XB
+    MOVE XB TO EXB
+    DISPLAY "DIRECT=" EXB
     CALL "BVSUB" AS NESTED USING BY VALUE (E2 / D3)
     STOP RUN.
 
 IDENTIFICATION DIVISION.
 PROGRAM-ID. BVSUB.
 DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 EXA PIC .9(31).
 LINKAGE SECTION.
 01 LA PIC V9(31).
 PROCEDURE DIVISION USING BY VALUE LA.
-    DISPLAY "BYVALUE=" LA
+    MOVE LA TO EXA
+    DISPLAY "BYVALUE=" EXA
     GOBACK.
 END PROGRAM BVSUB.
 END PROGRAM PB5575R.
