@@ -127,8 +127,11 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
     }
 
     /// <summary>A parameter: its attributes (<c>[A]</c> before it, kb/Work PB6912), <c>params</c>, <c>ref</c> or <c>out</c>, its type and name, and its default.</summary>
-    private string Parameter(ParameterDecl p) =>
-        string.Concat(p.Attributes.Select(a => Attribute(a))) + (p.Attributes.IsEmpty ? "" : " ")
+    private string Parameter(ParameterDecl p) => Parameter(p, expressions);
+
+    /// <summary>A parameter as <see cref="Parameter(ParameterDecl)"/> prints it, for a declaration printed outside a type (a local function, kb/Work PB6907).</summary>
+    internal static string Parameter(ParameterDecl p, CSharpExprPrinter expressions) =>
+        string.Concat(p.Attributes.Select(a => Attribute(a, expressions, ""))) + (p.Attributes.IsEmpty ? "" : " ")
         + (p.IsParams ? "params " : "") + p.RefKind switch { EmitRefKind.Ref => "ref ", EmitRefKind.Out => "out ", _ => "" } + $"{TypeText(p.Type, p.Nullability)} {p.Name}" + (p.DefaultValue is { } d ? " = " + expressions.Print(d) : "");
 
     /// <summary>Each attribute on its own line, with its target (<c>return: </c>) when it is no declaration's own.</summary>
