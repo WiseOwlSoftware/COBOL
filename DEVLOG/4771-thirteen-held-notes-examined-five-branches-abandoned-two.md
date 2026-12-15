@@ -1,4 +1,4 @@
-## Thirteen held notes examined, five branches abandoned, two lane faults filed
+## Entry 4771 — 2026-12-14 16:46 PST — Thirteen held notes examined, five branches abandoned, two lane faults filed
 
 The dry plan of 2026-12-14 held thirteen notes for a written diagnosis (kb/Work PB6983). Each one now has `kb/Work/<id>/2026-12-14-examined.md`, written at the attempt count the planner prints:
 
@@ -18,3 +18,4 @@ Recorded ABANDON decisions, in the form `prune_worktrees.py --apply --abandon` r
 - `pb7120-refused-train-stays` (PB7120): superseded by #2767.
 
 The decision for `worktree-wf_c1fd26a7-b58-1` was already on main in `kb/Work/PB7009/2026-12-11-abandon-wf-c1fd26a7-b58-1.md`.
+
