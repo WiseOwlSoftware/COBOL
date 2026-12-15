@@ -1,4 +1,4 @@
-## Emit tree: image-held SET receivers, ENTRY by a group or a slice, run-time-width fills, and numeric and national byte views as nodes (PB6874, PB6894, PB6878)
+## Entry 4782 — 2026-12-14 23:41 PST — Emit tree: image-held SET receivers, ENTRY by a group or a slice, run-time-width fills, and numeric and national byte views as nodes (PB6874, PB6894, PB6878)
 
 Wave 20262488 group B. Three behaviour-neutral conversions of shapes the emit-tree families still left as text, each re-probed at base 23c8132286 with `--emit-tree`
 (the statements stood as `UnconvertedStatements` lines) before the change.
@@ -31,3 +31,4 @@ over every elementary item of its witness set (census kinds `NumericImageView`, 
 **Self-review.** `GroupMove.FieldImage` chooses the `FormatImage` overload by the same read type as `PlaceTree.NumericImage`: a second statement of one choice, left
 for the group MOVE's next change (a lead in the report). A figurative constant into a dynamic-length national item takes the alphanumeric fill category in the text and
 the node alike (§2023:8.3.3.6.4 GR1 asks for a national value): a lead, not changed here because the change is behaviour-neutral.
+
