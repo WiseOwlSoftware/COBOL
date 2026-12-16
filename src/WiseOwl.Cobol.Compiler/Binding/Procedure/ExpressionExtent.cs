@@ -76,7 +76,7 @@ internal sealed class ExpressionExtent : IBoundExprVisitor<ExactExtent?>
     public ExactExtent? Visit(BoundIndexRef n) => null;
     public ExactExtent? Visit(BoundLinageCounterRef n) => null;
     public ExactExtent? Visit(BoundReportCounterRef n) => null;
-    public ExactExtent? Visit(BoundReportVaryingRef n) => null;
+    public ExactExtent? Visit(BoundVaryingCounterRef n) => null;
     public ExactExtent? Visit(BoundOdoExtent n) => null;
     public ExactExtent? Visit(BoundExprError n) => null;
     public ExactExtent? Visit(BoundUdfEvaluatedExpr n) => null;

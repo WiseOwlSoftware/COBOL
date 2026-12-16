@@ -28,7 +28,7 @@ public sealed class ValuesLayerRaiseDriftTests
         [Path.Combine("Numeric", "CobolEdit.Float")] = 3,
         [Path.Combine("Numeric", "CobolEdit")] = 2,
         [Path.Combine("Numeric", "CobolFloat")] = 5,
-        [Path.Combine("Numeric", "CobolLocaleEdit")] = 3,
+        [Path.Combine("Numeric", "CobolLocaleEdit")] = 2,
         [Path.Combine("Numeric", "CobolNum.Image")] = 6,
         [Path.Combine("Numeric", "CobolNum")] = 2,
         [Path.Combine("Tables", "CobolDynTable")] = 4,

@@ -1802,6 +1802,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             group.Add(new ReportVaryingModel
             {
                 Name = spec.cobolWord().GetText(),
+                Word = spec.cobolWord(),
                 FromCtx = spec.FROM() is not null ? spec.arithmeticExpression(0) : null,
                 ByCtx = byCtx,
                 Uid = _d.TakeUid(),

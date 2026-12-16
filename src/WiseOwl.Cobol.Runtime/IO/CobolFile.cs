@@ -308,6 +308,14 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static void RegisterNationalArea(string name) => _reg.RegisterNationalArea(name);
 
+    /// <summary>A record's image as the VALIDATE statement processes it (ISO §2023:14.9.50.4 GR8: "as though filled or extended on the right, as
+    /// applicable, by spaces"): the character positions from <paramref name="length"/>, the record length the RECORD clause's DEPENDING item holds,
+    /// to the end of <paramref name="image"/> are spaces, the national space where the record area is national (<see cref="RecordFill.Fit"/>, the one
+    /// short-record fill). A length at or beyond the image leaves it as it is; a negative one fills the whole image.</summary>
+    [GeneratedCodeCallable]
+    public static string FilledBeyond(string image, long length, bool national) =>
+        length >= image.Length ? image : RecordFill.Fit(image[..(int)Math.Max(0, length)], image.Length, national);
+
     /// <summary>Declare a SELECTed file's RECORD clause as carrying a DEPENDING phrase — see
     /// <see cref="FileRegistry.RegisterRecordLengthFromDepending"/> (§2023:14.9.51.4 GR21/GR22).</summary>
     [GeneratedCodeCallable]
