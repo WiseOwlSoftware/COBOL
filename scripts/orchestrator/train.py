@@ -50,8 +50,7 @@ GREEN, `release <train id>` checks the gate record covers the train's tip (`enqu
 reads) and renames the file to `...-report.md` with the evidence line, DONE: the existing review lane then reviews the ONE
 train branch and the landing lane lands it through `enqueue.py land`. A RED train is never released (it is bisected);
 a bisection's subset (`build --members`) is released only when its own gate is GREEN, so nothing reviews or lands a
-subset beside the bisection. The members' `DEVLOG/pending-*.md` entries fold into the train's one entry at
-the stamp (devlog.py stamp).
+subset beside the bisection. The members' `DEVLOG/pending-*.md` entries land with the train as they are.
 
 THE AUDITS FIRST (DESIGN-orchestrator-loop.md section 17.7). Before the report is written, `build` runs the
 gate's audits alone on the merged train (`gate_audits`: the train tree's own `scripts/gate.py --audits-only`). An audit red

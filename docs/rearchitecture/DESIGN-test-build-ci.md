@@ -2777,8 +2777,7 @@ one-file-per-entry DEVLOG stand.
    record, the report's coverage and the branch survey: `prune_worktrees.mechanical` counts a commit as covered by the head
    before it when it is main's, a clean merge of main through the drivers, or REGISTER-ONLY: every path it changes is a DEVLOG
    entry or a `kb/Work/*.md` note (`prune_worktrees.register_path`). What can be wrong with such a commit is audited
-   mechanically at every landing and in CI (`devlog.py check` in the merge group, `work.py check` and, through it,
-   `work_inventory.py`).
+   mechanically at every landing (`work.py check` and, through it, `work_inventory.py`).
    After a FINDINGS stamp the rule is narrower: a register-only commit there is the finisher's answer
    whenever the branch's own work is a note, so the only register-only commit it covers is the landing's DEVLOG number
    stamp (`prune_worktrees.stamp_only`: numbered entries, with the pending entry each replaces). A note commit after
@@ -2831,17 +2830,13 @@ one-file-per-entry DEVLOG stand.
    group removes an entry that conflicts (`merge_conflict`) with no event any reader sees, so `git_merge.foresee_queue` replays
    that build with git's own merge on the queue's own order and heads, `prune_worktrees.foresee_queued` asks it on every survey,
    and a queued head that conflicts reads BOUNCED (a FORESEEN CONFLICT) while the entry ahead is still queued. The landing's last line, `=== ENQUEUE: <OUTCOME> (<branch>) ===`,
-   has ONE home, `scripts/verdict_line.py`, and `landing_rules.py --self-test` keeps every other script from spelling
-   the prefix.
-   Then `devlog.py stamp` numbers the entry when there is one (once: a stamped entry keeps its number; an entry is
-   optional) and the landing checks run (`enqueue.py checks`): `work.py check` (run by the
+   has ONE home, `scripts/verdict_line.py`.
+   Then the landing checks run (`enqueue.py checks`; the landing numbers no DEVLOG entry, kb/Work PB7234): `work.py check` (run by the
    merged head's own copy, so a note main gained after the branch's gate meets a rule the branch added there, never first in
    CI), `rename_diagnostic_prefix.py --check` (kb/Work PB3575), `rename_retired_names.py --check` (kb/Work PB3837),
    `coverage.py --edition 85 --check` and
    `landing_check.py` (a path no landing carries, `coord.NEVER_WORK`; a public-API symbol listed twice; two in-flight
-   branches editing the same member). One refusal is an exit that is not a red, retried by the lane: exit 15 when the branch merged a
-   predecessor whose pull request is still open and so adds that pull request's stamped DEVLOG entry beside its own
-   (`enqueue.open_predecessors`). Another open pull request that changes the same file never holds a branch
+   branches editing the same member). Another open pull request that changes the same file never holds a branch
    (owner): git merges the two, and a merge group that does conflict bounces the pull request, which a finisher
    fixes then. A branch whose tip is already inside origin/main ends exit 0 NOTHING TO LAND.
   A gate NOT RUN, which measured nothing, is judged by its cause's class: exit 2, no red, for an
@@ -2899,7 +2894,7 @@ one-file-per-entry DEVLOG stand.
    cache, the toolchain's setup, the results' upload and download) or its `Post` step, GitHub's own `Set up job` and
    `Complete job`, and the run steps `MACHINERY_STEPS` names per job (a package install, a pinned download, `ci-gate`'s
    Verdict, red because a job it needs is red); every other step is a check, a step or a job the workflow does not have
-   included, so an unknown failure is never machinery. `test_red_checks.py` holds the lists against the live workflow. A
+   included, so an unknown failure is never machinery. A
    job whose FIRST step that did not pass is machinery, or was STOPPED (`timed_out` or `cancelled`: its time ran out or
    it was cancelled while it ran; a verdict never comes from the clock), died there, and the steps that failed or
    stopped after it are its death's, no check; a step stopped after a check failed is no check either.
@@ -2960,10 +2955,8 @@ one-file-per-entry DEVLOG stand.
    describes the stacked tree; so does one that orders landings by a value fixed before the queue orders them. The two such
    checks were redesigned, never relaxed into a retry: (a) the arch oracle commits nothing: its baseline is the capture of a
    change's own base commit, made on demand by `compare_oracle.py` (a capture is a pure function of its commit,
-   DESIGN-architecture-review.md §4.1); (b) the DEVLOG number is STAMP order, not merge order: `devlog.py check` holds a new
-   entry above every entry of the tree it was STAMPED on (the first parent of the commit that added its file) and unique on
-   the landing's tree, never above the group's base. `devlog.py --self-test` builds the stacked trees in both orders, and
-   `landing_rules.py --self-test` keeps the oracle's record out of the tree. The witness-loss audit and the `changes` job's
+   DESIGN-architecture-review.md §4.1); (b) the DEVLOG is no longer numbered or checked at a landing (kb/Work PB7234), so a group's
+   order cannot fail on it. The witness-loss audit and the `changes` job's
    docs-only decision read base..head, and a group's `base_sha` is the head of the group ahead of it, so the range is this
    pull request's own change whatever is queued with it; `landing_check.py` reads the in-flight branches on purpose, and only
    locally.
@@ -3018,33 +3011,16 @@ Two queued pull requests that both insert at the top of one file collide, and th
 parallel as the files are disjoint. The rule: a landing adds or edits files that are ITS OWN; anything derived is rendered on
 demand and not committed.
 
-- **DEVLOG (kb/Work PB3025).** `DEVLOG/NNNN-<slug>.md`, one file per landing, header `## Entry NNNN — YYYY-MM-DD HH:MM TZ — Title`.
-  The implementer writes the entry WITHOUT a number, as `DEVLOG/pending-<slug>.md`; the number is stamped AT ENQUEUE
-  (`devlog.py stamp`, called by `enqueue.py`: `alloc.py devlog` allocates `NNNN`, the file is renamed and its header
-  completed, one commit on the branch before the pull request opens), so number order IS STAMP order (gaps are fine). It is
-  not merge order, and the check never asks it to be (§3.17.2 step 4). `python scripts/devlog.py render
-  [--since NNNN] [--out <file>]` prints the descending narrative (`DEVLOG/README.md` first, then the entries newest first;
-  `DEVLOG.rendered.md` is gitignored). `devlog.py check` is the merge group's rule: at most one new, stamped entry file in the pull
-  request (new meaning a header the base's history lacks), numbered above every number of the tree it was stamped on, header
-  well-formed; a `pending-` file, a stray file, an entry whose header disagrees with its name, two files with one number, a
-  deleted entry, or a new entry whose work the base's log already carries (`devlog.carrier_of`: the same body, or either
-  is one whole `### <title>` section the other folds, as a train's entry folds its members') is a red. It runs in the landing checks and in CI's `audits` job on every merge group, and its tree half
-  (`lint`) runs over the repository's own `DEVLOG/` in `devlog.py --self-test`, so every gate holds the whole log to it.
-  A branch that merged an unlanded predecessor lands it THROUGH itself, so `devlog.py stamp` folds every pending file the
-  branch carries into its one entry, oldest first, each body under its own title (MANDATORY-PRACTICES L8); a predecessor
-  reviewed CLEAN lands on its own instead, a branch is landed ONCE (the survey holds a WAITING TO LAND
-  successor behind its predecessor, `enqueue.py land` waits with exit 15 while an open pull request already adds the stamped
-  entry of a pending title the branch carries, and `stamp` drops a pending entry whose title is already a stamped entry).
-  A branch that already ADDS one stamped entry against origin/main (an earlier landing attempt stamped it and its pull
-  request is open) and carries a pending entry (a finisher that continued it in place) folds the pending entry into that
-  entry, its number and time kept, each body under its own title: one landing, one entry, never a second number. The
-  stamp is all or nothing: its git writes retry on `index.lock`, a failure restores the pending bytes and resets the
-  index (exit 3, which `land` maps to exit 2), and an interrupted stamp is completed by the next run.
+- **DEVLOG (kb/Work PB3025, PB7234).** History only: one file per entry, at most one per landing, optional. An entry
+  is written as `DEVLOG/pending-<slug>.md` (first line `## <Title>`); the landing does not number or stamp it and no
+  CI job checks it, so an unstamped pending entry on main is harmless. Older entries keep their `DEVLOG/NNNN-<slug>.md`
+  names. `python scripts/devlog.py render [--since NNNN] [--out <file>]` prints the descending narrative
+  (`DEVLOG/README.md` first, then the entries newest first; `DEVLOG.rendered.md` is gitignored).
 - **Line endings (kb/Work PB3029; owner decision: "standardize on a single line-ending format"): LF everywhere.** `.gitattributes`
   opens with `* text=auto eol=lf`, and a file that must keep its bytes is declared `-text` there with its reason.
   `scripts/line_endings.py --check` refuses a CR in a tracked text file's blob or checkout, a Python text-mode write that does
   not state `newline=`, and any file whose attributes, as `git check-attr text eol` resolves them, are neither `-text` nor
-  text (`auto` or set) with `eol=lf` (a narrower rule such as `*.cob -eol`). The gate's LINE ENDINGS audit
+  text (`auto` or set) with `eol=lf` (a narrower rule such as `*.cob -eol`). Its narrow form
   reads only what the change touches (`--base B --tree T`: the paths the measured tree changes, plus the checkout's modified
   and untracked files; kb/Work PB5225), unless the change edits a file the check classifies by (a `.gitattributes` at any
   level, `line_endings.py` or a module of its directory it imports: `classifiers`), which re-classifies files the change
@@ -3136,7 +3112,7 @@ demand and not committed.
   (the owner's credentials make every push), minimum group size 1, maximum 5, check timeout 60 min.
   `scripts/orchestrator/ruleset-main.json` is the committed ruleset and `ruleset.py check|apply` compares and applies it;
   `enqueue.py queue` refuses (exit 8) before any check, push or pull request unless `ruleset.py check` reports the queue
-  ACTIVE, and no other tracked file opens or queues a pull request (`landing_rules.py --self-test`, §3.17.8).
+  ACTIVE, and no other tracked file opens or queues a pull request.
 - **The concurrent-job budget and the queue's build width.** The organization is on GitHub Team: standard
   hosted runners run **60 jobs at once**. `max_entries_to_build` stays **5**, measured against 60 over the day's
   60 merge-group runs: a full group is 23 jobs with a peak of 18-19 running at once, an inert-lane group (§3.18) 13 jobs; five
@@ -3152,6 +3128,9 @@ demand and not committed.
 - `guard` (12.8 min) was the long pole of a merge-group run; it runs in the nightly (owner decision) and divided the merge group's tests into weighted shards (§1.4).
 
 #### 3.17.8 Drift tests that pin the design
+
+> **Status (kb/Work PB7234).** `landing_rules.py` and its self-test are deleted with the landing and CI machinery they
+> pinned; the paragraph that described them below is history.
 
 `scripts/orchestrator/landing_rules.py --self-test`: the workflow has a `merge_group` trigger, a `pull_request` arm that skips the matrix, and a
 short-circuit that never counts a pull request's run; no tracked file outside the narrative paths (docs, kb, history, tests)
@@ -3250,8 +3229,7 @@ expected tables from it, and a change to it is a spec reconciliation that runs t
 - **The register's cross-checks against the inventory** (every defective-verdict row claimed by a live note; every landed
   `kind: defect` note naming the rows it closed, or why none, and every row so named closed in the inventory) are
   `scripts/spec/work_inventory.py`, called by `work.py check`, so the register has ONE reader and the checks are audits: the
-  gate's `WORK REGISTER` audit runs them, and CI's `audits` job in every merge group. The tree sweeps of
-  `landing_rules.py --self-test`  set `kb/` aside whole, and
+  gate's `WORK REGISTER` audit runs them, and CI's `audits` job in every merge group.
   `rendered_views.py --check` (the gate's `RENDERED VIEWS` audit and a step of CI's `audits` job) replaced the Unit test that
   read the vault, so no test reads it.
 
