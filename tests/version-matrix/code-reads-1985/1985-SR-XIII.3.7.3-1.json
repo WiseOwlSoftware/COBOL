@@ -94,5 +94,17 @@
   "evidence": "ReportSectionBinder.cs#ResolveReports resolves the operand through #LookupQualified (DataBinder#UniqueOrReportAmbiguous counts report-section homonyms) and gives SR1 its own refusal for a report-section-only name. Probes at --std 85 under E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-h/src/: ct_h1.cob, a WS item WK and a report entry WK, CONTROL IS WK unqualified -> COBOL1639 'does not uniquely identify ... (§1985:IV.4.3.8.1 SR3)', so the 2023-style 'ordinary storage first' comment in the code does not let a report homonym through at 85 (§1985:IV.4.3.8.1 SRL2.1 requires the qualifier); rw_cd.cob, a 1985-only Communication Section item as control (CONTROL IS IN-K, a CD record field) -> compiles and breaks: 'A 05 / CF / B 05 / CF'; rw_cd2.cob CONTROL IS IN-K OF IN-CD (cd-name qualifier, format 1) is accepted by the CONTROL clause (the refusal there is the 1985 TYPE clause's COBOL0900, a different rule); ct_ix2.cob a USAGE INDEX item as control (§1985:XIII.3.7.4 GR3b) -> compiles and breaks. cite.py: OK §1985:XIII.3.7.3 SR1 \"Data-name-1 must not be defined in the Report Section. Data-name-1 may be qualified.\"; OK §1985:XIII.3.7.4 GR3; OK §1985:IV.4.3.8.1 SRL2.1.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#LookupQualified",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#LookupQualified",
+   "digest": "688ca4947c879928aeb1be1cb88dd7ffb419d58aa0e34691d2a1ea54a8516304"
+  },
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#IsReportSectionOnlyName",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#IsReportSectionOnlyName",
+   "digest": "4c421136684399f849f3b7998b6a359a8ebcbcb13d36e42971177f5ded4cd403"
+  }
+ ]
 }
