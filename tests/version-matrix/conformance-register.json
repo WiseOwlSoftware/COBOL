@@ -310,6 +310,10 @@
    "lead": "Provided: two exclusions.** GR11 restores each selected item \"to"
   },
   {
+   "key": "DOC-A.1-86",
+   "lead": "Stage one of the VALIDATE statement (§2023:14.9.50.4 GR6a) check"
+  },
+  {
    "key": "DOC-A.1-87",
    "lead": "The run unit's clock TICK — 100 ns, i.e. 7 significant fraction "
   },
@@ -2252,7 +2256,6 @@
    "COBOL0840",
    "COBOL0899",
    "COBOL0900",
-   "COBOL0901",
    "COBOL0902",
    "COBOL1559",
    "COBOL1560",
@@ -2261,7 +2264,6 @@
    "COBOL1690",
    "COBOL1692",
    "COBOL1707",
-   "COBOL1708",
    "COBOL1914",
    "COBOL2021",
    "COBOL2197",
@@ -2289,6 +2291,7 @@
    "COBOL7351",
    "COBOL7352",
    "COBOL7353",
+   "COBOL7363",
    "COBOL8990",
    "COBOL9467",
    "COBOL9468"

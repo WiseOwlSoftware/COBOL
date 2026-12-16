@@ -305,15 +305,15 @@ def declined_modules(conformance: conformance_source.Conformance) -> dict[str, s
 def declined_seed_titles(spec_text: str, conformance: conformance_source.Conformance) -> set[str]:
     """The seed titles that are a WHOLE clause or statement of a declined optional module: the Annex A.4
     items of each module `declined_modules` names. WiseOwl refuses such a construct by name (the screen section's
-    COBOL1560, VALIDATE's, COMMIT's …), so a program seeded there ends BOTH_REJECT or as a WE_REJECT the conformance
+    COBOL1560 …), so a program seeded there ends BOTH_REJECT or as a WE_REJECT the conformance
     claim already explains, never a lead. Such seeds (BLINK, BLANK, UNDERLINE, REQUIRED among them) write a tenth of the
     programs and a seventh of the BOTH_REJECT rows. Matched by TITLE,
     because the transcription's numbers in these lists are not all right (A.4.14 item 9 prints "VALIDATE statement
     (13.18.64)", the VARYING clause's number). A module that becomes claimed returns its seeds with no change here.
 
-    A title that a module the claim does NOT decline also lists stays a seed, whole or as one of its formats: A.4.14
-    VALIDATE (declined) and A.4.11 Report Writer (claimed in part, its RW nucleus with PRESENT WHEN and VARYING) both list
-    the PRESENT WHEN clause (13.18.41) and the VARYING clause (13.18.64), and WiseOwl implements both."""
+    A title that a module the claim does NOT decline also lists stays a seed, whole or as one of its formats: A.4.11
+    Report Writer (claimed in part) lists the PRESENT WHEN clause (13.18.41) and the VARYING clause (13.18.64), so a
+    declined module listing either would not take it from the seeds."""
     declined = declined_modules(conformance)
     refused: set[str] = set()
     kept: set[str] = set()
@@ -1841,10 +1841,10 @@ def self_test() -> int:
     facts = PromptFacts.read(spec_text, conformance)
     prompts = {family: system_prompt(facts, family) for family in EXAMPLES}
     sp = prompts["statement"]
-    check("prompt: the facts are the spec's and the conformance claim's (the functions, the 2023 additions, the declined modules), and every family's prompt names the declined modules",
+    check("prompt: the facts are the spec's and the conformance claim's (the functions, the 2023 additions, the declined modules: screen handling, never the claimed VALIDATE), and every family's prompt names the declined modules",
           facts.functions == real and facts.added == (added_fns, added_sts) and facts.added_words == added_words
           and facts.changes == edition_changes(spec_text) and all("not in 2014 either, so never use them: " + "; ".join(facts.changes) in p for p in prompts.values())
-          and "ACCEPT/DISPLAY screen handling" in facts.declined and "VALIDATE" in facts.declined
+          and "ACCEPT/DISPLAY screen handling" in facts.declined and "VALIDATE" not in facts.declined
           and all("never use them: " + "; ".join(facts.declined) in p for p in prompts.values()), facts.declined)
     changes = edition_changes(spec_text)
     check("edition: the Foreword's list of the 2023 changes is read up to its function sub-list: LINE SEQUENTIAL, PERFORM UNTIL EXIT and INSPECT BACKWARD are in it, the sub-list's heading and the functions (TRIM, only enhanced, among them) are not",
@@ -1855,12 +1855,12 @@ def self_test() -> int:
                               + "\n    — GAMMA function\n— Delta\n") == ["Alpha thing", "Beta thing"], changes)
     declined_titles = declined_seed_titles(spec_text, conformance)
     every_title = {t for _n, t, _b in clauses(spec_text, ("13.18", "14.9"))}
-    check("seeds: a WHOLE clause or statement of an optional module CONFORMANCE.md §5 records as Not claimed is not a seed (the screen clauses, VALIDATE's), matched by title; a module's single format of a claimed statement (ACCEPT format 3, SET format 6, COLUMN format 2), a claimed module's clause (Report Writer's PAGE, and PRESENT WHEN and VARYING, which declined VALIDATE lists too) and a Partial module's statements and clauses (COMMIT and ROLLBACK, A.4.3, kb/Work PB3338; FORMAT and SELECT WHEN, A.4.8, kb/Work PB5578) stay",
-          {"BLINK clause", "UNDERLINE clause", "REQUIRED clause", "BLANK clause", "VALIDATE statement", "VALIDATE-STATUS clause",
-           "DEFAULT clause"} <= declined_titles
+    check("seeds: a WHOLE clause or statement of an optional module CONFORMANCE.md §5 records as Not claimed is not a seed (the screen clauses), matched by title; a module's single format of a claimed statement (ACCEPT format 3, SET format 6, COLUMN format 2), a claimed module's statements and clauses (Report Writer's PAGE; VALIDATE's, A.4.14, kb/Work PB5577) and a Partial module's statements and clauses (COMMIT and ROLLBACK, A.4.3, kb/Work PB3338; FORMAT and SELECT WHEN, A.4.8, kb/Work PB5578) stay",
+          {"BLINK clause", "UNDERLINE clause", "REQUIRED clause", "BLANK clause"} <= declined_titles
           and not {"ACCEPT statement", "SET statement", "COLUMN clause", "PAGE clause", "REWRITE statement", "WRITE statement",
                    "VALUE clause", "OCCURS clause", "DISPLAY statement", "PRESENT WHEN clause", "VARYING clause",
-                   "COMMIT statement", "ROLLBACK statement", "FORMAT clause", "SELECT WHEN clause"} & declined_titles
+                   "COMMIT statement", "ROLLBACK statement", "FORMAT clause", "SELECT WHEN clause", "VALIDATE statement",
+                   "VALIDATE-STATUS clause", "DEFAULT clause"} & declined_titles
           and declined_titles <= every_title, sorted(declined_titles - every_title))
     fixture_spec = ("#### A.4.2 Screens\n1\\) ACCEPT statement, format 3: screen (14.9.1)\n2\\) BLINK clause (13.18.9)\n"
                     "3\\) SHARED clause (13.18.70)\n4\\) PART clause (13.18.71)\n"

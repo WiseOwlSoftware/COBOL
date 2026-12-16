@@ -65,7 +65,6 @@ public sealed class FormatWordDriftTests
     private static bool IsNonPositionalUse(CobolParserCore.CobolWordContext w, string word)
     {
         if (VersionConformancePass.IsBareFunctionArgumentWord(w)) return true;          // §15 phrase word
-        if (DeclinedFacilityPass.EnclosingDeclinedConstruct(w) is not null) return true; // refused whole
         if (word == "EXCEPTION-OBJECT")                                                  // §2023:8.4.3.6 register
             for (Antlr4.Runtime.RuleContext? a = w.Parent; a is not null; a = a.Parent)
                 if (a is CobolParserCore.StatementContext) return true;

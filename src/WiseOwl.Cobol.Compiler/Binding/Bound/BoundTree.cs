@@ -430,7 +430,7 @@ public sealed record BoundReportCounterRef(ReportModel Report, bool IsPage, int 
 /// counter by its identity (<see cref="MethodLocal"/>), which the backend names where it declares it.
 /// Produced only by the report-section compose emission (a counter is referable only within its entry, §2023:13.18.64.3
 /// SR2).</summary>
-public sealed record BoundReportVaryingRef(MethodLocal Counter) : BoundExpr;
+public sealed record BoundVaryingCounterRef(MethodLocal Counter) : BoundExpr;
 
 /// <summary>An OCCURS DEPENDING table's CURRENT extent (ISO §2023:13.18.38.4 GR8 — "the rules of the OCCURS clause for a
 /// sending data item", which §2023:15.50.4 RV4b / §2023:15.14.4 RV2b invoke): <paramref name="FixedWidth"/> plus
@@ -1175,6 +1175,14 @@ public sealed record BoundUserClassCondition(BoundOperand Operand, string Member
 /// deliberate, not vacuous: the SET is total even though the SEQUENCE is remapped).</summary>
 public sealed record BoundCodedSetClassCondition(BoundOperand Operand, string Kind, bool Negated) : BoundCondition;
 
+/// <summary>Stage one of a VALIDATE statement for an EDITED item (ISO §2023:14.9.50.4 GR6 a: "checked for compatibility with the PICTURE, SIGN,
+/// and USAGE clauses"): true when the content of <paramref name="Operand"/>, an alphanumeric-edited, national-edited or numeric-edited item, is one
+/// its PICTURE admits. §2023:13.18.40.4 GR15 says what each symbol's character position "will be checked to contain" (an insertion symbol its
+/// character, 'A' an alphabetic character, '9' a digit, a suppression or floating symbol what editing leaves there), which for a numeric-edited
+/// picture is the content being a possible result of editing (the test §2023:14.6.13.2 GR4 makes of a de-editing sender); a format-2 picture is
+/// checked under the locale current at the check (GR19). No COBOL condition spells it: the VALIDATE binder alone binds it.</summary>
+public sealed record BoundPictureConformance(BoundFieldOperand Operand) : BoundCondition;
+
 /// <summary>A condition the binder could not resolve — the backend emits a loud runtime guard (§1.4).</summary>
 public sealed record BoundConditionError : BoundCondition, IBoundErrorNode<BoundConditionError>
 {
@@ -1478,6 +1486,13 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
     /// <see cref="ValidateDefault"/>.</summary>
     public static readonly ImplicitMovePhrase ValidateDestination =
         new("a DESTINATION clause", "§2002:13.16.17.2 SR1");
+
+    /// <summary>The VALIDATE-STATUS clause's implicit MOVE at the VALIDATE statement's stage five: §2002:13.16.60.2 SR1, "Literal-1 or the data item
+    /// referenced by identifier-1 shall be valid as a sending operand for a MOVE statement specifying the subject of the entry as the receiving operand",
+    /// and §2002:13.16.60.3 GR4, "an implicit MOVE statement in which literal-1 or the current content of the data item referenced by identifier-1 is the
+    /// sending operand". Screened once per entry, as <see cref="ValidateDefault"/>.</summary>
+    public static readonly ImplicitMovePhrase ValidateStatus =
+        new("a VALIDATE-STATUS clause", "§2002:13.16.60.2 SR1");
 
     /// <summary>ACCEPT format 2's transfer — ISO §2023:14.9.1.4 GR6, "The ACCEPT statement causes the information
     /// requested to be transferred to the data item specified by identifier-2 according to the rules for the MOVE
