@@ -1202,22 +1202,23 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             Unbuilt(operand.Written, $"{phrase} reads '{name}', whose default value this stage reads only through a reference to the item itself");
             return ReferenceRead.Refusal;
         }
+        BoundCondition? inOperand = null;
         if (operandItem.SubscriptArity > 0)
         {
             // The operand is one occurrence of a table: a reference names an element of the operand only when it names an occurrence inside
-            // it, and an occurrence outside it is no element of the operand, so no default is established for it and the reference reads its
-            // content (GR1: "any subsequent reference to that data item"). Decided here where both occurrences are literal.
-            if (StorageExtent.OfStore(read) is not { } named || StorageExtent.OfStore(operand.Place) is not { } validated)
+            // it. An occurrence outside it is no element of the operand, so no default is established for it and the reference reads its content
+            // (GR1: "any subsequent reference to that data item"). Decided here where both occurrences are literal, and otherwise at run time by
+            // comparing the reference's subscripts with the operand's, level by level.
+            if (StorageExtent.OfStore(read) is { } named && StorageExtent.OfStore(operand.Place) is { } validated)
             {
-                Unbuilt(operand.Written, $"{phrase} reads '{name}', and whether the occurrence it names lies in the table element '{operand.Written}' "
-                    + "is known only at run time, which this stage does not decide");
-                return ReferenceRead.Refusal;
+                if (!named.Overlaps(validated)) return ReferenceRead.Content;
             }
-            if (!named.Overlaps(validated)) return ReferenceRead.Content;
+            else inOperand = SameOccurrence(read, operand.Place);
         }
         ClauseOperands? operands = null;
         if (fromClause && (operands = OperandsOf(declared!, container, operand)) is null) return ReferenceRead.Refusal;   // reported by ScreenClauses
         if (!TryHoldDefault(item, operands?.DefaultSender, operand, out var held)) return ReferenceRead.Refusal;
+        if (inOperand is not null) established = new BoundLogical(LogicalOperator.And, [inOperand, established]);
         if (SelectionOf(item, read, established, held.Held, operand) is not { } selected) return ReferenceRead.Refusal;
         if (refMod is null) return ReferenceRead.Default(selected.Place, selected.Select);
         // The same reference modification of the selection: a subset of the value read as the reference is a subset of the item (§2023:8.4.3.3.4 GR5).
@@ -1227,6 +1228,29 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             return ReferenceRead.Refusal;
         }
         return ReferenceRead.Default(slice, selected.Select);
+    }
+
+    /// <summary>True at run time when <paramref name="reference"/> names storage inside the occurrence the table element <paramref name="operand"/>
+    /// names: the model's tests (<see cref="StorageExtent.WithinAtRunTime"/>), each over the positions' values (<see cref="BoundPositionRead"/>).
+    /// The reference is undecorated and declared within the operand's item, so the two are of one storage form, which the model always answers.</summary>
+    private static BoundCondition SameOccurrence(Place reference, Place operand)
+    {
+        if (StorageExtent.WithinAtRunTime(reference, operand) is not { Count: > 0 } tests)
+            throw new InvalidOperationException($"the storage model has no run-time occurrence test for '{reference.Item.DisplayName}' within "
+                + $"'{operand.Item.DisplayName}' ({reference.Undecorated.GetType().Name} in {operand.Undecorated.GetType().Name}): a reference and the "
+                + "table element it lies in are of one storage form");
+        var conditions = tests.SelectMany(Conditions).ToList();
+        return conditions.Count == 1 ? conditions[0] : new BoundLogical(LogicalOperator.And, conditions);
+
+        static IEnumerable<BoundCondition> Conditions(PositionTest test) => test switch
+        {
+            PositionTest.Equal e => [Compare(e.Reference, RelationalOperator.Equal, e.Operand)],
+            PositionTest.Within w => [Compare(w.Offset, RelationalOperator.GreaterOrEqual, w.Start),
+                Compare(w.Offset, RelationalOperator.Less, new PositionBinary(w.Start, PositionOperator.Add, new PositionConstant(w.Width)))],
+        };
+
+        static BoundCondition Compare(Position left, RelationalOperator op, Position right) =>
+            new BoundRelational(new BoundComputedOperand(new BoundPositionRead(left)), op, new BoundComputedOperand(new BoundPositionRead(right)));
     }
 
     /// <summary>The value one reference to <paramref name="item"/> reads (§2002:13.16.16.3 GR1, <see cref="ValidateDefaultReads"/>): a temporary of
