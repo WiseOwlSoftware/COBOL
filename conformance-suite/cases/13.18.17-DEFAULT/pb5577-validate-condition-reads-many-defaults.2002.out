@@ -1,7 +1,0 @@
-1 sum 46
-2 Q20 not numeric, KIND B
-  EC-VALIDATE-FORMAT
-3 sum 46, KIND B
-  EC-VALIDATE-CONTENT
-4 Q01 not numeric, KIND B
-  EC-VALIDATE-FORMAT

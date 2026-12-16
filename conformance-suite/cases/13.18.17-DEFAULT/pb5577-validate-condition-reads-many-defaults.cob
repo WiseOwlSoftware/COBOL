@@ -27,9 +27,9 @@
       *> statement to select is the first one that occurs in the
       *> order of evaluation of the statement" (§2002:14.8.45.3 GR11),
       *> and stage five sets format, then content, then relation
-      *> (§2002:14.8.46.3 GR6). So at 2002 runs 2 and 4 show only
-      *> EC-VALIDATE-FORMAT and run 3 EC-VALIDATE-CONTENT
-      *> (pb5577-validate-condition-reads-many-defaults.2002.out).
+      *> (§2002:14.8.46.3 GR6). So at both
+      *> editions runs 2 and 4 show only EC-VALIDATE-FORMAT and
+      *> run 3 EC-VALIDATE-CONTENT.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5577M.
        DATA DIVISION.
