@@ -28,8 +28,14 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// considered to be one less than its actual size." GR6's own lead sentence performs the alphanumeric-to-national
     /// conversion "before any alignment" (here the D-N4 character correspondence, so the characters are the
     /// same), and the receiving half then aligns them. Written once so the receivers cannot disagree about the
-    /// sign.</summary>
-    internal string SendingCharacters(BoundOperand source) => OperandText.AsString(source, num, deSign: true);
+    /// sign. The receiver is the figurative constant's context (§2023:8.3.3.6.4 GR1), so a HIGH-VALUE or LOW-VALUE sent to a national
+    /// receiver of any width, a dynamic-length one included, is the national sequence's (GR6, GR7).</summary>
+    internal string SendingCharacters(BoundOperand source, DataItem receiver) =>
+        OperandText.AsString(source, num, deSign: true, characterCategory: MoveClassifier.CharacterContext(receiver));
+
+    /// <summary><see cref="SendingCharacters(BoundOperand, DataItem)"/> into a place: a reference-modified slice's context is its own class.</summary>
+    internal string SendingCharacters(BoundOperand source, Place receiver) =>
+        OperandText.AsString(source, num, deSign: true, characterCategory: MoveClassifier.CharacterContext(receiver));
 
     /// <summary>⛔ THE NUMERIC VALUE A FILL SENDS to a numeric or numeric-edited receiver — a digit-only <c>ALL "literal"</c> at every
     /// edition, and at every edition a HIGH-VALUE, LOW-VALUE or QUOTE whose character is a digit (a PROGRAM COLLATING
@@ -204,7 +210,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         // DynStore path is exhaustive. A PIC X/N dynamic-length item carries no edit mask, so this precedes the
         // fixed-width figurative/ALL and numeric-edited paths below.
         if (target.IsDynamicLength)   // the ONE elementary character receiving store owns §2023:8.5.1.10.4
-            return CharacterStore(target, SendingCharacters(source), "");
+            return CharacterStore(target, SendingCharacters(source, target), "");
         string wN = runtimeWidth ?? pic.Length.ToString();   // the string-category store width (§2023:13.18.2.4 GR1)
         // ⛔ A WHOLE-WIDTH FILL GOES THROUGH THE EDITOR, NEVER AROUND IT, when the receiver edits. §2023:8.3.3.6.4 GR2
         // and §2023:14.9.25.4 GR6 are two different steps and both apply: the figurative / ALL-literal source is first
@@ -253,7 +259,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
                 BoundFigurative ff =>
                     $"new string({FigurativeLiterals.Literal(MoveClassifier.FillFor(ff, target))}, {pic.Length})",
                 BoundAllLiteral al => CsLiteral(EmitText.RepeatToWidth(al.Literal, pic.Length)),
-                _ => SendingCharacters(source),
+                _ => SendingCharacters(source, target),
             };
             return CharacterStore(target, aeSrc, wN);
         }
@@ -310,7 +316,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
             // Figurative ZERO into a boolean receiver already early-returned above as a '0' fill; the SR7-illegal
             // figurative shapes never reach emit (bind-rejected, MoveCategoryLegality).
             case PicCategory.NumericEdited or PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean:
-                return CharacterStore(target, SendingCharacters(source), wN);
+                return CharacterStore(target, SendingCharacters(source, target), wN);
             case PicCategory.Numeric:
                 // A digit-only ALL "literal" repeats across the RECEIVER's digit positions (ISO §2023:8.3.3.6.4 GR2 —
                 // repetition to the associated item's size, truncated from the right; §2023:14.9.25.4 GR6d.3.b — a
