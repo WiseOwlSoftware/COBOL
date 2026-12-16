@@ -6,7 +6,6 @@ last_updated: 2026-07-23
 related_files:
   - PROMPT.md
   - CLAUDE.md
-  - CONSTRAINTS.md
   - specs/ISO_COBOL_2023.md
   - docs/DESIGN.md
   - docs/VERSION_TEST_MATRIX_DESIGN.md

@@ -79,7 +79,7 @@ over every drawn figure is the campaign's second phase.
 4. **Land the run's agent files, and only those.** In the run's worktree, `python scripts/spec/merge_reconciliation.py
    --edition 2002` must exit 0 (every file valid); then commit exactly the run's new files, `git add
    docs/rearchitecture/spec-reconciliation/2002/compare-*.json docs/rearchitecture/spec-reconciliation/2002/verify-*.json`,
-   never `LEDGER-2002.json` or `2002/REPORT.md`, and land the branch (`enqueue.py land`, with its DEVLOG entry). The
+   never `LEDGER-2002.json` or `2002/REPORT.md`, and land the branch as a pull request (`gh pr create`, `gh pr merge <n> --auto`). The
    file names are the batch and the claim id, the two accounts' halves share no batch, so two run branches never touch
    one file and land in either order.
 5. **Close a set of runs: write the ledger once.** When the runs of a round have landed (both accounts' runs, or any set
