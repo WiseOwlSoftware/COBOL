@@ -11,7 +11,6 @@ from test_population import GATED_ASSEMBLIES, PopulationError, synthetic_listing
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
 import lane_classification  # noqa: E402  — THE classification of a change no test reads
 import printer_lanes  # noqa: E402  — the printer lanes the fake host plants (kb/Work PB6855)
-import settle  # noqa: E402  — the settlers' record (`settle.Settled`) the planted settle answers
 import sys
 import threading
 import time
@@ -140,11 +139,8 @@ class FakeHost(Host):
         self.envs: dict[str, dict[str, str]] = {}
         self.listing_handed: dict[str, dict[str, str]] = {}   # what each listing was handed (`listing`, kb/Work PB5231)
         self.planted_peak: int | None = 7 << 30   # the slot-held tree's peak commit the host reports
-        #: THE PLANTED SETTLE (`settle`): the settlers each call was handed; set once its planted settler runs; HEAD's
-        #: commit (`head`), which its planted commit moves; HEAD's commit at every `audits` call and at each tracked-file
-        #: listing (`tracked_files`), so a case sees which head each is of.
-        self.settled_by: list[list[str]] = []
-        self.settle_started = threading.Event()
+        #: HEAD's commit (`head`); HEAD's commit at every `audits` call and at each tracked-file listing
+        #: (`tracked_files`), so a case sees which head each is of.
         self.head_commit = "head-1"
         self.audits_seen: list[str] = []
         self.listed_at: list[str] = []
@@ -337,8 +333,6 @@ class FakeHost(Host):
         if "audits-crash" in self.plant:
             raise RuntimeError("planted: a defect in the audits' runner")
         say("PLANTED-AUDIT-OUTPUT")
-        if "audit-settle" in self.plant and len(self.audits_seen) == 1:   # red once the settler runs: its commit waits
-            return self._arm_red(self.settle_started, "audit-settle", "RENDERED VIEWS RED")
         if "audit-late" in self.plant:   # red only once a test host is running, so the hosts have to be STOPPED
             return self._arm_red(self.host_started, "audit-late", "RENDERED VIEWS RED")
         if "audit-slot" in self.plant:   # red only once the gate is queued for the slot: it must withdraw and build nothing
@@ -386,38 +380,6 @@ class FakeHost(Host):
         if "crash" in self.plant:
             raise RuntimeError("planted: a defect in the driver's own code")
         return "build" not in self.plant
-
-    #: THE PLANTED BUILT SETTLER (`built_settlers`): one whose command reads Unit's build, as a ratchet run by a Unit
-    #: drift test would; the planted settle (`settle`) runs it, so its command never runs.
-    BUILT_SETTLER = settle.Settler("planted-ratchet", ("python", "-c", "pass"), ("docs/planted-ratchet.json",),
-                                   "planted: it only lowers its file", lambda doc: [], built="Unit")
-
-    def built_settlers(self, assemblies):
-        """The planted table's built settlers (`BUILT_SETTLER`) whose build is one of `assemblies`: the gate's settle step
-        over a settler the real table need not hold (`settle.built_for`)."""
-        return settle.built_for(assemblies, (self.BUILT_SETTLER,))
-
-    def settle(self, spawn, settlers, say, may_commit):
-        """The planted settle (`Host.settle`): `settle` plants a settler that lowers its file, committed once `may_commit`
-        lets it (HEAD moves to `settled-1`, HEAD's tree to the next planted tree); `settle-refused` a worktree no
-        settler may commit in; `settle-failed` a settler that exits 1; otherwise the settlers change nothing."""
-        self.settled_by.append([s.name for s in settlers])
-        if "settle-refused" in self.plant:
-            raise settle.SettleError("planted: the worktree has main checked out")
-        if "settle-failed" in self.plant:
-            out = settle.Settled(failed={s.name: "exit 1: planted" for s in settlers})
-            say(out.line())
-            return out
-        out = settle.Settled(ran=[s.name for s in settlers])
-        if "settle" in self.plant or "audit-settle" in self.plant:
-            self.settle_started.set()
-            if (why := may_commit()) is not None:
-                out.failed["commit"] = why
-            else:
-                out.commit, self.head_commit, self.committed_tree = "settled-1", "settled-1", self.trees[0]
-                self.reflog.insert(0, (out.commit, int(time.time())))
-        say(out.line())
-        return out
 
     def listing(self, asm, spawn, handed=None):
         self.listing_handed[asm] = dict(handed or {})
