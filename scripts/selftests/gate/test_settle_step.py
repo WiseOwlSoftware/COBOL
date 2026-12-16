@@ -49,9 +49,9 @@ def case_00_the_settle_commit_is_the_head_the_gate_measures(expect):
            and o.head == rec["head"] == "settled-1" and o.settled_from == rec["settled_from"] == "head-1"
            and o.tree == o.head_tree == o.tree_end == rec["tree"] == rec["head_tree"] == "tree-settled"
            and "settle_s" in rec["timings"], f"{o.line} {h.settled_by} {rec.get('settled_from')}")
-    expect("the audits ran at the head the gate began with and again at the settle commit, each with its own tree, and "
-           "the output of each is printed",
-           [c[1] for c in h.audits_seen] == ["tree-1", "tree-settled"] and said("the gate measures the settle commit")
+    expect("the audits ran at the head the gate began with and again at the settle commit, and the output of each is "
+           "printed",
+           h.audits_seen == ["head-1", "settled-1"] and said("the gate measures the settle commit")
            and sum("PLANTED-AUDIT-OUTPUT" in line for line in sink) == 2, str(h.audits_seen))
     expect("the keys are the settle commit's: RepoDrift's moved with the file, the others did not, and the pass of every "
            "target the gate ran is recorded at its settled key (the exclusive stage's, up to date at the build files, ran "

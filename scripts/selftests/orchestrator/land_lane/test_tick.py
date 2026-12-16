@@ -15,8 +15,6 @@ import gate_runs
 from detached import spawn_detached
 from enqueue import EXIT_GATE_BUSY
 from enqueue import EXIT_LAND_BUSY
-from enqueue import EXIT_PREDECESSOR_QUEUED
-from enqueue import PR_LIST_FIELDS
 from enqueue import land_lock_path
 from gate_slot import ExclusiveLock
 from scratch_repo import ScratchRepo
@@ -47,7 +45,7 @@ tick = ll.tick
 wait_free = ll.wait_free
 
 # the world's state: bound by the cases in order, read by the later ones
-c = c3b = c6 = c8 = f = f3b = f6 = gate = github = lock_wt = planted = prune_worktrees = queue_facts = root = None
+c = c3b = c6 = c8 = f = f3b = f6 = gate = lock_wt = planted = prune_worktrees = queue_facts = root = None
 
 
 def case_000_planted_survey_the_waiting_to_land_rows_start_in(expect):
@@ -323,73 +321,6 @@ def case_016_wait_free_for_exit_13_reads_enqueue_py_s_own_lan(expect):
            "the exit is a retry-when-free class, never the enqueue unit's",
            land_while_held[0] is False and "pid 356317" in land_while_held[1] and land_after == (True, "")
            and classify({"rc": EXIT_LAND_BUSY}) == FREE, f"{land_while_held} {land_after}")
-
-
-def case_017_exit_15_a_merged_predecessor_s_pull_request_is_s(expect):
-    global github
-    # exit 15: the branch merged a predecessor whose pull request (#701) is still open, so it adds the
-    # predecessor's stamped entry beside its own. The lane waits on enqueue.py's own reader (open_predecessors) and
-    # relaunches the SAME head once no open pull request owns an entry the branch carries, with no rearm.
-    pw = ScratchRepo.init(root / "wt-w2d")
-    (pw.path / "DEVLOG").mkdir()
-    (pw.path / "DEVLOG" / "0001-pb1-base.md").write_text(
-        "## Entry 1 — 2026-10-01 09:00 PDT — PB1: base\n\nWhy.\n", encoding="utf-8", newline="\n")
-    pw.git("add", "DEVLOG")
-    pw.git("commit", "--quiet", "-m", "base")
-    pw.origin(root / "origin-w2d.git")
-    pw.git("push", "--quiet", "origin", "main")
-    pw.git("switch", "--quiet", "-c", "w2d")
-    (pw.path / "DEVLOG" / "0050-pb9-the-predecessor.md").write_text(
-        "## Entry 50 — 2026-10-24 10:00 PDT — PB9: the predecessor\n\nWhy.\n", encoding="utf-8", newline="\n")
-    pw.git("add", "DEVLOG")
-    pw.git("commit", "--quiet", "-m", "the merged predecessor's stamped entry")
-    predecessor_oid = pw.git("rev-parse", "HEAD")
-    (pw.path / "own.txt").write_text("the branch's own work", encoding="utf-8", newline="\n")
-    pw.git("add", "own.txt")
-    pw.git("commit", "--quiet", "-m", "the branch's own work")
-    pred_listing = {"number": 701, "headRefName": "pred", "headRefOid": predecessor_oid,
-                    "files": [{"path": "DEVLOG/0050-pb9-the-predecessor.md"}]}
-    github = {"open": [pred_listing], "fail": False}
-
-    def planted_gh(args: list[str]) -> tuple[int, str, str]:
-        """GitHub as enqueue.py reads it: the listing of the open pull requests and queue_facts.read's two calls, each
-        open pull request with auto-merge on."""
-        import queue_facts  # noqa: PLC0415
-        if args[:2] in (["repo", "view"], ["api", "graphql"]):
-            return (1, "", "rate limited") if github["fail"] else queue_facts.fake([
-                queue_facts.node(pr["number"], pr["headRefName"], pr["headRefOid"],
-                                 auto="t")
-                for pr in github["open"]])(args)
-        assert args[:2] == ["pr", "list"] and PR_LIST_FIELDS in args, args
-        return (1, "", "rate limited") if github["fail"] else (0, json.dumps(github["open"]), "")
-    c3d = fresh("predecessor")
-    f3d = Fake([row("w2d", "WAITING TO LAND", "p1")])
-    f3d.wait = lambda rc, wt_: wait_free(rc, wt_, gh=planted_gh)
-    f3d.rows[0]["worktree"] = str(pw.path)
-    f3d.tick(c3d)
-    finish(c3d, "w2d", EXIT_PREDECESSOR_QUEUED, "PREDECESSOR QUEUED — the branch carries the stamped DEVLOG entries of "
-           "the open pull request(s) #701 beside its own", end_head="p1")
-    f3d.live.clear()
-    pred_waiting = f3d.tick(c3d)
-    pred_said = " | ".join(f3d.said)
-    pred_open = wait_free(EXIT_PREDECESSOR_QUEUED, str(pw.path), gh=planted_gh)
-    github["fail"] = True
-    pred_unread = wait_free(EXIT_PREDECESSOR_QUEUED, str(pw.path), gh=planted_gh)
-    github["fail"] = False
-    github["open"] = [{"number": 702, "headRefName": "w2d", "headRefOid": predecessor_oid}]   # the branch's own pull request
-    pred_own_only = wait_free(EXIT_PREDECESSOR_QUEUED, str(pw.path), gh=planted_gh)
-    github["open"] = []                                       # #701 merged into main (or closed): nothing is open
-    pred_relaunched = f3d.tick(c3d)
-    expect("exit 15 (a merged predecessor's pull request is still open): a retry-when-free class, never the enqueue "
-           "unit's; the lane waits at that head while enqueue.py's reader finds the pull request open (naming it), "
-           "an unreadable GitHub is not free, the branch's own pull request is none; it relaunches the SAME head "
-           "once none is open, with no rearm (kb/Work PB3145)",
-           classify({"rc": EXIT_PREDECESSOR_QUEUED}) == FREE and pred_waiting == []
-           and "still waits on" in pred_said and pred_open == (False, "open: #701")
-           and pred_unread[0] is False and "rate limited" in pred_unread[1] and pred_own_only == (True, "")
-           and pred_relaunched == ["w2d"] and agent_work(c3d).reasons == []
-           and not (lane_dir(c3d) / REARM).exists(), f"{pred_waiting} {pred_said} {pred_open} {pred_unread} "
-                                                       f"{pred_own_only} {pred_relaunched}")
 
 
 def case_018_exit_9_is_retried_once_and_a_second_exit_2_at_th(expect):

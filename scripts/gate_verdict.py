@@ -15,7 +15,7 @@ from typing import NamedTuple
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 from test_population import TRX_NS, Population, trx_root  # noqa: E402
-from gate_audits import AUDITS, AUDIT_PREREQUISITES  # noqa: E402
+from gate_audits import AUDITS  # noqa: E402
 import host_resources  # noqa: E402  — THE host-resource signatures and their one judgement
 
 
@@ -273,15 +273,14 @@ NOT_RUN_SHOWN = 10
 HOST_PASSED = re.compile(r"Passed!\s+-\s+Failed:\s+0,\s+Passed:\s+(\d+),\s+Skipped:\s+(\d+),\s+Total:\s+(\d+)")
 
 
-#: A reason an AUDIT gives a verdict (`Host.audits`: `<AUDIT> RED`, `SELF-TESTS HANG`): what an old record that kept no
-#: `audit_reds` is read by (`audit_reasons`).
-AUDIT_REASON = re.compile(r"(?P<name>.+) (?:RED|HANG)")
+#: A reason an AUDIT gives a verdict (`Host.audits`: `<AUDIT> RED`): what an old record that kept no `audit_reds` is
+#: read by (`audit_reasons`).
+AUDIT_REASON = re.compile(r"(?P<name>.+) RED")
 
 
 def audit_reasons(reasons: list[str]) -> tuple[list[str], list[str]]:
-    """(the reasons an AUDIT gave, the others): an audit's reason names one of AUDITS or AUDIT_PREREQUISITES and says RED
-    or HANG (`Host.audits`, `Host._prepared`)."""
-    names = {n for n, _ in AUDITS} | {n for n, _ in AUDIT_PREREQUISITES}
+    """(the reasons an AUDIT gave, the others): an audit's reason names one of AUDITS and says RED (`Host.audits`)."""
+    names = {n for n, _ in AUDITS}
     audit = [r for r in reasons if (m := AUDIT_REASON.fullmatch(r)) is not None and m["name"] in names]
     return audit, [r for r in reasons if r not in audit]
 
@@ -327,8 +326,8 @@ class Outcome:
     #: The change's lane (scripts/lane_classification.py): `inert` (no test reads it: the audits, then the
     #: verdict) or `full`; None until the lane is decided.
     lane: str | None = None
-    #: Whether the change touches tooling (`Lane.tooling`): the script self-tests ran, or were left to
-    #: CI's merge group; None until the lane is decided.
+    #: Whether the change touches tooling (`Lane.tooling`), as the lane classification says; None until the lane is
+    #: decided.
     tooling: bool | None = None
     #: The RED reasons of the audits, set by the audit work BESIDE the critical path before it stops the hosts;
     #: empty while they run or when none is red.

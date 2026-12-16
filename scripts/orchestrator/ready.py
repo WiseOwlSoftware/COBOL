@@ -22,19 +22,18 @@ changes against its merge base with origin/main (`attribute`, read as a train's 
 train.audit_offenders). Before any other red is decided, the audits a red stopped are run at the head by name
 (`complete`: `gate.py --audits-only --audit <NAME>`, each alone), so the head's red is whole, and it is attributed
 again. What no path explains is decided by THE BASE CONTROL, which the lane's form runs (`controlled`): each red is
-named as a check in the probe's spelling (`red_checks`: a red audit `audit::<NAME>`; a red self-test audit's red tests
-`selftest::<path>`, by their report lines, self_tests.reported; a red preflight's red cases `<assembly>::<case>`, by
+named as a check in the probe's spelling (`red_checks`: a red audit `audit::<NAME>`; a red preflight's red cases `<assembly>::<case>`, by
 its lines preflight.RED_CASE), and THAT SAME CHECK is run again, alone, at the branch's merge base in the lane's stamp
 worktree (probe.observe). A check that passes there, or that the base has not (ABSENT: no audit of that name in the
-base's gate, no self-test at that path, no test of that method in the base's listing), is the branch's red: RED, each
+base's gate, no test of that method in the base's listing), is the branch's red: RED, each
 check's control named. When every red check fails at the base too, the red is the base's, and the report is stamped
 by THE BASE'S STAMP (BASE_STAMP), which names the base and the checks:
 
     **ready-check:** `<head>` · audits <GREEN|RED> · preflight <GREEN (<n> classes)|RED> · red at its base `<base>` too: <checks>
 
 A control that did not judge decides nothing (`decide`): a check unobserved or not run at the base, a red the stamp
-cannot name as a check (`Named.unnamed`: a preflight red no case accounts for, an audits run red before any audit ran,
-a self-test audit red with no red test named) or a check that did not judge beside the red (`Named.unjudged`) leaves
+cannot name as a check (`Named.unnamed`: a preflight red no case accounts for, an audits run red before any audit ran)
+or a check that did not judge beside the red (`Named.unjudged`) leaves
 the answer REFUSED, which the lane starts again, unless a check is the branch's. The hand form (`stamp`) runs no
 control: a red no path explains is REFUSED there (`Uncontrolled`), naming that the lane's stamp controls it. Any of
 these, a dirty tree or a head that is not the report's writes nothing, prints why and exits 1. `Report.stamped` is true
@@ -205,8 +204,8 @@ def attribute(wt: pathlib.Path, head: str, audits: str) -> tuple[str, str, str]:
     """THE ATTRIBUTION OF A STAMP'S RED BY ITS PATHS (DESIGN-landing-pipeline.md section 5.2): read as a train's audit
     pre-check reads its members' (train.audit_offenders over train.parse_audits of `audits`, the red audits-only run's
     output, '' when the audits are not red): a red audit's finding line names a path `head` changes against its merge
-    base with origin/main. A red self-test (gate_audits.TEST_RUNS) and a red preflight name no change, so they attribute
-    nothing here: the base control decides them. -> (that merge base, '' when it cannot be read; the evidence, '' when
+    base with origin/main. A red preflight names no change, so it attributes nothing here: the base control decides
+    it. -> (that merge base, '' when it cannot be read; the evidence, '' when
     there is none; why no path explains the red, '' when one does)."""
     import train  # noqa: PLC0415  (heavy: only a red stamp reads it)
     try:
@@ -223,14 +222,11 @@ def attribute(wt: pathlib.Path, head: str, audits: str) -> tuple[str, str, str]:
 def red_checks(audits: str, readings: tuple[Verdict, Verdict], preflight: str) -> Named:
     """THE HEAD'S RED AS ITS BASE CONTROL ASKS IT (module doc): `audits`, the head's audits-only output with its
     completion (`complete`), read by train.parse_audits, and `preflight`, the preflight's output, read by its red lines
-    (preflight.RED_CASE, RED_CASELESS). A red audit is `audit::<NAME>`; a red self-test audit (gate_audits.TEST_RUNS) is
-    each test its report lines read RED (self_tests.reported), a hung one unjudged; an audit still stopped is unjudged;
+    (preflight.RED_CASE, RED_CASELESS). A red audit is `audit::<NAME>`; an audit still stopped is unjudged;
     a red preflight is each red case, and each red no case accounts for is unnamed, as is a red run that names nothing
     (an audits run red before any audit ran, a preflight whose build or listing failed)."""
     import preflight as preflight_mod  # noqa: PLC0415  (scripts/: its red lines)
-    import self_tests  # noqa: PLC0415  (scripts/: the one reader of its report lines)
     import train  # noqa: PLC0415
-    from gate_audits import TEST_RUNS  # noqa: PLC0415
     checks: list[str] = []
     unnamed: list[str] = []
     unjudged: list[str] = []
@@ -239,16 +235,7 @@ def red_checks(audits: str, readings: tuple[Verdict, Verdict], preflight: str) -
             unjudged.append(v.line or f"{prefix} printed no verdict line (the run died)")
     if readings[0].reading == RED:
         run = train.parse_audits(audits)
-        for name in dict.fromkeys(run.reds):
-            if name not in TEST_RUNS:
-                checks.append(probe.audit_check(name))
-                continue
-            states = self_tests.reported("\n".join(run.findings.get(name, ())))
-            red = [p for p, s in states.items() if s == self_tests.RED]
-            checks += [probe.check_of(probe.SELFTEST, p) for p in red]
-            unjudged += [f"self-test {p} HANG" for p, s in states.items() if s == self_tests.HANG]
-            if not red and self_tests.HANG not in states.values():
-                unnamed.append(f"{name}: red with no self-test named red")
+        checks += [probe.audit_check(name) for name in dict.fromkeys(run.reds)]
         unjudged += [f"audit {name} stopped by another's red, and not judged alone"
                      for name in run.stopped if name not in run.ran]
         if not run.reds:
