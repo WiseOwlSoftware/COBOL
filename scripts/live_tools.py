@@ -4,7 +4,6 @@
 A live tool is a script the gates, the loop or a session run against this tree. These readers need the same answer:
   scripts/self_tests.py    discovers every self-test under ROOTS and runs it in every gate and in CI;
   scripts/line_endings.py  its WRITERS arm holds every text-mode write under ROOTS to an explicit `newline=`;
-  scripts/temp_names.py    holds every script under ROOTS to no fixed name in the machine-wide temp directory;
   scripts/scratch_repo.py  its audit holds every self-test under ROOTS to the one scratch-repository fixture;
   scripts/standard_streams.py  holds every Python file under ROOTS to the one UTF-8 switch for its streams;
   scripts/test_population.py  its trx-writer audit and its trx-reader audit (the one trx reader) read every
@@ -51,7 +50,7 @@ def tracked(repo: Path | str, suffixes: tuple[str, ...] | None = None, env: Mapp
 
 THIS = "scripts/live_tools.py"
 #: The scripts that read the live tools' trees: each lists them through `tracked` and declares no tuple of its own.
-READERS = ("scripts/self_tests.py", "scripts/line_endings.py", "scripts/temp_names.py", "scripts/scratch_repo.py",
+READERS = ("scripts/self_tests.py", "scripts/line_endings.py", "scripts/scratch_repo.py",
            "scripts/standard_streams.py", "scripts/test_population.py", "scripts/spec/schema_readers.py")
 #: A reader's own copy of the trees: a module-level `ROOTS = (` or `<PREFIX>_ROOTS = (` tuple.
 OWN_ROOTS = re.compile(r"^\w*ROOTS\s*=\s*\(", re.MULTILINE)

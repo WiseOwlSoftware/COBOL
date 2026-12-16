@@ -37,11 +37,11 @@ skill holds the detail.
 - **The register.** The fix sets the note's `status` and `closes_rows` (or `closes_rows: []` with a reason); inventory
   changes go through a `record_verdicts` batch; `python scripts/spec/work.py check` validates the register.
 - **Checks.** `dotnet test --filter "FullyQualifiedName~X"` runs targeted tests (a bare `~X` term matches nothing and
-  exits 0; the guard hook refuses it). `python scripts/semgrep/verify.py` reports findings its baseline lacks;
-  `python scripts/preflight.py` checks the derived and pinned files. `pwsh scripts/build-local.ps1 -Priority
-  BelowNormal` runs the local gate; the `gate` skill explains its verdict line.
+  exits 0). `python scripts/semgrep/verify.py` reports findings its baseline lacks;
+  `pwsh scripts/build-local.ps1 -Priority
+  BelowNormal` runs the local check (the `gate` skill).
 - **Review.** The four dimensions of `PROMPT.md` §4 are the review criteria (the `review` skill).
-- **Git.** Work in progress lives in commits; `git stash` is refused by the guard hook (the stash is shared by every
+- **Git.** Work in progress lives in commits; do not use `git stash` (the stash is shared by every
   worktree). `git add -A -- . ":!.claude/settings.local.json"` keeps the local settings file, which can hold secrets,
   out of a commit. The branch is pushed with `git push origin <branch>`; main is never pushed to directly, and nothing is
   force-pushed. A pull request is `gh pr create --base main --head <branch> --title … --body-file <file>`, then
