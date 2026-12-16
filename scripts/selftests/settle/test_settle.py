@@ -221,7 +221,7 @@ def _base_env() -> dict:
 def case_e_the_table(expect):
     expect("the real table holds no settler that writes a source file or may grow", st.table_findings() == [],
            str(st.table_findings()))
-    argv = ("dotnet", "test", "tests/WiseOwl.Cobol.Tests.Unit", "--no-build")
+    argv = (st.PYTHON, "scripts/planted_built_settler.py")
     bad = (st.Settler("src", (st.PYTHON, "x.py"), ("scripts/x.py",), "p", _tokens),
            st.Settler("grow", (st.PYTHON, "x.py", "--grow"), ("d/",), "p", _tokens),
            st.Settler("none", (st.PYTHON, "x.py"), (), " ", _tokens), st.Settler("anon", (st.PYTHON, "x.py"), ("d/",), "p", None),

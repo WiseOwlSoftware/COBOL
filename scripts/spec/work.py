@@ -1341,9 +1341,7 @@ _PLACEHOLDER = re.compile(r"[<>{}…]|\.\.\.")
 @dataclasses.dataclass(frozen=True)
 class NoteSites:
     """What a note DECLARES it works on: the repo-relative `paths` of its site blocks (files and
-    folders; `:line`, `#member` and `(member)` suffixes dropped), the `names` it moves or changes (member_index.py
-    resolves them to files and adds their callers), its `**Wave kind:**` (`wave`, empty for a fix-lane note): only
-    a restructuring note with no names falls back to the types its sites declare (member_index.note_names), and the
+    folders; `:line`, `#member` and `(member)` suffixes dropped), the `names` it moves or changes, its `**Wave kind:**` (`wave`, empty for a fix-lane note): and the
     MEMBERS it names in a file (`members`)."""
     paths: tuple[str, ...]
     names: tuple[str, ...]
@@ -1503,8 +1501,7 @@ def campaign_domain():
 
 
 def note_sites(text: str, roots: tuple[str, ...] | None = None, repo: pathlib.Path | None = None) -> NoteSites:
-    """THE ONE READER of a note's structured sites (DESIGN-architecture-review §8.7): the planner and the
-    landing check (inflight.declared_sets), the member index (member_index.note_file_set) and this register's checks
+    """THE ONE READER of a note's structured sites (DESIGN-architecture-review §8.7): this register's checks
     all read a note through it, and no other module scans a note's text for paths. A path counts only inside a site
     block and only under a campaign root (`roots`, default campaign_domain()'s); a path in prose, a `Gate:` line or a
     tool command, and a bare type name, declare nothing. With `repo` (the tree the claim is planned on), a file's
@@ -1672,7 +1669,7 @@ def undeclared_names(path: pathlib.Path, names: tuple[str, ...]) -> tuple[str, .
 def _members_located(path: pathlib.Path, names: tuple[str, ...]) -> bool:
     """Whether every one of `names` matches a unit `path` declares (source_units.match), so a claim on those members
     holds the code its edits reach. A file not on the tree yet (one the change creates) has nothing to check them
-    against and keeps them (so does a folder, which is no file claim: member_index.note_file_set drops it); a file
+    against and keeps them (so does a folder, which is no file claim); a file
     with no units (no reader for its kind, one the reader cannot balance, one it cannot read) cannot locate any name,
     and a name no unit matches (a deleted function, a local, a prose word in a code span) says nothing about where the
     edit lands: both claim the file whole, and `check` refuses the second for a note it

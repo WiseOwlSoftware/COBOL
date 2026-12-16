@@ -23,8 +23,8 @@ def case_00_whole_planted_population_green_every_assembly_exact(expect):
     o, h = gate("green")
     expect("a whole planted population is GREEN, every assembly EXACT, one slot taken",
         o.verdict == "GREEN" and o.exit_code == 0 and all(p.exact for p in o.populations.values())
-        and len(o.populations) == len(fixtures.RAN) and h.slots_taken == 1, o.line)
-    population = [a for a in fixtures.RAN if a not in h.planted_preflight_whole()]
+        and len(o.populations) == len(GATED_ASSEMBLIES) and h.slots_taken == 1, o.line)
+    population = [a for a in GATED_ASSEMBLIES if a not in h.planted_preflight_whole()]
     expect("every assembly runs its WHOLE population in one host, handed no narrowing and no first classes: the "
         "population's host, or the preflight's for the assembly the planted preflight runs whole (kb/Work PB5872)",
         sorted(h.envs) == sorted(population + [f"preflight-{a}" for a in h.planted_preflight_whole()])
@@ -43,7 +43,7 @@ def case_00_whole_planted_population_green_every_assembly_exact(expect):
         and rec["schema"] == RECORD_SCHEMA
         and sorted(p.name for p in (root / "green" / "runs" / runs[0]).glob("*.trx"))
         == sorted([f"{a}.trx" for a in population] + [f"preflight-{a}.trx" for a in h.planted_preflight])
-        and len(list((root / "green" / "runs" / runs[0]).glob("listing-*.txt"))) == len(fixtures.RAN), str(runs))
+        and len(list((root / "green" / "runs" / runs[0]).glob("listing-*.txt"))) == len(GATED_ASSEMBLIES), str(runs))
     expect("a GREEN code-lane gate leaves ONE growth sample (kb/Work PB4333): its run, its test phase (the preflight's "
         "seconds and the population's, kb/Work PB5872) and the Conformance cases it discovered",
         h.growth == [(runs[0], round(rec["timings"]["tests_s"] + rec["timings"]["preflight_s"], 1), 6)]
@@ -133,7 +133,7 @@ def case_08a_a_starved_non_observation_alone_is_not_run_naming_processor_time(ex
            "case, and says to wait for the processors, not the commit",
            o.verdict == "NOT RUN [host-exhausted]" and o.exit_code == 2
            and "HOST EXHAUSTED (processor time exhausted)" in o.line and "1 case(s) UNJUDGED" in o.line
-           and "RepoDrift RED" not in o.line and "free commit" not in o.line and "processors are free" in o.line, o.line)
+           and "Unit RED" not in o.line and "free commit" not in o.line and "processors are free" in o.line, o.line)
 
 
 def case_09_secondary_symptoms_alone_stay_red(expect):
@@ -175,12 +175,12 @@ def case_12_a_non_observation_is_unjudged_and_red_only_the_second_time(expect):
     expect("a non-observation alone, on a host with processors to spare, is NOT RUN [unobserved], exit 2, an ENVIRONMENT "
            "cause, naming the case; no test red and nothing unjudged by the host",
            alone.verdict == "NOT RUN [unobserved]" and alone.exit_code == 2 and r.cause is not None
-           and r.cause.carried == "environment" and "UNOBSERVED: 1 case(s)" in alone.line and "RepoDrift RED" not in alone.line
-           and alone.unobserved == {"RepoDrift": ["N.Drift.A"]} and alone.unjudged == {}, alone.line)
+           and r.cause.carried == "environment" and "UNOBSERVED: 1 case(s)" in alone.line and "Unit RED" not in alone.line
+           and alone.unobserved == {"Unit": ["N.Unit.A"]} and alone.unjudged == {}, alone.line)
     mixed, _ = gate("unobs-mixed", plant={"unobserved-mixed"})
-    expect("beside a genuine red it is RED for the genuine one (Unit RED) and keeps RepoDrift's case apart as UNOBSERVED",
-           mixed.verdict == "RED" and "Unit RED" in mixed.line and "RepoDrift RED" not in mixed.line
-           and mixed.unobserved == {"RepoDrift": ["N.Drift.A"]}, mixed.line)
+    expect("beside a genuine red it is RED for the genuine one (Conformance RED) and keeps Unit's case apart as UNOBSERVED",
+           mixed.verdict == "RED" and "Conformance RED" in mixed.line and "Unit RED" not in mixed.line
+           and mixed.unobserved == {"Unit": ["N.Unit.A"]}, mixed.line)
 
     def regate(d: Path, **fake):
         host = FakeHost(d, d / "gate.lock", **fake)
@@ -192,16 +192,16 @@ def case_12_a_non_observation_is_unjudged_and_red_only_the_second_time(expect):
     expect("the same case unobserved again in a gate of the same tree that carries the first run is RED — UNJUDGED TWICE, "
            "exit 1, and the second gate ran only that case",
            first.verdict == "NOT RUN [unobserved]" and second.verdict == "RED" and second.exit_code == 1
-           and "UNJUDGED TWICE: 1 case(s)" in second.line and "RepoDrift: N.Drift.A" in second.line
-           and h2.cases_run == ["RepoDrift: N.Drift.A"], f"{second.line} {h2.cases_run}")
+           and "UNJUDGED TWICE: 1 case(s)" in second.line and "Unit: N.Unit.A" in second.line
+           and h2.cases_run == ["Unit: N.Unit.A"], f"{second.line} {h2.cases_run}")
     d = root / "again"
     d.mkdir()
     regate(d, plant={"unobserved"})
     passed, h3 = regate(d)
     expect("observed and passed the second time it is GREEN naming the case OBSERVED AND PASSED, and the record's "
            "observed_again holds it for the release rule",
-           passed.verdict == "GREEN" and passed.observed_again == {"RepoDrift": ["N.Drift.A"]}
-           and "OBSERVED AND PASSED here (N.Drift.A)" in passed.line and h3.cases_run == ["RepoDrift: N.Drift.A"],
+           passed.verdict == "GREEN" and passed.observed_again == {"Unit": ["N.Unit.A"]}
+           and "OBSERVED AND PASSED here (N.Unit.A)" in passed.line and h3.cases_run == ["Unit: N.Unit.A"],
            f"{passed.line} {h3.cases_run}")
     d = root / "starved-second"
     d.mkdir()

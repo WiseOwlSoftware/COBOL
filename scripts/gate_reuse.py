@@ -259,7 +259,7 @@ class PassCarry:
         pre_ran = set(pre.get("hosts_s") or {}) if pre.get("verdict") == "GREEN" else set()
         ends: list[float] = []
         # a target UP TO DATE at the run's start had no host and keeps the pass the store holds at its key: nothing of it is
-        # re-derived (the exclusive stage's target, keyed to the build files, is one in nearly every run, DESIGN-landing-pipeline.md section 3.2)
+        # re-derived
         measured = [a for a in GATED_ASSEMBLIES if a not in (rec.get("up_to_date") or {})]
         for asm, stem in [(a, s) for a in measured
                           for s in ([f"{PREFLIGHT_PREFIX}{a}"] if a in pre_ran else [])

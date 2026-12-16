@@ -112,23 +112,22 @@ def case_06_the_declaration_is_the_targets_files_and_the_retry_file_names_whole_
 def case_07_the_drift_stage_is_every_drift_class_of_every_target_by_rule(expect):
     """DESIGN-landing-pipeline.md section 5.1: the drift stage is every listed class whose name (less a partition suffix) ends DriftTests or
     RatchetTests, in every test target, and the classes the targets file adds; an unmeasured class runs (the rule reads
-    the listing, never the weights); the excluded build-spawning class is left by name with why; the compile-through
-    classes join only when the change reaches them; a listing that fails raises, never a smaller stage."""
+    the listing, never the weights); the stage is said, by assembly; the compile-through classes join only when the
+    change reaches them; a listing that fails raises, never a smaller stage."""
     graph = pf.buildgraph.load_targets()
-    excluded = next(iter(pf.buildgraph.DRIFT_STAGE_EXCLUDED))
     added = graph.drift_extra[0][0]
     listings = {a: [] for a in graph.by_assembly()}
     listings["Unit"] = ["W.Unit.RatchetTests.A", "W.Unit.NewDriftTests.Fresh", "W.Unit.SlotDriftTests_P1.B",
                         "W.Unit.PlainTests.C", f"{added}.D"]
-    listings["RepoDrift"] = [f"{excluded}.E", "W.Repo.ShapeDriftTests.F(x: 1)"]
+    listings["Characterization"] = ["W.Char.PlainTests.E", "W.Char.ShapeDriftTests.F(x: 1)"]
     listings[pf.COMPILE_ASSEMBLY] = ["C.ExternalRepositoryResolutionTests.G", "C.ArchOracleDriftTests.H"]
     said = []
     stage = pf.stage_lister(said.append, graph, compiler=False, listing=lambda a: listings[a])()
     expect.equal("the stage, by rule", stage,
-                 {"Conformance": ("C.ArchOracleDriftTests",), "RepoDrift": ("W.Repo.ShapeDriftTests",),
+                 {"Characterization": ("W.Char.ShapeDriftTests",), "Conformance": ("C.ArchOracleDriftTests",),
                   "Unit": tuple(sorted(("W.Unit.NewDriftTests", "W.Unit.RatchetTests", "W.Unit.SlotDriftTests_P1", added)))})
-    expect("the excluded class is left with its reason and said",
-           any(pf.buildgraph.DRIFT_STAGE_EXCLUDED[excluded] in s and "drift stage" in s for s in said), said)
+    expect.equal("the stage is said, its classes counted by assembly", said,
+                 ["preflight: the drift stage, 6 class(es): Characterization 1; Conformance 1; Unit 4"])
     both = pf.stage_lister(lambda s: None, graph, compiler=True, listing=lambda a: listings[a])()
     expect.equal("a change that reaches the compiler adds the compile-through classes, once each",
                  both["Conformance"], ("C.ArchOracleDriftTests", "C.ExternalRepositoryResolutionTests"))
@@ -143,9 +142,9 @@ def case_07_the_drift_stage_is_every_drift_class_of_every_target_by_rule(expect)
 
 
 def case_08_the_listed_classes_join_the_declared_ones_once(expect):
-    got = pf.merged(DECLARED, {"Unit": ("N.PinTests", "N.RatchetDriftTests"), "RepoDrift": ("R.ShapeDriftTests",)})
+    got = pf.merged(DECLARED, {"Unit": ("N.PinTests", "N.RatchetDriftTests"), "Characterization": ("H.ShapeDriftTests",)})
     expect("a declared class is not doubled and a new assembly joins",
-           got == {"Unit": ("N.PinTests", "N.RatchetDriftTests", "N.SnapshotTests"), "RepoDrift": ("R.ShapeDriftTests",)}, got)
+           got == {"Unit": ("N.PinTests", "N.RatchetDriftTests", "N.SnapshotTests"), "Characterization": ("H.ShapeDriftTests",)}, got)
 
 
 def case_09_a_reaching_path_is_any_conformance_input_but_a_case_file(expect):
