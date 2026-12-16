@@ -3711,7 +3711,10 @@ internal static class RuntimeApi
         public const string ExceptionStateRestoreChecking = $"{nameof(ExceptionState)}.{nameof(ExceptionState.RestoreChecking)}";
         public const string ExceptionStateRunTopFrame = $"{nameof(ExceptionState)}.{nameof(ExceptionState.RunTopFrame)}";
         public const string ExceptionStateSaveChecking = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SaveChecking)}";
-        public const string ExceptionStateSet = $"{nameof(ExceptionState)}.{nameof(ExceptionState.Set)}";
+        // Fully qualified, as ExceptionObjectRead is: an ON SIZE ERROR phrase enables checking itself (§2002:14.6.4, §2023:14.7.5), so a
+        // statement with the phrase records the last exception status in a program whose EC model is otherwise inactive, where
+        // ProgramEmitter writes no `using WiseOwl.Cobol.Runtime.Exceptions;`.
+        public const string ExceptionStateSet = $"global::WiseOwl.Cobol.Runtime.Exceptions.{nameof(ExceptionState)}.{nameof(ExceptionState.Set)}";
         public const string ExceptionStateSetObject = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SetObject)}";
         public const string ExceptionStateSetPropagating = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SetPropagating)}";
         public const string ExceptionStateSetPropagatingLast = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SetPropagatingLast)}";

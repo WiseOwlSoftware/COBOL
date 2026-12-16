@@ -28,14 +28,15 @@
       *> The other two consequents are what the SET statement DOES, and WiseOwl continues with them when checking
       *> is off, so every line below is derived from the rule text plus that one implementor choice.
       *>
-      *> COBOL 2002 (pb459_set_index_amount_guards.2002.out) has no implementor index range in these rules: a
-      *> Format 2 SET succeeds only if the new occurrence number "is a valid subscript for the table"
-      *> (§2002:14.8.35.3 GR3b, otherwise "the execution of the SET statement is unsuccessful, and the content of the
-      *> receiving operand is unchanged"), and a Format 1 SET TO an expression only if the subscript evaluates
-      *> successfully (§2002:14.8.35.3 GR2a.1), where a subscript outside 1..5 sets EC-BOUND-SUBSCRIPT
-      *> (§2002:8.4.1.2.3 GR2). So at 2002 UP BY 9223372036854775800 from 1, the later UP BY 100, and SET IX TO -3
-      *> each leave IX at 1: OVERFLOW=+0000000000000000001, NEGOCC=+0000000000000000001; the other lines are as
-      *> below (§2002:14.8.35.3 GR3a for a non-integer amount).
+      *> COBOL 2002 has no implementor index range in these rules: a Format 2 SET succeeds only if the new
+      *> occurrence number "is a valid subscript for the table" (§2002:14.8.35.3 GR3b, otherwise EC-BOUND-SUBSCRIPT
+      *> "is set to exist, the execution of the SET statement is unsuccessful"), and §2002:8.4.1.2.3 GR2 makes a
+      *> subscript outside 1..5 that condition. With checking off, the default, the fatal condition leaves the
+      *> outcome to the implementor (§2002:14.5.12.1.2: "the implementor defines whether or not execution will
+      *> continue, how it will continue, and how any receiving operands are affected"), and WiseOwl's choice,
+      *> docs/conformance/3/D-SET-INDEX-UNCHECKED.md, stores the occurrence number and continues. So the 2002 lines
+      *> are the ones below: OVERFLOW=+9223372036854775801 (the UP BY 100 past the index cell leaves IX as it is)
+      *> and NEGOCC=-0000000000000000003 (§2002:14.8.35.3 GR3a still refuses a non-integer amount, checked or not).
       *>
       *> EXPECTED OUTPUT, DERIVED FROM THE SPEC AND NOT FROM A RUN:
       *>

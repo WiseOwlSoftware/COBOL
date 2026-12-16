@@ -1,9 +1,14 @@
       *>--- conformance-case
       *> id: pb5803-replace-pseudo-text-1-line-initial-gt-at-85
       *> rules: [1985-SR-XII.3.3-3]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *>---
+      *> Not placed at 2002: there ">>" at the head of a line is the
+      *> compiler directive indicator (§2002:7.2.2 SR2 and SR5), and
+      *> §2002:7.1.3.2 SR11: "Compiler directive lines shall not be specified
+      *> within pseudo-text-1, pseudo-text-2, partial-word-1, or
+      *> partial-word-2." So at 2002 the program is refused (COBOL2697).
       *> kb/Work PB5803. §1985:XII.3.3 SR3: "Pseudo-text-1 must contain one or
       *> more text words" (cite.py --check: OK). COBOL-85 has no compiler
       *> directive lines, so a line that begins with two greater-than signs is

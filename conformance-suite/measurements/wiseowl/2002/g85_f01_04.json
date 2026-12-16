@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output-differs: XIII.3.10@1985-PRESENTATION-RULES-TABLES", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output-differs: XIII.3.10@1985-PRESENTATION-RULES-TABLES", "cause": "wiseowl-defect", "note": "PB7245"}

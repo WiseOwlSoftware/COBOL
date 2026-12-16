@@ -1354,14 +1354,6 @@
    "why": "a reference modifier written after a subscript list that contains ALL",
    "judged": "Is a reference modifier written after a subscript list containing ALL, in a function argument?"
   },
-  "R:1985-GR-IV.4.3.8.4.4-5": {
-   "tokens": [
-    "INITIALIZE [^.]*\\( [^)]*: [^)]*\\) [^.]*REPLACING",
-    "\\( [^)]*: [^)]*\\) (?:IS )?(?:NOT )?(?:ALPHABETIC(?:-LOWER|-UPPER)?|NUMERIC)(?![^ ])"
-   ],
-   "judged": "Is a reference-modified item that is alphabetic (PIC A) used where the class alphanumeric or alphabetic changes the result (INITIALIZE REPLACING ALPHABETIC or NUMERIC, a class test, a MOVE to or from a numeric item)?",
-   "why": "the unique data item of a reference modifier is alphanumeric at 2002 for an alphabetic item"
-  },
   "R:1985-GR-VI.6.2.3-5": {
    "tokens": [
     "\\*\\*"

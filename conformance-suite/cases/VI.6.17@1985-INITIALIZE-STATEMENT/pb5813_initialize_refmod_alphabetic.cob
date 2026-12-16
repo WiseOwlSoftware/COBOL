@@ -16,19 +16,16 @@
       *> (M2); a slice of a PIC X item is alphanumeric, so REPLACING
       *> ALPHANUMERIC writes (M3) and REPLACING ALPHABETIC does not
       *> (M4).
-      *> At 2002 the reference-modified item is alphanumeric:
-      *> §2002:8.4.2.3.3 GR2 "If the data item referenced by
-      *> identifier-1 is explicitly or implicitly described as usage
-      *> DISPLAY and its category is other than alphanumeric,
-      *> identifier-1 is operated upon for purposes of reference
-      *> modification as if it were redefined as a data item of
-      *> class and category alphanumeric of the same size as the data
-      *> item referenced by identifier-1." (cite.py --check OK). So
-      *> the slice of the PIC A item WA is alphanumeric: REPLACING
-      *> ALPHABETIC leaves it (M1[abc]) and REPLACING ALPHANUMERIC
-      *> writes it (M2[aQc]); the slices of WC and WD, PIC X, give
-      *> M3[aQc] and M4[abc] as at 1985 (pb5813_initialize_refmod_
-      *> alphabetic.2002.out).
+      *> At 2002 the answer is the same. §2002:8.4.2.3.3 GR6: "The
+      *> unique data item has the same class, category, and usage as
+      *> that defined for identifier-1, except that" the edited and
+      *> numeric categories become alphanumeric (or national); alphabetic
+      *> is not listed, so a slice of the PIC A item WA is still
+      *> alphabetic. GR2's "as if it were redefined as a data item of
+      *> class and category alphanumeric" governs how positions are
+      *> counted for the reference modification, not the category GR6
+      *> gives the result (kb/Work PB73 reads the 2023 text, word for
+      *> word the same, so). (cite.py --check OK for both.)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5813A.
        DATA DIVISION.
