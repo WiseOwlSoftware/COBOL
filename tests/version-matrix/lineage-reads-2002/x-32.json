@@ -1,0 +1,1199 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-32 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-32",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-12.3.4.10.2-2",
+   "2002-SR-12.3.4.10.2-3",
+   "2002-GR-12.3.4.10.3-1",
+   "2002-GR-12.3.4.10.3-2",
+   "2002-GR-12.3.4.10.3-3",
+   "2002-GR-12.3.4.10.3-4",
+   "2002-GR-12.3.4.10.3-5",
+   "2002-GR-13-p1",
+   "2002-GR-13.2-p1",
+   "2002-GR-13.3-p1",
+   "2002-GR-13.3.4-p1",
+   "2002-GR-13.3.4-p2",
+   "2002-GR-13.3.5-p1",
+   "2002-GR-13.4-p1",
+   "2002-GR-13.7-p1",
+   "2002-GR-13.7.3-p1",
+   "2002-SR-13.7.3-p2",
+   "2002-GR-13.7.4-p1",
+   "2002-SR-13.7.4-p2",
+   "2002-GR-13.7.5-p1",
+   "2002-GR-13.7.5.1.3-p1",
+   "2002-SR-13.7.5.1.3-2",
+   "2002-SR-13.7.5.1.3-p3",
+   "2002-GR-13.7.5.2-p1",
+   "2002-GR-13.8-p1"
+  ]
+ },
+ "read": {
+  "slice": "x-32",
+  "seed": null,
+  "compiler": "probes ran E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe through scripts/orchestrator/run_probe.py --tree <that worktree>; runs under E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs",
+  "cases": [
+   {
+    "rule-id": "2002-SR-12.3.4.10.2-2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-VII.2.7.3-2"
+    ],
+    "clause-2002": "12.3.4.10.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "data-name-1 of PADDING CHARACTER may be qualified",
+     "and, as a data-name-n of a 2002 general format, subscripted (5.1.3)"
+    ],
+    "evidence-2002": {
+     "qualified data-name-1": "covered by the 2002 row's own test (conformance:cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/g2pad01_padding_operands_and_null_facility, PAD-CHAR OF G1, CONFORMS)",
+     "subscripted data-name-1": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb5658_padding_subscripted-001 (PC (2) accepted and runs at --std 2002, output matches); refused at --std 85, COBOL2024 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb5658_padding_subscripted_refused-002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb5658_padding_subscripted-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb5658_padding_subscripted_refused-002)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.10.2 SR2",
+      "quote": "Data-name-1 may be qualified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p69",
+      "quote": "represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same words as 1985 SR2, but what data-name-1 admits differs: a 2002 data-name-n operand includes subscription (5.1.3), while a 1985 data-name in a general format may not be subscripted unless the format's rules permit it, and 1985 SR2 permits only qualification. So 'PADDING CHARACTER IS PC (2)' is 2002 and not 1985 (the PB5658 pair witnesses both).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb5658_padding_subscripted-001",
+    "widening": null,
+    "needs": "its own verdict: the 2002 row's test g2pad01 plus the pb5658 pair as the 2002 witness",
+    "supersedes": "t-none"
+   },
+   {
+    "rule-id": "2002-SR-12.3.4.10.2-3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-VII.2.7.3-3"
+    ],
+    "clause-2002": "12.3.4.10.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "data-name-1 is a one-character alphanumeric item defined in the working-storage, local-storage or linkage section"
+    ],
+    "evidence-2002": {
+     "refusals (numeric item, file section item)": "covered by the 2002 row's own tests (g2pad03_padding_data_name_numeric, g2pad04_padding_data_name_file_section, pb5871-padding-alphabetic-2002, CONFORMS)",
+     "a local-storage item": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/padhex-001 (PADDING CHARACTER IS LSPAD, LSPAD in LOCAL-STORAGE, accepted and runs at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/padhex-001)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.10.2 SR3",
+      "quote": "Data-name-1 shall be a one-character data item of category alphanumeric, defined in the working-storage, local-storage, or linkage section.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.7.3 SR3",
+      "quote": "Data-name-1 must be defined in the Data Division as a one-character data item of the category alphanumeric and must not be defined in the Communication Section, the File Section, or the Report Section.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states the rule by exclusion (not communication, file or report section), which leaves working-storage and linkage; 2002 names the sections allowed and adds the local-storage section (new in 2002), and by naming them also excludes the screen section (new in 2002).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/padhex-001",
+    "widening": null,
+    "needs": "its own verdict: the 2002 row's tests plus probe padhex-001 for the local-storage case",
+    "supersedes": "t-none"
+   },
+   {
+    "rule-id": "2002-GR-12.3.4.10.3-1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VII.2.7.4-1"
+    ],
+    "clause-2002": "12.3.4.10.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "block padding on sequential files: bypassed on input, a record of only padding ignored, the block filled on output"
+    ],
+    "evidence-2002": {
+     "padding with a literal on a blocked sequential file": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pad02-1-001 (the twin's test 1985-GR-VII_2_7_4-1 with its LABEL RECORDS clause removed, which 2002 deleted; output matches at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pad02-1-001)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.10.3 GR1",
+      "quote": "During input operations, a logical record that consists solely of padding characters shall be ignored.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.7.4 GR1",
+      "quote": "During input operations, a logical record which consists solely of padding characters will be ignored.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule word for word ('which ... will' becomes 'that ... shall'). No 2023 rule to point at: 2023 has no PADDING CHARACTER clause. Its 1985 twin is recorded CONFORMS by its own test (accept [85]), not KEPT, so by the brief this is not SAME. The unchanged twin test fails at 2002 only on LABEL RECORDS (COBOL0902).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pad02-1-001",
+    "widening": null,
+    "needs": "settled by crediting probe pad02-1-001 as the row's 2002 witness; the twin's record is CONFORMS, not KEPT",
+    "supersedes": "t-none"
+   },
+   {
+    "rule-id": "2002-GR-12.3.4.10.3-2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VII.2.7.4-2"
+    ],
+    "clause-2002": "12.3.4.10.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "no padding is created or recognized when the clause does not apply to the device"
+    ],
+    "evidence-2002": {
+     "clause inert on a device without blocking": "covered by the 2002 row's own test (g2pad01_padding_operands_and_null_facility, CONFORMS) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pad02-2-002 (the twin's test without LABEL RECORDS; matches at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pad02-2-002)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.10.3 GR2",
+      "quote": "If the PADDING CHARACTER clause is not applicable to the device type to which the file is assigned, the creation or recognition of padding characters shall not occur.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.7.4 GR2",
+      "quote": "If the PADDING CHARACTER clause is not applicable to the device type to which the file is assigned, the creation or recognition of padding characters does not occur.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule word for word. No 2023 rule to point at. Its 1985 twin is recorded CONFORMS by its own test (accept [85]), not KEPT, so by the brief this is not SAME. The 2002 row already has its own CONFORMS test.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pad02-2-002",
+    "widening": null,
+    "needs": "settled by the 2002 row's own test g2pad01 (already CONFORMS) or probe pad02-2-002; the twin's record is CONFORMS, not KEPT",
+    "supersedes": "t-none"
+   },
+   {
+    "rule-id": "2002-GR-12.3.4.10.3-3",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VII.2.7.4-3"
+    ],
+    "clause-2002": "12.3.4.10.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the padding character is literal-1, or the value of data-name-1's item when the OPEN that creates the file executes (data-name-1 may be subscripted in 2002)"
+    ],
+    "evidence-2002": {
+     "value taken at the creating OPEN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VII_2_7_4-3-001 (the twin's test unchanged; matches at --std 2002)",
+     "a subscripted data-name-1": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb5658_padding_subscripted-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VII_2_7_4-3-001)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.10.3 GR3",
+      "quote": "Literal-1 or the value of the data item referenced by data-name-1, at the time the OPEN statement that creates the file is executed, is used as the value of the padding character.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.7.4 GR3",
+      "quote": "Literal-1 or the value of the data item referenced by data-name-1, at the time the OPEN statement which creates the file is executed, is used as the value of the padding character.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule's first sentence; its second ('The padding character is a fixed file attribute') moved to §2002:9.1.6, which lists the padding character among the fixed file attributes. Same requirement, but data-name-1 now reaches a subscripted item (see 2002-SR-12.3.4.10.2-2). No 2023 rule to point at. Its 1985 twin is recorded CONFORMS by its own test (accept [85]), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VII_2_7_4-3-001",
+    "widening": null,
+    "needs": "settled by crediting probe 1985-GR-VII_2_7_4-3-001 (twin test at --std 2002) as the row's 2002 witness, or classed changed if the campaign counts the subscripted-operand reach as a change of this rule",
+    "supersedes": "t-none"
+   },
+   {
+    "rule-id": "2002-GR-12.3.4.10.3-4",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VII.2.7.4-4"
+    ],
+    "clause-2002": "12.3.4.10.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "with CODE-SET, the padding character's conversion is established when the file is opened"
+    ],
+    "evidence-2002": {
+     "CODE-SET with PADDING CHARACTER": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VII_2_7_4-4-001 (the twin's test unchanged; matches at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VII_2_7_4-4-001)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.10.3 GR4",
+      "quote": "If the CODE-SET clause is specified for the file, conversion of the padding character specified by literal-1 or the content of data-name-1 is established for the file when the file is opened.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.7.4 GR4",
+      "quote": "If the CODE-SET clause is specified for the file, conversion of the padding character specified by literal-1 or the content of data-name-1 is established for the file when the file is opened.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Identical to 1985 GR4. No 2023 rule to point at. Its 1985 twin is recorded CONFORMS by its own test (accept [85]), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VII_2_7_4-4-001",
+    "widening": null,
+    "needs": "settled by crediting probe 1985-GR-VII_2_7_4-4-001 as the row's 2002 witness; the twin's record is CONFORMS, not KEPT",
+    "supersedes": "u-11"
+   },
+   {
+    "rule-id": "2002-GR-12.3.4.10.3-5",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VII.2.7.4-5"
+    ],
+    "clause-2002": "12.3.4.10.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "without the clause, the padding character is implementor defined (B.1 item 106)"
+    ],
+    "evidence-2002": {
+     "default padding": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VII_2_7_4-5-001 (the twin's test unchanged; matches at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VII_2_7_4-5-001)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.10.3 GR5",
+      "quote": "If the PADDING CHARACTER clause is not specified, the value used for the padding character shall be defined by the implementor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.7.4 GR5",
+      "quote": "If the PADDING CHARACTER clause is not specified, the value used for the padding character will be defined by the implementor.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule ('will' becomes 'shall'). No 2023 rule to point at. Its 1985 twin is recorded CONFORMS by its own test (accept [85]), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VII_2_7_4-5-001",
+    "widening": null,
+    "needs": "settled by crediting probe 1985-GR-VII_2_7_4-5-001 as the row's 2002 witness; the twin's record is CONFORMS, not KEPT",
+    "supersedes": "u-11"
+   },
+   {
+    "rule-id": "2002-GR-13-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IV.6.3.1-p1",
+     "1985-GR-VI.5.1-p1"
+    ],
+    "clause-2002": "13",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the data division describes the data of the runtime module",
+     "the data division is optional"
+    ],
+    "evidence-2002": {
+     "optional data division": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/noidhdr-001 (a 2002 program with no data division runs) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VI_4_1-p1-001 (VI.5.1 twin's test; matches at --std 2002)",
+     "data divisions of functions, factory and instance definitions": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/noidhdr-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VI_4_1-p1-001)",
+    "citations": [
+     {
+      "cite": "§2002:13 p1",
+      "quote": "The data division is optional.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.1 p1",
+      "quote": "The Data Division is optional in a COBOL source program.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.3.1 p1",
+      "quote": "The Data Division describes the data that the object program is to accept as input, to manipulate, to create, or to produce as output.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The two 1985 sentences ('object program' becomes 'runtime module'). No 2023 rule to point at. Both twins are CONFORMS (IV.6.3.1 p1 with no test, VI.5.1 p1 by its own test), not KEPT. The sentence also covers the data divisions of 2002's functions and factory and instance definitions.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/noidhdr-001",
+    "widening": null,
+    "needs": "settled by crediting probes noidhdr-001 and 1985-GR-VI_4_1-p1-001 (and ooenv-001 for the new source units) as the row's 2002 witness; the twins' records are CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-GR-13.2-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IV.4.4.3-p1"
+    ],
+    "clause-2002": "13.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "an unspecified attribute takes its default and is treated as explicitly specified"
+    ],
+    "evidence-2002": {
+     "implicit attributes": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-IV_4_4_3-p1-001 (the twin's test unchanged; matches at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-IV_4_4_3-p1-001)",
+    "citations": [
+     {
+      "cite": "§2002:13.2 p1",
+      "quote": "Such an attribute is known as an implicit attribute, and is treated as if the attribute had been explicitly specified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.4.3 p1",
+      "quote": "Such an attribute is known as an implicit attribute.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph with an added clause that says what 1985 implies (an implicit attribute is the default specification). No 2023 rule to point at. Its 1985 twin is recorded CONFORMS by its own test (accept [85]), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-IV_4_4_3-p1-001",
+    "widening": null,
+    "needs": "settled by crediting probe 1985-GR-IV_4_4_3-p1-001 as the row's 2002 witness; the twin's record is CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-GR-13.3-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-IV.6.3.2.1-p2"
+    ],
+    "clause-2002": "13.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the file section describes data, sort and merge files (in program, function, factory and instance definitions, 13.3.2 SR1)"
+    ],
+    "evidence-2002": {
+     "data files": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-SR-IV_6_3_2_1-p2-001 (the twin's test unchanged; matches at --std 2002)",
+     "sort files": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/sd02-002 (SD and SORT with input and output procedures at --std 2002: A, B, C)",
+     "file sections of a function and an instance definition": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-SR-IV_6_3_2_1-p2-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/sd02-002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001)",
+    "citations": [
+     {
+      "cite": "§2002:13.3 p1",
+      "quote": "The purpose of the file section is to describe the structure of data, sort, and merge files.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.3.2.1 p2",
+      "quote": "The File Section defines the structure of data files.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 says 'data files' here and puts sort-merge files in the File Section in XI.3.1.1; the 2002 sentence joins them. No 2023 rule to point at. Its 1985 twin is recorded CONFORMS by its own test (accept [85]), not KEPT, so by the brief this is not SAME. The section's placement in functions and factory and instance definitions is 13.3.2 SR1's, not this sentence's.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-SR-IV_6_3_2_1-p2-001",
+    "widening": null,
+    "needs": "settled by crediting the probes named as the row's 2002 witness; the twin's record is CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-GR-13.3.4-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-VII.3.1.1-p1"
+    ],
+    "clause-2002": "13.3.4",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the FD entry is the highest level of organization in the file section"
+    ],
+    "evidence-2002": {
+     "FD entry heading its records": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/fd02-001 (the twin's FD test 1985-GR-VII_3_2_1-p1 with LABEL RECORDS, VALUE OF and DATA RECORDS removed, all three deleted by 2002; matches at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/fd02-001)",
+    "citations": [
+     {
+      "cite": "§2002:13.3.4 p1",
+      "quote": "The file description entry (FD entry) represents the highest level of organization in the file section.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.3.1.1 p1",
+      "quote": "In a COBOL program the file description entry (FD entry) represents the highest level of organization in the File Section.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The first sentence of 1985 VII.3.1.1 p1. No 2023 rule to point at. Its 1985 twin is recorded CONFORMS by its own test (accept [85]), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/fd02-001",
+    "widening": null,
+    "needs": "settled by crediting probe fd02-001 as the row's 2002 witness; the twin's record is CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-GR-13.3.4-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VII.3.2.1-p1",
+     "1985-GR-X.4.2.1-p1",
+     "1985-GR-XIII.3.2.1-p1"
+    ],
+    "clause-2002": "13.3.4",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the FD entry gives a file's physical structure, identification, internal or external attributes, local or global name, and for a report file its report-names",
+     "it no longer furnishes record-names"
+    ],
+    "evidence-2002": {
+     "FD without record-names (DATA RECORDS refused)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VII_3_2_1-p1-001 (the 1985 FD test is refused at --std 2002: COBOL0873 'the DATA RECORDS clause (FD/SD) was removed in COBOL-2002')",
+     "external and global file connectors": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/nest02-001 (FD GF IS GLOBAL used from contained programs)",
+     "physical structure clauses": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/fd02-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VII_3_2_1-p1-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/fd02-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/nest02-001)",
+    "citations": [
+     {
+      "cite": "§2002:13.3.4 p2",
+      "quote": "The file description entry furnishes information concerning the physical structure, identification, and the internal or external attributes of a file connector, of the associated records, and of the associated data items.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.3.2.1 p1",
+      "quote": "The file description entry furnishes information concerning the physical structure, identification, and record-names pertaining to a sequential file.",
+      "check": "OK"
+     }
+    ],
+    "reason": "2002 joins three 1985 descriptions (VII.3.2.1, X.4.2.1, XIII.3.2.1) and drops 'record-names': the DATA RECORDS clause that named them is deleted in 2002, and the compiler refuses it at 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VII_3_2_1-p1-001",
+    "widening": null,
+    "needs": "its own verdict: the probes named as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-13.3.5-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-XI.3.1.1-p1",
+     "1985-GR-XI.3.2.1-p1"
+    ],
+    "clause-2002": "13.3.5",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the SD entry heads a sort or merge file in the file section, gives its physical structure and record size; storage is the SORT/MERGE implementation's",
+     "it no longer furnishes record-names"
+    ],
+    "evidence-2002": {
+     "SD and its records used by SORT": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/sd02-002",
+     "DATA RECORD in an SD refused at 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/sddr02-002 (COBOL0873); the same program is accepted at --std 85 with an obsolete warning (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/sddr85-002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/sd02-002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/sddr02-002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/sddr85-002)",
+    "citations": [
+     {
+      "cite": "§2002:13.3.5 p1",
+      "quote": "The sort-merge file description entry furnishes information concerning the physical structure pertaining to a sort or merge file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.3.2.1 p1",
+      "quote": "The sort-merge file description entry furnishes information concerning the physical structure and record-names pertaining to a sort or merge file.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's 'physical structure and record-names' becomes 'physical structure': the SD's DATA RECORDS clause is deleted in 2002. 1985's statements on label procedures and the terminating period are dropped (the period is in the 2002 format).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/sddr02-002",
+    "widening": null,
+    "needs": "its own verdict: probe pair sddr02-002/sddr85-002 and sd02-002 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-13.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.5.2-p1"
+    ],
+    "clause-2002": "13.4",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the working-storage section describes records and items not part of files",
+     "its data is static or initial, in every source element that has one (programs, functions, factory and instance definitions, methods)"
+    ],
+    "evidence-2002": {
+     "static data across calls and initial data in an initial program": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/wsstatic-001 (WSSTAT counts 1, 2 across two CALLs; WSINIT IS INITIAL shows 1, 1)",
+     "static working-storage of methods and objects": "not shown"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/wsstatic-001)",
+    "citations": [
+     {
+      "cite": "§2002:13.4 p1",
+      "quote": "Data described in the working-storage section is static or initial data.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.2 p1",
+      "quote": "The Working-Storage Section describes records and subordinate data items which are not part of data files.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The first sentence is 1985's. The second is new to the section's description: 1985 states the persistence of working-storage only through the CALL and INITIAL rules for programs (X.5.2.4 GR5, GR6); 2002 attaches it to every working-storage section, including those of functions, methods and factory and instance definitions, beside the new local-storage section.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/wsstatic-001",
+    "widening": null,
+    "needs": "its own verdict: probe wsstatic-001 as the 2002 witness for programs; a witness for a method's working-storage"
+   },
+   {
+    "rule-id": "2002-GR-13.7-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IV.6.3.2.1-p6"
+    ],
+    "clause-2002": "13.7",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the report section describes the reports written to report files: each an RD followed by report group descriptions"
+    ],
+    "evidence-2002": {
+     "report section with RD and groups": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-IV_6_3_2_1-p6-001 (the twin's test unchanged; matches at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rptorder-003"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-IV_6_3_2_1-p6-001)",
+    "citations": [
+     {
+      "cite": "§2002:13.7 p1",
+      "quote": "The description of each report begins with a report description (RD) entry and is followed by one or more report group descriptions.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.4 p1",
+      "quote": "The description of each report must begin with a report description entry (RD entry) and be followed by one or more report group description entries.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word 1985 XIII.3.4 p1, a text paragraph with no 1985 catalog row; the catalog row is IV.6.3.2.1 p6 ('describes the content and format of reports'). No 2023 rule to point at. Its 1985 twin is recorded CONFORMS by its own test (accept [85]), not KEPT, so by the brief this is not SAME. 2002 also lets the section stand in functions and factory and instance definitions (13.7.2 SR1), and holds constant entries.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-IV_6_3_2_1-p6-001",
+    "widening": null,
+    "needs": "settled by crediting probe 1985-GR-IV_6_3_2_1-p6-001 as the row's 2002 witness; the twin's record is CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-GR-13.7.3-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIII.3.4.1-p1"
+    ],
+    "clause-2002": "13.7.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the RD entry names the report and defines its physical and logical subdivisions (13.7.5)"
+    ],
+    "evidence-2002": {
+     "RD naming a report with PAGE and CONTROL": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-XIII_1_1-p1-001 (the twin's test unchanged; matches at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rptorder-003"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-XIII_1_1-p1-001)",
+    "citations": [
+     {
+      "cite": "§2002:13.7.3 p1",
+      "quote": "The report description (RD) entry gives a name to the report and defines its physical and logical subdivisions.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.4.1 p1",
+      "quote": "In addition to naming the report, the report description entry (RD entry) defines the format of each page of the report by specifying the vertical boundaries of the region within which each type of report group may be printed.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A restatement: 1985's page format and control data items are 2002's physical and logical subdivisions. What the RD clauses do (2002 changed the PAGE clause) is in those clauses' rules. No 2023 rule to point at. Its 1985 twin is recorded CONFORMS by its own test (accept [85]), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-XIII_1_1-p1-001",
+    "widening": null,
+    "needs": "settled by crediting probe 1985-GR-XIII_1_1-p1-001 as the row's 2002 witness; the twin's record is CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-SR-13.7.3-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIII.4.3.4-7"
+    ],
+    "clause-2002": "13.7.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "an RD entry shall be followed by one or more report group description entries",
+     "a report is active between a successful INITIATE and a successful TERMINATE, otherwise inactive"
+    ],
+    "evidence-2002": {
+     "RD with no report group refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rdnogrp-001 (COBOL2708 citing §2002:13.7.3 at --std 2002)",
+     "active state": "a definition used by the INITIATE, GENERATE and TERMINATE rules; not shown here"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rdnogrp-001)",
+    "citations": [
+     {
+      "cite": "§2002:13.7.3 p2",
+      "quote": "An RD entry shall be followed by one or more report group description entries.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.4 p1",
+      "quote": "The description of each report must begin with a report description entry (RD entry) and be followed by one or more report group description entries.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.4.3.4 GR7",
+      "quote": "GENERATE statements for a report can be executed only after an INITIATE statement for the report has been executed and before a TERMINATE statement for the report has been executed.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The first requirement is 1985 XIII.3.4 p1, a text paragraph with no catalog row. The active-state sentence names, as a state, the interval 1985 XIII.4.3.4 GR7 (KEPT) states for GENERATE; 2002 uses the state in its INITIATE, GENERATE and TERMINATE rules. No 2023 rule to point at.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rdnogrp-001",
+    "widening": null,
+    "needs": "settled by crediting probe rdnogrp-001 as the 2002 witness of the first sentence and recording the active-state sentence as a definition whose behaviour the INITIATE/GENERATE/TERMINATE rows carry"
+   },
+   {
+    "rule-id": "2002-GR-13.7.4-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIII.1.1-p2"
+    ],
+    "clause-2002": "13.7.4",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a report group is zero, one or more report lines treated as one unit",
+     "its description is a level 1 entry followed by zero, one or more subordinate entries"
+    ],
+    "evidence-2002": {
+     "report groups with lines and printable items": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-XIII_1_1-p1-001 (the twin's test at --std 2002)",
+     "a level 1 report group entry with no subordinate entry": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rgempty-001 (01 DET-0 TYPE DE. alone, GENERATEd, accepted and runs at --std 2002; the compiler accepts it at --std 85 too, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rgempty85-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rgempty-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-XIII_1_1-p1-001)",
+    "citations": [
+     {
+      "cite": "§2002:13.7.4 p1",
+      "quote": "Each report group description shall consist of a level 1 report description entry followed by zero, one, or more subordinate entries, describing the vertical and horizontal layout of the report group and the content or origin of each of its printed data items, known as printable items.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.1.1 p2",
+      "quote": "A report group contains one or more items to be presented on zero, one, or more lines.",
+      "check": "OK"
+     }
+    ],
+    "reason": "2002 lets a report group description have zero subordinate entries; 1985's description says a report group contains one or more items. Whether that 1985 sentence is a requirement (then this is changed, and the compiler's acceptance of an empty group at --std 85, rgempty85-001, is a question for the 1985 row) or a description (then a restatement) decides it. No 2023 rule to point at. The twin's record is CONFORMS by its own test, not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rgempty-001",
+    "widening": null,
+    "needs": "settled by deciding whether §1985:XIII.1.1 p2 requires at least one item in a report group: if so, DIFFERENT/changed with rgempty-001 as the 2002 witness (and the 1985 row re-examined against rgempty85-001); if not, crediting 1985-GR-XIII_1_1-p1-001 at --std 2002"
+   },
+   {
+    "rule-id": "2002-SR-13.7.4-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "clause-2002": "13.7.4",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "report groups follow the RD; their order is not significant",
+     "the first entry of each has level number 1 and a TYPE clause; its data-name identifies the group",
+     "subordinate group and elementary entries may follow"
+    ],
+    "evidence-2002": {
+     "groups declared in an order other than presentation (CF FINAL, DE, RH)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rptorder-003 (the report prints HEAD, the two details, TOTAL 0014 at --std 2002)",
+     "level 1 entry with TYPE and data-name used by GENERATE": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rptorder-003 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rptitems-002"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rptorder-003)",
+    "citations": [
+     {
+      "cite": "§2002:13.7.4 p2",
+      "quote": "If several report groups are specified, the order in which they are defined is not significant.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.4.2 p1",
+      "quote": "The description of each report group begins with a report group description entry; that is an entry that has a 01 level-number and a TYPE clause.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Sentences 1, 3 and 4 are 1985's XIII.3.4.2 p1, a text paragraph with no 1985 catalog row (so no counterpart id). Sentence 2, that the order of report groups is not significant, is stated nowhere in the 1985 Report Writer text (searched: only the RD's HEADING/FIRST DETAIL/LAST DETAIL/FOOTING phrases and the REPORT clause's report-names are 'any order' or 'not significant').",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rptorder-003",
+    "widening": null,
+    "needs": "its own verdict: probe rptorder-003 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-13.7.5-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "13.7.5",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "description: a report's physical and logical subdivisions together decide what a page prints"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description"
+    },
+    "compiler-at-2002": "not probed: a description",
+    "citations": [
+     {
+      "cite": "§2002:13.7.5 p1",
+      "quote": "A report has physical and logical subdivisions that interact to determine what is printed on a page.",
+      "check": "OK"
+     }
+    ],
+    "reason": "An introduction to 13.7.5.1 and 13.7.5.2, which carry the rules.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it introduces the subclauses that carry the rules"
+   },
+   {
+    "rule-id": "2002-GR-13.7.5.1.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-III.2-p223"
+    ],
+    "clause-2002": "13.7.5.1.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a line's printable items are elementary entries with a COLUMN clause, one entry possibly defining an adjacent set",
+     "a printable item's value comes only from SOURCE, SUM or VALUE",
+     "unprintable items (no COLUMN or LINE) may feed printable items"
+    ],
+    "evidence-2002": {
+     "one entry with COLUMN 1 10 printing an adjacent set": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rptitems-002 (the line prints 'AB       AB') and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb1271_report_sum_counter_occurrences-001 (COLUMN 1 13 25)",
+     "an unprintable item summed into a printable item": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rptitems-002 (U PIC 9(3) SOURCE W with no COLUMN; the final footing prints SUM U = 0014)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rptitems-002)",
+    "citations": [
+     {
+      "cite": "§2002:13.7.5.1.3 p1",
+      "quote": "In addition, unprintable items may be specified whose entries contain no COLUMN or LINE clause but from which printable items may be derived.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p223",
+      "quote": "A data item, the extent and contents of which are specified by an elementary report entry.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's printable item is one elementary entry with one COLUMN NUMBER, a PICTURE and SOURCE, SUM or VALUE. 2002 lets one entry define an adjacent set of printable items (several COLUMN integers) and names unprintable items from which printable items are derived.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rptitems-002",
+    "widening": null,
+    "needs": "its own verdict: probe rptitems-002 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-SR-13.7.5.1.3-2",
+    "to": [
+     "SR-13.8.6.2.3-2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-XIII.4.3.3-1",
+     "1985-GR-XIII.3.20.4-1"
+    ],
+    "clause-2002": "13.7.5.1.3",
+    "clause-2023": "13.8.6.2.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the exception to the report-item reference ban: a DETAIL report group is referenced by GENERATE"
+    ],
+    "evidence-2002": {
+     "GENERATE of a detail group": "covered by the 2023 row's test pb1271_report_sum_counter_occurrences at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb1271_report_sum_counter_occurrences-001, output matches)",
+     "any other reference to a report group refused": "covered by the 2023 row's test pb1046-report-group-referenced-in-procedure-division at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb1046-report-group-referenced-in-procedure-division-001, COBOL5092, its expected diagnostic, refuse-at includes 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb1271_report_sum_counter_occurrences-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb1046-report-group-referenced-in-procedure-division-001)",
+    "citations": [
+     {
+      "cite": "§2002:13.7.5.1.3 SR2",
+      "quote": "Report groups of type DETAIL are accessed by the GENERATE statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.8.6.2.3 SR2",
+      "quote": "Report groups of type DETAIL are accessed by the GENERATE statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.4.3.3 SR1",
+      "quote": "Data-name-1 must name a type detail report group and may be qualified by a report-name.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.20.4 GR1",
+      "quote": "Detail report groups are processed by the report writer control system as a direct result of GENERATE statements.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Item 2 of the exceptions to 2002's ban on referencing report items. The 1985 counterparts say the same (GENERATE names a detail group; detail groups are processed as a result of GENERATE), both KEPT. The 2023 row SR-13.8.6.2.3-2 (CONFORMS) holds this sentence and the next 2002 rule joined; its two tests run at --std 2002 as expected.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb1271_report_sum_counter_occurrences-001",
+    "widening": null
+   },
+   {
+    "rule-id": "2002-SR-13.7.5.1.3-p3",
+    "to": [
+     "SR-13.8.6.2.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "13.7.5.1.3",
+    "clause-2023": "13.8.6.2.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a report item named in a function-identifier or an inline method invocation shall be elementary"
+    ],
+    "evidence-2002": {
+     "an elementary sum counter as a function argument": "covered by the 2023 row's test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb1271_report_sum_counter_occurrences-001: FUNCTION INTEGER(CF-U(2)), FUNCTION SUM(CF-U(ALL)))",
+     "a report group in a function argument refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rptfn-001 (FUNCTION LENGTH (DET-1) refused, COBOL5092 citing §2002:13.7.5.1.3)",
+     "inline method invocation": "not shown"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb1271_report_sum_counter_occurrences-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rptfn-001)",
+    "citations": [
+     {
+      "cite": "§2002:13.7.5.1.3 p3",
+      "quote": "A report item referenced in a function identifier or inline method invocation shall be an elementary report item.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.8.6.2.3 SR2",
+      "quote": "A report item referenced in a function identifier or inline method invocation shall be an elementary report item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: inline method invocation is new in 2002, and 1985 (with the 1989 intrinsic function amendment) says nothing on report items as function arguments. The words are those of the second sentence of 2023 SR-13.8.6.2.3-2, the pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/rptfn-001",
+    "widening": null,
+    "needs": "its own verdict: pb1271 at --std 2002 and probe rptfn-001 as the 2002 witness; an inline method invocation witness"
+   },
+   {
+    "rule-id": "2002-GR-13.7.5.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "13.7.5.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "description: detail groups may nest in control groups, each opened by a control heading and closed by a control footing"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description; control-break behaviour is the CONTROL clause's and GENERATE's"
+    },
+    "compiler-at-2002": "not probed: a description",
+    "citations": [
+     {
+      "cite": "§2002:13.7.5.2 p1",
+      "quote": "Report groups of type DETAIL may be structured into a nested set of control groups. Each control group may begin with a control heading and end with a control footing.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 text says the same (II.3.2.4.2, a concepts paragraph with no catalog row); the behaviour is in the CONTROL clause, TYPE clause and GENERATE rules (1985-GR-II.3.2.4.2-1..3 are KEPT rows for the break sequence).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it describes report structure the CONTROL, TYPE and GENERATE rules govern"
+   },
+   {
+    "rule-id": "2002-GR-13.8-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "13.8",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the screen section describes screens for terminal I-O: screen records and subordinate screen items"
+    ],
+    "evidence-2002": {
+     "screen section": "declined: the compiler refuses a SCREEN SECTION at --std 2002 with COBOL1560 naming it an optional or processor-dependent element (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/scrsec-001)"
+    },
+    "compiler-at-2002": "correct (declines with a diagnostic, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/scrsec-001, under the licence below)",
+    "citations": [
+     {
+      "cite": "§2002:13.8 p1",
+      "quote": "The screen section describes the screens to be displayed during terminal I-O.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The screen section is new in 2002 (no SCREEN SECTION in the 1985 text). 2002 makes it processor-dependent (B.3 item 1), and 3.1.5 lets an implementation decline it with a compile-time diagnostic, which the compiler gives (its message cites the 2023 optional-feature annex; the 2002 licence is B.3 with 3.1.5). The 2002 row 2002-FMT-13.8.1 is already DOCUMENTED-NON-SUPPORT on the same licence.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/scrsec-001",
+    "widening": null,
+    "needs": "its own verdict: DOCUMENTED-NON-SUPPORT under §2002:B.3 item 1 and §2002:3.1.5, witnessed by scrsec-001",
+    "licence-2002": "§2002:B.3 item 1 with §2002:3.1.5 (processor-dependent element; support not claimed, compile-time diagnostic given)"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-32",
+  "note": "One SAME, upheld. new-in-2002 rows: SR-13.7.5.1.3-p3 (function identifier or inline method invocation of a report item; 1985 report rules have neither) and GR-13.8-p1 (screen section, new).",
+  "cases": [
+   {
+    "rule-id": "2002-SR-13.7.5.1.3-2",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "Word for word the 2023 item (the whole 13.7.5.1.3 / 13.8.6.2.3 text, exception list included, is identical). 1985 states the same: GENERATE data-name-1 names a detail group. Attacked: 1985's list of references to a report group (XIII.3.9.3 SR5: GENERATE, SUM UPON, USE BEFORE REPORTING, sum-counter qualifier) is wider than the two-item exception list of 2002, but this item (DETAIL via GENERATE) is common to all three, and the 2002 list is identical to 2023's, so the narrower list is no 2002-vs-2023 difference and does not touch item 2. No CD or other removed facility can be a report group.",
+    "citations": [
+     {
+      "cite": "§2002:13.7.5.1.3 SR2",
+      "quote": "Report groups of type DETAIL are accessed by the GENERATE statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.8.6.2.3 SR2",
+      "quote": "Report groups of type DETAIL are accessed by the GENERATE statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.4.3.3 SR1",
+      "quote": "Data-name-1 must name a type detail report group",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.9.3 SR5",
+      "quote": "If specified, data-name-1 may be referenced only by a GENERATE statement, the UPON phrase of a SUM clause, a USE BEFORE REPORTING sentence, or as a sum counter qualifier.",
+      "check": "OK"
+     }
+    ]
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "7480081493c5a7a3d5563ea91f7dff136ed29914e2596d0dbf0a905a3a142873",
+  "read": "30d9df2da607903379c6a310386e6f2142960fc2e339bfdac5481ece35812a4d",
+  "refute": "b209582813b12e10ff87a6de1e73b981c8c8204d65c87e0eba260e03a557aafd"
+ }
+}

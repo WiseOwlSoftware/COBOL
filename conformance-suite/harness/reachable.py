@@ -241,7 +241,40 @@ DATA_SHELL = "IDENTIFICATION DIVISION.\nPROGRAM-ID. WITNESS.\nDATA DIVISION.\nWO
 EXPRESSION_SHELL = PROCEDURE_SHELL.replace("{W}", "MOVE {W} TO Q1")
 #: The program around a witness, by the grammar rule that carries its row (`coverage.frames_of`); a rule named `...Statement`
 #: sits in a paragraph of the Procedure Division. A frame with no shell is named by `prove`: the shell is the next thing to write.
-SHELLS: dict[str, str] = {"dataDescriptionEntry": DATA_SHELL, "dataReference": EXPRESSION_SHELL, "functionCall": EXPRESSION_SHELL}
+_ENV = "IDENTIFICATION DIVISION.\nPROGRAM-ID. WITNESS.\nENVIRONMENT DIVISION.\n"
+_DATA = "IDENTIFICATION DIVISION.\nPROGRAM-ID. WITNESS.\nDATA DIVISION.\n"
+#: The entry a clause of one is set in: a data description entry of the Working-Storage Section, a file description entry, a
+#: report description entry, a report group, a screen item, and the SELECT entry of the File-Control paragraph.
+CLAUSE_SHELLS: dict[str, str] = {
+    "data": _DATA + "WORKING-STORAGE SECTION.\n01 Q1 {W}\n.\n",
+    "file": _DATA + "FILE SECTION.\nFD Q1 {W}\n.\n",
+    "report-description": _DATA + "REPORT SECTION.\nRD Q1 {W}\n.\n",
+    "report-group": _DATA + "REPORT SECTION.\nRD Q1.\n01 Q2 {W}\n.\n",
+    "screen": _DATA + "SCREEN SECTION.\n01 Q1 {W}\n.\n",
+    "select": _ENV + "INPUT-OUTPUT SECTION.\nFILE-CONTROL.\nSELECT Q1 ASSIGN TO Q2 {W}\n.\n",
+}
+#: The clause frames (`coverage.frames_of`) by the entry that carries them.
+CLAUSE_FRAMES: dict[str, str] = {
+    **dict.fromkeys(("valueClause", "usageClause", "occursClause", "pictureClause", "signClause", "syncClause", "justifiedClause",
+                     "blankWhenZeroClause", "externalClause", "globalClause", "redefinesClause", "renamesClause", "typedefClause",
+                     "anyLengthClause", "basedClause", "alignedClause", "groupUsageClause", "propertyClause", "typeClause",
+                     "sameAsClause", "selectWhenClause", "validateStatusClause", "validateDestinationClause",
+                     "validateInvalidClause"), "data"),
+    **dict.fromkeys(("blockContainsClause", "recordClause", "linageClause", "codeSetClause", "formatClause", "reportClause"), "file"),
+    "reportPageClause": "report-description",
+    **dict.fromkeys(("reportColumnClause", "reportLineClause", "reportSumClause", "reportControlClause", "reportNextGroupClause",
+                     "reportSourceClause", "reportVaryingClause", "reportCodeClause", "reportGroupIndicateClause"), "report-group"),
+    **dict.fromkeys(("screenColumnClause", "screenLineClause", "screenEraseClause", "screenForegroundColorClause",
+                     "screenBackgroundColorClause", "screenFromClause", "screenBlankClause", "screenFullClause",
+                     "screenHighlightClause", "screenAutoClause", "screenLowlightClause", "screenRequiredClause",
+                     "screenReverseVideoClause", "screenSecureClause", "screenToClause", "screenUnderlineClause",
+                     "screenBellClause", "screenBlinkClause"), "screen"),
+    **dict.fromkeys(("fileCollatingSequenceClause", "lockModeClause", "alternateKeyClause", "recordKeyClause", "sharingClause",
+                     "accessModeClause", "organizationClause", "paddingCharacterClause", "fileReserveClause",
+                     "recordDelimiterClause", "relativeKeyClause", "fileStatusClause"), "select"),
+}
+SHELLS: dict[str, str] = {"dataDescriptionEntry": DATA_SHELL, "dataReference": EXPRESSION_SHELL, "functionCall": EXPRESSION_SHELL,
+                          "constantEntry": DATA_SHELL, **{f: CLAUSE_SHELLS[k] for f, k in CLAUSE_FRAMES.items()}}
 
 
 class NoShell(Exception):

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb721_bytes_user_word_85
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> THE OVER-REJECTION TWIN of the BYTES edition gate (kb/Work PB721).

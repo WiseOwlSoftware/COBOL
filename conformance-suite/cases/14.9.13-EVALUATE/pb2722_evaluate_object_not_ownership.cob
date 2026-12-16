@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2722_evaluate_object_not_ownership
       *> rules: [GR-14.9.13.4-4, FMT-14.9.13.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB2722 - WHOSE NOT IS IT? ISO 1989:2023 14.9.13.2 prints the bracketed NOT on five selection-object

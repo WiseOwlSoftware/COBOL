@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1193_global_record_under_local_fd
       *> rules: [SR-13.18.27.3-3, SR-14.9.35.3-3, SR-14.9.51.3-21]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1193 - a GLOBAL clause on a file-section level-1

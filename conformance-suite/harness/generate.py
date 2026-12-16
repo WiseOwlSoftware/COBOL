@@ -72,6 +72,7 @@ import obligations  # noqa: E402  (this directory's: the held editions' row obli
 import completeness  # noqa: E402  (this directory's: the completeness report, kb/Work PB4688)
 import measurements  # noqa: E402  (this directory's: the second compiler's recorded verdicts, kb/Work PB6054)
 import placement  # noqa: E402  (this directory's: the facilities a test stands on and their windows)
+import reach  # noqa: E402  (this directory's: what reaches a content variant in a program)
 import critical_status  # noqa: E402  (this directory's: whether a portable test goes on past a critical I-O status, kb/Work PB6883)
 import generated_output  # noqa: E402  (the one way a generator clears the directory it writes: never wholesale)
 import inventory_schema  # noqa: E402  (the inventory's one schema: its editions, its evidence predicates)
@@ -214,6 +215,10 @@ class Case:
     #: the words a runner checks against a profile's extra reserved words (§5), so no runner reads the program.
     words: frozenset[str] = frozenset()
     defined: frozenset[str] = frozenset()
+    #: The program the compiler reads as one line of words (`reach.stream`): what a variant's token trigger is matched against.
+    stream: str = ""
+    #: The same program before its REPLACE statements act (`reach.stream`): the REPLACE statement itself is among its words.
+    written: str = ""
     #: A WiseOwl test's compilation steps (§3.1 `build`, DESIGN-external-repository §17.1): in order, each `(declared file,
     #: output base name)`, the test's own source as `(None, None)`; None for a test that is one compilation.
     build: tuple[tuple[str | None, str | None], ...] | None = None
@@ -229,6 +234,9 @@ class Case:
     #: in memory is checked exactly as one read from disk).
     observes_at: tuple[Path | str, int] | None = None
     format_line: int = 1
+    #: The editions at which WiseOwl has a failure record for the test (`measurements/wiseowl/<edition>/<id>.json`, set once the
+    #: records are read): a test is cleared at an edition when the portability lint passes it and WiseOwl passes it there.
+    withdrawn_at: frozenset[str] = frozenset()
     #: The file beside the test that is its standard input (§3.1 `stdin`), None for a test whose input is closed.
     stdin: str | None = None
     #: The test's declared output file (§3.1 `output-file`): `(name in the run directory, expected-content file beside the
@@ -250,6 +258,11 @@ class Case:
     def in_suite(self) -> bool:
         """Does this test belong to the per-edition suites (§4)? Only a cleared test of `cases/` with a clause."""
         return self.tree == "cases" and self.folder != UNASSIGNED and self.portable
+
+    def cleared_at(self, edition: str) -> bool:
+        """Is this test cleared into `edition`'s suite (§4): a cleared test of `cases/` with a clause that WiseOwl has no failure
+        record for at `edition`. A test accepted at several editions is cleared at each one WiseOwl passes it at (kb/Work PB7226)."""
+        return self.in_suite and edition not in self.withdrawn_at
 
 
 @dataclass
@@ -297,6 +310,12 @@ class Inputs:
     #: The tests already accepted on both sides across a variant when the register arrived (placement.BASELINE): a ratchet the
     #: 2002 writing wave empties, never one a new test joins.
     variant_baseline: frozenset[str] = frozenset()
+    #: What reaches each variant of the edge in a program (reach.py), and the format points each test credits at the older edition.
+    reach: Any = reach.EMPTY
+    credited: Any = field(default_factory=dict)
+    #: Each rule of the newer edition's catalog to the rules of the older edition its upheld SAME read pairs it with and no variant of
+    #: the edge alters (`lineage.read_continued_by`, kb/Work PB7218): an older rule so paired stands at the newer edition, in its band.
+    read_credit: dict[str, list[str]] = field(default_factory=dict)
 
     @property
     def editions(self) -> list[str]:
@@ -308,8 +327,14 @@ class Inputs:
         (`lineage.spanned`, the band rule of §10.2): its successor at a later edition states the same requirement."""
         if rule_id in self.older:
             ed = self.older[rule_id]
-            return lineage.spanned(ed, self.schema) if lineage.chained(self.rows[rule_id], self.schema) else [ed.spelling]
+            credited = lineage.chained(self.rows[rule_id], self.schema) or rule_id in self.read_credited()
+            return lineage.spanned(ed, self.schema) if credited else [ed.spelling]
         return self.schema.split(self.rows[rule_id].get("editions", ""), self.schema.editions_sep)
+
+    def read_credited(self) -> frozenset[str]:
+        """The rules of the older edition some upheld SAME read pairs a newer rule with (`read_credit`): the one set `band` and the
+        obligations' continuation (`obligations.continuation`) both read."""
+        return frozenset(x for xs in self.read_credit.values() for x in xs)
 
     def year_of(self, rule_id: str) -> int | None:
         """The year of the older held edition whose rule this is, or None for a rule of the newest edition."""
@@ -873,10 +898,13 @@ class Reader:
                 self.refuse(stmt.source or rel, stmt.line, f"COPY {stmt.name}: the text is not a declared file of {where} "
                                                            f"(`files` for the default library, `libraries` for a named one, §3.1)")
         # A run-time expectation at 85 (§3.2), in the program or in the library text it copies.
-        expanded = cobol_text.apply_replace_statements(cobol_text.expand_copies(tokens, lambda name: self._library(case, name)))
+        copied = cobol_text.expand_copies(tokens, lambda name: self._library(case, name))
+        expanded = cobol_text.apply_replace_statements(copied)
         case.words = frozenset(t.text.upper() for t in expanded
                                if t.kind == cobol_text.WORD and any(ch.isalpha() for ch in t.text))
         case.defined = frozenset(cobol.defined_names(expanded))
+        case.stream = reach.stream(expanded)
+        case.written = reach.stream(copied)
         observed = cobol.observes_exception(expanded)
         case.observes_at = (observed.source or rel, observed.line) if observed is not None else None
         reading = cobol.device_accepts(expanded)
@@ -1111,11 +1139,14 @@ def check_cases(reader: Reader) -> None:
         edge = inputs.edge_register
         if edge.items and {edge.older, edge.newer} <= set(case.accept):
             changes = inputs.schema.variants["changes"]
-            found = placement.standing(known, inputs.rows, inputs.older, inputs.successors, edge, changes)
+            found = placement.standing_of(case, inputs, edge)
             across = placement.across(case, found, edge, changes)
             if across and case.test_id in inputs.variant_baseline:
                 baseline_used.add(case.test_id)
             for problem in [] if case.test_id in inputs.variant_baseline else across:
+                reader.refuse(rel, 1, problem)
+        if edge.items and edge.older in case.accept:
+            for problem in placement.twin_misses(case, placement.standing_of(case, inputs, edge), by_id, SUITE, edge.older, edge.newer):
                 reader.refuse(rel, 1, problem)
         windows = {c: list(inputs.facilities.window(placement.declared(c)).editions)
                    for c in case.constructs if placement.declared(c) in inputs.facilities}
@@ -1432,7 +1463,7 @@ def manifests(cases: list[Case], inputs: Inputs,
     ordered = sorted(cases, key=lambda c: c.test_id)
     for e in inputs.editions:
         tests = [entry_for(c, e, inputs) for c in ordered
-                 if c.in_suite and (e in c.accept or (c.flag is not None and e in c.flag.at))]
+                 if c.cleared_at(e) and (e in c.accept or (c.flag is not None and e in c.flag.at))]
         out[e] = {"edition": e, "generator": "conformance-suite/harness/generate.py", "tests": tests}
     wiseowl: dict[str, Any] = {"generator": "conformance-suite/harness/generate.py", "editions": {}, "diagnostics": {}}
     def warned(case: Case, edition: str) -> dict[str, str]:
@@ -1444,7 +1475,7 @@ def manifests(cases: list[Case], inputs: Inputs,
 
     for e in inputs.editions:
         wiseowl["editions"][e] = [
-            {**entry_for(c, e, inputs), "tree": c.tree, "portable": c.portable, "in-suite": c.in_suite,
+            {**entry_for(c, e, inputs), "tree": c.tree, "portable": c.portable, "in-suite": c.cleared_at(e),
              "options": dict(inputs.options.get(c.test_id, {})), **warned(c, e),
              **({"recorded-failure": rec} if (rec := (failures or {}).get(e, {}).get(c.test_id)) else {})}
             for c in ordered if e in c.accept or (c.flag is not None and e in c.flag.at)]
@@ -1614,7 +1645,7 @@ def standard_keywords(spec_text: str) -> frozenset[str]:
 
 def suite_ids(cases: list[Case], editions: list[str]) -> dict[str, set[str]]:
     """edition -> the ids of the tests its suite holds (what a baseline may name)."""
-    return {e: {c.test_id for c in cases if c.in_suite and (e in c.accept or (c.flag is not None and e in c.flag.at))}
+    return {e: {c.test_id for c in cases if c.cleared_at(e) and (e in c.accept or (c.flag is not None and e in c.flag.at))}
             for e in editions}
 
 
@@ -1675,6 +1706,11 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
             return schema.derivation_stands(row)
         return lineage.own_derivation_stands(row, ed, schema, by_year[ed.next_held])
 
+    edge = placement.variants.load("85|2002", schema)
+    altered = edge.by_rule()
+    read_credit = {rid: kept for rid, xs in lineage.read_continued_by(
+        by_year[int(edge.older) + 1900].values(), lineage.upheld_reads(int(edge.newer)), schema).items()
+        if (kept := [x for x in xs if x not in altered])}
     spec = SPEC_PATH.read_text(encoding="utf-8")
     inputs = Inputs(
         schema=schema, rows=rows, facilities=facility.Registry.from_repository(schema.editions), requirable=annex_names(spec),
@@ -1682,8 +1718,9 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
         implementor_only=lambda row: row.get("rule-id") in implementor_only,
-        edge_register=placement.variants.load("85|2002", schema), successors=placement.successors(rows, older),
-        variant_baseline=placement.load_baseline())
+        edge_register=edge, read_credit=read_credit, successors=placement.successors(rows, older),
+        variant_baseline=placement.load_baseline(), reach=(edge_reach := reach.load("85|2002")),
+        credited=reach.credited("85") if any(s.points for s in edge_reach.specs.values()) else {})
     return inputs, problems
 
 
@@ -1708,6 +1745,9 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
                                       "move the test into conformance-suite/cases/ (README, 'Adding a test')")
     for path, message in problems:
         reader.refuse(path, 1, message)
+    # WiseOwl's own failures (§5, §8) withdraw a test at the edition they are recorded at, before any suite is read.
+    measured = measurements.load_all(root)
+    measurements.withdraw(measured, reader.cases)
     # The harness's configuration (§5): every adapter, profile and baseline, against what only the repository knows.
     held_suites = suite_ids(reader.cases, inputs.editions)
     recorded = config.load_baselines(root)
@@ -1722,7 +1762,6 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         reader.refuse(rel, 1, message)
     # A second compiler's measurement of each held edition's catalog rows (§5, kb/Work PB6054).
     held_populations = measurements.populations(reader.cases, inputs.schema)
-    measured = measurements.load_all(root)
     for rel, message in measurements.check_tree(measured, held_populations):
         reader.refuse(rel, 1, message)
     for rel, message in measurements.cleared_non_portable(measured, reader.cases):
@@ -1731,10 +1770,7 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.unrecorded_verdicts(measured, held_populations):
         reader.stale.append(Refusal(rel, 1, message))
-    wiseowl_refusals, wiseowl_stale = measurements.failure_records(measured, reader.cases)
-    for rel, message in wiseowl_refusals:
-        reader.refuse(rel, 1, message)
-    for rel, message in wiseowl_stale:
+    for rel, message in measurements.failure_records(measured, reader.cases):
         reader.stale.append(Refusal(rel, 1, message))
     if echo:
         for r in sorted(reader.refusals + reader.stale, key=lambda r: (r.path, r.line, r.message)):

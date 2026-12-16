@@ -1,0 +1,1211 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice w-05 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "w-05",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-FMT-13.16.20.1",
+   "2002-GR-13.16.20.3-2",
+   "2002-FMT-13.16.25.1",
+   "2002-SR-13.16.30.2-1",
+   "2002-SR-13.16.30.2-2",
+   "2002-SR-13.16.30.2-3",
+   "2002-SR-13.16.31.2-3",
+   "2002-FMT-13.16.32.1",
+   "2002-GR-13.16.32.3-6",
+   "2002-GR-13.16.32.3-8",
+   "2002-GR-13.16.33.3-4",
+   "2002-SR-13.16.35.2-5",
+   "2002-SR-13.16.36.2-17",
+   "2002-SR-13.16.36.2-20",
+   "2002-SR-13.16.37.2-4",
+   "2002-SR-13.16.37.2-6",
+   "2002-SR-13.16.38.2-11",
+   "2002-SR-13.16.41.2-3",
+   "2002-GR-13.16.41.3-18",
+   "2002-GR-13.16.41.3-8",
+   "2002-SR-13.16.42.2-11",
+   "2002-SR-13.16.42.2-12",
+   "2002-SR-13.16.43.2-8",
+   "2002-SR-13.16.44.2-3",
+   "2002-FMT-13.16.50.1"
+  ]
+ },
+ "read": {
+  "slice": "w-05",
+  "seed": null,
+  "compiler": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (main ancestor 77832be5ac; the pinned coderead85-tree-d build does not exist on disk)",
+  "cases": [
+   {
+    "rule-id": "2002-FMT-13.16.20.1",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "FMT-13.18.22.2"
+    ],
+    "counterpart-1985": [
+     "1985-FMT-X.4.5.2"
+    ],
+    "clause-2002": "13.16.20 EXTERNAL clause",
+    "scope-2002": [
+     "IS EXTERNAL on FD entries and working-storage record description entries",
+     "the AS literal-1 phrase (externalized name)"
+    ],
+    "evidence-2002": [
+     "AS literal-1: covered by pb511_external_as_name at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb511_external_as_name-001)",
+     "plain IS EXTERNAL: the 1985 record's g85_bf24_05 OUT-MATCH at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/g85_bf24_05-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.20.3 GR3",
+      "quote": "Literal-1, if specified, is the name of the file connector or record that is externalized to the operating environment",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.20.2 SR3",
+      "quote": "Literal-1 shall be an alphanumeric or national literal and shall not be a figurative constant",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 format is IS EXTERNAL alone; 2002 adds [AS literal-1], which names the externalized connector or record. An earlier 2002-vs-2023 read on this row was also overturned (2002 SR1 admits EXTERNAL on a subordinate working-storage entry).",
+    "needs": "a 2002 witness for AS literal-1 (pb511_external_as_name runs at 2002 and is the candidate)",
+    "probe": null,
+    "supersedes": "u-51"
+   },
+   {
+    "rule-id": "2002-GR-13.16.20.3-2",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.18.22.4-4"
+    ],
+    "counterpart-1985": [
+     "1985-GR-X.4.5.4-4"
+    ],
+    "clause-2002": "13.16.20 EXTERNAL clause",
+    "scope-2002": [
+     "FD IS EXTERNAL: external file connector",
+     "FD IS EXTERNAL: its records are external data, subject to GR3-GR4 (externalized name from AS literal-1, identical VALUE clauses, same number of bytes)"
+    ],
+    "evidence-2002": [
+     "connector: covered by g85_bf24_05 (OUT-MATCH at 2002) and oo_external_file_shared (OUT-MATCH at 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/oo_external_file_shared-001)",
+     "externalized name: pb511_external_as_name OUT-MATCH at 2002"
+    ],
+    "compiler-at-2002": "correct (for the probed parts)",
+    "citations": [
+     {
+      "cite": "§2002:13.16.20.3 GR2",
+      "quote": "the data contained in all record description entries subordinate to that file description entry is external",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.4.5.4 GR4",
+      "quote": "The file connector associated with this description entry is an external file connector",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.20.3 GR4",
+      "quote": "the VALUE clause specification, if any, for each record name of the associated record description entries shall be identical",
+      "check": "OK"
+     }
+    ],
+    "reason": "Item a) is the 1985 rule. Item b) makes the FD's records external \"subject to the following rules\", and those rules changed from 1985: the externalized name may come from AS literal-1, VALUE clauses are permitted if identical (1985 X.4.5.3 SR3 forbids VALUE under EXTERNAL), and the size is in bytes. An earlier 2002-vs-2023 read was overturned on a strongly-typed record under an EXTERNAL FD.",
+    "needs": "its own 2002 verdict for item b) with the 2002 rules it defers to (VALUE under an external record, AS literal-1 naming)",
+    "probe": null,
+    "supersedes": "u-14"
+   },
+   {
+    "rule-id": "2002-FMT-13.16.25.1",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "FMT-13.18.27.2"
+    ],
+    "counterpart-1985": [
+     "1985-FMT-X.4.6.2"
+    ],
+    "clause-2002": "13.16.25 GLOBAL clause",
+    "scope-2002": [
+     "IS GLOBAL on: constant entries; level-1 data entries of the file, working-storage, local-storage and linkage sections; level-1 screen entries; FD; RD"
+    ],
+    "evidence-2002": [
+     "working-storage / FD / RD: g85_bf32_03 OUT-MATCH at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/g85_bf32_03-001)",
+     "local-storage: pb163_global_local_storage OUT-MATCH at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb163_global_local_storage-001) and probe lkglobalok.cob (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/lkglobalok-001)",
+     "linkage, constant entry, screen entry: not shown"
+    ],
+    "compiler-at-2002": "correct (for the probed parts)",
+    "citations": [
+     {
+      "cite": "§2002:13.16.25.2 SR1",
+      "quote": "that is specified in the file, working-storage, local-storage, or linkage section",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.4.6.3 SR1",
+      "quote": "The GLOBAL clause may be specified only in data description entries whose level-number is 01 in the File Section or the Working-Storage Section",
+      "check": "OK"
+     }
+    ],
+    "reason": "The printed format IS GLOBAL is the 1985 one, but the entries it may be written in grew: constant entries, local-storage and LINKAGE level-1 entries, and screen entries. Linkage existed in 1985 and could not carry GLOBAL, so this is a change to an existing facility, not only a new one. An earlier 2002-vs-2023 read found a communication-section constant entry with GLOBAL as a further 2002 case.",
+    "needs": "a 2002 witness for GLOBAL on linkage, constant and screen entries",
+    "probe": null,
+    "supersedes": "u-52"
+   },
+   {
+    "rule-id": "2002-SR-13.16.30.2-1",
+    "verdict": "SAME",
+    "to": [
+     "SR-13.18.32.3-1"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VI.5.6.3-1"
+    ],
+    "clause-2002": "13.16.30 JUSTIFIED clause",
+    "scope-2002": [
+     "JUSTIFIED only on elementary items (data, report and screen description entries)"
+    ],
+    "evidence-2002": [
+     "covered by pb512-justified-on-a-group at --std 2002: refused COBOL2403 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb512-justified-on-a-group-001)",
+     "screen entries: the screen section is declined at 2002 (probe scrjust.cob: COBOL1560 optional screen module, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/scrjust-001), so that reach is the screen module's row"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.30.2 SR1",
+      "quote": "The JUSTIFIED clause may be specified only at the elementary item level",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.6.3 SR1",
+      "quote": "The JUSTIFIED clause can be specified only at the elementary item level",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same statement; \"can\" becomes \"may\".",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/src/scrjust.cob",
+    "widening": "screen description entries (screen section new in 2002; declined by this compiler)"
+   },
+   {
+    "rule-id": "2002-SR-13.16.30.2-2",
+    "verdict": "SAME",
+    "to": [
+     "SR-13.18.32.3-2"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VI.5.6.3-2"
+    ],
+    "clause-2002": "13.16.30 JUSTIFIED clause",
+    "scope-2002": [
+     "the JUST spelling"
+    ],
+    "evidence-2002": [
+     "covered by l1c16_justified_spellings at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/l1c16_justified_spellings-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.30.2 SR2",
+      "quote": "JUST is an abbreviation for JUSTIFIED",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.6.3 SR2",
+      "quote": "JUST is an abbreviation for JUSTIFIED",
+      "check": "OK"
+     }
+    ],
+    "reason": "Identical.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.30.2-3",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "SR-13.18.32.3-3"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VI.5.6.3-3",
+     "1985-SR-VI.5.6.3-4"
+    ],
+    "clause-2002": "13.16.30 JUSTIFIED clause",
+    "scope-2002": [
+     "JUSTIFIED admitted for alphabetic, alphanumeric, boolean and national items; refused for every other category"
+    ],
+    "evidence-2002": [
+     "covered by pb518_clause_placement_legal at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb518_clause_placement_legal-001); the refusal side is the unit test DataClausePlacementDriftTests (not edition-run)",
+     "boolean and national JUSTIFIED: not shown through the 1985 records"
+    ],
+    "compiler-at-2002": "not probed for boolean and national",
+    "citations": [
+     {
+      "cite": "§2002:13.16.30.2 SR3",
+      "quote": "whose category is alphabetic, alphanumeric, boolean, or national",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.6.3 SR3",
+      "quote": "The JUSTIFIED clause cannot be specified for any data item described as numeric or for which editing is specified",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states the rule negatively (not numeric, not edited, not index); 2002 lists the admitted categories and names boolean and national, which 1985 lacks. A 1985 test cannot show JUSTIFIED on a boolean or national item.",
+    "needs": "a 2002 witness for JUSTIFIED on boolean and national items",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.31.2-3",
+    "verdict": "SAME",
+    "to": [
+     "SR-13.18.33.3-3"
+    ],
+    "counterpart-1985": [
+     "1985-SR-IV.7.4-p6"
+    ],
+    "clause-2002": "13.16.31 Level-number",
+    "scope-2002": [
+     "level-numbers 1-9 written as one digit or as 01-09"
+    ],
+    "evidence-2002": [
+     "covered by pb485_level_number_legal_forms at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb485_level_number_legal_forms-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.31.2 SR3",
+      "quote": "A level-number in the range of 1 through 9 may be specified as 01 through 09",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.4",
+      "quote": "may be written either as a single digit or as a zero followed by a significant digit",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 reference-format text states the same two spellings. The dossier's 1985 leads (VI.5.7.4 GR1, VI.5.7.3 SR3) are about level ranges, not spelling; the counterpart is IV.7.4 p6.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-FMT-13.16.32.1",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "FMT-13.18.34.2"
+    ],
+    "counterpart-1985": [
+     "1985-FMT-VII.3.7.2"
+    ],
+    "clause-2002": "13.16.32 LINAGE clause",
+    "scope-2002": [
+     "LINAGE data-name-1 | integer-1 LINES [FOOTING data-name-2 | integer-2] [TOP ...] [BOTTOM ...]",
+     "data-name operands that are qualified and/or subscripted"
+    ],
+    "evidence-2002": [
+     "unsubscripted forms: pb489_linage_qualified_operands OUT-MATCH at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb489_linage_qualified_operands-001)",
+     "subscripted operands: probe linsub.cob (LINAGE IS PS (2) LINES WITH FOOTING AT PS (1)) compiles and runs at --std 2002, LINAGE-COUNTER 02 after one WRITE (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/linsub-002)"
+    ],
+    "compiler-at-2002": "correct (this tree accepts the subscripted form; an earlier refuter's tree refused it with COBOL2024)",
+    "citations": [
+     {
+      "cite": "§2002:13.16.32.2 SR1",
+      "quote": "may be qualified and shall reference elementary unsigned numeric integer data items",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:p.III-7",
+      "quote": "represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted",
+      "check": "OK"
+     }
+    ],
+    "reason": "The printed format matches 1985, but its data-name operands admit more: 2002 5.1.3 grants a data-name operand subscription if needed, while 1985 forbids subscripting a data-name unless the format permits it, and the LINAGE rules only permit qualification. So LINAGE IS PS (2) LINES is a 2002 form that 1985 lacks.",
+    "needs": "a 2002 witness for subscripted LINAGE operands (linsub.cob is the candidate)",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/src/linsub.cob",
+    "supersedes": "u-52"
+   },
+   {
+    "rule-id": "2002-GR-13.16.32.3-6",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.18.34.4-6"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VII.3.7.4-6",
+     "1985-GR-VII.3.7.4-7",
+     "1985-GR-VII.3.7.4-8"
+    ],
+    "clause-2002": "13.16.32 LINAGE clause",
+    "scope-2002": [
+     "when LINAGE values are taken (OPEN OUTPUT, WRITE ADVANCING PAGE, page overflow)",
+     "validity: page size > 0, footing start in 1..page size",
+     "EC-I-O-LINAGE when invalid, LINAGE-COUNTER held at 0 until CLOSE",
+     "subscripted data-name operands"
+    ],
+    "evidence-2002": [
+     "covered by pb526_linage_ec_condition and pb526_linage_ec_checking at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb526_linage_ec_condition-001)",
+     "the 1985 test pb526_linage_ec_condition_85 differs at 2002 (as it should: 1985 has no EC-I-O-LINAGE)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.32.3 GR6",
+      "quote": "If the value does not conform to these two rules, the EC-I-O-LINAGE exception condition is set to exist",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.3.7.4 GR7",
+      "quote": "The values of the data items referenced by data-name-1, data-name-3, and data-name-4, if specified, are used as follows",
+      "check": "OK"
+     }
+    ],
+    "reason": "The timing part restates the 1985 rules 6-8, but 2002 adds the value rules (page size > 0, footing start not greater than page size) and the EC-I-O-LINAGE exception with its continuation semantics, none of which 1985 has; and the data-names may be subscripted (5.1.3).",
+    "needs": "its own 2002 verdict for the validity rules and EC-I-O-LINAGE (pb526_linage_ec_condition / _checking run at 2002 and are the candidates)",
+    "probe": null,
+    "supersedes": "u-15"
+   },
+   {
+    "rule-id": "2002-GR-13.16.32.3-8",
+    "verdict": "SAME",
+    "to": [
+     "GR-13.18.34.4-8"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VII.3.7.4-10"
+    ],
+    "clause-2002": "13.16.32 LINAGE clause",
+    "scope-2002": [
+     "logical pages written back to back with no extra spacing"
+    ],
+    "evidence-2002": [
+     "covered by pb523_linage_margins_on_the_medium_85 at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb523_linage_margins_on_the_medium_85-001); the 2023 case pb523_linage_margins_on_the_medium is refused at 2002 (COBOL0900, a 2014+ construct in the test)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.32.3 GR8",
+      "quote": "Each logical page is contiguous to the next with no additional spacing provided",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.3.7.4 GR10",
+      "quote": "Each logical page is contiguous to the next with no additional spacing provided",
+      "check": "OK"
+     }
+    ],
+    "reason": "Identical sentence.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-13.16.33.3-4",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.18.35.4-4"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XIII.3.20.4-12",
+     "1985-GR-XIII.3.16.4-4"
+    ],
+    "clause-2002": "13.16.33 LINE clause",
+    "scope-2002": [
+     "page fit test for body groups: NEXT PAGE, absolute and relative first LINE",
+     "trial sum including OCCURS (STEP) repetitions and PRESENT WHEN / OCCURS DEPENDING effects"
+    ],
+    "evidence-2002": [
+     "NEXT PAGE / absolute / relative: pb1001_line_next_page and pb957_next_group_forms OUT-MATCH at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1001_line_next_page-001)",
+     "OCCURS and PRESENT WHEN in the trial sum: not shown"
+    ],
+    "compiler-at-2002": "not probed for OCCURS / PRESENT WHEN",
+    "citations": [
+     {
+      "cite": "§2002:13.16.33.3 GR4",
+      "quote": "Which LINE clause is taken to be the first may depend on the current values of conditions in PRESENT WHEN clauses",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.33.3 GR4",
+      "quote": "Wherever there is an OCCURS clause at the level of the LINE clause or above, the vertical interval between successive occurrences is added into the trial sum",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 page-fit rules have no PRESENT WHEN and no report OCCURS; the 2002 rule makes both part of choosing the first LINE and of the trial sum.",
+    "needs": "a 2002 witness for the page fit test with OCCURS ... STEP and PRESENT WHEN in a body group",
+    "probe": null,
+    "supersedes": "u-15"
+   },
+   {
+    "rule-id": "2002-SR-13.16.35.2-5",
+    "verdict": "SAME",
+    "to": [
+     "SR-13.18.37.3-5"
+    ],
+    "counterpart-1985": [
+     "1985-SR-XIII.3.16.3-4"
+    ],
+    "clause-2002": "13.16.35 NEXT GROUP clause",
+    "scope-2002": [
+     "NEXT GROUP NEXT PAGE in a page footing group"
+    ],
+    "evidence-2002": [
+     "covered by pb957-next-group-next-page-in-page-footing at --std 2002: refused COBOL2284 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb957-next-group-next-page-in-page-footing-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.35.2 SR5",
+      "quote": "The NEXT PAGE phrase shall not be specified in a page footing",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.16.3 SR4",
+      "quote": "The NEXT PAGE phrase of the NEXT GROUP clause must not be specified in a page footing report group",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same prohibition.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.36.2-17",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "SR-13.18.38.3-18"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VI.5.8.3-9"
+    ],
+    "clause-2002": "13.16.36 OCCURS clause (formats 2 and 3)",
+    "scope-2002": [
+     "format 2 (variable-table) OCCURS DEPENDING under a GLOBAL entry",
+     "format 3 (report OCCURS ... DEPENDING ... STEP) under a GLOBAL RD",
+     "GLOBAL entries of local-storage and linkage (GLOBAL admitted there in 2002)"
+    ],
+    "evidence-2002": [
+     "working-storage: pb1261-depending-not-global refused COBOL2788 at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1261-depending-not-global-001); pb1261_depending_attributes_and_area OUT-MATCH",
+     "report format 3: pb1261-report-depending-not-global refused COBOL2788 at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1261-report-depending-not-global-001)",
+     "local-storage GLOBAL record: probe odoglobal.cob refused COBOL2788 at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/odoglobal-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.36.2 SR17",
+      "quote": "data-name-1, if specified, shall be a global name and shall reference a data item that is described in the same data division",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.8.3 SR9",
+      "quote": "data-name-1, if specified, must be a global name and must reference a data item which is described in the same Data Division",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.36.2 SR21",
+      "quote": "The TO and DEPENDING phrases shall either be both absent or both present",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same words, but the 2002 rule sits under FORMATS 2 AND 3 and format 3 (the report-group OCCURS with DEPENDING and STEP) is new in 2002; and the entries that can carry GLOBAL grew (local-storage, linkage). A 1985 test cannot show the report-OCCURS or local-storage cases.",
+    "needs": "a 2002 witness for format 3 and for a local-storage/linkage GLOBAL record (pb1261-report-depending-not-global and odoglobal.cob are the candidates)",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/src/odoglobal.cob"
+   },
+   {
+    "rule-id": "2002-SR-13.16.36.2-20",
+    "verdict": "SAME",
+    "to": [
+     "SR-13.18.38.3-22"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VI.5.8.3-10"
+    ],
+    "clause-2002": "13.16.36 OCCURS clause (format 2)",
+    "scope-2002": [
+     "a variable-occurrence (format 2) entry followed in its record only by subordinate entries"
+    ],
+    "evidence-2002": [
+     "covered by l1c20-odo-followed-by-sibling at --std 2002: refused COBOL0856 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/l1c20-odo-followed-by-sibling-001); g85_f08_01 OUT-MATCH at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/g85_f08_01-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.36.2 SR20",
+      "quote": "The subject of the entry may be followed within that record description only by data description entries that are subordinate to it",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.8.3 SR10",
+      "quote": "may only be followed, within that record description, by data description entries which are subordinate to it",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 rule is under FORMAT 2 only, the 1985 format 2 (DEPENDING). Same rule.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.37.2-4",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "SR-13.18.39.3-4"
+    ],
+    "counterpart-1985": [
+     "1985-SR-XIII.3.8.3-1"
+    ],
+    "clause-2002": "13.16.37 PAGE clause",
+    "scope-2002": [
+     "HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL, FOOTING in any order"
+    ],
+    "evidence-2002": [
+     "covered by pb1059_page_last_control_heading at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1059_page_last_control_heading-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.37.2 SR4",
+      "quote": "The HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL, and FOOTING phrases may be written in any order",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.8.3 SR1",
+      "quote": "The HEADING, FIRST DETAIL, LAST DETAIL, and FOOTING phrases may be written in any order",
+      "check": "OK"
+     }
+    ],
+    "reason": "The list gains LAST CONTROL HEADING, a phrase new in 2002.",
+    "needs": "a 2002 witness for LAST CONTROL HEADING in any position (pb1059_page_last_control_heading is the candidate)",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.37.2-6",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "SR-13.18.39.3-6"
+    ],
+    "counterpart-1985": [
+     "1985-SR-XIII.3.8.3-3",
+     "1985-SR-XIII.3.8.3-4",
+     "1985-SR-XIII.3.8.3-5",
+     "1985-SR-XIII.3.8.3-6",
+     "1985-SR-XIII.3.8.3-7"
+    ],
+    "clause-2002": "13.16.37 PAGE clause",
+    "scope-2002": [
+     "HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL, FOOTING and the page limit: each > 0 and in ascending order"
+    ],
+    "evidence-2002": [
+     "covered by pb1270_report_page_region_boundaries (OUT-MATCH at 2002) and pb1270-page-heading-after-first-detail (refused COBOL2744 at 2002) (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1270_report_page_region_boundaries-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.37.2 SR6",
+      "quote": "Integer-3, integer-4, integer-5, integer-6, integer-7, and integer-1 shall be greater than zero",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.8.3 SR4",
+      "quote": "Integer-3 must be greater than or equal to integer-2",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 chain HEADING <= FIRST DETAIL <= LAST DETAIL <= FOOTING <= PAGE LIMIT is the same idea, but 2002 inserts LAST CONTROL HEADING (integer-5) into the chain and numbers the integers differently.",
+    "needs": "a 2002 witness for the LAST CONTROL HEADING position in the ascending chain",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.38.2-11",
+    "verdict": "SAME",
+    "to": [
+     "SR-13.18.40.3-13"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VI.4.5.4-12"
+    ],
+    "clause-2002": "13.16.38 PICTURE clause",
+    "scope-2002": [
+     "DECIMAL-POINT IS COMMA: comma and period exchange roles in picture character-strings"
+    ],
+    "evidence-2002": [
+     "covered by pb528_picture_composition_comma_85 (OUT-MATCH at 2002) and pb528-picture-composition-decimal-comma (refused COBOL1934 at 2002) (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb528_picture_composition_comma_85-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.38.2 SR11",
+      "quote": "the symbol comma is the decimal separator and the symbol period is the grouping separator",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.4.5.4 GR12",
+      "quote": "the functions of comma and period are exchanged in the character-string of the PICTURE clause",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same exchange of roles in pictures; 1985 also states it for numeric literals in the same sentence, which 2002 puts in its literal rules.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.41.2-3",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "SR-13.18.43.3-4"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VII.3.8.3-2"
+    ],
+    "clause-2002": "13.16.41 RECORD clause",
+    "scope-2002": [
+     "RECORD VARYING FROM integer-2 TO integer-3: every record description within the range, counted in bytes (alphanumeric, national and other usages)"
+    ],
+    "evidence-2002": [
+     "covered by pb721-record-varying-below-minimum / above-maximum (refused COBOL2010 at 2002)",
+     "byte count with national data: probe recnat.cob (FROM 2 TO 4, PIC N(2)) compiles (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/recnat-001); recnat3.cob (PIC N(3)) refused COBOL2010 \"describes 6 bytes, which is more than the integer-3 = 4\" (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/recnat3-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.41.2 SR3",
+      "quote": "shall describe neither records that contain a lesser number of bytes than that specified by integer-2",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.3.8.3 SR2",
+      "quote": "must not describe records which contain a lesser number of character positions than that specified by integer-2",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:4",
+      "quote": "a single character -- either an alphanumeric character or a national character",
+      "check": "OK"
+     }
+    ],
+    "reason": "The unit changed from character positions (1985) to bytes (2002). In 2002 a character position may hold a national character of more than one byte, so a PIC N(3) record is 3 character positions but 6 bytes: the two rules decide it differently.",
+    "needs": "a 2002 witness for the byte count with national data (recnat.cob / recnat3.cob are the candidates)",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/src/recnat3.cob"
+   },
+   {
+    "rule-id": "2002-GR-13.16.41.3-18",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.18.43.4-18"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VII.3.8.4-14"
+    ],
+    "clause-2002": "13.16.41 RECORD clause",
+    "scope-2002": [
+     "RECORD CONTAINS integer-4 TO integer-5: minimum and maximum record sizes in bytes; each record's size from its description"
+    ],
+    "evidence-2002": [
+     "covered for alphanumeric records by l1c23_record_format3_variable at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/l1c23_record_format3_variable-001)",
+     "national records: not shown for format 3"
+    ],
+    "compiler-at-2002": "not probed for national records",
+    "citations": [
+     {
+      "cite": "§2002:13.16.41.3 GR18",
+      "quote": "integer-4 and integer-5 refer to the minimum number of bytes in the smallest size record",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.3.8.4 GR14",
+      "quote": "integer-4 and integer-5 refer to the minimum number of characters in the smallest size data record",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same structure, but the unit is bytes in 2002 and characters in 1985; they differ for national data.",
+    "needs": "a 2002 witness for format 3 with a national record",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-13.16.41.3-8",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.18.43.4-8"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VII.3.8.4-5"
+    ],
+    "clause-2002": "13.16.41 RECORD clause",
+    "scope-2002": [
+     "record size = sum of the bytes of the elementary items (no redefinitions or renamings) plus implicit FILLER; tables at their minimum and maximum occurrences"
+    ],
+    "evidence-2002": [
+     "covered by pb1277_record_size_in_bytes at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1277_record_size_in_bytes-001)",
+     "national items counted in bytes: recnat3.cob (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/recnat3-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.41.3 GR8",
+      "quote": "The number of bytes associated with a record description is determined by the sum of the number of bytes in all elementary data items",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.3.8.4 GR5",
+      "quote": "The number of character positions associated with a record description is determined by the sum of the number of character positions in all elementary data items",
+      "check": "OK"
+     }
+    ],
+    "reason": "The summation is the same; the unit is bytes in 2002 and character positions in 1985, which differ for national items.",
+    "needs": "a 2002 witness for the byte summation with national items (recnat3.cob is the candidate)",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/src/recnat3.cob"
+   },
+   {
+    "rule-id": "2002-SR-13.16.42.2-11",
+    "verdict": "SAME",
+    "to": [
+     "SR-13.18.44.3-10"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VI.5.10.3-11"
+    ],
+    "clause-2002": "13.16.42 REDEFINES clause",
+    "scope-2002": [
+     "redefining entries follow the entries of data-name-2 with no intervening new storage"
+    ],
+    "evidence-2002": [
+     "covered by pb93-redefines-later-sibling (refused COBOL1654 at 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb93-redefines-later-sibling-001) and pb2518_redefines_only_redefinitions_between (OUT-MATCH at 2002)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.42.2 SR11",
+      "quote": "shall follow the entries defining the area of data-name-2, without intervening entries that define new storage areas",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.10.3 SR11",
+      "quote": "must follow the entries defining the area of data-name-2, without intervening entries that define new character positions",
+      "check": "OK"
+     }
+    ],
+    "reason": "\"New character positions\" and \"new storage areas\" name the same thing here (an entry that allocates storage); no count is involved, so the unit change does not matter.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.42.2-12",
+    "verdict": "SAME",
+    "to": [
+     "SR-13.18.44.3-11"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VI.5.10.3-12"
+    ],
+    "clause-2002": "13.16.42 REDEFINES clause",
+    "scope-2002": [
+     "data-name-2 subordinate to an entry that itself has REDEFINES"
+    ],
+    "evidence-2002": [
+     "the 1985 record's g85_f09_01 OUT-MATCH at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/g85_f09_01-001); the 2023 row's witness is a unit test"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.42.2 SR12",
+      "quote": "Data-name-2 may be subordinate to an entry that contains a REDEFINES clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.10.3 SR12",
+      "quote": "data-name-2 may be subordinate to an entry which contains a REDEFINES clause",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 permission is the 1985 level-2 permission; 2002 has no subset levels.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.43.2-8",
+    "verdict": "SAME",
+    "to": [
+     "SR-13.18.45.3-9"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VI.5.11.3-7"
+    ],
+    "clause-2002": "13.16.43 RENAMES clause",
+    "scope-2002": [
+     "THROUGH / THRU in RENAMES"
+    ],
+    "evidence-2002": [
+     "covered by l1_renames_through_thru at --std 2002, OUT-MATCH"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.43.2 SR8",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.11.3 SR7",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     }
+    ],
+    "reason": "Identical.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.44.2-3",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "SR-13.18.46.3-3"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XIII.3.3.4-2",
+     "1985-SR-XIII.4.5.3-1"
+    ],
+    "clause-2002": "13.16.44 REPORT clause",
+    "scope-2002": [
+     "a report file referenced in the procedure division only by USE, CLOSE (including CLOSE WITH LOCK) and OPEN OUTPUT / EXTEND; any other reference refused at compile time"
+    ],
+    "evidence-2002": [
+     "covered by pb1171_report_file_legal_references (OUT-MATCH at 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1171_report_file_legal_references-001) and pb1171-report-file-io-reference (refused COBOL2577 at 2002)",
+     "CLOSE report-file WITH LOCK: an earlier refuter's probe (rptlock.cob) accepted at 2002"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.44.2 SR3",
+      "quote": "may be referenced in the procedure division only by the USE statement, the CLOSE statement, or the OPEN statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.3.4 GR2",
+      "quote": "no input-output statement may be executed which references that report file",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.4.5.3 SR1",
+      "quote": "The OPEN statement for a report file must contain only the OUTPUT phrase or the EXTEND phrase",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 restricts the OPEN phrases and forbids input-output on a report file only while the RWCS controls it (a run-time rule between INITIATE and TERMINATE); it has no compile-time closed list. 2002 makes a static rule: any reference other than USE, CLOSE and OPEN OUTPUT/EXTEND is illegal, at any time.",
+    "needs": "its own 2002 verdict (pb1171-report-file-io-reference and pb1171_report_file_legal_references run at 2002 and are the candidates)",
+    "probe": null,
+    "supersedes": "t-near"
+   },
+   {
+    "rule-id": "2002-FMT-13.16.50.1",
+    "verdict": "SAME",
+    "to": [
+     "FMT-13.18.52.2"
+    ],
+    "counterpart-1985": [
+     "1985-FMT-VI.5.12.2"
+    ],
+    "clause-2002": "13.16.50 SIGN clause",
+    "scope-2002": [
+     "[SIGN IS] LEADING | TRAILING [SEPARATE CHARACTER] on numeric display items and on groups"
+    ],
+    "evidence-2002": [
+     "probe signforms.cob at --std 2002: SIGN IS LEADING SEPARATE CHARACTER, TRAILING SEPARATE, group-level SIGN LEADING SEPARATE give [-012] [012-] [-012]; SIGN TRAILING and LEADING (embedded) arithmetic correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/signforms-001)",
+     "the row's own witnesses only refuse a clause written twice (pb486-sign-written-twice refused COBOL2423 at 2002)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.50.2 SR2",
+      "quote": "The usage of an elementary item for which the SIGN clause is specified shall be display or national",
+      "check": "OK"
+     }
+    ],
+    "reason": "The printed format is the 1985 one phrase for phrase. The entries it may be written in grew only through facilities new in 2002 (national usage, screen entries, strongly-typed groups), which are SR1/SR2 rows of their own. An earlier 2002-vs-2023 read was overturned because no row witness ACCEPTS any SIGN form; signforms.cob supplies that at 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/src/signforms.cob",
+    "widening": "national numeric items, screen entries, strongly-typed groups (2002 facilities)",
+    "supersedes": "u-53"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "w-05",
+  "compiler": "E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (the brief's pinned coderead85-tree-d compiler is gone; probes ran with this one at --std 2002 and --std 85)",
+  "cases": [
+   {
+    "rule-id": "2002-SR-13.16.30.2-1",
+    "verdict": "UPHELD",
+    "reason": "Same restriction ('can' to 'may'). The entries that may carry JUSTIFIED grew only through facilities new in 2002 (screen entries); report group entries carry JUSTIFIED in 1985 too.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.30.2 SR1",
+      "quote": "The JUSTIFIED clause may be specified only at the elementary item level",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.6.3 SR1",
+      "quote": "The JUSTIFIED clause can be specified only at the elementary item level",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.32.3 SR1",
+      "quote": "The JUSTIFIED clause may be specified only at the elementary item level",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.30.2-2",
+    "verdict": "UPHELD",
+    "reason": "Identical abbreviation rule.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.30.2 SR2",
+      "quote": "JUST is an abbreviation for JUSTIFIED",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.6.3 SR2",
+      "quote": "JUST is an abbreviation for JUSTIFIED",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.32.3 SR2",
+      "quote": "JUST is an abbreviation for JUSTIFIED",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.31.2-3",
+    "verdict": "UPHELD",
+    "reason": "The 1985 reference-format text states the same two spellings of levels 1-9.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.31.2 SR3",
+      "quote": "A level-number in the range of 1 through 9 may be specified as 01 through 09",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.4",
+      "quote": "may be written either as a single digit or as a zero followed by a significant digit",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.33.3 SR3",
+      "quote": "A level-number in the range of 1 through 9 may be specified as 01 through 09",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-13.16.32.3-8",
+    "verdict": "UPHELD",
+    "reason": "Identical sentence; no data-name operand, unit or exception condition in it (the EC-I-O-LINAGE and subscript changes sit in GR6 and the FMT row, both DIFFERENT).",
+    "citations": [
+     {
+      "cite": "§2002:13.16.32.3 GR8",
+      "quote": "Each logical page is contiguous to the next with no additional spacing provided",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.3.7.4 GR10",
+      "quote": "Each logical page is contiguous to the next with no additional spacing provided",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.34.4 GR8",
+      "quote": "Each logical page is contiguous to the next with no additional spacing provided",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.35.2-5",
+    "verdict": "UPHELD",
+    "reason": "Same prohibition. Attacked the format change: 2002 adds NEXT PAGE WITH RESET; the prohibition covers that form too, and 1985 had no form outside it, so no 1985 program is judged differently.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.35.2 SR5",
+      "quote": "The NEXT PAGE phrase shall not be specified in a page footing",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.16.3 SR4",
+      "quote": "The NEXT PAGE phrase of the NEXT GROUP clause must not be specified in a page footing report group",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.37.3 SR5",
+      "quote": "The NEXT PAGE phrase shall not be specified in a page footing",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.36.2-20",
+    "verdict": "UPHELD",
+    "reason": "Checked placement: 2002 SR20 sits under the FORMAT 2 heading (variable-table, DEPENDING), the 1985 format 2; the report-section DEPENDING form (format 3) has its own rule SR24. Same rule.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.36.2 SR20",
+      "quote": "The subject of the entry may be followed within that record description only by data description entries that are subordinate to it",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.8.3 SR10",
+      "quote": "may only be followed, within that record description, by data description entries which are subordinate to it",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.38.3 SR22",
+      "quote": "The subject of the entry may be followed within that record description only by data description entries that are subordinate to it",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.38.2-11",
+    "verdict": "UPHELD",
+    "reason": "Same exchange of roles. Attacked: 2002 has a LOCALE phrase of PICTURE (format 2), but SR11 sits under FORMAT 1, so it governs exactly the basic pictures 1985 had; 2023 identical.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.38.2 SR11",
+      "quote": "the symbol comma is the decimal separator and the symbol period is the grouping separator",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.4.5.4 GR12",
+      "quote": "the functions of comma and period are exchanged in the character-string of the PICTURE clause and in numeric literals",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.40.3 SR13",
+      "quote": "the symbol comma is the decimal separator and the symbol period is the grouping separator",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.42.2-11",
+    "verdict": "UPHELD",
+    "reason": "'New character positions' and 'new storage areas' name the same thing here; no count is made, so the character-position/byte unit change that made other rows DIFFERENT does not bite.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.42.2 SR11",
+      "quote": "without intervening entries that define new storage areas",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.10.3 SR11",
+      "quote": "without intervening entries that define new character positions",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.44.3 SR10",
+      "quote": "without intervening entries that define new storage areas",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.42.2-12",
+    "verdict": "UPHELD",
+    "reason": "The 1985 level-2 permission; the level-1 restriction is only the 1985 subset, and the 1985 row is KEPT on that ground.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.42.2 SR12",
+      "quote": "Data-name-2 may be subordinate to an entry that contains a REDEFINES clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.10.3 SR12",
+      "quote": "data-name-2 may be subordinate to an entry which contains a REDEFINES clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.44.3 SR11",
+      "quote": "Data-name-2 may be subordinate to an entry that contains a REDEFINES clause",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.43.2-8",
+    "verdict": "UPHELD",
+    "reason": "Identical.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.43.2 SR8",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.11.3 SR7",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.45.3 SR9",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-FMT-13.16.50.1",
+    "verdict": "UPHELD",
+    "reason": "The printed format is the 1985 one phrase for phrase (and 2023's). Probe at 2002 and 85 with the replacement compiler: SIGN LEADING SEPARATE, SIGN IS TRAILING SEPARATE CHARACTER, LEADING SEPARATE CHARACTER and TRAILING all compile; the separate-sign bytes are [-05][05-][-05] at both editions.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.50.1",
+      "quote": "[ SIGN IS ] [ SEPARATE CHARACTER ]",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.12.2",
+      "quote": "[ SIGN IS ] [ SEPARATE CHARACTER ]",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.52.2",
+      "quote": "[ SIGN IS ] [ SEPARATE CHARACTER ]",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/ref-w456/runs/rsign-003"
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "db058dd1004ac7f81e177a68a79dcc7bf840800dbda7dd75df1b7defd9d4793e",
+  "read": "89a26c54b27e1614de31e12ba42f22685ae1e36ea0f4be540a5cf516aa077c76",
+  "refute": "ac6d1206775b7e0931fc88006ff92bb21babeedd458a3d3897351d23cd8d30e0"
+ }
+}

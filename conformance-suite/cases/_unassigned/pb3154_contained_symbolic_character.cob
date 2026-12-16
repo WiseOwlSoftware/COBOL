@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3154_contained_symbolic_character
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB3154 (sweep) - a contained program inherits its

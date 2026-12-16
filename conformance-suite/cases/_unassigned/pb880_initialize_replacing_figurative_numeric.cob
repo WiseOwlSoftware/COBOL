@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb880_initialize_replacing_figurative_numeric
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO 1989:2023 14.9.20.4 GR4: "Otherwise, the implicit statement is: MOVE sending-operand TO

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected RAISING, expecting end of file or . or Identifier (Area A)", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.13.3"}

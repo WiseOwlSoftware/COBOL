@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb917_clause_lists_repeat_where_printed
       *> rules: [FMT-13.16.2, 1985-FMT-VI.5.11.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB917 - the positive twin of the pb917-* negatives (compile-only).  ISO 5.2.7 licenses repetition only where an ellipsis stands, and 12.4.5.1 prints one:

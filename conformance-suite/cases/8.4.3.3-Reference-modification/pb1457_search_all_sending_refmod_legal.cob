@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1457_search_all_sending_refmod_legal
       *> rules: [SR-8.4.3.3.3-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1457 - POSITIVE CONTROL for the data-name-n reference-modifier screen on SEARCH ALL Format 2

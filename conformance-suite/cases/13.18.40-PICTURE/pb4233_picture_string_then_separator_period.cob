@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4233_picture_string_then_separator_period
       *> rules: [FMT-13.18.40.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB4233 - the accepted twin of

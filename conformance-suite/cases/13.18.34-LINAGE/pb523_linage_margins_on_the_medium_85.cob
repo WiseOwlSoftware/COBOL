@@ -87,6 +87,11 @@
       *> PRTA is not named in a SAME RECORD AREA clause, so the record
       *> area is unavailable after each WRITE and a second WRITE of the
       *> same item would release bytes the standard does not define.
+      *> THE 2002 OUTPUT. The LINAGE values are literals greater than
+      *> zero, so the 2002 change to OPEN OUTPUT with invalid LINAGE
+      *> values (§2002:13.16.32.3 GR6) does not reach it, and no
+      *> END-OF-PAGE phrase is written, so F.1 item 30 does not
+      *> either. The 2002 expected output is therefore the 1985 one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB523L.
        ENVIRONMENT DIVISION.

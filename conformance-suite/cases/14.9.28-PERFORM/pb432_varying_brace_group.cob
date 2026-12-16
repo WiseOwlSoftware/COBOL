@@ -4,7 +4,7 @@
       *>    FMT-14.9.28.2, 1985-SR-VI.6.21.3-1, 1985-SR-VI.6.21.3-5,
       *>    1985-SR-VI.6.21.3-7, 1985-SR-VI.6.21.3-8,
       *>    1985-GR-VI.6.21.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB432 — the §2023:14.9.28.2 varying-phrase FROM/BY brace group, every alternative it prints,

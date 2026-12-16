@@ -1,0 +1,1400 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice w-08 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "w-08",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-14.8.11.2-2",
+   "2002-GR-14.8.15.3-1",
+   "2002-GR-14.8.15.3-4",
+   "2002-GR-14.8.15.3-5",
+   "2002-SR-14.8.16.2-1",
+   "2002-GR-14.8.16.3-1",
+   "2002-GR-14.8.18.3-4",
+   "2002-GR-14.8.18.3-7",
+   "2002-SR-14.8.19.2-3",
+   "2002-SR-14.8.19.2-4",
+   "2002-SR-14.8.19.2-6",
+   "2002-GR-14.8.19.3-4",
+   "2002-GR-14.8.21.3-12",
+   "2002-GR-14.8.21.3-17",
+   "2002-GR-14.8.21.3-20",
+   "2002-SR-14.8.23.2-10",
+   "2002-SR-14.8.23.2-3",
+   "2002-SR-14.8.23.2-7",
+   "2002-GR-14.8.23.3-4",
+   "2002-GR-14.8.23.3-5",
+   "2002-FMT-14.8.24.1",
+   "2002-SR-14.8.25.2-1",
+   "2002-SR-14.8.25.2-3",
+   "2002-GR-14.8.26.3-1",
+   "2002-GR-14.8.26.3-17"
+  ]
+ },
+ "read": {
+  "slice": "w-08",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-SR-14.8.11.2-2",
+    "to": [
+     "SR-14.9.12.3-2"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-SR-VI.6.11.3-1"
+    ],
+    "clause-2002": "14.8.11.2 DIVIDE SR2",
+    "clause-2023": "14.9.12.3 SR2",
+    "scope-2002": [
+     "GIVING identifier-3 and REMAINDER identifier-4 are elementary numeric or numeric-edited (CD-resident items included)"
+    ],
+    "evidence-2002": [
+     "covered by the 1985 counterpart's tests (da6-*, pb155-divide-into-alpha) and the 2023 row",
+     "CD items: reach shared with 1985 (the earlier refuter's probes refute-p-14/cd-ops*.cob show the compiler correct at 2002)"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.11.2 SR2",
+      "quote": "Identifier-3 and identifier-4 shall reference an elementary data item of category numeric or numeric-edited",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.11.3 SR1",
+      "quote": "any identifier associated with the GIVING ║or REMAINDER║ phrase must refer to either an elementary numeric item or an elementary numeric edited item",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 exception clause, restated. The earlier overturn (2002 vs 2023) rests on the communication-section reach, which the 1985 rule shares.",
+    "widening": "2002 numeric and numeric-edited kinds",
+    "probe": null,
+    "supersedes": "p-14"
+   },
+   {
+    "rule-id": "2002-GR-14.8.15.3-1",
+    "to": [
+     "GR-14.9.16.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-XIII.4.3.4-2",
+     "1985-GR-II.3.2.4.2-3"
+    ],
+    "clause-2002": "14.8.15.3 GENERATE GR1 (deferring to the rules 'detailed below')",
+    "clause-2023": "14.9.16.4 GR1",
+    "scope-2002": [
+     "GENERATE data-name prints one detail after control break and page fit processing, as GR2 onward detail it, including the 2002 forms GR4 and GR5 reach (NEXT GROUP ... WITH RESET, a subscripted control data item)"
+    ],
+    "evidence-2002": [
+     "the shared case: covered by g85_f29_05 and g85_f01_01",
+     "subscripted control: probe w08_gen_subctl.cob at --std 2002 (correct)",
+     "WITH RESET: not shown at 2002"
+    ],
+    "compiler-at-2002": "correct for the subscripted control (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w08_gen_subctl.cob); WITH RESET not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.8.15.3 GR1",
+      "quote": "following any necessary control break and page fit processing, as detailed below",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.4.3.4 GR2",
+      "quote": "Normally, the execution of a GENERATE data-name-1 statement causes the report writer control system to present the designated detail report group",
+      "check": "OK"
+     }
+    ],
+    "reason": "GR1 is the umbrella of the GENERATE rules ('as detailed below'), and two of the rules it defers to govern 2002 cases 1985 lacks: GR4a's NEXT GROUP WITH RESET and the subscripted control data items GR4c/GR5a reach (see those rows). Its own words state the 1985 requirement, but a SAME would credit a 1985 test to the whole umbrella.",
+    "needs": "the 2002 witnesses of GR4 and GR5 (WITH RESET at the first GENERATE; a subscripted control)",
+    "widening": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w08_gen_subctl.cob"
+   },
+   {
+    "rule-id": "2002-GR-14.8.15.3-4",
+    "to": [
+     "GR-14.9.16.4-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-XIII.4.3.4-5"
+    ],
+    "clause-2002": "14.8.15.3 GENERATE GR4",
+    "clause-2023": "14.9.16.4 GR4",
+    "scope-2002": [
+     "first GENERATE: report heading (with PAGE-COUNTER set to 1 under NEXT GROUP ... WITH RESET), page heading, control headings major to minor, detail unless summary reporting",
+     "controls that are subscripted table elements (2002 data-name operand) or CD record items"
+    ],
+    "evidence-2002": [
+     "the 1985 sequence: covered by g85_f29_05, g85_bf35_05",
+     "subscripted control: probe w08_gen_subctl.cob at --std 2002 prints [RH] [PH 1] [CHF] [CHK A] [DE A 1] ... (correct)",
+     "NEXT GROUP WITH RESET: not shown at 2002 (2023 row test pb957_next_group_control, not checked at 2002)"
+    ],
+    "compiler-at-2002": "correct for the subscripted control (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w08_gen_subctl.cob); WITH RESET not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.8.15.3 GR4a",
+      "quote": "if the report heading's NEXT GROUP clause has the WITH RESET phrase, set to 1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.16.3 SR4",
+      "quote": "The NEXT PAGE phrase of the NEXT GROUP clause must not be specified in a page footing report group",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.7.3 SR1",
+      "quote": "Data-name-1 must not be defined in the Report Section. Data-name-1 may be qualified",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:p.III-7",
+      "quote": "'data-name' represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.4.3.4 GR5",
+      "quote": "ALL control heading report groups are processed from major to minor",
+      "check": "OK"
+     }
+    ],
+    "reason": "Two 2002 changes from 1985. (1) Item a) sets PAGE-COUNTER to 1 when the report heading's NEXT GROUP has WITH RESET; the 1985 NEXT GROUP format has only integer, PLUS integer and NEXT PAGE. (2) Item c) prints the control headings of the CONTROL clause, whose data-names may in 2002 be subscripted table elements (a 2002 data-name includes subscription; 1985 data-names are not subscripted unless a rule permits it, and 1985 CONTROL SR1 permits only qualification). The earlier overturn (2002 vs 2023) found (2); (1) is a 1985 difference only.",
+    "needs": "a 2002 witness for NEXT GROUP ... WITH RESET on the report heading at the first GENERATE, and for a subscripted control (w08_gen_subctl.cob is a candidate)",
+    "widening": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w08_gen_subctl.cob",
+    "supersedes": "t-erased"
+   },
+   {
+    "rule-id": "2002-GR-14.8.15.3-5",
+    "to": [
+     "GR-14.9.16.4-5"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-II.3.2.4.2-1",
+     "1985-GR-II.3.2.4.2-2"
+    ],
+    "clause-2002": "14.8.15.3 GENERATE GR5",
+    "clause-2023": "14.9.16.4 GR5",
+    "scope-2002": [
+     "later GENERATEs: on a control break, control footings then headings up to the break level, then the detail unless summary",
+     "a control that is a subscripted table element (2002) or a CD record item"
+    ],
+    "evidence-2002": [
+     "the 1985 case: covered by g85_f01_01, g85_f01_02",
+     "subscripted control break: probe w08_gen_subctl.cob at --std 2002 ([CFK A] [CHK B] [DE B 3] [CFK B] [CHK C], correct)"
+    ],
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w08_gen_subctl.cob)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.15.3 GR5",
+      "quote": "each control footing and control heading is printed, if defined, up to the level of the control break",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:II.3.2.4.2 GR1",
+      "quote": "All control footing report groups are presented up to and including the one at the level at which the control break occurred",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:p.III-7",
+      "quote": "'data-name' represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     }
+    ],
+    "reason": "The break processing is 1985's, but the break is sensed on the CONTROL data items, and a 2002 control may be a subscripted table element that a 1985 CONTROL data-name cannot be (1985 data-names are unsubscripted unless permitted; 1985 CONTROL SR1 permits only qualification). A 1985 test cannot show that case.",
+    "needs": "a 2002 witness for a control break on a subscripted control (w08_gen_subctl.cob is a candidate)",
+    "widening": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w08_gen_subctl.cob",
+    "supersedes": "t-erased"
+   },
+   {
+    "rule-id": "2002-SR-14.8.16.2-1",
+    "to": [
+     "SR-14.9.17.3-1"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-SR-VI.6.15.3-1"
+    ],
+    "clause-2002": "14.8.16.2 GO TO SR1",
+    "clause-2023": "14.9.17.3 SR1",
+    "scope-2002": [
+     "GO TO ... DEPENDING ON identifier-1: a numeric elementary integer (CD items included)"
+    ],
+    "evidence-2002": [
+     "covered by the 1985 counterpart's test and the 2023 row (pb212, pb210)",
+     "CD items: reach shared with 1985"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.16.2 SR1",
+      "quote": "Identifier-1 shall reference a numeric elementary data item that is an integer",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.15.3 SR1",
+      "quote": "Identifier-1 must reference a numeric elementary data item which is an integer",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word-for-word the 1985 rule; the earlier overturn (2002 vs 2023) is the communication-section reach, shared with 1985.",
+    "widening": "2002 numeric usages",
+    "probe": null,
+    "supersedes": "p-14"
+   },
+   {
+    "rule-id": "2002-GR-14.8.16.3-1",
+    "to": [
+     "GR-14.9.17.4-1"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-GR-VI.6.15.4-1"
+    ],
+    "clause-2002": "14.8.16.3 GO TO GR1",
+    "clause-2023": "14.9.17.4 GR1",
+    "scope-2002": [
+     "GO TO procedure-name-1 transfers control there"
+    ],
+    "evidence-2002": [
+     "covered by the 1985 counterpart's test"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.16.3 GR1",
+      "quote": "When a GO TO statement represented by format 1 is executed, control is transferred to procedure-name-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.15.4 GR1",
+      "quote": "When a GO TO statement represented by format 1 is executed, control is transferred to procedure-name-1",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word-identical in all three editions; format 1 is the same.",
+    "widening": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.18.3-4",
+    "to": [
+     "GR-14.9.19.4-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.6.16.4-2"
+    ],
+    "clause-2002": "14.8.18.3 IF GR4",
+    "clause-2023": "14.9.19.4 GR4",
+    "scope-2002": [
+     "IF true with THEN NEXT SENTENCE: control to the implicit CONTINUE before the next separator period",
+     "including an IF delimited by END-IF (2002 has no rule against NEXT SENTENCE with END-IF), where control skips the statements after END-IF up to the period"
+    ],
+    "evidence-2002": [
+     "without END-IF: covered by the 1985 counterpart's test",
+     "with END-IF: probe w08_if_nextsent.cob at --std 2002 prints only NEXT-SENTENCE (correct, with an archaic warning); --std 85 refuses it (COBOL7486, 1985 VI.6.16.3 SR3)"
+    ],
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w08_if_nextsent.cob)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.18.3 GR4",
+      "quote": "control is transferred to an implicit CONTINUE statement immediately preceding the next separator period",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.16.4 GR2",
+      "quote": "This has the effect of causing a transfer of control to an implicit CONTINUE statement immediately preceding the next separator period",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.16.3 SR3",
+      "quote": "If the END-IF phrase is specified, the NEXT SENTENCE phrase must not be specified",
+      "check": "OK"
+     }
+    ],
+    "reason": "The words are 1985's GR2b, but 1985 SR3 forbids NEXT SENTENCE in an IF with END-IF and 2002 dropped that rule, so the 2002 rule also governs IF ... NEXT SENTENCE ... END-IF, where the transfer jumps past END-IF to the period. A 1985 test cannot show that case.",
+    "needs": "a 2002 witness for NEXT SENTENCE in an IF delimited by END-IF (w08_if_nextsent.cob is a candidate)",
+    "widening": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w08_if_nextsent.cob"
+   },
+   {
+    "rule-id": "2002-GR-14.8.18.3-7",
+    "to": [
+     "GR-14.9.19.4-7"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-GR-VI.6.16.4-2"
+    ],
+    "clause-2002": "14.8.18.3 IF GR7",
+    "clause-2023": "14.9.19.4 GR7",
+    "scope-2002": [
+     "IF false without ELSE: the THEN phrase is ignored (control to the end of the IF)"
+    ],
+    "evidence-2002": [
+     "covered by the 1985 counterpart's tests (l1_if_nested_else_endif_match and the g85 IF tests)"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.18.3 GR7",
+      "quote": "If condition-1 is false and the ELSE phrase is not specified, the THEN phrase is ignored",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.16.4 GR2",
+      "quote": "If the condition is true and statement-1 is specified, control is transferred to the first statement of statement-1",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 GR2 d (condition false, no ELSE: statement-1 ignored, control to the end of the IF) states the same. The END-IF/NEXT SENTENCE change of GR4 does not touch this case: with the condition false the THEN phrase is ignored whatever it holds.",
+    "widening": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.19.2-3",
+    "to": [
+     "SR-14.9.20.3-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [
+     "1985-SR-VI.6.17.3-2"
+    ],
+    "clause-2002": "14.8.19.2 INITIALIZE SR3 (deferring to SET and MOVE validity)",
+    "clause-2023": "14.9.20.3 SR4",
+    "scope-2002": [
+     "REPLACING category BY identifier-2/literal-1 valid as a MOVE (1985 categories, national, boolean) or as a SET (pointer and object-reference categories, 2002)",
+     "an alphanumeric figurative constant (HIGH-VALUE, QUOTE, LOW-VALUE) to NUMERIC or NUMERIC-EDITED, valid by 2002 MOVE SR5 as by 1985 MOVE GR3a"
+    ],
+    "evidence-2002": [
+     "the MOVE categories: covered by pb416_initialize_operand_screens_85",
+     "the SET categories: covered by the 2023 row (pb3817 tests)",
+     "figurative constant to numeric: the 2023 row records a refusal (2023 MOVE SR5), not the 2002 acceptance; shown at 2002 only by the earlier refuter's probe refute-u-23/init_repl_highvalue.cob (accepted at 2002)"
+    ],
+    "compiler-at-2002": "correct (E:/COBOL-coord/scratch/op-20261114/read-2002/out/refute-u-23/init_repl_highvalue.cob, accepted at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.19.2 SR3",
+      "quote": "a MOVE statement with identifier-2 or literal-1 as the sending item and an item of the specified category as the receiving operand shall be valid",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.17.3 SR2",
+      "quote": "Each category stated in the REPLACING phrase must be a permissible category as a receiving operand in a MOVE statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.24.2 SR5",
+      "quote": "The figurative constant SPACE shall not be moved to a numeric or numeric-edited item",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.19.4 GR3a",
+      "quote": "The figurative constant SPACE, an alphanumeric edited data item, or an alphabetic data item must not be moved to a numeric or numeric edited data item",
+      "check": "OK"
+     }
+    ],
+    "reason": "Against 1985 the requirement is the same (the 1985 MOVE rules and 2002 table 17 agree on the 1985 categories, and both bar only SPACE among figurative constants to a numeric receiver); the SET arm covers 2002 categories 1985 lacks, which 2023 states alike. But the 2023 rule defers to a MOVE rule that bars every alphanumeric figurative constant to a numeric item, so the pointer's evidence (a refusal) contradicts the 2002 rule for INITIALIZE ... REPLACING NUMERIC DATA BY HIGH-VALUE. SAME needs the 2023 rule to state the 2002 requirement, so it does not hold here.",
+    "needs": "the 1985 counterpart's test for the shared scope and a 2002 witness for a figurative constant other than SPACE replacing NUMERIC data (refute-u-23/init_repl_highvalue.cob is a candidate)",
+    "widening": "pointer and object-reference categories",
+    "probe": "E:/COBOL-coord/scratch/op-20261114/read-2002/out/refute-u-23/init_repl_highvalue.cob",
+    "supersedes": "u-23"
+   },
+   {
+    "rule-id": "2002-SR-14.8.19.2-4",
+    "to": [
+     "SR-14.9.20.3-5"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-SR-VI.6.17.3-6"
+    ],
+    "clause-2002": "14.8.19.2 INITIALIZE SR4",
+    "clause-2023": "14.9.20.3 SR5",
+    "scope-2002": [
+     "identifier-1's entry has no RENAMES clause, including a 66 entry after a CD record"
+    ],
+    "evidence-2002": [
+     "covered by the 1985 counterpart's test (pb416, pb966)",
+     "66 after a CD record: reach shared with 1985 (1985 RENAMES SR3 names CD as a qualifier); the earlier probe refute-p-14/cd-init-66.cob runs at 2002"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.19.2 SR4",
+      "quote": "shall not contain a RENAMES clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.17.3 SR6",
+      "quote": "must not contain a RENAMES clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.11.3 SR3",
+      "quote": "can only be qualified by the names of the associated level 01, FD, CD, or SD entries",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word-for-word 1985. The earlier overturn (2002 vs 2023) rested on a RENAMES entry under a CD; 1985 RENAMES SR3 already names the CD, so the reach is shared with 1985.",
+    "widening": null,
+    "probe": null,
+    "supersedes": "p-14"
+   },
+   {
+    "rule-id": "2002-SR-14.8.19.2-6",
+    "to": [
+     "SR-14.9.20.3-7"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-SR-VI.6.17.3-1"
+    ],
+    "clause-2002": "14.8.19.2 INITIALIZE SR6",
+    "clause-2023": "14.9.20.3 SR7",
+    "scope-2002": [
+     "identifier-1 is the receiving operand"
+    ],
+    "evidence-2002": [
+     "covered by the 1985 counterpart's test"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.19.2 SR6",
+      "quote": "The data item referenced by identifier-1 is the receiving operand",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.17.3 SR1",
+      "quote": "the data item referenced by identifier-1 represents the receiving area",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule's second half; the sender half is 2002 SR7.",
+    "widening": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.19.3-4",
+    "to": [
+     "GR-14.9.20.4-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [
+     "1985-GR-VI.6.17.4-2"
+    ],
+    "clause-2002": "14.8.19.3 INITIALIZE GR4 (implicit MOVE or SET per elementary receiver)",
+    "clause-2023": "14.9.20.4 GR4",
+    "scope-2002": [
+     "implicit MOVE sending-operand TO receiving-operand for each elementary receiver, by the 2002 MOVE rules (an alphanumeric figurative constant to a numeric receiver included)",
+     "implicit SET for pointer and object-reference receivers (2002)",
+     "senders and receivers of GR5 and GR6 (FILLER, VALUE, DEFAULT: 2002)"
+    ],
+    "evidence-2002": [
+     "the 1985 implicit MOVEs: covered by g85_bf13_05",
+     "SET receivers and VALUE/DEFAULT: covered by the 2023 row's words",
+     "figurative constant to numeric: the 2023 row cannot show it (2023 forbids that MOVE); shown at 2002 only by refute-u-23/init_repl_highvalue.cob (runs; value not checked)"
+    ],
+    "compiler-at-2002": "runs (E:/COBOL-coord/scratch/op-20261114/read-2002/out/refute-u-23/init_repl_highvalue.cob); stored value not checked",
+    "citations": [
+     {
+      "cite": "§2002:14.8.19.3 GR4",
+      "quote": "the effect of the execution of the INITIALIZE statement is as though a series of implicit MOVE or SET statements",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.17.4 GR2",
+      "quote": "all operations are performed as if a series of MOVE statements had been written, each of which has an elementary item as its receiving field",
+      "check": "OK"
+     }
+    ],
+    "reason": "The run-time half of SR3: the implicit MOVE is the 1985 one, and SET and VALUE/DEFAULT are 2002 forms 2023 shares, but the MOVE it performs for an alphanumeric figurative constant to a numeric receiver is legal in 2002 (and 1985) and illegal in 2023, so the 2023 evidence does not show that case.",
+    "needs": "the 1985 counterpart's test for the shared scope and a 2002 witness whose expected value checks INITIALIZE ... REPLACING NUMERIC DATA BY HIGH-VALUE",
+    "widening": "SET receivers; WITH FILLER, VALUE and DEFAULT",
+    "probe": "E:/COBOL-coord/scratch/op-20261114/read-2002/out/refute-u-23/init_repl_highvalue.cob",
+    "supersedes": "u-23"
+   },
+   {
+    "rule-id": "2002-GR-14.8.21.3-12",
+    "to": [
+     "GR-14.9.22.4-13"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-GR-VI.6.18.4-13"
+    ],
+    "clause-2002": "14.8.21.3 INSPECT GR12 (format 1)",
+    "clause-2023": "14.9.22.4 GR13",
+    "scope-2002": [
+     "overlap of identifier-1/-3/-4 with identifier-2: result undefined"
+    ],
+    "evidence-2002": [
+     "covered by pb1907_inspect_tally_overlap, pb1907_inspect_format3_counter_overlap (1985 counterpart)"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.21.3 GR12",
+      "quote": "the result of the execution of this statement is undefined, even if they are defined by the same data description entry",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.18.4 GR13",
+      "quote": "the result of the execution of this statement is undefined, even if they are defined by the same data description entry",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word-identical with 1985 (only the cross-reference's page/clause changes). The earlier overturn (2002 vs 2023) is the communication-section reach, shared with 1985.",
+    "widening": null,
+    "probe": null,
+    "supersedes": "t-erased"
+   },
+   {
+    "rule-id": "2002-GR-14.8.21.3-17",
+    "to": [
+     "GR-14.9.22.4-18"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-GR-VI.6.18.4-16"
+    ],
+    "clause-2002": "14.8.21.3 INSPECT GR17 (format 2)",
+    "clause-2023": "14.9.22.4 GR18",
+    "scope-2002": [
+     "overlap of identifier-3/-4/-5 with identifier-1 in REPLACING: undefined"
+    ],
+    "evidence-2002": [
+     "covered by pb1907_inspect_replacing_overlap"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.21.3 GR17",
+      "quote": "If identifier-3, identifier-4, or identifier-5 occupies the same storage area as identifier-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.18.4 GR16",
+      "quote": "If identifier-3, identifier-4, or identifier-5 occupies the same storage area as identifier-1",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word-identical with 1985; CD reach shared.",
+    "widening": null,
+    "probe": null,
+    "supersedes": "t-erased"
+   },
+   {
+    "rule-id": "2002-GR-14.8.21.3-20",
+    "to": [
+     "GR-14.9.22.4-21"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-GR-VI.6.18.4-19"
+    ],
+    "clause-2002": "14.8.21.3 INSPECT GR20 (format 4)",
+    "clause-2023": "14.9.22.4 GR21",
+    "scope-2002": [
+     "overlap of identifier-4/-6/-7 with identifier-1 in CONVERTING: undefined"
+    ],
+    "evidence-2002": [
+     "covered by pb1907_inspect_converting_overlap"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.21.3 GR20",
+      "quote": "If identifier-4, identifier-6, or identifier-7 occupies the same storage area as identifier-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.18.4 GR19",
+      "quote": "If identifier-4, identifier-6, or identifier-7 occupies the same storage area as identifier-1",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word-identical with 1985; CD reach shared.",
+    "widening": null,
+    "probe": null,
+    "supersedes": "t-erased"
+   },
+   {
+    "rule-id": "2002-SR-14.8.23.2-10",
+    "to": [
+     "SR-14.9.24.3-10"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-XI.4.1.3-10"
+    ],
+    "clause-2002": "14.8.23.2 MERGE SR10 (deferring to the prime record key of 12.3.4.12)",
+    "clause-2023": "14.9.24.3 SR10",
+    "scope-2002": [
+     "GIVING an indexed file: first key ASCENDING, occupying the byte positions of the prime record key",
+     "a prime record key that is a subscripted table element (RECORD KEY IS K(2), legal in 2002)"
+    ],
+    "evidence-2002": [
+     "the unsubscripted key: covered by pb994-merge-giving-indexed-first-key-descending",
+     "subscripted prime key: probe w08_merge_occkey.cob at --std 2002 prints yyyAAAaa zzzBBBbb xxxCCCcc (correct)"
+    ],
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w08_merge_occkey.cob)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.23.2 SR10",
+      "quote": "shall occupy the same byte positions in its record as the data item associated with the prime record key for that file",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.4.1.3 SR10",
+      "quote": "must occupy the same character positions in its record as the data item associated with the prime record key for that file",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:12.3.4.12.2 SR1",
+      "quote": "Data-name-1 and data-name-2 may be qualified",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:p.III-7",
+      "quote": "'data-name' represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     }
+    ],
+    "reason": "The words are 1985's, but the prime record key they lean on can be a subscripted table element in 2002 (a 2002 data-name includes subscription; RECORD KEY SR1 adds only qualification; the p-01 refuter's overturn of 12.3.4.12 GR3/GR4 rests on this) and cannot in 1985 (an unsubscripted data-name unless permitted). So SR10 reaches a 2002 key position a 1985 test cannot show.",
+    "needs": "a 2002 witness for MERGE GIVING an indexed file with a subscripted RECORD KEY (w08_merge_occkey.cob is a candidate)",
+    "widening": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w08_merge_occkey.cob"
+   },
+   {
+    "rule-id": "2002-SR-14.8.23.2-3",
+    "to": [
+     "SR-14.9.24.3-3"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-SR-XI.4.1.3-3"
+    ],
+    "clause-2002": "14.8.23.2 MERGE SR3",
+    "clause-2023": "14.9.24.3 SR3",
+    "scope-2002": [
+     "USING/input files' record sizes within the merge file's range (variable) or not larger (fixed)"
+    ],
+    "evidence-2002": [
+     "covered by pb995_sort_merge_record_size_ranges"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.23.2 SR3",
+      "quote": "shall describe neither records smaller than the smallest record nor larger than the largest record described for file-name-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.4.1.3 SR3",
+      "quote": "must not be less than the smallest record nor greater than the largest record described for file-name-1",
+      "check": "OK"
+     }
+    ],
+    "reason": "Restatement: 1985 speaks of the file's records, 2002 of the FD's descriptions; the size test is the same.",
+    "widening": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.23.2-7",
+    "to": [
+     "SR-14.9.24.3-7"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-SR-XI.4.1.3-7"
+    ],
+    "clause-2002": "14.8.23.2 MERGE SR7",
+    "clause-2023": "14.9.24.3 SR7",
+    "scope-2002": [
+     "no file-name repeated in a MERGE statement"
+    ],
+    "evidence-2002": [
+     "covered by pb1139-merge-file-repeated, pb1139-merge-file-in-using-and-giving"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.23.2 SR7",
+      "quote": "File-names shall not be repeated within the MERGE statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.4.1.3 SR7",
+      "quote": "File-names must not be repeated within the MERGE statement",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word-identical with 1985.",
+    "widening": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.23.3-4",
+    "to": [
+     "GR-14.9.24.4-4"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-GR-XI.4.1.4-4"
+    ],
+    "clause-2002": "14.8.23.3 MERGE GR4",
+    "clause-2023": "14.9.24.4 GR4",
+    "scope-2002": [
+     "records with equal keys return in USING-file order, all of one file before the next",
+     "USING files with the FORMAT clause (2002 facility)"
+    ],
+    "evidence-2002": [
+     "covered by l1c18_merge_key_order_ties (1985 counterpart)",
+     "FORMAT USING file: probe w08_merge_format_using.cob at --std 2002 prints A then B (IN1 before IN2 on a tied key; correct)"
+    ],
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w08_merge_format_using.cob)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.23.3 GR4",
+      "quote": "Follows the order of the associated input files as specified in the MERGE statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.4.1.4 GR4",
+      "quote": "Follows the order of the associated input files as specified in the MERGE statement",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word-identical with 1985 ('data record' becomes 'record'). The earlier refuter left it DOUBTFUL on an incidental reach to FORMAT-clause USING files, which the compiler then refused; with PB5578 landed the FORMAT case compiles and the tie order holds (probe), and FORMAT changes only the physical representation, not file identity or order.",
+    "widening": "FORMAT-clause input files (shown by the probe)",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w08_merge_format_using.cob",
+    "supersedes": "q-28"
+   },
+   {
+    "rule-id": "2002-GR-14.8.23.3-5",
+    "to": [
+     "GR-14.9.24.4-5"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-GR-VI.4.4.4-8"
+    ],
+    "clause-2002": "14.8.23.3 MERGE GR5",
+    "clause-2023": "14.9.24.4 GR5",
+    "scope-2002": [
+     "alphanumeric collating sequence for class alphabetic/alphanumeric keys: MERGE COLLATING SEQUENCE, else the program collating sequence",
+     "national collating sequence for class national keys (2002)"
+    ],
+    "evidence-2002": [
+     "alphanumeric keys: covered by g85_bf07_02",
+     "national keys: covered by the 2023 row's words (same text)"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.23.3 GR5",
+      "quote": "First, the collating sequence established by the COLLATING SEQUENCE phrase, if specified, in this MERGE statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.4.4.4 GR8",
+      "quote": "is applied to any nonnumeric merge or sort keys unless the COLLATING SEQUENCE phrase is specified in the respective SORT or MERGE statement",
+      "check": "OK"
+     }
+    ],
+    "reason": "For the 1985 key classes the precedence is 1985's (class alphabetic and alphanumeric are 1985's nonnumeric keys, the edited categories included). The national sequence is a 2002 addition stated alike in 2023. The earlier read's doubt (whether a PIC 9 USAGE NATIONAL key is class national in 2002) is decided by PB5625: such an item is class numeric, so this rule does not reach it.",
+    "widening": "national collating sequence for national keys",
+    "probe": null,
+    "supersedes": "q-28"
+   },
+   {
+    "rule-id": "2002-FMT-14.8.24.1",
+    "to": [
+     "FMT-14.9.25.2"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-FMT-VI.6.19.2"
+    ],
+    "clause-2002": "14.8.24.1 MOVE general format",
+    "clause-2023": "14.9.25.2",
+    "scope-2002": [
+     "MOVE {identifier-1 | literal-1} TO identifier-2 ...; MOVE CORR identifier-3 TO identifier-4",
+     "operands in the communication section (implicit CD data-names, CD records)"
+    ],
+    "evidence-2002": [
+     "covered by the 1985 counterpart's tests and pb421 (2023 row)",
+     "CD operands: reach shared with 1985 (1985 has the communication module); the earlier probe refute-u-49/cdmove.cob runs correctly at 2002"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.24.2 SR9",
+      "quote": "The words CORR and CORRESPONDING are equivalent",
+      "check": "OK"
+     }
+    ],
+    "reason": "The two formats print the same as 1985's (identifier-1/literal-1 TO identifier-2 ...; CORRESPONDING/CORR identifier TO identifier). The earlier overturn (2002 vs 2023) is the communication-section reach, which 1985 shares. The operand kinds 2002 adds (national, boolean and floating-point literals; national and boolean items) are 2002 widenings the 2023 format also admits; the validity of each move is MOVE SR/table 17's matter, not the format's.",
+    "widening": "2002 literal and data kinds",
+    "probe": null,
+    "supersedes": "u-49"
+   },
+   {
+    "rule-id": "2002-SR-14.8.25.2-1",
+    "to": [
+     "SR-14.9.26.3-1"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-SR-VI.6.20.3-1"
+    ],
+    "clause-2002": "14.8.25.2 MULTIPLY SR1",
+    "clause-2023": "14.9.26.3 SR1",
+    "scope-2002": [
+     "identifier-1 and identifier-2 are of category numeric"
+    ],
+    "evidence-2002": [
+     "covered by pb1142-multiply-alphanumeric-function, l1c19-multiply-giving-alphanumeric"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.25.2 SR1",
+      "quote": "Identifier-1 and identifier-2 shall reference a data item of category numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.20.3 SR1",
+      "quote": "Each identifier must refer to a numeric elementary item",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same requirement: a data item of category numeric is elementary in both editions. CD reach shared with 1985.",
+    "widening": "2002 numeric usages",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.25.2-3",
+    "to": [
+     "SR-14.9.26.3-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-VI.6.20.3-2"
+    ],
+    "clause-2002": "14.8.25.2 MULTIPLY SR3",
+    "clause-2023": "14.9.26.3 SR3",
+    "scope-2002": [
+     "literal-1/literal-2 are numeric literals: fixed-point to 31 digits and floating-point (significand 1-31 digits, exponent at most 3)"
+    ],
+    "evidence-2002": [
+     "nonnumeric literal refused: covered by the 1985 counterpart's test",
+     "floating-point operands accepted: probe w08_mul_float.cob at --std 2002 prints X=+0045.00 Y=+0000.50 (correct)",
+     "2002 bounds: the earlier refuter's mul-fl-sig33.cob and mul-fl-exp4.cob, re-run here as w_mul-fl-sig33.cob and w_mul-fl-exp4.cob, are now refused at --std 2002 (COBOL1661, correct)"
+    ],
+    "compiler-at-2002": "correct (probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w08_mul_float.cob, w_mul-fl-sig33.cob, w_mul-fl-exp4.cob)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.25.2 SR3",
+      "quote": "Literal-1 and literal-2 shall be numeric literals",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.20.3 SR2",
+      "quote": "Each literal must be a numeric literal",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.2.2.2 SR2",
+      "quote": "The significand shall be 1 through 31 digits in length",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.2 p1",
+      "quote": "The implementor must allow for numeric literals of 1 through 18 digits in length",
+      "check": "OK"
+     }
+    ],
+    "reason": "As ADD SR3: 'numeric literal' covers floating-point literals in 2002 (none in 1985) and 31-digit fixed-point literals (18 in 1985), so MULTIPLY 1.5E1 BY X is a 2002 program the 1985 rule and its test do not reach. The earlier overturn (2002 vs 2023, bounds 31/3 against 36/4) found the compiler accepting 2023-only literals at 2002; this build refuses them.",
+    "needs": "a 2002 witness for floating-point literal operands of MULTIPLY (w08_mul_float.cob is a candidate)",
+    "widening": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w08_mul_float.cob",
+    "supersedes": "p-15"
+   },
+   {
+    "rule-id": "2002-GR-14.8.26.3-1",
+    "to": [
+     "GR-14.9.27.4-2"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-GR-VII.4.3.4-5",
+     "1985-GR-XIII.4.5.4-4"
+    ],
+    "clause-2002": "14.8.26.3 OPEN GR1",
+    "clause-2023": "14.9.27.4 GR2",
+    "scope-2002": [
+     "OPEN of a file connector that is open fails with I-O status 41",
+     "file connectors whose FD has the FORMAT clause (2002 OPEN SR7 names them)"
+    ],
+    "evidence-2002": [
+     "covered by g85_f19_05 (1985 counterpart) and the 2023 row",
+     "FORMAT file: probe w08_open_format_41.cob at --std 2002 prints A=00 B=00 then C=41 (correct; PB5578 landed the facility and lists this row)"
+    ],
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w08_open_format_41.cob)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.26.3 GR1",
+      "quote": "If it is open, the execution of the OPEN statement is unsuccessful and the I-O status associated with file-name-1 is set to '41'",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.3.4 GR5",
+      "quote": "each subsequent OPEN statement execution for that same file must be preceded by the execution of a CLOSE statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:p.VII-4 item 4a",
+      "quote": "An OPEN statement is attempted for a file in the open mode",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 requires a CLOSE before a second OPEN and gives status 41 for an OPEN of a file in open mode; 2002 states both in one rule. The earlier overturn was the FORMAT-file reach, refused by the compiler then; PB5578 has since landed FORMAT at 2002 and the probe shows status 41 for a FORMAT file.",
+    "widening": "FORMAT-clause files (shown by the probe)",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w08_open_format_41.cob",
+    "supersedes": "q-28"
+   },
+   {
+    "rule-id": "2002-GR-14.8.26.3-17",
+    "to": [
+     "GR-14.9.27.4-19"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-GR-VII.4.3.4-22",
+     "1985-GR-XIII.4.5.4-15"
+    ],
+    "clause-2002": "14.8.26.3 OPEN GR17",
+    "clause-2023": "14.9.27.4 GR19",
+    "scope-2002": [
+     "current volume pointer after a successful OPEN: first reel (INPUT, I-O), reel of the last record (EXTEND), new reel for an unavailable file (EXTEND, I-O, OUTPUT)"
+    ],
+    "evidence-2002": [
+     "not shown by a 1985 test (both 1985 KEPT records have no test-ref); the 2023 row's evidence applies; on this host's disk medium every file is non-reel/unit"
+    ],
+    "compiler-at-2002": "not probed: reel/unit positioning is not observable on the host's disk medium",
+    "citations": [
+     {
+      "cite": "§2002:14.8.26.3 GR17",
+      "quote": "To point to the reel/unit containing the last record in the physical file if EXTEND is specified",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.3.4 GR22",
+      "quote": "To point to the reel/unit containing the last logical record for an extend file",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same three cases as 1985 (available input/I-O file, extend file, unavailable output/I-O/extend file). A SAME credits no 1985 test here, since the 1985 records name none.",
+    "widening": null,
+    "probe": null
+   }
+  ]
+ },
+ "refute": {
+  "slice": "w-08",
+  "cases": [
+   {
+    "rule-id": "2002-SR-14.8.11.2-2",
+    "verdict": "UPHELD",
+    "reason": "Same requirement as the GIVING/REMAINDER clause of 1985 SR1 (2002 identifier-3 is the GIVING and identifier-4 the REMAINDER operand, as in the 1985 formats). New usages are carried by the identical 2023 words.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.11.2 SR2",
+      "quote": "Identifier-3 and identifier-4 shall reference an elementary data item of category numeric or numeric-edited",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.11.3 SR1",
+      "quote": "Each identifier must refer to an elementary numeric item, except that any identifier associated",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.16.2-1",
+    "verdict": "UPHELD",
+    "reason": "Word-for-word 1985 SR1; GO TO DEPENDING ON has the same form in both editions.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.16.2 SR1",
+      "quote": "Identifier-1 shall reference a numeric elementary data item that is an integer",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.15.3 SR1",
+      "quote": "Identifier-1 must reference a numeric elementary data item which is an integer",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.16.3-1",
+    "verdict": "UPHELD",
+    "reason": "Word-identical. 1985 format 1 also allowed an omitted procedure-name altered by ALTER, which 2002 deleted; that makes the 1985 rule's reach wider, not the 2002 requirement different, and an ALTER test is not a 2002 program the harness would credit.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.16.3 GR1",
+      "quote": "When a GO TO statement represented by format 1 is executed, control is transferred",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.15.4 GR1",
+      "quote": "When a GO TO statement represented by format 1 is executed, control is transferred",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.18.3-7",
+    "verdict": "UPHELD",
+    "reason": "1985 GR2 d: condition false, no ELSE, statement-1 (or its surrogate NEXT SENTENCE) ignored. 2002's dropping of the NEXT SENTENCE/END-IF ban (the GR4 overturn) does not reach this case: whatever the THEN phrase holds is ignored.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.18.3 GR7",
+      "quote": "If condition-1 is false and the ELSE phrase is not specified, the THEN phrase",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.16.4 GR2",
+      "quote": "When an IF statement is executed, the following transfers of control occur",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.16.4 GR2",
+      "quote": "If the condition is false and the ELSE phrase is not specified, statement-1 is ignored and control passes to the end of the IF statement",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.19.2-4",
+    "verdict": "UPHELD",
+    "reason": "Word-for-word 1985 SR6.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.19.2 SR4",
+      "quote": "The data description entry for the data item referenced by identifier-1 shall not contain",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.17.3 SR6",
+      "quote": "The data description entry for the data item referenced by identifier-1 must not contain",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.19.2-6",
+    "verdict": "UPHELD",
+    "reason": "The receiving half of 1985 SR1, restated.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.19.2 SR6",
+      "quote": "The data item referenced by identifier-1 is the receiving operand",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.17.3 SR1",
+      "quote": "Literal-1 and the data item referenced by identifier-2 represent the sending area; the data",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.21.3-12",
+    "verdict": "UPHELD",
+    "reason": "Word-identical with 1985 GR13 (an undefined result); only the cross-reference moves.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.21.3 GR12",
+      "quote": "If identifier-1, identifier-3, or identifier-4 occupies the same storage area as identifier-2, the result",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.18.4 GR13",
+      "quote": "If identifier-1, identifier-3, or identifier-4 occupies the same storage area as identifier-2, the result",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.21.3-17",
+    "verdict": "UPHELD",
+    "reason": "Word-identical with 1985 GR16.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.21.3 GR17",
+      "quote": "If identifier-3, identifier-4, or identifier-5 occupies the same storage area as identifier-1, the result",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.18.4 GR16",
+      "quote": "If identifier-3, identifier-4, or identifier-5 occupies the same storage area as identifier-1, the result",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.21.3-20",
+    "verdict": "UPHELD",
+    "reason": "Word-identical with 1985 GR19.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.21.3 GR20",
+      "quote": "If identifier-4, identifier-6, or identifier-7 occupies the same storage area as identifier-1, the result",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.18.4 GR19",
+      "quote": "If identifier-4, identifier-6, or identifier-7 occupies the same storage area as identifier-1, the result",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.23.2-3",
+    "verdict": "UPHELD",
+    "reason": "The 1985 and 2002 MERGE formats number the files alike (USING file-name-2 {file-name-3}..., GIVING {file-name-4}...), so the rule governs the same USING files; the size test is the same, stated over the FD descriptions instead of the file's records.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.23.2 SR3",
+      "quote": "If the file description entry for file-name-1 describes variable-length records, the file description entry",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.4.1.3 SR3",
+      "quote": "If the file referenced by file-name-1 contains variable length records, the size of the",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.23.2-7",
+    "verdict": "UPHELD",
+    "reason": "Word-identical with 1985 SR7 over the same format.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.23.2 SR7",
+      "quote": "File-names shall not be repeated within the MERGE statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.4.1.3 SR7",
+      "quote": "File-names must not be repeated within the MERGE statement",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.23.3-4",
+    "verdict": "UPHELD",
+    "reason": "Word-identical with 1985 GR4. Key data items cannot be subscripted in 2002 either (SR4f bars keys in or under an OCCURS), so the subscripted-data-name change that overturned other rows does not reach the keys this rule compares.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.23.3 GR4",
+      "quote": "When, according to the rules for the comparison of operands in a relation condition",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.4.1.4 GR4",
+      "quote": "When, according to the rules for the comparison of operands in a relation condition",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.23.2 SR4",
+      "quote": "None of the data items identified by key data-names may be described by an entry that either contains an OCCURS clause",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.23.3-5",
+    "verdict": "UPHELD",
+    "reason": "For the 1985 key classes the precedence (MERGE COLLATING SEQUENCE first, then the program collating sequence) is 1985's; 1985 'nonnumeric' keys are the 2002 class alphabetic and alphanumeric keys, numeric-edited included. National keys, the FOR ALPHANUMERIC/FOR NATIONAL phrases and LOCALE-based sequences fixed at execution time are 2002 widenings 2023 states in the same words.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.23.3 GR5",
+      "quote": "The alphanumeric collating sequence that applies to the comparison of key data items of",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.4.4.4 GR8",
+      "quote": "The program collating sequence established in the OBJECT-COMPUTER paragraph is applied to any nonnumeric",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-FMT-14.8.24.1",
+    "verdict": "UPHELD",
+    "reason": "The two formats print the same operands and keywords as 1985 (only the operand numbering of format 2 changes). New operand kinds are validity rules (SR1-8, table 17), which match 1985 over the 1985 categories.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.24.1",
+      "quote": "MOVE identifier-3 TO identifier-4",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.19.2",
+      "quote": "MOVE identifier-1 TO identifier-2",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.25.2-1",
+    "verdict": "UPHELD",
+    "reason": "Same requirement as 1985 SR1's first clause; a numeric data item is elementary in both editions.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.25.2 SR1",
+      "quote": "Identifier-1 and identifier-2 shall reference a data item of category numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.20.3 SR1",
+      "quote": "Each identifier must refer to a numeric elementary item, except that in format 2",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.26.3-1",
+    "verdict": "UPHELD",
+    "reason": "1985 requires a CLOSE before a second OPEN and its I-O status table gives 41 for an OPEN of a file already open; 2002 states the open-connector case in one rule. 1985's extra clause (a CLOSE WITH LOCK does not count) is a 2002 rule of its own (status 38), so the 2002 requirement is the 1985 requirement narrowed, not changed.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.26.3 GR1",
+      "quote": "The file connector referenced by file-name-1 shall not be open. If it is open",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.3.4 GR5",
+      "quote": "A file may be opened with the INPUT, OUTPUT, EXTEND, and I-O phrases in",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.5 GRL2.4a",
+      "quote": "An OPEN statement is attempted for a file in the open mode",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.26.3-17",
+    "verdict": "UPHELD",
+    "reason": "Same three cases. 2002 a) drops 'available', but for an unavailable INPUT file there is no physical file for the pointer to point into and for an unavailable I-O file c) is the case both editions state, so no program shows a difference. Not observable by a program in either edition.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.26.3 GR17",
+      "quote": "Upon successful execution of the OPEN statement, the current volume pointer is set: a)",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.3.4 GR22",
+      "quote": "Upon successful execution of the OPEN statement, the current volume pointer is set",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": [],
+  "note": "Probes run with E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the brief pinned compiler is gone). No new-in-2002 DIFFERENT row in this slice; no DIFFERENT row is plainly wrong."
+ },
+ "imported": {
+  "asked": "c40a38fe5f7edc554481b4fac3810af940f62f849a4e79d81aeec839454d4053",
+  "read": "807832c6c4fbf49518714636d65fd519af5f802277617fd31dcb4cb5df4cbe1e",
+  "refute": "7b00d6c2b3296cc9287fc941c9c67cf25b0a3c7a9dcdade0f1f71f206ad84434"
+ }
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c11_key_native_collating_default
       *> rules: [GR-12.4.5.3-6]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

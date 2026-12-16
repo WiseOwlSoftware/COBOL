@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb770_alphabet_repertoire_85
       *> rules: [GR-12.3.7.4-7, 1985-SR-VI.4.5.3-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

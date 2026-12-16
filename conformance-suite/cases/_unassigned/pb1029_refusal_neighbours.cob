@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1029_refusal_neighbours
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1029 - the LEGAL neighbours of the operand refusals that used to compile silently

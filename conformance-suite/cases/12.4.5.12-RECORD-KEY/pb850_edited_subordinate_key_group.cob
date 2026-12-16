@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb850_edited_subordinate_key_group
       *> rules: [SR-12.4.5.12.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO 1989:2023 12.4.5.12.3 SR2 names "a data item of category

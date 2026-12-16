@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5924-switch-status-85
       *> rules: [1985-SR-VI.6.3.1.4-p1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f02_07
       *> rules: [1985-GR-X.5.3.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> After CANCEL "G85F02SK" it and its contained G85F02KA and

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4515_zero_suppress_stored_value_zero
       *> rules: [GR-13.18.40.5-6, GR-13.18.40.5-7, GR-14.6.8.2-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB4515 - an all-zero-suppression picture tests "the value of the data to be stored", and

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_call_by_reference_receiving_operand
       *> rules: [SR-14.9.4.3-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.4.3 SR5 — "If the BY REFERENCE phrase is specified or implied for an identifier-2 and

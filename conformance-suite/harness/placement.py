@@ -10,8 +10,8 @@ exist there (their windows). A test names two kinds of facility:
 
 Both resolve through `facility.Registry`, the one reader of a window, so moving a window re-places every test that stands on it.
 
-A test of the older edition's rules is placed at the newer one only where those rules are unchanged: `standing` classes it across
-an edge from the content variants `variants.py` reads, and `variant_refusals` refuses one accepted on both sides across a variant.
+A test of the older edition is placed at the newer one only where its program reaches no content variant: `standing` classes it across
+an edge from the content variants `variants.py` reads and what reaches each (`reach.py`), and `variant_refusals` refuses one accepted on both sides across a variant.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, Mapping
+from typing import Callable, Iterable, Mapping
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "spec"))
@@ -27,6 +27,7 @@ sys.path.append(str(REPO / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 import facility  # noqa: E402  (scripts/spec: the one resolver of a facility's window)
 import variants  # noqa: E402  (scripts/spec: the one reader of an edge's content variants)
+import reach  # noqa: E402  (this directory's: what reaches a variant in a program)
 
 
 def declared(construct: str) -> str:
@@ -75,22 +76,24 @@ def introduced(declared_constructs: Iterable[str], registry: facility.Registry) 
 
 # ── the older edition's rules across an edge: may a test of them stand on both sides? (section 3.5, slice S12) ─────────
 
-#: What a 1985 test needs at 2002, strongest first: `flagged-twin` (the source is legal on one side only), `per-edition-out` (the
-#: same source has another effect), `unresolved` (a rule of the test that no change record shows unchanged), `unchanged`.
-CLASSES = ("flagged-twin", "per-edition-out", "unresolved", "unchanged")
+#: What a 1985 test needs at 2002, strongest first: `not-placed` (the newer text no longer describes what the program does),
+#: `flagged-twin` (the program writes a form legal on one side only), `per-edition-out` (the program has an effect that differs), `unresolved`
+#: (a candidate no judgment has decided), `unchanged`. A test the older edition refuses is `relaxation` when its violation is a form the
+#: newer edition makes legal (`standing_negative`).
+CLASSES = ("not-placed", "flagged-twin", "per-edition-out", "relaxation", "unresolved", "unchanged")
 
-#: The expression each change asks (inventory-schema.json `variants.changes`) to the class it gives a test accepted at the older
-#: edition. `newer-form-twin` (a `relaxes` change) gives none: the restriction lifted only adds legality, so a source that obeys it
-#: is legal on both sides and the twin it asks is a test of the newly legal form, accepted at the newer edition only.
-EXPRESSION_CLASS = {"flagged-twin": "flagged-twin", "per-edition-out": "per-edition-out", "newer-form-twin": None}
+#: The expressions a change may ask (inventory-schema.json `variants.changes`), each the class it gives a test: `relaxation` (a
+#: `relaxes` change) only adds legality, so a source the older edition accepts obeys the restriction lifted and stands on both
+#: sides unchanged; it classes only a test the older edition refuses, the twin of the newly legal form (`standing_negative`).
+EXPRESSIONS = ("not-placed", "flagged-twin", "per-edition-out", "relaxation")
 
 
 def expression_of(change: str, schema_changes: Mapping[str, Mapping[str, str]]) -> str:
     """The expression the schema gives `change`, refused loudly when placement does not know it."""
     expression = schema_changes[change]["expression"]
-    if expression not in EXPRESSION_CLASS:
+    if expression not in EXPRESSIONS:
         raise ValueError(f"the change {change!r} asks the expression {expression!r}, which placement does not know "
-                         f"(it knows {', '.join(sorted(EXPRESSION_CLASS))})")
+                         f"(it knows {', '.join(sorted(EXPRESSIONS))})")
     return expression
 
 
@@ -106,60 +109,135 @@ def successors(rows: Mapping[str, Mapping[str, object]], older: Iterable[str]) -
 
 @dataclass(frozen=True)
 class Standing:
-    """How the rules of one test stand across the edge: its class, each variant hit `(older rule, item id, change)` and each
-    rule no change record clears, with why."""
+    """How the program of one test stands across the edge: its class, each variant its program reaches `(rule, item id, change)` (the
+    rule is the item's first 1985 rule, `-` when it has none), and each candidate item no judgment has decided, with why."""
 
     klass: str
     hits: tuple[tuple[str, str, str], ...]
     unresolved: tuple[tuple[str, str], ...]
 
 
-def standing(rules: Iterable[str], rows: Mapping[str, Mapping[str, object]], older: Mapping[str, object],
-             next_of: Mapping[str, list[str]], register: variants.Register, schema_changes: Mapping[str, Mapping[str, str]]) -> Standing:
-    """The class of a test that cites `rules`, across the edge `register` records. A rule of the older edition stands for itself;
-    a newer-edition rule, for the older rules that carry into it. A source with a variant is a hit, classed by the expression its
-    change asks (a relaxation's hit is recorded and gives no class: the older source stays legal); one with none stands
-    `unchanged` only when its change record is KEPT (the next edition states the same requirement); a rule with no older
-    source, or a record that says CHANGED or REMOVED with no variant recorded, is `unresolved`: nothing shows the rule
-    unchanged, so the test is not placed across the edge on that rule's account."""
+def named_items(rules: Iterable[str], older: Mapping[str, object], next_of: Mapping[str, list[str]],
+                register: variants.Register) -> set[str]:
+    """The ids of the variant items whose rules `rules` name: a rule of the older edition stands for itself, a newer-edition rule for
+    the older rules that carry into it."""
     by_rule = register.by_rule()
+    out: set[str] = set()
+    for rule in rules:
+        for source in (rule, *([] if rule in older else next_of.get(rule, []))):
+            out.update(item.id for item in by_rule.get(source, ()))
+    return out
+
+
+def standing(test_id: str, stream_text: str, written_text: str, points: frozenset[str], rules: Iterable[str], older: Mapping[str, object],
+             next_of: Mapping[str, list[str]], register: variants.Register, schema_changes: Mapping[str, Mapping[str, str]],
+             rch: reach.Reach) -> Standing:
+    """The class of a test accepted at the older edition, from what its PROGRAM writes: each variant item whose change is not a relaxation
+    is asked of the program (`reach.verdict`: its points, tokens and reserved words, or the judgment of a test the item's rules name).
+    The test is classed by the strongest expression of the items it reaches; a candidate nobody has decided makes it `unresolved`; none
+    reached makes it `unchanged`. A relaxation (`relaxes`) is reached by no test the older edition accepts: that test is legal there."""
+    named = named_items(rules, older, next_of, register)
     hits: list[tuple[str, str, str]] = []
     unresolved: list[tuple[str, str]] = []
-    for rule in rules:
-        sources = [rule] if rule in older else next_of.get(rule, [])
-        if not sources:
-            unresolved.append((rule, "no rule of the older edition carries into it"))
-        for source in sources:
-            if source in by_rule:
-                hits += [(source, item.id, str(item.change)) for item in by_rule[source]]
-                continue
-            kind = (rows.get(source, {}).get("next") or {}).get("kind")
-            if kind != "KEPT":
-                unresolved.append((source, f"its change record is {kind or 'absent'} and no variant is recorded"))
-    classes = {EXPRESSION_CLASS[expression_of(change, schema_changes)] for _, _, change in hits}
-    klass = ("flagged-twin" if "flagged-twin" in classes else "per-edition-out" if "per-edition-out" in classes
-             else "unresolved" if unresolved else "unchanged")
+    for item in register.variants():
+        if expression_of(str(item.change), schema_changes) == "relaxation":
+            continue
+        spec = rch.specs.get(item.id)
+        if spec is None:
+            unresolved.append((item.id, "no reach is recorded for the item"))
+            continue
+        found = reach.verdict(item.id, test_id, spec, stream_text, written_text, points, rch.new_words, item.id in named, rch.judgments)
+        if found is None:
+            unresolved.append((item.id, "a candidate no judgment decides"))
+        elif found:
+            hits.append(((item.rows_older or item.rows_latest or ("-",))[0], item.id, str(item.change)))
+    expressions = {expression_of(change, schema_changes) for _, _, change in hits}
+    klass = next((k for k in CLASSES[:3] if k in expressions), "unresolved" if unresolved else "unchanged")
     return Standing(klass, tuple(hits), tuple(unresolved))
+
+
+def standing_negative(test_id: str, rules: Iterable[str], older: Mapping[str, object], next_of: Mapping[str, list[str]],
+                      register: variants.Register, schema_changes: Mapping[str, Mapping[str, str]], rch: reach.Reach) -> Standing:
+    """The class of a test the older edition REFUSES (a flag at the older edition): `relaxation` when a relaxing item its rules name is
+    judged to be the violation it shows (a judgment `reached`), `unresolved` when a candidate has no judgment, else `unchanged`."""
+    named = named_items(rules, older, next_of, register)
+    hits: list[tuple[str, str, str]] = []
+    unresolved: list[tuple[str, str]] = []
+    for item in register.variants():
+        if item.id not in named or expression_of(str(item.change), schema_changes) != "relaxation":
+            continue
+        decided = rch.judgments.get(test_id, {}).get(item.id)
+        if decided is None:
+            unresolved.append((item.id, "a candidate no judgment decides"))
+        elif decided.reached:
+            hits.append(((item.rows_older or item.rows_latest or ("-",))[0], item.id, str(item.change)))
+    return Standing("relaxation" if hits else "unresolved" if unresolved else "unchanged", tuple(hits), tuple(unresolved))
 
 
 def variant_refusals(accept: Iterable[str], has_newer_output: bool, found: Standing,
                      schema_changes: Mapping[str, Mapping[str, str]], older: str = "85", newer: str = "2002") -> list[str]:
     """What stops a test accepted at both sides of the edge from standing on them: a variant whose change makes the source legal on
     one side only (the test is a flagged twin there, never accepted on both), or whose effect differs and no expected output is
-    the newer edition's own. A relaxation is never a refusal: a source accepted at the older edition obeys the restriction the
-    newer one lifts, so it is legal on both sides. A test accepted on one side only is never refused here."""
+    the newer edition's own. A test accepted on one side only is never refused here."""
     accepted = set(accept)
     if not {older, newer} <= accepted:
         return []
-    out: list[str] = []
+    out: list[str] = [f"accepted at {older} and {newer}, across {item}: its program reaches a candidate no judgment decides ({why})"
+                      for item, why in found.unresolved]
     for rule, item, change in found.hits:
         expression = expression_of(change, schema_changes)
-        if expression == "flagged-twin":
+        if expression == "not-placed":
+            out.append(f"accepted at {older} and {newer}, across {item} ({rule}), which {change} the facility the rule states: the "
+                       f"{newer} text no longer describes it, so the test is accepted at {older} only")
+        elif expression == "flagged-twin":
             out.append(f"accepted at {older} and {newer}, across {item} ({rule}), which {change} what the rule makes legal: the "
                        f"source is legal on one side only, so it is accepted at one and flagged at the other (a flagged twin, §3.2)")
         elif expression == "per-edition-out" and not has_newer_output:
             out.append(f"accepted at {older} and {newer}, across {item} ({rule}), which alters the effect: the {newer} output is "
                        f"its own file <id>.{newer}.out (§3.3)")
+    return out
+
+
+def twin_ids(test_id: str, newer: str = "2002") -> tuple[str, ...]:
+    """The ids a test's twin at the newer edition may have: the test's id without its trailing edition mark (`-85`, `_85`, `-1985`,
+    `_1985`) and with `-<newer>` or `_<newer>`."""
+    base = re.sub(r"[-_](?:85|1985)$", "", test_id)
+    return (f"{base}_{newer}", f"{base}-{newer}")
+
+
+_PROGRAM_ID = re.compile(r"PROGRAM-ID \. [^ ]+")
+
+
+def same_program(a: object, b: object) -> bool:
+    """Whether two tests are one program under two names: their word streams agree once the PROGRAM-ID names are set aside."""
+    return _PROGRAM_ID.sub("PROGRAM-ID . #", a.stream) == _PROGRAM_ID.sub("PROGRAM-ID . #", b.stream)
+
+
+def twin_misses(case: object, found: Standing, by_id: Mapping[str, object], root: Path, older: str = "85", newer: str = "2002") -> list[str]:
+    """What a test classed `unchanged` shows against its own twin at the newer edition: a test whose twin is flagged there, or whose
+    expected output at the newer edition differs, is reached by a variant `standing` did not find (the class is wrong, not the twin).
+    The twins are the tests of `twin_ids` that are the same program (`same_program`): another program at the newer edition proves
+    nothing about this one. Their outputs are compared as bytes, a twin accepted at the newer edition against this test's output at
+    the older, and this test's own newer output against its older."""
+    if found.klass != "unchanged" or older not in case.accept:
+        return []
+
+    def outputs(c: object, edition: str) -> dict[object, bytes]:
+        """The expected output at an edition: its own file where the test has one, else the unmarked file."""
+        base = {key: (root / path).read_bytes() for (e, key), path in c.outputs.items() if e is None}
+        return {**base, **{key: (root / path).read_bytes() for (e, key), path in c.outputs.items() if e == edition}}
+
+    out: list[str] = []
+    if newer in case.accept and outputs(case, newer) != outputs(case, older):
+        out.append(f"classed unchanged, yet its own {newer} expected output differs from its {older} output: a variant reaches it")
+    for twin_id in twin_ids(case.test_id, newer):
+        twin = by_id.get(twin_id)
+        if twin is None or not same_program(case, twin):
+            continue
+        if twin.flag is not None and newer in twin.flag.at:
+            out.append(f"classed unchanged, yet its twin {twin_id} is flagged at {newer}: a variant it writes reaches it")
+        elif newer in twin.accept and outputs(twin, newer) != outputs(case, older):
+            out.append(f"classed unchanged, yet its twin {twin_id} expects another output at {newer}: a variant it observes reaches it")
     return out
 
 
@@ -175,15 +253,25 @@ def load_baseline() -> frozenset[str]:
     return frozenset(json.loads(BASELINE.read_text(encoding="utf-8"))["tests"]) if BASELINE.is_file() else frozenset()
 
 
+def standing_of(case: object, inputs: object, edge: variants.Register) -> Standing:
+    """The standing of one test accepted at the edge's older edition, read from its program (`case.stream`, the points it credits)."""
+    changes = inputs.schema.variants["changes"]
+    known = [r for r in case.rules if r in inputs.rows]
+    return standing(case.test_id, case.stream, case.written, inputs.credited.get(case.test_id, frozenset()), known, inputs.older, inputs.successors,
+                    edge, changes, inputs.reach)
+
+
 def classify(cases: Iterable[object], inputs: object, edge: variants.Register) -> list[tuple[object, Standing]]:
-    """Every test accepted at the edge's older edition with its standing across the edge."""
+    """Every test accepted at the edge's older edition with its standing across the edge, and every test the older edition refuses
+    (a flag at it) with the standing of its violation."""
     changes = inputs.schema.variants["changes"]
     out = []
     for case in cases:
-        if edge.older not in case.accept:
-            continue
-        known = [r for r in case.rules if r in inputs.rows]
-        out.append((case, standing(known, inputs.rows, inputs.older, inputs.successors, edge, changes)))
+        if edge.older in case.accept:
+            out.append((case, standing_of(case, inputs, edge)))
+        elif case.flag is not None and edge.older in case.flag.at:
+            known = [r for r in case.rules if r in inputs.rows]
+            out.append((case, standing_negative(case.test_id, known, inputs.older, inputs.successors, edge, changes, inputs.reach)))
     return out
 
 
@@ -219,14 +307,20 @@ def with_accept(text: str, spelling: str) -> str | None:
     return "\n".join(lines)
 
 
-def place(cases: Iterable[tuple[object, Standing]], edge: variants.Register, order: list[str], root: Path) -> int:
+def place(cases: Iterable[tuple[object, Standing]], edge: variants.Register, order: list[str], root: Path,
+          rules_reach: Callable[[object], bool]) -> tuple[int, int]:
     """THE WRITER of the older edition's tests at the newer one: each test classed `unchanged` across the edge, accepted at the
     older edition and not yet at the newer, gets the newer edition added to its `accept` field, spelled by
-    `inventory_schema.spell_placement`. Returns the tests written; a header it cannot rewrite stops it (SystemExit)."""
+    `inventory_schema.spell_placement`. A negative test (it has no `accept` at the older edition: its flag covers both) is left as it
+    is, and so is a test whose rules `rules_reach` says do not all exist at the newer edition (the generator refuses it there until the
+    lineage chains its rules, so the writer never produces it). Returns the tests written and the tests held back by their rules; a header it cannot rewrite stops it (SystemExit)."""
     import inventory_schema  # noqa: PLC0415
-    written = 0
+    written = held = 0
     for case, found in cases:
-        if found.klass != "unchanged" or edge.newer in case.accept:
+        if found.klass != "unchanged" or edge.older not in case.accept or edge.newer in case.accept:
+            continue
+        if not rules_reach(case):
+            held += 1
             continue
         path = root / case.path
         new = with_accept(path.read_bytes().decode("utf-8"),
@@ -235,7 +329,7 @@ def place(cases: Iterable[tuple[object, Standing]], edge: variants.Register, ord
             raise SystemExit(f"{case.path}: no one-line `accept:` field in its header; place it by hand")
         path.write_bytes(new.encode("utf-8"))
         written += 1
-    return written
+    return written, held
 
 
 def main(argv: list[str]) -> int:
@@ -272,7 +366,9 @@ def main(argv: list[str]) -> int:
                  "hits": [list(h) for h in s.hits], "unresolved": [list(u) for u in s.unresolved]} for c, s in result]
         Path(args.list).write_text(json.dumps(rows, indent=1) + "\n", encoding="utf-8", newline="\n")
     if args.place:
-        print(f"placed at {edge.newer}: {place(result, edge, inputs.schema.editions, generate.SUITE)} test(s)")
+        written, held = place(result, edge, inputs.schema.editions, generate.SUITE,
+                              lambda c: all(edge.newer in inputs.band(r) for r in c.rules if r in inputs.rows))
+        print(f"placed at {edge.newer}: {written} test(s); held back, a rule of theirs not at {edge.newer} by the lineage: {held}")
     if args.write_baseline:
         BASELINE.write_text(json.dumps({"edge": f"{edge.older}|{edge.newer}", "tests": both}, indent=1) + "\n",
                             encoding="utf-8", newline="\n")

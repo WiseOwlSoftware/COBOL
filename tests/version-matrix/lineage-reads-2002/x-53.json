@@ -1,0 +1,1257 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-53 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-53",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-RV-15.47-T1.4",
+   "2002-RV-15.47-T1.5",
+   "2002-RV-15.47-T1.6",
+   "2002-RV-15.48-p2",
+   "2002-RV-15.49-p2",
+   "2002-RV-15.50-p2",
+   "2002-RV-15.51-T1.1",
+   "2002-RV-15.51-T1.2",
+   "2002-RV-15.51-T1.3",
+   "2002-RV-15.51-T1.4",
+   "2002-RV-15.51-T1.5",
+   "2002-RV-15.51-T1.6",
+   "2002-RV-15.52-p2",
+   "2002-RV-15.53-p2",
+   "2002-RV-15.54-p1",
+   "2002-RV-15.54-p2",
+   "2002-RV-15.55-p1",
+   "2002-RV-15.55-p2",
+   "2002-RV-15.56-p2",
+   "2002-RV-15.57-p1",
+   "2002-RV-15.57-p2",
+   "2002-RV-15.58-p2",
+   "2002-RV-15.59-p2",
+   "2002-RV-15.60-p2",
+   "2002-RV-15.61-p2"
+  ]
+ },
+ "read": {
+  "slice": "x-53",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-RV-15.47-T1.4",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.23.1-T1.3"
+    ],
+    "clause-2002": "15.47 MAX function",
+    "clause-1985": "1989 amendment A.2.23 MAX function",
+    "clause-2023": "15.59.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION MAX with arguments of the row's kind: the function's type"
+    ],
+    "evidence-2002": {
+     "MAX type": "covered by the 1985 twin's own test 1989-GR-A_2_23_1-T1_3 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_23_1-T1_3-001): all-integer arguments: the result is accepted as an integer argument",
+     "all integer -> integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/typesx-001 (MOD(FUNCTION MAX(3 9 4) ...) accepted at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_23_1-T1_3-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.47 Table 1 row 4",
+      "quote": "All arguments integer | Integer",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.23.1 Table 1 row 3",
+      "quote": "All arguments integer | Integer",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.59.1",
+      "quote": "The type of this function depends upon the argument types as follows:",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 table row states the type the 1989 description gives (1989-GR-A.2.23.1-T1.3). 15.1 defines the type the same way for these classes. The row is the 1989 row T1.3 unchanged; 2002 adds rows for index and national arguments (separate rules). The 1989 twin is recorded CONFORMS by its own test, not KEPT. The 2023 twin sentence is in §2023:15.59.1 General, which has no catalog row, so there is no 2023 pointer and no SAME route.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_23_1-T1_3-001 [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by crediting 1989-GR-A_2_23_1-T1_3 (EXPECT: MATCH at --std 2002) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.47-T1.5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.47 MAX function",
+    "clause-2023": "15.59 MAX function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION MAX with national arguments: type national"
+    ],
+    "evidence-2002": {
+     "national": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002 (MAX(N1 N2) moved to PIC N, value [ABD], LENGTH 3); covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/neg53-001 (MOVE FUNCTION MAX(N1 N1) TO PIC X refused, COBOL0819 'a national sending operand')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.47 Table 1 row 5",
+      "quote": "National | National",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.59.1",
+      "quote": "The type of this function depends upon the argument types as follows:",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no national data and the 1989 table has no national row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types53.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe types53.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.47-T1.6",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.23.1-T1.4"
+    ],
+    "clause-2002": "15.47 MAX function",
+    "clause-1985": "1989 amendment A.2.23 MAX function",
+    "clause-2023": "15.59.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION MAX with arguments of the row's kind: the function's type"
+    ],
+    "evidence-2002": {
+     "MAX type": "covered by the 1985 twin's own test 1989-GR-A_2_23_1-T1_4 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_23_1-T1_4-001): mixed integer/numeric arguments: the value is numeric",
+     "numeric -> numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (FACTORIAL(FUNCTION MAX(1 V)) with V PIC 9V9 refused, COBOL1627 'a numeric function')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_23_1-T1_4-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.47 Table 1 row 6",
+      "quote": "Numeric (some arguments may be integer) | Numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.23.1 Table 1 row 4",
+      "quote": "Numeric (some arguments may be integer) | Numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.59.1",
+      "quote": "The type of this function depends upon the argument types as follows:",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 table row states the type the 1989 description gives (1989-GR-A.2.23.1-T1.4). 15.1 defines the type the same way for these classes. The row is the 1989 row T1.4 unchanged; 2002 adds rows for index and national arguments (separate rules). The 1989 twin is recorded CONFORMS by its own test, not KEPT. The 2023 twin sentence is in §2023:15.59.1 General, which has no catalog row, so there is no 2023 pointer and no SAME route.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_23_1-T1_4-001 [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by crediting 1989-GR-A_2_23_1-T1_4 (EXPECT: MATCH at --std 2002) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.48-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.24.1-p1"
+    ],
+    "clause-2002": "15.48 MEAN function",
+    "clause-1985": "1989 amendment A.2.24 MEAN function",
+    "clause-2023": "15.60.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION MEAN (per 15.1, Types of functions) wherever the function is referenced"
+    ],
+    "evidence-2002": {
+     "MEAN type": "covered by the 1985 twin's own test 1989-GR-A_2_24_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_24_1-p1-001): the value in arithmetic use (type numeric)",
+     "numeric, not integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (the function as argument-1 of FACTORIAL is refused, COBOL1627 'a numeric function, which ISO §2002:8.4.2.2.2 SR9 bars from an integer operand position')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_24_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.48 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.24.1 p1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.60.1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence restates the type the 1989 description gives (1989-GR-A.2.24.1-p1); 2002 puts the type sentence in its own paragraph. 15.1 defines the type the same way for these classes. The 1989 twin is recorded CONFORMS by its own test, not KEPT. The 2023 twin sentence is in §2023:15.60.1 General, which has no catalog row, so there is no 2023 pointer and no SAME route.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_24_1-p1-001 [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by crediting 1989-GR-A_2_24_1-p1 (EXPECT: MATCH at --std 2002) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.49-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.25.1-p1"
+    ],
+    "clause-2002": "15.49 MEDIAN function",
+    "clause-1985": "1989 amendment A.2.25 MEDIAN function",
+    "clause-2023": "15.61.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION MEDIAN (per 15.1, Types of functions) wherever the function is referenced"
+    ],
+    "evidence-2002": {
+     "MEDIAN type": "covered by the 1985 twin's own test 1989-GR-A_2_25_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_25_1-p1-001): the value in arithmetic use (type numeric)",
+     "numeric, not integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (the function as argument-1 of FACTORIAL is refused, COBOL1627 'a numeric function, which ISO §2002:8.4.2.2.2 SR9 bars from an integer operand position')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_25_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.49 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.25.1 p1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.61.1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence restates the type the 1989 description gives (1989-GR-A.2.25.1-p1); 2002 puts the type sentence in its own paragraph. 15.1 defines the type the same way for these classes. The 1989 twin is recorded CONFORMS by its own test, not KEPT. The 2023 twin sentence is in §2023:15.61.1 General, which has no catalog row, so there is no 2023 pointer and no SAME route.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_25_1-p1-001 [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by crediting 1989-GR-A_2_25_1-p1 (EXPECT: MATCH at --std 2002) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.50-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.26.1-p1"
+    ],
+    "clause-2002": "15.50 MIDRANGE function",
+    "clause-1985": "1989 amendment A.2.26 MIDRANGE function",
+    "clause-2023": "15.62.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION MIDRANGE (per 15.1, Types of functions) wherever the function is referenced"
+    ],
+    "evidence-2002": {
+     "MIDRANGE type": "covered by the 1985 twin's own test 1989-GR-A_2_26_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_26_1-p1-001): the value in arithmetic use (type numeric)",
+     "numeric, not integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (the function as argument-1 of FACTORIAL is refused, COBOL1627 'a numeric function, which ISO §2002:8.4.2.2.2 SR9 bars from an integer operand position')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_26_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.50 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.26.1 p1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.62.1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence restates the type the 1989 description gives (1989-GR-A.2.26.1-p1); 2002 puts the type sentence in its own paragraph. 15.1 defines the type the same way for these classes. The 1989 twin is recorded CONFORMS by its own test, not KEPT. The 2023 twin sentence is in §2023:15.62.1 General, which has no catalog row, so there is no 2023 pointer and no SAME route.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_26_1-p1-001 [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by crediting 1989-GR-A_2_26_1-p1 (EXPECT: MATCH at --std 2002) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.51-T1.1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.27.1-T1.1"
+    ],
+    "clause-2002": "15.51 MIN function",
+    "clause-1985": "1989 amendment A.2.27 MIN function",
+    "clause-2023": "15.63.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION MIN with arguments of the row's kind: the function's type"
+    ],
+    "evidence-2002": {
+     "MIN type": "covered by the 1985 twin's own test 1989-GR-A_2_27_1-T1_1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_1-001): MAX/MIN of alphabetic arguments returns an alphanumeric value",
+     "alphanumeric result": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (FUNCTION MIN(A1 A1) + 1 refused, COBOL0844 'an alphanumeric function, ISO §2002:15.1')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.51 Table 1 row 1",
+      "quote": "Alphabetic | Alphanumeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.27.1 Table 1 row 1",
+      "quote": "Alphabetic | Alphanumeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.63.1",
+      "quote": "The type of this function depends upon the argument types as follows:",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 table row states the type the 1989 description gives (1989-GR-A.2.27.1-T1.1). 15.1 defines the type the same way for these classes. The row is the 1989 row T1.1 unchanged; 2002 adds rows for index and national arguments (separate rules). The 1989 twin is recorded CONFORMS by its own test, not KEPT. The 2023 twin sentence is in §2023:15.63.1 General, which has no catalog row, so there is no 2023 pointer and no SAME route.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_1-001 [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by crediting 1989-GR-A_2_27_1-T1_1 (EXPECT: MATCH at --std 2002) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.51-T1.2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.27.1-T1.2"
+    ],
+    "clause-2002": "15.51 MIN function",
+    "clause-1985": "1989 amendment A.2.27 MIN function",
+    "clause-2023": "15.63.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION MIN with arguments of the row's kind: the function's type"
+    ],
+    "evidence-2002": {
+     "MIN type": "covered by the 1985 twin's own test 1989-GR-A_2_27_1-T1_2 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_2-001): alphanumeric arguments return an alphanumeric value",
+     "alphanumeric result": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (FUNCTION MIN(A1 A1) + 1 refused, COBOL0844 'an alphanumeric function, ISO §2002:15.1')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_2-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.51 Table 1 row 2",
+      "quote": "Alphanumeric | Alphanumeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.27.1 Table 1 row 2",
+      "quote": "Alphanumeric | Alphanumeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.63.1",
+      "quote": "The type of this function depends upon the argument types as follows:",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 table row states the type the 1989 description gives (1989-GR-A.2.27.1-T1.2). 15.1 defines the type the same way for these classes. The row is the 1989 row T1.2 unchanged; 2002 adds rows for index and national arguments (separate rules). The 1989 twin is recorded CONFORMS by its own test, not KEPT. The 2023 twin sentence is in §2023:15.63.1 General, which has no catalog row, so there is no 2023 pointer and no SAME route.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_2-001 [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by crediting 1989-GR-A_2_27_1-T1_2 (EXPECT: MATCH at --std 2002) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.51-T1.3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.51 MIN function",
+    "clause-2023": "15.63 MIN function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION MIN with index data item arguments: type index"
+    ],
+    "evidence-2002": {
+     "index": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002 (SET IX3 TO FUNCTION MIN(IX1 IX2) with USAGE INDEX items holding occurrence 3 and 7, then SET K1 TO IX3: 3)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.51 Table 1 row 3",
+      "quote": "Index | Index",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.27.1 Table 1 row 3",
+      "quote": "All arguments integer | Integer",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.63.1",
+      "quote": "The type of this function depends upon the argument types as follows:",
+      "check": "OK"
+     }
+    ],
+    "reason": "1989 MIN has only the alphabetic, alphanumeric, all-integer and numeric rows (1989-GR-A.2.27.1-T1.1..T1.4); an index argument is new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types53.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe types53.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.51-T1.4",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.27.1-T1.3"
+    ],
+    "clause-2002": "15.51 MIN function",
+    "clause-1985": "1989 amendment A.2.27 MIN function",
+    "clause-2023": "15.63.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION MIN with arguments of the row's kind: the function's type"
+    ],
+    "evidence-2002": {
+     "MIN type": "covered by the 1985 twin's own test 1989-GR-A_2_27_1-T1_3 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_3-001): all-integer arguments: the result is accepted as an integer argument",
+     "all integer -> integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/typesx-001 (MOD(FUNCTION MIN(3 9 4) ...) accepted at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_3-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.51 Table 1 row 4",
+      "quote": "All arguments integer | Integer",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.27.1 Table 1 row 3",
+      "quote": "All arguments integer | Integer",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.63.1",
+      "quote": "The type of this function depends upon the argument types as follows:",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 table row states the type the 1989 description gives (1989-GR-A.2.27.1-T1.3). 15.1 defines the type the same way for these classes. The row is the 1989 row T1.3 unchanged; 2002 adds rows for index and national arguments (separate rules). The 1989 twin is recorded CONFORMS by its own test, not KEPT. The 2023 twin sentence is in §2023:15.63.1 General, which has no catalog row, so there is no 2023 pointer and no SAME route.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_3-001 [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by crediting 1989-GR-A_2_27_1-T1_3 (EXPECT: MATCH at --std 2002) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.51-T1.5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.51 MIN function",
+    "clause-2023": "15.63 MIN function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION MIN with national arguments: type national"
+    ],
+    "evidence-2002": {
+     "national": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002 (MIN(N1 N2) moved to PIC N, value [ABC], LENGTH 3); covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/neg53-001 (MOVE FUNCTION MAX(N1 N1) TO PIC X refused, COBOL0819 'a national sending operand')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.51 Table 1 row 5",
+      "quote": "National | National",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.63.1",
+      "quote": "The type of this function depends upon the argument types as follows:",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no national data and the 1989 table has no national row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types53.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe types53.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.51-T1.6",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.27.1-T1.4"
+    ],
+    "clause-2002": "15.51 MIN function",
+    "clause-1985": "1989 amendment A.2.27 MIN function",
+    "clause-2023": "15.63.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION MIN with arguments of the row's kind: the function's type"
+    ],
+    "evidence-2002": {
+     "MIN type": "covered by the 1985 twin's own test 1989-GR-A_2_27_1-T1_4 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_4-001): mixed integer/numeric arguments: the value is numeric",
+     "numeric -> numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (FACTORIAL(FUNCTION MIN(1 V)) with V PIC 9V9 refused, COBOL1627 'a numeric function')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_4-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.51 Table 1 row 6",
+      "quote": "Numeric (some arguments may be integer) | Numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.27.1 Table 1 row 4",
+      "quote": "Numeric (some arguments may be integer) | Numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.63.1",
+      "quote": "The type of this function depends upon the argument types as follows:",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 table row states the type the 1989 description gives (1989-GR-A.2.27.1-T1.4). 15.1 defines the type the same way for these classes. The row is the 1989 row T1.4 unchanged; 2002 adds rows for index and national arguments (separate rules). The 1989 twin is recorded CONFORMS by its own test, not KEPT. The 2023 twin sentence is in §2023:15.63.1 General, which has no catalog row, so there is no 2023 pointer and no SAME route.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_27_1-T1_4-001 [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by crediting 1989-GR-A_2_27_1-T1_4 (EXPECT: MATCH at --std 2002) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.52-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.28.1-p1"
+    ],
+    "clause-2002": "15.52 MOD function",
+    "clause-1985": "1989 amendment A.2.28 MOD function",
+    "clause-2023": "15.64.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION MOD (per 15.1, Types of functions) wherever the function is referenced"
+    ],
+    "evidence-2002": {
+     "MOD type": "covered by the 1985 twin's own test 1989-GR-A_2_28_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_28_1-p1-001): the value, and the function accepted as an integer argument of MOD (type integer)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_28_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.52 p2",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.28.1 p1",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.64.1",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence restates the type the 1989 description gives (1989-GR-A.2.28.1-p1); 2002 puts the type sentence in its own paragraph. 15.1 defines the type the same way for these classes. The 1989 twin is recorded CONFORMS by its own test, not KEPT. The 2023 twin sentence is in §2023:15.64.1 General, which has no catalog row, so there is no 2023 pointer and no SAME route.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_28_1-p1-001 [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by crediting 1989-GR-A_2_28_1-p1 (EXPECT: MATCH at --std 2002) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.53-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.53 NATIONAL-OF function",
+    "clause-2023": "15.66 NATIONAL-OF function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION NATIONAL-OF: national"
+    ],
+    "evidence-2002": {
+     "national": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002 (NATIONAL-OF(\"XYZ\") moved to PIC N, [XYZ] through DISPLAY-OF, LENGTH 3); covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/neg53-001 (MOVE FUNCTION NATIONAL-OF(\"XYZ\") TO PIC X refused, COBOL0819)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.53 p2",
+      "quote": "The type of the function is national.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.66.1",
+      "quote": "The type of the function is national.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text (with the 1989 intrinsic-function amendment): 'NATIONAL-OF' has 0 occurrences; the amendment's functions are A.2.5 ACOS to A.2.46 WHEN-COMPILED and NATIONAL-OF is not among them. 1985 has no national data.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types53.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe types53.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.54-p1",
+    "to": [
+     "RV-15.67.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1989-GR-A.2.29.1-p1"
+    ],
+    "clause-2002": "15.54 NUMVAL function",
+    "clause-1985": "1989 amendment A.2.29 NUMVAL function",
+    "clause-2023": "15.67 NUMVAL function",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "NUMVAL of an alphanumeric literal or data item (the 1989 case)",
+     "NUMVAL of a national literal or data item (2002: 15.54.2 AR1)"
+    ],
+    "evidence-2002": {
+     "alphanumeric argument": "covered by the 1985 twin's own test 1989-GR-A_2_29_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_29_1-p1-001) and covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002 (NUMVAL(\" 12.5CR \")=-0000012.500000000)",
+     "national argument": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002 (NUMVAL(NS), NS PIC N(12) VALUE N\" -12.5 \": -0000012.500000000); and 2023 pointer test pb60_numval_one_scan (accept [2002, 2023]) EXPECT: MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/pb60_numval_one_scan-002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.54 p1",
+      "quote": "The NUMVAL function returns the numeric value represented by the character string specified by argument-1. Leading and trailing spaces are ignored.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.29.1 p1",
+      "quote": "The NUMVAL function returns the numeric value represented by the character string specified by argument-1. Leading and trailing spaces are ignored.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.54.2 AR1",
+      "quote": "Argument-1 shall be an alphanumeric or national literal or an alphanumeric or national data item",
+      "check": "OK"
+     }
+    ],
+    "reason": "The words are 1989's, but in 2002 'the character string specified by argument-1' may be a national string: 2002 admits 'an alphanumeric or national literal or an alphanumeric or national data item' (15.54.2 AR1) where 1989 admits 'a nonnumeric literal or alphanumeric data item' (1989-AR-A.2.29.3-1). A 1985 test cannot show the national arm. Probe types53 shows it correct at 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types53.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "a 2002 witness for a national argument-1 (probe types53 NUMVAL-NAT is a candidate) beside the 1985 twin's test, which matches at --std 2002"
+   },
+   {
+    "rule-id": "2002-RV-15.54-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.29.1-p1"
+    ],
+    "clause-2002": "15.54 NUMVAL function",
+    "clause-1985": "1989 amendment A.2.29 NUMVAL function",
+    "clause-2023": "15.67.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION NUMVAL (per 15.1, Types of functions) wherever the function is referenced"
+    ],
+    "evidence-2002": {
+     "NUMVAL type": "covered by the 1985 twin's own test 1989-GR-A_2_29_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_29_1-p1-001): the value in arithmetic use (type numeric)",
+     "numeric, not integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (the function as argument-1 of FACTORIAL is refused, COBOL1627 'a numeric function, which ISO §2002:8.4.2.2.2 SR9 bars from an integer operand position')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_29_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.54 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.29.1 p1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.67.1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence restates the type the 1989 description gives (1989-GR-A.2.29.1-p1); 2002 puts the type sentence in its own paragraph. 15.1 defines the type the same way for these classes. The 2002 paragraph also carries a NOTE (informative) pointing at NUMVAL-C with LOCALE; it adds no requirement. The 1989 twin is recorded CONFORMS by its own test, not KEPT. The 2023 twin sentence is in §2023:15.67.1 General, which has no catalog row, so there is no 2023 pointer and no SAME route.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_29_1-p1-001 [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by crediting 1989-GR-A_2_29_1-p1 (EXPECT: MATCH at --std 2002) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.55-p1",
+    "to": [
+     "RV-15.68.4-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1989-GR-A.2.30.1-p1"
+    ],
+    "clause-2002": "15.55 NUMVAL-C function",
+    "clause-1985": "1989 amendment A.2.30 NUMVAL-C function",
+    "clause-2023": "15.68 NUMVAL-C function",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "NUMVAL-C without LOCALE: currency string from argument-2 or the program's currency, grouping separators before the decimal separator ignored",
+     "NUMVAL-C with LOCALE [locale-name-1]: currency, sign convention, grouping and decimal separators from LC_MONETARY (new in 2002)",
+     "national argument-1 and argument-2 (new in 2002)"
+    ],
+    "evidence-2002": {
+     "no LOCALE, alphanumeric": "covered by the 1985 twin's own test 1989-GR-A_2_30_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_30_1-p1-001) and covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002 (NUMVAL-C(\"EUR 1,234.56CR\" \"EUR\")=-0001234.560000000, NUMVAL-C(\" $1,234.5 \")=+0001234.500000000)",
+     "DECIMAL-POINT IS COMMA": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/numvalc-comma-001 (NUMVAL-C(\" $1.234,56 \") under DECIMAL-POINT IS COMMA = +0001234,5600)",
+     "LOCALE arm": "covered by the 2002 test pb64t6_numvalc_locale (accept [2002]) EXPECT: MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/pb64t6_numvalc_locale-002): current locale, parentheses negative, int_curr_symbol, ANYCASE, EC-LOCALE-MISSING; and pb4359_numval_c_anycase_2002 EXPECT: MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/pb4359_numval_c_anycase_2002-002)",
+     "national": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002 (NUMVAL-C(N\"US$ 1,000.25-\" N\"US$\")=-0001000.250000000)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.55 p1",
+      "quote": "The NUMVAL-C function returns the numeric value represented by the character string specified by argument-1. The currency string, if any, and any grouping separators preceding the decimal separator are ignored. Optionally, the currency string, the sign convention, the grouping separator, and the decimal separator permitted in the character string may be specified by locale category LC_MONETARY, or the currency string may be specified by argument-2.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.30.1 p1",
+      "quote": "Any optional currency sign specified by argument-2 and any optional commas preceding the decimal point are ignored.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.30.2",
+      "quote": "FUNCTION NUMVAL-C ( argument-1 [ argument-2 ] )",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.55.2 AR6",
+      "quote": "If the LOCALE keyword is specified, the following rules apply:",
+      "check": "OK"
+     }
+    ],
+    "reason": "2002 changes the paragraph: it adds 'Optionally, the currency string, the sign convention, the grouping separator, and the decimal separator permitted in the character string may be specified by locale category LC_MONETARY' (the LOCALE phrase, absent from the 1989 format 'FUNCTION NUMVAL-C ( argument-1 [ argument-2 ] )'), and the default currency is the compilation unit's one currency string. 1989's 'currency sign ... and commas preceding the decimal point' becomes 'currency string ... and grouping separators preceding the decimal separator'. A 1985 test cannot show the LOCALE arm or national arguments; the 2002 test pb64t6 and probe types53 show them correct.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types53.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "a 2002 witness for the LOCALE arm (pb64t6_numvalc_locale, accept [2002], matches at --std 2002) and for national arguments (probe types53), beside the 1985 twin's test"
+   },
+   {
+    "rule-id": "2002-RV-15.55-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.30.1-p1"
+    ],
+    "clause-2002": "15.55 NUMVAL-C function",
+    "clause-1985": "1989 amendment A.2.30 NUMVAL-C function",
+    "clause-2023": "15.68.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION NUMVAL-C (per 15.1, Types of functions) wherever the function is referenced"
+    ],
+    "evidence-2002": {
+     "NUMVAL-C type": "covered by the 1985 twin's own test 1989-GR-A_2_30_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_30_1-p1-001): the value in arithmetic use (type numeric)",
+     "numeric, not integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (the function as argument-1 of FACTORIAL is refused, COBOL1627 'a numeric function, which ISO §2002:8.4.2.2.2 SR9 bars from an integer operand position')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_30_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.55 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.30.1 p1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.68.1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence restates the type the 1989 description gives (1989-GR-A.2.30.1-p1); 2002 puts the type sentence in its own paragraph. 15.1 defines the type the same way for these classes. The 1989 twin is recorded CONFORMS by its own test, not KEPT. The 2023 twin sentence is in §2023:15.68.1 General, which has no catalog row, so there is no 2023 pointer and no SAME route.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_30_1-p1-001 [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by crediting 1989-GR-A_2_30_1-p1 (EXPECT: MATCH at --std 2002) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.56-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.56 NUMVAL-F function",
+    "clause-2023": "15.69 NUMVAL-F function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION NUMVAL-F: numeric"
+    ],
+    "evidence-2002": {
+     "numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002 (NUMVAL-F(\" 1.5E+2 \")=+0000150.000000000, (\"-2.5 E -1\")=-0000000.250000000); covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/neg53-001 (FACTORIAL(FUNCTION NUMVAL-F(\"2\")) refused, COBOL1627 'a numeric function')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.56 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.69.1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text: 'NUMVAL-F' occurs once, in the history appendix XVII ('The inclusion of the NUMVAL, NUMVAL-C, and NUMVAL-F functions', a CODASYL JOD 1984 change list), not as a function definition; the 1989 amendment defines only NUMVAL and NUMVAL-C.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types53.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe types53.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.57-p1",
+    "to": [
+     "RV-15.70.4-1",
+     "RV-15.70.4-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1989-GR-A.2.31.1-p1"
+    ],
+    "clause-2002": "15.57 ORD function",
+    "clause-1985": "1989 amendment A.2.31 ORD function",
+    "clause-2023": "15.70 ORD function",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "ORD of an alphabetic or alphanumeric character: position in the alphanumeric program collating sequence (the 1989 case)",
+     "ORD of a national character: position in the national program collating sequence (new in 2002, 15.57.3 RV2)"
+    ],
+    "evidence-2002": {
+     "alphanumeric": "covered by the 1985 twin's own test 1989-GR-A_2_31_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_31_1-p1-001) and covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002 (ORD(\"B\")=+000000067)",
+     "national": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002 (ORD(NC), NC PIC N VALUE N\"B\": +000000067 (the default national collating sequence orders by code point; 'B' is U+0042))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.57 p1",
+      "quote": "The ORD function returns an integer value that is the ordinal position of argument-1 in the program collating sequence. The lowest ordinal position is 1.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.31.1 p1",
+      "quote": "The ORD function returns an integer value that is the ordinal position of argument-1 in the collating sequence for the program. The lowest ordinal position is 1.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.57.3 RV2",
+      "quote": "If the class of argument-1 is national, the returned value is the ordinal position of argument-1 in the current national program collating sequence.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.31.3 AR1",
+      "quote": "Argument-1 must be one character in length and must be class alphabetic or alphanumeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "'the collating sequence for the program' becomes 'the program collating sequence', and 2002 has two of them: 15.57.2 AR1 admits a national argument and 15.57.3 RV2 takes its position in the national program collating sequence, where 1989 admits only class alphabetic or alphanumeric (1989-AR-A.2.31.3-1). A 1985 test cannot show the national arm.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types53.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "a 2002 witness for a national argument-1 (probe types53 ORD-NAT is a candidate; the 2023 pointer RV-15.70.4-2 is its row) beside the 1985 twin's test"
+   },
+   {
+    "rule-id": "2002-RV-15.57-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.31.1-p1"
+    ],
+    "clause-2002": "15.57 ORD function",
+    "clause-1985": "1989 amendment A.2.31 ORD function",
+    "clause-2023": "15.70.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION ORD (per 15.1, Types of functions) wherever the function is referenced"
+    ],
+    "evidence-2002": {
+     "ORD type": "covered by the 1985 twin's own test 1989-GR-A_2_31_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_31_1-p1-001): the value, and the function accepted as an integer argument of MOD (type integer)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_31_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.57 p2",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.31.1 p1",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.70.1",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence restates the type the 1989 description gives (1989-GR-A.2.31.1-p1); 2002 puts the type sentence in its own paragraph. 15.1 defines the type the same way for these classes. The 1989 twin is recorded CONFORMS by its own test, not KEPT. The 2023 twin sentence is in §2023:15.70.1 General, which has no catalog row, so there is no 2023 pointer and no SAME route.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_31_1-p1-001 [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by crediting 1989-GR-A_2_31_1-p1 (EXPECT: MATCH at --std 2002) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.58-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.32.1-p1"
+    ],
+    "clause-2002": "15.58 ORD-MAX function",
+    "clause-1985": "1989 amendment A.2.32 ORD-MAX function",
+    "clause-2023": "15.71.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION ORD-MAX (per 15.1, Types of functions) wherever the function is referenced"
+    ],
+    "evidence-2002": {
+     "ORD-MAX type": "covered by the 1985 twin's own test 1989-GR-A_2_32_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_32_1-p1-001): the value, and the function accepted as an integer argument of MOD (type integer)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_32_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.58 p2",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.32.1 p1",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.71.1",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence restates the type the 1989 description gives (1989-GR-A.2.32.1-p1); 2002 puts the type sentence in its own paragraph. 15.1 defines the type the same way for these classes. The 1989 twin is recorded CONFORMS by its own test, not KEPT. The 2023 twin sentence is in §2023:15.71.1 General, which has no catalog row, so there is no 2023 pointer and no SAME route.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_32_1-p1-001 [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by crediting 1989-GR-A_2_32_1-p1 (EXPECT: MATCH at --std 2002) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.59-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.33.1-p1"
+    ],
+    "clause-2002": "15.59 ORD-MIN function",
+    "clause-1985": "1989 amendment A.2.33 ORD-MIN function",
+    "clause-2023": "15.72.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION ORD-MIN (per 15.1, Types of functions) wherever the function is referenced"
+    ],
+    "evidence-2002": {
+     "ORD-MIN type": "covered by the 1985 twin's own test 1989-GR-A_2_33_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_33_1-p1-001): the value, and the function accepted as an integer argument of MOD (type integer)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_33_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.59 p2",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.33.1 p1",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.72.1",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence restates the type the 1989 description gives (1989-GR-A.2.33.1-p1); 2002 puts the type sentence in its own paragraph. 15.1 defines the type the same way for these classes. The 1989 twin is recorded CONFORMS by its own test, not KEPT. The 2023 twin sentence is in §2023:15.72.1 General, which has no catalog row, so there is no 2023 pointer and no SAME route.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_33_1-p1-001 [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by crediting 1989-GR-A_2_33_1-p1 (EXPECT: MATCH at --std 2002) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.60-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.60 PI function",
+    "clause-2023": "15.73 PI function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION PI: numeric"
+    ],
+    "evidence-2002": {
+     "numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002 (COMPUTE R = FUNCTION PI gives +0000003.141592653); covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/neg53-001 (FACTORIAL(FUNCTION PI) refused, COBOL1627 'a numeric function')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types53-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.60 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.73.1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text: no PI function (not in the amendment's list A.2.5-A.2.46).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types53.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe types53.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.61-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.34.1-p1"
+    ],
+    "clause-2002": "15.61 PRESENT-VALUE function",
+    "clause-1985": "1989 amendment A.2.34 PRESENT-VALUE function",
+    "clause-2023": "15.74.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION PRESENT-VALUE (per 15.1, Types of functions) wherever the function is referenced"
+    ],
+    "evidence-2002": {
+     "PRESENT-VALUE type": "covered by the 1985 twin's own test 1989-GR-A_2_34_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_34_1-p1-001): the value in arithmetic use (type numeric)",
+     "numeric, not integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (the function as argument-1 of FACTORIAL is refused, COBOL1627 'a numeric function, which ISO §2002:8.4.2.2.2 SR9 bars from an integer operand position')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_34_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.61 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.34.1 p1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.74.1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence restates the type the 1989 description gives (1989-GR-A.2.34.1-p1); 2002 puts the type sentence in its own paragraph. 15.1 defines the type the same way for these classes. The 1989 twin is recorded CONFORMS by its own test, not KEPT. The 2023 twin sentence is in §2023:15.74.1 General, which has no catalog row, so there is no 2023 pointer and no SAME route.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_34_1-p1-001 [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by crediting 1989-GR-A_2_34_1-p1 (EXPECT: MATCH at --std 2002) as the row's own 2002 witness"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-53",
+  "note": "new-in-2002 DIFFERENT rows checked against the 1985 text (including Amendment 1, the 1989 intrinsic functions) by subject; none disputed: no SAME read. MAX/MIN national and index rows, NATIONAL-OF, NUMVAL-F (only in the 1985 CODASYL history list, not a rule), PI: absent from 1989 rules.",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "a1ba47ba02f97b7ce3916943b91c81b56e267ba43d830be430f0390ea04d4898",
+  "read": "feafae647a350786640efdd4ab4268bf8fbc53d7114352764c92dee611354833",
+  "refute": "d62b99b15259361ea96d862f34e9b1a031385b3877e908405f1384c78201c3ff"
+ }
+}

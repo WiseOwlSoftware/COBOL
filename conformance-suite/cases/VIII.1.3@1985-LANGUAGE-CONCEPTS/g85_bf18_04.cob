@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf18_04
       *> rules: [1985-GR-VIII.1.3.4-1, 1985-GR-VIII.1.3.4-L2.1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VIII.1.3.4 GR1 - "Successful Completion. The input-output

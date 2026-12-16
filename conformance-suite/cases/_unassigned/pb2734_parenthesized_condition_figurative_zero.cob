@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2734_parenthesized_condition_figurative_zero
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       * kb/Work PB2734 - a grouping parenthesis around a CONDITION is

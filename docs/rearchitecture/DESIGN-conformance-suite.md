@@ -708,9 +708,9 @@ edition (§5): a flagged twin fails only when WiseOwl accepts the source at an e
 the lineage (`lineage.continued_by`): a 2002 row continues the 1985 rules whose chained (KEPT) record carries into the same
 rule of the next linked edition that the 2002 row's own chained record names (the records bridge over 2002). A test of such a
 1985 rule that accepts at 2002 names the row too (`obligations.classify` `continues`), unless the 85|2002 register records a
-variant of that rule (`obligations.continuation`): the register is what says the rule is not the same at 2002. A 2002 row
+variant of that rule (`obligations.continuation`): the register is what says the rule is not the same at 2002. A 2002 row's upheld SAME read (`tests/version-matrix/lineage-reads-2002/`, kb/Work PB7218) pairs it with 1985 rules too: the chained rules whose record reaches a rule the read points at and the counterpart the reader names, by the one predicate `lineage.read_continued_by` (`Inputs.read_credit`), which gives a row its witness (`obligations.continuation`) and puts the paired 1985 rule's band at 2002 (`Inputs.band`), so placement and the rows term never read it twice. A 2002 row
 with no chained record continues nothing; its witness is a 2002 test. A test is placed at 2002 (`placement.py --place`:
-`accept` becomes `[85, 2002]`, spelled by `inventory_schema.spell_placement`) only as the class `unchanged`; the harness
+`accept` becomes `[85, 2002]`, spelled by `inventory_schema.spell_placement`) only as the class `unchanged` and only when every rule the test names has 2002 in its band (a 1985 rule whose change record is not chained KEPT has none, and the generator refuses the test at 2002; `--place` holds such a test back and prints how many); the harness
 run at 2002 then judges it, and a test the 2002 text refuses (a removed clause its program uses, a restriction the 2002
 rules add) is withdrawn from the placement, never recorded as a compiler failure.
 
@@ -806,18 +806,40 @@ changes, the 2002 ids it has, and a checked quotation of each edition (a printed
 a null quotation and names the format row). Its `change` says what a test across the edge needs: `alters` (the same legal
 source has another effect) a per-edition expected output `<id>.2002.out`; `restricts` (2002 refuses, or leaves undefined,
 what 1985 made legal) a flagged twin, accepted at 85 and flagged at 2002; `relaxes` (2002 accepts what 1985 refused) only adds
-legality, so a test accepted at 85 obeys the lifted restriction and stands at 2002 unchanged, and the twin it asks
-(`newer-form-twin`) is a test of the newly legal form, accepted at 2002 and flagged at 85. One independent refuter attacks the whole register once; its verdicts are
+legality, so a test accepted at 85 obeys the lifted restriction and stands at 2002 unchanged, and it reaches only a test 85
+refuses, the test of the newly legal form, accepted at 2002 and flagged at 85. One independent refuter attacks the whole register once; its verdicts are
 `<older>-<newer>-refutations.jsonl` beside it, one record per item.
-`placement.py` classes every test accepted at 85 across the edge from its rules (a 2023 rule through the `next.to` carry
-of the 1985 rows that map to it): `flagged-twin` (a restricts variant), `per-edition-out` (alters; a relaxes variant gives no
-class), `unresolved` (a rule whose change record is CHANGED or
-REMOVED and has no variant, or has no 1985 source: nothing shows it unchanged) and `unchanged`. `generate.py` refuses a test
-accepted at both 85 and 2002 across a variant that is not a flagged twin or does not hold its 2002 output. The tests that
+`placement.py` classes every test accepted at 85 across the edge from what its PROGRAM writes and observes, never from the rules it
+cites: `not-placed`, `flagged-twin`, `per-edition-out`, `unresolved` (a
+candidate no judgment has decided) and `unchanged`; a test the older edition refuses (a flag at 85) is `relaxation` when its violation is a
+form 2002 makes legal. Each variant item says what reaches it in a program, in `<older>-<newer>-reach.json` (`reach.py`): `points`, the
+format points a test credits (`coverage.py`); `tokens`, patterns over the program's words after its REPLACE statements act, with COPY text
+expanded (`Case.stream`); `written`, patterns over the same words before them (`Case.written`, where the REPLACE statement is still a word);
+`reserved`, the words 2002 reserves that 1985 does not; `judged`, a question a reading of the program answers, each answer one record of
+`<older>-<newer>-judgments.json` with its reason, attacked once, all together, by one refuter (`<older>-<newer>-judgment-refutations.jsonl`).
+Every candidate a trigger finds is judged: no rule narrows a trigger, because a program that cites a neighbouring rule can still write the
+changed form; an item with `judged` and no trigger has as candidates the tests whose rules name it. A token is matched a whole word at a time
+and a literal is one word (`<A:n:text>`), so a token that reads into one closes it (`<A:3:[^>]*>`); `audit_variants.py` refuses a token no
+program of the suite matches. `generate.py` refuses a test classed `unchanged` whose own twin (`<id>_2002`, `<id>-2002`, the id without
+its `-85`) is flagged at 2002 or expects another output, a variant its class missed. A `relaxes` item is reached by no test 1985 accepts and has no entry. The class is
+the strongest expression of the items reached (`not-placed`, `flagged-twin`, `per-edition-out`). `audit_variants.py --check` holds every
+other variant to an entry, every point id to the catalog and every judgment to one refuter record. `generate.py` refuses a test
+accepted at both 85 and 2002 across a variant that is not a flagged twin or does not hold its 2002 output, across a removal, or across a
+candidate no judgment decides. The tests that
 already stood across a variant when the register arrived are listed in `conformance-suite/harness/variant-baseline.json`, a
 ratchet the 2002 writing wave empties: a test not on it is refused, one on it that stands across no variant is
 refused until it leaves it. `python conformance-suite/harness/placement.py --report` prints the counts by class and by clause
 family and `--list <file>` writes every test with its hits.
+
+**Rules judged one by one (`RULE-` items).** A 1985 rule a change list does not name has its own item, `R:<rule id>`, whose one source
+is `RULE-<rule id>`; the register holds one for every rule a test accepted at 85 cites whose change record is CHANGED, REMOVED or
+absent, so no rule is left unjudged. The item is a not-variant of class `same-rule` (the two texts require the same, only the
+wording or the structure differs; or another class of the schema) that names the rule it clears (`Register.cleared`), or a variant
+of its change: `alters`, `restricts`, `relaxes`, or `removed` (the 2002 text does not describe the facility and requires no
+diagnostic of its use: expression `not-placed`, the test is accepted at 85 only; a 2002 text that requires the use diagnosed is a
+`restricts`). A 2023 rule a 1985 test cites that no 1985 rule carries into (`rows-latest`) is judged the same way against the 1985
+and 2002 texts it is read with. Each item quotes its 1985 rule and the 2002 text it was compared with (cite.py-checked) and passed
+the independent refuter's one attack on the whole register.
 
 **The rules of facilities 2023 removed become rows** (§10), catalogued from a held text that prints them, with digest
 and line locators:
@@ -1150,9 +1172,11 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   defect that holds it, `PB<number>`). `measurements.py record --compiler wiseowl --edition 85 results.json`
   writes a failing test's file from a real run (a whole run is fine, as for GnuCOBOL; it keeps a cause already adjudicated for the same
   bucket), removes the file of a test the run shows passing, and leaves the files of tests the run did not cover; no file is written by hand.
-  **Clearing is unchanged: a test WiseOwl fails does not clear** (it stays `portable: unverified` or in no suite), so the check refuses
-  a file on a CLEARED test (`measurements.failure_records`: WiseOwl passes every cleared test, so the file is out of date) and reports
-  a file on a test no `cases/` test of the edition has as stale. What no file of the tree can show is a failing test with no file (nothing
+  **A test WiseOwl fails is not cleared where it fails**: a record is keyed by the pair test and edition, and a file WITHDRAWS its test at
+  its edition (`measurements.withdraw` sets `Case.withdrawn_at`; `Case.cleared_at(edition)` is what the manifests, the suite baselines,
+  the completeness report and the obligations' suite witness read), so a test accepted at 85 and 2002 that WiseOwl fails at 2002 stays cleared at 85
+  with no `portable: unverified` that would withdraw it at both. `measurements.failure_records` reports a file on a test no `cases/` test of the
+  edition has as stale. What no file of the tree can show is a failing test with no file (nothing
   but a run knows a test fails): `measurements.py verify --compiler wiseowl --edition 85 results.json` compares a run with the files and
   names each test they disagree on, a failure with no file, a file on a passing test and a bucket that moved; it is exit 1, and the
   nightly's step "WiseOwl's 85 failures against their record" (`run.py --compiler wiseowl --editions 85`, then `verify`) is its caller. A test accepted at 85 that WiseOwl cannot parse credits no coverage points (§3.4). The

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1662_index_name_against_function
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1662 - ISO 8.8.4.2.13 row 2: "Relation tests may be

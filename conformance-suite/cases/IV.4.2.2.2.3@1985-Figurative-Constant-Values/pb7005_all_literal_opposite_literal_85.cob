@@ -12,10 +12,13 @@
       *> constant only to "the associated data item"), so ALL "AB"
       *> opposite "ABAB" is the two characters "AB", and the shorter
       *> operand is padded with spaces: "AB  " is not "ABAB".
+      *> §1985:VI.6.3.1.1 (cite.py: OK): "The relation condition must
+      *> contain at least one reference to a variable", so a relation
+      *> condition of literals only is not written; the EVALUATE
+      *> compares by §1985:VI.6.13.4 GR1b the value of the literal.
       *> Derivation: E1 selects WHEN "AB" (the subject is "AB", not
-      *> "ABAB"); F1 and F2 NE; F3 EQ (the same two characters);
-      *> F4 EQ (W1 is a data item, ALL "AB" repeats to its four
-      *> positions); F5 NE ("ABAB" against one space).
+      *> "ABAB"); F4 EQ (W1 is a data item, ALL "AB" repeats to its
+      *> four positions).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7005A.
        DATA DIVISION.
@@ -28,9 +31,5 @@
                WHEN "AB"   DISPLAY "E1 AB"
                WHEN OTHER  DISPLAY "E1 OTHER"
            END-EVALUATE.
-           IF "ABAB" = ALL "AB" DISPLAY "F1 EQ" ELSE DISPLAY "F1 NE".
-           IF ALL "AB" = "ABAB" DISPLAY "F2 EQ" ELSE DISPLAY "F2 NE".
-           IF "AB" = ALL "AB" DISPLAY "F3 EQ" ELSE DISPLAY "F3 NE".
            IF W1 = ALL "AB" DISPLAY "F4 EQ" ELSE DISPLAY "F4 NE".
-           IF "ABAB" = SPACE DISPLAY "F5 EQ" ELSE DISPLAY "F5 NE".
            STOP RUN.

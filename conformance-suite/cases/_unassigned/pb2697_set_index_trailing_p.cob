@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2697_set_index_trailing_p
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB2697 - an index moved or set by a TRAILING-P amount moves by the amount's VALUE.

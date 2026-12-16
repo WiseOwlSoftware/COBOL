@@ -106,6 +106,13 @@
       *> makes the released record no longer available in the record area
       *> unless the file is named in a SAME RECORD AREA clause, and
       *> neither file is.
+      *> THE 2002 OUTPUT. The LINAGE values are data items holding
+      *> values greater than zero, so §2002:13.16.32.3 GR6 gives the
+      *> page sizes the expected output assumes; §2002:14.8.47.3
+      *> GR23b: "The NOT END-OF-PAGE phrase, if specified, is
+      *> ignored." so at 2002 an end-of-page condition runs only the
+      *> END-OF-PAGE statements, as the expected output shows. The
+      *> 2002 expected output is therefore the 1985 one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB489Q.
        ENVIRONMENT DIVISION.

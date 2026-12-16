@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4577_search_bare_nested_table_85
       *> rules: [SR-14.9.37.3-2, SR-14.9.37.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB4577 - the spelling of a nested table's SEARCH that is legal at EVERY edition: identifier-1 BARE. The

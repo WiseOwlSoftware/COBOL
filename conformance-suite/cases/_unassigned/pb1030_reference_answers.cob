@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1030_reference_answers
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1030 - the LEGAL neighbours of the reference shapes the resolver now refuses by

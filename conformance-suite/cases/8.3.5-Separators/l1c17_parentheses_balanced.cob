@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c17_parentheses_balanced
       *> rules: [SR-8.3.5-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:8.3.5 SR4 — parentheses: separators, balanced, delimiting

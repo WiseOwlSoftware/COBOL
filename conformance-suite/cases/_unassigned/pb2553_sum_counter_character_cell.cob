@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2553_sum_counter_character_cell
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB2553 - A SUM COUNTER KEEPS THE CHARACTERS STORED IN IT.

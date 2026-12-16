@@ -277,8 +277,8 @@ def _own_entry(root, test):
     return json.loads((T.path_of(root, OWN) / "85" / f"{test}.json").read_text(encoding="utf-8"))
 
 
-def _plant_own(root, test, entry):
-    path = T.path_of(root, OWN) / "85" / f"{test}.json"
+def _plant_own(root, test, entry, edition="85"):
+    path = T.path_of(root, OWN) / edition / f"{test}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(entry) + "\n", encoding="utf-8", newline="\n")
 
@@ -349,13 +349,14 @@ def case_12_a_malformed_failure_file_is_refused(expect):
     expect("a header file is no part of this record", bool(T.load(root, OWN)[1]))
 
 
-def case_13_a_failure_file_on_a_cleared_test_is_refused_and_one_on_no_test_is_stale(expect):
+def case_13_a_failure_file_withdraws_its_test_at_its_edition_and_one_on_no_test_is_stale(expect):
     class Flag:
         at = ["85"]
 
     class Case:
         def __init__(self, test_id, accept, in_suite, flag=None):
             self.test_id, self.accept, self.in_suite, self.tree, self.flag = test_id, accept, in_suite, "cases", flag
+            self.withdrawn_at = frozenset()
 
     root = scratch_dir("measure-own-check-")
     fail = {"verdict": "FAIL", "bucket": "refused-legal: x", "cause": "unclassified"}
@@ -363,18 +364,19 @@ def case_13_a_failure_file_on_a_cleared_test_is_refused_and_one_on_no_test_is_st
                      ("defect", {**fail, "cause": "wiseowl-defect", "note": "PB1"}),
                      ("negative", {**fail, "bucket": "accepted-must-reject: c"})):
         _plant_own(root, t, entry)
+    _plant_own(root, "later", fail, edition="2002")
     cases = [Case("cleared", ["85"], True), Case("withdrawn", ["85"], False), Case("defect", ["85"], False),
-             Case("negative", [], False, Flag())]
+             Case("negative", [], False, Flag()), Case("later", ["85", "2002"], True)]
     measured = T.load_all(root)
     expect.equal("the population is the tests accepted or flagged at the edition",
-                 sorted(T.failure_population(cases, "85")), ["cleared", "defect", "negative", "withdrawn"])
-    refusals, stale = T.failure_records(measured, cases)
-    expect.equal("a file on a cleared test is refused and no other", [r[0] for r in refusals],
-                 ["measurements/wiseowl/85/cleared.json"])
-    expect("the refusal names the test and the way out", "85 cleared:" in refusals[0][1] and "record" in refusals[0][1],
-           refusals[0][1])
-    expect.equal("a file on a test no test of the edition has is stale, not refused", [r[0] for r in stale],
-                 ["measurements/wiseowl/85/gone.json"])
+                 sorted(T.failure_population(cases, "85")), ["cleared", "defect", "later", "negative", "withdrawn"])
+    expect.equal("a file on a test no test of the edition has is stale, not refused, and a file on a cleared test is no refusal",
+                 [r[0] for r in T.failure_records(measured, cases)], ["measurements/wiseowl/85/gone.json"])
+    T.withdraw(measured, cases)
+    expect.equal("a record withdraws its test at the edition it is recorded at, by the pair test and edition: a test accepted at 85 "
+                 "and 2002 with a 2002 record is withdrawn at 2002 only",
+                 {c.test_id: sorted(c.withdrawn_at) for c in cases if c.withdrawn_at},
+                 {"cleared": ["85"], "withdrawn": ["85"], "defect": ["85"], "negative": ["85"], "later": ["2002"]})
     expect("the other compiler's population checks pass the record by", T.stale_records(measured, {"85": set()}) == []
            and T.unrecorded_verdicts(measured, {"85": {"x"}}) == [] and T.cleared_non_portable(measured, cases) == [])
 

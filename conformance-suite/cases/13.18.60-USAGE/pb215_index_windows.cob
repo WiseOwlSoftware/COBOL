@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb215_index_windows
       *> rules: [SR-13.18.60.3-10, DOC-A.1-194]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> THE TWO INDEX CLAUSES LIST DIFFERENT CONTEXTS (kb/Work PB215), and this
