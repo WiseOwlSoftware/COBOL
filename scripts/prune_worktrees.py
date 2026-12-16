@@ -619,8 +619,8 @@ def classify(branch, names, graph: Ancestry, repo=REPO, coord_dir: pathlib.Path 
                     declared.add(m.group(1))
     lost = sorted(n for n in declared if n not in names)
     if absent:
-        # A file only a carried commit added reached main once; absent now, main moved or deleted it after the landing,
-        # as `devlog.py stamp` renames every DEVLOG/pending-<slug>.md. carried() is asked first, or such a branch could
+        # A file only a carried commit added reached main once; absent now, main moved or deleted it after the landing
+        # (an older landing's stamp renamed every DEVLOG/pending-<slug>.md). carried() is asked first, or such a branch could
         # never read LANDED (worktree-wf_31376f43-8da-8, landed by #2263 and read UNLANDED). Else a branch whose
         # only absent file is a DEVLOG entry main's log already carries has nothing to land (`nothing_to_land`).
         how = carried(branch, lost, graph, repo, coord_dir)
@@ -807,7 +807,7 @@ class Row:
 
 
 def register_path(path: str) -> bool:
-    """A path only the register's audits read: a DEVLOG entry (`devlog.py check`: the landing checks and CI run it) or a
+    """A path only the register's audits read: a DEVLOG entry (`devlog.py check`: CI's merge group runs it) or a
     `kb/Work/` note (`work.py check`: the landing checks and CI run it, and its frontmatter claims and closed rows are
     audited against the traceability inventory by `work_inventory.py`, so a status, a harm flag, `inventory_rows` or
     `closes_rows` that is wrong fails an audit). THE ONE DEFINITION of a REGISTER-ONLY commit's paths;
@@ -1918,14 +1918,13 @@ def carrying_landing_branch(rows: list[Row], graph: Ancestry) -> None:
     """A branch is landed ONCE: of two branches where one CONTAINS the other's tip, not yet on main, and
     both have a landing of their own (WAITING TO LAND, or ENQUEUED: a pull request in the merge queue), exactly one
     lands the contained work. contained() lets a predecessor reviewed CLEAN land on its own, so the
-    survey must also keep its carrier from landing the same commits again, with the predecessor's DEVLOG entry folded
-    into the carrier's (otherwise two pull requests, two merge bases, a PublicAPI line twice).
+    survey must also keep its carrier from landing the same commits again (otherwise two pull requests, two merge
+    bases, a PublicAPI line twice).
       * a WAITING TO LAND carrier whose predecessor is WAITING TO LAND or ENQUEUED is IN FLIGHT, waiting on it
         (`waits_on`), and is WAITING TO LAND again once the predecessor is on main: its landing then merges main first,
-        has ONE merge base, and stamps only its own entry (`enqueue.open_predecessors` and `devlog.stamp` hold the same
-        rule at the landing itself);
+        has ONE merge base;
       * a WAITING TO LAND branch contained in an ENQUEUED one lands through it (`carrier`): the queued pull request
-        already carries its commits and stamped its entry.
+        already carries its commits.
     A STOPPED, BOUNCED or NOT QUEUED branch has a finisher to wait for, and holds nothing. The states read are the ones
     the survey assigned BEFORE this function changed any (a chain A, B, C holds C behind B and B behind A alike)."""
     landing = [r for r in rows if r.state in ('WAITING TO LAND', 'ENQUEUED') and r.tip]

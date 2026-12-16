@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The ONE locked allocator for DEVLOG entry numbers (`devlog.py stamp` takes them), kb/Work `PB` ids, `COBOL####` diagnostic codes and wave numbers.
+"""The ONE locked allocator for DEVLOG entry numbers, kb/Work `PB` ids, `COBOL####` diagnostic codes and wave numbers.
 
     python scripts/orchestrator/alloc.py devlog          # reserve the next DEVLOG entry number   -> 1866
     python scripts/orchestrator/alloc.py wave            # reserve the next wave number (plan_wave's and a hand dispatch's) -> 20261108

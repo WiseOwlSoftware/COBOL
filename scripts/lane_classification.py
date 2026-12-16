@@ -113,8 +113,8 @@ Linux runs are the whole population on every code change (the Linux gate and CI'
 
 What is inert, and what is NOT, and why (the watch over the whole Linux population decides for the
 compiler tests, the proof of the flag for the script self-tests). Inert:
-`DEVLOG/`; `kb/` (the register is read by the audit `scripts/spec/work_inventory.py`, the retired-name sweep is
-landing_rules.py --self-test, and no compiler test reads a note); `docs/` and EVERY `*.md` (`MARKDOWN_ENTRY`, a pattern over a
+`DEVLOG/`; `kb/` (the register is read by the audit `scripts/spec/work_inventory.py`, and no compiler test reads
+a note); `docs/` and EVERY `*.md` (`MARKDOWN_ENTRY`, a pattern over a
 file name at any depth): no compiler test reads a Markdown file. What CONFORMANCE.md, the rule catalog's prose,
 VERSION_CHANGE_REFERENCE.md, the user manual,
 the README and the design docs say is checked by the DOC AUDITS gate audit (scripts/doc_audits.py: against the
@@ -126,9 +126,7 @@ every file in a tooling tree (a skill's SKILL.md, an agent definition, a loop un
 anywhere, and the TOOLING_READS entries under docs/. NOT inert, as READ entries: the
 ISO text (specs/ISO_COBOL_2023.md, the oracle ~45 classes derive expected tables from: CLAUDE.md rule 1) and the data files a test
 reads under docs/ (the rule catalog, the architecture edges, the census records). NOT inert, by being code: the
-`tools/claude-skills` pin, and everything under `src/`, `tests/`, `conformance-suite/` that is not Markdown. The
-conflict-marker sweep, which read every tracked file, became an audit (scripts/conflict_markers.py) so that it no
-longer made every path a test input.
+`tools/claude-skills` pin, and everything under `src/`, `tests/`, `conformance-suite/` that is not Markdown.
 
 THE MODULES (section 16.12): this one declares the lanes and classifies a path and a change; `source_reads.py` reads statically what a build file, a compiler test's source or a script reads; `inert_watch.py` is the inotify watch of a whole-population test run; `inert_lane.py` is the CLI (`classify`, `watch`, `check`) and the INERT LANE audit.
 """
@@ -365,7 +363,7 @@ CLASSIFICATION = Classification(inert={
     MARKDOWN_ENTRY: "every Markdown file: a note, a design, a brief, a skill, a README; read by people, the harness and the "
                "audits (scripts/, run in every lane), never by a compiler test (kb/Work PB4453; the one exception is the "
                "ISO text, a READ entry)",
-    "DEVLOG/": "the development log: read by scripts/devlog.py (CI's devlog step and the landing checks: `devlog.py check` "
+    "DEVLOG/": "the development log: read by scripts/devlog.py (CI's devlog step: `devlog.py check` "
                "lints every entry; its self-test reads only planted trees since kb/Work PB5227) and by people",
     "docs/": "the documentation tree: read by people and by the doc audits (scripts/, run in every lane); no compiler "
              "test reads a Markdown file (kb/Work PB4453), and the data files a compiler test reads are READ entries",

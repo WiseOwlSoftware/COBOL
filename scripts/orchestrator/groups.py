@@ -43,7 +43,7 @@ def continuation_pred(reps: list[Report], shared: dict[str, list[str]]) -> str:
           "read each report's \"For the next implementer\" section, and build on its work. They land ONCE, with "
           "your branch: the branch survey holds each IN FLIGHT while this dispatch continues it, even one reviewed "
           "CLEAN (MANDATORY-PRACTICES O2), so your report covers their work too; write your own DEVLOG pending entry "
-          "beside theirs, which the landing's stamp folds into the ONE entry (devlog.py stamp).")
+          "beside theirs.")
 
 
 @dataclasses.dataclass

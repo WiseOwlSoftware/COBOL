@@ -40,8 +40,8 @@ and a conformance fixture whose lone CRs are its subject.
 ⛔ TWO POPULATIONS, ONE RULE (kb/Work PB5225). The attributes miss the three cases above, so the
 rule stays; but a file already on main was checked when it landed, and the sweep read all 35,241 tracked files in every
 gate (13.2 s measured). So the rule is applied to two populations:
-  THE CHANGE   `--check --base B --tree T`: the gate's LINE ENDINGS audit (gate.py CHANGE_SCOPED), handed the change's
-               cut point and measured tree. It reads the paths T changes against B (`lane_classification.changed`, the listing the
+  THE CHANGE   `--check --base B --tree T`, handed a change's cut point and measured tree (run by hand; no gate runs
+               it). It reads the paths T changes against B (`lane_classification.changed`, the listing the
                gate's lane is classified from) plus every tracked file the checkout has modified and every untracked file
                git does not ignore (`git ls-files -m -o --exclude-standard`): a CRLF rewrite of an unchanged file cleans
                to the base's blob under `eol=lf`, so no tree diff names it, while its size differs from the index's

@@ -419,7 +419,7 @@ name which text became a node (the IL equality is the neutrality proof; kb/Work 
 
 **Drift.** `ArchOracleDriftTests` holds every `[PartitionedRowSource]` of the Conformance assembly enrolled, every
 non-sentinel row a case, no two rows one case, and an observation free of machine paths and the clock. It pins the
-enumerator; no capture is committed for it to pin (`landing_rules.py --self-test` keeps it so).
+enumerator; no capture is committed for it to pin.
 
 ### 4.2 The oracle of item 3: tokens and parse trees
 
@@ -979,14 +979,8 @@ product assemblies, not a source scan and not an MSBuild workspace, so it costs 
   dependency once per new class) or adds a tolerated row keeps every gate green: the walk test holds the `pairs` it lists,
   and the census observer holds `uses` against the newest committed record, which the change did not re-measure. So the
   row's `uses` falls behind the code unseen, and the next change that records a census goes red for a growth it did not
-  make. The landing knows both trees, so `scripts/arch/edges_landing.py` (an `enqueue.py checks` landing check, run from
-  the merged head's own tree) refuses a change whose tolerated rows gain pairs, or which adds one, while the file's
-  `census` key is unchanged. A rename keeps the pair count and passes; a fall passes (the ratchet's). The remedy, on the
-  branch: record a census at the committed head, run the ratchet, and set each named row's `uses` to the census's count,
-  which the census observer names; the ratchet never raises one. The check judges the walked pairs only: a census
-  `uses` that grows while the pairs do not (a use only the census sees, such as a const or a `typeof`, or a listed pair
-  the source starts to use where the census counts it) touches no edges file, and only a census measures it, so it
-  still surfaces at the next change that records one.
+  make. No check refuses it: a change that adds a pair records a census at its committed head, runs the ratchet, and
+  sets each grown row's `uses` to the census's count, which the census observer names; the ratchet never raises one.
 - It is seen failing once, on a planted edge, before it lands (`brent-tools:architecture-audit` Phase 3), through
   self-tests that feed the checker a synthetic edge set: a planted edge, a planted pair inside a tolerated row (growth),
   a pair with no remover, a census-only row with no remover, an unplaced namespace, a dead allowance, a vanished pair, a
@@ -2392,7 +2386,7 @@ joins the folder with them (step 6).
 *Every instance part derives from one context, `ReportSectionPart`* (abstract, in the folder): the data binder `_d`, the report
 scope `_scope`, `Edition`, and the three edition words. This is a decision, and its reason is the stored 1985 code reads: 87 of
 them name this file in their `code-location`, every entry with its `#member` (the bare-file mentions are prose fields, which the
-landing check never reads). `code_read_landing.py` refuses a landing after which a location a read
+landing check never reads). `code_read_landing.py` (run on demand) names a change after which a location a read
 names does not resolve (`code_reads.moved_by`: the member left its file, or its file only mentions it now), unless the read is
 redone or the move is pure (`code_reads.py resite`: the member's text unchanged); a member edited where it stands
 still resolves and owes nothing. So every step keeps one rule: **a member either moves with its text unchanged or is edited where
@@ -2505,7 +2499,7 @@ stored 1985 code reads that name one with `code_reads.py resite` (a pure move, b
    (`MinimumLastLine`, `RelativeGroupLowerLimit`, `Cobol85FinalLineCounter`, which calls `MinimumLastLine`, and `GroupLimits`) stays
    in the driver, unchanged: nine stored 1985 reads (1985-GR-XIII.3.8.4-2, 3.8.4-4, 3.10.6-1, 3.10.6-4, 3.10.7-2, 3.10.9-1, 3.10.9-2,
    3.10.9-4, 3.10.10-2) name those members at pin d615406082, whose text main has since changed, so the move is no pure move and
-   `code_read_landing.py` owes each a re-read. The chain moves into `ReportPageGeometry` in the change that redoes those reads (the
+   each is owed a re-read (`code_read_landing.py` names them). The chain moves into `ReportPageGeometry` in the change that redoes those reads (the
    1985 lane's), before step 7, which reads it. A move must also widen a member's access (a private member of the driver is
    `internal` in a static part, `private protected` in the context), so a member's text digest leaves out its accessibility
    (`code_location.member_digest`, DESIGN-spec-conformance-review.md 10.6.1); without that no step of this design could re-site.

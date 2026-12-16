@@ -34,13 +34,21 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// (<c>wiseowl/diagnostics/</c>'s <c>warn-at</c>); null where it reports none to pin.</param>
 /// <param name="Environment">An accepted WiseOwl test's environment (the header's <c>environment</c>, design §3.1): each runtime variable and its value, set in the
 /// program's process, and in that test's alone, before its run; null for a test that sets none.</param>
+/// <param name="Failure">The recorded failure of WiseOwl on this test at this edition (<c>conformance-suite/measurements/wiseowl/</c>, the manifest's
+/// <c>recorded-failure</c>, DESIGN-conformance-suite.md §5); null for a test WiseOwl passes. A runner judges the test as an expected failure of
+/// that kind, and a test that binds every accepted program leaves out one whose <see cref="RecordedFailure.Translates"/> is false.</param>
 internal sealed record SuiteTest(
     string Id, string Clause, string Source, string SourceFormat, IReadOnlyList<string> Files,
     IReadOnlyList<string> Requires, IReadOnlyList<string> Words, string Expect, IReadOnlyList<int> ImplementorDefined,
     IReadOnlyDictionary<string, string> ExpectedOutput, int Line, string? Control, bool InSuite,
     IReadOnlyDictionary<string, string> Options, IReadOnlyList<SuiteBuildStep>? Build, IReadOnlyList<SuiteServer>? Servers,
     string? Stdin = null, SuiteOutputFile? OutputFile = null, string? Warns = null,
-    IReadOnlyDictionary<string, string>? Environment = null);
+    IReadOnlyDictionary<string, string>? Environment = null, RecordedFailure? Failure = null)
+{
+    /// <summary>Whether WiseOwl translates this test's source: false only for a recorded failure in the translation. The population of every
+    /// test that binds the accepted programs is the tests for which this holds.</summary>
+    internal bool Translates => Failure?.Translates ?? true;
+}
 
 /// <summary>A test's declared output file (<c>conformance-suite/harness/generate.py#entry_for</c>, the manifest's
 /// <c>output-file</c>).</summary>
@@ -223,7 +231,8 @@ internal sealed record WiseOwlManifest(
                 ? new SuiteOutputFile(outputFile.GetProperty("name").GetString()!, outputFile.GetProperty("expected").GetString()!)
                 : null,
             t.TryGetProperty("warns", out JsonElement warns) ? warns.GetString()! : null,
-            t.TryGetProperty("environment", out JsonElement environment) ? Map(environment) : null);
+            t.TryGetProperty("environment", out JsonElement environment) ? Map(environment) : null,
+            t.TryGetProperty("recorded-failure", out JsonElement failure) ? RecordedFailure.Parse(failure) : null);
     }
 
     private static SuiteServer Server(JsonElement server) => new(

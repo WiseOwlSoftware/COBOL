@@ -563,8 +563,8 @@ already-derivable coverage; none change the pipeline.
 - Script self-tests: `python scripts/self_tests.py` runs every self-test under `scripts/` (discovered: a script that
   handles `--self-test`, or a file named `test_*.py`/`test_*.ps1`), in parallel, each with a private `COBOL_COORD_DIR`
   and git global config; `--built` runs the ones that read the built test assemblies; `--list` prints what it found.
-  The gate runs it as its `SELF-TESTS` audit, a hand-run Linux gate as legs `selftests`/`selftests-built`, and CI in its
-  `linux-self-tests`, `linux-built-self-tests` and `windows-self-tests` jobs (the runner's own self-test holds it). A
+  No gate and no CI job runs it; it is run by hand when a script changes (and by a hand-run Linux gate's legs
+  `selftests`/`selftests-built`). A
   self-test that cannot run on one platform says so in its header (`# SELF-TEST-PLATFORM: windows — <reason>`).
   `--reuse` (the implementer gate's) reports a self-test REUSED while everything its recorded PASS read is unchanged;
   every other run records; each self-test that runs takes a place in one machine-wide budget, and a hung one is HANG,
@@ -1457,8 +1457,7 @@ claims cannot rot:
 ---
 
 ### 8. Commit / DEVLOG discipline (per project rules)
-Every landing on main above gets a DEVLOG entry: one file, `DEVLOG/NNNN-<slug>.md` (kb/Work PB3025),
-numbered and stamped at the landing by `devlog.py stamp` (`## Entry NNNN — YYYY-MM-DD HH:MM TZ — Title`), referencing "P15 / G8". Commit messages are forensic and end with the mandated
+(Historical step; the landing no longer writes or stamps a DEVLOG entry.) Commit messages are forensic and end with the mandated
 Co-Authored-By / Claude-Session trailers. Push every checkpoint (fully-autonomous rule). After the phase, update
 this plan's §0 + `CLAUDE.md` PIVOT STATE to "G8 COMPLETE".
 
