@@ -23,7 +23,9 @@
       *> comparisons read only the places the literals fix. Which
       *> unspecified character HIGH-VALUE is, is the native collating
       *> sequence's and the implementor's, so the program displays
-      *> only the comparisons.
+      *> only the comparisons, each against a data item that holds the
+      *> literal: a relation condition "must contain at least one
+      *> reference to a variable" (§1985:VI.6.3.1.1).
       *> Each leg fails if LOW-VALUE is "N", or if HIGH-VALUE
       *> precedes a character of the sequence.
        IDENTIFICATION DIVISION.
@@ -37,12 +39,16 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  L PIC X.
+       01  CM PIC X VALUE "M".
+       01  CN PIC X VALUE "N".
+       01  CB PIC X VALUE "B".
+       01  CA PIC X VALUE "A".
        PROCEDURE DIVISION.
        P1.
            MOVE LOW-VALUE TO L.
            DISPLAY "LOW=" L.
-           IF HIGH-VALUE > "M" DISPLAY "HIGH>M".
-           IF HIGH-VALUE > "N" DISPLAY "HIGH>N".
-           IF HIGH-VALUE > "B" DISPLAY "HIGH>B".
-           IF HIGH-VALUE > "A" DISPLAY "HIGH>A".
+           IF HIGH-VALUE > CM DISPLAY "HIGH>M".
+           IF HIGH-VALUE > CN DISPLAY "HIGH>N".
+           IF HIGH-VALUE > CB DISPLAY "HIGH>B".
+           IF HIGH-VALUE > CA DISPLAY "HIGH>A".
            STOP RUN.

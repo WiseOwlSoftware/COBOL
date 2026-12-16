@@ -2,5 +2,5 @@
 V7 ZERO
 C4 TRUE
   5
-NOT POS
+NOT GT
   0
