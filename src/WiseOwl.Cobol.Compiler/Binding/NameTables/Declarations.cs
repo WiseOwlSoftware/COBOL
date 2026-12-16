@@ -10,8 +10,7 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 /// <summary>The data division's DECLARATION questions (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Declarations
 /// cannot answer a reference"): is the spelling declared, as what class, how near, does a nearer declaration of another
 /// class hide it. Every answer is a <see cref="DeclarationFact"/> or a <c>bool</c>, never a symbol, so no caller can turn
-/// it into an operand: a reference needs a symbol, and only <see cref="SymbolTable"/>'s lookup hands one out
-/// (<c>NameTableOwnershipDriftTests</c> rule (4)).</summary>
+/// it into an operand: a reference needs a symbol, and only <see cref="SymbolTable"/>'s lookup hands one out.</summary>
 internal sealed class Declarations
 {
     private readonly SymbolTable _table;
@@ -160,8 +159,8 @@ internal sealed class Declarations
     /// element A and is declared in the source element containing source element A." Asked unqualified, by the inherited constants
     /// and symbolic-characters, file-names and report-names (<c>InheritStep.DropShadowed</c>) and a container's sum counter
     /// (<c>CounterResolver</c>). A METHOD's own names are the one tier nearer still, asked at reference time
-    /// (<see cref="OoDataBinder.ActiveMethodDeclares"/>). <c>GlobalNameClassDriftTests</c> holds the resolver's
-    /// arms to every inherited name index, so a name index added there is asked here too.</summary>
+    /// (<see cref="OoDataBinder.ActiveMethodDeclares"/>). The resolver's arms cover
+    /// every inherited name index; a name index added there is asked here too.</summary>
     public bool DeclaredNearerThan(string name, int depth) =>
         _table.NameSet.DeclaredNearerInNameSet(name, [], depth, NameSetClass.All);
 

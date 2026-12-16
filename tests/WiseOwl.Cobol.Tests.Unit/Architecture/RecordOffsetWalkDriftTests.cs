@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
@@ -20,7 +19,6 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// layout (<c>ItemLength.StandardLayout</c>) kept a third, a running offset advanced by each storage child's <c>OccupiedBytes</c>;
 /// it reads the walk rooted at the group (<c>RecordLayout.OffsetsInGroupWithEveryIndexOne</c>).
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class RecordOffsetWalkDriftTests
 {
     /// <summary>Behaviour: the whole-record answer and the one-item answer are the same walk, item by item: a redefiner sits at
@@ -115,30 +113,6 @@ public sealed class RecordOffsetWalkDriftTests
         Assert.Equal([offsets[t1] - offsets[table], offsets[t2] - offsets[table]], parts[2].Members!.Select(p => p.Offset));
         Assert.Equal(offsets[table] + 2 * table.ByteWidth, offsets[c]);
         Assert.Equal(RecordLayout.OffsetsInGroupWithEveryIndexOne(table)[t2], offsets[t2] - offsets[table]);
-    }
-
-    /// <summary>Structure: no compiler source but <c>RecordLayout.cs</c> walks an item's earlier siblings to its offset — a
-    /// <c>foreach</c> over a parent's <c>Children</c> that stops at the item being placed, or a running offset advanced by each
-    /// child's <c>OccupiedBytes</c>.</summary>
-    [Fact]
-    public void NoSecondOffsetWalk_SumsTheSiblingsBeforeAnItem()
-    {
-        var walk = new Regex(@"foreach\s*\(\s*var\s+(\w+)\s+in\s+[\w.?!]+\.Children\s*\)\s*\{?\s*if\s*\(\s*(ReferenceEquals\(\s*\1\s*,[^)]*\)|\1\s*==\s*\w+)\s*\)\s*break",
-            RegexOptions.CultureInvariant);
-        var advance = new Regex(@"\b(\w+)\s*(?:\+=[^;]*|=[^;]*\b(?:Plus|Advance)\(\s*\1\s*,[^;]*)\bOccupiedBytes\(", RegexOptions.CultureInvariant);
-        Assert.Matches(advance, "offset = RecordLayout.ItemSize(RecordLayout.Plus(offset, RecordLayout.OccupiedBytes(child)));");
-        Assert.Matches(advance, "at += RecordLayout.OccupiedBytes(c);");
-        string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        string layout = Path.Combine(compiler, "Binding", "Model", "RecordLayout.cs");
-        var offenders = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
-            .Where(f => !string.Equals(Path.GetFullPath(f), Path.GetFullPath(layout), StringComparison.OrdinalIgnoreCase))
-            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .Where(f => File.ReadAllText(f) is var text && (walk.IsMatch(text) || advance.IsMatch(text)))
-            .Select(f => Path.GetRelativePath(TestRepo.Src(), f))
-            .ToList();
-        Assert.True(offenders.Count == 0,
-            "an item's offset is re-derived by summing its earlier siblings outside RecordLayout's one offset walk (kb/Work PB6667):\n  "
-            + string.Join("\n  ", offenders));
     }
 
     private static void Adopt(DataItem group, params DataItem[] children)

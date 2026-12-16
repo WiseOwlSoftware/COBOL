@@ -166,7 +166,7 @@ internal static class IntrinsicCarrierRules
     /// <para>A function belongs here only when its equivalent expression DIVIDES by a count or a value that makes the quotient
     /// inexact: MEDIAN and MIDRANGE halve, and the halving is exact at the common argument scale plus one
     /// (<see cref="CrossAligningFunctions"/>), so they have no receiver-dependent digit to remove. A binary64 operand keeps the
-    /// float lane, whose one value IS the double (<c>ReceiverShapeReaderDriftTests.Readers</c>, <c>FloatLanding</c>).</para>
+    /// float lane, whose one value IS the double (<c>FloatLanding</c>).</para>
     /// </remarks>
     internal static readonly FrozenSet<string> SdidiQuotientFunctions = new[] { "MEAN" }.ToFrozenSet(StringComparer.Ordinal);
 
@@ -269,8 +269,8 @@ internal static class IntrinsicCarrierRules
         && arguments.Any(a => a is BoundFieldOperand { Place: TableAllPlace { StaticCount: null } });
 
     /// <summary>The functions <see cref="ReturnsExactParse"/> answers true for, as a set so that
-    /// <c>ReceiverShapeReaderDriftTests</c> can hold each member's runtime body against the renderer (no <c>RenderNum</c>
-    /// arm of its own, an SDIDI arm in <c>RenderDec</c>) instead of restating the list.</summary>
+    /// each member's runtime body can be held against the renderer (no <c>RenderNum</c>
+    /// arm of its own, an SDIDI arm in <c>RenderDec</c>) without restating the list.</summary>
     internal static readonly FrozenSet<string> ExactParseFunctions = new[] { "NUMVAL", "NUMVAL-C", "NUMVAL-F" }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>The functions (their catalog names) <c>IntrinsicRenderer.RenderDec</c> has a body for under NATIVE

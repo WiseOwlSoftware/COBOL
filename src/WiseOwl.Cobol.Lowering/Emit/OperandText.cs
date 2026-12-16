@@ -406,7 +406,7 @@ internal static class OperandText
         // the zero-length item of §2023:8.5.4. This is the read side of every quadrant (MOVE/compare/INSPECT/STRING/
         // UNSTRING source); the receiving direction split lives at the store sites.
         // All three kinds of group, and the GR8 current-extent arm of each, are THE ONE group value reader's
-        // (PlaceRenderer.SendingGroupValue - the one-reader law, which BoundaryImageChannelTests holds).
+        // (PlaceRenderer.SendingGroupValue - the one-reader law).
         if (p.Item.IsGroup) return PlaceRenderer.SendingGroupValue(p);
         // ⛔ THE §2023:15.4 TEMPORARY OF A NUMERIC FUNCTION'S RETURNED VALUE IS TEXT IN THE FUNCTION'S OWN FORM — DOC-A.1-92's
         // literal form, exactly as NumericIntrinsicText renders the un-materialized call, so a materialized function

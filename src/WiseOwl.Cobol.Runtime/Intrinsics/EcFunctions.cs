@@ -57,8 +57,7 @@ public static class EcFunctions
     [GeneratedCodeCallable]
     public static string File()
     {
-        // r1b's result, two spaces: a RETURNED VALUE the rule defines, not a §2023:15.3 substitute for a broken argument
-        // (ArgumentSubstituteDriftTests reads the Intrinsics folder, which this family is part of).
+        // r1b's result, two spaces: a RETURNED VALUE the rule defines, not a §2023:15.3 substitute for a broken argument.
         const string NoFileConnector = "  ";
         string? name = ExceptionState.LastName;
         if (name is null || !ExceptionCatalog.IsIoName(name)) return "00";          // r1a

@@ -817,7 +817,7 @@ to the enumeration. `MaxPathBytes` is pinned by S0.
   man7.org) and macOS's is `char sun_path[104]` (`bsd/sys/un.h`, apple-oss-distributions/xnu main),
   each counting the terminating NUL; "AF_UNIX comes to Windows" states no limit. §5.1 states the 2023 facility's longest entry (33 bytes) and
   its worst case per OS, and `DESIGN-communication-facility.md` §6 its bell's (21 bytes).
-- **The endpoint.** `McsSocketDirectory.EndPointOf(path)` is the one place the runtime forms an AF_UNIX endpoint, and `AfUnixEndPointDriftTests` holds it so. A path of no
+- **The endpoint.** `McsSocketDirectory.EndPointOf(path)` is the one place the runtime forms an AF_UNIX endpoint. A path of no
   bytes, over `MaxPathBytes` or holding a NUL is an `IOException` naming the path and the limit, where .NET's constructor would throw `ArgumentOutOfRangeException`.
   `Fits(33)` keeps every entry of `<S>` within the limit; this answers what `Fits` does not cover (a notify path from `WISEOWL_COBOL_MCS_NOTIFY`), and it is asked before a
   socket is made and, by `SocketTransport.Publish`, for the final name as well as the bind name. A test binds its sockets under `<S>` too, never under a scratch directory,

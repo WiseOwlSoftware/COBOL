@@ -107,7 +107,7 @@ public sealed class EditionGateArmDriftTests
         ["UsageFloatBinary642014"] = UsageFact("USAGE FLOAT-BINARY-64"),
         // (The MOVE figurative-constant category rows, ISO §2023:14.9.25.3 SR5, are NOT here: they are
         // read by FigurativeAssociation.GateSr5, ONE body for the written MOVE, INITIALIZE REPLACING and a BY CONTENT
-        // argument, none of which this pass alone reaches; Sr5EditionRowAskerDriftTests pins that.)
+        // argument, none of which this pass alone reaches.)
         ["PicExternalFloat2002"] =
             "PicInfo.IsFloatEdited — the external-floating-point PICTURE is identified by the ANALYSED character "
             + "string (the E and its exponent), not by any token the parse tree distinguishes from an ordinary "

@@ -364,9 +364,7 @@ register: a member of `WiseOwl.Cobol.Runtime.DialectBehavior` (its row in `Diale
 the new and old edges' citations, a title) asked through the one predicate `DialectBehaviors.IsActive`, with its
 `docs/VERSION_CHANGE_REFERENCE.md` row (Table 1 for 2014 to 2023, Table 7 for earlier windows; both edges quoted,
 `cite.py --check`; the `<!-- behavior:id -->` anchor held by `DialectBehaviorRegistryDriftTests` and the DOC AUDITS). A
-site never writes `Edition.DialectLevel < 2002`, `edition.Year >= 2014`, a switch arm `< 2002 =>` or `Year is 2002`:
-the RepoDrift test `InlineEditionComparisonDriftTests` counts every such comparison in `src/` and holds the files that
-still carry them to a list that ratchets down only). A move is behaviour-neutral by construction when the member's `ChangedIn` is
+site never writes `Edition.DialectLevel < 2002`, `edition.Year >= 2014`, a switch arm `< 2002 =>` or `Year is 2002`. A move is behaviour-neutral by construction when the member's `ChangedIn` is
 the year the site compared with; a window that is not one edge (`is2023 || DialectLevel < 2002`) is two members.
 
 ### 2.5 Bind/emit phase separation (the "no codegen on errors" fix)

@@ -91,8 +91,7 @@ public static class FigurativeAssociation
     /// and every implicit FROM/INTO move (<c>VersionConformancePass.GateMove</c>), INITIALIZE REPLACING's hypothetical MOVE
     /// (<c>VersionConformancePass.GateInitialize</c>, §2023:14.9.20.3 SR4), and a figurative argument BY CONTENT into the
     /// formal parameter §2023:14.8.2.3.3 rule 2 d) gives the MOVE rules (<c>ParameterConformance.GateFigurativeEdition</c>, CALL,
-    /// INVOKE and a user-defined function alike). A fourth asker calls this body; the rows are never spelled elsewhere
-    /// (<c>Sr5EditionRowAskerDriftTests</c>).
+    /// INVOKE and a user-defined function alike). A fourth asker calls this body; the rows are never spelled elsewhere.
     /// <para>⛔ §2023:8.3.3.6.3 SR3 IS ASKED FIRST, AND IT IS NOT A §2023:14.9.25.3 SR5 ROW: a multi-character
     /// <c>ALL literal</c> associated with a numeric or numeric-edited item is SR3's, whose edition edge (removed
     /// 2002) is not §2023:14.9.25.3 SR5's (removed 2023) — §2023:14.9.25.3 SR5's digit-only exception has no length qualifier, so <c>ALL "57"</c>

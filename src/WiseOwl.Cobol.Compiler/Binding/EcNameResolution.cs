@@ -18,8 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <para>The procedure-division-header RAISING phrase (§2023:14.2.2 SR7 — program, function and METHOD-ID headers
 /// alike, through the ONE partition <c>RaisingPhrase.Partition</c>) resolves through
 /// <see cref="ExceptionCatalog.TryGet"/> itself because an unresolved word may legally be a class-name or an
-/// interface-name there (SR8/SR9) — it calls <see cref="Advise"/> directly on the names it accepts. <c>EcNameResolutionDriftTests</c> derives the caller list from the source, so a seventh resolution
-/// site cannot appear un-funneled and un-advised.</para>
+/// interface-name there (SR8/SR9) — it calls <see cref="Advise"/> directly on the names it accepts.</para>
 /// </summary>
 internal static class EcNameResolution
 {

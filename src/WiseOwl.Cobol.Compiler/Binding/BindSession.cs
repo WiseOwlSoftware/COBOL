@@ -113,7 +113,7 @@ internal sealed class BindSession
     /// (<c>BinderDriver.BindUnitData</c>) and each OO element (<c>OoDriver</c>) both build their binder here and pass only what is
     /// theirs as <paramref name="element"/>. The four initializers this replaced were kept in step by hand, and one missed
     /// &gt;&gt;LEAP-SECOND: a method under it computed SECONDS-FROM-FORMATTED-TIME("hhmmss", "235960") as 0.
-    /// A new session fact is added here once, and <c>DataBinderSeedDriftTests</c> refuses a construction anywhere else.</summary>
+    /// A new session fact is added here once; nothing else constructs a data binder.</summary>
     internal DataBinder NewDataBinder(Antlr4.Runtime.RuleContext? censusElement, int firstLine, SourceElementFacts element) => new(Edition)
     {
         OoClasses = OoClasses,

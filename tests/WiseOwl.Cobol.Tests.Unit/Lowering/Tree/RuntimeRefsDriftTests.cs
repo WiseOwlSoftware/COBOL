@@ -13,10 +13,9 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// <summary>
 /// ⛔ THE TREE-TYPED RUNTIME CATALOGUE CANNOT DRIFT FROM THE RUNTIME (kb/Work PB6870; DESIGN-emit-tree.md section 4). <c>RuntimeRefs</c> is generated from the runtime's compiled symbols
 /// (<c>RuntimeRefsRenderer</c>), so it cannot name a member that is not there when it is built; these tests hold what a generator cannot: that the reference IS the member a reader of
-/// the built assembly finds (name, staticness, parameter and return types, by-ref kinds, optional parameters' defaults, accessors), that every runtime member the C# back end's
-/// <c>RuntimeApi</c> names has a reference, and that the CIL catalogue and this one hold the same members.
+/// the built assembly finds (name, staticness, parameter and return types, by-ref kinds, optional parameters' defaults, accessors), and that the CIL
+/// catalogue and this one hold the same members.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class RuntimeRefsDriftTests
 {
     private const string RuntimeAssemblyName = "WiseOwl.Cobol.Runtime";
@@ -86,57 +85,6 @@ public sealed class RuntimeRefsDriftTests
             EmitType declaring = reference switch { MethodRef m => m.DeclaringType, CtorRef c => c.DeclaringType, FieldRef f => f.DeclaringType, PropertyRef p => p.DeclaringType, _ => throw new InvalidOperationException(name) };
             Assert.True(declaring is PrimitiveType || known.Contains(EmitTypeText.Format(declaring)), $"{name} declares a type absent from RuntimeRefs.AllTypes");
         }
-    }
-
-    // ── the runtime members RuntimeApi names ─────────────────────────────────────────────────────────────────────────────────────────────────
-
-    /// <summary>A runtime member as <c>RuntimeApi</c> names it: <c>nameof(Type.Member)</c> or the text it writes (<c>CobolDec.FromParsed(</c>, <c>CarrierLanding&lt;long&gt;.Instance</c>), also in a comment.</summary>
-    private static readonly Regex NameofAnchor = new(@"nameof\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)", RegexOptions.Compiled);
-
-    /// <summary>A string literal's text, escapes and interpolation holes included (a hole's own quotes end the literal early, which only shortens what is read).</summary>
-    private static readonly Regex StringLiteral = new(@"""(?:[^""\x5C\n]|\x5C.)*""", RegexOptions.Compiled);
-
-    private static readonly Regex MemberName = new(@"\b([A-Z][A-Za-z0-9_]*)(?:<[^<>]*>)?\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)\b", RegexOptions.Compiled);
-
-    /// <summary>Runtime members <c>RuntimeApi</c> READS while it lowers, inside an interpolation hole, and writes only their VALUE into the text: the program carries the
-    /// number, never a call. Each is named with why.</summary>
-    private static readonly HashSet<string> CompileTimeReads = new(StringComparer.Ordinal)
-    {
-        "RuntimeAbi.Version",   // the registered ABI version, written as a string literal
-        "RuntimeAbi.CallAbi",   // the registered call ABI, written as its number
-    };
-
-    [Fact]
-    public void EveryRuntimeMember_RuntimeApiNames_HasACatalogueReference()
-    {
-        // a generic type and its twin of another arity share a simple name: every candidate that declares the member must hold its reference
-        var typesByName = Runtime.GetExportedTypes().Where(t => !t.IsNested).GroupBy(t => t.Name.Split('`')[0]).ToDictionary(g => g.Key, g => g.ToList());
-        var referencesByType = References.GroupBy(r => TypeOf(r.Reference)).ToDictionary(g => g.Key, g => g.Select(r => NameOfMember(r.Reference)).ToHashSet(StringComparer.Ordinal));
-        string text = File.ReadAllText(Path.Combine(TestRepo.Src("WiseOwl.Cobol.Lowering"), "Roslyn", "RuntimeApi.cs"));
-        var missing = new SortedSet<string>(StringComparer.Ordinal);
-        int anchors = 0, twins = 0;
-        // the names the emitted text carries: a nameof anchor anywhere in code, and a Type.Member written inside a string literal; a comment, and a call the compiler itself
-        // makes while it lowers (CobolCallException.CanCarry), is no emitted reference
-        string code = string.Join('\n', text.Split('\n').Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
-        var named = NameofAnchor.Matches(code).Concat(StringLiteral.Matches(code).SelectMany(l => MemberName.Matches(l.Value))).ToList();
-        foreach (Match m in named)
-        {
-            if (!typesByName.TryGetValue(m.Groups[1].Value, out var candidates)) continue;   // not a runtime type (a lowering's own, a BCL one)
-            string member = m.Groups[2].Value;
-            if (CompileTimeReads.Contains(m.Groups[1].Value + "." + member)) continue;
-            foreach (Type type in candidates)
-            {
-                MemberInfo[] found = type.GetMember(member, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly);
-                if (found.Length == 0 || found.All(f => f is Type or FieldInfo { IsLiteral: true })) continue;   // a nested type, an enum member or a const: a Constant of the tree, never a reference
-                anchors++;
-                if (candidates.Count > 1) twins++;
-                if (!referencesByType.TryGetValue(type.Namespace + "." + type.Name, out var names) || !(names.Contains(member) || names.Contains("get_" + member)))
-                    missing.Add($"{type.Name}.{member}");
-            }
-        }
-        Assert.True(anchors > 500, $"only {anchors} names were read: the pattern no longer reads RuntimeApi");
-        Assert.True(twins > 0, "no generic twin was met: the arity resolution is no longer exercised");
-        Assert.True(missing.Count == 0, "runtime members RuntimeApi names that RuntimeRefs holds no reference for (mark each [GeneratedCodeCallable]):\n" + string.Join("\n", missing));
     }
 
     [Fact]

@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <para>It is NOT a carrier a consumer ever sees. <c>NumericRenderer</c> settles it at every public entry — into the
 /// receiver's own scale and mode at a final transfer (<see cref="ToUnscaled"/>), into the SDIDI otherwise
 /// (<see cref="ToDec"/>) — so the rest of the compiler keeps its three carriers. The consumers that take it EXACT form a
-/// closed list (<c>ExactWideSettlementDriftTests</c>): the arithmetic statements, the relation, and an intrinsic function's
+/// closed list: the arithmetic statements, the relation, and an intrinsic function's
 /// argument (the exact intrinsic family's wide bodies, <c>CobolIntrinsics.Wide.cs</c>, and the temporary
 /// DISPLAY shows, <see cref="FunctionValueField"/>).</para>
 /// </summary>

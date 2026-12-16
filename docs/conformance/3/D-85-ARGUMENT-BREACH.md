@@ -14,5 +14,4 @@
   From COBOL-2002 the text names the condition ("the EC-ARGUMENT-FUNCTION exception condition is set to exist", `§2002:15.2 AR13`,
   `§2014:15.3 AR13`, `§2023:15.3 AR14`) and A.1 item 90 is the result with checking off. Witnesses: `conformance:cases/A.2.14@1985-FACTORIAL-FUNCTION/pb6019_argument_breach_85`,
   `conformance:cases/A.2.9@1985-CHAR-FUNCTION/pb6019_argument_breach_text_85`,
-  `unit:ArgumentBreachEditionTests.AtCobol85_EveryBreachTerminatesTheRunUnit_WithItsMessage`,
-  `unit:ArgumentBreachEditionTests.EveryBreach_TakesTheOnePath`.
+  `unit:ArgumentBreachEditionTests.AtCobol85_EveryBreachTerminatesTheRunUnit_WithItsMessage`.

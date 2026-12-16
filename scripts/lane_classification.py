@@ -521,7 +521,7 @@ CLASSIFICATION = Classification(inert={
                                         "code_location.py, which RepoDrift runs) and scripts/gen-vault-reference.ps1 (the "
                                         "build's Exec step and VaultReferenceGeneratorDriftTests): the C# modifier words",
        "scripts/csharp_modifiers.py": "imported by scripts/spec/drift_rules.py and code_location.py (RepoDrift's "
-                                      "TrackedTreeScopeDriftTests, TestRepoDriftTests, SpecTraceabilityInventoryDriftTests) "
+                                      "TrackedTreeScopeDriftTests, SpecTraceabilityInventoryDriftTests) "
                                       "and scripts/arch/source_units.py",
        "scripts/detached.py": "imported by scripts/orchestrator/coord.py",
        "scripts/filter_population.py": "its self-test reads the built test assemblies",
@@ -566,7 +566,7 @@ CLASSIFICATION = Classification(inert={
        "scripts/sharedfile.py": "imported by scripts/orchestrator/coord.py",
        "scripts/spec/": "the spec extractors and audits a test runs or reads: RepoDrift's SpecTraceabilityInventoryDriftTests, "
                       "AnnexA2UndefinedListDriftTests, DerivedVerdictDriftTests, TrackedTreeScopeDriftTests, "
-                      "CatalogCoverageDriftTests and TestRepoDriftTests, and the modules SuiteManifest's generate.py "
+                      "and CatalogCoverageDriftTests; also the modules SuiteManifest's generate.py "
                       "imports (Unit, Conformance)",
        # The modules the scripts above IMPORT (`code_readers`' import closure).
        "scripts/standard_streams.py": "imported at startup by every script a compiler test runs: conformance-suite/"

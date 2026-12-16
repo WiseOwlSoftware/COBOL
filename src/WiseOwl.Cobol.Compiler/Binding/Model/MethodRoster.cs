@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <c>INVOKE I "Y"</c> of a prototype <c>METHOD-ID. X AS "Y"</c> was refused while the class arm found it.
 /// <para>Every reader that selects a method by name — an invocation through a typed receiver, SELF or SUPER, a property's
 /// accessor, the diagnostic-free probe of the statement funnel and the conformance walks — asks <see cref="Find"/>, never a
-/// <c>factory ? FindFactoryMethod : FindMethod</c> of its own (pinned by <c>MethodRosterLookupDriftTests</c>).</para></summary>
+/// <c>factory ? FindFactoryMethod : FindMethod</c> of its own.</para></summary>
 public readonly record struct MethodRoster(OoClassSymbol? Class, IReadOnlyList<OoMethodSymbol>? Prototypes, bool Factory)
 {
     /// <summary>The factory (<paramref name="factory"/>) or instance interface of <paramref name="cls"/> (§2023:9.3.6).</summary>

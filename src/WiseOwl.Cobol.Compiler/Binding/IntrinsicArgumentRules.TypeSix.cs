@@ -148,7 +148,7 @@ internal static partial class IntrinsicArgumentRules
 
     /// <summary>The data items of the expression, each place once (<see cref="SamePlace"/>), fixed-point or floating-point, or false when a
     /// leaf may hold a value that is not an integer and is no data item (a numeric function) or is none the walk reads: every concrete
-    /// <see cref="BoundExpr"/> kind is named (<c>TypeSixWalkCoverageDriftTests</c>).</summary>
+    /// <see cref="BoundExpr"/> kind is named.</summary>
     private static bool CollectOperands(BoundExpr e, List<BoundNumRef> operands)
     {
         if (ExactValue(e) is not null) return true;
@@ -180,7 +180,7 @@ internal static partial class IntrinsicArgumentRules
     /// <summary>The EXACT value of the expression when its operands (<see cref="CollectOperands"/>) hold <paramref name="values"/>, as a
     /// polynomial in its integer terms (<paramref name="terms"/>' atoms), or null where it has none the walk can state (a division by
     /// zero or by a term, a power whose exponent is no integer constant or is past <see cref="MaxFoldedExponent"/>): every concrete
-    /// <see cref="BoundExpr"/> kind is named (<c>TypeSixWalkCoverageDriftTests</c>).</summary>
+    /// <see cref="BoundExpr"/> kind is named.</summary>
     private static Polynomial? ValueAt(BoundExpr e, List<BoundNumRef> operands, ExactRational[] values, TypeSixContext terms)
     {
         if (ExactValue(e) is { } constant) return Polynomial.Constant(constant);
@@ -269,7 +269,7 @@ internal static partial class IntrinsicArgumentRules
     }
 
     /// <summary>⛔ THE POLYNOMIAL OF A NODE (docs/INTRINSICS_DESIGN.md, the type-6 intake, rules 1 and 2), or null when it is not shown:
-    /// every concrete <see cref="BoundExpr"/> kind is named, and the default is null (<c>TypeSixWalkCoverageDriftTests</c>).</summary>
+    /// every concrete <see cref="BoundExpr"/> kind is named, and the default is null.</summary>
     private static Polynomial? Build(BoundExpr e, TypeSixContext ctx)
     {
         // A LITERAL-ONLY SUBTREE is a constant at its exact fold, trusted as the computed value only when the arithmetic stores every
@@ -405,7 +405,7 @@ internal static partial class IntrinsicArgumentRules
     /// trees: the same item reference (<see cref="SamePlace"/>), the same function whose value its arguments fix
     /// (<see cref="IntrinsicSig.ValueSource"/>) over the same arguments, the same operation over the same operands. A kind that carries
     /// activations, an operand already refused and any kind added later are never one term with another: two atoms where there is one
-    /// only refuses more. Every concrete <see cref="BoundExpr"/> kind is named (<c>TypeSixWalkCoverageDriftTests</c>).</summary>
+    /// only refuses more. Every concrete <see cref="BoundExpr"/> kind is named.</summary>
     internal static bool SameTerm(BoundExpr a, BoundExpr b) => (a, b) switch
     {
         (BoundNumLiteral x, BoundNumLiteral y) => x == y,

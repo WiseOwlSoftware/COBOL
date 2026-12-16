@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// 3,067,671"), the standard date form (§2023:15.5.3) and the Julian date form (§2023:15.5.4) over the years 1601 to 9999,
 /// with the Gregorian calendar of §2023:15.5.1. Every date intrinsic (<see cref="CobolDate"/>) and every LOCALE-* body
 /// (<see cref="CobolLocale"/>) asks these members; the ceiling, the epoch and the day-number conversion are written
-/// nowhere else (<c>IntegerDateFormDriftTests</c>). Before it the ceiling was a bare literal at six sites beside an unused
+/// nowhere else. Before it the ceiling was a bare literal at six sites beside an unused
 /// constant and the epoch arithmetic was written out at five, and the forgotten copy had already cost defects (kb/Work
 /// R25: the UTC roll had no bound: the week path had no ceiling).
 /// </summary>

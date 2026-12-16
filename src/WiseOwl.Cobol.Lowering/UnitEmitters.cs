@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// before its consumer. The graph's one cycle, nested statement emission (statement lists nest inside verb phrases, condition
 /// pre-ops and EC-checked regions), crosses one seam: <see cref="StatementEmitter"/> is built FIRST over this root, reads its own
 /// collaborators from it when it emits, and is handed to every other collaborator as its <see cref="IStatementSink"/>. No
-/// collaborator has a settable back-reference (<c>EmitterWiringDriftTests</c>). KeyedIo takes SequentialIo at construction; the file
+/// collaborator has a settable back-reference. KeyedIo takes SequentialIo at construction; the file
 /// registration sweep, which reaches the keyed registrations, takes KeyedIo as an argument of the call.</para>
 /// <para>The former god class survives only as the bind-host facade (the P6→P9 seam; the OO bind bodies live on <c>Oo/OoDriver</c>
 /// since P9 Step 4). <see cref="ProgramEmitter.BeginUnit"/> re-creates this root at each unit switch — consumers that must track the

@@ -252,9 +252,8 @@ physical file there?" is asked in exactly ONE place in the runtime, and its answ
 `Absent` · `Present` · `Unauthorized` — because the standard prices two of them differently: §2023:9.1.13.6 GR5
 sets '35' when *"the physical file is not present"*, while §2023:14.9.27.4 GR3 sets '37' when *"the file … is present
 and insufficient authority exists to open the file"*. `File.Exists` cannot express that — it swallows every
-access error and answers `false` — so it is **banned** everywhere under `Runtime/IO` (drift-guarded by
-`HostFileProbeDriftTests`, which also bans `FileInfo.Exists` and the raw `File.GetAttributes` the probe is
-built from). `FileConnector.Open` takes the probe once per OPEN, answers GR3 there and hands the result to
+access error and answers `false` — so it is **banned** everywhere under `Runtime/IO` (with `FileInfo.Exists`; the probe is
+built from the raw `File.GetAttributes`). `FileConnector.Open` takes the probe once per OPEN, answers GR3 there and hands the result to
 `OpenCore(mode, presence)`, so an organization body sees only the two-state Table-18 question it is entitled to
 and no two probes in one statement can disagree; `FileRegistry.DeleteFile` takes the same probe for §2023:14.9.10.4
 GR14/GR16. GR3's short-circuit deliberately **excludes OUTPUT**: GR18 makes OUTPUT a creation that never
@@ -283,8 +282,8 @@ is §2023:9.1.13.6 GR1's '30', *"no further information is available"* (every or
 exclusive read request, inside the RETRY loop) and answers §2023:9.1.13.9 GR2's '62', because a Unix unlink never
 consults open handles and would otherwise destroy a file another run unit holds open. INPUT is excluded and the exclusion is load-bearing: a read-only file supports everything
 Table 20 permits in the input mode, and item 6 a) 3.'s read-capability question is already answered eagerly by
-the sequential reader and the keyed `Attach()`. `HostFileProbeDriftTests` bans `PermitsWrite` outside
-`FileConnector` and pins the call count at one. A sequential connector's I-O and EXTEND streams *are* write opens, while the relative and
+the sequential reader and the keyed `Attach()`. `PermitsWrite` is asked once, in
+`FileConnector`. A sequential connector's I-O and EXTEND streams *are* write opens, while the relative and
 indexed arms only read their store, so only one ask in the OPEN contract gives every organization the same answer for the
 same read-only file ('37').
 
@@ -703,7 +702,7 @@ to carry what the run units tell each other. Three pieces do it, and each lives 
   and written POSITIONALLY through a connector's own handle, one page per call (`Store.HandlePageMedium`), never through
   the `FileStream`'s buffer, which would hand back a page another run unit has replaced; a page write or a sync the
   medium refuses is the statement's own §2023:9.1.13.6 GR1 `30`, and nothing is deferred to the CLOSE.
-  `WholeStoreBanDriftTests` keeps every whole-file read and write out of `Runtime/IO`.
+  No whole-file read or write exists in `Runtime/IO`.
 - **Published RECORD LOCKS (`PhysicalFileTable.LockRecord` / `HolderOf`, `HostRegionLocks.RecordLockByte`).** Every
   lock the run unit grants through a connector that has `RecordLocks` (the keyed organizations) is also held
   as a region lock on that endpoint, on one byte of the record region (SHA-256 of the record identity, 60 bits,
@@ -829,7 +828,7 @@ the store for the statement's life:
   unconverted — private to the process, so no file coded character set applies. An I/O failure of a work file is an
   implementor-defined fatal stop (`CobolImplementorFatalException`) naming the directory and the host's reason.
 - **Memory**: at most the limit (or one record, when a record alone exceeds it) in the release phase; F read buffers
-  and F head records in the return phase. `SortWorkBoundDriftTests` pins the shape: no record collection in the store
+  and F head records in the return phase. There is no record collection in the store
   but the chunk.
 
 The static `CobolFile` facade (kept for the emitted surface) becomes a pure delegator to `RunUnit.Current.Files`.
@@ -933,7 +932,7 @@ file holds after any later crash.)
 2. **The page size is 4 096 bytes**, the host's I/O block (Berkeley DB's default rule) and the size the measurements were taken
    at. It is a WIRE value, written as the literal `PageHeader.PageSize = 4096`: the §2023:12.4.5.14.3 GR1 input-output area
    (`IoAreaSizing.InputOutputAreaBytes`, DOC-A.1-164) is also 4 096 today, but it is an implementor tunable and the page size
-   once aliased it, so retuning the area would have moved every page of every store file (`StorePageSizeDriftTests` pins both). It is a format constant, not a per-file choice: one size makes
+   once aliased it, so retuning the area would have moved every page of every store file. It is a format constant, not a per-file choice: one size makes
    every page computation static, and a record larger than a page's payload goes to overflow pages (2.2.1.4), so no record
    size needs a bigger page. Page numbers are 32-bit, so the format addresses 2^32 × 4 KiB = 16 TiB (2.2.1.9).
 3. **Records live in B+ trees.** INDEXED: one PRIME tree (prime key → the record's frame) and one ALTERNATE tree per alternate
@@ -2208,7 +2207,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   ROLLBACK statement's general rules, so in a SORT input or output procedure it raises EC-FLOW-ROLLBACK (§2023:14.9.36.4 GR2;
   every input-output statement on a file under commit control declares the condition, `StatementRaiseDeclarations.NodeKindRaises`); its
   own refusal is not told to the program, and `TransactionControl.HasStatusItem` is a question that stores nothing (the
-  refusal recorded whether a FILE STATUS item was told). `Item8RollbackSiteDriftTests` pins the one site. The statement's
+  refusal recorded whether a FILE STATUS item was told). The statement's
   node carries the files of its own element's clause under commit control (`BoundCommitRollback.Files`, read from
   `ApplyCommitModel.CommitControlledFiles`, the one statement of "a declined SEQUENTIAL operand is absent"), and they are
   its I-O files (`StatementRaiseDeclarations.IoFilesOf`), so EC-I-O checking for one of them raises EC-I-O-PERMANENT-ERROR through
@@ -2288,14 +2287,14 @@ the unique alternate key its path, the prime tree's and the crossing row above. 
 tree once and its AT END READ answers '10'; and every unsuccessful row above is a case beside its successful twin — a WRITE
 refused '22', a READ and a DELETE refused '23', a WRITE the medium refuses ('30'), then the permanent error's replay by WRITE, READ, READ NEXT, START, REWRITE and
 DELETE, one case each in both sharing modes, each reading, writing and syncing nothing (the unsuccessful row), a READ
-meeting another run unit's lock ('51', a RETRY of three attempts, and a RETRY that sees the lock released and succeeds); (d) **no whole-store I/O exists** — a
-drift test of `Runtime/IO` (`WholeStoreBanDriftTests`; a specific rule of those files by `drift_rules.py`'s depth, not a `Sweep` trait's tree-wide sweep) asserts that `src/WiseOwl.Cobol.Runtime/IO/Store/` is the ONLY code under
-`Runtime/IO` that calls `RandomAccess.Read`/`Write`/`GetLength`/`SetLength` on a keyed handle and that it never reads or writes
-more than one page per call, and that `ArrayPool<byte>.Shared.Rent` with a file-length argument appears nowhere under
+meeting another run unit's lock ('51', a RETRY of three attempts, and a RETRY that sees the lock released and succeeds); (d) **no whole-store I/O exists** —
+`src/WiseOwl.Cobol.Runtime/IO/Store/` is the ONLY code under
+`Runtime/IO` that calls `RandomAccess.Read`/`Write`/`GetLength`/`SetLength` on a keyed handle, it never reads or writes
+more than one page per call, and `ArrayPool<byte>.Shared.Rent` with a file-length argument appears nowhere under
 `Runtime/IO` (the shape the deleted `ReadImage` had); (e) **a transaction costs its own records only** — a run unit's ROLLBACK after
 m changed records writes ≤ m × ((k + 1) × d) + the HOLDINGS pages its entries sit on + the statement's own bookkeeping
 (the ROLLBACK row above) and leaves every record of another run unit byte-identical; a COMMIT reads its UNDO tree once.
-Witness (d) is `WholeStoreBanDriftTests`; (a) to (c) are `tests/WiseOwl.Cobol.Tests.Unit/Store/
+Witnesses (a) to (c) are `tests/WiseOwl.Cobol.Tests.Unit/Store/
 KeyedStorePerformanceWitnessTests.cs` (one class per file shape for the statement witnesses and one per file shape and sharing mode for the load witness, the real connectors over `PageArrayMedium`,
 an in-memory page array per physical file, so a load costs no host I/O and the counts are the same on every host); (e) needs
 the transaction runtime and is `KeyedStoreStatementWitnessTests.A_transaction_costs_its_own_records_only` (40 records rolled back write 30 pages at d = 2 with no alternate key and 104 under two, and the COMMIT after them reads
@@ -2435,7 +2434,7 @@ refusal scenario is deterministic and runs on every host without a VM:
   region's release order plays no part (2.2.1.17's round-4 table);
 
 **2.2.1.13 What the design deletes and what it keeps (CLAUDE.md rule 4: no wrapper, no shim, no reader of the old format).**
-Deleted with their callers (`WholeStoreBanDriftTests` keeps every name below from coming back): `RecordFraming.ComposeStore`, `DecodeStore`, `DecodeHeader`/`WriteHeader`'s store-level form,
+Deleted with their callers: `RecordFraming.ComposeStore`, `DecodeStore`, `DecodeHeader`/`WriteHeader`'s store-level form,
 `ReadHeader`'s stream walk (replaced by the meta-page reads), `GapTag`/`GapBytes`/`EncodeGap`, `ImageMedium`,
 `MaxStoreBytes`, `HeaderBytes`, `OrdinalSlots`, `FrameBytes(StoredFrame)` and the boundary arithmetic; `KeyedConnector.Load`,
 `Persist`, `PersistIfChanged`, `PersistIsReachable`, `ReadImage`, `ReadThroughAreas`, `WriteThroughAreas`, `ReadAt`,
@@ -2483,7 +2482,7 @@ engine handle `KeyedStore` both stores derive from, with `KeyedStore.Change` the
 whole-store model; the connector-level cases in `tests/WiseOwl.Cobol.Tests.Unit/IndexedEngineTests.cs`. Page-granular coherence:
 `StoreTable`, `IO/KeyedStore.cs`, a reader's entry through a shared
 mutex, `PagedFile.Enter(exclusive)`, and the reader's re-adoption under the mutex, `KeyedConnector.Detach`; the rest of
-DOC-A.1-75; the whole-store ban, `WholeStoreBanDriftTests`; the connector-level coherence cases in
+DOC-A.1-75; the whole-store ban; the connector-level coherence cases in
 `tests/WiseOwl.Cobol.Tests.Unit/StoreCoherenceTests.cs`. The performance
 witnesses (a) to (d) of 2.2.1.11. The transactions, COMMIT and ROLLBACK in the runtime, with their locks and
 witness (e). The compiler's APPLY COMMIT.
@@ -3221,8 +3220,8 @@ test medium (`FaultHostMedium`, the unit tests') that logs every operation, REFU
 and holders closed as a killed process's, its unsynced writes kept), or LOSES POWER at it (every file keeps its last synced
 bytes and, only when a directory sync made it durable, its name — or, in the adversarial mode, every physical file keeps what
 the operating environment was handed while the journal's files keep only what was synced), `SharedExtendOpenDriftTests`' ban on
-every other host-path open under `Runtime/IO` and `SequentialJournalSeamDriftTests`' ban on every host change past the medium in
-the connector and the journal making the seam complete — re-runs the same rows over real files, framings and CRCs. The
+every other host-path open under `Runtime/IO`, and no host change past the medium in
+the connector and the journal, making the seam complete — re-runs the same rows over real files, framings and CRCs. The
 keyed organizations keep their own seam (`IPageMedium`, 2.2.1.12). The
 rows, each a named scenario of the model and each run there in the refusal, death and power-loss modes at every operation and
 with the second run unit at every boundary; the expected state in every row is I1's:
@@ -3320,8 +3319,8 @@ The twin's creation is the same decision under the entry mutex the lock test hol
 presence probe, a `CreateNew` handle, the Table 19 column published again. A WRITE that finds a file at the path (another run
 unit's, held open or closed, committed or rolled back after) is refused '30' and appends to nothing and replaces nothing; the
 journal it began is withdrawn when it created no file, and left to item 8's ROLLBACK when it did (witnesses
-`unit:SequentialCommitControlTests`' `A_write_creating_the_file_again_meets_a_file_another_run_unit_*`,
-`unit:CommitRollbackRuntimeTests`' `A_keyed_write_creating_the_file_again_*`, and the `CreateNew` guard `unit:FileCreatedAgainDriftTests`).
+`unit:SequentialCommitControlTests`' `A_write_creating_the_file_again_meets_a_file_another_run_unit_*` and
+`unit:CommitRollbackRuntimeTests`' `A_keyed_write_creating_the_file_again_*`).
 **An unsuccessful OPEN** that began the journal and did not affect the file — refused before its handle
 created the file, a capture refused before its `K`, a creation refused and undone (`KeyedStore.FileReplaced` false) —
 WITHDRAWS it (`SequentialJournal.Withdraw`: `D R` and the retirement; §2023:14.9.27.4 GR25, *"the file is not affected"*), so the
@@ -3348,9 +3347,8 @@ refused (`HostFaultClassifier.IsRemoved`: `FileNotFoundException` / `DirectoryNo
 and `FileConnector.Open` makes the OPEN again (`OpenAgain.FileRemovedMeanwhile`, one bound with the made-meanwhile retry,
 `MaxPathChangedRetries`): the new probe finds the file gone, and the OPEN answers what the removal, run first, would have given —
 '35' for a non-optional INPUT / I-O / EXTEND, '05' for an OPTIONAL file (a creation for I-O and EXTEND), an OUTPUT's creation
-journaled with no file at its start. Witnesses `unit:FileRemovedMeanwhileTests` (every organization, covered and uncovered, through the
-host's column request, which runs between the probe and the body) and the table `unit:FileCreatedAgainDriftTests`'
-`EveryOpenOrCreateOfTheIoLayerIsOneThatMeansIt`. **The entry
+journaled with no file at its start. Witness `unit:FileRemovedMeanwhileTests` (every organization, covered and uncovered, through the
+host's column request, which runs between the probe and the body). **The entry
 step of 2.2.2.8** runs at every writable OPEN of either organization (`FileConnector.EnterPhysicalFile`, one listing) and at
 every DELETE FILE, a covered one's and an uncovered one's (`FileRegistry.JournalHoldsAgainstDelete`), so a dead owner's
 capture is settled before 2.2.1.10's dead-owner step reads the restored store and before an uncovered DELETE FILE removes a
@@ -3526,7 +3524,7 @@ redirected stream, the console's wide-character interface on a Windows console, 
 change**, so the parent shell's console keeps the code pages it had and an interactive ACCEPT keeps a character outside
 the console's input code page, with the console's Ctrl+Z end-of-input kept by `IO.ConsoleInputReader`; DOC-A.1-59 and DOC-A.1-1); `RunMain`, `RunUnit.Run`, a host entry's activation and a CALL into a module write neither, so a run unit a host
 embeds DISPLAYs through the host's `Console.Out` / `Console.Error` as the host configured them and leaves the host's
-exit code and console as it found them. `ProcessStateOwnerDriftTests` (Unit) holds each process-owned write to its
+exit code and console as it found them. Each process-owned write is made by its
 owner; `RunUnitHostExitCodeTests` and `RunUnitHostConsoleTests` (Conformance) are the host-side witnesses, and
 `WindowsConsoleDeviceTests` (Conformance, on a windowless Windows pseudoconsole) witnesses the process-entry side.
 `ProgramRegistry` → **`ProgramTable`** (an instance owned by `RunUnit`; the name "Registry" is reserved for the
@@ -3581,23 +3579,20 @@ two intakes, and which one is not a property of the renderer arm — it is a pro
   where §2023:15.37.4 RV3 requires zero. **The body's parameter is `Int128`, and the renderer's intake is the wide
   one** (`IntrinsicRenderer.IntArgWide` / `ArgIntWide` → `AsIntWide`, which has no raise point). Members today:
   BOOLEAN-OF-INTEGER argument-1 (§2023:15.13.3 AR1), TEST-DATE-YYYYMMDD and TEST-DAY-YYYYDDD argument-1 (§2023:15.90.3 AR1
-  / §2023:15.91.3 AR1), FIND-STRING argument-3 (§2023:15.37.3 AR3) and RANDOM's seed (§2023:15.75.3 AR2); the guard pairs a `…Dec` body
+  / §2023:15.91.3 AR1), FIND-STRING argument-3 (§2023:15.37.3 AR3) and RANDOM's seed (§2023:15.75.3 AR2). A `…Dec` body pairs
   with the arm of the same name minus the suffix.
   ⛔ **A TOTAL argument whose value rides the SDIDI takes NO native carrier at all:** ANNUITY's
   argument-2 (§2023:15.9.3 AR3 "a positive integer" — a sign rule). An SDIDI integer holds 34 significant digits at any
   exponent, so it reaches past `Int128` as well as `long`; the SDIDI arm keeps the position's unbounded SDIDI
   integer (`DecArg` over `RawArg`) and `AnnuityDec(CobolRounding, CobolDec, CobolDec)` takes it as a `CobolDec`
   (an `Int128` intake ended the run unit on `ANNUITY(0, 10 ** 40)`).
-  `IntrinsicCarrierAgreementDriftTests.IntegerArgumentsThatRideTheSdidi_TakeNoNativeIntake` holds that closed set.
   At rate 0 the equivalent expression is `1 / argument-2` (§2023:15.9.4 RV1a), exact for every n; at a positive
   rate an enormous n leaves `(1 + rate) ** n` outside the decimal128 range, which is the EXPRESSION'S size condition
   (EC-SIZE-OVERFLOW, §2023:8.8.1.5.2 GR2), the same at n = 10^6 and n = 10^20 — never an EC-ARGUMENT-FUNCTION that
   depends on whether n fits a native integer.
 
-⚠ **The membership is not a maintained list anywhere.** Declaring the body's carrier IS the claim, and
-`IntrinsicCarrierAgreementDriftTests.EveryTotalIntegerArgument_TakesTheWideIntake` re-derives the pairing by
-reflection over the shipped signatures and fails when an arm and its body disagree — in either direction. A new
-total function therefore needs one act, widening its body; forgetting its renderer arm is red, not silent.
+⚠ **The membership is not a maintained list anywhere.** Declaring the body's carrier IS the claim, and the
+renderer arm takes the intake its body's carrier names. A new total function widens its body and its renderer arm.
 ⛔ **A type-6 position has NO `…Real` twin: the renderer takes the operand's INTEGER first.**
 A floating-point operand at a §2023:15.3 type-6 position is REFUSED under strict (COBOL1627 —
 type 6 admits "an integer data item or an always-integral arithmetic expression", and a floating-point item is
@@ -3613,8 +3608,7 @@ value rides, and a float past it (±1.7e38, ±∞ included) raises EC-ARGUMENT-F
 `CobolIntrinsics.IntegerArgWideReal`. ⛔ The position intake never CLAMPS: a clamp
 answers for a different integer, so `MOD(1.0E39, 7)` answered 1 where the operand's integer answers 5. Clamping is right only where the function answers the same for every integer past a bound — TEST-DATE-YYYYMMDD
 / TEST-DAY-YYYYDDD argument-1 (the r1a catch-all) and FIND-STRING argument-3 (0 once every match is ignored) — and
-those arms alone take `IntrinsicRenderer.IntArgWideSaturating` (`CobolIntrinsics.IntegerArgSaturatingReal`);
-`IntrinsicCarrierAgreementDriftTests.OnlyAnArgumentWhoseAnswerIsConstantPastABound_Saturates` keeps the set closed. An integer has no binary64-ness, so a float at a type-6 position never moves a call to the
+those arms alone take `IntrinsicRenderer.IntArgWideSaturating` (`CobolIntrinsics.IntegerArgSaturatingReal`). An integer has no binary64-ness, so a float at a type-6 position never moves a call to the
 binary64 lane: the integer-only functions (MOD, FACTORIAL, the date family, the TEST- validators, the windowing
 trio) have no `…Real` body, and `IntrinsicRealArgDriftTests.NoRealBody_ServesAFunctionWhoseEveryPositionIsType6`
 keeps it so. A mixed row keeps its twin for its type-10 position (`CombinedDatetimeReal`, reached by a float

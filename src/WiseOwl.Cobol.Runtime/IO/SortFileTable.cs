@@ -11,7 +11,7 @@ internal enum ProcedurePhase { None, Input, Output }
 
 /// <summary>The per-SD store of one executing SORT/MERGE statement: its records — <see cref="Work"/>, the bounded
 /// external merge sort that keeps release order as the stability anchor ISO §2023:14.9.40.4 GR3 requires —
-/// and the statement's procedure phase. ⛔ It holds no record collection of its own (<c>SortWorkBoundDriftTests</c>).</summary>
+/// and the statement's procedure phase. ⛔ It holds no record collection of its own.</summary>
 internal sealed class SortStore(SortMemory memory)
 {
     /// <summary>The statement's records, keys and GR5 sequences (the §2023:14.6.6 GR5 snapshots), from
