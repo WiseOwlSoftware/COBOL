@@ -10,7 +10,7 @@ CCVS85 does not test, `crosswalk.applies`):
     points          coverage points no test credits                                coverage.py `unmet(edition)` (PB6050)
     NIST            units that need an authored witness (open, unenumerated,       crosswalk.py `unmet(edition)` (PB6049)
                     or an observable row no cleared test witnesses)
-    awaiting        NIST units whose only unmet rows are documented non-support:   crosswalk.py `awaiting(edition)` (PB4696)
+    awaiting        NIST units whose only unmet rows are documented non-support that waits on work (a closed departure is met):   crosswalk.py `awaiting(edition)` (PB4696, PB7229)
                     no test can be authored until WiseOwl implements the row
     second compiler tests with no recorded verdict + failures with no cause       measurements.py (PB6054)
     wiseowl         the tests WiseOwl fails, each with its failure record, printed     measurements.py (PB7195)
