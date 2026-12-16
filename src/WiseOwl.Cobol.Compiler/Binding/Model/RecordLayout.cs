@@ -347,7 +347,7 @@ internal static class RecordLayout
     {
         var placed = PlacedSubject(item);
         long? found = null;
-        WalkEveryIndexOne(RecordOf(placed), (node, off) =>
+        WalkEveryIndexOne(placed.Root, (node, off) =>
         {
             if (!ReferenceEquals(node, placed)) return true;
             found = off;
@@ -362,14 +362,6 @@ internal static class RecordLayout
     internal static DataItem PlacedSubject(DataItem item)
     {
         while (item.Renames is { From: { } renamed }) item = renamed;
-        return item;
-    }
-
-    /// <summary>The record <paramref name="item"/> lies in: the item at the top of its parent chain, the origin every offset of
-    /// <see cref="WalkEveryIndexOne"/> is measured from.</summary>
-    internal static DataItem RecordOf(DataItem item)
-    {
-        while (item.Parent is { } parent) item = parent;
         return item;
     }
 
@@ -668,8 +660,7 @@ internal static class RecordLayout
     {
         if (occurrence.Count == 0) return OffsetOf(item);
         if (!item.IsTableElement) return null;
-        var root = item;
-        while (root.Parent is { } parent) root = parent;
+        var root = item.Root;
         return OffsetInRecordOfFirstOccurrence(root, item, tableElementAllowed: true) is { } first
             ? first + OccurrenceDisplacement(item, occurrence) : null;
     }

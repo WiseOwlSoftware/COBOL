@@ -197,8 +197,7 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
 
     private static DataItem AreaOf(DataItem item)
     {
-        DataItem root = item;
-        while (root.Parent is { } parent) root = parent;
+        DataItem root = item.Root;
         return root.Class?.Canonical ?? root;
     }
 }

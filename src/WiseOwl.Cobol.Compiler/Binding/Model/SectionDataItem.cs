@@ -45,12 +45,6 @@ public static class SectionDataItem
         "a temporary data item the compiler synthesizes (an object property, an inline method invocation or a function's returned value)";
 
     /// <summary>Whether <paramref name="item"/> is, or is subordinate to, a temporary the compiler synthesizes.</summary>
-    public static bool IsCompilerTemporary(DataItem item) => RootOf(item).IsCompilerTemp;
+    public static bool IsCompilerTemporary(DataItem item) => item.Root.IsCompilerTemp;
 
-    private static DataItem RootOf(DataItem item)
-    {
-        var root = item;
-        while (root.Parent is { } p) root = p;
-        return root;
-    }
 }
