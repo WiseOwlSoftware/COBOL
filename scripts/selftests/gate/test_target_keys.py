@@ -20,9 +20,8 @@ from gate_runs import read_record, run_dirs
 
 def case_05_an_audit_red_past_the_last_host_turns_red_as_the_last_host_returns(expect):
     """The `audit-after-hosts` arm plants an audit that runs past the last test host: it turns RED once every
-    population host the gate starts has returned (`FakeHost.population_hosts`: the exclusive stage's targets are up to
-    date at their key and the planted preflight runs Characterization whole, so neither starts one), never at the bound
-    of its wait."""
+    population host the gate starts has returned (`FakeHost.population_hosts`: the planted preflight runs
+    Characterization whole, so it starts none), never at the bound of its wait."""
     root, sink, gate, said = fixtures.world()
     o, h = gate("hang-order", plant={"audit-after-hosts"})
     expect.equal("the late audit turned RED as the gate's last population host returned: the order the arm plants came, "
@@ -32,8 +31,9 @@ def case_05_an_audit_red_past_the_last_host_turns_red_as_the_last_host_returns(e
     d.mkdir()
     host = FakeHost(d, d / "gate.lock", plant={"audit-after-hosts"})
     host.order_wait_s = 0.05
-    # the arm awaiting the exclusive stage's host too, which never starts: the order it plants never comes
-    host.population_hosts = lambda: sorted(a for a in GATED_ASSEMBLIES if a not in host.planted_preflight_whole())
+    # the arm awaiting Characterization's population host too, which never starts (the planted preflight runs it
+    # whole): the order it plants never comes
+    host.population_hosts = lambda: sorted(GATED_ASSEMBLIES)
     sink.clear()
     missed = Gate(host, d / "runs", say=sink.append).run()
     expect.equal("CONTROL: an arm whose order never comes turns the gate RED for the missed order itself, "
@@ -50,19 +50,18 @@ def case_10_each_target_is_up_to_date_at_its_own_key(expect):
     hang_rec = read_record(run_dirs(d / "runs")[-1]) or {}
     expect("an audit that turns RED after every test host has exited stops no host: the run is RED for the audit alone, "
         "its populations are measured EXACT and each target's pass is recorded in the store at its key",
-        hang.verdict == "RED" and "RULE CHAINS RED" in hang.line and len(hang.populations) == len(fixtures.RAN)
+        hang.verdict == "RED" and "RULE CHAINS RED" in hang.line and len(hang.populations) == len(GATED_ASSEMBLIES)
         and all(pp.exact for pp in hang.populations.values()) and hang_rec.get("tree_end") == "tree-1"
-        and hang_rec.get("audit_reds") == ["RULE CHAINS RED"] and sorted(hang.recorded) == sorted(fixtures.RAN)
+        and hang_rec.get("audit_reds") == ["RULE CHAINS RED"] and sorted(hang.recorded) == sorted(GATED_ASSEMBLIES)
         and all(FakeHost(d, d / "gate.lock").store().up_to_date(t, hang.keys[a])
-                for a, t in (("Unit", "unit"), ("RepoDrift", "repo-drift"), ("Conformance", "conformance"),
-                             ("Characterization", "characterization"))),
+                for a, t in (("Unit", "unit"), ("Conformance", "conformance"), ("Characterization", "characterization"))),
         hang.line)
     tool_hang, hth = fixtures.regate(sink, d, trees=["tree-2"], keys=same, plant={"tooling"})
     expect("a run RED only for an audit, then a tooling-only difference (every key equal): every target is up to date, "
         "so no corpus fetch, build or test host; the audits run",
         tool_hang.verdict == "GREEN" and hth.envs == {} and not tool_hang.runs and hth.events == []
         and not hth.built and hth.audited and "EVERY TARGET UP TO DATE" in tool_hang.line
-        and sorted(fixtures.ran(tool_hang.up_to_date)) == sorted(fixtures.RAN)
+        and sorted(tool_hang.up_to_date) == sorted(GATED_ASSEMBLIES)
         and f"run {run_dirs(d / 'runs')[0].name}" in tool_hang.line, f"{tool_hang.line} {hth.events}")
     d = root / "target-hang-code"
     d.mkdir()
@@ -71,7 +70,7 @@ def case_10_each_target_is_up_to_date_at_its_own_key(expect):
     expect("a run RED only for an audit, then a difference in a path every target reads (every key differs): "
         "nothing is up to date or carried and everything runs",
         hang_code.verdict == "GREEN" and hhc.events[:3] == ["fetch", "slot", "build"]
-        and fixtures.hosted_once(hhc) and not hang_code.composed_from and not fixtures.ran(hang_code.up_to_date)
+        and fixtures.hosted_once(hhc) and not hang_code.composed_from and not hang_code.up_to_date
         and not any(hang_code.carried.values()), f"{hang_code.line} {hhc.events}")
     d = root / "target-green-docs"
     d.mkdir()
@@ -84,18 +83,16 @@ def case_10_each_target_is_up_to_date_at_its_own_key(expect):
     d = root / "target-unit-only"
     d.mkdir()
     fixtures.regate(sink, d)
-    unit_only, huo = fixtures.regate(sink, d, trees=["tree-2"], keys={"tree-2": {"Conformance": "tree-1", "Characterization": "tree-1",
-                                                            "RepoDrift": "tree-1"}})
+    unit_only, huo = fixtures.regate(sink, d, trees=["tree-2"], keys={"tree-2": {"Conformance": "tree-1", "Characterization": "tree-1"}})
     expect("equal conformance and characterization keys with a changed unit key (a records-only change) run Unit ONLY: "
         "one host, the others up to date, and Unit's new pass is recorded",
         unit_only.verdict == "GREEN" and sorted(huo.envs) == ["Unit"] and "build" in huo.events
-        and sorted(fixtures.ran(unit_only.up_to_date)) == ["Characterization", "Conformance", "RepoDrift"] and unit_only.recorded == ["Unit"]
+        and sorted(unit_only.up_to_date) == ["Characterization", "Conformance"] and unit_only.recorded == ["Unit"]
         and "Conformance up to date" in unit_only.line and "Unit 4/4 ran" in unit_only.line, unit_only.line)
     d = root / "target-conformance-input"
     d.mkdir()
     fixtures.regate(sink, d)
-    conf_in, hci = fixtures.regate(sink, d, trees=["tree-2"], keys={"tree-2": {"Unit": "tree-1", "Characterization": "tree-1",
-                                                          "RepoDrift": "tree-1"}})
+    conf_in, hci = fixtures.regate(sink, d, trees=["tree-2"], keys={"tree-2": {"Unit": "tree-1", "Characterization": "tree-1"}})
     expect("a changed input of conformance (its key differs) runs Conformance, and only it",
         conf_in.verdict == "GREEN" and sorted(hci.envs) == ["Conformance"] and conf_in.recorded == ["Conformance"],
         conf_in.line)
@@ -110,7 +107,7 @@ def case_10_each_target_is_up_to_date_at_its_own_key(expect):
     expect("a pass recorded from worktree A is UP TO DATE in worktree B at the same content (one store, the git common "
         "directory's): B starts no slot, build or host, and names A's run",
         in_a.verdict == "GREEN" and in_b.verdict == "GREEN" and hb.events == [] and hb.envs == {}
-        and all(u["worktree"] == str(wa) for u in fixtures.ran(in_b.up_to_date).values()) and "worktree-a" in in_b.line,
+        and all(u["worktree"] == str(wa) for u in in_b.up_to_date.values()) and "worktree-a" in in_b.line,
         f"{in_b.line} {hb.events}")
     d = root / "target-facets"
     d.mkdir()
@@ -118,8 +115,8 @@ def case_10_each_target_is_up_to_date_at_its_own_key(expect):
     other_tools, hot = fixtures.regate(sink, d, tools="dotnet-sdk 9.0.100, python 3.12.0", trees=["tree-2"], keys=same)
     other_plat, hop = fixtures.regate(sink, d, platform="linux", trees=["tree-3"], keys={"tree-3": "tree-1"})
     expect("another toolchain or another platform is another key: every target runs",
-        fixtures.hosted_once(hot) and not fixtures.ran(other_tools.up_to_date)
-        and fixtures.hosted_once(hop) and not fixtures.ran(other_plat.up_to_date), f"{other_tools.line} | {other_plat.line}")
+        fixtures.hosted_once(hot) and not other_tools.up_to_date
+        and fixtures.hosted_once(hop) and not other_plat.up_to_date, f"{other_tools.line} | {other_plat.line}")
     d = root / "target-not-exact"
     d.mkdir()
     dropped, _ = fixtures.regate(sink, d, plant={"drop"})
@@ -140,7 +137,7 @@ def case_10_each_target_is_up_to_date_at_its_own_key(expect):
     expect("at a target's key, an earlier RED run of this worktree leaves only its unpassed case to run (kb/Work PB5099); "
         "the targets that passed are up to date",
         carried_retry.verdict == "GREEN" and sorted(hcr.envs) == ["Conformance"]
-        and carried_retry.carried == {"Conformance": 5} and sorted(fixtures.ran(carried_retry.up_to_date)) == ["Characterization", "RepoDrift", "Unit"]
+        and carried_retry.carried == {"Conformance": 5} and sorted(carried_retry.up_to_date) == ["Characterization", "Unit"]
         and carried_retry.recorded == ["Conformance"], carried_retry.line)
 
 
@@ -172,27 +169,19 @@ def case_20_the_real_keys(expect):
         unresolved = str(keyhost.target_keys(keyhost.head_tree() or "", kfacets))
     except buildgraph.Unresolved as e:
         unresolved = f"Unresolved: {e}"
-    expect("the real keys: a docs, kb or tooling-lane edit leaves every key; a Unit test source changes Unit's and "
-        "RepoDrift's keys only (a drift test reads every test source), a characterization program Characterization's "
-        "and RepoDrift's and not Unit's, a workflow RepoDrift's only; an inventory edit RepoDrift's only (Unit and "
-        "Conformance take the generated suite's digest, kb/Work PB5231, PB5230), and another suite digest Unit's and "
-        "Conformance's only; src/ and the toolchain change every key but the build-graph target's, which src/ leaves (its key is the build files, DESIGN-landing-pipeline.md section 3.2); with no record of the suite in the store a "
-        "dependent's key is UNRESOLVED",
-        len(k0) == 5 and ks["docs"] == k0
+    expect("the real keys: a docs, kb or tooling-lane edit leaves every key, and so does a workflow edit (no test target "
+        "reads the CI files) and an inventory edit (Unit and Conformance take the generated suite's digest, kb/Work "
+        "PB5231, PB5230); a Unit test source changes Unit's key only, a characterization program Characterization's "
+        "only, and another suite digest Unit's and Conformance's only; src/ and the toolchain change every key; with no "
+        "record of the suite in the store a dependent's key is UNRESOLVED",
+        sorted(k0) == sorted(GATED_ASSEMBLIES) and ks["docs"] == k0 and ks["workflow"] == k0 and ks["inventory"] == k0
         and ks["unit-test"]["Unit"] != k0["Unit"] and ks["unit-test"]["Conformance"] == k0["Conformance"]
-        and ks["unit-test"]["Characterization"] == k0["Characterization"] and ks["unit-test"]["RepoDrift"] != k0["RepoDrift"]
+        and ks["unit-test"]["Characterization"] == k0["Characterization"]
         and ks["char"]["Characterization"] != k0["Characterization"] and ks["char"]["Conformance"] == k0["Conformance"]
-        and ks["char"]["Unit"] == k0["Unit"] and ks["char"]["RepoDrift"] != k0["RepoDrift"]
-        and ks["workflow"]["RepoDrift"] != k0["RepoDrift"]
-        and all(ks["workflow"][a] == k0[a] for a in ("Unit", "Conformance", "Characterization"))
-        and ks["inventory"]["RepoDrift"] != k0["RepoDrift"]
-        and all(ks["inventory"][a] == k0[a] for a in ("Unit", "Conformance", "Characterization"))
+        and ks["char"]["Unit"] == k0["Unit"]
         and ks["suite-output"]["Conformance"] != k0["Conformance"] and ks["suite-output"]["Unit"] != k0["Unit"]
-        and ks["suite-output"]["RepoDrift"] == k0["RepoDrift"]
         and ks["suite-output"]["Characterization"] == k0["Characterization"]
-        and all(ks["src"][a] != k0[a] and ks["toolchain"][a] != k0[a] for a in fixtures.RAN)
-        and ks["src"]["BuildGraph"] == k0["BuildGraph"] and ks["toolchain"]["BuildGraph"] != k0["BuildGraph"]
-        and all(ks[c]["BuildGraph"] == k0["BuildGraph"] for c in ("docs", "unit-test", "char", "workflow", "inventory"))
+        and all(ks["src"][a] != k0[a] and ks["toolchain"][a] != k0[a] for a in GATED_ASSEMBLIES)
         and unresolved.startswith("Unresolved: ") and "needs the output digest of conformance-suite" in unresolved,
         f"{ks} {unresolved}")
 
@@ -203,7 +192,7 @@ def case_30_the_generated_target(expect):
     grepo.commit("base", {".gitignore": "TestResults/\n__pycache__/\n", "gen/make.py": buildgraph.PLANTED_GENERATOR,
                           "inv/r1.json": '{"id": "r1", "verdict": "GAP"}\n', "src/A.cs": "class A {}\n",
                           "tests/C/T.cs": "class T {}\n", "tests/U/U.cs": "class U {}\n",
-                          "tests/H/H.cs": "class H {}\n", "tests/R/R.cs": "class R {}\n", "tests/B/B.cs": "class B {}\n"})
+                          "tests/H/H.cs": "class H {}\n"})
     every = ("platform", "configuration", "toolchain")
     ggraph = buildgraph.Graph.of({
         "suite": buildgraph.GeneratedTarget(
@@ -215,13 +204,9 @@ def case_30_the_generated_target(expect):
         "conformance": buildgraph.TestTarget(name="conformance", assembly="Conformance", project="tests/C/",
                                              inputs=("src/", "tests/C/"), exclude=("@inert",), facets=every,
                                              depends=("suite",)),
-        "repo-drift": buildgraph.TestTarget(name="repo-drift", assembly="RepoDrift", project="tests/R/",
-                                            inputs=("src/", "tests/R/"), exclude=("@inert",), facets=every),
         "characterization": buildgraph.TestTarget(name="characterization", assembly="Characterization",
                                                   project="tests/H/", inputs=("src/", "tests/H/"), exclude=("@inert",),
-                                                  facets=every),
-        "build-graph": buildgraph.TestTarget(name="build-graph", assembly="BuildGraph", project="tests/B/",
-                                             inputs=("tests/B/",), exclude=("@inert",), facets=every, stage="exclusive")},
+                                                  facets=every)},
         every)
     gstore, gd = root / "gen-store", root / "gen-gates"
     gd.mkdir()
@@ -236,7 +221,7 @@ def case_30_the_generated_target(expect):
     g0, hg0 = ggate()
     expect("a gate brings the generated target up to date first (its generator traced and run) and hands its output "
         "directory to Conformance's host and listing, and to no other assembly's; the line names the generation",
-        g0.verdict == "GREEN" and g0.generated["suite"]["ran"] and sorted(g0.recorded) == sorted(fixtures.RAN)
+        g0.verdict == "GREEN" and g0.generated["suite"]["ran"] and sorted(g0.recorded) == sorted(GATED_ASSEMBLIES)
         and hg0.envs["Conformance"].get("WISEOWL_COBOL_GATE_SUITE") == suite_dir
         and hg0.listing_handed["Conformance"] == {"WISEOWL_COBOL_GATE_SUITE": suite_dir}
         and "WISEOWL_COBOL_GATE_SUITE" not in hg0.envs["Unit"] and "suite generated in" in g0.line,

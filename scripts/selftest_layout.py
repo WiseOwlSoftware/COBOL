@@ -52,7 +52,6 @@ REMAINING: tuple[str, ...] = (
     "conformance-suite/harness/run.py",
     "scripts/abi_pin.py",
     "scripts/api_key.py",
-    "scripts/arch/member_index.py",
     "scripts/arch/source_units.py",
     "scripts/buildgraph.py",
     "scripts/carry_retired_registers.py",

@@ -26,7 +26,7 @@ layer by RULE, not by a query over the diff: every class of every test target wh
 `RatchetTests`, and the classes build_targets.json adds under `preflight.drift_stage` because they pin a file under
 another name (`buildgraph.Graph.drift_stage`, the one function), read from each built assembly's own listing
 (`Host.listing`), so a class the branch adds is in it and an unmeasured class runs. A class not named for the code it reads
-is still selected, because selection is by name rule and not by the diff's files. The classes the stage leaves out (`buildgraph.DRIFT_STAGE_EXCLUDED`) are printed by name.
+is still selected, because selection is by name rule and not by the diff's files.
 THE COMPILE-THROUGH CLASSES. When the diff changes a path the Conformance target READS that is not a suite
 case's own file (`reaching_paths`: the compiler, the runtime its programs run on, the harness, the build; everything but the
 program differential's `case` class in build_targets.json), it also runs every Conformance class the
@@ -140,15 +140,16 @@ def gate_listing(asm: str) -> Iterable[str]:
 def stage_lister(say: Callable[[str], None], graph: buildgraph.Graph, compiler: bool,
                  listing: Callable[[str], Iterable[str]] = gate_listing) -> Callable[[], dict[str, tuple[str, ...]]]:
     """After the build: the drift stage of every test target (`Graph.drift_stage` over each built assembly's listing)
-    and, when `compiler`, the COMPILE_ASSEMBLY's compile-through classes; what each leaves to the gate is said by name.
+    and, when `compiler`, the COMPILE_ASSEMBLY's compile-through classes; what the compile-through classes leave to the
+    gate is said by name.
     An assembly that cannot be listed raises PopulationError: RED, never a stage that silently ran less."""
     def listed() -> dict[str, tuple[str, ...]]:
         assemblies = sorted(graph.by_assembly())
         with concurrent.futures.ThreadPoolExecutor(len(assemblies)) as pool:
             names = dict(zip(assemblies, pool.map(lambda a: list(listing(a)), assemblies)))
-        stage, left = graph.drift_stage({a: {listed_class(n) for n in ns} for a, ns in names.items()})
+        stage = graph.drift_stage({a: {listed_class(n) for n in ns} for a, ns in names.items()})
         say(f"preflight: the drift stage, {sum(map(len, stage.values()))} class(es): "
-            + "; ".join(f"{a} {len(c)}" for a, c in stage.items()) + "; left to the gate: " + ("; ".join(left) or "none"))
+            + "; ".join(f"{a} {len(c)}" for a, c in stage.items()))
         if not compiler:
             return stage
         classes, left = compile_through(names[COMPILE_ASSEMBLY])

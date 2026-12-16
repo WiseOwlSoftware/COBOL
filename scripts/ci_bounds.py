@@ -256,7 +256,7 @@ def audit(repo: Path = REPO) -> dict[str, tuple[int, list[str]]]:
 
 
 #: Each audit's population floor: an audit that read fewer saw a moved reader or moved workflows, not a clean tree.
-FLOORS = {"job timeouts": 15, "checkout and toolchain step timeouts": 30, "checkout retries": 15,
+FLOORS = {"job timeouts": 13, "checkout and toolchain step timeouts": 30, "checkout retries": 13,
           "caches saved from a branch": 3, "saves of a failed producer": 2, "python in the toolchain cache": 1}
 #: Why each audit's offender is a defect (the console's reason line).
 WHY = {

@@ -192,7 +192,6 @@ DECLARED: dict[str, tuple[str, ...]] = {
     ),
     'scripts/gate_slot.py': (
         'FIFO order: a later waiter never overtakes a live earlier ticket, a re-gate queues last',
-        "the exclusive stage's widen gives its slot back while it waits, holds every slot, then narrows to one",
         'a killed holder releases its slot',
         'a dead waiter leaves the queue',
         'an orphaned tree is killed (Windows) or keeps its slot until it exits (Linux)',

@@ -59,17 +59,17 @@ def case_10_what_a_regate_never_reuses(expect):
     # The tree moves WHILE the gate runs by a path only Unit reads (a plan file committed mid-gate moves
     # a golden's tree, so the run records no pass and the next gate re-runs every target).
     moved, hm = fixtures.regate(sink, d, trees=["tree-1", "tree-moved"],
-                       keys={"tree-moved": {"Conformance": "tree-1", "Characterization": "tree-1", "RepoDrift": "tree-1"}})
+                       keys={"tree-moved": {"Conformance": "tree-1", "Characterization": "tree-1"}})
     next_gate, hn = fixtures.regate(sink, d, trees=["tree-moved"],
-                           keys={"tree-moved": {"Conformance": "tree-1", "Characterization": "tree-1", "RepoDrift": "tree-1"}})
+                           keys={"tree-moved": {"Conformance": "tree-1", "Characterization": "tree-1"}})
     expect("a pass is keyed to its TARGET'S inputs, never the whole tree (kb/Work PB4333): a run whose tree moved while it "
         "ran records the pass of every target whose key at the end equals its key at the start, and not of the one whose "
         "key moved; the next gate at the moved tree runs only that one",
         moved.verdict == "GREEN" and moved.tree_end == "tree-moved"
-        and sorted(moved.recorded) == ["Characterization", "Conformance", "RepoDrift"]
+        and sorted(moved.recorded) == ["Characterization", "Conformance"]
         and moved.keys_end["Unit"] != moved.keys["Unit"] and moved.keys_end["Conformance"] == moved.keys["Conformance"]
         and read_record(run_dirs(d / "runs")[0]).get("keys_end") == moved.keys_end
-        and sorted(fixtures.ran(next_gate.up_to_date)) == ["Characterization", "Conformance", "RepoDrift"]
+        and sorted(next_gate.up_to_date) == ["Characterization", "Conformance"]
         and sorted(hn.envs) == ["Unit"],
         f"{moved.recorded} {moved.keys_end} | {next_gate.line} {sorted(hn.envs)}")
 
@@ -90,7 +90,7 @@ def case_20_a_retry_runs_only_the_red_run_s_cases(expect):
         "other assemblies up to date in the store, and the verdict is GREEN with Conformance EXACT",
         red1.verdict == "RED" and fix.verdict == "GREEN" and sorted(hf.envs) == ["Conformance"]
         and only_text == "N.Conf.A\n" and hf.envs["Conformance"].get(ONLY_CASES) is not None
-        and fix.populations["Conformance"].exact and sorted(fixtures.ran(fix.up_to_date)) == ["Characterization", "RepoDrift", "Unit"]
+        and fix.populations["Conformance"].exact and sorted(fix.up_to_date) == ["Characterization", "Unit"]
         and fix.carried == {"Conformance": 5} and fix.recorded == ["Conformance"]
         and "Conformance 6/6" in fix.line and "5 carried from run(s)" in fix.line and "build" in hf.events,
         f"{fix.line} {sorted(hf.envs)} {only_text!r}")
@@ -164,7 +164,7 @@ def case_30_a_composition_across_inert_commits(expect):
         and hi.slots_taken == 0 and hi.audited and not inert.runs and hi.envs == {} and hi.growth == []
         and "EVERY TARGET UP TO DATE (kb/Work PB5207, PB5218)" in inert.line
         and f"run {run_dirs(d / 'runs')[0].name}" in inert.line
-        and {u["run"] for u in fixtures.ran(inert_rec["up_to_date"]).values()} == {run_dirs(d / "runs")[0].name}
+        and {u["run"] for u in inert_rec["up_to_date"].values()} == {run_dirs(d / "runs")[0].name}
         and inert_rec["tree"] == "tree-2" and inert_rec["lane"] == "full", f"{inert.line} {hi.events}")
     reused_inert, hri = fixtures.regate(sink, d, trees=["tree-2"], keys={"tree-2": "tree-1"})
     expect("a composed GREEN is itself the answer for a re-gate of its tree (REUSED), and `measuring_runs` still reaches "
@@ -199,7 +199,7 @@ def case_30_a_composition_across_inert_commits(expect):
     inert_retry, hrr = fixtures.regate(sink, d, trees=["tree-2"], keys={"tree-2": "tree-1"})
     expect("a RED run, then an inert-only commit, retries only the red case: the inert path costs no case",
         inert_retry.verdict == "GREEN" and sorted(hrr.envs) == ["Conformance"]
-        and inert_retry.carried == {"Conformance": 5} and sorted(fixtures.ran(inert_retry.up_to_date)) == ["Characterization", "RepoDrift", "Unit"],
+        and inert_retry.carried == {"Conformance": 5} and sorted(inert_retry.up_to_date) == ["Characterization", "Unit"],
         inert_retry.line)
 
 
@@ -210,8 +210,7 @@ def case_40_a_stopped_run_is_recovered_from_its_own_files(expect):
         fixtures.regate(sink, d)
         r = run_dirs(d / "runs")[-1]
         rec = read_record(r) or {}
-        # what a stopped gate's record lacks; its `up_to_date` stays, decided before any host started (the exclusive stage's
-        # target is in it, DESIGN-landing-pipeline.md section 3.2)
+        # what a stopped gate's record lacks; its `up_to_date` stays, decided before any host started
         for k in ("keys", "audit_reds", "recorded"):
             rec.pop(k, None)
         rec.update(verdict="RED", exit_code=1, reasons=["RULE CHAINS RED"], populations={}, tree_end=None,
@@ -243,8 +242,8 @@ def case_40_a_stopped_run_is_recovered_from_its_own_files(expect):
         and original.get("tree_end") is None
         and "undone at any time before this re-derivation" in written.get("rederived", {}).get("residue", "")
         and not rd.stored and after.verdict == "GREEN" and "build" in hpa.events and hpa.envs == {}
-        and sum(after.carried.values()) == sum(len(FakeHost.POPULATION[a]) for a in fixtures.RAN)
-        and sorted(after.recorded) == sorted(fixtures.RAN),
+        and sum(after.carried.values()) == sum(len(FakeHost.POPULATION[a]) for a in GATED_ASSEMBLIES)
+        and sorted(after.recorded) == sorted(GATED_ASSEMBLIES),
         f"{rd.refusals} {after.line} {hpa.events}")
     d = root / "rederive-green"
     d.mkdir()
@@ -254,7 +253,7 @@ def case_40_a_stopped_run_is_recovered_from_its_own_files(expect):
     after, hpg = fixtures.regate(sink, d, trees=["tree-2"], keys=same)
     expect("a stopped run with complete green trx and its keys' listings is RECOVERED EXACT: the store holds each "
         "target's pass, so the next gate at those keys finds every target up to date with no build and no test host",
-        rd.record is not None and rd.level == "stored" and sorted(rd.stored) == sorted(fixtures.RAN)
+        rd.record is not None and rd.level == "stored" and sorted(rd.stored) == sorted(GATED_ASSEMBLIES)
         and after.verdict == "GREEN" and hpg.events == [] and hpg.envs == {} and "EVERY TARGET UP TO DATE" in after.line,
         f"{rd.refusals} {after.line}")
     d = root / "rederive-unfinished"

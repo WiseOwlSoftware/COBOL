@@ -11,19 +11,10 @@ import selftest_cases
 from gate_fake_host import FakeHost
 from gate_verdict import Outcome
 from scratch_repo import isolate, scratch_dir
+from test_population import GATED_ASSEMBLIES
 
 gate_mod = selftest_cases.subject(__file__)   # scripts/gate.py
 
-#: THE ASSEMBLIES A PLANTED GATE RUNS: every gated one but the exclusive stage's (DESIGN-landing-pipeline.md section 3.2), which the fake host plants
-#: UP TO DATE (its key is the build files) unless an arm plants `build-graph`.
-from test_population import GATED_ASSEMBLIES as _GATED  # noqa: E402
-import buildgraph  # noqa: E402
-RAN = tuple(a for a in _GATED if a not in buildgraph.load_targets().exclusive())
-
-
-def ran(up_to_date: dict) -> dict:
-    """A gate's `up_to_date` less the exclusive stage's targets, which the fake host plants up to date (`RAN`)."""
-    return {a: u for a, u in up_to_date.items() if a in RAN}
 Gate = gate_mod.Gate
 
 
@@ -57,6 +48,6 @@ def hosted_once(host: FakeHost) -> bool:
     preflight runs whole, its preflight's; and no planted case ran twice."""
     whole = host.planted_preflight_whole()
     population = sorted(n for n in host.hosts_run if not n.startswith("preflight-"))
-    return (population == sorted(a for a in RAN if a not in whole)
+    return (population == sorted(a for a in GATED_ASSEMBLIES if a not in whole)
             and all(f"preflight-{a}" in host.hosts_run for a in whole)
             and len(host.cases_run) == len(set(host.cases_run)))

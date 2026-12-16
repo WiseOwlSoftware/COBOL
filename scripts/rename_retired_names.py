@@ -110,7 +110,7 @@ RETIRED = re.compile(_ci(b"Cobol") + rb"(?:[._-]|\\+\.|\(\?!|\(\?:|\()?" + _ci(b
 #: listed here and lose its prefix.
 DOC_STEMS = (
     b"ARCHITECTURE", b"CONDITIONS_EXCEPTIONS_DESIGN", b"CONTROL_FLOW_DESIGN", b"DATA_MODEL_DESIGN", b"DESIGN",
-    b"FILES_DESIGN", b"INTERPROGRAM_DESIGN", b"INTRINSICS_DESIGN", b"NUMERIC_DESIGN", b"OO_DESIGN", b"OO_SLICE_BRIEFS",
+    b"FILES_DESIGN", b"INTERPROGRAM_DESIGN", b"INTRINSICS_DESIGN", b"NUMERIC_DESIGN", b"OO_DESIGN",
     b"PIPELINE_DESIGN", b"PROJECT_ORG_DESIGN", b"REARCHITECTURE_PLAN", b"REDEFINES_DESIGN", b"REPORT_WRITER_DESIGN",
     b"STRING_OPS_DESIGN", b"VALIDATION_DESIGN",
 )
@@ -377,8 +377,8 @@ def self_test() -> int:
         (f"(e == 85 ? {old} : {old}2023).CompileRunAndReadFile(s); (n ? {old}2014 : {old}).CompileAndRun(s)",
          "(e == 85 ? WiseOwlCobol : WiseOwlCobol2023).CompileRunAndReadFile(s); "
          "(n ? WiseOwlCobol2014 : WiseOwlCobol).CompileAndRun(s)", "the compiler field chosen by a ternary"),
-        (f"docs/{up}_DESIGN.md, [[{up}_REARCHITECTURE_PLAN]], {up}_FILES_DESIGN §3, {up}_OO_SLICE_BRIEFS",
-         "docs/DESIGN.md, [[REARCHITECTURE_PLAN]], FILES_DESIGN §3, OO_SLICE_BRIEFS", "the design documents"),
+        (f"docs/{up}_DESIGN.md, [[{up}_REARCHITECTURE_PLAN]], {up}_FILES_DESIGN §3, {up}_OO_DESIGN",
+         "docs/DESIGN.md, [[REARCHITECTURE_PLAN]], FILES_DESIGN §3, OO_DESIGN", "the design documents"),
         (f"the docs/{up}_*.md files and the docs/{up}_*_DESIGN.md corpus",
          "the docs/*.md files and the docs/*_DESIGN.md corpus", "a glob over the design documents"),
         (f"{up}_CLOCK, {up}_GATE_PLAN, {up}_GATE_PLAN_SHA256, \"{up}_GATE_\", {up}_*, {up}_<NAME>",

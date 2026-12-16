@@ -61,7 +61,7 @@ def case_00_the_differential_carries_exactly_the_unchanged_cases(expect):
         n[0] += 1
         tree = f"tree-{n[0]}"
         host = FakeHost(d, d / "gate.lock", plant={"differential", *plant}, trees=[tree], tools=tools,
-                        keys={tree: {"Unit": "u", "RepoDrift": "r", "Characterization": "c"}})
+                        keys={tree: {"Unit": "u", "Characterization": "c"}})
         host.suite_manifest, host.blobs, host.oracle = _world()
         if new_case:
             host.POPULATION["Conformance"] = [*host.POPULATION["Conformance"],
