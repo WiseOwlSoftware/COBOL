@@ -295,17 +295,18 @@ public sealed class GroupMoveTests
     /// <summary>⛔ §2023:14.9.25.4 GR1's zero-length-item route is one <c>If</c> statement node of the MOVE family (kb/Work PB6894) when its length and both stores build: "If
     /// identifier-1 is a zero-length item, it is as if literal-1 were specified as a zero-length literal", so a zero current length stores GR2's SPACE and any other stores the
     /// statement's own move. The occurs-depending group's length is its sending value's (§2023:13.18.38.4 GR8: only the part of the table area data-name-1 specifies), the
-    /// dynamic-length item's its string's (§2023:8.5.1.10.4). The route into a numeric item, whose zero arm stores a figurative into a numeric receiver, keeps its text.</summary>
+    /// dynamic-length item's its string's (§2023:8.5.1.10.4). The route into a numeric item, which its zero arm's SPACE makes an item stored as its image, stores GR2's SPACE
+    /// as that image and the move's value encoded through its profile (kb/Work PB6886).</summary>
     [Fact]
     public void TheZeroLengthItemRoute_IsOneIfNodeOfTheMoveFamily()
     {
         var module = EmitTreeLoweringTests.Lowered(ZeroLengthSource, dialect: 2023);
         var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
         var routes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node is If).ToList();
-        Assert.Equal(2, routes.Count);
+        Assert.Equal(3, routes.Count);
         Assert.All(routes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
         Assert.All(routes, o => Assert.DoesNotContain("Unconverted", EmitTreeDump.Dump(o.Node!), StringComparison.Ordinal));
-        Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("if (D.Length == 0)", StringComparison.Ordinal));
+        Assert.DoesNotContain(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("if (", StringComparison.Ordinal));
         string printed = CSharpPrinter.Print(module);
         string[] expected =
         [
@@ -314,6 +315,8 @@ public sealed class GroupMoveTests
             "R = new string(' ', 4);",
             "R = CobolString.Store(ZG.AsImage().Substring(0, CobolTable.OdoExtentChars(",
             "R = CobolString.Store(D, 4);",
+            "Q = new string(' ', 4);",
+            "Q = CobolNum.FormatImage((Int128)((long)(CobolNum.Store(CobolNum.FromAlphanumericSending(D), 0, _P_",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
@@ -338,5 +341,45 @@ public sealed class GroupMoveTests
         var (_, printed) = Lower();
         Assert.Contains("public readonly string AsImage() =>", printed, StringComparison.Ordinal);
         Assert.Contains("public void FromImage(string __s)", printed, StringComparison.Ordinal);
+    }
+
+    private const string FloatSenderSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. GMFLOAT.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 F2 COMP-2 VALUE 2.5.
+               01 F1 COMP-1 VALUE 1.5.
+               01 UW PIC 9(25) COMP-5 VALUE 77.
+               01 G.
+                  05 GA PIC X(8).
+                  05 GB PIC X(8).
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE F2 TO G.
+                   MOVE F1 TO G.
+                   MOVE UW TO G.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ A floating-point or unsigned 16-byte binary sender of a group MOVE is its storage image (§2023:14.9.25.4 GR4: no conversion of representation), the IEEE
+    /// interchange bytes of a binary64 or binary32 item (§2023:13.18.60.4 GR15) or the radix-2 bytes of a 16-byte one, as a Move statement node with no hole (kb/Work PB6886).</summary>
+    [Fact]
+    public void AFloatingPointSender_OfAGroupMove_IsItsStorageImage()
+    {
+        var module = EmitTreeLoweringTests.Lowered(FloatSenderSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        Assert.Equal(3, moves.Count);
+        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        string[] expected =
+        [
+            "G.FromImage(CobolString.Store(CobolNum.FormatImageFloat(F2, _P_",
+            "G.FromImage(CobolString.Store(CobolNum.FormatImageSingle((float)(F1), _P_",
+            "G.FromImage(CobolString.Store(CobolNum.FormatImage(UW, _P_",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
     }
 }
