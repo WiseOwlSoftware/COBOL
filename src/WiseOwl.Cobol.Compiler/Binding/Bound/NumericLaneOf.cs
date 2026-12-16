@@ -126,6 +126,7 @@ internal static partial class NumericLanes
         public NodeLane Visit(BoundReportCounterRef n) => Whole;
         public NodeLane Visit(BoundVaryingCounterRef n) => Whole;
         public NodeLane Visit(BoundOdoExtent n) => Whole;
+        public NodeLane Visit(BoundPositionRead n) => Whole;
         public NodeLane Visit(BoundBinary n) => BinaryLane(n, ctx);
         public NodeLane Visit(BoundNegate n) => NegateLane(LaneOf(n.Operand, ctx), ctx);
         public NodeLane Visit(BoundPower n) => PowerLane(n, ctx);

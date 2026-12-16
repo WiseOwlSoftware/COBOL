@@ -98,6 +98,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx, IS
         public bool Visit(BoundReportCounterRef n) => false;
         public bool Visit(BoundVaryingCounterRef n) => false;
         public bool Visit(BoundOdoExtent n) => false;
+        public bool Visit(BoundPositionRead n) => false;
         public bool Visit(BoundExprError n) => false;
 
         // ── Operands ────────────────────────────────────────────────────────────────────────────────────────
