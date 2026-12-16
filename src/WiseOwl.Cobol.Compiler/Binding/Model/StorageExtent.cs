@@ -60,6 +60,57 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
         }
     }
 
+    /// <summary>⛔ THE RUN-TIME ANSWER TO "DOES THIS REFERENCE LIE IN THAT OPERAND": the tests that are all true exactly when
+    /// <paramref name="reference"/>, an item declared within the item <paramref name="operand"/> names, names storage inside the occurrence
+    /// <paramref name="operand"/> names, whatever value a run-time subscript takes. <see cref="CertainlyOverlap"/> and <see cref="OfStore"/>
+    /// answer at compile time where every subscript is a literal; this answers for the rest, from what each storage form keeps:
+    /// <list type="bullet">
+    /// <item>A place reached by an access path (a fixed table, a dynamic table, a cell table's components): each table step keeps the position
+    /// that selects its occurrence (<see cref="FixedTableSegment.OneBasedIndex"/>, <see cref="DynTableSegment.OneBasedIndex"/>,
+    /// <see cref="CellTableSegment.Ordinal"/>), outermost first, so the reference lies in the operand when each of the operand's steps selects
+    /// the same occurrence as the reference's step at the same level.</item>
+    /// <item>A REDEFINES-class or cell window (<see cref="RedefViewPlace"/>): the backing's and the cell's table steps as above, and the window's
+    /// byte offset within the operand's window (<see cref="RedefViewPlace.Offset"/>, <see cref="RedefViewPlace.Width"/>: every coding keeps the
+    /// window's byte geometry).</item>
+    /// </list>
+    /// Null when the two places are not of one storage form (a reference and its operand in one record always are).</summary>
+    public static IReadOnlyList<PositionTest>? WithinAtRunTime(Place reference, Place operand) =>
+        (reference.Undecorated, operand.Undecorated) switch
+        {
+            (RedefViewPlace r, RedefViewPlace o) =>
+                SameOccurrences(r.Backing, o.Backing) is { } outer && SameOccurrences(r.Cell, o.Cell) is { } cell
+                    ? [.. outer, .. cell, new PositionTest.Within(r.Offset, o.Offset, o.Width)]
+                    : null,
+            (var r, var o) when PathOf(r) is { } rp && PathOf(o) is { } op => SameOccurrences(rp, op),
+            _ => null,
+        };
+
+    private static AccessPath? PathOf(Place p) => p switch
+    {
+        MemberPlace m => m.Path,
+        DynTablePlace d => d.Path,
+        _ => null,
+    };
+
+    /// <summary>The operand path's occurrence steps paired with the reference path's at the same levels; null when the reference has fewer.</summary>
+    private static IReadOnlyList<PositionTest>? SameOccurrences(AccessPath? reference, AccessPath? operand)
+    {
+        if (reference is null || operand is null) return reference is null && operand is null ? [] : null;
+        var pinned = Occurrences(operand);
+        var named = Occurrences(reference);
+        if (named.Count < pinned.Count) return null;
+        return [.. pinned.Select((o, i) => (PositionTest)new PositionTest.Equal(named[i], o))];
+    }
+
+    private static List<Position> Occurrences(AccessPath path) =>
+        [.. path.Segments.Select(s => s switch
+        {
+            FixedTableSegment f => f.OneBasedIndex,
+            DynTableSegment d => d.OneBasedIndex,
+            CellTableSegment c => c.Ordinal,
+            _ => null,
+        }).OfType<Position>()];
+
     /// <summary>True when the two extents lie in ONE area and share at least one byte.</summary>
     public bool Overlaps(StorageExtent other) =>
         ReferenceEquals(Area, other.Area) && Start < other.Start + other.Length && other.Start < Start + Length;
@@ -239,4 +290,16 @@ public sealed record OccurrenceExtents(StorageExtent First, IReadOnlyList<Occurr
             return false;
         }
     }
+}
+
+/// <summary>One run-time test of <see cref="StorageExtent.WithinAtRunTime"/>: two positions select the same occurrence
+/// (<see cref="Equal"/>), or a window's byte offset lies in another window (<see cref="Within"/>).</summary>
+public closed record PositionTest
+{
+    /// <summary>The reference's position at one occurrence level equals the operand's.</summary>
+    public sealed record Equal(Position Reference, Position Operand) : PositionTest;
+
+    /// <summary>The reference window's byte <paramref name="Offset"/> lies in the operand's window: at or after <paramref name="Start"/> and
+    /// before <paramref name="Start"/> plus <paramref name="Width"/>.</summary>
+    public sealed record Within(Position Offset, Position Start, int Width) : PositionTest;
 }

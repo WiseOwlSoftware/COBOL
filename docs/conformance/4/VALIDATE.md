@@ -54,11 +54,12 @@ order: 3
      it can differ from the content (§2023:13.18.17.4 GR1: "any subsequent reference to that data item during the execution of the current
      VALIDATE statement uses the default value rather than the actual content of the item"), the content otherwise:
      `conformance:cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-default`. Refused by name (**COBOL7363**): such a
-     reference in a subscript, a reference modifier's position or a function argument; a reference, when identifier-1 is a table element,
-     whose occurrence is known only at run time
-     (`conformance:cases/13.18.17-DEFAULT/pb7235-validate-condition-reads-run-time-occurrence`); and a container's entry validated in a
-     contained program. When identifier-1 is a table element, a reference naming a literal occurrence outside it reads the content, since no
-     default is established for an item outside the operand (`conformance:cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-other-occurrence`). An element whose content check's WHEN phrase activates a function is checked on relation from stage three's answer for each
+     reference in a subscript, a reference modifier's position or a function argument; and a container's entry validated in a contained
+     program. When identifier-1 is a table element, a reference to an occurrence outside it reads the content, since no default is
+     established for an item outside the operand: decided at compile time for literal subscripts
+     (`conformance:cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-other-occurrence`) and at run time otherwise, in every storage
+     form a table takes (`conformance:cases/13.18.17-DEFAULT/pb7235-validate-condition-reads-run-time-occurrence`,
+     `pb7235-validate-run-time-occurrence-storage-forms`). An element whose content check's WHEN phrase activates a function is checked on relation from stage three's answer for each
      occurrence (§2023:14.9.50.4 GR5: indicators "are assigned independently to each occurrence"), so the function runs once per check:
      `conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-after-content-function`. Pinned by
      `conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-stage` and its refusals.

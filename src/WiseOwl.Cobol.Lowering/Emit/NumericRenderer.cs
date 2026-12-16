@@ -389,6 +389,8 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     public NumX Visit(BoundVaryingCounterRef n) => new(LocalNames.Of(n.Counter), 0);
     // An OCCURS DEPENDING table's current extent (ISO §2023:13.18.38.4 GR8; the §2023:15.50.4 RV4b / §2023:15.14.4 RV2b channel):
     // CobolTable.OdoExtent over data-name-1's current count — scale 0, EC-BOUND-ODO inside.
+    // A position's value (BoundPositionRead): the position's one rendering, a long, scale 0.
+    public NumX Visit(BoundPositionRead n) => new(PositionRenderer.Render(n.Value), 0);
     public NumX Visit(BoundOdoExtent n)
     {
         // The widths are in the group's own position unit; a bit-bearing group's are BIT positions, and

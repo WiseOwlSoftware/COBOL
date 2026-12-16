@@ -147,9 +147,11 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    in one relation and one function argument list. The default values are the statement's (`BoundValidate.Defaults`, one `ValidateDefault` per
    element, shared with stages two and three): each temporary is filled once, ahead of stage one; the value depends on no occurrence and nothing
    of the statement runs before stage one. NOT YET, each COBOL7363: such a reference in a subscript, a reference modifier's position or the
-   argument of a function activated ahead of the test; a reference, when identifier-1 is itself a table element, whose occurrence is known
-   only at run time; a reference through another view of the item. When identifier-1 is a table element and both occurrences are literal,
-   `ReadOf` decides from the two extents (`StorageExtent.OfStore`): a reference to an occurrence outside the operand reads the content.
+   argument of a function activated ahead of the test; a reference through another view of the item. When identifier-1 is a table element,
+   a reference to an occurrence outside the operand reads the content: `ReadOf` decides from the two extents where both occurrences are
+   literal (`StorageExtent.OfStore`), and otherwise selects the default only while the model's run-time test holds
+   (`StorageExtent.WithinAtRunTime`: each table step's occurrence position equal, level by level, and a window's byte offset inside the
+   operand's window), each position read as a value by `BoundPositionRead`.
 5. **Error indication.** Set EC-VALIDATE and, per kind, EC-VALIDATE-FORMAT, -CONTENT, -RELATION; then update every
    VALIDATE-STATUS item whose FOR names an element, in data-division order (GR6e, §2002:13.16.60).
 
