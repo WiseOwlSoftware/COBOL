@@ -22,14 +22,14 @@
       *> Run 3: the sum is 46 and KIND "B" is invalid on content.
       *> Run 4: Q01 "X" is invalid on format and reads as 0: the sum
       *>   is 49, so TOT is valid and KIND "B" is invalid on content.
-      *> COBOL 2002 selects one USE procedure per VALIDATE: "The
-      *> exception condition that is used to determine which USE
-      *> statement to select is the first one that occurs in the
-      *> order of evaluation of the statement" (§2002:14.8.45.3 GR11),
-      *> and stage five sets format, then content, then relation
-      *> (§2002:14.8.46.3 GR6). So at 2002 runs 2 and 4 show only
-      *> EC-VALIDATE-FORMAT and run 3 EC-VALIDATE-CONTENT
-      *> (pb5577-validate-condition-reads-many-defaults.2002.out).
+      *> One USE procedure is selected per VALIDATE: "The exception
+      *> condition that is used to determine which USE statement to
+      *> select is the first one that occurs in the order of
+      *> evaluation of the statement" (§2023:14.9.49.4 GR11;
+      *> §2002:14.8.45.3 GR11), and stage five sets format, then
+      *> content, then relation (§2023:14.9.50.4 GR6e;
+      *> §2002:14.8.46.3 GR6). So at every edition runs 2 and 4
+      *> show only EC-VALIDATE-FORMAT and run 3 EC-VALIDATE-CONTENT.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5577M.
        DATA DIVISION.
