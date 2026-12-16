@@ -21,7 +21,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// stage changes (GR5, GR9), and stage four only when the occurrence is still valid ("a data item that is invalid on content does not
 /// undergo a relation check"): its indicator for an element outside every loop, stage three's answer recorded per occurrence for an element of a
 /// table, so a function a content check activates runs once. The statement changes no content of the operand (GR5: "the content of the invalid data item does not change"), so with
-/// the conditions' checking off and no DESTINATION clause among its elements it has no effect and emits nothing.</para></summary>
+/// the conditions' checking off, no condition that activates a function (§2023:8.4.3.2.4 GR1) and no DESTINATION clause among its elements it has no
+/// effect and emits nothing.</para></summary>
 internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, EcEmitter ec, MoveEmitter move, InitializeEmitter initialize)
 {
     /// <summary>The initial valid value of an element's internal indicator (§2023:14.9.50.4 GR5).</summary>
@@ -45,13 +46,18 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
     public void Emit(BoundValidate v)
     {
         var w = ctx.Writer;
+        bool anyContent = v.Elements().Any(e => e.ContentValid is not null), anyRelation = v.Elements().Any(e => e.RelationInvalid is not null);
         bool raisesFormat = ec.EnabledHere(FormatEc);
-        bool raisesContent = ec.EnabledHere(ContentEc) && v.Elements().Any(e => e.ContentValid is not null);
-        bool raisesRelation = ec.EnabledHere(RelationEc) && v.Elements().Any(e => e.RelationInvalid is not null);
+        bool raisesContent = ec.EnabledHere(ContentEc) && anyContent;
+        bool raisesRelation = ec.EnabledHere(RelationEc) && anyRelation;
         bool distributes = v.Elements().Any(e => e.Distributes);
-        if (!raisesFormat && !raisesContent && !raisesRelation && !distributes)
+        // The stages run whenever they have an effect (GR4: "Each stage is executed for all the elements of the operand before each next stage"):
+        // an exception condition stage five sets, or a function or method a condition they evaluate activates (§2023:8.4.3.2.4 GR1), which is an
+        // effect whatever the checking. With neither, stages one, three and four change nothing (GR5) and are left out.
+        bool checks = raisesFormat || raisesContent || raisesRelation || v.Activates;
+        if (!checks && !distributes)
         {
-            w.Line("// VALIDATE: no exception-name of the facility is enabled at this statement and no element has a DESTINATION clause, so no stage has an effect (ISO §2023:14.9.50.4 GR5, GR6 e)");
+            w.Line("// VALIDATE: no exception-name of the facility is enabled at this statement, no condition it evaluates activates a function and no element has a DESTINATION clause, so no stage has an effect (ISO §2023:14.9.50.4 GR5, GR6 e)");
             return;
         }
 
@@ -63,13 +69,14 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
 
         int id = ctx.Names.NextEc();
         var indicators = new Dictionary<ValidateElement, string>(ReferenceEqualityComparer.Instance);
-        foreach (var element in v.Elements().Where(e => raisesFormat && e.FormatValid is not null || raisesContent && e.ContentValid is not null
-                     || raisesRelation && e.RelationInvalid is not null))
-        {
-            string indicator = $"__vi{id}_{indicators.Count}";
-            indicators[element] = indicator;
-            w.Line($"int {indicator} = {Valid};   // internal indicator, initially valid (ISO §2023:14.9.50.4 GR5)");
-        }
+        if (checks)
+            foreach (var element in v.Elements().Where(e => e.FormatValid is not null || e.ContentValid is not null || e.RelationInvalid is not null))
+            {
+                string indicator = $"__vi{id}_{indicators.Count}";
+                indicators[element] = indicator;
+                w.Line($"int {indicator} = {Valid};   // internal indicator, initially valid (ISO §2023:14.9.50.4 GR5)");
+            }
+        bool runsContent = checks && anyContent, runsRelation = checks && anyRelation;
 
         // §2023:14.9.50.4 GR5: "If any data description contains an OCCURS clause, internal indicators are assigned independently to each
         // occurrence of the data item". The one local above records which kinds any occurrence took, all stage five asks; stage four asks, per
@@ -80,7 +87,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
         var looped = new HashSet<ValidateElement>(v.Steps.SelectMany(step => step.Accept(TopLevelLoops.Instance)).SelectMany(l => l.Elements()),
             ReferenceEqualityComparer.Instance);
         var stillValid = new Dictionary<ValidateElement, (string Record, string Cursor)>(ReferenceEqualityComparer.Instance);
-        if (raisesRelation)
+        if (runsRelation)
             foreach (var element in v.Elements().Where(e => e.ContentValid is not null && e.RelationInvalid is not null && looped.Contains(e)))
             {
                 string record = $"__vs{id}_{stillValid.Count}", cursor = $"__vc{id}_{stillValid.Count}";
@@ -119,10 +126,10 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
             Walk(v.Steps, new DistributionStage(ctx, cond, move), counts);
         }
 
-        // Stage three runs when EC-VALIDATE-CONTENT is enabled, and when stage four reads its answer: an element with a content check and an INVALID
-        // clause is checked on relation only while it is still valid on content (GR5), and stage three, which may activate a function, runs in full
-        // before stage four (GR4).
-        if (raisesContent || raisesRelation && v.Elements().Any(e => e.ContentValid is not null && e.RelationInvalid is not null))
+        // Stage three runs whenever the stages do and an element has a content check: its answer sets EC-VALIDATE-CONTENT, gates stage four (an
+        // element invalid on content does not undergo a relation check, GR5) and activates the functions its WHEN conditions reference; it runs in
+        // full before stage four (GR4).
+        if (runsContent)
         {
             // Stage three — content validation (GR6 c): each element's CLASS tests and content-validation entries, in definition order except that
             // a subordinate is checked before its group (§2002:14.8.46.3 GR6c: "content validation on the subordinate data item is applied before
@@ -147,7 +154,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
             }), counts);
         }
 
-        if (raisesRelation)
+        if (runsRelation)
         {
             // Stage four — relation validation (GR6 d): each element's INVALID clauses, a subordinate before its group (§2002:14.8.46.3 GR6d:
             // "relation validation on the subordinate data item is applied before relation validation on the group item"). The clause takes effect

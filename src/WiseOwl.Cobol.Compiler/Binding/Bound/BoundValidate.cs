@@ -13,8 +13,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// the statement wrote it — the one operand the statement explicitly references; <see cref="Steps"/> are "the elements of the operand"
 /// (GR2: the operand and every subordinate item except those of class index, object or pointer), in definition order, each carrying the
 /// tests of the stages that apply to it (GR4), a table's elements inside the loop over its occurrences (GR7 b). <see cref="Defaults"/> are the
-/// default values the later stages read (<see cref="ValidateDefault"/>), each established once, ahead of stage one.</summary>
-public sealed record BoundValidate(Place Written, IReadOnlyList<ValidateStep> Steps, IReadOnlyList<ValidateDefault> Defaults) : BoundStatement, IBoundImplicitOperands
+/// default values the later stages read (<see cref="ValidateDefault"/>), each established once, ahead of stage one. <see cref="Activates"/> is true when a
+/// condition the stages evaluate activates a function or a method (§2023:8.4.3.2.4 GR1: its value "is determined when the function is referenced at
+/// runtime"): the stages then run whether or not an exception-name of the facility is enabled, since the activation is an effect of its own.</summary>
+public sealed record BoundValidate(Place Written, IReadOnlyList<ValidateStep> Steps, IReadOnlyList<ValidateDefault> Defaults, bool Activates)
+    : BoundStatement, IBoundImplicitOperands
 {
     /// <summary>Every element of the operand, the loops' bodies included, in definition order (<see cref="ValidateStep.Elements"/>). A method,
     /// not a property: a derived answer, which no generated walk reads (the value walk reads <see cref="Steps"/>).</summary>

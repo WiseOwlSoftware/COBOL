@@ -318,19 +318,23 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             return null;
         }
         var steps = new List<ValidateStep>();
-        var operand = new Operand(place, written, new HeldDefaults());
-        return Expand(cursor, steps, operand, OccurrenceKey(place), []) ? new BoundValidate(place, steps, operand.Defaults.Fills) : null;
+        var operand = new Operand(place, written, new OperandState());
+        return Expand(cursor, steps, operand, OccurrenceKey(place), [])
+            ? new BoundValidate(place, steps, operand.State.Fills, operand.State.Activates) : null;
     }
 
-    /// <summary>identifier-1 as resolved and as written: what the expansion reports against and what GR9 and GR10 compare storage with; and the
-    /// default values its later stages read (<see cref="Defaults"/>).</summary>
-    private readonly record struct Operand(Place Place, string Written, HeldDefaults Defaults);
+    /// <summary>identifier-1 as resolved and as written: what the expansion reports against and what GR9 and GR10 compare storage with; and what
+    /// its expansion gathers for the whole statement (<see cref="State"/>).</summary>
+    private readonly record struct Operand(Place Place, string Written, OperandState State);
 
-    /// <summary>The default values one VALIDATE operand's later stages read, one per element, made when first asked (<see cref="TryHoldDefault"/>).</summary>
-    private sealed class HeldDefaults
+    /// <summary>What one VALIDATE operand's expansion gathers for the statement as a whole: the default values its later stages read, one per
+    /// element, made when first asked (<see cref="TryHoldDefault"/>), and whether a condition its stages evaluate activates a function or a method
+    /// (<see cref="BoundValidate.Activates"/>, set by <see cref="BindWhen"/>).</summary>
+    private sealed class OperandState
     {
         public readonly Dictionary<DataItem, (DataItem Temp, Place Held)> ByItem = new(ReferenceEqualityComparer.Instance);
         public readonly List<ValidateDefault> Fills = [];
+        public bool Activates;
     }
 
     /// <summary>The occurrence numbers identifier-1's own reference already pins (<see cref="PlaceCursor.OccurrencePositions"/>) — the subscripts a
@@ -519,7 +523,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// default cannot be held or the DEFAULT clause breaks §2002:14.8.46.3 GR10.</summary>
     private bool TryHoldDefault(DataItem item, BoundOperand? sender, Operand operand, out (DataItem Temp, Place Held) held)
     {
-        if (operand.Defaults.ByItem.TryGetValue(item, out held)) return true;
+        if (operand.State.ByItem.TryGetValue(item, out held)) return true;
         string name = item.DisplayName;
         if (item.IsGroup && VariableLengthCompatibility.IsVariableLength(item))
         {
@@ -556,8 +560,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         else
             initialize = host.Init.BindImplicitDefault(tempPlace);
         held = (temp, tempPlace);
-        operand.Defaults.ByItem[item] = held;
-        operand.Defaults.Fills.Add(new ValidateDefault(tempPlace, fromClause, initialize));
+        operand.State.ByItem[item] = held;
+        operand.State.Fills.Add(new ValidateDefault(tempPlace, fromClause, initialize));
         return true;
     }
 
@@ -729,6 +733,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             return null;
         }
         if (taken is null) return read;
+        operand.State.Activates = true;
         activations.AddRange(taken);
         return ((BoundUdfEvaluated)read).Inner;
     }
