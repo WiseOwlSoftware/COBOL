@@ -8,25 +8,25 @@ import selftest_cases
 C = selftest_cases.subject(__file__)   # scripts/spec/gen_ledger.py
 S = C.edition_status
 
-NAMES = ("inventory GAP", "code reads", "open work notes", "catalog prose holes")
+NAMES = ("inventory GAP", "open work notes", "catalog prose holes")
 HEAD = {"sha": "abcd1234", "date": "2026-11-20"}
 
 
 def sources(*counts):
-    """Four sources answering `counts` (None: a source whose reader refuses); the notes part carries a HARM note."""
+    """Three sources answering `counts` (None: a source whose reader refuses); the notes part carries a HARM note."""
     def source(name, n):
         def read(year):
             if n is None:
                 raise SystemExit(f"{name}: planted refusal")
-            data = {"HARM": ["PB1"] * min(n, 1), "QUESTION": [], "TOOLING": [], "OTHER": []} if name == NAMES[2] else {}
+            data = {"HARM": ["PB1"] * min(n, 1), "QUESTION": [], "TOOLING": [], "OTHER": []} if name == NAMES[1] else {}
             return S.Part(name, n, lines=(f"{n} planted",), data=data)
         return read
     return tuple(source(n, c) for n, c in zip(NAMES, counts))
 
 
 def ledger(counts_by_year, budget=None, landings=None):
-    """A ledger of planted editions (`counts_by_year`: year -> four counts) in the page's order."""
-    eds = tuple(C.measure_edition(y, sources(*counts_by_year.get(y, (0, 0, 0, 0)))) for y in C.ORDER)
+    """A ledger of planted editions (`counts_by_year`: year -> three counts) in the page's order."""
+    eds = tuple(C.measure_edition(y, sources(*counts_by_year.get(y, (0, 0, 0)))) for y in C.ORDER)
     return C.Ledger(head=HEAD, editions=eds, titles={"PB1": "PB1 - a planted wrong answer"},
                     budget=budget if budget is not None else C.Unmeasured("planted: no quota"),
                     landings=landings if landings is not None else C.Unmeasured("planted: no log"))

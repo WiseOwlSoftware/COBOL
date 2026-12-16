@@ -469,10 +469,10 @@ CLASSIFICATION = Classification(inert={
        "tests/_shared/TestRepo.cs": "scripts/spec/drift_rules.py",
        "tests/_shared/one-leg-families.json": "scripts/one_leg_families.py (its self-test reads the committed declaration; "
                                               "scripts/test_population.py and shard_weights.py read it, kb/Work PB6592)",
-       "tests/doc-facts/code-location-parity-cases.json": "scripts/spec/code_location.py and the code_reads self-test (the "
+       "tests/doc-facts/code-location-parity-cases.json": "scripts/spec/code_location.py (the "
                                                           "resolver's parity fixture, kb/Work PB5863)",
        "tests/doc-facts/inventory-anchor-kinds.json": "scripts/spec/code_location.py (the document kinds the resolver leaves "
-                                                      "to the document audit) and the code_reads self-test",
+                                                      "to the document audit)",
        "tests/external/gnucobol-verdict-baseline.tsv": "scripts/corpus_sweep.py (the differential's committed cases)",
        "tests/nist/corpus.tsv": "scripts/guard-nist-audit.sh, guard-verify.sh, linux-gate.sh",
        "tests/nist/normalization-cases.json": "scripts/guard-verify.sh (the acceptance basis's parity table, kb/Work PB5460)",

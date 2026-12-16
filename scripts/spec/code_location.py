@@ -6,14 +6,9 @@
     python scripts/spec/code_location.py --digests LISTFILE      # each listed C# file's declared names and code words, digested
     python scripts/spec/code_location.py --symbols FILE...       # the same, in full (to read a disagreement the gate names)
 
-WHY A TWIN. A code read (`code_reads.py`) is evidence at its PIN: its `code-location` entries
-are checked ONCE, by the importer, against the tree at the commit the code was read at (`git cat-file` of `<pin>:<path>`),
-and a read whose code has since MOVED is owed a re-read (`code_reads.moved_since`), never a red. Both questions are asked
-in Python, at import and in `plan`, so the predicate the C# gate holds the inventory's rows to is written here a second
-time, and two tests keep the two one rule: `TheCodeLocationResolver_AgreesWithTheFixtureAndWithPython` (the planted cases
-of `tests/doc-facts/code-location-parity-cases.json`, each with its expected answer) and
-`EveryCSharpFilesSymbols_AgreeWithThePythonResolver` (every tracked C# file of `src/`: the declared names and the code
-words of both engines, digested). A change to either engine that the other does not make is red.
+WHY IN PYTHON. The inventory's tools ask whether a row's `code-location` resolves (`record_verdicts.py`,
+`lineage_reads.py`, `normalize_batch.py`, `audit_witness_loss.py`, `docchecks/inventory.py`), so the resolver's rule is
+written here; `tests/doc-facts/code-location-parity-cases.json` holds planted cases with their expected answers.
 
 THE RULE (the C# docstring is the authority; this restates it). A location is `<repo-relative-path>[#Symbol]` (the
 schema's `code-location.pattern`). A DOCUMENT's location (a file kind of `tests/doc-facts/inventory-anchor-kinds.json`)
