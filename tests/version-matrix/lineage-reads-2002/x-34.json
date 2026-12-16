@@ -1,0 +1,1145 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-34 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-34",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-14.3-p1",
+   "2002-GR-14.3.1-p1",
+   "2002-GR-14.3.2-p1",
+   "2002-GR-14.4-p1",
+   "2002-GR-14.4-p2",
+   "2002-GR-14.4-p3",
+   "2002-GR-14.4-p4",
+   "2002-GR-14.4-p5",
+   "2002-SR-14.4-p6",
+   "2002-SR-14.4-p7",
+   "2002-GR-14.4.1-p1",
+   "2002-GR-14.4.1-p2",
+   "2002-GR-14.4.2-p1",
+   "2002-SR-14.4.2.1-p1",
+   "2002-GR-14.4.2.2-4",
+   "2002-GR-14.4.2.2-p2",
+   "2002-GR-14.4.2.2-p3",
+   "2002-GR-14.5.1-p1",
+   "2002-GR-14.5.1-p2",
+   "2002-GR-14.5.1-p3",
+   "2002-GR-14.5.1-p4",
+   "2002-GR-14.5.1-p5",
+   "2002-GR-14.5.2.1-p1",
+   "2002-GR-14.5.2.1.1-p1",
+   "2002-GR-14.5.2.1.1-p2"
+  ]
+ },
+ "read": {
+  "slice": "x-34",
+  "seed": null,
+  "probe-compiler": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the worktree build named by the brief's COMPILER section; read only)",
+  "cases": [
+   {
+    "rule-id": "2002-SR-14.3-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-IV.6.4.1.2-p1"
+    ],
+    "clause-2002": "14.3 p1",
+    "clause-2023": "14.4.1 (uncatalogued)",
+    "scope-2002": [
+     "a procedure is a paragraph, paragraphs, a section or sections",
+     "if one paragraph is in a section, all are",
+     "procedure-names: a (qualifiable) paragraph-name or a section-name, in its source element"
+    ],
+    "evidence-2002": {
+     "all three": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-SR-IV_6_4_1_2-p1-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-SR-IV_6_4_1_2-p1-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.3 p1",
+      "quote": "If one paragraph is in a section, all paragraphs shall be in sections.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.1.2 p1",
+      "quote": "If one paragraph is in a section, all paragraphs must be in sections.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.4.1",
+      "quote": "A procedure is composed of a paragraph, or a group of successive paragraphs, or a section, or a group of successive sections within the procedure division.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph word for word ('source program' to 'source element', 'which' to 'that', 'must' to 'shall'). 2023 14.4.1 has the same words, uncatalogued, and the 1985 record is its own CONFORMS (not KEPT), so there is no SAME route; its test matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-SR-IV_6_4_1_2-p1-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "a 2023 catalog row for §2023:14.4.1, or a decision that 1985-SR-IV_6_4_1_2-p1 (MATCH at --std 2002) may witness the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.3.1-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IV.6.4.1.2-p2"
+    ],
+    "clause-2002": "14.3.1 p1",
+    "clause-2023": "14.4.2 (uncatalogued)",
+    "scope-2002": [
+     "a section is a header and zero or more paragraphs",
+     "a section ends at the next section, at the end of the procedure division, or at END DECLARATIVES"
+    ],
+    "evidence-2002": {
+     "both": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_6_4_1_2-p2-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_6_4_1_2-p2-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.3.1 p1",
+      "quote": "A section consists of a section header followed by zero, one, or more successive paragraphs.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.1.2 p2",
+      "quote": "A section consists of a section header followed by zero, one, or more successive paragraphs.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph word for word ('key words' to 'keywords'). The 2023 sentence is uncatalogued and the 1985 record is its own CONFORMS, not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_6_4_1_2-p2-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "a 2023 catalog row for the sentence of §2023:14.4.2, or a decision that 1985-GR-IV_6_4_1_2-p2 (MATCH at --std 2002) may witness the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.3.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.6.4.1.2-p3"
+    ],
+    "clause-2002": "14.3.2 p1",
+    "clause-2023": "14.4.3 (uncatalogued)",
+    "scope-2002": [
+     "a paragraph: a paragraph-name, a separator period and zero or more sentences",
+     "a paragraph with its name omitted: one or more sentences after the procedure division header or a section header",
+     "where a paragraph ends"
+    ],
+    "evidence-2002": {
+     "named paragraphs and their ends": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_6_4_1_2-p3-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002)",
+     "unnamed paragraph after a section header": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/para-001 (sentences with no paragraph-name after a section header, in MAIN SECTION and in S2 SECTION, accepted and executed at --std 2002: UNNAMED-1 / S2-UNNAMED / S2-P2 / P1); refused at 85: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/para-002 (the same program refused at --std 85, COBOL0900 'sentences before the first paragraph-name ... requires COBOL-2002')",
+     "unnamed paragraph after the procedure division header": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/fpe2-001 (sentences directly after the PROCEDURE DIVISION header accepted at --std 2002; refused at --std 85 in fpe2-002, COBOL0900)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/para-001 (sentences with no paragraph-name after a section header, in MAIN SECTION and in S2 SECTION, accepted and executed at --std 2002: UNNAMED-1 / S2-UNNAMED / S2-P2 / P1); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/fpe2-001 (sentences directly after the PROCEDURE DIVISION header accepted at --std 2002; refused at --std 85 in fpe2-002, COBOL0900))",
+    "citations": [
+     {
+      "cite": "§2002:14.3.2 p1",
+      "quote": "if the paragraph-name is omitted, one or more successive sentences following the procedure division header or a section header",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.1.2 p3",
+      "quote": "A paragraph consists of a paragraph-name followed by a period and a space and by zero, one, or more successive sentences.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 requires every paragraph to begin with a paragraph-name; 2002 permits a paragraph without one directly after the procedure division header or a section header. The compiler accepts that at --std 2002 and refuses it at --std 85 (para-001 against para-002).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/para.cob",
+    "widening": null,
+    "needs": "its own verdict: probe para.cob (and 1985-GR-IV_6_4_1_2-p3 for the named-paragraph arm) as the 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-SR-IV.6.4.1.2-p4"
+    ],
+    "clause-2002": "14.4 p1",
+    "clause-2023": "14.5.1 (uncatalogued)",
+    "scope-2002": [
+     "definition of procedural statement; Table 13 names the statements"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:14.4 p1",
+      "quote": "A procedural statement is a unit of the COBOL language that specifies an action to be taken.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.1.2 p4",
+      "quote": "A statement is a syntactically valid combination of words, literals, and separators beginning with a COBOL verb.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A definition. Each statement in Table 13 is decided under its own clause.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.4-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.6.4.2-p1"
+    ],
+    "clause-2002": "14.4 p2",
+    "clause-2023": "14.5.1 (uncatalogued)",
+    "scope-2002": [
+     "classification of statements: declarative, imperative, conditional"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:14.4 p2",
+      "quote": "Within the procedure division, there are the following types of statements:",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.2 p1",
+      "quote": "There are four types of statements: imperative statements, conditional statements, compiler directing statements, and delimited scope statements.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A classification of terms. 1985 has four kinds (imperative, conditional, compiler directing, delimited scope); 2002 has three (declarative, imperative, conditional): USE becomes a declarative statement, COPY and REPLACE move to the compiler directing statements of clause 7, and delimited scope statements are a subset of imperative statements (14.4.2.1). The change is in the names; behaviour is decided by the rules that use them.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it classifies terms",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.4-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.6.4.2.2.1-p1"
+    ],
+    "clause-2002": "14.4 p3",
+    "clause-2023": "14.5.1 (uncatalogued)",
+    "scope-2002": [
+     "definition of declarative statement (USE)"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:14.4 p3",
+      "quote": "A declarative statement begins with the statement name USE and directs that actions be taken in response to specified conditions encountered during the processing of other statements.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.2.2.1 p1",
+      "quote": "The compiler directing verbs are COPY, ENTER, REPLACE, and USE",
+      "check": "OK"
+     }
+    ],
+    "reason": "A definition. In 1985 USE is a compiler directing verb; 2002 names it a declarative statement. No behaviour follows from the name.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.4-p4",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-IV.6.4.2.3.1-p1"
+    ],
+    "clause-2002": "14.4 p4",
+    "clause-2023": "14.5.1 (uncatalogued)",
+    "scope-2002": [
+     "imperative statement: an unconditional action, or a conditional statement delimited by its explicit scope terminator (Table 13)"
+    ],
+    "evidence-2002": {
+     "a conditional statement is not an imperative statement": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-SR-IV_6_4_2_3_1-p1-001 (the 1985 twin's own refusal test: a conditional IF in an imperative-statement position refused at --std 2002, COBOL2796)",
+     "a delimited statement is imperative": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb5924-imperative-seq-scope-85-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002) and, for the 2002 terminators END-ACCEPT and END-DISPLAY, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/endterm-001 (DISPLAY ... END-DISPLAY and ACCEPT ... FROM DATE YYYYMMDD END-ACCEPT inside ON SIZE ERROR accepted at --std 2002 as delimited (imperative) statements: SIZE / AFTER-DELIMITED / END)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-SR-IV_6_4_2_3_1-p1-001 (the 1985 twin's own refusal test: a conditional IF in an imperative-statement position refused at --std 2002, COBOL2796); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/endterm-001 (DISPLAY ... END-DISPLAY and ACCEPT ... FROM DATE YYYYMMDD END-ACCEPT inside ON SIZE ERROR accepted at --std 2002 as delimited (imperative) statements: SIZE / AFTER-DELIMITED / END))",
+    "citations": [
+     {
+      "cite": "§2002:14.4 p4",
+      "quote": "An imperative statement specifies an unconditional action to be taken by the runtime element or is a conditional statement that is delimited by its explicit scope terminator",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.2.3.1 p1",
+      "quote": "An imperative statement begins with an imperative verb and specifies an unconditional action to be taken by the object program or is a conditional statement that is delimited by its explicit scope terminator (delimited scope statement).",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's definition restated ('object program' to 'runtime element'), with 1985's verb list replaced by Table 13. The table's new statements are imperative by their own entries, and the new terminators END-ACCEPT and END-DISPLAY behave as delimiters at --std 2002 (endterm-001; refused at 85, endterm-002). No 2023 row: the 2023 sentence (14.5.1) is uncatalogued, and the 1985 record is its own CONFORMS, not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/endterm.cob",
+    "widening": null,
+    "needs": "a 2023 catalog row for §2023:14.5.1, or a decision that 1985-SR-IV_6_4_2_3_1-p1, pb5924-imperative-seq-scope-85 and probe endterm.cob (all behave at --std 2002) may witness the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.4-p5",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IV.6.4.2.1.1-p1"
+    ],
+    "clause-2002": "14.4 p5",
+    "clause-2023": "14.5.1 (uncatalogued)",
+    "scope-2002": [
+     "conditional statement: evaluates a condition to decide the flow of control",
+     "any statement with a conditional phrase and no explicit scope terminator is conditional"
+    ],
+    "evidence-2002": {
+     "conditional statements of 1985's list": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_6_4_2_1_1-p1-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-SR-IV_6_4_2_3_1-p1-001 (the 1985 twin's own refusal test: a conditional IF in an imperative-statement position refused at --std 2002, COBOL2796)",
+     "ACCEPT/DISPLAY with [NOT] ON EXCEPTION (Table 13)": "only in the screen formats in 2002, declined at --std 2002 under §2002:B.3 item 1 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-a42-screen-erase-2002-1 (the SCREEN SECTION refused at --std 2002, COBOL1560)); DISPLAY format 1 takes no ON EXCEPTION (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/dispex-001 (DISPLAY literal ... ON EXCEPTION refused at --std 2002, COBOL2269: 2002's DISPLAY format 1 has no ON EXCEPTION phrase))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_6_4_2_1_1-p1-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/dispex-001 (DISPLAY literal ... ON EXCEPTION refused at --std 2002, COBOL2269: 2002's DISPLAY format 1 has no ON EXCEPTION phrase))",
+    "citations": [
+     {
+      "cite": "§2002:14.4 p5",
+      "quote": "Any statement with a conditional phrase that is not terminated by its explicit scope terminator is a conditional statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.2.1.1 p1",
+      "quote": "A conditional statement specifies that the truth value of a condition is to be determined and that the subsequent action of the object program is dependent on this truth value.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's definition restated, with 1985's enumeration (IV.6.4.2.1.1 items 1-8) replaced by 'any statement with a conditional phrase' read through Table 13. The only phrases Table 13 adds are ACCEPT and DISPLAY [NOT] ON EXCEPTION, which 2002 prints only in the screen formats (14.8.1.1 Format 3, 14.8.10.1 Format 2), processor-dependent and declined; the rest of the list is 1985's (RECEIVE NO DATA and CALL ON OVERFLOW included). The 2023 sentence is uncatalogued and the 1985 record is its own CONFORMS.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_6_4_2_1_1-p1-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "a 2023 catalog row for §2023:14.5.1, or a decision that 1985-GR-IV_6_4_2_1_1-p1 (MATCH at --std 2002) may witness the 2002 row",
+    "licence-2002": "§2002:B.3 item 1 (the screen formats of ACCEPT and DISPLAY, the only new conditional phrases)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.4-p6",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-SR-IV.6.4.2.3.2-p1",
+     "1985-GR-IV.6.4.2.1.2-p1"
+    ],
+    "clause-2002": "14.4 p6",
+    "clause-2023": "14.5.1 (uncatalogued)",
+    "scope-2002": [
+     "definition of sentence"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:14.4 p6",
+      "quote": "A sentence is a sequence of one or more procedural statements, the last of which is terminated by a separator period.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.2.3.2 p1",
+      "quote": "An imperative sentence is an imperative statement terminated by the separator period.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A definition. 1985 defines three kinds of sentence (imperative, conditional, compiler directing); 2002 has one definition. The period that ends a sentence is decided under scope termination (14.4.2.2).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.4-p7",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-IV.6.4.2.3.1-p3"
+    ],
+    "clause-2002": "14.4 p7",
+    "clause-2023": "14.5.1 (uncatalogued)",
+    "scope-2002": [
+     "'imperative-statement' in a general format is one or more imperative statements ended by a separator period or a phrase of that format"
+    ],
+    "evidence-2002": {
+     "sequence ended by a phrase or a period": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb5924-imperative-seq-scope-85-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb5924-imperative-seq-scope-85-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.4 p7",
+      "quote": "Wherever 'imperative-statement' appears in the general format of a statement, 'imperative-statement' refers to one or more imperative statements ended either by a separator period or by any phrase associated with that general format.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.2.3.1 p3",
+      "quote": "Whenever 'imperative-statement' appears in the general format of statements, 'imperative-statement' refers to that sequence of consecutive imperative statements that must be ended by a period or by any phrase associated with a statement containing that 'imperative-statement'.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's rule restated: 'any phrase associated with a statement containing that imperative-statement' and 'any phrase associated with that general format' name the same phrases. The 2023 sentence is uncatalogued; the 1985 record is its own CONFORMS (pb5924-imperative-seq-scope-85), not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb5924-imperative-seq-scope-85-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "a 2023 catalog row for §2023:14.5.1, or a decision that pb5924-imperative-seq-scope-85 (MATCH at --std 2002) may witness the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.4.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.6.4.2.1.1.1-p1"
+    ],
+    "clause-2002": "14.4.1 p1",
+    "clause-2023": "14.5.2 (uncatalogued)",
+    "scope-2002": [
+     "definition of conditional phrase"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:14.4.1 p1",
+      "quote": "A conditional phrase specifies the action to be taken upon determination of the truth value of a condition resulting from the execution of a conditional statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.2.1.1.1 p1",
+      "quote": "A conditional phrase specifies the action to be taken upon determination of the truth value of a condition resulting from the execution of a conditional statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's definition word for word. A definition: the phrases themselves are decided under their statements. (The 1985 row is CONFORMS with a test; 2023's sentence is uncatalogued.)",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.4.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.6.4.2.1.1.1-1",
+     "1985-GR-IV.6.4.2.1.1.1-7"
+    ],
+    "clause-2002": "14.4.1 p2",
+    "clause-2023": "14.5.2 (uncatalogued)",
+    "scope-2002": [
+     "the conditional phrases are those of Table 13: 1985's (AT END, INVALID KEY, END-OF-PAGE, SIZE ERROR, NO DATA/WITH DATA, OVERFLOW, EXCEPTION of CALL) plus ACCEPT/DISPLAY [NOT] ON EXCEPTION, and THEN/ELSE, WHEN, SEARCH AT END listed as conditional phrases"
+    ],
+    "evidence-2002": {
+     "1985's phrases": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_6_4_2_1_1-p1-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002) (and the 1985 rows' own tests g85_x08 ... g85_x32, not rerun here)",
+     "ACCEPT/DISPLAY [NOT] ON EXCEPTION": "screen formats only, declined at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-a42-screen-erase-2002-1 (the SCREEN SECTION refused at --std 2002, COBOL1560)); refused on DISPLAY format 1 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/dispex-001 (DISPLAY literal ... ON EXCEPTION refused at --std 2002, COBOL2269: 2002's DISPLAY format 1 has no ON EXCEPTION phrase))",
+     "IF/EVALUATE/SEARCH phrases": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1_if_nested_else_endif_match-001 (EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c31_scope_termination-001 (the 2023 row's test, EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (as shown by the runs named)",
+    "citations": [
+     {
+      "cite": "§2002:14.4.1 p2",
+      "quote": "The conditional phrases are specified in table 13, Procedural statements.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.2.1.1.1 GR7",
+      "quote": "ON OVERFLOW, ON EXCEPTION, or NOT ON EXCEPTION phrase when specified within a CALL statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 enumerates seven conditional phrases (IV.6.4.2.1.1.1 items 1-7); 2002's Table 13 adds ACCEPT and DISPLAY [NOT] ON EXCEPTION and lists IF THEN/ELSE, EVALUATE WHEN and SEARCH WHEN/AT END as conditional phrases. The new ACCEPT/DISPLAY phrases exist only in the screen formats, which the compiler declines under 2002's processor-dependent licence; the other entries are 1985 behaviour shown at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_6_4_2_1_1-p1-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "its own verdict: 1985-GR-IV_6_4_2_1_1-p1 and the 1985 g85_x tests at --std 2002, with the screen arm recorded as declined under §2002:B.3 item 1",
+    "licence-2002": "§2002:B.3 item 1 (ACCEPT/DISPLAY screen formats)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.4.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "14.4.2 p1",
+    "clause-2023": "14.5.3 (uncatalogued)",
+    "scope-2002": [
+     "definition of a statement's scope"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:14.4.2 p1",
+      "quote": "A procedure division statement's scope is the range of words and separators that constitute the statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Defines 'scope' for 14.4.2.1 and 14.4.2.2, where the requirements are. 1985 has no such definition (its IV.4.4.4 and IV.6.4.3 use the term undefined). The 2023 sentence is uncatalogued.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.4.2.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.6.4.2.4-p1",
+     "1985-GR-IV.4.4.4-p1"
+    ],
+    "clause-2002": "14.4.2.1 p1",
+    "clause-2023": "14.5.3.2 (uncatalogued lead)",
+    "scope-2002": [
+     "a statement may be ended by its explicit scope terminator from Table 13 (1985's terminators plus END-ACCEPT and END-DISPLAY)",
+     "a statement written with its terminator is a delimited scope statement, an imperative statement"
+    ],
+    "evidence-2002": {
+     "1985's terminators": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-SR-IV_6_4_2_4-p1-001 (the 1985 twin's own test of delimited scope statements, EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c31_scope_termination-001 (the 2023 row's test, EXPECT: MATCH at --std 2002)",
+     "END-ACCEPT and END-DISPLAY": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/endterm-001 (DISPLAY ... END-DISPLAY and ACCEPT ... FROM DATE YYYYMMDD END-ACCEPT inside ON SIZE ERROR accepted at --std 2002 as delimited (imperative) statements: SIZE / AFTER-DELIMITED / END); refused at 85: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/endterm-002 (the same program at --std 85: END-DISPLAY and END-ACCEPT refused, COBOL0816 'requires COBOL-2002')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-SR-IV_6_4_2_4-p1-001 (the 1985 twin's own test of delimited scope statements, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/endterm-001 (DISPLAY ... END-DISPLAY and ACCEPT ... FROM DATE YYYYMMDD END-ACCEPT inside ON SIZE ERROR accepted at --std 2002 as delimited (imperative) statements: SIZE / AFTER-DELIMITED / END))",
+    "citations": [
+     {
+      "cite": "§2002:14.4.2.1 p1",
+      "quote": "A statement written with its explicit scope terminator is a subset of imperative statements and is termed a delimited scope statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.2.4 p1",
+      "quote": "A delimited scope statement is any statement which includes its explicit scope terminator.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's definition restated, but the terminators come from Table 13, which adds END-ACCEPT and END-DISPLAY to 1985's list (IV.4.4.4 Table 1). The compiler accepts both at --std 2002 and refuses them at --std 85. The 2023 lead sentence of 14.5.3.2 is uncatalogued (its rows are the two list items).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/endterm.cob",
+    "widening": null,
+    "needs": "its own verdict: 1985-SR-IV_6_4_2_4-p1 and probe endterm.cob as 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.4.2.2-4",
+    "to": [
+     "GR-14.5.3.3-4"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-IV.4.4.4-2"
+    ],
+    "clause-2002": "14.4.2.2 GR4",
+    "clause-2023": "14.5.3.3 GR4",
+    "scope-2002": [
+     "implicit termination of a conditional statement contained in another statement: by the containing statement's termination or by the containing statement's next phrase"
+    ],
+    "evidence-2002": {
+     "next phrase of the containing statement": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c31_scope_termination-001 (the 2023 row's test, EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb3830_phrase_association-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb3830_phrase_format_selectors_2002-001 (the 2023 row's tests, EXPECT: MATCH at --std 2002)",
+     "termination of the containing statement": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1_if_nested_else_endif_match-001 (EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c31_scope_termination-001 (the 2023 row's test, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb3830_phrase_association-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb3830_phrase_format_selectors_2002-001 (the 2023 row's tests, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.4.2.2 GR4",
+      "quote": "for a conditional statement contained within another statement, by a) the termination of any containing statement, or b) the next phrase of any containing statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.5.3.3 GR4",
+      "quote": "for a conditional statement contained within another statement, by a) the termination of any containing statement, or b) the next phrase of any containing statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.4.4 GR2",
+      "quote": "Within any statement containing another statement, the next phrase of the containing statement following the contained statement terminates the scope of any unterminated contained statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word the 2023 rule's first sentence. The 1985 record of IV.4.4.4 GR2 is KEPT to GR-14.5.3.3-2 and GR-14.5.3.3-4, and its reasoning covers item a) as the other cases of implicit termination. 2002's list of statements that can be contained adds only END-ACCEPT/END-DISPLAY-terminated forms and the screen-format conditionals (declined), which change nothing here. The 2023 row's tests match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c31_scope_termination-001 (the 2023 row's test, EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.4.2.2-p2",
+    "to": [
+     "GR-14.5.3.3-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.6.4.3-p5"
+    ],
+    "clause-2002": "14.4.2.2 p2",
+    "clause-2023": "14.5.3.3 GR4 (second to fourth sentences)",
+    "scope-2002": [
+     "any phrase is the next phrase of the most recent unterminated statement it can belong to",
+     "a phrase already used up does not attach again",
+     "definition of unterminated statement"
+    ],
+    "evidence-2002": {
+     "conditional phrases bind inward": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb3830_phrase_association-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb3830_phrase_format_selectors_2002-001 (the 2023 row's tests, EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_6_4_3-p5-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002)",
+     "a used-up phrase does not attach": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb3830-second-on-size-error-001 (a second ON SIZE ERROR refused at --std 2002, COBOL2269)",
+     "ELSE / WHEN association": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1_if_nested_else_endif_match-001 (EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c31_scope_termination-001 (the 2023 row's test, EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (as shown by the runs named)",
+    "citations": [
+     {
+      "cite": "§2002:14.4.2.2 p2",
+      "quote": "Any phrase encountered is the next phrase of the most-recently preceding unterminated statement with which that phrase may be syntactically associated.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.5.3.3 GR4",
+      "quote": "If all permitted occurrences of a phrase have already been specified for a given statement, a subsequent occurrence of that phrase is not syntactically associated with that statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.3 p5",
+      "quote": "any optional conditional phrase encountered is considered to be the next phrase of the nearest preceding unterminated statement with which that phrase is permitted to be associated according to the general format and the syntax rules for that statement, but with which no such phrase has already been associated.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2023 row GR-14.5.3.3-4 carries these sentences word for word, and its tests match at --std 2002. The 1985 counterpart governs only 'optional conditional phrase[s]' in statements that allow them; 2002 says 'Any phrase', which also reaches ELSE, WHEN and the other phrases Table 13 lists, so the 2002 rule is wider than its 1985 twin and is not a restatement. The wider part (ELSE/WHEN association) is shown at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb3830_phrase_association-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb3830_phrase_format_selectors_2002-001 (the 2023 row's tests, EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "KEPT to GR-14.5.3.3-4: its tests pb3830_phrase_association, pb3830_phrase_format_selectors_2002 and l1c31_scope_termination match at --std 2002, with l1_if_nested_else_endif_match for the ELSE arm",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.4.2.2-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "14.4.2.2 p3",
+    "clause-2023": "14.5.3.3 GR4 (last sentence)",
+    "scope-2002": [
+     "terminology: a contained statement is a nested statement"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: terminology"
+    },
+    "compiler-at-2002": "not probed: terminology",
+    "citations": [
+     {
+      "cite": "§2002:14.4.2.2 p3",
+      "quote": "A contained statement is also referred to as a nested statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A naming convention of the standard; the 2023 row GR-14.5.3.3-4 ends with the same sentence, but the sentence itself requires nothing. 1985 has no such sentence (it uses 'nested' in IV.6.4.3 undefined).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is terminology",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.1 p1",
+    "clause-2023": "14.6.1 (uncatalogued)",
+    "scope-2002": [
+     "description of the run unit"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:14.5.1 p1",
+      "quote": "At runtime, the highest-level unit of a COBOL application is the run unit.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A description of the runtime organization. 1985 defines run unit only in its glossary (III.2), not as a catalog rule.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description of the entry or clause's purpose",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.1 p2",
+    "clause-2023": "14.6.1 (uncatalogued)",
+    "scope-2002": [
+     "description: runtime module and runtime element"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:14.5.1 p2",
+      "quote": "A runtime module results from compiling a compilation unit. Each runtime module contains one or more runtime elements.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A description (the terms are new in 2002; 1985 speaks of object programs). GR-4.4-1 is a conformance definition, not this sentence.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description of the entry or clause's purpose",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.1-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.1 p3",
+    "clause-2023": "14.6.1 (uncatalogued)",
+    "scope-2002": [
+     "description: a runtime element is a compiled function, method or program; parameters may be passed to it"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:14.5.1 p3",
+      "quote": "A runtime element results from the compilation of a function, method, or program.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A description; parameter passing is governed by the CALL, INVOKE and function rules.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description of the entry or clause's purpose",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.1-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.1 p4",
+    "clause-2023": "14.6.1 (uncatalogued)",
+    "scope-2002": [
+     "description: a run unit may hold resources and storage"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:14.5.1 p4",
+      "quote": "A run unit and each of its contained runtime modules may also contain resources and data storage areas needed for the execution and intercommunication of the runtime elements contained in the run unit.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A permissive description with no requirement a program can show.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description of the entry or clause's purpose",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.1-p5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.1 p5",
+    "clause-2023": "14.6.1 (uncatalogued)",
+    "scope-2002": [
+     "implementor-defined: relationship between COBOL and non-COBOL modules in one run unit"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: implementor-defined"
+    },
+    "compiler-at-2002": "not probed: implementor-defined",
+    "citations": [
+     {
+      "cite": "§2002:14.5.1 p5",
+      "quote": "in this case the requirements for the relationship and interaction between the COBOL and the non-COBOL modules are defined by the implementor.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Leaves the matter to the implementor; nothing standard a program can show. 1985 has no counterpart rule (its ENTER statement is the only non-COBOL facility).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is implementor-defined (documentation item)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.2.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.2.1 p1",
+    "clause-2023": "14.6.2.1 (uncatalogued)",
+    "scope-2002": [
+     "definition of the active/inactive and initial/last-used states"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:14.5.2.1 p1",
+      "quote": "The state of a function, method, or program at any point in time in a run unit may be active or inactive.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Defines states used by other rules (initial state, CANCEL, recursion).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.2.1.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.5.2.4-15"
+    ],
+    "clause-2002": "14.5.2.1.1 p1",
+    "clause-2023": "14.6.2.2 (uncatalogued)",
+    "scope-2002": [
+     "a function, method or program may be activated recursively (a program when it has the recursive attribute)",
+     "several instances may be active at once; 'active' means any instance is active"
+    ],
+    "evidence-2002": {
+     "recursive program activation": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/recur-001 (PROGRAM-ID RECUR RECURSIVE calls itself to depth 3 at --std 2002: LEVEL 3 / LEVEL 2 / LEVEL 1, LOCAL-STORAGE per instance); refused at 85: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/recur-002 (refused at --std 85: COBOL0885 RECURSIVE requires COBOL-2002)",
+     "functions and methods": "not shown here"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/recur-001 (PROGRAM-ID RECUR RECURSIVE calls itself to depth 3 at --std 2002: LEVEL 3 / LEVEL 2 / LEVEL 1, LOCAL-STORAGE per instance))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.2.1.1 p1",
+      "quote": "A function, method, or program may be activated recursively. Therefore, several instances of a function, method, or program may be active at once.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.2.4 GR15",
+      "quote": "However, a called program must not execute a CALL statement that directly or indirectly calls the calling program.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 forbids a program to call itself directly or indirectly; 2002 permits recursive activation (for programs, with the RECURSIVE clause). The compiler runs a recursive program at --std 2002, each instance with its own local storage, and refuses RECURSIVE at --std 85.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/recur.cob",
+    "widening": null,
+    "needs": "its own verdict: probe recur.cob as the 2002 witness, plus a recursive method or function at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.2.1.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.2.1.1 p2",
+    "clause-2023": "14.6.2.2 (uncatalogued)",
+    "scope-2002": [
+     "a function instance is active from activation until GOBACK, STOP or a function-format EXIT (implicit or explicit)"
+    ],
+    "evidence-2002": {
+     "activation and return of a user-defined function": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002-sr-10-5-2-3-function-signatures-same-001 (a user-defined function activated and returning at --std 2002, EXPECT: MATCH)",
+     "the active state itself": "not shown (not observable without a recursion or CANCEL test of a function)"
+    },
+    "compiler-at-2002": "correct for activation and return (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002-sr-10-5-2-3-function-signatures-same-001 (a user-defined function activated and returning at --std 2002, EXPECT: MATCH))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.2.1.1 p2",
+      "quote": "An instance of a function is placed in an active state when it is successfully activated and remains active until the execution of a GOBACK or STOP statement or an implicit or explicit function format of the EXIT statement within this instance of this function.",
+      "check": "OK"
+     }
+    ],
+    "reason": "User-defined functions are new in 2002 (1985 has no FUNCTION-ID; its functions are the intrinsic functions of Amendment 1). The 2023 sentence is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002-sr-10-5-2-3-function-signatures-same-001 (a user-defined function activated and returning at --std 2002, EXPECT: MATCH)",
+    "widening": null,
+    "needs": "a 2002 witness: a user-defined function that ends by EXIT FUNCTION and one that ends by GOBACK, at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-34",
+  "note": "One SAME, upheld. new-in-2002: GR-14.5.2.1.1-p2 (function instance active state), new.",
+  "cases": [
+   {
+    "rule-id": "2002-GR-14.4.2.2-4",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "2002 and 2023 rule 4 are word for word. Attacked: (a) item a) (termination of a containing statement) is not written in 1985 IV.4.4.4 GR2, which names only the next phrase; but a contained conditional cannot outlive the end of its container (the container's syntax is exhausted), 1985 IV.6.4.3 gives the period and next-phrase cases, and the 1985 KEPT record already reaches GR-14.5.3.3-4 whole; (b) communication reach: RECEIVE ... NO DATA (obsolete in 2002, removed in 2023) is a conditional statement this rule governs, but the same RECEIVE/END-RECEIVE exists in 1985 (END-RECEIVE is in the 1985 scope-terminator list), so the reach is common to the 1985 counterpart and is no 2002 change (the precedent of the earlier refutes); (c) the conditional statements 2002 adds only widen the set the rule applies to, identically.",
+    "citations": [
+     {
+      "cite": "§2002:14.4.2.2 GR4",
+      "quote": "for a conditional statement contained within another statement, by a) the termination of any containing statement, or b) the next phrase of any containing statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.5.3.3 GR4",
+      "quote": "for a conditional statement contained within another statement, by a) the termination of any containing statement, or b) the next phrase of any containing statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.4.4 GR2",
+      "quote": "the next phrase of the containing statement following the contained statement terminates the scope of any unterminated contained statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.3",
+      "quote": "Whenever any statement is contained within another statement, the next phrase of the containing statement following the contained statement terminates the scope of any unterminated contained statement.",
+      "check": "OK"
+     }
+    ]
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "f3eda733451dd786aaed865e0dd5fa1df20f1ee7cbe803b0b362551f85e794cc",
+  "read": "387469bad7df7565d3fcd216cde58a7f56bfcdb636234a34752f8ef4e2fee9ae",
+  "refute": "0428fda3bb21d095030ef78747be763879b04ef782ffb06b537682b48a205e32"
+ }
+}

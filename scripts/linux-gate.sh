@@ -11,7 +11,7 @@
 #   Windows has just run, at 167 s a gate, and no compiler test was red on Linux alone in the 31 incidents measured.
 #   Every merge group runs the whole Linux population and all the Linux self-tests, so a Linux-only red is found in the
 #   queue. This script is the tool that REPRODUCES a Linux CI red on this box, run by hand (and by a
-#   host-I-O group at its own gate, MANDATORY-PRACTICES I8). It has no mode but its legs and its question (below).
+#   host-I-O group at its own gate). It has no mode but its legs and its question (below).
 #
 # THE QUESTION, `--ready` (DESIGN-test-build-ci.md §3.15): would a run start now? It makes the refusals a run makes
 # before it tests anything, in the run's own flow (`start_gate`: the arguments, a host with no WSL, the SDK, the
@@ -19,13 +19,13 @@
 # gate (begin_gate): `=== LINUX GATE: READY (...) ===`, exit 0, or the NOT RUN or BUSY line and exit code the run would
 # have ended on. It takes no gate slot (a Windows host hands it to WSL without one), clones nothing and leaves
 # TestResults/linux-gate as it was; like a run, it removes what ended gates left (reap_gates) before it measures the
-# disk. The landing lane asks it while a landing waits for the Linux host (scripts/linux_gate_record.py `ready`).
+# disk. A hand asks it before a run.
 #
 # ⛔ WHY IT EXISTS. The local gate runs on Windows only, so CI's Linux jobs are the
 # first Linux run a change gets: a test that goes RED in `Greenfield unit +
 # characterization (Linux)` when it plants the Windows root `E:\COBOL-wt\battery87`,
 # which `Path.GetFullPath` treats as RELATIVE on Linux. The unit leg reproduces exactly that red; a CI round
-# trip costs ~30 min and a dropped cluster. MANDATORY-PRACTICES I8 names this script as the
+# trip costs ~30 min. This script is the
 # reproduction tool, and scripts/test_linux_gate.py keeps its legs equal to what CI's
 # Linux jobs run: every test project they `dotnet test`, and every repository script they `bash` (the `guard` leg,
 # CI's guard job and the nightly's).
@@ -290,7 +290,7 @@ ready_line() {
 # begin_gate <root> <tree>: make this gate's own directory (gate, snap, gtmp) and arm its removal on every exit path.
 # ⛔ ONE GATE PER TREE AT A TIME. Two runs on one tree share its results directory
 # (TestResults/linux-gate, which the planner reads as the tree's newest run) and, if they shared a clone, each would delete the
-# other's clone mid-test: a second `enqueue.py land` of a branch would delete the first's clone, and its
+# other's clone mid-test: a second run of a branch would delete the first's clone, and its
 # `dotnet test` would hang in the deleted directory holding a gate slot. Each run has its own clone (the pid in
 # the directory name), and a second run on a tree whose gate is RUNNING answers `=== LINUX GATE: BUSY ...` (exit 3) before
 # it touches anything: BUSY is neither a pass nor a red (gate_verdict.BUSY is the same word). The check and the registration (the owner file) are one step under
@@ -366,7 +366,7 @@ on_signal() {
 
 # THE CLONE'S origin/main IS THE TREE'S. A `--shared` clone of the tree's repository has
 # the SOURCE repository's local `main` branch as its refs/remotes/origin/main, and nothing advances a local `main`; the tree's
-# own origin/main (what the Windows half and the landing read) is usually ahead. A tool that reads origin/main inside the clone
+# own origin/main (what the Windows half reads) is usually ahead. A tool that reads origin/main inside the clone
 # (a script's self-test that runs git over origin/main on the real tree) would measure a different main than the Windows
 # half and turn the gate RED for a branch cut from a newer origin/main. So each clone's origin/main is set to the tree's sha (the
 # clone reads the same object store), and DELETED when the tree has none: a tool then says "not checked", never reads local `main`.
@@ -384,7 +384,7 @@ pin_origin() {   # <clone> <the tree's origin/main sha, or empty> <the tree's or
 }
 
 # end_gate: THE RECORD, THEN THE VERDICT (the header): the run's last act. A GREEN run whose record cannot be written
-# is RED: it proves nothing a landing can read. Reads head, out, tree, ran, bad and PY.
+# is RED: it proves nothing `linux_gate_record.py show` can read. Reads head, out, tree, ran, bad and PY.
 end_gate() {
   local line why
   if [ -z "$bad" ]; then
@@ -392,7 +392,7 @@ end_gate() {
     if why="$("$PY" "$tree/scripts/linux_gate_record.py" write --results "$out" --head "$head" --verdict "$line" 2>&1)"; then
       echo "$line"; exit 0
     fi
-    echo "record: RED — the run's record could not be written, and a landing reads the record: ${why:-no output}"
+    echo "record: RED — the run's record could not be written, and the record is the run's proof: ${why:-no output}"
     bad=" record"
   fi
   line="=== LINUX GATE: RED (failed or not run:$bad; HEAD ${head:0:9}; logs in TestResults/linux-gate/) ==="

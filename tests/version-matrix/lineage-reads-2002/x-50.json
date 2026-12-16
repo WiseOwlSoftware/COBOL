@@ -1,0 +1,1440 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-50 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-50",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-RV-15.5-T22.73",
+   "2002-RV-15.5-T22.74",
+   "2002-RV-15.5-T22.75",
+   "2002-RV-15.5-T22.76",
+   "2002-RV-15.5-T22.77",
+   "2002-RV-15.5-T22.8",
+   "2002-RV-15.5-T22.9",
+   "2002-RV-15.5-p5",
+   "2002-RV-15.6-T1.1",
+   "2002-RV-15.6-T1.2",
+   "2002-RV-15.7-p2",
+   "2002-RV-15.8-p1",
+   "2002-RV-15.8-p2",
+   "2002-RV-15.9-p2",
+   "2002-RV-15.10-p2",
+   "2002-RV-15.11-p2",
+   "2002-RV-15.12-p2",
+   "2002-RV-15.13-p1",
+   "2002-RV-15.13-p2",
+   "2002-RV-15.14-p1",
+   "2002-RV-15.14-p2",
+   "2002-RV-15.15-p1",
+   "2002-RV-15.15-p2",
+   "2002-RV-15.16-p1",
+   "2002-RV-15.16-p2"
+  ]
+ },
+ "read": {
+  "slice": "x-50",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-RV-15.5-T22.73",
+    "to": [
+     "AR-15.97.3-1",
+     "RV-15.97.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1989-RV-A.2.44.1-p1",
+     "1989-RV-A.2.44.4-1"
+    ],
+    "clause-2002": "15.5 Table 22 row 73",
+    "clause-2023": "Table 21 row UPPER-CASE (not catalogued); pointer AR-15.97.3-1, RV-15.97.4-1",
+    "scope-2002": [
+     "alphabetic/alphanumeric argument: alphanumeric result (the 1985 scope)",
+     "national argument: national result",
+     "value: lowercase letters set to uppercase"
+    ],
+    "evidence-2002": {
+     "national": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fnwide2-001 (UPPER-CASE(N\"AbCd\") = \"ABCD\") and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (its LENGTH 4, BYTE-LENGTH 8: a national result)",
+     "alphabetic: alphanumeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fnalpha-001 (moved to a numeric item; the control E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fnalpha-ctl-001 refuses PIC A to numeric)",
+     "alphanumeric": "the 1985 twin 1989-RV-A.2.44.4-1 is KEPT to RV-15.97.4-1 (CONFORMS)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 73",
+      "quote": "UPPER-CASE | Alph1 or<br>Anum1 or<br>Nat1 | Depends<br>upon<br>argument\\* | A character string with any lowercase letters in the argument set to uppercase",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 Table 1 row 40",
+      "quote": "UPPER-CASE | A1 or X1 | X | All letters in the argument are set to uppercase",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.44.1 p1",
+      "quote": "The UPPER-CASE function returns a character string that is the same length as argument-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.44.4 RV1",
+      "quote": "The same character string as argument-1 is returned, except that each lowercase letter is",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.97.3 AR1",
+      "quote": "Argument-1 shall be of class alphabetic, alphanumeric, or national and shall be at least",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.97.4 RV1",
+      "quote": "A character string with the content of argument-1 is returned, with any lowercase letters",
+      "check": "OK"
+     }
+    ],
+    "reason": "1989 row 'UPPER-CASE | A1 or X1 | X | All letters in the argument are set to uppercase'; the 2002 row admits a national argument (Nat1) and its type 'Depends upon argument' (national for a national argument; footnote: alphanumeric for alphabetic). 1985 has no national class, so the 2002 row permits an argument and a function type the 1985 rule does not.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/probes/fn50.cob",
+    "widening": null,
+    "needs": "a 2002 witness for the national argument (probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fnwide2-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 are candidates); the alphanumeric case KEPT to RV-15.97.4-1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.74",
+    "to": [
+     "AR-15.98.3-1",
+     "RV-15.98.4-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1989-RV-A.2.45.1-p1",
+     "1989-RV-A.2.45.4-1"
+    ],
+    "clause-2002": "15.5 Table 22 row 74",
+    "clause-2023": "Table 21 row VARIANCE (not catalogued); pointer AR-15.98.3-1, RV-15.98.4-1",
+    "scope-2002": [
+     "arguments Num1 ...",
+     "type numeric",
+     "value: variance"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (VARIANCE of 1.5, -2.25, 3, 0.5 = 3.66796875)",
+     "pointer evidence": "AR-15.98.3-1, RV-15.98.4-1 CONFORMS in the 2023 inventory"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 74",
+      "quote": "VARIANCE | Num1 ... | Num | Variance of argument",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 Table 1 row 41",
+      "quote": "VARIANCE | N1 ... | N | Variance of argument",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.45.1 p1",
+      "quote": "The VARIANCE function returns a numeric value that approximates the variance of its arguments.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.45.4 RV1",
+      "quote": "The returned value is the approximation of the variance of the argument-1 series.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.98.3 AR1",
+      "quote": "Argument-1 shall be of class numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.98.4 RV1",
+      "quote": "The equivalent arithmetic expression is as follows: a) For one occurrence of argument-1, (0)",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 row is the 1989 Table 1 row VARIANCE with the type letters renamed (N1/I1 to Num1/Int1, N/I to Num/Int): the same argument types, the same function type and the same value. The row is a synopsis (§2002:15.5: 'additional details are specified in the definition of the function'); its three columns (argument types, function type, value) restate the function's own clause. The type column has no catalogued 2023 rule (2023 states a function's type in its uncatalogued 15.n.1 General paragraph and Table 21); the 1985 counterpart's description or type rule states it (CONFORMS by its own test) and the probe shows it at --std 2002. 2002 changes outside the row (EC-ARGUMENT-FUNCTION for an argument out of range, §2002:15.2; standard arithmetic, §2002:15.3.1) belong to those clauses' own rules.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.75",
+    "to": [
+     "RV-15.99.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1989-RV-A.2.46.1-p1"
+    ],
+    "clause-2002": "15.5 Table 22 row 75",
+    "clause-2023": "Table 21 row WHEN-COMPILED (not catalogued); pointer RV-15.99.3-2",
+    "scope-2002": [
+     "WHEN-COMPILED in a program (the 1985 scope)",
+     "WHEN-COMPILED in a function definition",
+     "WHEN-COMPILED in a method of a class definition",
+     "type alphanumeric, 21 positions"
+    ],
+    "evidence-2002": {
+     "program": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (positions 1-14 numeric)",
+     "function definition": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (a FUNCTION-ID returning FUNCTION WHEN-COMPILED: positions 1-14 numeric, equal to the program's stamp of the same compilation)",
+     "method of a class": "not shown by my probe"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 75",
+      "quote": "WHEN-COMPILED | | Anum | Date and time compilation unit was compiled",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 Table 1 row 42",
+      "quote": "WHEN-COMPILED | None | X | Date and time program was compiled",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.46.1 p1",
+      "quote": "The WHEN-COMPILED function returns the date and time the program was compiled as provided",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.99.3 RV2",
+      "quote": "The returned value is the date and time of compilation of the compilation unit",
+      "check": "OK"
+     }
+    ],
+    "reason": "1989 row 'WHEN-COMPILED | None | X | Date and time program was compiled'; the 2002 row says 'compilation unit'. A 2002 compilation unit is a program, function, class or interface definition (§2002:15.80 RV2: 'the compilation unit that contains this function'), so the 2002 row reaches WHEN-COMPILED in a function definition and in a method of a class, which 1985 (programs only) has no rule for.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/probes/fn50.cob",
+    "widening": null,
+    "needs": "a 2002 witness for the function-definition and class compilation units (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 is a candidate for the function case); the program case KEPT to RV-15.99.3-2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.76",
+    "to": [
+     "RV-15.100.4-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 row 76",
+    "clause-2023": "Table 21 row YEAR-TO-YYYY (not catalogued); pointer RV-15.100.4-2",
+    "scope-2002": [
+     "arguments Int1 (YY), Int2 (window, default 50), Int3 (year, default the current year)",
+     "type integer",
+     "value: YYYY by the sliding window"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (YEAR-TO-YYYY(5 50 2002) = 2005; (70 50 2002) = 1970)",
+     "defaulted arguments": "not shown by my probe"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 76",
+      "quote": "YEAR-TO-YYYY | Int1, Int2, Int3 | Int | Argument-1 converted from YY to YYYY",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.100.4 RV2",
+      "quote": "The equivalent arithmetic expression is as follows: a) When the following condition is true",
+      "check": "OK"
+     }
+    ],
+    "reason": "YEAR-TO-YYYY is not one of the 42 functions of the 1989 Intrinsic Function amendment (§1989:A.2.4 Table 1, searched by name in specs/ANSI_COBOL_1985.md: no row, no clause); it is one of the 34 functions 2002 introduced (tests/version-matrix/intrinsic-introductions.json, edition 2002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/probes/fn50.cob",
+    "widening": null,
+    "needs": "its own verdict: correct at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003); a 2002 witness for the defaulted argument-2 and argument-3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.77",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.4-p6"
+    ],
+    "clause-2002": "15.5 Table 22 row 77 (the footnote)",
+    "clause-2023": "none: Table 21 has no footnote (its Type column names Anum or Nat outright)",
+    "scope-2002": [
+     "the functions marked * in Table 22 (LOWER-CASE, MAX, MIN, REVERSE, UPPER-CASE) are type alphanumeric when every argument is alphabetic"
+    ],
+    "evidence-2002": {
+     "MAX, MIN, LOWER-CASE, UPPER-CASE, REVERSE of PIC A arguments": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fnalpha-001 (each moved to a PIC 9(3) receiver, which an alphabetic sender may not be: the control E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fnalpha-ctl-001 is refused with COBOL0819 citing §2002:14.8.24.2 SR8)",
+     "1985 twin": "1989-GR-A.2.4-p6 is CONFORMS by its own test at --std 1985 (MAX only), not KEPT"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fnalpha-001; control E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fnalpha-ctl-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 77",
+      "quote": "* A function that has only alphabetic arguments is type alphanumeric. | | |",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 p6",
+      "quote": "*A function that has only alphabetic arguments is type alphanumeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 footnote is the 1985 footnote word for word. In 1985 it marks MAX and MIN; in 2002 the asterisk also marks LOWER-CASE, UPPER-CASE and REVERSE, whose 1985 type column is X outright, so the result for an alphabetic argument is alphanumeric in both editions. No 2023 catalog rule states it (2023 has no footnote), so there is no pointer, and the 1985 twin is CONFORMS by its own test, not KEPT: by the brief this is not SAME. What would settle it: a 2002 record with the probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fnalpha-001 as its own witness (it covers all five marked functions).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/probes/fnalpha.cob",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.8",
+    "to": [
+     "AR-15.15.3-1",
+     "RV-15.15.4-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1989-GR-A.2.9.1-p1",
+     "1989-AR-A.2.9.3-1"
+    ],
+    "clause-2002": "15.5 Table 22 row 8",
+    "clause-2023": "Table 21 row CHAR (not catalogued); pointer AR-15.15.3-1, RV-15.15.4-1",
+    "scope-2002": [
+     "argument Int1",
+     "type alphanumeric",
+     "value: the character at that ordinal position of the alphanumeric program collating sequence"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (CHAR(66) = \"A\"; LENGTH 1)",
+     "pointer evidence": "AR-15.15.3-1, RV-15.15.4-1 CONFORMS in the 2023 inventory"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 8",
+      "quote": "CHAR | Int1 | Anum | Character in position Int1 of the alphanumeric program",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 Table 1 row 5",
+      "quote": "CHAR | I1 | X | Character in position I1 of program collating sequence",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.9.1 p1",
+      "quote": "The CHAR function returns a one-character alphanumeric value that is a character in the",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.9.3 AR1",
+      "quote": "Argument-1 must be an integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.15.3 AR1",
+      "quote": "Argument-1 shall be an integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.15.4 RV1",
+      "quote": "The returned value shall be the character in the alphanumeric program collating sequence having",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 row is the 1989 Table 1 row CHAR with the type letters renamed (N1/I1 to Num1/Int1, N/I to Num/Int): the same argument types, the same function type and the same value. The row is a synopsis (§2002:15.5: 'additional details are specified in the definition of the function'); its three columns (argument types, function type, value) restate the function's own clause. The type column has no catalogued 2023 rule (2023 states a function's type in its uncatalogued 15.n.1 General paragraph and Table 21); the 1985 counterpart's description or type rule states it (CONFORMS by its own test) and the probe shows it at --std 2002. 2002 changes outside the row (EC-ARGUMENT-FUNCTION for an argument out of range, §2002:15.2; standard arithmetic, §2002:15.3.1) belong to those clauses' own rules. 2002 writes 'alphanumeric program collating sequence' where 1989 writes 'program collating sequence': 2002 has a second, national, program collating sequence, and the added word names the one 1985 already had; nothing a 1985-shaped program can show changes.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.9",
+    "to": [
+     "RV-15.16.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 Table 22 row 9",
+    "clause-2023": "Table 21 row CHAR-NATIONAL (not catalogued); pointer RV-15.16.4-1",
+    "scope-2002": [
+     "argument Int1",
+     "type national",
+     "value: the character at that ordinal position of the national program collating sequence"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (CHAR-NATIONAL(67) = N\"B\"; BYTE-LENGTH 2)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 9",
+      "quote": "CHAR-NATIONAL | Int1 | Nat | Character in position Int1 of the national program",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.16.4 RV1",
+      "quote": "The returned value is the character in the national program collating sequence having the",
+      "check": "OK"
+     }
+    ],
+    "reason": "CHAR-NATIONAL is not one of the 42 functions of the 1989 Intrinsic Function amendment (§1989:A.2.4 Table 1, searched by name in specs/ANSI_COBOL_1985.md: no row, no clause); it is one of the 34 functions 2002 introduced (tests/version-matrix/intrinsic-introductions.json, edition 2002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/probes/fn50.cob",
+    "widening": null,
+    "needs": "its own verdict: correct at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.5-p5",
+    "to": [
+     "AR-15.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.5 p5",
+    "clause-2023": "15.6 (paragraph not catalogued); pointer AR-15.3-2",
+    "scope-2002": [
+     "an Anum argument may be a strongly-typed group item",
+     "a function whose type follows its argument is alphanumeric when any argument is strongly typed"
+    ],
+    "evidence-2002": {
+     "strongly-typed group as Anum argument": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (REVERSE of a TYPEDEF STRONG group \"abCD\" = \"DCba\", LENGTH 4; UPPER-CASE of it = \"ABCD\", moved to PIC X(4))",
+     "function type alphanumeric": "covered by the same probe (the results move to an alphanumeric receiver)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.5 p5",
+      "quote": "Anum in the arguments column includes strongly-typed group items. When the type of the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.3 AR2",
+      "quote": "Alphanumeric. A data item of the class alphabetic or alphanumeric or an alphanumeric literal",
+      "check": "OK"
+     }
+    ],
+    "reason": "Strongly-typed group items (TYPEDEF STRONG) are new in 2002: specs/ANSI_COBOL_1985.md has no TYPEDEF and no strongly-typed item, so this rule has no 1985 counterpart. The 2023 pointer AR-15.3-2 ('Strongly-typed group items are treated as though they were of class and category alphanumeric') covers the argument half; the 2023 twin paragraph in 15.6 is not catalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/probes/fn50.cob",
+    "widening": null,
+    "needs": "its own verdict: correct at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.6-T1.1",
+    "to": [
+     "AR-15.7.3-1",
+     "RV-15.7.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.6 Table 1 row 1",
+    "clause-2023": "15.7.1 type table (not catalogued); pointer AR-15.7.3-1, RV-15.7.4-1",
+    "scope-2002": [
+     "ABS of an integer argument is an integer function"
+    ],
+    "evidence-2002": {
+     "integer argument: integer function": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (ABS(-7) = 7; ABS(-2) accepted as a subscript)",
+     "numeric argument: numeric function": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (ABS(-2.5) = 2.5)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.6 Table 1 row 1",
+      "quote": "Integer | Integer",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.7.3 AR1",
+      "quote": "Argument-1 shall be of class numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.7.4 RV1",
+      "quote": "The equivalent arithmetic expression is as follows: a) When the value of argument-1 is",
+      "check": "OK"
+     }
+    ],
+    "reason": "ABS is not one of the 42 functions of the 1989 Intrinsic Function amendment (§1989:A.2.4 Table 1, searched by name in specs/ANSI_COBOL_1985.md: no row, no clause); it is one of the 34 functions 2002 introduced (tests/version-matrix/intrinsic-introductions.json, edition 2002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/probes/fn50.cob",
+    "widening": null,
+    "needs": "its own verdict: correct at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.6-T1.2",
+    "to": [
+     "AR-15.7.3-1",
+     "RV-15.7.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.6 Table 1 row 2",
+    "clause-2023": "15.7.1 type table (not catalogued); pointer AR-15.7.3-1, RV-15.7.4-1",
+    "scope-2002": [
+     "ABS of an numeric argument is an numeric function"
+    ],
+    "evidence-2002": {
+     "integer argument: integer function": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (ABS(-7) = 7; ABS(-2) accepted as a subscript)",
+     "numeric argument: numeric function": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (ABS(-2.5) = 2.5)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.6 Table 1 row 2",
+      "quote": "Numeric | Numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.7.3 AR1",
+      "quote": "Argument-1 shall be of class numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.7.4 RV1",
+      "quote": "The equivalent arithmetic expression is as follows: a) When the value of argument-1 is",
+      "check": "OK"
+     }
+    ],
+    "reason": "ABS is not one of the 42 functions of the 1989 Intrinsic Function amendment (§1989:A.2.4 Table 1, searched by name in specs/ANSI_COBOL_1985.md: no row, no clause); it is one of the 34 functions 2002 introduced (tests/version-matrix/intrinsic-introductions.json, edition 2002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/probes/fn50.cob",
+    "widening": null,
+    "needs": "its own verdict: correct at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.7-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.5.1-p1"
+    ],
+    "clause-2002": "15.7 p2",
+    "clause-2023": "§2023:15.8.1 (the General paragraph; no catalog row)",
+    "scope-2002": [
+     "the ACOS function is of type numeric (the class, category and implicit usage of §2002:15.1 for that type)"
+    ],
+    "evidence-2002": {
+     "type numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (ACOS(0.5) = 1.04719755, a non-integer value in an arithmetic expression)",
+     "1985 twin": "1989-GR-A.2.5.1-p1 is CONFORMS by its own test at --std 1985 (not KEPT)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.7 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.5.1 p1",
+      "quote": "The ACOS function returns a numeric value in radians that approximates the arccosine of",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence is the second sentence of the 1985 description 1989-GR-A.2.5.1-p1, word for word. No 2023 catalog rule states it: 2023 gives a function's type only in its uncatalogued General paragraph (§2023:15.8.1) and Table 21, so there is no pointer, and the 1985 twin is recorded CONFORMS by its own test, not KEPT, so by the brief this is not SAME. What would settle it: a 2002 record that credits the 1985 twin's own test run at --std 2002, or the probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 as the row's own 2002 witness.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.8-p1",
+    "to": [
+     "RV-15.9.4-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1989-GR-A.2.6.1-p1",
+     "1989-RV-A.2.6.4-1",
+     "1989-RV-A.2.6.4-2"
+    ],
+    "clause-2002": "15.8 p1",
+    "clause-2023": "RV-15.9.4-1 (pointer; the General paragraph is not catalogued)",
+    "scope-2002": [
+     "the value: the ratio of an annuity paid at the end of each of argument-2 periods at rate argument-1 to an initial investment of one"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn85a-001 (ANNUITY(0, 4) = 0.25; ANNUITY(0.1, 2) = 0.57619047)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn85a-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.8 p1",
+      "quote": "The ANNUITY function (annuity immediate) returns a numeric value that approximates the ratio of",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.6.1 p1",
+      "quote": "The ANNUITY function (annuity immediate) returns a numeric value that approximates the ratio of",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.6.4 RV1",
+      "quote": "When the value of argument-1 is zero, the value of the function is the",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.6.4 RV2",
+      "quote": "When the value of argument-1 is not zero, the value of the function is",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.9.4 RV1",
+      "quote": "The equivalent arithmetic expression is as follows: a) When the value of argument-1 is",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 paragraph is the 1985 description 1989-GR-A.2.6.1-p1 less its last sentence (the type, which 2002 puts in its own paragraph).  The value it describes is stated by the 2023 rule(s) RV-15.9.4-1 (CONFORMS) and by the 1985 counterparts, and the probe shows it at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn85a-001",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.8-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.6.1-p1"
+    ],
+    "clause-2002": "15.8 p2",
+    "clause-2023": "§2023:15.9.1 (the General paragraph; no catalog row)",
+    "scope-2002": [
+     "the ANNUITY function is of type numeric (the class, category and implicit usage of §2002:15.1 for that type)"
+    ],
+    "evidence-2002": {
+     "type numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn85a-001 (ANNUITY(0.1, 2) = 0.57619047)",
+     "1985 twin": "1989-GR-A.2.6.1-p1 is CONFORMS by its own test at --std 1985 (not KEPT)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn85a-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.8 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.6.1 p1",
+      "quote": "The ANNUITY function (annuity immediate) returns a numeric value that approximates the ratio of",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence is the second sentence of the 1985 description 1989-GR-A.2.6.1-p1, word for word. No 2023 catalog rule states it: 2023 gives a function's type only in its uncatalogued General paragraph (§2023:15.9.1) and Table 21, so there is no pointer, and the 1985 twin is recorded CONFORMS by its own test, not KEPT, so by the brief this is not SAME. What would settle it: a 2002 record that credits the 1985 twin's own test run at --std 2002, or the probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn85a-001 as the row's own 2002 witness.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn85a-001",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.9-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.7.1-p1"
+    ],
+    "clause-2002": "15.9 p2",
+    "clause-2023": "§2023:15.10.1 (the General paragraph; no catalog row)",
+    "scope-2002": [
+     "the ASIN function is of type numeric (the class, category and implicit usage of §2002:15.1 for that type)"
+    ],
+    "evidence-2002": {
+     "type numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn85a-001 (ASIN(0.5) = 0.52359877)",
+     "1985 twin": "1989-GR-A.2.7.1-p1 is CONFORMS by its own test at --std 1985 (not KEPT)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn85a-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.9 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.7.1 p1",
+      "quote": "The ASIN function returns a numeric value in radians that approximates the arcsine of",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence is the second sentence of the 1985 description 1989-GR-A.2.7.1-p1, word for word. No 2023 catalog rule states it: 2023 gives a function's type only in its uncatalogued General paragraph (§2023:15.10.1) and Table 21, so there is no pointer, and the 1985 twin is recorded CONFORMS by its own test, not KEPT, so by the brief this is not SAME. What would settle it: a 2002 record that credits the 1985 twin's own test run at --std 2002, or the probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn85a-001 as the row's own 2002 witness.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn85a-001",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.10-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.8.1-p1"
+    ],
+    "clause-2002": "15.10 p2",
+    "clause-2023": "§2023:15.11.1 (the General paragraph; no catalog row)",
+    "scope-2002": [
+     "the ATAN function is of type numeric (the class, category and implicit usage of §2002:15.1 for that type)"
+    ],
+    "evidence-2002": {
+     "type numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn85a-001 (ATAN(1) = 0.78539816)",
+     "1985 twin": "1989-GR-A.2.8.1-p1 is CONFORMS by its own test at --std 1985 (not KEPT)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn85a-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.10 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.8.1 p1",
+      "quote": "The ATAN function returns a numeric value in radians that approximates the arctangent of",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence is the second sentence of the 1985 description 1989-GR-A.2.8.1-p1, word for word. No 2023 catalog rule states it: 2023 gives a function's type only in its uncatalogued General paragraph (§2023:15.11.1) and Table 21, so there is no pointer, and the 1985 twin is recorded CONFORMS by its own test, not KEPT, so by the brief this is not SAME. What would settle it: a 2002 record that credits the 1985 twin's own test run at --std 2002, or the probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn85a-001 as the row's own 2002 witness.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn85a-001",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.11-p2",
+    "to": [
+     "RV-15.13.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.11 p2",
+    "clause-2023": "15.13.1 (not catalogued); pointer RV-15.13.4-1 (a boolean item of usage bit)",
+    "scope-2002": [
+     "the BOOLEAN-OF-INTEGER function is of type boolean (class and category boolean, implicit usage bit)"
+    ],
+    "evidence-2002": {
+     "type boolean": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn49-002 (BOOLEAN-OF-INTEGER(5 8) moved to PIC 1(8) USAGE BIT = 00000101)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn49-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.11 p2",
+      "quote": "The function type is boolean.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.13.4 RV1",
+      "quote": "The returned value is a boolean item of usage bit that has the same",
+      "check": "OK"
+     }
+    ],
+    "reason": "BOOLEAN-OF-INTEGER is not one of the 42 functions of the 1989 Intrinsic Function amendment (§1989:A.2.4 Table 1, searched by name in specs/ANSI_COBOL_1985.md: no row, no clause); it is one of the 34 functions 2002 introduced (tests/version-matrix/intrinsic-introductions.json, edition 2002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/probes/fn49.cob",
+    "widening": null,
+    "needs": "its own verdict: correct at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn49-002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.12-p2",
+    "to": [
+     "RV-15.14.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.12 p2",
+    "clause-2023": "15.14.1 (not catalogued); pointer RV-15.14.4-1 (an integer)",
+    "scope-2002": [
+     "the BYTE-LENGTH function is of type integer"
+    ],
+    "evidence-2002": {
+     "type integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (BYTE-LENGTH accepted as a subscript)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.12 p2",
+      "quote": "The type of the function is integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.14.4 RV1",
+      "quote": "The returned value is an integer that is the length of argument-1 in number",
+      "check": "OK"
+     }
+    ],
+    "reason": "BYTE-LENGTH is not one of the 42 functions of the 1989 Intrinsic Function amendment (§1989:A.2.4 Table 1, searched by name in specs/ANSI_COBOL_1985.md: no row, no clause); it is one of the 34 functions 2002 introduced (tests/version-matrix/intrinsic-introductions.json, edition 2002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/probes/fn50.cob",
+    "widening": null,
+    "needs": "its own verdict: correct at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.13-p1",
+    "to": [
+     "RV-15.15.4-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1989-GR-A.2.9.1-p1"
+    ],
+    "clause-2002": "15.13 p1",
+    "clause-2023": "RV-15.15.4-1 (pointer; the General paragraph is not catalogued)",
+    "scope-2002": [
+     "the value: a one-character alphanumeric value, the character of the alphanumeric program collating sequence at ordinal argument-1"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (CHAR(66) = \"A\", LENGTH 1)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.13 p1",
+      "quote": "The CHAR function returns a one-character alphanumeric value that is a character in the",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.9.1 p1",
+      "quote": "The CHAR function returns a one-character alphanumeric value that is a character in the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.15.4 RV1",
+      "quote": "The returned value shall be the character in the alphanumeric program collating sequence having",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 paragraph is the 1985 description 1989-GR-A.2.9.1-p1 less its last sentence (the type, which 2002 puts in its own paragraph). 2002 writes 'alphanumeric program collating sequence' where 1989 writes 'program collating sequence': 2002 has a second, national, collating sequence and the word names the one 1985 had. The value it describes is stated by the 2023 rule(s) RV-15.15.4-1 (CONFORMS) and by the 1985 counterparts, and the probe shows it at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.13-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.9.1-p1"
+    ],
+    "clause-2002": "15.13 p2",
+    "clause-2023": "§2023:15.15.1 (the General paragraph; no catalog row)",
+    "scope-2002": [
+     "the CHAR function is of type alphanumeric (the class, category and implicit usage of §2002:15.1 for that type)"
+    ],
+    "evidence-2002": {
+     "type alphanumeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (CHAR(66) displayed as \"A\", LENGTH 1)",
+     "1985 twin": "1989-GR-A.2.9.1-p1 is CONFORMS by its own test at --std 1985 (not KEPT)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.13 p2",
+      "quote": "The type of this function is alphanumeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.9.1 p1",
+      "quote": "The CHAR function returns a one-character alphanumeric value that is a character in the",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence is the second sentence of the 1985 description 1989-GR-A.2.9.1-p1, word for word. No 2023 catalog rule states it: 2023 gives a function's type only in its uncatalogued General paragraph (§2023:15.15.1) and Table 21, so there is no pointer, and the 1985 twin is recorded CONFORMS by its own test, not KEPT, so by the brief this is not SAME. What would settle it: a 2002 record that credits the 1985 twin's own test run at --std 2002, or the probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 as the row's own 2002 witness.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.14-p1",
+    "to": [
+     "RV-15.16.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.14 p1",
+    "clause-2023": "15.16.1 (not catalogued); pointer RV-15.16.4-1",
+    "scope-2002": [
+     "the value: a one-character value, the character of the national program collating sequence at ordinal argument-1"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (CHAR-NATIONAL(67) = N\"B\")"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.14 p1",
+      "quote": "The CHAR-NATIONAL (national character) function returns a one-character value that is a character in",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.16.4 RV1",
+      "quote": "The returned value is the character in the national program collating sequence having the",
+      "check": "OK"
+     }
+    ],
+    "reason": "CHAR-NATIONAL is not one of the 42 functions of the 1989 Intrinsic Function amendment (§1989:A.2.4 Table 1, searched by name in specs/ANSI_COBOL_1985.md: no row, no clause); it is one of the 34 functions 2002 introduced (tests/version-matrix/intrinsic-introductions.json, edition 2002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/probes/fn50.cob",
+    "widening": null,
+    "needs": "its own verdict: correct at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.14-p2",
+    "to": [
+     "RV-15.16.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.14 p2",
+    "clause-2023": "15.16.1 (not catalogued); pointer RV-15.16.4-1",
+    "scope-2002": [
+     "the CHAR-NATIONAL function is of type national"
+    ],
+    "evidence-2002": {
+     "type national": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (BYTE-LENGTH(CHAR-NATIONAL(67)) = 2, LENGTH 1 implied by the move to PIC N(4))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.14 p2",
+      "quote": "The type of the function is national.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.16.4 RV1",
+      "quote": "The returned value is the character in the national program collating sequence having the",
+      "check": "OK"
+     }
+    ],
+    "reason": "CHAR-NATIONAL is not one of the 42 functions of the 1989 Intrinsic Function amendment (§1989:A.2.4 Table 1, searched by name in specs/ANSI_COBOL_1985.md: no row, no clause); it is one of the 34 functions 2002 introduced (tests/version-matrix/intrinsic-introductions.json, edition 2002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/probes/fn50.cob",
+    "widening": null,
+    "needs": "its own verdict: correct at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.15-p1",
+    "to": [
+     "RV-15.20.4-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1989-GR-A.2.10.1-p1",
+     "1989-RV-A.2.10.4-1"
+    ],
+    "clause-2002": "15.15 p1",
+    "clause-2023": "RV-15.20.4-1 (pointer; the General paragraph is not catalogued)",
+    "scope-2002": [
+     "the value: an approximation of the cosine of argument-1 in radians"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (COS(1) = 0.54030230)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.15 p1",
+      "quote": "The COS function returns a numeric value that approximates the cosine of an angle",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.10.1 p1",
+      "quote": "The COS function returns a numeric value that approximates the cosine of an angle",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.10.4 RV1",
+      "quote": "The returned value is the approximation of the cosine of argument-1 and is greater",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.20.4 RV1",
+      "quote": "The returned value is the approximation of the cosine of argument-1 and is greater",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 paragraph is the 1985 description 1989-GR-A.2.10.1-p1 less its last sentence (the type, which 2002 puts in its own paragraph).  The value it describes is stated by the 2023 rule(s) RV-15.20.4-1 (CONFORMS) and by the 1985 counterparts, and the probe shows it at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.15-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.10.1-p1"
+    ],
+    "clause-2002": "15.15 p2",
+    "clause-2023": "§2023:15.20.1 (the General paragraph; no catalog row)",
+    "scope-2002": [
+     "the COS function is of type numeric (the class, category and implicit usage of §2002:15.1 for that type)"
+    ],
+    "evidence-2002": {
+     "type numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (COS(1) = 0.54030230)",
+     "1985 twin": "1989-GR-A.2.10.1-p1 is CONFORMS by its own test at --std 1985 (not KEPT)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.15 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.10.1 p1",
+      "quote": "The COS function returns a numeric value that approximates the cosine of an angle",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence is the second sentence of the 1985 description 1989-GR-A.2.10.1-p1, word for word. No 2023 catalog rule states it: 2023 gives a function's type only in its uncatalogued General paragraph (§2023:15.20.1) and Table 21, so there is no pointer, and the 1985 twin is recorded CONFORMS by its own test, not KEPT, so by the brief this is not SAME. What would settle it: a 2002 record that credits the 1985 twin's own test run at --std 2002, or the probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 as the row's own 2002 witness.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.16-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.11.1-p1"
+    ],
+    "clause-2002": "15.16 p1",
+    "clause-2023": "15.21.1 (not catalogued); the nearest rule RV-15.21.3-1 is DOCUMENTED-NON-SUPPORT",
+    "scope-2002": [
+     "CURRENT-DATE returns 21 alphanumeric positions: calendar date, time of day and local time differential factor from the system where it is evaluated"
+    ],
+    "evidence-2002": {
+     "21 positions, date and time": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (LENGTH 21; positions 1-16 numeric; position 17 a sign)",
+     "1985 twin": "1989-GR-A.2.11.1-p1 is CONFORMS by its own test at --std 1985 (not KEPT)",
+     "offset range": "the 2023 layout row RV-15.21.3-1 and the 1985 1989-RV-A.2.11.3-1 are DOCUMENTED-NON-SUPPORT (a +14:00 host cannot be reported in range, kb/Work PB191/PB5304); this paragraph only names the factor"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.16 p1",
+      "quote": "The CURRENT-DATE function returns a 21-character alphanumeric value that represents the calendar date, time",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.11.1 p1",
+      "quote": "The CURRENT-DATE function returns a 21-character alphanumeric value that represents the calendar date, time",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.21.3 RV1",
+      "quote": "The character positions returned, numbered from left to right, are:",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 paragraph is the 1985 description 1989-GR-A.2.11.1-p1 less its type sentence, word for word. No 2023 catalog rule states it: the General paragraph 15.21.1 is uncatalogued and the only near rule, RV-15.21.3-1, is DOCUMENTED-NON-SUPPORT, so it cannot carry a SAME; the 1985 twin is CONFORMS by its own test, not KEPT. What would settle it: a 2002 record with the probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (or the 1985 twin's own test run at --std 2002) as its witness.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/probes/fn50.cob",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.16-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.11.1-p1"
+    ],
+    "clause-2002": "15.16 p2",
+    "clause-2023": "§2023:15.21.1 (the General paragraph; no catalog row)",
+    "scope-2002": [
+     "the CURRENT-DATE function is of type alphanumeric (the class, category and implicit usage of §2002:15.1 for that type)"
+    ],
+    "evidence-2002": {
+     "type alphanumeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 (LENGTH(CURRENT-DATE) = 21, moved to PIC X(21) and reference-modified)",
+     "1985 twin": "1989-GR-A.2.11.1-p1 is CONFORMS by its own test at --std 1985 (not KEPT)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.16 p2",
+      "quote": "The type of this function is alphanumeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.11.1 p1",
+      "quote": "The CURRENT-DATE function returns a 21-character alphanumeric value that represents the calendar date, time",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence is the second sentence of the 1985 description 1989-GR-A.2.11.1-p1, word for word. No 2023 catalog rule states it: 2023 gives a function's type only in its uncatalogued General paragraph (§2023:15.21.1) and Table 21, so there is no pointer, and the 1985 twin is recorded CONFORMS by its own test, not KEPT, so by the brief this is not SAME. What would settle it: a 2002 record that credits the 1985 twin's own test run at --std 2002, or the probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003 as the row's own 2002 witness.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-48/runs/fn50-003",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-50",
+  "note": "new-in-2002 DIFFERENT rows checked against the 1985 text (including Amendment 1, the 1989 intrinsic functions) by subject; none disputed: YEAR-TO-YYYY, CHAR-NATIONAL, ABS's type table (15.6), BOOLEAN-OF-INTEGER and BYTE-LENGTH types (15.11, 15.12), 15.5 p5 strongly-typed groups: absent from 1989.",
+  "cases": [
+   {
+    "rule-id": "2002-RV-15.5-T22.74",
+    "verdict": "UPHELD",
+    "reason": "Attacked on what 2002 changed around the row: the argument-type and function-type columns are the 1989 row's with the letters renamed; 2002's standard arithmetic (a form 2023 removed) and EC-ARGUMENT-FUNCTION change a returned value's precision and an out-of-range argument's outcome, but those are 15.3.1, 15.2 and the function's own returned-value rows, not this synopsis, whose type and one-line value hold in either arithmetic mode. The 2023 target's returned-value rule is mode-neutral (an approximation or an equivalent arithmetic expression), so it does not carve out the 2002 case. Credit must not reach the function's 2002 standard-arithmetic returned-value rows.",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 74",
+      "quote": "VARIANCE | Num1 ... | Num | Variance of argument",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 Table 1 row 41",
+      "quote": "VARIANCE | N1 ... | N | Variance of argument",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.45.1 p1",
+      "quote": "The VARIANCE function returns a numeric value that approximates the variance of its arguments.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.45.4 RV1",
+      "quote": "The returned value is the approximation of the variance of the argument-1 series.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.98.3 AR1",
+      "quote": "Argument-1 shall be of class numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.98.4 RV1",
+      "quote": "The equivalent arithmetic expression is as follows: a) For one occurrence of argument-1, (0)",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-RV-15.5-T22.8",
+    "verdict": "UPHELD",
+    "reason": "Attacked on what 2002 changed around the row: the argument-type and function-type columns are the 1989 row's with the letters renamed; 2002's standard arithmetic (a form 2023 removed) and EC-ARGUMENT-FUNCTION change a returned value's precision and an out-of-range argument's outcome, but those are 15.3.1, 15.2 and the function's own returned-value rows, not this synopsis, whose type and one-line value hold in either arithmetic mode. The 2023 target's returned-value rule is mode-neutral (an approximation or an equivalent arithmetic expression), so it does not carve out the 2002 case. Credit must not reach the function's 2002 standard-arithmetic returned-value rows.",
+    "citations": [
+     {
+      "cite": "§2002:15.5 Table 22 row 8",
+      "quote": "CHAR | Int1 | Anum | Character in position Int1 of the alphanumeric program",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 Table 1 row 5",
+      "quote": "CHAR | I1 | X | Character in position I1 of program collating sequence",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.9.1 p1",
+      "quote": "The CHAR function returns a one-character alphanumeric value that is a character in the",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.9.3 AR1",
+      "quote": "Argument-1 must be an integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.15.3 AR1",
+      "quote": "Argument-1 shall be an integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.15.4 RV1",
+      "quote": "The returned value shall be the character in the alphanumeric program collating sequence having",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-RV-15.8-p1",
+    "verdict": "UPHELD",
+    "reason": "The 1989 ANNUITY description less its type sentence. The value (the ratio, zero-interest case 1/argument-2) is 1989 RV1/RV2 and 2023's equivalent expression; 2002's standard-arithmetic precision is 15.3.1's rows.",
+    "citations": [
+     {
+      "cite": "§2002:15.8 p1",
+      "quote": "The ANNUITY function (annuity immediate) returns a numeric value that approximates the ratio of",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.6.1 p1",
+      "quote": "The ANNUITY function (annuity immediate) returns a numeric value that approximates the ratio of",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.6.4 RV1",
+      "quote": "When the value of argument-1 is zero, the value of the function is the",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.6.4 RV2",
+      "quote": "When the value of argument-1 is not zero, the value of the function is",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.9.4 RV1",
+      "quote": "The equivalent arithmetic expression is as follows: a) When the value of argument-1 is",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-RV-15.13-p1",
+    "verdict": "UPHELD",
+    "reason": "The 1989 CHAR description; 'alphanumeric program collating sequence' names 1989's one program collating sequence beside 2002's national one. Attacked on 2002's locale-based alphabets (ALPHABET ... LOCALE), where several characters may share a position: that case is 2002 15.13.3 RV2's own rule (implementor picks, consistently), not this description.",
+    "citations": [
+     {
+      "cite": "§2002:15.13 p1",
+      "quote": "The CHAR function returns a one-character alphanumeric value that is a character in the",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.9.1 p1",
+      "quote": "The CHAR function returns a one-character alphanumeric value that is a character in the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.15.4 RV1",
+      "quote": "The returned value shall be the character in the alphanumeric program collating sequence having",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-RV-15.15-p1",
+    "verdict": "UPHELD",
+    "reason": "The 1989 COS description word for word less the type sentence; the value is an approximation in 1989, 2002 and 2023 (no equivalent arithmetic expression, so 2002 standard arithmetic adds only 8.8.1.3.1.3's argument rounding, another row).",
+    "citations": [
+     {
+      "cite": "§2002:15.15 p1",
+      "quote": "The COS function returns a numeric value that approximates the cosine of an angle",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.10.1 p1",
+      "quote": "The COS function returns a numeric value that approximates the cosine of an angle",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.10.4 RV1",
+      "quote": "The returned value is the approximation of the cosine of argument-1 and is greater",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.20.4 RV1",
+      "quote": "The returned value is the approximation of the cosine of argument-1 and is greater",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "f7cf81b1e4e5d97a992419e3af934d06b062ac18bcb28f951fd82895b20af6d2",
+  "read": "e1c4b0669f63e8601a2349621feb2bae9f10ec99dff999808584b25bb3ca5e98",
+  "refute": "d50d3efaefa92e8190ba6c33b0741109c5af54f7b5226955476dc1d01bd8c381"
+ }
+}

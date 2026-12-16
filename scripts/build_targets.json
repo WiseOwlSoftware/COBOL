@@ -290,9 +290,7 @@
       "assembly": "Characterization",
       "project": "tests/WiseOwl.Cobol.Tests.Characterization/",
       "preflight": {
-        "WiseOwl.Cobol.Tests.Characterization.EmittedCSharpSnapshotTests": "the emitted-C# snapshots (its Snapshots/ directory): red when a compiler change moves an emitted program and the snapshot was not re-blessed; a run's only red twice in the records",
-        "WiseOwl.Cobol.Tests.Characterization.DiagnosticSnapshotTests": "the diagnostic snapshots beside them, the same kind of pinned file",
-        "WiseOwl.Cobol.Tests.Characterization.SmokeTests": "the rest of the 37-case target (weight 0.0), so the target's population host never starts"
+        "WiseOwl.Cobol.Tests.Characterization.DiagnosticSnapshotTests": "the diagnostic snapshots beside them, the same kind of pinned file"
       },
       "inputs": {
         "@build": "the compiler and runtime it drives",

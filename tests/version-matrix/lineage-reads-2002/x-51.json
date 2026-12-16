@@ -1,0 +1,1070 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-51 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-51",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-RV-15.17-p2",
+   "2002-RV-15.18-p1",
+   "2002-RV-15.18-p2",
+   "2002-RV-15.19-p2",
+   "2002-RV-15.20-p1",
+   "2002-RV-15.20-p2",
+   "2002-RV-15.21-p2",
+   "2002-RV-15.22-p2",
+   "2002-RV-15.23-p1",
+   "2002-RV-15.23-p2",
+   "2002-RV-15.24-p1",
+   "2002-RV-15.24-p2",
+   "2002-RV-15.25-p1",
+   "2002-RV-15.25-p2",
+   "2002-RV-15.26-p1",
+   "2002-RV-15.26-p2",
+   "2002-RV-15.27-p1",
+   "2002-RV-15.27-p2",
+   "2002-RV-15.28-p2",
+   "2002-RV-15.29-p1",
+   "2002-RV-15.29-p2",
+   "2002-RV-15.30-p1",
+   "2002-RV-15.30-p2",
+   "2002-RV-15.31-p2",
+   "2002-RV-15.32-p2"
+  ]
+ },
+ "read": {
+  "slice": "x-51",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-RV-15.17-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.12.1-p1"
+    ],
+    "clause-2002": "15.17 DATE-OF-INTEGER function",
+    "clause-1985": "1989 amendment A.2.12 DATE-OF-INTEGER function",
+    "clause-2023": "15.22.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION DATE-OF-INTEGER (per 15.1, Types of functions) wherever the function is referenced"
+    ],
+    "evidence-2002": {
+     "DATE-OF-INTEGER type": "covered by the 1985 twin's own test 1989-GR-A_2_12_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_12_1-p1-001): the value, and the function accepted as an integer argument of MOD (type integer)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_12_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.17 p2",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.12.1 p1",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.22.1",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence restates the type the 1989 description gives (1989-GR-A.2.12.1-p1); 2002 puts the type sentence in its own paragraph. 15.1 defines the type the same way for these classes. The 1989 twin is recorded CONFORMS by its own test, not KEPT. The 2023 twin sentence is in §2023:15.22.1 General, which has no catalog row, so there is no 2023 pointer and no SAME route.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_12_1-p1-001 [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by crediting 1989-GR-A_2_12_1-p1 (EXPECT: MATCH at --std 2002) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.18-p1",
+    "to": [
+     "RV-15.23.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.18 DATE-TO-YYYYMMDD function",
+    "clause-2023": "15.23 DATE-TO-YYYYMMDD function",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION DATE-TO-YYYYMMDD(argument-1 [argument-2 [argument-3]]): YYmmdd to YYYYmmdd under a 100-year sliding window ending at argument-3 + argument-2"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001 (DATE-TO-YYYYMMDD(851003 10 2002)=+019851003 and (981002 -10 1994)=+018981002, the two NOTE 1 examples)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.18 p1",
+      "quote": "The DATE-TO-YYYYMMDD function converts argument-1 from the form YYmmdd to the form YYYYmmdd. Argument-2, when added to the year at the time of execution, defines the ending year of a 100-year interval, or sliding window, into which the year of argument-1 falls. Argument-3 specifies the year at the time of execution.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text (with the 1989 intrinsic-function amendment): 'DATE-TO-YYYYMMDD' has 0 occurrences; the amendment's functions are A.2.5 ACOS to A.2.46 WHEN-COMPILED and DATE-TO-YYYYMMDD is not among them.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types51.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe types51.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.18-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.18 DATE-TO-YYYYMMDD function",
+    "clause-2023": "15.23 DATE-TO-YYYYMMDD function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION DATE-TO-YYYYMMDD: integer"
+    ],
+    "evidence-2002": {
+     "integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001 (MOD(FUNCTION DATE-TO-YYYYMMDD(851003 10 2002) 10000) accepted, +000001003)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.18 p2",
+      "quote": "The type of the function is integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.23.1",
+      "quote": "The type of the function is integer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text (with the 1989 intrinsic-function amendment): 'DATE-TO-YYYYMMDD' has 0 occurrences; the amendment's functions are A.2.5 ACOS to A.2.46 WHEN-COMPILED and DATE-TO-YYYYMMDD is not among them.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types51.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe types51.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.19-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [],
+    "clause-2002": "15.19 DAY-OF-INTEGER function",
+    "clause-1985": "1989 amendment A.2.13.1 (no catalog row)",
+    "clause-2023": "15.24.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION DAY-OF-INTEGER (integer, per 15.1) wherever the function is referenced"
+    ],
+    "evidence-2002": {
+     "DAY-OF-INTEGER type integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/typesx-001 (MOD(FUNCTION DAY-OF-INTEGER(1) 1000) accepted and gives +000000001 (1601001 mod 1000)); value test 1989-AR-A_2_13_3-1 EXPECT: MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-AR-A_2_13_3-1-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/typesx-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.19 p2",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.13.1",
+      "quote": "The DAY-OF-INTEGER function converts a date in the Gregorian calendar from integer date form to Julian date form (YYYYDDD). The type of this function is integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.24.1",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1989 description A.2.13.1 says the same ('The type of this function is integer.'), but the 1985 catalog has no row for that paragraph (only 1989-FMT-A.2.13.2, AR-A.2.13.3-1, RV-A.2.13.4-1/2), so there is no counterpart id to name; and the 2023 twin sentence is in §2023:15.24.1 General, uncatalogued. The requirement is unchanged and the compiler is correct at 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/typesx.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by cataloguing §1989:A.2.13.1 p1 (then the 1985-twin route) or by crediting probe typesx as the row's 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.20-p1",
+    "to": [
+     "RV-15.25.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.20 DAY-TO-YYYYDDD function",
+    "clause-2023": "15.25 DAY-TO-YYYYDDD function",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION DAY-TO-YYYYDDD(argument-1 [argument-2 [argument-3]]): YYnnn to YYYYnnn under a 100-year sliding window"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001 (DAY-TO-YYYYDDD(10004 20 2002)=+002010004, NOTE 1's example)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.20 p1",
+      "quote": "The DAY-TO-YYYYDDD function converts argument-1 from the form YYnnn to the form YYYYnnn. Argument-2, when added to the year at the time of execution, defines the ending year of a 100-year interval, or sliding window, into which the year of argument-1 falls. Argument-3 specifies the year at the time of execution.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text (with the 1989 intrinsic-function amendment): 'DAY-TO-YYYYDDD' has 0 occurrences; the amendment's functions are A.2.5 ACOS to A.2.46 WHEN-COMPILED and DAY-TO-YYYYDDD is not among them.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types51.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe types51.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.20-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.20 DAY-TO-YYYYDDD function",
+    "clause-2023": "15.25 DAY-TO-YYYYDDD function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION DAY-TO-YYYYDDD: integer"
+    ],
+    "evidence-2002": {
+     "integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001 (MOD(FUNCTION DAY-TO-YYYYDDD(95005 -10 2013) 1000) accepted, +000000005)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.20 p2",
+      "quote": "The type of the function is integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.25.1",
+      "quote": "The type of the function is integer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text (with the 1989 intrinsic-function amendment): 'DAY-TO-YYYYDDD' has 0 occurrences; the amendment's functions are A.2.5 ACOS to A.2.46 WHEN-COMPILED and DAY-TO-YYYYDDD is not among them.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types51.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe types51.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.21-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.21 DISPLAY-OF function",
+    "clause-2023": "15.26 DISPLAY-OF function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION DISPLAY-OF: alphanumeric"
+    ],
+    "evidence-2002": {
+     "alphanumeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001 (DISPLAY-OF(N\"WXYZ\") moved to PIC X, LENGTH 4, reference-modified (2:2)=[XY]); covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/neg51a-001 (DISPLAY-OF(...) + 1 refused, COBOL0844 'an alphanumeric function, ISO §2002:15.1')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.21 p2",
+      "quote": "The type of the function is alphanumeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.26.1",
+      "quote": "The type of the function is alphanumeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text (with the 1989 intrinsic-function amendment): 'DISPLAY-OF' has 0 occurrences; the amendment's functions are A.2.5 ACOS to A.2.46 WHEN-COMPILED and DISPLAY-OF is not among them. 1985 has no national data at all.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types51.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe types51.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.22-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.22 E function",
+    "clause-2023": "15.27 E function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION E: numeric"
+    ],
+    "evidence-2002": {
+     "numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001 (COMPUTE R = FUNCTION E gives +002.718281828); covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/neg51b-001 (FACTORIAL(FUNCTION E) refused, COBOL1627 'a numeric function'); covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/neg51d-001 (FUNCTION E(1:3) refused, COBOL1629 not reference-modifiable)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.22 p2",
+      "quote": "The type of the function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.27.1",
+      "quote": "The type of the function is numeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text: no E function (the amendment's list A.2.5-A.2.46 has none).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types51.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe types51.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.23-p1",
+    "to": [
+     "RV-15.28.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.23 EXCEPTION-FILE function",
+    "clause-2023": "15.28 EXCEPTION-FILE function",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION EXCEPTION-FILE after an EC-I-O exception: I-O status then file-name as in SELECT; otherwise '00'"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002 (before any exception FILE=[00]; after OPEN of a missing file under >>TURN EC-I-O CHECKING ON, in the USE procedure FILE=[35INFILE])"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.23 p1",
+      "quote": "The EXCEPTION-FILE function returns an alphanumeric character string that is the I-O status value and file-name of the file connector, if any, associated with the last exception status.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Exception conditions, the TURN directive and the last exception status are new in 2002; 'EXCEPTION-FILE' has 0 occurrences in the 1985 text.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/excfn.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe excfn.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.23-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.23 EXCEPTION-FILE function",
+    "clause-2023": "15.28 EXCEPTION-FILE function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION EXCEPTION-FILE: alphanumeric"
+    ],
+    "evidence-2002": {
+     "alphanumeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002 (DISPLAYed as alphanumeric [35INFILE])"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.23 p2",
+      "quote": "The type of the function is alphanumeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.28.1",
+      "quote": "The type of the function is alphanumeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Exception conditions, the TURN directive and the last exception status are new in 2002; 'EXCEPTION-FILE' has 0 occurrences in the 1985 text.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/excfn.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe excfn.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.24-p1",
+    "to": [
+     "RV-15.29.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.24 EXCEPTION-FILE-N function",
+    "clause-2023": "15.29 EXCEPTION-FILE-N function",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION EXCEPTION-FILE-N: the same content as EXCEPTION-FILE in national characters"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002 (in the USE procedure, EXCEPTION-FILE-N moved to PIC N and shown through DISPLAY-OF: [35INFILE...], LENGTH 8)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.24 p1",
+      "quote": "The EXCEPTION-FILE-N function returns a national character string that is the I-O status value and file-name of the file connector, if any, associated with the last exception status.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Exception conditions, the TURN directive and the last exception status are new in 2002; 'EXCEPTION-FILE-N' has 0 occurrences in the 1985 text.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/excfn.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe excfn.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.24-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.24 EXCEPTION-FILE-N function",
+    "clause-2023": "15.29 EXCEPTION-FILE-N function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION EXCEPTION-FILE-N: national"
+    ],
+    "evidence-2002": {
+     "national": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002 (moved to a PIC N item); covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/neg51c-001 (MOVE FUNCTION EXCEPTION-FILE-N TO PIC X refused, COBOL0819 'a national sending operand')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/neg51c-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.24 p2",
+      "quote": "The type of the function is national.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.29.1",
+      "quote": "The type of the function is national.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Exception conditions, the TURN directive and the last exception status are new in 2002; 'EXCEPTION-FILE-N' has 0 occurrences in the 1985 text.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/neg51c.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe neg51c.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.25-p1",
+    "to": [
+     "RV-15.30.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.25 EXCEPTION-LOCATION function",
+    "clause-2023": "15.30 EXCEPTION-LOCATION function",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION EXCEPTION-LOCATION: the implementor-defined location (program; paragraph OF section; line) of the statement of the last exception status"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002 (with TURN ... WITH LOCATION, LOC=[EXCFN; P1 OF MAIN; 35])"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.25 p1",
+      "quote": "The EXCEPTION-LOCATION function returns an alphanumeric character string that is the implementor-defined location of the statement associated with the last exception status.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Exception conditions, the TURN directive and the last exception status are new in 2002; 'EXCEPTION-LOCATION' has 0 occurrences in the 1985 text.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/excfn.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe excfn.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.25-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.25 EXCEPTION-LOCATION function",
+    "clause-2023": "15.30 EXCEPTION-LOCATION function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION EXCEPTION-LOCATION: alphanumeric"
+    ],
+    "evidence-2002": {
+     "alphanumeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002 (DISPLAYed as alphanumeric); covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/neg51d-001 (EXCEPTION-STATUS + 1 refused as an alphanumeric function (same mechanism))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.25 p2",
+      "quote": "The type of the function is alphanumeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.30.1",
+      "quote": "The type of the function is alphanumeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Exception conditions, the TURN directive and the last exception status are new in 2002; 'EXCEPTION-LOCATION' has 0 occurrences in the 1985 text.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/excfn.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe excfn.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.26-p1",
+    "to": [
+     "RV-15.31.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.26 EXCEPTION-LOCATION-N function",
+    "clause-2023": "15.31 EXCEPTION-LOCATION-N function",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION EXCEPTION-LOCATION-N: the same location in national characters"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002 (LOCN=[EXCFN; P1 OF MAIN; 35] through PIC N and DISPLAY-OF)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.26 p1",
+      "quote": "The EXCEPTION-LOCATION-N function returns a national character string that is the implementor-defined location of the statement associated with the last exception status.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Exception conditions, the TURN directive and the last exception status are new in 2002; 'EXCEPTION-LOCATION-N' has 0 occurrences in the 1985 text.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/excfn.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe excfn.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.26-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.26 EXCEPTION-LOCATION-N function",
+    "clause-2023": "15.31 EXCEPTION-LOCATION-N function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION EXCEPTION-LOCATION-N: national"
+    ],
+    "evidence-2002": {
+     "national": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/neg51c-001 (MOVE FUNCTION EXCEPTION-LOCATION-N TO PIC X refused, COBOL0819 'a national sending operand')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/neg51c-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.26 p2",
+      "quote": "The type of the function is national.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.31.1",
+      "quote": "The type of the function is national.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Exception conditions, the TURN directive and the last exception status are new in 2002; 'EXCEPTION-LOCATION-N' has 0 occurrences in the 1985 text.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/neg51c.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe neg51c.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.27-p1",
+    "to": [
+     "RV-15.32.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.27 EXCEPTION-STATEMENT function",
+    "clause-2023": "15.32 EXCEPTION-STATEMENT function",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION EXCEPTION-STATEMENT: the name of the statement that raised the last exception"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002 (STMT=[OPEN ...] 31 characters, left-justified)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.27 p1",
+      "quote": "The EXCEPTION-STATEMENT function returns an alphanumeric value that is the name of the statement that caused the associated exception condition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Exception conditions, the TURN directive and the last exception status are new in 2002; 'EXCEPTION-STATEMENT' has 0 occurrences in the 1985 text.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/excfn.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe excfn.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.27-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.27 EXCEPTION-STATEMENT function",
+    "clause-2023": "15.32 EXCEPTION-STATEMENT function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION EXCEPTION-STATEMENT: alphanumeric"
+    ],
+    "evidence-2002": {
+     "alphanumeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002 (DISPLAYed, 31 alphanumeric characters)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.27 p2",
+      "quote": "The type of the function is alphanumeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.32.1",
+      "quote": "The type of the function is alphanumeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Exception conditions, the TURN directive and the last exception status are new in 2002; 'EXCEPTION-STATEMENT' has 0 occurrences in the 1985 text.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/excfn.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe excfn.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.28-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.28 EXCEPTION-STATUS function",
+    "clause-2023": "15.33 EXCEPTION-STATUS function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION EXCEPTION-STATUS: alphanumeric"
+    ],
+    "evidence-2002": {
+     "alphanumeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002 (STATUS=[EC-I-O-PERMANENT-ERROR ...] 31 characters); covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/neg51d-001 (EXCEPTION-STATUS + 1 refused, COBOL0844 'an alphanumeric function')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/excfn-002)",
+    "citations": [
+     {
+      "cite": "§2002:15.28 p2",
+      "quote": "The type of the function is alphanumeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.33.1",
+      "quote": "The type of the function is alphanumeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Exception conditions, the TURN directive and the last exception status are new in 2002; 'EXCEPTION-STATUS' has 0 occurrences in the 1985 text.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/excfn.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe excfn.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.29-p1",
+    "to": [
+     "RV-15.34.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.29 EXP function",
+    "clause-2023": "15.34 EXP function",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION EXP(argument-1): an approximation of e ** argument-1"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001 (EXP(1)=+002.718281828)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.29 p1",
+      "quote": "The EXP function returns an approximation of the value of e raised to the power of the argument.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text: no EXP function (not in the amendment's list).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types51.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe types51.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.29-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.29 EXP function",
+    "clause-2023": "15.34 EXP function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION EXP: numeric"
+    ],
+    "evidence-2002": {
+     "numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001 (fractional value); covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (FACTORIAL(FUNCTION EXP(V)) refused, COBOL1627)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.29 p2",
+      "quote": "The type of the function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.34.1",
+      "quote": "The type of the function is numeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text: no EXP function.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types51.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe types51.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.30-p1",
+    "to": [
+     "RV-15.35.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.30 EXP10 function",
+    "clause-2023": "15.35 EXP10 function",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION EXP10(argument-1): an approximation of 10 ** argument-1"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001 (EXP10(0.5)=+003.162277660)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.30 p1",
+      "quote": "The EXP10 function returns an approximation of the value of 10 raised to the power of the argument.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text: 'EXP10' has 0 occurrences.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types51.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe types51.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.30-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.30 EXP10 function",
+    "clause-2023": "15.35 EXP10 function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION EXP10: numeric"
+    ],
+    "evidence-2002": {
+     "numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001 (fractional value); covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (FACTORIAL(FUNCTION EXP10(V)) refused, COBOL1627)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.30 p2",
+      "quote": "The type of the function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.35.1",
+      "quote": "The type of the function is numeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text: 'EXP10' has 0 occurrences.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types51.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe types51.cob is a candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.31-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.14.1-p1"
+    ],
+    "clause-2002": "15.31 FACTORIAL function",
+    "clause-1985": "1989 amendment A.2.14 FACTORIAL function",
+    "clause-2023": "15.36.1 General (no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION FACTORIAL (per 15.1, Types of functions) wherever the function is referenced"
+    ],
+    "evidence-2002": {
+     "FACTORIAL type": "covered by the 1985 twin's own test 1989-GR-A_2_14_1-p1 (EXPECT: MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_14_1-p1-001): the value, and the function accepted as an integer argument of MOD (type integer)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_14_1-p1-001; type declared in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog)",
+    "citations": [
+     {
+      "cite": "§2002:15.31 p2",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.14.1 p1",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.36.1",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 sentence restates the type the 1989 description gives (1989-GR-A.2.14.1-p1); 2002 puts the type sentence in its own paragraph. 15.1 defines the type the same way for these classes. The 1989 twin is recorded CONFORMS by its own test, not KEPT. The 2023 twin sentence is in §2023:15.36.1 General, which has no catalog row, so there is no 2023 pointer and no SAME route.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/1989-GR-A_2_14_1-p1-001 [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "settled by crediting 1989-GR-A_2_14_1-p1 (EXPECT: MATCH at --std 2002) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.32-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.32 FRACTION-PART function",
+    "clause-2023": "15.42 FRACTION-PART function (type sentence in .1 General, no catalog row)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the type of FUNCTION FRACTION-PART: numeric"
+    ],
+    "evidence-2002": {
+     "numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001 (FRACTION-PART(3.25)=+000.250000000, (-3.25)=-000.250000000); covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/negnum-001 (FACTORIAL(FUNCTION FRACTION-PART(V)) refused, COBOL1627)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/runs/types51-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.32 p2",
+      "quote": "The type of the function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.42.1",
+      "quote": "The type of the function is numeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text (with the 1989 intrinsic-function amendment): 'FRACTION-PART' has 0 occurrences; the amendment's functions are A.2.5 ACOS to A.2.46 WHEN-COMPILED and FRACTION-PART is not among them.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-51/p/types51.cob [probes run at --std 2002 with E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe, per the brief's COMPILER section]",
+    "widening": null,
+    "needs": "its own verdict: probe types51.cob is a candidate 2002 witness"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-51",
+  "note": "new-in-2002 DIFFERENT rows checked against the 1985 text (including Amendment 1, the 1989 intrinsic functions) by subject; none disputed: no SAME read. 15.18-15.32 descriptions and types of DATE-TO-YYYYMMDD, DAY-TO-YYYYDDD, DISPLAY-OF, E, EXCEPTION-*, EXP, EXP10, FRACTION-PART: absent from 1985/1989.",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "a9748d0e4349ea7728a18c4b146ffabce00084f667a9df278f189268bc16b48f",
+  "read": "550b67448799b82d45ccf01b042e222b97a18998374c106114c4c8daac5445bb",
+  "refute": "ed17196fa1f853800016cfcad862e9948ab0bd0b41857968a3921cc378c3803b"
+ }
+}

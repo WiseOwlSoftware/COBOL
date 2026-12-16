@@ -1,7 +1,7 @@
 {
  "rule-id": "2002-GR-13.16.44.3-1",
  "rule-digest": "49e5634f6c6d",
- "test-ref": "conformance:cases/13.18.12-CODE/pb1050_reports_share_file",
+ "notes": "retired-witness: conformance:cases/13.18.12-CODE/pb1050_reports_share_file (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -4,7 +4,6 @@ area: context
 status: draft
 last_updated: 2026-07-23
 related_files:
-  - CONSTRAINTS.md
   - PROMPT.md
   - CLAUDE.md
 tags:
@@ -14,7 +13,7 @@ tags:
 
 # Doctrine & Anti-Patterns
 
-The engineering doctrine governing WiseOwl COBOL's development, from [[CONSTRAINTS]] + [[PROMPT]]. Every rule exists
+The engineering doctrine governing WiseOwl COBOL's development, from [[PROMPT]]. Every rule exists
 because it was violated and corrected. Complements the process rules in [[kb/Context/Goals]].
 
 ## Anti-pattern catalog (must actively search for & correct)
@@ -47,7 +46,7 @@ AND migrate everything to it. Resolve the structural singular-pattern at **desig
 leverage ANTLR/Roslyn over hand-rolled). Realized examples: the single `Place` lvalue, the one PC dispatcher, the one
 `VersionConformancePass`, the one `ConstructRegistry.Check` funnel.
 
-## Migration phases (CONSTRAINTS.md)
+## Migration phases (historical)
 A 9-phase modernization frame: (1) project/build modernization → (2) lexer → (3) parser/grammar → (4) semantic model &
 symbol tables → (5) bound tree & semantic normalization (the bound tree is the single semantic model — no separate
 lowered IR) → (6) codegen & runtime separation → (7) numeric/PIC/editing → (8) diagnostics/tooling → (9) final

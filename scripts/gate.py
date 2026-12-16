@@ -280,7 +280,7 @@ class Gate:
                     return self._reused(out, run, started, *prior)
                 return self._gate(out, label, started, run)
             except Exception as e:  # noqa: BLE001 — a defect in the driver still ends in a verdict line, never
-                # silence: every caller BLOCKS on that line (MANDATORY-PRACTICES P2), so a traceback alone would
+                # silence: every caller blocks on that line, so a traceback alone would
                 # hang it.
                 self.say(traceback.format_exc().rstrip())
                 return self._finish(out, run, NOT_RUN_CAUSES["driver"].verdict,
@@ -861,8 +861,8 @@ class Gate:
         again_n = sum(len(c) for c in out.observed_again.values())
         return self._finish(out, run, "GREEN", detail + (
             f" · {again_n:,} case(s) or host(s) a carried run could not judge OBSERVED AND PASSED here "
-            f"({', '.join(c for cs in out.observed_again.values() for c in cs[:3])}): the train is released only when an "
-            "open kb/Work defect names each in `flaky_cases` (DESIGN-landing-pipeline.md section 3.1)" if again_n else ""), 0)
+            f"({', '.join(c for cs in out.observed_again.values() for c in cs[:3])}): each failed once and passed when run "
+            "again, so each is a flaky case (DESIGN-landing-pipeline.md section 3.1)" if again_n else ""), 0)
 
     def _lost(self, out: Outcome, run: Path, where: str) -> Outcome:
         """THE GATE'S END AT A STAGE THAT LOST ITS OBSERVATION before the whole population ran (`where`: the exclusive
@@ -1045,8 +1045,8 @@ def audits_only(host: Host, say: Callable[[str], None] = print_flush) -> int:
     scope = f"the gate's {len(host.audit_commands())} audit(s)"
     secs = time.monotonic() - t
     if reds:
-        say(f"{AUDITS_VERDICT}RED — {'; '.join(reds)} — {scope} in {secs:.1f}s; fix it before READY: the train's gate "
-            f"would be RED on it ===")
+        say(f"{AUDITS_VERDICT}RED — {'; '.join(reds)} — {scope} in {secs:.1f}s; a whole gate run on this tree would be "
+            f"RED on it ===")
         return 1
     say(f"{AUDITS_VERDICT}GREEN — {scope} in {secs:.1f}s; the whole population did NOT run ===")
     return 0
@@ -1156,10 +1156,10 @@ def main() -> int:
                     "PB5205); a relative RUN is --worktree's")
     ap.add_argument("--dry-run", action="store_true", help="--rederive: say what it proves and write nothing")
     ap.add_argument("--audits-only", action="store_true", help="the gate's audits and nothing else, on this worktree "
-                    "(its audit phase; BelowNormal in a check slot, with no gate slot, build, test host or record): GREEN "
-                    "before an implementer's READY, and the train's pre-check (kb/Work PB6401)")
+                    "(its audit phase; BelowNormal in a check slot, with no gate slot, build, test host or record; kb/Work "
+                    "PB6401)")
     ap.add_argument("--audit", action="append", metavar="NAME", help="--audits-only: run only this audit (repeatable), "
-                    "each named one to its own verdict, none stopped by another's red: the READY stamp's base control")
+                    "each named one to its own verdict, none stopped by another's red")
     args = ap.parse_args()
     if args.audit and not args.audits_only:
         ap.error("--audit names an audit of the audits-only run: give --audits-only")

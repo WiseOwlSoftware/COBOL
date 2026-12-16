@@ -1,0 +1,1258 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-12 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-12",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-8.4.5.1-1",
+   "2002-GR-8.4.5.1-2",
+   "2002-GR-8.4.5.1-3",
+   "2002-SR-8.4.5.1-p1",
+   "2002-SR-8.4.5.1-p2",
+   "2002-GR-8.4.5.1.1-p1",
+   "2002-GR-8.4.5.1.1-p2",
+   "2002-GR-8.4.5.1.2-p1",
+   "2002-GR-8.4.5.1.3-p1",
+   "2002-GR-8.4.5.1.4-p1",
+   "2002-GR-8.4.5.1.5-p1",
+   "2002-SR-8.4.5.2-p1",
+   "2002-SR-8.4.5.3-p1",
+   "2002-SR-8.4.5.3-p2",
+   "2002-SR-8.4.5.3-p3",
+   "2002-SR-8.4.5.3-p4",
+   "2002-SR-8.4.5.3-p5",
+   "2002-SR-8.4.5.4-p1",
+   "2002-SR-8.4.5.4-p2",
+   "2002-SR-8.4.5.4-p3",
+   "2002-SR-8.4.5.5-p1",
+   "2002-SR-8.4.5.6-p1",
+   "2002-SR-8.4.5.7-p1",
+   "2002-SR-8.4.5.8-p1",
+   "2002-SR-8.4.5.9-p1"
+  ]
+ },
+ "read": {
+  "slice": "x-12",
+  "seed": null,
+  "compiler": "the brief's pinned E:/COBOL-wt/coderead85-tree-d is gone; every probe and case run used E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (WiseOwl COBOL 45.0.0, built 2026-12-15 07:48) at --std 2002 through scripts/orchestrator/run_probe.py --exe; case runs compare with the case's .out by the suite rule (--expect) or are compile-only refusals",
+  "cases": [
+   {
+    "rule-id": "2002-GR-8.4.5.1-1",
+    "to": [
+     "GR-8.4.6.2.1-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.8.2-1"
+    ],
+    "clause-2002": "8.4.5.1",
+    "clause-2023": "8.4.6.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the candidate set for a duplicated name referenced in contained source element B: B's names and the global names of every containing element; qualification then applies"
+    ],
+    "evidence-2002": {
+     "candidate set and qualification": "covered by the pointer's tests at --std 2002: pb1047_nearest_declaring_element matches (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb1047_nearest_declaring_element-001); pb5786_own_data_item_beside_container_global_file_record matches; pb1047-two-globals-one-element-ambiguous refused (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb1047-two-globals-one-element-ambiguous-001)"
+    },
+    "compiler-at-2002": "correct (pb1047 and pb5786 cases at 2002)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.1 GR1",
+      "quote": "The set of names to be used for determination of a referenced item consists of all names that are defined in source element B and all global names that are defined in source element A",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.8.2 GR1",
+      "quote": "The set of names to be used for determination of a referenced object consists of all names which are defined in program B and all global names which are defined in program A",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.4.6.2.1 GR1",
+      "quote": "The set of names to be used for determination of a referenced item consists of all names that are defined in source element B and all global names that are defined in source element A",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same words as the pointer; the 1985 rule restated ('program' to 'source element', 'object' to 'item'). The 1985 record is KEPT to GR-8.4.6.2.1-1.",
+    "probe": null,
+    "widening": "'program' became 'source element' (class, factory, object, method and function definitions, all new in 2002); no 1985 program changes acceptance or effect"
+   },
+   {
+    "rule-id": "2002-GR-8.4.5.1-2",
+    "to": [
+     "GR-8.4.6.2.1-2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.8.2-2"
+    ],
+    "clause-2002": "8.4.5.1",
+    "clause-2023": "8.4.6.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "when the candidate set identifies one item, that item is referenced"
+    ],
+    "evidence-2002": {
+     "single identified item": "covered by the pointer's test pb163_global_local_storage matching at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb163_global_local_storage-001) and l1c31_global_indirect_container (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/l1c31_global_indirect_container-001)"
+    },
+    "compiler-at-2002": "correct (pb163_global_local_storage-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.1 GR2",
+      "quote": "If only one item is identified, it is the referenced item.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.8.2 GR2",
+      "quote": "If only one object is identified, it is the referenced object.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.4.6.2.1 GR2",
+      "quote": "If only one item is identified, it is the referenced item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same words as the pointer; the 1985 rule restated. The 1985 record is KEPT to GR-8.4.6.2.1-2.",
+    "probe": null,
+    "widening": "'program' became 'source element' (class, factory, object, method and function definitions, all new in 2002); no 1985 program changes acceptance or effect"
+   },
+   {
+    "rule-id": "2002-GR-8.4.5.1-3",
+    "to": [
+     "GR-8.4.6.2.1-3"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.8.2-3"
+    ],
+    "clause-2002": "8.4.5.1",
+    "clause-2023": "8.4.6.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "when several items are identified: at most one local to B; B's own declaration wins, then the nearest containing element's"
+    ],
+    "evidence-2002": {
+     "nearest declaring element wins": "covered by the pointer's tests at --std 2002: pb1047_nearest_declaring_element, pb1047_global_constant_nearer_data_name match (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb1047_global_constant_nearer_data_name-001); pb5786_own_file_name_hides_container_global_data_item and pb4219_own_condition_name_hides_container_global_data_item refused as their diagnostics expect"
+    },
+    "compiler-at-2002": "correct (as listed)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.1 GR3",
+      "quote": "If more than one item is identified, no more than one of them may have a name local to source element B.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.8.2 GR3",
+      "quote": "If more than one object is identified, no more than one of them can have a name local to program B.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.4.6.2.1 GR3",
+      "quote": "If more than one item is identified, no more than one of them may have a name local to source element B.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same words as the pointer; the 1985 rule restated. The 1985 record is KEPT to GR-8.4.6.2.1-3.",
+    "probe": null,
+    "widening": "'program' became 'source element' (class, factory, object, method and function definitions, all new in 2002); no 1985 program changes acceptance or effect"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.1-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-X.1.3.3-p3"
+    ],
+    "clause-2002": "8.4.5.1",
+    "clause-2023": "8.4.6.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a local name is referenced only in the source element that declares it"
+    ],
+    "evidence-2002": {
+     "a contained program referencing its container's local data": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pn_local_not_inner-001 (LOCX refused in contained INN, COBOL1639)",
+     "local LINAGE-COUNTER and report counters": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pl_linage_local-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pm2_report_counter_local-001 (refused in the contained program)"
+    },
+    "compiler-at-2002": "correct (pn_local_not_inner-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.1 p1",
+      "quote": "A local name may be referenced only in the source element in which it is declared.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.3 p3",
+      "quote": "A local name, however, may be used only to refer to the object with which it is associated from within the program in which the local name is declared.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('program' to 'source element'). The 2023 sentence (8.4.6.2.1 p1) is unnumbered prose with no catalog row; the 1985 twin's record is its own CONFORMS, not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/pn_local_not_inner.cob",
+    "widening": "'program' became 'source element' (class, factory, object, method and function definitions, all new in 2002); no 1985 program changes acceptance or effect",
+    "needs": "settled by crediting probe pn_local_not_inner as the row's own 2002 witness; the 1985 twin's record is its own CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.1-p2",
+    "to": [
+     "GR-8.6.7-2",
+     "GR-13.18.27.4-2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.6-2",
+     "1985-GR-X.4.6.4-2"
+    ],
+    "clause-2002": "8.4.5.1",
+    "clause-2023": "8.4.6.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a global name is referenced in its declaring source element and every source element directly or indirectly contained in it"
+    ],
+    "evidence-2002": {
+     "global data from a directly and an indirectly containing program": "covered by l1c31_global_indirect_container matching at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/l1c31_global_indirect_container-001)",
+     "global file and record": "covered by pb1523_global_fd_records_and_redefiners matching at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb1523_global_fd_records_and_redefiners-001)",
+     "global report counters, LINAGE-COUNTER, record-key-name": "covered by l1c27_global_report_counters, l1c11_linage_counter_external_global and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pr_rkn_GLOBAL-001 at 2002"
+    },
+    "compiler-at-2002": "correct (as listed)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.1 p2",
+      "quote": "A global name may be referenced in the source element in which it is declared or in any source elements that are directly or indirectly contained within that source element.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.6 GR2",
+      "quote": "both programs may refer to data possessing the global attribute either in the containing program or in any program which directly or indirectly contains the containing program",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.6.7 GR2",
+      "quote": "both programs may refer to data possessing the global attribute either in the containing program or in any program that directly or indirectly contains the containing program",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rules restated: X.1.3.6 GR2 (KEPT to GR-8.6.7-2) and X.4.6.4 GR2, 'A statement in a program contained directly or indirectly within a program which describes a global name may reference that name' (KEPT to GR-13.18.27.4-2). Its 2023 word twin (8.4.6.2.1 p2) is unnumbered prose with no catalog row, so the pointers are those two rows, whose tests hold at --std 2002.",
+    "probe": null,
+    "widening": "'program' became 'source element' (class, factory, object, method and function definitions, all new in 2002); no 1985 program changes acceptance or effect"
+   },
+   {
+    "rule-id": "2002-GR-8.4.5.1.1-p1",
+    "to": [
+     "GR-13.18.27.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.4.6.4-1",
+     "1985-GR-X.1.3.3-p4"
+    ],
+    "clause-2002": "8.4.5.1.1",
+    "clause-2023": "8.4.6.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "GLOBAL makes constant-, file-, record-, report-, screen- and type-names global",
+     "constant-, data- and file-names of an object definition (factory or instance) are global",
+     "names subordinate to a global name, and its condition-names, are global"
+    ],
+    "evidence-2002": {
+     "GLOBAL data, file and record names and subordinates": "covered by pb1523_global_fd_records_and_redefiners and l1c31_global_indirect_container at --std 2002",
+     "global constant": "covered by pb1047_global_constant_nearer_data_name at --std 2002",
+     "object-definition data global to its methods": "covered by 11.3-CLASS-ID/pb1086_inherited_factory_data_is_distinct matching at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb1086_inherited_factory_data_is_distinct-001)",
+     "GLOBAL type-name, screen-name": "not shown"
+    },
+    "compiler-at-2002": "correct where shown",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.1.1 p1",
+      "quote": "A constant-name, data-name or file-name declared in a source element for an object definition, whether factory or instance, is a global name.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.4.6.4 GR1",
+      "quote": "A data-name, file-name, or report-name described using a GLOBAL clause is a global name.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Changed from 1985: the object-definition sentence is a requirement 1985 does not have (an object definition's data is global to its methods), and the GLOBAL list adds constant-, record-, screen- and type-names. The pointer GR-13.18.27.4-1 (the GLOBAL clause's rule) carries the GLOBAL sentence only; the object-definition sentence's 2023 twin (8.4.6.2.2 p1) is unnumbered prose with no catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness for the object-definition arm (pb1086_inherited_factory_data_is_distinct passes at --std 2002) and for GLOBAL type-names and screen-names"
+   },
+   {
+    "rule-id": "2002-GR-8.4.5.1.1-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.3-p6"
+    ],
+    "clause-2002": "8.4.5.1.1",
+    "clause-2023": "8.4.6.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "condition-, constant-, data-, file-, record-, report-, screen- and type-names that are not global are local"
+    ],
+    "evidence-2002": {
+     "a non-global name is not visible to a contained element": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pn_local_not_inner-001"
+    },
+    "compiler-at-2002": "correct (pn_local_not_inner-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.1.1 p2",
+      "quote": "When a condition-name, constant-name, data-name, file-name, record-name, report-name, screen-name, or type-name is not a global name, it is a local name.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.3 p6",
+      "quote": "If a data-name, a file-name, or a condition-name declared in a data description entry is not global, the name is local.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated, its list widened by constant-, screen- and type-names (2002 facilities) and record- and report-names. The 2023 sentence (8.4.6.2.2 p2) is unnumbered prose with no catalog row; the 1985 twin's record is its own CONFORMS, not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/pn_local_not_inner.cob",
+    "widening": "constant-, screen- and type-names added",
+    "needs": "settled by crediting probe pn_local_not_inner as the row's own 2002 witness; the 1985 twin's record is its own CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-GR-8.4.5.1.2-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.8.3-p1"
+    ],
+    "clause-2002": "8.4.5.1.2",
+    "clause-2023": "8.4.6.2.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "an index-name of a table in a global data item is global; its scope is that of the table's data-name"
+    ],
+    "evidence-2002": {
+     "global table's index used in a contained program": "covered by the 1985 case X.1.3.8@1985-Scope-of-Names/1985-GR-X_1_3_8_3-p1 matching its .out at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/1985-GR-X_1_3_8_3-p1-001)"
+    },
+    "compiler-at-2002": "correct (1985-GR-X_1_3_8_3-p1-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.1.2 p1",
+      "quote": "If a data item possessing the global attribute includes a table described with an index-name, that index-name also possesses the global attribute.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.8.3 p1",
+      "quote": "If a data item possessing the global attribute includes a table described with an index-name, that index-name also possesses the global attribute.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule word for word. The 2023 sentence (8.4.6.2.3) is unnumbered prose with no catalog row, so there is no pointer; the 1985 twin's record is its own CONFORMS, not KEPT.",
+    "probe": null,
+    "widening": null,
+    "needs": "settled by crediting the 1985 twin's case 1985-GR-X_1_3_8_3-p1 (it passes at --std 2002) as the row's 2002 witness; the 1985 twin's record is its own CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-GR-8.4.5.1.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.5.1.3",
+    "clause-2023": "8.4.6.2.4",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a record-key-name defined by SOURCE in RECORD KEY or ALTERNATE RECORD KEY is global when the file's FD has GLOBAL, otherwise local"
+    ],
+    "evidence-2002": {
+     "global arm": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pr_rkn_GLOBAL-001 (START F KEY = RK in a contained program: START FS=00, READ FS=00 D=DATA)",
+     "local arm": "shown only indirectly: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pr_rkn_local-001 refuses the contained program's references (the file itself is local, so RK is not reached separately)"
+    },
+    "compiler-at-2002": "correct (pr_rkn_GLOBAL-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.1.3 p1",
+      "quote": "is global if the GLOBAL clause is specified in the file description entry for that file; otherwise, the record-key-name is local",
+      "check": "OK"
+     }
+    ],
+    "reason": "Record-key-names and the SOURCE phrase of RECORD KEY are new in 2002: 1985's RECORD KEY names a data item only. The 2023 sentence (8.4.6.2.4) is unnumbered prose with no catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/pr_rkn_GLOBAL.cob",
+    "widening": null,
+    "needs": "a 2002 witness: probe pr_rkn_GLOBAL (and a local-arm case whose file is reachable but whose key name is not)"
+   },
+   {
+    "rule-id": "2002-GR-8.4.5.1.4-p1",
+    "to": [
+     "GR-13.14.4-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-X.4.4.4-1"
+    ],
+    "clause-2002": "8.4.5.1.4",
+    "clause-2023": "8.4.6.2.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "PAGE-COUNTER and LINE-COUNTER are global when the report's RD has GLOBAL, otherwise local"
+    ],
+    "evidence-2002": {
+     "global arm": "covered by the pointer's test l1c27_global_report_counters matching at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/l1c27_global_report_counters-001) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pm3_report_counter_global-001",
+     "local arm": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pm2_report_counter_local-001 (LINE-COUNTER and PAGE-COUNTER refused in a contained program when the RD lacks GLOBAL, COBOL2729)"
+    },
+    "compiler-at-2002": "correct (l1c27 at 2002, pm2, pm3)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.1.4 p1",
+      "quote": "PAGE-COUNTER and LINE-COUNTER are global if the GLOBAL clause is specified in report description entry of the associated report; otherwise, they are local.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.4.4.4 GR1",
+      "quote": "If the report description entry contains the GLOBAL clause, the special registers LINE-COUNTER and PAGE-COUNTER are global names.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.14.4 GR1",
+      "quote": "If GLOBAL is specified, report-name-1 and all its constituent report groups, its PAGE-COUNTER and LINE-COUNTER, and any sum counters defined in report-name-1 are global.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated; 'otherwise, they are local' states what 1985 X.1.3.3 already gives (a name not global is local), and probe pm2 shows it at --std 2002. The 1985 record is KEPT to GR-13.14.4-1.",
+    "probe": null,
+    "widening": null
+   },
+   {
+    "rule-id": "2002-GR-8.4.5.1.5-p1",
+    "to": [
+     "GR-13.4.5.4-3"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-X.4.2.4-1"
+    ],
+    "clause-2002": "8.4.5.1.5",
+    "clause-2023": "8.4.6.2.6",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "LINAGE-COUNTER is global when the file's FD has GLOBAL, otherwise local"
+    ],
+    "evidence-2002": {
+     "global arm": "covered by the pointer's test l1c11_linage_counter_external_global matching at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/l1c11_linage_counter_external_global-001)",
+     "local arm": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pl_linage_local-001 (LINAGE-COUNTER refused in a contained program when the FD lacks GLOBAL)"
+    },
+    "compiler-at-2002": "correct (l1c11 at 2002, pl_linage_local-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.1.5 p1",
+      "quote": "LINAGE-COUNTER is global if the GLOBAL clause is specified in the file description entry for the associated file; otherwise, it is local.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.4.2.4 GR1",
+      "quote": "If the file description entry for a sequential file contains the LINAGE clause and the GLOBAL clause, the special register LINAGE-COUNTER is a global name.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.4.5.4 GR3",
+      "quote": "If the file description entry for a sequential file contains the LINAGE clause and the GLOBAL clause, LINAGE-COUNTER is a global name.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated with the local arm stated; the 1985 record is KEPT to GR-13.4.5.4-3. The local arm holds at --std 2002 (probe pl_linage_local; its diagnostic cites §2002:13.16.32.3 GR7, the contained program having no LINAGE clause of its own).",
+    "probe": null,
+    "widening": null
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.2-p1",
+    "to": [
+     "SR-8.4.6.3-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-X.1.3.8.1-p1"
+    ],
+    "clause-2002": "8.4.5.2",
+    "clause-2023": "8.4.6.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a program-name is referenced only by CALL, CANCEL, the program-address-identifier and the end program marker",
+     "names of programs within one outermost program are unique within it"
+    ],
+    "evidence-2002": {
+     "duplicate names within one outermost program refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pe_dup_nested_names-001 (COBOL2214)",
+     "program-address-identifier names a program": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pe3_program_address_outermost-001 (ADDRESS OF PROGRAM \"SIB\" located, CALL through it ran SIB)",
+     "CALL and CANCEL scope": "covered by pb1133_recursive_attribute_scope matching at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb1133_recursive_attribute_scope-001)"
+    },
+    "compiler-at-2002": "correct (as listed)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.2 p1",
+      "quote": "A program-name may be referenced only by the CALL statement, the CANCEL statement, the program-address-identifier, and the end program marker.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.8.1 p1",
+      "quote": "A program-name may be referenced only by the CALL statement, the CANCEL statement, and the end program header.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.5.2 p1",
+      "quote": "The names assigned to programs that are contained directly or indirectly within the same outermost program shall be unique within that outermost program.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Changed from 1985: the program-address-identifier (new in 2002) is a further referencing form, and the uniqueness requirement is restated: 1985 allows identically named programs in a run unit when at least one is contained in a separately compiled program not containing the other; 2002 requires unique names within each outermost program. The 2023 sentence (8.4.6.3 p1) is unnumbered prose with no catalog row; SR-8.4.6.3-1 is the lead. Observation, not a finding: ADDRESS OF PROGRAM \"INN\" naming a directly contained program yields NULL at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pe2_program_address-001), which §2002:8.4.2.12.3 GR2 ('the address is that of the outermost program') and GR4 (NULL when the program cannot be located) appear to require.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/pe_dup_nested_names.cob",
+    "widening": null,
+    "needs": "its own verdict: duplicate-name refusal and program-address-identifier reference at --std 2002 (probes pe_dup_nested_names, pe3_program_address_outermost)"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.3-p1",
+    "to": [
+     "SR-11.3.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.5.3",
+    "clause-2023": "8.4.6.4",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a class-name referenced in a source element is the containing class's own name or declared in the REPOSITORY of that or a containing element"
+    ],
+    "evidence-2002": {
+     "class-name not in REPOSITORY refused": "covered by 11.3-CLASS-ID/pb1086-inherits-class-not-in-repository refused at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb1086-inherits-class-not-in-repository-001, COBOL0821)",
+     "REPOSITORY class-name used in a contained program": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pv_repository_class_nested-001"
+    },
+    "compiler-at-2002": "correct (pb1086-inherits-class-not-in-repository-001, pv_repository_class_nested-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.3 p1",
+      "quote": "The class-name of a class referenced within a source element shall be either the name of the containing class definition or declared in the REPOSITORY paragraph of that or a containing source element.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Classes and the REPOSITORY paragraph are new in 2002 (1985 has no object orientation).",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: pb1086-inherits-class-not-in-repository refuses at --std 2002"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.3-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.5.3",
+    "clause-2023": "8.4.6.4",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "class definitions of one compilation group have unique class-names"
+    ],
+    "evidence-2002": {
+     "two class definitions named KA refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/po_dup_class-001 (COBOL0820)"
+    },
+    "compiler-at-2002": "correct (po_dup_class-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.3 p2",
+      "quote": "Class definitions within a compilation group shall have unique class-names.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Class definitions are new in 2002. The 2023 sentence (8.4.6.4 p2) is unnumbered prose with no catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/po_dup_class.cob",
+    "widening": null,
+    "needs": "a 2002 witness: probe po_dup_class"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.3-p3",
+    "to": [
+     "SR-11.6.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.5.3",
+    "clause-2023": "8.4.6.4",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "an interface-name referenced in a source element is the containing interface's own name or declared in the REPOSITORY of that or a containing element"
+    ],
+    "evidence-2002": {
+     "interface-name not in REPOSITORY refused": "covered by 11.6-INTERFACE-ID/l1c15-interface-inherits-not-in-repository refused at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/l1c15-interface-inherits-not-in-repository-001, COBOL0840)"
+    },
+    "compiler-at-2002": "correct (l1c15-interface-inherits-not-in-repository-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.3 p3",
+      "quote": "The interface-name of an interface referenced within a source element shall be either the name of the containing interface definition or declared in the REPOSITORY paragraph of that or a containing source element.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Interfaces are new in 2002.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: l1c15-interface-inherits-not-in-repository refuses at --std 2002"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.3-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.5.3",
+    "clause-2023": "8.4.6.4",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "interface definitions of one compilation group have unique interface-names"
+    ],
+    "evidence-2002": {
+     "two interface definitions named IA refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pt_dup_interface-001 (COBOL0820)"
+    },
+    "compiler-at-2002": "correct (pt_dup_interface-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.3 p4",
+      "quote": "Interface definitions within a compilation group shall have unique interface-names.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Interfaces are new in 2002. The 2023 sentence (8.4.6.4 p4) is unnumbered prose with no catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/pt_dup_interface.cob",
+    "widening": null,
+    "needs": "a 2002 witness: probe pt_dup_interface"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.3-p5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.5.3",
+    "clause-2023": "8.4.6.4",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a class-name or interface-name declared in a source element's REPOSITORY may be used there and in every nested source element"
+    ],
+    "evidence-2002": {
+     "REPOSITORY class-name of PVOUT used in contained PVIN": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pv_repository_class_nested-001 (USAGE OBJECT REFERENCE PVK, INVOKE PVK \"NEW\": HELLO FROM PVK)",
+     "interface-name arm": "not shown"
+    },
+    "compiler-at-2002": "correct (pv_repository_class_nested-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.3 p5",
+      "quote": "A class-name or interface-name declared in the REPOSITORY paragraph of a source element may be used in that source element and any nested source element.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The REPOSITORY paragraph is new in 2002. The 2023 sentence (8.4.6.4 p5) is unnumbered prose with no catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/pv_repository_class_nested.cob",
+    "widening": null,
+    "needs": "a 2002 witness: probe pv_repository_class_nested (and an interface-name case)"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.5.4",
+    "clause-2023": "8.4.6.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a method-name is declared in METHOD-ID and referenced only by INVOKE, an inline invocation and the end method marker"
+    ],
+    "evidence-2002": {
+     "(restriction)": "not probed: no other general format of 2002 admits a method-name, so the restriction is a property of the grammar; INVOKE use is shown by g2mid01-override-same-name-superclass at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/g2mid01-override-same-name-superclass-001)"
+    },
+    "compiler-at-2002": "not probed (grammar property); INVOKE shown by g2mid01 at 2002",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.4 p1",
+      "quote": "A method-name may be referenced only by the INVOKE statement, an inline invocation, and the end method marker.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Methods are new in 2002. The 2023 sentence (8.4.6.5 p1) is unnumbered prose with no catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation that no other 2002 format admits a method-name, with g2mid01 as the INVOKE witness"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.4-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.5.4",
+    "clause-2023": "8.4.6.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "methods of one class definition have unique method-names; a subclass may reuse a superclass method-name under 11.6"
+    ],
+    "evidence-2002": {
+     "two methods M1 in one object definition refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/po2_dup_method-001 (COBOL0822)",
+     "subclass reuses the superclass name": "covered by 11.6@2002-METHOD-ID-PARAGRAPH/g2mid01-override-same-name-superclass matching at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/g2mid01-override-same-name-superclass-001)"
+    },
+    "compiler-at-2002": "correct (po2_dup_method-001, g2mid01 at 2002); the refusal's text cites 2023's optional method overloading rather than §2002:8.4.5.4, which is the rule that refuses it at 2002",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.4 p2",
+      "quote": "The methods declared in a class definition shall have unique method-names within that class definition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Methods are new in 2002. 2002 requires unique method-NAMES; 2023 (8.4.6.5) requires unique method resolution signatures (overloading). The 2002 rule is the stricter one and the compiler refuses the duplicate at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/po2_dup_method.cob",
+    "widening": null,
+    "needs": "a 2002 witness: probe po2_dup_method and g2mid01"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.4-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.5.4",
+    "clause-2023": "8.4.6.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "methods of one interface definition have unique method-names; an inheriting interface may reuse an inherited name under 11.6"
+    ],
+    "evidence-2002": {
+     "two method prototypes M1 in one interface refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pt2_dup_interface_method-001 (COBOL0822)",
+     "inheriting interface reuses a name": "not shown"
+    },
+    "compiler-at-2002": "correct (pt2_dup_interface_method-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.4 p3",
+      "quote": "The methods declared in an interface definition shall have unique method-names within that interface definition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Interfaces are new in 2002; 2023 again speaks of method resolution signatures.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/pt2_dup_interface_method.cob",
+    "widening": null,
+    "needs": "a 2002 witness: probe pt2_dup_interface_method (and an inheriting-interface case)"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.5-p1",
+    "to": [
+     "SR-8.4.3.2.3-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.5.5",
+    "clause-2023": "8.4.6.6",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a function-prototype-name referenced in a source element is its containing function's user-function-name or declared in REPOSITORY"
+    ],
+    "evidence-2002": {
+     "function activated without a REPOSITORY entry refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pu_function_no_repository-001 (COBOL1501 citing §2002:12.2.7.3 GR12)",
+     "declared in REPOSITORY and activated": "covered by 11.5-FUNCTION-ID/pb989_function_externalized_name_wins matching at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb989_function_externalized_name_wins-001)"
+    },
+    "compiler-at-2002": "correct (pu_function_no_repository-001, pb989 at 2002)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.5 p1",
+      "quote": "Function-prototype-names referenced within a source element shall be either the user-function-name of the containing function definition or a function-prototype-name declared in the REPOSITORY paragraph.",
+      "check": "OK"
+     }
+    ],
+    "reason": "User-defined functions and function prototypes are new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/pu_function_no_repository.cob",
+    "widening": null,
+    "needs": "a 2002 witness: probe pu_function_no_repository and pb989"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.6-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.5.6",
+    "clause-2023": "8.4.6.7",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a user-function-name may be referenced in the REPOSITORY of any later source element of the compilation group, and through the external repository in later compilations"
+    ],
+    "evidence-2002": {
+     "later source element of the same group": "covered by pb989_function_externalized_name_wins at --std 2002 (FUNCTION PB989F in PB989M2's REPOSITORY)",
+     "external repository arm": "not shown"
+    },
+    "compiler-at-2002": "correct (pb989 at 2002)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.6 p1",
+      "quote": "A user-function-name may be referenced in the REPOSITORY paragraph of any source element that follows that function definition within the compilation group",
+      "check": "OK"
+     }
+    ],
+    "reason": "User-defined functions and the external repository are new in 2002. The 2023 sentence (8.4.6.7) is unnumbered prose with no catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: pb989 for the same-group arm; a separate-compilation case for the external repository arm"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.7-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.5.7",
+    "clause-2023": "8.4.6.8",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a program-prototype-name referenced in a source element is a containing program's name or declared in REPOSITORY"
+    ],
+    "evidence-2002": {
+     "containing program's name and REPOSITORY prototypes": "covered by 12.3.8-REPOSITORY/pb3121_containing_definition_scope (accept [2002]) matching at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb3121_containing_definition_scope-001) and 10.6-COBOL-compilation-group/pb894_program_prototype_2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb894_program_prototype_2002-001)"
+    },
+    "compiler-at-2002": "correct (pb3121, pb894 at 2002)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.7 p1",
+      "quote": "Program-prototype-names referenced within a source element shall be either the program-name of a containing program definition or a program-prototype-name declared in the REPOSITORY paragraph",
+      "check": "OK"
+     }
+    ],
+    "reason": "Program prototypes are new in 2002. The 2023 sentence (8.4.6.8) is unnumbered prose with no catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: pb3121_containing_definition_scope passes at --std 2002"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.8-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.5.8",
+    "clause-2023": "8.4.6.9",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a compilation-variable-name is in scope from its DEFINE to the end of the compilation group, referenced in directives and constant entries"
+    ],
+    "evidence-2002": {
+     "after DEFINE, in >>IF and in CONSTANT FROM": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pq3_compvar_from-001 (CV1 IN DIRECTIVE AND CONSTANT 5)",
+     "before DEFINE refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pq4_compvar_before-001 (COBOL1547)"
+    },
+    "compiler-at-2002": "correct (pq3_compvar_from-001, pq4_compvar_before-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.8 p1",
+      "quote": "The scope of a compilation-variable-name is from the point of definition to the end of the compilation group.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The DEFINE directive and compilation variables are new in 2002 (1985 has no compiler directives of this kind).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/probes/pq3_compvar_from.cob",
+    "widening": null,
+    "needs": "a 2002 witness: probes pq3_compvar_from and pq4_compvar_before"
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.9-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.5.9",
+    "clause-2023": "8.4.6.10",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "parameter-names of a parameterized class or interface are referenced only within that definition"
+    ],
+    "evidence-2002": {
+     "parameter-name used within its class": "covered by 11.2@2002-CLASS-ID-PARAGRAPH/pb5753_repeated_parameter_name_2002 matching at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1112/runs/pb5753_repeated_parameter_name_2002-001)",
+     "reference outside the definition refused": "not shown"
+    },
+    "compiler-at-2002": "correct where shown",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.9 p1",
+      "quote": "Parameter-names may be referenced only within the class definition or interface definition in which they are specified in the USING phrase",
+      "check": "OK"
+     }
+    ],
+    "reason": "Parameterized classes and interfaces are new in 2002. The 2023 sentence (8.4.6.10) is unnumbered prose with no catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness for the refusal of a parameter-name outside its definition; pb5753 shows the in-definition use"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-12",
+  "note": "probes run with E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the brief's pinned compiler is gone); new-in-2002 DIFFERENT rows checked briefly against the 1985 text: none disputed",
+  "cases": [
+   {
+    "rule-id": "2002-GR-8.4.5.1-1",
+    "verdict": "OVERTURNED",
+    "reason": "The 1985 determination procedure (X.1.3.8.2 rules 1-3) applies only to a duplicated condition-name, data-name, file-name, record-name or report-name; the 2002 lead of 8.4.5.1, which governs rules 1-3, applies it to any name, so it also decides constant-names, screen-names, type-names and record-key-names (all new in 2002) and names in class, factory, object and method definitions. The reader's own evidence includes such a case (pb1047_global_constant_nearer_data_name: a global constant, which 1985 cannot declare). Further, which names are global, and so in rule 1's set, changed: 2002 makes constant-, data- and file-names of an object definition global with no GLOBAL clause, and 2023 extends that to record-names and type-names, so a method's reference to an object definition's type-name declared without GLOBAL is in the 2023 set and not in the 2002 set: the 2023 pointer's verdict does not carry to 2002 either. ",
+    "citations": [
+     {
+      "cite": "§1985:X.1.3.8.2",
+      "quote": "both programs may define a condition-name, a data-name, a file-name, a record-name, or a report-name using the same user-defined word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.5.1",
+      "quote": "both source elements may define a name using the same user-defined word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.4.6.2.1",
+      "quote": "both source elements may define a name using the same user-defined word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.5.1.1",
+      "quote": "A constant-name, data-name or file-name declared in a source element for an object definition, whether factory or instance, is a global name.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.4.6.2.2",
+      "quote": "A constant-name, data-name, record-name, file-name, or type-name declared in a source element for an object definition, whether factory or instance, is a global name.",
+      "check": "OK"
+     }
+    ],
+    "class": "changed",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.4.5.1-2",
+    "verdict": "OVERTURNED",
+    "reason": "The 1985 determination procedure (X.1.3.8.2 rules 1-3) applies only to a duplicated condition-name, data-name, file-name, record-name or report-name; the 2002 lead of 8.4.5.1, which governs rules 1-3, applies it to any name, so it also decides constant-names, screen-names, type-names and record-key-names (all new in 2002) and names in class, factory, object and method definitions. The reader's own evidence includes such a case (pb1047_global_constant_nearer_data_name: a global constant, which 1985 cannot declare). Rule 2 is the second step of that widened procedure, applied to the widened set of rule 1.",
+    "citations": [
+     {
+      "cite": "§1985:X.1.3.8.2",
+      "quote": "both programs may define a condition-name, a data-name, a file-name, a record-name, or a report-name using the same user-defined word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.5.1",
+      "quote": "both source elements may define a name using the same user-defined word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.5.1 GR2",
+      "quote": "If only one item is identified, it is the referenced item.",
+      "check": "OK"
+     }
+    ],
+    "class": "changed",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.4.5.1-3",
+    "verdict": "OVERTURNED",
+    "reason": "The 1985 determination procedure (X.1.3.8.2 rules 1-3) applies only to a duplicated condition-name, data-name, file-name, record-name or report-name; the 2002 lead of 8.4.5.1, which governs rules 1-3, applies it to any name, so it also decides constant-names, screen-names, type-names and record-key-names (all new in 2002) and names in class, factory, object and method definitions. The reader's own evidence includes such a case (pb1047_global_constant_nearer_data_name: a global constant, which 1985 cannot declare). Rule 3 (at most one local name; the nearest declaring element wins) decides those new duplicates, e.g. a global constant against a data-name.",
+    "citations": [
+     {
+      "cite": "§1985:X.1.3.8.2",
+      "quote": "both programs may define a condition-name, a data-name, a file-name, a record-name, or a report-name using the same user-defined word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.5.1",
+      "quote": "both source elements may define a name using the same user-defined word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.5.1 GR3",
+      "quote": "If more than one item is identified, no more than one of them may have a name local to source element B.",
+      "check": "OK"
+     }
+    ],
+    "class": "changed",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.4.5.1-p2",
+    "verdict": "OVERTURNED",
+    "reason": "Same words as 1985 X.1.3.8.2 p4 (the closer twin than the reader's X.1.3.6/X.4.6.4), but 'global name' means more: 1985 makes only data-, record-, file- and condition-names (and listed special registers) global, by a GLOBAL clause; 2002 adds constant-, report-, screen- and type-names with GLOBAL and makes an object definition's constant-, data- and file-names global with no clause, which its methods then reference. Further, which names are global, and so in rule 1's set, changed: 2002 makes constant-, data- and file-names of an object definition global with no GLOBAL clause, and 2023 extends that to record-names and type-names, so a method's reference to an object definition's type-name declared without GLOBAL is in the 2023 set and not in the 2002 set: the 2023 pointer's verdict does not carry to 2002 either. ",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.1",
+      "quote": "A global name may be referenced in the source element in which it is declared or in any source elements that are directly or indirectly contained within that source element.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.8.2",
+      "quote": "A global name may be referenced in the program in which it is declared or in any programs which are directly or indirectly contained within that program.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.3",
+      "quote": "A data-name is global if the GLOBAL clause is specified either in the data description entry by which the data-name is declared or in another entry to which that data description entry is subordinate.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.5.1.1",
+      "quote": "A constant-name, file-name, record-name, report-name, screen-name, or type-name described with a GLOBAL clause is a global name.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.5.1.1",
+      "quote": "A constant-name, data-name or file-name declared in a source element for an object definition, whether factory or instance, is a global name.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.4.6.2.2",
+      "quote": "A constant-name, data-name, record-name, file-name, or type-name declared in a source element for an object definition, whether factory or instance, is a global name.",
+      "check": "OK"
+     }
+    ],
+    "class": "changed",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.4.5.1.4-p1",
+    "verdict": "UPHELD",
+    "reason": "Same condition (GLOBAL in the RD) in all three; the local arm restates 1985's always-global/always-local/depends classification. Report-names are not among 2002's implicit object-definition globals, so no new case.",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.1.4 p1",
+      "quote": "PAGE-COUNTER and LINE-COUNTER are global if the GLOBAL clause is specified in report description entry of the associated report; otherwise, they are local.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.4.4.4 GR1",
+      "quote": "If the report description entry contains the GLOBAL clause, the special registers LINE-COUNTER and PAGE-COUNTER are global names.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.4.5.1.5-p1",
+    "verdict": "UPHELD",
+    "reason": "Same condition (GLOBAL in the FD) in all three. An FD in an object definition makes the file-name global in 2002 without GLOBAL, but 2002 still ties LINAGE-COUNTER to the GLOBAL clause, as does 2023 GR3; no edition difference.",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.1.5 p1",
+      "quote": "LINAGE-COUNTER is global if the GLOBAL clause is specified in the file description entry for the associated file; otherwise, it is local.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.4.5.4 GR3",
+      "quote": "If the file description entry for a sequential file contains the LINAGE clause and the GLOBAL clause, LINAGE-COUNTER is a global name.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "8971a198e1c53ccce63a2695527388622062a02a1034b76dbbfdab0f565c69c7",
+  "read": "df5c5286707ef8cbed9841797b7af1d35ff8a39e7908d53dd096c8268d5b83b8",
+  "refute": "4602ac442ad4e93830f89bf14fc5e404233747ce6893136d199bc6700fe0e670"
+ }
+}

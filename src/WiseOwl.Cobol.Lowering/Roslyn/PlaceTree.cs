@@ -67,6 +67,7 @@ internal sealed class PlaceTree
     private readonly IReadOnlyDictionary<string, string> _profileOwners;
     private readonly IReadOnlySet<string> _referenceBridges;
     private readonly IReadOnlyDictionary<string, bool> _cellBridges;
+    private readonly IReadOnlyDictionary<string, bool> _cellProperties;
     private readonly ImmutableArray<ModuleType> _containers;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
 
@@ -75,10 +76,13 @@ internal sealed class PlaceTree
     /// name to the qualified name of the program class that declares it (<c>TreeEmission.ProfileOwners</c>): the unit's own class, or a containing program's for a GLOBAL item.
     /// <paramref name="referenceBridges"/> are the members of the class that alias a containing program's storage by reference (its GLOBAL bridges): a root or an index cell
     /// of that name is the variable the bridge's getter returns, never a field of the class (kb/Work PB6902). <paramref name="cellBridges"/> are the backings of the unit's
-    /// cell-backed classes (EXTERNAL, ADDRESS OF, BASED), each a by-reference property over its cell, static or not (<c>OoEmitter.CellBackingBridges</c>). <paramref name="containerClasses"/> are the qualified names of the
+    /// cell-backed classes (EXTERNAL, ADDRESS OF, BASED), each a by-reference property over its cell, static or not (<c>OoEmitter.CellBackingBridges</c>). <paramref name="cellProperties"/>
+    /// are the cells that are properties of the class rather than fields (an EXTERNAL area's run-unit cell, a BASED item's dereferencing cell; <c>OoEmitter.CellProperties</c>): a
+    /// root of that name is the value its getter returns, which is no place. <paramref name="containerClasses"/> are the qualified names of the
     /// unit's containing programs' classes, nearest first: the classes a walk out through <see cref="RuntimeApi.OuterField"/> passes (<see cref="ReportEngine"/>).</summary>
     public PlaceTree(EmitBuilder builder, string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells,
-        IReadOnlyDictionary<string, string> profileOwners, IReadOnlySet<string> referenceBridges, IReadOnlyDictionary<string, bool> cellBridges, IReadOnlyList<string> containerClasses)
+        IReadOnlyDictionary<string, string> profileOwners, IReadOnlySet<string> referenceBridges, IReadOnlyDictionary<string, bool> cellBridges,
+        IReadOnlyDictionary<string, bool> cellProperties, IReadOnlyList<string> containerClasses)
     {
         _b = builder;
         _self = new ModuleType(selfType);
@@ -87,6 +91,7 @@ internal sealed class PlaceTree
         _profileOwners = profileOwners;
         _referenceBridges = referenceBridges;
         _cellBridges = cellBridges;
+        _cellProperties = cellProperties;
         _containers = [.. containerClasses.Select(name => new ModuleType(name))];
     }
 
@@ -97,7 +102,8 @@ internal sealed class PlaceTree
     public void Declare(MethodLocal identity, Local local) => _locals[identity] = local;
 
     /// <summary>The value of <paramref name="p"/>: <c>PlaceRenderer.Read</c> of an elementary or table-element place (<see cref="MemberPlace"/>, <see cref="DynTablePlace"/>), and of
-    /// a REDEFINES view whose window is the byte window (a <see cref="RedefViewPlace"/> of no <see cref="RedefViewPlace.Coding"/>): the characters of the class's one backing at
+    /// a REDEFINES view whose window is the byte window (a <see cref="RedefViewPlace"/> of no <see cref="RedefViewPlace.Coding"/>) or a bit, national or dynamic-length slot window
+    /// (<see cref="CodedWindowWrite"/>'s three codings): the characters of the class's one backing at
     /// the view's offset and width (§2023:13.18.44.4 GR1, the same storage area), <c>PlaceRenderer.ByteWindowRead</c>.</summary>
     public EmitExpr Read(Place p) => p switch
     {
@@ -106,6 +112,14 @@ internal sealed class PlaceTree
         MemberPlace m => Value(Walk(m.Path, AccessDir.Sending)),
         DynTablePlace d => Value(Walk(d.Path, AccessDir.Sending)),
         RedefViewPlace { Coding: null } v => _b.Call(Window, null, Value(Walk(v.Backing, AccessDir.Sending)), WindowStart(v), _b.Constant(Int, v.Width)),
+        // a coded window (§2023:13.18.44.4 GR1, the storage association stated in the member's own units): a USAGE BIT member's bit positions of the backing
+        // (CobolBits.ReadWindow), a national member's UTF-16BE pairs transcoded to its value (NationalImage.ReadWindow, the offset counted from zero), and a dynamic-length
+        // member's content on its cell's slot, agreed with this description's maximum (§2023:14.6.13.2 GR5, CobolDynString.Agree): PlaceRenderer.Read's three arms
+        RedefViewPlace { Coding: BitWindow bits } v =>
+            _b.Call(RuntimeRefs.CobolBits.ReadWindow, null, Value(Walk(v.Backing, AccessDir.Sending)), Int32Of(bits.Offset), _b.Constant(Int, bits.Bits)),
+        RedefViewPlace { Coding: NationalWindow national } v =>
+            _b.Call(RuntimeRefs.NationalImage.ReadWindow, null, Value(Walk(v.Backing, AccessDir.Sending)), Int32Of(v.Offset), _b.Constant(Int, national.Positions)),
+        RedefViewPlace { Coding: DynSlotWindow slot } v => _b.Call(RuntimeRefs.CobolDynString.Agree, null, SlotContent(v, slot), _b.Constant(Int, v.ViewItem.DynMaxSize)),
         RedefViewPlace v => throw Unbuilt($"a read through a {v.Coding!.GetType().Name} of a REDEFINES view"),
         RefModPlace r => _b.Call(RefMod, null, SliceBase(r), SliceStart(r), SliceLength(r), _b.Constant(Bool, r.AllowZeroLength)),
         // a group read as the unique data item a reference modification forms over it (§2023:8.4.3.3.3 SR1): an alphanumeric group's storage image, a bit or national group's
@@ -140,6 +154,7 @@ internal sealed class PlaceTree
             MemberPlace m => Store(Walk(m.Path, AccessDir.Sending), rhs),
             DynTablePlace d => Store(Walk(d.Path, AccessDir.Receiving), rhs),
             RedefViewPlace { Coding: null } v => WindowWrite(v, rhs),
+            RedefViewPlace { Coding: BitWindow or NationalWindow or DynSlotWindow } v => CodedWindowWrite(v, rhs),
             RedefViewPlace v => throw Unbuilt($"a store through a {v.Coding!.GetType().Name} of a REDEFINES view"),
             PlaceDecorator d => throw Unbuilt($"a store into a {d.GetType().Name} over a place (a splice, an image or a depending-count view)"),
             _ => throw Unbuilt($"a store into a {p.GetType().Name}"),
@@ -150,6 +165,11 @@ internal sealed class PlaceTree
     /// of a carrier designates a property, which is no place: it is read with <see cref="Read"/> and written with <see cref="Write"/>.</summary>
     public EmitPlace PathPlace(AccessPath path, AccessDir dir) =>
         Walk(path, dir).Place ?? throw Unbuilt("the path of a carrier's value as a place (a property is no place; it is read and written through its accessors)");
+
+    /// <summary>The value <paramref name="path"/> designates for a reference of direction <paramref name="dir"/>: the load of the place it ends at, or the value its last step
+    /// returns (a dynamic table reached through a storage cell's accessor, <c>StorageCell.DynTableAt</c>). A reader that takes the value and stores nothing through it (a
+    /// runtime instance a call is made on) asks this; a store asks <see cref="PathPlace"/>.</summary>
+    public EmitExpr PathValue(AccessPath path, AccessDir dir) => Value(Walk(path, dir));
 
     /// <summary>The count <paramref name="p"/> holds, as <c>PlaceRenderer.CountRead</c> reads it: a numeric item through its own profile, anything else by its digits.</summary>
     public EmitExpr CountRead(Place p) => p.Item.Pic is { Category: PicCategory.Numeric, IsFloat: false }
@@ -166,6 +186,41 @@ internal sealed class PlaceTree
         var spliced = _b.Call(WindowInto, null, Value(Walk(v.Backing, AccessDir.Receiving)), WindowStart(v), _b.Constant(Int, v.Width), image, _b.Constant(Char, ' '));
         return Store(Walk(v.Backing, AccessDir.Receiving), spliced);
     }
+
+    /// <summary>The store of <paramref name="rhs"/> through the coded window of <paramref name="v"/>, <c>PlaceRenderer.WriteView</c>'s arms: a USAGE BIT member's boolean
+    /// positions, stored first to exactly its count with §2023:14.6.8.6's boolean-ZERO fill (<c>CobolBool.Store</c>) and spliced into the backing bit by bit
+    /// (<c>CobolBits.WriteWindow</c>: two members may share one byte, §2023:8.5.1.6.3); a national member's positions spliced as UTF-16BE pairs (<c>NationalImage.WriteWindow</c>);
+    /// a dynamic-length member's content stored on its cell's slot (<c>StorageCell.SetDynAt</c>, a national one as its UTF-16BE bytes), the cell reached RECEIVING
+    /// (§2023:8.5.1.9.3). Every other byte of the area is untouched (§2023:13.18.44.4 GR1). A view whose store records its receipt on the cell refuses, as the byte window does.</summary>
+    private EmitStmt CodedWindowWrite(RedefViewPlace v, EmitExpr rhs)
+    {
+        if (PlaceRenderer.RecordsReceipt(v)) throw Unbuilt("a store through a view of a pointer-located class, which records its receipt on the cell (PlaceRenderer.RecordsReceipt)");
+        if (v.Coding is DynSlotWindow slot)
+        {
+            var content = v.ViewItem.ImageUnit > 1 ? _b.Call(RuntimeRefs.NationalImage.Bytes, null, rhs) : rhs;
+            return _b.Do(_b.Call(RuntimeRefs.StorageCell.SetDynAt, Value(Walk(slot.Cell, AccessDir.Receiving)), Int32Of(slot.Ordinal), content));
+        }
+        var backing = Value(Walk(v.Backing, AccessDir.Receiving));
+        var spliced = v.Coding switch
+        {
+            BitWindow bits => _b.Call(RuntimeRefs.CobolBits.WriteWindow, null, backing, Int32Of(bits.Offset),
+                _b.Call(RuntimeRefs.CobolBool.Store, null, rhs, _b.Constant(Int, bits.Bits), _b.Constant(Bool, false))),
+            NationalWindow national => _b.Call(RuntimeRefs.NationalImage.WriteWindow, null, backing, Int32Of(v.Offset), _b.Constant(Int, national.Positions), rhs),
+            _ => throw new InvalidOperationException($"CodedWindowWrite has no arm for a {v.Coding!.GetType().Name}"),
+        };
+        return Store(Walk(v.Backing, AccessDir.Receiving), spliced);
+    }
+
+    /// <summary>The content of a dynamic-length member on its cell's slot, <c>RuntimeApi.CellDynRead</c>: <c>StorageCell.DynAt</c> of the member's ordinal, a national member's
+    /// UTF-16BE bytes transcoded to its characters (<c>NationalImage.FromStorage</c>).</summary>
+    private EmitExpr SlotContent(RedefViewPlace v, DynSlotWindow slot)
+    {
+        var content = _b.Call(RuntimeRefs.StorageCell.DynAt, Value(Walk(slot.Cell, AccessDir.Sending)), Int32Of(slot.Ordinal));
+        return v.ViewItem.ImageUnit > 1 ? _b.Call(RuntimeRefs.NationalImage.FromStorage, null, content) : content;
+    }
+
+    /// <summary>A position as the <c>int</c> a runtime window helper takes, the text's <c>(int)(position)</c>: its <c>long</c> narrowed unchecked.</summary>
+    private EmitExpr Int32Of(Position position) => _b.Convert(ToLong(PositionOf(position)), Int, ConversionKind.NumericNarrowUnchecked);
 
     /// <summary>The store of a figurative constant's fill character or an <c>ALL literal</c>'s literal, <paramref name="seed"/>, into the slice <paramref name="p"/>: the seed
     /// repeated character by character over every position of the slice (§2023:8.3.3.6.4 GR2, sized against the data item §2023:8.4.3.3.4 GR5 makes the slice), whose length
@@ -318,7 +373,11 @@ internal sealed class PlaceTree
         return (type, instance);
     }
 
-    private Access RootField(RootFieldSegment root) => Placed(Member(root.MemberClrName, StorageTypes.Of(root.Type), _staticRootFields), root);
+    private Access RootField(RootFieldSegment root) =>
+        _cellProperties.TryGetValue(root.MemberClrName, out bool isStatic)
+            ? new Access(null, _b.Call(new MethodRef(_self, "get_" + root.MemberClrName, [], StorageTypes.Of(root.Type), isStatic, 0, MethodRole.Getter, [], false),
+                isStatic ? null : _b.Load(_b.ThisAt(_self))), null, root.Type)
+            : Placed(Member(root.MemberClrName, StorageTypes.Of(root.Type), _staticRootFields), root);
 
     /// <summary>The value of the root <paramref name="root"/> names, read through its storage and never through a guard: <c>PlaceRenderer.RootStorage</c>, the cell a statement
     /// holds while it identifies a class's storage once (<see cref="PlaceIdentification.Declare"/>).</summary>

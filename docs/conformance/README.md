@@ -36,5 +36,5 @@ the rendered whole, and its findings are the sources' findings (section 9's, com
 
 A new determination is a new `3/D-<KEY>.md` (the key unique in the whole statement); a new register row is a new file
 in its section. Entries render in natural key order (`DOC-A.1-9` before `DOC-A.1-10`), section 4's blocks by `order:`.
-The reader, the layout and the checks are `scripts/spec/conformance_source.py`; the design is
-`docs/rearchitecture/DESIGN-orchestrator-loop.md` section 16.8.
+The reader, the layout and the checks are `scripts/spec/conformance_source.py`, whose module documentation is the
+design; `docs/rearchitecture/DESIGN-test-build-ci.md` section 3.17.4 says why the statement is one file per entry.

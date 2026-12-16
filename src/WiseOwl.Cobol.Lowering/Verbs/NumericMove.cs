@@ -320,20 +320,27 @@ internal static class NumericMove
             b.Constant(DeEdit.ParameterTypes[DeEditRulesParameter], null), b.Constant(Text, pic.CurrencyString), b.Constant(Bool, item.BlankWhenZero)), pic.ReceiverScale());
     }
 
-    /// <summary>⛔ A FLOATING-POINT SENDER OF ANOTHER USAGE THAN THE RECEIVER'S (§2023:14.9.25.4 GR6d.2, a numeric sending operand; GR6c does not apply): the binary64
-    /// value <c>NumericRenderer.FieldNumCore</c>'s floating-point arm reads, an item held in its native carrier (<c>float</c> or <c>double</c>) read explicitly as <c>double</c>,
-    /// checked by <c>CobolFloat.Sending</c> for a standard floating-point usage (§2023:14.6.13.2 GR3, <see cref="SendingRefRules.FloatChecked"/> of
-    /// <see cref="SendingRef.MoveToNumeric"/>), and whether the item holds an approximation (a function's frozen value, <see cref="DataItem.HoldsApproximation"/>). Null for any
-    /// other sender, for an item stored as its image (the windowed decode), and for a sender of the receiver's own floating-point usage, which is GR6c's copy
-    /// (<see cref="SameUsageFloat"/>) or the text.</summary>
-    private static (EmitExpr Value, bool Approximate)? FloatSent(EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target)
+    /// <summary>⛔ A FLOATING-POINT SENDER OF ANOTHER USAGE THAN THE RECEIVER'S (§2023:14.9.25.4 GR6d.2, a numeric sending operand; GR6c does not apply): its binary64
+    /// value read as a MOVE's numeric sending operand (<see cref="FloatRead"/> under <see cref="SendingRef.MoveToNumeric"/>). Null for any other sender, for an item stored as
+    /// its image (the windowed decode), and for a sender of the receiver's own floating-point usage, which is GR6c's copy (<see cref="SameUsageFloat"/>) or the text.</summary>
+    private static (EmitExpr Value, bool Approximate)? FloatSent(EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target) =>
+        sender is BoundFieldOperand field
+        && !(target.Pic is { IsFloat: true } receiving && field.Place.Item.Pic is { IsFloat: true } sending && receiving.Usage == sending.Usage)
+            ? FloatRead(b, places, field.Place, SendingRef.MoveToNumeric)
+            : null;
+
+    /// <summary>⛔ THE ONE BINARY64 READ OF A FLOATING-POINT ITEM HELD IN ITS NATIVE CARRIER, as nodes: <c>NumericRenderer.FieldNumCore</c>'s floating-point arm, the item's
+    /// <c>float</c> or <c>double</c> read explicitly as <c>double</c>, checked by <c>CobolFloat.Sending</c> where <paramref name="sending"/>'s context checks a standard
+    /// floating-point usage (§2023:14.6.13.2 GR3, <see cref="SendingRefRules.FloatChecked"/>), and whether the item holds an approximation (a function's frozen value,
+    /// <see cref="DataItem.HoldsApproximation"/>). The MOVE's floating-point sender and a SET amount (<c>SetNodes</c>) read it here. Null for any other place, and for an
+    /// item stored as its image (<see cref="NumValue.RealOfImage"/>).</summary>
+    internal static (EmitExpr Value, bool Approximate)? FloatRead(EmitBuilder b, PlaceTree places, Place place, SendingRef sending)
     {
-        if (sender is not BoundFieldOperand { Place: MemberPlace or DynTablePlace } field
-            || field.Place.Item is not { IsGroup: false, StoreAsImage: false, Pic: { IsFloat: true } pic } item
-            || (target.Pic is { IsFloat: true } receiving && receiving.Usage == pic.Usage)
-            || !places.TryRead(field.Place, out var read) || read.Type is not PrimitiveType { Kind: Primitive.Single or Primitive.Double } carrier) return null;
+        if (place is not (MemberPlace or DynTablePlace)
+            || place.Item is not { IsGroup: false, StoreAsImage: false, Pic: { IsFloat: true } pic } item
+            || !places.TryRead(place, out var read) || read.Type is not PrimitiveType { Kind: Primitive.Single or Primitive.Double } carrier) return null;
         var real = b.Convert(read, Double, carrier.Kind == Primitive.Double ? ConversionKind.Identity : ConversionKind.NumericWiden);
-        return (SendingRef.MoveToNumeric.FloatChecked(pic) ? b.Call(RuntimeRefs.CobolFloat.Sending_Double, null, real) : real, item.HoldsApproximation);
+        return (sending.FloatChecked(pic) ? b.Call(RuntimeRefs.CobolFloat.Sending_Double, null, real) : real, item.HoldsApproximation);
     }
 
     /// <summary>A floating-point sender's value stored into a floating-point receiver of another usage, <c>ElementaryMoveConverter.ConvertSource</c>'s floating-point arm for a binary64
@@ -405,12 +412,7 @@ internal static class NumericMove
     /// string.</summary>
     private static EmitExpr? DecimalSent(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender)
     {
-        if (LiteralText(sender) is { } literal)
-            return FloatingPointLiteral(literal) is var (significand, exponent)
-                && IntegerConstant(b, significand.ToString(System.Globalization.CultureInfo.InvariantCulture)) is { } digits
-                ? b.Call(RuntimeRefs.CobolDec.FromParsed, null, NumValue.Widened(b, digits) ?? digits, b.Constant(Int, exponent),
-                    b.Constant(RuntimeRefs.Types.CobolRounding, (int)NumericRenderer.IntermediateRoundingOf(ctx.CurrentOptions)))
-                : null;
+        if (LiteralText(sender) is { } literal) return FloatingLiteral(ctx, b, literal);
         if (sender is not BoundFieldOperand { Place: MemberPlace or DynTablePlace } field
             || field.Place.Item is not { IsGroup: false, StoreAsImage: false,
                 Pic: { Category: PicCategory.NumericEdited, IsFloatEdited: true, EditMask: { } mask, CurrencyString: null } pic } item
@@ -419,6 +421,16 @@ internal static class NumericMove
         return b.Call(DeEditFloat, null, image, b.Constant(Text, mask), b.Constant(Bool, pic.DecimalPointIsComma),
             b.Constant(DeEditFloat.ParameterTypes[DeEditFloatRulesParameter], null), b.Constant(Bool, item.BlankWhenZero));
     }
+
+    /// <summary>⛔ A FLOATING-POINT LITERAL'S EXACT VALUE AS A STANDARD DECIMAL ITEM (§2023:8.3.3.3.3 GR5), <c>NumericRenderer.LiteralNum</c>'s floating-point arm as nodes:
+    /// <c>CobolDec.FromParsed(significand, exponent, mode)</c> under the decimal engine's mode (<see cref="NumericRenderer.IntermediateRoundingOf"/>). The MOVE's decimal
+    /// sender and a SET amount (<c>SetNodes</c>) take it here; null for a literal of any other form.</summary>
+    internal static EmitExpr? FloatingLiteral(EmitContext ctx, EmitBuilder b, string text) =>
+        FloatingPointLiteral(text) is var (significand, exponent)
+        && IntegerConstant(b, significand.ToString(System.Globalization.CultureInfo.InvariantCulture)) is { } digits
+            ? b.Call(RuntimeRefs.CobolDec.FromParsed, null, NumValue.Widened(b, digits) ?? digits, b.Constant(Int, exponent),
+                b.Constant(RuntimeRefs.Types.CobolRounding, (int)NumericRenderer.IntermediateRoundingOf(ctx.CurrentOptions)))
+            : null;
 
     /// <summary>A standard decimal value stored into a native fixed-point receiver, <c>NumericRenderer.StoreExpr</c>'s SDIDI arm of a MOVE as nodes: <c>CobolNum.Store(value,
     /// profile, Truncation)</c>, the value aligned at the receiver's scale with truncation (§2023:14.6.8.2 GR4), narrowed as <see cref="Stored"/> narrows.</summary>

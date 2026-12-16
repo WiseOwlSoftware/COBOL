@@ -239,7 +239,7 @@ def case_08_the_real_targets_declare_the_preflight(expect):
     expect("the real host's preflight is the targets file's declaration (scripts/build_targets.json), bounded by its "
            "budget, and it holds the Characterization target's classes",
            real == graph.preflight() and graph.preflight_budget is not None and "Characterization" in real
-           and "WiseOwl.Cobol.Tests.Characterization.EmittedCSharpSnapshotTests" in real["Characterization"], str(real))
+           and "WiseOwl.Cobol.Tests.Characterization.DiagnosticSnapshotTests" in real["Characterization"], str(real))
 
 
 

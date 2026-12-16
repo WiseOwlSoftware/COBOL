@@ -2,7 +2,7 @@
 """The two attended sessions' mailbox (`<coord>/mailbox`): send, list, take, finish and watch messages, and keep
 `<coord>/operator-session.json`, always through a JSON library and an atomic write.
 
-    python scripts/orchestrator/mailbox.py send --to operator --kind land --subject "..." --body "..." --ref kb/Work/PB1.md [--ref ...]
+    python scripts/orchestrator/mailbox.py send --to operator --kind info --subject "..." --body "..." --ref kb/Work/PB1.md [--ref ...]
                                                 [--from mythos] [--needs-owner] [--owner-quote "..."] [--session NAME] [--unless-pending]
     python scripts/orchestrator/mailbox.py list --inbox operator [--json]
     python scripts/orchestrator/mailbox.py take <id>                 # print it; a malformed one is declined, never acted on
@@ -21,11 +21,10 @@ in `refs`; `operator-session.json` is invalid JSON when it holds unescaped backs
 - `kind` is one of KINDS; `body` is at most 900 characters; `refs` is non-empty and every ref that is a path exists
   (relative paths from the repository root); no field carries a control character;
 - `task` (Mythos work) and a `dispatch` to the Mythos session carry the owner's approval (`--owner-quote`) or
-  `--needs-owner` (MANDATORY-PRACTICES P1: a Mythos dispatch needs the owner's approval each time);
-- `from` is `mythos`, `operator`, or `loop` (the unattended supervisor, which posts `publish` to its own account's lane, `--to account`, when the
-  ledger publish is owed, design section 14);
+  `--needs-owner` (a Mythos dispatch needs the owner's approval each time: CLAUDE.md, Ownership);
+- `from` is `mythos` or `operator`;
 - the recipient finishes a message with `done`: the `result` {status, at, report} is added and the file MOVES to `done/`,
-  so an inbox always equals the open set. This is a transport of pointers, never a work register (CLAUDE.md rule 8).
+  so an inbox always equals the open set. It carries pointers; the work register is kb/Work.
 """
 from __future__ import annotations
 
@@ -47,8 +46,8 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, f
 from standard_streams import ensure_utf8  # noqa: E402
 
 PARTIES = ("operator", "mythos")
-SENDERS = PARTIES + ("loop",)
-KINDS = ("land", "dispatch", "publish", "approval", "task", "question", "info")
+SENDERS = PARTIES
+KINDS = ("dispatch", "approval", "task", "question", "info")
 STATUSES = ("done", "declined", "split")
 BODY_MAX = 900
 SESSION_FILE = "operator-session.json"
@@ -113,7 +112,7 @@ def problems(m: dict[str, Any], repo: pathlib.Path = coord.REPO) -> list[str]:
     needs_approval = m.get("kind") == "task" or (m.get("kind") == "dispatch" and m.get("to") == "mythos")
     if needs_approval and not m.get("owner_quote") and not m.get("needs_owner"):
         bad.append(f"a {m.get('kind')} to the Mythos session carries the owner's approval (--owner-quote) or "
-                   f"--needs-owner (MANDATORY-PRACTICES P1)")
+                   f"--needs-owner (a Mythos dispatch is the owner's to approve: CLAUDE.md, Ownership)")
     return bad
 
 
@@ -273,26 +272,19 @@ WATCHER = re.compile(r"mailbox\.py\S*\s(?:.*\s)?watch\b.*?--inbox[=\s]+(\w+)")  
 
 
 def account_lane(cdir: pathlib.Path, env: dict[str, str] | None = None) -> str:
-    """The lane of the ACCOUNT a process runs under, a loop unit or an attended session alike: 'operator' under the
-    config dir operator-session.json names, else 'mythos'. THE one rule of which lane a process belongs to: `lane`
-    (whose inbox a session answers) and the dispatch ledger's `lane` (who dispatched a group, so its stall reaches the
-    lane that can act on it) both read it."""
+    """The lane of the ACCOUNT a process runs under: 'operator' under the config dir operator-session.json names, else
+    'mythos'. `lane` (whose inbox a session answers) reads it."""
     env = os.environ if env is None else env
     op = session(cdir, None, None, None).get("config_dir")
     return "operator" if op and account.same_dir(pathlib.Path(op), account.config_dir(env)) else "mythos"
 
 
-def lane(cdir: pathlib.Path, env: dict[str, str] | None = None) -> str | None:
-    """The inbox this session answers: None for a loop unit (the supervisor exports coord.LOOP_UNIT_ENV to its units,
-    and the attended operator owns the inbox), else its account_lane."""
-    env = os.environ if env is None else env
-    return None if env.get(coord.LOOP_UNIT_ENV) else account_lane(cdir, env)
+def lane(cdir: pathlib.Path, env: dict[str, str] | None = None) -> str:
+    """The inbox this session answers: its account_lane."""
+    return account_lane(cdir, env)
 
 
-#: `send --to account`: the lane of the account the sending process runs under (account_lane). The supervisor's
-#: `publish` message names it, because the ledger artifact it asks for belongs to the account that runs the loop,
-#: whichever lane that is (account 1's loop posted to `operator`, account 2's inbox, which
-#: cannot publish account 1's artifact).
+#: `send --to account`: the lane of the account the sending process runs under (account_lane).
 TO_ACCOUNT = "account"
 
 
@@ -327,8 +319,6 @@ def status(cdir: pathlib.Path, *, env: dict[str, str] | None = None, table: list
     """(one line, armed-or-not-needed): this session's lane, its open messages, and whether THIS session has a watcher
     armed. False only when the session must arm one now."""
     ln = lane(cdir, env)
-    if ln is None:
-        return "mailbox: loop unit — the attended operator session owns the inbox; arm no watcher here", True
     msgs = listing(cdir, ln)
     urgent = sorted({m["kind"] for m in msgs if m.get("kind") in ("question", "approval", "task")}
                     | ({"needs_owner"} if any(m.get("needs_owner") for m in msgs) else set()))
@@ -395,9 +385,9 @@ def _self_test() -> int:
         cdir = pathlib.Path(t)
         note = "kb/Work/PB2482.md"
         when = dt.datetime(2026, 10, 7, 13, 47, 5, tzinfo=dt.timezone(dt.timedelta(hours=-7)))
-        p = send(cdir, to="operator", kind="land", subject="Land branch r1 (Draft 7)", body="land it", refs=[note],
+        p = send(cdir, to="operator", kind="info", subject="Land branch r1 (Draft 7)", body="land it", refs=[note],
                  session="cobol-7c", now=when)
-        check("the file name", p.name, "20261007-134705-mythos-land-land-branch-r1-draft-7.json")
+        check("the file name", p.name, "20261007-134705-mythos-info-land-branch-r1-draft-7.json")
         m = _load(p)
         check("the README's keys", sorted(m), sorted(["id", "from", "to", "kind", "subject", "body", "refs", "needs_owner",
                                                       "owner_quote", "created_at", "sender_session"]))
@@ -408,7 +398,7 @@ def _self_test() -> int:
         p2 = send(cdir, to="mythos", kind="info", subject="a Windows path", body="b", refs=[str(cdir / "x.md"), "branch x @ abc"],
                   sender="operator", now=when)
         check("a Windows path survives the round trip", _load(p2)["refs"][0], str(cdir / "x.md"))
-        check("same second, another file", send(cdir, to="operator", kind="land", subject="Land branch r1 (Draft 7)",
+        check("same second, another file", send(cdir, to="operator", kind="info", subject="Land branch r1 (Draft 7)",
                                                 body="again", refs=[note], now=when).name.endswith("-2.json"), True)
         refused("an unknown kind", lambda: send(cdir, to="operator", kind="chat", subject="s", body="b", refs=[note]))
         refused("a body over 900 characters", lambda: send(cdir, to="operator", kind="info", subject="s", body="x" * 901, refs=[note]))
@@ -424,12 +414,12 @@ def _self_test() -> int:
                                                               refs=[note], sender="operator",
                                                               owner_quote="owner 13:40: go").exists(), True)
         refused("an unknown recipient", lambda: send(cdir, to="nobody", kind="info", subject="s", body="b", refs=[note]))
-        # the loop posts an owed publish once, not once per unit
-        a = send(cdir, to="operator", kind="publish", subject="Ledger publish owed at abc", body="b", refs=[note],
-                 sender="loop", unless_pending=True)
-        b = send(cdir, to="operator", kind="publish", subject="Ledger publish owed at abc", body="b", refs=[note],
-                 sender="loop", unless_pending=True)
-        check("--unless-pending: one open publish", (a is not None, b), (True, None))
+        # --unless-pending sends a message once while an equal one is open
+        a = send(cdir, to="operator", kind="info", subject="Ledger publish owed at abc", body="b", refs=[note],
+                 sender="mythos", unless_pending=True)
+        b = send(cdir, to="operator", kind="info", subject="Ledger publish owed at abc", body="b", refs=[note],
+                 sender="mythos", unless_pending=True)
+        check("--unless-pending: one open message", (a is not None, b), (True, None))
         check("list the operator inbox", len(listing(cdir, "operator")), 3)
         # messages a peer left open over 30 minutes tell the sender it is probably not watching
         check("stale: none is older than 30 minutes at 14:10", len(stale(cdir, "operator", when + dt.timedelta(minutes=23))), 0)
@@ -438,7 +428,7 @@ def _self_test() -> int:
               ["2026-10-07T13:47:05-07:00"] * 2)
         # take + done
         got, why2 = take(cdir, m["id"])
-        check("take a good message", (got["kind"], why2), ("land", []))
+        check("take a good message", (got["kind"], why2), ("info", []))
         d = done(cdir, m["id"], "done", "sha abc", now=when)
         check("done moves it with the result", (p.exists(), _load(d)["result"]["status"], d.parent.name), (False, "done", "done"))
         hand = inbox(cdir, "operator") / "20261007-134800-mythos-info-hand.json"
@@ -484,13 +474,8 @@ def _self_test() -> int:
         op_env = {account.ENV: json.loads(raw)["config_dir"]}
         check("the config dir operator-session.json names is the operator lane", lane(cdir, op_env), "operator")
         check("any other config dir is the Mythos lane", lane(cdir, {account.ENV: str(cdir / "acct1")}), "mythos")
-        check("a loop unit answers no inbox", lane(cdir, dict(op_env, **{coord.LOOP_UNIT_ENV: "wave"})), None)
-        check("a loop unit still belongs to its account's lane (PB4190: who dispatched a group)",
-              (account_lane(cdir, dict(op_env, **{coord.LOOP_UNIT_ENV: "wave"})),
-               account_lane(cdir, {account.ENV: str(cdir / "acct1"), coord.LOOP_UNIT_ENV: "wave"})),
-              ("operator", "mythos"))
-        check("send --to account reaches the running account's lane, a loop's included (PB6094)",
-              (recipient(cdir, TO_ACCOUNT, dict(op_env, **{coord.LOOP_UNIT_ENV: "wave"})),
+        check("send --to account reaches the running account's lane (PB6094)",
+              (recipient(cdir, TO_ACCOUNT, op_env),
                recipient(cdir, TO_ACCOUNT, {account.ENV: str(cdir / "acct1")}),
                recipient(cdir, "operator", {account.ENV: str(cdir / "acct1")})),
               ("operator", "mythos", "operator"))
@@ -519,8 +504,6 @@ def _self_test() -> int:
               (ok, line.startswith("⛔"), f"`{arm}`" in line, "open in to-operator" in line), (False, True, True, True))
         line, ok = status(cdir, env=op_env, table=table, me=40)
         check("a watcher armed by ANOTHER session does not arm this one", (ok, line.startswith("⛔")), (False, True))
-        check("a loop unit is told to arm nothing",
-              status(cdir, env=dict(op_env, **{coord.LOOP_UNIT_ENV: "land"}), table=bare, me=20)[1], True)
         check("outside a Claude session the state is unknown, not a false alarm",
               status(cdir, env=op_env, table=table, me=99), (status(cdir, env=op_env, table=table, me=99)[0], True))
         check("unknown says so", "watcher state unknown" in status(cdir, env=op_env, table=table, me=99)[0], True)
