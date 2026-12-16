@@ -5544,7 +5544,7 @@ public static class DiagnosticCatalog
 
     // ── COBOL2012 / COBOL2013 — THE MULTI-OPERAND REPETITION RULE, ONE PER CLAUSE ──
     // ISO §2023:13.18.63.3 SR35 (VALUE format 4) and §2023:13.18.53.3 SR6 (SOURCE) are the SAME rule written twice, and
-    // the compiler screens them through ONE reader (ReportSectionBinder.ScreenRepeatingOperandCount). They keep
+    // the compiler screens them through ONE reader (ReportOperandBinder.ScreenRepeatingOperandCount). They keep
     // SEPARATE codes because a reader who sees one has to be sent to the clause actually written — the shared
     // mechanism is an implementation fact, the citation is the user's.
     /// <summary>COBOL2012 — a report-section (format 4) VALUE clause with more than one operand on an entry

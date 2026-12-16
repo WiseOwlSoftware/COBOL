@@ -491,7 +491,7 @@ public enum DialectBehavior
     /// insertion editing characters, in the PICTURE clause" for every category. §1985:XIII.3.19.4 GR1 c. gives the
     /// alphanumeric and alphanumeric edited counter "the size of that data item, excluding any editing characters, or 18
     /// characters, whichever is smaller", so an X(20) entry has an 18-digit counter. The consumer is
-    /// <c>ReportSectionBinder.SumCounterDigits</c>.</summary>
+    /// <c>ReportOperandBinder.SumCounterDigits</c>.</summary>
     SumCounterAlphanumericCap = 47,
     /// <summary>§2002:13.16.26.3 GR1 — "The GROUP INDICATE clause has the same effect as a PRESENT WHEN clause"
     /// (§2023:13.18.28.4 GR1 the same), and items subject to different PRESENT WHEN clauses may overlap. COBOL-85 has no

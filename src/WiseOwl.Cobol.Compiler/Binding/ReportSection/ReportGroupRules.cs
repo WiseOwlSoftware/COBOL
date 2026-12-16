@@ -134,7 +134,7 @@ internal static class ReportGroupRules
     }
 
     /// <summary>THE ONE TYPE READER: the report group type a TYPE clause names (ISO §2023:13.18.57 Format 2 + the SR9
-    /// abbreviations). <c>ReportSectionBinder.BindGroupType</c> and the flat-entry screens that need the TYPE before the group is
+    /// abbreviations). <c>ReportEntryBinder.BindGroupType</c> and the flat-entry screens that need the TYPE before the group is
     /// built (<c>ReportEntryScreens.ScreenReportLineClauses</c>) both read it here.</summary>
     internal static ReportGroupKindModel GroupKindOf(Core.ReportGroupTypeContext t) => t.Start.Type switch
     {
