@@ -34,6 +34,10 @@ instance [System.Collections]System.Collections.Generic.EqualityComparer`1::GetH
 instance [System.Collections]System.Collections.Generic.List`1::.ctor()void
 instance [System.Collections]System.Collections.Generic.List`1::Add(!0)void
 instance [System.Collections]System.Collections.Generic.List`1::get_Item(i4)!0
+instance [System.Collections]System.Collections.Generic.Dictionary`2::.ctor()void
+instance [System.Collections]System.Collections.Generic.Dictionary`2::TryGetValue(!0,!1&)bool
+instance [System.Collections]System.Collections.Generic.Dictionary`2::get_Item(!0)!1
+instance [System.Collections]System.Collections.Generic.Dictionary`2::set_Item(!0,!1)void
 instance [System.Runtime]System.Action`1::.ctor(object,i)void
 instance [System.Runtime]System.Action`2::.ctor(object,i)void
 instance [System.Runtime]System.Array::Clone()object
