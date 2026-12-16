@@ -65,6 +65,20 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     {
         var item = clauses.Item;
         string name = item.DisplayName;
+        // PRESENT WHEN SR1 asks the entry's description, not its storage, so a type declaration's own entry is screened too.
+        if (clauses.PresentWhen is { } present)
+        {
+            using var at = ctx.Edition.At(present);
+            // A strongly-typed group item: one of a strong type, or a type declaration's own STRONG entry (§2023:8.5.3.3).
+            DataItem? strong = null;
+            for (DataItem? x = item; x is not null; x = x.Parent) if (StrongTypeModel.DeclaredStrong(x)) strong = x;
+            if (strong is not null)
+                ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                    $"'{name}' is {(ReferenceEquals(strong, item) ? "a strongly-typed group item" : "subordinate to a strongly-typed group item")} "
+                    + "and has a PRESENT WHEN clause; the PRESENT WHEN clause shall not be specified for a strongly-typed group item or any item "
+                    + $"subordinate to a strongly-typed group item ({Rule("§2002:13.16.39.2 SR1", "§2014:13.18.41.2 SR1", "§2023:13.18.41.3 SR1")})");
+            else host.Cond.BindCondition(present);   // its faults reported once, here (each statement binds it again, Expand)
+        }
         // The subject as a sending or receiving operand: its first occurrence when it is a table element. The MOVE rules ask its class and
         // category, which every occurrence shares.
         if (SubjectPlace(item) is not { } subject) return null;
@@ -366,9 +380,33 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The elements of the operand in definition order (§2023:14.9.50.4 GR2), each with its stage-one test. A REDEFINES entry is an element
     /// like any other: §2002:13.16.42.3 GR3 "each definition is used by the VALIDATE statement independently of the others, subjecting the same
-    /// data locations to more than one set of checks" (the PRESENT WHEN clause, stage S4, selects among them). A table is a loop over its
-    /// occurrences (GR7 b). False when part of the operand is one this stage does not build (reported as COBOL7363).</summary>
+    /// data locations to more than one set of checks"; the PRESENT WHEN clause selects among them (§2023:13.18.41.4 GR5), so an element whose entry
+    /// writes one is a <see cref="ValidatePresent"/> holding its own steps and its subordinates'. A table is a loop over its occurrences (GR7 b). False
+    /// when part of the operand is one this stage does not build (reported as COBOL7363).</summary>
     private bool Expand(PlaceCursor cur, List<ValidateStep> steps, Operand operand, IReadOnlyList<Position>? key, IReadOnlyList<BoundCondition> classes)
+    {
+        var item = cur.Item;
+        var (declared, container) = ClausesOf(item);
+        if (declared?.PresentWhen is not { } presentWhen || _refusedClauses.Contains(item)
+            || !(item.IsGroup || item.IsElementary && OperandClassScreen.IsIn(cur.ToPlace(), ElementClasses)))
+            return ExpandElement(cur, steps, operand, key, classes);
+        // §2023:13.18.41.4 GR5: condition-2 decides, per occurrence, whether the subject and every item subordinate to it are processed at all.
+        if (container is not null)
+        {
+            Unbuilt(operand.Written, $"the PRESENT WHEN clause of '{item.DisplayName}' is written in a containing program, whose condition this stage "
+                + "does not carry into a contained program");
+            return false;
+        }
+        var activations = new List<BoundStatement>();
+        if (BindWhen(presentWhen, item, operand, activations, $"the PRESENT WHEN clause of '{item.DisplayName}'") is not { } present) return false;
+        var body = new List<ValidateStep>();
+        if (!ExpandElement(cur, body, operand, key, classes)) return false;
+        steps.Add(new ValidatePresent(activations.Count == 0 ? present : new BoundUdfEvaluated(activations, present), body));
+        return true;
+    }
+
+    /// <summary>The steps of the element at <paramref name="cur"/> and its subordinates, whatever its PRESENT WHEN clause (<see cref="Expand"/>).</summary>
+    private bool ExpandElement(PlaceCursor cur, List<ValidateStep> steps, Operand operand, IReadOnlyList<Position>? key, IReadOnlyList<BoundCondition> classes)
     {
         var item = cur.Item;
         string written = operand.Written;

@@ -8,7 +8,7 @@ order: 3
      distribution to each DESTINATION receiver (GR6 b, §2023:13.18.18) over the occurrence count stage one fixes (GR7 c), the overlap
      rules (GR9, GR10, **COBOL9098**), stage three's content validation (GR6 c), stage four's relation validation (GR6 d) and stage
      five's **EC-VALIDATE-FORMAT**, **EC-VALIDATE-CONTENT** and **EC-VALIDATE-RELATION** (GR6 e), each nonfatal.
-     Not built yet, each in its stage: the format check of an edited picture, PRESENT WHEN and the VARYING counters, the VALIDATE-STATUS
+     Not built yet, each in its stage: the format check of an edited picture, the VARYING counters, the VALIDATE-STATUS
      update, the RECORD VARYING padding (GR8), and a DEFAULT clause naming an element of the operand
      (GR10's exception, **COBOL7363**). Its OPERANDS are screened against §2023:14.9.50.3: every identifier-1 is resolved (an undefined name
      is the ordinary **COBOL1639**) and screened against SR1 (reference-modified, or not described in the file, linkage, local-storage or
@@ -54,9 +54,15 @@ order: 3
      occurrence (§2023:14.9.50.4 GR5: indicators "are assigned independently to each occurrence"), so the function runs once per check:
      `conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-after-content-function`. Pinned by
      `conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-stage` and its refusals.
-   * the other **validation clauses** of the §2023:13.16.2 *validation-clauses* group — `PRESENT WHEN` **format 2** (§2023:13.18.41),
-     `VARYING`'s validation leg (§2023:13.18.64), `VALIDATE-STATUS` / `VAL-STATUS` (§2023:13.18.62): refused by name,
-     **COBOL1708**.
+   * the **`PRESENT WHEN` clause, format 2** (§2023:13.18.41), built with the statement's walk: condition-2 is evaluated once per
+     occurrence at the format validation stage (§2023:13.18.41.4 GR5) and, where false, the subject and every item subordinate to it are
+     processed at no stage (GR5 b), so a REDEFINES view written with it is selected per record (§2002:13.16.42.3 GR3). Condition-2 reads
+     the default value stage one establishes for an element of the operand (§2023:13.18.17.4 GR1), as Annex D.22.8.2's `IN-TYPE` does. SR1
+     (a strongly-typed group item or an item subordinate to one, a type declaration's own entries included) is **COBOL9097**. GR6 (no
+     reference to a later DESTINATION operand) is a rule on the program the implementation needs no check for: condition-2 is evaluated
+     before stage two moves anything. Pinned by `conformance:cases/13.18.41-PRESENT-WHEN/pb5577-validate-present-when` and its refusals.
+   * the other **validation clauses** of the §2023:13.16.2 *validation-clauses* group — `VARYING`'s validation leg (§2023:13.18.64),
+     `VALIDATE-STATUS` / `VAL-STATUS` (§2023:13.18.62): refused by name, **COBOL1708**.
    * the **EC-VALIDATE** family (§2023:14.6.13.1.6 Table 13): **EC-VALIDATE-FORMAT**, **EC-VALIDATE-CONTENT** and **EC-VALIDATE-RELATION**
      are raised by the statement's stage five and resolve as ordinary exception-names; EC-VALIDATE-VARYING resolves too but no
      statement sets it until the stage that raises it is built (§2023:14.6.13.1.1 licenses raising nothing for an unimplemented

@@ -28,17 +28,22 @@ internal sealed record ValidationClauses(DataItem Item, CobolParserCore.Validate
     /// the clause, and §2002:14.8.46.3 GR6d joins several by OR). Empty when the entry wrote none.</summary>
     internal List<CobolParserCore.ConditionContext> Invalid { get; } = [];
 
+    /// <summary>The condition-2 of the entry's PRESENT WHEN clause, format 2 (§2002:13.16.39; §2023:13.18.41): the VALIDATE statement processes the
+    /// subject of the entry and its subordinates only where it is true (GR5). Null when the entry wrote none; the validation-clauses group brackets the
+    /// clause once (§2023:13.16.2).</summary>
+    internal CobolParserCore.ConditionContext? PresentWhen { get; init; }
+
     /// <summary>True for a construct of the VALIDATE facility whose stage is BUILT, so it is this implementation's syntax: the binder captures it
     /// and <c>DeclinedFacilityPass</c> neither declines it nor exempts it from the passes that diagnose syntax
     /// (docs/rearchitecture/DESIGN-validate-facility.md section 6). The DEFAULT (§2002:13.16.16) and DESTINATION (§2002:13.16.17) clauses of
     /// stage S2, the CLASS clause (§2002:13.16.11) and the content-validation entry's VALID or INVALID phrase (§2002:13.16.61 format 5) of
-    /// stage S3, and the INVALID clause (§2002:13.16.29) of stage S4, each bound by <c>ValidateBinder</c>. The other alternatives of the validation
-    /// group stay declined until their stages land.</summary>
+    /// stage S3, and the INVALID clause (§2002:13.16.29) and the PRESENT WHEN clause's format 2 (§2002:13.16.39) of stage S4, each bound by
+    /// <c>ValidateBinder</c>. The other alternatives of the validation group stay declined until their stages land.</summary>
     internal static bool IsBuilt(Antlr4.Runtime.Tree.IParseTree node) => node switch
     {
         CobolParserCore.ValidationClauseContext c =>
             c.validateDefaultClause() is not null || c.validateDestinationClause() is not null || c.validateClassClause() is not null
-            || c.validateInvalidClause() is not null,
+            || c.validateInvalidClause() is not null || c.validatePresentWhenClause() is not null,
         CobolParserCore.ValidateValidPhraseContext => true,
         _ => false,
     };

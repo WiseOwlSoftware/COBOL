@@ -54,6 +54,9 @@ public closed record ValidateStep
 {
     /// <summary>The elements of this step, a loop's body included, in definition order.</summary>
     public abstract IEnumerable<ValidateElement> Elements();
+
+    /// <summary>The present subjects of this step (<see cref="ValidatePresent"/>), itself and those below it, in definition order.</summary>
+    public abstract IEnumerable<ValidatePresent> PresentSubjects();
 }
 
 /// <summary>One element of a VALIDATE operand. <see cref="FormatValid"/> is stage one's test (§2023:14.9.50.4 GR6 a: "Each elementary data item is
@@ -86,6 +89,9 @@ public sealed record ValidateElement(Place Place, BoundCondition? FormatValid,
 
     /// <inheritdoc/>
     public override IEnumerable<ValidateElement> Elements() => [this];
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidatePresent> PresentSubjects() => [];
 }
 
 /// <summary>One OCCURS dimension below identifier-1 (§2023:14.9.50.4 GR7 b: "each occurrence of the data item to be processed independently of the
@@ -96,6 +102,9 @@ public sealed record ValidateLoop(MethodLocal Var, AllCount Count, IReadOnlyList
 {
     /// <inheritdoc/>
     public override IEnumerable<ValidateElement> Elements() => Body.SelectMany(s => s.Elements());
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidatePresent> PresentSubjects() => Body.SelectMany(s => s.PresentSubjects());
 }
 
 /// <summary>A group of the operand that is an element of its own (<see cref="Group"/>: its entry wrote a DESTINATION clause, a CLASS clause or
@@ -107,4 +116,23 @@ public sealed record ValidateGroup(ValidateElement Group, IReadOnlyList<Validate
 {
     /// <inheritdoc/>
     public override IEnumerable<ValidateElement> Elements() => [Group, .. Members.SelectMany(s => s.Elements())];
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidatePresent> PresentSubjects() => Members.SelectMany(s => s.PresentSubjects());
+}
+
+/// <summary>An element of the operand whose entry wrote a PRESENT WHEN clause, format 2 (§2002:13.16.39; §2023:13.18.41), with the steps of the element
+/// and its subordinates (<see cref="Body"/>, which may be empty when none of them has a check). <see cref="Present"/> is condition-2, "evaluated at the
+/// beginning of the execution of the format validation stage" (§2023:13.18.41.4 GR5), once per occurrence: where it is true the subject is processed
+/// at every stage (GR5 a); where it is false "the data item that is the subject of the entry and all data items subordinate to it are not processed at
+/// this and all subsequent stages" (GR5 b). A REDEFINES view is an element like any other (§2002:13.16.42.3 GR3), so PRESENT WHEN is what selects
+/// among the views of one storage. The emitter evaluates <see cref="Present"/> in stage one and every later stage reads that answer: a later stage
+/// may have changed what the condition reads (stage two's moves), and a function it activates is activated once (§2023:8.4.3.2.4 GR1).</summary>
+public sealed record ValidatePresent(BoundCondition Present, IReadOnlyList<ValidateStep> Body) : ValidateStep
+{
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateElement> Elements() => Body.SelectMany(s => s.Elements());
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidatePresent> PresentSubjects() => [this, .. Body.SelectMany(s => s.PresentSubjects())];
 }

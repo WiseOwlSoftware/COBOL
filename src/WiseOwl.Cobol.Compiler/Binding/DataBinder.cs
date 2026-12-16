@@ -2487,6 +2487,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         Core.ValidateDestinationClauseContext? validateDestination = null;  // DESTINATION (§2002:13.16.17; its stage two)
         Core.ValidateClassClauseContext? validateClass = null;              // CLASS (§2002:13.16.11; its stage three)
         List<Core.ConditionContext>? validateInvalid = null;                // INVALID (§2002:13.16.29; its stage four), every one written
+        Core.ConditionContext? validatePresent = null;                      // PRESENT WHEN format 2 (§2002:13.16.39; selects among the elements)
 
         // The §2023:13.16.2 Format-1 clause slots this entry WRITES. ⛔ THE operand of every §2023:13.16.3
         // permitted-set rule below — SR12, SR13, SR17, SR18 are all "…in the same data description entry…" rules
@@ -2621,7 +2622,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     selectWhen = new SelectWhenSpec { ConditionName = sw.OTHER() is not null ? null : sw.conditionName().GetText(), At = Edition.Cursor };
                 else if (clause.validationClause() is { } vc && ValidationClauses.IsBuilt(vc))
                 {
-                    // DEFAULT, DESTINATION (§2002:13.16.16, §2002:13.16.17; S2), CLASS (§2002:13.16.11; S3) and INVALID (§2002:13.16.29; S4) of
+                    // DEFAULT, DESTINATION (§2002:13.16.16, §2002:13.16.17; S2), CLASS (§2002:13.16.11; S3), INVALID and PRESENT WHEN (§2002:13.16.29, §2002:13.16.39; S4) of
                     // docs/rearchitecture/DESIGN-validate-facility.md: captured as written, their operands resolved in the procedure phase
                     // (ValidateBinder.ScreenClauses). The general format brackets each clause once (§2002:13.14.1), so the first one written is the
                     // entry's and ClosedFormatPass refuses a second. The other clauses of the validation group are still DeclinedFacilityPass's
@@ -2631,6 +2632,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     validateClass ??= vc.validateClassClause();
                     // INVALID (§2002:13.16.29; S4): the group repeats it, so every one is kept and stage four joins them by OR (§2002:14.8.46.3 GR6d).
                     if (vc.validateInvalidClause() is { } invalid) (validateInvalid ??= []).Add(invalid.condition());
+                    // PRESENT WHEN, format 2 (§2002:13.16.39; S4): a report group description entry's clause is the report writer's own rule
+                    // (reportPresentWhenClause), so this one is the validation format.
+                    validatePresent ??= vc.validatePresentWhenClause()?.condition();
                 }
                 else if (clause.alignedClause() is not null)
                     // ALIGNED (ISO §2023:13.18.1). The COBOL-2002 introduction gate is
@@ -3193,9 +3197,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // has run. Exactly the placement argument CheckUsageDeclarations records for §2023:13.18.60.3 SR14.
         item.IsAligned = isAligned;
         if (selectWhen is not null) BindSelectWhen(item, selectWhen);
-        if (validateDefault is not null || validateDestination is not null || validateClass is not null || validateInvalid is not null)
+        if (validateDefault is not null || validateDestination is not null || validateClass is not null || validateInvalid is not null
+            || validatePresent is not null)
         {
-            var clauses = new ValidationClauses(item, validateDefault, validateDestination, validateClass);
+            var clauses = new ValidationClauses(item, validateDefault, validateDestination, validateClass) { PresentWhen = validatePresent };
             clauses.Invalid.AddRange(validateInvalid ?? []);
             State.Clauses.RecordValidationClauses(clauses);
         }
