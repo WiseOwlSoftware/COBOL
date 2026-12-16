@@ -98,7 +98,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx, IS
         public bool Visit(BoundIndexRef n) => false;
         public bool Visit(BoundLinageCounterRef n) => false;
         public bool Visit(BoundReportCounterRef n) => false;
-        public bool Visit(BoundReportVaryingRef n) => false;
+        public bool Visit(BoundVaryingCounterRef n) => false;
         public bool Visit(BoundOdoExtent n) => false;
         public bool Visit(BoundExprError n) => false;
 

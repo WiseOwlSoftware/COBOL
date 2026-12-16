@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -23,7 +24,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// table, so a function a content check activates runs once. The statement changes no content of the operand (GR5: "the content of the invalid data item does not change"), so with
 /// the conditions' checking off, no condition that activates a function (§2023:8.4.3.2.4 GR1) and no DESTINATION clause among its elements it has no
 /// effect and emits nothing.</para></summary>
-internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, EcEmitter ec, MoveEmitter move, InitializeEmitter initialize)
+internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, NumericRenderer num, EcEmitter ec, MoveEmitter move, InitializeEmitter initialize)
 {
     /// <summary>The initial valid value of an element's internal indicator (§2023:14.9.50.4 GR5).</summary>
     private const int Valid = 0;
@@ -43,6 +44,11 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
 
     private const string RelationEc = "EC-VALIDATE-RELATION";
 
+    private const string VaryingEc = "EC-VALIDATE-VARYING";
+
+    /// <summary>Whether the statement being emitted wrote a jump to its unsuccessful end (<see cref="SetCounter"/>), so the label is written.</summary>
+    private bool _unsuccessfulReached;
+
     public void Emit(BoundValidate v)
     {
         var w = ctx.Writer;
@@ -51,10 +57,14 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
         bool raisesContent = ec.EnabledHere(ContentEc) && anyContent;
         bool raisesRelation = ec.EnabledHere(RelationEc) && anyRelation;
         bool distributes = v.Elements().Any(e => e.Distributes);
+        // A VARYING counter's expression that may be noninteger raises EC-VALIDATE-VARYING where it is evaluated (§2023:13.18.64.4 GR6).
+        bool raisesVarying = ec.EnabledHere(VaryingEc)
+            && v.Steps.SelectMany(step => step.Loops()).Any(l => l.Counters.Any(c => c.From is not null || c.By is not null));
         // The stages run whenever they have an effect (GR4: "Each stage is executed for all the elements of the operand before each next stage"):
-        // an exception condition stage five sets, or a function or method a condition they evaluate activates (§2023:8.4.3.2.4 GR1), which is an
-        // effect whatever the checking. With neither, stages one, three and four change nothing (GR5) and are left out.
-        bool checks = raisesFormat || raisesContent || raisesRelation || v.Activates;
+        // an exception condition stage five sets, or a function or method a condition or a VARYING counter's expression activates
+        // (§2023:8.4.3.2.4 GR1), which is an effect whatever the checking, or a noninteger VARYING value. With none, stages one, three and four
+        // change nothing (GR5) and are left out.
+        bool checks = raisesFormat || raisesContent || raisesRelation || raisesVarying || v.Activates;
         if (!checks && !distributes)
         {
             w.Line("// VALIDATE: no exception-name of the facility is enabled at this statement, no condition it evaluates activates a function and no element has a DESTINATION clause, so no stage has an effect (ISO §2023:14.9.50.4 GR5, GR6 e)");
@@ -128,7 +138,11 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
                 w.Line($"bool {record} = false;   // condition-2 of a PRESENT WHEN clause (§2023:13.18.41.4 GR5)");
             }
         }
-        var plan = new StagePlan(counts, presence);
+        // A raise of EC-VALIDATE-VARYING ends the statement, which is unsuccessful (§2023:13.18.64.4 GR6): a RESUME NEXT STATEMENT that returns to the
+        // raise site leaves it at this label (§2023:14.9.33.4 GR2a).
+        string? unsuccessful = raisesVarying ? $"__vend{id}" : null;
+        _unsuccessfulReached = false;
+        var plan = new StagePlan(counts, presence, (counters, occurrence) => EstablishCounters(counters, occurrence, unsuccessful), Refill);
 
         // The default values the later stages read (§2002:13.16.16.3 GR2, GR3): one per element, whatever the occurrence, held in its temporary
         // ahead of stage one, which establishes it where GR1's circumstance holds (each reader asks that per occurrence).
@@ -198,6 +212,14 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
             }), plan, first: false);
         }
 
+        EmitStageFive(indicators, raisesFormat, raisesContent, raisesRelation);
+        if (_unsuccessfulReached) w.Line($"{unsuccessful}: ;   // the end of an unsuccessful VALIDATE (§2023:13.18.64.4 GR6)");
+    }
+
+    /// <summary>Stage five, error indication (§2023:14.9.50.4 GR6e), over the internal indicators of the elements.</summary>
+    private void EmitStageFive(Dictionary<ValidateElement, string> indicators, bool raisesFormat, bool raisesContent, bool raisesRelation)
+    {
+        var w = ctx.Writer;
         if (indicators.Count == 0) return;
         // Stage five — error indication (GR6 e): "If any of these internal indicators is set to invalid on format, an EC-VALIDATE-FORMAT exception
         // condition is set to exist, if any of these internal indicators is set to invalid on content, an EC-VALIDATE-CONTENT exception condition is
@@ -214,6 +236,82 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
         if (raisesRelation)
             using (w.Block($"if ((({any}) & {InvalidOnRelation}) != 0)"))
                 ec.EmitConditionRaise(RelationEc, "VALIDATE: an element is invalid on relation (ISO §2023:14.9.50.4 GR6e)");
+    }
+
+    /// <summary>The counters of one table's VARYING clause at the start of occurrence <paramref name="occurrence"/>, at every stage that processes
+    /// it (§2023:13.18.64.4 GR3: "For the first occurrence, the value of arithmetic-expression-1 is moved to data-name-1 ... For the second and
+    /// subsequent occurrences, the value of arithmetic-expression-2 is added to data-name-1"), in the order written, so a BY may read a counter the
+    /// clause set before it.</summary>
+    private void EstablishCounters(IReadOnlyList<ValidateCounter> counters, string occurrence, string? unsuccessful)
+    {
+        var w = ctx.Writer;
+        if (counters.Count == 0) return;
+        using (w.Block($"if ({occurrence} == 1)"))
+            foreach (var c in counters) SetCounter(c, first: true, unsuccessful);
+        using (w.Block("else"))
+            foreach (var c in counters) SetCounter(c, first: false, unsuccessful);
+    }
+
+    /// <summary>The default values that read a counter, established again once the counters hold the occurrence's values
+    /// (<see cref="ValidateLoop.Refills"/>, <see cref="ValidatePinned.Refills"/>).</summary>
+    private void Refill(IReadOnlyList<ValidateDefault> refills)
+    {
+        foreach (var d in refills)
+        {
+            if (d.FromClause is { } fromClause) move.Emit(fromClause);
+            if (d.Initialize is { } init) initialize.Emit(init);
+        }
+    }
+
+    /// <summary>One counter at one occurrence: arithmetic-expression-1 moved to it (<paramref name="first"/>) or arithmetic-expression-2 added, each
+    /// 1 when its phrase is absent, after the functions the expression activates. The value lands as the counter's integer
+    /// (<c>VaryingCounters.Integer</c>); a noninteger value is EC-VALIDATE-VARYING, "the execution of the VALIDATE statement is unsuccessful, and the
+    /// content of the receiving items is undefined" (§2023:13.18.64.4 GR6), raised here when its checking is enabled. A scale-0 fixed-point value is
+    /// an integer by construction. <paramref name="unsuccessful"/> is the statement's end label when the condition is raised, null when its checking
+    /// is not enabled.</summary>
+    private void SetCounter(ValidateCounter c, bool first, string? unsuccessful)
+    {
+        var w = ctx.Writer;
+        string local = LocalNames.Of(c.Counter), op = first ? "=" : "+=";
+        string phrase = first ? "FROM" : "BY";
+        string rule = first ? "§2023:13.18.64.4 GR3a" : "§2023:13.18.64.4 GR3b";
+        if ((first ? c.From : c.By) is not { } e)
+        {
+            w.Line($"{local} {op} 1;   // VARYING {c.Name}: no {phrase} phrase ({rule})");
+            return;
+        }
+        if (e is BoundUdfEvaluatedExpr carried)
+        {
+            w.Line(cond.StepsText(carried.Activations).TrimEnd('\n'));
+            e = carried.Inner;
+        }
+        NumX x = num.Render(e, ReceiverContext.None);
+        string args;
+        if (x.Real || x.Dec) args = x.Expr;
+        else
+        {
+            string unscaled = NumericRenderer.Align(x, x.Scale);
+            if (x.Scale == 0 && !x.U)
+            {
+                w.Line($"{local} {op} (Int128)({unscaled});   // VARYING {c.Name} {phrase} ({rule})");
+                return;
+            }
+            args = $"{unscaled}, {x.Scale}";
+        }
+        if (unsuccessful is null)
+        {
+            w.Line($"{local} {op} {RuntimeApi.VaryingCounterInteger(args + ", out _")};   // VARYING {c.Name} {phrase} ({rule}; EC-VALIDATE-VARYING not enabled)");
+            return;
+        }
+        string integral = local + "ok";
+        w.Line($"{local} {op} {RuntimeApi.VaryingCounterInteger($"{args}, out bool {integral}")};   // VARYING {c.Name} {phrase} ({rule})");
+        using (w.Block($"if (!{integral})"))
+        {
+            ec.EmitConditionRaise(VaryingEc, $"VALIDATE: VARYING {c.Name} {phrase} evaluated to a noninteger value (ISO §2023:13.18.64.4 GR6)",
+                CsLiteral($"VALIDATE: VARYING {c.Name} {phrase} evaluated to a noninteger value (ISO §2023:13.18.64.4 GR6)"));
+            _unsuccessfulReached = true;
+            w.Line($"goto {unsuccessful};   // resumed: the statement is unsuccessful and ends here (§2023:13.18.64.4 GR6; §2023:14.9.33.4 GR2a)");
+        }
     }
 
     /// <summary>A stage whose rendering of one element is the given action, taking a group where <paramref name="order"/> says.</summary>
@@ -247,7 +345,8 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
 
     /// <summary>What every stage's walk shares: the occurrence counts stage one fixed (§2002:14.8.46.3 GR7c), and the record of each PRESENT WHEN
     /// clause's answer with its read cursor, null for a subject outside every loop.</summary>
-    private sealed record StagePlan(Dictionary<ValidateLoop, string> Counts, Dictionary<ValidatePresent, (string Record, string? Cursor)> Presence);
+    private sealed record StagePlan(Dictionary<ValidateLoop, string> Counts, Dictionary<ValidatePresent, (string Record, string? Cursor)> Presence,
+        Action<IReadOnlyList<ValidateCounter>, string> EstablishCounters, Action<IReadOnlyList<ValidateDefault>> Refill);
 
     /// <summary>The present subjects (<see cref="ValidatePresent"/>) of a step, each with whether a loop encloses it, through the exhaustive visitor.</summary>
     private sealed class PresentSubjects(bool inLoop) : IValidateStepVisitor<IEnumerable<(ValidatePresent Present, bool InLoop)>>
@@ -257,6 +356,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
         public IEnumerable<(ValidatePresent Present, bool InLoop)> Visit(ValidateElement e) => [];
         public IEnumerable<(ValidatePresent Present, bool InLoop)> Visit(ValidateLoop l) => l.Body.SelectMany(step => step.Accept(Inside));
         public IEnumerable<(ValidatePresent Present, bool InLoop)> Visit(ValidateGroup g) => g.Members.SelectMany(step => step.Accept(this));
+        public IEnumerable<(ValidatePresent Present, bool InLoop)> Visit(ValidatePinned p) => p.Body.SelectMany(step => step.Accept(this));
         public IEnumerable<(ValidatePresent Present, bool InLoop)> Visit(ValidatePresent p) => [(p, inLoop), .. p.Body.SelectMany(step => step.Accept(this))];
     }
 
@@ -269,6 +369,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
         public IEnumerable<ValidateLoop> Visit(ValidateLoop l) => [l];
         public IEnumerable<ValidateLoop> Visit(ValidateGroup g) => g.Members.SelectMany(step => step.Accept(this));
         public IEnumerable<ValidateLoop> Visit(ValidatePresent p) => p.Body.SelectMany(step => step.Accept(this));
+        public IEnumerable<ValidateLoop> Visit(ValidatePinned p) => p.Body.SelectMany(step => step.Accept(this));   // processed once: no repetition
     }
 
     /// <summary>What one stage renders for one element, and where it takes a group against its subordinates.</summary>
@@ -292,8 +393,45 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
             var w = ctx.Writer;
             string i = LocalNames.Of(l.Var);
             string count = plan.Counts.TryGetValue(l, out var held) ? held : PlaceRenderer.OccurrenceCount(l.Count);
-            using (w.Block($"for (long {i} = 1; {i} <= {count}; {i}++)"))
+            if (l.Counters.Count == 0)
+            {
+                Occurrences(l, i, count);
+                return false;
+            }
+            // The counters of the table's VARYING clause, "an independent temporary integer data item that shall be large enough to contain the
+            // maximum expected value" (§2023:13.18.64.4 GR1): Int128, the widest native fixed-point carrier, one per stage's walk.
+            using (w.Block($"// VARYING {string.Join(", ", l.Counters.Select(c => c.Name))}: established for each occurrence at this stage (§2023:13.18.64.4 GR3)"))
+            {
+                foreach (var c in l.Counters) w.Line($"Int128 {LocalNames.Of(c.Counter)} = 0;");
+                Occurrences(l, i, count);
+            }
+            return false;
+        }
+
+        private void Occurrences(ValidateLoop l, string i, string count)
+        {
+            using (ctx.Writer.Block($"for (long {i} = 1; {i} <= {count}; {i}++)"))
+            {
+                plan.EstablishCounters(l.Counters, i);
+                plan.Refill(l.Refills);
                 foreach (var step in l.Body) step.Accept(this);
+            }
+        }
+
+        /// <summary>The one occurrence identifier-1 pins in a table whose entry wrote a VARYING clause: its counters established for occurrences 1
+        /// through the pinned one at this stage (§2023:13.18.64.4 GR3), the defaults that read them, then the steps below it, once.</summary>
+        public bool Visit(ValidatePinned p)
+        {
+            var w = ctx.Writer;
+            string o = LocalNames.Of(p.Var);
+            using (w.Block($"// VARYING {string.Join(", ", p.Counters.Select(c => c.Name))}: identifier-1 is one occurrence; the counters hold its values (§2023:13.18.64.4 GR3)"))
+            {
+                foreach (var c in p.Counters) w.Line($"Int128 {LocalNames.Of(c.Counter)} = 0;");
+                using (w.Block($"for (long {o} = 1; {o} <= {PositionRenderer.Render(p.Occurrence)}; {o}++)"))
+                    plan.EstablishCounters(p.Counters, o);
+                plan.Refill(p.Refills);
+                foreach (var step in p.Body) step.Accept(this);
+            }
             return false;
         }
 

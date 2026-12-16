@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <see cref="LocalNames.Of"/> turns each into its C# identifier. The binders do not format <c>__iniN</c>,
 /// <c>__vlmN</c>, <c>__corrNs</c>, <c>__allN</c>, <c>__holdN</c> and <c>__kvN</c> themselves and do not freeze them into
 /// <c>PositionLocal.CsName</c>, <c>LocalVector.CsName</c>, <c>InitializeLoop.Var</c>, <c>TableElementMove.Var</c>,
-/// <c>CorrespondingHoist.Local</c>, a CORRESPONDING anchor's <c>RootFieldSegment</c> and <c>BoundReportVaryingRef.CsName</c>.
+/// <c>CorrespondingHoist.Local</c>, a CORRESPONDING anchor's <c>RootFieldSegment</c> and <c>BoundVaryingCounterRef.CsName</c>.
 /// These facts keep it from coming back:
 /// <list type="bullet">
 /// <item>no type of the neutral tree (the <c>WiseOwl.Cobol.Compiler.Binding</c> namespaces) has a <c>string</c> property named for a

@@ -8,7 +8,7 @@ order: 3
      distribution to each DESTINATION receiver (GR6 b, §2023:13.18.18) over the occurrence count stage one fixes (GR7 c), the overlap
      rules (GR9, GR10, **COBOL9098**), stage three's content validation (GR6 c), stage four's relation validation (GR6 d) and stage
      five's **EC-VALIDATE-FORMAT**, **EC-VALIDATE-CONTENT** and **EC-VALIDATE-RELATION** (GR6 e), each nonfatal.
-     Not built yet, each in its stage: the format check of an edited picture, the VARYING counters, the VALIDATE-STATUS
+     Not built yet, each in its stage: the format check of an edited picture, the VALIDATE-STATUS
      update, the RECORD VARYING padding (GR8), and a DEFAULT clause naming an element of the operand
      (GR10's exception, **COBOL7363**). Its OPERANDS are screened against §2023:14.9.50.3: every identifier-1 is resolved (an undefined name
      is the ordinary **COBOL1639**) and screened against SR1 (reference-modified, or not described in the file, linkage, local-storage or
@@ -61,12 +61,27 @@ order: 3
      (a strongly-typed group item or an item subordinate to one, a type declaration's own entries included) is **COBOL9097**. GR6 (no
      reference to a later DESTINATION operand) is a rule on the program the implementation needs no check for: condition-2 is evaluated
      before stage two moves anything. Pinned by `conformance:cases/13.18.41-PRESENT-WHEN/pb5577-validate-present-when` and its refusals.
-   * the other **validation clauses** of the §2023:13.16.2 *validation-clauses* group — `VARYING`'s validation leg (§2023:13.18.64),
-     `VALIDATE-STATUS` / `VAL-STATUS` (§2023:13.18.62): refused by name, **COBOL1708**.
+   * the **`VARYING` clause's validation leg** (§2023:13.18.64), built with the statement's walk: each counter is a temporary integer
+     (GR1, an `Int128`) established at every stage for each occurrence of its table the statement processes, FROM for the first and BY
+     added for each later one, in the order the clause writes them (GR3), and readable as a subscript of a DESTINATION receiver, in the
+     DEFAULT identifier, and in the WHEN, INVALID WHEN and PRESENT WHEN conditions of its entry and the entries below (GR4, SR2). A DEFAULT
+     identifier that reads a counter is established again at each occurrence; refused by name (**COBOL7363**) where a stage-two move
+     writes the storage it reads, or a condition reads such an element's default. A noninteger FROM or BY value sets the fatal
+     **EC-VALIDATE-VARYING** when its checking is enabled and the statement ends unsuccessful (GR6; a RESUME NEXT STATEMENT continues
+     after it). SR1 (no OCCURS clause), SR2 (data-name-1 defined elsewhere) and SR3 (data-name-1 in its own FROM) are **COBOL9097**.
+     ⚖ Implementor choice where the standard is silent: when identifier-1 is one occurrence of a table whose entry writes the clause
+     (§2023:14.9.50.4 GR7 a), its counters hold the values GR3 gives that occurrence, set for occurrence 1 and advanced through the one
+     identifier-1's subscript names, at each stage; GR7 b and GR3 speak only of the repetitions the statement processes, and this is the
+     value the same occurrence holds when the whole table is validated. A contained program validating its container's GLOBAL record
+     evaluates the expressions as the container bound them (a local item of the container is the container's); refused by name as
+     staged work (**COBOL7363**) there only when one activates a function. Pinned by
+     `conformance:cases/13.18.64-VARYING/pb5577-validate-varying`, `pb5577-validate-varying-default-noninteger`,
+     `pb5577-validate-varying-pinned`, `pb5577-validate-varying-contained` and its refusals.
+   * the other **validation clauses** of the §2023:13.16.2 *validation-clauses* group — `VALIDATE-STATUS` / `VAL-STATUS`
+     (§2023:13.18.62): refused by name, **COBOL1708**.
    * the **EC-VALIDATE** family (§2023:14.6.13.1.6 Table 13): **EC-VALIDATE-FORMAT**, **EC-VALIDATE-CONTENT** and **EC-VALIDATE-RELATION**
-     are raised by the statement's stage five and resolve as ordinary exception-names; EC-VALIDATE-VARYING resolves too but no
-     statement sets it until the stage that raises it is built (§2023:14.6.13.1.1 licenses raising nothing for an unimplemented
-     optional element).
+     are raised by the statement's stage five and **EC-VALIDATE-VARYING** where a VARYING counter is set; each resolves as an ordinary
+     exception-name.
    An obsolete optional element (§2023:4.2.13). ⚠ `PRESENT WHEN` and `VARYING` are **shared** with report writer,
    which IS claimed (Annex A.4.11 items 14 and 20; §5 records it *Partial* with both implemented) — the two legs
    are told apart by WHERE the clause is written, and the report-group forms are untouched.

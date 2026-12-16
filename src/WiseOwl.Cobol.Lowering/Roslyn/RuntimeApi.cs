@@ -2553,6 +2553,13 @@ internal static class RuntimeApi
     public static string ReportVaryingInteger(string args) =>
         $"{nameof(CobolReport)}.{nameof(CobolReport.VaryingInteger)}({args})";
 
+    /// <summary>A data description entry's VARYING FROM or BY value as the counter's <see cref="Int128"/> integer and whether it was one
+    /// (ISO §2023:13.18.64.4 GR3, GR6), <c>VaryingCounters.Integer</c>: the VALIDATE statement raises EC-VALIDATE-VARYING at its own site. The
+    /// argument list is the value's own lane, then <c>out bool</c>: <c>(unscaled, scale, out ok)</c> for fixed point, <c>(value, out ok)</c> for
+    /// a float or a standard-decimal intermediate.</summary>
+    public static string VaryingCounterInteger(string args) =>
+        $"{nameof(VaryingCounters)}.{nameof(VaryingCounters.Integer)}({args})";
+
     /// <summary>Alter a SUM counter's content from the procedure division (ISO §2023:13.18.54.4 GR12) —
     /// <c>CobolReport.SetSumImage</c>: the character image the writing statement stored through the counter's GR1
     /// profile <paramref name="profile"/>, kept as stored. <paramref name="counterAddress"/> is
