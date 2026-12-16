@@ -616,7 +616,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.UndefinedReference, NameResolution.HiddenConditionText(text, name, hider, ctx.Edition.Edition));
         // A report entry of a NEARER source element is the referenced item the same way, and the
         // report-item refusal names it.
-        else if (!ctx.Data.ReportSection.ReportEntryReferenceRefused(default, $"'{text}'", name, qualifiers))
+        else if (!ctx.Data.ReportReferences.ReportEntryReferenceRefused(default, $"'{text}'", name, qualifiers))
             ctx.Edition.Error(DiagnosticCatalog.UndefinedReference,
                 NameResolution.MisqualifiedConditionText(text, name, qualifiers, ctx.Edition.Edition));
         return true;

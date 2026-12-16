@@ -1532,7 +1532,7 @@ diagnostic; steps 3, 4 and 7 change how an answer is typed, found or reported, n
    repeat differs, the first as written (a text, so the fact gives no binder symbol to a string-taking member, rule (3)); its one
    reporter is the private `DataBinder.RepeatedRepositorySpecification`. `ObjectClassNames.WhyUnresolved` answers the closed
    `OoNameUnresolved` (`Oo/OoNameResult.cs`), which `OoNameResolution.Resolve` words. `ReportNames.SumCounterOperand85` answers
-   the counters the reference names, the candidate set `ReportSectionBinder.SumCounterOperand85` (which `OdoResolvePass` asks)
+   the counters the reference names, the candidate set `ReportItemReferences.SumCounterOperand85` (which `OdoResolvePass` asks)
    hands to the one §2023:8.4.2.2.3 SR1 verdict, `DataBinder.UniqueOrReportAmbiguous`. `SymbolTable.ReenteredConstant` answers the re-entered
    constant, and `ConstantEntryBinder`'s private `ClosesConstantCycle` reports it. *Two reporters the design did not list left too*,
    found while building it: `SymbolTable.IsRefusedProgramReference` and `IsRefusedFunctionReference` called

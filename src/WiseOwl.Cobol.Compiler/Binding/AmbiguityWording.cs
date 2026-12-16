@@ -25,7 +25,7 @@ internal readonly record struct AmbiguityWording(DiagnosticDescriptor Code, stri
     /// <summary>The words of a reference that the counters of several SUM entries, <paramref name="families"/>, share
     /// (§2023:13.18.54.4 GR1 "gives each entry its own counter"; §1985:XIII.3.19.4 GR1 at COBOL-85), for every resolution that
     /// counts sum counters alone: the procedure division's (<c>CounterResolver.SumCounterFamilyFor</c>) and COBOL-85's data
-    /// division clause operand (<c>ReportSectionBinder.SumCounterOperand85</c>).</summary>
+    /// division clause operand (<c>ReportItemReferences.SumCounterOperand85</c>).</summary>
     internal static AmbiguityWording SumCounters(EditionInfo edition, IReadOnlyList<ReportSumFamily> families) =>
         new(DiagnosticCatalog.ReportSumCounterReference, "a sum counter",
             $"{families.Count} entries establish a sum counter named '{families[0].Name}' ("
