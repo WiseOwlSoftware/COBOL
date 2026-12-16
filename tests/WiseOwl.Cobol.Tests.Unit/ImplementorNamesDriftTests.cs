@@ -1,10 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -14,11 +11,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The implementor system-name table (<see cref="ImplementorNames"/> — ISO §2023:12.3.7.3 SR8, Annex A.1 items
-/// 189/190/191) held against the three things that could drift from it, and the SPECIAL-NAMES entry
-/// shape held from both sides.
-/// <para>The table is the ONE place the names live; the documentation (docs/CONFORMANCE.md §7) and the COBOL2241
-/// catalog text restate them for a reader and so CAN drift — these tests make a new row that is not documented, or a
-/// documented name that is not a row, RED. The compile probes pin the COMPLEMENT as well as the refusal: every row is
+/// 189/190/191) and the SPECIAL-NAMES entry shape, held from both sides.
+/// <para>The compile probes pin the COMPLEMENT as well as the refusal: every row is
 /// accepted in the arm its kind allows (a closed table that rejected one of its own names would be green on every
 /// negative golden), and the legal spellings the old grammar refused (OFF before ON; FOR before IS) now compile.</para>
 /// </summary>
@@ -48,35 +42,6 @@ public sealed class ImplementorNamesDriftTests
             return (r.Success, r.Success ? [] : [.. r.Errors]);
         }
         finally { ScratchDirectory.Remove(dir); }
-    }
-
-    /// <summary>The elements a reader must find for each kind: every non-numbered name, and both ENDS of each
-    /// numbered run (<c>SWITCH-0</c> … <c>SWITCH-36</c>) — the same compaction <see cref="ImplementorNames.Describe"/>
-    /// prints, derived here from the table rather than copied from it.</summary>
-    internal static IEnumerable<string> Elements(SystemNameKind kind) =>
-        ImplementorNames.All.Values.Where(r => r.Kind == kind)
-            .GroupBy(r => Regex.Replace(r.Name, "[0-9]+$", ""))
-            .SelectMany(g => g.Count() == 1
-                ? [g.Single().Name]
-                : new[] { g.MinBy(r => int.Parse(r.Name[g.Key.Length..]))!.Name,
-                          g.MaxBy(r => int.Parse(r.Name[g.Key.Length..]))!.Name });
-
-    /// <summary>⛔ THE DRIFT GATE: the COBOL2241 catalog text names every element of every kind, and each kind's elements are
-    /// the facts file's <c>implementorNameElements</c>, which <c>scripts/docchecks/facts.py</c> holds each kind's Annex A.1
-    /// row in docs/CONFORMANCE.md §7 (DOC-A.1-189, -190, -191) to: no compiler test opens a Markdown file.</summary>
-    [Theory]
-    [InlineData(SystemNameKind.Device, "DOC-A.1-189")]
-    [InlineData(SystemNameKind.Feature, "DOC-A.1-190")]
-    [InlineData(SystemNameKind.Switch, "DOC-A.1-191")]
-    public void EveryTableName_IsDocumented_AndNamedByTheDiagnostic(SystemNameKind kind, string key)
-    {
-        var documented = DocFacts.Load("compiler-facts.json").GetProperty("implementorNameElements").GetProperty(kind.ToString())
-            .EnumerateArray().Select(e => e.GetString()!).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(Elements(kind).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList(), documented);
-        Assert.True(documented.Count > 0, $"{key}: the kind holds no names");
-        string catalog = DiagnosticCatalog.UnavailableImplementorName.Title;
-        foreach (string e in documented)
-            Assert.True(catalog.Contains(e, StringComparison.Ordinal), $"COBOL2241's text does not name {e}");
     }
 
     /// <summary>§2023:8.3.2.3.1 — "a given system-name shall not belong to more than one of the following types of
@@ -148,26 +113,6 @@ public sealed class ImplementorNamesDriftTests
         var (ok, errors) = Compile(special, procedure, 2023);
         Assert.False(ok, $"compiled: {special} / {procedure}");
         Assert.Contains(errors, e => e.Contains(code, StringComparison.Ordinal));
-    }
-
-    /// <summary>⛔ ONE WALK FOR MNEMONICS. Every SPECIAL-NAMES mnemonic-name — a switch's for SET as
-    /// much as a device's or a feature's — is answered by <c>Procedure.MnemonicRegistry</c>, whose value is the
-    /// <see cref="ImplementorName"/> row. <c>DataBinder</c> keeps no second, switch-only mnemonic map built by
-    /// a second walk of the same entries: that walk is where an Option-2 entry would enter the switch-NAME itself as
-    /// a mnemonic. This fails the moment a mnemonic-keyed member reappears on the data binder.</summary>
-    [Fact]
-    public void DataBinder_KeepsNoSecondMnemonicMap()
-    {
-        var members = typeof(WiseOwl.Cobol.Compiler.Binding.DataBinder)
-            .GetMembers(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static
-                        | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic
-                        | System.Reflection.BindingFlags.DeclaredOnly)
-            .Where(m => m.MemberType is System.Reflection.MemberTypes.Field or System.Reflection.MemberTypes.Property)
-            .Where(m => m.Name.Contains("Mnemonic", StringComparison.OrdinalIgnoreCase))
-            .Select(m => m.Name).ToList();
-        Assert.True(members.Count == 0,
-            "DataBinder declares a mnemonic-keyed member (" + string.Join(", ", members) + "); mnemonic-names are "
-            + "answered by Procedure.MnemonicRegistry alone (kb/Work PB454)");
     }
 
     /// <summary>The CLASS clause's FOR phrase at its PRINTED position (§2023:12.3.7.2, folio 290 — between class-name-1

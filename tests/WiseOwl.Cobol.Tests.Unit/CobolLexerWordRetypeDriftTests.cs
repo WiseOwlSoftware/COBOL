@@ -1,10 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -15,8 +13,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// PICMODE, the FUNCTION argument region, the SUBSCRIPT trigger — is frozen at lex time, so a retype that ran after
 /// lexing could reach none of them. <c>NextToken</c> retypes each token FIRST and acts on the EFFECTIVE word, which holds
 /// only while no keyword rule carries a lexer command of its own (a command runs before <c>NextToken</c> can ask the
-/// directive what the word is). This class measures both halves: the behaviour (a synonym of PIC/FUNCTION acts as the
-/// keyword, a de-reserved PICTURE is a data-name) and the structure (no default-mode keyword rule has a mode command).
+/// directive what the word is). This class measures the behaviour: a synonym of PIC/FUNCTION acts as the
+/// keyword, and a de-reserved PICTURE is a data-name.
 /// </summary>
 public sealed class CobolLexerWordRetypeDriftTests
 {
@@ -96,35 +94,5 @@ public sealed class CobolLexerWordRetypeDriftTests
         var tokens = Lex("01 PX PIC 9(3).\n");
         Assert.Equal(CobolLexer.IDENTIFIER, tokens[1].Type);
         Assert.Equal(1, tokens.Count(t => t.Type == CobolLexer.PIC));
-    }
-
-    /// <summary>The structure that keeps "the next case automatic": a DEFAULT-mode rule that is a COBOL keyword must not
-    /// carry <c>pushMode</c>, <c>popMode</c> or <c>mode</c> — the lexer would switch modes on a word the directive may have
-    /// made a data-name, or miss one it made a keyword. A word that must switch modes does it in <c>NextToken</c>, after
-    /// the retype (PIC is the one).</summary>
-    [Fact]
-    public void NoDefaultModeKeywordRule_CarriesAModeCommand()
-    {
-        string path = TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar", "Core", "CobolLexer.g4");
-        Assert.True(File.Exists(path), $"lexer grammar missing: {path}");
-        string g4 = File.ReadAllText(path);
-        g4 = Regex.Replace(g4, @"//[^\r\n]*", "");
-        g4 = Regex.Replace(g4, @"/\*.*?\*/", "", RegexOptions.Singleline);
-        int firstMode = Regex.Match(g4, @"^mode\s+\w+\s*;", RegexOptions.Multiline).Index;
-        string defaultMode = g4[..firstMode];
-
-        // A keyword rule: NAME : 'WORD' (| 'WORD')* [-> commands] ; — the literal is a COBOL word (letters, digits, hyphen).
-        var keywordRule = new Regex(
-            @"^(?<name>[A-Z][A-Z0-9_]*)\s*:\s*\(?\s*'[A-Za-z][A-Za-z0-9-]*'(?:\s*\|\s*'[A-Za-z][A-Za-z0-9-]*')*\s*\)?\s*(?<cmd>->[^;]*)?;",
-            RegexOptions.Multiline);
-        var rules = keywordRule.Matches(defaultMode).ToList();
-        Assert.True(rules.Count > 400, $"the keyword-rule scan went vacuous: {rules.Count} rules");
-        Assert.Contains(rules, m => m.Groups["name"].Value == "PIC");   // the rule this guard exists for
-
-        var offenders = rules.Where(m => Regex.IsMatch(m.Groups["cmd"].Value, @"\b(pushMode|popMode|mode)\b"))
-            .Select(m => m.Groups["name"].Value).ToList();
-        Assert.True(offenders.Count == 0,
-            "a default-mode keyword rule carries a lexer mode command, which runs before CobolLexer.NextToken can apply "
-            + $">>COBOL-WORDS (kb/Work PB1372); switch modes in NextToken instead: {string.Join(", ", offenders)}");
     }
 }

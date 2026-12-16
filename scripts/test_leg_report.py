@@ -4,8 +4,8 @@
     python scripts/test_leg_report.py --name unit --log <file> --rc <exit code>   # print the report, gate on it
     python scripts/test_leg_report.py --self-test                                 # prove a failure's text arrives
 
-⛔ A GATE MAY TRIM A PASSING LEG. IT MAY NEVER TRIM A FAILING ONE. A gate that keeps only the lines of
-a leg's output matching `^(Passed!|Failed!)|error|\\[FAIL\\]`, and only the last 20 of those, breaks this rule. vstest
+⛔ A PASSING LEG IS TRIMMED; A FAILING ONE IS PRINTED WHOLE. A filter that keeps only the lines of
+a leg's output matching `^(Passed!|Failed!)|error|\\[FAIL\\]`, and only the last 20 of those, loses the cause. vstest
 prints a failing
 test as a block —
 
@@ -17,8 +17,7 @@ test as a block —
 
 — and such a filter keeps the `Failed` header and the literal `Error Message:` label (PowerShell's `-match` is
 case-insensitive, so `error` matches the label) while DROPPING the message under it and every stack frame. Every red
-arrives as a test name over an empty message, with no cause, and the verdict-evidence rule (a red is attributed by
-name AND cause) cannot be met from the gate's own log. A case-SENSITIVE filter drops the label as well, and printing
+arrives as a test name over an empty message, with no cause, and the gate's own log cannot say why the test failed. A case-SENSITIVE filter drops the label as well, and printing
 the last few matching lines of a leg is no better in CI, where the full log in `$TMPDIR` dies with the runner.
 
 The rule, written here once for every caller:

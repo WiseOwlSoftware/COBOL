@@ -2,7 +2,7 @@
 
 - **`DataBinder.WrittenQualified` from `OccursKey` (OdoModel.cs).** `OccursKey` keeps its data-name-2 as a `WrittenDataName` (the model's
   written words, `Binding/Model/WrittenDataName.cs`), and `OccursKey.Written` is `Operand.Written`: the model type reads nothing of the
-  binder. `ArchitectureEdgesDriftTests` measured the pair gone; `docs/rearchitecture/architecture-edges.json` lost the tolerated pair
+  binder. `ArchitectureEdgesDriftTests` measured the pair gone; `architecture-edges.json` (since deleted) lost the tolerated pair
   `WiseOwl.Cobol.Binding.Model.OccursKey -> WiseOwl.Cobol.Binding.DataBinder` and the row's `walkUses` fell 18 -> 17 (the ratchet).
 - **`DataBinder.QualifierWalk`.** The one §2023:8.4.2.2.3 SR4 walk is now `SymbolTable.QualifierWalk`, private to the symbol table
   (`Binding/SymbolTable/SymbolTable.DataNameCandidates.cs`), with every caller that reached it (the data-name, condition-name and

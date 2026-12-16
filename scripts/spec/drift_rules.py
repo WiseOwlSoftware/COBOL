@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The drift-rule index: every *DriftTests class's rule, and the repo paths it scans — ONE generated view.
 
-    python scripts/spec/drift_rules.py <path> [...]    # the drift rules that govern these files — run BEFORE editing
+    python scripts/spec/drift_rules.py <path> [...]    # the drift rules that govern these files
     python scripts/spec/drift_rules.py --sweeps        # every tree-wide sweep's class (the `Sweep` trait's set)
     python scripts/spec/drift_rules.py --scopes        # every declared TreeScope, as JSON {class: {field: scope}}
     python scripts/spec/drift_rules.py --held <json>   # {"Class.Field": [paths]} -> the paths each scope holds
@@ -50,8 +50,7 @@ bare `Path.Combine("src", ..)` of a tree root reads that path too. A method that
 parts) => File.ReadAllText(TestRepo.At(parts))`) is read at its CALLERS: each spells the path, and the body's own
 directory read is replaced by theirs unless some use of the wrapper (a method group) spells none. A test that reads the
 repository and spells no path at all (`TestRepo.At(tree)` from a theory's parameter) governs no file, so `--check` refuses
-it: spell the path with literals. This closes the last way a drift test could read the tree unseen, the gap that left a
-Linux-only red to the landing's gate.
+it: spell the path with literals. This closes the last way a drift test could read the tree unseen.
 
 A drift test that reads a REGISTER — a data file it names, such as the traceability inventory or docs/CONFORMANCE.md —
 and checks that the register's citations resolve is broken by a change that never touches the register: one that

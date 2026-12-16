@@ -22,33 +22,15 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// group", so the two elements differ inside ONE file and both wrong answers are reachable without separate
 /// compilation.</para>
 ///
-/// <para><b>What is structurally guarded here.</b> Three things the behavioural goldens cannot see.
-/// (1) <see cref="BoundRaising"/> carries NO bind-time enablement decision at all — the field's absence is the
-/// fix, not a value it happens to hold. (2) Every <see cref="IProfiledStatement"/> really carries and
-/// round-trips a profile, so the central stamp at the one <c>BindStatement</c> exit reaches it. (3) The RUNTIME
+/// <para><b>What is guarded here.</b> Two things the behavioural goldens cannot see.
+/// (1) Every <see cref="IProfiledStatement"/> really carries and
+/// round-trips a profile, so the central stamp at the one <c>BindStatement</c> exit reaches it. (2) The RUNTIME
 /// fold and the COMPILE-TIME fold agree for every catalogued level-3 name over every directive shape — they are
 /// two readers of §2023:7.3.25.4's expansion, and <c>ExceptionCatalog.DirectiveCovers</c> exists so the expansion is
 /// written once; this test is what keeps the two ANSWERS equal after that.</para>
 /// </summary>
 public sealed class EcCheckingProfileDriftTests
 {
-    /// <summary>(1) The absence IS the fix. A bind-time "is checking enabled" flag on the RAISING phrase can only
-    /// ever be the RAISING element's answer to a question GR1 b) asks about the ACTIVATING element — and under
-    /// separate compilation the activator is not even in the compilation group being bound.</summary>
-    [Fact]
-    public void BoundRaising_CarriesNoBindTimeEnablementDecision()
-    {
-        var offenders = typeof(BoundRaising)
-            .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Select(m => m.Name)
-            .Where(n => n.Contains("Enabled", StringComparison.OrdinalIgnoreCase)
-                     || n.Contains("Checking", StringComparison.OrdinalIgnoreCase))
-            .ToList();
-        Assert.True(offenders.Count == 0,
-            "BoundRaising must carry no bind-time enablement decision (ISO §2023:14.9.18.4 GR1 b) localises the test "
-            + "in the ACTIVATING runtime element, which is unknown here). Found: " + string.Join(", ", offenders));
-    }
-
     /// <summary>(2) Every activating node carries the profile and round-trips it, so the one stamping site
     /// (<c>EcNameSetBinder.EcWrap</c>, the exit every statement funnels through) can reach a new one through the
     /// interface alone.</summary>

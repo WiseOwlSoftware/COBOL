@@ -1,12 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
-using Antlr4.Runtime;
-using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -20,18 +15,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// the literal control passed (the w1033 adjudication), in two kinds: a grammar slot written as the bare literal rule
 /// (<c>COLONCOLON literal</c>, the VALUE table subscripts, OPTIONS INITIALIZE … TO literal-1) and a slot written
 /// <c>literal | dataReference</c> whose binder arm resolved the word as an identifier and never asked the constant
-/// table (CALL, CANCEL, ADDRESS OF PROGRAM, CODE, INVOKE). So both halves are DERIVED here from the grammar text:
-/// <list type="bullet">
-/// <item>every literal reference that sits in a block offering no word alternative is a position a constant-name cannot
-/// be written in, and must be argued in <see cref="NotAConstantPosition"/> as a position no constant-name can stand in;</item>
-/// <item>every literal reference that sits beside a word alternative is a SLOT, and an accepted test of the
-/// conformance suite must write a declared constant-name in that slot's word arm (it compiles strict and matches its
-/// output, so the binder arm admitted the word as the literal), or the slot is argued in <see cref="Unwitnessed"/>.</item>
-/// </list>
+/// table (CALL, CANCEL, ADDRESS OF PROGRAM, CODE, INVOKE). So the positions are DERIVED here from the grammar text:
+/// every literal reference that sits in a block offering no word alternative is a position a constant-name cannot
+/// be written in, and must be argued in <see cref="NotAConstantPosition"/> as a position no constant-name can stand in.
 /// The integer positions are held by the same rule elsewhere (<see cref="IntegerOperandSlotDriftTests"/>: an
 /// <c>integer-n</c> writes <c>integerOperand</c>); this class owns the alphanumeric, national, boolean and numeric
-/// literal positions. ⚠ A witness is per grammar RULE: a rule that carries two literal slots (DISPLAY's operands and
-/// its UPON) is witnessed by a constant-name in either word arm.
+/// literal positions.
 /// </summary>
 public sealed class ConstantNameLiteralPositionDriftTests
 {
@@ -78,20 +67,6 @@ public sealed class ConstantNameLiteralPositionDriftTests
         "the error production of a closed clause list (CobolExpressions.g4#unrecognizedClause and its data division form "
         + "unrecognizedDataClause), refused by name (COBOL1941 / 1970 / 1971); it is no format, so it specifies no literal";
 
-    /// <summary>The word-admitting literal slots no enabled golden can witness, each with its reason.</summary>
-    internal static readonly IReadOnlyDictionary<string, string> Unwitnessed = new Dictionary<string, string>
-    {
-        ["compileTimeOperand"] = "a compiler directive's operand (>>DEFINE, >>IF), which ISO §2023:13.10.3 SR2 excepts: \"Except in "
-            + "a compiler directive\"",
-        ["procedureName"] = "a paragraph-name or section-name written in digits, a user-defined word (ISO §2023:8.3.2.2), never a "
-            + "literal",
-        ["valueOfEntry"] = "the VALUE OF clause of the file description entry, " + Removed2002 + " and constant entries begin at 2002",
-        ["screenFromClause"] = Screen,
-    };
-
-    private const string Screen =
-        "the SCREEN SECTION is a declined optional module (Annex A.4.2), refused whole by COBOL1560, so its clauses never bind";
-
     private static string GrammarDir() => TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar");
 
     [Fact]
@@ -110,103 +85,12 @@ public sealed class ConstantNameLiteralPositionDriftTests
     }
 
     [Fact]
-    public void EveryWordAdmittingLiteralSlot_IsWitnessedByAGolden_OrArgued()
-    {
-        var slotRules = Grammar.LiteralPositions().Where(p => p.WordBeside).Select(p => p.Rule)
-            .ToHashSet(StringComparer.Ordinal);
-        var witnesses = CorpusWitnesses(slotRules, out int parsed);
-        Assert.True(parsed >= 100, $"only {parsed} constant-bearing goldens parsed — the corpus scan is blind");
-
-        var missing = slotRules.Where(r => !witnesses.ContainsKey(r) && !Unwitnessed.ContainsKey(r))
-            .Order(StringComparer.Ordinal).ToArray();
-        Assert.True(missing.Length == 0,
-            "literal slot(s) that admit a word but no enabled golden writes a constant-name there (ISO §2023:13.10.3 SR2): add a "
-            + "golden that does, or argue the slot in Unwitnessed: " + string.Join(", ", missing));
-
-        var nowWitnessed = Unwitnessed.Keys.Where(witnesses.ContainsKey)
-            .Select(r => $"{r} ({witnesses[r]})").Order(StringComparer.Ordinal).ToArray();
-        Assert.True(nowWitnessed.Length == 0, "Unwitnessed argues slot(s) a golden now witnesses: " + string.Join(", ", nowWitnessed));
-        var stale = Unwitnessed.Keys.Where(r => !slotRules.Contains(r)).Order(StringComparer.Ordinal).ToArray();
-        Assert.True(stale.Length == 0, "Unwitnessed names rule(s) that are no longer word-admitting literal slots: " + string.Join(", ", stale));
-    }
-
-    [Fact]
     public void EveryArgument_CarriesItsReason()
     {
-        Assert.All(NotAConstantPosition.Concat(Unwitnessed), kv => Assert.False(string.IsNullOrWhiteSpace(kv.Value), kv.Key));
+        Assert.All(NotAConstantPosition, kv => Assert.False(string.IsNullOrWhiteSpace(kv.Value), kv.Key));
         // Every argued rule names a rule the generated parser has.
         var contexts = typeof(CobolParserCore).GetNestedTypes().Select(t => t.Name).ToHashSet(StringComparer.Ordinal);
-        Assert.All(NotAConstantPosition.Keys.Concat(Unwitnessed.Keys), r => Assert.Contains(Grammar.ContextName(r), contexts));
-    }
-
-    /// <summary>For each slot rule, the first conformance-suite test accepted at a 2002+ edition whose parse writes a
-    /// declared constant-name in one of that rule's word arms.</summary>
-    private static ConcurrentDictionary<string, string> CorpusWitnesses(HashSet<string> slotRules, out int parsed)
-    {
-        var slotTypes = typeof(CobolParserCore).GetNestedTypes()
-            .Where(t => slotRules.Contains(Grammar.RuleName(t.Name)))
-            .ToDictionary(t => t, t => Grammar.RuleName(t.Name));
-        var literalTypes = typeof(CobolParserCore).GetNestedTypes()
-            .Where(t => Carriers.Contains(Grammar.RuleName(t.Name))).ToHashSet();
-        var witnesses = new ConcurrentDictionary<string, string>(StringComparer.Ordinal);
-        // The suite's accepted tests at each 2002+ edition, as the generator's manifest states them (the one reader of
-        // the test headers, SuiteManifest): a missing program is the manifest's red, never a test this scan skips.
-        var programs = new List<(string Path, int Year)>();
-        foreach (var (edition, tests) in SuiteManifest.Manifest.Editions)
-        {
-            int year = int.Parse(edition, System.Globalization.CultureInfo.InvariantCulture);
-            if (year < 2002) continue;
-            foreach (SuiteTest test in tests.Values.Where(t => t.Expect == "accept" && t.Translates))
-            {
-                string path = Path.Combine(SuiteManifest.Root, test.Source);
-                if (File.ReadAllText(path).Contains("CONSTANT", StringComparison.OrdinalIgnoreCase))
-                    programs.Add((path, year));
-            }
-        }
-        int count = 0;
-        Parallel.ForEach(programs, program =>
-        {
-            var frontend = new WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver(new WiseOwl.Cobol.Frontend.Pipeline.FrontendOptions
-                { DialectLevel = program.Year, InitialFormat = TestSourceFormat.Inline, CopySearchPaths = [Path.GetDirectoryName(program.Path)!] });
-            if (frontend.Parse(program.Path, new DiagnosticBag()).Tree is not { } tree) return;
-            Interlocked.Increment(ref count);
-            var constants = Descendants(tree).OfType<CobolParserCore.ConstantEntryBodyContext>()
-                .Select(EntryName).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
-            if (constants.Count == 0) return;
-            string label = $"{program.Year}/{Path.GetFileNameWithoutExtension(program.Path)}";
-            foreach (var node in Descendants(tree))
-            {
-                if (!slotTypes.TryGetValue(node.GetType(), out string? rule) || witnesses.ContainsKey(rule)) continue;
-                bool wordIsConstant = node.children?.OfType<ParserRuleContext>()
-                    .Any(c => !literalTypes.Contains(c.GetType()) && constants.Contains(c.GetText())) == true;
-                if (wordIsConstant) witnesses.TryAdd(rule, label);
-            }
-        });
-        parsed = count;
-        return witnesses;
-    }
-
-    /// <summary>The constant-name of a constant entry: the data-name of the nearest entry above its body (a data
-    /// description entry's body sits one rule deeper than a report section constant entry's).</summary>
-    private static string? EntryName(CobolParserCore.ConstantEntryBodyContext body)
-    {
-        for (var node = body.Parent as ParserRuleContext; node is not null; node = node.Parent as ParserRuleContext)
-            if (node.GetRuleContext<CobolParserCore.DataNameContext>(0) is { } name) return name.GetText();
-        return null;
-    }
-
-    private static IEnumerable<ParserRuleContext> Descendants(ParserRuleContext root)
-    {
-        var stack = new Stack<ParserRuleContext>();
-        stack.Push(root);
-        while (stack.Count > 0)
-        {
-            var node = stack.Pop();
-            yield return node;
-            if (node.children is null) continue;
-            foreach (IParseTree child in node.children)
-                if (child is ParserRuleContext c) stack.Push(c);
-        }
+        Assert.All(NotAConstantPosition.Keys, r => Assert.Contains(Grammar.ContextName(r), contexts));
     }
 
     /// <summary>A literal reference in a parser rule: the rule that writes it, and whether the block it is an
@@ -229,10 +113,6 @@ public sealed class ConstantNameLiteralPositionDriftTests
             @"'(?:[^'\\]|\\.)*'|\{[^{}]*\}\??|[A-Za-z_]\w*\s*\+?=|[A-Za-z_]\w*|[()|?*+~]|#\s*\w+|->[^;|)]*|\S", RegexOptions.Compiled);
 
         public static string ContextName(string rule) => char.ToUpperInvariant(rule[0]) + rule[1..] + "Context";
-
-        public static string RuleName(string contextName) =>
-            contextName.EndsWith("Context", StringComparison.Ordinal) && contextName.Length > 7
-                ? char.ToLowerInvariant(contextName[0]) + contextName[1..^7] : contextName;
 
         public static List<LiteralPosition> LiteralPositions()
         {

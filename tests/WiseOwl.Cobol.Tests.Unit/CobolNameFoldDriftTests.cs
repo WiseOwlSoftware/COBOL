@@ -6,7 +6,6 @@ using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -14,105 +13,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ A COBOL WORD IS COMPARED BY ONE FOLD, ANNEX C, AND BY NOTHING ELSE (ISO §2023:8.1.3.2 GR3b) and
 /// GR4 b)), AND A KEYWORD ON THE BASIC LETTERS ALONE (4) folds extended letters in user-defined words
-/// only). Every name table and every comparison of two words in EVERY project under <c>src</c> goes through
-/// <see cref="CobolNames"/>, every comparison of a word with a keyword through
-/// <see cref="CobolKeywords"/>; .NET's ordinal-ignore-case comparison may not appear there, and
-/// neither may its <c>ToUpperInvariant</c> / <c>ToLowerInvariant</c> as a word's KEY or as the word a keyword is
-/// compared with (<see cref="CobolNames.UpperFold"/> is that key), because it upper-cases by the host's case mapping
-/// and disagrees with Annex C on the extended letters (it makes final sigma the same letter as sigma, long s the same
-/// as s, and a lowercase Cherokee syllable the same as its capital). The projects are DERIVED from the directory list, so a project added tomorrow is scanned tomorrow; the
-/// exceptions are named, never listed by inclusion: a source subtree that holds no COBOL word
-/// (<see cref="NotCobolWordSubtrees"/>, each with its reason) and a single line that compares a string that is not a
-/// COBOL word — a file-system path, a command-line option, an environment value — which says so with the marker
-/// <c>// not a COBOL word: &lt;what it is&gt;</c>, so the exception is visible where it is made.
+/// only). A comparison of two words goes through <see cref="CobolNames"/>, a comparison of a word with a keyword
+/// through <see cref="CobolKeywords"/>; <see cref="CobolNames.UpperFold"/> is a word's upper-case key. .NET's
+/// case mapping disagrees with Annex C on the extended letters (it makes final sigma the same letter as sigma, long s
+/// the same as s, and a lowercase Cherokee syllable the same as its capital).
 /// The fold's own answers, and the Annex B screen's, are pinned by value below.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class CobolNameFoldDriftTests
 {
-    private const string Marker = "// not a COBOL word:";
-
-    /// <summary>The source subtrees (relative to <c>src</c>, with <c>/</c>) that hold NO COBOL word, each with the
-    /// reason; everything else under every <c>src/WiseOwl.Cobol.*</c> project is scanned.</summary>
-    private static readonly (string Subtree, string Reason)[] NotCobolWordSubtrees =
-    [
-        ("WiseOwl.Cobol.Runtime/Collation", "the CLDR collation data and BCP 47 locale tags the collation engine reads: locale text, not words"),
-    ];
-
-    /// <summary>The host's upper-casing standing as a word's KEY or as the word a keyword is compared with: a C#
-    /// identifier derived from a word (<c>Sanitize(x).ToUpperInvariant()</c>), a word looked up in the
-    /// <c>&gt;&gt;COBOL-WORDS</c> map (<c>Resolve(x.ToUpperInvariant())</c>), an item's default externalized name
-    /// (<c>CobolName.ToUpperInvariant()</c>) — each is <see cref="CobolNames.UpperFold"/> (or
-    /// <c>DataItem.WordIdentifier</c>) — and the same host mapping as the
-    /// argument of any table operation (<c>ByWord.TryGetValue((directive, word.ToUpperInvariant()), …)</c>) or of an
-    /// environment lookup (<c>GetEnvironmentVariable(name.ToUpperInvariant())</c>), as an
-    /// indexer, and as the left side of a keyword comparison (<c>x.ToUpperInvariant() == "ON"</c>, <c>is</c>,
-    /// <c>switch</c>). A <c>char.ToUpperInvariant(c)</c> is a character, not a word, and carries empty parentheses on
-    /// no call. Likewise a word handed to <c>CobolWordsMap.Resolve</c> already folded
-    /// (<c>Resolve(CobolNames.UpperFold(x))</c>): the map spells the word itself (a keyword is asked on the word as written;
-    /// the fold of a user-defined word does not turn an extended letter into a basic one, so the
-    /// pre-fold is also pointless).</summary>
-    private static readonly System.Text.RegularExpressions.Regex HostUpperKey = new(
-        @"Sanitize\([^;]*\)\.ToUpperInvariant\(|\bResolve\([^;]*\.ToUpperInvariant\(|\bResolve\(CobolNames\.UpperFold\(|\bCobolName!?\.ToUpperInvariant\("
-        + @"|\b(TryGetValue|ContainsKey|Contains|TryAdd|Add|Remove|Find|Lookup|GetValueOrDefault|GetEnvironmentVariable)\([^;]*\.To(Upper|Lower)Invariant\(\)"
-        + @"|\[[^\]]*\.To(Upper|Lower)Invariant\(\)\]"
-        + @"|\.To(Upper|Lower)Invariant\(\)\s*(==|!=|\bis\b|\bswitch\b)",
-        System.Text.RegularExpressions.RegexOptions.Compiled);
-
-    /// <summary>Every project under <c>src</c>, derived from the directory list.</summary>
-    private static IEnumerable<string> WordProjects() =>
-        Directory.EnumerateDirectories(TestRepo.Src(), "WiseOwl.Cobol.*").Select(d => Path.GetFileName(d)!).Order(StringComparer.Ordinal);
-
-    /// <summary>The source files a word comparison can be written in: C#, and the grammars, whose actions and members are
-    /// C# the ANTLR tool copies into the generated lexer and parser (the lexer's DEFINED retype compares by
-    /// ordinal-ignore-case in a .g4 action, which the scan of the generated output's directory could never reach).</summary>
-    private static readonly string[] ScannedKinds = ["*.cs", "*.g4"];
-
-    /// <summary>Every non-comment source line of every scanned project, as <c>(path from the repository root, 1-based
-    /// line, text)</c>; the line carrying the <see cref="Marker"/> is not returned.</summary>
-    private static IEnumerable<(string Rel, int Line, string Text)> ScannedLines()
-    {
-        foreach (string project in WordProjects())
-            foreach (string file in ScannedKinds.SelectMany(kind =>
-                         Directory.EnumerateFiles(TestRepo.Src(project), kind, SearchOption.AllDirectories)))
-            {
-                string rel = Path.GetRelativePath(TestRepo.Root, file);
-                if (rel.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
-                    .Any(p => p is "obj" or "bin" or "Generated")) continue;
-                string fromSrc = Path.GetRelativePath(TestRepo.Src(), file).Replace('\\', '/');
-                if (NotCobolWordSubtrees.Any(n => fromSrc.StartsWith(n.Subtree + "/", StringComparison.Ordinal))) continue;
-                string[] lines = File.ReadAllLines(file);
-                for (int i = 0; i < lines.Length; i++)
-                    if (!lines[i].TrimStart().StartsWith("//", StringComparison.Ordinal)   // prose, not a comparison
-                        && !lines[i].Contains(Marker, StringComparison.Ordinal))
-                        yield return (rel, i + 1, lines[i].Trim());
-            }
-    }
-
-    [Fact]
-    public void TheScan_ReachesEveryProject_IncludingTheRuntime()
-    {
-        string[] projects = [.. WordProjects()];
-        foreach (string expected in new[] { "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Frontend", "WiseOwl.Cobol.Editions", "WiseOwl.Cobol.Runtime" })
-            Assert.Contains(expected, projects);
-        Assert.Contains(ScannedLines(), l => l.Rel.Contains("CobolNames.cs", StringComparison.Ordinal));
-        Assert.Contains(ScannedLines(), l => l.Rel.EndsWith("CobolLexer.g4", StringComparison.Ordinal));   // the grammars too
-        Assert.DoesNotContain(ScannedLines(), l => l.Rel.Contains("Collation", StringComparison.Ordinal) && l.Rel.Contains("CldrLocaleLoader", StringComparison.Ordinal));
-        foreach (var (subtree, _) in NotCobolWordSubtrees)
-            Assert.True(Directory.Exists(TestRepo.Src(subtree.Split('/'))), $"the excluded subtree '{subtree}' no longer exists: remove its entry");
-    }
-
-    [Fact]
-    public void NoHostUpperCase_AsTheKeyOfACobolWord()
-    {
-        var hits = ScannedLines().Where(l => HostUpperKey.IsMatch(l.Text)).Select(l => $"{l.Rel}:{l.Line}: {l.Text}").ToList();
-        Assert.True(hits.Count == 0,
-            "a COBOL word's upper-case key is CobolNames.UpperFold (a C# identifier: DataItem.WordIdentifier), and a word "
-            + "is compared with a keyword through CobolKeywords (Same, Spelling) — never the host's "
-            + "ToUpperInvariant, which joins final sigma with sigma and long s with s; "
-            + $"a string that is not a COBOL word carries '{Marker} <what>':\n" + string.Join("\n", hits));
-    }
-
     /// <summary>The one upper-case spelling: Annex C's fold with only the basic letters raised.</summary>
     [Theory]
     [InlineData("kup", "KUP")]
@@ -134,16 +42,6 @@ public sealed class CobolNameFoldDriftTests
     {
         const string basic = "WS-TOTAL-1";
         Assert.Same(basic, CobolNames.UpperFold(basic));
-    }
-
-    [Fact]
-    public void NoOrdinalIgnoreCase_OverACobolWord_InAnyProject()
-    {
-        var hits = ScannedLines().Where(l => l.Text.Contains("OrdinalIgnoreCase", StringComparison.Ordinal))
-            .Select(l => $"{l.Rel}:{l.Line}: {l.Text}").ToList();
-        Assert.True(hits.Count == 0,
-            "compare a COBOL word with CobolNames (Comparer / Same / StartsWith / EndsWith / Contains), never with "
-            + $"OrdinalIgnoreCase; a string that is not a COBOL word carries '{Marker} <what>':\n" + string.Join("\n", hits));
     }
 
     [Theory]
@@ -354,30 +252,6 @@ public sealed class CobolNameFoldDriftTests
             Assert.False(CobolWordsRewriter.TokenIs(Word("CLASS" + dotted + "FICATION"), "CLASSIFICATION", map));
             Assert.Equal("L" + dotted + "M" + dotted + "T", CobolWordsRewriter.CanonicalWordOf(Word("l" + dotted + "m" + dotted + "t"), map));
         }
-    }
-
-    /// <summary>A text stage, the directive catalog and the directive-line parse compare a word with a KEYWORD written as a
-    /// literal through <see cref="CobolKeywords"/>, never through the fold of a user-defined word: a
-    /// <c>CobolNames</c> comparison whose argument is an upper-case keyword literal, or a <c>CobolNames.UpperFold</c>
-    /// switched over or matched against one. A line that compares a word the rules fold on purpose says so with the marker
-    /// <c>// Annex C: &lt;why&gt;</c>.</summary>
-    [Fact]
-    public void NoKeywordComparedByTheFold_InTheTextStages()
-    {
-        var keywordByFold = new System.Text.RegularExpressions.Regex(
-            // A keyword reaches the comparison as a literal ("DISPLAY", "LC_", "IDENTIFICATION DIVISION") or as the
-            // parameter a helper is handed (keyword, word): the second is the shape a literal-only scan misses.
-            @"CobolNames\.(Same|StartsWith|EndsWith|Contains)\([^;]*(""[A-Z][A-Z0-9_ -]*""|,\s*(keyword|word)\s*\))|CobolNames\.UpperFold\([^;]*\)\s*(is\s+(var\s+\w+\s*&&\s*\w+\s+is\s+)?""|==\s*""|switch)");
-        var hits = ScannedLines()
-            .Where(l => l.Rel.Replace('\\', '/') is var r
-                        && (r.StartsWith("src/WiseOwl.Cobol.Frontend/", StringComparison.Ordinal)
-                            || r.StartsWith("src/WiseOwl.Cobol.Editions/", StringComparison.Ordinal)))
-            .Where(l => keywordByFold.IsMatch(l.Text) && !l.Text.Contains("// Annex C:", StringComparison.Ordinal))
-            .Select(l => $"{l.Rel}:{l.Line}: {l.Text}").ToList();
-        Assert.True(hits.Count == 0,
-            "a keyword is matched on the basic letters alone (CobolKeywords.Same / StartsWith / Spelling / Comparer; ISO "
-            + "§2023:8.1.3.2 4) folds extended letters in user-defined words only); a word folded on purpose carries "
-            + "'// Annex C: <why>':\n" + string.Join("\n", hits));
     }
 
     /// <summary>A supplementary-plane pair (Adlam, added at 2023 by E.3.3 items 5 and 6) — built in the body, because

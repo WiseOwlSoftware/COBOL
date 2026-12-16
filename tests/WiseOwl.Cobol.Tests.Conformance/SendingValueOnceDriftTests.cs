@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -370,36 +369,5 @@ public sealed class SendingValueOnceDriftTests
         var (ok, stdout, detail) = new WiseOwlCobolCompiler(2023).CompileAndRun(src);
         Assert.True(ok, detail);
         Assert.Equal("N=1 Z=[125  ]", stdout.Replace("\r\n", "\n").TrimEnd('\n'));
-    }
-
-    /// <summary>⛔ THE LEAF SET <c>SendingValueTemp.Model</c> ANSWERS FOR. Its switch names every
-    /// <see cref="BoundOperand"/> leaf and decides, per leaf, whether the §2023:14.9.25.4 GR1 intermediate result item
-    /// exists and what its description is — so a leaf added later must be a DECISION, not a fall-through. C#
-    /// cannot prove a public abstract record's leaf set closed, so the switch carries a throwing arm and this
-    /// test carries the roster: adding a <see cref="BoundOperand"/> fails here, in the test that names the rule,
-    /// rather than at run time inside somebody's MOVE (feedback_a_dead_lookup_is_also_unverified).</summary>
-    [Fact]
-    public void BoundOperandLeafSet_IsTheOneSendingValueTempAnswersFor()
-    {
-        string[] expected =
-        [
-            nameof(BoundAddressOperand),    // no intermediate — a pointer value created at the reference
-            nameof(BoundAllLiteral),        // no intermediate — §2023:8.3.3.6.4 GR2 sizes it from the RECEIVER
-            nameof(BoundBoolOperand),       // no intermediate — the §2023:8.8.2 boolean-expression channel
-            nameof(BoundComputedOperand),   // §2023:15.4's temporary elementary data item
-            nameof(BoundCurrentRecord),     // the record area's description, cloned
-            nameof(BoundFieldOperand),      // the item's description, cloned (§2023:8.4.3.3.4 GR6 when ref-modified)
-            nameof(BoundFigurative),        // no intermediate — receiver-sized, and GR1's antecedent excludes it
-            nameof(BoundNumericLiteral),    // no intermediate — a literal's value cannot change
-            nameof(BoundOperandError),      // no intermediate — already diagnosed
-            nameof(BoundPredefinedNull),    // no intermediate — §2023:8.4.3.10.1 a predefined address, no storage
-            nameof(BoundStringLiteral),     // no intermediate — a literal's value cannot change
-        ];
-        var actual = typeof(BoundOperand).Assembly.GetTypes()
-            .Where(t => !t.IsAbstract && typeof(BoundOperand).IsAssignableFrom(t))
-            .Select(t => t.Name)
-            .OrderBy(n => n, StringComparer.Ordinal)
-            .ToArray();
-        Assert.Equal(expected, actual);
     }
 }

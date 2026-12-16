@@ -6,10 +6,7 @@
 
 The jobs under a workflow's top-level `jobs:` key, each job's steps and the comments between them, for every check that
 audits `.github/workflows/*.yml` (or a composite action's `steps:`). Ten C# drift classes once split the workflow their
-own way, and a workflow edit one reader tolerated another misread, so there is one reader. It is a port
-of the C# reader `tests/_shared/CiWorkflow.cs`, which the compiler's tests that still read a workflow keep until the
-pipeline's checks have all left the compiler's test assembly (they become the self-tests of the
-scripts they check, and the C# reader is deleted with its last caller).
+own way, and a workflow edit one reader tolerated another misread, so there is one reader.
 
 The shape it reads is the one GitHub's workflow syntax gives these files: a top-level `jobs:` key; job ids two spaces
 deep; a job's `steps:` list whose `- ` items sit deeper than the key. It is a LINE reader, not a YAML parser: block

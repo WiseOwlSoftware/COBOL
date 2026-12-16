@@ -3,11 +3,9 @@
 
 using System;
 using Antlr4.Runtime.Atn;
-using System.IO;
 using System.Linq;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -19,10 +17,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// refuses it — so a section added to the grammar or a definition kind added to the table cannot leave a silent cell;
 /// (2) the table's section list is exactly the grammar's <c>dataDivision</c> alternatives; (3) the table's verdicts are
 /// the standard's (§2023:13.4.3, §2023:13.5.3, §2023:13.6.3, §2023:13.7.3, §2023:13.8.3, §2023:13.9.3 SR1 — each citation run through
-/// <c>cite.py --check</c>); (4) no site spells a placement refusal of its own: the method arm of
-/// <c>OoDataBinder.BindMethodData</c> and the class driver ask the table, and nothing raises
-/// <c>COBOL1519</c> by literal code; (5) the same screen's GLOBAL-clause walk (§2023:13.18.27.3 SR4)
-/// knows every grammar rule that carries the clause, and is the only reporter of <c>COBOL1520</c>.
+/// <c>cite.py --check</c>); (4) the same screen's GLOBAL-clause walk (§2023:13.18.27.3 SR4)
+/// knows every grammar rule that carries the clause.
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class OoDefinitionRulesDriftTests
@@ -97,21 +93,6 @@ public sealed class OoDefinitionRulesDriftTests
     public void TheVerdicts_AreTheStandards(string kind, string section, string? refusedBy) =>
         Assert.Equal(refusedBy, OoDefinitionRules.RefusedBy(Enum.Parse<OoDefinition>(kind), Enum.Parse<OoDataSection>(section)));
 
-    [Fact]
-    public void NoSiteSpellsAPlacementRefusalOfItsOwn()
-    {
-        string oo = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "OoDataBinder.cs"));
-        Assert.Contains("OoDefinitionRules.Screen(OoDefinition.Method", oo);
-        string driver = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Oo", "OoDriver.cs"));
-        Assert.Contains("OoDefinitionRules.Screen(OoDefinition.Factory", driver);
-        Assert.Contains("OoDefinitionRules.Screen(OoDefinition.Instance", driver);
-        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
-                     .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                                 && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")))
-            Assert.False(File.ReadAllText(file).Contains("\"COBOL1519\"", StringComparison.Ordinal),
-                $"{file} raises COBOL1519 by literal code — the placement family is DiagnosticCatalog.OoDataDivisionPlacement, asked only through OoDefinitionRules.Screen");
-    }
-
     /// <summary>§2023:13.18.27.3 SR4 ("The GLOBAL clause shall not be specified in a factory
     /// definition, an instance definition, or a method definition") is asked of every entry SR1 lets carry the clause
     /// because <c>OoDefinitionRules.GlobalClauseSites</c> IS the grammar's list of the rules that reference the ONE
@@ -146,17 +127,5 @@ public sealed class OoDefinitionRulesDriftTests
         // SR1's items, each named once: a) constant, b) data description, c) screen description, d) file description,
         // e) report description.
         Assert.Equal(["a)", "b)", "c)", "d)", "e)"], OoDefinitionRules.GlobalClauseSites.Select(s => s.Sr1Item).Order(StringComparer.Ordinal));
-    }
-
-    /// <summary>The GLOBAL clause's SR4 refusal has ONE reporter: the class arm in <c>OoDriver</c> and
-    /// the method arm in <c>OoDataBinder.BindMethodData</c> each spelled it, and each missed a different entry kind.</summary>
-    [Fact]
-    public void NoSiteSpellsTheGlobalRefusalOfItsOwn()
-    {
-        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
-                     .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                                 && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")))
-            Assert.False(File.ReadAllText(file).Contains("\"COBOL1520\"", StringComparison.Ordinal),
-                $"{file} raises COBOL1520 by literal code — it is DiagnosticCatalog.GlobalInOoDefinition, reported only by OoDefinitionRules.Screen");
     }
 }

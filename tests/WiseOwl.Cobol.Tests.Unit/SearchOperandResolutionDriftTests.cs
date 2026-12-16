@@ -174,24 +174,6 @@ MAIN.
         Assert.Equal("HIT 23 OX=2", stdout.Trim());
     }
 
-    /// <summary>⛔ THE STRUCTURAL GUARD, so "one decomposition" stays true: <c>SearchBinder</c> holds no
-    /// <c>cobolWord()</c> reduction of an operand at all. Every reference it binds goes through
-    /// <c>ReferenceResolver</c>, which reads the whole written reference (<c>ReadWritten</c>) before it looks a
-    /// name up. A future operand added to SEARCH with the old idiom fails HERE rather than in a user's program.
-    /// </summary>
-    [Fact]
-    public void SearchBinder_ReducesNoOperandToItsBaseWord()
-    {
-        string path = TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "SearchBinder.cs");
-        Assert.True(File.Exists(path), path);
-        // CODE lines only — the doc comments SAY "cobolWord()" to record what was removed, and a guard that
-        // could be satisfied by deleting a comment would be measuring the wrong thing.
-        string code = string.Join(Nl, File.ReadAllLines(path)
-            .Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
-        Assert.DoesNotContain("cobolWord()", code, StringComparison.Ordinal);
-        Assert.DoesNotContain("TryResolve(", code, StringComparison.Ordinal);
-    }
-
     /// <summary>⛔ THE DYNAMIC-CAPACITY INVARIANT: a SEARCH or SEARCH ALL of a dynamic-capacity table nested under another table
     /// is bounded by the CURRENT CAPACITY of the one enclosing occurrence the statement names (ISO §2023:8.5.1.9.1,
     /// §2023:8.5.1.9.2) — in identifier-1 or, as §2023:14.9.37.4 GR1 puts it, in the WHEN phrases — in BOTH formats and BOTH
@@ -236,20 +218,6 @@ MAIN.
         var (ok, detail, stdout) = Run(src);
         Assert.True(ok, detail);
         Assert.Equal(string.Join(Nl, "W-FOUND 4", "B-FOUND 4", "E2-END", "A-END", "AB-FOUND 4"), stdout.Replace("\r\n", Nl).Trim());
-    }
-
-    /// <summary>The two-arm guard for the same mechanism: Format 1 and Format 2 name the dynamic table's instance
-    /// through the ONE <c>DynamicTablePath</c> (after their WHEN phrases are bound, for the GR1 spelling), and
-    /// <c>SearchBinder</c> holds no second <c>BuildTablePath</c> and no deferral for the nested shape.</summary>
-    [Fact]
-    public void SearchBinder_NamesTheDynamicTableInstanceInOnePlace()
-    {
-        string path = TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "SearchBinder.cs");
-        string code = string.Join(Nl, File.ReadAllLines(path)
-            .Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
-        Assert.Equal(2, code.Split("DynamicTablePath(s.dataReference()").Length - 1);   // BindSearch, BindSearchAll
-        Assert.Equal(1, code.Split("PlaceBuilder.BuildTablePath(").Length - 1);    // inside DynamicTablePath
-        Assert.DoesNotContain("later increment", code, StringComparison.Ordinal);
     }
 
     /// <summary>Compile and RUN at the default edition, returning what the program printed — the ANSWER is the

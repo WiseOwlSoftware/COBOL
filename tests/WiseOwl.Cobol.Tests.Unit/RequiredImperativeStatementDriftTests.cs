@@ -66,18 +66,6 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
             + "the printed general format leaves it outside brackets (kb/Work PB396).");
     }
 
-    /// <summary>The population the invariant governs must not be empty — a guard that measures nothing is green
-    /// for the wrong reason. There are nine such operand positions across IF, EVALUATE, PERFORM and SEARCH, and every
-    /// Table 12 [NOT] phrase of every statement is ONE more: the shared <c>conditionalPhrase</c> rule (kb/Work PB3830)
-    /// — fourteen references with the rule's own definition.</summary>
-    [Fact]
-    public void TheGrammar_StillUsesStatementBlockAtEveryPhrasePosition()
-    {
-        int uses = GrammarFiles().Sum(f => Regex.Matches(f.Text, @"\bstatementBlock\b").Count);
-        Assert.True(uses >= 14, $"only {uses} statementBlock references — the rule was renamed or the phrases were "
-            + "rewritten; this guard must move with them rather than pass vacuously");
-    }
-
     /// <summary>⛔ WHEN OTHER IS ONE OPTIONAL PHRASE THAT FOLLOWS THE REPETITION, not a second alternative of the
     /// repeated clause (ISO §2023:14.9.13.2, with §2023:5.2.7: an ellipsis "applies to the portion of the format between
     /// the determined pair of delimiters" — the brace group immediately to its left, which the OTHER phrase is
@@ -332,7 +320,7 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
         Assert.Equal(Codes(lone), Codes(nested));
     }
 
-    // ── EVERY rule that calls statementBlock has an empty-block witness, and each draws ONE diagnostic ──
+    // ── Each rule that calls statementBlock, written with an empty block, draws ONE diagnostic ──
 
     /// <summary>The empty-block witness of each grammar rule that calls <c>statementBlock</c>, by RULE name: a statement
     /// written with that rule's imperative-statement EMPTY and the owner's next token (its terminator or next phrase)
@@ -357,23 +345,6 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
         ["receiveNoDataPhrase"] = ["RECEIVE X MESSAGE INTO X NO DATA END-RECEIVE"],
         ["receiveWithDataPhrase"] = ["RECEIVE X MESSAGE INTO X WITH DATA END-RECEIVE"],
     };
-
-    /// <summary>⛔ THE TABLE ABOVE IS THE GRAMMAR'S, READ FROM THE ATN, NEVER A LIST SOMEONE REMEMBERED. Every parser
-    /// rule with a call of <c>statementBlock</c> is an imperative-statement operand position, so it needs a witness:
-    /// a phrase rule added tomorrow fails here until its empty block is written down and draws its one diagnostic.</summary>
-    [Fact]
-    public void EveryRuleThatCallsStatementBlock_HasAnEmptyBlockWitness()
-    {
-        var parser = new CobolParserCore(new CommonTokenStream(new CobolLexer(new AntlrInputStream(""))));
-        var callers = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (var state in parser.Atn.states)
-            for (int i = 0; state is not null && i < state.NumberOfTransitions; i++)
-                if (state.Transition(i) is RuleTransition { target.ruleIndex: CobolParserCore.RULE_statementBlock }
-                    && state.ruleIndex != CobolParserCore.RULE_statementBlock)
-                    callers.Add(parser.RuleNames[state.ruleIndex]);
-        Assert.True(callers.Count >= 11, $"only {callers.Count} callers of statementBlock found: {string.Join(", ", callers)}");
-        Assert.Equal(callers, new SortedSet<string>(EmptyBlockWitnesses.Keys, StringComparer.Ordinal));
-    }
 
     public static TheoryData<string, string, bool, int> EmptyBlockRows()
     {

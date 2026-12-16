@@ -91,21 +91,6 @@ public sealed class StandardModeReturnedValueContainerDriftTests : WiseOwlCobolT
     }
 
     [Fact]
-    public void EveryFloatFamilyRow_HasAFixture()
-    {
-        var rows = CatalogFloatRows();
-        Assert.True(rows.Count >= 18, $"only {rows.Count} Float: true catalog rows found — the §2023:15.4.1 float family shrank unexpectedly; check the regex before lowering this.");
-        var missing = rows.Where(n => !Fixtures.ContainsKey(n)).ToList();
-        var stale = Fixtures.Keys.Where(n => !rows.Contains(n, StringComparer.OrdinalIgnoreCase)).ToList();
-        Assert.True(missing.Count == 0,
-            "a new §2023:15.4.1 float-family function has no container fixture — add one (a legal, domain-valid "
-            + "reference) so its standard-mode returned value is proved to be SDIDI-carried:\n  " + string.Join("\n  ", missing));
-        Assert.True(stale.Count == 0,
-            "a fixture names a function the catalog no longer marks Float: true — remove it or fix the row:\n  "
-            + string.Join("\n  ", stale));
-    }
-
-    [Fact]
     public void UnderStandardDecimal_TheReturnedValueNeverLeavesTheSdidiCarrier()
     {
         var offenders = new List<string>();

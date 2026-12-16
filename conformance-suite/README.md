@@ -22,8 +22,8 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `harness/crosswalk.py` | The NIST-85 crosswalk: each CCVS85 unit (a paragraph-name test or an expected flag) and its mechanical map to the 1985 catalog's rows through NIST's own ANSI references, written to `tests/nist/crosswalk/<program>.json` (`--build` keeps every adjudicated entry verbatim and reports one the program no longer supports); `--check` audits the files, and `unmet(85)` is the status line's NIST term |
 | `harness/suite_status.py` | One edition's status line: the rows, points, NIST, second-compiler and transcription terms, `COMPLETE` only when all are zero |
 | `harness/config.py` | The formats of the adapters, profiles and baselines, and their one loader; the one rule, reader and writer of a record of one file per test |
-| `harness/normalization-fixture.json` | The output normalization's one fixture, which both runners' normalizations are held to |
-| `harness/computer-name-fixture.json` | The computer-name placeholder's one fixture, which both runners' substitutions of `SUITE-COMPUTER` are held to |
+| `harness/normalization-fixture.json` | The output normalization's cases: each input and the text both runners' normalizations make of it |
+| `harness/computer-name-fixture.json` | The computer-name placeholder's cases: each source and what a substitution of `SUITE-COMPUTER` makes of it |
 | `adapters/<compiler>.json` | How the harness drives a compiler: its compile, run and flag-mode commands, its edition map, the computer-name it accepts (written over a test's `SUITE-COMPUTER`), how a diagnostic's line is read, file-name limits, crash codes |
 | `profiles/<compiler>.json` | What a compiler claims: its editions, the Annex A.4 modules and A.3 elements it supports (with the evidence), its Annex A.1 values, the words it reserves beyond the standard |
 | `baselines/<compiler>/<edition>/<test id>.json` | A compiler's recorded verdict of one test, against which a run reports its changes |
@@ -59,9 +59,7 @@ form. Every field, every expectation and the portability lint (what a portable t
 
 ## Adding a test (the authoring guide)
 
-**Every rule implemented or determination documented ships with at least one witness here, in the same commit as
-the feature** (CLAUDE.md rule 3). The tests are the per-edition conformance evidence, WiseOwl COBOL's regression net,
-and the `test-ref` witnesses the traceability inventory cites as `conformance:<tree>/<clause folder>/<id>`
+The tests are the per-edition conformance evidence, WiseOwl COBOL's regression net, and the `test-ref` witnesses the traceability inventory cites as `conformance:<tree>/<clause folder>/<id>`
 (`tests/version-matrix/inventory-schema.json`); `docs/CONFORMANCE.md` holds the implementor-defined determinations
 the tests pin.
 
@@ -120,8 +118,8 @@ the tests pin.
   test placed at 2002 is measured there too. Once an edition's record is
   `complete` the generator reports every test of the population with no recorded verdict as an out-of-date record, which leaves
   the tree RED (the suites are still written, so the test can be run).
-  Before you commit such a test, run it and record it, on the host that has `cobc` (on Windows, under WSL):
-  `generate.py --check` names each unrecorded test; put them in a manifest that `run.py --suites` reads (a test of
+  To record one, on the host that has `cobc` (on Windows, under WSL): `generate.py --check` names each unrecorded
+  test; put them in a manifest that `run.py --suites` reads (a test of
   `portable: unverified` is in no suite, so take its entry from `suites/wiseowl/manifest.json`), run `run.py --compiler gnucobol --editions 85 --suites DIR`,
   and `measurements.py record --compiler gnucobol --edition 85 --version "cobc (GnuCOBOL) 3.2.0" results.json`. A FAIL or
   NO VERDICT then takes its cause (design §5), each from its own diff read against the rule the test names.
@@ -145,8 +143,7 @@ python conformance-suite/harness/crosswalk.py --check            # the NIST-85 c
 python conformance-suite/harness/measurements.py record --compiler gnucobol --edition 85 --version "<cobc --version line>" results.json
 ```
 
-`--check` is an audit of WiseOwl COBOL's local gate and of its CI, so a malformed test, adapter, profile or baseline
-is red in seconds.
+`--check` refuses a malformed test, adapter, profile or baseline in seconds, writing nothing.
 
 ## Running a suite against a compiler
 
@@ -171,24 +168,15 @@ crashed, a process exceeded the hang guard, or the harness could not run the tes
 baseline, on any FAIL or NO VERDICT). `--record-baseline` with `--editions` re-records only those editions and keeps
 the others' verdicts; it cannot be combined with `--test`.
 
-### In WiseOwl COBOL's own gate
+### In WiseOwl COBOL's own test assembly
 
 WiseOwl COBOL's test assembly `tests/WiseOwl.Cobol.Tests.Conformance` runs the suite in-process (design §5, §13 S1c):
 `ConformanceSuiteTests` generates the manifests into a directory of its own (`generate.py --out`) and runs every test
 of `suites/wiseowl/manifest.json` (both trees, at every edition each names) through `ConformanceSuiteRunner`, which
 judges exactly as `run.py` does with the WiseOwl adapter, red on FAIL or NO VERDICT; and it compiles every refusal of
-`wiseowl/diagnostics/` at its editions, which must be refused with its code or text. `BothRunnersVerdictDriftTests`
-(partitioned) has `run.py` JUDGE what the in-process runner observed of every suite test (a replay: a hook of the WiseOwl adapter answers
-compile, flag and run from the recording, so no program runs twice; the one compile the in-process runner does not make as the command does, an
-85 compile with the command's default source listing, the hook declines and the real command makes through the adapter's warm compile server),
-requires both runners to give every suite test the same verdict, and requires the command line, the WHOLE environment (every variable either side
-sets, changes or removes), standard input and files `run.py` builds for each operation to be the ones the in-process runner used (the command's own
-parser and options mapping read the command line); `BothRunnersRealCommandDriftTests` runs `run.py` with the real `cobol` command and program runs
-on a sample that walks every stratum (edition by kind) in windows picked by the commit's first-parent count, so every test runs that way within
-64 consecutive commits (never a clock or a random draw);
-and `ConformanceSuiteRunnerDriftTests` requires them to run the same tests, holds both output normalizations to the one fixture `harness/normalization-fixture.json` and both computer-name substitutions to
-`harness/computer-name-fixture.json`, and
-holds the WiseOwl adapter's locale pin (a program's default locales are its environment's) to the in-process one.
+`wiseowl/diagnostics/` at its editions, expecting the refusal's code or text. `BothRunnersRealCommandDriftTests`
+runs `run.py` with the real `cobol` command and program runs on a sample that walks every stratum (edition by kind) in
+windows picked by the commit's first-parent count, so every test runs that way within 64 consecutive commits.
 
 ### Writing an adapter for another compiler
 

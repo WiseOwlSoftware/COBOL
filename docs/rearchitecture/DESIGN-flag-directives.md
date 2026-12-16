@@ -7,7 +7,7 @@
 > frontend-collected `FlagState`, a dedicated post-bind `FlagConformancePass`, and the two frontend-inline
 > option detectors that have no bound residue). Design SSOT for the Wave-D "real FLAG-14/FLAG-02 flagging"
 > item and VCR **Table 5** (rows 98, 100–113 + the directive-word rows 11/64/91/96/115). Keep CURRENT
-> (describes the compiler as built); the how-we-got-here narrative lives only in `DEVLOG/`.
+> (describes the compiler as built).
 
 ## 0. What the directives are, and the master constraint
 
@@ -69,7 +69,7 @@ The directive *words* were added at different editions (Annex E.2 item 5 lists `
   Recognized-and-flagged even when obsolete — never silently dropped. (F.2, which §2023:4.2.13 says lists obsolete
   elements, does not name FLAG-02 — an ISO gap; the §2023:7.3.14.1 NOTE is the direct authority.)
 
-## 1. The verified census (adversarially reviewed)
+## 1. The verified census
 
 Every row: the GR4 sub-rule (verbatim-checked), the construct to detect, where it is visible today, and the
 implementation increment. `[F]` = frontend-inline (no bound residue); `[B]` = bound/data walk in
@@ -319,7 +319,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
 
 ## 5. Testing
 
-Per `feedback_goldens_ship_with_the_feature`: every option ships a positive golden (ON ⇒ the warning) with the feature.
+Every option has a positive golden (ON ⇒ the warning).
 Because flagging is a Warning (never fatal), a golden asserts on stderr/warning text, not exit code. The
 GnuCOBOL differential is a triage
 net (flagging adds warnings, never rejects — expect zero accept/reject flips).

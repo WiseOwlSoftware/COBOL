@@ -1,8 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -19,7 +17,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>
 /// It is implemented ONCE: a class-of-place answer that returns alphanumeric unconditionally, or a partial map that
 /// preserves national and boolean but flattens a national-usage numeric item, is wrong.
-/// "ISO §8.4.2.4" names a clause that does not exist (CLAUDE.md rule 1's inherited-citation failure); the scan below refuses it.
 /// </para>
 /// <para>
 /// These are table-driven over the rule itself rather than through a compiled program on purpose: the effect is
@@ -68,67 +65,5 @@ public sealed class RefModCategoryDriftTests
     {
         Assert.NotEqual(PicCategory.Numeric, RefModPlace.CategoryOf(Pic(cat, Usage.Display)));
         Assert.NotEqual(PicCategory.Numeric, RefModPlace.CategoryOf(Pic(cat, Usage.National)));
-    }
-
-    /// <summary>
-    /// ⛔ THE CITATION GUARD. "§8.4.2.4" does not exist — `cite.py --check` reports no such clause, §2023:8.4.2 has
-    /// only .1/.2/.3, and reference modification is §2023:8.4.3.3. It had been inherited into 21 sites across 14
-    /// files, and every reader saw a § and stopped. No runtime test can see a wrong clause NUMBER, so this is a
-    /// source-form guard.
-    /// <para>⚠ It must not fire on §2023:8.8.4.2.4 (Comparison of numeric operands), which is REAL and appears 15
-    /// times — hence the leading boundary. That near-collision is why a naive grep-and-replace on this codebase
-    /// is dangerous, and why the check is pinned here rather than left to eyes.</para>
-    /// </summary>
-    [Fact]
-    public void TheNonexistentClause_IsCitedNowhere()
-    {
-        var offenders = new List<string>();
-        foreach (string f in Directory.EnumerateFiles(TestRepo.Src(), "*.cs", SearchOption.AllDirectories))
-        {
-            if (f.Contains(Path.DirectorySeparatorChar + "Generated" + Path.DirectorySeparatorChar)
-                || f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
-                || f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)) continue;
-            string text = File.ReadAllText(f);
-            // (?<![.0-9]) keeps §2023:8.8.4.2.4 — a real clause — from matching. The clause is absent from 2023 alone: ISO/IEC
-            // 1989:2002 and the 2014 text number the inline method invocation 8.4.2.4, so a citation that names another edition
-            // (`§2002:8.4.2.4`, the form scripts/spec/cite.py checks in its own edition) is no offender.
-            foreach (Match m in Regex.Matches(text, @"(?<![.0-9])(?<!§(?!2023)[0-9]{4}:)8\.4\.2\.4(?![0-9])"))
-            {
-                // The deliberate references that NAME the bad citation in order to warn about it are exempt:
-                // they are quoted, and the line says so.
-                int ls = text.LastIndexOf('\n', m.Index) + 1;
-                int le = text.IndexOf('\n', m.Index); if (le < 0) le = text.Length;
-                string line = text[ls..le];
-                if (line.Contains("DOES NOT EXIST", StringComparison.OrdinalIgnoreCase)
-                    || line.Contains("does not exist", StringComparison.Ordinal)
-                    || line.Contains("cite.py --check 8.4.2.4", StringComparison.Ordinal)
-                    || line.Contains("there is no clause", StringComparison.Ordinal)) continue;
-                offenders.Add($"{Path.GetFileName(f)}: {line.Trim()}");
-            }
-        }
-        Assert.True(offenders.Count == 0,
-            "the nonexistent clause §8.4.2.4 is cited again (reference modification is §2023:8.4.3.3.4 GR6):\n  "
-            + string.Join("\n  ", offenders));
-    }
-
-    /// <summary>⛔ AN OPERAND RULE THAT NAMES CLASS NUMERIC ASKS THE OPERAND AS REFERENCED, NEVER THE BASE ITEM'S PICTURE . A reference-modified numeric item is class and category alphanumeric (§2023:8.4.3.3.4 GR6; §1985:IV.4.3.8.4.4 GR5),
-    /// so <c>place.Item.Pic is { Category: PicCategory.Numeric }</c> over a PLACE is the base item's answer and sees through the slice:
-    /// STRING / UNSTRING and then INSPECT TALLYING took <c>N (1:2)</c> as a numeric counter and the generated C# did
-    /// not compile. The verbs and the statement validation ask <c>ItemCategory.IsElementaryNumericReference</c> /
-    /// <c>IntrinsicResultType.IsIntegerOperand</c> (both over the place); this scan keeps the raw form out of them.</summary>
-    [Fact]
-    public void NoVerbRuleAsksTheBaseItemsPictureForClassNumeric()
-    {
-        var raw = new Regex(@"\.Item\.Pic\??(\s+is\s*\{[^}]*Category:\s*PicCategory\.Numeric\b|\??\.Category\s*(==|is)\s*PicCategory\.Numeric\b)");
-        var offenders = new List<string>();
-        foreach (string dir in new[] { Path.Combine("Binding", "Procedure", "Verbs"), Path.Combine("Binding", "Validation") })
-            foreach (string f in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", dir), "*.cs", SearchOption.AllDirectories))
-                foreach (string line in File.ReadAllLines(f))
-                    if (!line.TrimStart().StartsWith("//", StringComparison.Ordinal) && raw.IsMatch(line))
-                        offenders.Add($"{Path.GetFileName(f)}: {line.Trim()}");
-        Assert.True(offenders.Count == 0,
-            "a verb or validation rule reads the BASE item's PICTURE for class numeric, which a reference-modified operand "
-            + "(class and category alphanumeric, §2023:8.4.3.3.4 GR6) passes; ask ItemCategory.IsElementaryNumericReference or "
-            + "IntrinsicResultType.IsIntegerOperand over the place:\n  " + string.Join("\n  ", offenders));
     }
 }

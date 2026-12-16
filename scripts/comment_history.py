@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""comment_history.py - code comments and docs carry no change history (kb/Work PB6973, the owner's rule; CLAUDE.md rule 6).
+"""comment_history.py - code comments and docs carry no change history (kb/Work PB6973).
 
 A comment, docstring or doc paragraph says what the code does now and why: the spec clause, the rule it enforces (with at most a pointer
 to the decision or adjudication note that sets it) and the failure it guards against, in the present tense. History (dates,
@@ -37,7 +37,6 @@ PROSE_ROOTS = ("docs", "PROMPT.md", "CLAUDE.md", ".claude/skills", ".claude/agen
 DEFAULT_ROOTS = ("scripts", "src", "tests", *PROSE_ROOTS)
 #: the owner-rules table (its Also column points at defect notes by design), recorded runs, scouting notes, findings and signed derivation records (the dates are their signature keys): dated by nature, never prose that describes the current compiler
 RECORD_DIRS = ("docs/rearchitecture/evidence", "docs/conformance/8", "docs/rearchitecture/PHASE-11-scout-notes.md",
-               "docs/rearchitecture/PHASE-13-remaining-waves-scout.md",
                "docs/rearchitecture/pb66-extfloat-design-draft-2026-08-09.md")
 RULE_KINDS = {"decision", "adjudication"}
 

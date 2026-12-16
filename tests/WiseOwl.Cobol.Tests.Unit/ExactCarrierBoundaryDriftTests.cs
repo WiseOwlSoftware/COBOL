@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
@@ -10,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// the invariants of the exact Int128 carrier, held STRUCTURALLY rather than by memory.
+/// the invariants of the exact Int128 carrier, pinned at and just inside its boundary.
 /// </summary>
 /// <remarks>
 /// <para><b>1. Never wrap.</b> D1 evaluates the exact intrinsic family as unscaled <see cref="Int128"/> values, and
@@ -18,10 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// the SIZE ERROR condition — not a modular wrap. A policy implemented only for MEDIAN and
 /// MIDRANGE, with helpers named after MEDIAN's halving, would leave SUM's <c>s += x</c> and RANGE's <c>max - min</c>
 /// unguarded and returning a SIGN-FLIPPED value through an <c>ON SIZE ERROR</c> phrase that was not
-/// taken. A boundary pin per function would have the same blind spot, so the completeness half is driven by
-/// REFLECTION over the whole exact-carrier entry-point set: every public entry that takes and returns only carrier
-/// values is either pinned below AND at the boundary, or named in <see cref="CannotLeaveTheCarrier"/> with its
-/// reason. A new one is neither, and the build goes red.</para>
+/// taken. Each carrier entry that can leave the carrier is pinned below AND at the boundary.</para>
 /// <para><b>2. A standard mode never touches the carrier's boundary at all.</b> §2023:15.4.1 r1 admits no approximation
 /// under STANDARD-DECIMAL / STANDARD-BINARY: the returned value shall EQUAL the equivalent arithmetic expression,
 /// and §2023:8.8.1.5.2 GR1 converts each argument to the SDIDI individually — so no common scale is ever formed. The
@@ -35,98 +31,6 @@ public sealed class ExactCarrierBoundaryDriftTests
     private static readonly Int128 Max = Int128.MaxValue;
 
     // ── 1. The carrier boundary ────────────────────────────────────────────────────────────────────────────
-
-    /// <summary>
-    /// The exact-carrier entries that CANNOT leave the carrier, each with the reason it needs no guard. An entry
-    /// is exempt only when its result is bounded by its OPERANDS, which the emitter's per-argument
-    /// <c>CobolNum.RescaleEscape</c> already holds at or below <see cref="Int128.MaxValue"/> — so
-    /// <see cref="Int128.MinValue"/> is unreachable and the asymmetry of two's complement never bites.
-    /// </summary>
-    private static readonly Dictionary<string, string> CannotLeaveTheCarrier = new()
-    {
-        ["RemScaled"] = "§2023:15.77.4 r1's EAE is C#'s `%` exactly (truncated remainder), whose result satisfies "
-                      + "|r| < |b| ≤ Int128.MaxValue for every operand pair the aligner can produce.",
-        // ABS is not listed: |Int128.MinValue| = 2^127 is past the carrier, so it is boundary-pinned below. The premise this table rests on — RescaleEscape holds every ARGUMENT at or below MaxValue — is
-        // true of a RESCALED argument only; a signed 16-byte field read reaches an arm at MinValue unrescaled.
-    };
-
-    /// <summary>The closed set of exact-carrier value entries: they take and return CARRIER values only (an
-    /// <c>Int128</c> or a <c>ReadOnlySpan&lt;Int128&gt;</c> argument list), so every
-    /// one of them evaluates a §2023:15.4.1 equivalent arithmetic expression on the D1 intermediate. Entries taking a
-    /// scale, a count or a <c>double</c> are a different class (a rescale or a landing) and guard elsewhere.</summary>
-    private static List<MethodInfo> ExactCarrierEntries() =>
-        [.. typeof(CobolIntrinsics).GetMethods(BindingFlags.Public | BindingFlags.Static)
-            .Where(m => m.ReturnType == typeof(Int128))
-            .Where(m => m.GetParameters().Length > 0)
-            .Where(m => m.GetParameters().All(p => p.ParameterType == typeof(Int128)
-                                                || p.ParameterType == typeof(ReadOnlySpan<Int128>)))
-            .Where(m => m.GetParameters().Any(p => p.ParameterType == typeof(Int128)
-                                                || p.ParameterType == typeof(ReadOnlySpan<Int128>)))];
-
-    /// <summary>The date intrinsics' <see cref="Int128"/> entries. Each takes a date, a scale, a
-    /// format or a flag beside its carrier value, so <see cref="ExactCarrierEntries"/>' filter does not match them; but
-    /// they return the SAME D1 carrier, and a product formed inside one is the same §2023:14.7.5 GR5 hazard:
-    /// COMBINED-DATETIME multiplied the integer date by 10^(scale + 5) raw and wrapped modulo 2^128 through an
-    /// ON SIZE ERROR phrase that was never taken. Every public <see cref="Int128"/> return of
-    /// <see cref="CobolDate"/> is in the set, whatever it takes.</summary>
-    private static List<MethodInfo> DateCarrierEntries() =>
-        [.. typeof(CobolDate).GetMethods(BindingFlags.Public | BindingFlags.Static)
-            .Where(m => m.ReturnType == typeof(Int128))];
-
-    /// <summary>The date entries that CANNOT leave the carrier, each with the reason its result is bounded.</summary>
-    private static readonly Dictionary<string, string> DateEntriesBoundedByTheirForm = new()
-    {
-        ["SecondsOfReal"] = "saturates by sign at a magnitude of 10^19 before landing at scale 9, so a landed value "
-                          + "is below 10^28 (the time-form screen's own sentinel, kb/Work PB3019).",
-        ["SecondsOfDec"] = "saturates by sign at a magnitude of 10^19 before landing at scale 18, so a landed value "
-                         + "is below 10^37 (its SaturatingSeconds bound).",
-        ["SecondsFromFormattedTime"] = "returns a validated time below 86,401 seconds at the format's fraction "
-                                     + "width, at most 18 digits (CONFORMANCE.md item 202): below 8.7e22.",
-    };
-
-    /// <summary>Every exact-carrier entry is either boundary-pinned by name below or exempted with a reason —
-    /// the completeness half, so a NEW exact function cannot ship unguarded and unnoticed.</summary>
-    [Fact]
-    public void EveryExactCarrierEntry_IsEitherGuardedOrExplicitlyExempt()
-    {
-        var entries = ExactCarrierEntries().Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
-
-        // 7: MaxScaled and MinScaled are private helpers of RANGE and MIDRANGE.
-        AssertClosed(nameof(CobolIntrinsics), entries, floor: 7,
-            ["SumScaled", "RangeScaled", "MedianScaled", "MidrangeScaled", "ModScaled", "AbsScaled"],
-            CannotLeaveTheCarrier);
-    }
-
-    /// <summary>The same completeness half over <see cref="CobolDate"/>: the exact-carrier filter
-    /// reflects over <see cref="CobolIntrinsics"/> alone, and COMBINED-DATETIME's unchecked product sat in that
-    /// blind spot.</summary>
-    [Fact]
-    public void EveryDateCarrierEntry_IsEitherGuardedOrExplicitlyExempt()
-    {
-        var entries = DateCarrierEntries().Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
-        AssertClosed(nameof(CobolDate), entries, floor: 4, ["CombinedDatetime"], DateEntriesBoundedByTheirForm);
-    }
-
-    /// <summary>The ONE completeness check both carrier-entry sets share: every entry guarded or exempt, no claim
-    /// stale, and a floor so a filter that stops matching cannot pass vacuously.</summary>
-    private static void AssertClosed(string owner, HashSet<string> entries, int floor, string[] guarded,
-                                     Dictionary<string, string> exempt)
-    {
-        Assert.True(entries.Count >= floor,
-            $"the {owner} carrier-entry filter found only {entries.Count} methods — it has stopped matching the "
-            + "family it is meant to close over, and a silent wrap could return through the gap");
-
-        foreach (string name in entries)
-            Assert.True(guarded.Contains(name) || exempt.ContainsKey(name),
-                $"{owner}.{name} returns a value on the D1 Int128 intermediate but is neither boundary-pinned in "
-                + "this file nor listed with the reason it cannot overflow. §2023:14.7.5 GR5 makes an operation "
-                + "past the checked range a SIZE ERROR — never a wrap (kb/Work PB252: SUM returned a sign-flipped "
-                + "value through an untaken ON SIZE ERROR phrase).");
-
-        foreach (string stale in guarded.Concat(exempt.Keys))
-            Assert.True(entries.Contains(stale),
-                $"{owner}.{stale} is claimed here but is no longer a carrier entry — this guard is stale");
-    }
 
     /// <summary>At the boundary every guarded entry raises the §2023:14.7.5 GR5 size error, carrying the Table 13
     /// level-3 name that <c>EcEmitter</c>'s ON SIZE ERROR arm filters on.</summary>

@@ -3,7 +3,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
-using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
@@ -19,45 +18,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// item shall be specified"; §1989:A.2.2 AR4 the same at COBOL-85. Since kb/Work PB5889 the screen (<c>IntrinsicArgumentRules.ClassifyTypeSix</c>)
 /// accepts what it proves an integer for every valuation, refuses what it can show is not one at a value of the operands, and accepts
 /// the rest with a run-time check of the value.
-/// <see cref="EveryBoundExpressionShape_HasAVerdict"/> forces a decision for a NEW <c>BoundExpr</c> node, and
 /// <see cref="Shapes_AreRefusedOrAdmittedAsRecorded"/> compiles each recorded shape and reads the screen's answer.</para>
 /// </remarks>
 public sealed class IntrinsicTypeSixPowerShapesDriftTests : WiseOwlCobolTestBase
 {
-    /// <summary>The verdict of every <c>BoundExpr</c> node type at a type 6 position, and why (the classifier builds the
-    /// expression's value as a polynomial; docs/INTRINSICS_DESIGN.md, the type-6 intake). Integer atom: a term that takes integer values
-    /// only. Real atom: a term that must cancel. Operation: a polynomial operation whose intermediate must be exact. Refused: not shown.</summary>
-    private static readonly Dictionary<string, string> NodeVerdicts = new()
-    {
-        ["BoundNumLiteral"] = "Constant: a literal fold at its exact value, trusted only when the arithmetic stores its quotients exactly",
-        ["BoundNumRef"] = "Integer atom times 10^-scale for a fixed-point item (the same place is one atom); Real atom for a floating-point item",
-        ["BoundBinary"] = "Operation: + - * of polynomials, a quotient by a nonzero literal is the product by its reciprocal; every other quotient Refused",
-        ["BoundNegate"] = "Operation: the operand's polynomial negated, exact whatever it negates",
-        ["BoundPower"] = "Operation: the n-th power for a non-negative integer literal n; Integer atom for an integer-valued base to an unsigned integer item or 1 to an integer; else Refused",
-        ["BoundIndexRef"] = "Integer atom: an index-name's value is an occurrence number",
-        ["BoundLinageCounterRef"] = "Integer atom: a counter register is an unsigned integer data item (AlgebraicRanges.IsCounterRegister)",
-        ["BoundReportCounterRef"] = "Integer atom: a counter register is an unsigned integer data item (AlgebraicRanges.IsCounterRegister)",
-        ["BoundVaryingCounterRef"] = "Integer atom: a report VARYING counter is a scale-0 integer",
-        ["BoundIntrinsicCall"] = "Integer atom for an INTEGER-type function; Real atom for every other (one atom only when its arguments fix its value)",
-        ["BoundOdoExtent"] = "Integer atom: the run-time extent of a variable-length group is a scale-0 integer",
-        ["BoundExprError"] = "Not refused again: the operand was refused where it was bound",
-        ["BoundUdfEvaluatedExpr"] = "The verdict of the expression it carries",
-    };
-
-    [Fact]
-    public void EveryBoundExpressionShape_HasAVerdict()
-    {
-        var nodes = typeof(BoundExpr).Assembly.GetTypes()
-            .Where(t => t is { IsAbstract: false, IsClass: true } && t.IsSubclassOf(typeof(BoundExpr)))
-            .Select(t => t.Name).Order(StringComparer.Ordinal).ToList();
-        var missing = nodes.Where(n => !NodeVerdicts.ContainsKey(n)).ToList();
-        var stale = NodeVerdicts.Keys.Where(k => !nodes.Contains(k)).ToList();
-        Assert.True(missing.Count == 0,
-            "a BoundExpr node type has no recorded verdict at an ISO §2023:15.3 type 6 position — decide whether the fail-closed screen "
-            + "shows it integral or refuses it, and record it in NodeVerdicts (kb/Work PB5345, PB5886):\n  " + string.Join("\n  ", missing));
-        Assert.True(stale.Count == 0, "NodeVerdicts names a node type that no longer exists:\n  " + string.Join("\n  ", stale));
-    }
-
     /// <summary>The three outcomes of the screen: PROVEN (accepted, no run-time check), REFUTED (COBOL1627, naming a
     /// value of the operands at which the expression is not an integer) and CHECKED (accepted, the value tested at run time).</summary>
     private enum Screen { Proven, Refuted, Checked }

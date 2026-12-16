@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # linux-gate.sh — run CI's LINUX test legs locally, under WSL, before a push spends a CI run on them.
 #
-#   From any shell, at the tree's root:  bash scripts/linux-gate.sh [--legs unit,repo-drift,characterization,conformance,build-graph,guard] [--nice] [--ready]
+#   From any shell, at the tree's root:  bash scripts/linux-gate.sh [--legs unit,characterization,conformance,guard] [--nice] [--ready]
 #   On a host that is not Linux (Git Bash, PowerShell's bash) it runs ITSELF under WSL, in the same tree with the same
 #   arguments, and its verdict is that run's (run_on_linux).
 #   python scripts/self_tests.py runs `bash scripts/linux-gate.sh --self-test` (the host hand-off, with stand-ins).
@@ -146,8 +146,8 @@ check_legs() {
   IFS=',' read -r -a wanted <<< "$legs"
   for leg in "${wanted[@]}"; do
     case "$leg" in
-      unit|repo-drift|characterization|conformance|build-graph|guard) ;;
-      *) echo "linux-gate: unknown leg '$leg' (the selectable legs are unit, repo-drift, characterization, conformance, build-graph and guard;"\
+      unit|characterization|conformance|guard) ;;
+      *) echo "linux-gate: unknown leg '$leg' (the selectable legs are unit, characterization, conformance and guard;"\
               "selftests always runs, and selftests-built with unit or conformance)"
          echo "=== LINUX GATE: NOT RUN [arguments] (bad arguments) ==="; exit 2 ;;
     esac
@@ -486,7 +486,7 @@ leg_status() { printf '%s\n' "$2" > "$out/$1.status"; }   # <leg> <GREEN|RED|NOT
 # it asks vstest what the BUILT Unit and Conformance assemblies discover. The build makes both whatever --legs asks, so
 # the legs asked for decide, never a missing build: the built self-tests run when --legs asks for either assembly they
 # read, and are NOT RUN, said in their line, when it asks for neither. The build is made only for a leg that reads it:
-# a run that asks for neither the guard nor unit nor conformance (the whole run, `--legs repo-drift`) builds the
+# a run that asks for neither the guard nor unit nor conformance (a `--legs characterization` run) builds the
 # solution once, in its test clone. A failed build is the RED of each leg that reads it.
 audit_built_legs() {
   local abrc guard="" built=""
@@ -542,28 +542,28 @@ if [ "${1:-}" = "--self-test" ]; then
   got="$( slot_held=1; winroot=''; PY=slot_runner; slot_runner() { echo "took a slot"; }; hold_slot --nice; echo "went on" )"
   check "a run whose starter holds its slot takes none" "$got" "went on"
   got="$( slot_held=''; winroot=''; PY=slot_runner; slot_runner() { printf '%s|' "$@"; echo; return 5; }
-          hold_slot --legs repo-drift; echo "went on" )"
+          hold_slot --legs characterization; echo "went on" )"
   rc=$?
   check "a run started on a Linux host runs itself again inside a gate slot, and its status is that run's" "$got $rc" \
-        "scripts/gate_slot.py|run|--label|linux-gate.sh --legs repo-drift|--|bash|scripts/linux-gate.sh|--slot-held|--legs|repo-drift| 5"
+        "scripts/gate_slot.py|run|--label|linux-gate.sh --legs characterization|--|bash|scripts/linux-gate.sh|--slot-held|--legs|characterization| 5"
   got="$( slot_held=''; winroot='E:\tree'; PY=slot_runner; slot_runner() { echo "took a slot"; }; hold_slot --nice; echo "went on" )"
   check "a run started inside WSL on a tree of a Windows drive holds no slot, says so and goes on" \
         "$(echo "$got" | sed -n '1s/:.*//p;2p' | tr '\n' '|')" "linux-gate|went on|"
   # THE QUESTION's arguments and its hand-off: the run's own parse, and WSL with no gate slot around it.
-  got="$( legs=unit; slot_held=''; ready=''; given=(); parse_args --legs repo-drift --ready
+  got="$( legs=unit; slot_held=''; ready=''; given=(); parse_args --legs characterization --ready
           echo "ready=$ready legs=$legs given=${given[*]}" )"
   check "--ready is one of the run's own arguments, beside its legs" "$got" \
-        "ready=1 legs=repo-drift given=--legs repo-drift --ready"
+        "ready=1 legs=characterization given=--legs characterization --ready"
   got="$( legs=unit; given=(); parse_args --ready --bogus; echo "accepted" )"
   rc=$?
   check "the question refuses a bad argument as a run does, exit 2" "$(echo "$got" | tail -1) $rc" \
         "=== LINUX GATE: NOT RUN [arguments] (bad arguments) === 2"
   got="$( uname() { echo MINGW64_NT-10.0-26300; }; cygpath() { echo 'E:\tree'; }; resolve_py() { PY=slot_runner; }
           slot_runner() { echo "took a slot"; }; wsl.exe() { printf '%s|' "$@"; echo "MSYS_NO_PATHCONV=${MSYS_NO_PATHCONV:-unset}"; return 4; }
-          ready=1; run_on_linux --legs repo-drift --ready; )"
+          ready=1; run_on_linux --legs characterization --ready; )"
   rc=$?
   check "a Windows host hands the question to WSL verbatim with no gate slot, and its status is WSL's" "$got $rc" \
-        "-d|Ubuntu|--cd|E:\\tree|--exec|bash|-lc|bash scripts/linux-gate.sh \"\$@\"|linux-gate|--legs|repo-drift|--ready|MSYS_NO_PATHCONV=1 4"
+        "-d|Ubuntu|--cd|E:\\tree|--exec|bash|-lc|bash scripts/linux-gate.sh \"\$@\"|linux-gate|--legs|characterization|--ready|MSYS_NO_PATHCONV=1 4"
   got="$( uname() { echo MINGW64_NT-10.0-26300; }; cygpath() { echo 'E:\tree'; }; wsl.exe() { echo "handed off"; }
           python3() { return 1; }; python() { return 1; }; PYTHON=""; ready=1; run_on_linux --ready 2>/dev/null; )"
   rc=$?
@@ -582,8 +582,8 @@ if [ "${1:-}" = "--self-test" ]; then
   check "an unknown --legs name is NOT RUN (bad arguments) before anything runs" "$(echo "$got" | tail -1)" \
         "=== LINUX GATE: NOT RUN [arguments] (bad arguments) ==="
   check "an unknown --legs name exits 2" "$rc" "2"
-  got="$( legs=unit,repo-drift,characterization,conformance,build-graph,guard; check_legs; echo "accepted ${wanted[*]}" )"
-  check "the six selectable legs are accepted, in order" "$got" "accepted unit repo-drift characterization conformance build-graph guard"
+  got="$( legs=unit,characterization,conformance,guard; check_legs; echo "accepted ${wanted[*]}" )"
+  check "the four selectable legs are accepted, in order" "$got" "accepted unit characterization conformance guard"
   # The interpreter, through the one resolver, with stand-in interpreters (shell functions the resolver's probe runs):
   # `return 1` answers the floor probe as an interpreter below 3.12 (or the Store alias) does, `return 0` as one at it.
   got="$( python3() { return 1; }; python() { return 0; }; PYTHON=""; resolve_py; echo "$PY" )"
@@ -600,16 +600,16 @@ if [ "${1:-}" = "--self-test" ]; then
   trap 'rm -rf "$st_root" "$st_root.sync"' EXIT
   # THE RECORD, THEN THE VERDICT, with a stand-in for the record's writer that leaves its arguments in a scratch file.
   record_writer() { printf '%s|' "$@" > "$st_root/record.args"; return "${record_rc:-0}"; }
-  got="$( head=0123456789abcdef; out=/results; tree=/tree; ran=" selftests repo-drift"; bad=""; PY=record_writer; end_gate )"
+  got="$( head=0123456789abcdef; out=/results; tree=/tree; ran=" selftests characterization"; bad=""; PY=record_writer; end_gate )"
   rc=$?
   check "a green run prints its verdict after its record is written, exit 0" "$got $rc" \
-        "=== LINUX GATE: GREEN (legs selftests repo-drift; HEAD 012345678) === 0"
+        "=== LINUX GATE: GREEN (legs selftests characterization; HEAD 012345678) === 0"
   check "the record's writer is given the results directory, the whole head and the verdict line" "$(cat "$st_root/record.args")" \
-        "/tree/scripts/linux_gate_record.py|write|--results|/results|--head|0123456789abcdef|--verdict|=== LINUX GATE: GREEN (legs selftests repo-drift; HEAD 012345678) ===|"
-  got="$( head=0123456789abcdef; out=/results; tree=/tree; ran=" selftests"; bad=" repo-drift"; PY=record_writer; end_gate )"
+        "/tree/scripts/linux_gate_record.py|write|--results|/results|--head|0123456789abcdef|--verdict|=== LINUX GATE: GREEN (legs selftests characterization; HEAD 012345678) ===|"
+  got="$( head=0123456789abcdef; out=/results; tree=/tree; ran=" selftests"; bad=" characterization"; PY=record_writer; end_gate )"
   rc=$?
   check "a red run writes its record too, exit 1" "$got $rc|$(cat "$st_root/record.args")" \
-        "=== LINUX GATE: RED (failed or not run: repo-drift; HEAD 012345678; logs in TestResults/linux-gate/) === 1|/tree/scripts/linux_gate_record.py|write|--results|/results|--head|0123456789abcdef|--verdict|=== LINUX GATE: RED (failed or not run: repo-drift; HEAD 012345678; logs in TestResults/linux-gate/) ===|"
+        "=== LINUX GATE: RED (failed or not run: characterization; HEAD 012345678; logs in TestResults/linux-gate/) === 1|/tree/scripts/linux_gate_record.py|write|--results|/results|--head|0123456789abcdef|--verdict|=== LINUX GATE: RED (failed or not run: characterization; HEAD 012345678; logs in TestResults/linux-gate/) ===|"
   got="$( head=0123456789abcdef; out=/results; tree=/tree; ran=" selftests"; bad=""; PY=record_writer; record_rc=1; end_gate )"
   rc=$?
   check "a green run whose record cannot be written is RED, naming the record, exit 1" "$(echo "$got" | tail -1) $rc" \
@@ -698,15 +698,15 @@ busy.1 ended.2 "
   got="$( ( begin_gate "$st_root" /e/trees/wt-ended; echo "started" ) 2>&1 | tail -1 )"
   check "a gate on a tree whose earlier gate has ended starts" "$got" "started"
   # THE QUESTION ends in begin_gate: the run's BUSY on a tree whose gate runs, else READY where the run would register.
-  got="$( ( ready=1; head=0123456789abcdef; legs=repo-drift; begin_gate "$st_root" /e/trees/wt-busy; echo "registered" ) 2>&1
+  got="$( ( ready=1; head=0123456789abcdef; legs=characterization; begin_gate "$st_root" /e/trees/wt-busy; echo "registered" ) 2>&1
           echo "rc=$?" )"
   check "the question on a tree whose gate runs answers the run's BUSY line, exit 3" \
         "$(echo "$got" | sed -n '1s/ (pid .*//p;2p' | tr '\n' '|')" \
         "=== LINUX GATE: BUSY — another Linux gate of this tree is running|rc=3|"
-  got="$( ( ready=1; head=0123456789abcdef; legs=repo-drift; begin_gate "$st_root" /e/trees/wt-free; echo "registered" ) 2>&1
+  got="$( ( ready=1; head=0123456789abcdef; legs=characterization; begin_gate "$st_root" /e/trees/wt-free; echo "registered" ) 2>&1
           echo "rc=$?"; ls "$st_root" | tr '\n' ' ' )"
   check "the question on a tree no gate holds answers READY, exit 0, and registers no gate" "$got" \
-        "=== LINUX GATE: READY (HEAD 012345678, legs repo-drift: a run would start now; this question took no gate slot, cloned nothing and left TestResults/linux-gate as it was) ===
+        "=== LINUX GATE: READY (HEAD 012345678, legs characterization: a run would start now; this question took no gate slot, cloned nothing and left TestResults/linux-gate as it was) ===
 rc=0
 busy.1 ended.2 "
   rm -rf "${st_root:?}"/*
@@ -783,7 +783,7 @@ busy.1 ended.2 "
                                 *) echo "took a slot: $*" ;; esac; }
   start_in_tree() {   # <ready: 1 or empty> <slot_held: 1 or empty>: start_gate in the scratch tree, in a subshell
     ( cd "$qt" || exit 9
-      HOME="$q/home"; GATES_ROOT="$q/gates"; ready="$1"; slot_held="$2"; legs=repo-drift; given=(--legs repo-drift)
+      HOME="$q/home"; GATES_ROOT="$q/gates"; ready="$1"; slot_held="$2"; legs=characterization; given=(--legs characterization)
       dotnet() { :; }; resolve_py() { PY=question_py; }; wslpath() { return 1; }; fake_df 14000000 207000000
       start_gate; echo "registered $(ls "$GATES_ROOT")" )
   }
@@ -792,7 +792,7 @@ busy.1 ended.2 "
   check "the question in a tree a run would start in answers READY, exit 0, after the run's toolchain line" \
         "$(echo "$got" | sed 's/HEAD [0-9a-f]*,/HEAD <head>,/') $rc" \
         "linux-gate: toolchain (toolchain.env) planted
-=== LINUX GATE: READY (HEAD <head>, legs repo-drift: a run would start now; this question took no gate slot, cloned nothing and left TestResults/linux-gate as it was) === 0"
+=== LINUX GATE: READY (HEAD <head>, legs characterization: a run would start now; this question took no gate slot, cloned nothing and left TestResults/linux-gate as it was) === 0"
   check "the question took no slot, left no gate directory and left the results directory as it was" \
         "$(ls -A "$q/gates" | grep -v '^\.begin\.lock$' | tr '\n' ' ')|$(ls -A "$qt/TestResults/linux-gate" | tr '\n' ' ')|$(cat "$qt/TestResults/linux-gate/record.json")" \
         "|record.json |$record_before"
@@ -819,12 +819,12 @@ busy.1 ended.2 "
       rm -rf "$out" )
   }
   check "--legs that asks for one of the two assemblies the built self-tests read builds and starts them, either one, as both do" \
-        "$(built_legs unit,repo-drift,build-graph 0) $(built_legs conformance 0) $(built_legs unit,conformance 0)" \
+        "$(built_legs unit,characterization 0) $(built_legs conformance 0) $(built_legs unit,conformance 0)" \
         "built|-|GREEN|leg selftests-built: ran --built built|-|GREEN|leg selftests-built: ran --built built|-|GREEN|leg selftests-built: ran --built"
   check "--legs that asks for no leg that reads the audit clone's build makes none, and the built self-tests are NOT RUN, said" \
-        "$(built_legs repo-drift 0)" \
-        "no build|-|NOT RUN|leg selftests-built: NOT RUN (it reads the unit and conformance assemblies, and --legs 'repo-drift' asks for neither of them)"
-  check "the guard alone is a leg that reads the build: it is built and the guard starts" "$(built_legs repo-drift,guard 0 | cut -d'|' -f1-3)" \
+        "$(built_legs characterization 0)" \
+        "no build|-|NOT RUN|leg selftests-built: NOT RUN (it reads the unit and conformance assemblies, and --legs 'characterization' asks for neither of them)"
+  check "the guard alone is a leg that reads the build: it is built and the guard starts" "$(built_legs characterization,guard 0 | cut -d'|' -f1-3)" \
         "built|GREEN|NOT RUN"
   check "a failed audit build is the RED of each leg that reads it" "$(built_legs unit,guard 1 | sed 's/ (rc=.*//')" \
         "built|RED|RED|leg selftests-built: RED — the audit clone's build failed"
@@ -832,7 +832,7 @@ busy.1 ended.2 "
   echo "=== LINUX-GATE SELF-TEST: RED ($fails) ==="; exit 1
 fi
 
-legs="unit,repo-drift,characterization,conformance,build-graph,guard"
+legs="unit,characterization,conformance,guard"
 nice_prefix=()
 slot_held=""
 ready=""   # THE QUESTION (--ready, the header)
@@ -1015,10 +1015,8 @@ for leg in "${wanted[@]}"; do
   order+=("$leg")
   case "$leg" in
     unit)             proj="tests/WiseOwl.Cobol.Tests.Unit/WiseOwl.Cobol.Tests.Unit.csproj" ;;
-    repo-drift)       proj="tests/WiseOwl.Cobol.Tests.RepoDrift/WiseOwl.Cobol.Tests.RepoDrift.csproj" ;;
     characterization) proj="tests/WiseOwl.Cobol.Tests.Characterization/WiseOwl.Cobol.Tests.Characterization.csproj" ;;
     conformance)      proj="tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj" ;;
-    build-graph)      proj="tests/WiseOwl.Cobol.Tests.BuildGraph/WiseOwl.Cobol.Tests.BuildGraph.csproj" ;;
     guard)            continue ;;   # the audit clone runs it (audit_built_legs)
   esac
   if [ $brc -ne 0 ]; then

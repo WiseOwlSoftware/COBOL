@@ -1,9 +1,8 @@
 # DESIGN — the `>>COBOL-WORDS` directive (ISO/IEC 1989:2023 §2023:7.3.10)
 
-> **STATUS: IMPLEMENTED (all four increments A–D landed; DEVLOG 962–965).** Subsystem deep-dive for the
+> **STATUS: IMPLEMENTED (all four increments A–D landed).** Subsystem deep-dive for the
 > `>>COBOL-WORDS` compiler directive (ISO §2023:7.3.10; Annex D.12; Annex E.3.3 item 12). Design SSOT for this
-> subsystem; the plan (`REARCHITECTURE_PLAN.md` §0) points here. When the design changes, update THIS
-> doc in the same change set (process rule 4). All four options (EQUATE/UNDEFINE/SUBSTITUTE/RESERVE) are fully
+> subsystem; the plan (`REARCHITECTURE_PLAN.md` §0) points here. All four options (EQUATE/UNDEFINE/SUBSTITUTE/RESERVE) are fully
 > supported for reserved, context-sensitive, AND intrinsic-function words, with SR1–SR5 enforced; the token
 > rewriter + composed `ReservedWordSet` + the map-aware lexer + the binder intrinsic-synonym resolution are all
 > in place. The keyword-omitted intrinsic-synonym `name(args)` form (§6 hazard 2) is the one documented narrow
@@ -161,10 +160,6 @@ UCS-4/UTF-8/UTF-16 coded-set names, the `DECIMAL-POINT IS COMMA` word and the CU
 `ReferenceResolver.IsExceptionObjectRegister` (the predefined register, through `OoBinder.OoIsExceptionObject(word, map)`, the one
 spelling test of that name). A new site that writes its own `string.Equals(text, "KEYWORD")` re-opens the defect.
 
-`CobolWordsReachDriftTests` measures all of this: every lexed §2023:8.9/§2023:8.10 word resolves to a token type, the lex
-probe agrees with the vocabulary wherever both answer, the multi-spelling words are reached ONLY by the probe,
-the population really is partitioned between the two mechanisms, and `Resolve` implements GR2–GR5.
-
 **Why not text substitution?** Text renaming cannot make a reserved word *stop* being a keyword (UNDEFINE /
 SUBSTITUTE lit4) and cannot distinguish keyword vs user-word uses; the token rewriter does both by construction.
 
@@ -196,7 +191,7 @@ like `FlagState`/`OnOffDirectiveState`.
 **Greenfield/legacy split:** `COBOL-WORDS` is a recognized directive of the ONE roster
 (`CompilerDirectiveCatalog`, from the `cobol-words-directive-2023` row's `directiveWords`, the registry-derived catalog), so
 legacy callers still blank it; `TextStages.LeftDirectives` lets the greenfield pipeline's emitting-branch directive
-survive to the stage below. Legacy oracle stays byte-identical. ⛔ The 2023 introduction gate is NOT emitted by
+survive to the stage below. ⛔ The 2023 introduction gate is NOT emitted by
 that stage any more: it fires once, at the directive-recognition point, like every other directive's.
 
 ## §4 The four options — realization detail
@@ -235,8 +230,7 @@ is the user-word token type.
   too. A word a
   directive WITHDREW is named through `Editions.Diagnostics.WithdrawnWordNote` (`Cause`, `OfSyntax`; the syntax-error note, the
   DECIMAL-POINT and CURRENCY PICTURE SYMBOL clause binders; the operation itself carries no message prose): under UNDEFINE the syntax that requires it is not available (GR3), under
-  SUBSTITUTE it is written with literal-5 (GR4). `CobolWordsReachDriftTests.EveryReservedWordsSynonym_RejectsAsAUserWord_OnBothSidesOfTheLexerPartition` takes every
-  §2023:8.9 word of the COBOL-2023 list, so the next reserved word needs no edit.
+  SUBSTITUTE it is written with literal-5 (GR4).
 
 ## §5 Syntax-rule validation (split by where the facts live)
 
@@ -365,11 +359,6 @@ a no-op and output is byte-identical (the zero-overhead invariant).
 - **Conformance negative** `tests/conformance/negative/cobol_words_*.cob` (+ `.err`) — below-2023 (0900),
   RESERVE-used-as-user-word (0901), SR violations (1623) — listed in `negative/manifest.json`.
 - **Version matrix** — the `cobol-words-directive-2023` row drives `VersionMatrixTests`.
-- **Reach drift** `tests/WiseOwl.Cobol.Tests.Unit/CobolWordsReachDriftTests.cs` — the §2.1 invariant, measured: every
-  lexed §2023:8.9/§2023:8.10 word resolves to a token type; the lex probe agrees with the vocabulary wherever both answer;
-  the multi-spelling keywords are reached ONLY by the probe (so removing it fails here, not silently in a user's
-  program); the population really is partitioned between the two mechanisms; `Resolve` implements GR2–GR5; and
-  `TokenIs` does not re-resolve a word the retype already resolved.
 - **Conformance, the name-level half** `tests/conformance/2023/pb250_cobol_words_phrase_word_{equate,undefine}.cob`
   (a §15 phrase word the lexer does not tokenize, both directions),
   `conformance-suite/cases/_unassigned/pb250_cobol_words_multi_spelling.cob` (UNDEFINE "ZERO" leaves ZEROS/ZEROES reserved),

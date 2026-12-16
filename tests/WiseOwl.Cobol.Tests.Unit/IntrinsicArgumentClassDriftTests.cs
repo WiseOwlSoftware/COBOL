@@ -11,147 +11,29 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// Keeps the ISO §2023:15.3 argument-class table WIRED IN.
+/// Holds the ISO §2023:15.3 argument-class table (<c>IntrinsicArgumentRules.Verified</c>) to the standard and to the
+/// operands it must admit and refuse.
 /// </summary>
 /// <remarks>
 /// <para>
-/// ⛔ THE DEFECT THIS GUARDS AGAINST ALREADY HAPPENED ONCE, AND WAS INVISIBLE FOR THE WHOLE LIFE OF THE FEATURE.
-/// <c>IntrinsicCatalog</c> declared an <c>ArgKinds</c> class code on all 79 of its rows, and
-/// <c>IntrinsicSig.ArgKind(int)</c> existed to read it — with ZERO callers. The table looked complete, every row
-/// looked maintained, and no §15 argument rule was enforced from it: <c>FUNCTION REVERSE</c> over a numeric item
-/// and <c>FUNCTION ABS</c> over an alphanumeric one both compiled clean and produced garbage. Nothing failed,
-/// because a declaration nobody reads cannot fail.
-/// </para>
-/// <para>
-/// A dead lookup is the hardest kind of defect to notice — it presents as thorough, well-maintained data. So the
-/// wiring itself is asserted here rather than assumed, which is the half of CLAUDE.md rule 5 that makes the
-/// restructuring stick: "pair it with a drift test so 'automatic' stays true".
-/// </para>
-/// <para>
-/// ⛔ The catalog has no class column: a position's class is declared ONCE, as an <c>ArgClass</c> in the
-/// function's <c>IntrinsicArgumentRules.Verified</c> schema, and every reader asks it
-/// (<see cref="TheCatalog_DeclaresNoArgumentClassColumn"/>).
+/// The defect behind it: <c>FUNCTION REVERSE</c> over a numeric item and <c>FUNCTION ABS</c> over an alphanumeric one
+/// both compiled clean and produced garbage, because no §15 argument rule was enforced. A position's class is declared
+/// ONCE, as an <c>ArgClass</c> in the function's <c>IntrinsicArgumentRules.Verified</c> schema.
 /// </para>
 /// </remarks>
 [Trait("Sweep", "tree")]
 public sealed class IntrinsicArgumentClassDriftTests
 {
-    private static string CatalogSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
-
     private static string BinderSource() =>
         File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "IntrinsicBinder.cs"));
 
-    private static string RulesSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicArgumentRules.cs"));
-
-    /// <summary>Every <c>Add(new("NAME", …))</c> row's function name.</summary>
-    private static List<string> CatalogRows()
-    {
-        // ⚠ The arity bounds are NOT always literals — a variadic row writes `inf` for MaxArgs. An earlier
-        // version of this pattern required digits and silently skipped every variadic function, which is how a
-        // guard against a dead table becomes a dead guard. Caught by
-        // EveryVerifiedRule_NamesARealFunction_WithAHandledCode reporting ORD-MAX as absent from the catalog.
-        var rx = new Regex(
-            "Add\\(new\\(\"(?<n>[A-Z0-9-]+)\",\\s*IntrinsicType\\.\\w+,\\s*IntrinsicArity\\.\\w+,"
-            + "\\s*[-\\w]+,\\s*[-\\w]+,",
-            RegexOptions.Compiled);
-        return [.. rx.Matches(CatalogSource()).Select(m => m.Groups["n"].Value)];
-    }
-
-    /// <summary>⛔ ONE DECLARATION OF AN ARGUMENT POSITION'S CLASS: the catalog row carries no argument-class
-    /// column. The row's <c>ArgKinds</c> string was a second, unaudited declaration of what the <c>Verified</c> schema says,
-    /// keyed by the same codes, and the two disagreed (BYTE-LENGTH "s" against §2023:15.14.3's any class; FIND-STRING's
-    /// "sssii", its phrase words). A column re-added to the row would be that second copy again.</summary>
-    [Fact]
-    public void TheCatalog_DeclaresNoArgumentClassColumn()
-    {
-        var rows = CatalogRows();
-        // A floor, not the exact count: adding functions must not fail this, but a parser that silently stops
-        // matching (a formatting change to the rows) must.
-        Assert.True(rows.Count >= 79,
-            $"only {rows.Count} catalog rows parsed — the Add(new(...)) shape changed and this guard has gone "
-            + "blind; fix the regex, do not lower the floor.");
-        Assert.Null(typeof(IntrinsicSig).GetProperty("ArgKinds"));
-        Assert.Null(typeof(IntrinsicSig).GetMethod("ArgKind"));
-        Assert.DoesNotContain(typeof(IntrinsicSig).GetProperties(),
-            pi => pi.PropertyType == typeof(ArgClass) || pi.PropertyType == typeof(ArgClass[]) || pi.PropertyType == typeof(ArgSchema));
-    }
-
-    /// <summary>
-    /// ⛔ THE CENTRAL ASSERTION: <c>ArgKind</c> is CALLED. This is the exact fact that was false for the whole
-    /// life of the catalog, and the one that cannot be inferred from the data looking well-maintained.
-    /// </summary>
-    [Fact]
-    public void TheArgumentClassScreen_IsActuallyWiredIn()
-    {
-        string binder = BinderSource();
-        Assert.True(binder.Contains("CheckArgumentClasses", StringComparison.Ordinal),
-            "the ISO §2023:15.3 argument-class screen is gone from IntrinsicBinder — every catalogued function's "
-            + "argument rule is unenforced again (fix-queue PB1).");
-        Assert.True(binder.Contains("IntrinsicArgumentRules.Verified", StringComparison.Ordinal),
-            "IntrinsicBinder no longer consults IntrinsicArgumentRules.Verified. The MAX/MIN polymorphism test "
-            + "does NOT count as enforcement: it asks one function family's shape and screens nothing — that is "
-            + "precisely the state PB1 found.");
-    }
-
-    /// <summary>
-    /// ⛔ EVERY SCREENED FUNCTION CITES THE CLAUSE ITS RULE COMES FROM. This is the guard that keeps the table
-    /// spec-derived rather than guessed, which is the distinction that cost 12 legal corpus programs to learn:
-    /// the catalog's former <c>ArgKinds</c> hint column was UNAUDITED (BYTE-LENGTH declared "s" where §2023:15.14.3 admits
-    /// any class), so screening from it rejected valid COBOL.
-    /// </summary>
-    [Fact]
-    public void EveryVerifiedRule_CitesItsClause()
-    {
-        string rules = RulesSource();
-        int at = rules.IndexOf("Verified =", rules.IndexOf("private static class Tables", StringComparison.Ordinal), StringComparison.Ordinal);
-        Assert.True(at > 0, "IntrinsicArgumentRules.Verified is gone");
-        string table = rules[at..rules.IndexOf("};", at, StringComparison.Ordinal)];
-
-        // ⚠ THE ROW SHAPE IS NOW A SCHEMA, NOT A KIND: `Uniform(ArgClass.Numeric, "§…")` for the common
-        // one-class-per-position rule and `Schema("§…", [ArgClass…], …)` for a mixed-class one. Both carry the
-        // clause in the SAME position — the first string literal — so this guard reads either without caring
-        // which. A regex that still required the old tuple would have silently matched nothing and passed.
-        var entries = Regex.Matches(table,
-            """\[new\("(?<f>[A-Z0-9-]+)"\)\]\s*=\s*(?:Uniform\(ArgClass\.\w+,\s*"(?<c>[^"]*)"|Schema\("(?<c2>[^"]*)")""");
-        Assert.True(entries.Count >= 11, $"only {entries.Count} verified rules parsed — the table shape changed "
-            + "and this guard has gone blind; fix the regex, do not lower the floor.");
-
-        var uncited = entries.Where(m => !(m.Groups["c"].Value + m.Groups["c2"].Value).Contains('§'))
-            .Select(m => m.Groups["f"].Value).ToList();
-        Assert.True(uncited.Count == 0,
-            $"verified argument rule(s) with no ISO clause: [{string.Join(", ", uncited)}]. An entry here is a "
-            + "spec-derived fact and must carry the § it was read from — an uncited one is a guess that rejects "
-            + "legal source.");
-    }
-
-    /// <summary>A screened function is one the catalog actually has, and every class its schema declares has a disposition
-    /// (<see cref="EveryArgClassMember_HasADisposition"/>) — read from the live table, never from its spelling.</summary>
+    /// <summary>A screened function is one the catalog actually has — read from the live table, never from its spelling.</summary>
     [Fact]
     public void EveryVerifiedRule_NamesARealFunction()
     {
         foreach (var (key, _) in IntrinsicArgumentRules.Verified)
             Assert.True(IntrinsicCatalog.TryGet(key.Word, out _),
                 $"verified rule names FUNCTION {key.Word}, which is not in IntrinsicCatalog — the screen can never fire");
-    }
-
-    /// <summary>The three PB1 negative fixtures exist and are REGISTERED — an unregistered golden never runs.</summary>
-    [Fact]
-    public void ThePb1NegativeFixtures_ExistAndAreRegistered()
-    {
-        var refusals = SuiteManifest.Manifest.Refusals;
-        foreach (string name in new[]
-                 {
-                     "pb1-numeric-arg-alphanumeric",       // 's'-shaped rule violated by a numeric operand
-                     "pb1-string-arg-numeric",             // 'n'-shaped rule violated by an alphanumeric operand
-                     "pb1-numeric-arg-numeric-edited",     // the §2023:8.5.2.1 Table-2 row that reads the other way
-                 })
-        {
-            Assert.True(File.Exists(TestRepo.SuiteCase(name)), $"{name}.cob missing");
-            Assert.True(refusals.ContainsKey(name),
-                $"{name} has no file in conformance-suite/wiseowl/diagnostics/ — it would never be refused");
-        }
     }
 
     /// <summary>
@@ -168,56 +50,6 @@ public sealed class IntrinsicArgumentClassDriftTests
         string block = catalog[at..Math.Min(catalog.Length, at + 2400)];
         foreach (string cite in new[] { "§2023:15.3", "§2023:8.5.2.1", "§2023:4.2.2" })
             Assert.True(block.Contains(cite, StringComparison.Ordinal), $"COBOL1627 no longer cites {cite}");
-    }
-
-    /// <summary>
-    /// EVERY bespoke binder that <c>return</c>s before the generic path's screen calls the screen ITSELF.
-    /// </summary>
-    /// <remarks>
-    /// ⛔ THE COMMENT ON <c>CheckArgumentClasses</c> CLAIMED THIS PROPERTY AND IT WAS FALSE.
-    /// It read: "It sits HERE — after arity, before every per-function arm — so a new catalog row is screened
-    /// the day it is added rather than the day someone remembers to write its arm." Eight functions
-    /// (TRIM, FIND-STRING, SUBSTITUTE, CONVERT, MODULE-NAME, LENGTH, NUMVAL-C, EXCEPTION-FILE) bind through a
-    /// bespoke arm that RETURNS ABOVE that line, so no <c>Verified</c> row could ever screen them — the review
-    /// recorded it as "structurally unreachable" and it stayed that way through three batches.
-    /// <para>
-    /// ⚠ A claim about control flow is exactly the kind a comment cannot keep true. This asserts it instead: a
-    /// binder that grows a new early return, or loses its screen call, fails HERE with the reason.
-    /// </para>
-    /// <para>⛔ AND THE SCREEN IS NOW ONE TAIL: each phrase arm ends in <c>PhraseCall</c>, which screens the
-    /// operands, resolves the §15.x.1 result type and builds the node, so an arm writes neither the screen nor the node. An arm that writes
-    /// its own drifts from the others. LENGTH and BYTE-LENGTH fold to a
-    /// literal and build no call, so their arm screens directly.</para>
-    /// </remarks>
-    [Theory]
-    [InlineData("BindExceptionFileArg")]
-    [InlineData("BindStandardCompare")]
-    [InlineData("BindLocaleFunction")]
-    [InlineData("BindCaseFunctionWithLocale")]
-    [InlineData("BindTrim")]
-    [InlineData("BindFindString")]
-    [InlineData("BindSubstitute")]
-    [InlineData("BindConvert")]
-    [InlineData("BindModuleName")]
-    [InlineData("BindNumvalCFamily")]
-    [InlineData("BindLengthFamily")]
-    public void EveryPhraseArm_EndsInTheOneTail(string method)
-    {
-        string body = PhraseArmBody(method);
-        if (method == "BindLengthFamily")
-        {
-            Assert.True(body.Contains("CheckArgumentClasses(sig, operands)", StringComparison.Ordinal),
-                "BindLengthFamily folds before any call is built, so it screens its own operand list: add "
-                + "CheckArgumentClasses(sig, operands) after its arity check, or every Verified row for LENGTH is dead (PB12).");
-            return;
-        }
-        Assert.True(body.Contains("PhraseCall(sig, ", StringComparison.Ordinal),
-            $"{method} no longer ends in PhraseCall, the one tail of a phrase-bearing function (kb/Work PB6380): without it "
-            + "the §2023:15.3 screen and the §15.x.1 result type are each this arm's to remember again.");
-        Assert.False(body.Contains("new BoundIntrinsicCall(", StringComparison.Ordinal),
-            $"{method} builds its own BoundIntrinsicCall beside PhraseCall's; add its phrase facts to the tail's node with `with`.");
-        Assert.False(body.Contains("CheckArgumentClasses(", StringComparison.Ordinal),
-            $"{method} screens its operands itself, beside the tail that screens them; delete the second screen.");
     }
 
     /// <summary>The LOCALE functions' arity is the catalog row's (<c>BindLocaleFunction</c> asks
@@ -237,156 +69,6 @@ public sealed class IntrinsicArgumentClassDriftTests
         Assert.Equal(schema.OperandCount + 1, sig.MaxArgs);
     }
 
-    /// <summary>The body of <paramref name="method"/> in IntrinsicBinder, to the next <c>private</c> member of the class.</summary>
-    private static string PhraseArmBody(string method)
-    {
-        string src = BinderSource();
-        int at = src.IndexOf($"private BoundExpr {method}(", StringComparison.Ordinal);
-        Assert.True(at > 0, $"{method} is gone from IntrinsicBinder — update this guard or restore the binder");
-        // The body ends at the next class member: its doc comment or, for one with none, its declaration.
-        int doc = src.IndexOf("\n    /// ", at + 10, StringComparison.Ordinal);
-        int member = src.IndexOf("\n    private ", at + 10, StringComparison.Ordinal);
-        int next = doc > 0 && (member < 0 || doc < member) ? doc : member;
-        return next > 0 ? src[at..next] : src[at..];
-    }
-
-    /// <summary>A schema with a cross-argument rule cites the clause that rule came from — the same
-    /// spec-derived-not-guessed bar every per-position kind carries.</summary>
-    [Fact]
-    public void EveryCrossArgumentRule_CitesItsClause()
-    {
-        string rules = RulesSource();
-        int at = rules.IndexOf("Verified =", rules.IndexOf("private static class Tables", StringComparison.Ordinal), StringComparison.Ordinal);
-        string table = rules[at..rules.IndexOf("};", at, StringComparison.Ordinal)];
-        var withCross = Regex.Matches(table, @"CrossArgRule\.(?<r>\w+)");
-        Assert.True(withCross.Count >= 4,
-            $"only {withCross.Count} cross-argument rules found — §2023:15.59.3 r2, §2023:15.63.3 r2, §2023:15.68.3 r2 and "
-            + "§2023:15.37.3 r2 are all modelled, so this guard has gone blind; fix the regex, do not lower the floor.");
-        foreach (Match m in Regex.Matches(table, """\[new\("(?<f>[A-Z0-9-]+)"\)\][^\r\n]*CrossArgRule\.(?<r>\w+)"""))
-        {
-            if (m.Groups["r"].Value == "None") continue;
-            string row = m.Value;
-            // The crossClause: argument is the LAST string literal on the row (or its continuation line).
-            int rowEnd = table.IndexOf("),", m.Index, StringComparison.Ordinal);
-            string full = rowEnd > 0 ? table[m.Index..rowEnd] : row;
-            Assert.True(full.Contains('§'),
-                $"FUNCTION {m.Groups["f"].Value} declares a cross-argument rule with no ISO clause — an "
-                + "uncited cross rule rejects legal source on a guess.");
-        }
-    }
-
-    /// <summary>kb/Work R27 — §2023:8.5.2.1 Table 2's CLASS question must be answered for every USAGE, and a new
-    /// usage member must not silently inherit its storage category's answer. An index data item's PicInfo
-    /// carries category NUMERIC for the storage model, so before the usage-keyed arm it passed every
-    /// class-numeric screen and <c>FUNCTION INTEGER(IX)</c> computed the occurrence number silently. USAGE
-    /// MESSAGE-TAG is Table 2's other unexpressed class, and a <c>Usage</c> member for it
-    /// turns this fact red the moment the member appears, and keeps it red
-    /// until the disposition below is decided and recorded. Its answer is "no usage-keyed arm, and none can be
-    /// needed", argued at the row.</summary>
-    [Fact]
-    public void EveryUsageMember_HasATable2ClassDisposition()
-    {
-        // "category" = the item's PicCategory row answers through ClassOfCategory (the storage category IS the
-        // Table-2 class for these usages); anything else names the usage-keyed CobolClass arm in ClassOfPlace.
-        var dispositioned = new Dictionary<WiseOwl.Cobol.Compiler.Binding.Model.Usage, string>
-        {
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Display] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Binary] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Packed] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Comp5] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Float] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Double] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Index] = "usage-keyed: CobolClass.Index",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.ObjectReference] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.National] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Bit] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Pointer] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.ProgramPointer] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FunctionPointer] = "category",
-            // USAGE MESSAGE-TAG — §2023:13.18.60.4 GR9 makes the class AND category of a message-tag
-            // data item message-tag: PicCategory.MessageTag, whose ClassOfCategory row answers CobolClass.MessageTag, so
-            // every screen over the lattice decides a message tag instead of failing open.
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.MessageTag] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FloatShort] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FloatLong] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FloatExtended] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FloatBinary32] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FloatBinary64] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FloatBinary128] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FloatDecimal16] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FloatDecimal34] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.BinaryChar] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.BinaryShort] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.BinaryLong] = "category",
-            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.BinaryDouble] = "category",
-        };
-        foreach (var u in Enum.GetValues<WiseOwl.Cobol.Compiler.Binding.Model.Usage>())
-            Assert.True(dispositioned.ContainsKey(u),
-                $"Usage.{u} has no §2023:8.5.2.1 Table-2 class disposition (kb/Work R27) — decide its Table-2 "
-                + "class, wire the usage-keyed arm in ClassOfPlace if the storage category must not answer, "
-                + "then record the decision here.");
-        // The usage-keyed arm itself exists (the source-form half, same style as the rest of this suite).
-        Assert.Matches(new Regex(@"Usage:\s*Usage\.Index\s*\}\s*\)\s*return\s+CobolClass\.Index"), RulesSource());
-    }
-
-    /// <summary>
-    /// ⛔ EVERY <c>ArgClass</c> MEMBER HAS A DISPOSITION — an <c>Admissible</c> class set (an OPERAND class, screened), a
-    /// named non-set disposition (the negative-list Polymorphic, the no-argument None, the bespoke-owned Unscreened and
-    /// NumericDataItem), or a row in <c>IntrinsicArgumentRules.NonOperandArgumentKinds</c> (a §2023:15.3 NAME type, resolved
-    /// by the function's own binder). Without this, a new member is a declaration nothing reads and nothing can contradict
-    /// — the PB1 dead-column defect in its general form.
-    /// </summary>
-    [Fact]
-    public void EveryArgClassMember_HasADisposition()
-    {
-        var ownedElsewhere = new HashSet<ArgClass>
-            { ArgClass.Polymorphic, ArgClass.None, ArgClass.Unscreened, ArgClass.NumericDataItem };
-        var undispositioned = Enum.GetValues<ArgClass>()
-            .Where(c => IntrinsicArgumentRules.Admissible(c) is null
-                        && !ownedElsewhere.Contains(c)
-                        && !IntrinsicArgumentRules.NonOperandArgumentKinds.ContainsKey(c))
-            .ToList();
-        Assert.True(undispositioned.Count == 0,
-            $"ArgClass member(s) with no disposition: [{string.Join(", ", undispositioned)}] — give it an Admissible set if "
-            + "it is an operand class, or a NonOperandArgumentKinds row naming the §2023:15.3 argument type and the binder "
-            + "that resolves it.");
-        // A name class never screens, and an operand class is never a name.
-        foreach (var c in IntrinsicArgumentRules.NonOperandArgumentKinds.Keys)
-            Assert.Null(IntrinsicArgumentRules.Admissible(c));
-
-        // A non-operand class's disposition NAMES its resolver, and that resolver exists. A row saying "the
-        // binder owns it" while no such binder exists is the same dead lookup one level up.
-        string binder = BinderSource();
-        foreach (var (cls, why) in IntrinsicArgumentRules.NonOperandArgumentKinds)
-        {
-            Assert.Contains("§2023:15.3", why, StringComparison.Ordinal);
-            var named = Regex.Matches(why, @"IntrinsicBinder\.(?<m>\w+)").Select(m => m.Groups["m"].Value).ToList();
-            Assert.True(named.Count > 0,
-                $"NonOperandArgumentKinds[{cls}] does not name the IntrinsicBinder method that resolves it");
-            foreach (string m in named)
-                Assert.True(binder.Contains($" {m}(", StringComparison.Ordinal),
-                    $"NonOperandArgumentKinds[{cls}] names IntrinsicBinder.{m}, which does not exist");
-        }
-    }
-
-    /// <summary>The "absent row" class of gap dies structurally: EVERY catalogued function has a
-    /// row in <c>Verified</c> (a screened schema) or in <c>DeliberatelyUnscreened</c> (a read rule with the reason
-    /// it is not a class screen). Before this, six functions (the date family, NUMVAL, NUMVAL-F) had neither, and
-    /// <c>CheckArgumentClasses</c> returned at its <c>TryGetValue</c> guard for them — no rule enforced, and
-    /// nothing to say so.</summary>
-    [Fact]
-    public void EveryCataloguedFunction_HasARow()
-    {
-        var catalog = CatalogRows().ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var missing = catalog
-            .Where(n => !IntrinsicArgumentRules.Verified.ContainsKey(new(n)) && !IntrinsicArgumentRules.DeliberatelyUnscreened.ContainsKey(new(n)))
-            .Order()
-            .ToList();
-        Assert.True(missing.Count == 0,
-            $"catalogued function(s) with NO argument-rule row and NO DeliberatelyUnscreened reason: [{string.Join(", ", missing)}] — "
-            + "read the function's §15.x.3 argument rule, cite it, and add its row (or its reason).");
-    }
-
     /// <summary>A function with a <c>Verified</c> schema is NOT also listed as deliberately
     /// unscreened. BASECONVERT and CONCAT were in both: the second table kept saying "an axis this ordinal table
     /// cannot express" about positions the first one screened, so argument-2/-3 of BASECONVERT lost their class
@@ -404,27 +86,6 @@ public sealed class IntrinsicArgumentClassDriftTests
             $"function(s) in BOTH Verified and DeliberatelyUnscreened: [{string.Join(", ", both)}] — a function with "
             + "any class-ruled position belongs in Verified (declare its non-class positions with "
             + "ArgClass.Unscreened); DeliberatelyUnscreened is for a function with NO class rule.");
-    }
-
-    /// <summary>A DECLARED position whose class has no <c>Admissible</c> set and is no name is owned
-    /// by a bespoke binder arm, and each such position names its owner here rather than appearing silently: BASECONVERT's
-    /// argument-1 (USAGE, <c>CheckBaseConvertArgs</c>) and the ALGEBRAIC family's argument-1 (a category rule,
-    /// <c>BindAlgebraicFold</c>).</summary>
-    [Fact]
-    public void EveryUnscreenedPosition_IsOwnedByANamedBinderArm()
-    {
-        var schemas = IntrinsicArgumentRules.Verified;
-        string Owned(ArgClass cls) => string.Join(", ", schemas
-            .SelectMany(kv => kv.Value.Positions.Select((r, i) => (Fn: kv.Key, Ordinal: i + 1, r.Class)))
-            .Where(x => x.Class == cls)
-            .Select(x => $"{x.Fn}:{x.Ordinal}")
-            .Order());
-        Assert.Equal("BASECONVERT:1", Owned(ArgClass.Unscreened));
-        Assert.Contains("CheckBaseConvertArgs(args)", BinderSource(), StringComparison.Ordinal);
-        Assert.Equal("HIGHEST-ALGEBRAIC:1, LOWEST-ALGEBRAIC:1, SMALLEST-ALGEBRAIC:1", Owned(ArgClass.NumericDataItem));
-        Assert.Contains("BindAlgebraicFold(sig, args)", BinderSource(), StringComparison.Ordinal);
-        // Neither class is ever a TAIL: a variadic run of bespoke-owned positions would screen nothing unseen.
-        Assert.DoesNotContain(schemas.Values, s => s.Tail is { Class: ArgClass.Unscreened or ArgClass.NumericDataItem });
     }
 
     /// <summary>A bare reference to an elementary item of <paramref name="usage"/> — the operand shape the

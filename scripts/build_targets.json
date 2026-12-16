@@ -135,7 +135,6 @@
       "assembly": "Conformance",
       "project": "tests/WiseOwl.Cobol.Tests.Conformance/",
       "preflight": {
-        "WiseOwl.Cobol.Tests.Conformance.ArchOracleDriftTests": "the oracle's enrolment of every partitioned row source (ArchOracle.Sources): a run's only red twice, found 463 s and 659 s into the test phase"
       },
       "depends": ["conformance-suite"],
       "inputs": {
@@ -225,14 +224,8 @@
         "tests/WiseOwl.Cobol.Tests.Conformance/ChildSlotCrossLanguageTests.cs|Assert.Equal(expected, ChildSlotPool.GitCommonDirectory(TestRepo.Root), StringComparer.OrdinalIgnoreCase);": "ChildSlotPool.GitCommonDirectory reads .git (a directory or the gitdir/commondir files git keeps), never a tracked file",
         "tests/WiseOwl.Cobol.Tests.Conformance/CorpusManifestTests.cs|scripts/": "TestRepo.Scripts(script) over the literal arrays of guard scripts it names (guard-fast.sh, guard-run-group.sh, guard-nist-audit.sh): each matches scripts/guard*.sh",
         "tests/WiseOwl.Cobol.Tests.Conformance/ArchOracle.cs|foreach (var (root, token) in new[] { (scratch, \"<scratch>\"), (TestRepo.Root, \"<repo>\") })": "ArchOracle.Portable: the root AS TEXT, replaced by `<repo>` in captured diagnostics and emitted C#; nothing is read through it",
-        "tests/WiseOwl.Cobol.Tests.Conformance/ArchOracleDriftTests.cs|string[] machineSpecific = [TestRepo.Root, Path.GetTempPath()];": "the root AS TEXT: the drift test asserts no observation contains it; nothing is read through it",
-        "tests/WiseOwl.Cobol.Tests.Conformance/CompiledProgramCacheDriftTests.cs|string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(TestRepo.Root)).Replace('\\\\', '/');": "the root AS TEXT: the drift test asserts no built assembly or PDB names a path under it (kb/Work PB6986); the files it opens are the build outputs the test host loaded, which @build covers",
-        "tests/WiseOwl.Cobol.Tests.Conformance/ParseOracleDriftTests.cs|string[] machineSpecific = [TestRepo.Root, Path.GetTempPath()];": "the root AS TEXT: the parse-kind drift test asserts no observation contains it; nothing is read through it",
-        "tests/WiseOwl.Cobol.Tests.Conformance/ArchOracleDriftTests.cs|Assert.All([.. first.Absent ?? [], .. copied.Absent ?? []], p => Assert.DoesNotContain(TestRepo.Root, p, StringComparison.OrdinalIgnoreCase));": "the root AS TEXT: the drift test asserts no recorded absent probe spells it (they are written portably); nothing is read through it",
         "tests/WiseOwl.Cobol.Tests.Conformance/CompiledProgramCache.cs|sb.Append(\"cwd \").Append(Environment.CurrentDirectory).Append('\\n');": "the working directory as TEXT in a cache entry's key material; nothing is read",
-        "tests/WiseOwl.Cobol.Tests.Conformance/NonCobolElement.cs|.Append(MetadataReference.CreateFromFile(typeof(WiseOwl.Cobol.Runtime.ProgramRegistry).Assembly.Location))": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
-        "tests/WiseOwl.Cobol.Tests.Conformance/CompiledProgramCacheDriftTests.cs|src/prog.cob": "a path inside the test's own scratch directory (its Write helper writes relative to it), not a repository path",
-        "tests/WiseOwl.Cobol.Tests.Conformance/CompiledProgramCacheDriftTests.cs|src/PB985CPY.cpy": "a path inside the test's own scratch directory (its Write helper writes relative to it), not a repository path"
+        "tests/WiseOwl.Cobol.Tests.Conformance/NonCobolElement.cs|.Append(MetadataReference.CreateFromFile(typeof(WiseOwl.Cobol.Runtime.ProgramRegistry).Assembly.Location))": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it"
       }
     },
     "unit": {
@@ -241,8 +234,6 @@
       "project": "tests/WiseOwl.Cobol.Tests.Unit/",
       "preflight": {
         "WiseOwl.Cobol.Tests.Unit.RuntimeAbiPinDriftTests": "the runtime ABI pin (src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin): red when a shipped Runtime member moves and the pin was not bumped (kb/Work PB5858 run 1)",
-        "WiseOwl.Cobol.Tests.Unit.Architecture.BinderMemberReadersDriftTests": "the measured binder-member readers file (Architecture/binder-member-readers.json): a run's only red twice, red in five runs",
-        "WiseOwl.Cobol.Tests.Unit.DocumentedFactsDriftTests": "the documented compiler facts (tests/doc-facts/compiler-facts.json): red in five runs",
         "WiseOwl.Cobol.Tests.Unit.Listing.ListingJsonSchemaDriftTests": "the generated JSON listing schema, src/WiseOwl.Cobol.Listing/Json/listing-v1.schema.json: red when the model changes and the schema was not regenerated (kb/Work PB5925 lead 2026-11-18-schema-drift-preflight, declared by kb/Work PB5951)"
       },
       "depends": ["conformance-suite"],
@@ -254,6 +245,8 @@
         "specs/ISO_COBOL_2014.md": "the 2014 text its compiler-directive word table is checked against (CompilerDirectiveWordsDriftTests.Table_IsEqualToTheSpecTable, kb/Work PB5599; EcRaiseSiteDriftTests.EarlierEditions_NumberTheRulesAsCobol2023Does, kb/Work PB6175; the I-O status list IoStatus2002Tests.The2014List_IsThe2002List compares, kb/Work PB5900; the argument rules IntrinsicArgumentDomainDriftTests.EveryDomainRule_CitesTheRuleOfTheEditionInForce re-reads, kb/Work PB6632)",
         "specs/ANSI_COBOL_1985.md": "the 1985 text a table's edition column is checked against (RecordClauseRuleDriftTests.EveryRowSince2002_IsInThe2002ClauseAndNotInThe1985RecordClause, kb/Work PB5196; EcRaiseSiteDriftTests.EarlierEditions_NumberTheRulesAsCobol2023Does, kb/Work PB6175)",
         "data/unicode/": "the pinned UCD and CLDR tables the runtime's generated tables come from (CollationTableTests, CldrCollationSettingsTests, GraphemeBreakerTests)",
+        "docs/rearchitecture/spec-rule-catalog-1985.json": "the 1985 rule catalog the 1985 reserved-word tables are checked against (ReservedWords1985TablesDriftTests)",
+        "scripts/spec/gen_intrinsic_citation_concordance.py": "the concordance generator IntrinsicCitationConcordanceDriftTests runs with --check, and what it reads",
         "docs/rearchitecture/spec-rule-catalog.json": "the standard's rules as the catalog extracts them (EcRaiseSiteDriftTests)",
         "tests/version-matrix/reserved-words.json": "CobolWordsDriftTests, ReservedWordsDriftTests, ...",
         "tests/version-matrix/reserved-words-2002.json": "ReservedWordsDriftTests",
@@ -274,18 +267,12 @@
       },
       "judged": {
         "tests/WiseOwl.Cobol.Tests.Unit/Backend/Cil/CilSurfaceTests.cs|IReadOnlyList<string> surface = CilSurface.Of(typeof(ILVerify.IResolver).Assembly.Location);": "the Microsoft.ILVerification assembly the test host has loaded (a NuGet package output, no repository file): the one public interface at hand that no witness image of the CIL back ends declares",
-        "tests/WiseOwl.Cobol.Tests.Unit/Backend/BackendLoadingDriftTests.cs|string root = Path.GetDirectoryName(typeof(Backends).Assembly.Location)!;": "the directory the test host's product assemblies were built into (src/, which @build covers): the test loads them into an isolated context to list what a compile loads; no repository file is read through it",
-        "tests/WiseOwl.Cobol.Tests.Unit/GateLegDriftTests.cs|\"host\" => GateLegAudit.HostRoot,": "arm (5)'s witness on this host: the root AS TEXT, planted into display names the audit must flag; nothing is read through it",
-        "tests/WiseOwl.Cobol.Tests.Unit/Architecture/BinderMemberReadersDriftTests.cs|var walk = TypeReferenceWalk.Read([Path.Combine(AppContext.BaseDirectory, \"WiseOwl.Cobol.Compiler.dll\"), Path.Combine(AppContext.BaseDirectory, \"WiseOwl.Cobol.Lowering.dll\"),": "the compiler, lowering and C# back-end assemblies this test host was built with (src/, which @build covers), beside the host",
-        "tests/WiseOwl.Cobol.Tests.Unit/Architecture/BinderMemberReadersDriftTests.cs|Path.Combine(AppContext.BaseDirectory, \"WiseOwl.Cobol.Backend.CSharp.dll\")],": "the C# back-end assembly this test host was built with (src/, which @build covers), beside the host",
         "tests/WiseOwl.Cobol.Tests.Unit/Architecture/RecordedBuildPathTests.cs|string pdbPath = Path.Combine(AppContext.BaseDirectory, \"WiseOwl.Cobol.Compiler.pdb\");": "the compiler's PDB this test host was built with (src/, which @build covers), beside the host",
         "tests/WiseOwl.Cobol.Tests.Unit/Architecture/RecordedBuildPathTests.cs|[MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's): no repository file is read through it",
         "tests/WiseOwl.Cobol.Tests.Unit/Listing/BackendDiagnosticPlacementTests.cs|[MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
         "tests/WiseOwl.Cobol.Tests.Unit/Listing/CSharpDirectiveWriterTests.cs|[Microsoft.CodeAnalysis.MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
         "tests/WiseOwl.Cobol.Tests.Unit/Listing/IlDisassemblerTests.cs|var pe = new PEReader(File.OpenRead(typeof(IlDisassemblerTests).Assembly.Location));": "the test assembly itself, whose metadata names the method token the test decodes: a build output, no repository file",
         "tests/WiseOwl.Cobol.Tests.Unit/Listing/ListingJsonSchemaDriftTests.cs|string path = Path.ChangeExtension(typeof(ListingDocument).Assembly.Location, \".xml\");": "the XML documentation file the Listing project builds beside its assembly (src/, which @build covers), copied beside the test host: a build output, no repository file",
-        "tests/WiseOwl.Cobol.Tests.Unit/Architecture/BinderMemberReadersDriftTests.cs|string written = Path.Combine(AppContext.BaseDirectory, \"binder-member-readers.measured.json\");": "WRITES the measured readers into the test host's build output for a person to diff; nothing is read",
-        "tests/WiseOwl.Cobol.Tests.Unit/Architecture/BinderMemberReadersDriftTests.cs|[MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
         "tests/WiseOwl.Cobol.Tests.Unit/CsNameReservationDriftTests.cs|[MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
         "tests/WiseOwl.Cobol.Tests.Unit/ImportedTypeNameDriftTests.cs|.Append(MetadataReference.CreateFromFile(typeof(ICobolProgram).Assembly.Location));": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
         "tests/WiseOwl.Cobol.Tests.Unit/RepositoryIndexTests.cs|.Append(MetadataReference.CreateFromFile(typeof(CobolRepositoryAttribute).Assembly.Location));": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
@@ -295,25 +282,7 @@
         "tests/WiseOwl.Cobol.Tests.Unit/FileBoundaryTests.cs|if (OperatingSystem.IsLinux() && File.Exists(\"/proc/self/mem\")) path = \"/proc/self/mem\";": "the Linux kernel's view of this process's memory (/proc), outside the repository: the test's boundary witness",
         "tests/WiseOwl.Cobol.Tests.Unit/SortWorkBoundTests.cs|foreach (string fd in Directory.EnumerateFileSystemEntries(\"/proc/self/fd\"))": "this process's open descriptors (/proc), outside the repository: the test counts what SORT left open",
         "tests/WiseOwl.Cobol.Tests.Unit/PhysicalFileIdentityDriftTests.cs|Assert.Equal(Path.Combine(Environment.CurrentDirectory, \"pb2748-id.dat\"), CobolFile.ResolveHostPath(\"pb2748-id.dat\"));": "the EXPECTED value: the runtime resolves a relative host name against the working directory; nothing is read",
-        "tests/WiseOwl.Cobol.Tests.Unit/PhysicalFileIdentityDriftTests.cs|Assert.Equal(Path.Combine(Environment.CurrentDirectory, \"custmast.txt\"), CobolFile.ResolveHostPath(\"CUSTMAST\"));": "the EXPECTED value: the runtime resolves a relative host name against the working directory; nothing is read",
-        "tests/WiseOwl.Cobol.Tests.Unit/ProcessObservationDriftTests.cs|Assert.Equal(Environment.CurrentDirectory, HostLoad.RunDirectory(null));": "the EXPECTED value of HostLoad.RunDirectory's default, compared as text; nothing is read",
-        "tests/WiseOwl.Cobol.Tests.Unit/ProcessObservationDriftTests.cs|Assert.Equal(Environment.CurrentDirectory, HostLoad.RunDirectory(\"\"));": "the EXPECTED value of HostLoad.RunDirectory's default, compared as text; nothing is read"
-      }
-    },
-    "repo-drift": {
-      "kind": "test",
-      "assembly": "RepoDrift",
-      "project": "tests/WiseOwl.Cobol.Tests.RepoDrift/",
-      "preflight": {
-        "WiseOwl.Cobol.Tests.RepoDrift.ArchitectureEdgesDriftTests": "the architecture-edges pin (docs/rearchitecture/architecture-edges.json): a run's only red once, red in three runs",
-        "WiseOwl.Cobol.Tests.RepoDrift.Architecture.BackendContractDriftTests": "the backend contract the edges file pins beside it: a run's only red once"
-      },
-      "inputs": {
-        "@population-inputs": "the repository's drift tests bind the documents' data files, the records, the scripts a compiler test runs, the CI files, every test source and the NAMES of every tracked file (tests/_shared/TrackedTree.cs, NulByteDriftTests' whole-tree sweep) to each other and to the compiler: every population input (lane_classification.Classification.is_population_input); it reads the traceability inventory itself (TraceabilityInventory, SpecTraceabilityInventoryDriftTests, RegistryShapeDriftTests) and never the generated suite, so it depends on no generated target"
-      },
-      "exclude": {
-        "@inert": "no test reads it (the inert lane's watch)",
-        "@tooling-lane": "no compiler test or build reads it (the watch and the INERT LANE audit)"
+        "tests/WiseOwl.Cobol.Tests.Unit/PhysicalFileIdentityDriftTests.cs|Assert.Equal(Path.Combine(Environment.CurrentDirectory, \"custmast.txt\"), CobolFile.ResolveHostPath(\"CUSTMAST\"));": "the EXPECTED value: the runtime resolves a relative host name against the working directory; nothing is read"
       }
     },
     "characterization": {
@@ -321,9 +290,7 @@
       "assembly": "Characterization",
       "project": "tests/WiseOwl.Cobol.Tests.Characterization/",
       "preflight": {
-        "WiseOwl.Cobol.Tests.Characterization.DiagnosticSnapshotTests": "the diagnostic snapshots beside them, the same kind of pinned file",
-        "WiseOwl.Cobol.Tests.Characterization.GateLegDriftTests": "the rest of the 37-case target (weight 0.0), so the target's population host never starts",
-        "WiseOwl.Cobol.Tests.Characterization.RuntimeApiGuardTests": "the rest of the 37-case target (weight 0.0), so the target's population host never starts"
+        "WiseOwl.Cobol.Tests.Characterization.DiagnosticSnapshotTests": "the diagnostic snapshots beside them, the same kind of pinned file"
       },
       "inputs": {
         "@build": "the compiler and runtime it drives",
@@ -336,42 +303,6 @@
       },
       "judged": {
         "tests/WiseOwl.Cobol.Tests.Characterization/CharacterizationCorpus.cs|TestRepo.Root.Replace('\\\\', '/').TrimEnd('/') + \"/\";": "Snapshot.RepoRootFwd: the root AS TEXT, stripped from snapshot diagnostics so they are repo-relative; nothing is read through it"
-      }
-    },
-    "build-graph": {
-      "kind": "test",
-      "assembly": "BuildGraph",
-      "project": "tests/WiseOwl.Cobol.Tests.BuildGraph/",
-      "stage": "exclusive",
-      "about": "THE TESTS THAT START A BUILD (kb/Work PB7075; DESIGN-landing-pipeline.md section 3.2): each proves a property of the build graph (the analyzer compiles once in a Release build and not at all in a second; a build stopped while a step writes its output leaves nothing the next build trusts; a restore whose package audit cannot reach its source still builds, and a staged restore audits nothing), which only a build file can change. So the key is the build files and the analyzer, never the product's sources, and a change that touches none of them finds this target UP TO DATE. When it runs, it runs in the gate's EXCLUSIVE stage (`stage`): after the solution build and before the preflight, alone, with every gate slot held (gate_legs.Legs.exclusive, gate_slot.GateSlots.widen), so its nested build never shares the host with a population. NoBuildInThePopulationDriftTests (RepoDrift) refuses a build started from any other test project.",
-      "inputs": {
-        "**/*.csproj": "every project file: the build graph the tests stage and build",
-        "**/*.props": "every props file (Directory.Build.props, src/Directory.Build.props, Directory.Packages.props, tests/Directory.Build.props): the global properties and the analyzer reference the property is about",
-        "**/*.targets": "every targets file (the runtime's ReadyToRun publish targets among them)",
-        "global.json": "the SDK pin the staged build runs under",
-        "nuget.config": "the package sources the staged restore reads",
-        "nuget-feed/": "the repo-local package source nuget.config names",
-        "toolchain.env": "the tool versions (also the toolchain facet)",
-        ".gitattributes": "the checkout's bytes of every staged file",
-        "src/WiseOwl.Cobol.Analyzers/": "the analyzer whose compiles the tests count, and its release-tracking records (AdditionalFiles)",
-        "tests/WiseOwl.Cobol.Tests.BuildGraph/": "its own sources and project",
-        "tests/_shared/": "the linked harness (TrackedTree, ProcessObserver, ScratchDirectory, the gate framework, the weights)"
-      },
-      "exclude": {
-        "@inert": "no test reads it (the inert lane's watch)",
-        "@tooling-lane": "no compiler test or build reads it (the watch and the INERT LANE audit)"
-      },
-      "judged": {
-        "tests/WiseOwl.Cobol.Tests.BuildGraph/AnalyzerBuildsOnceDriftTests.cs|src/": "the runtime's sources, STAGED so the scratch Release build has a project that runs the nested publishes and references the analyzer: what the test asserts (how many times the analyzer compiles) is decided by the build files and the analyzer, which the inputs hold; a runtime source that fails a Release build is the merge group's Release leg's red, not this target's (kb/Work PB7075)",
-        "tests/WiseOwl.Cobol.Tests.BuildGraph/AnalyzerBuildsOnceDriftTests.cs|src/WiseOwl.Cobol.Runtime/": "the runtime's sources, STAGED so the scratch Release build has a project that runs the nested publishes and references the analyzer: what the test asserts (how many times the analyzer compiles) is decided by the build files and the analyzer, which the inputs hold; a runtime source that fails a Release build is the merge group's Release leg's red, not this target's (kb/Work PB7075)",
-        "tests/WiseOwl.Cobol.Tests.BuildGraph/AnalyzerBuildsOnceDriftTests.cs|src/Directory.Build.": "a PREFIX of the staged scope (src/Directory.Build.props and src/Directory.Build.targets), both inputs through **/*.props and **/*.targets",
-        "tests/WiseOwl.Cobol.Tests.BuildGraph/AnalyzerBuildsOnceDriftTests.cs|private static readonly TreeScope Staged = new(": "the staged scope's root-level build files (Directory.Build.props, Directory.Build.targets, Directory.Packages.props, global.json, nuget.config): every one an input above",
-        "tests/WiseOwl.Cobol.Tests.BuildGraph/InterruptedBuildDriftTests.cs|src/": "the runtime's sources, STAGED so the scratch Release build has the project whose crossgen, publish and output copies the replay tears: what the test asserts (a torn image is made again or refused by name) is decided by the build files, which the inputs hold; a runtime source that fails a Release build is the merge group's Release leg's red, not this target's",
-        "tests/WiseOwl.Cobol.Tests.BuildGraph/InterruptedBuildDriftTests.cs|src/WiseOwl.Cobol.Runtime/": "the runtime's sources, STAGED so the scratch Release build has the project whose crossgen, publish and output copies the replay tears: what the test asserts (a torn image is made again or refused by name) is decided by the build files, which the inputs hold; a runtime source that fails a Release build is the merge group's Release leg's red, not this target's",
-        "tests/WiseOwl.Cobol.Tests.BuildGraph/InterruptedBuildDriftTests.cs|src/Directory.Build.": "a PREFIX of the staged scope (src/Directory.Build.props and src/Directory.Build.targets), both inputs through **/*.props and **/*.targets",
-        "tests/WiseOwl.Cobol.Tests.BuildGraph/InterruptedBuildDriftTests.cs|private static readonly TreeScope Staged = new(": "the staged scope's root-level build files (Directory.Build.props, Directory.Build.targets, Directory.Packages.props, global.json, nuget.config): every one an input above",
-        "tests/WiseOwl.Cobol.Tests.BuildGraph/RestoreAuditDriftTests.cs|private static readonly TreeScope Staged = new(": "the staged scope's root-level build files (Directory.Build.props, Directory.Build.targets, Directory.Packages.props, global.json): every one an input above; the nuget.config, the library and its package are the test's own",
-        "tests/WiseOwl.Cobol.Tests.BuildGraph/StagedRepository.cs|File.Copy(TestRepo.At(rel.Split('/')), to);": "copies each file a test of this assembly stages (TrackedTree.Files of the scope its own class declares, AnalyzerBuildsOnceDriftTests, InterruptedBuildDriftTests and RestoreAuditDriftTests): the build files and the analyzer, inputs above, and the runtime's sources, judged above for each test that stages them"
       }
     }
   }

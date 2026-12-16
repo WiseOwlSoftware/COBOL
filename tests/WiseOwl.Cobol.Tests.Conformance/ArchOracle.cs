@@ -97,10 +97,6 @@ public static class ArchOracle
             ConformanceSuiteTestsBase<Slot0>.AllTests, SuiteTestCase),
         new(typeof(ConformanceSuiteTestsBase<>), nameof(ConformanceSuiteTestsBase<Slot0>.AllRefusals),
             ConformanceSuiteTestsBase<Slot0>.AllRefusals, SuiteRefusalCase),
-        // The runner-drift comparison's rows are the suite's in-suite tests, a subset of the rows above:
-        // the same cases by identity, counted once.
-        new(typeof(BothRunnersVerdictDriftTestsBase<>), nameof(BothRunnersVerdictDriftTestsBase<Slot0>.AllTests),
-            BothRunnersVerdictDriftTestsBase<Slot0>.AllTests, SuiteTestCase),
         new(typeof(NistDifferentialTestsBase<>), nameof(NistDifferentialTestsBase<Slot0>.AllGreenPrograms),
             NistDifferentialTestsBase<Slot0>.AllGreenPrograms, NistGolden),
         new(typeof(VersionMatrixTestsBase<>), nameof(VersionMatrixTestsBase<Slot0>.AllMatrix),
@@ -449,8 +445,6 @@ public static class ArchOracle
     /// trees text (each of the uncompressed text).
     /// <c>memberrefs --out FILE [--only IDS] [--jobs N]</c> is drift test D3's whole-population census
     /// (<see cref="MemberReferenceCensus.Run"/>; the nightly's <c>member-census</c> job runs it).
-    /// <c>cil-census --out FILE [--only IDS] [--writers LIST] [--sample N] [--shard K/N] [--no-run] [--jobs N]</c> is the CIL census (kb/Work PB6861, <see cref="Census.CilCensus"/>): one JSON line
-    /// per case, for <c>scripts/arch/cil_census.py</c>; the nightly's <c>cil-census</c> job runs it.
     /// <c>list</c> prints the population (id TAB population) without compiling. Exit 0 on success; 2 on a usage
     /// error; 3 when the compiled-program cache is on (the oracle must observe the compiler); 4 when a case threw; 5 when
     /// <c>memberrefs</c> finds a member reference the generated catalogue lacks.
@@ -458,9 +452,7 @@ public static class ArchOracle
     public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
     {
         string? verb = args.Length > 0 ? args[0] : null;
-        string? outDir = null, only = null, writers = null;
-        int sample = 1, shard = 0, shards = 1;
-        bool run = true;
+        string? outDir = null, only = null;
         // child-budget-exempt: the oracle compiles in-process on its own threads (a CLI, started by hand or by arch/*.py), no child process.
         int jobs = Environment.ProcessorCount;
         for (int i = 1; i < args.Length; i++)
@@ -468,11 +460,7 @@ public static class ArchOracle
             switch (args[i])
             {
                 case "--out" when i + 1 < args.Length: outDir = args[++i]; break;
-                case "--only" when i + 1 < args.Length && verb is "digests" or "parse" or "memberrefs" or "cil-census": only = args[++i]; break;
-                case "--writers" when i + 1 < args.Length && verb is "cil-census": writers = args[++i]; break;
-                case "--sample" when i + 1 < args.Length && verb is "cil-census" && int.TryParse(args[i + 1], out int n) && n > 0: sample = n; i++; break;
-                case "--no-run" when verb is "cil-census": run = false; break;
-                case "--shard" when i + 1 < args.Length && verb is "cil-census" && TryShard(args[i + 1], out shard, out shards): i++; break;
+                case "--only" when i + 1 < args.Length && verb is "digests" or "parse" or "memberrefs": only = args[++i]; break;
                 // child-budget-exempt: the oracle's own thread count, see `jobs` above.
                 case "--jobs" when i + 1 < args.Length && int.TryParse(args[i + 1], out int j) && j > 0: jobs = j; i++; break;
                 default: return Usage(stderr, $"unrecognized argument '{args[i]}'");
@@ -486,8 +474,8 @@ public static class ArchOracle
             return 0;
         }
 
-        if (verb is not ("capture" or "parse" or "digests" or "memberrefs" or "cil-census") || outDir is null)
-            return Usage(stderr, "expected 'list', 'capture --out DIR', 'parse --out DIR', 'digests --out FILE', 'memberrefs --out FILE' or 'cil-census --out FILE'");
+        if (verb is not ("capture" or "parse" or "digests" or "memberrefs") || outDir is null)
+            return Usage(stderr, "expected 'list', 'capture --out DIR', 'parse --out DIR', 'digests --out FILE' or 'memberrefs --out FILE'");
         // Every verb but `digests` observes the compiler itself, which a stored result is not.
         if (CompiledProgramCache.Enabled && verb != "digests")
         {
@@ -501,16 +489,6 @@ public static class ArchOracle
             // Only the cases the file names (one id per line): the differential compiles what it has no digest of.
             var wanted = File.ReadAllLines(only).Where(l => l.Length > 0).ToHashSet(StringComparer.Ordinal);
             cases = [.. cases.Where(c => wanted.Contains(c.Id))];
-        }
-
-        if (verb == "cil-census")
-        {
-            // THE CIL CENSUS (kb/Work PB6861; Census/CilCensus.cs): every kept case compiled by each writer. --sample N keeps every Nth case of the id order; --shard K/N keeps the
-            // cases whose position in it is K modulo N, so the N shards partition the population (the nightly's legs).
-            if (sample > 1) cases = [.. cases.Where((_, i) => i % sample == 0)];
-            if (shards > 1) cases = [.. cases.Where((_, i) => i % shards == shard)];
-            var options = new Census.CensusOptions { Run = run, Writers = writers is null ? ["csharp", "cecil", "srm"] : [.. writers.Split(',')] };
-            return Census.CilCensus.Run(cases, jobs, options, outDir, stdout);
         }
 
         if (verb == "memberrefs")
@@ -574,19 +552,10 @@ public static class ArchOracle
         return 0;
     }
 
-    /// <summary>Whether <paramref name="text"/> is <c>K/N</c> with 0 &lt;= K &lt; N.</summary>
-    private static bool TryShard(string text, out int shard, out int shards)
-    {
-        shard = 0;
-        shards = 1;
-        string[] parts = text.Split('/');
-        return parts.Length == 2 && int.TryParse(parts[0], out shard) && int.TryParse(parts[1], out shards) && shards > 0 && shard >= 0 && shard < shards;
-    }
-
     private static int Usage(TextWriter stderr, string message)
     {
         stderr.WriteLine($"error: {message}");
-        stderr.WriteLine("usage: WiseOwl.Cobol.ArchOracle list | capture --out DIR [--jobs N] | parse --out DIR [--only IDS] [--jobs N] | digests --out FILE [--only IDS] [--jobs N] | memberrefs --out FILE [--only IDS] [--jobs N] | cil-census --out FILE [--only IDS] [--writers csharp,cecil,srm] [--sample N] [--shard K/N] [--no-run] [--jobs N]");
+        stderr.WriteLine("usage: WiseOwl.Cobol.ArchOracle list | capture --out DIR [--jobs N] | parse --out DIR [--only IDS] [--jobs N] | digests --out FILE [--only IDS] [--jobs N] | memberrefs --out FILE [--only IDS] [--jobs N]");
         return 2;
     }
 

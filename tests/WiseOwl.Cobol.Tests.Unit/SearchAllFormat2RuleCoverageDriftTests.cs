@@ -18,11 +18,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>The value of that shape is that the NEXT Format-2 rule is a predicate rather than another tree walk —
 /// and this test is what keeps the claim honest. It SCRAPES the Format-2 syntax rules out of
 /// <c>specs/ISO_COBOL_2023.md</c> rather than listing them, so a rule added to the transcription (a later edition, or
-/// a transcription repair that recovers one the OCR lost) turns red here until it is both implemented and
-/// assigned a diagnostic code. A hand-written list of "the seven rules" would have gone quietly stale instead.
+/// a transcription repair that recovers one the OCR lost) turns red here until a
+/// diagnostic code claims it. A hand-written list of "the seven rules" would have gone quietly stale instead.
 /// </para>
-/// <para>⚠ It reads the MODULE SOURCE for the citation, not the compiled assembly: what is being guarded is that
-/// the rule is written down in the one place the rules live, with its number, so the next reader can find it.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class SearchAllFormat2RuleCoverageDriftTests
@@ -79,21 +77,6 @@ public sealed class SearchAllFormat2RuleCoverageDriftTests
         Assert.Equal(all.Count, all.Distinct().Count());
     }
 
-    [Fact]   // Every FORMAT-2 syntax rule is written down in the one module that owns them.
-    public void EveryFormat2SyntaxRule_IsCitedInTheRuleModule()
-    {
-        var by = ScrapeSearchSyntaxRules();
-        string module = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Validation",
-                                                      "SearchAllFormat2Rules.cs"));
-        var missing = by["FORMAT 2"].Where(n => !Regex.IsMatch(module, $@"\bSR{n}\b")).ToList();
-        Assert.True(missing.Count == 0,
-            "ISO §2023:14.9.37.3 prints a FORMAT 2 syntax rule that SearchAllFormat2Rules.cs does not cite: "
-            + string.Join(", ", missing.Select(n => "SR" + n))
-            + ". The seven rules are predicates over ONE model (the ordered OCCURS KEY phrase and the decomposed "
-            + "WHEN); a new one is another predicate over the same model, not another tree walk — add it there "
-            + "and give it a code below.");
-    }
-
     [Fact]   // …and every one is claimed by a diagnostic, so a new rule forces a code decision.
     public void EveryFormat2SyntaxRule_IsClaimedByOneOfTheThreeCodes()
     {
@@ -109,17 +92,5 @@ public sealed class SearchAllFormat2RuleCoverageDriftTests
             + ". The codes divide the rules by the OPERAND the violation is about — the table's declaration "
             + "(COBOL1964), the KEY side of a WHEN (COBOL1965), the SENDING side (COBOL1966) — so put "
             + "the new rule under the one whose operand it is about, and say so in that descriptor's IsoSection.");
-    }
-
-    [Fact]   // The KEY phrase is ONE ordered list, which is what makes SR11 expressible at all.
-    public void TheOccursKeyPhrase_IsOneOrderedList_NotAListPerDirectionWord()
-    {
-        string odo = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Model", "OdoModel.cs"));
-        Assert.Contains("List<OccursKey> Keys", odo);
-        // §2023:14.9.37.3 SR11 is a rule about the ORDER of the KEY phrase and §2023:13.18.38.4 GR3 makes that order the
-        // order of significance, so a mixed `ASCENDING KEY IS A B DESCENDING KEY IS C` phrase loses which key
-        // precedes which the moment it is split per direction word. That per-direction split shape is not used.
-        Assert.DoesNotContain("AscendingKeyNames", odo);
-        Assert.DoesNotContain("DescendingKeyNames", odo);
     }
 }

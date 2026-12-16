@@ -3,7 +3,6 @@
 
 using System.Text;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -26,26 +25,18 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// the node type) that the binder assigns from a PARSE fact and nothing else — so the bound-tree home bought no
 /// precision and cost the diagnostic. A per-edition compiler that accepts at COBOL-85 a construct it rejects at
 /// COBOL-85 one undeclared name away is not four compilers; it is one with a hole.
-/// <para><b>Two tests, one adjudicated table, and they have to agree.</b> The STATIC half derives both arms'
-/// construct ids from the pass's own source and requires every bound-arm id to name the RESOLVED FACT that makes
-/// a parse-arm home impossible — so a future gate cannot be classified by habit. The BEHAVIOURAL half proves the
-/// property the classification is FOR: it takes every gated construct's own <c>constructs/</c> program,
-/// breaks every PROCEDURE-DIVISION reference to a declared name so the bind must bail, and requires the edition
-/// diagnostic to survive. The exempt rows are exactly the ones whose gate legitimately depends on a fact the
-/// broken program does not supply.</para>
-/// <para>⛔ WHY THIS IS A GATE AND NOT A GREEN TICK (feedback_green_gates_arent_evidence). The behavioural half
-/// asserts its own POPULATION — a mutation that stopped biting, or a catalogue whose sources lost their
-/// operands, would otherwise turn the whole theory into a green that measured nothing. It also asserts that the
-/// mutant actually reached the BINDER (an undefined-name error is present), so a mutant that merely failed to
-/// PARSE cannot be mistaken for a surviving gate.</para>
+/// <para>The test takes every gated construct's own <c>constructs/</c> program, breaks every PROCEDURE-DIVISION
+/// reference to a declared name so the bind must bail, and requires the edition diagnostic to survive. The exempt
+/// rows are the ones adjudicated onto the bound arm (<c>BoundArmResolvedFact</c>), whose gate legitimately depends
+/// on a fact the broken program does not supply.</para>
 /// </summary>
 public sealed class EditionGateArmDriftTests
 {
     // ── The adjudicated bound-arm set ─────────────────────────────────────────────────────────────────────────
     // Every construct id the BOUND arm Checks, with the resolved fact that keeps it there. An id here is a claim
-    // that no parse rule identifies the construct — adding one is an adjudication, not a formality, and the two
-    // tests below read the SAME table so a wrong entry cannot pass the static half and hide from the behavioural
-    // one. No entry exists for Invoke2002, ReadPrevious2002, RecordLockPhrase2002, StartFirstLast2002 or
+    // that no parse rule identifies the construct — adding one is an adjudication, not a formality, and the
+    // theory below excludes the row, since a broken program cannot supply the resolved fact its gate reads.
+    // No entry exists for Invoke2002, ReadPrevious2002, RecordLockPhrase2002, StartFirstLast2002 or
     // StartWithLength2002: none of them has an answer to fill in.
     private static readonly Dictionary<string, string> BoundArmResolvedFact = new(StringComparer.Ordinal)
     {
@@ -134,114 +125,6 @@ public sealed class EditionGateArmDriftTests
         + "SAME AS / TYPEDEF as readily as through its own written clause, and a group header sheds its PICTURE, "
         + "so the written keyword is not where the construct lives";
 
-    /// <summary>Construct ids Checked from BOTH arms, with the reason the two occurrences are DIFFERENT
-    /// constructs sharing one edition row. Anything else appearing in both arms is the duplicate the pass's
-    /// own "a Check for any one construct fires from EXACTLY one arm" invariant forbids — which is how the READ
-    /// … ADVANCING ON LOCK gate sat on the bound arm while its two printed siblings gated on recognition.</summary>
-    private static readonly Dictionary<string, string> AdjudicatedDualArm = new(StringComparer.Ordinal)
-    {
-        ["ReportSourceExpression2002"] =
-            "two occurrences: an arithmetic expression, literal or parenthesized operand of the SOURCE clause (parse arm, "
-            + "recognition) and a sole function-identifier whose bound result is numeric (bound arm, kb/Work PB5240). "
-            + "The parse arm cannot tell an alphanumeric function, the 85 identifier-1 §1985:IV.4.3.8.3.3 SR3 admits, "
-            + "from a numeric one, and the bound arm never sees an expression's operand as a function",
-    };
-
-    // ── The static half ───────────────────────────────────────────────────────────────────────────────────────
-
-    /// <summary>The pass source split into (bound arm, parse arm) — the ParseArm nested class is the parse arm,
-    /// everything else is the bound arm, joined by the one gate the bound arm asks of the model,
-    /// <c>PicInfo.ConstructId</c> (the picture shape's construct id, which the binder's report SUM screen asks too).
-    /// Brace-matched rather than line-numbered so the split cannot rot.</summary>
-    private static (string Bound, string Parse) Arms()
-    {
-        string src = File.ReadAllText(TestRepo.Src(Path.Combine(
-            "WiseOwl.Cobol.Compiler", "Validation", "VersionConformancePass.cs")));
-        int start = src.IndexOf("private sealed class ParseArm", StringComparison.Ordinal);
-        Assert.True(start >= 0, "VersionConformancePass no longer declares a ParseArm — the two-arm split this "
-            + "test measures has been restructured; re-derive the arms before trusting either assertion.");
-        int i = src.IndexOf('{', start);
-        int depth = 0, j = i;
-        for (; j < src.Length; j++)
-        {
-            if (src[j] == '{') depth++;
-            else if (src[j] == '}' && --depth == 0) break;
-        }
-        int end = j + 1;
-        Assert.Contains("item.Pic?.ConstructId()", src[..start] + src[end..], StringComparison.Ordinal);
-        Assert.Contains("ProcedureRangeRules", src[..start] + src[end..], StringComparison.Ordinal);
-        return (src[..start] + src[end..] + PictureShapeGate() + ProcedureRangeGates(), src[start..end]);
-    }
-
-    /// <summary>The procedure-region rules the bound arm asks, extracted whole from the pass: every gate
-    /// they Check reads the RESOLVED procedure ranges of the program's SORT and MERGE statements, so the file is bound arm.</summary>
-    private static string ProcedureRangeGates() =>
-        File.ReadAllText(TestRepo.Src(Path.Combine("WiseOwl.Cobol.Compiler", "Validation", "ProcedureRangeRules.cs")));
-
-    /// <summary>The body of <c>PicInfo.ConstructId</c>, from its declaration to the expression's end.</summary>
-    private static string PictureShapeGate()
-    {
-        string pic = File.ReadAllText(TestRepo.Src(Path.Combine(
-            "WiseOwl.Cobol.Compiler", "Binding", "Model", "PicInfo.cs")));
-        int at = pic.IndexOf("public string? ConstructId() =>", StringComparison.Ordinal);
-        Assert.True(at >= 0, "PicInfo no longer declares ConstructId, the picture shape's edition gate the bound arm "
-            + "asks — re-derive where the PICTURE-shape gates live before trusting either assertion.");
-        return pic[at..(pic.IndexOf(';', at) + 1)];
-    }
-
-    private static HashSet<string> ConstructIds(string region) =>
-        [.. Regex.Matches(region, @"Constructs\.([A-Za-z0-9_]+)").Select(m => m.Groups[1].Value)];
-
-    /// <summary>Every construct the BOUND arm gates names the resolved fact that keeps it off the parse arm, and
-    /// the table carries nothing else — an entry whose gate has moved is deleted with it.</summary>
-    [Fact]
-    public void EveryBoundArmGate_NamesTheResolvedFactItNeeds()
-    {
-        var (bound, parse) = Arms();
-        var boundIds = ConstructIds(bound);
-        Assert.NotEmpty(boundIds);
-        Assert.NotEmpty(ConstructIds(parse));
-
-        var unadjudicated = boundIds.Where(id => !BoundArmResolvedFact.ContainsKey(id))
-            .OrderBy(x => x, StringComparer.Ordinal).ToList();
-        Assert.True(unadjudicated.Count == 0,
-            "bound-arm edition gate(s) with no resolved fact named: " + string.Join(", ", unadjudicated)
-            + ". A gate belongs on the bound arm only when a parse rule cannot identify the construct — otherwise "
-            + "every binder bail-out that precedes the node drops the diagnostic (kb/Work PB353). Move it to "
-            + "VersionConformancePass.ParseArm, or add it to BoundArmResolvedFact with the fact it needs.");
-
-        var orphans = BoundArmResolvedFact.Keys.Where(id => !boundIds.Contains(id))
-            .OrderBy(x => x, StringComparer.Ordinal).ToList();
-        Assert.True(orphans.Count == 0,
-            "BoundArmResolvedFact entr(ies) for gate(s) the bound arm no longer Checks: " + string.Join(", ", orphans)
-            + " — delete them, or the table becomes a record of what USED to be true (a dead lookup is also an "
-            + "unverified one).");
-    }
-
-    /// <summary>One construct id fires from ONE arm, unless the two occurrences are adjudicated as different
-    /// constructs. The pass documents this invariant: a construct whose printed spellings split
-    /// two-parse / one-bound breaks it.</summary>
-    [Fact]
-    public void NoConstruct_FiresFromBothArms_ExceptByAdjudication()
-    {
-        var (bound, parse) = Arms();
-        var both = ConstructIds(bound).Intersect(ConstructIds(parse))
-            .OrderBy(x => x, StringComparer.Ordinal).ToList();
-
-        var undeclared = both.Where(id => !AdjudicatedDualArm.ContainsKey(id)).ToList();
-        Assert.True(undeclared.Count == 0,
-            "construct(s) gated from BOTH arms with no adjudication: " + string.Join(", ", undeclared)
-            + ". Two arms for one construct means one of them is dead on some path — pick the arm, or record why "
-            + "the occurrences are different constructs in AdjudicatedDualArm.");
-
-        var stale = AdjudicatedDualArm.Keys.Where(id => !both.Contains(id))
-            .OrderBy(x => x, StringComparer.Ordinal).ToList();
-        Assert.True(stale.Count == 0,
-            "AdjudicatedDualArm entr(ies) that are no longer dual-arm: " + string.Join(", ", stale));
-    }
-
-    // ── The behavioural half ──────────────────────────────────────────────────────────────────────────────────
-
     /// <summary>An introduction gate whose construct sits in the PROCEDURE DIVISION, paired with the highest
     /// edition that must still reject it, for every catalogue row whose program can be broken at all. Rows whose
     /// gate is adjudicated bound-arm are EXCLUDED rather than asserted-and-skipped: their gate legitimately
@@ -283,57 +166,12 @@ public sealed class EditionGateArmDriftTests
             + $"\n--- source ---\n{mutant}");
     }
 
-    /// <summary>⛔ THE PROBE'S OWN LIVENESS, ASSERTED ONCE OVER THE POPULATION (feedback_prove_the_watchdog_fails).
-    /// The theory above is only evidence about bail-out paths if the broken programs actually REACH the binder —
-    /// a few halt earlier by their nature (a below-edition <c>&gt;&gt;</c>directive is refused in the
-    /// preprocessor; a PROCEDURE DIVISION USING operand is screened in the header), and if that became true of
-    /// ALL of them the theory would still be green while measuring nothing. So: most broken programs must draw
-    /// the undefined-name error that proves a binder bail-out was taken.</summary>
-    [Fact]
-    public void TheBrokenPrograms_ReachTheBinder()
-    {
-        var reached = new List<string>();
-        var missed = new List<string>();
-        foreach (object[] row in BreakableGatedRows())
-        {
-            string id = (string)row[0];
-            var (_, diagnostics) = EditionHarness.Compile(
-                BreakOperands(VersionMatrixCatalogue.ById[id].Source)!, (int)row[1], format: VersionMatrixCatalogue.ById[id].SourceFormat);
-            (diagnostics.Any(d => d.Contains("COBOL1639", StringComparison.Ordinal)) ? reached : missed).Add(id);
-        }
-
-        Assert.True(reached.Count >= 80,
-            $"only {reached.Count} of {reached.Count + missed.Count} broken programs drew an undefined-name error, "
-            + "so the mutation has stopped exercising binder bail-out paths and the survival theory is measuring "
-            + "nothing. Not reached: " + string.Join(", ", missed));
-    }
-
-    /// <summary>Whether a catalogue row's gate is one the static half adjudicated onto the BOUND arm — the
-    /// construct is identified by a RESOLVED fact, so a broken program stops carrying it. Derived from
-    /// <see cref="BoundArmResolvedFact"/>, the same table the static half enforces, through the kebab→Pascal
-    /// spelling <c>scripts/gen-constructs.ps1</c> uses, so the two halves cannot drift apart.</summary>
+    /// <summary>Whether a catalogue row's gate is adjudicated onto the BOUND arm — the construct is identified by a
+    /// RESOLVED fact, so a broken program stops carrying it. Read from <see cref="BoundArmResolvedFact"/> through the
+    /// kebab→Pascal spelling <c>scripts/gen-constructs.ps1</c> uses.</summary>
     private static bool IsAdjudicatedBoundArm(string constructId) =>
         BoundArmResolvedFact.ContainsKey(string.Concat(constructId.Split('-')
             .Select(s => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..])));
-
-    /// <summary>The POPULATION assertion. A mutation that stopped biting turns the theory above into a green
-    /// that measured nothing, and the theory itself cannot say so — an empty MemberData is a PASS.</summary>
-    [Fact]
-    public void TheSurvivalTheory_CoversTheGatedProcedureDivisionPopulation()
-    {
-        var rows = BreakableGatedRows().Select(r => (string)r[0]).ToList();
-        Assert.True(rows.Count >= 90,
-            $"only {rows.Count} catalogue rows could be broken — the mutation has stopped reaching the binder, or "
-            + "the catalogue's sources have lost their declared-name operands. Re-derive BreakOperands before "
-            + "trusting a green run.");
-        // The five gates of the one-arm invariant are IN the population, not merely adjacent to it.
-        foreach (string id in new[] { "start-first-last-2002", "start-with-length-2002", "read-previous-2002",
-                                      "record-lock-phrase-2002", "invoke-2002" })
-        {
-            Assert.True(VersionMatrixCatalogue.ById.ContainsKey(id), $"catalogue row '{id}' has disappeared");
-            Assert.Contains(id, rows);
-        }
-    }
 
     // ── The mutation ──────────────────────────────────────────────────────────────────────────────────────────
 

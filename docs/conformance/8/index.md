@@ -2,19 +2,15 @@
 heading: "## 8. Rules with no observable obligation — signed derivations (§2023:4.4 / Annex A.2; the rule's own text for 1985)"
 columns: ["Rule", "Arm", "Names", "The derivation", "Signed", "Refuted"]
 ---
-> **⛔ THIS SECTION IS THE ONE ALTERNATIVE TO A SPEC-DERIVED TEST, AND THE OWNER OPENED IT** — decision
-> `kb/Work/PB386`, implementing `docs/rearchitecture/DESIGN-spec-conformance-review.md` **§1.1**.
-> Some normative rules impose no obligation a conforming program can observe, and for those §1(c)'s covering
-> test is not merely unwritten, it is **unmeetable**: any golden would pin an IMPLEMENTATION CHOICE as though it
-> were the standard's answer, which is the exact thing the traceability inventory's `spec-derived` clause exists
-> to prevent. A determination here stands in place of that test — **and in place of nothing else**. The verdict,
-> its evidence, and (for an Annex A.1 row) the §7 determination and a greenfield implementing site are all still
-> paid in full.
+> Some normative rules impose no obligation a conforming program can observe (decision `kb/Work/PB386`;
+> `docs/rearchitecture/DESIGN-spec-conformance-review.md` §1.1). For those a covering test cannot be written: any
+> golden would pin an IMPLEMENTATION CHOICE as though it were the standard's answer. A row here records why the rule
+> has no observable obligation; for an Annex A.1 rule the §7 determination still stands beside it.
 >
 > ⚙ **The row key is `DRV-` plus the inventory `rule-id`, and the inventory row's `derivation` field carries
 > `docs/CONFORMANCE.md#DRV-<rule-id>` COMPUTED from that same id** — never typed, for the reason §7's key is
 > computed: a determination filed against a neighbouring rule cannot be *spelled*. Every cell below is machine
-> read: `scripts/spec/audit_derivations.py` and `SpecTraceabilityInventoryDriftTests` both evaluate the arm, and
+> read: `scripts/spec/audit_derivations.py` evaluates the arm, and
 > `Schema.state_for` refuses to close a row whose determination does not stand. A row of EVERY held edition may
 > stand here: an older edition's rule-id carries its year (`DRV-1985-…`), each row is checked against
 > its own edition's catalog, and a row here that no row of a held edition claims is refused, never skipped.
@@ -32,15 +28,14 @@ columns: ["Rule", "Arm", "Names", "The derivation", "Signed", "Refuted"]
 > quotation to lie inside the row's own catalog text. A row Annex A.2 lists is refused this arm and keeps
 > `undefined-A.2`: one fact, one arm.
 > · **`unpopulatable-antecedent`** and **`indistinguishable-consequent`** are reviewed ARGUMENTS. Their shape is
-> checked — the closed set must be STATED, the named rule must EXIST and not be this one — and the `Signed`
-> cell is the record that the argument was read. An unchecked argument would make the GAP metric cheaper to move
-> than the work it stands for, which is the failure this whole register is built against. The cell is one of the
+> checked — the closed set is STATED, the named rule EXISTS and is not this one — and the `Signed`
+> cell is the record that the argument was read. The cell is one of the
 > dated owner signatures `inventory-schema.json` lists under `derivation.signatures`, each mapped to the decision
 > that read the rows it signs: `owner: 2026-09-03` (kb/Work PB386, whose rows' own text names a later decision where there is one),
 > `owner: 2026-10-08` and `owner: 2026-10-23`. The session that decides the rows signs them, `claude: <date>` mapped to its
 > `kind: decision` note (kb/Work PB5373). The owner's signature was the independent read of an argued
 > arm; for a `claude:` row it is a `cobol-refuter` pass that tried to write the witness the derivation says cannot
-> exist: the `Refuted` cell names the refuter's record file, which must hold a record of the row's rule-id reading
+> exist: the `Refuted` cell names the refuter's record file, which holds a record of the row's rule-id reading
 > UPHELD. A mechanical arm, and every row the owner signed, carries `—` there.
 > · **`definitional`** (owner decision `kb/Work/R43` item 4, extending `PB386` — answers `PB468`
 > Q9) is a reviewed argument too: the rule DEFINES a property of the USER'S program and imposes no obligation on

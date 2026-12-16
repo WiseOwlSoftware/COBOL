@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// binder's largest steady cost on a large program. Here a node is dispatched ONCE through an array indexed by rule index to
 /// the handlers of the screens still active in its subtree, and the cursor is positioned once per node.
 ///
-/// <para><b>Why it lives in the binding layer</b> (DESIGN-architecture-review §8.1, docs/rearchitecture/architecture-edges.json): the
+/// <para><b>Why it lives in the binding layer</b> (DESIGN-architecture-review §8.1): the
 /// walk, its participant seam and its lanes are infrastructure of <see cref="EditionContext"/>, whose <see cref="EditionContext.DeferTo"/>
 /// and <see cref="EditionContext.Replay"/> fill and drain the lanes. Here the binder's driver and the validation screens both depend
 /// DOWN on it; in the validation layer it made the binding layer reach up for it and the lanes reach across to the diagnostics layer.

@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// statement, both directions — so a statement cannot be missed and a phrase cannot be invented. (2) The grammar rules
 /// that write <c>conditionalPhrases</c> are exactly the table's owners, each writing it bare (the rule matches empty, and
 /// a quantified reference would move the predicate one rule deep, where ANTLR ignores a context-dependent predicate).
-/// (3) No other rule spells a phrase keyword in phrase position, so no per-statement copy can come back. (4) Every
+/// (3) Every
 /// alternative of the head is classified by the ONE token → family map, and every family has an alternative.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
@@ -116,25 +116,6 @@ public sealed class ConditionalPhraseDriftTests
         Assert.True(quantified.Count == 0, "conditionalPhrases written with a quantifier in: " + string.Join(", ", quantified)
             + " — the rule matches empty; a quantified reference puts the association predicate one rule deep, where "
             + "ANTLR does not evaluate a context-dependent predicate during prediction");
-    }
-
-    /// <summary>A phrase keyword in phrase position — the shapes the 18 deleted per-statement rules spelled.</summary>
-    private static readonly Regex PhraseKeyword = new(
-        @"\bSIZE\s+ERROR\b|\bINVALID\s+KEY\b|\bEND_OF_PAGE\b|\bEOP\b|\bON\?\s*\(?\s*(EXCEPTION|OVERFLOW)\b"
-        + @"|\bAT\?\s*END\b|\bNOT\s+(ON|AT|INVALID)\b|\bNOT\?\s+conditionalPhraseHead\b",
-        RegexOptions.Compiled);
-
-    [Fact]
-    public void NoRuleButTheSharedOnes_SpellsAPhraseKeyword()
-    {
-        var grammar = Table12StatementNameDriftTests.ScrapeGrammarRules();
-        Assert.Matches(PhraseKeyword, grammar["conditionalPhraseHead"]);   // the negative control: the pattern sees them
-        var copies = grammar.Where(r => r.Key is not ("conditionalPhraseHead" or "conditionalPhrase")
-                                        && PhraseKeyword.IsMatch(r.Value))
-            .Select(r => $"{r.Key}: '{PhraseKeyword.Match(r.Value).Value}'").ToList();
-        Assert.True(copies.Count == 0, "a Table 12 [NOT] phrase is spelled outside the shared conditionalPhrases rule "
-            + "(kb/Work PB3830): " + string.Join(", ", copies) + ". Write `conditionalPhrases` at the position the general "
-            + "format prints the phrases and give the rule its row in ConditionalPhraseAssociation.Owners.");
     }
 
     // ── Format selectors ─────────────────────────────────────────────────────

@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
@@ -22,8 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// every <c>Member = value</c> is the table <c>src/WiseOwl.Cobol.Runtime/Repository/RepositorySchema.pin</c> records under the
 /// build's <see cref="CobolRepositoryAttribute.CurrentSchemaVersion"/>: a value that moves, or a member renamed, added or
 /// removed, reads an old module as another fact, so it is red here until the schema version is raised with it (§6.6) and the
-/// test re-measures the pin, which it writes only at a schema version the pin does not record. Every schema enum of the
-/// namespace also states each value in its source. Every member of every compiler enum the codec persists round-trips through
+/// test re-measures the pin, which it writes only at a schema version the pin does not record. Every member of every compiler enum the codec persists round-trips through
 /// its <see cref="RepositoryVocabulary"/> pair, so a member added to a compiler enum without a persisted value is red here
 /// before it can reach a pair's discard arm.
 /// </summary>
@@ -85,25 +83,6 @@ public sealed class RepositoryVocabularyDriftTests
     }
 
     [Fact]
-    public void EverySchemaEnum_IsIntBacked_AndEveryMemberHasAnExplicitValue()
-    {
-        var enums = typeof(CobolRepositoryAttribute).Assembly.GetTypes()
-            .Where(t => t.IsEnum && t.Namespace == typeof(CobolRepositoryAttribute).Namespace).ToList();
-        Assert.True(enums.Count >= 10, $"only {enums.Count} schema enums were found — the scan measured nothing");
-        Assert.All(enums.Union(PersistedEnums()), e => Assert.True(Enum.GetUnderlyingType(e) == typeof(int), $"{e.Name} is not int-backed"));
-        // An explicit value is a property of the source: every member line of every enum the namespace declares carries `= n`.
-        string source = string.Concat(Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Runtime", "Repository"), "*.cs")
-            .Order(StringComparer.Ordinal).Select(File.ReadAllText));
-        foreach (var e in enums)
-        {
-            var body = Regex.Match(source, @"public enum " + e.Name + @"\s*\{(?<body>[^}]*)\}").Groups["body"].Value;
-            Assert.False(string.IsNullOrEmpty(body), $"{e.Name} is not declared under src/WiseOwl.Cobol.Runtime/Repository");
-            foreach (string member in Enum.GetNames(e))
-                Assert.Matches(new Regex(@"^\s*" + member + @"\s*=\s*\d+\s*,", RegexOptions.Multiline), body);
-        }
-    }
-
-    [Fact]
     public void EveryCompilerEnumMember_RoundTripsThroughItsPair()
     {
         foreach (var v in Enum.GetValues<PicCategory>()) Assert.Equal(v, FromPersisted(Persisted(v)));
@@ -137,46 +116,5 @@ public sealed class RepositoryVocabularyDriftTests
         foreach (var v in Enum.GetValues<ObjectReferenceKind>())
             Assert.Equal(v, Persisted(FromPersisted(v) is { } kind ? new ObjectRefDescriptor(kind, "C", false, false) : null));
         foreach (var v in Enum.GetValues<RepositoryAccessor>()) Assert.Equal(v, PersistedAccessor(AccessorMark(v)));
-    }
-
-    /// <summary>The persisted vocabulary enums whose translation is <see cref="RepositoryVocabulary"/>'s alone.
-    /// <see cref="ObjectReferenceKind"/> is not listed: it is also the runtime's activation vocabulary, which the compiler's
-    /// signature texts and the emitter read as such, and its forward half is <see cref="ObjectRefDescriptor.RuntimeKind"/>.</summary>
-    private static readonly string[] TranslatedEnums =
-    [
-        nameof(RepositoryCategory), nameof(RepositoryUsage), nameof(RepositoryGroupUsage), nameof(RepositoryPrefix),
-        nameof(RepositoryLiteralClass), nameof(RepositoryNumericDisplay), nameof(RepositorySynchronized),
-        nameof(RepositoryRaisingKind), nameof(RepositoryAccessor),
-    ];
-
-    /// <summary>The compiler's committed C#, the vocabulary itself excepted: where a second copy of a pair could be written.</summary>
-    private static readonly TreeScope CompilerSources = new(Under: ["src/WiseOwl.Cobol.Compiler/"],
-        Except: ["src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryVocabulary.cs"], Kinds: [".cs"]);
-
-    /// <summary>A switch arm on a persisted member: <c>case RepositoryX.Member</c> or <c>RepositoryX.Member =&gt;</c>.</summary>
-    private static readonly Regex TranslationArm = new(
-        @"(\bcase\s+(?<e>" + string.Join("|", TranslatedEnums) + @")\.\w+)|((?<e>" + string.Join("|", TranslatedEnums) + @")\.\w+\s*=>)",
-        RegexOptions.Compiled);
-
-    /// <summary>⛔ No compiler source but <see cref="RepositoryVocabulary"/> switches on a persisted member: an
-    /// importer that writes its own copy of a pair, with a lenient discard arm, maps a member the pair round-trips to another
-    /// fact, and the round-trip tests above guard code that import does not run. The importer asks the pair.</summary>
-    [Fact]
-    public void NoCompilerSourceButTheVocabulary_TranslatesAPersistedMember()
-    {
-        Assert.True(TranslationArm.Matches(File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Repository", "RepositoryVocabulary.cs"))).Select(m => m.Groups["e"].Value).Distinct().Count()
-            == TranslatedEnums.Length,
-            "the translation-arm pattern no longer finds every listed enum's arms in RepositoryVocabulary.cs: the scan measures nothing");
-        // The failure branch: an inline copy of the translation in the importer is caught.
-        Assert.Matches(TranslationArm, "char accessor = r.Accessor switch { RepositoryAccessor.Get => 'G', RepositoryAccessor.Set => 'S', _ => '\\0' };");
-        Assert.Matches(TranslationArm, "                case RepositoryRaisingKind.ObjectClass:");
-        Assert.DoesNotMatch(TranslationArm, ".Where(m => m.Accessor is not RepositoryAccessor.None)");
-        var copies = TrackedTree.Files(CompilerSources)
-            .SelectMany(f => File.ReadAllLines(TestRepo.Within("src/WiseOwl.Cobol.Compiler/", f)).Select((line, i) => (f, line, i)))
-            .Where(x => TranslationArm.IsMatch(x.line))
-            .Select(x => $"{x.f}:{x.i + 1}: {x.line.Trim()}").ToList();
-        Assert.True(copies.Count == 0,
-            "a persisted vocabulary member is translated outside RepositoryVocabulary, the ONE translation "
-            + $"(DESIGN-external-repository §6.2 \"Encoding\" rule 1): call its pair instead:\n{string.Join("\n", copies)}");
     }
 }

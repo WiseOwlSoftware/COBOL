@@ -7,7 +7,7 @@
     python scripts/spec/audit_evidence_supersession.py --self-test # prove every check FAILS on a real defect
 
 ⛔ WHY THIS EXISTS. `docs/rearchitecture/evidence/*.json` is FROZEN evidence — an agent's raw output, recorded as
-it was said (owner decision, `kb/Work/PB785`). It is NOT a document CLAUDE.md rule 6 makes current:
+it was said (owner decision, `kb/Work/PB785`). It is NOT a document kept current:
 repairing a sentence inside it would rewrite the record of what was found, which is the opposite of what these
 files are for, and `scripts/spec/citation_corpus.py` already names the directory in its `FROZEN` tuple so BOTH
 citation audits skip it. The freeze buys fidelity and it costs currency, and the cost is not theoretical:
@@ -21,8 +21,7 @@ frozen evidence comes to be believed.**
 So the bargain is: the record is never edited, and a refuted claim carries a `superseded_by` object — placed as
 the FIRST key of the object holding it, so a reader meets the refutation BEFORE the claim — plus a top-of-file
 `_frozen` banner saying what the directory is and pointing at the convention. This audit is the drift check that
-keeps the bargain true as the tree moves under an unmovable record (CLAUDE.md rule 5: pair the structure with a
-test so "automatic" stays automatic).
+keeps the bargain true as the tree moves under an unmovable record.
 
 ⛔ WHAT IS GATED, AND WHY EACH ONE IS A CLAIM THE TREE CAN CONTRADICT.
 
@@ -75,7 +74,7 @@ submodule is `specs-private/`, which no evidence file cites and whose prefix thi
 so `--check` behaves identically in a checkout with `submodules: false`.
 
 ⛔ THE POPULATION IS ASSERTED, NEVER ASSUMED. Zero files or zero citations is a REFUSAL (exit 2), not a pass: a
-green that never looked at anything is the failure shape `feedback_green_gates_arent_evidence` is about. The
+green that never looked at anything is no evidence. The
 directory is additionally cross-checked against `citation_corpus.FROZEN` — if someone takes it out of the frozen
 set, this audit fails loudly rather than going on guarding a file the citation audits have started editing.
 """

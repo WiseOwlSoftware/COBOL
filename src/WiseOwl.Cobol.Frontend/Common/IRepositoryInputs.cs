@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// the external repository's reader uses (ISO §2023:8.13; DESIGN-external-repository §8.0, §16): the existence probes of the
 /// places named on the command line, each recorded with its answer, and the mark that the compilation consulted the
 /// repository. The binder sees the record through this interface because it sits below the front end's pipeline
-/// (docs/rearchitecture/architecture-edges.json: compiler.binding may read frontend.common, never frontend.pipeline).
+/// (the allowed edges of DESIGN-architecture-review §8.1: compiler.binding may read frontend.common, never frontend.pipeline).
 /// </summary>
 public interface IRepositoryInputs
 {

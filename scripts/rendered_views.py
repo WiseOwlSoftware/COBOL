@@ -8,7 +8,7 @@
     python scripts/rendered_views.py --list             # name · output · generator
     python scripts/rendered_views.py --self-test
 
-⛔ THE RULE (DESIGN-test-build-ci.md §3.17.4; owner decision): THE TREE HOLDS SOURCES,
+⛔ THE DESIGN (DESIGN-test-build-ci.md §3.17.4; owner decision): THE TREE HOLDS SOURCES,
 VIEWS ARE RENDERED. A committed file that every landing touching its inputs REGENERATES is a guaranteed collision once
 landings are queued pull requests: two PRs that each add a drift test both rewrite `docs/DRIFT_RULES.md`'s count line,
 and the second is bounced. A generated file nobody regenerates is the opposite failure: the probe printed

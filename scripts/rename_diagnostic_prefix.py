@@ -11,8 +11,8 @@ the compiler reports carries ONE prefix, COBOL, in ONE number space. The parser'
 COBOL0200-0201, COBOL0300-0313) already used it, and the rest of the compiler's codes (COBOLNET0710 and up) keep
 their numbers, so no code is renumbered and the two series cannot collide (none of the renamed codes is below 0400).
 
-⭐ RE-RUNNABLE AND IDEMPOTENT. A branch cut before this rename landed runs it again over its own tree after it merges
-main (the finisher brief's CONFLICT arm says so): every rule matches only the old spelling, so a second run changes
+⭐ RE-RUNNABLE AND IDEMPOTENT. A branch cut before this rename landed can run it again over its own tree after it merges
+main: every rule matches only the old spelling, so a second run changes
 nothing, and a run over a tree that holds both spellings converts the old ones only. It rewrites BYTES, never decoded
 text, so a file's encoding, line endings and every byte the rules do not match survive unchanged; a file whose first
 8,192 bytes hold a NUL is binary (git's heuristic) and is not read. It reads only TRACKED files (`git ls-files`), so the
@@ -41,12 +41,8 @@ docs/rearchitecture/evidence/ — and the two files that own the rule: the decis
 this script, and the later rename that spells the former prefix in its own rules (scripts/rename_retired_names.py). Inside a file, a witness the traceability inventory records as RETIRED keeps the spelling it was
 retired under (PROTECTED, below).
 
-⭐ AN AUDIT, NOT A TEST (`--check`; the gate driver's DIAGNOSTIC PREFIX audit, CI's `audits` job, the battery, and the
-landing check `enqueue.py checks` runs on the MERGED head with the merged head's own copy of this script). A tree
-that still spells a code with the old prefix outside EXCEPT is RED, naming each line, so a branch that merged main
-without converting itself is red before its build, never in a golden's diff; and a branch cut before this rename that
-merges main CLEANLY (a new note citing an old-prefix code conflicts with nothing) is refused at its landing, exit 6, a
-finisher's, never first in the merge group's CI (the CI invariant). It is the SAME rules, asked as a
+⭐ AN AUDIT, NOT A TEST (`--check`; the gate driver's DIAGNOSTIC PREFIX audit and CI's `audits` job run it). A tree
+that still spells a code with the old prefix outside EXCEPT is RED, naming each line. It is the SAME rules, asked as a
 question: a line is an offender exactly when a rewrite would change it, so the rename and its guard cannot disagree.
 It is an audit rather than a tree-sweeping Unit test because
 a test that reads every tracked file makes every path one a test reads, and the inert lane could then skip nothing.

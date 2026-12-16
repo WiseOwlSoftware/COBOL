@@ -7,7 +7,6 @@
 >
 > **The OO subsystem is IMPLEMENTED end-to-end** and is the CURRENT behavior of the compiler;
 > the decisions, rationale, C# mapping, hard problems, and edge cases below describe that live design.
-> Implementation briefs for the OO slices live in `docs/OO_SLICE_BRIEFS.md`.
 >
 > The delivered surface: the `CobolObject` runtime base (D2) + USAGE OBJECT REFERENCE (typed and
 > universal); the `OoClassUnit` collection + the pass-1 class symbol table (D1); the emit-into-a-type
@@ -71,7 +70,7 @@ width −1 full-string mode; the RETURNING leg takes n from the INVOKE receiver 
 method's trailing `__retLen` parameter, which `OoEmitter.OoSignatureOf` appends for exactly the methods whose RETURNING
 item is ANY LENGTH: the class method, the interface member and the covariant adapter all read the one builder); the §2023:4.2.2 interface conformance leg proven
 (`oo_interface_conformance` + the 0828 lossy-projection negative); and the class-level ENVIRONMENT DIVISION
-scoping fixed (the DEVLOG-738 latent bug: a half's own env shadowed the class env; `oo_class_env` pins
+scoping fixed (the DEVLOG-738 latent bug: a half's own env shadowed the class env; `oo_class_env` witnesses
 CURRENCY-through-shadow). The class definition is a source element of its own (§2023:10.5), and so are its factory and
 instance definitions, the source units it contains: `OoDriver.BindClassData` binds the class's environment division
 ONCE, in the class's own binder, declaring its REPOSITORY and SPECIAL-NAMES words and the CLASS-ID in the class's
@@ -351,11 +350,10 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    `ActivationDescription.Clauses` is the 3 e) identity (compared), `ClausePhrases` the same clauses as phrases
    (`PICTURE 9(6)`, `USAGE POINTER TO T-REC`, `DECIMAL-POINT IS COMMA`; never compared), built beside it by
    `ActivationDescriptions.ElementaryClauses`, and `ActivationClauses.ClauseDifference` names the phrases one side has
-   and the other lacks. Drift: `TypedAndUniversalInvokeVerdictsAgreeDriftTests` —
-   structural (a Roslyn walk: `OoBinder` holds no comparator of its own, its BY REFERENCE entry asks the two relations
-   and names no `RefModPlace`, and no `if` of `OoBindInvocationArg` branches on one) and behavioral (the binder's entry
+   and the other lacks. `OoBinder` holds no comparator of its own: its BY REFERENCE entry asks the two relations
+   and names no `RefModPlace`, and no `if` of `OoBindInvocationArg` branches on one, so the binder's entry
    and the relation agree over every elementary, reference-modified and ANY LENGTH pair; PB3098's rows compile to their
-   verdicts; a refusal carries no identity key, `ARefusal_SpellsItsClauses_NeverAnIdentityKey`). Goldens:
+   verdicts, and a refusal carries no identity key. Goldens:
    `conformance:cases/_unassigned/pb2077_refmod_argument_both_lanes` and the negatives
    `pb2077-refmod-into-elementary-by-reference`, `pb2077-refmod-shorter-than-group-formal`,
    `pb2077-elementary-into-group-formal`.
@@ -510,8 +508,7 @@ no implicit conversion to the universal class, CS0266). The OVERRIDE of a method
 universal class, BASE's runtime members, or a class-name) by one whose result crosses as an INTERFACE (an interface-name
 or a carried class) has no C# covariant spelling either (CS0508), so `OoEmitter.OoReturnClrType` keeps the overridden
 method's projected return type and `OoReturnConversion` casts at the `return` (every
-`ObjectRefKind` has an IMPLEMENTS and an OVERRIDE leg in `pb1499_interface_return_covariance`, pinned by
-`ReturnCovarianceKindDriftTests`). EMISSION: `public interface
+`ObjectRefKind` has an IMPLEMENTS and an OVERRIDE leg in `pb1499_interface_return_covariance`). EMISSION: `public interface
 IFOO [: BASES]` with FieldEmitter statics (numeric profiles + group structs — C# 8+ interface statics, so
 cross-unit CONTENT conversions qualify `{IFACE}._P_n`) + the prototypes' signatures through the ONE
 `OoSignatureOf` builder (shared with class methods and adapters — the no-drift rule); the instance base
@@ -753,7 +750,7 @@ its display IMAGE, another numeric → the native value, an object reference →
 its carrier, a strong group with no image → its leaf vector), and a fixed GROUP argument boxes as its character IMAGE on
 BOTH sides: `OoEmitter.OoUnivCallerRead` reads it through `CallEmitter.CallStringRead` and
 `OoUnivCallerWrite` returns it through `CallEmitter.CallStringWrite` — the one boundary reader / writer the CALL and typed
-INVOKE lanes use — and `UniversalCrossingShapeDriftTests` holds the universal lane to the typed lane shape by shape. A
+INVOKE lanes use — so the universal lane matches the typed lane shape by shape. A
 group FORMAL the relations admitted in another shape is converted by the callee (`UniversalGroupCarrier`): §2023:14.8.2.2
 rule 1's PREFIX (the formal sees the argument's leading positions; its write-back is spliced over them and the tail
 survives), §2023:8.5.1.12's fixed / variable-length pair (through the pair's two shapes, `VarGroupConversion.FromImage` / `ToImage` /
@@ -761,14 +758,13 @@ survives), §2023:8.5.1.12's fixed / variable-length pair (through the pair's tw
 carrier in the formal's shape segment by segment of the walk's correspondence, `VarGroupConversion.Overlay` stores the
 formal's back over the argument's storage, keeping what the formal does not reach — the typed INVOKE lane uses the same
 pair, `OoEmitter.VarGroupShapes`). A REFERENCE-MODIFIED argument is the §2023:8.4.3.3.4 GR6 unique data item — no PICTURE, so it matches
-only a group formal of its class. Drift protection: `PictureClauseIdentityDriftTests.ActivationMatch_AgreesWithThePairModeRelation_OverEveryElementaryPair`
-(the relation's match ⇔ the typed comparator's identity over analyzed elementary pictures, national / boolean /
-numeric-edited included); the goldens `conformance:cases/9.3.6-Method-invocation/pb480_universal_match_relations`,
+only a group formal of its class. The relation's match is the typed comparator's identity over every elementary picture,
+national / boolean / numeric-edited included; the goldens `conformance:cases/9.3.6-Method-invocation/pb480_universal_match_relations`,
 `conformance:cases/9.3.6-Method-invocation/pb1112_active_class_universal`, `conformance:cases/14.9.23-INVOKE/pb480_universal_variable_length` and
-`conformance:cases/_unassigned/pb480_universal_variable_length_shapes` pin each arm, and
+`conformance:cases/_unassigned/pb480_universal_variable_length_shapes` witness each arm, and
 `conformance:cases/9.3.6-Method-invocation/pb2076_universal_returning_move_match` rules 6 and 7, `conformance:cases/_unassigned/pb2463_universal_returning_set_match`
-rule 6's object-reference arms and `conformance:cases/_unassigned/pb2463_call_object_reference_set_conformance` the CALL lane's; `Table16PrintedTableDriftTests` holds the one
-Table 16 to the printed table cell for cell.
+rule 6's object-reference arms and `conformance:cases/_unassigned/pb2463_call_object_reference_set_conformance` the CALL lane's. The one
+Table 16 matches the printed table cell for cell.
 Rule 6 for an OBJECT REFERENCE returning item is the §2023:14.9.39 Format 5 table (`ObjectReferenceSet.Refusal`, the one
 copy the compiler's SET screens ask too) over CLASS FACTS each description carries (`ActivationDescription.ObjectClasses`
 — the class, for ACTIVE-CLASS "the class containing the data item", and its ancestors; `ObjectInterfaces` — the
@@ -806,7 +802,7 @@ share one content identity, which is CANONICAL and group-independent (`DESIGN-ex
 §2023:6.4): `PrototypeSignatures.Identity`, `SIG <hex>` — the SHA-256 of the prototype's namespace and its
 `PrototypeSignatures.SignatureKey` (every description written by `PrototypeSignatures.DescriptionKey`, the relation `Same`
 reads as a key) — so two separately compiled groups describe one signature's pointers with one string, and
-`SignatureIdentityDriftTests` holds the identity to `Same` (and that no key reads another identity). Every
+the key's identity is `Same`'s (no key reads another identity). Every
 prototype has a compile-time signature: one whose details §2023:12.3.8.4 GR10c / GR11 c) take from the external repository has
 the entry's, decoded and stamped the same way (`RepositoryCodec.Decode`; DESIGN-external-repository §8.2, §6.4), and a
 specifier nothing answers is REPO-1 — so the SET relation (`ActivationClauses.SamePointerRestriction`, read by `MaySet`
@@ -869,7 +865,7 @@ wrong kind. (5) A defect in a skeleton line that no formal touches is found once
 not anything expands it. An EXPANDED definition is asked through its expansions, which re-bind
 every line of it with the actuals substituted; one that nothing expands is asked as itself, and only then
 (`ExpansionNames.IsExpanded`, the expansion's names in the compilation group's tier of the symbol table): a report naming the definition beside each expansion's report of the same
-line would state one fact twice (train 1053 review). For an unexpanded definition `OoClassTableBuilder.Build` builds a symbol
+line would state one fact twice. For an unexpanded definition `OoClassTableBuilder.Build` builds a symbol
 through the same `NewClassSymbol` / `NewInterfaceSymbol` and roster collection the table's classes use, kept in
 `ParameterizedClasses` / `ParameterizedInterfaces` and out of every name lookup, and asks it the header rules every
 definition is asked (CLASS-ID / INTERFACE-ID / METHOD-ID AS literal, duplicate METHOD-ID, the INHERITS and IMPLEMENTS
@@ -890,8 +886,8 @@ inherited set being each expansion's) and the four conformance passes of `OoConf
 `ValidateImplements` §2023:11.8.3 SR2; a skeleton returns no covariant adapter, nothing emits it, and one whose superclass
 is a parameter-name is not asked for a prototype it does not define, which the actual superclass may supply) — their pairs that turn on a formal
 are the most-favourable readings (b) and (a) below. The slot a parameter-name may not stand in
-(§2023:11.3.4 GR6) is asked of the parse tree through `OoExpansion.DeclarationSlots`, a table held total over the grammar's
-`def`-labelled name rules by `OoExpansionDeclarationSlotDriftTests` (an index-name was missed by the former hand-written
+(§2023:11.3.4 GR6) is asked of the parse tree through `OoExpansion.DeclarationSlots`, a table total over the grammar's
+`def`-labelled name rules (an index-name was missed by the former hand-written
 list). A parameter-name resolves through the one
 funnel as a FORMAL (`OoNameResult.IsFormal`, from the scope's own USING clause, asked before any group
 class of the same spelling). §2023:11.3.4 GR6 lets it stand "only where an object-class-name or an interface-name is
@@ -1181,7 +1177,7 @@ definitions"):
   subclass's order (two imported classes on two lineages; BASE alone always serves), copies an imported class from the definition its module
   carries: the next paragraph. Every SUPER is built, into BASE, into an imported class and from a copied one.
 
-#### A copy of an imported class (reviewed: accepted with amendments; built)
+#### A copy of an imported class (built)
 
 §2002:11.2.3 GR2 makes the INHERITS clause name classes "inherited by class-name-1 according to 9.3.9", and §2002:9.3.9 says "Each
 instance object has its own copy of inherited data", the NOTE reading that as if "their source code had a copy of the superclass
@@ -1210,36 +1206,35 @@ lineages, `ExternalRepositoryClassImportTests.TwoImportedClassesOnTwoLineages_Ar
 **What changes, and its cost.** The repository schema is 5 (`CobolRepositoryAttribute.CurrentSchemaVersion`; one reader, so a
 module compiled at 4 is refused as another version and recompiled). Every module that publishes a non-FINAL class emits its two interfaces and
 under `--repository-definitions on` its definition string (the size of the class source), and an invocation through a reference to such a class is an interface call instead
-of a virtual one. The generated C# of every OO program with such a class changes; its behaviour does not, which the behavior-neutrality oracle proves
-for every program that does not use the new shape.
+of a virtual one. The generated C# of every OO program with such a class changes; its behaviour does not.
 
 **Rejected.** Relocatable bodies (each published class's methods as static bodies over an abstract data part, or default interface
 methods over a data accessor): every data reference of every method of every class becomes an indirection, a far larger change for the same
 two obligations. An IL copy of the imported module's method bodies retargeted onto the copy type: a back-end-specific rewrite the Roslyn
 back end cannot express, and one the carried definition makes unnecessary.
 
-**For the review.** (a) Whether `CompileState` is complete for a class as it is for a skeleton (a class definition may hold its own
-ENVIRONMENT DIVISION; when drafted, the DESIGN-external-repository §6.1 drift test kept the state exhaustive for skeletons only). (b) EXTERNAL and GLOBAL items inside a copied
+**Questions the design left open.** (a) Whether `CompileState` is complete for a class as it is for a skeleton (a class definition may hold its own
+ENVIRONMENT DIVISION; when drafted, the state was exhaustive for skeletons only). (b) EXTERNAL and GLOBAL items inside a copied
 class, which re-bind by name in the importer's run unit. (c) A copied class's own SUPER entries and targets (`SuperEntries`,
 `SuperTargets`), re-derived from the copy unit, against the names the imported module already published. (d) Whether the interface typing
-of every published class is needed at schema 5 or only for a class a module marks copyable. The build follows the review, as slices: the
+of every published class is needed at schema 5 or only for a class a module marks copyable. The build ran in slices: the
 `CarriedDefinition` extract (behaviour-neutral), schema 5 with the definition and the interfaces, then the copy unit.
 
-**The review's amendments.** R1: the carried source is the publisher's source, so a class carries its definition
+**Amendments.** R1: the carried source is the publisher's source, so a class carries its definition
 only when its module is compiled with `--repository-definitions on` (default `off`; decision kb/Work/PB6969/2026-12-10-decision-r1-carried-source.md),
 and an importer whose lineage needs a copy of a class published without one is refused with a diagnostic naming that cause and the option. R2: a copy
 records its definition's digest as an expansion does (`ExpansionIdentity.Key`), so a redeployed library whose class changed refuses the stale
 copy. R3, question (d): interface typing is needed for every published non-FINAL class (a later module decides the copy), its factory
-interface included. R4, questions (a) to (c): the `CompileState` exhaustiveness test extends to a class definition in slice 1, a copied
+interface included. R4, questions (a) to (c): `CompileState` covers a class definition in slice 1, a copied
 class's EXTERNAL items describe under its own half key, and slice 3 tests SUPER into an imported superclass that is also the first lineage.
 
 **Slice 1, built.** `CarriedDefinition(Source, Resolutions, State)` (Binding/Model/SkeletonRecord.cs) is the one record of a
 definition another compilation binds again; `SkeletonRecord` holds it as `Definition` beside its formals, and the skeleton's writer, reader,
 expansion key and re-parse read it there. The `[CobolSkeleton]` attribute and the schema are unchanged, and so is every expansion key: the key's
-parts digest the same values. R4 (a): `CompileStateDriftTests` states each reason for every definition a module may carry, holds the COPY-name
-reason at every edition a class definition is written in (`ACarriedDefinitionsEdition_HasNoCopyNameWords`), and re-parses a class
+parts digest the same values. R4 (a): `CompileState` states each reason for every definition a module may carry, the COPY-name
+reason holds at every edition a class definition is written in, and a class
 definition that is not parameterized, with its own SPECIAL-NAMES (DECIMAL-POINT IS COMMA, a CURRENCY SIGN with a PICTURE SYMBOL) and
-REPOSITORY, from its carried text to the tree its group read (`AClassDefinitionsOwnEnvironmentDivision_TravelsInItsCarriedText`).
+REPOSITORY, re-parses from its carried text to the tree its group read.
 
 **Slice 2, built.** The schema is 5. `[CobolSkeleton]` holds a skeleton's formals and `[CobolDefinition(source, …)]` its carried definition
 (`RepositoryAttributes.SkeletonAttribute` / `DefinitionAttribute`, read by `RepositoryReader.Definition`); a class's type carries a
@@ -1443,11 +1438,9 @@ the site yields is a `BoundNumRef` over the temp — the SAME carrier a user-def
 general-operand chokepoint (`IntrinsicBinder.OperandOf` → `BoundFieldOperand`) serves it with no new code. SR2 (no NULL,
 no universal receiver) is COBOL2138, GR1 b)'s missing RETURNING is COBOL2139 and SR4 (ANY LENGTH / ACTIVE-CLASS
 RETURNING) is COBOL2140. SR1 holds STRUCTURALLY for every purely receiving rule — the operand alternative was added
-to exactly the rules that admit `functionCall` and to no receiving rule, pinned by
-`InlineMethodInvocationOperandDriftTests` — but four of those rules are MIXED-ROLE (the arithmetic TO / FROM / BY /
+to exactly the rules that admit `functionCall` and to no receiving rule — but four of those rules are MIXED-ROLE (the arithmetic TO / FROM / BY /
 INTO operand: a receiver in Format 1, a sender in Format 2), and there SR1 is the bind-time Format-1 screen every
-arithmetic verb asks through the ONE `ArithmeticOperandRole` classification (COBOL1689, pinned by
-`ArithmeticOperandRoleDriftTests`). As an arithmetic SENDING operand the invocation takes the same §2023:8.8.1.1 class screen
+arithmetic verb asks through the ONE `ArithmeticOperandRole` classification (COBOL1689). As an arithmetic SENDING operand the invocation takes the same §2023:8.8.1.1 class screen
 a function-identifier does (`ExpressionBinder.BindIdentifierOperand`, COBOL0844): the temporary carries the method's
 RETURNING class (§2023:8.4.3.4.4 GR1), so an alphanumeric result is not an arithmetic operand; a SOLE invocation stays a
 legal relation / EVALUATE comparand (`SoleOperand.OoIdentifier`).

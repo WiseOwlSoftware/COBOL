@@ -13,10 +13,8 @@ against the Conformance assembly reports `Passed! … 1640` every time; the test
 is `SpecTraceabilityInventoryDriftTests`, which lives in Unit — the assembly that gate runs UNFILTERED. Anyone who
 copies that filter forward believes the inventory drift test goes through the gate's filter. Nothing does.
 
-A gate filter is a CLAIM about which tests ran, so the population assertion belongs per (term, assembly), not
-per invocation: `feedback_verdict_evidence_invariant` ("a run must assert its population") and
-`feedback_measure_the_selectors_complement` ("a selector is evidence about what it RETURNED, never about what
-it dropped").
+A gate filter is a CLAIM about which tests ran, so this script checks the population per (term, assembly), not
+per invocation.
 
 TWO OUTCOMES, because the two failures do different harm and a guard that cries wolf gets worked around:
 
@@ -43,7 +41,7 @@ Usage (the wave-local gate applies its filter to ONE assembly and runs the other
 
     python scripts/filter_population.py --filter "<expanded filter>" \
         --filtered tests/WiseOwl.Cobol.Tests.Conformance \
-        --unfiltered tests/WiseOwl.Cobol.Tests.Unit --unfiltered tests/WiseOwl.Cobol.Tests.RepoDrift \
+        --unfiltered tests/WiseOwl.Cobol.Tests.Unit \
         --unfiltered tests/WiseOwl.Cobol.Tests.Characterization
 
 ⛔ `--allow-build` FOR A CALLER THAT HAS NOT BUILT YET. Discovery runs `--no-build` by default,
@@ -57,13 +55,13 @@ a failed discovery with a build, because a caller that believes it built must he
 
   exit 0  every term is live in a filtered assembly — each term's count is printed, which IS the population
           evidence the run needs to assert
-  exit 1  ⛔ DEAD FILTER TERM(S) — the caller must not run the gate
+  exit 1  ⛔ DEAD FILTER TERM(S) — the gate does not run
   exit 2  the discovery itself failed — an error, never a finding (a MISSING observation is not a negative one):
           a non-zero exit, no listing, a listing of no test, or a zero vstest did not answer `No test matches`,
           on the filtered side or the unfiltered one, each named with what vstest said
-  exit 3  ⛔ INERT FILTER TERM(S) — the caller may run the gate and must stamp its verdict line
+  exit 3  ⛔ INERT FILTER TERM(S) — the gate runs and the caller stamps its verdict line
 
-`--self-test` proves every arm FIRES before the guard is trusted (`feedback_prove_the_watchdog_fails`): the live
+`--self-test` proves every arm FIRES: the live
 arm, the dead arm, the mixed `live|dead` filter that is the one-dead-term case (the shape the whole-filter guard passes),
 the dead-negative arm, the INERT arm built from a name that really is Unit-only, and the exit-2 arm that must
 not masquerade as a finding. Every name it uses is DERIVED from what the assemblies discover, so the self-test

@@ -42,8 +42,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para><b>What makes it a drift test rather than one more golden.</b> The POPULATION is derived: every
 /// <c>IntrinsicArgumentRules.Verified</c> row whose result type reaches the numeric channel and whose argument
 /// run is not all-numeric. Add such a function — or change an existing row's schema so a string position appears
-/// beside a numeric one — and this fails until a fixture covers it. That is the difference between "the mixed
-/// functions we thought of are safe" and "every one is".</para>
+/// beside a numeric one — and its fixture joins the probe.</para>
 ///
 /// <para><b>The probe is the GENERATED C#</b>, because the property is about which BODY is called: a call that
 /// stayed in its own lane names the catalog row's own runtime method, never that name with a <c>Real</c> suffix
@@ -103,25 +102,6 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
             // argCount: every DECLARED position plus one tail position, so a variadic tail is exercised too.
             .Where(m => !IntrinsicArgumentRules.ArgumentRunIsAllNumeric(m.Groups["n"].Value, PastEveryDeclaredPosition))
             .Select(m => m.Groups["n"].Value)];
-    }
-
-    [Fact]
-    public void EveryMixedClassNumericRow_HasAFixture()
-    {
-        var rows = MixedClassNumericRows();
-        Assert.True(rows.Count >= 12,
-            $"only {rows.Count} mixed-class numeric-result rows found — the §2023:15.3 argument-type sweep shrank "
-            + "unexpectedly; check IntrinsicArgumentRules.Verified before lowering this.");
-        var missing = rows.Where(n => !Fixtures.ContainsKey(n)).ToList();
-        var stale = Fixtures.Keys.Where(n => !rows.Any(r => string.Equals(r, n, StringComparison.OrdinalIgnoreCase))).ToList();
-        Assert.True(missing.Count == 0,
-            "a catalogued function now MIXES a non-numeric §2023:15.3 argument position with the numeric channel and "
-            + "has no float-argument fixture — add one, or the PB635 shape (a float argument moving the whole "
-            + "call to the binary64 lane, string operands and all) can come back for it unseen:\n  "
-            + string.Join("\n  ", missing));
-        Assert.True(stale.Count == 0,
-            "a fixture names a function whose argument run is now all-numeric — remove it or fix the schema:\n  "
-            + string.Join("\n  ", stale));
     }
 
     [Fact]

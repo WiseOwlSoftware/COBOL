@@ -770,7 +770,7 @@ def case_21_an_open_note_of_a_campaign_needs_its_block_whatever_its_id(expect):
 
 # ── the R3 program's rules ──────────────────────────────────────────────────────────────────────────────────────────
 
-def _r3(pid: str, *sites: str, blocked_by: tuple[str, ...] = (W.R3_DRIFT_TEST,), wave: str = "extract",
+def _r3(pid: str, *sites: str, blocked_by: tuple[str, ...] = (), wave: str = "extract",
         status: str = "open", cluster: tuple[str, ...] = (W.R3_PROGRAM,)) -> dict:
     """One R3 program note naming `sites` in its site block."""
     body = (NL + f"**Wave kind:** {wave}. **Model:** Opus." + NL + NL + "**Sites:**" + NL
@@ -780,8 +780,7 @@ def _r3(pid: str, *sites: str, blocked_by: tuple[str, ...] = (W.R3_DRIFT_TEST,),
 
 
 #: The one rule each R3 problem states, by the words only that rule's message carries.
-_R3_RULES = (("missing", "which does not exist"), ("build output", "build output"),
-             ("unknown member", "the member index"), ("waits for no drift test", f"does not wait for {W.R3_DRIFT_TEST}"))
+_R3_RULES = (("missing", "which does not exist"), ("build output", "build output"))
 
 
 def _r3_verdicts(problems: list[str]) -> list[tuple[str, str]]:
@@ -798,24 +797,18 @@ def case_22_the_r3_program_s_rules_each_refuse_their_own_shape(expect):
     tree = _tree().path
     gen, g4 = "src/P/Generated/Parser.cs", "src/P/Grammar/Parser.g4"
     items = [
-        _r3(W.R3_DRIFT_TEST, "src/P/Binding/Driver.cs", blocked_by=()),        # the drift test itself waits for nothing
-        _r3("PB9991", "src/P/Binding/Driver.cs"),                                # well-formed: a tracked file, waits for it
+        _r3("PB9991", "src/P/Binding/Driver.cs"),                                # well-formed: a tracked file
         _r3("PB9992", "src/P/Renamed/Driver.cs"),                                # the file moved since the note was filed
-        _r3("PB9993", "src/P/Binding/Driver.cs", blocked_by=()),                 # a measured wave that does not wait
-        _r3("PB9994", "src/P/Binding/Driver.cs", blocked_by=(), wave="delete"),  # an unmeasured wave need not
-        _r3("PB9995", gen, blocked_by=("PB9991",)),                             # a build output with no grammar (it
-                                                                                 # reaches the drift test through PB9991)
+        _r3("PB9995", gen),                                                      # a build output with no grammar
         _r3("PB9996", gen, g4),                                                  # ... and with its grammar
-        _r3("PB9997", "src/P/Binding/Driver.cs"),                                # moves a member the index does not know
         _r3("PB9998", "src/P/Gone.cs", status="landed"),                         # a landed note is never checked
         _r3("PB9999", "src/P/Gone.cs", cluster=("OTHER",)),                      # nor a note outside the program
     ]
     items[1]["_body"] += "- `src/P/New.cs` (new)" + NL                           # a file the wave creates is not missing
-    got = W.r3_program_problems(items, {"PB9997": ["Driver.Gone"]}, repo=tree)
-    expect.equal("each R3 rule refuses exactly its own shape, and a well-formed note, an unmeasured wave, the drift test "
-                 "itself, a landed note and a note outside the program are refused for nothing",
-                 _r3_verdicts(got), [("PB9992.md", "missing"), ("PB9993.md", "waits for no drift test"),
-                                     ("PB9995.md", "build output"), ("PB9997.md", "unknown member")])
+    got = W.r3_program_problems(items, repo=tree)
+    expect.equal("each R3 rule refuses exactly its own shape, and a well-formed note, a landed note and a note outside "
+                 "the program are refused for nothing",
+                 _r3_verdicts(got), [("PB9992.md", "missing"), ("PB9995.md", "build output")])
     expect("the missing-path refusal names the path and how a created file is marked",
            any("`src/P/Renamed/Driver.cs`" in p and "(new)" in p for p in got), str(got))
     expect("a generated file is never reported missing, though the committed tree does not have it",
@@ -825,60 +818,6 @@ def case_22_the_r3_program_s_rules_each_refuse_their_own_shape(expect):
                  ["src/P/obj/project.assets.json"])
     expect.equal("the verdict reader names a message no rule states (it cannot pass a reworded refusal)",
                  _r3_verdicts(["PB1.md: something new"]), [("PB1.md", "UNRECOGNIZED: PB1.md: something new")])
-
-
-# ── the architecture edges file's removers ──────────────────────────────────────────────────────────────────────────
-
-def _edges_note(pid: str, status: str, removes: str) -> dict:
-    return {"_file": pid + ".md", "id": pid, "status": status, "_body": NL + "**Removes (planted):** " + removes + NL}
-
-
-_EDGES = {"tolerated": [{"from": "P.Low", "to": "P.Mid", "removedBy": ["PB1"], "plan": "PB1",
-                         "pairs": [{"from": "P.Low.A", "to": "P.Mid.B", "removedBy": ["PB1"]}]},
-                        {"from": "P.Mid", "to": "P.High", "removedBy": ["PB2"], "plan": "PB2, then PB3", "pairs": []}]}
-
-
-def _edges_notes() -> list[dict]:
-    return [_edges_note("PB1", "open", "`P.Low → P.Mid` 1"), _edges_note("PB2", "open", "`P.Mid → P.High` 1"),
-            _edges_note("PB3", "open", "nothing")]
-
-
-def case_23_the_edges_file_s_removers_are_open_notes_naming_their_rows(expect):
-    # The register's side of the architecture edges file's removers, on a planted file and
-    # notes. The live file against the live register is `work.py check`'s, run by CI on every change to either.
-    notes = _edges_notes()
-    expect.equal("open notes whose Removes lines name their rows pass", W.edges_remover_problems(notes, _EDGES), [])
-    expect.equal("a remover the register lacks (a pair's), and a plan's missing note",
-                 [m.split(": ", 1)[1] for m in W.edges_remover_problems(notes[1:], _EDGES)],
-                 ["tolerated row P.Low -> P.Mid names PB1 as a remover, which kb/Work does not hold",
-                  "tolerated row P.Low -> P.Mid: its plan names PB1, which kb/Work does not hold"])
-    expect("a landed remover removes nothing",
-           any("PB1 is landed" in m for m in W.edges_remover_problems([_edges_note("PB1", "landed", "`P.Low → P.Mid` 1")] + notes[1:], _EDGES)))
-    expect("a census-only row's own remover is checked like a pair's (its Removes line names another row)",
-           any("PB2's **Removes** line does not name the row (`P.Mid → P.High`)" in m
-               for m in W.edges_remover_problems([notes[0], _edges_note("PB2", "open", "`P.Low → P.Mid` 1"), notes[2]], _EDGES)))
-    expect("a row whose name is a prefix of another's is not named by the longer one",
-           any("PB1's **Removes** line does not name the row" in m
-               for m in W.edges_remover_problems([_edges_note("PB1", "open", "`P.Low → P.Mid.Sub` 1")] + notes[1:], _EDGES)))
-
-
-def case_24_a_landed_remover_leaves_by_the_census_or_by_removedby(expect):
-    # A census-only row whose every remover landed can leave the file only through a
-    # census recorded in the landing, so the refusal names that path and never "delete it from removedBy", which would leave
-    # a row no note removes; a landed remover beside an open one, or a pair's, is deleted from removedBy.
-    notes = _edges_notes()
-    landed_pb2 = [notes[0], _edges_note("PB2", "landed", "`P.Mid → P.High` 1"), notes[2]]
-    census_only = [m for m in W.edges_remover_problems(landed_pb2, _EDGES) if "PB2 is landed" in m]
-    expect("a census-only row's landed last remover is refused, and the refusal names the census landing",
-           len(census_only) == 1 and W.EDGES_CENSUS_LANDING in census_only[0] and "delete it from" not in census_only[0],
-           str(census_only))
-    two = {"tolerated": [dict(_EDGES["tolerated"][1], removedBy=["PB2", "PB4"], plan="PB2")]}
-    expect("a census-only row's landed remover beside an open one is deleted from removedBy",
-           any("PB2 is landed" in m and "delete it from" in m
-               for m in W.edges_remover_problems(landed_pb2 + [_edges_note("PB4", "open", "`P.Mid → P.High` 1")], two)))
-    expect("a pair's landed remover is deleted from removedBy (the ratchet takes a vanished pair)",
-           any("PB1 is landed" in m and "delete it from" in m and W.EDGES_RATCHET in m
-               for m in W.edges_remover_problems([_edges_note("PB1", "landed", "`P.Low → P.Mid` 1")] + notes[1:], _EDGES)))
 
 
 def case_25_a_hold_written_in_prose_needs_a_holding_status(expect):

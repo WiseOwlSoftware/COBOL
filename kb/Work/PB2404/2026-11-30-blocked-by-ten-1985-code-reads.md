@@ -34,7 +34,7 @@ case kb/Work PB6510 describes (the planner offers a code-read-bound move to a pl
 
 **To finish.** Do one of the following, on a dispatch that can run the reader and the refuter:
 - `git cherry-pick dedc35551f`, then re-read the ten rows (`code_reads.py plan --edition 1985` lists them, from the
-  pin of the move), import them with `import --replace`, ratchet `docs/rearchitecture/architecture-edges.json`, and
+  pin of the move), import them with `import --replace`, ratchet `architecture-edges.json` (since deleted), and
   record a census;
 - or redo the move by hand.
 
@@ -44,5 +44,5 @@ ConstantEntryBinder (two) and FileControlBinder. The ratchet removes them, toget
 SubscriptBinder pairs (removers PB2320 and PB2404).
 
 **Sites:** `src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs` (IntegerSlotKind, IntegerSlot, IntegerOperandRules),
-`src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandRules.cs` (new), `tests/WiseOwl.Cobol.Tests.Unit/IntegerOperandSlotDriftTests.cs`,
+`src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandRules.cs` (new), `IntegerOperandSlotDriftTests.cs` (since deleted),
 `tests/version-matrix/code-reads-1985/` (the ten records)

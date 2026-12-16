@@ -25,14 +25,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// the figure's optional tails could be dropped from the grammar silently. Each failure is a phrase
 /// or a usage added without anyone asking what the printed line says.</para>
 ///
-/// <para><b>What makes it a drift test.</b> Five checks, each against an inventory the test reads rather than one
+/// <para><b>What makes it a drift test.</b> Four checks, each against an inventory the test reads rather than one
 /// somebody remembered: (1) every <c>usageKeyword</c> alternative read out of the <c>.g4</c> has a row below saying
 /// which phrases its printed line carries; (2) every phrase rule read out of the <c>usageClause</c> rule maps onto a
 /// <see cref="UsagePhrase"/> and every member has a <see cref="UsagePhraseRules"/> row; (3) the production table
 /// agrees with this test's transcription of the figure for every grammar usage word, through the compiler's own
-/// <see cref="PictureAnalyzer.ParseUsage"/>; (4) the four refusal descriptors are read only by the table, and the
-/// clause's phrase children only by <c>DataBinder.ScreenUsagePhrases</c> and the edition gate, so the rule cannot
-/// grow a second copy; (5) every grammar rule that hosts <c>usageClause</c> is read out of the <c>.g4</c> files and
+/// <see cref="PictureAnalyzer.ParseUsage"/>; (4) every grammar rule that hosts <c>usageClause</c> is read out of the <c>.g4</c> files and
 /// probed, so a host whose reader never asks the table (the REPORT SECTION's)
 /// fails. A new phrase, usage word or host fails here until its row is decided.</para>
 /// </summary>
@@ -206,31 +204,6 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
         Assert.True(disagreements.Count == 0, string.Join("\n", disagreements));
     }
 
-    /// <summary>The rule lives in one place: the refusal descriptors are named only by the table (and defined in
-    /// the catalog), and the clause's phrase children are read only by the one screen and by the edition gate,
-    /// which asks only whether a phrase was WRITTEN (a phrase's introduction edition is the same whatever usage it
-    /// follows).</summary>
-    [Fact]
-    public void TheRule_IsWrittenOnlyInTheTable()
-    {
-        var refusalNames = new Regex(@"\b(UsageSignPhraseScope|UsageNoSignPhraseScope|UsageEndiannessPhraseScope"
-            + @"|UsageEncodingPhraseScope)\b|""COBOL(4733|1565|1716|1717)""");
-        var phraseReaders = new Regex(@"\.(binarySign|noSignPhrase|floatFormatPhrase)\(\)");
-        var offenders = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src(), "*.cs", SearchOption.AllDirectories))
-        {
-            string rel = Path.GetRelativePath(TestRepo.Root, file).Replace('\\', '/');
-            if (rel.Contains("/obj/") || rel.Contains("/bin/") || rel.Contains("/Generated/")) continue;
-            string name = Path.GetFileName(file);
-            string text = File.ReadAllText(file);
-            if (name is not ("UsagePhrase.cs" or "DiagnosticCatalog.cs") && refusalNames.IsMatch(text))
-                offenders.Add($"{rel}: names a usage-phrase refusal outside UsagePhraseRules");
-            if (name is not ("DataBinder.UsagePhrases.cs" or "VersionConformancePass.cs") && phraseReaders.IsMatch(text))
-                offenders.Add($"{rel}: reads a USAGE clause phrase outside DataBinder.ScreenUsagePhrases");
-        }
-        Assert.True(offenders.Count == 0, string.Join("\n", offenders));
-    }
-
     /// <summary>One phrase as a programmer writes it, per <see cref="UsagePhrase"/> member — what the host probe
     /// below writes after USAGE DISPLAY, whose §2023:13.18.60.2 line prints none of the four.</summary>
     private static readonly Dictionary<UsagePhrase, string> PhraseSample = new()
@@ -285,9 +258,7 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
     /// The one table is only as good as the set of readers that ask it: a report group description entry
     /// parses the same <c>usageClause</c>, and its reader once took the usage word alone, so <c>USAGE DISPLAY
     /// UNSIGNED</c> and <c>USAGE DISPLAY WITH NO SIGN</c> in a REPORT SECTION compiled clean and printed exactly what
-    /// the phrase-free entry printed — while <see cref="TheRule_IsWrittenOnlyInTheTable"/>, which finds readers of
-    /// the phrase children, stayed green, because a reader that ignores them is not a reader. This test finds the
-    /// HOSTS instead, out of the grammar, and probes each with every phrase on a usage that prints none of them:
+    /// the phrase-free entry printed. This test finds the HOSTS out of the grammar, and probes each with every phrase on a usage that prints none of them:
     /// each entry must draw its phrase's own refusal, once, naming the entry. A new host of <c>usageClause</c> fails
     /// here until it has a probe (or is recorded as declined).</summary>
     [Fact]

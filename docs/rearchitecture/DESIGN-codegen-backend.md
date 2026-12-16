@@ -221,7 +221,7 @@ public sealed record BackendArtifact(
   `CSharpPrinter` text → `CSharpCompilation` → assembly, then hands packaging to `AssemblyPackager` (kb/Work PB6838). It is the **only** owner of Roslyn.
 - The CIL back ends (`Backend.Cil.Srm`, `Backend.Cil.Cecil`) derive it, sharing one structure→branch lowering in
   `Backend.Cil` (SSOT §1.1: no branch-level IR shared with the C# back end). Built; until the IL printer (PB6838 P3) they lower the bound
-  tree themselves, and from it on they print the same emit tree as the C# printer, so the differential harness cross-checks the printers. What a module PUBLISHES is backend-independent: the
+  tree themselves, and from it on they print the same emit tree as the C# printer. What a module PUBLISHES is backend-independent: the
   external repository's record of every unit (DESIGN-external-repository §6) is a value,
   `RepositoryRecord` (`Binding/Model`), built by the BINDER, not the backend: at the end of `BinderDriver.Bind`, under
   `--repository-update on` (`EditionContext.RepositoryUpdate`), `RepositoryPublication.Publish` runs `RepositoryCodec.Of`
@@ -318,7 +318,7 @@ Every runtime call it emits routes through `RuntimeApi` (§3). `CapacityRegister
 operation (it is read-only) is expressed by `PlaceRenderer.Write` rejecting it as an ICE — the throwing `Write`
 override on the record disappears.
 
-**Migration is the risk** (see §5) — done subtype-by-subtype behind a shim so the battery stays green.
+**Migration is the risk** (see §5) — done subtype-by-subtype behind a shim.
 
 ### 2.4 Decision D — generated exhaustive visitor (kills the god-switches)
 
@@ -436,7 +436,7 @@ internal sealed class RuntimeApi   // one instance per EmitContext
 - `nameof`-anchored where possible (`nameof(CobolNum.Store)`) so the façade references the *actual* runtime symbols and
   a rename is a compiler error in `RuntimeApi` — the single point of truth for the codegen↔runtime ABI.
 - `PlaceRenderer`, `ExpressionRenderer`, `ConditionRenderer`, `IntrinsicRenderer`, `DataEmitter` all emit runtime calls
-  **only** through `RuntimeApi`. Grep-forbid bare `Cobol*.` string literals in `Backend.CSharp/` (an analyzer/test guard).
+  **only** through `RuntimeApi`.
 - Fold the `CsLiteralCodec` split here or beside it: **one** literal boundary
   (`CsLiteral/DecodeCobolString/AllLiteralText/UnscaledLit/RepeatToWidth`) that recognizes **both** ISO string
   delimiters — fixing the apostrophe-VALUE silent miscompile (latent-bugs HIGH) structurally.
@@ -471,28 +471,25 @@ single-file ABI contract — the best of both without SyntaxFactory's verbosity.
 
 ---
 
-## 5. Migration — keeping the battery green throughout
+## 5. Migration
 
-The battery (greenfield conformance + unit + 33 characterization + legacy guard NIST 353 MATCH) must stay green at **every** step. Sequence
-smallest-blast-radius first; each step is behavior-neutral and independently committable.
+Sequence smallest-blast-radius first; each step is behavior-neutral and independently committable.
 
 - **M0 — `CodeGenBackend` wrap (no behavior change).** The contract (§2.2) with `CSharpEmitter` behind
-  `RoslynBackend : CodeGenBackend`; the host passes `Backends.Create(BackendId.CSharp)` to the driver.
-  Guard green — pure indirection.
+  `RoslynBackend : CodeGenBackend`; the host passes `Backends.Create(BackendId.CSharp)` to the driver
+  (pure indirection).
 - **M1 — cache references + split packaging.** `Lazy` reference set; extract `AssemblyPackager`. Behavior-identical;
-  large test-throughput win. Guard green.
+  large test-throughput win.
 - **M2 — rename `EmissionContext`→`EmitContext`; `ReceiverContext` parameter.** Mechanical; thread the record through
-  the numeric renders, delete the four mutable setters and the manual resets. This is a refactor proven by the full
-  battery (the H1 discipline becomes structural). Guard green.
+  the numeric renders, delete the four mutable setters and the manual resets. The H1 discipline becomes structural.
 - **M3 — `RuntimeApi` + `CsLiteralCodec`.** Route every runtime-call site and every literal-decode through the new
   helpers. Add the apostrophe-VALUE conformance goldens (elementary/group/`ALL 'x'`/Report-Writer SOURCE) — these
-  **flip red→green** (a fixed bug), the one intentional battery change; land the fix + goldens together.
+  **flip red→green** (a fixed bug), the one intentional behavior change.
 - **M4 — generated visitor.** Add `[BoundNode]` + the generator; convert `EmitStatement`→`StatementEmitter :
   IBoundStatementVisitor<bool>` and the renderer switches to visitors. Same output; the loud `_ =>` defaults become one
-  `IBoundError` arm. Guard green; now a missing node is a compile error.
+  `IBoundError` arm; a missing node is a compile error.
 - **M5 — decompose the emitter.** Split the 15 partials into `ProgramEmitter` + per-verb emitter classes over
-  `EmitContext`. Move `FieldEmitter`→`Lowering/DataDivision/*`; unify `FigurativeConstants`. Purely structural; guard
-  green after each verb group.
+  `EmitContext`. Move `FieldEmitter`→`Lowering/DataDivision/*`; unify `FigurativeConstants`. Purely structural.
   *(Resulting structure: 18 `Verbs/*Emitter` collaborators + `EcEmitter` (cross-cutting, `Backend.CSharp/` root) +
   `NameAllocator` (the §2.5 table's allocator — 15 per-counter sequences) + the `DispatchState`/`EcState` run-unit state
   (`EmitterState.cs`) beside the per-element `ElementEmissionScope`. `FieldEmitter` is split five ways — the physical-field
@@ -506,32 +503,31 @@ smallest-blast-radius first; each step is behavior-neutral and independently com
   `comp.Interfaces`/`comp.InterfaceData`/`comp.Imported` off the immutable compilation (no class table: the binder writes every
   OO answer into the bound data) and reads the per-unit set through
   `ProgramEmitter.Current`. `CSharpEmitter` is gone, as this doc's end-state says (it has no emit-entry shim and the
-  factory has no bind-host parameter). The §3 guard's whitelist is the three remaining
-  expression/condition renderers (`NumericRenderer`, `ConditionRenderer`, `OperandText`), which route at the P9
-  `Roslyn/` consolidation; `IntrinsicRenderer` routed at Step 12 and left the whitelist
-  (the `CobolRounding.`/`CobolPassMode.` typed-enum accesses are excluded — their emitted forms route
+  factory has no bind-host parameter). The three remaining
+  expression/condition renderers (`NumericRenderer`, `ConditionRenderer`, `OperandText`) route through `RuntimeApi` at the P9
+  `Roslyn/` consolidation; `IntrinsicRenderer` routed at Step 12
+  (the `CobolRounding.`/`CobolPassMode.` typed-enum accesses route
   exclusively via the `RoundingText`/`PassModeText` anchors).)*
 - **M6 — extract `BindPipeline` (cross-dimension).** Move `CallEmitRunUnit`'s bind orchestration into the binder's
   pipeline returning `BoundCompilation`; `RoslynBackend.Emit` consumes it. Coordinated with the driver/binder
-  dimensions — the highest-coordination step; land after those dimensions' pipeline extraction. Guard green.
+  dimensions — the highest-coordination step; land after those dimensions' pipeline extraction.
 - **M7 — structural `Place` (highest risk, incremental).** Convert one `Place` subtype at a time: move its `Read/Write`
   into `PlaceRenderer`, replace its string fields with structure, keep a temporary `Place.RenderReadLegacy()` shim so
   un-migrated verbs still compile. When all subtypes and all verb emitters consume `PlaceRenderer`, delete the shim.
-  Each subtype conversion is guard-verified in isolation. This is where the differential harness earns its keep — byte
-  output must be identical pre/post.
+  Each subtype conversion stands alone.
 - **M8 (future, out of this rearchitecture's critical path) — CIL back ends (DESIGN-backend-abstraction §3, not yet built); the C# back end lives in `WiseOwl.Cobol.Backend.CSharp`.** Implement `CodeGenBackend` over
   Mono.Cecil with private branch lowering; add a CIL back end; the differential harness cross-checks Roslyn vs CIL
   stdout. Only possible because M7 made the tree neutral.
 
-**What shows a step changed no behavior:** the differential harness (Roslyn output vs the committed goldens vs `nist/valid/*.txt`),
-the "no bare `Cobol*.` in `Backend.CSharp/`" analyzer after M3, and the compile error on a missing visitor arm after M4.
+**What shows a step changed no behavior:** the compiled programs' output against the committed goldens and `nist/valid/*.txt`,
+and, after M4, the compile error on a missing visitor arm.
 
 ---
 
 ## 6. Risks
 
 1. **Structural `Place` blast radius (M7) — HIGH.** ~all verbs read `Place.Read()/Write()`. Mitigation: the
-   subtype-at-a-time shim; the differential harness asserts byte-identical output; do it last, after the visitor and
+   subtype-at-a-time shim; do it last, after the visitor and
    decomposition make consumers few and well-typed.
 2. **`RuntimeApi` surface is large.** ~60 members. Mitigation: `nameof`-anchor to catch drift; migrate incrementally
    (a site not yet routed still works). It is additive, not a rewrite.

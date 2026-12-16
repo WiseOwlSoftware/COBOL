@@ -4,7 +4,7 @@
 ⛔ WHERE THE RULES LIVE. The verdict vocabulary, each verdict's `resolves` flag and each verdict's required
 evidence fields are DATA, in `tests/version-matrix/inventory-schema.json`. Nothing here — and nothing in
 `inventory_view.py`, `record_verdicts.py` or the C# gate — carries its own copy of that list. Adding a verdict is
-an edit to the JSON and nothing else. This is CLAUDE.md rule 5 applied to the thing most likely to drift: the DA
+an edit to the JSON and nothing else. This is one rule in one place, applied to the thing most likely to drift: the DA
 wave's whole lesson (`feedback_one_rule_one_place`) was that every symptom traced back to one rule written down in
 more than one place.
 

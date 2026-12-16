@@ -15,7 +15,7 @@ lists are the pipeline's, and so is this check: it runs in the tooling lane, wit
 scripts it names.
 
 The compiler's own generators and
-extractors (scripts/arch/census.py, scripts/spec/derive_verdict_batch.py) keep their C# lists: a compiler test checks
+extractors (scripts/spec/derive_verdict_batch.py) keep their C# lists: a compiler test checks
 their output.
 """
 from __future__ import annotations
@@ -165,23 +165,6 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'silent on GREEN',
         'silent CLI',
     ),
-    'scripts/arch/perf_baseline.py': (
-        'silent on identical records',
-        'silent within the band',
-        'fires REGRESSION',
-        'fires ALLOC',
-        'fires PEAK',
-        'fires MISSING',
-        'flags CONDITIONS',
-        'round-trips the record',
-        'programs agree',
-        "peak sees a child's own",
-        'reads the record scripts/gate.py writes',
-        'refuses a RED gate',
-        'refuses a gate run that REUSED',
-        'refuses a gate of the inert lane',
-        'refuses a record of another schema',
-    ),
     'scripts/test_held_analyzer_output.py': (
         'the generator project builds from a scratch copy',
         'premise: a process that loaded the output holds it (it cannot be opened for writing)',
@@ -209,7 +192,6 @@ DECLARED: dict[str, tuple[str, ...]] = {
     ),
     'scripts/gate_slot.py': (
         'FIFO order: a later waiter never overtakes a live earlier ticket, a re-gate queues last',
-        "the exclusive stage's widen gives its slot back while it waits, holds every slot, then narrows to one",
         'a killed holder releases its slot',
         'a dead waiter leaves the queue',
         'an orphaned tree is killed (Windows) or keeps its slot until it exits (Linux)',

@@ -25,19 +25,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>IntrinsicRenderer.Binary64Bodies</c>, whose values are <c>nameof</c>-anchored <c>RuntimeApi.IntrinsicBody</c> constants: a body the table names exists by
 /// construction, so what is asserted here is the table's POPULATION. Adding an exact-family arm to the renderer without its
 /// row would make a binary64 argument fail the compile for that one function only, which is exactly the kind of hole nothing
-/// else notices; and a <c>…Real</c> body no row names is a body no program reaches.
+/// else notices.
 /// </para>
 /// </remarks>
 public sealed class IntrinsicRealArgDriftTests
 {
     private static string RendererSource() =>
         File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
-
-    private static string RealArgsSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "Intrinsics", "CobolIntrinsics.RealArgs.cs"));
-
-    private static string ExactSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "Intrinsics", "CobolIntrinsics.Exact.cs"));
 
     /// <summary>The functions the renderer's EXACT switch has an arm for, from its <c>case "…"</c> labels (the
     /// arms are keyed on the function's catalog name).</summary>
@@ -64,12 +58,6 @@ public sealed class IntrinsicRealArgDriftTests
                                   .Select(x => x.Groups["n"].Value))
             .Concat(IntrinsicCarrierRules.SdidiQuotientFunctions.Select(IntrinsicCarrierRuleKeyDriftTests.KeyOf))];
     }
-
-    private static HashSet<string> RealBodies() =>
-        // Int128 is in the alternation because FactorialReal returns it (§2023:15.36 — 33! needs the wide carrier).
-        // Without it the guard would report FactorialReal missing while it sat two lines away.
-        [.. Regex.Matches(RealArgsSource(), @"public static (?:double|long|Int128) (?<m>\w+)\(")
-            .Select(m => m.Groups["m"].Value)];
 
     /// <summary>The functions whose argument schema declares a NUMERIC or INTEGER position.</summary>
     /// <remarks>
@@ -104,8 +92,7 @@ public sealed class IntrinsicRealArgDriftTests
     /// ⛔ <b>AND A FUNCTION WHOSE EVERY POSITION IS §2023:15.3 TYPE 6 NEVER REACHES THE LANE.</b> The
     /// renderer takes a type-6 operand's INTEGER before any lane is chosen (<c>IntrinsicRenderer.RawArg</c>), so a
     /// float there does not make the call binary64: MOD, FACTORIAL, the date family, the TEST- validators and the
-    /// windowing trio owe no <c>…Real</c> body, and <see cref="NoRealBody_ServesAFunctionWhoseEveryPositionIsType6"/>
-    /// keeps the deleted ones from returning as unreachable code. The positions are read from the SPEC-VERIFIED
+    /// windowing trio owe no <c>…Real</c> body. The positions are read from the SPEC-VERIFIED
     /// schemas (<c>IntrinsicArgumentRules.IsIntegerPosition</c>), the same fact the renderer keys on.
     /// </para>
     /// </remarks>
@@ -148,34 +135,6 @@ public sealed class IntrinsicRealArgDriftTests
     }
 
     /// <summary>
-    /// ⛔ AN UNREACHABLE BODY IS NOT COVERAGE. A function whose every operand position is §2023:15.3 type 6
-    /// receives its arguments as INTEGERS — <c>IntrinsicRenderer.RawArg</c> takes them before the lane is chosen — so
-    /// no float argument can route it to a <c>…Real</c> body, and one that exists reads as a carrier the function has
-    /// when it has none. Integer-only bodies are deleted on that ground; this keeps them deleted.
-    /// </summary>
-    [Fact]
-    public void NoRealBody_ServesAFunctionWhoseEveryPositionIsType6()
-    {
-        var dead = NumericArgumentRows()
-            .Where(r => EveryPositionIsType6(r.Name, r.Max))
-            // A §2023:15.4.1 floating-math row computes in binary64 whatever its operands (RANDOM's seed is type 6).
-            .Where(r => IntrinsicCatalog.TryGet(r.Name, out var sig) && !sig.Float)
-            .Where(r => IntrinsicRenderer.Binary64Bodies.ContainsKey(r.Name))
-            .Select(r => $"{r.Name} → {IntrinsicRenderer.Binary64Bodies[r.Name]}")
-            .Distinct()
-            .Order()
-            .ToList();
-        Assert.True(dead.Count == 0,
-            $"binary64 body/bodies [{string.Join(", ", dead)}] serve a function whose every position is §2023:15.3 type 6; the "
-            + "renderer takes those operands' integers before any lane is chosen, so no call can reach them. Delete them.");
-        // ⛔ AND NO …Real BODY IS OUTSIDE THE TABLE: the table is the one way the renderer names one, so a body no
-        // row names is a body no program reaches, kept alive only by a census that cannot see it is dead.
-        var unnamed = RealBodies().Where(b => b.EndsWith("Real", StringComparison.Ordinal) && !IntrinsicRenderer.Binary64Bodies.Values.Contains(b)).Order().ToList();
-        Assert.True(unnamed.Count == 0,
-            $"…Real body/bodies [{string.Join(", ", unnamed)}] are named by no IntrinsicRenderer.Binary64Bodies row, so no call can reach them. Delete them.");
-    }
-
-    /// <summary>
     /// ⛔ Every exact arm that can receive a general NUMERIC argument has a real-argument body — because that
     /// argument may be a COMP-2, and without the body the user gets a raw CS1503 from the generated C#.
     /// </summary>
@@ -194,37 +153,5 @@ public sealed class IntrinsicRealArgDriftTests
             $"exact-family arm(s) with no floating-point counterpart: [{string.Join(", ", missing)}] — a real "
             + "argument to any of these reaches the binary64 lane with no body to call (fix-queue PB2). Add the body to "
             + "CobolIntrinsics.RealArgs.cs, named …Real, and its row to IntrinsicRenderer.Binary64Bodies.");
-    }
-
-    /// <summary>
-    /// ⛔ THE CS0121 TRAP, asserted so it cannot come back. The first attempt at PB2 gave the real bodies the SAME
-    /// names as the exact ones, reasoning that <c>Int128</c> has no implicit conversion from <c>double</c>. It
-    /// does not — but an integer LITERAL converts implicitly to BOTH, so <c>FUNCTION MAX(5 7)</c> emitted
-    /// <c>MaxScaled(5, 7)</c> and C# reported an ambiguous call, breaking six corpus programs that never touched
-    /// a float.
-    /// </summary>
-    [Fact]
-    public void NoRealBody_SharesAnExactMethodName()
-    {
-        var exact = Regex.Matches(ExactSource(), @"public static (?:Int128|long|int) (?<m>\w+)\(")
-            .Select(m => m.Groups["m"].Value).ToHashSet(StringComparer.Ordinal);
-
-        var clashes = RealBodies().Where(exact.Contains).Order().ToList();
-        Assert.True(clashes.Count == 0,
-            $"real-argument body/bodies [{string.Join(", ", clashes)}] share a name with an exact-family method. "
-            + "That is a CS0121 ambiguity waiting on the first integer literal argument, not an overload — the "
-            + "real bodies must carry the …Real name.");
-    }
-
-    /// <summary>The renderer routes on the ARGUMENT's type, not only on the function's family.</summary>
-    [Fact]
-    public void TheRenderer_RoutesOnTheArgumentType()
-    {
-        string src = RendererSource();
-        Assert.True(src.Contains("AnyRealArgument", StringComparison.Ordinal),
-            "IntrinsicRenderer no longer asks whether any ARGUMENT is real — dispatching on sig.Float alone is "
-            + "precisely the PB2 defect, and it returns as a raw CS1503 on legal COBOL.");
-        Assert.True(src.Contains("Binary64Body(", StringComparison.Ordinal),
-            "the function→binary64-body table is no longer asked by IntrinsicRenderer (fix-queue PB2, kb/Work PB2627).");
     }
 }

@@ -14,7 +14,7 @@ field and nothing else (`work.declared_editions`, the one reader), and so does t
 
 ⛔ WHY A DECLARED FIELD. Deciding "touches" by regular expressions over the note's text counts a note
 that mentions an edition in passing, which buries the notes that block it, and misses a note about an edition that
-never spells it (CLAUDE.md rule 5).
+never spells it.
 
 THE CHECK (`problems`, run by `work.py check`):
   - a non-terminal note without the field is refused, with `MEANING` and the command that seeds it;

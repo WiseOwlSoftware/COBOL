@@ -37,10 +37,9 @@ def case_00_classification_kb_work_pb4453_devlog_entry_note(expect):
                                               "docs/rearchitecture/evidence/x.json", "docs/manual/user-guide/files.md",
                                               "src/a.cs", "tests/b.cs", "tools/claude-skills", "DEVLOG", "DEVLOGX/a.cs", "kb",
                                               "kbx/a.cs", "specs/ISO_COBOL_2023.md", "docs/rearchitecture/spec-rule-catalog.json",  # spec_pdf: names-the-file
-                                              "docs/rearchitecture/architecture-edges.json",
-                                              "docs/rearchitecture/evidence/arch-census/a.json", ".claude/skills/x/SKILL.md",
+                                              ".claude/skills/x/SKILL.md",
                                               ".claude/agents/cobol-implementer.md", "scripts/fuzz_triage_briefs/common.md")],
-                 [True] * 8 + [False] * 14)
+                 [True] * 8 + [False] * 12)
 
 
 def case_01_entry_pattern_over_file_name_at_any(expect):

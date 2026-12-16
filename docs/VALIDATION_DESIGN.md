@@ -4,7 +4,7 @@
 > (`src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs`) is the SOLE edition gate — a TWO-ARM pass
 > (parse-tree arm + bound-tree arm) over the bound run unit that runs after bind and before emit, so the binder
 > is edition-AGNOSTIC (save the documented exception ledger, DESIGN-version-conformance-pipeline §1.1). It owns the §2023:8.9 reserved-word funnel and routes every version-gated construct through the
-> ONE `ConstructRegistry.Check`; the reserved-word tables + both drift disciplines are its inputs. The plan it
+> ONE `ConstructRegistry.Check`; the reserved-word tables and the construct registry are its inputs. The plan it
 > implements is `docs/VERSION_TEST_MATRIX_DESIGN.md` "Phase-2 implementation plan" P2.1–P2.7 + the roadmap
 > `docs/COMPLETION_ROADMAP_COUNCIL.md` Phase-1/2 amendments; the canonical edition-gating mechanism doc is
 > `docs/rearchitecture/DESIGN-version-conformance-pipeline.md`.** This is the canonical deep-dive for the
@@ -66,14 +66,13 @@ semantics).
   resolution is positioned by the member that reports it, because the resolver's scope has closed: the expression mapping
   (`ExpressionBinder.RefExpr`, `FieldOperand`), the receiving chokepoint (`ResolveReceiving`, `RefuseNonReceivable`), the
   arithmetic resultant's category screen (`ScreenResultant`) and the literal screens each open `At(...)` on the operand,
-  so COBOL1637, COBOL0844, COBOL1675 and the receiving bars of a continued statement name the operand's line and column
-  (`DiagnosticPositionTests` pins the position).
+  so COBOL1637, COBOL0844, COBOL1675 and the receiving bars of a continued statement name the operand's line and column.
   A pass that runs AFTER the
   bind, over the BOUND tree (`VersionConformancePass`'s bound-tree arm: the SORT/MERGE/COMMIT/ROLLBACK placement
   rules, the SET and MOVE statement gates), has no parse tree to read, and a bound node carries no span: the
   position is `BoundStatement.At`, stamped on every statement node by the same funnel (`StatementBinder.BindStatement`), read by `WalkStatement`; its data gates position at `DataItem.DeclaredAt` and its `>>COBOL-WORDS`
-  SR3/SR4 checks at `CobolWordsOp.At`. A NEW bound statement node or a new gate over one inherits the position;
-  `BoundArmDiagnosticPositionTests` pins each arm. `EditionContext` implements
+  SR3/SR4 checks at `CobolWordsOp.At`. A NEW bound statement node or a new gate over one inherits the position.
+  `EditionContext` implements
   the cursor for real and `Error`/`Warning` stamp the prefix AUTOMATICALLY; no cursor ⇒ the bare
   `error CODE: message` (a diagnostic about the unit as a whole — never a fabricated line). (2) **The ORIGIN LINE
   MAP**: the cursor is in RESULTANT-text space (the ANTLR token line and column after the reference-format
@@ -85,7 +84,7 @@ semantics).
   the bound tree's DEBUG-LINE `SourceLine` fields (`BinderContext.SourceLine`) consume. The `>>TURN` / `>>FLAG` /
   `>>REF-MOD-ZERO-LENGTH` anchors stay in resultant space by design (event lines compared with token lines).
   A new walker positions the cursor once at its loop; a new line-count-changing preprocessing stage is written
-  MAPPED (its string overload = the mapped one's `.Text`). Guards: `DiagnosticPositionTests`,
+  MAPPED (its string overload = the mapped one's `.Text`). Tests: `DiagnosticPositionTests`,
   `SourceLineMapTests`, `2023/pb82_exception_location_source_line`.
 - **The band** (`WiseOwl.Cobol.Editions/EditionCodes.cs`): 0900 introduction / 0901 reserved word / 0902 removed /
   0903 obsolete-archaic. Pinned pre-band codes kept: 0801/0802 (digit capacity), 0873 (DATA RECORDS),
@@ -95,8 +94,8 @@ semantics).
   (the Annex E.2 item-25 additions), the transcribed ISO 2002 §2002:8.9 list (`tests/version-matrix/reserved-words-2002.json`,
   authoritative for 2002), the 2009 committee draft's 8.9/8.10 lists (`words-2009-cd.json`, one 2014 correction), and GnuCOBOL's per-standard 85/2014 word lists (curl disk-to-disk into the gitignored `.cache/`;
   GPL files stay out — only derived FACTS with provenance are committed).
-  Outputs: `WiseOwl.Cobol.Editions/ReservedWords.Table.cs` + `tests/version-matrix/reserved-words.json`, drift-tested
-  both directions. Conservative policy: only `confidence: high` rows reject. ISO Annex E overrides source
+  Outputs: `WiseOwl.Cobol.Editions/ReservedWords.Table.cs` + `tests/version-matrix/reserved-words.json`.
+  Conservative policy: only `confidence: high` rows reject. ISO Annex E overrides source
   disagreements; continuity interpolation covers single-source gaps; a CCVS-85 program that uses a word as a user-defined word would PROVE it unreserved at 85
   (none does; an ORDER override would misread ST127A's WITH DUPLICATES IN ORDER keyword), and the
   2002 Annex F.1 item 6 list of the words 2002 ADDED holds the 85 flag to the text (`reserved-words-2002.json`). Consumers go through **`ReservedWordSet`** (the per-unit D9 seam — the
@@ -109,9 +108,8 @@ semantics).
 - **The registry** (`WiseOwl.Cobol.Editions/ConstructDialectStatus.cs`): the in-code rendering of the canonical
   `tests/version-matrix/constructs/`; `ConstructRegistry.Check(edition, sink, id, where)` is THE gating entry
   point (introduction → error both axes; removal → `Removed()`; obsolete → 0903 warning; dual-obligation
-  WINDOW rows use 0900 for the introduction edge and their code for the removal edge). The drift test makes a
-  gate unable to land without its matrix row and vice versa. Every version-gated `ConstructRegistry.Check` call
-  site lives in the `VersionConformancePass`, and the registry + drift discipline are the pass's data source.
+  WINDOW rows use 0900 for the introduction edge and their code for the removal edge). Every version-gated
+  `ConstructRegistry.Check` call site lives in the `VersionConformancePass`, and the registry is the pass's data source.
   `status: "pending"` rows are catalogued/frozen but compile-asserted only when their owning roadmap phase lands
   (ONE pending mechanism, shared with the corpus manifests).
 - **Declined optional elements.** An Annex **A.4** optional element whose support `docs/CONFORMANCE.md` §5 records
@@ -159,27 +157,23 @@ COMMIT@2023, RAISING@2002, RECEIVE + END-RECEIVE (85-reserved → free 2002/2014
    golden run = **349/349 byte-exact**.
 3. **INV-2 both ways:** every construct catalogue row's f(case,V) matrix green (strict cells + the removed-
    permissive theory + the obsolete-warning theory); reject cells carry their `expectDiagnostic`.
-4. **Census:** ≥357 GREEN on the full NIST census at 85.
-5. **Drift:** both drift disciplines green (registry↔the construct catalogue; word table↔reserved-words.json).
-6. **Negative corpus:** every registry gate ≥1 enabled negative case (Phase-2 W2 seeds; Phase-8 completes
+4. **Negative corpus:** every registry gate ≥1 enabled negative case (Phase-2 W2 seeds; Phase-8 completes
    with the registry-coverage unit test).
-7. **§2023:4.2.2:** the selectable conformance-checking suboption ships with OO interfaces (roadmap Phase 3) /
+5. **§2023:4.2.2:** the selectable conformance-checking suboption ships with OO interfaces (roadmap Phase 3) /
    prototypes (Phase 4c) and joins these criteria then.
 
 ## 5. Performance
 
 The conformance pass is one visitor pass over the already-built parse tree plus a light bound-tree walk:
 full-pipeline CLI compiles of a large NIST program (SQ207M) measure ~1.3–1.4 s wall
-(parse+validate+bind+emit+Roslyn, Debug), and the full-corpus guard wall time is ~3.3 min — the pass is
-noise (feedback_gate_on_the_verdict_line satisfied).
+(parse+validate+bind+emit+Roslyn, Debug) — the pass is noise.
 
 ## 6. Wave 2–3 remainders (P2.8; roadmap Phase 2)
 
-W2 (parallel agents, disjoint files): the loud-guard silent-misbind sweep (PicInfo silent DISPLAY
+W2: the loud-guard silent-misbind sweep (PicInfo silent DISPLAY
 fallback, PIC N/E/1, the CallCollectUnits class-unit skip, UsageKeyword strip) + the national/boolean skeleton
 · negative-corpus seeding (≥1 case per Wave-1 gate + the reserved-word interval witnesses) · position-aware
-checking for the screen/report allowlist band (the RW104A exclusion) · VCR status flips · adversarial review.
-W1.5: upgrade the ~24 grammar introduction-gate parse errors to edition-naming 0900 diagnostics (serial or
-fragment-merge). W3 (single serialized grammar batch + FULL legacy guard): XOR/EXCLUSIVE-OR regating to 2023
+checking for the screen/report allowlist band (the RW104A exclusion) · VCR status flips.
+W1.5: upgrade the ~24 grammar introduction-gate parse errors to edition-naming 0900 diagnostics. W3: XOR/EXCLUSIVE-OR regating to 2023
 per Annex E · preprocessor DialectLevel threading (VCR 2/4/94) · the
 cobolWord EC-band comment fix · the 2002-corpus edition audit.

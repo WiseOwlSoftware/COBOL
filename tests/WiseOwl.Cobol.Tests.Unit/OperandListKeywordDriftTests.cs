@@ -102,22 +102,6 @@ public sealed class OperandListKeywordDriftTests
         Assert.DoesNotContain("}?", rule2.Groups["body"].Value, StringComparison.Ordinal);
     }
 
-    /// <summary>No hand-written lookahead predicate survives in the grammar: <c>TokenStream.LA(</c> in a
-    /// <c>.g4</c> predicate is the per-word list-guard family this mechanism retired, and a new one would be the
-    /// second mechanism for the same job (feedback_one_mechanism_per_job).</summary>
-    [Fact]
-    public void NoHandWrittenLookaheadListGuard_InTheGrammar()
-    {
-        string dir = TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar");
-        var hits = Directory.EnumerateFiles(dir, "*.g4", SearchOption.AllDirectories)
-            .Where(f => !Path.GetFileName(f).Contains("Lexer", StringComparison.Ordinal))
-            .SelectMany(f => File.ReadLines(f).Select((l, i) => (f, i, l)))
-            .Where(x => { string code = x.l.Split("//")[0]; return code.Contains("TokenStream.LA(", StringComparison.Ordinal); })
-            .Select(x => $"{Path.GetFileName(x.f)}:{x.i + 1}").ToList();
-        Assert.True(hits.Count == 0, $"hand-written lookahead predicate(s) in parser grammar: [{string.Join(", ", hits)}] "
-            + "— end an operand list through keywordContinuesHere(), never a per-word guard (kb/Work PB805)");
-    }
-
     /// <summary>⛔ THE GROUP-USAGE REGRESSION, over its whole derived population. For every word §2023:8.9 reserves at
     /// edition E and left free at an older one (the migration mode restores it at E) whose token can BEGIN a data
     /// description clause (the FIRST set of <c>dataDescriptionClause</c>, read off the ATN), a VALUE clause

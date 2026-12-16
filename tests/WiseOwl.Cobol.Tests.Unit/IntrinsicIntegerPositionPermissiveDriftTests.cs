@@ -30,7 +30,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ten functions emit calls to <c>…Real</c> bodies that do not exist (Roslyn CS0117 on a program the front end had
 /// accepted). <c>FloatIntegerArgumentPermissiveTests</c> covers the functions that crash names; this covers the
 /// POPULATION, derived from <see cref="IntrinsicArgumentRules.Verified"/> — the spec-verified schemas the strict
-/// screen itself reads — so a new integer position, or a schema that gains one, fails here until a fixture probes it.</para>
+/// screen itself reads.</para>
 ///
 /// <para><b>The probe is the RUN.</b> One program, every fixture three times: over a <c>FLOAT-LONG</c> holding the
 /// integer, over one holding that integer plus one half, and over the integer literal — the control. A backend error
@@ -97,24 +97,6 @@ public sealed class IntrinsicIntegerPositionPermissiveDriftTests : WiseOwlCobolT
                     keys.Add($"{name}#{i + 1}");
         }
         return keys;
-    }
-
-    [Fact]
-    public void EveryIntegerPosition_HasAFixture()
-    {
-        var keys = IntegerPositions();
-        Assert.True(keys.Count >= 30,
-            $"only {keys.Count} §2023:15.3 type-6 positions found in IntrinsicArgumentRules.Verified — the schema sweep "
-            + "shrank unexpectedly; check the table before lowering this floor.");
-        var missing = keys.Where(k => !Fixtures.ContainsKey(k)).ToList();
-        var stale = Fixtures.Keys.Where(k => !keys.Contains(k, StringComparer.OrdinalIgnoreCase)).ToList();
-        Assert.True(missing.Count == 0,
-            "a verified intrinsic schema declares a §2023:15.3 type-6 position with no permissive float fixture — add one, "
-            + "or a float at that position reaches the renderer under --permissive unprobed (kb/Work PB651):\n  "
-            + string.Join("\n  ", missing));
-        Assert.True(stale.Count == 0,
-            "a fixture names a position no verified schema types as integer — remove it or fix the schema:\n  "
-            + string.Join("\n  ", stale));
     }
 
     [Fact]

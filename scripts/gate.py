@@ -5,7 +5,7 @@ docs/rearchitecture/DESIGN-test-build-ci.md §3.14.1, §3.14.3, §3.14.6, §3.17
     python scripts/gate.py [--base <sha>]          # the gate, DETACHED, its output followed to the verdict
     python scripts/gate.py --await <run> [--worktree W] [--wait-s N]  # a gate's verdict, from its run dir
     python scripts/gate.py --audits-only [--audit NAME ...]  # the gate's audits alone (step 3's audit phase): READY's proof
-    (python scripts/gate.py --run <run> [--base <sha>] is the detached gate itself; never run it by hand)
+    (python scripts/gate.py --run <run> [--base <sha>] is the detached gate itself, started by the follower)
 
 Called by `scripts/build-local.ps1` and `scripts/build-local.sh`, which only set the process priority.
 
@@ -15,12 +15,12 @@ vocabulary and `Outcome`, `gate_audits.py` the audits, `gate_host.py` the real m
 `Gate` holds `gate_reuse.PassCarry` (what a recorded run lets this gate reuse), `gate_generated.Generations` and `gate_legs.Legs` (the
 test populations), each returning what it found and never calling back.
 
-⛔ THE POPULATION IS THE SELECTION (the owner's decision). A change that a test can read
+THE POPULATION IS THE SELECTION. A change that a test can read
 runs the WHOLE population of every test target (scripts/build_targets.json, test_population.GATED_ASSEMBLIES) on this host: no plan, no tiers, no impact map, no leg
 2. The order inside each assembly is the test framework's (tests/_shared/Gate/GateOrderer.cs `GateOrderer`): the test classes
 the previous run of this worktree, or the merge-group run that bounced its pull request, saw red go first, then the
 rest longest first by the committed weights file (tests/_shared/test-weights.json). Ordering changes WHEN a case runs,
-never WHETHER (owner rule: "order, don't skip"), and the population check proves it; the one exception is the
+never WHETHER, and the population check proves it; the one exception is the
 PREFLIGHT's red, which ends the gate before the population starts (step 4a below). CI's merge group is the
 first run of the merged tree, of Linux, of Release and of GitHub's runners.
 
@@ -64,7 +64,7 @@ It is GREEN only when every host is green and every population is exact.
     background command it started, so a gate tied to it would die mid-audit with no verdict) leaves the gate
     running to its verdict, and `--await <run>` reads it: the verdict line and exit code once the verdict file is there,
     `NOT RUN [verdict]` (exit 2) when the gate's process DIED without one, `PENDING` (exit 4) when `--wait-s` passes
-    first. The rolling wave awaits a gate an agent hands it this way (status GATE-PENDING), never the log's tail. To stop a gate,
+    first. To stop a gate,
     end the process `gate.pid` names.
   * REUSED: every verdict file records the HEAD and the TREE the gate measured (the working tree's content, uncommitted
     and untracked files included, ignored ones not, and coord.NEVER_WORK's paths at HEAD's content, never the harness's
@@ -216,10 +216,7 @@ class Gate:
                 self.say(f"build-local: the differential sample was not recorded ({type(e).__name__}: {e}); the verdict "
                          "stands")
         conformance = out.populations.get("Conformance")
-        # an exclusive target up to date takes nothing from the population's test phase: it runs before it, alone, and only
-        # when a build file changed (DESIGN-landing-pipeline.md section 3.2)
-        population_up_to_date = [a for a in out.up_to_date if a not in self.host.exclusive()]
-        if (out.verdict != "GREEN" or out.reused_from or out.composed_from or out.carried or population_up_to_date
+        if (out.verdict != "GREEN" or out.reused_from or out.composed_from or out.carried or out.up_to_date
                 or "tests_s" not in out.timings or conformance is None):
             return
         try:
@@ -568,9 +565,9 @@ class Gate:
     def _settle(self, out: Outcome, run: Path, spawn: Spawn, todo: list[str],
                 carry: Carry | None) -> tuple[Outcome | None, list[str], Carry | None]:
         """⭐ THE BUILT SETTLERS (DESIGN-landing-pipeline.md section 5.3), after the build and before everything that
-        measures the head (the tracked-file list, the exclusive stage, the preflight, the population): each settler whose
-        command reads the build of a target this gate tests (`settle.built_for`: the edges ratchet, when RepoDrift is in
-        `todo`) runs over the built tree, and what it lowered is committed as the one `settle:` commit.
+        measures the head (the tracked-file list, the preflight, the population): each settler whose command reads the
+        build of a target this gate tests (`Host.built_settlers`, the targets in `todo`) runs over the built tree, and
+        what it lowered is committed as the one `settle:` commit.
         THE GATE SETTLES BEFORE IT FIXES THE HEAD IT MEASURES: the commit waits for the audits started at the head the gate
         began with, and a RED one puts the settle back (the gate then ends RED on it, at the tree as merged); after the
         commit the head, its trees, every target's key, the targets to test, the passes carried and the loss history the
@@ -579,7 +576,7 @@ class Gate:
         A settler that fails, or a worktree no settler may commit in (`settle.SettleError`), leaves the tree as merged,
         which the drift stage judges, and the record and the verdict line say why (`unsettled`). Returns (an end of the
         gate or None, the targets to test, the passes carried)."""
-        settlers = settle.built_for(todo)
+        settlers = self.host.built_settlers(todo)
         if not settlers or self._audits_known_red(out):
             return None, todo, carry
         began = out.head
@@ -638,35 +635,22 @@ class Gate:
             return end
         if self._audits_known_red(out):
             return self._audit_red(out, run, "an audit was RED before any test host started: NO TEST RAN")
-        # ⭐ THE EXCLUSIVE STAGE (DESIGN-landing-pipeline.md section 3.2): a target whose tests start a
-        # build (scripts/build_targets.json `"stage": "exclusive"`) runs here, after the build and before the preflight,
-        # alone, with every gate slot held; it is in `todo` only when its key moved (a build file changed). The audits go
-        # on beside it: they are no test host.
         # ⭐ THE TRACKED-FILE LIST (DESIGN-landing-pipeline.md section 3.3): listed once here, after the settle step, so it
         # is the head the gate measures, and before any host that measures it; every one of them is handed it.
         try:
             self.legs.list_tracked(run)
         except OSError as e:
             return self._finish(out, run, NOT_RUN_CAUSES["driver"].verdict, f"the tracked files could not be listed: {e}", 2)
-        exclusive = [asm for asm in self.host.exclusive() if asm in todo]
-        listed = self.legs.exclusive(out, run, spawn, exclusive, carry, slot)
-        if self.host.hosts_live.stopped_any():
-            return self._audit_red(out, run, "an audit that ran beside the exclusive stage was RED and STOPPED its host: "
-                                   "NO POPULATION RAN")
-        if out.hung:
-            return self._lost(out, run, "in the EXCLUSIVE stage (DESIGN-landing-pipeline.md section 3.2)")
-        population = [asm for asm in todo if asm not in exclusive]
         # The listings (the population each host's trx is checked against) run BESIDE the hosts: each only lists tests,
         # and the hosts are the gate's longest step.
-        listed |= self.legs.pool_listings(spawn, population)
+        listed = self.legs.pool_listings(spawn, todo)
         # ⭐ THE PREFLIGHT (DESIGN-test-build-ci.md §3.14.15): the declared classes whose red
         # means a derived or pinned file is stale (scripts/build_targets.json), one host per assembly, beside the listings
         # and before the whole population. A red one ENDS THE GATE RED here: the population does not run (the owner's
         # decision changes "order, don't skip" for this one case). A green one leaves the population to run less its cases,
-        # which the population check reads from the preflight's own trx, so no case runs twice. An assembly of the
-        # exclusive stage has none: that stage ran it whole, alone, its drift classes with it.
+        # which the population check reads from the preflight's own trx, so no case runs twice.
         try:
-            pre_reds = self.legs.preflight(out, run, spawn, population, carry, listed)
+            pre_reds = self.legs.preflight(out, run, spawn, todo, carry, listed)
         except PopulationError as e:
             for future in listed.values():   # no listing process outlives the slot
                 future.exception()
@@ -680,7 +664,7 @@ class Gate:
             # the tree and keys at the end, so a re-gate at unchanged keys carries the preflight's passes (`PassCarry.carry`)
             out.tree_end = self.host.measured_tree()
             out.keys_end = self.passes.end_keys(out)
-            # the reds beside its own (an exclusive stage's, a case lost twice), then what it could not judge, named apart
+            # the reds beside its own (a case lost twice), then what it could not judge, named apart
             red = self._judged_reds(out, run)
             apart = "".join(f"; {w}" for w in [*(r for r in red.reds if not r.startswith(f"{PREFLIGHT} RED: ")),
                                                *self._losses(out, run, red.judged, red.whole)])
@@ -701,7 +685,7 @@ class Gate:
             return self._lost(out, run, f"in the {PREFLIGHT}")
         preflown = {a: tuple(c) for a, c in (out.preflight.get("classes") or {}).items()}
         listings: dict[str, Counter] | None = None
-        plan: dict[str, Path | None] = {asm: None for asm in population}
+        plan: dict[str, Path | None] = {asm: None for asm in todo}
         # ⭐ THE PROGRAM DIFFERENTIAL (scripts/gate_differential.py; DESIGN-test-build-ci.md §3.14.13). The Conformance
         # host's plan is DEFERRED: the other hosts start now, and in its own thread the capture (the compiles the capture
         # store does not hold, made through the compiled-program store its host then hits: one compile of each program)
@@ -738,7 +722,7 @@ class Gate:
             except PopulationError as e:
                 return self._finish(out, run, NOT_RUN_CAUSES["population"].verdict,
                                     f"the population could not be listed: {e}", 2)
-            plan = self.legs.plan(out, run, listings, carry, population, preflown)
+            plan = self.legs.plan(out, run, listings, carry, todo, preflown)
         if prepared is not None and asm_d in plan:
             retry = plan[asm_d]
 
@@ -865,12 +849,11 @@ class Gate:
             "again, so each is a flaky case (DESIGN-landing-pipeline.md section 3.1)" if again_n else ""), 0)
 
     def _lost(self, out: Outcome, run: Path, where: str) -> Outcome:
-        """THE GATE'S END AT A STAGE THAT LOST ITS OBSERVATION before the whole population ran (`where`: the exclusive
-        stage, the preflight): a host of it HUNG or DIED, or the preflight's failed cases are all unjudged by THE TABLE of
+        """THE GATE'S END AT A STAGE THAT LOST ITS OBSERVATION before the whole population ran (`where`: the
+        preflight): a host of it HUNG or DIED, or the preflight's failed cases are all unjudged by THE TABLE of
         DESIGN-landing-pipeline.md section 3.1 (`gate_verdict.classed`: UNJUDGED (host) or UNOBSERVED). RED when a red
-        stands beside the loss (`_judged_reds`: a case or host lost twice, a red host of an earlier stage; an audit's or
-        the corpus's reason), else what was lost, in `_verdict`'s order: HUNG (exit 1), NOT RUN [host-exhausted],
-        [host-died] or [unobserved] (exit 2). Every loss is named (`_losses`). The tree and keys at the end are measured,
+        stands beside the loss (`_judged_reds`: a case or host lost twice; an audit's or the corpus's reason), else what
+        was lost, in `_verdict`'s order: HUNG (exit 1), NOT RUN [host-exhausted], [host-died] or [unobserved] (exit 2). Every loss is named (`_losses`). The tree and keys at the end are measured,
         so the next gate of the same tree carries this one's loss (`PassCarry.carry`)."""
         self._join_beside(out)
         out.tree_end = self.host.measured_tree()
@@ -892,7 +875,7 @@ class Gate:
         """THE GATE'S RED HOSTS BY THE TABLE (DESIGN-landing-pipeline.md section 3.1), for each end that reads them: the
         verdict (`_verdict`), a stage that lost its observation (`_lost`) and the preflight's red. Over the run's one
         judgement of every red host so far (`gate_legs.host_judgement` over `red_stems`), a red host of `out.runs` (the
-        population's, the exclusive stage's) is `<assembly> RED` unless a class of the table takes its red; so is what was
+        population's) is `<assembly> RED` unless a class of the table takes its red; so is what was
         lost twice (`_twice`), and each preflight red reason is `PREFLIGHT RED: <reason>`. Records the UNOBSERVED cases of
         `out.runs` (`_unobserved`)."""
         stems = red_stems(out)

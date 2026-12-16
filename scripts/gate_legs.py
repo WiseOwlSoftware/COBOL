@@ -57,8 +57,8 @@ def host_died(log: str) -> str | None:
 
 
 def red_stems(out: Outcome) -> list[str]:
-    """The file stems of a gate's red hosts so far: its population's and its exclusive stage's (`out.runs`, a stem is the
-    assembly) and its preflight's (`out.preflight["runs"]`, `preflight-<assembly>`)."""
+    """The file stems of a gate's red hosts so far: its population's (`out.runs`, a stem is the assembly) and its
+    preflight's (`out.preflight["runs"]`, `preflight-<assembly>`)."""
     return [r.asm for r in out.runs if r.red] + [str(p["name"]) for p in out.preflight.get("runs") or []
                                                  if isinstance(p, dict) and p.get("red") and p.get("name")]
 
@@ -218,7 +218,6 @@ class Legs:
                      + " case(s), so the population runs the rest: "
                      + ", ".join(f"{a} {to_run[a]:,} to run" for a in todo) + " (kb/Work PB5872)")
         if any(carried.values()):
-            # merged: the exclusive stage plans its assemblies before the population plans the rest (`exclusive`)
             out.carried, out.composed_from = {**out.carried, **{a: c for a, c in carried.items() if c}}, carry.runs
             whence = (f"earlier runs of this worktree passed cases at these targets' keys (runs {', '.join(carry.runs)})"
                       if carry.runs else "no earlier run of this worktree is carried")
@@ -377,41 +376,6 @@ class Legs:
         except OSError:
             return ""
 
-    def exclusive(self, out: Outcome, run: Path, spawn: Spawn, asms: list[str], carry: Carry | None,
-                  slot) -> dict[str, concurrent.futures.Future]:
-        """⛔ THE EXCLUSIVE STAGE (DESIGN-landing-pipeline.md section 3.2): the assemblies `asms` whose
-        tests start a build (`"stage": "exclusive"` in scripts/build_targets.json), after the solution build and before the
-        preflight, ONE AT A TIME, with every gate slot held (`slot` widened through `Host.widen_slot` and narrowed again
-        whatever happens) and no other host of this gate started: a nested build never waits on a host loaded by a
-        population. Each is listed, then runs what `carry` did not pass (`plan`); its run joins `out.runs` and is read by
-        the population check and the verdict as any host's. Returns each one's listing as a finished future, the shape
-        `pool_listings` hands `listings`. Records `exclusive_s`."""
-        if not asms:
-            return {}
-        started = time.monotonic()
-        listed: dict[str, concurrent.futures.Future] = {}
-        self.host.widen_slot(slot, self.say)
-        try:
-            for asm in asms:
-                future: concurrent.futures.Future = concurrent.futures.Future()
-                try:
-                    future.set_result(self.host.listing(asm, spawn, self.generations.handed(asm)))
-                except PopulationError as e:
-                    future.set_exception(e)
-                    listed[asm] = future
-                    continue   # the population check names it UNMEASURED: no listing, no host
-                listed[asm] = future
-                plan = self.plan(out, run, {asm: future.result()[0]}, carry, [asm])
-                if asm in plan:
-                    self.say(f"build-local: exclusive stage: {asm}, alone, every gate slot held (DESIGN-landing-pipeline.md section 3.2)")
-                    out.runs += self.run_hosts(out, run, None, spawn, time.monotonic(), {asm: plan[asm]})
-                if out.hung:
-                    break   # a hung build-starter: the gate ends HUNG (`Gate._tested`), the rest does not run
-        finally:
-            self.host.narrow_slot(slot)
-        out.timings["exclusive_s"] = round(time.monotonic() - started, 1)
-        return listed
-
     def preflight(self, out: Outcome, run: Path, spawn: Spawn, todo: list[str], carry: Carry | None,
                   listed: dict[str, concurrent.futures.Future] | None = None) -> list[str]:
         """THE PREFLIGHT (owner: "why ... are we waiting for a known red to appear, then handle
@@ -438,11 +402,10 @@ class Legs:
         pinned = dict(declared)   # the targets file's own classes, before the drift stage joins them (`observed`)
         stage: dict[str, tuple[str, ...]] = {}
         if listed is not None and fresh:
-            stage, left = self.host.graph().drift_stage(
+            stage = self.host.graph().drift_stage(
                 {asm: {listed_class(n) for n in listed[asm].result()[0]} for asm in fresh})
             if stage:
-                self.say("build-local: the drift stage: " + "; ".join(f"{a} {len(c)} class(es)" for a, c in stage.items())
-                         + "; left to the population: " + ("; ".join(left) or "none"))
+                self.say("build-local: the drift stage: " + "; ".join(f"{a} {len(c)} class(es)" for a, c in stage.items()))
             for asm, classes in stage.items():
                 declared[asm] = tuple(sorted(set(declared.get(asm, ())) | set(classes)))
         if not declared:

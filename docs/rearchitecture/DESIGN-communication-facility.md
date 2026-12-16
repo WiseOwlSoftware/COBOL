@@ -348,7 +348,7 @@ its own entries and what a refusal means here:
   opens. The entry adds 21 bytes to `<S>` (`bell/` and 16 hex digits), and the session asks `McsSocketDirectory.Fits(21)` before it
   binds. Under that `<S>` a bell's path is 70 bytes under `/run/user/1000`, 82 with a 10-digit uid, and 59 under
   macOS's `/tmp` with uid 501, within the per-OS limits DESIGN-message-control.md §6 gives (107 bytes on Linux, 103 on
-  macOS, Windows pinned by `PlatformAssumptionTests` as `MaxPathBytes`).
+  macOS, Windows as `McsSocketDirectory.MaxPathBytes` holds it).
 - **A refusal.** A socket directory the resolution refuses, or a bell that does not fit, is "No bell" (§6 "The RECEIVE wait"): the run
   unit answers correctly, later, and never fails a statement for it.
 - **What does not depend on the identity.** The store mutex is named from the store's own directory (§6 "The MCS directory"), and a
@@ -438,14 +438,14 @@ lines: the codecs, the tag tables, open and seed, the statement, the devices.
 
 ## 9. Slices
 
-Ordered; each lands alone with its doc changes, goldens and tests, and is one kb/Work note.
+Ordered; each is one kb/Work note.
 
 1. **The engine's statement entry (§8).** `StatementLanding`, the store kind, `PageMediumObserver`, `HoldStoreMutex`'s result,
    `McsPresenceByte`, and the subsection of DESIGN-runtime-library.md §2.2.1, with the seam's rename through the 17 test files that
    use it. Behaviour-neutral for keyed files. About 350 lines, 150 of them the rename.
 2. **The shared resolutions and frame.** `McsDirectory`, `McsSocketDirectory` and `McsFrame` as DESIGN-message-control.md §6 defines them,
    the frame with the kind `Ring` only (S2a adds the 2023 kinds); `MessageStore.Open` resolves its directory through `McsDirectory.Resolve(null)`;
-   `unit:McsResolutionTests`. It needs DESIGN-message-control.md's slice S0, which lands `PlatformAssumptionTests` and pins `MaxPathBytes`, and not
+   `unit:McsResolutionTests`. It needs DESIGN-message-control.md's slice S0, which gives `McsSocketDirectory.MaxPathBytes` its per-OS value, and not
    slice 1. The 2023 transport's slice S2a depends on this one. About 150 lines.
 3. **The paged MCS store.** `McsStore`; `MessageStore.Run` as one engine statement under the mutex, with `Unavailable` refused as 92;
    seeding; `MessageStoreState`'s finders, takes and deliveries over the tag tables, and `StoredMessage`'s binary codec; devices

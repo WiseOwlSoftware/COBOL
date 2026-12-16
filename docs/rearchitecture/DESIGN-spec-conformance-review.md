@@ -464,8 +464,7 @@ they close nothing.
      opening five normalized words of every sentence of every row of the edition, numbered and paragraph rows alike,
      derived from the catalog at every audit; a `not-a-rule` unit any of whose sentences opens with one of them is
      refused. The shape set grows with every row minted, so once "the type of this function is" is a row in one
-     function's clause, a `not-a-rule` on the same shape in another is refused without anyone adding it; a drift test
-     plants that case and expects the refusal.
+     function's clause, a `not-a-rule` on the same shape in another is refused without anyone adding it.
    Why a list and not a recogniser: no textual signal separates the rows (precision 73 to 77 % and a paragraph recall
    near 70 % at best, the samples above); the list is of decisions about measured text, held to the text by its digests
    and the drift checks of point 4, so the NEXT unnumbered obligation is found automatically and only its disposition
@@ -526,7 +525,7 @@ they close nothing.
    refuter record included. It is DERIVED when the 2002 dispositions are dispatched, never stored in the 2002
    manifest, since the 2023 dispositions move while they are adjudicated (decision kb/Work PB6779).
 7. **Existing ids and chains do not move; a carved row inherits nothing.** The 18 `shape: paragraph` rows are reproduced byte for
-   byte (their clauses have no dash list, no table and no ".)" ending; a drift test holds it). A numbered row from
+   byte (their clauses have no dash list, no table and no ".)" ending). A numbered row from
    which a margin paragraph is carved keeps its id and loses the carved text: the carve is ONE mechanical operation of
    `record_verdicts.py`, the `split` record of a batch (`{"rule-id": <parent>, "split": {...}}`, its rules in
    `scripts/spec/rule_moves.py`), which checks that the old text is the new text plus the carved paragraphs in order.
@@ -644,7 +643,7 @@ paragraphs after a rule are measured (2002 today). In 2002 the
 margin paragraph §2002:8.8.1.3.1.3 p2 has left `2002-GR-8.8.1.3.1.3-3` and is the row
 `2002-GR-8.8.1.3.1.3-p2`.
 
-**The importer and the 1985 mint.** The campaign's records enter the manifest through ONE importer,
+**The importer and the 1985 mint.** The disposition records enter the manifest through ONE importer,
 `scripts/spec/import_dispositions.py` (later slices win, an OVERTURNED refuter's correction wins, a `restates` chain
 resolves, and a key no unit has, a unit no record disposes, or a `restates`/`not-a-rule` with no UPHELD record of its own
 slice is refused); the refuter records are committed beside the manifest, `docs/rearchitecture/spec-dispositions-<edition>/`.
@@ -658,7 +657,7 @@ kind or an `items` map naming every item, `not-rules`, or `units`) are refuted i
 clause) and corrected as a unit's are, a `not-rules` stands only on an UPHELD record, and every block a record decides
 takes the block key and `refuted`; `--blocks <slice>` is a slice of refuter records of the declared blocks alone (1985's
 85b-01). Since a unit with no record and no decided entry is refused, an ISO edition,
-whose regeneration makes a decided unit a row at once, imports its whole campaign in its one mint landing.
+whose regeneration makes a decided unit a row at once, imports all its dispositions in one mint.
 The 1985 reader then mints: a decided margin paragraph's own lines leave its rule's text (`rule_catalog_1985.carved_lines`,
 `parse(carved=...)`; a display among or after them, a `<pre>` figure, code or a format band, stays in the rule), and every
 unit disposed a row kind is a row (`rule_catalog_1985.mint`) placed among its clause's rows in text order, with `shape`, `box` read on its printed lines, `level`, `definitional` and, on
@@ -731,7 +730,7 @@ verdict persists across sessions). Orchestration: fan out by clause; completenes
 candidate verdicts are agent-surfaced ⇒ **re-verified** before they are trusted.
 
 ### Phase C — close the gaps
-- **DIVERGES** → the **§24 fix-queue** (`PHASE-13-plan-vs-spec-review.md`): spec-first fix + spec-derived golden.
+- **DIVERGES** → a `kb/Work` defect note: spec-first fix + spec-derived golden.
   (V54–V59 + `CODE-SPEC-AUDIT.md` CA1–CA38 are the FIRST INSTALLMENT of this queue.)
 - **NOT-IMPLEMENTED** → implement to spec, OR an **owner** documented-non-support decision (optional modules only).
 - **CONFORMS-but-untested** → write the spec-derived golden (so coverage is DURABLE, not merely asserted).
@@ -850,91 +849,11 @@ entry there (`lineage.py --self-test` adds a 2027 and watches the order, the bri
 > §7's `Pinned by` at the moment the witness landed, and the audit would have printed "⊘ CANNOT ARISE" about an
 > element this register documents in full — dropping REMAINING by two for no work done.
 
-## 5. Execution model — two concurrent lanes, five row-shape lanes (owner decision PB278)
-
-Workflow-orchestrated (owner: max parallelism for disjoint work). **Fan out by §-clause** (disjoint units).
-**Incremental accumulation** into the inventory — resumable across sessions; the GAP count is the burn-down. **Loop-
-until-dry + completeness critics** so nothing is silently uncovered. Every Phase-C fix lands with its **spec-derived
-golden**. This is many sessions of work; it is
-paced by the inventory GAP, not big-banged.
-
-**⚖ Adjudication and fixing are TWO LANES THAT RUN CONCURRENTLY** (`kb/Work/PB278`).
-The measurement behind it: of 3,636 GAP rows, 3,361 had
-never been adjudicated while thirteen per-wave review fleets (~1,000 agents, ~4B cache-read tokens in three days)
-had moved the GAP by 27 rows. The two lanes never write the same thing: the adjudication lane reads a `git
-worktree` pinned at a commit and writes verdict batch files; the fix lane edits the main tree.
-
-### 5.1 The lanes, ordered by rows closed per token
-
-| lane | rows | unit of work | what closes a row |
-|---|---|---|---|
-| **Golden** | CONFORMS rows with an empty `test-ref` (139) + DOCUMENTED-NON-SUPPORT rows without a witness (18) | one writer agent per subject family (~10–14 rows), one refuter per file checking ONLY that each expected value is derivable from the cited rule text | a spec-derived golden (or witness) registered in the manifest; no compiler change |
-| **Derived verdict** | rules made unreachable by an A.4 module the owner has declared *Not claimed* (`CONFORMANCE.md` §5) | one `derived-verdicts` selector per module in `inventory-schema.json` (DATA — the PB198 mechanism) + one witness negative test per module | the selector + the witness |
-| **Adjudication** | never-adjudicated rules (3,361) | `phase_b_batch.py` batches of ≤20 rules per agent, **dossier-fed** (§5.2), refuters read only the CONFORMS / DNS candidates | a verified verdict; CONFORMS rows then go to the golden lane, defective rows to `kb/Work/` |
-| **Fix** | defective rows (PARTIAL / NOT-IMPLEMENTED / DIVERGES) via their `kb/Work` notes | clusters by MECHANISM, not by note; the proven loop (implementer → self-review → fleet → director → lander) with the fleet sized in §5.3 | the fix + golden + re-verdict in one change set |
-| **A.1 documentation** | Annex A.1 DOC rows (222; 49 now carry a verdict, 45 §7 determinations exist) | the schema's `kinds.DOC` defines what a DOC row costs (§4); then batches by statement family | a §7 determination as `code-location` + a witness golden as `test-ref` — **except** a DOC row an A.4 module the owner declined has **withdrawn**, which belongs to the **Derived verdict** lane instead and closes on that module's witness alone (A.1's preamble makes the item not required, so there is no determination to file: §4, §8.1; four rows — items 84, 85, 173, 86). ⚠ A DOC row the derived lane stamps because the element is **optional and not provided** (PB280 Q1) is NOT that case: it has a determination, so it stays on this lane's evidence rules in full (items 127, 206) |
-
-⛔ **THE ADJUDICATION LANE IS VERDICT-ONLY, AND THE GOLDEN LANE STAYS A SEPARATE LANE** (owner decision,
-`kb/Work/PB468` Q1). It was put to the owner as a bare question — *may the agent that assigns a row's
-verdict also author that row's witness, given a mechanically checked pre-run predicted expectation and an
-independent blind replicate?* — and the answer was **no: keep the lanes separate.** The proposal it declines is
-recorded whole, with the measurement that motivated it, in
-`kb/Work/PB468`.
-
-The reason is **independent derivation of the evidence.** An agent that has located and read the implementing code
-has already formed its expectation *from that code*; a witness the same agent then authors is checked against that
-one derivation, and a pre-run predicted expectation or a blind replicate checks the *record* of it rather than
-supplying a second one. Two lanes each read the standard for themselves and produce **two** derivations, and the
-second one demonstrably earns its cost: every adjudication batch so far has overturned some CONFORMS verdicts, and
-always downward. §1's definition of DONE is therefore unchanged, and so is the price it implies — the same rule is
-read twice, once to verdict it and once to witness it. That cost is accepted as the price of the guarantee; it is
-not waste, and it is not to be removed by merging the lanes. The measured consequence, recorded so nobody
-rediscovers it as a surprise: an adjudication batch on its own moves the GAP only ~8–11 %, because its CONFORMS
-rows wait for the golden lane.
-
-The same decision left **`kb/Work/PB468` open with six further questions** the owner has not yet been asked — the
-implementer cap, table tests closing many rows, effort tiers, the already-OK "shall" rows with positive-only
-evidence, Report Writer, and extending PB386's derivation arm. Three of those would change §1 or §5 if answered
-yes; none of them is in force.
-
-**Batch order in the adjudication lane** alternates a *defect-rich* batch — §14 statement groups, grouped by
-mechanism (the I/O statements together, the string statements together) so the notes it produces already cluster —
-with a *closure-rich* batch (§13, then §12, §11, §8, §7, the small clauses; §13/§12 adjudicate ~96% CONFORMS where
-§14 adjudicates 64%). The lane stays one batch ahead of the fix lane: the GAP moves every battery and the fix lane
-never starves.
-
-### 5.2 The dossier — agents verify, they do not search
-
-Phase-B batch 8 agents spent ~120 turns each, most of them discovering what they were to verify. The batch
-generator therefore hands each agent, beside the rule texts: the `.g4` rules for the construct, the binder /
-emitter / runtime files that cite the clause, every test and golden that cites it, and the `CONFORMANCE.md`
-determinations for it. Discovery is a grep; verification is the agent's job.
-
-### 5.3 The fleet is sized to the cluster, and it runs once
-
-A fleet per wave at ~100 agents was the largest token sink relative to burn-down, and five of the last eleven
-findings were defects the wave itself introduced. So: the implementer runs the four review lenses as a **self-review
-checklist before** any fleet; the fleet is **~40 agents** (four lenses, two refuters per finding) and runs **once
-per cluster**; implementer agents receive the apply-ready contract, not a discovery brief, with a turn budget.
-Refute stages on anything that CLOSES a row are never dropped (§9).
-
-Two mechanical enablers: the A13 collection split (as partitions; the
-box saturates at 24 physical cores, so the next
-lever is a persistent compile host), and the pinned-worktree convention that lets the adjudication lane read while the
-fix lane builds.
-
-**⛔ How every lane is RUN is the owner's standing instruction, and its operational SSOT is the
-`workstream` skill (`.claude/skills/workstream/SKILL.md`, with the brief and workflow templates):** checkpoint to disk
-(WIP commits + `STATUS.md` per worktree; one JSON line per rule per workflow stage), replace a killed agent with a
-fresh one reading the checkpoint, keep to the concurrency budget (one lander + ≤3 implementers + one four-wide
-read-only chunk), land finished work first with one lander on main at a time, allocate ids centrally. The fleet
-sizing above is a consequence of that budget, not a separate rule.
-
 ## 6. Governance / relationship to existing artifacts
 
 - **This IS P14 Step-0** (the traceability inventory), re-grounded spec-first + exhaustive — supersedes any
   feature/legacy-checklist framing of Step-0.
-- **Divergences → §24** (`PHASE-13-plan-vs-spec-review.md`) — the verified defect/fix-queue SSOT.
+- **Divergences → `kb/Work`** — the defect register.
 - **Editions → the VERSION TEST MATRIX** (`VERSION_CHANGE_REFERENCE.md` + `VERSION_TEST_MATRIX_DESIGN.md`) — the
   (construct × edition) dimension; introduction/continuity/behavior invariants.
 - **Seed / first installment:** `DESIGN-SPEC-RECONCILIATION.md` (design-doc audit, 54 conflicts) + `CODE-SPEC-AUDIT.md`
@@ -982,7 +901,7 @@ witnesses (`inventory_schema.WITNESS_FIELDS`): the writer UNIONS a record's valu
 names one new test adds it and a record that omits the field keeps what the row had. `verdict`, `editions`,
 `notes` and `derivation` are single statements (`inventory_schema.STATEMENT_FIELDS`): a record that names one
 restates it and a record that omits one leaves it as the row has it (until then an omitted
-`notes` was written as empty and four landings erased 25 rows' forensic prose with every gate green). A statement
+`notes` was written as empty and four landings erased 25 rows' forensic prose with every test green). A statement
 never goes from saying something to saying nothing (`inventory_schema.statement_losses`, asked by the writer:
 writing a field empty over a non-empty one is refused, and the `derivation` of a row that cannot
 stand on it, one that carries a spec-derived `test-ref` or whose verdict does not resolve, is the one excuse:
@@ -1017,7 +936,7 @@ symbol that is gone.
 
 - **`kinds` is orthogonal to `verdicts`, and that is the point.** `verdicts` says what a VERDICT costs; `kinds`
   says what a ROW OF THIS KIND costs. Before it existed the schema described only one kind of claim — a
-  behavioural rule located in a binder and pinned by a golden — so all 222 Annex A.1 rows sat verdict-less while
+  behavioural rule located in a binder and witnessed by a golden — so all 222 Annex A.1 rows sat verdict-less while
   §7 already carried 39 determinations, a third of that work invisible to the burn-down. Adding a kind is an
   edit to the JSON; the two evaluators read it, and neither carries a copy.
 
@@ -1174,91 +1093,6 @@ row, cross-checked against a register PARSED by one reader per language.
   every row's state walks. `extract_annex_a2.py` regenerates the artifact from the spec.
 - **Adding an A.2-arm row costs one register row.** The item→rule-id resolution is mechanical, so the next rule
   the standard declares undefined needs no edit to any list — only the determination and its `A.2 item <n>`.
-## 9. RUNNING A PHASE-B BATCH — the fan-out, and what its prompt MUST carry
-
-A batch is: pick the next contiguous clause block → generate one input file per subject → fan out one agent per
-subject → hand each result to an INDEPENDENT agent told to overturn it → merge.
-
-```
-python scripts/spec/phase_b_batch.py 15.32-15.44     # writes scratchpad/phase-b/in-<slug>.json, prints the slugs
-#   … each file carries the subject's DOSSIER; --no-dossier omits it, --include-adjudicated is NOT for a batch …
-#   … run the workflow (one adjudicate agent + one refute agent per slug) …
-python scripts/spec/record_verdicts.py --dry-run scratchpad/phase-b/out-*.json
-python scripts/spec/record_verdicts.py scratchpad/phase-b/out-*.json
-```
-
-`phase_b_batch.py` excludes rules that already carry a verdict, so a re-run after a partial batch is safe.
-
-**Every input file also carries a DOSSIER — the discovery, pre-computed, so the agent VERIFIES instead of
-SEARCHING.** Batch 8 cost 574M cache-read tokens over 39 agents for 224 rows, and most of each
-agent's ~120 turns went on the same three greps — where is the grammar rule, where is the binder and emitter,
-where are the tests — a search with one answer per subject that was being bought once per agent. The dossier
-computes it once per subject and pastes it into each of that subject's part files: the ANTLR rules (matched on
-the rule name, on the clause its comment block cites, and on the construct keyword), every `src/WiseOwl.Cobol.*` file
-citing the subject's clause with the citing lines, the same for `tests/` including the `.cob` goldens, the
-`docs/CONFORMANCE.md` determinations, the `kb/Work/` notes whose `spec_refs` or `inventory_rows` fall inside the
-subject **with their `status`** — which is how §8 item 8's "do not re-report a landed fix" gets answered without
-anybody hand-writing the list it forbids — and the citing `docs/DIAGNOSTICS.md` rows. Nothing is hand-mapped:
-the clause set comes from the catalog rows plus their construct root, and the keyword from the catalog's own
-`subject` field, because a hand-kept construct→file table would be a sixth work register (CLAUDE.md rule 8) whose
-staleness would be invisible — a dossier missing an entry looks exactly like a construct that has none.
-⛔ **That is also the dossier's limit, and every file repeats it to the agent in `how-to-read`: it is a selector,
-so it is evidence about what it RETURNED and none about what it dropped.** An empty list means "this derivation
-found none", never "the compiler has none" — 8 of the catalog's 599 subjects are prose with no keyword to search
-with at all, and code implementing a rule without citing its clause is invisible to it. A NOT-IMPLEMENTED verdict
-still needs the agent's own search. The generator prints a per-subject count table, and a row of zeros is the
-signal that that one agent starts cold.
-
-### ⛔ The refute stage is not optional, and the evidence is now three batches deep
-
-Every batch's refute stage overturned verdicts, and **every overturn was a DOWNGRADE** — the pass only ever
-removes confidence. It has also found defects the adjudicator looked straight at:
-
-- **PB5** (the quantizer saturating at 9.2 × 10⁹) — the adjudicator had sampled only small receivers, where the
-  clamp cannot bite. The refuter read the implementation instead of sampling outputs.
-- **PB7** (every zero-argument intrinsic unreachable in the keyword-omitted form) — invisible to output-sampling,
-  because the program COMPILES and fails at run time.
-
-So: **an all-CONFORMS report is a red flag, not a good result**, and that sentence belongs in the refuter's prompt.
-
-### What every batch prompt must carry — each line paid for by a defect
-
-1. **The spec is the only oracle**, and the legacy / GnuCOBOL / existing goldens are regression nets.
-2. **Validate every citation** with `cite.py --check`. Give the concrete precedents: the fabricated
-   "§2023:12.3.7 GR7 k3 … distinct ascending" that came out of *our own design doc*, and the one-level-short shape
-   (§2023:13.18.60 where the rule is in §2023:13.18.60.4).
-3. **Only a SPEC-DERIVED test closes a row.** Name `characterization:` (a `nist:` ref is refused as an unknown form) and any `*MatchesLegacy` method
-   as non-qualifying, and say that CONFORMS-but-untested is a legitimate, expected outcome. The first batch
-   offered seven rows that would otherwise have closed on a differential.
-4. **Editions are never derived from `IntrinsicCatalog`'s own row** — that is deriving the answer from the code
-   under review, and it produced a wrong window in batch 1.
-5. **CONFORMS costs something**: code not located ⇒ NOT-IMPLEMENTED; an edge unverified ⇒ PARTIAL; a rule with
-   two halves where one was verified ⇒ PARTIAL, always.
-6. **`DOCUMENTED-NON-SUPPORT` is never an agent's to choose** (owner decision, D13).
-7. **`code-location` is `path#Symbol`, never a line number.**
-8. **The fixes that have already landed**, so agents do not re-report them — and so they know that a function
-   ABSENT from `IntrinsicArgumentRules.Verified` is genuinely unscreened, because that table is deliberately
-   partial and grows as this review adjudicates each clause.
-   ⛔ **THE LIST IS NOT WRITTEN HERE AND MUST NOT BE.** A hand-maintained roster of landed fixes goes stale inside the very
-   doc that warns against one, which is what CLAUDE.md rule 8 forbids. **Generate it when writing the batch prompt:**
-   `python scripts/spec/work.py stats`, or `status: landed` over `kb/Work/`. A stale roster is worse than none:
-   it tells an agent a fixed defect is open and the batch is spent re-reporting it.
-   ⚠ Also tell agents that `Verified` now screens by CLASS SETS, not one class per operand — a figurative
-   constant is admissible wherever ANY class it can present is admissible (§2023:8.3.3.6.4 GR4) — so
-   "the screen accepts ZERO here AND there" is correct behaviour, not a missing rule.
-9. **Read-only, and no `dotnet build`/`dotnet test`** — other work is usually in flight.
-
-### ⚠ Reading the results
-
-- **Wait for the workflow's completion notification.** Output files exist from stage one and are REWRITTEN by
-  stage two; reading early published a wrong GAP number once, and because every overturn is a downgrade, an early
-  read biases the result *upward*.
-- **Read the notification's `<failures>` block before its results.** One run reported "completed" with 5 of 12
-  refuters dead on API 529, leaving unrefuted stage-one output in their files. `resumeFromRunId` re-runs only the
-  failures.
-- **Cluster before triaging.** The finding count is not the defect count: batch 1's 42 open rows were three root
-  causes for 31 of them; batch 2's 41 were 34 of a single one.
-
 ## 10. THE EDITION PARAMETER — the 1985 audit
 
 `--std=1985` is audited against ANSI X3.23-1985 itself (`specs/ANSI_COBOL_1985.md`, with Amendments 1 and 2), not against
@@ -1529,10 +1363,9 @@ the chain's test must also be placed at that edition (the conformance suite's pl
 and the row carries own-edition evidence of its own, a witness or, for a rule no program can witness, a derivation of
 its own (section 10.6, section 1.1, kb/Work PB5675, PB5822); the schema's `next.verdict-fields` (a verdict and its
 code read) are what an older chained row may not carry.
-CHANGED and REMOVED rows, and NEW ones, carry verdicts of their own. The fleet's work is therefore only what changed.
-Both languages compute it: Python's `lineage.state_of` and the C# view's `StateAt` in the drift test over
-`TraceabilityInventory.RowsOf`, held to each other for every held edition by
-`EveryOlderEditionsRuleState_AgreesWithThePythonView`. The session probe and the ledger report each held edition's rules and
+CHANGED and REMOVED rows, and NEW ones, carry verdicts of their own. Adjudication is therefore owed only for what changed.
+Both languages compute it: Python's `lineage.state_of` and the C# view's `StateAt` over
+`TraceabilityInventory.RowsOf`. The session probe and the ledger report each held edition's rules and
 GAP side by side (`inventory_view.edition_views`); the ledger's trend series stays the newest edition's GAP.
 
 **The audit fills the change records** (§10.3). Its passes are detections. A SAME that the verify pass upholds is
@@ -1541,12 +1374,12 @@ its dispositions, `audit_batch.py change-batch`, as the 2023 derived batches are
 a DISPUTED rule, and a DIFFERS or NONE answer (a CHANGED or REMOVED candidate), is decided by the `adjudicate` pass and
 checked by one independent pass per decided kind (§10.3): the `recheck` for a KEPT or CHANGED
 decision, the `refute` pass for a REMOVED one. An upheld decision is recorded through the same batch, and only what they
-leave contested goes to a fleet adjudicator, whose decision is recorded through `record_verdicts.py --edition 1985` with
+leave contested goes to an adjudicator (`cobol-adjudicator`), whose decision is recorded through `record_verdicts.py --edition 1985` with
 itself as the `source` and outranks the run's: the run's batch never writes over it. The 1985 audit's decided rules are
 recorded (759 upheld SAME rules, and the upheld adjudications; 7 of them corrected by
 the sample audit). A record states its `reason` or omits the
 key: an empty reason is not stored (`lineage.next_errors`). A CHANGED or REMOVED rule then takes a verdict of its own
-under `--std=<edition>`, its witness a draft from the drafts pass that `run_drafts.py` ran and the fleet checked against
+under `--std=<edition>`, its witness a draft from the drafts pass that `run_drafts.py` ran and an adjudicator checked against
 the rule text. A checked draft becomes a conformance test through one script, `place_witnesses.py` (DESIGN-conformance-suite.md §3.5):
 it judges each again on the build, files it in the rule's own 1985 clause and
 writes a WITNESS-ONLY batch (`{"rule-id", "test-ref"}`) for every placed rule whose verdict is its own. The verdict
@@ -1555,14 +1388,14 @@ itself stays the adjudicator's: CONFORMS requires the `code-location` a reader o
 
 **Everything else is derived from the chains, never written by hand:** each edition's GAP count (the session probe and
 the ledger report one per edition), the conformance statement of each edition (kb/Work PB4885 for 1985), the conformance
-suite's edition bands (a band is a chain's span: DESIGN-conformance-suite.md §3.5), the drift test that the
-compiler's edition gates (`constructs/` windows, the grammar's version predicates) agree with the lineage's edges,
+suite's edition bands (a band is a chain's span: DESIGN-conformance-suite.md §3.5), the agreement of the
+compiler's edition gates (`constructs/` windows, the grammar's version predicates) with the lineage's edges,
 and **each diagnostic's citation at each edition** (kb/Work PB4950, the owner: "a way for a
 compilation error to accurately describe the edition + rule violated"). A diagnostic cites one rule; walking that rule's
 chain gives the rule of the compilation's edition (a 2023 SR read back along KEPT and CHANGED links to its 1985 rule),
 and a chain that does not reach that edition gives the gate's own message from its edge: the construct is NEW at a later
 edition, or REMOVED after an earlier one, each with the citation that proves it. The per-edition citations are generated
-from the chains into the compiler's diagnostic data and checked by a drift test, never kept by hand.
+from the chains into the compiler's diagnostic data, never kept by hand.
 
 **The citation chain, as built.** `scripts/spec/rule_chains.py --write` generates
 `src/WiseOwl.Cobol.Editions/RuleChains.g.cs` from the 1985 change records: each 2023 rule with a numbered designator that
@@ -1589,7 +1422,7 @@ listed by `--band-drift`): rules a KEPT chain reaches whose stored band lacks 85
 (`unstored`), rules whose stored band names 85 that no KEPT chain reaches (`unproven`), and the 1985 rules not yet
 classified, while any of which remains `unproven` is provisional. The first set is a wrong band or a wrong KEPT record,
 never decided by a script: each is adjudicated, through `record_verdicts.py` (the band) or `record_verdicts.py --edition
-1985` (the record), by the fleet adjudication of slice 4 and the refutation of the audit's upheld
+1985` (the record), by the adjudication of slice 4 and the refutation of the audit's upheld
 records. When all three are empty the `85` token leaves the stored `editions` and every reader takes
 the band at 85 from `chain_bands`; until then the token is the only 85 position the 1026 unproven rules have, and
 deleting it would place them nowhere.
@@ -1629,7 +1462,7 @@ the note that fixes it.
 
 **A missing edition is bridged, provisionally.** Until the 2002 and 2014 texts are transcribed, the 1985 rows' `next`
 points straight at 2023 and is marked `bridge`. When 2002 is held, its two adjacent records replace the bridge, and
-composing them must give the bridge's answer: a cross-check of both audits, held by a drift test, at no extra cost.
+composing them must give the bridge's answer: a cross-check of both audits at no extra cost.
 Holding an edition and linking it are two steps (kb/Work PB5256): 2002 is HELD (its catalog, its store, its rows and its
 GAP count) but not yet LINKED (the schema's `linked: false`, `inventory_schema.Edition.linked`), so the lineage still
 bridges over it exactly as over an edition not held: 1985's records name 2023, 2002's own records name 2023 over 2014,
@@ -1638,8 +1471,8 @@ in the same change, and from then on `next_held` routes 1985's records into 2002
 `editions_of` and `TraceabilityInventory.Editions`).
 
 **Why it stays maintainable.** A new edition costs one rule list, one adjacent change record and the adjudication of what
-changed; every change carries a checked citation in both texts; and the drift tests hold that every older rule is
-classified exactly once and every newer rule is reached or NEW.
+changed; every change carries a checked citation in both texts; and every older rule is classified exactly once and
+every newer rule is reached or NEW.
 
 **The slices** (in this order):
 1. the inventory as the view of §4, in both languages: a store per edition holding adjudication only (no catalog
@@ -1648,7 +1481,7 @@ classified exactly once and every newer rule is reached or NEW.
 2. the change record `next` and its recording path, the catalog's `status`, and the derived batch that records the
    audit's upheld SAME answers as KEPT;
 3. chain state in the view, in both languages, and the GAP count per edition in the probe and the ledger;
-4. the fleet adjudication of the disputed and own-row rules against `--std=1985`;
+4. the adjudication of the disputed and own-row rules against `--std=1985`;
 5. the derived bands (`lineage.chain_bands`, which the conformance suite's S5 reads), the `85` token leaving the
    stored `editions` once the stored and the derived 85 agree (the band drift measures how far apart they are, and
    slice 4's adjudication closes it), and the EDITION GATES audit;
@@ -1663,15 +1496,15 @@ classified exactly once and every newer rule is reached or NEW.
 ### 10.3 The Message Batches arm — `scripts/spec/audit_batch.py`
 
 The independent JUDGMENTS go to Opus 5.5 through the Message Batches API (owner decision), in passes,
-each a DETECTION a fleet agent turns into a verdict, never a verdict itself:
+each a DETECTION an adjudicator turns into a verdict, never a verdict itself:
 
 | pass | one request per | answer |
 |---|---|---|
 | `route` | 1985 clause (the paragraph that holds its rule blocks), with its subject, module and first three rules, and the list of every 2023 clause that has rules | ROUTED with the 2023 clauses that state the same feature (at most 8, closest first), or NONE |
 | `map` | 1985 catalog rule, with its candidates (below); planned only once every route item is answered | SAME, DIFFERS or NONE, the 2023 ids and the differing words |
 | `verify` | SAME answer | UPHELD, REFUTED or UNSURE: the adversarial pass tries to refute it |
-| `claims` | 1985 claim of `VERSION_CHANGE_REFERENCE.md` (a JSON list of claims the fleet prepares, each with its 1985 locator) | CONFIRMED, REFUTED or NOT-ADDRESSED, with the 1985 `locator` and `rule` (null where no numbered rule decides) as fields of their own |
-| `drafts` | rule whose disposition is a row of its own, and rule an adjudicate or recheck answer reads as CHANGED, REMOVED or OPEN (read from the answers, which only grow, so a re-plan only grows the plan) | a minimal program and the outcome the rule requires (for a refusal, the violating line and a conforming control), which `scripts/spec/run_drafts.py` compiles and runs under `--std=1985` and the fleet checks against the rule text before any use |
+| `claims` | 1985 claim of `VERSION_CHANGE_REFERENCE.md` (a JSON list of claims an adjudicator prepares, each with its 1985 locator) | CONFIRMED, REFUTED or NOT-ADDRESSED, with the 1985 `locator` and `rule` (null where no numbered rule decides) as fields of their own |
+| `drafts` | rule whose disposition is a row of its own, and rule an adjudicate or recheck answer reads as CHANGED, REMOVED or OPEN (read from the answers, which only grow, so a re-plan only grows the plan) | a minimal program and the outcome the rule requires (for a refusal, the violating line and a conforming control), which `scripts/spec/run_drafts.py` compiles and runs under `--std=1985` and an adjudicator checks against the rule text before any use |
 | `adjudicate` | DISPUTED or OWN-ROW rule, with its map candidates and both readers' answers | its change record: KEPT or CHANGED (the 2023 candidates it carries into, and for CHANGED the differing words) or REMOVED (2023 drops it), or OPEN when the texts do not decide |
 | `refute` | REMOVED adjudication, with every candidate the adjudicator saw | the strongest reading on which the requirement survives, first; then UPHELD, REFUTED or UNSURE |
 | `recheck` | KEPT or CHANGED adjudication, at the highest effort, with its whole 1985 clause and the 1985 rules most like it by wording, every rule of every kind of the 2023 clauses that hold its feature and of each clause a decided rule lies in, and the map's worded candidates beyond them | framed to DISPROVE the decision: (a) another 1985 rule bearing on the element, (b) every 2023 rule that states any part of the requirement, (c) a refusal made a run-time exception condition; then the change record the texts support, with `rules_1985` and `exception` |
@@ -1710,19 +1543,19 @@ request per clause (247 for 1985), so it is cheap; the heading and the wording s
 kind takes (`audit_batch.checker`, read from the kind's `to` flag: the recheck when it names 2023 rules, the refuter when
 it names none) UPHELD it and no other check that answered disputes it. The recheck upholds a decision only when the
 record it finds is the same one, the same kind into the same set of 2023 rules (`audit_batch.upholds`): a rule it adds
-is one the decision omits. An OPEN or disputed adjudication is `contested`, a fleet adjudicator's (`cobol-adjudicator`),
+is one the decision omits. An OPEN or disputed adjudication is `contested`, an adjudicator's (`cobol-adjudicator`),
 never a vote. `python scripts/spec/audit_batch.py change-batch` turns every decided change into a `record_verdicts.py --edition
-1985` batch (`change_records`, the one writer), leaving out each rule whose stored record another source (a fleet
+1985` batch (`change_records`, the one writer), leaving out each rule whose stored record another source (an
 adjudication) decided.
 
-**The fleet's decisions take the same checks** (owner decision). `audit_batch.py seed --state NEW
+**The adjudicators' decisions take the same checks** (owner decision). `audit_batch.py seed --state NEW
 --upstream DIR --decisions BATCH` starts a run whose own adjudicate pass is the upstream items of the rules a
 `record_verdicts` batch decides, each answered by its record (kind, 2023 rules, reason, and the record's source), and
 which reads the route, map and verify passes from the upstream run (`upstream.json`, `audit_batch.pass_dir`; only
 those inputs, `INHERITABLE`, may be inherited). Both the inherited passes and the seeded adjudicate pass are read only:
-no model is asked for a recorded decision. Its recheck and refute passes then plan from the fleet's decisions exactly
+no model is asked for a recorded decision. Its recheck and refute passes then plan from the adjudicators' decisions exactly
 as from the adjudicate pass's, its `results` contests each one a check disputes, for a `cobol-adjudicator` again, and its
-`change-batch` keeps each upheld decision's own source, so the fleet's record still outranks the audit's.
+`change-batch` keeps each upheld decision's own source, so the adjudicator's record still outranks the audit's.
 
 **Why KEPT and CHANGED take the recheck**. The refute pass upheld 1,345 of the first 1,371
 decisions it read, and a sample audit by `cobol-adjudicator`s from both texts found 5 of 18 upheld CHANGED and 3 of 15
@@ -1745,8 +1578,8 @@ shape of a draft, `audit_batch.py draft_problem`, checks every pass's draft, and
 beside the program and declares them on the test and its control, so the harness stages them for both.
 It writes `DIR/drafts/runs.json`: MATCH,
 MISMATCH or NO VERDICT per rule,
-naming the compiler binary (its `--version` and the digest of its assemblies, never a checkout's HEAD). A MATCH is a candidate witness, placed in the conformance suite only after the fleet checks the draft
-against the rule text; a MISMATCH is a defect or a suspect draft for the fleet to tell apart. The tool's rules:
+naming the compiler binary (its `--version` and the digest of its assemblies, never a checkout's HEAD). A MATCH is a candidate witness, placed in the conformance suite only after an adjudicator checks the draft
+against the rule text; a MISMATCH is a defect or a suspect draft for an adjudicator to tell apart. The tool's rules:
 
 - **Restartable**, on the ONE batch state the transcriber shares (`scripts/spec/message_batches.py`, `BatchRun`): an
   intent written before every create and the batch after, a crash between them adopted from the server's list on the next
@@ -1785,7 +1618,7 @@ against the rule text; a MISMATCH is a defect or a suspect draft for the fleet t
   (`message_batches.BatchRun.load_key`, `pinned_account`, `billing_line`). The self-test (`scripts/spec/test_audit_batch.py`) uses a fake client (`scripts/spec/fake_batches.py`,
   the transcriber's self-test's too) and opens no key file.
 
-The passes run after the reconciled 1985 file and its catalog exist; the verdicts stay with the fleet (§5, §8).
+The passes run after the reconciled 1985 file and its catalog exist; the verdicts stay with the adjudicators (§8).
 
 ### 10.4 The 2002 catalog, its inventory and its lineage seed (kb/Work PB5256)
 
@@ -1949,7 +1782,7 @@ backspace, which no rule text holds).
 whole, each labelled SAME, DIFFERENT or DOUBTFUL by the read that decided it, each sample with its expectation. `caught`
 (the first sample, 16 DIFFERENT of 100): the triggers were built from it, and `--check` fails when any of its DIFFERENT
 pairs goes unflagged. `known-misses` (the second sample, 13 DIFFERENT and 3 DOUBTFUL of 100): `--check` reports how many
-the triggers flag, a measure that grows when a trigger row is added, and fails on none. The fixture pins what the screen
+the triggers flag, a measure that grows when a trigger row is added, and fails on none. The fixture records what the screen
 catches, never that it suffices. A later sample is added as a sample of its own.
 
 **Measured (2002).** Of 1,770 candidate pairs the screen flags 1,220. The first sample's 16 DIFFERENT pairs
@@ -1963,7 +1796,7 @@ removes/adds/changes a clause." So an older edition's rule is judged on its own 
 edition's rule is only a POINTER to the code and to candidate tests, and a row closes on evidence produced AT ITS OWN
 EDITION. The 2002 rules are decided by reading (section 10.5): a reader states what the rule governs in the 2002 text
 (`scope-2002`), the evidence at `--std 2002` (`evidence-2002`) and a verdict, SAME, DIFFERENT or DOUBTFUL; a refuter attacks
-every SAME (UPHELD, OVERTURNED, DOUBTFUL). The briefs that define the fields are the fleet's (op-20261114 read-2002).
+every SAME (UPHELD, OVERTURNED, DOUBTFUL). The briefs that define the fields are the readers' (op-20261114 read-2002).
 
 **The import is a step of the audit run, not a second pipeline.** `python scripts/spec/audit_batch.py import-reads --edition
 2002 --reads DIR [--asked DIR] --state NEW` takes a directory of `<slice>-read.json` and `<slice>-refute.json` files (and
@@ -1990,7 +1823,7 @@ lines or a map of `<trigger>[: <detail>]` to the answer, several answers to one 
 for a rule the reader found no pointer for. A record it cannot interpret (a verdict outside the brief's, a `to` that is no
 list of ids, a refute of a rule the reader did not decide SAME, a rule of no catalog row, a rule read twice or in two
 slices, whether imported now or already recorded) refuses the whole import, by slice and rule, BEFORE anything is
-written. **A second read** is the one exception (kb/Work PB5453: the 1985 fleet's slice `s-99`
+written. **A second read** is the one exception (kb/Work PB5453: the 1985 reading's slice `s-99`
 re-read the 50 rows the first reads left undecided): a case that names `supersedes: <slice>` REPLACES that slice's read
 of the same rule. A rule may be read in several slices only as one line of such reads (`lineage_reads.supersede`, shared
 by the import and `load`): one first read, each later read naming the slice it replaces, every slice of the line reading
@@ -2155,8 +1988,8 @@ written (`proof.json`) and each proven widening written into the tree, each reco
 are written. A kill before the writes leaves the tree untouched; a kill during them leaves only proven widenings, and
 `--apply` with the same scratch reads the proof and finishes the writes, saying so (each write is idempotent). And a
 band is evidence only in the COMMITTED tree: a case file or refusal entry the working tree changes is no witness
-(`lineage_reads.uncommitted`, git's status), because every committed band ran green in the gate before it landed and an
-uncommitted one ran nowhere. The widened cases land in their own branch, whose gate is the
+(`lineage_reads.uncommitted`, git's status), because every committed band ran green in CI before it landed and an
+uncommitted one ran nowhere. The widened cases land in their own branch, whose CI run is the
 proof; only then are the KEPT records written (for a stored row, by `witness-batch`, once the widened band is committed).
 
 **A KEPT row closes on its own witness, at every older edition (kb/Work PB5675).** The chain says the older rule states
@@ -2199,7 +2032,7 @@ diagnostic at every edition it is placed at; a case the converter refuses leaves
 `retire-witnesses` record). Measured when the rule was decided: 1985 rows named 134 free-form refusal tests of
 `cases/` (182 references) and 4 free-form accepted tests of `wiseowl/` (15 references), the strongest evidence of 107
 rows; 137 were converted and 1 refused (`pb485-level-number-missing`), and the 33 cases refused at 85 for free form
-alone were converted and widened (DEVLOG of kb/Work PB5754).
+alone were converted and widened (kb/Work PB5754).
 
 **The same rule for a C# witness.** A `unit:` or `conformance-test:` reference of a
 1985 row witnesses it only when the program text the test compiles at `--std 85` is fixed form
@@ -2234,7 +2067,7 @@ witness at 85; their read in 1985's own terms is still owed, so the GAP count is
 
 **The 1985 rows a read decides close on their OWN verdicts, and every outcome has a route (kb/Work PB5453; decision
 PB6003).** 1985's next held edition is 2023 (2002 is bridged), and the candidate pairing pairs 0 of the 2,911
-1985 rules, so no 1985 read is ever a KEPT record: a fleet reads each row on its own text at `--std 85` (the reader's and
+1985 rules, so no 1985 read is ever a KEPT record: a reader reads each row on its own text at `--std 85` (the reader's and
 refuter's briefs, this section's path, `import-reads --edition 1985`), never the Message Batches arm of section 10.3.
 Each outcome of `decide` has ONE writer:
 - `own-verdict-from-pointer` (a SAME its refuter UPHELD): `own-verdict-batch`, above;
@@ -2374,7 +2207,7 @@ repository is named as such); it exits 1 when it prints one. `plan --edition YEA
 lists the KEPT rows no confirmed or contradicted record decides (stale and undecided are still owed; `--witnessed` keeps
 those with a test-ref of their own), leaving out a KEPT row the view computes OK with no test-ref of its own, which is
 closed on a derivation of its own (`lineage.derivation_refusals`, kb/Work PB5822) and needs no code read; the view's count
-of rows owed is the plan's count: the population the campaign's slices are built from.
+of rows owed is the plan's count: the population the re-read's slices are built from.
 
 **The audit** (`code_reads.py --check`) is RED on a record that does
 not parse to its shape, a rule the edition lacks, a citation that does not parse, is of an edition the repository does not
@@ -2509,7 +2342,7 @@ a note ALREADY `landed` at the record's pin cannot be the mechanism of a contrad
 "since"), so `work` and `adjudicate` refuse to name one (the message says to file a NEW note) and `--check` is red on a record
 that holds one; a pin that is no commit of the repository refuses too, never reads as "the note was absent".
 `code_read_store.py` IS NOT TOUCHED and does not learn to read `kb/Work`: it is in the conformance-suite generator's import
-closure (the reason it is a separate file) and `kb/` is the gate's inert lane, so a fixed-since record counts as
+closure (the reason it is a separate file) and a `kb/` change runs no tests, so a fixed-since record counts as
 `contradicted` in the inventory view's counts line until its re-read replaces it. The self-test is
 `scripts/selftests/spec/code_reads/test_code_reads.py`, `case_13` (planted notes at a pin and in the tree).
 

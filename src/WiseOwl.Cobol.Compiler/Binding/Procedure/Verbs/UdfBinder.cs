@@ -15,8 +15,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Core = CobolParserCore;
 
 /// <summary>
-/// User-defined function invocation (ISO §2023:9.4 / §2023:8.4.3.2; M2-UDF-1 — the PHASE4_RECONCILIATION
-/// decision-complete design). A <c>FUNCTION user-name(args)</c> reference LOWERS at bind time onto the
+/// User-defined function invocation (ISO §2023:9.4 / §2023:8.4.3.2; M2-UDF-1).
+/// A <c>FUNCTION user-name(args)</c> reference LOWERS at bind time onto the
 /// program-activation machinery the group already has: a caller-side result temporary cloned from the
 /// callee's RETURNING description (§2023:8.4.3.2.4 GR1 :6963), a <see cref="BoundCallProgram"/> = CALL
 /// "name" USING «args» RETURNING «temp» registered on a statement-scoped pending list, and the reading

@@ -732,7 +732,7 @@ intermediate, `SendingValueTemp.IntermediatePic` (above): a fixed 30-digit, scal
 floating-point receivers holding a floating-point numeric-edited one, and an all-fixed-point set whose digits pass the
 38-digit carrier (a `PIC 9(31)` beside a `PIC V9(28)`), both held on the widest floating-point edited item
 `+9.9(35)E+9999` (§2023:13.18.40.3 SR15, §2023:13.18.40.4 GR13b, a 36-digit decimal every receiver truncates (§2023:14.6.8.4 2,
-§2023:14.6.8.2 GR4; golden `2002/pb370_move_function_value_digits` pins every shape against its single-receiver twin.
+§2023:14.6.8.2 GR4; golden `2002/pb370_move_function_value_digits` checks every shape against its single-receiver twin.
 
 **The intermediate's CAPACITY is counted in §2023:8.4.3.3.4 GR5 positions, not in characters.** GR5 a) fixes the unit —
 "If the usage of identifier-1 is bit, positions used in evaluation are bit positions; otherwise, positions used
@@ -1095,15 +1095,14 @@ run time, in statement order, before identifier-3 and the POINTER item (§2023:1
 
 #### 3.9.4 How it landed — one carrier per commit
 
-Each step kept the emitted C# and the diagnostic stream identical or explained every
-difference by class: (1) the position source — `Position` and the position walk replaced the bind-time text renderer
-and the D18 text re-parse (two explained classes: an integer subscript written `+N` or with leading zeros renders as its
+The carrier landed in seven steps: (1) the position source — `Position` and the position walk replaced the bind-time text renderer
+and the D18 text re-parse (an integer subscript written `+N` or with leading zeros renders as its
 value; a D18 temporary is named for its real source line); (2) `RefModSpec` / `RefModPlace`; (3) the `AccessPath` table
 indices; (4) the component ordinals; (5) the window offsets and the ADDRESS OF displacement; (6) the table(ALL) index
 vector and INITIALIZE's occurrence keys; (7) the close — the binder's last render call deleted, the text evaluator of
 the bit-alignment proof and the string hoist deleted: every `string` property of a
 `Place`, `AccessSegment`, `WindowCoding` or `Position` record is an adjudicated C# NAME, no binder source references
-`PositionRenderer`, and none of the deleted text machinery is named anywhere under `src/`. Steps 3 to 7: IDENTICAL.
+`PositionRenderer`, and none of the deleted text machinery is named anywhere under `src/`.
 
 
 ---
@@ -1198,18 +1197,16 @@ the Roslyn backend spells `__idn<serial>` (`LocalNames`), so a family's move ren
 
 ---
 
-## 5. Migration notes — keeping the battery green throughout
+## 5. Migration notes
 
-The migration is a sequence of behavior-preserving refactors; the 2028 conformance + 213 unit + NIST-353 legacy
-guard stays green at every commit. Order chosen so each step is independently shippable and reversible.
+The migration is a sequence of behavior-preserving refactors, ordered so each step is independently shippable and reversible.
 
 1. **Introduce the pass framework as a no-op wrapper first.** Wrap each existing `BindResolve` method body in an
    `IBindPass` with correct `Requires`/`Produces`, keep the SAME call order, add `BindPipeline.ValidateDag()`.
-   Zero behavior change; the manifest now documents the order and the DAG assert catches future reorders. Run the
-   full battery. (This alone retires §1.1's silent-reorder risk.)
+   Zero behavior change; the manifest now documents the order and the DAG assert catches future reorders. (This alone retires §1.1's silent-reorder risk.)
 2. **Extract the binder half of `CallEmitRunUnit` into passes.** Move `ProcedureBindPass`/`ExternalGlobalPass`
    into the pipeline; `CSharpEmitter` calls `BindPipeline.Run` and then only emits. The driver's Phase 2 splits
-   into Bind + Emit. Battery green (pure move).
+   into Bind + Emit (a pure move).
 3. **Wrap the mutable collections behind `SymbolTableBuilder`/read-only views WITHOUT changing lookup semantics.**
    Keep `LookupData` etc. as thin shims over `DataNames.TryResolve` initially; delete the shims once all callers
    pass a `Scope`. This is the riskiest step for OO shadowing — land it behind the OO conformance goldens and the
@@ -1224,9 +1221,9 @@ guard stays green at every commit. Order chosen so each step is independently sh
    `BoundStoreAnalysis`, then renderers) — each conversion is mechanical and independently testable.
 6. **Class-boundary split.** Convert partials to real collaborators over `BinderContext` incrementally, verb by
    verb (the existing per-verb partial files map 1:1 to the new classes). Each verb: extract class, inject
-   context, run battery, commit.
+   context.
 7. **Helper dedup + renames** (`CobolLiteral.Decode`, `RecordLayout`, `PhraseBlocks`, `DataItem.Root`,
-   `BoundStores`→`BoundStoreAnalysis`, ACCEPT-verb rename) as small independent commits, each battery-green.
+   `BoundStores`→`BoundStoreAnalysis`, ACCEPT-verb rename) as small independent commits.
 8. **G8 namespace retirement** happens with the frontend/driver cut-over, not here.
 
 Rule throughout: **prove-then-delete** for every mutable flag / duplicated computation (compute the new form,

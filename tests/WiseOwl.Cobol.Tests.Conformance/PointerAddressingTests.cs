@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ADDRESS OF / BASED / SET ADDRESS OF / ALLOCATE-FREE / F10 arithmetic (Phase-4b increment 2; the
-/// PHASE4_RECONCILIATION design + its adversarial-review coverage findings). End-to-end behavior rides the
+/// INTERPROGRAM_DESIGN.md D1). End-to-end behavior rides the
 /// three pointer goldens; these lock the bind gates, the review-caught legs, and the compile-validity of the
 /// emitted cell/bridge code across statement shapes.
 /// </summary>

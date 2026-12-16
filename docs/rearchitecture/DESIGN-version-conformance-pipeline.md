@@ -58,7 +58,7 @@ all four (`feedback_one_mechanism_per_job`: one canonical mechanism per job, wit
         │               NO bound node carries a `.Syntax`/parse back-reference (the BoundTree invariant).
         │               (No separate bind halt: the driver's ONE post-pass HasErrors gate covers both phases —
         │                bind + pass diagnostics ACCUMULATE, so a below-edition construct with a semantic error
-        │                surfaces both; DEVLOG 14h.1.)
+        │                surfaces both.)
         ▼
   VersionConformancePass   ONE dedicated post-bind pass, in TWO arms. The SINGLE owner of all edition gating:
         │                  · syntactic gates → the parse-tree arm re-recognizes the construct → Check
@@ -107,7 +107,7 @@ is this closed, documented set:
 
 Any OTHER `DialectLevel` comparison appearing in `Binding/**` is a defect: relocate it into the pass.
 
-**The introduction axis is now gate-enforced, not documented-and-hoped.**
+**The introduction axis is tested, not documented-and-hoped.**
 `VersionMatrixTests.IntroducedConstruct_IsRejectedUnderPermissive` runs every active row × every edition below
 its `introducedIn` under `--permissive` and requires a rejection. Until CA14 the permissive axis was tested only
 for REMOVAL rows, which is why the exception above survived two phases — and why the same test immediately found
@@ -366,8 +366,8 @@ and **emission** (rendering C# from a valid `BoundProgram`) are distinct phases 
 Emission is never reached when parse, bind, or the conformance pass produced an error.
 
 **Verdict surfaces include the pass.** `CheckOnly` / `check-batch` = stop after bind **+ the conformance pass** — the
-pass is part of the verdict; only emit is skipped. `CheckOnly`, `check-batch`, `EditionHarness`, and the INV-1
-continuity + INV-1-strong legs include pass diagnostics in their verdicts (the strict edition band
+pass is part of the verdict; only emit is skipped. `CheckOnly`, `check-batch` and `EditionHarness`
+include pass diagnostics in their verdicts (the strict edition band
 codes come from the pass, so a bind-only verdict would silently drop every edition diagnostic).
 
 ## 3. What this deletes / keeps
@@ -405,46 +405,12 @@ identity-carrying. Disambiguation counterexamples that make the two load-bearing
 at `--std 85` (#2); `OPEN INPUT RETRY FOREVER.` with files named RETRY and FOREVER at `--std 85` (#4 — stays a
 two-file-name list under the `retryPhraseAhead()` canonical spec, §2.3).
 
-## 5. Migration plan (incremental, each step guardable)
-
-Any `.g4` edit ⇒ ANTLR regen + the **FULL** legacy guard (not `guard-fast`). Pure code steps ⇒ greenfield conformance +
-unit, then the full legacy guard before commit. One construct/phase per commit, each with a DEVLOG entry + a
-version-matrix continuity/introduction check + negative fixtures.
-
-The pipeline lands **residue-first**: the residue gates migrate onto bind-time `Check`s one construct per commit
-(each individually guardable), the recogniser then has nothing left to recognise and is deleted, and the skeleton
-finally funnels every bind-time `Check` into the one pass.
-
-- **Stage 1 — residue migration (batches, ascending risk).** Per §4: **A** (low) UNLOCK, PROPERTY, PD-RAISING, XOR →
-  remove the grammar predicate, gate bind-time via `ConstructRegistry.Check`, delete the recogniser arm. **B**
-  (medium) SHARING — the SELECT clause + OPEN phrase sites together (one construct, one commit), with adversarial
-  characterization fixtures for the OPEN name-list collision (byte-identical parse). **C** (medium) RETRY — the six
-  grammar predicate sites of §4 #4: the five statement sites drop their predicate and gate bind-time via
-  `Check(RetryPhrase2002)` at the retry-binding site; the OPEN site becomes `{is2002() || retryPhraseAhead()}?`
-  (§2.3) — and the boolean family (7a: the operator tiers + COMPUTE F2 are pure gating — drop the predicates + one
-  `Check(BooleanOperators2002)` in `BindBoolExpr` guarded by `HasBoolOp`; 7b: the boolean-condition ENTRY generalizes
-  `boolExprAhead()` to fire at all editions with operand-adjacency — highest scrutiny, it is the shared comparison
-  DFA most prone to regression).
-- **Stage 2 — delete `ReservedWordEditionHints.cs`** entirely, with its helpers; the vendor JSON/XML `COBOL0313`
-  disposition relocates to `CobolErrorStrategy` as a token-keyed vendor hint in the same commit (§3); grep-sweep
-  lingering refs; update `DESIGN-frontend-grammar.md`, `DOC_INDEX.md`, DEVLOG.
-- **Stage 3 — the pipeline skeleton.** Build the two-arm `VersionConformancePass`; funnel every
-  compiler-embedded `ConstructRegistry.Check` call site into it (`DataBinder*` / `StatementBinder*` / `OoClassTable` /
-  `PicInfo` / `OdoModel` + `EditionValidator`'s own + the former emitter-side gate); absorb
-  and DELETE `EditionValidator` (its §2023:8.9 reserved-word funnel becomes the parse arm's `VisitCobolWord`); make the
-  binder edition-agnostic (zero `Check`s save the documented UDF exception); no `.Syntax` back-reference is added to
-  any bound node (the parse-tree arm re-recognizes the syntactic gates instead); split bind/emit in
-  `CompilerDriver` (bind → pass → HALT on errors → emit); point `CheckOnly` / `check-batch` / `EditionHarness` /
-  the INV-1 continuity + INV-1-strong legs so their verdicts include pass diagnostics (§2.5). No behavior change
-  (same diagnostics, now from one pass) — checked by the legacy guard + INV-1 sweep. Delivers
-  "no codegen on errors" + "dedicated pass".
-
 ## 6. Risks
 
 - **ANTLR optional-block / DFA greediness** on the two OPEN name-list sites (SHARING, RETRY) and the shared comparison
-  DFA (boolean ENTRY): the one place static reasoning cannot fully certify. Contained by sequencing these last, shipping
-  the pre-specified adversarial characterization fixtures (byte-identical parse before/after), and the full legacy guard
-  after each regen. The OPEN RETRY site keeps its forward `retryPhraseAhead()` by design (§2.3/§4); pre-designed
+  DFA (boolean ENTRY): the one place static reasoning cannot fully certify. Contained by the adversarial characterization
+  fixtures for the OPEN name-list collision (`OPEN INPUT RETRY FOREVER.` with files so named stays a two-file-name list).
+  The OPEN RETRY site keeps its forward `retryPhraseAhead()` by design (§2.3/§4); pre-designed
   fallback for the OPEN SHARING site: retain an analogous forward `openSharingAhead()` — a config flip, not a redesign.
 - **Parse-arm ↔ bound-arm assignment** must be correct for every version-gated construct: an introduction/removal or
   otherwise purely-syntactic gate belongs on the parse-tree arm (so it fires on recognition even when the construct
@@ -462,4 +428,4 @@ finally funnels every bind-time `Check` into the one pass.
 - `DESIGN-edition-framework.md` — add a pointer to this doc; note the pass is the single consumer of `ConstructRegistry`.
 - `DESIGN-frontend-grammar.md` — the superset-parse + construct-id-annotation convention (action-not-predicate).
 - `DESIGN-binder-bound-tree.md` — the binder is edition-agnostic; no bound node carries a `.Syntax`/parse back-reference.
-- `DOC_INDEX.md` + `docs/REARCHITECTURE_PLAN.md` — index this doc; slot the migration as a phase.
+- `DOC_INDEX.md` — indexes this doc.
