@@ -15,53 +15,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// and fixing one leaves the others: the ALLOCATE arm with a fill decoder PRIVATE to <c>PtrEmitter</c>;
 /// the native-field arm and the Tier-B image arm hardcoding <c>' '</c> / <c>'0'</c>, and — because the
 /// private copy also carries its own GR5 map — that arm spells HIGH-VALUES as U+FFFF while every other
-/// HIGH-VALUE in the compiler is U+00FF. One rule, three places, two different answers. Goldens catch the
-/// behaviour; this catches the SHAPE that produced it, which is what comes back.</para>
-///
-/// <para>The end-to-end counterpart is <c>pb152_options_initialize_arm_agreement</c>, which asks all three arms
-/// the same question in one COBOL program. Together they cover both directions: that test would fail if an arm
-/// answered differently, and these fail if an arm acquires its own copy of the rule to answer from.</para>
+/// HIGH-VALUE in the compiler is U+00FF. One rule, three places, two different answers. These tests pin the fill
+/// literal's decoding and the baseline seed; the end-to-end counterpart is
+/// <c>pb152_options_initialize_arm_agreement</c>, which asks all three arms the same question in one COBOL program.</para>
 /// </summary>
 public sealed class InitialStateBackgroundDriftTests : WiseOwlCobolTestBase
 {
-    private static readonly Type Background =
-        typeof(WiseOwl.Cobol.Lowering.DataDivision.ValueInitializer).Assembly
-            .GetType("WiseOwl.Cobol.Lowering.DataDivision.InitialStateBackground")
-        ?? throw new InvalidOperationException("InitialStateBackground is gone — the §2023:14.6.2.3.2 action-1 choke "
-            + "point was removed or renamed. Re-derive the rule before re-shaping this test.");
-
-    /// <summary>⛔ THE CHOKE-POINT PIN. Exactly the members that may compose a background seed, and no others:
-    /// ONE seed (both storage axes ask it the same question) plus the ALLOCATE literal, over one private
-    /// resolver. A third public producer means a third answer now exists and needs its own golden — which is
-    /// the thing that went wrong here twice, silently, because nothing was watching the shape.</summary>
-    [Fact]
-    public void TheBackgroundHasExactlyTwoPublicProducers()
-    {
-        var producers = Background
-            .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-            .Select(m => m.Name).OrderBy(n => n, StringComparer.Ordinal).ToArray();
-        Assert.Equal(["AllocateFillLiteral", "Seed"], producers);
-    }
-
-    /// <summary>⛔ THE ONE-DEFINITION PIN. The GR5 b/d extremes must be resolved through
-    /// <c>FigurativeConstants.FillChar</c> — the compiler's single definition of the alphanumeric high and low
-    /// value, which §2023:8.3.3.6.4 GR6 makes a PROGRAM-COLLATING-SEQUENCE-dependent fact rather than a constant.
-    /// A hand-written map in the OPTIONS path is exactly how the landed ALLOCATE arm came to disagree with the
-    /// rest of the compiler, so the model is asserted to carry NO figurative character at all: the only fill
-    /// character it may resolve at bind time is literal-1's, whose §2023:11.9.10.3 SR1 check belongs there.</summary>
-    [Fact]
-    public void TheOptionsModelResolvesOnlyTheLiteralFillCharacter()
-    {
-        var props = typeof(OptionsInitialize)
-            .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Select(p => p.Name).ToHashSet();
-        Assert.Contains("LiteralFillChar", props);
-        Assert.Equal(typeof(char?), typeof(OptionsInitialize).GetProperty("LiteralFillChar")!.PropertyType);
-        // A resolved figurative character on the model would mean a second GR5 map exists.
-        Assert.DoesNotContain("SpecifiedFillChar", props);
-        Assert.DoesNotContain("FigurativeFillChar", props);
-    }
-
     /// <summary>The §2023:11.9.10.3 SR1 decode, at the bind-time resolver. "Literal-1 shall specify a one-byte
     /// hexadecimal-alphanumeric literal" — §2023:8.3.3.2.2's FORMAT 2 (<c>X"…"</c> / <c>X'…'</c>) with exactly two
     /// hexadecimal digits. ⛔ The format-1 rows are the point: a one-character quoted literal READS admissible

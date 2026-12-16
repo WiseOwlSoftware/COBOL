@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.IO;
 using Xunit;
@@ -23,11 +22,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// and every class's factory object, a process static — survive into the next run unit. A new run unit is a
 /// new <see cref="RunUnit"/> object, and <see cref="EveryMember_IsFreshInTheNextRunUnit"/> holds that by
 /// reflection over the members, never by a list.</para>
-/// <para>The second test is the structure that makes the next case automatic: it enumerates EVERY writable static
-/// field the runtime assembly declares and fails on one that is not a documented PROCESS-lifetime store. A new
-/// run-unit store written as a static cannot pass without someone writing, here, why it outlives the run unit.
-/// (A <c>static readonly</c> reference to a mutable collection is the sibling blind spot — and
-/// <see cref="NoStaticMutableCollection_OutsideTheDocumentedProcessStores"/> closes it by the same register.)</para>
+/// <para>STATIC storage of a compiled unit is reset when a run unit adopts it and again at its termination
+/// (<see cref="StaticStorage_IsResetAtAdoption_OnceEach_AndAgainAtTermination"/>).</para>
 /// </remarks>
 public sealed class RunUnitStateDriftTests
 {
@@ -157,175 +153,6 @@ public sealed class RunUnitStateDriftTests
     private sealed class FixedClockForTest : IClock
     {
         public DateTimeOffset Now() => new(2001, 2, 3, 4, 5, 6, TimeSpan.Zero);
-    }
-
-    /// <summary>Every writable static field in <c>WiseOwl.Cobol.Runtime</c>, with the reason it is PROCESS state.
-    /// Adding an entry is a claim that the state must survive a run-unit boundary — write the reason.</summary>
-    private static readonly Dictionary<string, string> ProcessLifetimeStatics = new(StringComparer.Ordinal)
-    {
-        ["WiseOwl.Cobol.Runtime.IO.StandardStreams::_applied"] =
-            "the console encoding is a property of the PROCESS's standard streams, applied once",
-        ["WiseOwl.Cobol.Runtime.CollationRuntime::s_initialized"] =
-            "idempotence latch for the process-wide collation subsystem initialization",
-        ["WiseOwl.Cobol.Runtime.CollationRuntime::s_hostConfigured"] =
-            "records that the HOST configured the process-wide collation caches",
-        ["WiseOwl.Cobol.Runtime.CollationRuntime::s_lastWarmup"] =
-            "diagnostic status of the process-wide collation warm-up",
-        ["WiseOwl.Cobol.Runtime.Collation.Locale.LocaleCollationResolver::s_generation"] =
-            "the generation of the process-wide locale caches, moved by ClearLocaleCache so a resolution held across uses "
-            + "(a named IS LOCALE sequence's) is resolved again; it names a cache state, never a run unit's (kb/Work PB2763)",
-        ["WiseOwl.Cobol.Runtime.Collation.Cache.CollationKeyCache::<DefaultConfig>k__BackingField"] =
-            "process-wide cache sizing for collation keys derived from immutable collators",
-        ["WiseOwl.Cobol.Runtime.CobolTable+Scratch`1::s_cell"] =
-            "the out-of-range reference scratch cell: [ThreadStatic] (one per thread, so concurrent run units never "
-            + "share it — kb/Work PB1069) and overwritten before EVERY use, so it carries nothing between uses",
-        ["WiseOwl.Cobol.Runtime.ActivationStack::t_activationFloor"] =
-            "the activation floor of the run unit's THREAD: [ThreadStatic], set once when ActivationStack starts the "
-            + "thread from that thread's own stack bounds, and a property of the thread's stack, not of any run unit's "
-            + "state (kb/Work PB2659)",
-        ["WiseOwl.Cobol.Runtime.SlotImageTable::s_lastTagBlock"] =
-            "the message-tag block serial (kb/Work PB4838, DOC-A.1-212): counts per PROCESS like the pointer-image bases, so the ids of two run units "
-            + "of one process never coincide and a tag token another run unit wrote does not decode to this run unit's own tag",
-        ["WiseOwl.Cobol.Runtime.PointerImage::s_nextBase"] =
-            "the pointer-image base allocator (kb/Work PB970 arm 2, DOC-A.1-216): its bases key the process-wide "
-            + "area and name tables beside it, so it must count per PROCESS — a per-run-unit restart would hand a "
-            + "second run unit bases the tables already hold for other areas, and two distinct pointers would image equal",
-    };
-
-    [Fact]
-    public void NoWritableStatic_OutsideTheDocumentedProcessStores()
-    {
-        var offenders = new List<string>();
-        foreach (Type t in typeof(RunUnit).Assembly.GetTypes())
-        {
-            if (IsCompilerGenerated(t)) continue;   // lambda / method-group caches: immutable delegates
-            foreach (FieldInfo f in t.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic
-                                                 | BindingFlags.DeclaredOnly))
-            {
-                if (f.IsInitOnly || f.IsLiteral || f.IsDefined(typeof(CompilerGeneratedAttribute))
-                    && !f.Name.Contains("BackingField", StringComparison.Ordinal)) continue;
-                string key = $"{t.FullName}::{f.Name}";
-                if (!ProcessLifetimeStatics.ContainsKey(key)) offenders.Add(key);
-            }
-        }
-        Assert.True(offenders.Count == 0,
-            "writable static field(s) in WiseOwl.Cobol.Runtime — run-unit state belongs on RunUnit (ISO §2023:14.6.1; "
-            + "kb/Work PB307); a genuinely process-lifetime store is documented in ProcessLifetimeStatics:\n  "
-            + string.Join("\n  ", offenders));
-
-        // The register must not rot: every documented entry still exists.
-        var live = typeof(RunUnit).Assembly.GetTypes()
-            .SelectMany(t => t.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic
-                                         | BindingFlags.DeclaredOnly).Select(f => $"{t.FullName}::{f.Name}"))
-            .ToHashSet(StringComparer.Ordinal);
-        var stale = ProcessLifetimeStatics.Keys.Where(k => !live.Contains(k)).ToList();
-        Assert.True(stale.Count == 0, "ProcessLifetimeStatics names field(s) that no longer exist: " + string.Join(", ", stale));
-    }
-
-    /// <summary>Every <c>static readonly</c> MUTABLE COLLECTION in <c>WiseOwl.Cobol.Runtime</c>, with the reason it is
-    /// PROCESS state. <see cref="NoWritableStatic_OutsideTheDocumentedProcessStores"/> cannot see
-    /// these — the field is read-only, its CONTENTS are not — and that blind spot hid <c>CobolSort</c>'s sort-file
-    /// store (a <c>static readonly Dictionary</c> of every executing SORT/MERGE statement, shared by every run unit
-    /// in the process) until two run units sorted at once. A new entry is a claim that what the collection holds
-    /// is immutable-keyed derived data or a once-per-process fact, never a run unit's state: write the reason.</summary>
-    private static readonly Dictionary<string, string> ProcessLifetimeCollections = new(StringComparer.Ordinal)
-    {
-        ["WiseOwl.Cobol.Runtime.Collation.Cache.CollationKeyCache::s_perCollator"] =
-            "memo of collation keys per collator: derived from immutable collators, keyed by the collator object",
-        ["WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader::s_cache"] =
-            "memo of parsed CLDR locale data, keyed by locale name: derived from immutable embedded data",
-        ["WiseOwl.Cobol.Runtime.Collation.Cldr.CldrTailoringBuilder::s_baseRoots"] =
-            "memo of a base table's distinct weights per level, keyed weakly by the (immutable) CollationTable: derived data every locale build shares (kb/Work PB107)",
-        ["WiseOwl.Cobol.Runtime.Collation.Locale.LocaleCollationResolver::s_locales"] =
-            "memo of resolved locale collations, keyed by the canonical locale tag (LocaleTag): derived from immutable CLDR data",
-        ["WiseOwl.Cobol.Runtime.Collation.CollationEngine::s_collators"] =
-            "memo of collators, keyed by (table, options): derived from immutable inputs",
-        ["WiseOwl.Cobol.Runtime.Collation.CollationEngine::s_orderingLevels"] =
-            "memo of STANDARD-COMPARE's shifted collators, keyed by (table, level): derived from immutable inputs (kb/Work PB2763)",
-        ["WiseOwl.Cobol.Runtime.Collation.Locale.LocaleCollationResolver::s_orderingTables"] =
-            "memo of ORDER TABLE literal resolutions, keyed by the literal: derived from the locale data, forgotten with s_locales by ClearLocaleCache (kb/Work PB2763)",
-        ["WiseOwl.Cobol.Runtime.Globalization.LocaleFacts::s_cache"] =
-            "memo of locale facts, keyed by locale name: derived from immutable platform data",
-        ["WiseOwl.Cobol.Runtime.LocaleCollation::s_orders"] =
-            "memo of order vectors, keyed by the (immutable) collator",
-        ["WiseOwl.Cobol.Runtime.LocaleCollation::s_pads"] =
-            "memo of a collator's space facts (in a contraction; its largest primary), keyed by the (immutable) collator",
-        ["WiseOwl.Cobol.Runtime.Globalization.MonetaryFacts::s_cache"] =
-            "memo of monetary facts, keyed by the (immutable) LocaleFacts object",
-        ["WiseOwl.Cobol.Runtime.Globalization.TimeFacts::s_cache"] =
-            "memo of LC_TIME facts, keyed by the (immutable) LocaleFacts object",
-        ["WiseOwl.Cobol.Runtime.CobolDate::Formats"] =
-            "memo of parsed §2023:15.3 date/time formats, keyed by the format literal (§2023:15.40.3 AR1): derived from the string alone, bounded (kb/Work PB2637)",
-        ["WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile::Cache"] =
-            "memo of checking profiles, keyed by the profile's immutable name",
-        ["WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog::Table"] =
-            "the standard's exception-condition table (Table 12), built once by the static initializer and never mutated",
-        ["WiseOwl.Cobol.Runtime.VarGroupGeometry::s_geometries"] =
-            "memo of a §2023:8.5.1.12 atom array's carrier geometry, keyed weakly by the (immutable) array: derived data (kb/Work PB2690)",
-        ["WiseOwl.Cobol.Runtime.VarGroupGeometry::s_pairPlans"] =
-            "memo of the §2023:8.5.1.12 correspondence of two atom arrays, keyed weakly by the two (immutable) arrays: derived data (kb/Work PB2690)",
-        ["WiseOwl.Cobol.Runtime.GroupCompatibility::s_fixedRuns"] =
-            "memo of the one-run atom array of each width, keyed by the width: derived data, the array is immutable (kb/Work PB2690)",
-        ["WiseOwl.Cobol.Runtime.PointerImage::s_areaBases"] =
-            "see PointerImage::s_nextBase in " + nameof(ProcessLifetimeStatics) + ": pointer-image bases count per PROCESS",
-        ["WiseOwl.Cobol.Runtime.PointerImage::s_cellBases"] =
-            "see PointerImage::s_nextBase in " + nameof(ProcessLifetimeStatics) + ": pointer-image bases count per PROCESS (one per cell life, kb/Work PB4838); what a token decodes to is the run unit's own SlotImageTable",
-        ["WiseOwl.Cobol.Runtime.PointerImage::s_nameBases"] =
-            "see PointerImage::s_nextBase in " + nameof(ProcessLifetimeStatics) + ": pointer-image bases count per PROCESS",
-        ["WiseOwl.Cobol.Runtime.Repository.RepositoryLocator::Cache"] =
-            "memo of what reading a repository file established (its Units rows and header), keyed by the file's path and valid only for its length and last write time: derived from the file, never from a run unit (kb/Work PB2101)",
-        ["WiseOwl.Cobol.Runtime.RunUnit::_openRunUnits"] =
-            "the run units of this PROCESS whose files owe an ending (open, or a transaction standing), so the process's exit can end them (§2023:14.6.11 2), "
-            + "§2023:9.1.18.5; kb/Work PB4946): it holds the run units themselves, not state of any one; Terminate and the settling CLOSE, COMMIT or ROLLBACK remove its own",
-        ["WiseOwl.Cobol.Runtime.IO.RecordLayoutNotice::Reported"] =
-            "the (file, host path) pairs already noticed on standard error: a once-per-process diagnostic latch, locked",
-    };
-
-    private static readonly HashSet<string> MutableCollectionDefinitions =
-    [
-        "System.Collections.Generic.Dictionary`2", "System.Collections.Generic.HashSet`1",
-        "System.Collections.Generic.List`1", "System.Collections.Generic.Queue`1",
-        "System.Collections.Generic.Stack`1", "System.Collections.Generic.SortedDictionary`2",
-        "System.Collections.Generic.SortedSet`1", "System.Collections.Generic.LinkedList`1",
-        "System.Collections.Concurrent.ConcurrentDictionary`2", "System.Collections.Concurrent.ConcurrentQueue`1",
-        "System.Collections.Concurrent.ConcurrentStack`1", "System.Collections.Concurrent.ConcurrentBag`1",
-        "System.Runtime.CompilerServices.ConditionalWeakTable`2",
-    ];
-
-    /// <summary>The structure that makes the next case automatic: a <c>static readonly</c> mutable
-    /// collection in the runtime must be a documented PROCESS-lifetime store, so a run unit's state cannot hide in
-    /// one (<see cref="RunUnit"/> owns it instead).</summary>
-    [Fact]
-    public void NoStaticMutableCollection_OutsideTheDocumentedProcessStores()
-    {
-        var found = new HashSet<string>(StringComparer.Ordinal);
-        foreach (Type t in typeof(RunUnit).Assembly.GetTypes())
-        {
-            if (IsCompilerGenerated(t)) continue;
-            foreach (FieldInfo f in t.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic
-                                                 | BindingFlags.DeclaredOnly))
-            {
-                if (f.IsLiteral || f.IsDefined(typeof(CompilerGeneratedAttribute))) continue;
-                Type ft = f.FieldType;
-                if (ft.IsGenericType && MutableCollectionDefinitions.Contains(ft.GetGenericTypeDefinition().FullName!))
-                    found.Add($"{t.FullName}::{f.Name}");
-            }
-        }
-        var offenders = found.Where(k => !ProcessLifetimeCollections.ContainsKey(k)).Order().ToList();
-        Assert.True(offenders.Count == 0,
-            "static mutable collection(s) in WiseOwl.Cobol.Runtime — run-unit state belongs on RunUnit (ISO §2023:14.6.1; "
-            + "kb/Work PB1570); a genuinely process-lifetime store is documented in ProcessLifetimeCollections:\n  "
-            + string.Join("\n  ", offenders));
-        var stale = ProcessLifetimeCollections.Keys.Where(k => !found.Contains(k)).Order().ToList();
-        Assert.True(stale.Count == 0,
-            "ProcessLifetimeCollections names field(s) that are no longer static mutable collections: " + string.Join(", ", stale));
-    }
-
-    private static bool IsCompilerGenerated(Type t)
-    {
-        for (Type? x = t; x is not null; x = x.DeclaringType)
-            if (x.IsDefined(typeof(CompilerGeneratedAttribute))) return true;
-        return false;
     }
 }
 

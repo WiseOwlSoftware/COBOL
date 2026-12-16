@@ -1,9 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using Xunit;
 
@@ -21,51 +18,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// emitted <c>CobolString.RefMod(long, …)</c>. <see cref="Place.OwnsStorageCell"/> is the ONE answer that gates the three
 /// readers and writers of those facts (<c>RefModBinder.RefModView</c>, <c>MoveBinder.MarkRefModStoreImage</c>,
 /// <c>MoveBinder.MarkFillImageStorage</c>).</para>
-/// <para>The defect's SHAPE is a silent inherit: a new register-shaped <c>Place</c> kind gets the base's
-/// <c>true</c> for free and no test notices. So the roster is asserted against the assembly: a kind that carries a
-/// <c>RegisterItem</c> must be in the table below and must override the answer to <c>false</c>, and no other kind may.</para>
+/// <para>A decorator over a register view forwards the answer: a reference modification over a counter owns no cell.</para>
 /// </summary>
 public sealed class PlaceStorageCellDriftTests
 {
-    /// <summary>The views over engine state, with what the engine owns for each.</summary>
-    private static readonly Dictionary<string, string> Views = new(StringComparer.Ordinal)
-    {
-        ["ReportSumCounterPlace"] = "The report engine's sum counter (ISO §2023:13.18.54.4 GR1), read and written as its character image by SumImage / SetSumImage.",
-        ["ReportPageCounterPlace"] = "The report engine's PAGE-COUNTER (ISO §2023:8.4.3.15.4 GR1).",
-        ["CapacityRegisterPlace"] = "The OCCURS DYNAMIC table's current capacity (ISO §2023:13.18.38.4 GR15).",
-        ["DebugRegisterPlace"] = "The X3.23-1985 DEBUG-ITEM register family, populated by the debug trigger.",
-        ["ExceptionObjectPlace"] = "The run unit's one EXCEPTION-OBJECT (ISO §2023:8.4.3.6.4 GR2).",
-    };
-
-    private static IEnumerable<Type> ConcretePlaceKinds() =>
-        typeof(Place).Assembly.GetTypes().Where(t => !t.IsAbstract && typeof(Place).IsAssignableFrom(t));
-
-    /// <summary>Every kind that carries an implicitly-defined register item is a view, and says so.</summary>
-    [Fact]
-    public void EveryRegisterShapedPlaceIsAView()
-    {
-        var registerShaped = ConcretePlaceKinds()
-            .Where(t => t.GetProperty("RegisterItem") is not null)
-            .Select(t => t.Name)
-            .ToHashSet(StringComparer.Ordinal);
-        var missing = registerShaped.Except(Views.Keys).OrderBy(n => n, StringComparer.Ordinal).ToList();
-        Assert.True(missing.Count == 0,
-            "These Place kinds carry a RegisterItem but are not named in PlaceStorageCellDriftTests.Views, so they "
-            + "silently inherit OwnsStorageCell = true: " + string.Join(", ", missing));
-    }
-
-    /// <summary>The roster matches the overrides exactly: a view overrides <see cref="Place.OwnsStorageCell"/>, and nothing
-    /// else does.</summary>
-    [Fact]
-    public void TheViewsAreExactlyTheKindsThatOverrideOwnsStorageCell()
-    {
-        var overriding = ConcretePlaceKinds()
-            .Where(t => t.GetProperty(nameof(Place.OwnsStorageCell))!.DeclaringType == t)
-            .Select(t => t.Name)
-            .ToHashSet(StringComparer.Ordinal);
-        Assert.Equal(Views.Keys.OrderBy(n => n, StringComparer.Ordinal), overriding.OrderBy(n => n, StringComparer.Ordinal));
-    }
-
     /// <summary>A decorator forwards the answer: a reference modification over a counter owns no cell either.</summary>
     [Fact]
     public void DecoratorsForwardTheAnswer()

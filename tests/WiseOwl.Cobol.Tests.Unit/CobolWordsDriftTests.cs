@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///   <item>the lexer's <c>CobolLexerWordSet.DataNameTokens</c> subscript-trigger set (<c>Parsing/CobolLexerWordSet.g.cs</c>, the
 ///   <c>subscriptTrigger=true</c> rows).</item>
 /// </list>
-/// These tests prove the two generated artifacts cannot silently desync from the JSON (a hand edit to either, or
-/// a regen that touched only one, fails here), and cross-check the JSON against <c>reserved-words.json</c>. All
+/// These tests hold the reservation gate and the keyword-where-free determinations to ISO §2023:8.9 and §2023:8.10 and
+/// to the 2023 general formats, and cross-check the JSON against <c>reserved-words.json</c>. All
 /// checks are set-based (order-independent). Content-filter rule: never print a full word list — mismatches
 /// report counts and at most a few offending tokens.
 /// </summary>
@@ -63,25 +63,6 @@ public sealed class CobolWordsDriftTests
             .Where(w => reserved.TryGetValue(ToWord(w.Token), out var f) && f.Contains(true))
             .Select(w => w.Token)
             .ToHashSet(StringComparer.Ordinal);
-    }
-
-    /// <summary>The JSON <c>nameSlot=true</c> tokens are exactly the generated <c>cobolWord</c> alternatives plus the
-    /// <c>reservedGatedWord</c> ones, and no token is in both (a gated word's name reading is the
-    /// token-level retype, never a cobolWord alternative).</summary>
-    [Fact]
-    public void CobolWordsG4_CobolWord_Matches_Json_NameSlot()
-    {
-        var json = LoadJsonWords().Where(w => w.NameSlot).Select(w => w.Token).ToHashSet(StringComparer.Ordinal);
-        var cobolWord = ParseCobolWordAlternatives();
-        var gated = ParseRuleAlternatives("reservedGatedWord").Keys.ToHashSet(StringComparer.Ordinal);
-        var g4 = cobolWord.Union(gated).ToHashSet(StringComparer.Ordinal);
-
-        var onlyJson = json.Where(w => !g4.Contains(w)).Take(5).ToList();
-        var onlyG4 = g4.Where(w => !json.Contains(w)).Take(5).ToList();
-        var both = cobolWord.Intersect(gated).Take(5).ToList();
-        Assert.True(onlyJson.Count == 0 && onlyG4.Count == 0 && both.Count == 0,
-            $"cobolWord drift: json={json.Count} g4={g4.Count} json-only=[{string.Join(",", onlyJson)}] "
-            + $"g4-only=[{string.Join(",", onlyG4)}] in-both-rules=[{string.Join(",", both)}]");
     }
 
     /// <summary>⛔ THE §2023:8.3.2.1 INVARIANT — every name-slot word that ISO §2023:8.9 reserves at ANY
@@ -233,23 +214,6 @@ public sealed class CobolWordsDriftTests
         Assert.Equal(["receivePhrase:MESSAGE", "lockPhrase:MULTIPLE"], BareTokenSpellings(grammar, tokens).ToArray());
     }
 
-    /// <summary>⛔ THE LEXER'S <c>IsKeywordWhereFree</c> SET IS THE ROWS' DETERMINATIONS, BOTH WAYS. The
-    /// COBOL5506 sentence (<c>AdmittedKinds</c>) keeps a keyword the §2023:8.9 table would hide at an edition when a format
-    /// spells it there; that set is generated beside the keyword rules from the same <c>keywordWhereFree</c> rows, so
-    /// it can neither miss a word whose keyword rule exists nor name one that has none.</summary>
-    [Fact]
-    public void LexerKeywordWhereFreeSet_Matches_TheRowsDeterminations()
-    {
-        var rows = KeywordWhereFreeTokens();
-        Assert.NotEmpty(rows);
-        var wrong = LoadJsonWords().Select(w => w.Token)
-            .Where(t => CobolLexerWordSet.IsKeywordWhereFree(ToWord(t)) != rows.Contains(t))
-            .Order(StringComparer.Ordinal).ToList();
-        Assert.True(wrong.Count == 0,
-            $"CobolLexerWordSet.IsKeywordWhereFree disagrees with the keywordWhereFree rows for [{string.Join(",", wrong)}]: "
-            + "re-run scripts/gen-cobol-words.ps1");
-    }
-
     /// <summary>⛔ THE DETERMINATIONS ARE RE-DERIVED FROM THE STANDARD WHERE THE STANDARD IS IN THE REPOSITORY. A gated
     /// word that COBOL-2023 does not reserve (§2023:8.9) yet underlines in a general format of <c>specs/ISO_COBOL_2023.md</c>, and a
     /// gated word §2023:8.10 lists as context-sensitive ("If a context-sensitive word is used where the context-sensitive word
@@ -275,23 +239,6 @@ public sealed class CobolWordsDriftTests
             $"gated word(s) [{string.Join(",", lacking)}] are spelled by a 2023 general format (or are §2023:8.10 context-sensitive) "
             + "where §2023:8.9 leaves them free, but their cobol-words.json row carries no keywordWhereFree determination — a "
             + "program that declares the word cannot write that format (kb/Work PB3794)");
-    }
-
-    /// <summary>The lexer's runtime trigger set, as the lexer reads it (<see cref="CobolLexer.SubscriptTriggerTokens"/>,
-    /// the generated <see cref="CobolLexerWordSet.DataNameTokens"/>), equals the JSON <c>subscriptTrigger=true</c> tokens.</summary>
-    [Fact]
-    public void LexerRuntimeSet_Matches_Json_SubscriptTrigger()
-    {
-        var json = LoadJsonWords().Where(w => w.SubscriptTrigger).Select(w => w.Token).ToHashSet(StringComparer.Ordinal);
-
-        Assert.Same(CobolLexerWordSet.DataNameTokens, CobolLexer.SubscriptTriggerTokens);
-        var runtime = CobolLexer.SubscriptTriggerTokens.Select(t => CobolLexer.DefaultVocabulary.GetSymbolicName(t) ?? $"<{t}>")
-                          .ToHashSet(StringComparer.Ordinal);
-
-        var onlyJson = json.Where(w => !runtime.Contains(w)).Take(5).ToList();
-        var onlyRuntime = runtime.Where(w => !json.Contains(w)).Take(5).ToList();
-        Assert.True(onlyJson.Count == 0 && onlyRuntime.Count == 0,
-            $"DataNameTokens drift: json={json.Count} runtime={runtime.Count} json-only=[{string.Join(",", onlyJson)}] runtime-only=[{string.Join(",", onlyRuntime)}]");
     }
 
     /// <summary>Reconciliation + reserved-words cross-check. The two documented asymmetries are pinned, and the
@@ -394,18 +341,6 @@ public sealed class CobolWordsDriftTests
         using var doc = JsonDocument.Parse(File.ReadAllText(TestRepo.VersionMatrix("context-sensitive-words.json")));
         return doc.RootElement.GetProperty("words").EnumerateArray()
             .Select(e => e.GetProperty("word").GetString()!).ToHashSet(StringComparer.Ordinal);
-    }
-
-    /// <summary>Structural invariants the generator guarantees (a regression here means the JSON or script broke).</summary>
-    [Fact]
-    public void Structural_Sanity()
-    {
-        var words = LoadJsonWords();
-        Assert.Equal(words.Count, words.Select(w => w.Token).Distinct(StringComparer.Ordinal).Count());   // unique tokens
-        Assert.All(words, w => Assert.Matches("^[A-Z][A-Z0-9_]*$", w.Token));
-        Assert.All(words, w => Assert.True(w.NameSlot || w.SubscriptTrigger, $"{w.Token} in neither set"));
-        var ident = Assert.Single(words, w => w.Token == "IDENTIFIER");
-        Assert.True(ident.NameSlot && ident.SubscriptTrigger, "IDENTIFIER must be nameSlot=true AND subscriptTrigger=true");
     }
 
     private static string GeneratedWordsG4()

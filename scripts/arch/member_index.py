@@ -2,7 +2,7 @@
 """member_index.py — the member index: a restructuring note's file set COMPUTED from the code, never hand-listed
 (docs/rearchitecture/DESIGN-architecture-review.md §8.7 "the file-set partition").
 
-WHY. A wave that moves or changes a symbol edits every file that uses it in the same change (CLAUDE.md rule 4: no
+WHY. A wave that moves or changes a symbol edits every file that uses it in the same change (no
 alias, shim or forwarder), so those files are in its file set, and the file-set partition (the ONLY gate between a
 restructuring wave and the fix lane's trains) protects only what the set holds. A hand-listed set misses callers;
 `scripts/spec/where.py` maps spec clauses to files, not C# members to callers. This is the mechanism.

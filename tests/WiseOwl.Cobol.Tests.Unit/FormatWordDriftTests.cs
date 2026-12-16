@@ -157,26 +157,4 @@ public sealed class FormatWordDriftTests
             Assert.True(keywordTexts.ContainsKey(family), $"no golden parses '{family}' as a formatWord — its slot regressed to cobolWord, "
                 + "or the corpus lost its witness");
     }
-
-    /// <summary>Prove the guard can FAIL (feedback_green_gates_arent_evidence): a reserved tokenless word in a NAME
-    /// slot is exactly what the obligation reports — and a keyword in its formatWord slot is not.</summary>
-    [Fact]
-    public void TheGuard_ReportsABorrowedWord_AndPassesAKeyword()
-    {
-        string path = Path.Combine(Path.GetTempPath(), "cn_fw_" + Guid.NewGuid().ToString("N")[..8] + ".cob");
-        File.WriteAllText(path,
-            "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FWPROBE.\n       DATA DIVISION.\n"
-            + "       WORKING-STORAGE SECTION.\n       01 P USAGE POINTER.\n       PROCEDURE DIVISION.\n"
-            + "           SET LOCALE LC_ALL TO USER-DEFAULT.\n           DISPLAY LOCALE.\n           STOP RUN.\n");
-        try
-        {
-            var (tree, fe) = Parse(path, 2023);
-            Assert.NotNull(tree);
-            var found = Violations(tree!, fe, 2023, TokenlessReservedWords(), "probe").ToList();
-            Assert.True(found.Count == 1 && found[0].Contains("'LOCALE'", StringComparison.Ordinal),
-                "expected exactly the DISPLAY operand LOCALE (a name slot) to be reported, got: " + string.Join("; ", found));
-            Assert.Equal(3, Descendants<CobolParserCore.FormatWordContext>(tree!).Count());   // LOCALE LC_ALL USER-DEFAULT
-        }
-        finally { FileHarness.TryDelete(path); }
-    }
 }

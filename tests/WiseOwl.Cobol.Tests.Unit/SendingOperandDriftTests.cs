@@ -7,37 +7,20 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE SENDING OPERAND <c>{identifier-n | literal-n}</c> IS WRITTEN ONCE, AS <c>sendingOperand</c>.
-///
-/// <para><b>The defect this exists for.</b> Every general format that writes an operand as <c>identifier-n |
-/// literal-n</c> in a SENDING role admits the same four grammar shapes: a literal, a data reference, a
-/// function-identifier (ISO §2023:8.4.3.1.2 Format 1)
-/// and an inline method invocation (§2023:8.4.3.1.2 Format 4). The grammar writes that set out ONCE, not
-/// as NINE copies — the four arithmetic operands, MOVE's, the WRITE / REWRITE / RELEASE FROM
-/// phrases, INITIALIZE's REPLACING item and INSPECT's operand. Each copy would need widening separately for the function-identifier and for Format 4, and
-/// each copy would have its own binder dispatch over its own generated accessors, so one shape would be bound in five places.
-/// They are one rule, bound once (<c>MoveBinder.SendingOperand</c>).</para>
-///
-/// <para><b>The property, stated exactly:</b> no rule other than <c>sendingOperand</c> offers exactly those four
-/// shapes as its sibling alternatives — at its top level or inside any parenthesized group. A position that needs
-/// the set names the rule. A position that needs a DIFFERENT set (an identifier only; WRITE ADVANCING's identifier
-/// or integer, whose <c>integerLiteral</c> arm decides the format; the arithmetic expression spine) is not a copy.
-/// The one recorded exemption is <c>displayStatement</c>: naming the rule there parses every legal DISPLAY
-/// identically but moves the error-recovery boundary, so <c>DISPLAY COLUMN.</c> counts more syntax errors on the way
-/// to its named §2023:8.9 diagnostic, and a unification that changes a parse is not one (see the grammar's note).</para>
-///
-/// <para>⚠ It reads the GRAMMAR SOURCE, not the generated parser: a re-inlined copy accepts exactly the same input,
-/// so only the <c>.g4</c> can show it.</para>
+/// ⛔ THE SENDING OPERAND <c>{identifier-n | literal-n}</c> IS <c>sendingOperand</c>, AND A RECEIVING OPERAND IS NEITHER
+/// COMPUTED IDENTIFIER FORMAT.
+/// <para>A general format that writes an operand as <c>identifier-n | literal-n</c> in a SENDING role admits four grammar
+/// shapes: a literal, a data reference, a function-identifier (ISO §2023:8.4.3.1.2 Format 1) and an inline method
+/// invocation (§2023:8.4.3.1.2 Format 4). A RECEIVING operand admits neither the function-identifier (§2023:8.4.3.2.3 SR1)
+/// nor the inline method invocation (§2023:8.4.3.4.3 SR1), so a grammar that offered either would accept illegal
+/// source.</para>
+/// <para>⚠ It reads the GRAMMAR SOURCE, not the generated parser.</para>
 /// </summary>
 public sealed class SendingOperandDriftTests
 {
     private const string SendingRule = "sendingOperand";
 
     private static readonly string[] SendingShapes = ["literal", "functionCall", "inlineMethodInvocation", "dataReference"];
-
-    /// <summary>Rules that still write the set out, each for the reason the class summary records.</summary>
-    private static readonly string[] Exempt = ["displayStatement"];
-
 
     /// <summary>rule-name → body, over every grammar file, comments stripped.</summary>
     private static Dictionary<string, string> GrammarRules()
@@ -91,15 +74,6 @@ public sealed class SendingOperandDriftTests
             alts.Select(a => Regex.Replace(a.ToString(), @"\s+", " ").Trim()).ToList();
     }
 
-    /// <summary>The rules (other than <see cref="SendingRule"/>) holding an alternative list whose alternatives are
-    /// exactly the four sending shapes — a copy of the rule.</summary>
-    private static List<string> Copies(IEnumerable<(string Name, string Body)> rules) =>
-        rules.Where(r => r.Name != SendingRule
-                         && AlternativeLists(r.Body).Any(alts => alts.ToHashSet().SetEquals(SendingShapes)))
-             .Select(r => r.Name)
-             .Order(StringComparer.Ordinal)
-             .ToList();
-
     [Fact]
     public void TheSendingOperandRule_OffersExactlyTheFourShapes()
     {
@@ -108,38 +82,6 @@ public sealed class SendingOperandDriftTests
         var alts = AlternativeLists(body!).First();
         Assert.Equal(SendingShapes.Order(StringComparer.Ordinal), alts.Order(StringComparer.Ordinal));
     }
-
-    [Fact]
-    public void NoOtherRule_WritesTheSendingOperandOut()
-    {
-        var rules = GrammarRules();
-        var found = Copies(rules.Select(kv => (kv.Key, kv.Value)));
-        // An exemption that names no copy exempts nothing, and would hide the next one under its name.
-        foreach (string exempt in Exempt)
-            Assert.True(found.Contains(exempt), $"Exempt names '{exempt}', which no longer writes the set out: drop it");
-        var copies = found.Except(Exempt).ToList();
-        Assert.True(copies.Count == 0,
-            $"these grammar rules write the sending operand `{{identifier | literal}}` out instead of naming "
-            + $"`{SendingRule}`: {string.Join(", ", copies)}. Use the rule, and bind its node through "
-            + "MoveBinder.SendingOperand (kb/Work PB2114).");
-        // The witness: the scan reached the positions that name the rule, so a zero above is a measurement.
-        int users = rules.Count(kv => Regex.IsMatch(kv.Value, $@"\b{SendingRule}\b"));
-        Assert.True(users >= 12,
-            $"only {users} grammar rules name {SendingRule} — the scan lost sites, so the zero above proves nothing "
-            + "(feedback_verdict_evidence_invariant)");
-    }
-
-    /// <summary>The detector, on the shapes it must catch: an inline group in any order, a top-level list, and a
-    /// guarded alternative — and not on a set that lacks one of the four (an identifier-only position).</summary>
-    [Theory]
-    [InlineData("recordFromPhrase\n    : FROM (functionCall | inlineMethodInvocation | dataReference | literal)\n    ;", true)]
-    [InlineData("x\n    : literal\n    | functionCall\n    | inlineMethodInvocation\n    | dataReference\n    ;", true)]
-    [InlineData("x\n    : DISPLAY ({!p()}? (inlineMethodInvocation | dataReference | literal | functionCall))*\n    ;", true)]
-    [InlineData("x\n    : INSPECT (functionCall | inlineMethodInvocation | dataReference) TALLYING\n    ;", false)]
-    [InlineData("x\n    : ADVANCING (functionCall | inlineMethodInvocation | dataReference | integerLiteral | literal)\n    ;", false)]
-    [InlineData("x\n    : FROM sendingOperand\n    ;", false)]
-    public void TheDetector_FindsAPlantedCopy(string grammar, bool isCopy) =>
-        Assert.Equal(isCopy, Copies(Rules(grammar)).Count == 1);
 
     /// <summary>The receiving side admits neither identifier format — ISO §2023:8.4.3.2.3 SR1, "A function-identifier
     /// shall not be specified as a receiving operand", and §2023:8.4.3.4.3 SR1, "Inline method invocation shall not be

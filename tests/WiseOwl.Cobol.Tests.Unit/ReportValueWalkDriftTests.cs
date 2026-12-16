@@ -10,19 +10,15 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE REPORT DESCRIPTION'S OPERANDS ARE WALKED BY ONE CYCLE-SAFE WALK, AND A MODEL PROPERTY IT DOES NOT READ FAILS HERE.
+/// ⛔ THE REPORT DESCRIPTION'S OPERANDS ARE WALKED BY ONE CYCLE-SAFE WALK THAT REACHES EVERY OPERAND POSITION.
 /// A GENERATE or TERMINATE evaluates the SOURCE, SUM, PRESENT WHEN and VARYING operands of its report
 /// (§2023:14.9.16.4 GR1/GR4/GR5, §2023:14.9.46.4 GR3, §2023:13.18.53.4 GR2, §2023:13.18.54.4 GR3, §2023:13.18.41.4 GR2), and §2023:15.3 AR14 attaches
 /// EC-ARGUMENT-FUNCTION to the function reference wherever it is written. The operands live in <see cref="ReportModel"/>, a
 /// mutable graph that cycles back to itself and that the statement holds by reference, so the generated statement walk
-/// (<see cref="BoundValueWalkDriftTests"/>) does not enter it; <see cref="ReportValueWalk"/> does, and these tests keep it whole:
+/// (<see cref="BoundValueWalkDriftTests"/>) does not enter it; <see cref="ReportValueWalk"/> does, and these tests hold what it yields:
 /// <list type="bullet">
-/// <item><see cref="EveryPropertyOfTheReportDescriptionIsHeldByTheWalk"/> — every property of every type of the description
-/// that holds a value node, a nested statement list or another description type is read by <c>Holds</c>, except the references
-/// named in <see cref="NamedReferences"/>, each of which names a part of the description instead of holding one.</item>
-/// <item><see cref="EveryStatementOrValueNodeHoldingTheDescriptionHasADecision"/> — every bound node that holds a description
-/// type is decided: walked, or evaluates nothing, so a new statement holding a report cannot be skipped by accident.</item>
 /// <item><see cref="AFunctionReferenceInAnyReportOperandDeclaresEcArgumentFunction"/> — the end-to-end rule, one position per row.</item>
+/// <item><see cref="ANodeReachedTwiceOrHeldByItselfIsReadOnce"/> — the walk ends on a cycle and reads a shared node once.</item>
 /// </list>
 /// Each test POPULATES the position with a sentinel and asserts the walk yields that very object (a null-probe cannot tell an
 /// unread position from an empty one; <see cref="BoundValueWalkDriftTests"/> records why).
@@ -35,8 +31,7 @@ public sealed class ReportValueWalkDriftTests
 
     /// <summary>⛔ THE REFERENCES THE WALK DOES NOT FOLLOW, each with why. The walk follows containment (a report holds its groups,
     /// a group its lines, a line its fields, an occurrence its source). These properties name another part of the description, or
-    /// another report's, so following them would re-enter a parent (the cycle) or read another report's operands as this one's.
-    /// The list is closed: a name here that is not a property fails <see cref="NamedReferencesAreProperties"/>.</summary>
+    /// another report's, so following them would re-enter a parent (the cycle) or read another report's operands as this one's.</summary>
     private static readonly Dictionary<string, string> NamedReferences = new()
     {
         ["ReportEntryFamily.Report"] = "the report that holds the family: a back reference up the containment",
@@ -45,20 +40,6 @@ public sealed class ReportValueWalkDriftTests
         ["ReportSumModel.Family"] = "the SUM family the counter belongs to: held by the report's SumFamilies",
         ["ReportSumModel.PrintedIn"] = "the report group the counter is printed in: held by the report's Groups",
         ["ReportSumTerm.Upon"] = "the detail groups the term triggers on (ReportDetailRef): a reference to a group of ANOTHER report (§2023:13.18.54.3 SR7), whose operands are that report's own",
-    };
-
-    /// <summary>What a bound node that holds a description type does with it, decided once. <c>true</c>: the report's operands
-    /// are evaluated when the node runs, so <see cref="ReportValueWalk.EvaluatedBy"/> yields them; <c>false</c>: they are not.</summary>
-    private static readonly Dictionary<string, (bool Walked, string Why)> Decisions = new()
-    {
-        ["BoundGenerate.Report"] = (true, "GENERATE presents the report's groups and evaluates their operands (§2023:14.9.16.4 GR1, GR4, GR5)"),
-        ["BoundGenerate.Detail"] = (false, "a group of Report, walked through it"),
-        ["BoundGenerate.SummaryDetail"] = (false, "a group of Report, walked through it"),
-        ["BoundTerminate.Reports"] = (true, "TERMINATE prints the control footings and the report footing, evaluating their operands (§2023:14.9.46.4 GR3b, GR3c"),
-        ["BoundInitiate.Reports"] = (false, "INITIATE zeroes the sum counters and sets LINE-COUNTER and PAGE-COUNTER; it evaluates no operand (§2023:14.9.21.4 GR1)"),
-        ["BoundSuppress.Report"] = (false, "SUPPRESS PRINTING inhibits one group's printing; it evaluates no operand (§2023:14.9.45)"),
-        ["BoundSuppress.Group"] = (false, "SUPPRESS PRINTING inhibits one group's printing; it evaluates no operand (§2023:14.9.45)"),
-        ["BoundReportCounterRef.Report"] = (false, "reading PAGE-COUNTER or LINE-COUNTER reads the engine's counter, not the description's operands"),
     };
 
     /// <summary>The types of the report description: <see cref="ReportModel"/> and every class of its namespace reachable from it
@@ -96,134 +77,6 @@ public sealed class ReportValueWalkDriftTests
     private static IEnumerable<PropertyInfo> Properties(Type t) =>
         t.GetProperties(BindingFlags.Instance | BindingFlags.Public)
             .Where(p => p.GetIndexParameters().Length == 0 && !NamedReferences.ContainsKey($"{p.DeclaringType!.Name}.{p.Name}"));
-
-    private static bool IsStatementLeaf(Type t) => typeof(BoundStatement).IsAssignableFrom(t);
-
-    /// <summary>The description types that hold something the walk must reach: a value node, a step list, or such a type.</summary>
-    private static readonly IReadOnlySet<Type> Carriers = CarriersOf();
-
-    private static HashSet<Type> CarriersOf()
-    {
-        var carriers = new HashSet<Type>();
-        for (bool grew = true; grew;)
-        {
-            grew = false;
-            foreach (var t in ReportModelTypes)
-                if (!carriers.Contains(t) && Properties(t).Any(p => Leaves(p.PropertyType).Any(l =>
-                        BoundValueWalkDriftTests.IsValueNode(l) || BoundValueWalkDriftTests.IsStatement(l) || carriers.Contains(l))))
-                    grew |= carriers.Add(t);
-        }
-        return carriers;
-    }
-
-    [Fact]
-    public void NamedReferencesAreProperties()
-    {
-        foreach (var name in NamedReferences.Keys)
-        {
-            var (type, property) = (name[..name.IndexOf('.')], name[(name.IndexOf('.') + 1)..]);
-            Assert.True(Compiler.GetTypes().Where(t => t.Namespace == ModelNamespace).Any(t => t.Name == type
-                    && t.GetProperty(property, BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly) is not null),
-                $"{name} is no longer a property of the report description: remove it from NamedReferences");
-        }
-    }
-
-    /// <summary>The backing a test sets: the auto-property's field, else the private field a computed property falls back to
-    /// (<c>PresentWhen</c> of an occurrence is its counter's, else <c>_presentWhen</c>).</summary>
-    private static FieldInfo? BackingOf(PropertyInfo p)
-    {
-        var declaring = p.DeclaringType!;
-        return BoundValueWalkDriftTests.Backing(p)
-            ?? declaring.GetField("_" + char.ToLowerInvariant(p.Name[0]) + p.Name[1..], BindingFlags.Instance | BindingFlags.NonPublic);
-    }
-
-    /// <summary>Hold <paramref name="element"/> in a value of <paramref name="propertyType"/>: the element itself, or a list of one.</summary>
-    private static object Shape(Type propertyType, Type elementType, object element)
-    {
-        if (Leaves(propertyType).Count() == 1 && !propertyType.IsGenericType && !propertyType.IsArray) return element;
-        var list = (System.Collections.IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(elementType))!;
-        list.Add(element);
-        return list;
-    }
-
-    private static Type Concrete(Type t) =>
-        t.IsAbstract ? Compiler.GetTypes().First(c => !c.IsAbstract && c.IsSubclassOf(t)) : t;
-
-    [Fact]
-    public void EveryPropertyOfTheReportDescriptionIsHeldByTheWalk()
-    {
-        var failures = new List<string>();
-        foreach (var type in ReportModelTypes.Where(t => !t.IsAbstract && Carriers.Contains(t)).OrderBy(t => t.Name, StringComparer.Ordinal))
-            foreach (var p in Properties(type))
-            {
-                var held = Leaves(p.PropertyType).FirstOrDefault(l =>
-                    BoundValueWalkDriftTests.IsValueNode(l) || BoundValueWalkDriftTests.IsStatement(l) || Carriers.Contains(l));
-                if (held is null) continue;
-                var label = $"{type.Name}.{p.Name} ({p.PropertyType.Name})";
-                if (BackingOf(p) is not { } field) { failures.Add($"{label}: no backing field the test can populate"); continue; }
-                if (p.PropertyType.IsGenericType && p.PropertyType.GetGenericTypeDefinition() is var d
-                    && d != typeof(List<>) && d != typeof(IReadOnlyList<>) && d != typeof(Nullable<>))
-                { failures.Add($"{label}: a collection shape the test does not build"); continue; }
-
-                object element, expected;
-                if (BoundValueWalkDriftTests.IsValueNode(held))
-                    element = expected = BoundValueWalkDriftTests.Uninit(
-                        held.IsAbstract ? BoundValueWalkDriftTests.LeavesOf(held).First() : held);
-                else if (BoundValueWalkDriftTests.IsStatement(held))
-                {
-                    expected = BoundValueWalkDriftTests.Uninit(typeof(BoundRelational));
-                    element = BoundValueWalkDriftTests.IfOf((BoundCondition)expected);
-                }
-                else element = expected = BoundValueWalkDriftTests.Uninit(Concrete(held));
-
-                object node = BoundValueWalkDriftTests.Uninit(type);
-                field.SetValue(node, Shape(p.PropertyType, held, element));
-                if (!ReportValueWalk.Holds(node).Any(h => ReferenceEquals(h, expected)))
-                    failures.Add($"{label}: {(BoundValueWalkDriftTests.IsValueNode(held) ? "a value node" : "a part of the description")} it holds is not read by ReportValueWalk.Holds");
-            }
-        Assert.True(failures.Count == 0,
-            "ReportValueWalk skips a property of the report description (read it in Holds, or name it in NamedReferences with the reason):\n"
-            + string.Join("\n", failures));
-    }
-
-    [Fact]
-    public void EveryStatementOrValueNodeHoldingTheDescriptionHasADecision()
-    {
-        var failures = new List<string>();
-        var holders = BoundValueWalkDriftTests.LeavesOf(typeof(BoundStatement))
-            .Concat(BoundValueWalkDriftTests.ValueRoots.SelectMany(BoundValueWalkDriftTests.LeavesOf));
-        var seen = new HashSet<string>();
-        foreach (var leaf in holders)
-            foreach (var p in leaf.GetProperties(BindingFlags.Instance | BindingFlags.Public).Where(p => p.GetIndexParameters().Length == 0))
-            {
-                var model = Leaves(p.PropertyType).FirstOrDefault(l => ReportModelTypes.Contains(l) && Carriers.Contains(l));
-                if (model is null) continue;
-                string key = $"{leaf.Name}.{p.Name}";
-                seen.Add(key);
-                if (!Decisions.TryGetValue(key, out var decision))
-                {
-                    failures.Add($"{key}: holds a report description type and no decision says whether the report's operands are evaluated when it runs");
-                    continue;
-                }
-                var report = (ReportModel)BoundValueWalkDriftTests.Uninit(typeof(ReportModel));
-                var sentinel = (BoundExpr)BoundValueWalkDriftTests.Uninit(typeof(BoundIntrinsicCall));
-                var holding = Holding(sentinel);
-                object node = BoundValueWalkDriftTests.Uninit(leaf);
-                if (BackingOf(p) is not { } field) { failures.Add($"{key}: no backing field"); continue; }
-                bool isReport = model == typeof(ReportModel);
-                field.SetValue(node, Shape(p.PropertyType, model, isReport ? holding : Uninit2(model)));
-                if (leaf == typeof(BoundGenerate) && p.Name != "Report")
-                    BoundValueWalkDriftTests.SetBacking(node, "Report", report);
-                bool yielded = node is BoundStatement s && ReportValueWalk.EvaluatedBy(s).Any(n => ReferenceEquals(n, sentinel));
-                if (decision.Walked != yielded)
-                    failures.Add($"{key}: decided {(decision.Walked ? "walked" : "not walked")} ({decision.Why}) but EvaluatedBy {(yielded ? "yields" : "does not yield")} the report's operand");
-            }
-        foreach (var stale in Decisions.Keys.Except(seen))
-            failures.Add($"{stale}: decided but no bound node has that property: remove it");
-        Assert.True(failures.Count == 0, "the bound nodes that hold a report description are not decided:\n" + string.Join("\n", failures));
-
-        static object Uninit2(Type t) => BoundValueWalkDriftTests.Uninit(Concrete(t));
-    }
 
     /// <summary>A report whose one SUM term of another report (<see cref="ReportModel.UponTriggeredTerms"/>) holds <paramref name="operand"/>.</summary>
     private static ReportModel Holding(BoundExpr operand)

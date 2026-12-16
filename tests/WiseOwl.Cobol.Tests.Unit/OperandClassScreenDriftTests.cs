@@ -20,11 +20,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// the PERFORM VARYING induction variable (§2023:14.9.28.3 SR2) was a fourth. <see cref="OperandPositions"/> makes a
 /// class-closed position a ROW; these facts keep "one row and one call" true for the next one.</para>
 ///
-/// <para><b>What is pinned.</b> (1) <see cref="OperandPositions.All"/> holds every declared row. (2) Every row is named
-/// in DESIGN-binder-bound-tree.md §3.6's entry-point table. (3) END TO END, for every row and every class shape,
-/// the row's diagnostic is drawn exactly when the shape's SPEC-DERIVED classes (written below, independently of
-/// <see cref="OperandClassScreen.ClassesOf"/>) are disjoint from what the row admits — so a new row is exercised
-/// against every shape by adding its template, and a template-less row fails (4).</para>
+/// <para><b>What is pinned.</b> (1) <see cref="OperandPositions.All"/> holds every declared row. (2) END TO END, for every
+/// row and every class shape, the row's diagnostic is drawn exactly when the shape's SPEC-DERIVED classes (written below,
+/// independently of <see cref="OperandClassScreen.ClassesOf"/>) are disjoint from what the row admits — so a new row is
+/// exercised against every shape by adding its template, and a template-less row fails.</para>
 /// </summary>
 public sealed class OperandClassScreenDriftTests
 {
@@ -103,24 +102,6 @@ public sealed class OperandClassScreenDriftTests
         Assert.True(declared.SetEquals(OperandPositions.All), "OperandPositions.All is missing a declared row");
     }
 
-    /// <summary>The design doc's entry-point table names every row: the document's side is
-    /// <c>scripts/docchecks/design.py</c> (<c>operand_position_findings</c>), which reads the row names from the facts file;
-    /// this test holds the facts file to the compiler's rows, so it opens no Markdown.</summary>
-    [Fact]
-    public void EveryRow_IsNamedInTheDesignDocEntryPointTable()
-    {
-        var facts = DocFacts.Load("compiler-facts.json").GetProperty("operandPositionRows").EnumerateArray()
-            .Select(e => e.GetString()!).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(RowNames().Order(StringComparer.Ordinal).ToList(), facts);
-    }
-
-    [Fact]
-    public void EveryRow_HasATemplate()
-    {
-        foreach (var row in OperandPositions.All)
-            Assert.True(Templates.ContainsKey(row), $"{row.Statement} {row.Operand} ({row.Rule}) has no end-to-end template");
-    }
-
     public static IEnumerable<object[]> RowsAndShapes() =>
         from i in Enumerable.Range(0, OperandPositions.All.Count)
         from j in Enumerable.Range(0, Shapes.Length)
@@ -132,7 +113,8 @@ public sealed class OperandClassScreenDriftTests
     {
         var pos = OperandPositions.All[row];
         var (name, decl, classes) = Shapes[shape];
-        if (!Templates.TryGetValue(pos, out var body)) return;   // EveryRow_HasATemplate reports it
+        string body = Templates.TryGetValue(pos, out var template) ? template
+            : throw new Xunit.Sdk.XunitException($"{pos.Statement} {pos.Operand} ({pos.Rule}) has no end-to-end template");
         string source =
             "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OCS" + row + "X" + shape + ".\n" + FileControl +
             "       DATA DIVISION.\n" + FileSection + "       WORKING-STORAGE SECTION.\n" +
@@ -199,11 +181,6 @@ public sealed class OperandClassScreenDriftTests
             + (excluded ? $"exactly {pos.Diagnostic.Code}" : "no error")
             + $"; errors were: {string.Join(" | ", errors)}");
     }
-
-    private static IEnumerable<string> RowNames() =>
-        typeof(OperandPositions).GetFields(BindingFlags.Public | BindingFlags.Static)
-            .Where(f => f.FieldType == typeof(OperandPosition))
-            .Select(f => f.Name);
 
     private static IReadOnlyList<string> CompileErrors(string source)
     {

@@ -1,5 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Text;
+using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using WiseOwl.Cobol.Backend.CSharp.Printing;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -12,8 +17,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
-/// The Carrier-to-EmitType map and the tree place builders (kb/Work PB6869; DESIGN-emit-tree.md section 4), one test per arm the census of <see cref="PlaceTreeDriftTests"/> does not
-/// witness: the segment kinds only a cell-backed area or a method reaches, the guard and the unbuilt forms that refuse, and each carrier kind's type.
+/// The Carrier-to-EmitType map and the tree place builders (kb/Work PB6869; DESIGN-emit-tree.md section 4), one test per arm a compiled program does not
+/// readily reach: the segment kinds only a cell-backed area or a method reaches, the guard and the unbuilt forms that refuse, and each carrier kind's type.
 /// </summary>
 public sealed class PlaceTreeTests
 {
@@ -217,7 +222,7 @@ public sealed class PlaceTreeTests
                 new CellTableSegment(new PositionConstant(2), 1, 8),
                 TestSegments.DynTable(new PositionConstant(5), new StorageType.Cell()),
                 CellBackingSegment.Instance]);
-            PlaceTreeDriftTests.AssertSameAsTree(PlaceRenderer.RenderPath(path, dir), printer, tree.PathPlace(path, dir));
+            AssertSameAsTree(PlaceRenderer.RenderPath(path, dir), printer, tree.PathPlace(path, dir));
         }
     }
 
@@ -233,11 +238,11 @@ public sealed class PlaceTreeTests
         var odo = new AccessPath([
             TestSegments.RootField("T", new StorageType.Array(Long)),
             TestSegments.FixedTable(new PositionConstant(3), Long, new OdoReferenceCheck(dependingPlace, 1, 9))]);
-        PlaceTreeDriftTests.AssertSameAsTree(PlaceRenderer.RenderPath(odo, AccessDir.Sending), printer, tree.PathPlace(odo, AccessDir.Sending));
+        AssertSameAsTree(PlaceRenderer.RenderPath(odo, AccessDir.Sending), printer, tree.PathPlace(odo, AccessDir.Sending));
 
         var dynamic = new AccessPath([TestSegments.RootField("D", new StorageType.DynTable(Str)), TestSegments.DynTable(new PositionConstant(2), Str)]);
-        PlaceTreeDriftTests.AssertSameAsTree(PlaceRenderer.RenderPath(dynamic, AccessDir.Sending), printer, tree.PathPlace(dynamic, AccessDir.Sending));
-        PlaceTreeDriftTests.AssertSameAsTree(PlaceRenderer.RenderPath(dynamic, AccessDir.Receiving), printer, tree.PathPlace(dynamic, AccessDir.Receiving));
+        AssertSameAsTree(PlaceRenderer.RenderPath(dynamic, AccessDir.Sending), printer, tree.PathPlace(dynamic, AccessDir.Sending));
+        AssertSameAsTree(PlaceRenderer.RenderPath(dynamic, AccessDir.Receiving), printer, tree.PathPlace(dynamic, AccessDir.Receiving));
         Assert.Contains("RefSending", printer.Print(tree.PathPlace(dynamic, AccessDir.Sending)));
         Assert.Contains("RefReceiving", printer.Print(tree.PathPlace(dynamic, AccessDir.Receiving)));
     }
@@ -252,7 +257,7 @@ public sealed class PlaceTreeTests
         using var family = scope;
         var guard = new OmittedFormalGuard(new OmittedProbe.Carrier("__lnk1"), ActivatedElementKind.Program, "F");
         var guarded = new AccessPath([TestSegments.RootField("F", Long, guard)]);
-        PlaceTreeDriftTests.AssertSameAsTree(PlaceRenderer.RenderPath(guarded, AccessDir.Sending), printer, tree.PathPlace(guarded, AccessDir.Sending));
+        AssertSameAsTree(PlaceRenderer.RenderPath(guarded, AccessDir.Sending), printer, tree.PathPlace(guarded, AccessDir.Sending));
         Assert.Equal("OmittedFormal.Ref(ref F, __lnk1Omitted, ActivatedElementKind.Program, \"F\")", printer.Print(tree.PathPlace(guarded, AccessDir.Sending)));
 
         // a carrier-resident formal: the guard passes the carrier through, and the carrier's value is what is read
@@ -292,5 +297,77 @@ public sealed class PlaceTreeTests
         Assert.Equal(PlaceRenderer.Read(place), printer.Print(tree.Read(place)));
         var rhs = b.Load(b.LocalAt(b.NewLocal("RHS", new PrimitiveType(Primitive.Int64))));
         Assert.Equal(PlaceRenderer.Write(place, "RHS"), CSharpStmtPrinter.OneLine(tree.Write(place, rhs), printer));
+    }
+
+    /// <summary>Whether the text of a place and the printer's text of its tree <paramref name="node"/> are the same C# (see <see cref="SameAsTree(string, string, EmitNode)"/>).</summary>
+    private static void AssertSameAsTree(string text, CSharpExprPrinter printer, EmitPlace node)
+    {
+        string built = printer.Print(node);
+        Assert.True(SameAsTree(text, built, node), $"the tree path differs from the text path: text [{text}] tree [{built}]");
+    }
+
+    /// <summary>
+    /// Whether <paramref name="text"/> (<see cref="PlaceRenderer"/>'s) and <paramref name="built"/> (the printer's text of <paramref name="node"/>) are one C# syntax tree once parentheses
+    /// are ignored, and the casts to <c>long</c> and <c>Occurrence</c> are accounted for. The text leaves a conversion to C# where C# applies it itself
+    /// (<c>CobolTable.At(t, 1)</c>, a position passed as an <c>Occurrence</c>) and writes the one cast it needs: the <c>(long)</c> of a local that a position's arithmetic reads as a <c>long</c>
+    /// (<c>(long)i * 8</c>). Since B2 (DESIGN-emit-tree.md section 5) allows no implicit conversion in an argument, the tree states each as a cast. So the shapes are compared with those
+    /// casts removed from both sides, and the casts are compared by number: the tree has exactly the text's, plus one for each conversion the tree marks <c>NumericWiden</c> or
+    /// <c>UserDefined</c> other than the widening of a local the text writes. A widening the tree drops (a <c>long</c> multiply turned into a wrapping <c>int</c> one) leaves the tree one cast
+    /// short, and a cast the tree adds that the text does not leave to C# leaves it one over.
+    /// </summary>
+    private static bool SameAsTree(string text, string built, EmitNode node) =>
+        Shape(text) == Shape(built) && Casts(built) - Casts(text) == ConversionsTheTextLeavesToCSharp(EmitTreeDump.Dump(node));
+
+    private static int Casts(string text)
+    {
+        var root = CSharpSyntaxTree.ParseText("class C { void M() { " + (text.EndsWith(';') ? text : "_ = " + text + ";") + " } }").GetRoot();
+        return root.DescendantNodes().OfType<CastExpressionSyntax>().Count(c => LeftToCSharp(c.Type.ToString()));
+    }
+
+    /// <summary>The conversions of a tree's dump that the text writes no cast for: each <c>Conversion</c> of kind <c>NumericWiden</c> or <c>UserDefined</c>, less each <c>NumericWiden</c>
+    /// whose operand is the load of a place (the <c>(long)</c> the text writes before a local).</summary>
+    private static int ConversionsTheTextLeavesToCSharp(string dump)
+    {
+        var lines = dump.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        var node = new Regex(@"^(\s*)(?:- |[A-Za-z]+: )?([A-Z][A-Za-z]*)$");
+        int count = 0;
+        for (int i = 0; i < lines.Length; i++)
+        {
+            var at = node.Match(lines[i]);
+            if (!at.Success || at.Groups[2].Value != "Conversion") continue;
+            int indent = at.Groups[1].Length;
+            // the node's own properties are the lines one level in: an operand's dump holds a Kind of its own deeper
+            var children = lines.Skip(i + 1).TakeWhile(l => l.Length - l.TrimStart().Length > indent)
+                .Where(l => l.Length - l.TrimStart().Length == indent + 2).Select(l => l.Trim()).ToArray();
+            string kind = children.First(l => l.StartsWith("Kind = ", StringComparison.Ordinal));
+            string operand = children.First(l => l.StartsWith("Operand: ", StringComparison.Ordinal));
+            if (kind == "Kind = UserDefined" || (kind == "Kind = NumericWiden" && operand != "Operand: Load")) count++;
+        }
+        return count;
+    }
+
+    /// <summary>The casts a conversion C# applies itself is written as: to <c>long</c>, to <c>Occurrence</c>, and the <c>Int128</c> a native binary item's value widens to when a
+    /// call takes the wide overload (<c>CobolNum.FormatImage</c> of a <c>long</c> item's image, kb/Work PB6878).</summary>
+    private static bool LeftToCSharp(string type) => type is "long" or "Occurrence" or "Int128";
+
+    private static string Shape(string text)
+    {
+        var root = CSharpSyntaxTree.ParseText("class C { void M() { " + (text.EndsWith(';') ? text : "_ = " + text + ";") + " } }").GetRoot();
+        var shape = new StringBuilder();
+        void Walk(SyntaxNodeOrToken n)
+        {
+            if (n.IsToken)
+            {
+                if (!n.AsToken().IsKind(SyntaxKind.OpenParenToken) && !n.AsToken().IsKind(SyntaxKind.CloseParenToken)) shape.Append(n.AsToken().Text).Append(' ');
+                return;
+            }
+            if (n.AsNode() is ParenthesizedExpressionSyntax p) { Walk(p.Expression); return; }
+            if (n.AsNode() is CastExpressionSyntax { Type: PredefinedTypeSyntax or IdentifierNameSyntax } cast && LeftToCSharp(cast.Type.ToString())) { Walk(cast.Expression); return; }
+            shape.Append('{').Append(n.Kind()).Append(' ');
+            foreach (var child in n.ChildNodesAndTokens()) Walk(child);
+            shape.Append('}');
+        }
+        Walk(root);
+        return shape.ToString();
     }
 }

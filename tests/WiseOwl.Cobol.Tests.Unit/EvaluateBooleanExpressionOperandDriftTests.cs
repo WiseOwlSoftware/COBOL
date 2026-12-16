@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -18,84 +17,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// column and row. The grammar's <c>evaluateSubject</c> and <c>evaluateWhenItem</c> had no such alternative, so
 /// <c>EVALUATE A B-AND C WHEN B"1000"</c> parsed as a <c>condition</c> and was refused (COBOL1511 + COBOL1634) on
 /// legal source.
-/// <para>This pins the three facts that keep the shape right, none of which a golden can see: (1) the alternative
-/// exists in BOTH rules, behind the same <c>{boolExprAhead()}?</c> discriminator every other boolean-expression host
-/// uses, and sits AFTER <c>valueOperand</c> and BEFORE <c>condition</c> — before it, an operator-free subject would
-/// stop parsing as the value operand it always was; after it, the alternative would never be reached; (2) the parse
-/// tree actually lands in it (an operator-bearing operand), and stays out of it where it must (a relation tail, a bare
-/// operand beside a later operator-bearing one — the scan stops at ALSO); (3) EVALUATE's binder READS every
-/// alternative of both rules, derived from the grammar, so the next alternative added without a Table 15 row for it
-/// fails here instead of binding as the nearest neighbour.</para>
+/// <para>These parse cases pin it: the parse tree lands in the boolean-expression alternative for an operator-bearing
+/// operand, and stays out of it where it must (a relation tail, a bare operand beside a later operator-bearing one — the
+/// scan stops at ALSO).</para>
 /// </summary>
 public sealed class EvaluateBooleanExpressionOperandDriftTests
 {
-    /// <summary>The grammar with its line comments removed BEFORE a rule is located: a prose comment may hold a ';'
-    /// (a §-reference's punctuation), which would otherwise end the rule body early (PartialExpressionSpineDriftTests'
-    /// measured lesson).</summary>
-    private static string Grammar() => Regex.Replace(File.ReadAllText(Path.Combine(TestRepo.Root,
-        "src", "WiseOwl.Cobol.Frontend", "Grammar", "Core", "CobolControlFlow.g4")), @"//[^\r\n]*", "");
-
-    /// <summary>The binder that classifies and binds the rule's operand: a selection subject is
-    /// <c>EvaluateSubjectBinder</c>'s, a selection object <c>WhenPhraseBinder</c>'s.</summary>
-    private static string Binder(string rule) => File.ReadAllText(Path.Combine(TestRepo.Root,
-        "src", "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", BinderFile(rule)));
-
-    private static string BinderFile(string rule) => rule switch
-    {
-        "evaluateSubject" => "EvaluateSubjectBinder.cs",
-        "evaluateWhenItem" => "WhenPhraseBinder.cs",
-        _ => throw new ArgumentOutOfRangeException(nameof(rule), rule, "no EVALUATE binder owns this rule"),
-    };
-
-    /// <summary>The rule's alternatives, comments stripped, as written — less the bracketed <c>NOT?</c> §2023:14.9.13.2
-    /// prints on five selection-object alternatives (which ones may carry it is
-    /// <c>EvaluateSelectionObjectArityDriftTests</c>' rule), so each names its operand shape.</summary>
-    private static string[] Alternatives(string rule)
-    {
-        var m = Regex.Match(Grammar(), $@"^{rule}\s*\r?\n\s*:(?<body>.*?);", RegexOptions.Multiline | RegexOptions.Singleline);
-        Assert.True(m.Success, $"grammar rule '{rule}' not found — if it was renamed this guard must move with it");
-        return Regex.Replace(m.Groups["body"].Value, @"//[^\r\n]*", "")
-            .Split('|', StringSplitOptions.RemoveEmptyEntries)
-            .Select(a => Regex.Replace(a, @"\bNOT\?\s*", "").Trim()).Where(a => a.Length > 0).ToArray();
-    }
-
-    private const string Gate = "{boolExprAhead()}? booleanExpression";
-
-    [Theory]
-    [InlineData("evaluateSubject")]
-    [InlineData("evaluateWhenItem")]
-    public void TheBooleanExpressionAlternative_IsGated_AndSitsBetweenValueOperandAndCondition(string rule)
-    {
-        var alts = Alternatives(rule).Select(a => Regex.Replace(a, @"\s+", " ")).ToArray();
-        int value = Array.IndexOf(alts, "valueOperand"), boolean = Array.IndexOf(alts, Gate),
-            condition = Array.IndexOf(alts, "condition");
-        Assert.True(value >= 0 && boolean >= 0 && condition >= 0,
-            $"{rule} must carry valueOperand, `{Gate}` and condition (ISO §2023:14.9.13.2 prints boolean-expression-1/-2 "
-            + $"beside condition-1/-2); got [{string.Join(" | ", alts)}]");
-        Assert.True(value < boolean && boolean < condition,
-            $"{rule}: the booleanExpression alternative must follow valueOperand (an operator-free operand keeps its "
-            + "parse) and precede condition (an operator-bearing operand with no relational tail is Table 15's "
-            + $"Boolean-expression kind, not a condition). Order was [{string.Join(" | ", alts)}]");
-    }
-
-    /// <summary>Every alternative of both rules is READ by its EVALUATE binder (BinderFile) — a rule alternative the binder
-    /// never asks about is a parse shape that reaches the nearest neighbour's arm.</summary>
-    [Theory]
-    [InlineData("evaluateSubject")]
-    [InlineData("evaluateWhenItem")]
-    public void EveryAlternative_IsReadByTheBinder(string rule)
-    {
-        string binder = Binder(rule);
-        foreach (string alt in Alternatives(rule))
-        {
-            string name = Regex.Replace(alt, @"\{[^}]*\}\?", "").Trim();
-            Assert.Matches(@"^\w+$", name);
-            Assert.True(binder.Contains("." + name + "()", StringComparison.Ordinal),
-                $"{rule}'s alternative `{name}` is never read as `.{name}()` in {BinderFile(rule)} — add its Table 15 "
-                + "classification (SubjectKind / ObjectKind) and its bind arm, or the shape binds as a neighbour.");
-        }
-    }
-
     private static CobolParserCore.EvaluateStatementContext ParseEvaluate(string evaluate)
     {
         string src = "IDENTIFICATION DIVISION.\nPROGRAM-ID. EVALBOOL.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n"

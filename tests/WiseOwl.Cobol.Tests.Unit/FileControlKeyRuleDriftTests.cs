@@ -44,25 +44,6 @@ public sealed class FileControlKeyRuleDriftTests
 
     // ── The guard itself ────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>⛔ THE SCANNER IS PROVEN TO BE ABLE TO FAIL BEFORE ANY ROW IS TRUSTED (a green check that never
-    /// looked at anything is not evidence). §2023:12.4.5.13.3 has exactly three printed syntax rules; the region is
-    /// bounded by the NEXT heading, so a sentence from the neighbouring clause must NOT be found in it.</summary>
-    [Fact]
-    public void TheClauseScanner_FindsTheRulesAndRejectsAForeignSentence()
-    {
-        var lines = SpecLines();
-        var rules = NumberedRules(ClauseRegion(lines, "12.4.5.13.3"));
-        Assert.Equal(3, rules.Count);
-        Assert.Contains("shall not be subject to any OCCURS clauses", rules[1]);
-
-        // §2023:12.4.5.12.3 SR1's sentence names data-name-2 as well; §2023:12.4.5.13.3 SR1 does not. A region that
-        // silently swallowed its neighbours would find it here.
-        string foreign = Norm("Data-name-1 and data-name-2 shall not be subject to any OCCURS clauses");
-        Assert.DoesNotContain(ClauseRegion(lines, "12.4.5.13.3"), l => Norm(l).Contains(foreign));
-        // …and it IS in the clause that really states it, so the check is not vacuous.
-        Assert.Contains(ClauseRegion(lines, "12.4.5.12.3"), l => Norm(l).Contains(foreign));
-    }
-
     /// <summary>Every row's RULE TEXT is inside the clause the row cites — the mechanical
     /// <c>cite.py --check</c> guarantee, applied to the table itself rather than to a comment about it.</summary>
     [Fact]

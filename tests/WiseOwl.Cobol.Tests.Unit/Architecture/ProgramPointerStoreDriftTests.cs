@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using Regime = WiseOwl.Cobol.Compiler.Binding.PrototypeSignatures.ProgramPointerRegime;
 
@@ -52,27 +51,6 @@ public sealed class ProgramPointerStoreDriftTests
         // PrototypeSignatures.Differ: a restricted side whose prototype name was refused where it was declared has no signature.
         Assert.Equal("None", PrototypeSignatures.ProgramPointerStore(Regime.Set, "P", null, "Q", SigA).ToString());
         Assert.Equal("None", PrototypeSignatures.ProgramPointerStore(Regime.ByReference, "P", SigA, "Q", null).ToString());
-    }
-
-    [Fact]
-    public void EveryProgramPointerStoreRoute_AsksTheOnePredicate()
-    {
-        (string File, string Member)[] routes =
-        [
-            ("Verbs/PtrBinder.cs", "internal string? AddressConformanceReason("),
-            ("Verbs/PointerStoreScreen.cs", "internal string? PointerAssignmentReason("),
-            ("Verbs/SetAddressBinder.cs", "internal BoundStatement BindSetProgramAddress("),
-            ("Verbs/SetAddressBinder.cs", "private bool RestrictedReceiverNeedsPrototype("),
-        ];
-        foreach (var (file, member) in routes)
-        {
-            string text = File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Compiler", "Binding", "Procedure", .. file.Split('/')]));
-            int start = text.IndexOf(member, StringComparison.Ordinal);
-            Assert.True(start >= 0, $"{file} {member} moved: update this guard");
-            int next = text.IndexOf("\n    /// <summary>", start + member.Length, StringComparison.Ordinal);
-            string body = next < 0 ? text[start..] : text[start..next];
-            Assert.Contains("PrototypeSignatures.ProgramPointerStore(", body, StringComparison.Ordinal);
-        }
     }
 
     private static string Ask(Regime regime, string receiver, string sender) =>

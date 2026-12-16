@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
-namespace WiseOwl.Cobol.Tests.RepoDrift;
+namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE COMPILER RESERVES AT 85 EXACTLY THE WORDS OF THE 1985 RESERVED-WORD LIST (§1985:IV.8 p1, "The following is a list

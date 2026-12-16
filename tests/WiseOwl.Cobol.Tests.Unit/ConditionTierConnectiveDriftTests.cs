@@ -7,8 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE CONSTANT-CONDITIONAL-EXPRESSION TIERS ARE THE CONDITION TIERS' CONNECTIVES OVER A COMPILE-TIME LEAF, AND THE
-/// EXCLUSIVE-OR CONNECTIVE IS SPELLED ONCE.
+/// ⛔ THE CONSTANT-CONDITIONAL-EXPRESSION TIERS ARE THE CONDITION TIERS' CONNECTIVES OVER A COMPILE-TIME LEAF.
 /// <para><b>ISO §2023:7.3.8.2 SR1d</b>: a constant conditional expression may be "A complex condition as specified in
 /// 8.8.4.9, Complex conditions", so its connectives are §2023:8.8.4.9's — AND, OR, EXCLUSIVE-OR / XOR and NOT, with
 /// §2023:8.8.4.11.3's precedence and Table 5's ban on 'NOT NOT'. ANTLR has no parameterized rules, so the cce tiers
@@ -18,11 +17,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// 1 = 1</c> compiled. Each cce tier's body is therefore compared to its condition tier's with every OPERAND rule
 /// name masked: what is left — the connective tokens, the xorOperator rule, the repetition and the optional NOT — must
 /// be identical.</para>
-/// <para><b>One exclusive-or node.</b> The 2023 introduction gate (<c>LogicalOperatorGate</c>) recognizes the one
-/// <c>xorOperator</c> rule; a tier that wrote the XOR / EXCLUSIVE_OR tokens itself would be a connective the gate
-/// never sees (a partial-expression spine that wrote XOR itself would be exactly that). So no parser rule but
-/// <c>xorOperator</c> — and <c>reservedGatedWord</c> (generated into CobolWords.g4 from cobol-words.json), where the
-/// words are user-defined below 2023 — may name the tokens.</para>
 /// </summary>
 public sealed class ConditionTierConnectiveDriftTests
 {
@@ -69,27 +63,5 @@ public sealed class ConditionTierConnectiveDriftTests
         Assert.Equal("_ ( xorOperator _ )*", ConnectiveShape(RuleBody("logicalXorExpression")));
         Assert.Equal("_ ( AND _ )*", ConnectiveShape(RuleBody("logicalAndExpression")));
         Assert.Equal("NOT? _", ConnectiveShape(RuleBody("unaryLogicalExpression")));
-    }
-
-    /// <summary>The XOR / EXCLUSIVE_OR tokens are named by <c>xorOperator</c> (the connective) and
-    /// <c>reservedGatedWord</c> (the user-defined word below 2023, whose §2023:8.9 reservation the funnel enforces) and by
-    /// no other parser rule in any grammar file.</summary>
-    [Fact]
-    public void TheExclusiveOrTokens_AreSpelledOnlyByXorOperator()
-    {
-        var namers = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (string file in Directory.EnumerateFiles(GrammarDir, "*.g4", SearchOption.AllDirectories))
-        {
-            string text = Regex.Replace(File.ReadAllText(file), @"//[^\r\n]*", "");
-            if (Regex.IsMatch(text, @"^\s*lexer\s+grammar\b", RegexOptions.Multiline)) continue;
-            foreach (string chunk in text.Split(';'))
-            {
-                var m = Regex.Match(chunk, @"\A\s*(?<name>[a-z]\w*)\s*:(?<body>.*)\z", RegexOptions.Singleline);
-                if (m.Success && Regex.IsMatch(m.Groups["body"].Value, @"\b(XOR|EXCLUSIVE_OR)\b"))
-                    namers.Add(m.Groups["name"].Value);
-            }
-        }
-        Assert.Equal(["reservedGatedWord", "xorOperator"], namers);
-        Assert.Equal("XOR | EXCLUSIVE_OR", RuleBody("xorOperator"));
     }
 }

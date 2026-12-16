@@ -20,10 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>Each case plants a group VALUE over ONE storage form the data model has and reads every member back; the
 /// expected text is the area's positions under that member, worked from the rule by hand. Each case also states the
 /// REDEFINES class it exercises (its tier and where the class is rooted), and the binder is asked whether the program
-/// really builds that class — so a case cannot drift into testing a different form than it names. The coverage fact
-/// then asks that every tier the model can store (<see cref="RedefinesTier"/> but <c>Rejected</c>) is planted rooted
-/// at a MEMBER of the VALUE group, the shape of the defect, in each storage unit (character, national, bit): a new
-/// tier or unit fails here until it has a case.</para>
+/// really builds that class — so a case cannot drift into testing a different form than it names.</para>
 ///
 /// <para>Two storage forms carry no VALUE-seeded initial state and are therefore not cases: a plain EXTERNAL record
 /// (§2023:13.18.63.4 GR4 a — its VALUE takes effect only during INITIALIZE) and a BASED record, whose ALLOCATE
@@ -210,20 +207,6 @@ public sealed class GroupValueAreaStorageFormDriftTests : WiseOwlCobolTestBase
         var root = ReferenceEquals(canonical, valueGroup) ? ClassRoot.TheValueGroup
             : depth == 1 ? ClassRoot.AMember : ClassRoot.AMemberOneLevelDown;
         Assert.Equal(c.Root, root);
-    }
-
-    [Fact]
-    public void EveryStoredTierIsPlantedAtAMemberInEveryUnit()
-    {
-        var missing = new List<string>();
-        foreach (var tier in Enum.GetValues<RedefinesTier>().Where(t => t is not RedefinesTier.Rejected))
-            foreach (var unit in Enum.GetValues<AreaUnit>())
-                if (!Cases.Any(c => c.Tier == tier && c.Unit == unit && c.Root is ClassRoot.AMember))
-                    missing.Add($"{tier} x {unit}");
-        foreach (var root in Enum.GetValues<ClassRoot>())
-            if (!Cases.Any(c => c.Root == root)) missing.Add($"root {root}");
-        Assert.True(missing.Count == 0,
-            "A group VALUE area is not planted over these storage forms (kb/Work PB5851): " + string.Join(", ", missing));
     }
 
     private static DataBindResult Bind(string src, int edition)

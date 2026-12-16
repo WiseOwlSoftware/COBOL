@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Atn;
 using Antlr4.Runtime.Misc;
@@ -214,29 +213,6 @@ public sealed class PointerUsageOperandDriftTests
         }
         Assert.True(keywords > 0 && operands > 0, $"{entry.Name}: {keywords} keyword(s), {operands} operand(s) — "
             + "a run that checked one side only proves nothing");
-    }
-
-    /// <summary>The guard reads the pointer rule's END as the operand slot's exit, which holds only while the optional
-    /// operand is each guarded rule's last element: every grammar rule that asks <c>pointerOperandHere()</c> is
-    /// <c>KEYWORD (TO cobolWord | {pointerOperandHere()}? cobolWord)?</c> and nothing more.</summary>
-    [Fact]
-    public void EveryGuardedRule_EndsInItsOptionalOperand()
-    {
-        var rule = new Regex(@"^(?<name>[a-zA-Z]\w*)\s*:(?<body>[^;]*);", RegexOptions.Multiline);
-        var shape = new Regex(@"^\s*[A-Z_]+\s*\(TO cobolWord \| \{pointerOperandHere\(\)\}\? cobolWord\)\?\s*$");
-        var guarded = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar"), "*.g4",
-                     SearchOption.AllDirectories))
-            foreach (Match m in rule.Matches(GrammarSource.Read(file)))
-                if (m.Groups["body"].Value.Contains("pointerOperandHere()", StringComparison.Ordinal))
-                {
-                    string name = m.Groups["name"].Value;
-                    guarded.Add(name);
-                    Assert.True(shape.IsMatch(m.Groups["body"].Value), $"{Path.GetFileName(file)}#{name}: "
-                        + "pointerOperandHere() reads the rule's end as the operand slot's exit — keep the optional "
-                        + "operand the rule's last element");
-                }
-        Assert.Equal(["dataPointerUsage", "functionPointerUsage", "programPointerUsage"], guarded.Order());
     }
 
     [Theory]

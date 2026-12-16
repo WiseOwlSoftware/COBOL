@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Reflection;
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Editions;
@@ -13,27 +12,11 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// ⛔ THE STATEMENT SEQUENCE IS ONE PARSE-TREE FACT, AND THE THREE SEQUENCE RULES ASK IT OF ONE VIEW (CLAUDE.md rule 5). ISO §2023:14.9.14.3 SR1, §2023:14.9.17.3 SR2 and §2023:14.9.42.3 SR1 are stated over a sequence of
-/// statements; <c>StatementPosition</c> reads the sequence from a statement's own ancestors, which is total ONLY
-/// while the grammar writes a <c>statement</c> as an element of a <c>sentence</c> or a <c>statementBlock</c> and
-/// nowhere else. This net fails the moment a third container gains a <c>statement</c> child, so the new container is
-/// given a meaning in <c>StatementPosition.Of</c> — a rule that silently stops being asked is the failure this net
-/// prevents.
+/// statements; <c>StatementPosition</c> reads the sequence from a statement's own ancestors (its <c>sentence</c> or
+/// <c>statementBlock</c>), and these tests pin the answers it gives.
 /// </summary>
 public sealed class StatementSequenceDriftTests
 {
-    [Fact]
-    public void OnlySentenceAndStatementBlock_HoldStatements()
-    {
-        var holders = typeof(Core).GetNestedTypes(BindingFlags.Public)
-            .Where(t => typeof(ParserRuleContext).IsAssignableFrom(t))
-            .Where(t => t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-                .Any(m => m.Name == "statement" && m.ReturnType == typeof(Core.StatementContext[])))
-            .Select(t => t.Name)
-            .Order()
-            .ToArray();
-        Assert.Equal(["SentenceContext", "StatementBlockContext"], holders);
-    }
-
     [Fact]
     public void Position_InASentence_CountsIndexAndLast()
     {

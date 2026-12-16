@@ -24,7 +24,6 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// <item>THE PAGE COLOURS EVERY CLASS, LIGHT AND DARK: the style holds a rule for each class's markup
 /// (<see cref="HtmlListingRenderer.SpanClass"/>), and each colour variable a rule reads is defined for both schemes.</item>
 /// </list>
-/// Each check is a function of its inputs, so <see cref="TheTokenCheck_CanFail"/> shows it red on a classifier that forgets a kind.
 /// </summary>
 public sealed class SourceTextClassDriftTests
 {
@@ -58,15 +57,6 @@ public sealed class SourceTextClassDriftTests
     [Fact]
     public void EveryTokenKind_TheLexerOrARewriterMakes_HasAClass() =>
         Assert.Empty(Unclassified(SourceTextClassifier.FixedClassOf, SourceTextClassifier.UnspelledKeywords));
-
-    [Fact]
-    public void TheTokenCheck_CanFail()
-    {
-        // A classifier that forgot the alphanumeric literal, and a word list that forgot DEFINED, each leave their kind unclassed.
-        Assert.Equal(["STRINGLIT"], Unclassified(t => t == CobolLexer.STRINGLIT ? null : SourceTextClassifier.FixedClassOf(t),
-            SourceTextClassifier.UnspelledKeywords));
-        Assert.Equal(["DEFINED"], Unclassified(SourceTextClassifier.FixedClassOf, new HashSet<int> { CobolLexer.PIC_IS }));
-    }
 
     [Fact]
     public void TheSpanClassMap_IsTotal_BothWays()

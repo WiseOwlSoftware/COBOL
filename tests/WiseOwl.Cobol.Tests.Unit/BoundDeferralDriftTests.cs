@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Reflection;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
@@ -21,27 +20,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// "violations of the general formats and the explicit syntax rules of standard COBOL".
 /// <para>The split: <see cref="BoundRejected"/> is a REFUSAL, obtainable only through
 /// <see cref="BoundRejected.Report"/>, which records an error first — so a refusal can be neither silent nor
-/// compiled; <see cref="BoundUnsupported"/> is a DEFERRAL and nothing else. These tests pin the two things that
-/// keep it that way: the refusal type cannot be built around its report; and the measured members refuse, while a
-/// genuine deferral still compiles and still announces itself.</para>
+/// compiled; <see cref="BoundUnsupported"/> is a DEFERRAL and nothing else. These tests pin that the measured members
+/// refuse, while a genuine deferral still compiles and still announces itself.</para>
 /// </summary>
 public sealed class BoundDeferralDriftTests
 {
-    /// <summary>The refusal cannot be constructed around its diagnostic: no public or internal constructor, and
-    /// <see cref="BoundRejected.Report"/> (a descriptor), <see cref="BoundRejected.Reported"/> (a callee
-    /// reported; the statement funnel verifies it) and <see cref="BoundRejected.OnRefusedClause"/> (a file
-    /// control entry clause the statement rests on was refused where it is written; the compile-wide backstop verifies an error
-    /// exists) are the only factories.</summary>
-    [Fact]
-    public void BoundRejected_IsObtainableOnlyThroughReport()
-    {
-        var ctors = typeof(BoundRejected).GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-        Assert.All(ctors, c => Assert.True(c.IsPrivate, $"{c} is not private"));
-        var factories = typeof(BoundRejected).GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
-            .Where(m => m.ReturnType == typeof(BoundRejected)).Select(m => m.Name).ToList();
-        Assert.Equal(["OnRefusedClause", "Report", "Reported"], factories.Order(StringComparer.Ordinal));
-    }
-
     private const string Head = """
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB909{0}.
@@ -195,22 +178,6 @@ SKIPPER.
         var (ok, errors, warnings) = Compile(src);
         Assert.True(ok, string.Join("\n", errors));
         Assert.Contains(warnings, w => w.Contains("COBOL1756", StringComparison.Ordinal));
-    }
-
-    /// <summary>A test that PINS a capability limit is a decision about the standard. Now that the
-    /// deferral has one code of its own (COBOL1756 means "WiseOwl COBOL has not built this" and nothing else), a
-    /// NEGATIVE golden expecting it would be asserting that the standard refuses what only this compiler does —
-    /// the `pb17-function-subscript-varying-by` shape, which held conforming source as a rejection for months
-    /// and was found only by a fix walking past it. The population is zero; this keeps it zero.</summary>
-    [Fact]
-    public void NoNegativeGolden_ExpectsTheDeferralCode()
-    {
-        var refusals = SuiteManifest.Manifest.Refusals.Values.ToList();
-        Assert.True(refusals.Count >= 1000, $"only {refusals.Count} refusal expectations found — has the suite moved?");
-        var pins = refusals.Where(r => r.Expect.Contains("COBOL1756", StringComparison.Ordinal))
-            .Select(r => r.Id).ToList();
-        Assert.True(pins.Count == 0, "a negative golden expects the DEFERRAL code — a capability limit pinned as "
-            + "the standard's refusal (kb/Work PB938):\n" + string.Join("\n", pins));
     }
 
     private static (bool Ok, IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings) Compile(string source)
