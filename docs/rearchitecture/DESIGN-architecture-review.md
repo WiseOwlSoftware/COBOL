@@ -31,15 +31,13 @@
 
 Restructuring runs between fix-lane changes, at any time. §8 is the approved target (R1, owner decision) and binds every
 restructuring change. Two changes that edit the same member of a file are ordered by git: the second rebases on the
-first and resolves the conflict. There is no quiet-lane hold, no phase gate and no census before a change. Leaves
+first and resolves the conflict. There is no quiet-lane hold and no phase gate before a change. Leaves
 first (runtime values, then editions, the front end, binding and code generation) is the order to prefer, so each move
 has a stable base and renames land before extractions in the same area; it is never a gate. An external-repository
 slice whose RESULT a note needs is named in that note's `blocked_by`.
 
-The plan's earlier phases are history: R0 measured the code (the census, an oracle capture and a performance baseline)
-and R1 produced §8. The findings already filed are the work list, the `kb/Work` notes of the `PB1754` and `PB2119`
-clusters. The census, the review fleet (R2) and the per-wave machinery around them are not part of the method
-(kb/Work PB7241).
+The plan's earlier phases are history: R0 measured the code and R1 produced §8. The findings already filed are the work
+list, the `kb/Work` notes of the `PB1754` and `PB2119` clusters.
 
 ## 3. Kinds of change
 
@@ -67,9 +65,7 @@ A restructuring change is proven by what the compiler does (kb/Work PB7241):
 A change that alters a compiled program's output or a diagnostic is not a refactor: it fails those tests, or it is a
 defect and goes to the fix lane.
 
-Not required, and not prescribed as a gate or a "done when" criterion: the census and its frozen evidence files; a
-byte-identical emitted-C#, tree-hash or IL-hash comparison; a performance-record comparison; a new drift, ratchet or
-source-shape test; a registry kept in sync by a test; a review fleet; a per-wave evidence file.
+Nothing else is required of a restructuring change (kb/Work PB7241).
 
 Hand tool: `python scripts/arch/compare_oracle.py` diffs the emitted C# and diagnostics of two commits, for when a change
 is suspected of moving output the tests do not see.
@@ -78,7 +74,7 @@ is suspected of moving output the tests do not see.
 
 ### 5.1 Architecture
 Single responsibility per type; clean phase boundaries (no C# text in a bound node, no semantics in a renderer);
-dependency direction enforced by test; one mechanism per job; explicit registries over reflection discovery;
+dependency direction as §8.1 states it; one mechanism per job; explicit registries over reflection discovery;
 composition over deep inheritance; closed hierarchies with exhaustive switches.
 
 ### 5.2 Duplication
@@ -89,16 +85,9 @@ duplicate code (one rule in one place); parallel mechanisms are the anti-pattern
 Folder equals namespace; one type per file; names state the responsibility (no `Helper`, `Utils` or `Manager`
 without a noun that says what); a partial type splits only along named concerns.
 
-### 5.4 Review technique
-- Parallel dimension agents with adversarial verification (`review`).
-- Mechanical checks before judgment: semgrep invariants, analyzers at `latest-all`, and the drift-rule query.
-- Calibrated severity.
-- A sibling sweep for every confirmed finding (`variant-analysis`).
-- A measured, not deduced, premise for every performance claim (`performance-diagnosis`).
-
 ### 5.5 .NET and C#
 - **Today:** `net11.0`, C# 15 (`LangVersion` 15); `global.json` pins SDK 11.0.100 with `latestMinor` roll-forward.
-- **Target: the latest STABLE .NET and its C# at the time R4 runs.** If .NET 11 is GA by then (its usual November
+- **Target: the latest STABLE .NET and its C# when the upgrade is made.** If .NET 11 is GA by then (its usual November
   release), that is `net11.0` with C# 15. Moving to a preview SDK is an owner decision (kb/Work PB1754), never a default.
 - **The one named exception:** `WiseOwl.Cobol.Compiler.SourceGen` targets `netstandard2.0` because Roslyn hosts
   generators on it. That is a real consumer, and it stays.
@@ -117,8 +106,7 @@ without a noun that says what); a partial type splits only along named concerns.
    base type. Collection-expression arguments, extension indexers, labeled `break`/`continue` and non-virtual static
    interface members were measured as giving this code nothing, and memory safety is preview only.
 2. **.NET 11 JIT improvements**, for the compiler's own throughput and for the generated programs.
-   - They are adopted only on a MEASURED gain: re-run the R0 performance baseline (the whole-population gate time
-     and the compile-throughput benchmark) on net11.0 against net10.0, with conditions recorded
+   - They are adopted only on a MEASURED gain in compile throughput, net11.0 against net10.0
      (`brent-tools:performance-diagnosis`).
    - A regression blocks the upgrade, however the release notes describe it.
 
@@ -126,7 +114,7 @@ without a noun that says what); a partial type splits only along named concerns.
 - **CA1062 (validate arguments of public methods) is off** in `src/.editorconfig` for every product assembly.
  `Nullable=enable` is the null contract: the compiler checks every caller of a non-nullable
   parameter, and a parameter that may really be null is annotated instead. A `ThrowIfNull` guard would be a second,
-  run-time null mechanism on hot paths, so no R4 wave applies the rule's code fix. Whether a flagged member should be
+  run-time null mechanism on hot paths, so no change applies the rule's code fix. Whether a flagged member should be
   public at all is a separate visibility question.
 
 **Considered and set aside** (measured):
@@ -159,16 +147,16 @@ v1.0's conformance half.
 
 > **Status: approved by the owner** ("Yes, approve and land"). It is the target every restructuring change executes
 > against (§2, §3). Its numbers about the code are dated facts: unless another commit is named, they were measured by
-> the R0 census at commit `79a4b6c58`, whose findings carry the `R0-nnnn` ids; a count marked *text scan, provisional*
+> R0 at commit `79a4b6c58`, whose findings carry the `R0-nnnn` ids; a count marked *text scan, provisional*
 > came from a text scan. Every claim about COBOL cites the standard (`cite.py --check`). **This section holds shapes
 > only**: the work (each change's order, blockers and sites) is the `kb/Work` notes that cite it.
 
-What the census measured at `79a4b6c58`, in one line: 2,087 types (1,413 authored) in 6 product projects; 52 god-class
+What R0 measured at `79a4b6c58`, in one line: 2,087 types (1,413 authored) in 6 product projects; 52 god-class
 candidates; 206 namespace-to-namespace edges across 34 authored namespaces; 9 clone families; 219 unreachable members
 in 71 families and 1 unreachable type; 266 test-only members in 64 families and 3 test-only types; 15 dead artifacts;
 234 findings. They are filed as notes: the leaf findings as Delete, Move/rename and Unify notes, and the 52 god-class
 findings as Extract notes (one per finding, from §8.3's shapes). Other notes name the later steps of the seven designed
-extraction orders of §8.3 and the designed changes no census finding names (the removals of §8.1's tolerated rows and
+extraction orders of §8.3 and the designed changes no R0 finding names (the removals of §8.1's tolerated rows and
 the report models' parse-context extract they need, `BoundTree.cs`'s steps, the grammar regroup of §8.4, the NumX
 re-model of §8.5, the four namespace-root flips of §8.2). The 67 test-only findings are judged by the rule of §8.7.
 
@@ -177,10 +165,10 @@ re-model of §8.5, the four namespace-root flips of §8.2). The 67 test-only fin
 **The layers, as the code is.** The plan's list (Editions → Frontend → syntax tree → Binding → bound tree →
 Validation → Lowering → CodeGen → Runtime) is refined on three measured points. (1) **There is no lowering layer**:
 `PIPELINE_DESIGN.md` D1 decided "no separate IR layer; the bound tree IS the model", `DESIGN-codegen-backend.md`
-§2.3 made `Place` backend-neutral and structural, and the census has no namespace between the bound tree and code
+§2.3 made `Place` backend-neutral and structural, and there is no namespace between the bound tree and code
 generation; the lowering-shaped computations (`MoveClassifier`, `MoveOverlap`, `AccessPath`, `TableValuePlan`) are
 bound-tree and model types, and each backend lowers privately. (2) **The runtime is a foundation, not the last
-stage**: `WiseOwl.Cobol.Runtime` references no other project (census `projects`), and every compiler layer uses it —
+stage**: `WiseOwl.Cobol.Runtime` references no other project, and every compiler layer uses it —
 `WiseOwl.Cobol.Frontend.Expressions → WiseOwl.Cobol.Runtime` 13 uses, `WiseOwl.Cobol.Binding → WiseOwl.Cobol.Runtime` 50,
 `WiseOwl.Cobol.CodeGen → WiseOwl.Cobol.Runtime` 81 — because the one numeric and text law is written there once
 (`CobolDec`, `CobolNames`, `CobolSpace`, `ExceptionCatalog` are the runtime types the front end names) and the
@@ -189,7 +177,7 @@ compiler folds constants with the same code the generated program runs; the edit
 below). (3) **The compiler's own layers are already
 namespaces**: `WiseOwl.Cobol.Binding.Model` (147 types), `WiseOwl.Cobol.Binding.Bound` (263), the binders (`WiseOwl.Cobol.Binding`
 229, `.Procedure` 101, `.Passes` 10, `.Validation` 4, `WiseOwl.Cobol.Compiler.Oo` 22), `WiseOwl.Cobol.Validation` (25),
-`WiseOwl.Cobol.CodeGen` (77) and `.Emit` (17); the layering is enforced between them, and inside a layer the structure is
+`WiseOwl.Cobol.CodeGen` (77) and `.Emit` (17); the layering holds between them, and inside a layer the structure is
 §8.3's concern. Within the front end, the ANTLR-generated parser and its hand-written superclass are one unit by
 construction (`CobolParserCore.g4` names `superClass = CobolParserCoreBase`; the measured edges run both ways,
 `Generated → Parsing` 2 and `Parsing → Generated` 40), so they are one layer with the compile-time expressions that
@@ -210,9 +198,9 @@ backend-abstraction §1.3's table), and the wave kind that removes them is an Ex
 `compiler.model` and runs at bind time), not a Move.
 
 The layers, bottom up (the §8.2 renames of the compiler and the front end have each namespace join its folder's layer,
-so the JSON block below is R1's proposal in R1's names):
+so the JSON block below is in R1's names):
 
-| # | Layer id | Namespaces (census `types` ids) | ISO anchor |
+| # | Layer id | Namespaces | ISO anchor |
 |---|---|---|---|
 | 0 | `runtime` | `WiseOwl.Cobol.Runtime`, `.Collation`, `.Collation.Cache`, `.Collation.Cldr`, `.Collation.Locale`, `.Exceptions`, `.Globalization`, `.IO`, `.Unicode`, `.Unicode.Segmentation` | none: the standard defines no run-time library; its general rules assign duties to "the runtime system" (§2023:8.4.3.2.4 GR6b, "the runtime system attempts to locate the function being activated"), which this layer is part of. It is not a runtime module: "A runtime module results from compiling a compilation unit" (§2023:14.6.1), which is the emitted `Cobol.<S>` assembly |
 | 1 | `editions` | `WiseOwl.Cobol.Editions`, `WiseOwl.Cobol.Editions.Diagnostics` | the editions' word lists (§2023:8.9, Reserved words) and the conformance criteria (§2023:4.2.1: "To conform to this Working Draft International Standard, an implementation of standard COBOL shall provide the required normative elements") |
@@ -240,7 +228,7 @@ layer 9 binds ("A source unit begins with an identification division and ends wi
 compilation group"); §2023:14.1's statements are what layer 11 renders ("The procedure division in a function, a method,
 or a program contains statements that are to be executed").
 
-**The assembly rules (kb/Work PB6832).** The back ends are assemblies of their own, so the edges file also carries an
+**The assembly rules (kb/Work PB6832).** The back ends are assemblies of their own, so the allowed list also carries an
 `assemblies` object, which states what each product assembly's AssemblyRef table and `InternalsVisibleTo` attributes
 may hold: the compiler (`compiler`) references
 no assembly of `backends` or `backendLibraries`; no back end references another; a back-end library (`WiseOwl.Cobol.Backend.Cil`, the CIL
@@ -253,7 +241,7 @@ reads the tree itself (the CIL back ends read it through their library, the one 
 
 **The allowed edges — the whole list.** An edge between two layers is allowed if and only if the pair is listed; an
 edge inside a layer is always allowed; every product namespace is placed in exactly one layer. The list below is the
-target; R1 proposed it as the content of `docs/rearchitecture/architecture-edges.json`:
+target:
 
 ```json
 {
@@ -276,7 +264,7 @@ target; R1 proposed it as the content of `docs/rearchitecture/architecture-edges
     { "id": "cli", "namespaces": ["WiseOwl.Cobol.Cli"] }
   ],
   "compositionRoots": ["compiler.pipeline", "cli"],
-  "excluded": [ { "assembly": "WiseOwl.Cobol.Compiler.SourceGen", "reason": "build-time generator; references no product assembly (census projects[].projectReferences = [])" } ],
+  "excluded": [ { "assembly": "WiseOwl.Cobol.Compiler.SourceGen", "reason": "build-time generator; references no product assembly" } ],
   "allowed": [
     ["editions", "runtime"],
     ["frontend.common", "editions"], ["frontend.common", "runtime"],
@@ -302,7 +290,7 @@ target; R1 proposed it as the content of `docs/rearchitecture/architecture-edges
     { "from": "WiseOwl.Cobol.Binding.Model", "to": "WiseOwl.Cobol.Compiler.Oo", "uses": 5, "removedBy": "move: the OO symbols with the closure they name, to compiler.model (5 -> 2); AdapterPair to compiler.model and the OoClassTable answers become BoundCompilation data (2 -> 0)" },
     { "from": "WiseOwl.Cobol.Binding.Model", "to": "WiseOwl.Cobol.Frontend.Generated", "uses": 4, "removedBy": "extract: BoundCompilation.Tree and BoundUnit.Ctx, BoundCompilation.cs:34, BoundUnit.cs:34, carry parse contexts across CodeGenBackend; each reader's fact becomes a bound-node fact, DESIGN-backend-abstraction §1.1 lists no parse context" },
     { "from": "WiseOwl.Cobol.Binding.Bound", "to": "WiseOwl.Cobol.Binding", "uses": 33, "removedBy": "move: StatementBinder and its SubscriptSegments partial out of Bound/; the rule families the bound nodes read move into compiler.bound; EditionContext, SortCollation and IeeeSpecial move to compiler.model and BoundAllLiteral.Of leaves for ConcatFolder, ending the last nine pairs" },
-    { "from": "WiseOwl.Cobol.Binding.Bound", "to": "WiseOwl.Cobol.Binding.Procedure", "uses": 39, "removedBy": "the same move; MoveClassifier and MoveOverlap stay in compiler.bound; the walk reads 39 at 669e32aa9, two pairs more than at 79a4b6c58 (StatementBinder -> PlacementRules, UntilExitPlacement, added after the census)" },
+    { "from": "WiseOwl.Cobol.Binding.Bound", "to": "WiseOwl.Cobol.Binding.Procedure", "uses": 39, "removedBy": "the same move; MoveClassifier and MoveOverlap stay in compiler.bound; the walk reads 39 at 669e32aa9, two pairs more than at 79a4b6c58 (StatementBinder -> PlacementRules, UntilExitPlacement, added after R0)" },
     { "from": "WiseOwl.Cobol.Binding.Bound", "to": "WiseOwl.Cobol.Binding.Validation", "uses": 1, "removedBy": "StatementBinder moves to Binding/Procedure, the same layer as StatementValidation; a row added after 79a4b6c58 by the fix lane, measured by the walk at 669e32aa9, StatementBinder.cs:446" },
     { "from": "WiseOwl.Cobol.Binding.Bound", "to": "WiseOwl.Cobol.Compiler.Oo", "uses": 6, "removedBy": "the OO symbols to compiler.model (6 -> 1); StatementBinder -> OoClassTable leaves Bound/" },
     { "from": "WiseOwl.Cobol.Binding.Bound", "to": "WiseOwl.Cobol.Frontend.Preprocessor", "uses": 1, "removedBy": "the StatementBinder move" },
@@ -325,10 +313,10 @@ target; R1 proposed it as the content of `docs/rearchitecture/architecture-edges
 ```
 
 Of the 207 measured edges, 48 are intra-layer, 132 are allowed and 27 cross a layer boundary the list does not admit
-(the census's 26 plus `Binding.Bound → Binding.Validation`, measured at `669e32aa9`); the 27 total 314 uses, and every
+(26 at `79a4b6c58` plus `Binding.Bound → Binding.Validation`, measured at `669e32aa9`); the 27 total 314 uses, and every
 row's `removedBy` names the kb/Work notes that remove part of it; a note a removal must wait for is in the remover's
 `blocked_by`, never in `removedBy`. A row's `uses` is the number of distinct (outermost source type, outermost target
-type) pairs between two namespaces, the census's unit. The rows are the census's values plus what was measured at
+type) pairs between two namespaces. The rows are R0's values plus what was measured at
 `669e32aa9`: later landings gave `StatementBinder` one pair onto `Binding.Validation` (the one new row) and two more
 onto `Binding.Procedure`.
 
@@ -361,7 +349,7 @@ the end of the bind; `CodeGen → Compiler.Oo` and `Binding.Model → Compiler.O
 model's other binder reads; another cuts the report models' parse contexts, so the four rule families the emitters read
 can move into `compiler.bound` (they name bound nodes, so `compiler.model` cannot hold them); and `BoundUnit`,
 `OoClassUnit` and `BoundCompilation` move last. A text scan cannot see `Core.`-aliased parse contexts or qualified reads
-(`Binding.Bound → Frontend.Generated`: scan 0, census 18), so the pairs are read from the built assemblies' metadata.
+(`Binding.Bound → Frontend.Generated`: scan 0, metadata 18), so the pairs are read from the built assemblies' metadata.
 Those pairs shape the changes: one cuts `ReportModel`'s and `ReportCodeModel`'s parse contexts
 and moves the two PICs `AlgebraicRanges` reads from the procedure binder to the model; `CobolClass` (an enum the model's
 `RecordLayout` names) goes to `compiler.model`; only `BoundStores` moves from the bound-tree computations, because
@@ -393,10 +381,10 @@ pairs today are tolerated rows with an extract.
 `compiler.pipeline → compiler.validation`, `compiler.pipeline → editions` and `compiler.pipeline → frontend.common`. A
 composition root may name every layer below it, because composing them is its one job (D7 threads the typed edition
 carrier from the CLI to the driver; the driver hands `BoundCompilation` to the validation schedule of §8.3 once
-`BinderDriver` moves to it); the file names them in `compositionRoots` so the reason is data, not prose. Every other
-allowed pair is measured, and one that falls to zero is deleted (`frontend.pipeline → runtime`, at the census of `762a06a33`). The three unmeasured non-root pairs (`compiler.binding → frontend.diagnostics`,
+`BinderDriver` moves to it); the list names them in `compositionRoots` so the reason is data, not prose. Every other
+allowed pair is measured, and one that falls to zero is deleted (`frontend.pipeline → runtime`, measured at `762a06a33`). The three unmeasured non-root pairs (`compiler.binding → frontend.diagnostics`,
 `compiler.binding → frontend.pipeline`, `compiler.validation → frontend.diagnostics`) have no such reason and are
-not listed: a binder that needs one adds it to this file in a reviewed change. `compiler.binding → frontend.diagnostics` and
+not listed: a binder that needs one adds it to this list in a reviewed change. `compiler.binding → frontend.diagnostics` and
 `compiler.listing → frontend.diagnostics` were added that way by listing step 3 (DESIGN-listing.md section 6.3: the binder keeps
 each diagnostic as the front end's `Diagnostic` record, and the listing's builder places those records). `compiler.codegen →
 frontend.diagnostics` was added that way too: the seam reports the front end's `Diagnostic` (the compiler's one severity, `DiagnosticSeverity`, and the one
@@ -405,12 +393,12 @@ crosses `CodeGenBackend` and no third severity or line format is written.
 
 Two measured cycles are dissolved by placement rather than by refusal: `WiseOwl.Cobol.Compiler.Oo ↔ WiseOwl.Cobol.Binding` (34
 and 40 uses) is one layer, and `WiseOwl.Cobol.Frontend.Generated ↔ WiseOwl.Cobol.Frontend.Parsing` (2 and 40) is one layer, for
-the reasons given above. The runtime is one layer here because its root namespace is a bag (census `types`: every
-file under `Control/`, `Values/`, `Intrinsics/` and `Verbs/` declares `namespace WiseOwl.Cobol.Runtime`; the census findings file lists them) and the measured cycles `Runtime ↔ Runtime.IO` (10 and 49), `Runtime ↔ Runtime.Exceptions` (44 and
+the reasons given above. The runtime is one layer here because its root namespace is a bag (every
+file under `Control/`, `Values/`, `Intrinsics/` and `Verbs/` declares `namespace WiseOwl.Cobol.Runtime`) and the measured cycles `Runtime ↔ Runtime.IO` (10 and 49), `Runtime ↔ Runtime.Exceptions` (44 and
 8), `Runtime ↔ Runtime.Globalization` (8 and 9) cannot be read until that bag has namespaces; the Move changes of §8.2
-give it them, and the runtime's own layer table then joins the edges file (values ← exceptions ← control ← I-O, verbs
+give it them, and the runtime's own layer table then joins the list (values ← exceptions ← control ← I-O, verbs
 and intrinsics, the order `DESIGN-runtime-library.md` §2 already states), with its own tolerated rows. The front end's
-internal order is in the file now because its namespaces exist.
+internal order is in the list now because its namespaces exist.
 The text subsystems' start-up hook is not one of those cycles: `CollationRuntime` (the cheap per-run-unit
 initialization and the eager warm-up over the collation engine, the CLDR loader, the key cache, the normalizer, the
 grapheme table and the run unit's default locale) lives in `Control/` in `WiseOwl.Cobol.Runtime`, beside `RunUnit`, its
@@ -443,8 +431,7 @@ the codec stays in compiler.binding, because its encoder and decoder read the bi
 ### 8.2 Layout and naming rules
 
 The rules, each listed with the measure that shows today's distance from it:
-1. **Folder equals namespace**, the project's root namespace plus its folder path (the census's `folderNamespace`
-   rule). Measured: 19 folder–namespace disagreements covering 187 authored files (*text scan,
+1. **Folder equals namespace**, the project's root namespace plus its folder path. Measured: 19 folder–namespace disagreements covering 187 authored files (*text scan,
    provisional*), of which 83 are the runtime's `Control/`, `Control/Signals/`, `Values/`, `Values/Numeric/`,
    `Values/Tables/`, `Values/Text/`, `Intrinsics/` and `Verbs/` folders declaring the root namespace, 74 are the
    compiler's `Binding/Procedure/Verbs/` (40), `Lowering/Verbs/` (20) and `Lowering/Roslyn/` and `Lowering/DataDivision/`
@@ -453,17 +440,17 @@ The rules, each listed with the measure that shows today's distance from it:
    `WiseOwl.Cobol.Frontend.Generated`) and `Pipeline/` (2, in `WiseOwl.Cobol.Frontend`) and the runtime's `Collation/CLDR/`
    (4, `Cldr`), `IO/Sharing/` (3) and `Control/Signals/` (2, in `Runtime.Exceptions`) and `IO/` (1). The 19 notes are the first
    Move/rename waves. A folder whose name is not a namespace segment (`CLDR` versus `Cldr`) renames to the segment.
-2. **One public type per file.** Measured by the census at `ea506a02d2de`: 186 of 1,075 authored files
-   declare a second public top-level type outside their family (the census's `multi-type-file` finding; the text scan
+2. **One public type per file.** Measured at `ea506a02d2de`: 186 of 1,075 authored files
+   declare a second public top-level type outside their family (the `multi-type-file` finding; the text scan
    it replaced had counted 178 of 553 with more than one top-level type). The exception, stated once: **a closed node
    family is one file** — a `[BoundNode]` root (`closed`, §8.5) and the leaves that name it as a direct base, in the
    root's own file, or in a family file of the leaves of a root declared elsewhere (`BoundCall.cs` holds
-   `BoundCallProgram`, `BoundCancel`, `BoundGoback`…, leaves of `BoundStatement`), whose root the census takes as the
+   `BoundCallProgram`, `BoundCancel`, `BoundGoback`…, leaves of `BoundStatement`), whose root is the
    one `closed` direct base most of the file's public types share, at least two; and a small enum or record that exists
    only as a member of the type beside it (`PassPhase` with `IBindPass`), which no compiler fact tells apart, so the
-   census reported it and the Move change states it. `BoundCall.cs`'s `BoundCallArg` is that case.
+   measurement reported it and the Move change states it. `BoundCall.cs`'s `BoundCallArg` is that case.
 3. **File name equals its type** (for a family file, its root; for a family file of a root declared elsewhere, the
-   concern its leaves share, `BoundCall.cs`; for a partial, its type and the concern, rule 4). Measured by the census
+   concern its leaves share, `BoundCall.cs`; for a partial, its type and the concern, rule 4). Measured
    at `ea506a02d2de`: 32 files are named for no type they declare (`CallAbi.cs` holds `CobolPassMode`,
    `CobolArg`, `BoundaryItem`…; `EmitCore.cs` holds `EmitContext`, `NumX`, `NumXCarrier`; `ReportWriter.cs` holds
    `CobolReport`; the text scan had counted 22).
@@ -499,7 +486,7 @@ The rules, each listed with the measure that shows today's distance from it:
   ("Yes to: May the namespace roots [of the compiler, the front end, the editions leaf and the CLI] become the project names ([WiseOwl.Cobol.Compiler, WiseOwl.Cobol.Frontend, WiseOwl.Cobol.Editions, WiseOwl.Cobol.Cli]), reversing PROJECT_ORG_DESIGN.md §1.1, which keeps the single token [root]?"; the bracketed names are the current ones). It was the owner's question because R64 #3 speaks of project and assembly
   names only. The record that spoke of namespaces was `PROJECT_ORG_DESIGN.md` §1.1 (root namespaces under one
   undotted token, with the owner named as the one who may prefer the dotted project names), and §8.2
-  rule 1 does not force a flip: the census's rule is the project's `RootNamespace` plus its folders, and the
+  rule 1 does not force a flip: its rule is the project's `RootNamespace` plus its folders, and the
   compiler's `RootNamespace` is `WiseOwl.Cobol` (`WiseOwl.Cobol.Compiler.csproj:16`); Draft 2 had decided the flip from R64 #3,
   which was the owner's to decide. The owner chose shape A of the two Draft 3 put:
   - **Shape A — the roots become the project names (CHOSEN):** `WiseOwl.Cobol` → `WiseOwl.Cobol.Compiler`; the front end's,
@@ -514,7 +501,7 @@ The rules, each listed with the measure that shows today's distance from it:
     the editions, then the front end, then the CLI, then the compiler (last; it resolves the `Oo/` disagreement); `PROJECT_ORG_DESIGN.md` §1.1 and `DESIGN-module-topology.md` §2.2 record the
     reversal.
   - **Shape B — PROJECT_ORG §1.1 stands (not chosen):** the roots stay `WiseOwl.Cobol`, `WiseOwl.Cobol.Frontend`, `WiseOwl.Cobol.Editions`,
-    `WiseOwl.Cobol.Cli`; rule 1 holds against each project's `RootNamespace` as the census already measures it
+    `WiseOwl.Cobol.Cli`; rule 1 holds against each project's `RootNamespace` as already measured
     (`Oo/` declaring `WiseOwl.Cobol.Compiler.Oo` under the root `WiseOwl.Cobol`) is a 13-file Move like the other 18
     disagreements (the namespace follows the folder, `WiseOwl.Cobol.Oo`, or the folder follows the namespace); and
     `DESIGN-module-topology.md` §2.2's `WiseOwl.Cobol.Compiler` row is corrected to the csproj's `WiseOwl.Cobol`. Files: none
@@ -531,7 +518,7 @@ The rules, each listed with the measure that shows today's distance from it:
   follows Cut 3 mechanically; nothing in that design is reopened.
 - *Two namespaces named `Validation` at two layers* (`WiseOwl.Cobol.Binding.Validation`, the statement rules a binder
   applies while binding, 4 types; `WiseOwl.Cobol.Validation`, the post-bind passes, 25 types) is a naming defect rule 5
-  catches: the binding-layer one is renamed to say what it is (`StatementRules` is the shape; the Extract of that census finding is where it happens).
+  catches: the binding-layer one is renamed to say what it is (`StatementRules` is the shape; the Extract of that R0 finding is where it happens).
 
 **Tests.** R64 puts `tests/` in scope and kept today's test layout "until zero GAP"; the owner dropped R69 §2's hold on binding and code-generation restructuring ("Drop it"), so the re-home is a change like any other (§2). Measured: `WiseOwl.Cobol.Tests.Unit` holds 449 files, 435 of them in
 the one flat namespace `WiseOwl.Cobol.Tests.Unit` (12 in `.Collation`, 2 in `.Unicode`); `WiseOwl.Cobol.Tests.Conformance` holds
@@ -539,14 +526,12 @@ the one flat namespace `WiseOwl.Cobol.Tests.Unit` (12 in `.Collation`, 2 in `.Un
 "project root plus folder" names a different namespace for each project that links one file and no declaration can
 satisfy them all: `tests/Directory.Build.props` links the whole folder into every test project under its REPOSITORY
 path (`_shared\%(RecursiveDir)`), and the folder is one namespace named for that path, `WiseOwl.Cobol.Tests.Shared`, each
-subfolder extending it (the gate's test framework, shard and retry hooks, orderer and leg audit are
+subfolder extending it (the test framework, shard and retry hooks and orderer are
 `tests/_shared/Gate/`, `WiseOwl.Cobol.Tests.Shared.Gate`). Rules 1-3 hold there: every file's namespace is the root
 plus its folders, every file is named for a type it declares, and a file's second public type is allowed only as a
 member of its closed family (it names the file's type as its base, as the slot ladder of `ITestPartitionSlot.cs` does).
 Rule 1 applies: a test file lives in the folder of the subsystem it tests, mirroring `src/`
-(`tests/WiseOwl.Cobol.Tests.Unit/Binding/…` → `WiseOwl.Cobol.Tests.Unit.Binding`). The gate is unaffected: `scripts/gate_plan.py` keys every case on its display name's class and method
-(`name_key`, gate_plan.py:16), not its namespace, and a stale impact-map key only changes the order, never what runs
-(kb/Work PB1708).
+(`tests/WiseOwl.Cobol.Tests.Unit/Binding/…` → `WiseOwl.Cobol.Tests.Unit.Binding`).
 
 **Scripts: an artifact the tooling reads has ONE Python reader** (findings at cd85e4901).
 The rules above are written for C#; for `scripts/` the same "one rule in one place" reads: a script that needs a
@@ -560,11 +545,11 @@ dossier), the rule catalog by `inventory_schema.Edition.rules` and the traceabil
 
 ### 8.3 Decomposition of each god class
 
-**Method.** For each of the 52 candidates (census `godClasses`; the finding's `responsibilities` gives the partial
+**Method.** For each of the 52 candidates (R0's `godClasses`; the finding's `responsibilities` gives the partial
 concerns and the member-name subjects, its `measure` the sizes and fan), the responsibilities are read from the
 members and partials, the target types are named, and the seam each exposes is named. That is all this section holds.
 The order of extraction and what blocks each one are register content: each candidate is one Extract note
-(`census_ids:` naming its finding), and the note carries its sites, its measures, its order code and
+(naming its R0 finding), and the note carries its sites, its measures, its order code and
 its `blocked_by`. Where this section designs an extraction ORDER (the entries below), the candidate's note is
 step 1 and every later step is its own note, blocked by the step before it, so a decomposition in eleven steps is
 eleven notes. A note claims only its own step: a class note's target, seam and sites are step 1's, and it names the
@@ -576,7 +561,7 @@ binding and code-generation restructuring: "Drop it"). "Leaves first" stays the 
 
 **(1) `WiseOwl.Cobol.Binding.DataBinder`**.
 *Responsibilities, from the partials and the pass list.* The data-description pipeline whose pass BODIES were its
-methods (at the census, `BindPipeline.Build` registered its `BindPass` rows as lambdas over the binder,
+methods (at R0, `BindPipeline.Build` registered its `BindPass` rows as lambdas over the binder,
 `d => d.ExpandTypes()`). Steps 2-4 made each row one `IBindPass` class,
 `Binding/Passes/<Name>Pass.cs`, from `SynthesizeImpliedPicturesPass` to `MarkFileRecordImageLeavesPass`, listed in order by
 `BindPipeline.Build`; a pass class holds its name, its phase contract, its `PassViews` and the rule code only it asks (its
@@ -901,7 +886,7 @@ half, each interface): `BoundUnit.Refs` and `OoClassUnit.Refs` / `FactoryRefs` a
 element's binder asks the table, and `BinderDriver.Session` hands a binder-side reader (a test of a binder rule) the
 session after the bind. The parts of the result name value types that the alphabet-family Move (`LinkageFormal`) and
 the report-model Move (`ReportScope`, `RangeCollationCarrier`, `NumericDisplayForm`, `CellLifetime`, `CallExternalBacking`) move to
-compiler.model; until then those pairs are tolerated rows of `architecture-edges.json`. `DataItem` is not yet immutable
+compiler.model; until then those pairs are tolerated rows of §8.1's list. `DataItem` is not yet immutable
 after binding: that is the seam which `DataBindResult` is now the place to enforce. `DataBinder` keeps only the orchestration that builds the state, runs the
 pipeline and returns the result (`DESIGN-module-topology.md` §2.5's "thin orchestrator + named passes", with the
 slices and fact sets as the seam it lacked).
@@ -977,7 +962,7 @@ report-names, the sum counters (their reference arm keeps the `FilesResolved` wa
 entries (`EntriesNamed`, which the one name-set resolver `SymbolTable.NearestInNameSet` reads ) moved into `SymbolTable.Reports.cs`, and every reference to them is
 `SymbolTable.Identify` (docs/rearchitecture/DESIGN-listing.md section 6.7.1).
 The code generator, the symbol table and `StatementBinder` read `ReportScope`, a type in `WiseOwl.Cobol.Binding` beside
-`ReportModel`, so their new pairs are tolerated in `architecture-edges.json`, and the report-model Move removes them: it names
+`ReportModel`, so their new pairs are tolerated in §8.1's list, and the report-model Move removes them: it names
 `ReportScope.cs` in its Sites and moves the type to compiler.model with the report model types it holds (after the parse-context Extract cuts
 the parse-context key of its refused PRESENT WHEN set into a verdict on the report model, and `DataBinder.QualifierWalk`, the one SR4 qualifier walk it called, out of the binder: since listing step 6b's remainder slice 3 it is `SymbolTable.QualifierWalk`, private to the table, and the report-entry lookups are the table's too), while the Extract makes `DataBindResult` the
 carrier and leaves the type where it is; the `StatementBinder` pair is removed by the `StatementBinder` Extract beside the report-model Move. `ReportSectionBinder` replaces `DataBinder` as the owner of the two `Validation` pairs
@@ -1052,7 +1037,7 @@ the OO binder; one constructor of a compiler temporary. The tolerated edge row `
 
 **(2) `WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog`**: `public static readonly DiagnosticDescriptor`
 fields beside four string constants (`NotImplemented`, `StrongType`, `RecognizedNotImplemented`,
-`DeclinedOptionalElement`); the census's own data-ize rule fires (its measures are on the note). And its twin: `WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticDescriptors` holds descriptors (`CBLnnnn`, `COBOLnnnn`, and twins
+`DeclinedOptionalElement`); R0's data-ize rule fires (its measures are on the note). And its twin: `WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticDescriptors` holds descriptors (`CBLnnnn`, `COBOLnnnn`, and twins
 whose code is another constant) of a second `DiagnosticDescriptor` record, `(Code, MessageTemplate)` (it has no
 severity column: every frontend descriptor is an error by its emit path, and its message is composed only by
 `DiagnosticDescriptor.Format`; a frontend row's `severity` is therefore `error`); and `WiseOwl.Cobol.Editions.EditionCodes` holds the four edition-band codes that
@@ -1093,8 +1078,8 @@ descriptor records stay two types: they serve two reporting channels with differ
 template in the front end's bag; a title, a citation and the suppression and permissive behaviour in the edition
 catalog), and the duplicated RULE — code allocation — is unified by the one file. PB1708's lesson is honored as stated
 there: layer 1 ("modular, data-driven tables") is this change; an entry edit touches one row and the generated files;
-each type still initializes in one static constructor, and under the ordered whole-population gate that coupling can
-change the gate's order, never what runs. *Seam:* the generated fields under today's names, and the row schema.
+each type still initializes in one static constructor, and that coupling can change the order tests run in, never
+what runs. *Seam:* the generated fields under today's names, and the row schema.
 *The message is part of the row.* A catalog descriptor states its rule text and its citation once, as one or
 more ARMS: `{ name, template, citations }`. `template` is the message a site composes today, with a positional hole for each
 name or value the site supplies and a hole for each citation; a citation is the four edition slots `EditionInfo.Cite` takes
@@ -1111,7 +1096,7 @@ after it, notes of the register.
 
 **(3) `WiseOwl.Cobol.Runtime.CobolIntrinsics`** (its partials: `Dec`, `Exact`, `Float`, `NumvalLocale`,
 `RealArgs`, `Select`, `Text`, `TwoPi`; `Intrinsics/` under the root namespace); its members are emitted text
-(census reach `emitted-text`).
+(reached from emitted text).
 *Responsibilities.* The partials are ARMS, not families: `Dec`, `Float`, `Exact` and `RealArgs` are the two bodies
 every numeric function has (`RenderNum` routes on `AnyRealArgument`), the measured defect shape: a rule corrected in one arm. The families are `Select` (MAX/MIN/ORD-*), `Text`, `NumvalLocale`
 (the NUMVAL family), `TwoPi` (trigonometric argument reduction), the statistical and arithmetic functions, and
@@ -1203,7 +1188,7 @@ the row arity, the §2023:15.3 class screen and the §15.x.1 result type and bui
 `IntrinsicBinder.PhraseCall` and `RowArityRefused`), so the split moves no copy of the tail into six types.
 
 **(6) `WiseOwl.Cobol.Validation.VersionConformancePass`** (the bound arm and the word checks) with its nested
-`ParseArm` (the widest fan-out in the census).
+`ParseArm` (the widest fan-out R0 measured).
 *Responsibilities.* The ONE edition gate (D7, `DESIGN-version-conformance-pipeline.md`): the bound arm over
 `BoundUnit` (STOP RUN status, CALL forms, prototypes), the parse arm (one `Visit` per construct family firing
 `ConstructRegistry.Check` with its `constructs/` id), the word checks (`reservedWords` and `cobolWords` constructor
@@ -1245,7 +1230,7 @@ identification, environment and procedure fragments the core-defined contexts be
 `blocked_by` carry the order. Why
 this partition: a construct's grammar rule (§8.4), its gate and its `constructs/` row then share one name, so a
 §2023:14.9 GAP fix lands in the procedure gate's file only — the shape that makes the next case automatic. Then the bound arm and `CobolWordGate`.
-*Amended:* the procedure-region rules the bound arm grew after the census — the SORT/MERGE/COMMIT/ROLLBACK
+*Amended:* the procedure-region rules the bound arm grew after R0 — the SORT/MERGE/COMMIT/ROLLBACK
 placement in a SORT or MERGE procedure, the COBOL-85 RELEASE/RETURN range with its CALL reach, and the COBOL-85 USE BEFORE REPORTING
 PERFORM range — are their own type, `Validation/ProcedureRangeRules`, built once per group in `Run` and called by `WalkProgram` at the
 point it always called them, so the diagnostic order is unchanged by construction; the MERGE removal still reports through
@@ -1294,8 +1279,7 @@ it from its caller, and the emitted call passes the captured run unit's engine t
 handle Cut 3 introduces, which is why the threading lands with Cut 3 and not before it. `LocaleCollation` takes the current
 LC_COLLATE locale from its caller (`Snapshot` and the current-locale resolve receive the `LocaleState`).
 
-**(8) `src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs`** — a god FILE, not a god type (its measures are on its Extract note's
-census columns): the seven `[BoundNode]` roots (`BoundExpr`, `BoundOperand`, `BoundBoolExpr`, `BoundCondition`,
+**(8) `src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs`** — a god FILE, not a god type (its measures are on its Extract note): the seven `[BoundNode]` roots (`BoundExpr`, `BoundOperand`, `BoundBoolExpr`, `BoundCondition`,
 `BoundStatement`, `BoundPerformControl`, `BoundSetTarget`) and their records; the folder's other files already split by
 verb family. Also in `Bound/` and not nodes: `StatementBinder` (whose parse-context mentions make most of
 `Bound → Frontend.Generated`), `MoveClassifier`,
@@ -1306,7 +1290,7 @@ verb-family files that exist (`BoundCall.cs`, `BoundSort.cs`, …) plus the ones
 pointer and program-shell leaves need; the rule tables in the file (`ImplicitMovePhrase`, `IntoPhraseRules`,
 `EcFeatures`) to `compiler.model`; the binders out to `Binding/Procedure` with `StatementBinder`'s fields as a
 `StatementBindContext`. *Seam:* the node families themselves (the unit §8.5 converts) and
-`StatementBindContext`. *Steps* (no census god-class finding names the file, so they are designed records):
+`StatementBindContext`. *Steps* (no R0 god-class finding names the file, so they are designed records):
 `StatementBinder` out with `StatementBindContext`; `BoundStores` out (`MoveClassifier` and `MoveOverlap`
 stay, §8.1's bound-tree computations); the rule tables; the six small families; and `BoundStatement`'s leaves. The
 families step closes the file's §8.2 rule 2–3 findings.
@@ -1495,7 +1479,7 @@ diagnostic; steps 3, 4 and 7 change how an answer is typed, found or reported, n
 `kind: defect` lead, never part of the change. Fix-lane branches that touch these files land first (two of the files they change are `DeclarationFact.cs` and
 `SymbolTable.UserWordCensus.cs`), so each step is cut from the main of its day and its sites are re-read there.
 1. the ownership unit (move and rename): the folder and the namespace, rule (2)'s lookup half becomes the call-site rule
-   above, `architecture-edges.json` gains the namespace in `compiler.binding`.
+   above, §8.1's list gains the namespace in `compiler.binding`.
 2. `ObjectClassNames`, `RepositoryScope` and `NameKeys`, under rule (2)'s key half. `SymbolTable`'s nested types, name-keyed
    fields (a dictionary, lookup or set keyed by `CobolName` or `string`) and static members stood at 20, 36 and 30 at this
    step; the target is none of each. `RepositoryScope` reads `SymbolTable.IdentifyConstantBeforeBind` (an `internal static` member until step 6
@@ -1779,7 +1763,7 @@ goes when it reads clean. Each is named in the sites of the step that moves its 
 - *What `ReportSectionBinder` keeps.* The bind-phase driver: `InheritContainerReports`, `BindReportSection`, `BindReportGroups`
   and the composition of the bind-phase parts (with `Screens`, the one part another binder asks: `DataBinder.ReportItemDescription`
   calls `ScreenReportUsage`); no nested type and no rule. It stays `Binding/ReportSectionBinder.cs`, the owner beside the folder of
-  its parts, the shape of `DataBinder` beside `Binding/Passes/`; its path is the one the census names, and keeping it keeps the
+  its parts, the shape of `DataBinder` beside `Binding/Passes/`; its path is the one R0 names, and keeping it keeps the
   stored reads of the members it keeps.
 
 *Seams:* `ReportReferences.ReportItemOperandRefused`, `ReportEntryReferenceRefused` and `SumCounterOperand85` (what another
@@ -1828,7 +1812,7 @@ spans), then the resolve-phase parts from the name readers outward to the phase 
 change, proven by §4. Steps 1, 2, 4 to 7 and 9 to 13 move code; steps 3 and 8 change how an answer is found, never which.
 A difference in output is a `kind: defect` lead, never part of the change. Each step re-sites the inventory rows that cite a member it moves (`record_verdicts`, as (10) did) and keeps the
 stored 1985 code reads that name one with `code_reads.py resite` (a pure move, by the rule above). The fix-lane branches that touch the file land first, so each step is cut from the main of its day and its sites are re-read there.
-1. the unit, the context and the geometry: the folder and namespace (`architecture-edges.json`), `ReportSectionPart`
+1. the unit, the context and the geometry: the folder and namespace (§8.1's list), `ReportSectionPart`
    with the driver deriving from it (its fields and three edition words move there, with their text), and `ReportPageGeometry`.
    Every type of the namespace is in a file of its name, `ReportPageGeometry` is static and names no `EditionContext`, and
    every later step lowers the count of the members `ReportSectionBinder` declares.
@@ -1914,9 +1898,9 @@ name tier, the importer, the BASE symbol, `MethodDefinedBy` and the §2023:11.6.
 (`ResolveInheritedPrototypes`, `InheritedPrototypeConflicts`), and the builder appends through `AddClass`, `AddInterface` and
 `AddParameterized`.
 
-**(14)–(21): candidates of later census records.** A later census run (at `ea506a02d`) listed god-class candidates the R0
+**(14)–(21): later candidates.** A later measurement (at `ea506a02d`) listed god-class candidates the R0
 record does not hold: types that grew, or were made, after it. Each entry below was read from the members at the tree its
-notes name. A verdict of *not a god class* files no note: the census lists candidates by size, and this section is where a candidate is judged. The decision
+notes name. A verdict of *not a god class* files no note: the measurement lists candidates by size, and this section is where a candidate is judged. The decision
 record kb/Work PB7051 lists each entry's step notes.
 
 **(14) `WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder`** (its partial: `PerformVarying`).
@@ -2100,7 +2084,7 @@ code reads: `code_reads.py resite` re-points a read only where the member's text
 step 1 owes the re-read of the rows that name them and step 2 of the rows whose members' calls it changes. *Proof:* §4, the diagnostic stream of every negative fixture.
 
 **(22)–(24): types the review found.** A later review found three types of more than one responsibility that no entry
-above designs: `ArithmeticEmitter` and `KeyedConnector`, which the census lists by size, and `MetadataRepositoryProvider`,
+above designs: `ArithmeticEmitter` and `KeyedConnector`, which the measurement lists by size, and `MetadataRepositoryProvider`,
 which is under its line. Each entry was read from the members at the tree its notes name. The decision record kb/Work PB7106 lists each entry's step notes.
 
 **(22) `WiseOwl.Cobol.Lowering.Verbs.ArithmeticEmitter`** (one file, with the enum `StoreNarrowing` beside it).
@@ -2262,7 +2246,7 @@ carries its order and blockers):
 | `Binding.Procedure.ExpressionBinder` | operands (`Operand`), arithmetic expressions, index and literal operands | OperandContextRules to its own file; `ArithmeticExpressionBinder`; `OperandBinder` | OperandBinder.Bind(ctx, operand context) → BoundOperand (the one operand funnel of DESIGN-binder-bound-tree §3.6); it takes `ClassifyBareReference` (the one classifier of a bare data reference, `BareDataReference`), and `FieldOperand` and the arithmetic binder's `RefExpr` stay its two projections |
 | `Binding.Model.DataItem` | a record that grew methods; the most-depended-on type | DataItem (data only); DataItemQueries (category, usage, class); DataItemLayout (sizes, offsets) | DataItem's fields, immutable after binding; the queries and layout as types over it |
 | `Binding.Model.FileModel` | the file control entry's and the file description entry's clauses (SELECT, ASSIGN, keys, collating, RECORD, LINAGE), the record area's width and size bounds, the SAME-area peers; it also held record geometry about one `DataItem` that reads no file state | the record geometry is `RecordLayout`'s: the variable-length extent law (`IsVariableLengthRecord`, `MaxDynamicExtent`, the dynamic-leaf walk, `StructureOf`, `LayoutCodeOf`, `StructureOverhead`, `CarriesStructure`), the GR8 record sizes (`MaxRecordSize`, `MinRecordSize` and its `MinExtent` walk) and the out-of-line predicate (`IsOutOfLineRecord`); they are declared there alone and `RecordLayout` calls no `FileModel` member. Next seam: the area-sharing queries (`AreaFiles`, `SameRecordAreaPeers`, `StorageSharingFiles`, `OutOfLineRecordsOfArea`) apart from the clause facts, and the nested key and clause types to files of their own | FileModel's per-file facts (`RecordWidth`, `VaryMin` / `VaryMax`, `RecordSizeRange`, `RecordMax`) ask `RecordLayout` for each record's geometry |
-| `Frontend.Preprocessor.CopyProcessor` (landed) | text location and case probing, REPLACING matching (§2023:7.2.3; R36), nesting | `CopyTextLocator`; `ReplacingMatcher`; CopyProcessor keeps the COPY statement and the nesting driver. The estimate was three types; the type had grown to 1,874 lines by the wave (1,164 at the census), and the REPLACE statement and the operand reader it held were concerns of their own, so the wave made five: `ReplacingOperandReader` (the one reader and screen of both statements' operand pairs), `ReplaceStatementProcessor` (the REPLACE statement: its states, scope and line map) and `StatementCursor` (the text-word cursor of both statements, with `FindStatementKeyword` and `OpenStatementAt`) | CopyTextLocator.FindCopybook(text-name, library-name, out library available) → the library text's path, and CopyTextLocator.ReadLibraryText(path) → its text; ReplacingMatcher.ApplyReplacements(text, operand pairs, result rule, edition, …); ReplacingOperandReader.ParseReplacingOperands(cursor, into, screen, …) |
+| `Frontend.Preprocessor.CopyProcessor` (landed) | text location and case probing, REPLACING matching (§2023:7.2.3; R36), nesting | `CopyTextLocator`; `ReplacingMatcher`; CopyProcessor keeps the COPY statement and the nesting driver. The estimate was three types; the type had grown to 1,874 lines by the wave (1,164 at R0), and the REPLACE statement and the operand reader it held were concerns of their own, so the wave made five: `ReplacingOperandReader` (the one reader and screen of both statements' operand pairs), `ReplaceStatementProcessor` (the REPLACE statement: its states, scope and line map) and `StatementCursor` (the text-word cursor of both statements, with `FindStatementKeyword` and `OpenStatementAt`) | CopyTextLocator.FindCopybook(text-name, library-name, out library available) → the library text's path, and CopyTextLocator.ReadLibraryText(path) → its text; ReplacingMatcher.ApplyReplacements(text, operand pairs, result rule, edition, …); ReplacingOperandReader.ParseReplacingOperands(cursor, into, screen, …) |
 | `Binding.Procedure.CallBinder` | arguments, the target (resolver-driven after slice 7), the statement | `CallArgumentBinder`; `CallTargetResolver`; `CallBinder` | CallTargetResolver.Resolve(ctx) → the call target (the slice-7 resolver's result) |
 | `CodeGen.SequentialIoEmitter` | READ, WRITE, OPEN/CLOSE, RELEASE/RETURN (`Record`, `Read`, `Released`) | `ReadEmitter`; `WriteEmitter`; `OpenCloseEmitter`; `ReleaseReturnEmitter` | Emit(the statement's BoundStatement leaf, EmitContext), one emitter per leaf — **extracted:** `OpenCloseEmitter`, `ReadEmitter`, `WriteEmitter` (WRITE and REWRITE), and two corrections to the plan: the `Released` family is the released record of WRITE, REWRITE and RELEASE and its SAME RECORD AREA availability (§2023:14.9.51.4 GR4), not RELEASE/RETURN (those are `SortEmitter`'s), so it is `ReleasedRecordEmitter`; and the connector registration (~320 lines) is a fifth part, `FileRegistrationEmitter`, without which the base stays over the R0 line. `SequentialIoEmitter` (now in the Lowering assembly) keeps the I-O services every verb shares (the USE hook, the FILE STATUS store, RETRY and lock renders, the record-area store, the format-3 floor length); each verb's entry is in its part. `ReadEmitter` owns the ONE READ record-landing protocol (`EmitRecordLanding`: the area store, then §2023:9.1.13.6 GR4b's '34' verdict held the way the arm's `ReadVerdict` says; `EmitSuccessfulLanding`: the DEPENDING length and §2023:14.9.30.4 GR25's RELATIVE KEY store), which the sequential READ, the keyed READ and WRITE, and the SORT/MERGE USING and GIVING transfers call |
 | `Runtime.CobolEdit` | §2023:13.18.40 editing; the `Float` partial | `CobolEdit`; `FloatEdit` | CobolEdit keeps the emitted entries; FloatEdit is its owned floating-insertion editor |
@@ -2574,9 +2558,9 @@ prerequisites are the only ones there are: the approval of §8 (satisfied); an e
 note needs (by note: the note names the slice in `blocked_by`; a slice that only edits a file the change shares is no
 prerequisite); the subscript binding wave and the indexed-connector measure where a note's sites need them; and v1.0 for
 Cut 3 (with the `ExceptionEngine` split; R69 §1). "Leaves first" stays as the ORDER to prefer, never a gate:
-1. **Delete** — the census-measured items already filed (the test-only judgment below).
+1. **Delete** — the R0-measured items already filed (the test-only judgment below).
 2. **Move and rename** — the runtime's folder-equals-namespace changes (after them the runtime's layer table is written
-   into the edges file), the front end's three folders, the editions' multi-type files, the CLI root flip, the runtime
+   into §8.1's list), the front end's three folders, the editions' multi-type files, the CLI root flip, the runtime
    control and I-O folder moves, the binding and code-generation folder renames, and the editions, front-end and compiler
    root flips.
 3. **Extract, Unify and data-ize** — the leaves' (`CobolDec`, `CobolEdit`, `CobolDate`; `DebugLineCarrier`;

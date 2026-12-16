@@ -382,7 +382,7 @@ public sealed class SymbolTable
 
     /// <summary>The file the written file-name identifies at <paramref name="reach"/>, or null: <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/> asked for the file-name class, its occurrence recorded when
     /// <paramref name="report"/> is true. The typed file-name question, so a caller outside the binding layer (the flag pass of
-    /// compiler.validation) names no compiler.symbols type (docs/rearchitecture/architecture-edges.json).</summary>
+    /// compiler.validation) names no compiler.symbols type (the allowed edges of DESIGN-architecture-review §8.1).</summary>
     internal FileModel? IdentifyFile(Antlr4.Runtime.ParserRuleContext written, bool report, NameReach reach = NameReach.Visible)
         => Identify(written, NameClasses.File, report, reach)?.Symbol;
 

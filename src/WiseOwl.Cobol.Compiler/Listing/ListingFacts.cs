@@ -22,7 +22,7 @@ internal sealed record FrontendFacts(string SourcePath, IReadOnlyDictionary<stri
 /// a listing whose every section is present or says why not. A compilation without a listing has no collector at all.
 /// </summary>
 /// <remarks>It names no type of the compiler pipeline (<c>CompilerDriver</c>): the builder is a layer below the composition root
-/// (docs/rearchitecture/architecture-edges.json, layer <c>compiler.listing</c>), so the driver hands it plain values.</remarks>
+/// (the allowed edges of DESIGN-architecture-review §8.1, layer <c>compiler.listing</c>), so the driver hands it plain values.</remarks>
 /// <param name="request">The listing asked for.</param>
 /// <param name="inputs">The compilation's ambient-input record.</param>
 /// <param name="sourcePath">The source path as the compilation read it.</param>

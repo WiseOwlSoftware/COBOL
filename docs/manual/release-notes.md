@@ -1,6 +1,6 @@
 ---
 title: Release notes
-description: Where the release notes of each WiseOwl COBOL version live and how they are written.
+description: Where the release notes of each WiseOwl COBOL version live and what they hold.
 sidebar:
   order: 6
 ---
@@ -8,11 +8,7 @@ sidebar:
 No version of the compiler has been released yet, so there are no release notes to read. Each release will add a section
 to this page, newest first, headed with the version and its date.
 
-## How a release's notes are written
-
-A release's section is derived from the development log entries (the repository's `DEVLOG/` directory) landed between
-the previous release tag and this one. It is edited, not copied: a reader of the notes needs to know what changed for
-them, and the log's entries record how each change was made.
+## What a release's notes hold
 
 A section uses these headings, and leaves out any that is empty:
 

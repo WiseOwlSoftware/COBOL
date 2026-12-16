@@ -5,8 +5,7 @@ its feature, its spec reference and its severity. It is a feature list, not a st
 recipes and file paths beside them do not describe the `src/WiseOwl.Cobol.*` compiler. A feature counts as done only when
 it is implemented there per its `docs/*_DESIGN.md` deep-dive and the ISO spec, with BOTH per-edition obligations: the
 complete spec behavior, AND the rejecting diagnostic under every `--std` edition that lacks it (`docs/VERSION_TEST_MATRIX_DESIGN.md`
-over `docs/VERSION_CHANGE_REFERENCE.md`). Live state is `docs/REARCHITECTURE_PLAN.md` §0 and `kb/Work/`; the per-track
-reconciliation against the compiler is `docs/PHASE4_RECONCILIATION.md`.
+over `docs/VERSION_CHANGE_REFERENCE.md`). Live state is `docs/REARCHITECTURE_PLAN.md` §0 and `kb/Work/`.
 
 **Status legend:** ☐ todo · ◐ partial · ☑ done · 🐛 = a *correctness* defect (silent wrong result), not just a missing
 feature.
@@ -69,8 +68,8 @@ Each item: **ID** · feature · spec ref · severity · tractability · current 
   `MoveNationalToNational`/`MoveStringLiteralToNational`/`MoveAlphanumericToNational`/`MoveNumericToNational`/
   `MoveNationalToAlphanumeric[Edited]`/`CompareNational`/`CompareNationalToString`/national arm in
   `MoveFigurativeToField`; emit-time category dispatch in `CilDataEmitter`/`CilComparisonEmitter`/`CilEmitter`
-  (VALUE). **An adversarial review (3 agents) caught that the first slice silently corrupted national↔alpha
-  MOVE, figurative/VALUE/INITIALIZE fill, and comparison — all fixed before commit.** Conformance
+  (VALUE). **The first slice silently corrupted national↔alpha
+  MOVE, figurative/VALUE/INITIALIZE fill, and comparison — all fixed.** Conformance
   `conformance-suite/cases/13.18.40-PICTURE/national_data` (13 assertions); NATIONAL-EDITED is implemented (`pb492_national_edited` at 2002, 2014 and 2023). **Deferred:** `NX"…"`, full
   implementor correspondence + `EC-DATA-CONVERSION` (Latin-1 only), collating-sequence national compare,
   ref-mod ×2 byte adjustment, INSPECT-national.
@@ -78,7 +77,7 @@ Each item: **ID** · feature · spec ref · severity · tractability · current 
   ASCII `'0'`/`'1'`), `B"…"`/`b'…'` literals, and the full data surface: MOVE boolean←boolean (`'0'` fill / right
   truncate / JUSTIFIED), literal/figurative-ZERO **VALUE**, **MOVE ZERO / INITIALIZE** (boolean zero), **DISPLAY**,
   **comparison** (field=field, field=literal), and **JUSTIFIED RIGHT** (§2023:13.18.32 — the fix also un-deadened
-  national JUSTIFIED). A 2-agent adversarial review caught + fixed three defects before commit: non-boolean VALUE
+  national JUSTIFIED). Three defects were fixed with it: non-boolean VALUE
   corruption (§2023:13.18.63 GR10 → CBL1002), a boolean nested in a COMPUTE tree read as numeric (→ CBL2601, recursed),
   and JUSTIFIED wrongly rejected on boolean/national (CBL0803). Conformance `conformance-suite/cases/13.18.32-JUSTIFIED/boolean_data`.
   **Deferred:** bit operators B-AND/B-OR/B-XOR/B-NOT (reserved-word collision; needs the XOR wiring pattern),
@@ -269,8 +268,7 @@ Each item: **ID** · feature · spec ref · severity · tractability · current 
   `ProgramState` (`EmissionContext.StateIsInstance` chokepoint), `INVOKE class "NEW" RETURNING o` (`newobj`+`.ctor`),
   `INVOKE o "method"` (`callvirt`, static cross-type resolution, classes emitted before programs), `USAGE OBJECT
   REFERENCE class` → a `_OBJ_` managed reference, and PERFORM inside an OBJECT method. Conformance
-  `conformance-suite/cases/11.7-METHOD-ID/oo_hello` + `oo_method_perform`. Adversarial-reviewed (non-OO corpus byte-identical; 2
-  latent landmines fixed: instance-State LOCAL-STORAGE load + receiver-less PERFORM). Turnkey map +
+  `conformance-suite/cases/11.7-METHOD-ID/oo_hello` + `oo_method_perform`. Two latent defects fixed: instance-State LOCAL-STORAGE load + receiver-less PERFORM. Turnkey map +
   per-slice scope in `docs/OO_DESIGN.md`. **Slice 2 (DEVLOG 448): `INVOKE …
   USING/RETURNING`** — OO methods take USING args + a RETURNING value via the CALL ManagedPointer[] ABI (an OO method
   is an instance "Entry"); per-instance state proven (`oo_method_args`: two objects accumulate independently).
@@ -279,7 +277,7 @@ Each item: **ID** · feature · spec ref · severity · tractability · current 
   base-typed reference dispatches to the override (`oo_inherit`: GENERIC/WOOF/WOOF). Deferred forms fail loudly
   (subclass own data → COBOL0113; INVOKE SELF → COBOL0112; root-class SUPER → COBOL0115; unknown base → COBOL0114).
   **Slice 3b (DEVLOG 451): INVOKE SUPER** — an override calls the base class's method non-virtually (`oo_super`).
-  **Remaining (each its own guard-green + conformance-tested slice):** slice 3b subclass own OBJECT data (extend
+  **Remaining (each its own conformance-tested slice):** slice 3b subclass own OBJECT data (extend
   the shared State) + multi-method classes + `INVOKE SELF`; slice 4 `FACTORY` (static) methods/data; slice 5 `PROPERTY` (GET/SET); slice 6 polymorphism
   + universal object reference + `EC-OO-*`; plus multi-method classes (a richer per-class IrModule) and per-instance
   OBJECT REFERENCE / typed-native OBJECT fields. INTERFACE-ID is post-slice-6. §11 OO source units, §2023:14.9.23 INVOKE.
@@ -287,7 +285,7 @@ Each item: **ID** · feature · spec ref · severity · tractability · current 
 ### 3.8 M3 — COBOL-2014
 
 - ☑ **M3-1 — Dynamic-capacity tables** `OCCURS DYNAMIC [CAPACITY IN dn] [FROM…TO]`. *Medium–large.* **DONE**
-  (data-model D9, DEVLOG 652–657 — all 5 increments + adversarial review; note: 2014 feature but the corpus lives
+  (data-model D9, DEVLOG 652–657 — all 5 increments; note: 2014 feature but the corpus lives
   under `tests/conformance/2014`).
 - ◑ **M3-2 — `TYPEDEF` / `SAME AS` / `TYPE TO`.** *Medium.* **TYPEDEF + the `TYPE` clause DONE** (data-model D17,
   DEVLOG 659–663 — inc 1 weak-TYPE spine, inc 2 STRONG typing, inc 3 level-88s, inc 4 staged-loud residue; goldens

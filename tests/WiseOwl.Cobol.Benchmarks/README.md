@@ -3,9 +3,8 @@
 The measured performance profile of WiseOwl COBOL's performance-sensitive runtime subsystems: the **collation
 engine** (`src/WiseOwl.Cobol.Runtime/Collation/`; `Collation/CollationBenchmarks.cs`), the **key
 cache** (`Collation/CacheBenchmarks.cs`), the **CLDR loader and builder** (`Collation/CldrBenchmarks.cs`), and the **Unicode normalization and grapheme segmentation** subsystems
-(`Unicode/UnicodeBenchmarks.cs`); and the **performance baseline**'s in-process half — compile throughput
-and the generated programs' hot paths (`Compile/`, `GeneratedCode/`, `Programs/`; see
-[the baseline section](#the-performance-baseline--compile-throughput-and-generated-programs-kbwork-pb2117)).
+(`Unicode/UnicodeBenchmarks.cs`); and compile throughput and the generated programs' hot paths (`Compile/`,
+`GeneratedCode/`, `Programs/`; see [the compile and generated-program section](#compile-throughput-and-generated-programs)).
 
 This is **not a test project**. Nothing in CI runs it, it asserts nothing, and a red number here is a finding, not
 a failure. It exists because the collation engine is on the hot path of ordinary COBOL — every relation condition
@@ -338,12 +337,7 @@ the numbers above are copied from them.
 
 ---
 
-## The performance baseline — compile throughput and generated programs
-
-Two classes are the in-process half of the baseline that `scripts/arch/perf_baseline.py` records and compares
-(kb/Work A6's instrument; `docs/rearchitecture/DESIGN-architecture-review.md` §3 R0 and §4 item 5). Run them through
-the script, which also takes the cold, whole-process and GnuCOBOL measurements and writes the record to
-`docs/rearchitecture/evidence/perf-baseline/<product commit>.md`; the numbers live there, not here.
+## Compile throughput and generated programs
 
 - **`Compile/CompileBenchmarks`** — `CompilerDriver.Compile` over the three largest NIST programs (IX113A, NC105A,
   NC218A) and the one making the most COPY statements (SM201A), compiled as the NIST harness compiles them.
@@ -356,16 +350,11 @@ the script, which also takes the cold, whole-process and GnuCOBOL measurements a
   edition and run in this process through their entry point: the generated code and the runtime, without process
   start-up. Witness: the program's whole output must equal its line in `Programs/witnesses.tsv`, which is computed from
   the formula in the program's header comment, never copied from a run. `Programs/EMPTYRUN.cob` is the start-up floor
-  the script's whole-process rows are read against.
+  a whole-process timing is read against.
 
-The `Programs/` sources are plain COBOL 85 on purpose: the script runs the same files through GnuCOBOL 3.2 under WSL,
-so the comparison always measures the same COBOL. Each has exactly one `01 LOOP-COUNT PIC 9(9) COMP VALUE n.` line,
-which the script scales (1x, 2x, 4x) for the scaling curve. The script also records every whole process's PEAK
-resident set, which allocated bytes cannot stand in for, and times a program with an SD entry twice: under the default
-sort memory limit, where every scale is sorted in memory, and as `<program>-SPILL` under a limit several times smaller
-than its records, where the sort writes sorted runs to temporary files and merges them (`docs/CONFORMANCE.md` §3
-D-SWK). Both implementations get the same limit, and the record shows the spilling case's peak staying nearly flat as
-the input grows.
+The `Programs/` sources are plain COBOL 85 on purpose, so the same files run under GnuCOBOL 3.2 for a comparison of
+the same COBOL. Each has exactly one `01 LOOP-COUNT PIC 9(9) COMP VALUE n.` line, the place to scale the work for a
+scaling curve.
 
 ### The listing's cost (DESIGN-listing.md section 9)
 

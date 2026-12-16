@@ -473,44 +473,38 @@ Legend: **S**=split, **M**=move, **R**=rename, **X**=delete, **C**=create, **F**
 
 ---
 
-## 4. Migration notes — keeping the battery green throughout
+## 4. Migration notes
 
-The battery (greenfield conformance + unit + repo-drift + characterization + the FULL NIST legacy guard — current counts live in the
-STATUS banners) must stay green at **every commit**. Sequence
-the topology work as **behavior-preserving mechanical steps**, each independently green:
+Sequence the topology work as **behavior-preserving mechanical steps**:
 
 1. **Wave 0 — namespace rename (mechanical, zero behavior).** `sed` the greenfield tree `legacy-root.* →
    WiseOwl.Cobol.Compiler.*`; set `<AntlrNamespace>` MSBuild property; drop the `using Core=` aliases. Update
-   `InternalsVisibleTo` and test project references. One commit, guard green. **Do this first** — every later move is a
+   `InternalsVisibleTo` and test project references, in one commit. **Do this first** — every later move is a
    file relocation within a stable namespace scheme.
-2. **Wave 1 — dead-file deletion + Frontend hygiene** (changes 4–6, 8). No live code references them; guard green
-   immediately. JSON/XML strip (change 5) is behavior-affecting only if a test exercises it — confirm 0 conformance tests
+2. **Wave 1 — dead-file deletion + Frontend hygiene** (changes 4–6, 8). No live code references them. JSON/XML strip (change 5) is behavior-affecting only if a test exercises it — confirm 0 conformance tests
    use JSON/XML first (dossier says 0 spec occurrences), then delete.
 3. **Wave 2 — `WiseOwl.Cobol.Editions` extraction** (changes 1, 7, 46–48). Move types with namespace-forwarding: keep the
    old namespaces as `[Obsolete]` type-forwarders or global-usings during the move so the 290 call sites compile
    unchanged, then retarget in a follow-up. The `DiagnosticDescriptors` registry can be introduced **additively** (codes
    still strings) and call sites migrated incrementally.
-4. **Wave 3 — data model to `Model/`** (changes 19–24). Pure relocation first (green), THEN introduce `StorageForm` +
+4. **Wave 3 — data model to `Model/`** (changes 19–24). Pure relocation first, THEN introduce `StorageForm` +
    `StorageFormPass` behind the existing `StoreAsImage` (compute both, assert equal in a debug guard, flip readers over,
-   delete the mutable flag last). This is the riskiest correctness step — gate it with the differential oracle.
+   delete the mutable flag last). This is the riskiest correctness step.
 5. **Wave 4 — pass manifest** (changes 9, 16–18). Wrap the existing 15 `BindResolve` calls in named `IPass` objects with
    the *current* order; assert the DAG matches; only then reorder/insert `UsageCollectionPass`/`StorageFormPass`.
 6. **Wave 5 — extract the Bind phase from CSharpEmitter** (change 39). Move `CallEmitRunUnit`'s binder steps into
    `Pipeline/BindPhase.cs` returning `BoundCompilation`; the emitter consumes it. This is where the "no Binder phase
    boundary" defect closes. Do it as a pure extraction (same call order) before any decomposition of the emitter itself.
 7. **Wave 6 — StatementBinder & CSharpEmitter class breakups** (changes 25–32, 40–43). Per verb family, in ~20 small
-   commits: extract the binder class + its renderer class + wire through `BinderContext`/`EmitContext`, run guard, next.
+   commits: extract the binder class + its renderer class + wire through `BinderContext`/`EmitContext`.
    The `BoundNode.Visitor` (change 32) lands early in this wave so each extracted renderer registers a compile-checked
-   arm. **One verb at a time** (feedback_tiered_gates).
+   arm. **One verb at a time.**
 8. **Wave 7 — OO to `Oo/`** (changes 34–38) and **ReferenceResolver split** (change 33). OO last among the binders
    because `OoDriver` depends on the Bind phase already existing.
 9. **Wave 8 — Backend split + de-dup helpers** (changes 44–45, 52, 23, 30) and the driver pipeline (changes 50–51).
-10. **Legacy retirement (G8, out of this dimension's critical path).** Once the greenfield tree is fully `WiseOwl.Cobol.*` and
-    the differential oracle is not needed, delete `src/Legacy.*`. The namespace rename done in Wave 0 makes G8
+10. **Legacy retirement (G8, out of this dimension's critical path).** Once the greenfield tree is fully `WiseOwl.Cobol.*`,
+    delete `src/Legacy.*`. The namespace rename done in Wave 0 makes G8
     *just a deletion*, not a rename big-bang.
-
-**Discipline per commit:** guard-fast + greenfield suites green; a shared-`.g4` change (waves 1) runs the FULL legacy
-guard; each extracted class ships with the header block; DEVLOG entry per landing on main.
 
 ---
 
@@ -518,8 +512,7 @@ guard; each extracted class ships with the header block; DEVLOG entry per landin
 
 1. **StorageForm cutover (Wave 3) is the correctness hot-spot.** `StoreAsImage` is mutated by 7 sites incl. the emitter;
    a subtly-different derived rule silently mis-scales/mis-images data. *Mitigation:* compute-both-and-assert-equal
-   behind a debug guard across the whole conformance corpus before deleting the mutable flag; drive with the differential
-   oracle.
+   behind a debug guard across the whole conformance corpus before deleting the mutable flag.
 2. **Namespace rename touching the ANTLR generated package.** The generator hard-codes the package; if the MSBuild
    property isn't threaded correctly the regen fails the build on fresh checkout.
    *Mitigation:* verify regen on both Windows and WSL (feedback_generated_parser_is_a_build_output) in Wave 0.

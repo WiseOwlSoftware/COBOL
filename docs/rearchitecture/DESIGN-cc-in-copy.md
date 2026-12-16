@@ -1,10 +1,10 @@
 # DESIGN — conditional-compilation directives inside COPY (merged text-manipulation driver, ISO §2023:7.2.1)
 
-> **STATUS: IMPLEMENTED (DEVLOG 966).** Subsystem deep-dive for merging the conditional-compilation (CC) and
+> **STATUS: IMPLEMENTED.** Subsystem deep-dive for merging the conditional-compilation (CC) and
 > COPY text-manipulation stages so directives INSIDE copybooks are processed (ISO §2023:7.2.1). Design SSOT; the plan
-> (`REARCHITECTURE_PLAN.md` §0) points here. Keep current with the code (rule 4). The merged
+> (`REARCHITECTURE_PLAN.md` §0) points here. Keep current with the code. The merged
 > `ConditionalCompilationProcessor.ProcessWithCopy` driver is wired into `Frontend`; the legacy `Process`/COPY
-> paths stay byte-identical.
+> paths are unchanged.
 
 ## §1 The defect
 
