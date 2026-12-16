@@ -66,6 +66,11 @@ def case_a_every_key_holds_the_key_code_and_the_environment(expect):
                   == k.environment("d", env={"WISEOWL_COBOL_X": "1", "PATH": "a"}),
                   k.environment("d2", env={}) != k.environment("d", env={})),
                  (True, True, True))
+    expect.equal("a plumbing variable (a lease id, a run's ledger file) is no part of the environment: two gates on one "
+                 "host key alike",
+                 [k.environment("d", env={"WISEOWL_COBOL_X": "1", name: "gate-1"})
+                  == k.environment("d", env={"WISEOWL_COBOL_X": "1", name: "gate-2"}) for name in k.NOT_ENVIRONMENT],
+                 [True] * len(k.NOT_ENVIRONMENT))
     import os  # noqa: PLC0415
     here = os.getcwd()
     try:

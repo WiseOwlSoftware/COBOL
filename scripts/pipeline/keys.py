@@ -134,6 +134,19 @@ PRUNE_MARK = "pruned"
 
 #: The environment variables a case's run reads, by prefix (DESIGN-test-build-ci.md 3.14.13 "What the run reads").
 ENV_PREFIXES = ("WISEOWL_COBOL_",)
+#: THE PLUMBING VARIABLES, each with why it is no part of what a case's run reads: they name the process tree a run
+#: belongs to or a file of the run, so they differ from one gate to the next on the same host. Held in the ENVIRONMENT
+#: part, they would give every self-test and audit a new key each gate, and nothing would carry between gates.
+NOT_ENVIRONMENT = {
+    "WISEOWL_COBOL_LEASE": "the id of the worktree lease the gate holds (worktree_lease.PRESENT_ENV): new each gate",
+    "WISEOWL_COBOL_GOVERNED": "the name of the governed job the run's processes are in (capacity.GOVERNED_ENV)",
+    "WISEOWL_COBOL_CHILD_WAIT_LEDGER": "the supervisor's child-slot wait ledger, a file of the run (capacity.CHILD_LEDGER_ENV)",
+    "WISEOWL_COBOL_CHILD_SLOT_DIR": "where a process takes its child slots (capacity.CHILD_DIR_ENV): the budget, not a result",
+    "WISEOWL_COBOL_SCRATCH_LOCKS_ONLY": "the self-test lock guard (worktree_lease.SCRATCH_ONLY_ENV): where locks may lie",
+    "WISEOWL_COBOL_HARNESS_LOG": "the test harness's observation log, a file of the run (gate_host.host_env)",
+    "WISEOWL_COBOL_TRACKED_FILES": "the run's tracked-file list, a file of the run (gate_host.TRACKED_FILES): its content "
+                                   "is the tree, which the key holds",
+}
 
 _DEFECT = re.compile(r"PB\d+")
 
@@ -251,12 +264,12 @@ def key_code_digest(blob_of: Callable[[str], str | None]) -> str:
 
 def environment(dotnet: str, env: Mapping[str, str] | None = None) -> str:
     """The ENVIRONMENT part of this host: the OS build, `dotnet` (the .NET runtime and SDK builds, as the caller read
-    them: `host_dotnet`), the culture and every `WISEOWL_COBOL_*` variable. Not the working directory: every checkout of
-    the repository runs its cases from its own root over the same tracked content, and a train's tree carries its
-    member's validation from another worktree (DESIGN-pipeline.md 5.2)."""
+    them: `host_dotnet`), the culture and every `WISEOWL_COBOL_*` variable but the plumbing (`NOT_ENVIRONMENT`). Not the
+    working directory: every checkout of the repository runs its cases from its own root over the same tracked content,
+    and a train's tree carries its member's validation from another worktree (DESIGN-pipeline.md 5.2)."""
     env = os.environ if env is None else env
     values = {"os": platform.platform(), "dotnet": dotnet, "culture": locale.setlocale(locale.LC_CTYPE),
-              "vars": {k: v for k, v in env.items() if k.startswith(ENV_PREFIXES)}}
+              "vars": {k: v for k, v in env.items() if k.startswith(ENV_PREFIXES) and k not in NOT_ENVIRONMENT}}
     return _digest(canonical(values))
 
 
