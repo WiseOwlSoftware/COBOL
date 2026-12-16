@@ -1,0 +1,21 @@
+{
+ "assembly": "BuildGraph",
+ "counts": {
+  "carried": 0,
+  "discovered": 12,
+  "ran": 12,
+  "skipped": 0
+ },
+ "facets": {
+  "configuration": "Debug",
+  "platform": "windows",
+  "toolchain": "dotnet-sdk 11.0.101, python 3.15.3, jdk 27.0.1, pwsh 7.7.1, git-windows 2.56.1, gh 2.107.0, jq 1.8.2"
+ },
+ "head": "be653f4bf56d34e401b3990d608f256980e48893",
+ "key": "3bf4baae1fda2d53eeb742dd6721320572abe28f89fdd536e5db7b7810bd4b2a",
+ "result": "pass",
+ "run": "000003-20261215T000455Z",
+ "target": "build-graph",
+ "tree": "9122759000777ce6c0cab38b2f359dd078120237",
+ "when": "2026-12-15T00:52:01Z"
+}

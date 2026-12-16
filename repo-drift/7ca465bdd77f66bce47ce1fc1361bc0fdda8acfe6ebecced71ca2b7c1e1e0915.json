@@ -1,0 +1,21 @@
+{
+ "assembly": "RepoDrift",
+ "counts": {
+  "carried": 0,
+  "discovered": 347,
+  "ran": 347,
+  "skipped": 0
+ },
+ "facets": {
+  "configuration": "Debug",
+  "platform": "windows",
+  "toolchain": "dotnet-sdk 11.0.101, python 3.15.3, jdk 27.0.1, pwsh 7.7.1, git-windows 2.56.1, gh 2.107.0, jq 1.8.2"
+ },
+ "head": "e5c3e4c13fbbca51dc861acda06528ec5328c581",
+ "key": "7ca465bdd77f66bce47ce1fc1361bc0fdda8acfe6ebecced71ca2b7c1e1e0915",
+ "result": "pass",
+ "run": "000001-20261213T165603Z",
+ "target": "repo-drift",
+ "tree": "1349effe8380b04934ca61078d3d04ba8b3b95b1",
+ "when": "2026-12-13T17:02:17Z"
+}
