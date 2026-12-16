@@ -1361,6 +1361,96 @@
    ],
    "judged": "Is a reference-modified item that is alphabetic (PIC A) used where the class alphanumeric or alphabetic changes the result (INITIALIZE REPLACING ALPHABETIC or NUMERIC, a class test, a MOVE to or from a numeric item)?",
    "why": "the unique data item of a reference modifier is alphanumeric at 2002 for an alphabetic item"
+  },
+  "R:1985-GR-VI.6.2.3-5": {
+   "tokens": [
+    "\\*\\*"
+   ],
+   "judged": "Is a negative base raised to an exponent that is not an integer (a fraction, a non-integer expression)?",
+   "why": "the exponentiation operator; the base and exponent are facts of the data"
+  },
+  "R:1985-GR-VI.6.3.3-L2.1": {
+   "tokens": [
+    "NOT (?:IS )?NOT"
+   ],
+   "why": "a NOT followed by NOT or IS NOT in a relation condition"
+  },
+  "R:1985-GR-VIII.1.3.4-L2.5": {
+   "judged": "Does the program OPEN a file through a second file-name that names a file already open, and observe the I-O status?",
+   "why": "two file-names for one physical file are facts of the SELECT entries"
+  },
+  "R:1985-GR-IX.1.3.4-L2.5": {
+   "judged": "Does the program OPEN a file through a second file-name that names a file already open, and observe the I-O status?",
+   "why": "two file-names for one physical file are facts of the SELECT entries"
+  },
+  "R:1985-GR-VII.1.3.5-L2.4": {
+   "judged": "Does the program OPEN a file through a second file-name that names a file already open, and observe the I-O status?",
+   "why": "two file-names for one physical file are facts of the SELECT entries"
+  },
+  "R:1985-GR-VII.1.3.5-L2.3": {
+   "tokens": [
+    "LOCK"
+   ],
+   "judged": "Does the program OPEN, through another file-name, a file closed WITH LOCK and observe the I-O status?",
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "R:1985-GR-VIII.1.3.4-L2.4": {
+   "tokens": [
+    "LOCK"
+   ],
+   "judged": "Does the program OPEN, through another file-name, a file closed WITH LOCK and observe the I-O status?",
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "R:1985-GR-IX.1.3.4-L2.4": {
+   "tokens": [
+    "LOCK"
+   ],
+   "judged": "Does the program OPEN, through another file-name, a file closed WITH LOCK and observe the I-O status?",
+   "why": "the statement the changed effect belongs to; the effect itself is decided per test"
+  },
+  "R:1985-SR-IV.7.2-p9": {
+   "judged": "Does the program place an item in a column the 1985 area A and area B rules refuse?",
+   "why": "the column of a source line is a fact of the source text"
+  },
+  "R:1985-GR-IV.4.2.2.1.1-15": {
+   "tokens": [
+    "ENTER"
+   ],
+   "why": "the ENTER statement"
+  },
+  "R:1985-GR-IV.4.2.2.1.2-3": {
+   "tokens": [
+    "ENTER"
+   ],
+   "why": "the ENTER statement"
+  },
+  "R:1985-GR-VI.6.3.1.1.2-1": {
+   "judged": "Is a numeric operand compared with a nonnumeric item whose size or sign form the standard data format size and the digit count of the integer give differently (PIC 99PP, SIGN SEPARATE)?",
+   "why": "the comparison's operands are facts of the data descriptions"
+  },
+  "R:1985-GR-VI.6.3.1.1.2-2": {
+   "judged": "Is a numeric operand compared with a group item whose size or sign form the standard data format size and the digit count of the integer give differently (PIC 99PP, SIGN SEPARATE)?",
+   "why": "the comparison's operands are facts of the data descriptions"
+  },
+  "R:1985-GR-IV.8-p1": {
+   "reserved": true,
+   "why": "a word 2002 reserves that 1985 does not appears in the program as a user-defined word (§2002:F.1 item 6)"
+  },
+  "R:1985-GR-VI.4.4.1-p1": {
+   "tokens": [
+    "MEMORY"
+   ],
+   "why": "the MEMORY SIZE clause"
+  },
+  "R:1985-SR-XI.3.1.1-p1": {
+   "tokens": [
+    "DATA RECORDS?"
+   ],
+   "why": "the DATA RECORDS clause"
+  },
+  "R:1985-GR-VI.6.4.5-p1": {
+   "judged": "Does a statement's operand overlap another operand in the same entry where the statement's rules do not define the result?",
+   "why": "the overlap is a fact of the data descriptions"
   }
  }
 }
