@@ -1255,6 +1255,9 @@ IntrinsicArguments.With	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Intr
 IsReadOnlyAttribute.New	instance [System.Runtime]System.Runtime.CompilerServices.IsReadOnlyAttribute::.ctor()void
 KeySegment.New	instance ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.KeySegment::.ctor(i4,i4,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolContiguousLayout)void
 LinagePage.New	instance ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.LinagePage::.ctor(i4,~[System.Runtime]System.Nullable`1<i4>,i4,i4)void
+List_1.Add	instance [System.Collections]System.Collections.Generic.List`1::Add(!0)void
+List_1.New	instance [System.Collections]System.Collections.Generic.List`1::.ctor()void
+List_1.get_Item	instance [System.Collections]System.Collections.Generic.List`1::get_Item(i4)!0
 LocaleCollation.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.LocaleCollation::.ctor(string)void
 LocaleCollation.get_Current	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.LocaleCollation::get_Current()[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.LocaleCollation
 LocaleState.Save	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.LocaleState::Save(bool)[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.SavedLocalePointer
@@ -1657,6 +1660,7 @@ Types.IntrinsicArguments	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IntrinsicA
 Types.IsReadOnlyAttribute	[System.Runtime]System.Runtime.CompilerServices.IsReadOnlyAttribute
 Types.KeySegment	~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.KeySegment
 Types.LinagePage	~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.LinagePage
+Types.List_1	[System.Collections]System.Collections.Generic.List`1
 Types.LocaleCategorySet	~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.LocaleCategorySet
 Types.LocaleCollation	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.LocaleCollation
 Types.LocalePhraseKind	~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Globalization.LocalePhraseKind
