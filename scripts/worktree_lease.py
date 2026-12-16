@@ -61,9 +61,7 @@ case file's run (selftest_cases.run) sets SCRATCH_ONLY_ENV, and in a process tha
 the real lock untouched.
 
 The commit guard (scripts/hooks/lease_commit_guard.py, git's `pre-commit` and `pre-merge-commit` hooks) refuses a commit
-in a worktree whose live holder is a gate's, a landing's or a probe's lease unless the committer presents its id; the
-dispatch guard (scripts/hooks/dispatch_guard.py) refuses an Agent call whose prompt names a worktree whose live holder is
-a lease the prompt does not present.
+in a worktree whose live holder is a gate's, a landing's or a probe's lease unless the committer presents its id.
 """
 from __future__ import annotations
 

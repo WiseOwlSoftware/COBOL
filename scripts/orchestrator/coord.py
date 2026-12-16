@@ -1,9 +1,8 @@
-"""The orchestrator's coordination directory: one place that names it, and the atomic JSON write every tool uses.
+"""The coordination directory: one place that names it, and the atomic JSON write every tool uses.
 
 The directory lives OUTSIDE every git worktree (docs/rearchitecture/DESIGN-orchestrator-loop.md section 2), so no
 branch switch, worktree removal or `git clean` can lose a reservation or a meter reading. Default `E:\\COBOL-coord`;
-the environment variable `COBOL_COORD_DIR` overrides it (the supervisor exports it, and the tests point it at a temp
-directory).
+the environment variable `COBOL_COORD_DIR` overrides it (the tests point it at a temp directory).
 """
 from __future__ import annotations
 
@@ -16,7 +15,7 @@ import pathlib
 import re
 import sys
 import time
-from typing import Any, Iterable, Iterator
+from typing import Any, Iterator
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -37,7 +36,7 @@ RULES_PATH = pathlib.Path(__file__).resolve().with_name("model_rules.json")
 
 
 def rules(path: pathlib.Path | None = None) -> dict[str, Any]:
-    """model_rules.json: the routing, cost and quota constants budget.py and plan_wave.py share."""
+    """model_rules.json: the routing, cost and quota constants budget.py and the R2 review share."""
     return json.loads((path or RULES_PATH).read_text(encoding="utf-8"))
 
 
@@ -45,8 +44,8 @@ def rules(path: pathlib.Path | None = None) -> dict[str, Any]:
 class CampaignDomain:
     """model_rules.json `campaign`, parsed ONCE: the code roots a note's sites may name
     (work.note_sites reads a site path only under one of them), the extensions, and the directories that hold corpora
-    or generated output. `partitioned` is the file-set partition's domain (landing_check.py): a CODE file under a
-    root (an extension but `.md`: a document both sides edit is a text merge) outside every excluded directory."""
+    or generated output. `partitioned`: a CODE file under a root (an extension but `.md`) outside every excluded
+    directory."""
     roots: tuple[str, ...]
     exts: tuple[str, ...]
     exclude_dir: frozenset[str]
@@ -67,7 +66,7 @@ def campaign(rules_doc: dict[str, Any] | None = None) -> CampaignDomain:
 
 def frontier_models(rules_doc: dict[str, Any] | None = None) -> frozenset[str]:
     """THE frontier families of model_rules.json `routing.frontier`: the values a kb/Work note's `frontier_model:` may
-    take (work.py check), each dispatched only under the owner's per-dispatch approval (MANDATORY-PRACTICES P1)."""
+    take (work.py check), each dispatched only under the owner's per-dispatch approval (CLAUDE.md, Ownership)."""
     return frozenset((rules_doc or rules())["routing"]["frontier"])
 
 
@@ -76,6 +75,24 @@ def family(model: str) -> str:
     'haiku' | 'fable' | 'mythos' | ''. Fable and Mythos are priced at their own rate (model_rules.json; kb/Work R69)."""
     m = (model or "").lower()
     return next((f for f in ("opus", "sonnet", "haiku", "fable", "mythos") if f in m), "")
+
+
+# THE TURN CAP OF A ROLE. The harness enforces one number per role, the `maxTurns` of its frontmatter in
+# `.claude/agents/<role>.md`, so that field is the one home; a brief that states a cap (fuzz_triage.py's) reads it here.
+AGENTS_DIR = REPO / ".claude" / "agents"
+_FRONTMATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---", re.DOTALL)
+_MAX_TURNS = re.compile(r"^maxTurns:\s*(\d+)\s*$", re.MULTILINE)
+
+
+def agent_turn_cap(role: str, agents_dir: pathlib.Path | None = None) -> int:
+    """The `maxTurns` of the role `role` (`cobol-adjudicator`): the one turn cap, read from its agent definition.
+    Raises ValueError when the file has no frontmatter `maxTurns`, so a role without a cap cannot render one."""
+    path = (agents_dir or AGENTS_DIR) / f"{role}.md"
+    front = _FRONTMATTER.match(path.read_text(encoding="utf-8"))
+    cap = _MAX_TURNS.search(front.group(1)) if front else None
+    if cap is None:
+        raise ValueError(f"{path}: no frontmatter `maxTurns:` (the role's turn cap, kb/Work PB3701)")
+    return int(cap.group(1))
 
 
 def coord_path(override: str | None = None) -> pathlib.Path:
@@ -101,11 +118,10 @@ def coord_dir(override: str | None = None) -> pathlib.Path:
     return d
 
 
-# THE GRACEFUL-STOP FILES(design section 4.6). A stop is SCOPED: one session's stop must never abort
-# another session's agents (a loop wind-down must not split another session's refuter).
-#   global  <coord>\scratch\STOP           the OWNER's stop: every agent of every session and the loop obey it
-#   fleet   <scratch>\STOP-<scope>          ONE fleet's stop: only the agents whose dispatch names it obey it
-# Every dispatch names both (make_dispatch_specs.py, wf_rolling_wave.js args); the loop's fleet uses the scope `loop`.
+# THE STOP FILES. A stop is SCOPED, so one session's stop does not abort another session's agents.
+#   global  <coord>\scratch\STOP           the owner's stop: every agent of every session reads it
+#   fleet   <scratch>\STOP-<scope>          one fleet's stop: only the agents whose brief names it read it
+# fuzz_triage.py and the R2 review (scripts/arch/r2_inputs.py) name both in their briefs.
 STOP_SCOPE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 
@@ -114,106 +130,18 @@ def global_stop(override: str | None = None) -> pathlib.Path:
     return coord_path(override) / "scratch" / "STOP"
 
 
-def reports_dir(override: str | None = None) -> pathlib.Path:
-    """THE fix-lane reports directory, `<coord>\\scratch\\reports`, whatever scratch a wave uses (MANDATORY-PRACTICES
-    O11). The enqueue unit, prune_worktrees.py and plan_wave.py read only this one, so every rendered
-    spec names it: wave 1055 was dispatched with its own scratch, its six DONE reports went to `<scratch>\\reports`, and
-    the survey never saw them. Never creates the directory."""
-    return coord_path(override) / "scratch" / "reports"
-
-
-# THE TURN CAP OF A ROLE. The harness ENFORCES one number per role, the `maxTurns` of its frontmatter in
-# `.claude/agents/<role>.md`, so that field is the one home; every other statement of a cap (a rendered spec's `Turn cap`
-# line, MANDATORY-PRACTICES P5 and O4, the cost-law table, the workstream skill, the finisher brief) is read from it or
-# checked against it by check_practices.py (`turn_cap_copies`). The implementer cap was written two ways for three weeks
-# (400 in P5 and the agent file, 220 in the spec template and in the check that required it), so implementers SPLIT at
-# 220 and each split cost a finisher.
-AGENTS_DIR = REPO / ".claude" / "agents"
-_FRONTMATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---", re.DOTALL)
-_MAX_TURNS = re.compile(r"^maxTurns:\s*(\d+)\s*$", re.MULTILINE)
-_MODEL = re.compile(r"^model:\s*([A-Za-z0-9._-]+)\s*$", re.MULTILINE)
-
-
-def agent_turn_cap(role: str, agents_dir: pathlib.Path | None = None) -> int:
-    """The `maxTurns` of the role `role` (`cobol-implementer`): the one turn cap, read from its agent definition.
-    Raises ValueError when the file has no frontmatter `maxTurns`, so a role without a cap cannot render one."""
-    path = (agents_dir or AGENTS_DIR) / f"{role}.md"
-    front = _FRONTMATTER.match(path.read_text(encoding="utf-8"))
-    cap = _MAX_TURNS.search(front.group(1)) if front else None
-    if cap is None:
-        raise ValueError(f"{path}: no frontmatter `maxTurns:` (the role's turn cap, kb/Work PB3701)")
-    return int(cap.group(1))
-
-
-def agent_model(role: str, agents_dir: pathlib.Path | None = None) -> str:
-    """The `model` of the role `role` (`cobol-implementer`): the role's default model, read from its agent definition, the
-    one home the harness also reads when an `agent()` call names no model. The planner routes a group away from it only by
-    model_rules.json's `routing.opus_when` (kb/Work PB3868). Raises ValueError when the file has no frontmatter `model`."""
-    path = (agents_dir or AGENTS_DIR) / f"{role}.md"
-    front = _FRONTMATTER.match(path.read_text(encoding="utf-8"))
-    model = _MODEL.search(front.group(1)) if front else None
-    if model is None:
-        raise ValueError(f"{path}: no frontmatter `model:` (the role's default model, kb/Work PB3868)")
-    return model.group(1)
-
-
-#: A fix-lane report's file name, `w<wave><letter>-PB<lead>-report.md` (in reports_dir): the wave number, the group
-#: letter and the lead note. THE one definition: plan_wave parses reports by it, and alloc.py's `wave` kind reads the
-#: highest wave number taken from the names in the directory.
-REPORT_NAME = re.compile(r"^w(?P<wave>\d+)(?P<letter>[a-z0-9]*)-(?P<lead>PB\d+)-report\.md$")
-
-#: A file that LOOKS LIKE a fix-lane report and that REPORT_NAME refuses: the wave namespace (`w<digits>`, the one every
-#: lane's report starts with) and a `-report` word, e.g. `w20261214op25-suite85-pins-report.md` (no `PB<lead>`) or
-#: `w9998c-PB3-report-v2.md` (a suffix).
-#: The other roles' files in the directory (`clerk-...`, `golden-...`, `records-...`, `answer-...`) never start `w<digit>`,
-#: so this cannot flag them, and a name needs no header read to decide. THE one rule: reports.refused_reports reads it,
-#: and every reader that skips a refused name says so through that function.
-REFUSED_REPORT_NAME = re.compile(r"^w\d.*-report.*\.md$")
-
-
-def refused_report_names(reports_dir: pathlib.Path | None) -> list[pathlib.Path]:
-    """The files of `reports_dir` that look like a fix-lane report (REFUSED_REPORT_NAME) and that REPORT_NAME refuses,
-    sorted by name; none when the directory is absent."""
-    if not reports_dir or not reports_dir.is_dir():
-        return []
-    return sorted(p for p in reports_dir.iterdir()
-                  if REFUSED_REPORT_NAME.match(p.name) and not REPORT_NAME.match(p.name))
-
-
-def refused_report_message(name: str) -> str:
-    """The sentence naming the file `name` and the name the lanes need (its wave and letter kept, a `PB<lead>` added)."""
-    m = re.match(r"^(w\d+[a-z0-9]*)", name)
-    return (f"{name} looks like a fix-lane report but its name is refused, so the lanes cannot see it: rename it to "
-            f"w<wave><letter>-PB<lead note>-report.md (coord.REPORT_NAME), e.g. {m.group(1) if m else 'w<wave><letter>'}-PB1234-report.md")
-
-#: The dispatch ledger's file name in the coordination directory.
-DISPATCH_LEDGER = "inflight-groups.json"
-
-
-def ledger_groups(coord_dir: pathlib.Path) -> list[dict[str, Any]]:
-    """THE reader of the dispatch ledger (<coord>/inflight-groups.json): its wave GROUPS, each keyed by (wave, letter),
-    written only by dispatch_ledger.record_dispatch from a planned or rendered wave. An entry with
-    `hand: true` or a wave that is not a number is no dispatch: the retired guard hook wrote it from a scrape of every note id a prompt
-    mentioned, with the union of their file sets. Every reader ignores
-    such an entry, and the next record_dispatch drops it."""
-    groups = read_json(coord_dir / DISPATCH_LEDGER, {"groups": []}).get("groups", [])
-    return [g for g in groups if isinstance(g, dict) and not g.get("hand") and str(g.get("wave", "")).isdigit()
-            and isinstance(g.get("letter"), str) and g["letter"]]
-
-
 def fleet_stop(scratch: pathlib.Path | str, scope: str) -> pathlib.Path:
-    """One fleet's own stop file in its scratch directory: `STOP-<scope>` (a wave `w1033`, the loop's `loop`)."""
+    """One fleet's own stop file in its scratch directory: `STOP-<scope>` (e.g. `r2`, or a fuzz run's id)."""
     if not STOP_SCOPE.fullmatch(scope):
         raise ValueError(f"stop scope {scope!r} is not a plain name ([A-Za-z0-9._-])")
     return pathlib.Path(scratch) / f"STOP-{scope}"
 
 
-# THE FLEET PATHS A DISPATCH WRITES OR NAMES: the wave's scratch directory and its own stop file. Git
+# THE FLEET PATHS A DISPATCH WRITES OR NAMES: the fleet's scratch directory and its own stop file. Git
 # Bash drops the backslashes of an UNQUOTED Windows path, so `--scratch E:\COBOL-coord\scratch` arrives as the
 # DRIVE-RELATIVE `E:COBOL-coordscratch` (`pathlib.Path("E:x").is_absolute()` is False), which Windows resolves against
-# drive E:'s current directory: three wave units wrote their specs into a folder inside the main checkout and named a
-# stop file nobody watches. Every writer asks these BEFORE it reserves, records or writes anything (plan_wave.main,
-# make_dispatch_specs.main) and check_practices.py refuses a groups file whose stop file fails: one rule, three readers.
+# drive E:'s current directory: fleets once wrote their specs into a folder inside the main checkout and named a
+# stop file nobody watches. A writer asks these before it writes anything (fuzz_triage.py, r2_inputs.py).
 def absolute_problem(path: pathlib.Path | str, what: str) -> str | None:
     """Why `path` cannot be a fleet path on this host, or None: it must be ABSOLUTE (no drive-relative `E:x`, no
     root-relative `\\x`, no relative name)."""
@@ -226,7 +154,7 @@ def absolute_problem(path: pathlib.Path | str, what: str) -> str | None:
 def main_checkout(checkout: pathlib.Path) -> pathlib.Path | None:
     """The main checkout `checkout` is an agent worktree of (`<main>/.claude/worktrees/<name>`), or None when it is
     not one. Read from the path's PARTS, never from its parents by index: a checkout at a drive's top level
-    (`E:\\COBOL`) has a single parent, and indexing a second one crashed every wave plan run there."""
+    (`E:\\COBOL`) has a single parent, so indexing a second one would crash there."""
     return checkout.parents[2] if checkout.parts[-3:-1] == (".claude", "worktrees") else None
 
 
@@ -307,79 +235,10 @@ def locked(cdir: pathlib.Path, name: str) -> Iterator[None]:
         sharedfile.remove(lock, missing_ok=True)
 
 
-# THE UNIT'S WIND-DOWN SIGNAL(design section 4.3). The supervisor creates <coord>\STOP-UNIT to ask the
-# running unit to start no new step, and exports LOOP_UNIT_ENV (the unit's type) to the unit's session, so
-# scripts/hooks/dispatch_guard.py can refuse a fleet launch in a loop unit once the signal exists; an attended session
-# has no LOOP_UNIT_ENV and is never refused for the loop's signal.
-LOOP_UNIT_ENV = "COBOL_LOOP_UNIT"
-
-
-def stop_unit(override: str | None = None) -> pathlib.Path:
-    """The supervisor's wind-down signal to the running unit. Never creates the directory."""
-    return coord_path(override) / "STOP-UNIT"
-
-
-# THE STOP SIGNALS PRESENT, AND WHICH ARE STALE. A stop is a file whose mere existence halts what reads
-# it, so one nobody lifts halts that reader silently and for good: a loop's STOP, STOP-UNIT and scratch\STOP-loop can stay
-# present for days, with no line
-# anywhere showing them. A stop lives for one wind-down, so one older than STALE_STOP_S was forgotten. The session probe
-# prints this (its `stops` line), so the next session start sees every stop and the age of each.
-STALE_STOP_S = 24 * 3600
-#: The land lane's directory under the coordination directory and its HALT file, written when a landing ends QUEUE NOT
-#: ACTIVE; no landing starts while it exists (land_lane.py `clear-halt` lifts it). Their home is here so stop_signals
-#: finds the HALT without importing the lane.
-LAND_LANE_DIR = "land-lane"
-LAND_HALT = "HALT"
-#: The land lane's record, in its directory, of each pull request of a train that is over that the last tick to act
-#: could not close (land_lane.close_shelved_trains). Its home is here so lane_health.py prints it without importing the
-#: lane.
-LAND_UNCLOSED = "unclosed-prs.json"
-#: The land lane's record, in its directory, of the Linux wait: the landings waiting for the Linux host, the tool's
-#: answer to its question and since when it answers no (land_lane.step_linux_wait, which removes it when the question
-#: answers READY). Its home is here so lane_health.py prints it without importing the lane.
-LAND_LINUX_WAIT = "linux-wait.json"
-#: The review lane's directory (review_lane.py), its holds, and the kind of a FINDINGS hold: the lane's
-#: findings finishers ended ATTEMPT_LIMIT times with the head unchanged, so it hands the branch's review findings back to
-#: the planner. Their home is here so the survey's `prune_worktrees.lane_findings_file`, which
-#: the planner reads, finds that hold without importing the lane: the script DAG (scripts/script_layering.py) lets neither
-#: the survey nor the planner import it.
-REVIEW_LANE_DIR = "review-lane"
-REVIEW_LANE_HOLDS = "holds"
-REVIEW_LANE_FINDINGS = "findings"
-
-
-def stop_signals(override: str | None = None, now: float | None = None) -> list[tuple[pathlib.Path, float]]:
-    """Every stop file present, with its age in seconds, oldest first: the loop's `<coord>\\STOP` and `STOP-UNIT`, the
-    land lane's HALT, the owner's global `scratch\\STOP` and each `STOP-<scope>` (fleet_stop's name) in `scratch` or one
-    directory below it, where every fleet's scratch directory lives. Never creates anything."""
-    root = coord_path(override)
-    scratch = root / "scratch"
-    found = [p for p in (root / "STOP", stop_unit(override), root / LAND_LANE_DIR / LAND_HALT, global_stop(override))
-             if p.is_file()]
-    for d in [scratch] + (sorted(p for p in scratch.iterdir() if p.is_dir()) if scratch.is_dir() else []):
-        found += [p for p in sorted(d.glob("STOP-*")) if p.is_file() and p.name.startswith("STOP-")  # the glob ignores case on Windows
-                  and STOP_SCOPE.fullmatch(p.name[len("STOP-"):])]
-    now = time.time() if now is None else now
-    return sorted(((p, max(0.0, now - p.stat().st_mtime)) for p in found), key=lambda pa: -pa[1])
-
-
-def stop_report(override: str | None = None, now: float | None = None) -> tuple[int, list[str]]:
-    """The probe's `stops` lines and the number of stale stops among them (stop_signals, STALE_STOP_S)."""
-    signals = stop_signals(override, now)
-    stale = [(p, a) for p, a in signals if a > STALE_STOP_S]
-    if not signals:
-        return 0, ["stops  : none present"]
-    listed = ", ".join(f"{p} ({a / 3600:.1f} h)" for p, a in signals)
-    if not stale:
-        return 0, [f"stops  : {len(signals)} present, none stale: {listed}"]
-    return len(stale), [f"stops  : ⛔ {len(stale)} of {len(signals)} older than {STALE_STOP_S // 3600} h: {listed} — a "
-                        "stop nobody lifted halts whatever reads it: remove it, or ask the owner if it is theirs (kb/Work PB6058)"]
-
-
 #: THE paths a worktree's dirt or diff never counts as work, one list for every reader: the harness's
 #: local settings, modified in every agent's worktree; the checkpoint file (gitignored; excluded as well in case a tree
 #: tracks one); and the gate's results directory (an entry ending in `/` is a directory: everything under it). A reader with its own copy that lacks the settings file would count it as work, since every
-#: worktree owns `.claude/settings.local.json`, and a finisher continuing one worktree would then collide with all the others.
+#: worktree owns `.claude/settings.local.json`, and a reader that counted it would see work in every worktree.
 NEVER_WORK = (".claude/settings.local.json", "STATUS.md", "TestResults/")
 #: The same list as git pathspecs: `git status --porcelain -- . *NEVER_WORK_PATHSPECS`.
 NEVER_WORK_PATHSPECS = tuple(f":!{p}" for p in NEVER_WORK)
@@ -390,30 +249,6 @@ def is_work(path: str) -> bool:
     NEVER_WORK directory."""
     p = path.replace("\\", "/")
     return not any(p.startswith(n) if n.endswith("/") else p == n for n in NEVER_WORK)
-
-
-def porcelain_work(lines: Iterable[str]) -> list[str]:
-    """The `git status --porcelain` lines that are work: each line whose path (a rename's new path, quotes removed)
-    is_work."""
-    return [ln for ln in lines if ln.strip() and is_work(ln[3:].split(" -> ")[-1].strip().strip('"'))]
-
-
-# Every coordination read and write goes through sharedfile.py: a reader holding a coordination file open on Windows
-# makes a writer's os.replace or unlink fail for milliseconds, and that one refusal is retried there.
-def review_lane_holds(cdir: pathlib.Path) -> list[dict[str, Any]]:
-    """Every hold record of the review lane (`<coord>/review-lane/holds/<branch slug>.json`), its path as `_path`; a file
-    that is no hold record (unreadable, or naming no branch) is left out."""
-    d = cdir / REVIEW_LANE_DIR / REVIEW_LANE_HOLDS
-    out = []
-    for p in sorted(d.glob("*.json")) if d.is_dir() else []:
-        try:
-            rec = read_json(p, None)
-        except ValueError:
-            rec = None
-        if isinstance(rec, dict) and rec.get("branch"):
-            rec["_path"] = str(p)
-            out.append(rec)
-    return out
 
 
 def read_json(path: pathlib.Path, default: Any) -> Any:
@@ -473,13 +308,12 @@ def process_start_time(pid: int) -> datetime.datetime | None:
         return None
 
 
-# Slack for a start time read coarsely: Linux derives it from the boot time in whole seconds (LoopLock.psm1 uses the same).
+# Slack for a start time read coarsely: Linux derives it from the boot time in whole seconds.
 LOCK_START_SLACK = datetime.timedelta(seconds=2)
 
 
 def lock_held(held: object) -> bool:
-    """Whether a lock {"pid", "started_at"} names a live process that can be its writer(LoopLock.psm1
-    is the PowerShell readers' copy of this rule). A live PID is not enough: Windows hands an exited supervisor's id to
+    """Whether a lock {"pid", "started_at"} names a live process that can be its writer. A live PID is not enough: Windows hands an exited process's id to
     the next process. The writer started no later than started_at; a lock whose started_at does not parse cannot
     disprove its live PID and stays held."""
     pid = held.get("pid") if isinstance(held, dict) else None
@@ -510,8 +344,8 @@ def process_command(pid: int) -> str | None:
 
 
 def runs_python(pid: int, mark: str) -> bool:
-    """`pid` is a running Python process whose command line names `mark`: THE one rule by which a lane tells its own
-    detached process (`land_lane.runner_alive`) from a dead one and from a stranger on a
+    """`pid` is a running Python process whose command line names `mark`: how a tool tells its own
+    detached process from a dead one and from a stranger on a
     reused pid, its liveness asked of the operating system (`process_name`). An
     UNREADABLE command line (a process not ours to open, which `detached.pid_alive` reads as running on both systems)
     cannot tell the two apart, and calling a live one dead would start a second beside it, so it reads as alive."""
@@ -612,7 +446,6 @@ def process_table() -> list[dict[str, Any]]:
     return table
 
 
-
 def ancestors(table: list[dict[str, Any]], pid: int | None) -> list[int]:
     """`pid` and each process above it in `table` (`process_table`), nearest first: the chain a process runs under."""
     parent = {p["pid"]: p["ppid"] for p in table}
@@ -621,101 +454,6 @@ def ancestors(table: list[dict[str, Any]], pid: int | None) -> list[int]:
         chain.append(pid)
         pid = parent.get(pid)
     return chain
-
-# THE LOOP'S LOCK (orchestrate.ps1 Take-Lock): {"pid", "started_at", "host", "lane"}, held while the supervisor runs;
-# `lane` is the supervisor's account lane (owner.py --lane), recorded as it takes the loop. A lock whose PID is gone or
-# reused (`lock_held`) is stale, exactly as the supervisor itself judges it. While the loop runs, its enqueue unit is
-# the ONE landing queue: the attended session dispatches no lander (MANDATORY-PRACTICES O11).
-LOOP_LOCK = "orchestrate.lock"
-#: The lock the supervisor that last ran the loop released: as it ends it moves its lock here (orchestrate.ps1
-#: Release-Lock), so its lane outlives it (`loop_lane`).
-LOOP_LAST = "orchestrate.last.json"
-
-
-def loop_state(override: str | None = None) -> tuple[str, str]:
-    """('running' | 'stopped', the evidence) for the orchestrator loop, from its lock file."""
-    lock = coord_path(override) / LOOP_LOCK
-    try:
-        held = json.loads(lock.read_text(encoding="utf-8-sig"))
-    except FileNotFoundError:
-        return "stopped", f"no {LOOP_LOCK}"
-    except (OSError, ValueError) as exc:   # mid-write or damaged: assume the loop owns main rather than race it
-        return "running", f"{LOOP_LOCK} unreadable ({exc}); assumed running"
-    pid = held.get("pid") if isinstance(held, dict) else None
-    if lock_held(held):
-        return "running", f"{LOOP_LOCK}: PID {pid} since {held.get('started_at', '?')}"
-    return "stopped", f"stale {LOOP_LOCK} (PID {pid} is gone, or now names a process that started after the lock)"
-
-
-#: The settings of the supervisor that holds the loop: its account lane (the lane its lock names), its {pid,
-#: started_at} and the settings its `landing_driver.py ensure` passed for that lane (landing_driver.py configure writes
-#: it; DESIGN-landing-pipeline.md section 9.4). In force only while that supervisor holds the loop's lock.
-LOOP_SUPERVISOR = pathlib.Path("landing-driver") / "supervisor.json"
-
-
-def loop_lane(cdir: pathlib.Path) -> str | None:
-    """The account lane of the supervisor that runs or last ran the loop in `cdir`: the lane its lock names (LOOP_LOCK:
-    held, or left behind by a supervisor that was killed), else the lane of the lock the last supervisor released
-    (LOOP_LAST). None when no supervisor has recorded one: no lock and no released one, a lock that cannot be read, or the
-    lock of a supervisor older than the lane's record (a lock without `lane` is never read past, to an older record)."""
-    for name in (LOOP_LOCK, LOOP_LAST):
-        try:
-            rec = json.loads((cdir / name).read_text(encoding="utf-8-sig"))
-        except FileNotFoundError:
-            continue
-        except (OSError, ValueError):
-            return None
-        lane = rec.get("lane") if isinstance(rec, dict) else None
-        return lane if isinstance(lane, str) and lane else None
-    return None
-
-
-def loop_addresses(cdir: pathlib.Path, lane: str) -> bool:
-    """Whether the loop's own stops (its STOP and its fleet stop) address the account lane `lane`: they address the lane
-    of the supervisor that runs or last ran the loop (`loop_lane`), and every lane while none has recorded one."""
-    return loop_lane(cdir) in (None, lane)
-
-
-#: Who writes the loop's fleet stop (scratch\STOP-loop): the supervisor alone, for its own wind-down (the hard context
-#: cap, or the STOP a person wrote), recording itself as {"writer": FLEET_STOP_WRITER, "pid", "started_at", "why", "at"}.
-#: stop.ps1 only clears it.
-FLEET_STOP_WRITER = "orchestrate.ps1"
-
-
-def loop_fleet_stop(cdir: pathlib.Path) -> str | None:
-    """The loop's fleet stop while it stands, as `(<path>) <who wrote it>`, or None when none stands. A STOP A SUPERVISOR
-    WROTE FOR ITSELF ENDS WITH THAT SUPERVISOR: the supervisor removes it as it ends, and a fleet stop whose writer has
-    ended (the {pid, started_at} it records, judged by `lock_held`; one that records no writer is the loop lock's
-    holder's) is removed here by the reader that finds it so. A person's stop is the loop's STOP or the global one."""
-    path = fleet_stop(cdir / "scratch", "loop")
-    try:
-        text = path.read_text(encoding="utf-8-sig")
-    except FileNotFoundError:
-        return None
-    except OSError as exc:
-        return f"({path}) that cannot be read ({exc}), so it stands"
-    try:
-        rec = json.loads(text)
-    except ValueError:
-        rec = None
-    writer = rec if isinstance(rec, dict) and rec.get("writer") == FLEET_STOP_WRITER else None
-    if writer is None:
-        try:
-            held = json.loads((cdir / LOOP_LOCK).read_text(encoding="utf-8-sig"))
-        except FileNotFoundError:
-            held = None
-        except (OSError, ValueError) as exc:
-            return f"({path}) that names no writer while the loop's lock cannot be read ({exc}), so it stands"
-        writer = held if isinstance(held, dict) else None
-    if writer is not None and lock_held(writer):
-        return (f"({path}) written by supervisor pid {writer.get('pid')} for its own wind-down"
-                f"{' (' + str(writer['why']) + ')' if writer.get('why') else ''}: it ends with that supervisor")
-    try:
-        path.unlink(missing_ok=True)
-    except OSError as exc:
-        return f"({path}) whose supervisor has ended, which could not be removed ({exc}), so it stands"
-    return None
-
 
 
 def _exited_but_listed_arm() -> list[str]:
@@ -749,30 +487,24 @@ def _exited_but_listed_arm() -> list[str]:
 
 
 def _self_test() -> int:
-    """loop_state on each lock shape: absent, live PID, reused PID, dead PID, unreadable; the process probes (`_exited_but_listed_arm`)."""
+    """lock_held on each lock shape (live PID, reused PID, dead PID); the fleet and scratch paths; the coordination
+    path; the process probes (`_exited_but_listed_arm`)."""
     import tempfile
     fails = []
+    # the lock times come from this process's own start time, never the wall clock: the gate shifts the clock
+    # (self_test_clock.py) and a real start time does not move with it
+    born = process_start_time(os.getpid())
+    if born is None:
+        fails.append("process_start_time cannot read this process's own start time")
+        born = datetime.datetime.now(datetime.timezone.utc)
+    for held, want in (({"pid": os.getpid(), "started_at": "t"}, True),
+                       ({"pid": os.getpid(), "started_at": (born + datetime.timedelta(seconds=1)).isoformat()}, True),
+                       # a live PID whose process started after the lock was written is a reused id
+                       ({"pid": os.getpid(), "started_at": (born - datetime.timedelta(days=30)).isoformat()}, False),
+                       ({"pid": 2 ** 22 + 12345}, False)):
+        if lock_held(held) != want:
+            fails.append(f"lock_held({held!r}): want {want}")
     with tempfile.TemporaryDirectory() as d:
-        lock = pathlib.Path(d) / LOOP_LOCK
-        # the lock times come from this process's own start time, never the wall clock: the gate shifts the clock
-        # (self_test_clock.py) and a real start time does not move with it
-        born = process_start_time(os.getpid())
-        if born is None:
-            fails.append("process_start_time cannot read this process's own start time")
-            born = datetime.datetime.now(datetime.timezone.utc)
-        cases = [(None, "stopped"), ({"pid": os.getpid(), "started_at": "t"}, "running"),
-                 ({"pid": os.getpid(), "started_at": (born + datetime.timedelta(seconds=1)).isoformat()}, "running"),
-                 # a live PID whose process started after the lock was written is a reused id
-                 ({"pid": os.getpid(), "started_at": (born - datetime.timedelta(days=30)).isoformat()}, "stopped"),
-                 ({"pid": 2 ** 22 + 12345}, "stopped"), ("{not json", "running")]
-        for content, want in cases:
-            if content is None:
-                lock.unlink(missing_ok=True)
-            else:
-                lock.write_text(content if isinstance(content, str) else json.dumps(content), encoding="utf-8", newline="\n")
-            got, why = loop_state(d)
-            if got != want:
-                fails.append(f"lock {content!r}: want {want}, got {got} ({why})")
         # the fleet paths: what Git Bash makes of an unquoted Windows path is refused, on any host
         tmp = pathlib.Path(d).resolve()
         top = pathlib.Path(tmp.anchor) / "COBOL"
@@ -793,8 +525,8 @@ def _self_test() -> int:
                 (scratch_problem(tmp / "scratch", top_wt), False, "an outside scratch, from a drive-top checkout's worktree"),
                 (scratch_problem(top / "COBOL-coordscratch", top_wt), True,
                  "a scratch inside a drive-top main checkout, from one of its worktrees"),
-                (fleet_stop_problem(fleet_stop(tmp, "loop")), False, "the loop's STOP-loop"),
-                (fleet_stop_problem("E:COBOL-coordscratchSTOP-loop"), True, "a drive-relative stop file"),
+                (fleet_stop_problem(fleet_stop(tmp, "r2")), False, "a fleet's STOP-r2"),
+                (fleet_stop_problem("E:COBOL-coordscratchSTOP-r2"), True, "a drive-relative stop file"),
                 (fleet_stop_problem(tmp / "STOP"), True, "the global stop's name"),
                 (fleet_stop_problem(tmp / "STOP-"), True, "an empty scope"),
                 (fleet_stop_problem(tmp / "STOP-a b"), True, "a scope that is not a plain name")):
@@ -821,8 +553,8 @@ def _self_test() -> int:
                 got = None
             if got != want:
                 fails.append(f"agent_turn_cap({name}): want {want}, got {got}")
-    if agent_turn_cap("cobol-implementer") < 1:
-        fails.append("agent_turn_cap(cobol-implementer) is not a positive number")
+    if agent_turn_cap("cobol-adjudicator") < 1:
+        fails.append("agent_turn_cap(cobol-adjudicator) is not a positive number")
     # process_table reads the REAL table (a kernel snapshot on Windows, /proc elsewhere): this process is in it, under
     # its parent, with its own command line (mailbox.py's watcher check walks exactly these fields)
     me = [p for p in process_table() if p["pid"] == os.getpid()]
@@ -835,31 +567,6 @@ def _self_test() -> int:
     if not runs_python(os.getpid(), "coord.py") or runs_python(os.getpid(), "not-this-script.py"):
         fails.append("runs_python: this process must run coord.py and must not run not-this-script.py")
     fails += _exited_but_listed_arm()
-    # the stop signals: every stop name in its place is found and aged; other names (a different case
-    # included) and a directory deeper than one below scratch are not; a stop past STALE_STOP_S is stale
-    with tempfile.TemporaryDirectory() as d:
-        root = pathlib.Path(d)
-        (root / "scratch" / "w1" / "deep").mkdir(parents=True)
-        (root / LAND_LANE_DIR).mkdir()
-        now = time.time()
-        for rel, age in (("STOP", 7 * 86400), ("STOP-UNIT", 60), (f"{LAND_LANE_DIR}/{LAND_HALT}", 60),
-                         ("scratch/STOP", 2 * 86400), ("scratch/STOP-loop", 60),
-                         ("scratch/w1/STOP-w1", 60), ("scratch/w1/STOP.cob", 9 * 86400),
-                         ("scratch/w1/STOPPED-ROWS.md", 9 * 86400), ("scratch/w1/stop-test.log", 9 * 86400),
-                         ("scratch/w1/deep/STOP-x", 9 * 86400)):
-            (root / rel).write_text("", encoding="utf-8", newline="\n")
-            os.utime(root / rel, (now - age, now - age))
-        got = {str(p.relative_to(root)).replace("\\", "/") for p, _ in stop_signals(str(root), now)}
-        want = {"STOP", "STOP-UNIT", f"{LAND_LANE_DIR}/{LAND_HALT}", "scratch/STOP", "scratch/STOP-loop", "scratch/w1/STOP-w1"}
-        if got != want:
-            fails.append(f"stop_signals: found {sorted(got)}, want {sorted(want)}")
-        n, lines = stop_report(str(root), now)
-        if n != 2 or "⛔" not in lines[0]:
-            fails.append(f"stop_report: want 2 stale with a ⛔, got {n}: {lines}")
-        for rel in want:
-            (root / rel).unlink()
-        if stop_report(str(root), now) != (0, ["stops  : none present"]):
-            fails.append(f"stop_report: an empty coord reads {stop_report(str(root), now)}")
     for f in fails:
         print(f"FAIL  {f}")
     print(f"=== COORD SELF-TEST: {'GREEN' if not fails else f'RED ({len(fails)})'} ===")
@@ -869,15 +576,7 @@ def _self_test() -> int:
 if __name__ == "__main__":
     ensure_utf8()
     import sys
-    if sys.argv[1:] == ["loop-state"]:   # what a lander dispatch brief names (MANDATORY-PRACTICES O11)
-        state, why = loop_state()
-        print(f"LOOP STATE: {state} ({why})")
-        sys.exit(0)
-    if sys.argv[1:] == ["stops"]:   # the session probe's `stops` line; exit 1 when one is stale
-        stale, lines = stop_report()
-        print("\n".join(lines))
-        sys.exit(1 if stale else 0)
     if sys.argv[1:] == ["--self-test"]:
         sys.exit(_self_test())
-    print("usage: python scripts/orchestrator/coord.py loop-state | stops | --self-test", file=sys.stderr)
+    print("usage: python scripts/orchestrator/coord.py --self-test", file=sys.stderr)
     sys.exit(2)

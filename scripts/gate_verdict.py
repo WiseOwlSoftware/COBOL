@@ -117,8 +117,8 @@ def unjudged_named(judged: host_resources.Judgement, unjudged: dict[str, list[st
 #: NOT_RUN_CAUSES, which classifies it ONCE. One cause, `host-exhausted`,
 #: is a gate whose hosts ran but whose every red is the host running out (scripts/host_resources.py):
 #: what it could not judge it did not measure, so it is a NOT RUN of those cases, never GREEN (nothing unjudged counts as
-#: passed) and never RED (no defect is claimed); a gate with a test red beside them is RED and names them apart. The landing's merge of main into
-#: the branch (git_merge.merge: a clean merge, then the merge commit) is
+#: passed) and never RED (no defect is claimed); a gate with a test red beside them is RED and names them apart. A merge of main into
+#: the branch (a clean merge, then the merge commit, with the ABI pin settled) is
 #: a step that can measure nothing too, and its failure names its cause by the same two classes through the `merge-*` rows
 #:: a merge that could not be completed for a cause outside the tree is never reported as a CONFLICT.
 #: ENVIRONMENT: a cause outside the code the gated tree carries (the coordination directory's shared gate settings, the host's WSL, Python, .NET SDK or
@@ -176,7 +176,7 @@ NOT_RUN_CAUSES: dict[str, NotRunCause] = {c.tag: c for c in (
                                        "its lock's holder hung) or to start its process detached (scripts/detached.py)"),
     NotRunCause("run", ENVIRONMENT, "`--await` was handed no gate run directory (none at that path: a wrong path, or a "
                                     "run pruned since)"),
-    NotRunCause("merge-blocked", ENVIRONMENT, "the landing's merge of main (git_merge.merge) could not be "
+    NotRunCause("merge-blocked", ENVIRONMENT, "a merge of main could not be "
                                               "completed for a cause outside the merged tree: the ABI-pin settle's "
                                               "measuring build met a build output locked by another process (MSB3027, "
                                               "MSB3021: a language server or an antivirus scan), a full disk or no .NET "

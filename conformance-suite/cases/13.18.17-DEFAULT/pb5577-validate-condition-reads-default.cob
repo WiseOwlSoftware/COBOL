@@ -29,16 +29,15 @@
       *>   true (TAG), as is QTY-TEN (FLAG); KIND "A" is valid.
       *> Run 5: CODE contains all spaces and reads as its DEFAULT "D",
       *>   so TAG2 is invalid on relation; a space is valid on format.
-      *> The exceptions are raised in the order format, content,
-      *> relation (§2023:14.9.50.4 GR6e).
-      *> COBOL 2002 selects one USE procedure per VALIDATE: "The
-      *> exception condition that is used to determine which USE
-      *> statement to select is the first one that occurs in the
-      *> order of evaluation of the statement" (§2002:14.8.45.3 GR11),
-      *> and stage five sets format, then content, then relation
-      *> (§2002:14.8.46.3 GR6). So at 2002 runs 2, 3 and 4 show only
-      *> EC-VALIDATE-FORMAT and run 5 only EC-VALIDATE-RELATION
-      *> (pb5577-validate-condition-reads-default.2002.out).
+      *> One USE procedure is selected per VALIDATE: "The exception
+      *> condition that is used to determine which USE statement to
+      *> select is the first one that occurs in the order of
+      *> evaluation of the statement" (§2023:14.9.49.4 GR11;
+      *> §2002:14.8.45.3 GR11), and stage five sets format, then
+      *> content, then relation (§2023:14.9.50.4 GR6e;
+      *> §2002:14.8.46.3 GR6). So at every edition runs 2, 3 and 4
+      *> show only EC-VALIDATE-FORMAT and run 5 only
+      *> EC-VALIDATE-RELATION.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5577D.
        DATA DIVISION.

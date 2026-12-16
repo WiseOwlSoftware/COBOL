@@ -1,4 +1,4 @@
-// test_wf_r2_review.mjs — a dry run of the R2 review workflow (.claude/skills/workstream/templates/wf_r2_review.js) with
+// test_wf_r2_review.mjs — a dry run of the R2 review workflow (scripts/arch/wf_r2_review.js) with
 // stubbed agents over a SIMULATED DISK (kb/Work PB2560): every control-flow arm the R2 adversarial review asked for, and
 // the w1034 claim refuter's resume scenarios (C2: work lost and repeated across agents on a relaunch, and findings
 // orphaned by an agent that returns nothing), are driven and observed.
@@ -19,7 +19,7 @@ import path from 'node:path'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const repo = path.join(here, '..', '..')
-const wfPath = process.env.WF_R2_PATH || path.join(repo, '.claude', 'skills', 'workstream', 'templates', 'wf_r2_review.js')
+const wfPath = process.env.WF_R2_PATH || path.join(repo, 'scripts', 'arch', 'wf_r2_review.js')
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
 const compile = text => new AsyncFunction('args', 'agent', 'parallel', 'pipeline', 'log', 'phase', text.replace(/^export const meta = /m, 'const meta = '))
 const wf = compile(readFileSync(wfPath, 'utf8'))

@@ -1,8 +1,7 @@
-"""The planted parts, survey rows and landing log the completion ledger's cases build (kb/Work PB5994): no case reads the
-register, the inventory, the branch survey or the quota."""
+"""The planted parts and landing log the completion ledger's cases build (kb/Work PB5994): no case reads the
+register, the inventory or the quota."""
 import html
 import re
-import types
 
 import selftest_cases
 
@@ -25,10 +24,10 @@ def sources(*counts):
     return tuple(source(n, c) for n, c in zip(NAMES, counts))
 
 
-def ledger(counts_by_year, flight=(), budget=None, landings=None):
+def ledger(counts_by_year, budget=None, landings=None):
     """A ledger of planted editions (`counts_by_year`: year -> four counts) in the page's order."""
     eds = tuple(C.measure_edition(y, sources(*counts_by_year.get(y, (0, 0, 0, 0)))) for y in C.ORDER)
-    return C.Ledger(head=HEAD, editions=eds, titles={"PB1": "PB1 - a planted wrong answer"}, flight=flight,
+    return C.Ledger(head=HEAD, editions=eds, titles={"PB1": "PB1 - a planted wrong answer"},
                     budget=budget if budget is not None else C.Unmeasured("planted: no quota"),
                     landings=landings if landings is not None else C.Unmeasured("planted: no log"))
 
@@ -36,12 +35,6 @@ def ledger(counts_by_year, flight=(), budget=None, landings=None):
 def verdicts(page):
     """Every verdict line the page prints, in order."""
     return [html.unescape(m) for m in re.findall(r'<p class="verdict [a-z]+">(.*?)</p>', page)]
-
-
-def row(name, state, lead=None, why="evidence"):
-    """A survey row in `prune_worktrees.Row`'s shape, as far as the page reads it."""
-    return types.SimpleNamespace(name=name, state=state, why=why,
-                                 report=types.SimpleNamespace(lead=lead) if lead else None)
 
 
 LOG = """LANDING aaa1111
