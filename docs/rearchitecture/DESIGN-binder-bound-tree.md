@@ -403,8 +403,7 @@ the ONE failure payload `BoundFailure` (feature and unbuilt mark) behind a priva
 only by its four generic factories `BoundFailure.Refused<T>` / `Report<T>` / `Unbuilt<T>` / `Carry<T>` (over
 `IBoundErrorNode<T>`, whose `Of` each node implements explicitly), so every channel has the same factories and the same
 unbuilt mark; those factories put them on the `EditionContext` refusal ledger, which `StatementBinder.BindStatement` checks per statement (COBOL2362 for a
-refusal that drew no error; COBOL1756 for an unbuilt operand) — `DESIGN.md` §1.4 is the contract and
-`RefusalNodeDriftTests` the drift test. The reference resolver's own answer is closed the same way:
+refusal that drew no error; COBOL1756 for an unbuilt operand) — `DESIGN.md` §1.4 is the contract. The reference resolver's own answer is closed the same way:
 `RefResolution` — `Place | Reported | Deferred` — from which a caller picks its refusal node, with `DeferredShape` the one
 census of unbuilt reference shapes. (If the owner declines a source generator, the
 fallback is a hand-written `abstract` visitor base with no default method — the compiler then forces every
@@ -552,15 +551,12 @@ GO TO DEPENDING, SEARCH VARYING and the SET receiver were the SAME absence found
 variable a fourth. The STRING and UNSTRING integer positions and VALIDATE's class closure were the other drift: each was
 asked, by a private predicate at its binder, and the integer one was fixed twice in that copy alone until
 the positions became rows. A rule that is not a row but is worded in the same classes (VALIDATE's elements,
-§2023:14.9.50.4 GR2; SEND's "integer data item" operands) asks `OperandClassScreen.IsIn`, the same classifier. `OperandClassScreenDriftTests` holds every row against every class shape END TO END with the
-shapes' classes written from the standard, independently of the classifier, and fails a row that no binder asks,
-that has no template, or that this table does not name. A FUNCTION-IDENTIFIER in a row's position is an
+§2023:14.9.50.4 GR2; SEND's "integer data item" operands) asks `OperandClassScreen.IsIn`, the same classifier. A FUNCTION-IDENTIFIER in a row's position is an
 identifier (§2023:8.4.3.1.2 Format 1) that references a temporary elementary item (§2023:8.4.3.2.4 GR1), so the screen
 classes it by its RESULT — the ONE integer classifier (`IntrinsicResultType.IsIntegerOperand`) and the ONE operand
 category reader — rather than refusing it as "not a data item": an integer function meets "an integer data item",
 a numeric one is refused under §2023:8.4.3.2.3 SR11 (the sending rows GO TO DEPENDING and WRITE
-ADVANCING parse `functionCall | inlineMethodInvocation | dataReference`, and the drift test holds each against
-integer, numeric and alphanumeric functions). Positions whose rule also admits a LITERAL or a function
+ADVANCING parse `functionCall | inlineMethodInvocation | dataReference`). Positions whose rule also admits a LITERAL or a function
 (PERFORM … TIMES, the STOP/GOBACK status) keep their bound-shape screens above; an arithmetic-expression position
 is §2023:8.8.1.1's.
 
@@ -771,7 +767,7 @@ and a zero-length BIT group's GR3 ZERO would become spaces in a character receiv
 a slice fill, a group fill — is what it stores. ⚠ One DETERMINATION: when both operands are groups and one is a
 VARIABLE-LENGTH group, GR9 governs and no test is emitted (SR9 admits the statement only as a compatible-group
 move, which a figurative is not). `ZeroLengthLiteralMoveTests.Gr1_ZeroLengthItem_IsTheWrittenLiteral_AtEveryReceiverOfGr2sSet`
-is the drift test: each zero-length sender shape against every receiver category Table 16 admits for it, the
+tests each zero-length sender shape against every receiver category Table 16 admits for it, the
 item and the matching zero-length literal into twin receivers, the two images required equal.
 
 **A group SENDER's value has one reader, and a group move's receiving AREA is in storage units**. `PlaceRenderer.SendingGroupValue` is the §2023:13.18.29.4 dispatch — a bit group sends its boolean
@@ -798,8 +794,7 @@ evaluation and the intermediate is unobservable, so it is not created — MOVE a
 do not CONVERT from the value: the SET address formats (§2023:14.9.39.4 GR12/GR14/GR16/GR18, "stored in each data item
 referenced by identifier-N in the order specified"). The arithmetic family's `ArithmeticEmitter.Snapshot` is the
 third face of the rule, for §2023:14.7.7 GR4's one initial evaluation. Three carriers, one rule, each named for the
-clause it serves; `SendingValueOnceDriftTests` measures all of them together with a re-seeded `FUNCTION RANDOM`
-(§2023:15.75.3 AR3 / §2023:15.75.4 RV2) and pins the `BoundOperand` leaf set the materializer answers for.
+clause it serves.
 
 ### 3.8 The SET statement's general-format selection — one table over the WHOLE receiving list
 
@@ -842,7 +837,7 @@ data-pointer / program-pointer / function-pointer, is admissible in no Format-1 
 exactly one other format's sending brace, so `SelectForTo` picks that format and its own receiving rule refuses
 the receiver by name. Without the column, `SET N4 TO U` would reach the ARITHMETIC screen and be reported as "'U' … is not a
 numeric operand" (§2023:8.8.1.1) — true, and silent about §2023:14.9.39.3 SR8, the rule the program broke. The column is
-`Row.SendsOnly`, so a new carrier format is still one row and nothing else, and the drift test pins that no kind
+`Row.SendsOnly`, so a new carrier format is still one row and nothing else, and no kind
 Format 1 CAN send ever appears in it — otherwise the tie-break would take a legal Format-1 statement away from
 its own format.
 
@@ -897,7 +892,7 @@ measured: the same two operands gave a correct SR23 diagnostic in one order and 
 crash in the other; a receiving list no printed format admits (`SET WS-N UP BY 4` over a `PIC 9(4)`) fell through
 to Format 1/2 and EXECUTED; and a re-route that declined — Format 5's, whose precondition was "the sender is
 exactly one bare data reference" — left nothing behind it, so `SET U TO 5` over an object reference compiled with
-zero diagnostics. `SetFormatSelectionDriftTests` pins the invariants a table can have and a chain could not: within
+zero diagnostics. The table holds invariants a chain could not: within
 one direction no kind is admitted by two rows, every classifiable kind has a row, a receiving list and its
 reverse select the same format, and no sender kind names two formats or names one Format 1 could have sent.
 
@@ -1098,9 +1093,9 @@ evaluation (`ArithmeticEmitter.MaterializesInitialEvaluation`, §2023:14.7.7 GR4
 time, as they always did for several receivers, and STRING reads each sending operand and delimiter that identifies at
 run time, in statement order, before identifier-3 and the POINTER item (§2023:14.6.4 GR7).
 
-#### 3.9.4 How it landed — one carrier per commit, the oracle after each
+#### 3.9.4 How it landed — one carrier per commit
 
-Each step kept the emitted C# and the diagnostic stream identical (`scripts/arch/compare_oracle.py`) or explained every
+Each step kept the emitted C# and the diagnostic stream identical or explained every
 difference by class: (1) the position source — `Position` and the position walk replaced the bind-time text renderer
 and the D18 text re-parse (two explained classes: an integer subscript written `+N` or with leading zeros renders as its
 value; a D18 temporary is named for its real source line); (2) `RefModSpec` / `RefModPlace`; (3) the `AccessPath` table
@@ -1248,7 +1243,7 @@ cross-check against the old across the corpus, delete the old). Never delete a m
   whole-group, compiler temps). A single `StorageFormPass` must reproduce ALL of them. Mitigation: the
   prove-then-delete cross-check in step 4 across the full corpus before removing `MarkStoreAsImage`.
 - **R3 — Source-generator build complexity (MEDIUM).** Adds a Roslyn source generator to the build; regen must be
-  portable across both OSes (matches the existing ANTLR-regen constraint, `feedback_generated_parser_is_a_build_output`).
+  portable across both OSes (matches the existing ANTLR-regen constraint).
   Mitigation: the hand-written `abstract` visitor fallback (§3.3) removes the generator dependency if it proves
   costly.
 - **R4 — Pass granularity churn (MEDIUM).** Over-fine passes multiply forest re-walks (the efficiency critique
@@ -1258,7 +1253,7 @@ cross-check against the old across the corpus, delete the old). Never delete a m
   binder touches every renderer. Mitigation: this is co-owned with the emitter sibling design; sequence it with
   their `RuntimeApi` façade work so the structured-Place render lands once.
 - **R6 — Long-lived migration branch drift (MEDIUM).** The split spans many commits while feature work
-  continues. Mitigation: each step is independently shippable to `main` behind the green battery; no long branch.
+  continues. Mitigation: each step is independently shippable to `main`; no long branch.
 
 ---
 

@@ -125,8 +125,7 @@ OBJECTS (`RunUnit.FactoryObject<F>()`, ISO §2023:9.3.14.2: created before the f
 termination status — is fresh by construction. Only the declared HOST CONFIGURATION (`RunUnit.HostConfiguration`:
 the clock seam and the object-time debug switch) is carried from the ambient run unit being replaced. The earlier
 shape reset a HAND LIST of members on the one ambient object, and the switch, locale and report-flow state (and the
-process-static factory singletons) survived into the next run unit;
-`RunUnitStateDriftTests.EveryMember_IsFreshInTheNextRunUnit` now reflects over every field instead of a list.
+process-static factory singletons) survived into the next run unit.
 
 **Static storage is ADOPTED by the run unit.** The one run-unit state a new object cannot make fresh
 is STATIC data on a generated type: a RECURSIVE program's or a FUNCTION-ID's WORKING-STORAGE (§2023:13.5.4 GR1) and a
@@ -138,10 +137,9 @@ which adopts both halves' resets and calls base, so every superclass adopts its 
 termination epilogue `ProgramTable.RunMain` and `RunUnit.Run` both call, closes every file (§2023:14.6.11 GR2 and runs every
 adopted reset again, so a static POINTER, OBJECT REFERENCE or dynamic item releases what it held (§2023:14.6.11 3, 4, 6).
 
-**No run-unit state in a static — enforced.** `RunUnitStateDriftTests.NoWritableStatic_OutsideTheDocumentedProcessStores`
-enumerates every writable static field in `WiseOwl.Cobol.Runtime` and fails on one not documented there as
-PROCESS-lifetime (console encoding, collation-subsystem configuration, the per-thread overwritten-before-use
-subscript scratch cell). The RANDOM sequence is one more run-unit store the test guards.
+**No run-unit state in a static.** A writable static field in `WiseOwl.Cobol.Runtime` is PROCESS-lifetime state
+only (console encoding, collation-subsystem configuration, the per-thread overwritten-before-use subscript scratch
+cell). The RANDOM sequence is one more run-unit store.
 
 **The run unit's thread and the activation resource check.** Every COBOL activation — a CALL, a
 user-defined function reference, an INVOKE or inline method invocation — is a chain of .NET frames on the thread that
@@ -318,8 +316,7 @@ the §2023:14.9.27.4 GR10 store-header read and the varying framing's parse chec
 holds or the host refuses it. Every one of those runs BEFORE the connector's own handle for that OPEN exists,
 which is what makes the permissiveness free: this role is never the handle a COBOL statement is served
 through and never stands in for a file lock. **A keyed store's pages are not on this list**: they
-travel only through the connector's own `OpenConnectorStore` handle, one page per positional call (2.2.1.8). `SharedExtendOpenDriftTests` bans every other host-path open under `Runtime/IO`
-and pins both roles to this file. A sharing-active `OPEN EXTEND` measures its write-ordinal
+travel only through the connector's own `OpenConnectorStore` handle, one page per positional call (2.2.1.8). A sharing-active `OPEN EXTEND` measures its write-ordinal
 base inside `SequentialConnector.OpenCore`, before the writer exists, where the '30' mapping lives, never from a SECOND handle
 on the path it has just opened for WRITE: such a handle (`File.ReadLines`, a three-argument `FileStream`, both `FileShare.Read`)
 would be refused, and a refusal outside `FileConnector.Open`'s try would leave the run unit as an unhandled `IOException`, where
@@ -455,7 +452,7 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   `statx`). The bindings are the host's words only: `OfdRegionLocks`, `WindowsByteRangeLocks`, `HostFileIdentity`,
   `HostFile.SyncDirectory` and `McsSocketDirectory` decide what an answer means. `LibC.Flock` states the native
   32-byte size (`Size = 32`): `fcntl` copies the whole `struct flock` back, so a shorter managed struct would be
-  written past. `NativeBindingHomeDriftTests` pins the home, the one shape statement and the layout.
+  written past.
 - **OUTPUT asks the host first where the share modes are the lock (`FileConnector.TakeRunUnitFileLock`,
   `HostFile.ShareModesAreMandatory` — Windows, pinned by the measured `HostCapability.Sharing`).** An OUTPUT open on
   a file that exists first requests `FileShare.None` (`HostFile.IsHeldByAnother`) — refused by every outstanding
@@ -605,9 +602,7 @@ the share mode of the connector's own handle, whose strength is the host's:
 - **On Linux** the share mode is one advisory `flock`: rule 1 (`FileShare.None` ⇒ `LOCK_EX`) excludes an outside
   reader and writer that also take `flock`, and rule 2's refusal of an outside writer exists only against a run unit
   of this runtime (the region lock). A program that opens the file without locking is neither stopped nor
-  detected. `HostCapability.Sharing` (tests/_shared) MEASURES the share-mode semantics and
-  `FileLockPostureDriftTests.TheHostsShareModeSemanticsAreTheDocumentedOnes` asserts the measurement against this
-  paragraph, so if the host moves, the gate goes red naming this section rather than an assertion being adjusted.
+  detected. `HostCapability.Sharing` (tests/_shared) MEASURES the share-mode semantics of the host.
 - **On macOS** (and every Unix that is not Linux on x86-64/arm64) the file lock is the LOCK FILE PER HOLDER of
   `SidecarColumnLockHost` (the bullet "The lock-file primitive" above), so every WiseOwl COBOL run unit
   is arbitrated by Table 19 there too; an outside program meets the share mode only, as on Linux. The classic
@@ -630,8 +625,7 @@ captured at OPEN:
   high key is per-connector on purpose: the rule says *"when it was opened through that file connector"*.
 
 `SharedExtendWriteDriftTests` measures the whole (organization × framing × spelling) matrix, the exclusive
-control, the print-control write arm, the store's high-water invariant and a static ban on `FileMode.Append`
-outside `HostFile`; it was proved red on the pre-fix behaviour at 17 of 27.
+control, the print-control write arm, the store's high-water invariant; it was proved red on the pre-fix behaviour at 17 of 27.
 
 **And the READ side of the same sentence: what a READ delivers is read from the shared medium AT THE READ.**
 §2023:14.9.35.4 GR4 gives REWRITE the identical words GR12 gives WRITE — *"The successful execution of the REWRITE
@@ -744,7 +738,7 @@ resources"*. A transaction's liveness byte left to the close was read as a LIVE 
 dead-owner step left the abandoned transaction standing (an intermittent red in a parallel Linux run; reproduced
 deterministically by a second handle on the same open file, `tests/_shared/DescriptionCopy.cs`). The Windows column holder
 (`HandleColumnLockHost`) unlocks its byte before it closes its handle for the same reason, and the OFD column host already
-did. The model is `scripts/models/kept_liveness_model.py` (a self-test every gate and CI runs): the give-back under every
+did. The model is `scripts/models/kept_liveness_model.py` (a hand-run model): the give-back under every
 fork and exec interleaving, the probe's transient answers, a live owner never rolled back, and a watchdog of mutations (the
 disposal that unlocks nothing, the close before the disposal, an interrupted or transiently refused probe read as unavailable,
 an unknowable owner read as dead) each RED on the row it names. The region map: `RegionBase` = 2^62; the five
@@ -1253,7 +1247,7 @@ another ('39', §2023:14.9.27.4 GR10 — *"The implementor defines which of the 
 execution of the OPEN statement"*), exactly as today, because an index ordered under one sequence cannot be searched under
 another.
 
-**2.2.1.6 Crash consistency: the generation ledger.** The whole scheme is six rules; each has a drift test (2.2.1.12), and
+**2.2.1.6 Crash consistency: the generation ledger.** The whole scheme is six rules; each has crash scenarios (2.2.1.12), and
 2.2.1.15 tabulates every structure they write against every reader of it. The round-1 review found the first
 draft's R3 (a fresh page rewritten in place) and R5 (page 0 overwritten in place) broke the bar; the round-2 review (the same
 day) found the corrected promotion left the work slot on the old base, a rejected history's generations could be stamped
@@ -1586,7 +1580,7 @@ keep their code and their witnesses: `CrossRunUnitKeyedStoreDriftTests` runs unc
 sibling `KeyedStoreReloadFailureDriftTests` holds the refused page-2 read and the refused page write, and
 `StoreCoherenceTests` the adoption cases of 2.2.1.7 and 2.2.1.12, and `ReadOnlyKeyedWriterStoreMutexTests` the rule that a
 `SHARING WITH READ ONLY` or `ALL OTHER` writer makes every page write of a statement, the tree pages and page 2, inside the
-mutex and gives it back when the host refuses one, on the machine's region host and on the lock-file host; the file helpers every one of these tests uses (all three organizations, and the temp host path `Tmp` and the best-effort `TryDelete`, kept to this one home by `FileHarnessOneHomeDriftTests`), and the store-mutex probe, are written once, in
+mutex and gives it back when the host refuses one, on the machine's region host and on the lock-file host; the file helpers every one of these tests uses (all three organizations, and the temp host path `Tmp` and the best-effort `TryDelete`), and the store-mutex probe, are written once, in
 `FileHarness`, which lives in `tests/_shared` and so reaches every test project, the Conformance witnesses included; only the store-mutex probe, which needs the runtime's internals, is that class's Unit-project half). The
 §2023:9.1.15 file lock is still the handle the store travels through, and every page read and write goes through
 that handle positionally (`RandomAccess`), so no second handle is ever taken.
@@ -1687,7 +1681,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   statement that changes the record writes the record's holding and every value its change frees in the same statement as
   the change and the UNDO entries. **The two trees carry the same keys: the HOLDINGS tree is the file's INDEX, by identity,
   of every open transaction's UNDO entries, and a transaction's UNDO tree is ITS OWN LIST of its holdings** — after every
-  statement the HOLDINGS tree's key set equals the union of the UNDO trees' key sets (a drift test, 2.2.1.12), because one
+  statement the HOLDINGS tree's key set equals the union of the UNDO trees' key sets (checked in 2.2.1.12), because one
   statement writes both and only the statement that retires or rolls back a transaction removes either. So a transaction's
   holdings are exactly the identities its rollback restores or re-inserts, they are visible to every statement under the
   mutex the moment the change is, they outlive the owner's handle, and COMMIT's retirement, ROLLBACK and the dead-owner
@@ -1699,7 +1693,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   with no entry — nothing — and meet the holding again, without end. Recording every holding in the owner's UNDO tree is the
   cheaper of the two shapes (the other, a HOLDINGS tree keyed (transaction, kind, identity) with a second index for the lock
   test, path-copies two trees per change) and the one that makes the next kind of holding automatic: whatever a statement
-  adds to the HOLDINGS tree it adds to the UNDO tree in the same breath, and the drift test holds the two equal.*
+  adds to the HOLDINGS tree it adds to the UNDO tree in the same breath, so the two stay equal.*
 - **COMMIT** (§2023:14.9.7.4 GR3: *"The execution of the COMMIT statement permanently applies any changes made to the files specified
   in all the active APPLY COMMIT clauses and releases all record locks associated with those files."*) = for every physical file
   on which this run unit has a transaction: a promotion (R5) whose claim carries `committing` = the transaction's id and whose
@@ -2303,7 +2297,7 @@ record, the prototype's wall-clock arithmetic: a million-record sequential relat
 8 µs, some 50 s of I/O before the tree's own work; the same load through today's `ALL OTHER` path is 10^6 × O(file) and does
 not finish.
 
-**2.2.1.12 The format's drift tests (each invariant pinned by one).** `PagedFile` is written over an `IPageMedium` — the
+**2.2.1.12 The format's invariants and the scenarios that exercise them.** `PagedFile` is written over an `IPageMedium` — the
 production medium is `RandomAccess` on the connector's `SafeFileHandle`; the test medium is an in-memory page array that
 records which writes were SYNCED and can be asked to *lose every unsynced write* (a power loss) or to *keep them* (a process
 death), to *tear* one named page, and to *serve an older version* of one named page (a lost write over a reused page), and
@@ -2414,7 +2408,7 @@ refusal scenario is deterministic and runs on every host without a VM:
   300 changed records answers no '53' or '54'; **every holding is found**: A REWRITEs K1's unique key X → Y
   then Y → Z, and A WRITEs K8 with W then DELETEs K8, then COMMITs (or ROLLBACKs): B's WRITE with Y, and with W, answers
   '00' (no '51', no loop) and the HOLDINGS tree is EMPTY; the same with A killed instead and B's statement rolling A back;
-  and the drift test that after EVERY statement of every scenario the HOLDINGS tree's key set equals the union of the
+  and the check that after EVERY statement of every scenario the HOLDINGS tree's key set equals the union of the
   TRANSACTIONS tree's UNDO trees' key sets (walked by the test through the trees, not through the engine's own
   enumeration);
 - the dead owner: A under APPLY COMMIT DELETEs K5 (unique alternate key X) with no READ and is killed (the
@@ -2509,7 +2503,7 @@ writer no reader expects, is a design defect.
 | **The FREE tree** | The retirement (adds the retired pages and, at a fence after a rejection, the rejected ledger's never-committed pages); an allocation that takes a batch of its lowest pages (path-copied by the taking statement). | The allocator, after the in-memory ledger's released pages and before growth. Relies on: a page in the committed FREE tree is referenced by no slot's tree (the older committed slot is dead once a promotion's second sync completed, R5). |
 | **Data pages** (internal, leaf, overflow) | The statement that changes them, always to a page neither slot's tree references (R1), stamped with the statement's generation, before page 2. | Every statement through stamped pointers (R3: checksum, `self`, generation); R6 through the ledger's `fresh` list. |
 | **The TRANSACTIONS tree and the UNDO trees** (an UNDO tree: (kind, identity) → R: the before-image; V: the entry alone) | The first WRITE/REWRITE/DELETE of a run unit under commit control on the file (the entry), each later such statement (the before-image under R unless present, a V entry per unique value freed, in the same statement as the change), COMMIT (its promotion's retirement walks the UNDO tree, removes the entry and the holdings the walk listed, and releases the UNDO pages, after the slot write that decided it; a reversal does the same but re-applies the images), ROLLBACK and the dead-owner rollback (the same walk: the R images re-applied, every key removed from the HOLDINGS tree, the entry removed) — all ordinary statements under R1-R3. | ROLLBACK, COMMIT's retirement and the dead-owner step at every writable connector's coherent entry and at R6 step 5 (which transactions exist, whose owner is dead by the liveness byte; read only when page 2's transactions root is not empty; the walk is the ONE enumeration of a transaction's holdings). Relies on: a before-image exists for every change that completed (same statement); every identity and unique value a rollback restores or frees is an entry here AND a holding in the file (the next row), so no writer passes it while the owner lives and none after its death without the rollback running first, and nothing is left in the HOLDINGS tree once the walk has run. |
-| **The HOLDINGS tree**: (kind R record identity / V unique key value, ordered by the file's key orders: `HoldingsKeyOrder`) → transaction id — the file's INDEX, by identity, of every open transaction's UNDO entries | The statement that changes a record under commit control (its identity and every unique value it frees, in the same statement as the change and the UNDO entries with the same keys); COMMIT's retirement, ROLLBACK, a reversal and the dead-owner rollback remove the keys their UNDO walk listed, in their statement. Path-copied like every tree; its root in the meta page. Invariant: its key set = the union of the UNDO trees' key sets after every statement (the drift test). | The lock test of READ (not IGNORING LOCK), WRITE, REWRITE and DELETE of every connector, under the mutex, when page 2's holdings root is not empty: own transaction → proceed; another's → its owner's byte probed at the test ('51' held; free → rolled back there, then the test again). Never enumerated by transaction: it has no such index, and needs none. Relies on: a holding is written by the same statement as the change it protects and the UNDO entry that lists it, and is removed only by the walk that restores or commits it — so the set of identities a rollback touches IS the set the test refuses, whatever the operating environment did with the owner's handle, and a holding never outlives its transaction (the leak, and the endless rollback of an entry-less transaction it caused at the next lock test). |
+| **The HOLDINGS tree**: (kind R record identity / V unique key value, ordered by the file's key orders: `HoldingsKeyOrder`) → transaction id — the file's INDEX, by identity, of every open transaction's UNDO entries | The statement that changes a record under commit control (its identity and every unique value it frees, in the same statement as the change and the UNDO entries with the same keys); COMMIT's retirement, ROLLBACK, a reversal and the dead-owner rollback remove the keys their UNDO walk listed, in their statement. Path-copied like every tree; its root in the meta page. Invariant: its key set = the union of the UNDO trees' key sets after every statement. | The lock test of READ (not IGNORING LOCK), WRITE, REWRITE and DELETE of every connector, under the mutex, when page 2's holdings root is not empty: own transaction → proceed; another's → its owner's byte probed at the test ('51' held; free → rolled back there, then the test again). Never enumerated by transaction: it has no such index, and needs none. Relies on: a holding is written by the same statement as the change it protects and the UNDO entry that lists it, and is removed only by the walk that restores or commits it — so the set of identities a rollback touches IS the set the test refuses, whatever the operating environment did with the owner's handle, and a holding never outlives its transaction (the leak, and the endless rollback of an entry-less transaction it caused at the next lock test). |
 | **The transaction-liveness byte** (2^62 + 2^61 + id mod 2^60) | Taken exclusively through the owner's writable handle when the transaction is DRAWN — before its id is claimed and before the entry is written, in the same statement; kept with the handle a CLOSE under commit control keeps, and moved by the connector's re-OPEN to its own handle inside the attach's mutex hold (shared on a handle that cannot hold it exclusively; 2.2.1.10 As built (3)); a held byte is skipped and the next id tried; given back at COMMIT after the entry's removal and its promotion, at ROLLBACK after its statement, by a first change refused before its page 2 (no entry carries the id), and by the operating environment when the owner dies. | The dead-owner step (every writable coherent entry, R6 step 5), the lock test that meets another transaction's holding, the drawing of an id and `CloseAll` (held = alive; a run unit probes only other run units' transactions). Relies on: a transaction visible in the tree has its byte held by a live owner or by nobody, never by a stranger — the byte was taken before the id was claimed or written, and a held byte is never drawn. |
 | **The record-lock region** (2^62 + 2^60; a record identity) | READ under automatic locking (the commit posture's READ locks included); the explicit postures as today; released by UNLOCK/CLOSE for explicit postures and ONLY by COMMIT, ROLLBACK and termination for the commit posture; published through the holder's handle. A change under commit control publishes nothing here: its lock is its holding (the row above). | READ, REWRITE, DELETE and (new) WRITE of every other connector, at DOC-A.1-104's point of their order, beside the HOLDINGS lookup; `IGNORING LOCK` bypasses both for READ. No ceiling for the commit posture's READ locks (DOC-A.1-154/155). Relies on: nothing a rollback restores is protected here, so a lock lost with a dead handle protects nothing that outlives it. |
 | **The store mutex and the Table 19 column bytes** | Unchanged: taken for every statement and the OPEN of a coherent connector, exclusive through a writable handle and shared through a reader's. | The same. |
@@ -2712,7 +2706,7 @@ statement stamped exactly when the statement landed, provided the reopen is READ
 writes nothing); a writable reopen promotes above the stamp and retires, so its generation never equals it. Witnesses: `unit:StoreKindTests` (the `M` layout and its refusals, `Describes`,
 `Open`'s family check, the core landing and refusing at every page write for a client with no transaction, and the reopen's
 equality at every refusal point, refused before and after the write); `PagedFileCrashMatrixTests`, `TransactionFaultMatrixTests` and
-the keyed stores' drift tests stay green untouched as the behaviour-neutrality oracle.
+the keyed stores' tests.
 
 #### 2.2.2 The sequential organization under APPLY COMMIT — the transaction journal
 
@@ -2721,7 +2715,7 @@ run unit's transactions `IO/Sharing/SequentialTransactions.cs` (owned by `FileRe
 `IO/SequentialConnector.CommitControl.cs`, the entry step `FileConnector.EnterPhysicalFile`, the seam `IO/IHostMedium.cs`, and
 its rows run over real bytes in `SequentialJournalTests` and `SequentialCommitControlTests` through the fault-injecting medium
 (`FaultHostMedium`, 2.2.2.12). The protocol below is
-EXECUTED by `scripts/models/sequential_journal_model.py` (2.2.2.12), a self-test every gate and CI run, over every program of
+EXECUTED by `scripts/models/sequential_journal_model.py` (2.2.2.12), a hand-run model, over every program of
 up to four statements, every fault at every operation, every power-loss outcome and a second run unit at every operation
 boundary. The section gives a SEQUENTIAL file under an active APPLY COMMIT
 clause the same transaction as 2.2.1.10 gives a keyed file — the same scope, the same three COMMIT regions, the same dead-owner
@@ -2975,7 +2969,7 @@ every open mode, including INPUT — the one handle serves every mode of the tra
 wants concurrent readers of a file under commit control writes `SHARING WITH READ ONLY` or `ALL OTHER` in the file control
 entry (SR7 forbids it on the OPEN).
 
-**2.2.2.5 The write-ahead rules — five, each held by the model at every operation and each with a drift test.** **R1 — the
+**2.2.2.5 The write-ahead rules — five, each held by the model at every operation.** **R1 — the
 header before the first change.** Under the entry mutex: the holder published, the record created, the header (START) written
 and SYNCED, the lock directory synced — all before the first byte of F changes or the file is created. A holder that cannot be
 published refuses the statement ('30', §2023:9.1.13.6 GR1; an OPEN leaves the file unaffected, §2023:14.9.27.4 GR25) for either of two
@@ -3012,7 +3006,7 @@ handed-over `K` present: the before file holds what F still holds, since F was n
 is F's record, since the overwrite never ran; the `L` present or absent: the append never ran, so F is right either way), and
 a power loss that drops the handed-over record drops nothing F needed. The
 first text's capture deleted the before file on that refusal and left the cached `K` naming it, which the model found at its
-first run. Drift tests: R1 by a journal medium that dies before the header's sync at a first WRITE (F intact, no journal), R2
+first run. Scenarios: R1 by a journal medium that dies before the header's sync at a first WRITE (F intact, no journal), R2
 by a death between the record's sync and the overwrite and between the overwrite and the next statement (both restore the
 image), R3 by one record and one sync on a transaction's first WRITE and no journal write on its later ones (the medium's
 write log) and by a death between the record's sync and the append (F at L), R4 by a death between the before
@@ -3188,8 +3182,7 @@ honest about what it gives up, which is the one promise a transaction exists to 
 
 **2.2.2.12 Every crash point and every interleaving, executed — the model, and the rows it names.** The owner's rule for a
 concurrent design is an executable model, reviewed only
-once it passes. The model of this section is **`scripts/models/sequential_journal_model.py`**, a self-test every gate and CI
-run (`self_tests.py` discovers it): it runs the protocol of 2.2.2.4–2.2.2.9 — the three files, the entry mutex, the kept
+once it passes. The model of this section is **`scripts/models/sequential_journal_model.py`**, a hand-run model: it runs the protocol of 2.2.2.4–2.2.2.9 — the three files, the entry mutex, the kept
 handle, the region READ locks, the holder's liveness, every write, sync, directory sync, create and delete in the order the
 rules state — over a medium that REFUSES any one operation (the process continues), KILLS the run unit at any operation (its
 locks and handles go, its unsynced writes stay in the operating environment's cache), or LOSES POWER at any operation (every
@@ -3202,13 +3195,13 @@ unit could never begin between an append and the ROLLBACK that undid it, and the
 last COMMIT (the journal open, or torn) or exactly the state the COMMIT made durable (its decision synced), never a third, and
 the program was told success only in the second case; **I2** nothing another run unit changed is undone, and a record another
 run unit holds a lock on is never written by a rollback; **I3** no holder, record, before file or lock directory is left
-behind; **I4** a capture or a DELETE FILE never runs while another connector holds the file. The gate's run sweeps the named
+behind; **I4** a capture or a DELETE FILE never runs while another connector holds the file. A run sweeps the named
 rows below and every legal program of up to four statements over an absent and a present file, OPTIONAL and not — 333,000
-runs in about twenty seconds; a hand run (`--depth 5`) sweeps 684,000. **Its worth is proved in the same run**: the self-test applies each named MUTATION of the protocol — each earlier composition error put back (`J1`, an `R`
+runs in about twenty seconds; a hand run (`--depth 5`) sweeps 684,000. **Its worth is proved in the same run**: the model applies each named MUTATION of the protocol — each earlier composition error put back (`J1`, an `R`
 record journaled after a capture; `J2`, a creation journaled as a truncation to nothing; `J3`, L read at the begin) and
 R1's, R3's and R4's write-ahead order broken — each naming the rows below that must catch it, its WITNESSES, and requires
 each witness RED under its mutation on its own (a RED from some other row proves nothing about the row named for the
-finding), so a later change that weakens the oracle, the fault injector or a row fails the gate instead of leaving a
+finding), so a change that weakens the oracle, the fault injector or a row shows as a
 watchdog that does not bite (`--mutations` runs that arm alone, `--mutation <name>` applies one to a hand sweep). It models the PROTOCOL, not the bytes (a record is a token,
 L a count, a checksum "the record is whole or it is not"); the bytes are the runtime's, whose **`IHostMedium` seam** (`IO/IHostMedium.cs`) — `HostFile`'s
 roles that change a file or a name (`OpenConnectorStream`, `OpenConnectorWriteStream`, `OpenAuxiliary`, `OpenTransient` for the
@@ -3219,8 +3212,7 @@ to every sequential connector and journal through `SequentialTransactions`; the 
 test medium (`FaultHostMedium`, the unit tests') that logs every operation, REFUSES the n-th, DIES at it (the run unit's handles
 and holders closed as a killed process's, its unsynced writes kept), or LOSES POWER at it (every file keeps its last synced
 bytes and, only when a directory sync made it durable, its name — or, in the adversarial mode, every physical file keeps what
-the operating environment was handed while the journal's files keep only what was synced), `SharedExtendOpenDriftTests`' ban on
-every other host-path open under `Runtime/IO`, and no host change past the medium in
+the operating environment was handed while the journal's files keep only what was synced), and no host change past the medium in
 the connector and the journal, making the seam complete — re-runs the same rows over real files, framings and CRCs. The
 keyed organizations keep their own seam (`IPageMedium`, 2.2.1.12). The
 rows, each a named scenario of the model and each run there in the refusal, death and power-loss modes at every operation and
@@ -3558,8 +3550,7 @@ the ACCEPT temporal sources, CURRENT-DATE, FORMATTED-CURRENT-DATE, SECONDS-PAST-
 windowing execution-time defaults — so one run unit observes one clock and `WISEOWL_COBOL_CLOCK` pins all of them
 at once (a pin may carry an explicit offset, `2026-06-10T14:30:45.67+02:30`; without one the machine-local
 offset is assumed). The only direct `DateTime[Offset].Now` reads are `SystemClock`'s unpinned fallback and
-`CompilationInputs.CompileClock`'s default (WHEN-COMPILED is the compilation timestamp, §2023:15.99.3 RV2);
-`ClockSeamDriftTests` is the source-form guard that keeps it that way.
+`CompilationInputs.CompileClock`'s default (WHEN-COMPILED is the compilation timestamp, §2023:15.99.3 RV2).
 
 **THE §2023:15.3 INTEGER-ARGUMENT INTAKE IS A CONTRACT WITH THE RENDERER, AND THE BODY'S PARAMETER TYPE IS ITS ONLY
 STATEMENT.** A §15 integer argument reaches a runtime body through exactly one of
@@ -3610,8 +3601,7 @@ answers for a different integer, so `MOD(1.0E39, 7)` answered 1 where the operan
 / TEST-DAY-YYYYDDD argument-1 (the r1a catch-all) and FIND-STRING argument-3 (0 once every match is ignored) — and
 those arms alone take `IntrinsicRenderer.IntArgWideSaturating` (`CobolIntrinsics.IntegerArgSaturatingReal`). An integer has no binary64-ness, so a float at a type-6 position never moves a call to the
 binary64 lane: the integer-only functions (MOD, FACTORIAL, the date family, the TEST- validators, the windowing
-trio) have no `…Real` body, and `IntrinsicRealArgDriftTests.NoRealBody_ServesAFunctionWhoseEveryPositionIsType6`
-keeps it so. A mixed row keeps its twin for its type-10 position (`CombinedDatetimeReal`, reached by a float
+trio) have no `…Real` body. A mixed row keeps its twin for its type-10 position (`CombinedDatetimeReal`, reached by a float
 argument-2). The lane is witnessed over every verified type-6 position by
 `IntrinsicIntegerPositionPermissiveDriftTests` and in `FloatIntegerArgumentPermissiveTests`, the coercion lane's home.
 
@@ -3622,8 +3612,7 @@ predicate `IntrinsicRenderer.RenderNum`'s float dispatch now tests. A function w
 reference position renders on its own arm whatever its operands are, so `FindStringReal`, `OrdReal`,
 `TestNumvalReal` and `IntegerOfBooleanReal` must not be written; they were all four emitted, and all four failed
 Roslyn with CS0117, while the dispatch asked only whether SOME argument was floating.
-`IntrinsicRealArgDriftTests` scopes itself on that same predicate rather than on the old
-"'s' and 'b' reject a float at bind time" reasoning, which held under strict conformance only —
+The old "'s' and 'b' reject a float at bind time" reasoning held under strict conformance only —
 `CheckArgumentClasses` warns and binds under `--permissive`, which is exactly the lane these bodies live in.
 
 ### 2.8 Namespace / assembly rename (G8)
@@ -3699,8 +3688,6 @@ every pre-P8 static name survives as the emitted-surface shim.
    sub-namespaces through the same façade, and the static-shim retirement. Full battery + a
    from-clean regen.
 
-Each step is a commit with its own DEVLOG entry and a guard-fast/greenfield-suite run (per the process rules).
-
 ---
 
 ## 5. Risks
@@ -3716,7 +3703,7 @@ Each step is a commit with its own DEVLOG entry and a guard-fast/greenfield-suit
   indexed key rules) stays an override. Migrate one organization at a time behind its NIST goldens; do not "unify"
   a status transition that the three do differently.
 - **Concurrent in-process run units expose latent shared statics** not yet moved (`ExceptionCatalog` is immutable so
-  safe; verify no other hidden mutable static remains — a grep gate in CI). Until every run-unit static is on
+  safe; verify no other hidden mutable static remains). Until every run-unit static is on
   `RunUnit`, concurrency stays opt-in/off.
 - **Namespace flip breaks generated code if not funnelled.** Strictly gated on the `RuntimeApi` façade existing;
   otherwise it is a corpus-wide emitted-`using` churn. Keep it as the last (G8) step.
