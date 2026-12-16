@@ -2253,6 +2253,11 @@ internal static class RuntimeApi
     public static string FileUseModeOf(string name, int declaredModes) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.UseModeOf)}({name}, {declaredModes})";
 
+    /// <summary>A record image filled with spaces beyond a record length, as the VALIDATE statement processes a record of a RECORD VARYING ...
+    /// DEPENDING file (ISO §2023:14.9.50.4 GR8) — <c>CobolFile.FilledBeyond</c>.</summary>
+    public static string FileFilledBeyond(string image, string length, bool national) =>
+        $"{nameof(CobolFile)}.{nameof(CobolFile.FilledBeyond)}({image}, {length}, {(national ? "true" : "false")})";
+
     /// <summary>The just-read record's frame length — <c>CobolFile.LastReadLength</c>.</summary>
     public static string FileLastReadLength(string name) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.LastReadLength)}({name})";

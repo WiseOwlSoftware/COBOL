@@ -15,8 +15,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// tests of the stages that apply to it (GR4), a table's elements inside the loop over its occurrences (GR7 b). <see cref="Defaults"/> are the
 /// default values the later stages read (<see cref="ValidateDefault"/>), each established once, ahead of stage one. <see cref="Activates"/> is true when a
 /// condition the stages evaluate activates a function or a method (§2023:8.4.3.2.4 GR1: its value "is determined when the function is referenced at
-/// runtime"): the stages then run whether or not an exception-name of the facility is enabled, since the activation is an effect of its own.</summary>
-public sealed record BoundValidate(Place Written, IReadOnlyList<ValidateStep> Steps, IReadOnlyList<ValidateDefault> Defaults, bool Activates)
+/// runtime"): the stages then run whether or not an exception-name of the facility is enabled, since the activation is an effect of its own.
+/// <see cref="VaryingRecordFile"/> is the file whose record identifier-1 references, in whole or in part, when that file's RECORD clause has the
+/// VARYING phrase with a DEPENDING phrase: identifier-1 is then "processed by the VALIDATE statement as though filled or extended on the right, as
+/// applicable, by spaces" (GR8) beyond the record length the DEPENDING item holds; null otherwise.</summary>
+public sealed record BoundValidate(Place Written, IReadOnlyList<ValidateStep> Steps, IReadOnlyList<ValidateDefault> Defaults, bool Activates,
+    FileModel? VaryingRecordFile)
     : BoundStatement, IBoundImplicitOperands
 {
     /// <summary>Every element of the operand, the loops' bodies included, in definition order (<see cref="ValidateStep.Elements"/>). A method,

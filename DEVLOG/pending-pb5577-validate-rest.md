@@ -12,3 +12,7 @@
   locale in effect.
 - **PRESENT WHEN at level 1 or 77 (§2023:13.16.3 SR20).** Lifting the clause's decline had left this rule unchecked, so the entry
   compiled. It is now COBOL9097, and 2002-SR-13.14.2-18 goes from DIVERGES to CONFORMS.
+- **GR7c and GR8 (§2023:14.9.50.4).** Stage one now reads an OCCURS DEPENDING count where its walk meets the table, and every later stage
+  uses that count. Before, the count was read ahead of stage one and only when stage two ran. A record of a RECORD VARYING ... DEPENDING file
+  is now validated as though filled with spaces beyond its length, and its own image is put back before stage five. Before, it was
+  validated as stored, with no diagnostic.
