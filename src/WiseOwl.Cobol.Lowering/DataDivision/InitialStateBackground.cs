@@ -99,8 +99,7 @@ internal sealed class InitialStateBackground(EmitContext ctx)
         if (ClauseFillChar() is not { } fill) return null;               // SR1-rejected literal ⇒ as if absent
 
         // The section predicate is OptionsInitialize.Governs — shared with the bind-time storage decision.
-        var root = item;
-        while (root.Parent is { } p) root = p;
+        var root = item.Root;
         _wsRoots ??= [.. ctx.Data.Forest.WorkingStorageRoots];
         // The unit's own LOCAL-STORAGE roots — or, inside an OO method's initializers, the METHOD's.
         IReadOnlyList<DataItem> lsSource = ctx.ActivationLocalRoots ?? ctx.Data.Forest.LocalStorageRoots;

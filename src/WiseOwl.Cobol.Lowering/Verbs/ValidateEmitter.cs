@@ -220,7 +220,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         // or extended on the right, as applicable, by spaces" beyond the record length the DEPENDING item holds. The statement changes no content
         // (GR5), so the record is filled for the stages and its own image put back before anything outside the statement reads it.
         _restoreRecord = null;
-        if (v.VaryingRecordFile is { } varying && io.VaryingDepending(varying) is { } depending && places.Of(RecordOf(v.Written.Item)) is { } fileRecord)
+        if (v.VaryingRecordFile is { } varying && io.VaryingDepending(varying) is { } depending && places.Of(v.Written.Item.Root) is { } fileRecord)
         {
             string saved = $"__vr{id}", length = $"__vrl{id}";
             w.Line($"string {saved} = {PlaceRenderer.GroupImage(fileRecord, "VALIDATE record image of")};   // the record, put back after stage four (GR5)");
@@ -477,13 +477,6 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             foreach (var c in counters) SetCounter(c, first: true, unsuccessful);
         using (w.Block("else"))
             foreach (var c in counters) SetCounter(c, first: false, unsuccessful);
-    }
-
-    /// <summary>The record description entry <paramref name="item"/> lies in: its level-1 ancestor, or itself.</summary>
-    private static DataItem RecordOf(DataItem item)
-    {
-        while (item.Parent is { } parent) item = parent;
-        return item;
     }
 
     /// <summary>The default values that read a counter, established again once the counters hold the occurrence's values

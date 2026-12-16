@@ -226,7 +226,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
                 .Where(k => kinds.HasFlag(k.Item1)).Select(k => $"RecordFormatKinds.{k.Item2}"));
         var selecting = records.Select(r => r.SelectWhen).ToList();
         int selector = records.Count > 1 && !byStatement
-            ? selecting.Select((sw, i) => sw?.Condition is { } c ? RecordLayout.OffsetInRecord(Root(c.Parent), c.Parent) : null).First(o => o is not null) ?? 0
+            ? selecting.Select((sw, i) => sw?.Condition is { } c ? RecordLayout.OffsetInRecord(c.Parent.Root, c.Parent) : null).First(o => o is not null) ?? 0
             : -1;
         string codeSet = file.CodeSetCorrespondence is { } map
             ? "new char[] { " + string.Join(", ", map.Select(c => $"(char){(int)c}")) + " }"
@@ -266,7 +266,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
         if (!DialectBehaviors.IsActive(DialectBehavior.SelectWhenOnlyForFilePhraseStatements, ctx.Data.DialectLevel)) return null;
         var records = file.WrittenRecords.ToList();
         if (records.Count < 2) return null;
-        int index = records.IndexOf(Root(record.Item));
+        int index = records.IndexOf(record.Item.Root);
         return index < 0 ? null : index.ToString();
     }
 
@@ -320,12 +320,6 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     /// <summary>Whether a plan step carries the numeric profile of its item (<see cref="RenderStep"/> and <see cref="OperandEntryKey"/>).</summary>
     private static bool HasProfile(PlanStep step) =>
         step.Pic is not null && step.Kind is RecordStepKind.Zoned or RecordStepKind.NationalNumeric or RecordStepKind.Numeric or RecordStepKind.Float;
-
-    private static DataItem Root(DataItem item)
-    {
-        while (item.Parent is { } parent) item = parent;
-        return item;
-    }
 
     /// <summary>One record description entry's plan as the runtime's <c>RecordPlan</c> constructor call.</summary>
     /// <param name="byStatement">The plan is an operand entry's, whose OCCURS DEPENDING ON data item outside the entry is read by the statement that names it, not by the plan.</param>

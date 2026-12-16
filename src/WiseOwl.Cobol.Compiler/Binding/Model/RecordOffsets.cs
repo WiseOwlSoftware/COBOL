@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// record of n items cost one walk of n items, not n walks. The one-item answer walks its whole record each time it is asked, and the
 /// symbol table's data attributes (<c>SymbolTableFinish</c>) and a FORMAT record's plan (<c>RecordPlans</c>) asked it once per item,
 /// which made both quadratic in the size of a record. The answer is the one-item answer's, item for item: the same subject
-/// (<see cref="RecordLayout.PlacedSubject"/>), the same record (<see cref="RecordLayout.RecordOf"/>), the same walk.</summary>
+/// (<see cref="RecordLayout.PlacedSubject"/>), the same record (<see cref="DataItem.Root"/>), the same walk.</summary>
 internal sealed class RecordOffsets
 {
     private readonly Dictionary<DataItem, IReadOnlyDictionary<DataItem, int>> _byRecord = new(ReferenceEqualityComparer.Instance);
@@ -26,7 +26,7 @@ internal sealed class RecordOffsets
     public int? OffsetInRootWithEveryIndexOne(DataItem item)
     {
         var placed = RecordLayout.PlacedSubject(item);
-        var record = RecordLayout.RecordOf(placed);
+        var record = placed.Root;
         if (!_byRecord.TryGetValue(record, out var offsets))
             _byRecord.Add(record, offsets = RecordLayout.OffsetsInRootWithEveryIndexOne(record));
         return offsets.TryGetValue(placed, out int at) ? at : null;
