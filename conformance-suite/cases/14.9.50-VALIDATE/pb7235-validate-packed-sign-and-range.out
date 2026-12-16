@@ -1,0 +1,10 @@
+1 unsigned 999D
+  EC-VALIDATE-FORMAT
+2 unsigned 000D
+3 signed 999A
+  EC-VALIDATE-FORMAT
+4 signed 999B
+  EC-VALIDATE-FORMAT
+5 signed 999E
+  EC-VALIDATE-FORMAT
+6 signed 999C
