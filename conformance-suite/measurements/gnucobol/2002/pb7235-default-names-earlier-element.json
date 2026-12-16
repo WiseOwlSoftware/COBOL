@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: VALIDATE is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.46.3 GR10"}

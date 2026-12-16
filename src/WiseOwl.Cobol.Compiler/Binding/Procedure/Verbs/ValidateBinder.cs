@@ -1114,21 +1114,30 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         }
         BoundMove? fromClause = null;
         BoundInitialize? initialize = null;
+        IReadOnlyList<BoundStatement> selection = [];
         if (sender is not null)
         {
             if (sender is BoundFieldOperand { Place: var from } && StorageExtent.CertainlyOverlap(from, operand.Place))
             {
-                // GR10's exception, a DEFAULT clause that follows the description of the item it names inside identifier-1, reads that item's
-                // OWN default when one is established (§2002:13.16.16.3 GR1: "any subsequent reference ... uses the default value"): stage S4's.
-                if (Follows(item, from.Item, operand.Place.Item))
-                    Unbuilt(operand.Written, $"the DEFAULT clause of '{name}' names '{from.Item.DisplayName}', an element of the operand, "
-                        + "whose own default this stage does not read");
-                else
+                if (!Follows(item, from.Item, operand.Place.Item))
+                {
                     ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,
                         $"VALIDATE '{operand.Written}': the DEFAULT clause of '{name}' names '{from.Item.DisplayName}', which "
                         + $"'{operand.Written}' contains or overlaps, and the clause does not follow that item's description within the subordinate "
                         + $"items of identifier-1 ({Rule("§2002:14.8.46.3 GR10", "§2014:14.9.46.3 GR10", "§2023:14.9.50.4 GR10")})");
-                return false;
+                    return false;
+                }
+                // GR10's exception: the clause follows the description of the element it names, so the default value is "the value of the data
+                // item referenced by identifier-1" (§2023:13.18.17.4 GR2) as this statement reads it, that element's own default where stage one
+                // establishes it (GR1: "any subsequent reference to that data item ... uses the default value") and its content otherwise: the
+                // read a condition makes (ReadOf), whose own default is held first.
+                var read = ReadOf(from, operand, $"the DEFAULT clause of '{name}'");
+                if (read.Refused) return false;
+                if (read.Read is { } selected)
+                {
+                    sender = new BoundFieldOperand(selected);
+                    selection = read.Select!;
+                }
             }
             fromClause = host.Move.BindMoveOf(sender, [tempPlace], ImplicitMovePhrase.ValidateDefault with { ValidityAskedByStatement = true });
         }
@@ -1136,7 +1145,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             initialize = host.Init.BindImplicitDefault(tempPlace);
         held = (temp, tempPlace);
         operand.State.ByItem[item] = held;
-        var fill = new ValidateDefault(tempPlace, fromClause, initialize);
+        var fill = new ValidateDefault(tempPlace, selection, fromClause, initialize);
         if (sender is BoundFieldOperand { Place: var reads } && DefaultReadsCounter(item))
         {
             // A DEFAULT identifier that names a VARYING counter (§2023:13.18.64.4 GR4 NOTE: "as part of the identifier in the DEFAULT clause") reads a
