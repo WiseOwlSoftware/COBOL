@@ -4,7 +4,7 @@ area: spec-lookup
 status: draft
 last_updated: 2026-07-23
 related_files:
-  - CONSTRAINTS.md
+  - PROMPT.md
   - specs/ISO_COBOL_2023.md
   - docs/CONFORMANCE.md
   - src/WiseOwl.Cobol.Editions/EditionInfo.cs
@@ -17,7 +17,7 @@ tags:
 # Lookup — Constraints
 
 Two constraint families: **language/spec constraints** (what a conforming COBOL program may do, and how the compiler
-enforces limits) and **engineering constraints** (the development doctrine from [[CONSTRAINTS]]). See
+enforces limits) and **engineering constraints** (the development doctrine from [[PROMPT]]). See
 [[kb/Spec/Constraints]] and [[kb/Context/Doctrine & Anti-Patterns]].
 
 ## Language / spec constraints
@@ -37,12 +37,12 @@ enforces limits) and **engineering constraints** (the development doctrine from 
 ## Engineering constraints (anti-patterns)
 | Constraint | Description | Spec Source | Compiler Enforcement | Semantic Rule | Related Notes |
 |---|---|---|---|---|---|
-| No god objects `[GodObject]` | one responsibility per class | CONSTRAINTS.md | bind→emit boundary; one file per family | — | [[kb/Architecture/Module Overview]] |
-| Strict layering `[LayerViolation]` | Lexer→Parser→BoundTree→Codegen→Runtime, one direction | CONSTRAINTS.md | no assembly cycle; Runtime is a leaf | — | [[kb/Architecture/Module Overview]] |
-| No hidden global state `[GlobalState]` | immutable context objects | CONSTRAINTS.md | `BinderContext`/`EmitContext` | — | [[kb/Context/Doctrine & Anti-Patterns]] |
-| No scattered dialect flags `[ScatteredFlags]` | centralize edition gating | CONSTRAINTS.md | one `VersionConformancePass` | — | [[kb/Semantics/Passes]] |
-| No duplication `[Duplication]` | canonical helpers; source-gen visitor | CONSTRAINTS.md | `BoundVisitorGenerator` (compile-error on gap) | — | [[kb/IR/Node Types]] |
-| Singular pattern | one best mechanism per job | CONSTRAINTS.md / PROMPT.md | `Place`, PC dispatcher, one gate | — | [[kb/Context/Doctrine & Anti-Patterns]] |
+| No god objects `[GodObject]` | one responsibility per class | PROMPT.md §3 item 8 | bind→emit boundary; one file per family | — | [[kb/Architecture/Module Overview]] |
+| Strict layering `[LayerViolation]` | Lexer→Parser→BoundTree→Codegen→Runtime, one direction | PROMPT.md §3 item 8 | no assembly cycle; Runtime is a leaf | — | [[kb/Architecture/Module Overview]] |
+| No hidden global state `[GlobalState]` | immutable context objects | PROMPT.md §3 item 8 | `BinderContext`/`EmitContext` | — | [[kb/Context/Doctrine & Anti-Patterns]] |
+| No scattered dialect flags `[ScatteredFlags]` | centralize edition gating | PROMPT.md §3 item 8 | one `VersionConformancePass` | — | [[kb/Semantics/Passes]] |
+| No duplication `[Duplication]` | canonical helpers; source-gen visitor | PROMPT.md §3 item 8 | `BoundVisitorGenerator` (compile-error on gap) | — | [[kb/IR/Node Types]] |
+| Singular pattern | one best mechanism per job | PROMPT.md §3 | `Place`, PC dispatcher, one gate | — | [[kb/Context/Doctrine & Anti-Patterns]] |
 | No transitional hacks / workarounds | fix the root cause; propagate type changes fully | PROMPT.md | design-time singular pattern | — | [[kb/Context/Goals]] |
 | No byte substrate | typed-native only; bytes transient at boundaries | owner directive | no `ProgramState` in `WiseOwl.Cobol.*` | — | [[kb/Architecture/High-Level Design]] |
 

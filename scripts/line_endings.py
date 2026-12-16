@@ -843,7 +843,16 @@ def self_test() -> int:
     expect("--fix-writers keeps a single-line call on its line", fixed.splitlines()[3], "p.write_text('a', newline=\"\\n\")")
     expect("--fix-writers puts the keyword after a trailing comma",
            fixed.splitlines()[20], "    'w', newline=\"\\n\",")
-    reached = sorted(r for r in live_tools.ROOTS if any(p.startswith(r) for p in live_python(REPO)))
+    # A planted tree with a tool in each live tree: the real tree need not hold Python under every root (.claude/ holds
+    # none since the workstream skill's scripts were deleted), yet a tool added there must be read.
+    with tempfile.TemporaryDirectory() as d:
+        planted = ScratchRepo.init(Path(d), options=("-c", "core.autocrlf=false"))
+        for r in live_tools.ROOTS:
+            (Path(d) / r / "tool.py").parent.mkdir(parents=True, exist_ok=True)
+            (Path(d) / r / "tool.py").write_bytes(b"pass" + LF)
+        planted.git("add", "-A")
+        planted.git("commit", "-q", "-m", "a tool in each live tree")
+        reached = sorted(r for r in live_tools.ROOTS if any(p.startswith(r) for p in live_python(Path(d))))
     expect("arm WRITERS reaches every live tree (live_tools.ROOTS), the conformance suite's harness among them",
            reached, sorted(live_tools.ROOTS))
 

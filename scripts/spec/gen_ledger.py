@@ -12,10 +12,8 @@ the normative text with no catalog row. So the page is, in this order:
   1. THE EDITIONS: one line per edition in the owner's order (`ORDER`: 1985, 2002, 2023, 2014), its verdict and the
      counts that block it, and the verdict line exactly as `edition_status.py --edition N` prints it;
   2. PER EDITION: its four measured parts, its open notes (HARM first, with titles; then QUESTION, TOOLING, OTHER, by
-     id), the text of its transcription in no catalog row, and the work in flight on it (each branch the survey does not
-     read as landed, with its lifecycle state and evidence);
-  3. the work in flight that names no edition;
-  4. PACING: the running account's quota against its allowance (`budget.current`, the reading `budget.py` prints) and
+     id) and the text of its transcription in no catalog row;
+  3. PACING: the running account's quota against its allowance (`budget.current`, the reading `budget.py` prints) and
      the landings over the last `WINDOW_DAYS` days, measured from origin/main's merges, with the notes of each edition
      they filed and closed (`landings`). No completion date: no measured rate stands behind one.
 
@@ -24,21 +22,16 @@ the normative text with no catalog row. So the page is, in this order:
 edition a second way. Which editions a note blocks is its declared `editions:` field (`work.declared_editions`), and a branch's are its notes'. A
 part `edition_status` cannot measure is shown as not measured, and the edition is NOT COMPLETE.
 
-⛔ NO FIGURE WITHOUT ITS INPUT (PB5994 decision 2, 3). The work in flight is `prune_worktrees.live_survey` (the branch
-survey every reader of the lifecycle shares, which reads GitHub's pull requests and merge queue through
-`queue_facts.read`); the quota is `budget.current`; the throughput is `git log` of origin/main. An input this machine
-cannot read (no coordination directory, no telemetry, no network) is UNMEASURED with its reason, never a zero or an
-estimate. `--check` (the gate's rendered-views audit, CI's audits job) renders the page from the repository alone: the
-two live inputs are UNMEASURED there by construction, so the audit is offline and fast.
+⛔ NO FIGURE WITHOUT ITS INPUT (PB5994 decision 2, 3). The quota is `budget.current`; the throughput is `git log` of
+origin/main. An input this machine cannot read (no coordination directory, no telemetry, no network) is UNMEASURED with
+its reason, never a zero or an estimate. `--check` renders the page from the repository alone: the quota is UNMEASURED
+there by construction, so the check is offline and fast.
 
 ⛔ NO PARALLEL MEASURE (PB5994 decision 3, CLAUDE.md rule 4): the page carries no 2023-only v1.0 buckets, lanes or
 estimate, no GAP burn-down or trend series, no battery, no A.1/A.3/A.4 documentation posture, and no suite or
 anchor counts.
 
-The URL is the running Claude account's (an artifact belongs to the account that published it): `ledger_state.py` keeps
-one per account in the coordination directory, and this script prints it after a render. The page is
-stamped with the last commit that touched an input it reports (`STAMP_PATHS`), which `ledger_state.py` reads to say
-whether a publish is owed.
+The page is stamped with the last commit that touched an input it reports (`STAMP_PATHS`).
 """
 from __future__ import annotations
 
@@ -72,11 +65,9 @@ CSS_PATH = REPO / "scripts" / "spec" / "data" / "ledger.css"
 ORDER = (1985, 2002, 2023, 2014)
 #: The window the landings are counted over.
 WINDOW_DAYS = 7
-#: A note id a branch name carries (`pb5449-mechanism`, `fix-PBnnnn`).
-BRANCH_NOTE = re.compile(r"(?i)(?<![a-z0-9])pb(\d+)")
 
 #: The paths whose CONTENT the page reports: it is stamped with the last commit that touched one, not with HEAD, so an
-#: unrelated commit cannot make a correct page look stale (ledger_state.py reads the same tuple). The inventory's stores
+#: unrelated commit cannot make a correct page look stale. The inventory's stores
 #: and the files its view reads (part 1), the code-read stores (part 2), the register (part 3), the 1985 transcription
 #: and catalog (part 4: the catalog is one of the view's files). The view's files are the schema's (`view_files`) and the
 #: refuter records the register names (`refuter_files`), the list `inventory_schema.read_view_ahead` reads.
@@ -110,22 +101,11 @@ class Edition:
 
 
 @dataclasses.dataclass(frozen=True)
-class Branch:
-    """A branch the survey does not read as landed: its lifecycle state and evidence, the notes it names, its editions."""
-    name: str
-    state: str
-    why: str
-    notes: tuple[str, ...]
-    editions: frozenset[int]
-
-
-@dataclasses.dataclass(frozen=True)
 class Ledger:
     """Everything the page shows, measured."""
     head: dict
     editions: tuple[Edition, ...]
     titles: dict[str, str]
-    flight: tuple[Branch, ...] | Unmeasured
     budget: dict | Unmeasured
     landings: dict | Unmeasured
 
@@ -156,34 +136,6 @@ def note_editions(items: list[dict]) -> dict[str, frozenset[int] | None]:
     """Every note's declared editions (`work.declared_editions`; None for a note that declares none: a terminal note
     closed before the field existed, which `landings` counts apart, never as touching no edition)."""
     return {it["id"]: work.declared_editions(it) for it in items}
-
-
-def branch_of(name: str, state: str, why: str, lead: str | None, editions_of: dict[str, frozenset[int] | None]) -> Branch:
-    """A survey row as the page shows it: the notes its report's lead and its name carry, and the editions those notes
-    declare (a branch's name is no declaration)."""
-    notes = tuple(dict.fromkeys([*([lead] if lead else []), *(f"PB{n}" for n in BRANCH_NOTE.findall(name))]))
-    eds: set[int] = set()
-    for n in notes:
-        eds |= editions_of.get(n) or frozenset()
-    return Branch(name, state, why, notes, frozenset(eds))
-
-
-def measure_flight(editions_of: dict[str, frozenset[int] | None]) -> tuple[Branch, ...] | Unmeasured:
-    """Every branch the survey does not read as LANDED (`prune_worktrees.live_survey`, after the fetch its own main
-    makes), or UNMEASURED with the reason the survey could not run."""
-    import prune_worktrees  # noqa: PLC0415  (the branch survey: git, the reports, GitHub; only a write render reads it)
-    try:
-        prune_worktrees.fetch_origin()
-        rows = prune_worktrees.live_survey()
-    except (OSError, subprocess.SubprocessError, SystemExit, RuntimeError, ValueError) as e:
-        return Unmeasured(f"the branch survey (prune_worktrees.live_survey) failed: {e}")
-    return in_flight(rows, editions_of)
-
-
-def in_flight(rows, editions_of: dict[str, frozenset[int] | None]) -> tuple[Branch, ...]:
-    """The survey's rows (`prune_worktrees.Row`) whose work is not on main, as the page shows them."""
-    return tuple(branch_of(r.name, r.state, r.why, r.report.lead if r.report else None, editions_of)
-                 for r in rows if r.state != "LANDED")
 
 
 def measure_budget() -> dict | Unmeasured:
@@ -247,13 +199,12 @@ def measure_landings(editions_of: dict[str, frozenset[int] | None], days: int = 
 
 
 def measure(live: bool, sources: edition_status.Sources = edition_status.SOURCES) -> Ledger:
-    """The page's inputs. `live` False (`--check`): the branch survey and the quota are not read."""
+    """The page's inputs. `live` False (`--check`): the quota is not read."""
     items = work.load()
     editions_of = note_editions(items)
     offline = Unmeasured("--check renders from the repository alone and reads no live state")
     return Ledger(head=measure_head(), editions=tuple(measure_edition(y, sources) for y in ORDER),
                   titles={it["id"]: str(it.get("title", "")) for it in items},
-                  flight=measure_flight(editions_of) if live else offline,
                   budget=measure_budget() if live else offline,
                   landings=measure_landings(editions_of))
 
@@ -345,10 +296,6 @@ def holes_html(ed: Edition) -> str:
     return "".join(f"<p>{e(x)}</p>" for x in p.lines) + by
 
 
-#: The lifecycle states (prune_worktrees.py) in which a branch waits on a person or a finisher, shown loud.
-STUCK = ("BOUNCED", "STOPPED", "DECISION")
-
-
 EVIDENCE_WIDTH = 200
 
 
@@ -358,23 +305,6 @@ def clip(text: str, width: int = EVIDENCE_WIDTH) -> str:
         return text
     head = text[:width].rsplit(" ", 1)[0].rstrip(" ,;:")
     return (head if len(head) >= width // 2 else text[:width - 2].rstrip()) + " …"
-
-
-def flight_table(branches: list[Branch]) -> str:
-    if not branches:
-        return "<p>No branch in flight.</p>"
-    rows = "".join(f'<tr><td class="mono">{e(b.name)}</td>'
-                   f'<td><span class="pill {"crit" if b.state in STUCK else "warn"}">{e(b.state)}</span></td>'
-                   f'<td class="mono">{e(" ".join(b.notes))}</td><td><span class="dim">{e(clip(b.why))}</span></td></tr>'
-                   for b in sorted(branches, key=lambda b: (b.state, b.name)))
-    return ('<div class="tablecard"><table><thead><tr><th>Branch</th><th>State</th><th>Notes</th><th>Evidence</th></tr>'
-            f'</thead><tbody>{rows}</tbody></table></div>')
-
-
-def flight_html(flight: tuple[Branch, ...] | Unmeasured, year: int | None) -> str:
-    if isinstance(flight, Unmeasured):
-        return unmeasured_html(flight)
-    return flight_table([b for b in flight if (year in b.editions if year is not None else not b.editions)])
 
 
 def pace_text(headroom: float) -> str:
@@ -417,13 +347,12 @@ def render(led: Ledger) -> str:
         per.append(f'<section aria-label="Edition {ed.year}" id="e{ed.year}"><h2>Edition {ed.year}</h2>'
                    + verdict_html(ed) + parts_html(ed)
                    + f'<h3>Open notes</h3>{notes_html(ed, led.titles)}'
-                   + f'<h3>Text in no catalog row</h3>{holes_html(ed)}'
-                   + f'<h3>Work in flight</h3>{flight_html(led.flight, ed.year)}</section>')
+                   + f'<h3>Text in no catalog row</h3>{holes_html(ed)}</section>')
     return TEMPLATE.format(
         title=TITLE, css=CSS_PATH.read_text(encoding="utf-8"), head_sha=e(led.head["sha"]), head_date=e(led.head["date"]),
         order=" · ".join(str(y) for y in ORDER), top=top_table(led.editions),
         verdicts="".join(verdict_html(ed) for ed in led.editions), editions="".join(per),
-        unattributed=flight_html(led.flight, None), pacing=pacing_html(led.budget, led.landings))
+        pacing=pacing_html(led.budget, led.landings))
 
 
 TEMPLATE = """<title>{title}</title>
@@ -450,18 +379,13 @@ TEMPLATE = """<title>{title}</title>
 
 {editions}
 
-<section aria-label="Work in flight on no edition">
-  <h2>Work in flight on no edition</h2>
-  {unattributed}
-</section>
-
 <section aria-label="Pacing">
   <h2>Pacing</h2>
   {pacing}
 </section>
 
 <footer>
-  <p><strong>Every number on this page is computed.</strong> Each edition's state is <span class="mono">scripts/spec/edition_status.py</span>'s (the inventory, the code-read stores, <span class="mono">kb/Work</span> through <span class="mono">work.py</span>, the 1985 transcription and catalog); the work in flight is <span class="mono">prune_worktrees.py</span>'s branch survey, which reads GitHub's pull requests and merge queue; the quota is <span class="mono">budget.py</span>'s; the landings are origin/main's merges. Rendered by <span class="mono">scripts/spec/gen_ledger.py</span>. The work register remains <span class="mono">kb/Work/</span>; this page is a derived view, never a tracker.</p>
+  <p><strong>Every number on this page is computed.</strong> Each edition's state is <span class="mono">scripts/spec/edition_status.py</span>'s (the inventory, the code-read stores, <span class="mono">kb/Work</span> through <span class="mono">work.py</span>, the 1985 transcription and catalog); the quota is <span class="mono">budget.py</span>'s; the landings are origin/main's merges. Rendered by <span class="mono">scripts/spec/gen_ledger.py</span>. The work register remains <span class="mono">kb/Work/</span>; this page is a derived view, never a tracker.</p>
   <p class="mono">Snapshot: {head_date} · measured tree {head_sha}, the last commit that touched an input this page reports.</p>
 </footer>
 
@@ -473,27 +397,18 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", type=pathlib.Path, default=DEFAULT_OUT, help=f"HTML to write (default {DEFAULT_OUT})")
     ap.add_argument("--check", action="store_true",
-                    help="render in memory from the repository alone (no branch survey, no quota), write nothing")
+                    help="render in memory from the repository alone (no quota), write nothing")
     a = ap.parse_args(argv)
     led = measure(live=not a.check)
     text = render(led)
     if a.check:
         print(f"the ledger renders from the repo ({len(text):,} bytes)")
         return 0
-    import account  # noqa: PLC0415
-    import ledger_state  # noqa: PLC0415  (imports this module for STAMP_PATHS; loaded only here, after a render)
-    try:
-        stale = ledger_state.stale_checkout_line(REPO, ledger_state.state(REPO, COORD_DIR, account.current().name))
-    except ledger_state.NoMain as err:
-        stale = f"main's stamp not read ({err})"
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(text, encoding="utf-8", newline="\n")
     for ed in led.editions:
         print(ed.line)
     print(f"wrote  : {a.out} ({len(text):,} bytes)")
-    print(ledger_state.publish_hint(COORD_DIR, account.current().name))
-    if stale:
-        print(f"⛔ NOT MAIN'S PAGE: {stale}")
     return 0
 
 

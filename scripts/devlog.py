@@ -381,7 +381,7 @@ def check(base: dict[str, str], base_extra_headers: list[str], rev: dict[str, st
         if k[0] <= floor:
             reasons.append(f"{DIR}/{n}: number {k[0]} is not above the newest entry {floor} of the tree it was stamped "
                            f"on (only `python scripts/devlog.py stamp <branch>` numbers an entry): make it "
-                           f"{DIR}/pending-<slug>.md again, first line `## <Title>`, and let `enqueue.py land` stamp it")
+                           f"{DIR}/pending-<slug>.md again, first line `## <Title>`, and stamp it with `devlog.py stamp`")
     gone = sorted(n for _, n in entries(base) if n not in rev)
     reasons += [f"{DIR}/{n} is on the base and the landing deletes it: the log is the only history" for n in gone]
     # The base's monolith is history too (kb/Work PB3025): every header it holds, as many times as it holds
@@ -508,8 +508,8 @@ def stamp(wt: pathlib.Path, number: int, now: dt.datetime) -> tuple[str, str]:
     """Number the worktree's pending entry, complete its header and COMMIT it; returns (name, header). The caller
     allocates `number`.
 
-    A branch normally carries ONE pending entry. A branch that merged an unlanded predecessor (a continuation or successor,
-    a review finisher: MANDATORY-PRACTICES O2, I10) carries the predecessor's too, and lands it: the predecessor lands
+    A branch normally carries ONE pending entry. A branch that merged an unlanded predecessor (a continuation or
+    successor) carries the predecessor's too, and lands it: the predecessor lands
     THROUGH it (prune_worktrees.contained), so its landing is one landing on main and gets ONE entry.
     The entries are folded into that one, oldest first: the titles joined by `; `, each body under its own title.
     A pending entry whose title already has a stamped entry in the tree is the predecessor's that LANDED on its own and

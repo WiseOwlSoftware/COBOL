@@ -186,11 +186,20 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// ADDRESS OF FUNCTION miss tells the user which name was not located and why, as the CALL arm's message does).</para></summary>
     public void EmitConditionRaise(string ecName, string why, string? detailExpr = null)
     {
-        var info = CataloguedLevel3(ecName);
         EmitConditionSet(ecName, why);
+        EmitConditionSelection(ecName, detailExpr);
+    }
+
+    /// <summary>The selection half of <see cref="EmitConditionRaise"/>: <see cref="EmitSelection"/> for the compile-time-named level-3 condition
+    /// <paramref name="ecName"/> the site has set to exist, the fatal default applied exactly when Table 13 says the condition is fatal. Alone for a site
+    /// that sets several conditions in one execution and selects only the first (§2023:14.9.49.4 GR11, VALIDATE's stage five).</summary>
+    /// <returns>The name of the C# <c>int</c> local holding the selection's <c>DispatchResult</c>.</returns>
+    public string EmitConditionSelection(string ecName, string? detailExpr = null)
+    {
+        var info = CataloguedLevel3(ecName);
         string name = CsLiteral(info.Name);
         string standard = $"{info.Name} was set to exist and not resumed (ISO 14.6.13.1.3 5)/7))";
-        EmitSelection(name, info.IsFatal
+        return EmitSelection(name, info.IsFatal
             ? FatalTermination(name, detailExpr is null ? CsLiteral(standard) : $"{detailExpr} + {CsLiteral(" — " + standard)}")
             : null);
     }

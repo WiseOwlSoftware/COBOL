@@ -3,6 +3,8 @@
 
     python scripts/orchestrator/budget.py [--json] [--now ISO] [--account NAME] [--coord DIR] [--telemetry-dir DIR]
     python scripts/orchestrator/budget.py --record --weekly 52 --session 31 --session-reset 2026-10-04T17:00:00-07:00
+    python scripts/orchestrator/budget.py --grant --account NAME --days N --expires ISO --by WHO --owner-words TEXT
+    python scripts/orchestrator/budget.py --grant --account NAME --end --by WHO [--why TEXT]
 
 Design: docs/rearchitecture/DESIGN-orchestrator-loop.md section 8. Output (JSON with --json):
     {weekly_est_pct, allowance_pct, plan_allowance_pct, headroom_pct, session_est_pct, decision, resume_at,
@@ -10,9 +12,9 @@ Design: docs/rearchitecture/DESIGN-orchestrator-loop.md section 8. Output (JSON 
 decision: `go` · `hold-session` (until the session reset) · `hold-day` (until the next day's reset + 5 min) ·
 `stop-week` (the weekly cap is reached).
 
-THE OWNER'S GRANT (docs/rearchitecture/DESIGN-landing-pipeline.md section 9.5). The plan's line is borrow 0. The one
+THE OWNER'S GRANT (docs/rearchitecture/DESIGN-orchestrator-loop.md section 8). The plan's line is borrow 0. The one
 statement of borrowed days is the owner's grant, recorded with an expiry in `<coord>/quota-grants.json` (GRANTS), a list
-appended to and never edited (`record_grant`, which `landing_driver.py grant` runs): a GRANT {account, days 1 to 6,
+appended to and never edited (`record_grant`, which `--grant` runs: it records the owner's words and decides nothing): a GRANT {account, days 1 to 6,
 expires_at, set_at, set_by, owner_words} or an END {account, days 0, set_at, set_by, why}. `grant_in_force` reads it
 for one account: of that account's entries set at or before now, the newest (by set_at; the later in the file on a tie)
 decides alone, in force while it is a grant and now is before its expiry, so an older grant never revives. A missing
@@ -27,7 +29,7 @@ Every estimate is ONE ACCOUNT's: the account `account.py` resolves from CLAUDE_C
 --account NAME. Its week starts at ITS weekly reset (model_rules.json `accounts`), and its quota is the shared one with
 the row's overrides.
 The ANCHOR is that account's newest reading in `<coord>/readings.json` (a list of {noted_at, account, weekly_pct,
-session_pct, session_reset}), which the `meter` unit appends with --record, stamped with the account. A reading with
+session_pct, session_reset}), which --record appends, stamped with the account. A reading with
 no `account` (an older record) is ambiguous and anchors nothing;
 the output counts them (`unstamped_readings`) so a fresh --record replaces them. Spend since the anchor comes from the
 telemetry sink through `usage_report.events()` (reused, never re-parsed), only the events whose `user.account_uuid`
@@ -440,7 +442,7 @@ def current(account: str | None = None, now: dt.datetime | None = None, coord_di
 
 
 def line(out: dict[str, Any]) -> str:
-    """The estimate `out` (`current`) as budget.py prints it, and `landing_driver.py grant` after it records: the weekly
+    """The estimate `out` (`current`) as budget.py prints it, and `budget.py --grant` after it records: the weekly
     figure against the allowance in force, with its day and the owner's grant in force and the plan's line beside it (an
     expired newest grant or a grant file problem in brackets of its own); the session; the decision and when a hold
     ends; the anchor; and every input that could not be read."""
@@ -496,6 +498,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--weekly", type=float)
     ap.add_argument("--session", type=float)
     ap.add_argument("--session-reset", help="ISO time with a zone of the session window's reset")
+    ap.add_argument("--grant", action="store_true", help="record the owner's grant of borrowed days to --account, or "
+                    "its end (--end), instead of estimating")
+    ap.add_argument("--days", type=int, help=f"with --grant: the days the grant borrows, 1 to {MAX_GRANT_DAYS}")
+    ap.add_argument("--expires", help="with --grant: when the grant ends, an ISO time with a zone, after now")
+    ap.add_argument("--owner-words", help="with --grant: the owner's own words that grant it")
+    ap.add_argument("--end", action="store_true", help="with --grant: end the account's grant")
+    ap.add_argument("--why", help="with --grant --end: why it ends")
+    ap.add_argument("--by", help="with --grant: who records the owner's words")
     a = ap.parse_args(argv)
     now = parse_ts(a.now) if a.now else dt.datetime.now(dt.timezone.utc)
     try:
@@ -503,6 +513,17 @@ def main(argv: list[str] | None = None) -> int:
     except accounts.UnknownAccount as e:
         print(f"budget: {e}", file=sys.stderr)
         return 2
+    if a.grant:
+        if not a.account:
+            ap.error("--grant needs --account: a grant names its account")
+        try:
+            entry = record_grant(coord.coord_dir(a.coord), acct.name, a.by or "", now, days=a.days,
+                                 expires_at=a.expires, owner_words=a.owner_words, end=a.end, why=a.why)
+        except ValueError as e:
+            print(f"budget: grant refused: {e}", file=sys.stderr)
+            return 2
+        print(json.dumps(entry))
+        return 0
     if a.record:
         if a.weekly is None or a.session is None:
             ap.error("--record needs --weekly and --session")

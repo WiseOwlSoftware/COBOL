@@ -104,22 +104,6 @@ def case_25_named_audits_run_each_alone_and_say_an_absent_name(expect):
                  (["QUICK-RED RED"], True, True, False, False))
 
 
-#: Where READY is defined, each of which must require the audits-only run and name its verdict line.
-READY_TEXTS = (".claude/agents/cobol-implementer.md", ".claude/skills/workstream/templates/dispatch-spec-implementer.md",
-               ".claude/skills/workstream/templates/implementer-report-template.md")
-
-
-def case_30_ready_requires_the_audits_only_run(expect):
-    for rel in READY_TEXTS:
-        text = (gate_mod.REPO / rel).read_text(encoding="utf-8")
-        expect(f"{rel} requires `python scripts/gate.py --audits-only` and its GREEN verdict line before READY (one command, "
-               "never a copied list of audits that drifts from the gate's)",
-               "python scripts/gate.py --audits-only" in text and gate_mod.AUDITS_VERDICT.strip() + " GREEN" in text, rel)
-    src = (gate_mod.REPO / "scripts" / "gate.py").read_text(encoding="utf-8")
-    expect("the CLI the texts name exists: gate.py's --audits-only runs `audits_only` over the real Host",
-           '"--audits-only"' in src and "return audits_only(Host())" in src)
-
-
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

@@ -245,8 +245,7 @@ def arm_briefs(root: pathlib.Path, run: pathlib.Path) -> ft.Triage:
     check("BRIEFS: the Workflow script names the briefs by the tool's own file names",
           adj_prefix in js and refute_prefix in js and ft.ADJ_BRIEF.split("{}")[1] in js)
     check("BRIEFS: the sibling skills the briefs name exist",
-          all((REPO / p).exists() for p in (".claude/skills/workstream/templates/MANDATORY-PRACTICES.md",
-                                            ".claude/skills/spec-lookup/SKILL.md")))
+          all((REPO / p).exists() for p in (".claude/skills/spec-lookup/SKILL.md",)))
     check("BRIEFS: the wsl path of a drive path", ft.wsl_path("E:/a/b") == "/mnt/e/a/b" and ft.wsl_path("/x/y") == "/x/y")
     return t
 

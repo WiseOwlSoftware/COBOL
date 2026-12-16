@@ -55,7 +55,7 @@ def run(stdin: str) -> tuple[int, str]:
 fails = []
 for tool_input, cwd, want in CASES:
     code, why = run(json.dumps({"tool_input": tool_input, **({"cwd": cwd} if cwd else {})}))
-    if (code == 2) != want or (want and "P16" not in why):
+    if (code == 2) != want or (want and "your own scratch directory" not in why.lower()):
         fails.append(f"expected {'BLOCK' if want else 'PASS'}, exit {code}: {tool_input}")
 # anything unparseable passes: a hook never wedges an agent
 for junk in ("", "not json", "[]", '"x"', json.dumps({"tool_input": "a string"}), json.dumps({"tool_input": {"command": 5}})):

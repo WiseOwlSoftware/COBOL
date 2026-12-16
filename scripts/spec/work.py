@@ -586,13 +586,10 @@ def closes_rows_shape(it: dict) -> list[str]:
 
 
 def flaky_cases_shape(it: dict) -> list[str]:
-    """⛔ `flaky_cases` (DESIGN-landing-pipeline.md section 3.1): the test cases, by fully qualified name,
-    that a defect says one gate of a tree could not judge and the next observed and passed; a host that died or hung with
-    no test on its stacks by `gate_verdict.host_case` (`<assembly> host died`, `<assembly> host hung`). A train
-    whose GREEN came from such a second observation is released only while an open defect names the case
-    (`open_flaky_cases`), so "a flake is a defect, never a retry" holds before the landing, and the defect stays open
-    while the case goes unobserved after its fix (`unobserved_since_fix`). Checked for shape: a list of non-empty
-    names, on a defect only."""
+    """`flaky_cases`: the test cases, by fully qualified name, that a defect says one gate of a tree could not judge and
+    the next observed and passed; a host that died or hung with no test on its stacks by `gate_verdict.host_case`
+    (`<assembly> host died`, `<assembly> host hung`). A flake is a defect with a root cause, never a retry. Checked for
+    shape: a list of non-empty names, on a defect only."""
     cases = it.get("flaky_cases")
     if cases is None:
         return []
@@ -601,75 +598,6 @@ def flaky_cases_shape(it: dict) -> list[str]:
     if it.get("kind") != "defect":
         return [f'{it["_file"]}: flaky_cases on a {it.get("kind")} note: only a defect names the cases it owes a root fix']
     return []
-
-
-def open_flaky_cases(work_dir: pathlib.Path = WORK) -> dict[str, str]:
-    """Each case an OPEN defect under `work_dir` names in `flaky_cases`, to that note's id (the first by file order)."""
-    named: dict[str, str] = {}
-    for it in load(work_dir):
-        if it.get("kind") == "defect" and it.get("status") not in TERMINAL_STATUSES and isinstance(it.get("flaky_cases"), list):
-            for c in it["flaky_cases"]:
-                named.setdefault(str(c), str(it.get("id") or it["_file"]))
-    return named
-
-
-def close_commit(repo: pathlib.Path, rel: str) -> str | None:
-    """The commit of `repo`'s HEAD history that closed the note at `rel` (a path from the repository's root): the newest
-    that changed its `status:` line, when HEAD holds the note in a TERMINAL_STATUSES status. None when HEAD holds it
-    open or not at all: a close that is not committed is carried by no train."""
-    shown = subprocess.run(["git", "-C", str(repo), "show", f"HEAD:{rel}"], capture_output=True, text=True,
-                           encoding="utf-8")
-    fm = parse_frontmatter(shown.stdout) if shown.returncode == 0 else None
-    if not fm or fm.get("status") not in TERMINAL_STATUSES:
-        return None
-    log = subprocess.run(["git", "-C", str(repo), "log", "-1", "--format=%H", "-G", "^status:", "HEAD", "--", rel],
-                         capture_output=True, text=True, encoding="utf-8", check=True)
-    return log.stdout.strip() or None
-
-
-def unobserved_since_fix(items: list[dict], work_dir: pathlib.Path, repo: pathlib.Path, cdir: pathlib.Path) -> list[str]:
-    """⛔ A FLAKE'S DEFECT STAYS OPEN WHILE ITS CASE GOES UNOBSERVED (DESIGN-landing-pipeline.md section 3.1). A closed
-    defect under `work_dir` naming cases in `flaky_cases` is refused while the journal of unobserved cases
-    (`train_state.unobserved_events`, the `unobserved` events of the train journals under the coordination directory
-    `cdir`) shows one of them unobserved since its fix landed: in a train whose base carries the commit of `repo` that
-    closed the note (`close_commit`; the register closes a note in the change that lands its fix, CLAUDE.md rule 8). A
-    train that carried the fix as a member, before it landed, is not since; a base this repository does not hold cannot
-    be told and is named."""
-    closed = {it["_file"]: it for it in items if it.get("kind") == "defect" and it.get("status") in TERMINAL_STATUSES
-              and isinstance(it.get("flaky_cases"), list)}
-    if not closed:
-        return []
-    sys.path.append(str(REPO / "scripts" / "orchestrator"))
-    import train_state  # noqa: PLC0415  (the train journals' format: the journal of unobserved cases, no lane code)
-    try:
-        events = train_state.unobserved_events(cdir)
-    except train_state.JournalError as exc:
-        return [f"the journal of unobserved cases does not read ({exc}), so no closed `flaky_cases` defect can be checked "
-                f"against it"]
-    bad: list[str] = []
-    closes: dict[str, str | None] = {}
-    for path, ev, planned in events:
-        for f, it in closed.items():
-            if str(ev.get("case")) not in {str(c) for c in it["flaky_cases"]}:
-                continue
-            if f not in closes:
-                closes[f] = close_commit(repo, (work_dir / f).resolve().relative_to(repo.resolve()).as_posix())
-            if (commit := closes[f]) is None:
-                continue
-            base = str(planned.get("base") or "")
-            rc = subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", commit, base],
-                                capture_output=True).returncode if base else 128
-            where = f"train {planned.get('train') or path.stem} ({path})"
-            if rc == 0:
-                bad.append(f"{f}: {it.get('status')} while the journal shows its case unobserved since its fix landed: "
-                           f"{where} on base {base[:12]}, which carries the close {commit[:12]}: "
-                           f"{train_state.unobserved_line(ev)} — reopen it (status: open) with this evidence "
-                           f"(DESIGN-landing-pipeline.md section 3.1)")
-            elif rc != 1:
-                bad.append(f"{f}: cannot tell whether {where} ran after its fix landed: its base {base or 'is not named'}"
-                           f"{' is not a commit of this repository' if base else ''} (fetch origin/main), and its "
-                           f"`unobserved` event names the case {ev.get('case')!r}")
-    return bad
 
 
 # ── the `upstream` kind: a record of ANOTHER implementation's defect ────────────────────────────
@@ -879,9 +807,8 @@ def upstream_problems(it: dict) -> list[str]:
 def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[str]]:
     """`(the notes under work_dir, every problem of the register)`: the unreadable notes (read_notes), each note's own
     schema, the topology and the site blocks, duplicate ids and, for the repository's OWN register only, the audits
-    that compare it with the rest of the tree (the inventory, the R3 program) and with the train journals (a closed
-    `flaky_cases` defect, `unobserved_since_fix`): a fixture directory (`--work`, this module's cases) has none of
-    those to be compared with."""
+    that compare it with the rest of the tree (the inventory, the closed departures, the R3 program, the edges file): a
+    fixture directory (`--work`, this module's cases) has none of those to be compared with."""
     items, bad = read_notes(work_dir)
     for it in items:
         for f in ("id", "kind", "status", "area"):
@@ -946,10 +873,6 @@ def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[s
         bad += closed_departure_problems(items, REPO / "conformance-suite" / "closed-departures.json")
         bad += r3_program_problems(items)
         bad += edges_remover_problems(items)
-        sys.path.append(str(REPO / "scripts" / "orchestrator"))
-        import coord  # noqa: PLC0415  (the coordination directory the train journals live in)
-
-        bad += unobserved_since_fix(items, work_dir, REPO, coord.coord_path())
     return items, bad
 
 
@@ -1516,9 +1439,9 @@ def frontier_models() -> frozenset[str]:
 
 def frontier_model_shape(it: dict) -> list[str]:
     """`frontier_model:`, when present, names one frontier family (model_rules.json `routing.frontier`). It is the ONE
-    signal that a note's work runs on a frontier model under the owner's per-dispatch approval (MANDATORY-PRACTICES P1):
-    the planner holds such a note (plan_wave.py item 8). A regex over the body decided it before, and held every note
-    that recorded an approval the owner gave in the Mythos session."""
+    signal that a note's work runs on a frontier model under the owner's per-dispatch approval (CLAUDE.md,
+    Ownership). A regex over the body decided it before, and misread every note that recorded an approval the owner
+    gave in the Mythos session."""
     fm = it.get("frontier_model")
     # Any value but a string (a list, a number) is refused by name: a membership test on it would raise and stop
     # `work.py check` instead of naming the note.
@@ -1726,8 +1649,7 @@ def _mention_members(raw: str, block: str, end: int) -> tuple[tuple[str, ...], b
 #: cluster the owner RANKS AS A CAMPAIGN needs one whatever its id (campaign_leads): the campaign's notes are planned
 #: side by side, and two of them planned unsited would run in parallel on one function.
 SITES_REQUIRED_FROM = 3443
-#: The site-block form SITES_RULE asks for, quoted by MANDATORY-PRACTICES R3 and the registrar brief (a drift check in
-#: scripts/selftests/orchestrator/plan_wave/ holds them to it and to what note_sites reads from it).
+#: The site-block form SITES_RULE asks for.
 SITES_EXAMPLE = "**Sites:** `src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs:123` (`DataBinder.Bind`, `DataBinder.Sync`)"
 SITES_RULE = ("an open note that names a cluster declares its sites: a `**Sites:**` paragraph naming each file it "
               "changes AND the members it changes in it, the file's path (a `:line` suffix optional) followed by a "
@@ -1852,7 +1774,7 @@ def sites_problems(items: list[dict], repo: pathlib.Path = REPO) -> list[str]:
         # members, or saying why the whole file changes, is what R3 asks, so `check` asks it.
         bad += [f"{it['_file']}: its site block names the code file `{p}` without the members the fix changes in it: "
                 f"write `{p}` (`Member`, …), `{p}#Member` or `{p}` (whole: why the whole file changes) — a file named "
-                f"bare is claimed whole and holds every other group on it (kb/Work PB3797, PB3670; MANDATORY-PRACTICES R3)"
+                f"bare is claimed whole and holds every other group on it (kb/Work PB3797, PB3670)"
                 for p in sites.unnamed]
         bad += [f"{it['_file']}: its site block names {', '.join(f'`{n}`' for n in gone)} in `{p}`, which declares no such "
                 f"member, so the planner claims the whole file (kb/Work PB3797): name a member the file declares "

@@ -111,7 +111,7 @@ import r2_cost  # noqa: E402  (the ONE estimator of what a launch plan spends)
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams and detached
 from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes append to)
 from standard_streams import ensure_utf8  # noqa: E402
-TEMPLATE = REPO / ".claude" / "skills" / "workstream" / "templates" / "wf_r2_review.js"
+TEMPLATE = REPO / "scripts" / "arch" / "wf_r2_review.js"
 # the template's one plan line, which `--launch` replaces with the plan (the line's own comment says so)
 PLAN_LINE = re.compile(r"^const A = args\b.*$", re.M)
 # `silent` qualifies a harm and is never one by itself: a defect filed with only `silent` sets no flag in HARM_FLAGS and

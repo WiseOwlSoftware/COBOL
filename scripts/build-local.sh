@@ -1,22 +1,14 @@
 #!/usr/bin/env bash
-# build-local.sh — THE GATE, as one command (kb/Work PB1708, PB3022; docs/rearchitecture/DESIGN-test-build-ci.md
-# §3.14.1–§3.14.6, §3.17.3; the bash twin of build-local.ps1). It hands the gate to scripts/gate.py, which holds this
-# worktree's gate lock, decides the change's lane, runs the audits beside everything after them, takes a gate slot,
-# builds the solution and runs the WHOLE population of every test target (scripts/build_targets.json) not up to date at
-# its key, one host each at once (the
-# classes red at the previous gate first, then longest first by the committed weights), checks each population by name
-# and prints `=== BUILD-LOCAL GATE: … ===`.
-# ⛔ THE GATE OUTLIVES THIS COMMAND (DESIGN-test-build-ci.md §3.14.12): the driver starts the gate
-# DETACHED in its run directory (`TestResults/build-local/<run>/`: gate.log, gate.pid, verdict.json) and follows it, so
-# a caller killed mid-gate leaves it running to its verdict, which `python scripts/gate.py --await <run>`
-# reads; and a re-gate of an unchanged tree answers from the recorded GREEN (`… GREEN — REUSED: …`), running nothing.
-# ⛔ ONE GATE, ONE SHAPE (kb/Work PB3022): there is no mode and no scope; CI's merge group is
-# the first run of the merged tree, Linux and Release.
-# ⛔ ORDER, DON'T SKIP: no gate filters.
-# Usage:  bash scripts/build-local.sh
+# build-local.sh - the local gate as one command (the bash twin of build-local.ps1; docs/rearchitecture/
+# DESIGN-test-build-ci.md §3.14). It runs scripts/gate.py, which takes this worktree's gate lock, decides the change's
+# lane, runs the audits beside the build, takes a gate slot, builds the solution, runs every test target
+# (scripts/build_targets.json) not up to date at its key, checks each population by name and prints
+# `=== BUILD-LOCAL GATE: ... ===`. The gate runs detached in its run directory (`TestResults/build-local/<run>/`), so it
+# reaches its verdict even if this command is killed; `python scripts/gate.py --await <run>` reads it.
+# Usage:  bash scripts/build-local.sh   (it takes no arguments)
 set -u
 if [ "$#" -ne 0 ]; then
-    echo "usage: $0 — the gate takes no arguments: it has one shape (kb/Work PB3022)" >&2
+    echo "usage: $0 (the gate takes no arguments)" >&2
     exit 2
 fi
 cd "$(dirname "$0")/.."
