@@ -3,7 +3,6 @@
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;

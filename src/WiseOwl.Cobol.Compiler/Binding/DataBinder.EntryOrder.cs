@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Compiler.Binding.Passes;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
 

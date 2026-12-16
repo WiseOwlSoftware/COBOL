@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;

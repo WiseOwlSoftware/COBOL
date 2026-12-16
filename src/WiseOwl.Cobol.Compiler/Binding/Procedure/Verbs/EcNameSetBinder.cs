@@ -2,16 +2,12 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.Oo;
-using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
 /// <summary>
 /// The per-statement exception-name fold (CONDITIONS_EXCEPTIONS_DESIGN D10): the checked wrapper every bound statement
 /// exits through (<see cref="EcWrap"/>), which filters the names <see cref="StatementRaiseDeclarations"/> declares for

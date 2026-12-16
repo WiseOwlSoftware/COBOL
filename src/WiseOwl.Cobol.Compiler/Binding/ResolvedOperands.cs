@@ -4,7 +4,6 @@ using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
-using WiseOwl.Cobol.Frontend.Parsing;
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 namespace WiseOwl.Cobol.Compiler.Binding;

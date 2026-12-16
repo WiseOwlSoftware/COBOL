@@ -3,7 +3,6 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;           // ITerminalNode — a paragraph's separator period
 using WiseOwl.Cobol.Compiler.Binding;             // EditionContext
-using WiseOwl.Cobol.Compiler.Binding.Passes;       // GroupBindContext
 using WiseOwl.Cobol.Editions.Diagnostics; // DiagnosticCatalog
 using WiseOwl.Cobol.Frontend.Cst;         // ClosedFormats — the ONE table of closed general formats
 using WiseOwl.Cobol.Frontend.Parsing;   // CobolParserCore; WrittenSource — the opening item quoted as written

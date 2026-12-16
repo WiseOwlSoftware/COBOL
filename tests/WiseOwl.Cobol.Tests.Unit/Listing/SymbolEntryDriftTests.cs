@@ -11,7 +11,6 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Compiler.Symbols;
 using Xunit;
-using WiseOwl.Cobol.Frontend.Pipeline;
 using WiseOwl.Cobol.Frontend.Common;
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 

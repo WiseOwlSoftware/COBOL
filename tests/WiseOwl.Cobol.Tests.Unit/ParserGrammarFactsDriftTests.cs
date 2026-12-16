@@ -3,7 +3,6 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Atn;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;

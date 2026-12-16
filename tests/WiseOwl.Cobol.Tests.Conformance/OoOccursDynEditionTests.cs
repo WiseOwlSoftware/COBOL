@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
 
-using WiseOwl.Cobol.Compiler.Oo;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 

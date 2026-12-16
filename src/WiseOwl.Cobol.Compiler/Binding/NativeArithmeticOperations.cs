@@ -3,7 +3,6 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Model;        // PicInfo / Usage / UsageFamilies
-using WiseOwl.Cobol.Compiler.Binding.NameTables;   // IntrinsicCatalog
 using WiseOwl.Cobol.Frontend.Parsing;              // CobolParserCore
 
 namespace WiseOwl.Cobol.Compiler.Binding;

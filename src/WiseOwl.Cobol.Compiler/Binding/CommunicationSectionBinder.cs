@@ -5,7 +5,6 @@ using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Communication;
 
 namespace WiseOwl.Cobol.Compiler.Binding;

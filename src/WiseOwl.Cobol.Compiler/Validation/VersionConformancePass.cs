@@ -14,8 +14,6 @@ using WiseOwl.Cobol.Frontend.Expressions;    // BooleanOperatorGate — the ONE 
 using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore / CobolLexer / CobolParserCoreBaseVisitor — the parse-tree arm; CobolKeywordTokens — the reverse vocab map (>>COBOL-WORDS SR3/SR4 category); WrittenSource
 using WiseOwl.Cobol.Runtime;                // CobolNames — the ONE Annex C word fold
 
-using WiseOwl.Cobol.Compiler.Oo;
-using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 namespace WiseOwl.Cobol.Compiler.Validation;
 

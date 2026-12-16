@@ -9,7 +9,6 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
 
 // ⛔ THE PADDING CHARACTER CLAUSE'S OPERAND RULES, IN ONE PLACE: CapturePadding and
 // ScreenPaddingDataName. The clause exists at COBOL-85
