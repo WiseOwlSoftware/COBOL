@@ -67,6 +67,7 @@ internal sealed class PlaceTree
     private readonly IReadOnlyDictionary<string, string> _profileOwners;
     private readonly IReadOnlySet<string> _referenceBridges;
     private readonly IReadOnlyDictionary<string, bool> _cellBridges;
+    private readonly IReadOnlyDictionary<string, bool> _cellProperties;
     private readonly ImmutableArray<ModuleType> _containers;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
 
@@ -75,10 +76,13 @@ internal sealed class PlaceTree
     /// name to the qualified name of the program class that declares it (<c>TreeEmission.ProfileOwners</c>): the unit's own class, or a containing program's for a GLOBAL item.
     /// <paramref name="referenceBridges"/> are the members of the class that alias a containing program's storage by reference (its GLOBAL bridges): a root or an index cell
     /// of that name is the variable the bridge's getter returns, never a field of the class (kb/Work PB6902). <paramref name="cellBridges"/> are the backings of the unit's
-    /// cell-backed classes (EXTERNAL, ADDRESS OF, BASED), each a by-reference property over its cell, static or not (<c>OoEmitter.CellBackingBridges</c>). <paramref name="containerClasses"/> are the qualified names of the
+    /// cell-backed classes (EXTERNAL, ADDRESS OF, BASED), each a by-reference property over its cell, static or not (<c>OoEmitter.CellBackingBridges</c>). <paramref name="cellProperties"/>
+    /// are the cells that are properties of the class rather than fields (an EXTERNAL area's run-unit cell, a BASED item's dereferencing cell; <c>OoEmitter.CellProperties</c>): a
+    /// root of that name is the value its getter returns, which is no place. <paramref name="containerClasses"/> are the qualified names of the
     /// unit's containing programs' classes, nearest first: the classes a walk out through <see cref="RuntimeApi.OuterField"/> passes (<see cref="ReportEngine"/>).</summary>
     public PlaceTree(EmitBuilder builder, string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells,
-        IReadOnlyDictionary<string, string> profileOwners, IReadOnlySet<string> referenceBridges, IReadOnlyDictionary<string, bool> cellBridges, IReadOnlyList<string> containerClasses)
+        IReadOnlyDictionary<string, string> profileOwners, IReadOnlySet<string> referenceBridges, IReadOnlyDictionary<string, bool> cellBridges,
+        IReadOnlyDictionary<string, bool> cellProperties, IReadOnlyList<string> containerClasses)
     {
         _b = builder;
         _self = new ModuleType(selfType);
@@ -87,6 +91,7 @@ internal sealed class PlaceTree
         _profileOwners = profileOwners;
         _referenceBridges = referenceBridges;
         _cellBridges = cellBridges;
+        _cellProperties = cellProperties;
         _containers = [.. containerClasses.Select(name => new ModuleType(name))];
     }
 
@@ -150,6 +155,11 @@ internal sealed class PlaceTree
     /// of a carrier designates a property, which is no place: it is read with <see cref="Read"/> and written with <see cref="Write"/>.</summary>
     public EmitPlace PathPlace(AccessPath path, AccessDir dir) =>
         Walk(path, dir).Place ?? throw Unbuilt("the path of a carrier's value as a place (a property is no place; it is read and written through its accessors)");
+
+    /// <summary>The value <paramref name="path"/> designates for a reference of direction <paramref name="dir"/>: the load of the place it ends at, or the value its last step
+    /// returns (a dynamic table reached through a storage cell's accessor, <c>StorageCell.DynTableAt</c>). A reader that takes the value and stores nothing through it (a
+    /// runtime instance a call is made on) asks this; a store asks <see cref="PathPlace"/>.</summary>
+    public EmitExpr PathValue(AccessPath path, AccessDir dir) => Value(Walk(path, dir));
 
     /// <summary>The count <paramref name="p"/> holds, as <c>PlaceRenderer.CountRead</c> reads it: a numeric item through its own profile, anything else by its digits.</summary>
     public EmitExpr CountRead(Place p) => p.Item.Pic is { Category: PicCategory.Numeric, IsFloat: false }
@@ -318,7 +328,11 @@ internal sealed class PlaceTree
         return (type, instance);
     }
 
-    private Access RootField(RootFieldSegment root) => Placed(Member(root.MemberClrName, StorageTypes.Of(root.Type), _staticRootFields), root);
+    private Access RootField(RootFieldSegment root) =>
+        _cellProperties.TryGetValue(root.MemberClrName, out bool isStatic)
+            ? new Access(null, _b.Call(new MethodRef(_self, "get_" + root.MemberClrName, [], StorageTypes.Of(root.Type), isStatic, 0, MethodRole.Getter, [], false),
+                isStatic ? null : _b.Load(_b.ThisAt(_self))), null, root.Type)
+            : Placed(Member(root.MemberClrName, StorageTypes.Of(root.Type), _staticRootFields), root);
 
     /// <summary>The value of the root <paramref name="root"/> names, read through its storage and never through a guard: <c>PlaceRenderer.RootStorage</c>, the cell a statement
     /// holds while it identifies a class's storage once (<see cref="PlaceIdentification.Declare"/>).</summary>
