@@ -218,8 +218,7 @@ OUTCOMES = ("DONE", "BLOCKED", "PARKED", ENDED, OVERTAKEN)
 #: on a loop stop (STOPPED), or nobody, a run the review lane adopted that its runner never ended (DIED).
 STALLED, STOPPED, DIED = "STALLED", "STOPPED", "DIED"
 #: The loop-session mark (coord.LOOP_UNIT_ENV) the runner gives every agent it starts, as orchestrate.ps1 marks a unit's:
-#: a lane's agent is the loop's, so it answers no inbox (mailbox.lane), inbox_guard never holds its turn end for a watcher,
-#: and session_start names it no attended lane's skills. Unmarked, the review lane's agents read as the attended operator,
+#: a lane's agent is the loop's, so it answers no inbox (mailbox.lane), and session_start names it no attended lane's skills. Unmarked, the review lane's agents read as the attended operator,
 #: armed the operator's watcher, and outlived their result by up to their deadline, each holding a lane slot and re-woken
 #: by every message.
 LANE_UNIT = "review-lane"

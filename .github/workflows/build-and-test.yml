@@ -462,8 +462,8 @@ jobs:
           else
             python3 scripts/spec/audit_witness_loss.py --check
           fi
-      - name: DEVLOG — the landing carries exactly one new, stamped entry file (devlog.py check)
-        # Every landing on main carries its one DEVLOG entry (CLAUDE.md rule 6; kb/Work PB2605, PB3025). Checked on what
+      - name: DEVLOG — the landing carries at most one new, stamped entry file (devlog.py check)
+        # A DEVLOG entry is optional; a landing carries at most one, stamped (kb/Work PB3025). Checked on what
         # a landing PROPOSES — its merge group — against the group's base; a push to main (the merge-queue commit) was
         # checked as its merge group, a pull request runs no audit (kb/Work PB4330) and a dispatch run proposes nothing.
         if: ${{ !cancelled() && github.event_name == 'merge_group' && matrix.group == 'citations' }}

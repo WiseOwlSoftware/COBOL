@@ -11,7 +11,7 @@
   it moved meanwhile (no second gate: the merge group runs, on the current main, every target on Linux in Release and,
   on Windows in Debug, each target with no pass at the merged tree's key on the store ref, kb/Work PB5235), stamps the
   branch's `DEVLOG/pending-<slug>.md` (`devlog.py stamp`, the number from `alloc.py devlog`), runs the landing checks
-  (`devlog.py check` 6, `landing_check.py` 3, the merged head's own `work.py check` 6; none depends on what else is queued) and hands
+  (`landing_check.py` 3, the merged head's own `work.py check` 6; none depends on what else is queued) and hands
   the branch to GitHub's merge queue
   (`enqueue.py queue`: it pushes the branch, publishes this host's passes to origin's `refs/cobol-build-store/passes`
   (a failed publish is exit 16, STORE NOT PUBLISHED, retried once, kb/Work PB5235), and queues the PR titled from the DEVLOG entry, its body the entry and the commits; the queue's merge commit

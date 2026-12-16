@@ -39,14 +39,14 @@ A stamped entry keeps its number for good: GitHub orders the merge queue
 AFTER the stamp (each pull request enters it when its own checks finish, and each merge group is built on every group
 ahead of it), so a landing stamped earlier can reach main after one stamped later, and a bounced branch that lands
 again lands under the number it was first given. `check` is the landing rule (it covers only commits landing on main),
-run where every landing passes and on every pull request and merge group in CI.
+run on every merge group in CI. A DEVLOG entry is optional: a landing may add none.
 
 WHAT `check` REFUSES (exit 1), on the committed trees of <base> and <rev>, never an index or a working tree:
   - a tree that still has the monolithic DEVLOG.md, a `pending-` file (an unstamped entry), or a DEVLOG/ file that is
     neither README.md nor an entry name;
   - an entry whose first line is not an `## Entry` header, whose header number disagrees with its file name, or whose
     number (with its letter) another file also holds;
-  - a landing that adds no NEW entry, or more than one (new = a header line the base's history does not carry);
+  - a landing that adds more than one NEW entry (new = a header line the base's history does not carry);
   - a new entry the base already CARRIES (`carrier_of`): its body is the body of an entry of <base>, or one of the two
     is a whole `### <title>` section of the other (a stamp folds each entry it carries under its own title): the
     landing's work landed already, through another branch;
@@ -306,7 +306,7 @@ def lint(files: dict[str, str], monolith: bool) -> list[str]:
     """What is wrong with a DEVLOG/ tree as a whole, whatever the landing: the monolith back, a stray file, an entry
     whose header disagrees with its name, two files holding one number. A pending entry is legal here (a branch
     carries one until its landing stamps it); `check` refuses it at the landing. `check` runs this on the landing's
-    whole tree, so every landing (enqueue.py's checks, CI's merge group) holds the whole log to it; the self-test proves
+    whole tree, so every landing (CI's merge group) holds the whole log to it; the self-test proves
     it on planted trees and never reads the real one."""
     reasons = []
     if monolith:
@@ -358,12 +358,8 @@ def check(base: dict[str, str], base_extra_headers: list[str], rev: dict[str, st
         reasons.append(f"{DIR}/{n} is an unstamped entry: run `python scripts/devlog.py stamp <branch>` before landing")
     new = new_entries(base, base_extra_headers, rev)
     base_floor = floor_of(base, base_extra_headers)
-    if not new and not pending:
-        reasons.append("the landing carries no new DEVLOG entry. Every landing on main carries one (owner 2026-10-08, "
-                       f"kb/Work PB2605): write {DIR}/pending-<slug>.md (first line `## <Title>`, then the body) and "
-                       "stamp it with `python scripts/devlog.py stamp <branch>`")
     if len(new) > 1:
-        reasons.append(f"the landing adds {len(new)} new entries ({', '.join(new)}); a landing carries exactly one")
+        reasons.append(f"the landing adds {len(new)} new entries ({', '.join(new)}); a landing carries at most one")
     on_base = {n: base[n] for _, n in entries(base)}
     for n in new:
         if (old := carrier_of(rev[n], on_base)) is not None:
@@ -443,7 +439,8 @@ def run_check(repo: pathlib.Path, base: str, rev: str) -> int:
     if reasons:
         print(f"=== DEVLOG CHECK: REFUSED ({len(reasons)} reason(s)) ===")
         return 1
-    print(f"=== DEVLOG CHECK: PASS (1 new entry: {first_line(rev_files[new[0]])[:80]}) ===")
+    print(f"=== DEVLOG CHECK: PASS (1 new entry: {first_line(rev_files[new[0]])[:80]}) ===" if new else
+          "=== DEVLOG CHECK: PASS (no new entry; an entry is optional) ===")
     return 0
 
 
@@ -744,8 +741,8 @@ def self_test() -> int:
 
     new12 = {f"{DIR}/0012-the-landing.md": e("12", "the landing")}
     landing("one new stamped entry above the base -> PASS", {**new12, "code.py": "x = 2\n"}, 0)
-    landing("no new entry -> REFUSED", {"code.py": "x = 3\n"}, 1, "no new DEVLOG entry")
-    landing("two new entries -> REFUSED", {**new12, f"{DIR}/0013-another.md": e("13", "another")}, 1, "exactly one")
+    landing("no new entry -> PASS (an entry is optional)", {"code.py": "x = 3\n"}, 0)
+    landing("two new entries -> REFUSED", {**new12, f"{DIR}/0013-another.md": e("13", "another")}, 1, "at most one")
     landing("an unstamped header -> REFUSED", {f"{DIR}/0012-x.md": f"## Entry 12 - x\n\nbody\n"}, 1, "is not `")
     landing("a number not above the tree it was stamped on -> REFUSED", {f"{DIR}/0011-again.md": e("11", "again")}, 1,
             "tree it was stamped on")
@@ -815,7 +812,7 @@ def self_test() -> int:
     scratch.write({f"{DIR}/0011-older.md": e("11", "older, retitled")})
     scratch.git("commit", "-qam", "retitle")
     reasons, _ = check(b, monolith_headers(repo, mono_base), commit_files(repo, "HEAD")[0], False)
-    ok("the migrating landing with a header changed in the split -> REFUSED (two new)", any("exactly one" in x for x in
+    ok("the migrating landing with a header changed in the split -> REFUSED (two new)", any("at most one" in x for x in
                                                                                              reasons), reasons)
     # main's monolith gained an entry after the branch split it; a landing that keeps the deletion instead
     # of re-running the migration carries its own new entry above main's newest, and must still be refused.
@@ -1079,7 +1076,7 @@ def self_test() -> int:
     # Two properties are held elsewhere. That no registered PreToolUse hook asks for a DEVLOG entry on a worktree WIP
     # commit is a property of the registered hooks, so scripts/hooks/tooling_check.py's self-test holds it
     # (`registered_hooks_leave_wip_commits_alone`). The lint of this repository's own DEVLOG/ is an audit of the real
-    # tree, and `check` already lints the whole tree at every landing (enqueue.py's landing checks and CI's merge
+    # tree, and `check` already lints the whole tree at every landing (CI's merge
     # group, `devlog.py check`); keyed here, it would make this self-test depend on every entry file.
 
     scratch.git("worktree", "remove", "--force", str(wt))

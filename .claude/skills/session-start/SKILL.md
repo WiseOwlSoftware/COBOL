@@ -46,7 +46,7 @@ Reading its output:
 - **`⛔ mailbox (<lane>) … NO watcher armed for this session`** — act on the inbox (`python
   scripts/orchestrator/mailbox.py list --inbox <lane>`), then arm the watcher the line names as a BACKGROUND Bash task,
   and re-arm it each time it fires. Only this session can arm it: its exit is what wakes this session.
-  The Stop hook `inbox_guard.py` refuses the turn's end while it is unarmed. The watcher fires only
+  The watcher fires only
   on NEW messages, so it stays armed beside one you have seen and cannot close yet.
 - **`stops  : ⛔ … older than 24 h`** — a stop file halts whatever reads it until someone removes it.
   Remove a stale one, unless it is the owner's; if you cannot tell, ask the owner. Never start the loop or a fleet past it unread.
@@ -70,8 +70,8 @@ Reading its output:
 
 `scripts/hooks/tooling_check.py` checks every adopted capability instead of assuming it: the Workflow opt-in, the
 role agents and skills (every `.claude/agents/`, `skills/` and `commands/` frontmatter must PARSE as YAML and name
-itself, or Claude Code never loads it), the guard hook, the telemetry sink, the C# LSP and the
-weekly `/skill-doctor` review. Each line is `OK`, `REPAIRED` (fixed automatically, no permission needed), `N/A`, or
+itself, or Claude Code never loads it), the guard hook, the telemetry sink and the C# LSP.
+Each line is `OK`, `REPAIRED` (fixed automatically, no permission needed), `N/A`, or
 **`ASK-OWNER`** — ⛔ **ask the owner about every `ASK-OWNER` line NOW, one bare AskUserQuestion each; never skip one**
 (owner decision: permission-gated features must trigger a query, not silently go unused). Rerun it by hand with
 `python scripts/hooks/tooling_check.py`.
@@ -83,8 +83,7 @@ building on it — see the `gate` skill.
 
 ## Before the session ends
 
-Update the `kb/Work/` notes you touched, update §0 (live state only), and add a `DEVLOG/` entry per landing on main (owner decision, kb/Work PB3025; `devlog.py check`, one of the landing checks (`enqueue.py checks`), refuses a
-landing without one). Commit and push
+Update the `kb/Work/` notes you touched, update §0 (live state only), and add a `DEVLOG/` entry when the landing is worth a narrative (optional). Commit and push
 every checkpoint.
 
 ## What NOT to do here

@@ -91,7 +91,6 @@ REMAINING: tuple[str, ...] = (
     "scripts/git_batch.py",
     "scripts/git_merge.py",
     "scripts/history_sha.py",
-    "scripts/hooks/inbox_guard.py",
     "scripts/hooks/session_start.py",
     "scripts/hooks/test_dispatch_guard.py",
     "scripts/hooks/test_forbidden_commands.py",

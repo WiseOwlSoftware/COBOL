@@ -365,7 +365,7 @@ CLASSIFICATION = Classification(inert={
     MARKDOWN_ENTRY: "every Markdown file: a note, a design, a brief, a skill, a README; read by people, the harness and the "
                "audits (scripts/, run in every lane), never by a compiler test (kb/Work PB4453; the one exception is the "
                "ISO text, a READ entry)",
-    "DEVLOG/": "the development log: read by scripts/devlog.py (CI's devlog step and the landing checks: `devlog.py check` "
+    "DEVLOG/": "the development log: read by scripts/devlog.py (CI's devlog step: `devlog.py check` "
                "lints every entry; its self-test reads only planted trees since kb/Work PB5227) and by people",
     "docs/": "the documentation tree: read by people and by the doc audits (scripts/, run in every lane); no compiler "
              "test reads a Markdown file (kb/Work PB4453), and the data files a compiler test reads are READ entries",
