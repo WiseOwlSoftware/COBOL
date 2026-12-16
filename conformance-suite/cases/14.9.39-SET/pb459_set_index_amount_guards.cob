@@ -6,8 +6,12 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> kb/Work PB459 - the SET-family AMOUNT guards with exception CHECKING OFF (the default): the standard
-      *> states the LENIENT outcome outright, so the answer does not depend on the EC model at all.
+      *> NOT PORTABLE: each guarded SET sets the fatal EC-BOUND-SUBSCRIPT (§2002:14.5.12.1.5 Table 14 row 10), and with
+      *>   checking off "the implementor defines whether or not execution will continue, how it will continue, and how
+      *>   any receiving operands are affected" (§2002:14.5.12.1.2 GR5); only UPBY-2P0 is fixed by the standard.
+      *> kb/Work PB459 - the SET-family AMOUNT guards with exception CHECKING OFF (the default). The SET rules
+      *> state the statement's outcome (unsuccessful, receiving operand unchanged); the expected output is
+      *> WiseOwl's choice under the fatal-condition rule to keep exactly that outcome and continue.
       *>
       *> ISO 14.9.39.4 GR2 a) 1. a - "If the value of arithmetic-expression-1 does not result in an integer, and
       *>   - the EC-BOUND-SUBSCRIPT exception condition is set to exist, and
@@ -21,10 +25,17 @@
       *>   64-bit occurrence number (docs/CONFORMANCE.md 7, DOC-A.1-128), so the range is
       *>   -9223372036854775808 .. +9223372036854775807.
       *>
-      *> With checking OFF the condition is not set to exist, but the other two consequents are not conditional
-      *> on checking - they are what the SET statement DOES - so every line below is derived from the rule text
-      *> alone. Before PB459 each of these emitted a bare (long) narrowing of the amount: the fraction was
-      *> truncated away before any test could see it and the 64-bit boundary was a silent wrap.
+      *> The other two consequents are what the SET statement DOES, and WiseOwl continues with them when checking
+      *> is off, so every line below is derived from the rule text plus that one implementor choice.
+      *>
+      *> COBOL 2002 (pb459_set_index_amount_guards.2002.out) has no implementor index range in these rules: a
+      *> Format 2 SET succeeds only if the new occurrence number "is a valid subscript for the table"
+      *> (§2002:14.8.35.3 GR3b, otherwise "the execution of the SET statement is unsuccessful, and the content of the
+      *> receiving operand is unchanged"), and a Format 1 SET TO an expression only if the subscript evaluates
+      *> successfully (§2002:14.8.35.3 GR2a.1), where a subscript outside 1..5 sets EC-BOUND-SUBSCRIPT
+      *> (§2002:8.4.1.2.3 GR2). So at 2002 UP BY 9223372036854775800 from 1, the later UP BY 100, and SET IX TO -3
+      *> each leave IX at 1: OVERFLOW=+0000000000000000001, NEGOCC=+0000000000000000001; the other lines are as
+      *> below (§2002:14.8.35.3 GR3a for a non-integer amount).
       *>
       *> EXPECTED OUTPUT, DERIVED FROM THE SPEC AND NOT FROM A RUN:
       *>

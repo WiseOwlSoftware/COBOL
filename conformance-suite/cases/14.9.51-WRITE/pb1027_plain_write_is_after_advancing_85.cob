@@ -67,6 +67,13 @@
       *>        => //AAA/BBB///CCC/
       *> The bytes are read back through a ONE-character record
       *> sequential record, so a welded or misplaced line shows.
+      *> THE 2002 OUTPUT. §2002:14.8.47.3 GR21: "If the ADVANCING
+      *> phrase is not used, automatic advancing shall be provided by
+      *> the implementor to act as if the user has specified AFTER
+      *> ADVANCING 1 LINE." No END-OF-PAGE phrase is written, so the
+      *> 2002 change to the end-of-page phrases (F.1 item 30) does not
+      *> reach this program. The 2002 expected output is therefore the
+      *> 1985 one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1027A.
        ENVIRONMENT DIVISION.

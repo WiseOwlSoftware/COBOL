@@ -177,7 +177,7 @@ OVERRIDE_META = ("from", "until", "_source")
 def _overrides(row: dict[str, Any], quota: dict[str, Any]) -> tuple:
     """A row's `quota_overrides`, validated: each entry names its window (`until`, optionally `from`, ISO times with a
     zone), the owner's words (`_source`) and at least one key of the quota it changes. A malformed entry is an error,
-    never a silently ignored row: an override the budget skips would leave the loop on the cap the owner lifted, and
+    never a silently ignored row: an override the budget skips would leave the budget on the cap the owner lifted, and
     one without its source would be an overage nobody approved (overages are named special cases)."""
     out = []
     for i, o in enumerate(row.get("quota_overrides") or []):
@@ -525,7 +525,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", action="store_true")
     who = ap.add_mutually_exclusive_group()
     who.add_argument("--account", help="a named account from the table instead of the one CLAUDE_CONFIG_DIR selects")
-    who.add_argument("--config-dir", help="the account whose config dir this is (orchestrate.ps1 -ConfigDir)")
+    who.add_argument("--config-dir", help="the account whose config dir this is")
     ap.add_argument("--repo", help="also print the repository's transcript dir (project_dir)")
     ap.add_argument("--field", help="print one field of the JSON form, bare (for PowerShell callers)")
     ap.add_argument("--seed-plan", action="store_true", help="print what account-profile.ps1 makes the dir carry")

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The R49 tooling readiness check, run by session_start.py at EVERY session start (and runnable by hand).
+"""The R49 tooling readiness check, run by session_start.py at every session start (and runnable by hand); the hook
+prints only the lines that are not OK or N/A.
 
 The rule: "It should not require manual intervention to use these. If my explicit permission for something is
 required, automatic use of such a feature should trigger a query to me, not silently failure to use it."
@@ -96,7 +97,7 @@ def load(p):
 # The permission mode the owner decided for sessions in this repository (an owner decision): scripts/start-session.ps1
 # starts every session with --dangerously-skip-permissions, which Claude Code records as `bypassPermissions`. A session
 # started any other way runs in its account's `permissions.defaultMode` (account 2's is "auto"), where the classifier
-# can refuse `enqueue.py land`. The self-test holds start-session.ps1 to the flag this constant stands for.
+# can refuse a landing's `gh pr merge`. The self-test holds start-session.ps1 to the flag this constant stands for.
 OWNER_PERMISSION_MODE = "bypassPermissions"
 START_SESSION = REPO / "scripts" / "start-session.ps1"
 
@@ -132,8 +133,7 @@ def permission_mode_line(payload: dict | None, default_mode: str | None) -> tupl
     mode, source = session_permission_mode(payload)
     fix = (f"the owner decided `{OWNER_PERMISSION_MODE}` for this repository (2026-09-20): restart the session with "
            "`pwsh scripts/start-session.ps1` (it passes --dangerously-skip-permissions), or the auto-mode classifier "
-           "can refuse `enqueue.py land` and the agent must then hand the branch off as READY-TO-LAND "
-           "(MANDATORY-PRACTICES L13)")
+           "can refuse a landing's `gh pr merge`")
     if mode == OWNER_PERMISSION_MODE:
         return "OK", f"{mode} (read from {source})"
     if mode:
@@ -309,7 +309,7 @@ def check(payload: dict | None = None):
     if CLOUD:
         add("N/A", "C# LSP", "cloud session")
     elif lsp_plugin and ls:
-        add("OK", "C# LSP (csharp-lsp + csharp-ls)", "use the LSP tool for C# definitions/references before grep (P13)")
+        add("OK", "C# LSP (csharp-lsp + csharp-ls)", "use the LSP tool for C# definitions/references before grep")
     else:
         need = ([] if lsp_plugin else ["enable plugin csharp-lsp@claude-plugins-official"]) + \
                ([] if ls else ["install the server: dotnet tool install --global csharp-ls"])

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1080_file_status_item_forms
       *> rules: [SR-12.4.5.8.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1080 — ISO §2023:12.4.5.8.3 SR2: the FILE STATUS item "shall reference a two-character data item

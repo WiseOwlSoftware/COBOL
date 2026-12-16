@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1705_debugging_lines_compiled
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1705, owner decisions R56 and R61 - the COBOL-85

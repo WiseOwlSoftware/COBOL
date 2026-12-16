@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1989-GR-A_2_9_1-p1
       *> rules: [1989-GR-A.2.9.1-p1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

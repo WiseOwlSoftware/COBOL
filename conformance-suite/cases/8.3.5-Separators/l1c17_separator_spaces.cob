@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c17_separator_spaces
       *> rules: [SR-8.3.5-1, SR-8.3.5-9, 1985-SR-IV.4.2.1-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:8.3.5 1) and 9) — space separators; literal delimiters

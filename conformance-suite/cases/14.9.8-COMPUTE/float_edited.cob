@@ -7,15 +7,19 @@
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FLTEDT.
-      *> a float (COMP-2) source edited into a numeric-edited receiver,
-      *> by MOVE and by COMPUTE (ISO §2023:14.9.25.4 GR5 / §2023:14.7.7). D16 review.
+      *> A floating-point (FLOAT-LONG) source edited into a numeric-edited
+      *> receiver, by MOVE and by COMPUTE (§2002:14.8.24.3 GR4b: "alignment
+      *> by decimal point and any necessary zero filling takes place").
+      *> The value 123.25 is exact in a binary, decimal or hexadecimal
+      *> floating-point format, so the edited result does not rest on the
+      *> implementor's float format (§2002:13.16.58.3 GR12).
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-F USAGE COMP-2.
+       01 WS-F USAGE FLOAT-LONG.
        01 WS-E PIC ZZ9.99.
        PROCEDURE DIVISION.
        MAIN.
-           MOVE 123.45 TO WS-F.
+           MOVE 123.25 TO WS-F.
            MOVE WS-F TO WS-E.
            DISPLAY "E=" WS-E.
            COMPUTE WS-E = WS-F + 1.

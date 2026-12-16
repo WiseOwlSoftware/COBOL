@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb699_legal_key_clauses
 *> rules: []
-*> accept: [85]
+*> accept: [85, 2002]
 *> source-format: free
 *> portable: unverified
 *>---

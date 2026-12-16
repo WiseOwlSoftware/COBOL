@@ -2,7 +2,7 @@
       *> id: g85_f29_04
       *> rules: [1985-GR-XIII.3.20.4-1, 1985-GR-XIII.3.20.4-5,
       *>    1985-GR-XIII.3.20.4-9, 1985-GR-XIII.3.20.4-11]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.20.4 GR1 - detail groups are processed as a

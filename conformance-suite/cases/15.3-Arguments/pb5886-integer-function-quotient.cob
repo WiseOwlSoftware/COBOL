@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5886-integer-function-quotient
       *> rules: [AR-15.3-6]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

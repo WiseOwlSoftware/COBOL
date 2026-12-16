@@ -9,14 +9,15 @@
       *> the 85 golden pb970_image_carried_binary_packed_argument pins
       *> for CALL USING: a PACKED-DECIMAL item seen through a REDEFINES
       *> (image-carried) crosses an activation boundary as its STORAGE.
-      *> ISO 14.2.3 GR8: "If the argument is passed by reference, the
+      *> §2002:14.1.3 GR8: "If the argument is passed by reference, the
       *> activated runtime element operates as if the formal parameter
-      *> occupies the same storage area as the argument."  14.6.5: "The
-      *> result of the execution of a program, function, or method that
-      *> specifies a RETURNING phrase in its procedure division header,
-      *> is the content of the data item referenced by that RETURNING
-      *> phrase."  14.8.2.3.3 rule 2a: for a method formal "the
-      *> conformance rules are the same as for a COMPUTE statement".
+      *> occupies the same storage area as the argument."
+      *> §2002:14.5.5 p1: "The result of the execution of a program,
+      *> function, or method that specifies a RETURNING phrase in its
+      *> procedure division header, is the content of the data item
+      *> referenced by that RETURNING phrase."  §2002:14.7.1.2.2
+      *> SRL2.2a: for a numeric formal passed by content "the conformance
+      *> rules are the same as for a COMPUTE statement".
       *> Derivation (no measured value is used):
       *>   RETURNING: the callee's returning item holds -123 (resp. the
       *>   method's -77 / -88); its content arrives in the receiver,
@@ -39,10 +40,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 O   USAGE OBJECT REFERENCE PB970C02.
-       01 NP  PIC S9(5) COMP-3 VALUE -42.
-       01 RP  PIC S9(5) COMP-3 VALUE -42.
+       01 NP  PIC S9(5) PACKED-DECIMAL VALUE -42.
+       01 RP  PIC S9(5) PACKED-DECIMAL VALUE -42.
        01 RPX REDEFINES RP PIC X(3).
-       01 RR  PIC S9(5) COMP-3.
+       01 RR  PIC S9(5) PACKED-DECIMAL.
        01 RRX REDEFINES RR PIC X(3).
        PROCEDURE DIVISION.
        MAIN-PARA.
@@ -83,7 +84,7 @@
        PROGRAM-ID. PB970RT02.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 R   PIC S9(5) COMP-3.
+       01 R   PIC S9(5) PACKED-DECIMAL.
        01 RX  REDEFINES R PIC X(3).
        PROCEDURE DIVISION RETURNING R.
        RT-PARA.
@@ -103,8 +104,8 @@
        METHOD-ID. MN.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 L   PIC S9(5) COMP-3.
-       01 R   PIC S9(5) COMP-3.
+       01 L   PIC S9(5) PACKED-DECIMAL.
+       01 R   PIC S9(5) PACKED-DECIMAL.
        PROCEDURE DIVISION USING L RETURNING R.
        MN-PARA.
            SUBTRACT 1 FROM L.
@@ -113,10 +114,10 @@
        METHOD-ID. MR.
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
-       01 E   PIC S9(5) COMP-3 VALUE -42.
+       01 E   PIC S9(5) PACKED-DECIMAL VALUE -42.
        01 EX  REDEFINES E PIC X(3).
        LINKAGE SECTION.
-       01 L   PIC S9(5) COMP-3.
+       01 L   PIC S9(5) PACKED-DECIMAL.
        01 LX  REDEFINES L PIC X(3).
        PROCEDURE DIVISION USING L.
        MR-PARA.
@@ -127,7 +128,7 @@
        METHOD-ID. MQ.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 R   PIC S9(5) COMP-3.
+       01 R   PIC S9(5) PACKED-DECIMAL.
        01 RX  REDEFINES R PIC X(3).
        PROCEDURE DIVISION RETURNING R.
        MQ-PARA.

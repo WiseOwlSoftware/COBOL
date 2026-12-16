@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: invalid use of # level in WHEN expression", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.12.2 SR7b"}

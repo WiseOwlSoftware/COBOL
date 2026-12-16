@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5302_search_advance_below_table_85
       *> rules: [GR-14.9.37.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5302 - a format 1 SEARCH entered with the index TWO below the table, at COBOL-85.

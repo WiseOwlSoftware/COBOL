@@ -6,6 +6,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1306 - the VARYING clause's counter is a data item of its ENTRY, in scope for the entry and every
       *> subordinate entry (ISO 13.18.64), at the rule's INTRODUCING edition (the report writer VARYING clause, 2002).
       *>

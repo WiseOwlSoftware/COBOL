@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f31_03
       *> rules: [1985-SR-XIII.4.6.3-1]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.6.3 SR1 - SUPPRESS PRINTING written where the rule grants

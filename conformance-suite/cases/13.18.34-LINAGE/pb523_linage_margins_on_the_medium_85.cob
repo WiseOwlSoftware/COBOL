@@ -3,7 +3,7 @@
       *> rules: [GR-13.18.34.4-1, GR-13.18.34.4-4, GR-13.18.34.4-5,
       *>    GR-13.18.34.4-8, GR-14.9.27.4-18, GR-14.9.51.4-26,
       *>    DOC-A.1-130]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> ⛔ THE LINAGE TOP AND BOTTOM MARGINS ARE LINES OF THE LOGICAL
@@ -87,6 +87,11 @@
       *> PRTA is not named in a SAME RECORD AREA clause, so the record
       *> area is unavailable after each WRITE and a second WRITE of the
       *> same item would release bytes the standard does not define.
+      *> THE 2002 OUTPUT. The LINAGE values are literals greater than
+      *> zero, so the 2002 change to OPEN OUTPUT with invalid LINAGE
+      *> values (§2002:13.16.32.3 GR6) does not reach it, and no
+      *> END-OF-PAGE phrase is written, so F.1 item 30 does not
+      *> either. The 2002 expected output is therefore the 1985 one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB523L.
        ENVIRONMENT DIVISION.

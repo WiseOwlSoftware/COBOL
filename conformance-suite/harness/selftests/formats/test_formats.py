@@ -122,6 +122,34 @@ def case_17_the_decided_subscript_reading_holds_the_brace_between_its_parenthese
     expect.equal("the words in order", [w for w in tree.words()], ["(", "ALL", "+", "-", "+", "-", ")"])
 
 
+def case_18_a_word_underlined_in_part_is_a_required_word_and_an_optional_one(expect):
+    """§2002:5.1.1 and §2002:5.1.2: the 2002 text prints `<u>GREATER</u>THAN` (§2002:8.7.5.1), one run of letters, two kinds of word."""
+    expect.equal("the tree", _tree("<u>GREATER</u>THAN identifier-1"),
+                 [T.SEQ, [T.WORD, "GREATER"], [T.OPTIONAL, "THAN"], [T.OPERAND, "identifier"]])
+
+
+def case_19_pseudo_text_set_off_by_its_delimiters_is_one_operand_as_at_1985(expect):
+    """§2002:7.1.3.2 SR3: `== pseudo-text-1 ==` is the operand the 1985 text prints as `==pseudo-text-1==`."""
+    expect.equal("the tree", _tree("<u>REPLACE</u> == pseudo-text-1 == <u>BY</u> == pseudo-text-2 =="),
+                 [T.SEQ, [T.WORD, "REPLACE"], [T.OPERAND, "==pseudo-text-1=="], [T.WORD, "BY"], [T.OPERAND, "==pseudo-text-2=="]])
+    expect.equal("the 1985 spelling is the same operand", _tree("<u>REPLACE</u> ==pseudo-text-1== <u>BY</u> ==pseudo-text-2=="),
+                 _tree("<u>REPLACE</u> == pseudo-text-1 == <u>BY</u> == pseudo-text-2 =="))
+
+
+def case_20_the_opening_delimiter_of_a_literal_is_required_though_not_underlined(expect):
+    """§2002:5.1.8: separators that appear in formats, although not underlined, are required; `X"` opens a hexadecimal literal."""
+    expect.equal("the opening delimiter is a required word", T._word_node('X"', False).kind, T.WORD)
+    expect.equal("an optional word is still optional", T._word_node("THAN", False).kind, T.OPTIONAL)
+
+
+def case_21_the_decided_page_clause_holds_its_phrases_in_one_sequence(expect):
+    """§2002:13.12.1 (folio 248): the PAGE clause's rows are the phrases of the one clause, written after its limits."""
+    tree = T.from_json(T.DECIDED_READINGS[("2002-FMT-13.12.1", 1)])
+    page = next(k for k in tree.kids if k.kind == T.OPT and next(iter(k.words()), "") == "PAGE")
+    expect.equal("the clause's phrases in order",
+                 [next(iter(k.words()), "") for k in page.kids[0].kids], ["PAGE", "LIMIT", "LINE", "HEADING", "FIRST", "LAST", "LAST", "FOOTING"])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c03_system_name_as_user_word
       *> rules: [SR-8.3.2.1-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

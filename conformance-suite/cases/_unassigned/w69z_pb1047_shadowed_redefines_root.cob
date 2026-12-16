@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w69z_pb1047_shadowed_redefines_root
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:8.4.6.2.1 GR3a - a contained program's own REDEFINES

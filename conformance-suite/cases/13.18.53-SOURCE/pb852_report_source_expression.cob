@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: pb852_report_source_expression
       *> rules: [SR-13.18.53.3-3, SR-13.18.53.3-5, GR-13.18.53.4-2]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> ⛔ THE SOURCE CLAUSE'S OTHER OPERAND FORM, AND ITS ROUNDED PHRASE (kb/Work PB852).  ISO 13.18.53.2's
       *> general format (PDF p485 rendered) writes
       *>     { SOURCE IS | SOURCES ARE } { identifier-1 | arithmetic-expression-1 } … [ rounded-phrase ]

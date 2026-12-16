@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf35_08
       *> rules: [1985-FMT-XIII.4.6.2]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.6.2 - the general format SUPPRESS PRINTING,

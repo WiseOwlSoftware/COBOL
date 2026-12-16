@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb449_set_format_selection_receiving_list
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO 14.9.39.2 Formats 1 and 2 - the format is selected from the WHOLE receiving list, and every legal

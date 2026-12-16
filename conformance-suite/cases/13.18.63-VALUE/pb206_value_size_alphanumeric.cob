@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb206_value_size_alphanumeric
       *> rules: [SR-13.18.63.3-4, SR-13.18.63.3-13, 1985-SR-II.4.2-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.

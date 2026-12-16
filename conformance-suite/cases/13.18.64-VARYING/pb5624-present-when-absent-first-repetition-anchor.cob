@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB5624 review finding R1-1: a STEPped entry with a
       *> relative COLUMN whose first repetition is absent (PRESENT WHEN
       *> K NOT = 1) still fixes the step anchor, because §2023:13.18.38.4

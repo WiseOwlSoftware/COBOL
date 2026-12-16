@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5101_varying_after_from_outer_1985
       *> rules: [GR-14.9.28.4-13]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5101 - PERFORM VARYING ... AFTER at COBOL-85: the ORDER of the two operations of an AFTER step.

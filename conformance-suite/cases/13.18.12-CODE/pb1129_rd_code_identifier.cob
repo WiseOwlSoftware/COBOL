@@ -2,10 +2,13 @@
 *> id: pb1129_rd_code_identifier
 *> rules: [SR-13.18.12.3-2, GR-13.18.12.4-1, GR-13.18.12.4-3,
 *>    GR-14.9.16.4-6, FMT-13.14.2, FMT-13.18.12.2]
-*> accept: [2002, 2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1129 - the RD CODE clause (ISO 13.18.12), identifier form and WHEN it is evaluated.
       *>
       *> RULES (cite.py --check, all OK):

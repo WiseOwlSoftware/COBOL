@@ -261,15 +261,13 @@ def case_12_a_run_whose_failures_are_all_unjudged_is_not_run_and_names_them(expe
 
 
 def case_13_a_red_run_names_each_red_case_and_each_caseless_red_before_its_verdict(expect):
-    """The READY stamp's reading of a red preflight (scripts/orchestrator/ready.py): each FAILED case is said in the
-    probe's spelling of a check, each red no case accounts for (a class that ran no case, a host red with every case
+    """A red preflight's lines: each FAILED case is said as `<assembly>::<case>`, each red no case accounts for (a class that ran no case, a host red with every case
     passed) is said as caseless, and a green run says neither."""
-    import probe
     said = []
     rc, _ = _go(DECLARED, _runner({"N.SnapshotTests.A(x: 1)": "Failed", "N.PinTests.B": "Passed"}, rc=1), said=said)
-    expect.equal("a failed case: one red case line in the probe's spelling, no caseless line",
+    expect.equal("a failed case: one red case line, no caseless line",
                  (rc, [s for s in said if s.startswith((pf.RED_CASE, pf.RED_CASELESS))]),
-                 (1, [pf.RED_CASE + probe.check_of("Unit", "N.SnapshotTests.A(x: 1)")]))
+                 (1, [pf.RED_CASE + "Unit::N.SnapshotTests.A(x: 1)"]))
     said = []
     rc, _ = _go(DECLARED, _runner({"N.SnapshotTests.A": "Passed"}), said=said)
     expect("a class that ran no case: a caseless line naming it, no red case line",

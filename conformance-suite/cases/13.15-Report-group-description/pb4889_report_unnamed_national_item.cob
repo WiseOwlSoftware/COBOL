@@ -1,10 +1,13 @@
 *>--- conformance-case
 *> id: pb4889_report_unnamed_national_item
 *> rules: [FMT-13.15.2, SR-13.15.3-2, SR-13.18.60.3-7]
-*> accept: {from: 2002}
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> ⛔ AN UNNAMED REPORT ITEM MAY BEGIN WITH ITS USAGE WORD (kb/Work PB4889). ISO/IEC 1989:2023 §2023:13.15.2
       *> prints the report group description entry as `level-number [ entry-name-clause ]` followed by its
       *> clauses, one of them `[ USAGE IS ] { DISPLAY | NATIONAL }`: both the entry-name and the words USAGE IS

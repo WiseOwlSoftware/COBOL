@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: pb1294_report_rolled_unprintable_source
       *> rules: [GR-13.18.53.4-3, GR-13.18.54.4-6]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1294 - ISO 13.18.54.4 GR6 with 13.18.53.4 GR3: a SUM clause names an UNPRINTABLE SOURCE entry.
       *> 13.18.53.4 GR3: "If the entry containing the SOURCE clause contains no COLUMN clause and therefore defines an
       *>   unprintable item, the SOURCE clause causes no action, except where the entry is referred to by means of a

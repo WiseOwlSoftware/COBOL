@@ -6,19 +6,21 @@
 *> portable: unverified
 *>---
       *> kb/Work PB1019 (method arm) -- ADDRESS OF a METHOD's own
-      *> LINKAGE formal and RETURNING item.  ISO 8.4.3.11.3 SR1:
+      *> LINKAGE formal and RETURNING item.  §2002:8.4.2.11.2 SR1:
       *> identifier-1 "shall reference a data item defined in the file
       *> section, working-storage section, local-storage section, or
-      *> linkage section"; 8.4.3.11.4 GR1: the result "contains the
+      *> linkage section"; §2002:8.4.2.11.3 GR1: the result "contains the
       *> address of identifier-1".  A formal passed BY REFERENCE operates
       *> "as if the formal parameter occupies the same storage area as
-      *> the argument" (14.2.3 GR8), so a store through a BASED item
+      *> the argument" (§2002:14.1.3 GR8), so a store through a BASED item
       *> addressed at the formal reaches the invoker's argument; a store
       *> through the RETURNING item's address is the result placed into
-      *> identifier-4 (14.9.23.4 GR8).  An OMITTED formal is not
-      *> addressed.  Legs: alphanumeric, DISPLAY numeric, COMP, COMP-2,
-      *> a group, and an overriding method that addresses the formals
-      *> its base method does not.
+      *> identifier-4 (§2002:14.8.22.3 GR8).  An OMITTED formal is not
+      *> addressed.  Legs: alphanumeric, DISPLAY numeric, COMP,
+      *> FLOAT-LONG, a group, and an overriding method that addresses the
+      *> formals its base method does not.  Every float value (2.5, 5, 6,
+      *> 10, 11) is exact in any floating-point format and is moved to a
+      *> numeric-edited item before it is displayed.
        IDENTIFICATION DIVISION.
        CLASS-ID. PB1019BA INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -41,12 +43,12 @@
        METHOD-ID. DBL.
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
-       01 FB COMP-2 BASED.
+       01 FB FLOAT-LONG BASED.
        01 XB PIC X(3) BASED.
        LINKAGE SECTION.
-       01 F COMP-2.
+       01 F FLOAT-LONG.
        01 X PIC X(3).
-       01 R COMP-2.
+       01 R FLOAT-LONG.
        PROCEDURE DIVISION USING F OPTIONAL X RETURNING R.
            SET ADDRESS OF FB TO ADDRESS OF F
            COMPUTE FB = FB * 2
@@ -112,8 +114,8 @@
        01 WG.
           05 WG1 PIC X(2) VALUE "AB".
           05 WG2 PIC 9(2) VALUE 10.
-       01 V COMP-2 VALUE 2.5.
-       01 RV COMP-2 VALUE 0.
+       01 V FLOAT-LONG VALUE 2.5.
+       01 RV FLOAT-LONG VALUE 0.
        01 T PIC X(3) VALUE "NO ".
        01 D PIC 9(3).99.
        01 E PIC -9(4).

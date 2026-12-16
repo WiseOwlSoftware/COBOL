@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7028_pseudo_text_delimiter_85
       *> rules: [1985-SR-III.2-p230]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB7028: §1985:III.2 p230 (cite.py: OK): "Pseudo-Text

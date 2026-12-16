@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1294 - ISO 13.18.54.4 GR8: a rolled total whose data-name-1 is a REPEATING item.
       *> GR8: "If the addend is data-name-1 and data-name-1 is a repeating item, repetitions of the addend are either
       *>   all added into the same sum counter or are each added into a different corresponding occurrence of the

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb350_return_at_end_required_85
       *> rules: [FMT-14.9.34.2, 1985-GR-XI.4.3.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.34.2 at --std 85 — the SAME mandatory AT END phrase, at the OLDEST edition WiseOwl COBOL

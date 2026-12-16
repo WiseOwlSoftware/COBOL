@@ -7,8 +7,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
-       *> kb/Work PB303 - the identification-division AS externalized-name phrase.
-       *> ISO 8.3.2.2 2): "For any externalized user-defined words for which the AS
+       *> The identification-division AS externalized-name phrase.
+       *> §2002:8.3.1.1.1 p8: "For any externalized user-defined words for which the AS
        *> phrase is specified, the content of the literal specified in that AS phrase
        *> is a name that is externalized to the operating environment."  The phrase is
        *> a COBOL-2002 introduction (the X3.23-1985 PROGRAM-ID paragraph has no AS
@@ -16,19 +16,20 @@
        *> pins that gate.
        *>
        *> Three facts, each derived from a rule, each observable here:
-       *>  1. CALL "PB303CBX" reaches PROGRAM-ID PB303CB - ISO 14.9.4.4 GR3 b)
-       *>     makes literal-1 "the program-name of the program being called, as
-       *>     described in 8.3.2.2", and 8.3.2.2 makes the AS literal that name.  The
+       *>  1. CALL "PB303CBX" reaches PROGRAM-ID PB303CB - §2002:14.8.4.3 GR3 makes
+       *>     literal-1 "the program-name of the program being called, as described
+       *>     in 8.3.1.1.1", and 8.3.1.1.1 makes the AS literal that name.  The
        *>     DECLARED word PB303CB is NOT what CALL matches.
-       *>  2. END PROGRAM PB303CB names the DECLARED word - ISO 10.7.3 SR2:
+       *>  2. END PROGRAM PB303CB names the DECLARED word - §2002:10.6.2 SR2:
        *>     "Program-name-1 shall be identical to the program-name declared in a
        *>     preceding PROGRAM-ID paragraph."  The two names therefore stay distinct;
        *>     a compiler that folded literal-1 onto the program-name could not compile
        *>     this program at all.
-       *>  3. FUNCTION PB303FN activates FUNCTION-ID PB303FN AS "PB303FNX" - a
-       *>     user-function-name is referenced as a WORD (ISO 8.4.6.6 / 8.4.6.7), so
-       *>     the AS literal does not intercept it, while 11.5.4 GR1 still externalizes
-       *>     the function under "PB303FNX".
+       *>  3. FUNCTION-ID PB303FN AS "PB303FNX" externalizes the function under
+       *>     "PB303FNX" (§2002:11.4.3 GR1). The REPOSITORY entry FUNCTION PB303FN AS
+       *>     "PB303FNX" gives its function prototype that externalized name (the NOTE
+       *>     to §2002:12.2.7.3 GR11), so GR11a takes the details from the previous
+       *>     definition with that externalized name, and FUNCTION PB303FN activates it.
 
        IDENTIFICATION DIVISION.
        FUNCTION-ID. PB303FN AS "PB303FNX".
@@ -46,7 +47,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           FUNCTION PB303FN.
+           FUNCTION PB303FN AS "PB303FNX".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9(4).

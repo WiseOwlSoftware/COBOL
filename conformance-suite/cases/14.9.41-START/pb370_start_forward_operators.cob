@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb370_start_forward_operators
       *> rules: [GR-14.9.41.4-9]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.41.4 GR9a (RELATIVE FILES): "If the relational

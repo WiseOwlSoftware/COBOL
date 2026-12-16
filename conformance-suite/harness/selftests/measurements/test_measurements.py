@@ -233,22 +233,26 @@ def case_08_a_complete_record_reports_a_test_added_without_a_verdict(expect):
 
 def case_09_a_cleared_test_recorded_non_portable_is_refused(expect):
     class Case:
-        def __init__(self, test_id, accept, in_suite):
-            self.test_id, self.accept, self.in_suite = test_id, accept, in_suite
+        def __init__(self, test_id, accept, in_suite, withdrawn_at=frozenset()):
+            self.test_id, self.accept, self.in_suite, self.withdrawn_at = test_id, accept, in_suite, withdrawn_at
+
+        def cleared_at(self, edition):
+            return self.in_suite and edition not in self.withdrawn_at
 
     root = scratch_dir("measure-nonportable-")
     (root / "baselines").mkdir()
     non_portable = {"bucket": "compile: x", "cause": "non-portable-test"}
     gap = {"bucket": "compile: x", "cause": "gnucobol-nonconformance", "citation": "§1985:IV.1.1 GR1"}
-    recorded = {"85": {"cleared": non_portable, "withdrawn": non_portable, "gap": gap},
+    recorded = {"85": {"cleared": non_portable, "withdrawn": non_portable, "gap": gap, "failed-here": non_portable},
                 "2002": {"elsewhere": non_portable}}
     T.write(root, "stub", "stub 1", {e: {"verdicts": {t: "FAIL" for t in failures}, "failures": failures}
                                       for e, failures in recorded.items()})
     cases = [Case("cleared", ["85"], True), Case("withdrawn", ["85"], False), Case("gap", ["85"], True),
-             Case("elsewhere", ["85"], True)]
+             Case("elsewhere", ["85"], True), Case("failed-here", ["85"], True, frozenset({"85"}))]
     found = T.cleared_non_portable(T.load_all(root), cases)
     expect.equal("a test cleared at the edition it is recorded `non-portable-test` at is refused against its own record file; "
-                 "a withdrawn test, a cleared test of another cause and a test cleared at another edition are not",
+                 "a withdrawn test, a cleared test of another cause, a test cleared at another edition and a test WiseOwl fails "
+                 "at the edition (not cleared there, kb/Work PB7226) are not",
                  [path for path, _ in found], ["measurements/stub/85/cleared.json"])
     expect("the message names the edition, the test and the two ways out",
            "85 cleared:" in found[0][1] and "withdraw the test" in found[0][1] and "correct the recorded cause" in found[0][1],
@@ -277,8 +281,8 @@ def _own_entry(root, test):
     return json.loads((T.path_of(root, OWN) / "85" / f"{test}.json").read_text(encoding="utf-8"))
 
 
-def _plant_own(root, test, entry):
-    path = T.path_of(root, OWN) / "85" / f"{test}.json"
+def _plant_own(root, test, entry, edition="85"):
+    path = T.path_of(root, OWN) / edition / f"{test}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(entry) + "\n", encoding="utf-8", newline="\n")
 
@@ -298,6 +302,8 @@ def case_10_wiseowl_is_judged_against_each_tests_own_expectation(expect):
     expect("a flagged FAIL of no known kind is refused",
            _raises(lambda: T.bucket_of(_own("a", "FAIL", "something new", expect="flag"), own=True)))
     expect("the other compiler's buckets are unchanged", T.bucket_of(_own("a", "FAIL", COMPILE_FAIL)).startswith("compile: "))
+    expect.equal("a second compiler that accepts a flagged test fails it with the same bucket as WiseOwl's",
+                 T.bucket_of(_own("a", "FAIL", FLAG_FAIL, "VI.6@1985-MOVE", expect="flag")), "accepted-must-reject: VI.6@1985-MOVE")
 
 
 def case_11_only_a_failure_has_a_file_and_it_is_written_by_the_run(expect):
@@ -349,13 +355,17 @@ def case_12_a_malformed_failure_file_is_refused(expect):
     expect("a header file is no part of this record", bool(T.load(root, OWN)[1]))
 
 
-def case_13_a_failure_file_on_a_cleared_test_is_refused_and_one_on_no_test_is_stale(expect):
+def case_13_a_failure_file_withdraws_its_test_at_its_edition_and_one_on_no_test_is_stale(expect):
     class Flag:
         at = ["85"]
 
     class Case:
         def __init__(self, test_id, accept, in_suite, flag=None):
             self.test_id, self.accept, self.in_suite, self.tree, self.flag = test_id, accept, in_suite, "cases", flag
+            self.withdrawn_at = frozenset()
+
+        def cleared_at(self, edition):
+            return self.in_suite and edition not in self.withdrawn_at
 
     root = scratch_dir("measure-own-check-")
     fail = {"verdict": "FAIL", "bucket": "refused-legal: x", "cause": "unclassified"}
@@ -363,18 +373,19 @@ def case_13_a_failure_file_on_a_cleared_test_is_refused_and_one_on_no_test_is_st
                      ("defect", {**fail, "cause": "wiseowl-defect", "note": "PB1"}),
                      ("negative", {**fail, "bucket": "accepted-must-reject: c"})):
         _plant_own(root, t, entry)
+    _plant_own(root, "later", fail, edition="2002")
     cases = [Case("cleared", ["85"], True), Case("withdrawn", ["85"], False), Case("defect", ["85"], False),
-             Case("negative", [], False, Flag())]
+             Case("negative", [], False, Flag()), Case("later", ["85", "2002"], True)]
     measured = T.load_all(root)
     expect.equal("the population is the tests accepted or flagged at the edition",
-                 sorted(T.failure_population(cases, "85")), ["cleared", "defect", "negative", "withdrawn"])
-    refusals, stale = T.failure_records(measured, cases)
-    expect.equal("a file on a cleared test is refused and no other", [r[0] for r in refusals],
-                 ["measurements/wiseowl/85/cleared.json"])
-    expect("the refusal names the test and the way out", "85 cleared:" in refusals[0][1] and "record" in refusals[0][1],
-           refusals[0][1])
-    expect.equal("a file on a test no test of the edition has is stale, not refused", [r[0] for r in stale],
-                 ["measurements/wiseowl/85/gone.json"])
+                 sorted(T.failure_population(cases, "85")), ["cleared", "defect", "later", "negative", "withdrawn"])
+    expect.equal("a file on a test no test of the edition has is stale, not refused, and a file on a cleared test is no refusal",
+                 [r[0] for r in T.failure_records(measured, cases)], ["measurements/wiseowl/85/gone.json"])
+    T.withdraw(measured, cases)
+    expect.equal("a record withdraws its test at the edition it is recorded at, by the pair test and edition: a test accepted at 85 "
+                 "and 2002 with a 2002 record is withdrawn at 2002 only",
+                 {c.test_id: sorted(c.withdrawn_at) for c in cases if c.withdrawn_at},
+                 {"cleared": ["85"], "withdrawn": ["85"], "defect": ["85"], "negative": ["85"], "later": ["2002"]})
     expect("the other compiler's population checks pass the record by", T.stale_records(measured, {"85": set()}) == []
            and T.unrecorded_verdicts(measured, {"85": {"x"}}) == [] and T.cleared_non_portable(measured, cases) == [])
 
@@ -412,6 +423,24 @@ def case_15_the_record_is_read_as_the_manifest_and_the_cli_carry_it(expect):
     expect("the `read` command prints the record, its problems and the kinds a bucket may open with",
            read.get("failures") == T.recorded_failures(measured) and read.get("problems") == [] and read.get("kinds") == list(T.FAILURE_KINDS),
            run.stdout + run.stderr)
+
+
+def case_16_a_whole_population_edition_holds_every_test_judged_there(expect):
+    class Flag:
+        at = ["2002"]
+
+    class Case:
+        def __init__(self, test_id, accept, rules, flag=None, tree="cases"):
+            self.test_id, self.accept, self.rules, self.flag, self.tree = test_id, accept, rules, flag, tree
+
+    cases = [Case("named", ["85", "2002"], ["2002-GR-14.1-1"]), Case("shared85", ["85", "2002"], ["1985-GR-VI.1.2-p2"]),
+             Case("twin", [], ["2002-GR-14.1-1"], flag=Flag()), Case("only85", ["85"], ["1985-GR-VI.1.2-p2"]),
+             Case("own", ["2002"], [], tree="wiseowl")]
+    expect.equal("at 2002 a test shared from 85 and a flagged twin are in the population beside the test naming a row; a test not judged "
+                 "there and a test outside cases/ are not",
+                 T.population(cases, "2002", {"2002-GR-14.1-1"}), ["named", "shared85", "twin"])
+    expect.equal("at 85 the population stays the tests naming a row of the catalog",
+                 T.population(cases, "85", {"1985-GR-VI.1.2-p2"}), ["only85", "shared85"])
 
 
 if __name__ == "__main__":

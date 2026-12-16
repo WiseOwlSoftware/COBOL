@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb466_procedure_name_uniqueness
       *> rules: [SR-8.4.2.2.1-6, SR-8.4.2.2.3-7]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB466 - the LEGAL side of procedure-name uniqueness, pinned so that a later "make resolution

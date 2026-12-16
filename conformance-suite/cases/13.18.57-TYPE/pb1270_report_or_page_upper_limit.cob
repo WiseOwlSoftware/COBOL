@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report
+*>   writer logical record structure of that file is defined by
+*>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1270 - ISO 13.18.57.4 GR7 d) 3. with 13.18.35.3 SR6 c): with an OR PAGE control heading in the report, a detail's
       *> upper limit is "the line following the last line of the lowest-level control heading that has an OR PAGE phrase."
       *> cite.py: OK  13.18.57.4 7)  (General rules)   and   13.18.35.3 6) c)  (Syntax rules)

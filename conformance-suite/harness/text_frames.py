@@ -32,13 +32,17 @@ Token = tuple[str, str]
 COPY, REPLACE = "copyStatement", "replaceStatement"
 IDENTIFICATION_DIVISION, DATE_COMPILED_PARAGRAPH = "identificationDivisionText", "dateCompiledParagraphText"
 #: The frames this module reads: `coverage.TEXT_FRAMES` is these.
-FRAMES = (COPY, REPLACE, IDENTIFICATION_DIVISION, DATE_COMPILED_PARAGRAPH)
+COMPILER_DIRECTIVE, DEFINED_CONDITION = "compilerDirective", "definedConditionText"
+FRAMES = (COPY, REPLACE, IDENTIFICATION_DIVISION, DATE_COMPILED_PARAGRAPH, COMPILER_DIRECTIVE, DEFINED_CONDITION)
 #: The paragraphs of the Identification Division whose body is a comment-entry (§1985:VI.3.2.1.1).
 COMMENT_PARAGRAPHS = frozenset({"AUTHOR", "INSTALLATION", "DATE-WRITTEN", "DATE-COMPILED", "SECURITY"})
 #: A division header's first word, which ends the division before it.
 DIVISION_HEADERS = frozenset({"IDENTIFICATION", "ID", "ENVIRONMENT", "DATA", "PROCEDURE"})
 #: The words that join the operands of a COPY statement and of its REPLACING phrase.
-_JOINERS = frozenset({"OF", "IN", "REPLACING", "BY", "SUPPRESS", "OFF"})
+_JOINERS = frozenset({"OF", "IN", "REPLACING", "BY", "SUPPRESS", "PRINTING", "OFF"})
+#: The words that begin a partial-word replacement (`LEADING == partial-word-1 == BY == partial-word-2 ==`, §2002:7.1.2.1 and
+#: §2002:7.1.3.1): a keyword where pseudo-text follows it, else the word an operand names.
+_PARTIAL = frozenset({"LEADING", "TRAILING"})
 
 
 def _word(token: cobol_text.Token) -> Token:
@@ -75,6 +79,12 @@ def _pairs(tokens: list[cobol_text.Token], at: int, end: int, operand_next: bool
     out: list[Token] = []
     while at < end:
         tok = tokens[at]
+        if (tok.kind == cobol_text.WORD and tok.upper in _PARTIAL and at + 1 < end and tokens[at + 1].kind == cobol_text.PUNCT
+                and tokens[at + 1].text in ("=", "==")):
+            out.append(_word(tok))                        # the keyword; pseudo-text follows and is the operand
+            operand_next = True
+            at += 1
+            continue
         if not operand_next and tok.kind == cobol_text.WORD and tok.upper in _JOINERS:
             out.append(_word(tok))
             operand_next = tok.upper in ("REPLACING", "BY")
@@ -98,6 +108,12 @@ def _stream(tokens: list[cobol_text.Token], at: int, end: int, verb: str) -> lis
             out += [_word(tokens[at]), _name(tokens[at + 1])]
             at += 2
         return out + _pairs(tokens, at, end, operand_next=False)
+    # `REPLACE ALSO ...` and `REPLACE LAST OFF` (§2002:7.1.3.1): the word is the keyword when the statement continues with an operand
+    # pair or with OFF, and an operand when it stands for the text to replace
+    while (at + 1 < end and tokens[at].kind == cobol_text.WORD and tokens[at].upper in ("ALSO", "LAST")
+           and tokens[at + 1].upper not in ("BY",)):
+        out.append(_word(tokens[at]))
+        at += 1
     off = at < end and tokens[at].kind == cobol_text.WORD and tokens[at].upper == "OFF"
     return out + _pairs(tokens, at, end, operand_next=not off)
 
@@ -168,12 +184,124 @@ def identification(tokens: list[cobol_text.Token], entries: dict[int, int],
     return out
 
 
+# ── compiler directives ──────────────────────────────────────────────────────────────────────────────────────────────
+
+#: The directives that open a block, the ones that end one, and the ones that continue it (§2002:7.2.10, §2002:7.2.13).
+BLOCK_OPEN = {"IF": "END-IF", "EVALUATE": "END-EVALUATE"}
+BLOCK_CLOSE = frozenset(BLOCK_OPEN.values())
+BLOCK_PART = frozenset({"ELSE", "WHEN"})
+_RANGE_WORDS = frozenset({"THRU", "THROUGH"})
+_DEFINE_TAIL = frozenset({"OVERRIDE", "OFF", "PARAMETER"})
+
+
+def _value(run: list[cobol_text.Token], keywords: "set[str] | frozenset[str]") -> list[Token]:
+    """A run of a directive's text that stands as one operand: the token itself when it is one, else an arithmetic expression."""
+    if not run:
+        return []
+    return [_plain(run[0], keywords)] if len(run) == 1 else [("arithmeticExpression", "ph")]
+
+
+def _split(rest: list[cobol_text.Token], stops: frozenset[str]) -> list[list[cobol_text.Token]]:
+    """`rest` cut at each word of `stops`, the words themselves kept as runs of their own."""
+    runs: list[list[cobol_text.Token]] = [[]]
+    for t in rest:
+        if t.kind == cobol_text.WORD and t.upper in stops:
+            runs += [[t], []]
+        else:
+            runs[-1].append(t)
+    return [r for r in runs if r]
+
+
+def _directive_line(name: str, rest: list[cobol_text.Token], keywords: "set[str] | frozenset[str]") -> list[Token]:
+    """One directive as the tokens its format prints: `>>`, the directive's name, and its operands (§2002:7.2). The condition of
+    an IF is one `constantConditionalExpression`; the operands of an EVALUATE, a WHEN and a DEFINE are one token each, an
+    arithmetic expression when they are longer; the comment-text of PAGE is one token."""
+    head: list[Token] = [(">>", "kw"), (name, "kw")]
+    if name == "IF":
+        return head + ([("constantConditionalExpression", "ph")] if rest else [])
+    if name == "PAGE":
+        return head + ([("commentText", "ph")] if rest else [])
+    if name in ("EVALUATE", "WHEN"):
+        if name == "WHEN" and rest and rest[0].upper == "OTHER":
+            return head + [("OTHER", "kw")]
+        return head + [t for run in _split(rest, _RANGE_WORDS) for t in
+                       ([(run[0].upper, "kw")] if run[0].upper in _RANGE_WORDS else _value(run, keywords))]
+    if name == "DEFINE" and rest:
+        words = _split(rest[1:], _DEFINE_TAIL | {"AS"})
+        return head + [("", "id")] + [t for run in words for t in
+                                       ([(run[0].upper, "kw")] if len(run) == 1 and run[0].upper in _DEFINE_TAIL | {"AS"}
+                                        else _value(run, keywords))]
+    return head + [_plain(t, keywords) for t in rest]
+
+
+def _defined(rest: list[cobol_text.Token]) -> list[Token] | None:
+    """The defined condition in a directive's expression, `name [IS] [NOT] DEFINED` (§2002:7.2.7.3), or None."""
+    for k, t in enumerate(rest):
+        if t.kind == cobol_text.WORD and t.upper == "DEFINED" and k:
+            j = k
+            while j > 1 and rest[j - 1].upper in ("NOT", "IS"):
+                j -= 1
+            return [("", "id"), *((w.upper, "kw") for w in rest[j:k + 1])]
+    return None
+
+
+def directives(tokens: list[cobol_text.Token], keywords: "set[str] | frozenset[str]") -> list[tuple[str, list[Token]]]:
+    """Every compiler directive the tokens write, each as a `compilerDirective` node of its own and each IF or EVALUATE block, from its
+    first directive to its END-IF or END-EVALUATE, as one more with a `text` token for each run of program text between its
+    directives; and each defined condition of an IF or WHEN as a `definedConditionText` node."""
+    out: list[tuple[str, list[Token]]] = []
+    stack: list[list] = []                            # [closing name, tokens so far, text since the last directive]
+    i = 0
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok.kind != cobol_text.DIRECTIVE:
+            if stack:
+                stack[-1][2] = True
+            i += 1
+            continue
+        end = i + 1
+        while end < len(tokens) and tokens[end].line == tok.line and tokens[end].kind != cobol_text.DIRECTIVE:
+            end += 1
+        rest, name = tokens[i + 1:end], tok.text
+        line = _directive_line(name, rest, keywords)
+        out.append((COMPILER_DIRECTIVE, line))
+        out.append((COMPILER_DIRECTIVE, [(COMPILER_DIRECTIVE, "ph")]))
+        if name in ("IF", "WHEN") and (condition := _defined(rest)) is not None:
+            out.append((DEFINED_CONDITION, condition))
+        if name in BLOCK_OPEN:
+            stack.append([BLOCK_OPEN[name], line, False])
+        elif stack and (name in BLOCK_PART or name in BLOCK_CLOSE):
+            top = stack[-1]
+            top[1] = top[1] + ([("text", "ph")] if top[2] else []) + line
+            top[2] = False
+            if name in BLOCK_CLOSE:
+                done = stack.pop()
+                out.append((COMPILER_DIRECTIVE, done[1]))
+                if stack:
+                    stack[-1][2] = True
+        i = end
+    return out
+
+
+def source_format_directives(lines: list[cobol_text.SourceLine], source_format: str) -> list[cobol_text.Token]:
+    """The tokens of each SOURCE FORMAT directive: the reader (`cobol_text.read_lines`) takes the directive as it switches the
+    form of the lines after it and leaves no program text for it, so the directive is read from the line itself."""
+    out: list[cobol_text.Token] = []
+    for line in lines:
+        body = (line.raw[cobol_text.SEQUENCE_AREA + 1:cobol_text.FIXED_TEXT_END] if source_format == "fixed" else line.raw).strip()
+        if line.kind == "comment" and (m := cobol_text.SOURCE_FORMAT.match(body)):
+            out += cobol_text.tokenize([cobol_text.SourceLine(line.number, line.raw, "code", body)])
+            source_format = m.group(1).lower()
+    return out
+
+
 def nodes(text: str, source_format: str, keywords: "set[str] | frozenset[str]") -> list[tuple[str, list[Token]]]:
     """Every node of `TEXT_FRAMES` the text writes: its COPY and REPLACE statements and its Identification Divisions, in order."""
     lines = cobol_text.read_lines(text, source_format)
     tokens = cobol_text.tokenize(lines)
     entries = {line.number: line.entry for line in lines if line.entry}
-    return statements(tokens) + identification(tokens, entries, keywords)
+    return (statements(tokens) + identification(tokens, entries, keywords) + directives(tokens, keywords)
+            + directives(source_format_directives(lines, source_format), keywords))
 
 
 def nodes_of(path: Path, source_format: str, keywords: "set[str] | frozenset[str]") -> list[tuple[str, list[Token]]]:

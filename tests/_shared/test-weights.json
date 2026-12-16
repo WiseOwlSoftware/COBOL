@@ -5,10 +5,8 @@
   "assemblies": {
     "Characterization": {
       "WiseOwl.Cobol.Tests.Characterization.DiagnosticSnapshotTests": 2.0,
-      "WiseOwl.Cobol.Tests.Characterization.EmittedCSharpSnapshotTests": 4.8,
       "WiseOwl.Cobol.Tests.Characterization.GateLegDriftTests": 0.0,
-      "WiseOwl.Cobol.Tests.Characterization.RuntimeApiGuardTests": 1.1,
-      "WiseOwl.Cobol.Tests.Characterization.SmokeTests": 0.0
+      "WiseOwl.Cobol.Tests.Characterization.RuntimeApiGuardTests": 1.1
     },
     "Conformance": {
       "WiseOwl.Cobol.Tests.Conformance.AbbreviatedConditionDifferentialTests": 2.5,

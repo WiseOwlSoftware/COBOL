@@ -6,7 +6,7 @@
       *>    1985-GR-IX.4.2.4-3, 1985-GR-XIII.4.2.4-2,
       *>    1985-GR-XIII.4.2.4-4, 1985-GR-XIII.4.2.4-6,
       *>    1985-GR-XIII.4.5.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

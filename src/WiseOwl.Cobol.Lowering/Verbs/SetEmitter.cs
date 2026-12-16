@@ -307,7 +307,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
         // (SetSizeCall) — the GR37 sign test and the toward-zero truncation read the value in its own domain, so a
         // fractional negative in (−1,0) still raises and 2.99999999999999999 truncates to 2, where a binary64 image
         // is 3.0. Mirrors the CONTINUE AFTER interval render (StatementEmitter.ContinueAfterCall);
-        // the emitter narrows nothing. An amount on the scaled lane is emit-tree nodes (kb/Work PB6874).
+        // the emitter narrows nothing. An amount SetNodes.AmountOf builds is emit-tree nodes (kb/Work PB6874).
         if (SetNodes.TrySize(ctx, s, out var node)) { ctx.Writer.Node(node); return; }
         var x = num.Render(s.Amount, ReceiverContext.None);
         ctx.Writer.Line(PlaceRenderer.Write(s.Target,

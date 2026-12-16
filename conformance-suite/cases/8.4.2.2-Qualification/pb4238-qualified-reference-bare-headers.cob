@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4238-qualified-reference-bare-headers
       *> rules: [FMT-8.4.2.2.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB4238. ISO 14.4.1: "It consists of a paragraph-name (that may be

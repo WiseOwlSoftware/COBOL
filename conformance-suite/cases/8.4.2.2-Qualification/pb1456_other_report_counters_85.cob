@@ -4,7 +4,7 @@
       *>    SR-8.4.3.15.3-2, FMT-8.4.3.15.2, 1985-SR-IV.4.3.8.1-L2.10,
       *>    1985-GR-XIII.3.5.5-1, 1985-SR-XIII.3.5.5-3,
       *>    1985-GR-XIII.3.5.6-1, 1985-SR-XIII.3.5.6-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1456 + PB1049 - a report-section SOURCE may name the LINE-COUNTER or PAGE-COUNTER of ANOTHER

@@ -1,0 +1,1118 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-20 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-20",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-8.8.4.1.1.6-p1",
+   "2002-GR-8.8.4.1.1.6-p2",
+   "2002-GR-8.8.4.1.1.6.1-1",
+   "2002-GR-8.8.4.1.1.6.1-2",
+   "2002-GR-8.8.4.1.1.6.2-p1",
+   "2002-GR-8.8.4.1.1.6.2-p2",
+   "2002-GR-8.8.4.1.1.6.2-p3",
+   "2002-GR-8.8.4.1.1.6.2-p4",
+   "2002-GR-8.8.4.1.1.7-1",
+   "2002-GR-8.8.4.1.1.7-2",
+   "2002-GR-8.8.4.1.1.7-p1",
+   "2002-GR-8.8.4.1.1.8-p1",
+   "2002-GR-8.8.4.1.1.8-p2",
+   "2002-GR-8.8.4.1.1.8.1-1",
+   "2002-GR-8.8.4.1.1.8.1-2",
+   "2002-GR-8.8.4.1.1.8.2-p1",
+   "2002-GR-8.8.4.1.1.8.2-p2",
+   "2002-GR-8.8.4.1.1.8.2-p3",
+   "2002-GR-8.8.4.1.1.9-p1",
+   "2002-GR-8.8.4.1.1.9-p2",
+   "2002-GR-8.8.4.1.1.10-1",
+   "2002-GR-8.8.4.1.1.10-2",
+   "2002-GR-8.8.4.1.1.10-3",
+   "2002-GR-8.8.4.1.1.11-p2",
+   "2002-GR-8.8.4.1.1.12-p1"
+  ]
+ },
+ "read": {
+  "slice": "x-20",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.6-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.1.1.2-p2"
+    ],
+    "clause-2002": "8.8.4.1.1.6",
+    "clause-2023": "8.8.4.2.7",
+    "scope-2002": [
+     "alphanumeric operands (or operands treated as alphanumeric) compare by the CURRENT alphanumeric program collating sequence; an operand length is its alphanumeric character positions"
+    ],
+    "evidence-2002": {
+     "program collating sequence": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/coll-001 (ALPHABET REV IS \"B\" \"A\": A > B true; AA > A false)",
+     "length in character positions": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (ALNUM-PAD) and the 1985 twin test 1985-GR-VI_6_3_1_1_2-p2, MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs85/1985-GR-VI_6_3_1_1_2-p2-002)",
+     "current sequence changed by SET (new)": "not shown (the 2002 locale-based sequence and its change at run time are read under 8.8.4.1.1.6 p2 and 8.8.4.1.1.6.2)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/coll-001)",
+    "reason": "The 1985 nonnumeric comparison (a specified collating sequence; size in standard data format characters) restated for class alphanumeric. 2002 changes the governing sequence to the CURRENT alphanumeric program collating sequence, which in 2002 may be locale-based and is distinct from the national one, both new in 2002. No 2023 rule to point at (the identical 2023 paragraph in 8.8.4.2.7 is not a catalog row).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/coll-001",
+    "widening": null,
+    "class": "changed",
+    "needs": "a 2002 witness for the current alphanumeric program collating sequence: probe coll-001 shows the static arm; the locale-based arm needs a SET LOCALE / locale-based sequence probe",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.6 p1",
+      "quote": "Comparison is made with respect to the collating sequence of characters specified for the current alphanumeric program collating sequence.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.2 p2",
+      "quote": "The size of an operand is the total number of standard data format characters in the operand.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.6-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.6",
+    "clause-2023": "8.8.4.2.7",
+    "scope-2002": [
+     "alphanumeric comparison is locale-based when the alphanumeric program collating sequence in effect is locale based, standard otherwise"
+    ],
+    "evidence-2002": {
+     "locale-based when the sequence is a locale": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002 (ALPHABET LA FOR ALPHANUMERIC IS LOCALE: \"apple\" < \"Zebra\" true) and the 2002 suite test g2obj04_collating_locale, MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/g2obj04_collating_locale-001)",
+     "standard otherwise": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002 (native sequence: \"apple\" < \"Zebra\" false)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002)",
+    "reason": "1985 has no locales: 'locale' and LC_COLLATE have no occurrence in specs/ANSI_COBOL_1985.md; its comparison uses the program collating sequence only (1985 VI.6.3.1.1.2). The identical 2023 paragraph (8.8.4.2.7) is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.6 p2",
+      "quote": "Locale-based comparison is used when the alphanumeric program collating sequence in effect is locale based; otherwise, standard comparison is used.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.6.1-1",
+    "to": [
+     "GR-8.8.4.2.7-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.1.1.2-L2.1"
+    ],
+    "clause-2002": "8.8.4.1.1.6.1",
+    "clause-2023": "8.8.4.2.7",
+    "scope-2002": [
+     "standard alphanumeric comparison of equal-length operands: character by character from the high-order end; equal if all pairs equal; two zero-length operands equal; the first unequal pair decides by the alphanumeric collating sequence"
+    ],
+    "evidence-2002": {
+     "equal length, ordering": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002 (AN-LT T), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/coll-001 (A > B under ALPHABET REV) and the 2023 twin tests pb297_figurative_refmod_relation and pb297_figurative_sizing_categories, MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/pb297_figurative_refmod_relation-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/pb297_figurative_sizing_categories-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/pb297_figurative_refmod_relation-001)",
+    "reason": "The 1985 equal-size rule restated ('characters' becomes 'alphanumeric characters', 'size' becomes 'length'). 'Two zero-length operands are equal' makes explicit what 1985 already implies for its zero-length groups (1985 VI.6.3.1.2, Amendment 2). The 1985 twin is KEPT to GR-8.8.4.2.7-1, the word-identical 2023 rule, whose tests match at --std 2002. In 2002 this arm applies when the sequence is not locale-based (8.8.4.1.1.6 p2, read separately), which is every case a 1985 program can write.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/pb297_figurative_refmod_relation-001",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.6.1 GR1",
+      "quote": "The operands are determined to be equal if all pairs of corresponding alphanumeric characters are equal.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.2 GRL2.1",
+      "quote": "The operands are determined to be equal if all pairs of corresponding characters are equal.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.6.1-2",
+    "to": [
+     "GR-8.8.4.2.7-2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.1.1.2-L2.2"
+    ],
+    "clause-2002": "8.8.4.1.1.6.1",
+    "clause-2023": "8.8.4.2.7",
+    "scope-2002": [
+     "standard alphanumeric comparison of unequal-length operands: the shorter extended on the right with alphanumeric spaces"
+    ],
+    "evidence-2002": {
+     "space extension": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002 (AN-PAD T: X(3) \"ABC\" = X(5) \"ABC  \"), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (ALNUM-PAD T) and the 2023 twin tests pb297_figurative_refmod_relation and pb1470_relation_of_two_literals_runs, MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/pb297_figurative_refmod_relation-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/pb1470_relation_of_two_literals_runs-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002)",
+    "reason": "The 1985 unequal-size rule restated ('spaces' becomes 'alphanumeric spaces'). The 1985 twin is KEPT to GR-8.8.4.2.7-2, the word-identical 2023 rule, whose tests match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.6.1 GR2",
+      "quote": "comparison proceeds as though the shorter operand were extended on the right by sufficient alphanumeric spaces",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.2 GRL2.2",
+      "quote": "comparison proceeds as though the shorter operand were extended on the right by sufficient spaces to make the operands of equal size.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.6.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.6.2",
+    "clause-2023": "8.8.4.2.11",
+    "scope-2002": [
+     "locale-based alphanumeric comparison: trailing spaces truncated; an all-space operand truncated to one space"
+    ],
+    "evidence-2002": {
+     "trailing spaces": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002 (AN-TRAIL T: \"apple \" against \"apple   \")",
+     "all spaces to one space": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002 (AN-SPACES T: X(3) spaces against X(1) space)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002)",
+    "reason": "1985 has no locales: 'locale' and LC_COLLATE have no occurrence in specs/ANSI_COBOL_1985.md; its comparison uses the program collating sequence only (1985 VI.6.3.1.1.2). The identical 2023 paragraph (8.8.4.2.11) is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.6.2 p1",
+      "quote": "trailing spaces are truncated from the operands except that an operand consisting of all spaces is truncated to a single space.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.6.2-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.6.2",
+    "clause-2023": "8.8.4.2.11",
+    "scope-2002": [
+     "if the locale has no distinct alphanumeric collating sequence, alphanumeric and alphabetic operands are mapped to national characters for the comparison; the correspondence is implementor-defined"
+    ],
+    "evidence-2002": {
+     "mapping to national for the locale comparison": "covered as far as observable by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002 (alphanumeric operands ordered by the locale's sequence)",
+     "implementor-defined correspondence documented": "not shown: grep of docs/conformance for the correspondence between alphanumeric and national characters finds no entry"
+    },
+    "compiler-at-2002": "not probed (implementor-defined documentation item)",
+    "reason": "1985 has no locales: 'locale' and LC_COLLATE have no occurrence in specs/ANSI_COBOL_1985.md; its comparison uses the program collating sequence only (1985 VI.6.3.1.1.2). The identical 2023 paragraph is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; needs the implementor-defined alphanumeric-to-national correspondence documented (docs/conformance) and lc1-002 as the behavioural witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.6.2 p2",
+      "quote": "the correspondence between alphanumeric characters and national characters is defined by the implementor.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.6.2-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.6.2",
+    "clause-2023": "8.8.4.2.11",
+    "scope-2002": [
+     "locale-based comparison proceeds by the LC_COLLATE algorithm of the current locale; two zero-length operands are equal"
+    ],
+    "evidence-2002": {
+     "LC_COLLATE ordering": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002 (AN-LOC T) and g2obj04_collating_locale (es-ES), MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/g2obj04_collating_locale-001)",
+     "zero-length operands": "not shown"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/g2obj04_collating_locale-001)",
+    "reason": "1985 has no locales: 'locale' and LC_COLLATE have no occurrence in specs/ANSI_COBOL_1985.md; its comparison uses the program collating sequence only (1985 VI.6.3.1.1.2). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/g2obj04_collating_locale-001",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.6.2 p3",
+      "quote": "Comparison then proceeds by the algorithm associated with the collating sequence defined by category LC_COLLATE from the current locale.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.6.2-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.6.2",
+    "clause-2023": "8.8.4.2.11",
+    "scope-2002": [
+     "EC-LOCALE-INCOMPATIBLE (fatal in 2002) when the locale does not define a collating sequence for all characters of the operands"
+    ],
+    "evidence-2002": {
+     "EC-LOCALE-INCOMPATIBLE": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002 for the national arm (NX\"D800\", an unpaired surrogate, compared locale-based: run unit ends with EC-LOCALE-INCOMPATIBLE (fatal)); the alphanumeric arm is the same runtime path but not separately shown"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002)",
+    "reason": "1985 has no locales: 'locale' and LC_COLLATE have no occurrence in specs/ANSI_COBOL_1985.md; its comparison uses the program collating sequence only (1985 VI.6.3.1.1.2). EC-LOCALE-INCOMPATIBLE is Fatal in the 2002 exception table (14.5.12.1.5 Table 14), matching the run's termination.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.6.2 p4",
+      "quote": "If the locale does not define a collating sequence for all characters of the operands, the EC-LOCALE-INCOMPATIBLE exception condition is set to exist.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.12.1.5 Table 14 row 39",
+      "quote": "The referenced locale does not specify the expected characters in LC_COLLATE",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.7-1",
+    "to": [
+     "GR-8.8.4.2.8-1"
+    ],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.7",
+    "clause-2023": "8.8.4.2.8",
+    "scope-2002": [
+     "boolean comparison of equal-length operands, position by position from the left; equal if all equal; zero-length operands equal"
+    ],
+    "evidence-2002": {
+     "equal length": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002 (BOOL-NE T: B\"100\" NOT = B\"101\")"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002)",
+    "reason": "1985 has no boolean data: specs/ANSI_COBOL_1985.md has B-AND only in XVII 'History of COBOL' (facilities planned for the next standard); no rule. The 2023 twin GR-8.8.4.2.8-1 is word-identical and is the pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.7 GR1",
+      "quote": "The operands are determined to be equal if all pairs of corresponding boolean values are equal.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.7-2",
+    "to": [
+     "GR-8.8.4.2.8-2"
+    ],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.7",
+    "clause-2023": "8.8.4.2.8",
+    "scope-2002": [
+     "boolean comparison of unequal-length operands: the shorter extended on the right with boolean zeros"
+    ],
+    "evidence-2002": {
+     "zero extension": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002 (BOOL-PAD T: B\"1\" = B\"100\") and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (BOOL-UNEQ T)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002)",
+    "reason": "1985 has no boolean data: specs/ANSI_COBOL_1985.md has B-AND only in XVII 'History of COBOL' (facilities planned for the next standard); no rule. The 2023 twin GR-8.8.4.2.8-2 is word-identical and is the pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.7 GR2",
+      "quote": "comparison proceeds as though the shorter operand were extended on the right by sufficient boolean zeros",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.7-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.7",
+    "clause-2023": "8.8.4.2.8",
+    "scope-2002": [
+     "boolean operands compare by boolean value regardless of usage; length is the number of boolean positions"
+    ],
+    "evidence-2002": {
+     "regardless of usage": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002 (BOOL-USAGE T: USAGE BIT against USAGE DISPLAY boolean)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002)",
+    "reason": "1985 has no boolean data: specs/ANSI_COBOL_1985.md has B-AND only in XVII 'History of COBOL' (facilities planned for the next standard); no rule. The identical 2023 paragraph (8.8.4.2.8) is not a catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.7 p1",
+      "quote": "Comparison of operands of class boolean is a comparison of their boolean value, regardless of their usage.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.8-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.8",
+    "clause-2023": "8.8.4.2.9",
+    "scope-2002": [
+     "national operands compare by the current national program collating sequence; length is national character positions"
+    ],
+    "evidence-2002": {
+     "national comparison": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002 (NAT-LT T, NAT-NATIVE F) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002 (NAT-LOC T under a locale national sequence)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002)",
+    "reason": "1985 has no national class: 'national' occurs in specs/ANSI_COBOL_1985.md only in front matter ('American National Standard'); no rule. The identical 2023 paragraph (8.8.4.2.9) is not a catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.8 p1",
+      "quote": "Comparison is made with respect to the collating sequence of characters specified for the current national program collating sequence.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.8-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.8",
+    "clause-2023": "8.8.4.2.9",
+    "scope-2002": [
+     "national comparison is locale-based when the national program collating sequence is locale based, standard otherwise"
+    ],
+    "evidence-2002": {
+     "locale-based": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002 (ALPHABET LN FOR NATIONAL IS LOCALE: N\"apple\" < N\"Zebra\" true)",
+     "standard": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002 (false natively)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002)",
+    "reason": "1985 has no national class: 'national' occurs in specs/ANSI_COBOL_1985.md only in front matter ('American National Standard'); no rule. 1985 has no locales: 'locale' and LC_COLLATE have no occurrence in specs/ANSI_COBOL_1985.md; its comparison uses the program collating sequence only (1985 VI.6.3.1.1.2). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.8 p2",
+      "quote": "Locale-based comparison is used when the national program collating sequence in effect is locale based; otherwise, standard comparison is used.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.8.1-1",
+    "to": [
+     "GR-8.8.4.2.10-1"
+    ],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.8.1",
+    "clause-2023": "8.8.4.2.10",
+    "scope-2002": [
+     "standard national comparison of equal-length operands, character by character; first unequal pair decides by the national collating sequence"
+    ],
+    "evidence-2002": {
+     "equal length": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002 (NAT-LT T: N\"ABC\" < N\"ABD\")"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002)",
+    "reason": "1985 has no national class: 'national' occurs in specs/ANSI_COBOL_1985.md only in front matter ('American National Standard'); no rule. The 2023 twin GR-8.8.4.2.10-1 is word-identical and is the pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.8.1 GR1",
+      "quote": "The operands are determined to be equal if all pairs of corresponding national characters are equal.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.8.1-2",
+    "to": [
+     "GR-8.8.4.2.10-2"
+    ],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.8.1",
+    "clause-2023": "8.8.4.2.10",
+    "scope-2002": [
+     "standard national comparison of unequal-length operands: the shorter extended with national spaces"
+    ],
+    "evidence-2002": {
+     "space extension": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002 (NAT-PAD T: N(3) against N(5)) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (NAT T)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002)",
+    "reason": "1985 has no national class: 'national' occurs in specs/ANSI_COBOL_1985.md only in front matter ('American National Standard'); no rule. The 2023 twin GR-8.8.4.2.10-2 is word-identical and is the pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/nat1-002",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.8.1 GR2",
+      "quote": "comparison proceeds as though the shorter operand were extended on the right by sufficient national spaces",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.8.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.8.2",
+    "clause-2023": "8.8.4.2.11",
+    "scope-2002": [
+     "locale-based national comparison: trailing spaces truncated; all spaces to one space"
+    ],
+    "evidence-2002": {
+     "trailing spaces": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002 (NAT-TRAIL T)",
+     "all spaces": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002 (NAT-SPACES T)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002)",
+    "reason": "1985 has no national class: 'national' occurs in specs/ANSI_COBOL_1985.md only in front matter ('American National Standard'); no rule. 1985 has no locales: 'locale' and LC_COLLATE have no occurrence in specs/ANSI_COBOL_1985.md; its comparison uses the program collating sequence only (1985 VI.6.3.1.1.2). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.8.2 p1",
+      "quote": "trailing spaces are truncated from the operands except that an operand consisting of all spaces is truncated to a single space.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.8.2-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.8.2",
+    "clause-2023": "8.8.4.2.11",
+    "scope-2002": [
+     "locale-based national comparison by the LC_COLLATE algorithm of the current locale; zero-length operands equal"
+    ],
+    "evidence-2002": {
+     "LC_COLLATE ordering": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002 (NAT-LOC T)",
+     "zero-length operands": "not shown"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002)",
+    "reason": "1985 has no national class: 'national' occurs in specs/ANSI_COBOL_1985.md only in front matter ('American National Standard'); no rule. 1985 has no locales: 'locale' and LC_COLLATE have no occurrence in specs/ANSI_COBOL_1985.md; its comparison uses the program collating sequence only (1985 VI.6.3.1.1.2). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.8.2 p2",
+      "quote": "Comparison then proceeds by the algorithm associated with the collating sequence defined by category LC_COLLATE from the current locale.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.8.2-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.8.2",
+    "clause-2023": "8.8.4.2.11",
+    "scope-2002": [
+     "EC-LOCALE-INCOMPATIBLE (fatal) when the locale does not order every character of the national operands"
+    ],
+    "evidence-2002": {
+     "EC-LOCALE-INCOMPATIBLE": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002 (NX\"D800\" compared locale-based: EC-LOCALE-INCOMPATIBLE (fatal))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002)",
+    "reason": "1985 has no national class: 'national' occurs in specs/ANSI_COBOL_1985.md only in front matter ('American National Standard'); no rule. 1985 has no locales: 'locale' and LC_COLLATE have no occurrence in specs/ANSI_COBOL_1985.md; its comparison uses the program collating sequence only (1985 VI.6.3.1.1.2). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/lc1-002",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.8.2 p3",
+      "quote": "If the locale does not define a collating sequence for all characters of the operands, the EC-LOCALE-INCOMPATIBLE exception condition is set to exist.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.9-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.9",
+    "clause-2023": "8.8.4.2.12",
+    "scope-2002": [
+     "strongly-typed group items compare element by element, in declaration order, by the rules for elementary items"
+    ],
+    "evidence-2002": {
+     "element-wise comparison": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/st1-002 (S9 -5 against 3 inside the group decides LT, though the byte image would decide GT) and the 2023 test strong_group_element_order, MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/copies/runs/strong_group_element_order-001, run as a free-format copy)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/st1-002)",
+    "reason": "1985 has no TYPEDEF or strongly-typed groups (none in specs/ANSI_COBOL_1985.md). The identical 2023 paragraph (8.8.4.2.12) is not a catalog row; GR-8.8.4.2.1-12 holds the test.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/st1-002",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.9 p1",
+      "quote": "each elementary item of the first operand is compared with the corresponding elementary item of the second operand",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.9-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.9",
+    "clause-2023": "8.8.4.2.12",
+    "scope-2002": [
+     "the comparison stops at the first unequal pair, which decides; equal when all pairs are equal"
+    ],
+    "evidence-2002": {
+     "first unequal pair decides; all equal": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/st1-002 (ALL-EQ EQ, FIRST-DIFF LT) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/copies/runs/strong_group_element_order-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/st1-002)",
+    "reason": "1985 has no strongly-typed groups. The identical 2023 paragraph is not a catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/st1-002",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.9 p2",
+      "quote": "Two strongly-typed group operands are determined to be equal if all pairs of corresponding elementary items are equal.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.10-1",
+    "to": [
+     "GR-8.8.4.2.13-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.1.1.3-1"
+    ],
+    "clause-2002": "8.8.4.1.1.10",
+    "clause-2023": "8.8.4.2.13",
+    "scope-2002": [
+     "comparison of two index-names by occurrence number"
+    ],
+    "evidence-2002": {
+     "the pair at 2002": "covered by the 1985 twin's test l1c32_index_name_relation (accept 85, 2002), MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/l1c32_index_name_relation-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/l1c32_index_name_relation-001)",
+    "reason": "Word-identical to 1985 VI.6.3.1.1.3 (1) (as corrected by Amendment 2 for item 2), whose record is KEPT to the word-identical 2023 rule GR-8.8.4.2.13-1. 2002 adds no index form a 1985 program lacks for this pair, and the tests run at --std 2002 with the expected result.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/l1c32_index_name_relation-001",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.10 GR1",
+      "quote": "two index-names. The result is the same as if the corresponding occurrence numbers were compared.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.3 GR1",
+      "quote": "Two index-names. The result is the same as if the corresponding occurrence numbers were compared.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.10-2",
+    "to": [
+     "GR-8.8.4.2.13-2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.1.1.3-2"
+    ],
+    "clause-2002": "8.8.4.1.1.10",
+    "clause-2023": "8.8.4.2.13",
+    "scope-2002": [
+     "an index-name against a numeric item or literal by occurrence number"
+    ],
+    "evidence-2002": {
+     "the pair at 2002": "covered by the 1985 test 1985-GR-VI_6_3_1_1_3-2, MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs85/1985-GR-VI_6_3_1_1_3-2-001), and the 2023 twin test pb1468_relation_defined_pairs, MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/pb1468_relation_defined_pairs-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/pb1468_relation_defined_pairs-001)",
+    "reason": "Word-identical to 1985 VI.6.3.1.1.3 (2) (as corrected by Amendment 2 for item 2), whose record is KEPT to the word-identical 2023 rule GR-8.8.4.2.13-2. 2002 adds no index form a 1985 program lacks for this pair, and the tests run at --std 2002 with the expected result.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/pb1468_relation_defined_pairs-001",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.10 GR2",
+      "quote": "an index-name and a numeric data item or numeric literal. The occurrence number that corresponds to the value of the index-name is compared to the data item or literal.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.3 GR2",
+      "quote": "An index-name and a numeric data item or numeric literal.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.10-3",
+    "to": [
+     "GR-8.8.4.2.13-3"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.1.1.3-3"
+    ],
+    "clause-2002": "8.8.4.1.1.10",
+    "clause-2023": "8.8.4.2.13",
+    "scope-2002": [
+     "an index data item against an index-name or index data item, values without conversion"
+    ],
+    "evidence-2002": {
+     "the pair at 2002": "covered by the 2023 twin test pb1468_relation_defined_pairs, MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/pb1468_relation_defined_pairs-001), and the unlisted pair refused (index data item against a literal: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs85/1985-SR-VI_6_3_1_1_3-p1-001, COBOL2533 citing §2002:8.8.4.1.1.10)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/pb1468_relation_defined_pairs-001)",
+    "reason": "Word-identical to 1985 VI.6.3.1.1.3 (3) (as corrected by Amendment 2 for item 2), whose record is KEPT to the word-identical 2023 rule GR-8.8.4.2.13-3. 2002 adds no index form a 1985 program lacks for this pair, and the tests run at --std 2002 with the expected result.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/pb1468_relation_defined_pairs-001",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.10 GR3",
+      "quote": "an index data item and an index-name or another index data item. The actual values are compared without conversion.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.3 GR3",
+      "quote": "An index data item and an index-name or another index data item. The actual values are compared without conversion.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.11-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.11",
+    "clause-2023": "8.8.4.2.15",
+    "scope-2002": [
+     "identifier-3 = identifier-4 (object references) is true when both reference the same object"
+    ],
+    "evidence-2002": {
+     "same / different object": "covered by the 2023 test oo_universal_relation (accept 2002), MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/copies/runs/oo_universal_relation-001, run as a free-format copy: SAME-OBJECT, DIFFERENT-OBJECT, NULL comparisons)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/copies/runs/oo_universal_relation-001)",
+    "reason": "1985 has no object orientation (no object references in specs/ANSI_COBOL_1985.md). The identical 2023 paragraph (8.8.4.2.15) is not a catalog row; GR-8.8.4.2.1-10 holds the test.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/copies/runs/oo_universal_relation-001",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.11 p2",
+      "quote": "The relation 'identifier-3 = identifier-4' has a true value if the object referenced by identifier-3 is the same object that is referenced by identifier-4",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.12-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.12",
+    "clause-2023": "8.8.4.2.16",
+    "scope-2002": [
+     "pointer operands are equal when they reference the same address"
+    ],
+    "evidence-2002": {
+     "same / different address": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/ptr1-001 (SAME-ADDR EQ, DIFF-ADDR NE) and the 2023 test pb399_format3_relation_legal_shapes, MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/copies/runs/pb399_format3_relation_legal_shapes-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/ptr1-001)",
+    "reason": "1985 has no pointer class (no USAGE POINTER in specs/ANSI_COBOL_1985.md). The identical 2023 sentence (8.8.4.2.16) is not a catalog row; GR-8.8.4.2.1-11 holds the test.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p20/runs/ptr1-001",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.12 p1",
+      "quote": "The operands are equal if they reference the same address.",
+      "check": "OK"
+     }
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-20",
+  "note": "new-in-2002 DIFFERENT rows (locale-based comparison, boolean, national, strongly-typed, object and pointer comparisons) checked against the 1985 text: none has a 1985 rule; none disputed",
+  "cases": [
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.6.1-1",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "Compared sentence by sentence with 1985 VI.6.3.1.1.2 (1): high-order-first scan, equality, first unequal pair decides by collating position; 'size' becomes 'length' and 'characters' 'alphanumeric characters'. The added 'Two zero-length operands are equal' follows from the equality sentence for an empty operand. 2002 narrows the arm to non-locale collating sequences (8.8.4.1.1.6 p2), but a locale-based alphanumeric collating sequence is a new-in-2002 facility no 1985 program can name, so every 1985 comparison is a standard comparison. 2023 identical.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.6.1 GR1",
+      "quote": "The operands are determined to be equal if all pairs of corresponding alphanumeric characters are equal.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.2 GRL2.1",
+      "quote": "The operands are determined to be equal if all pairs of corresponding characters are equal.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.4.1.1.6 p2",
+      "quote": "Locale-based comparison is used when the alphanumeric program collating sequence in effect is locale based; otherwise, standard comparison is used.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.6.1-2",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "1985's space extension of the shorter operand, 'spaces' made 'alphanumeric spaces'; same standard-comparison scope remark as GR1. 2023 identical.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.6.1 GR2",
+      "quote": "comparison proceeds as though the shorter operand were extended on the right by sufficient alphanumeric spaces",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.2 GRL2.2",
+      "quote": "comparison proceeds as though the shorter operand were extended on the right by sufficient spaces to make the operands of equal size.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.10-1",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "Word for word 1985 VI.6.3.1.1.3 (1) and 2023.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.10 GR1",
+      "quote": "two index-names. The result is the same as if the corresponding occurrence numbers were compared.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.3 GR1",
+      "quote": "Two index-names. The result is the same as if the corresponding occurrence numbers were compared.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.10-2",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "Word for word 1985 VI.6.3.1.1.3 (2) as amended in 1993, and 2023. 2002's new numeric usages enter 'a numeric data item' without changing the comparison of the occurrence number.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.10 GR2",
+      "quote": "an index-name and a numeric data item or numeric literal",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.3 GR2",
+      "quote": "An index-name and a numeric data item or numeric literal.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.10-3",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "Word for word 1985 VI.6.3.1.1.3 (3) and 2023.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.10 GR3",
+      "quote": "an index data item and an index-name or another index data item. The actual values are compared without conversion.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.3 GR3",
+      "quote": "An index data item and an index-name or another index data item. The actual values are compared without conversion.",
+      "check": "OK"
+     }
+    ]
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "af92b327f50c400b5c4ec4a1aa808cf92007fb18a6dab418aa3a9235bbf02032",
+  "read": "cf3426e94e461b6b5e389c8f72aa681ee43e2f3f5edc9c3a672251d5360d3b52",
+  "refute": "73e5df318216378b557ad5519748bbd1ff1e0bd7cac002281c37201b52c31069"
+ }
+}

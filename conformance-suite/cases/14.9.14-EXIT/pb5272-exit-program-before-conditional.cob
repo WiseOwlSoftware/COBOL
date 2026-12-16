@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5272-exit-program-before-conditional
       *> rules: [FMT-14.9.14.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5272 - at COBOL-85 EXIT PROGRAM must be the last statement of a consecutive sequence of

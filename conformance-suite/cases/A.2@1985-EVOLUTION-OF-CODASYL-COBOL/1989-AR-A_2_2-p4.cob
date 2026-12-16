@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1989-AR-A_2_2-p4
       *> rules: [1989-AR-A.2.2-p4, 1989-AR-A.2.2-p5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.2 p4; §1989:A.2.2 p5 (THE EVOLUTION OF CODASYL

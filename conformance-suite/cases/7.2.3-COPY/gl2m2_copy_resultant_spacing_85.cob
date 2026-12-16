@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: gl2m2_copy_resultant_spacing_85
       *> rules: [GR-7.2.3.4-11]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> files: [gl2m2sp.cpy]
       *> source-format: fixed
       *>---

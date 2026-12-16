@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c08_environment_division_shapes
       *> rules: [FMT-12.2.1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:12.2.1 FMT — ENVIRONMENT DIVISION. with each optional

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_search_all_unsequenced_no_match_85
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.37.4 GR6b at COBOL-85 — the edition-invariant half.

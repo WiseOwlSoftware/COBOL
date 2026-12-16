@@ -252,20 +252,21 @@ public sealed class SetNodesTests
                    STOP RUN.
         """;
 
-    /// <summary>⛔ SET SIZE OF a dynamic-length item (§2023:14.9.39 Format 16) with an amount on the scaled lane, a literal or a fixed-point item in its native carrier, is one Set
-    /// statement node with no hole: the item takes <c>CobolDynString.SetSize</c> of its current content, the amount's exact unscaled value and scale, and its LIMIT, the runtime
-    /// holding GR37 to GR39; an unsigned 16-byte amount takes the <c>UInt128</c> overload. A floating-point amount is the binary64 lane, which keeps its text (kb/Work PB6874).</summary>
+    /// <summary>⛔ SET SIZE OF a dynamic-length item (§2023:14.9.39 Format 16) is one Set statement node with no hole on each lane: the item takes <c>CobolDynString.SetSize</c> of
+    /// its current content, the amount and its LIMIT, the runtime holding GR37 to GR39. A literal or a fixed-point item gives its exact unscaled value and scale; an unsigned 16-byte
+    /// amount takes the <c>UInt128</c> overload; a floating-point item takes the binary64 overload, its value never lifted (kb/Work PB6874).</summary>
     [Fact]
-    public void ASetSizeOnTheScaledLane_IsOneSetStatementNode()
+    public void ASetSize_IsOneSetStatementNode_OnEachLane()
     {
         var module = EmitTreeLoweringTests.Lowered(SizeSource, 2023);
         var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
         string printed = CSharpPrinter.Print(module);
         var sets = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Set).ToList();
-        Assert.Equal(4, sets.Count);
+        Assert.Equal(5, sets.Count);
         Assert.All(sets, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string[] expected =
         [
+            "D = CobolDynString.SetSize(D, (double)(F), 10);",
             "D = CobolDynString.SetSize(D, U, 0, 10);",
             "D = CobolDynString.SetSize(D, (Int128)(6L), 0, 10);",
             "D = CobolDynString.SetSize(D, (Int128)(N), 0, 10);",
@@ -273,7 +274,6 @@ public sealed class SetNodesTests
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
-        Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("D = CobolDynString.SetSize(D, (double)(F), 10);", StringComparison.Ordinal));
     }
 
     private const string ImageAmountSource = """

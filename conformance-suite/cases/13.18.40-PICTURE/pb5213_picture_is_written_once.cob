@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5213_picture_is_written_once
       *> rules: [FMT-13.18.40.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5213 - the accepted twin of

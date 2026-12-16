@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""test_linux_gate.py — ⛔ THE LINUX TOOL RUNS WHAT CI'S LINUX JOBS RUN AND HAS ONE STARTER, AND A CI TEST STEP LEAVES ITS
+"""test_linux_gate.py — ⛔ THE LINUX TOOL RUNS WHAT CI'S LINUX JOBS RUN AND NO GATE STARTS IT, AND A CI TEST STEP LEAVES ITS
 HARNESS LOG WHERE IT CAN BE READ.
 
     python scripts/test_linux_gate.py     # each audit fires on every planted shape it forbids, then the real tree
 
 scripts/linux-gate.sh runs CI's Linux legs under WSL (DESIGN-test-build-ci.md section 3.15): by hand, to reproduce a
-Linux CI red, and before the landing of a change that touches a script, whose record the landing reads. Its own
+Linux CI red, and before a change that touches a script goes to the merge queue. Its own
 `--self-test` measures its behaviour (the host hand-off, the footprint, one gate per tree); this test holds
 the FACTS of its text against the workflows, which a shell self-test cannot read without a second workflow reader:
   THE LEGS: every test project a Linux job of build-and-test.yml runs with `dotnet test`, and
@@ -16,13 +16,9 @@ the FACTS of its text against the workflows, which a shell self-test cannot read
   THE TREE'S OWN GIT: every git call of linux-gate.sh that names the tree goes through its one `wgit`,
     defined once per tree kind, each arm passing `--no-optional-locks`, a Windows drive read by Windows git (git.exe):
     Linux git reading a Windows tree through /mnt re-hashes every tracked file across 9P and writes the index back.
-  ONE STARTER: the per-change gate runs nothing on Linux; for a change that touches a script, the landing lane
-    runs the tool and the landing reads its record. So a
-    script starts the tool in ONE module, linux_gate_record: `run` (the run) and `ready` (its question, `--ready`: the
-    run's refusals and no run), and ONE script calls each, the landing lane (land_lane.py: its runner, and its tick
-    while a landing waits for the Linux host); a hand starts it otherwise. No gate or landing script (gate.py,
-    enqueue.py, land_lane.py, build-local.{ps1,sh}) names the tool's path in a command, the driver has no Linux leg and
-    no `--plan-leg`, and linux-gate.sh has no mode but its legs and its question.
+  NO GATE STARTS IT: the per-change gate runs nothing on Linux. No gate script (gate.py,
+    build-local.{ps1,sh}) names the tool's path in a command, the driver has no Linux leg and no `--plan-leg`, and
+    linux-gate.sh has no mode but its legs and its question (`--ready`); a hand starts it.
   THE HARNESS LOG (DESIGN-test-build-ci.md §3.10): every `dotnet test` step of build-and-test.yml sets
     WISEOWL_COBOL_HARNESS_LOG to ITS HOST'S OWN log in its own `--results-directory`, `<assembly>.observations.log`
     (buildgraph.observation_log, the name the gate's run directory uses; its assembly is the build target whose project
@@ -44,7 +40,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import buildgraph  # noqa: E402  (scripts/: the targets, and the one name of a host's observation log)
-import live_tools  # noqa: E402  (scripts/: the one listing of the live tools)
 import ci_workflow  # noqa: E402  (scripts/: the one reader of a workflow's shape)
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -53,16 +48,8 @@ SCRIPTS = REPO / "scripts"
 WORKFLOWS = REPO / ".github" / "workflows"
 GATE = SCRIPTS / "linux-gate.sh"
 UPLOAD_ACTION = "./.github/actions/upload-results"
-#: The scripts that run a gate or a landing: none names the Linux tool's path in a command.
-GATE_SCRIPTS = ("scripts/gate.py", "scripts/orchestrator/enqueue.py", "scripts/orchestrator/land_lane.py",
-                "scripts/build-local.ps1", "scripts/build-local.sh")
-#: THE TOOL'S STARTS BY A SCRIPT (the run, and its question), the module that defines them, and the one script that
-#: calls each.
-STARTS = ("run", "ready")
-START = re.compile(r"\blinux_gate_record\.(" + "|".join(STARTS) + r")\b")
-STARTER = "scripts/linux_gate_record.py"
-STARTS_IT = "scripts/orchestrator/land_lane.py"
-THIS = "scripts/test_linux_gate.py"
+#: The scripts that run a gate: none names the Linux tool's path in a command.
+GATE_SCRIPTS = ("scripts/gate.py", "scripts/build-local.ps1", "scripts/build-local.sh")
 
 
 def _read(path: Path) -> str:
@@ -127,23 +114,16 @@ def wgit_offenders(gate: str) -> list[str]:
     return out
 
 
-# ── ONE STARTER ───────────────────────────────────────────────────────────────────────────────────────────────────
+# ── NO GATE STARTS IT ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 def starter_offenders(scripts: dict[str, str], gate: str) -> list[str]:
-    """`scripts`: {repository path: text} of the live scripts, the starts' own module and the case files aside (`live`);
-    `gate`: linux-gate.sh's text. An offender is a gate or landing script whose code names the tool's path in a command,
-    any script but STARTS_IT whose code names one of the tool's starts (START), STARTS_IT naming one of them no more, a
-    Linux leg in the gate driver, and a mode of the tool that is neither its legs nor its question."""
+    """`scripts`: {repository path: text} of the gate scripts; `gate`: linux-gate.sh's text. An offender is a gate
+    script whose code names the tool's path in a command, a Linux leg in the gate driver, and a mode of the tool that is
+    neither its legs nor its question."""
     code = {name: "\n".join(_code(text)) for name, text in scripts.items()}
-    out = [f"  {name} starts the Linux tool by its path (`{s}`): a script starts it through linux_gate_record alone"
+    out = [f"  {name} starts the Linux tool by its path (`{s}`): the per-change gate runs nothing on Linux"
            for name in GATE_SCRIPTS if name in code
            for s in ('"scripts/linux-gate.sh"', "bash scripts/linux-gate.sh") if s in code[name]]
-    calls = sorted({(name, start) for name, text in code.items() for start in START.findall(text)})
-    out += [f"  {name} names linux_gate_record.{start}: the landing lane ({STARTS_IT}) is the tool's one starter"
-            for name, start in calls if name != STARTS_IT]
-    out += [f"  {STARTS_IT} names linux_gate_record.{start} no more: "
-            f"{'the run a landing asks for' if start == 'run' else 'the question a waiting landing asks'} has no starter"
-            for start in STARTS if (STARTS_IT, start) not in calls]
     out += [f"  scripts/gate.py names `{s}`: the per-change gate runs nothing on Linux" for s in
             ("--plan-leg", "class LinuxLeg", "runs_linux_leg") if s in scripts.get("scripts/gate.py", "")]
     out += [f"  scripts/linux-gate.sh has the mode `{m}`: it has no mode but its legs and its question" for m in
@@ -152,11 +132,8 @@ def starter_offenders(scripts: dict[str, str], gate: str) -> list[str]:
 
 
 def live() -> dict[str, str]:
-    """{repository path: text} of every live script (live_tools.tracked: Python, PowerShell and bash) that can start the
-    tool: not the start's own module, not this file, which spells what it forbids, and not a case file, which plants
-    the start to test it."""
-    return {p: _read(REPO / p) for p in live_tools.tracked(REPO, (".py", ".ps1", ".sh"))
-            if p not in (STARTER, THIS) and "/selftests/" not in p}
+    """{repository path: text} of each gate script."""
+    return {p: _read(REPO / p) for p in GATE_SCRIPTS if (REPO / p).is_file()}
 
 
 # ── THE HARNESS LOG ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -289,21 +266,16 @@ def main() -> int:
                g.replace('git.exe --no-optional-locks -C "$winroot"', 'git.exe -C "$winroot"'),
                g.replace("    wgit() { git -c safe.directory='*' --no-optional-locks -C \"$tree\" \"$@\"; }\n", ""),
                g + 'git -C "$tree" status\n')], [1, 1, 1])
-    lane = {STARTS_IT: "run = run or linux_gate_record.run\nreturn linux_gate_record.ready(pathlib.Path(worktree))\n",
-            "scripts/gate.py": "# bash scripts/linux-gate.sh and linux_gate_record.ready in a comment\nrun(['x'])\n"}
-    expect("the landing lane alone naming the run and the question, no path in a command, no Linux leg and no mode but "
-           "the question is clean", starter_offenders(lane, g + "      --ready) ready=1; shift ;;\n"), [])
-    expect("a gate script that names the tool's path in a command, a second script that names the run or the question, "
-           "a lane that names the run or the question no more, a Linux leg in the driver and a mode are each an offender",
+    clean = {"scripts/gate.py": "# bash scripts/linux-gate.sh in a comment\nrun(['x'])\n"}
+    expect("no gate script naming the tool's path in a command, no Linux leg and no mode but the question is clean",
+           starter_offenders(clean, g + "      --ready) ready=1; shift ;;\n"), [])
+    expect("a gate script that names the tool's path in a command, a Linux leg in the driver and a mode are each an "
+           "offender",
            [len(starter_offenders(*a)) for a in (
-               ({**lane, "scripts/build-local.sh": "bash scripts/linux-gate.sh --legs unit\n"}, g),
-               ({**lane, "scripts/gate.py": 'subprocess.run(["bash", "scripts/linux-gate.sh"])\n'}, g),
-               ({**lane, "scripts/orchestrator/enqueue.py": "rc = linux_gate_record.run(wt, log)\n"}, g),
-               ({**lane, "scripts/orchestrator/train_lane.py": "linux_gate_record.ready(wt)\n"}, g),
-               ({STARTS_IT: "return linux_gate_record.ready(wt)\n"}, g),
-               ({STARTS_IT: "run = run or linux_gate_record.run\n"}, g),
-               ({**lane, "scripts/gate.py": "class LinuxLeg:\n"}, g),
-               (lane, g + "  --probe) probe ;;\n"))], [1, 1, 1, 1, 1, 1, 1, 1])
+               ({**clean, "scripts/build-local.sh": "bash scripts/linux-gate.sh --legs unit\n"}, g),
+               ({**clean, "scripts/gate.py": 'subprocess.run(["bash", "scripts/linux-gate.sh"])\n'}, g),
+               ({**clean, "scripts/gate.py": "class LinuxLeg:\n"}, g),
+               (clean, g + "  --probe) probe ;;\n"))], [1, 1, 1, 1])
 
     log, targets = PLANTED_LOG, buildgraph.load_targets(SCRIPTS / "build_targets.json")
     expect("a test step that writes its host's own log into its results directory, which its job uploads, is clean",
@@ -334,8 +306,7 @@ def main() -> int:
            ("scripts/guard-fast.sh" in scripts, bad), (True, []))
     expect("linux-gate.sh reads the tree with the tree's own git and never refreshes its index", wgit_offenders(gate), [])
     scripts_read = live()
-    expect("the landing lane is the one script that starts linux-gate.sh, its run and its question, and the tool has no "
-           "mode but its legs and its question",
+    expect("no gate script starts linux-gate.sh, and the tool has no mode but its legs and its question",
            (all(name in scripts_read for name in GATE_SCRIPTS), starter_offenders(scripts_read, gate)), (True, []))
     steps, bad = harness_log_offenders(build, targets)
     expect("every CI test step writes its host's own harness log where its job uploads it", (steps > 0, bad), (True, []))

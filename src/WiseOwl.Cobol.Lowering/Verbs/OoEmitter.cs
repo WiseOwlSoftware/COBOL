@@ -202,6 +202,18 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         return members.ToImmutable();
     }
 
+    /// <summary>⛔ THE CELLS OF A DATA FOREST'S CELL-BACKED CLASSES THAT ARE PROPERTIES, each name to whether it is static: an EXTERNAL area's cell (an instance getter over the
+    /// run unit's one cell, §2023:8.6.7) and a BASED item's dereferencing cell (static where its data-address pointer is). <see cref="ExternalBackings"/> and
+    /// <see cref="PointerBackings"/> declare each so, and <c>PlaceTree</c> reads a cell named here through its getter, as a value and never as a field. An ADDRESS-OF-taken
+    /// record's cell is a field.</summary>
+    public static IReadOnlyDictionary<string, bool> CellProperties(DataBindResult data)
+    {
+        var cells = new Dictionary<string, bool>(StringComparer.Ordinal);
+        foreach (var ext in data.Linkage.ExternalBackings) cells[ext.CellClrName] = false;
+        foreach (var (_, cellProp, addrField, _) in data.StorageTier.BasedBridges) cells[cellProp] = data.StorageTier.StaticBasedBridgeAddrs.Contains(addrField);
+        return cells;
+    }
+
     /// <summary>⛔ THE BACKING BRIDGES OF A DATA FOREST'S CELL-BACKED CLASSES, each name to whether its member is static: an EXTERNAL record area's (an instance member over
     /// the run unit's one cell, §2023:8.6.7), an ADDRESS-OF-taken record's (static where its cell's storage duration is, <see cref="DataBindResult.LifetimeOfCell"/>) and a
     /// BASED root's (static where its data-address pointer is). The one answer: <see cref="ExternalBackings"/> and <see cref="PointerBackings"/> declare each bridge so, and

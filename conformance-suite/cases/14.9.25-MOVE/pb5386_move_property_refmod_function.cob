@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5386_move_property_refmod_function
       *> rules: [GR-14.9.25.4-1]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> kb/Work PB5386, review R1-1. A receiving object property whose

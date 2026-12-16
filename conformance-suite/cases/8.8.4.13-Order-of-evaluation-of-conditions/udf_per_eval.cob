@@ -5,15 +5,16 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> ISO 8.4.3.2.4 GR1/GR2/GR6a - a function-identifier references a temporary whose value is
-      *> determined WHEN THE REFERENCE IS EVALUATED: two references in one statement are two
-      *> activations (GR2, left to right); a reference in a PERFORM UNTIL condition activates per
-      *> iteration (14.9.28 GR6); a non-first AND/OR operand activates only when short-circuit
-      *> evaluation reaches it (8.8.4.13 r1/r2 - "if and when the conditions containing them are
-      *> evaluated"); an EVALUATE selection object activates only when its WHEN is considered
-      *> (14.9.13.4 GR4); a SEARCH WHEN condition activates per scan pass (14.9.37.4 GR1/GR4). The
-      *> activation counter is EXTERNAL data - last-used per run unit (14.6.2.3.3) - because a
-      *> function's internal data is per-activation (functions are always recursive, 8.6.6).
+      *> §2002:8.4.2.2.3 GR1 - "A function-identifier references a temporary data item whose value is
+      *> determined when the function is referenced at runtime": two references in one statement are two
+      *> activations; a reference in a PERFORM UNTIL condition activates each time the condition is tested
+      *> (§2002:14.8.27.3 GR8); a non-first AND/OR operand activates only when short-circuit evaluation
+      *> reaches it (§2002:8.8.4.3 GR1, GR2 - "if and when the conditions containing them are evaluated");
+      *> an EVALUATE selection object activates only when its WHEN phrase is processed (§2002:14.8.12.3 GR4);
+      *> a SEARCH WHEN condition activates per scan pass (§2002:14.8.34.3 GR1, GR4). The activation counter
+      *> is EXTERNAL data shared by the function and the program. It has no VALUE clause, so its initial
+      *> value is undefined (§2002:13.16.61.3 GR4: "the values of other data items and indexes are
+      *> undefined"); the program sets it to zero before the first reference.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. SEQ-P10UV.
        DATA DIVISION.
@@ -43,7 +44,8 @@
           05 ROWX PIC 9(2) OCCURS 3 TIMES INDEXED BY IX.
        PROCEDURE DIVISION.
        MAIN.
-      *>   GR2: two references in ONE statement = two activations, left to right (1 + 2)
+           MOVE 0 TO CTR-P10UV.
+      *>   two references in ONE statement = two activations, left to right (1 + 2)
            COMPUTE WS-R = FUNCTION SEQ-P10UV(0) + FUNCTION SEQ-P10UV(0).
            DISPLAY "TWO=" WS-R.
            DISPLAY "C1=" CTR-P10UV.
@@ -54,7 +56,7 @@
            END-PERFORM.
            DISPLAY "LOOPS=" WS-A.
            DISPLAY "C2=" CTR-P10UV.
-      *>   8.8.4.13 r1: the AND's right operand is skipped when the left is false
+      *>   §2002:8.8.4.3 GR1: the AND's right operand is skipped when the left is false
            MOVE 0 TO WS-A.
            IF WS-A = 1 AND FUNCTION SEQ-P10UV(0) = 999
                DISPLAY "NEVER-AND"
@@ -65,7 +67,7 @@
                DISPLAY "OR-TAKEN"
            END-IF.
            DISPLAY "C4=" CTR-P10UV.
-      *>   14.9.13.4 GR4: an object is evaluated only when its WHEN phrase is considered
+      *>   §2002:14.8.12.3 GR4: an object is evaluated only when its WHEN phrase is considered
            MOVE 77 TO WS-A.
            EVALUATE WS-A
                WHEN 1 DISPLAY "NEVER-W1"
@@ -73,7 +75,7 @@
                WHEN OTHER DISPLAY "OTHER"
            END-EVALUATE.
            DISPLAY "C5=" CTR-P10UV.
-      *>   14.9.37.4 GR1/GR4: the WHEN re-evaluates each pass; never true -> AT END after 3 passes
+      *>   §2002:14.8.34.3 GR1/GR4: the WHEN re-evaluates each pass; never true -> AT END after 3 passes
            SET IX TO 1.
            SEARCH ROWX
                AT END DISPLAY "AT-END"

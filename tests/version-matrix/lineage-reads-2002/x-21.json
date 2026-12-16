@@ -1,0 +1,1657 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-21 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-21",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-8.8.4.1.5-p1",
+   "2002-GR-8.8.4.2-T1.1",
+   "2002-GR-8.8.4.2-T1.2",
+   "2002-GR-8.8.4.2-T1.3",
+   "2002-GR-8.8.4.2-p1",
+   "2002-GR-8.8.4.2.1-p1",
+   "2002-GR-8.8.4.2.2-p1",
+   "2002-GR-8.8.4.2.3-p1",
+   "2002-SR-8.8.4.2.3-T6.1",
+   "2002-SR-8.8.4.2.3-T6.2",
+   "2002-SR-8.8.4.2.3-T6.3",
+   "2002-SR-8.8.4.2.3-T6.4",
+   "2002-SR-8.8.4.2.3-T6.5",
+   "2002-SR-8.8.4.2.3-p2",
+   "2002-SR-8.8.4.2.4-1",
+   "2002-SR-8.8.4.2.4-2",
+   "2002-SR-8.8.4.2.4-p2",
+   "2002-GR-8.8.4.3-p1",
+   "2002-SR-8.9-T1",
+   "2002-GR-8.10-p1",
+   "2002-SR-8.10-T1.1",
+   "2002-SR-8.10-T1.10",
+   "2002-SR-8.10-T1.11",
+   "2002-SR-8.10-T1.12",
+   "2002-SR-8.10-T1.13"
+  ]
+ },
+ "read": {
+  "slice": "x-21",
+  "seed": null,
+  "probe-compiler": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (a build of the worktree, read only), run through scripts/orchestrator/run_probe.py, each run in a new directory",
+  "cases": [
+   {
+    "rule-id": "2002-SR-8.8.4.1.5-p1",
+    "to": [
+     "FMT-8.8.4.6.2",
+     "GR-8.8.4.6.3-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-VI.6.3.1.4-p1"
+    ],
+    "clause-2002": "8.8.4.1.5 p1",
+    "clause-2023": "8.8.4.6.1 (prose, no catalog row); FMT-8.8.4.6.2, GR-8.8.4.6.3-1",
+    "scope-2002": [
+     "a switch-status condition tests the on/off status of an implementor-defined external switch",
+     "the switch-name and the on or off value are named in the SPECIAL-NAMES paragraph (the condition-name of the format)"
+    ],
+    "evidence-2002": {
+     "switch-status test": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb5924-switch-status-85-001 (the 1985 twin's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb400_evaluate_condition_subject_forms-001 (FMT-8.8.4.6.2 / GR-8.8.4.6.3-1's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/l1_search_when_condition_forms-001 (FMT-8.8.4.6.2 / GR-8.8.4.6.3-1's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb5924-switch-status-85-001 (the 1985 twin's test; EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.5 p1",
+      "quote": "A switch-status condition determines the on or off status of an implementor-defined external switch. The switch-name and the on or off value associated with the condition shall be named in the SPECIAL-NAMES paragraph of the environment division.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.4 p1",
+      "quote": "A switch-status condition determines the on or off status of an implementor-defined switch.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1.2.9",
+      "quote": "A switch-name identifies an implementor-defined external switch.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.8.4.6.1",
+      "quote": "A switch-status condition determines the on or off status of an implementor-defined external switch. The switch-name and the on or off value associated with the condition shall be named in the SPECIAL-NAMES paragraph of the environment division.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated: 1985's 'implementor-name' is 2002's switch-name (a system-name for an implementor-defined external switch), 'must' becomes 'shall'. The 2023 sentence is word for word (8.8.4.6.1, uncatalogued prose); the pointers are the same clause's format and general rule, whose tests and the 1985 twin's test match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb5924-switch-status-85-001 (the 1985 twin's test; EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.2-T1.1",
+    "to": [
+     "FMT-8.8.4.11.2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.2-T1.1"
+    ],
+    "clause-2002": "8.8.4.2 Table 1 row 1",
+    "clause-2023": "8.8.4.9 table (not catalogued); FMT-8.8.4.11.2",
+    "scope-2002": [
+     "the truth value of AND: true iff both conjoined conditions are true"
+    ],
+    "evidence-2002": {
+     "AND truth table": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T) (AND FFFT over FF, FT, TF, TT)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2 Table 1 row 1",
+      "quote": "AND | Logical conjunction; the truth value is true if both of the conjoined conditions are true; false if one or both of the conjoined conditions is false.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2 Table 1 row 1",
+      "quote": "AND | Logical conjunction; the truth value is true if both of the conjoined conditions are true; false if one or both of the conjoined conditions is false.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.8.4.9",
+      "quote": "AND | Logical conjunction; the truth value is true if both of the conjoined conditions are true; false if one or both of the conjoined conditions is false.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word in all three editions. The 2023 table row is uncatalogued; the pointer is the combined-condition format FMT-8.8.4.11.2 (code CobolExpressions.g4), whose own tests are XOR tests that do not run at 2002, so the 2002 evidence is the 1985 twin's test, which matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T)",
+    "widening": "2023 adds EXCLUSIVE-OR / XOR as a fourth logical operator (§2023:8.8.4.9); a 2002 program cannot write it (refused at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1392-partial-xor-below-2023-001 (XOR refused at --std 2002, COBOL0900 'requires COBOL-2023')), so the 2023 rule is wider and the 2002 cases are unchanged",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.2-T1.2",
+    "to": [
+     "FMT-8.8.4.11.2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.2-T1.2"
+    ],
+    "clause-2002": "8.8.4.2 Table 1 row 2",
+    "clause-2023": "8.8.4.9 table (not catalogued); FMT-8.8.4.11.2",
+    "scope-2002": [
+     "the truth value of OR: true iff one or both included conditions are true"
+    ],
+    "evidence-2002": {
+     "OR truth table": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T) (OR FTTT)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2 Table 1 row 2",
+      "quote": "OR | Logical inclusive OR; the truth value is true if one or both of the included conditions is true; false if both included conditions are false.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2 Table 1 row 2",
+      "quote": "OR | Logical inclusive OR; the truth value is true if one or both of the included conditions is true; false if both included conditions are false.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.8.4.9",
+      "quote": "OR | Logical inclusive OR; the truth value is true if one or both of the included conditions is true; false if both included conditions are false.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word in all three editions; as for row 1, the 2002 evidence is the 1985 twin's test at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T)",
+    "widening": "2023 adds EXCLUSIVE-OR / XOR as a fourth logical operator (§2023:8.8.4.9); a 2002 program cannot write it (refused at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1392-partial-xor-below-2023-001 (XOR refused at --std 2002, COBOL0900 'requires COBOL-2023')), so the 2023 rule is wider and the 2002 cases are unchanged",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.2-T1.3",
+    "to": [
+     "FMT-8.8.4.10.2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.2.1-p1"
+    ],
+    "clause-2002": "8.8.4.2 Table 1 row 3",
+    "clause-2023": "8.8.4.9 table (not catalogued); FMT-8.8.4.10.2",
+    "scope-2002": [
+     "the truth value of NOT: the reverse of the condition's"
+    ],
+    "evidence-2002": {
+     "NOT": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T) (NOT TF, PNOT TF, NOTP TF) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/l1_perform_until_condition_forms-001 (FMT-8.8.4.10.2's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2 Table 1 row 3",
+      "quote": "NOT | Logical negation or reversal of truth value; the truth value is true if the condition is false; false if the condition is true.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2",
+      "quote": "Logical negation or reversal of truth value; the truth value is true if the condition is false; false if the condition is true.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.1 p1",
+      "quote": "the truth value of a negated condition is true if and only if the truth value of the condition being negated is false",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.8.4.9",
+      "quote": "NOT | Logical negation or reversal of truth value; the truth value is true if the condition is false; false if the condition is true.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word with the 1985 table's NOT row (§1985:VI.6.3.2 Table 1 row 3), which the 1985 catalog does not number; the 1985 rule that states the same requirement is 1985-GR-VI.6.3.2.1-p1 (negated conditions, CONFORMS). The 2023 row is word for word and uncatalogued; the pointer is the negated-condition format FMT-8.8.4.10.2, whose test matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T)",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.2-p1",
+    "to": [
+     "FMT-8.8.4.11.2",
+     "FMT-8.8.4.10.2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.2-p1"
+    ],
+    "clause-2002": "8.8.4.2 p1",
+    "clause-2023": "8.8.4.9 (prose, no catalog row); FMT-8.8.4.11.2, FMT-8.8.4.10.2",
+    "scope-2002": [
+     "a complex condition combines simple and complex conditions with AND / OR or negates them with NOT",
+     "its truth value results from the logical operators, parenthesized or not"
+    ],
+    "evidence-2002": {
+     "complex conditions": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T) (COMB, NEST, PNOT) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/l1_perform_until_condition_forms-001 (FMT-8.8.4.10.2's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2 p1",
+      "quote": "A complex condition is formed by combining simple conditions and/or complex conditions with logical connectors (logical operators 'AND' and 'OR') or by negating these conditions with logical negation (the logical operator 'NOT'). The truth value of a complex condition, whether parenthesized or not, is the truth value that results from the interaction of the stated logical operators on its constituent conditions.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2 p1",
+      "quote": "A complex condition is formed by combining simple conditions and/or complex conditions with logical connectors (logical operators 'AND' and 'OR') or by negating these conditions with logical negation (the logical operator 'NOT').",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.8.4.9",
+      "quote": "A complex condition is formed by combining simple conditions and/or complex conditions with logical connectors (logical operators 'AND', 'OR' and 'EXCLUSIVE-OR' or 'XOR')",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph word for word ('that truth value which' becomes 'the truth value that'). 2002 has more kinds of simple condition than 1985 (boolean, omitted-argument), but which conditions exist is set by the simple-condition rules, not by this one. The 2023 paragraph adds XOR.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T)",
+    "widening": "2023 adds EXCLUSIVE-OR / XOR as a fourth logical operator (§2023:8.8.4.9); a 2002 program cannot write it (refused at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1392-partial-xor-below-2023-001 (XOR refused at --std 2002, COBOL0900 'requires COBOL-2023')), so the 2023 rule is wider and the 2002 cases are unchanged",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.2.1-p1",
+    "to": [
+     "FMT-8.8.4.10.2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.2.1-p1"
+    ],
+    "clause-2002": "8.8.4.2.1 p1",
+    "clause-2023": "8.8.4.10.1 (prose, no catalog row); FMT-8.8.4.10.2",
+    "scope-2002": [
+     "NOT reverses the truth value of the condition it applies to",
+     "parenthesizing a negated condition does not change its truth value"
+    ],
+    "evidence-2002": {
+     "negation and parenthesized negation": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T) (NOT TF, PNOT TF, NOTP TF) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/l1_perform_until_condition_forms-001 (FMT-8.8.4.10.2's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.1 p1",
+      "quote": "A condition is negated by use of the logical operator 'NOT', which reverses the truth value of the condition to which it is applied. Including a negated condition in parentheses does not change its truth value. NOTE The truth value of a negated condition is true if the truth value of the condition being negated is false; the truth value of a negated condition is false if the truth value of the condition being negated is true.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.1 p1",
+      "quote": "Including a negated condition in parentheses does not change its truth value.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.8.4.10.1",
+      "quote": "A condition is negated by use of the logical operator 'NOT', which reverses the truth value of the condition to which it is applied. Including a negated condition in parentheses does not change its truth value.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated (its 'Thus ... if and only if' sentence becomes the NOTE); the 2023 paragraph is word for word, uncatalogued; pointer FMT-8.8.4.10.2.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T)",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.2.2-p1",
+    "to": [
+     "FMT-8.8.4.11.2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-VI.6.3.2.2-p1"
+    ],
+    "clause-2002": "8.8.4.2.2 p1",
+    "clause-2023": "8.8.4.11.1 (prose, no catalog row); FMT-8.8.4.11.2",
+    "scope-2002": [
+     "a combined condition connects conditions with AND or OR"
+    ],
+    "evidence-2002": {
+     "combined conditions": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T) (COMB TFFT) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb5924-paren-nested-conditions-85-001 (EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.2 p1",
+      "quote": "A combined condition results from connecting conditions with one of the logical operators 'AND' or 'OR'.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.2 p1",
+      "quote": "A combined condition results from connecting conditions with one of the logical operators 'AND' or 'OR'.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.8.4.11.1",
+      "quote": "A combined condition results from connecting conditions with one of the logical operators 'AND', 'OR', 'EXCLUSIVE-OR', or 'XOR'.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word with 1985 (1985 appends 'The general format of a combined condition is:'). 2023 adds EXCLUSIVE-OR and XOR.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T)",
+    "widening": "2023 adds EXCLUSIVE-OR / XOR as a fourth logical operator (§2023:8.8.4.9); a 2002 program cannot write it (refused at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1392-partial-xor-below-2023-001 (XOR refused at --std 2002, COBOL0900 'requires COBOL-2023')), so the 2023 rule is wider and the 2002 cases are unchanged",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.2.3-p1",
+    "to": [
+     "FMT-8.8.4.11.2",
+     "FMT-8.8.4.10.2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.2.3-p1",
+     "1985-GR-VI.6.3.2.3-p2"
+    ],
+    "clause-2002": "8.8.4.2.3 p1",
+    "clause-2023": "8.8.4.11.3 (prose, no catalog row); the combined/negated formats",
+    "scope-2002": [
+     "precedence NOT, AND, OR decides the operands of each logical operator",
+     "explicit parentheses override it"
+    ],
+    "evidence-2002": {
+     "precedence": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T) (PREC FTFFTTTT: 'c1 OR NOT c2 AND c3' over all eight cases)",
+     "parentheses": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T) (PAREN FTFFFTFT: '(c1 OR (NOT c2)) AND c3') and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb5924-paren-nested-conditions-85-001 (EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.3 p1",
+      "quote": "The precedence of logical operators determines the conditions to which logical operators apply, unless the precedence is overridden by explicit parentheses. The order of precedence of logical operators is 'NOT', 'AND', 'OR'. Explicit parentheses in a complex condition alter the order of evaluation of the conditions, as described in 8.8.4.3, Order of evaluation of conditions. NOTE 'condition-1 OR NOT condition-2 AND condition-3' has the meaning 'condition-1 OR ((NOT condition-2) AND condition-3)'. Parentheses can be used to alter the meaning. For example, '(condition-1 OR (NOT condition-2)) AND condition-3' evaluates differently than 'condition-1 OR NOT condition-2 AND condition-3'.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.3 p1",
+      "quote": "The order of precedence is 'NOT', 'AND', 'OR'.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.3 p2",
+      "quote": "Where parentheses are used in a complex condition, they determine the binding of conditions to logical operators.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.8.4.11.3",
+      "quote": "The order of precedence of logical operators is 'NOT', 'AND', 'EXCLUSIVE-OR' or 'XOR', 'OR'.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The two 1985 paragraphs restated, the same example becoming the NOTE. 2023 inserts XOR between AND and OR; with no XOR (a 2002 program cannot write it) the order is the 2002 order.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T)",
+    "widening": "2023 adds EXCLUSIVE-OR / XOR as a fourth logical operator (§2023:8.8.4.9); a 2002 program cannot write it (refused at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1392-partial-xor-below-2023-001 (XOR refused at --std 2002, COBOL0900 'requires COBOL-2023')), so the 2023 rule is wider and the 2002 cases are unchanged",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.2.3-T6.1",
+    "to": [
+     "SR-8.8.4.12.3-2",
+     "FMT-8.8.4.11.2",
+     "FMT-8.8.4.10.2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-VI.6.3.2.3-T1.1"
+    ],
+    "clause-2002": "8.8.4.2.3 Table 6 row 1",
+    "clause-2023": "8.8.4.11.3 Table 5 (table not catalogued); SR-8.8.4.12.3-2 and the combined/negated condition formats",
+    "scope-2002": [
+     "where a simple-condition may stand in a complex condition (first, last, and which elements may precede and follow it)"
+    ],
+    "evidence-2002": {
+     "legal sequences accepted": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb5924-paren-nested-conditions-85-001 (EXPECT: MATCH at --std 2002)",
+     "the sequence this row bars refused": "covered at --std 2002 by the 1985 twin's own refusal test E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-SR-VI_6_3_2_3-T1_1-001 ('X = 1 NOT Y = 2': refused at --std 2002, COBOL0001 unexpected 'NOT' at line 25, the line the test names)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-SR-VI_6_3_2_3-T1_1-001 ('X = 1 NOT Y = 2': refused at --std 2002, COBOL0001 unexpected 'NOT' at line 25, the line the test names))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.3 Table 6 row 1",
+      "quote": "simple-condition | Yes | Yes | OR, NOT, AND, ( | OR, AND, )",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.3 Table 1 row 1",
+      "quote": "simple-condition | Yes | Yes | OR, NOT, AND, ( | OR, AND, )",
+      "check": "OK"
+     }
+    ],
+    "reason": "Table 6 row 1 of 2002 is Table 1 row 1 of 1985 cell for cell. The 2023 Table 5 row adds 'EXCLUSIVE-OR or XOR' to the same cells (wider); the table has no 2023 catalog rows, so the pointers are SR-8.8.4.12.3-2 (which holds implied insertion to Table 5; code CobolExpressions.g4#logicalOrExpression) and the combined/negated condition formats, whose grammar is what enforces the table. The 1985 twin is its own CONFORMS, and its refusal test refuses the same line at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-SR-VI_6_3_2_3-T1_1-001 ('X = 1 NOT Y = 2': refused at --std 2002, COBOL0001 unexpected 'NOT' at line 25, the line the test names)",
+    "widening": "2023 adds EXCLUSIVE-OR / XOR as a fourth logical operator (§2023:8.8.4.9); a 2002 program cannot write it (refused at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1392-partial-xor-below-2023-001 (XOR refused at --std 2002, COBOL0900 'requires COBOL-2023')), so the 2023 rule is wider and the 2002 cases are unchanged",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.2.3-T6.2",
+    "to": [
+     "SR-8.8.4.12.3-2",
+     "FMT-8.8.4.11.2",
+     "FMT-8.8.4.10.2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-VI.6.3.2.3-T1.2"
+    ],
+    "clause-2002": "8.8.4.2.3 Table 6 row 2",
+    "clause-2023": "8.8.4.11.3 Table 5 (table not catalogued); SR-8.8.4.12.3-2 and the combined/negated condition formats",
+    "scope-2002": [
+     "where OR or AND may stand in a complex condition (first, last, and which elements may precede and follow it)"
+    ],
+    "evidence-2002": {
+     "legal sequences accepted": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb5924-paren-nested-conditions-85-001 (EXPECT: MATCH at --std 2002)",
+     "the sequence this row bars refused": "covered at --std 2002 by the 1985 twin's own refusal test E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-SR-VI_6_3_2_3-T1_2-001 (refused at --std 2002, COBOL0001 unexpected 'OR' at line 25, the line the test names)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-SR-VI_6_3_2_3-T1_2-001 (refused at --std 2002, COBOL0001 unexpected 'OR' at line 25, the line the test names))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.3 Table 6 row 2",
+      "quote": "OR or AND | No | No | simple-condition, ) | simple-condition, NOT, (",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.3 Table 1 row 2",
+      "quote": "OR or AND | No | No | simple-condition, ) | simple-condition, NOT, (",
+      "check": "OK"
+     }
+    ],
+    "reason": "Table 6 row 2 of 2002 is Table 1 row 2 of 1985 cell for cell. The 2023 Table 5 row adds 'EXCLUSIVE-OR or XOR' to the same cells (wider); the table has no 2023 catalog rows, so the pointers are SR-8.8.4.12.3-2 (which holds implied insertion to Table 5; code CobolExpressions.g4#logicalOrExpression) and the combined/negated condition formats, whose grammar is what enforces the table. The 1985 twin is its own CONFORMS, and its refusal test refuses the same line at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-SR-VI_6_3_2_3-T1_2-001 (refused at --std 2002, COBOL0001 unexpected 'OR' at line 25, the line the test names)",
+    "widening": "2023 adds EXCLUSIVE-OR / XOR as a fourth logical operator (§2023:8.8.4.9); a 2002 program cannot write it (refused at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1392-partial-xor-below-2023-001 (XOR refused at --std 2002, COBOL0900 'requires COBOL-2023')), so the 2023 rule is wider and the 2002 cases are unchanged",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.2.3-T6.3",
+    "to": [
+     "SR-8.8.4.12.3-2",
+     "FMT-8.8.4.11.2",
+     "FMT-8.8.4.10.2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-VI.6.3.2.3-T1.3"
+    ],
+    "clause-2002": "8.8.4.2.3 Table 6 row 3",
+    "clause-2023": "8.8.4.11.3 Table 5 (table not catalogued); SR-8.8.4.12.3-2 and the combined/negated condition formats",
+    "scope-2002": [
+     "where NOT may stand in a complex condition (first, last, and which elements may precede and follow it)"
+    ],
+    "evidence-2002": {
+     "legal sequences accepted": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb5924-paren-nested-conditions-85-001 (EXPECT: MATCH at --std 2002)",
+     "the sequence this row bars refused": "covered at --std 2002 by the 1985 twin's own refusal test E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-SR-VI_6_3_2_3-T1_3-001 (refused at --std 2002, COBOL0001 unexpected 'NOT' at line 25, the line the test names)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-SR-VI_6_3_2_3-T1_3-001 (refused at --std 2002, COBOL0001 unexpected 'NOT' at line 25, the line the test names))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.3 Table 6 row 3",
+      "quote": "NOT | Yes | No | OR, AND, ( | simple-condition, (",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.3 Table 1 row 3",
+      "quote": "NOT | Yes | No | OR, AND, ( | simple-condition, (",
+      "check": "OK"
+     }
+    ],
+    "reason": "Table 6 row 3 of 2002 is Table 1 row 3 of 1985 cell for cell. The 2023 Table 5 row adds 'EXCLUSIVE-OR or XOR' to the same cells (wider); the table has no 2023 catalog rows, so the pointers are SR-8.8.4.12.3-2 (which holds implied insertion to Table 5; code CobolExpressions.g4#logicalOrExpression) and the combined/negated condition formats, whose grammar is what enforces the table. The 1985 twin is its own CONFORMS, and its refusal test refuses the same line at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-SR-VI_6_3_2_3-T1_3-001 (refused at --std 2002, COBOL0001 unexpected 'NOT' at line 25, the line the test names)",
+    "widening": "2023 adds EXCLUSIVE-OR / XOR as a fourth logical operator (§2023:8.8.4.9); a 2002 program cannot write it (refused at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1392-partial-xor-below-2023-001 (XOR refused at --std 2002, COBOL0900 'requires COBOL-2023')), so the 2023 rule is wider and the 2002 cases are unchanged",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.2.3-T6.4",
+    "to": [
+     "SR-8.8.4.12.3-2",
+     "FMT-8.8.4.11.2",
+     "FMT-8.8.4.10.2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-VI.6.3.2.3-T1.4"
+    ],
+    "clause-2002": "8.8.4.2.3 Table 6 row 4",
+    "clause-2023": "8.8.4.11.3 Table 5 (table not catalogued); SR-8.8.4.12.3-2 and the combined/negated condition formats",
+    "scope-2002": [
+     "where a left parenthesis may stand in a complex condition (first, last, and which elements may precede and follow it)"
+    ],
+    "evidence-2002": {
+     "legal sequences accepted": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb5924-paren-nested-conditions-85-001 (EXPECT: MATCH at --std 2002)",
+     "the sequence this row bars refused": "covered at --std 2002 by the 1985 twin's own refusal test E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-SR-VI_6_3_2_3-T1_4-001 (refused at --std 2002, COBOL0001 at line 25, the line the test names)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-SR-VI_6_3_2_3-T1_4-001 (refused at --std 2002, COBOL0001 at line 25, the line the test names))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.3 Table 6 row 4",
+      "quote": "( | Yes | No | OR, NOT, AND, ( | simple-condition, NOT, (",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.3 Table 1 row 4",
+      "quote": "( | Yes | No | OR, NOT, AND, ( | simple-condition, NOT, (",
+      "check": "OK"
+     }
+    ],
+    "reason": "Table 6 row 4 of 2002 is Table 1 row 4 of 1985 cell for cell. The 2023 Table 5 row adds 'EXCLUSIVE-OR or XOR' to the same cells (wider); the table has no 2023 catalog rows, so the pointers are SR-8.8.4.12.3-2 (which holds implied insertion to Table 5; code CobolExpressions.g4#logicalOrExpression) and the combined/negated condition formats, whose grammar is what enforces the table. The 1985 twin is its own CONFORMS, and its refusal test refuses the same line at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-SR-VI_6_3_2_3-T1_4-001 (refused at --std 2002, COBOL0001 at line 25, the line the test names)",
+    "widening": "2023 adds EXCLUSIVE-OR / XOR as a fourth logical operator (§2023:8.8.4.9); a 2002 program cannot write it (refused at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1392-partial-xor-below-2023-001 (XOR refused at --std 2002, COBOL0900 'requires COBOL-2023')), so the 2023 rule is wider and the 2002 cases are unchanged",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.2.3-T6.5",
+    "to": [
+     "SR-8.8.4.12.3-2",
+     "FMT-8.8.4.11.2",
+     "FMT-8.8.4.10.2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-VI.6.3.2.3-T1.5"
+    ],
+    "clause-2002": "8.8.4.2.3 Table 6 row 5",
+    "clause-2023": "8.8.4.11.3 Table 5 (table not catalogued); SR-8.8.4.12.3-2 and the combined/negated condition formats",
+    "scope-2002": [
+     "where a right parenthesis may stand in a complex condition (first, last, and which elements may precede and follow it)"
+    ],
+    "evidence-2002": {
+     "legal sequences accepted": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_2-T1_1-001 (the 1985 twins' own test; EXPECT: MATCH at --std 2002: AND FFFT  OR FTTT  NOT TF  PNOT TF  NOTP TF / PREC FTFFTTTT  PAREN FTFFFTFT / COMB TFFT  NEST T) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb5924-paren-nested-conditions-85-001 (EXPECT: MATCH at --std 2002)",
+     "the sequence this row bars refused": "covered at --std 2002 by the 1985 twin's own refusal test E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-SR-VI_6_3_2_3-T1_5-001 (refused at --std 2002, COBOL0001 unexpected '(' at line 25, the line the test names)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-SR-VI_6_3_2_3-T1_5-001 (refused at --std 2002, COBOL0001 unexpected '(' at line 25, the line the test names))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.3 Table 6 row 5",
+      "quote": ") | No | Yes | simple-condition, ) | OR, AND, )",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.3 Table 1 row 5",
+      "quote": ") | No | Yes | simple-condition, ) | OR, AND, )",
+      "check": "OK"
+     }
+    ],
+    "reason": "Table 6 row 5 of 2002 is Table 1 row 5 of 1985 cell for cell. The 2023 Table 5 row adds 'EXCLUSIVE-OR or XOR' to the same cells (wider); the table has no 2023 catalog rows, so the pointers are SR-8.8.4.12.3-2 (which holds implied insertion to Table 5; code CobolExpressions.g4#logicalOrExpression) and the combined/negated condition formats, whose grammar is what enforces the table. The 1985 twin is its own CONFORMS, and its refusal test refuses the same line at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-SR-VI_6_3_2_3-T1_5-001 (refused at --std 2002, COBOL0001 unexpected '(' at line 25, the line the test names)",
+    "widening": "2023 adds EXCLUSIVE-OR / XOR as a fourth logical operator (§2023:8.8.4.9); a 2002 program cannot write it (refused at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1392-partial-xor-below-2023-001 (XOR refused at --std 2002, COBOL0900 'requires COBOL-2023')), so the 2023 rule is wider and the 2002 cases are unchanged",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.2.3-p2",
+    "to": [
+     "SR-8.8.4.12.3-2",
+     "FMT-8.8.4.11.2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-VI.6.3.2.3-p3"
+    ],
+    "clause-2002": "8.8.4.2.3 p2",
+    "clause-2023": "8.8.4.11.3 (prose, no catalog row); SR-8.8.4.12.3-2",
+    "scope-2002": [
+     "conditions, logical operators and parentheses combine only as Table 6 allows",
+     "left and right parentheses correspond one to one, each left to the left of its right"
+    ],
+    "evidence-2002": {
+     "nested parentheses accepted": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb5924-paren-nested-conditions-85-001 (EXPECT: MATCH at --std 2002)",
+     "right before left refused": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb5924-paren-right-before-left-85-001 (refused at --std 2002, COBOL0001 unexpected ')' at the right parenthesis that precedes its left)",
+     "unbalanced refused": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb5924-paren-unbalanced-left-85-001 (refused at --std 2002, COBOL5506 expected ')')",
+     "Table 6": "see the rows 2002-SR-8.8.4.2.3-T6.1..5 (each 1985 refusal test refuses at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb5924-paren-nested-conditions-85-001 (EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb5924-paren-right-before-left-85-001 (refused at --std 2002, COBOL0001 unexpected ')' at the right parenthesis that precedes its left); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb5924-paren-unbalanced-left-85-001 (refused at --std 2002, COBOL5506 expected ')'))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.3 p2",
+      "quote": "Table 6, Combinations of conditions, logical operators, and parentheses, indicates the ways in which conditions and logical operators may be combined and parenthesized. There shall be a one-to-one correspondence between left and right parentheses such that each left parenthesis is to the left of its corresponding right parenthesis.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.3 p3",
+      "quote": "There must be a one-to-one correspondence between left and right parentheses such that each left parenthesis is to the left of its corresponding right parenthesis.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.8.4.11.3",
+      "quote": "There shall be a one-to-one correspondence between left and right parentheses such that each left parenthesis is to the left of its corresponding right parenthesis.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated ('Table 1' is 2002's Table 6; 'must' becomes 'shall'). The 2023 sentence (8.8.4.11.3 prose) is uncatalogued; SR-8.8.4.12.3-2 is the 2023 row that holds conditions to the same table.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb5924-paren-nested-conditions-85-001 (EXPECT: MATCH at --std 2002)",
+    "widening": "2023 adds EXCLUSIVE-OR / XOR as a fourth logical operator (§2023:8.8.4.9); a 2002 program cannot write it (refused at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1392-partial-xor-below-2023-001 (XOR refused at --std 2002, COBOL0900 'requires COBOL-2023')), so the 2023 rule is wider and the 2002 cases are unchanged",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.2.4-1",
+    "to": [
+     "SR-8.8.4.12.1-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-VI.6.3.3-1"
+    ],
+    "clause-2002": "8.8.4.2.4 item 1",
+    "clause-2023": "8.8.4.12.1 item 1",
+    "scope-2002": [
+     "a relation condition after the first in a consecutive AND/OR sequence may omit its subject"
+    ],
+    "evidence-2002": {
+     "omitted subject": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1390_abbreviated_tail_and_or-001 (SR-8.8.4.12.1-1/-2's test; EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_3-p5-001 (the 1985 examples of abbreviated combined relation conditions against their expanded equivalents; EXPECT: MATCH at --std 2002, X1..X5 all 0); the boundary (no subject to insert) by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1390-abbreviated-relation-without-subject-001 (an abbreviation with no preceding subject refused at --std 2002, COBOL2552)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1390_abbreviated_tail_and_or-001 (SR-8.8.4.12.1-1/-2's test; EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.4 SR1",
+      "quote": "The omission of the subject of the relation condition, or",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.3 SR1",
+      "quote": "║The omission of the subject of the relation condition, or║",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.8.4.12.1",
+      "quote": "The omission of the subject of the relation condition, or",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word in all three editions; the 1985 twin is KEPT to SR-8.8.4.12.1-1, whose test matches at --std 2002. 2002 changed the abbreviated format's NOT and operator interpretation (8.8.4.2.4.3 GR2, extended relational operators), but that is the subject of other rules; the omission of the subject is the same.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1390_abbreviated_tail_and_or-001 (SR-8.8.4.12.1-1/-2's test; EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.2.4-2",
+    "to": [
+     "SR-8.8.4.12.1-2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-VI.6.3.3-2"
+    ],
+    "clause-2002": "8.8.4.2.4 item 2",
+    "clause-2023": "8.8.4.12.1 item 2",
+    "scope-2002": [
+     "a relation condition after the first may omit both its subject and its relational operator"
+    ],
+    "evidence-2002": {
+     "omitted subject and operator": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1390_abbreviated_tail_and_or-001 (SR-8.8.4.12.1-1/-2's test; EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_3-p5-001 (the 1985 examples of abbreviated combined relation conditions against their expanded equivalents; EXPECT: MATCH at --std 2002, X1..X5 all 0)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1390_abbreviated_tail_and_or-001 (SR-8.8.4.12.1-1/-2's test; EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.4 SR2",
+      "quote": "The omission of the subject and relational operator of the relation condition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.3 SR2",
+      "quote": "The omission of the subject and relational operator of the relation condition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.8.4.12.1",
+      "quote": "The omission of the subject and relational operator of the relation condition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word in all three editions. The 1985 twin is its own CONFORMS (its placed test is an XOR refusal, also refused at --std 2002); the 2023 row SR-8.8.4.12.1-2's test matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1390_abbreviated_tail_and_or-001 (SR-8.8.4.12.1-1/-2's test; EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.2.4-p2",
+    "to": [
+     "SR-8.8.4.12.1-2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.3-p3"
+    ],
+    "clause-2002": "8.8.4.2.4 p2",
+    "clause-2023": "8.8.4.12.1 (the closing sentence of SR-8.8.4.12.1-2's text)",
+    "scope-2002": [
+     "both forms of omission may be used in one sequence of relation conditions"
+    ],
+    "evidence-2002": {
+     "both forms in one sequence": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_3-p5-001 (the 1985 examples of abbreviated combined relation conditions against their expanded equivalents; EXPECT: MATCH at --std 2002, X1..X5 all 0) ('a > b AND NOT < c OR d' omits the subject, then subject and operator) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1390_abbreviated_tail_and_or-001 (SR-8.8.4.12.1-1/-2's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_3-p5-001 (the 1985 examples of abbreviated combined relation conditions against their expanded equivalents; EXPECT: MATCH at --std 2002, X1..X5 all 0))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.4 p2",
+      "quote": "Within a sequence of relation conditions, both forms of omission may be used.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.3 p3",
+      "quote": "Within a sequence of relation conditions both of the above forms of abbreviation may be used.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.8.4.12.1",
+      "quote": "Within a sequence of relation conditions, both forms of omission may be used.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The first sentence of the 1985 paragraph restated; 2023 word for word, carried in SR-8.8.4.12.1-2's text.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/1985-GR-VI_6_3_3-p5-001 (the 1985 examples of abbreviated combined relation conditions against their expanded equivalents; EXPECT: MATCH at --std 2002, X1..X5 all 0)",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.3-p1",
+    "to": [
+     "GR-8.8.4.13-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.4-p1"
+    ],
+    "clause-2002": "8.8.4.3 p1",
+    "clause-2023": "8.8.4.13 (prose, no catalog row); GR-8.8.4.13-1",
+    "scope-2002": [
+     "parentheses, explicit and implicit, set levels of inclusiveness",
+     "conditions joined only by AND or only by OR at one level form a hierarchical level",
+     "evaluation starts at the left and follows the rules that follow, recursively"
+    ],
+    "evidence-2002": {
+     "hierarchical evaluation": "covered at --std 2002 by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/g85_bf15_02-001 (the 1985 twin's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/udf_per_eval-001 (GR-8.8.4.13-1's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1432_operand_eval_resume-001 (GR-8.8.4.13-1's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/g85_bf15_02-001 (the 1985 twin's test; EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.3 p1",
+      "quote": "Parentheses, both explicit and implicit, denote a level of inclusiveness within a complex condition. Two or more conditions connected by only the logical operator 'AND' or only the logical operator 'OR' at the same level of inclusiveness establish a hierarchical level within a complex condition. An entire complex condition can be considered to be a nested structure of hierarchical levels with the entire complex condition itself being the most inclusive hierarchical level. Within this context, the evaluation of the conditions within an entire complex condition begins at the left of the entire complex condition and proceeds according to the following rules recursively applied where necessary:",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.4 p1",
+      "quote": "Parentheses, both explicit and implicit, denote a level of inclusiveness within a complex condition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.8.4.13",
+      "quote": "Two or more conditions connected by only the logical operator 'AND', only the logical operator 'EXCLUSIVE-OR' or 'XOR', or only the logical operator 'OR' at the same level of inclusiveness establish a hierarchical level within a complex condition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated ('Thus, an entire complex condition may be' becomes 'An entire complex condition can be'). The list it introduces is the same two rules (2002 GR1, GR2 = 1985 GR1, GR2 as amended). 2023 adds an XOR level.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/g85_bf15_02-001 (the 1985 twin's test; EXPECT: MATCH at --std 2002)",
+    "widening": "2023 adds EXCLUSIVE-OR / XOR as a fourth logical operator (§2023:8.8.4.9); a 2002 program cannot write it (refused at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb1392-partial-xor-below-2023-001 (XOR refused at --std 2002, COBOL0900 'requires COBOL-2023')), so the 2023 rule is wider and the 2002 cases are unchanged",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.9-T1",
+    "to": [
+     "SR-8.3.2.1-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.8-p1"
+    ],
+    "clause-2002": "8.9 Table 1",
+    "clause-2023": "8.9 (list not catalogued); SR-8.3.2.1-1",
+    "scope-2002": [
+     "the 2002 reserved-word list: each word is reserved (never a user-defined word or system-name) at 2002",
+     "words 1985 reserved that the 2002 list omits are user-defined words at 2002"
+    ],
+    "evidence-2002": {
+     "words 2002 added are reserved": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/rwadd-001 (ACTIVE-CLASS, B-AND, BINARY-CHAR, BOOLEAN, CONSTANT, DEFAULT, FACTORY, GOBACK, NATIONAL, PROPERTY, TYPEDEF, VALIDATE declared as data-names: refused at --std 2002, COBOL0901 'is a reserved word in COBOL-2002 ... (ISO §2002:8.3.1.1)') and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/rwal-001 (ANYCASE and LOCALE refused the same way)",
+     "words 1985 reserved and 2002 does not are free": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/rwdrop-001 (the 23 words ALTER, AUTHOR, CLOCK-UNITS, COBOL, DATE-COMPILED, DATE-WRITTEN, DEBUG-ITEM, ENTER, EVERY, INSTALLATION, LABEL, MEMORY, MODULES, POSITION, PROCEDURES, PROCEED, REFERENCES, RERUN, REVERSED, SECURITY, SEGMENT-LIMIT, TAPE, WORDS as data-names: accepted at --std 2002, T=23; the control E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/rwdrop-002 refuses them at --std 85, COBOL0901) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/mult-002 (MULTIPLE, now context-sensitive, accepted; refused at --std 85 in E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/mult-001)",
+     "the whole list": "the compiler's r2002 flag (src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs, generated by scripts/gen-reserved-words.ps1) is the 2002 list tests/version-matrix/reserved-words-2002.json plus ALIGNED, which the transcription's 8.9 also prints; no test holds the flag to that list word by word (ReservedWordsDriftTests holds only the 85 flag to the 2002 Annex F.1 list)"
+    },
+    "compiler-at-2002": "correct (probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/rwadd-001, rwal-001, rwdrop-001, mult-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.9 Table 1",
+      "quote": "ACCEPT CLASS DIVISION ACCESS",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.8",
+      "quote": "The following is a list of COBOL reserved words for the seven required modules and the five optional modules.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.8",
+      "quote": "COMMA | EMI | GROUP | MULTIPLE",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10 Table 1 row 34",
+      "quote": "MULTIPLE | LOCK ON phrase",
+      "check": "OK"
+     }
+    ],
+    "reason": "The list changed: 2002 reserves 83 words 1985 does not (ACTIVE-CLASS ... VALIDATE-STATUS; reserved-words.json r2002 and not r85) and drops 30 words 1985 reserves (ALTER, AUTHOR, CLOCK-UNITS, COBOL, DATE-COMPILED, DATE-WRITTEN, the DEBUG- words, ENTER, EVERY, INSTALLATION, LABEL, MEMORY, MODULES, MULTIPLE, POSITION, PROCEDURES, PROCEED, REFERENCES, RERUN, REVERSED, SECURITY, SEGMENT-LIMIT, TAPE, WORDS); MULTIPLE becomes context-sensitive (8.10). The 2023 list is uncatalogued; SR-8.3.2.1-1 (reserved words shall not be user-defined words) is the pointer. One observation, not a wrong acceptance: in rwadd-001 the program is refused but ANYCASE and LOCALE draw no diagnostic of their own there (they do alone, rwal-001).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/rwadd-001",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 the 2002-added words are refused as user-defined words and the 1985-only words are accepted (probes rwadd-001, rwal-001, rwdrop-001); a whole-list witness would be a drift test holding the r2002 flag to reserved-words-2002.json",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.10-p1",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 p1",
+    "clause-2023": "8.10 p1 (prose, no catalog row); SR-8.3.2.1-3",
+    "scope-2002": [
+     "each word of the 8.10 table is a keyword where its construct's general format permits it",
+     "and a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "user-defined elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)",
+     "keyword in its construct": "covered per row (2002-SR-8.10-T1.*): e.g. E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002 (RECURSIVE, ARITHMETIC, SYMBOL, SIGNED, UNSIGNED, STRONG, YYYYMMDD, YYYYDDD, CYCLE, NORMAL, PARAGRAPH), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwfile-002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwoo-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwloc-001; the screen-section words are declined by name under §2002:B.3 item 1 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/scr-002 (a screen section using ERASE EOS, ERASE EOL, ERASE END OF LINE, BLANK LINE, LINE/COLUMN NUMBER IS, FOREGROUND-COLOR, BACKGROUND-COLOR, HIGHLIGHT, BELL, BLINK, FULL, AUTO, REQUIRED, UNDERLINE, REVERSE-VIDEO, SECURE, LOWLIGHT: every clause refused by name at --std 2002, COBOL1560 'part of the OPTIONAL screen handling module ... for which WiseOwl COBOL claims no support ... The facility exists from COBOL-2002'))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 p1",
+      "quote": "The following are context-sensitive words and are reserved in the specified language construct or context. If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word:",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: 'context-sensitive' occurs 0 times in the 1985 text, whose only kinds of COBOL word are reserved, user-defined and system-names (§1985:IV.4.2.2.1). The 2023 paragraph is word for word but uncatalogued; SR-8.3.2.1-3 is the 2023 row for the user-defined half, and its tests match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 every 2002 context-sensitive word is a user-defined word outside its construct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and a keyword inside it (the per-row probes)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.1",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 1",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "ARITHMETIC is a keyword where the general format of the OPTIONS paragraph permits it",
+     "ARITHMETIC is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the OPTIONS paragraph": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002 (OPTIONS. ARITHMETIC IS NATIVE. accepted and run) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwb2-001 (ARITHMETIC IS STANDARD accepted and run)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwb2-001; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 1",
+      "quote": "ARITHMETIC | OPTIONS paragraph",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints ARITHMETIC as a keyword ('<u>ARITHMETIC</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwa.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 ARITHMETIC is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.10",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 10",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "CLASSIFICATION is a keyword where the general format of the OBJECT-COMPUTER paragraph permits it",
+     "CLASSIFICATION is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the OBJECT-COMPUTER paragraph": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwb2-001 (OBJECT-COMPUTER. CHARACTER CLASSIFICATION IS SYSTEM-DEFAULT. accepted; the class test and UPPER-CASE then run: printed LOWER, ABC)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwb2-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 10",
+      "quote": "CLASSIFICATION | OBJECT-COMPUTER paragraph",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints CLASSIFICATION as a keyword ('<u>CLASSIFICATION</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwb2.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 CLASSIFICATION is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.11",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 11",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "CYCLE is a keyword where the general format of the EXIT statement permits it",
+     "CYCLE is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the EXIT statement": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002 (EXIT PERFORM CYCLE inside an inline PERFORM VARYING skips the rest of iteration 2: printed N=2)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 11",
+      "quote": "CYCLE | EXIT statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints CYCLE as a keyword ('<u>CYCLE</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwa.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 CYCLE is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.12",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 12",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "EOL is a keyword where the general format of the ERASE clause in a screen description entry permits it",
+     "EOL is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the ERASE clause in a screen description entry": "declined: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/scr-002 (a screen section using ERASE EOS, ERASE EOL, ERASE END OF LINE, BLANK LINE, LINE/COLUMN NUMBER IS, FOREGROUND-COLOR, BACKGROUND-COLOR, HIGHLIGHT, BELL, BLINK, FULL, AUTO, REQUIRED, UNDERLINE, REVERSE-VIDEO, SECURE, LOWLIGHT: every clause refused by name at --std 2002, COBOL1560 'part of the OPTIONAL screen handling module ... for which WiseOwl COBOL claims no support ... The facility exists from COBOL-2002')",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct: the keyword's construct (the screen section) is declined by name under the 2002 licence; the user-defined half is accepted (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/scr-002 (a screen section using ERASE EOS, ERASE EOL, ERASE END OF LINE, BLANK LINE, LINE/COLUMN NUMBER IS, FOREGROUND-COLOR, BACKGROUND-COLOR, HIGHLIGHT, BELL, BLINK, FULL, AUTO, REQUIRED, UNDERLINE, REVERSE-VIDEO, SECURE, LOWLIGHT: every clause refused by name at --std 2002, COBOL1560 'part of the OPTIONAL screen handling module ... for which WiseOwl COBOL claims no support ... The facility exists from COBOL-2002'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 12",
+      "quote": "EOL | ERASE clause in a screen description entry",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "The CURSOR and CRT STATUS clauses in the SPECIAL-NAMES paragraph, the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "An implementation shall provide a warning mechanism at compile time to indicate use of syntactically-detectable processor-dependent language elements not supported by that implementation.",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints EOL as a keyword ('<u>EOL</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word. The screen section is a processor-dependent element in 2002 (§2002:B.3 item 1) that the compiler declines with a diagnostic naming it. The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/scr.cob",
+    "widening": null,
+    "needs": "its own verdict: the user-defined half at --std 2002 (csuser-001); the keyword half is declined with the screen section under §2002:B.3 item 1 (scr-002)",
+    "licence-2002": "§2002:B.3 item 1 (the screen section is processor-dependent) with §2002:3.1.5 ('need not be implemented'; a compile-time warning mechanism is required, and the compiler refuses by name)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.13",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 13",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "EOS is a keyword where the general format of the ERASE clause in a screen description entry permits it",
+     "EOS is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the ERASE clause in a screen description entry": "declined: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/scr-002 (a screen section using ERASE EOS, ERASE EOL, ERASE END OF LINE, BLANK LINE, LINE/COLUMN NUMBER IS, FOREGROUND-COLOR, BACKGROUND-COLOR, HIGHLIGHT, BELL, BLINK, FULL, AUTO, REQUIRED, UNDERLINE, REVERSE-VIDEO, SECURE, LOWLIGHT: every clause refused by name at --std 2002, COBOL1560 'part of the OPTIONAL screen handling module ... for which WiseOwl COBOL claims no support ... The facility exists from COBOL-2002')",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct: the keyword's construct (the screen section) is declined by name under the 2002 licence; the user-defined half is accepted (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/scr-002 (a screen section using ERASE EOS, ERASE EOL, ERASE END OF LINE, BLANK LINE, LINE/COLUMN NUMBER IS, FOREGROUND-COLOR, BACKGROUND-COLOR, HIGHLIGHT, BELL, BLINK, FULL, AUTO, REQUIRED, UNDERLINE, REVERSE-VIDEO, SECURE, LOWLIGHT: every clause refused by name at --std 2002, COBOL1560 'part of the OPTIONAL screen handling module ... for which WiseOwl COBOL claims no support ... The facility exists from COBOL-2002'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 13",
+      "quote": "EOS | ERASE clause in a screen description entry",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "The CURSOR and CRT STATUS clauses in the SPECIAL-NAMES paragraph, the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "An implementation shall provide a warning mechanism at compile time to indicate use of syntactically-detectable processor-dependent language elements not supported by that implementation.",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints EOS as a keyword ('<u>EOS</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word. The screen section is a processor-dependent element in 2002 (§2002:B.3 item 1) that the compiler declines with a diagnostic naming it. The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/scr.cob",
+    "widening": null,
+    "needs": "its own verdict: the user-defined half at --std 2002 (csuser-001); the keyword half is declined with the screen section under §2002:B.3 item 1 (scr-002)",
+    "licence-2002": "§2002:B.3 item 1 (the screen section is processor-dependent) with §2002:3.1.5 ('need not be implemented'; a compile-time warning mechanism is required, and the compiler refuses by name)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-21",
+  "note": "citations re-checked with cite.py (all OK). new-in-2002 DIFFERENT rows (context-sensitive words 8.10 and its table) checked against the 1985 text: 'context-sensitive' 0 hits; none disputed",
+  "cases": [
+   {
+    "rule-id": "2002-SR-8.8.4.1.5-p1",
+    "verdict": "UPHELD",
+    "reason": "Compared with 1985 VI.6.3.1.4: same paragraph, 'implementor-name' becomes 'switch-name' (2002 8.3.1.1.2.9, an implementor-defined external switch), 'must' becomes 'shall'; the general format (condition-name-1) and the truth rule are identical. 2023 word for word.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.5 p1",
+      "quote": "A switch-status condition determines the on or off status of an implementor-defined external switch. The switch-name and the on or off value associated with the condition shall be named in the SPECIAL-NAMES paragraph of the environment division.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.4 p1",
+      "quote": "A switch-status condition determines the on or off status of an implementor-defined switch.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1.2.9",
+      "quote": "A switch-name identifies an implementor-defined external switch.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.2-T1.1",
+    "verdict": "UPHELD",
+    "reason": "AND row word for word in 1985 Table 1, 2002 Table 1 and 2023. 2002's boolean B-AND is a boolean-expression operator, not a logical connector of conditions, so it does not enter this row.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2 Table 1 row 1",
+      "quote": "AND | Logical conjunction; the truth value is true if both of the conjoined conditions are true; false if one or both of the conjoined conditions is false.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2 Table 1 row 1",
+      "quote": "AND | Logical conjunction; the truth value is true if both of the conjoined conditions are true; false if one or both of the conjoined conditions is false.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.2-T1.2",
+    "verdict": "UPHELD",
+    "reason": "OR row word for word in all three editions; 2023's XOR is a separate row a 2002 program cannot write.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2 Table 1 row 2",
+      "quote": "OR | Logical inclusive OR; the truth value is true if one or both of the included conditions is true; false if both included conditions are false.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2 Table 1 row 2",
+      "quote": "OR | Logical inclusive OR; the truth value is true if one or both of the included conditions is true; false if both included conditions are false.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.2-T1.3",
+    "verdict": "UPHELD",
+    "reason": "NOT row word for word with 1985 Table 1 row 3 and 2023; the 1985 negated-condition paragraph states the same truth rule.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2 Table 1 row 3",
+      "quote": "NOT | Logical negation or reversal of truth value; the truth value is true if the condition is false; false if the condition is true.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2",
+      "quote": "Logical negation or reversal of truth value; the truth value is true if the condition is false; false if the condition is true.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.1 p1",
+      "quote": "the truth value of a negated condition is true if and only if the truth value of the condition being negated is false",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.2-p1",
+    "verdict": "UPHELD",
+    "reason": "1985 VI.6.3.2 p1 word for word apart from 'that truth value which'. 2002's additional simple conditions (boolean, omitted-argument, pointer relations) are other rules' business; the combining rule is the same.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2 p1",
+      "quote": "A complex condition is formed by combining simple conditions and/or complex conditions with logical connectors (logical operators 'AND' and 'OR') or by negating these conditions with logical negation (the logical operator 'NOT'). The truth value of a complex condition, whether parenthesized or not, is the truth value that results from the interaction of the stated logical operators on its constituent conditions.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2 p1",
+      "quote": "A complex condition is formed by combining simple conditions and/or complex conditions with logical connectors (logical operators 'AND' and 'OR') or by negating these conditions with logical negation (the logical operator 'NOT').",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.2.1-p1",
+    "verdict": "UPHELD",
+    "reason": "1985 VI.6.3.2.1 restated; its 'Thus ... if and only if' sentence is the 2002 NOTE. 2023 word for word.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.1 p1",
+      "quote": "A condition is negated by use of the logical operator 'NOT', which reverses the truth value of the condition to which it is applied. Including a negated condition in parentheses does not change its truth value. NOTE The truth value of a negated condition is true if the truth value of the condition being negated is false; the truth value of a negated condition is false if the truth value of the condition being negated is true.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.1 p1",
+      "quote": "Including a negated condition in parentheses does not change its truth value.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.2.2-p1",
+    "verdict": "UPHELD",
+    "reason": "Word for word 1985 VI.6.3.2.2 p1; 2023 only adds XOR.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.2 p1",
+      "quote": "A combined condition results from connecting conditions with one of the logical operators 'AND' or 'OR'.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.2 p1",
+      "quote": "A combined condition results from connecting conditions with one of the logical operators 'AND' or 'OR'.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.2.3-p1",
+    "verdict": "UPHELD",
+    "reason": "1985's precedence 'NOT', 'AND', 'OR' and parenthesis binding restated; 2023 inserts XOR between AND and OR, which a 2002 program cannot write.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.3 p1",
+      "quote": "The precedence of logical operators determines the conditions to which logical operators apply, unless the precedence is overridden by explicit parentheses. The order of precedence of logical operators is 'NOT', 'AND', 'OR'. Explicit parentheses in a complex condition alter the order of evaluation of the conditions, as described in 8.8.4.3, Order of evaluation of conditions. NOTE 'condition-1 OR NOT condition-2 AND condition-3' has the meaning 'condition-1 OR ((NOT condition-2) AND condition-3)'. Parentheses can be used to alter the meaning. For example, '(condition-1 OR (NOT condition-2)) AND condition-3' evaluates differently than 'condition-1 OR NOT condition-2 AND condition-3'.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.3 p1",
+      "quote": "The order of precedence is 'NOT', 'AND', 'OR'.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.3 p2",
+      "quote": "Where parentheses are used in a complex condition, they determine the binding of conditions to logical operators.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.2.3-T6.1",
+    "verdict": "UPHELD",
+    "reason": "Row compared cell by cell with 1985 Table 1 row 1: identical (first/last permission and the left and right neighbour sets).",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.3 Table 6 row 1",
+      "quote": "simple-condition | Yes | Yes | OR, NOT, AND, ( | OR, AND, )",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.3 Table 1 row 1",
+      "quote": "simple-condition | Yes | Yes | OR, NOT, AND, ( | OR, AND, )",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.2.3-T6.2",
+    "verdict": "UPHELD",
+    "reason": "Row compared cell by cell with 1985 Table 1 row 2: identical.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.3 Table 6 row 2",
+      "quote": "OR or AND | No | No | simple-condition, ) | simple-condition, NOT, (",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.3 Table 1 row 2",
+      "quote": "OR or AND | No | No | simple-condition, ) | simple-condition, NOT, (",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.2.3-T6.3",
+    "verdict": "UPHELD",
+    "reason": "Row compared cell by cell with 1985 Table 1 row 3: identical.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.3 Table 6 row 3",
+      "quote": "NOT | Yes | No | OR, AND, ( | simple-condition, (",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.3 Table 1 row 3",
+      "quote": "NOT | Yes | No | OR, AND, ( | simple-condition, (",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.2.3-T6.4",
+    "verdict": "UPHELD",
+    "reason": "Row compared cell by cell with 1985 Table 1 row 4: identical.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.3 Table 6 row 4",
+      "quote": "( | Yes | No | OR, NOT, AND, ( | simple-condition, NOT, (",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.3 Table 1 row 4",
+      "quote": "( | Yes | No | OR, NOT, AND, ( | simple-condition, NOT, (",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.2.3-T6.5",
+    "verdict": "UPHELD",
+    "reason": "Row compared cell by cell with 1985 Table 1 row 5: identical.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.3 Table 6 row 5",
+      "quote": ") | No | Yes | simple-condition, ) | OR, AND, )",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.3 Table 1 row 5",
+      "quote": ") | No | Yes | simple-condition, ) | OR, AND, )",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.2.3-p2",
+    "verdict": "UPHELD",
+    "reason": "1985 VI.6.3.2.3 p3 restated ('must' to 'shall'; Table 1 renumbered Table 6). 2023 identical sentence.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.3 p2",
+      "quote": "Table 6, Combinations of conditions, logical operators, and parentheses, indicates the ways in which conditions and logical operators may be combined and parenthesized. There shall be a one-to-one correspondence between left and right parentheses such that each left parenthesis is to the left of its corresponding right parenthesis.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.2.3 p3",
+      "quote": "There must be a one-to-one correspondence between left and right parentheses such that each left parenthesis is to the left of its corresponding right parenthesis.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.2.4-1",
+    "verdict": "UPHELD",
+    "reason": "The lead (consecutive sequence, common subject, no parentheses) and item 1 are 1985 VI.6.3.3's word for word. Examined the one 2002 change in the clause: the NOT interpretation (2002 8.8.4.2.4.3 GR2 a, an extended relational operator after NOT makes NOT logical, where 1985 makes NOT part of the operator whenever the next word is GREATER/LESS/EQUAL). That changes how an abbreviation is expanded in 'NOT GREATER THAN OR EQUAL' (invalid in 1985, where NOT may not precede an OR EQUAL operator) and belongs to GR2's own row; which parts may be omitted is unchanged.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.4 SR1",
+      "quote": "The omission of the subject of the relation condition, or",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.3 SR1",
+      "quote": "║The omission of the subject of the relation condition, or║",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.2.4-2",
+    "verdict": "UPHELD",
+    "reason": "Item 2 word for word in all three editions; the same remark on the NOT interpretation applies (GR2's row, not this one).",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.4 SR2",
+      "quote": "The omission of the subject and relational operator of the relation condition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.3 SR2",
+      "quote": "The omission of the subject and relational operator of the relation condition.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.2.4-p2",
+    "verdict": "UPHELD",
+    "reason": "First sentence of 1985 VI.6.3.3 p3 restated; the rest of that 1985 paragraph is 2002 GR1 and SR2 (implied insertion), unchanged in substance.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.2.4 p2",
+      "quote": "Within a sequence of relation conditions, both forms of omission may be used.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.3 p3",
+      "quote": "Within a sequence of relation conditions both of the above forms of abbreviation may be used.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.3-p1",
+    "verdict": "UPHELD",
+    "reason": "1985 VI.6.3.4 p1 restated ('Thus ... may be' to '... can be'); the hierarchical-level definition is identical, and 2023 adds only an XOR level.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.3 p1",
+      "quote": "Parentheses, both explicit and implicit, denote a level of inclusiveness within a complex condition. Two or more conditions connected by only the logical operator 'AND' or only the logical operator 'OR' at the same level of inclusiveness establish a hierarchical level within a complex condition. An entire complex condition can be considered to be a nested structure of hierarchical levels with the entire complex condition itself being the most inclusive hierarchical level. Within this context, the evaluation of the conditions within an entire complex condition begins at the left of the entire complex condition and proceeds according to the following rules recursively applied where necessary:",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.4 p1",
+      "quote": "Parentheses, both explicit and implicit, denote a level of inclusiveness within a complex condition.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "81342abb79c328f471a39c29782c5c9f6238e88b2a8dce81b8d0087c8a8a0142",
+  "read": "f1554d8ee2c327d71ef90fdb5057992325f4b27dd4d1edb3adfb37fd47940af8",
+  "refute": "0143f4cccb95e82d3f3b307c4c88c4bc9d400a213718831bd6ee3cdbd180af45"
+ }
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5497-paragraph-name-in-area-a-after-text-85
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5497 - §1985:IV.7.3.3: "The paragraph header or

@@ -31,6 +31,9 @@ instance [System.Runtime]System.Runtime.CompilerServices.RuntimeCompatibilityAtt
 # Members the oracle population's assemblies reference (D3 census, kb/Work PB6850): the C# compiler's own attribute and BCL calls.
 instance [System.Collections]System.Collections.Generic.EqualityComparer`1::Equals(!0,!0)bool
 instance [System.Collections]System.Collections.Generic.EqualityComparer`1::GetHashCode(!0)i4
+instance [System.Collections]System.Collections.Generic.List`1::.ctor()void
+instance [System.Collections]System.Collections.Generic.List`1::Add(!0)void
+instance [System.Collections]System.Collections.Generic.List`1::get_Item(i4)!0
 instance [System.Runtime]System.Action`1::.ctor(object,i)void
 instance [System.Runtime]System.Action`2::.ctor(object,i)void
 instance [System.Runtime]System.Array::Clone()object

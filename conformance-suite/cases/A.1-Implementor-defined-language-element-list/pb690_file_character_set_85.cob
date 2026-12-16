@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb690_file_character_set_85
       *> rules: [DOC-A.1-31, 1985-GR-IX.1.3.4-6]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

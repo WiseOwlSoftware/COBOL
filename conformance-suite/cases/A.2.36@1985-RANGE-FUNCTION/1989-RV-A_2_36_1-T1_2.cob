@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1989-RV-A_2_36_1-T1_2
       *> rules: [1989-RV-A.2.36.1-T1.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.36.1 Table 1 row 2 (THE RANGE FUNCTION). An output

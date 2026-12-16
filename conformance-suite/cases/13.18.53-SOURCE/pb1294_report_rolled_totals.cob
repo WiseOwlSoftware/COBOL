@@ -6,6 +6,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1294 - ISO 13.18.54: a SUM clause's data-name-1 names an entry of the REPORT SECTION (a rolled
       *> total). Before this it was refused (COBOL0899 report-sum-rolled-total) and 13.18.53.4 GR3's exception
       *> for an unprintable SOURCE entry was unreachable.

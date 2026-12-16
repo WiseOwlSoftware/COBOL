@@ -2,7 +2,7 @@
       *> id: pb391_corresponding_rule2_table16_85
       *> rules: [GR-14.7.6-2, SR-14.9.25.3-13, GR-14.9.25.4-11,
       *>    1985-GR-VI.6.4.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB391. ISO 1989:2023 14.7.6 rule 2: "In a MOVE statement, at least one of the data items is

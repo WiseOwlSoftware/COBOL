@@ -6,10 +6,10 @@
     python scripts/self_tests.py --built    # the ones that read the BUILT test assemblies (after a solution build)
     python scripts/self_tests.py --list     # print what discovery found, and how each would run here
     python scripts/self_tests.py --budget 8 # one phase at another budget width: a measurement only (THE BUDGET)
-    python scripts/self_tests.py --only scripts/selftests/orchestrator/plan_wave/test_planner.py   # named files, by hand
+    python scripts/self_tests.py --only scripts/selftests/linux_gate_record/test_record.py   # named files, by hand
     python scripts/self_tests.py --self-test
 
-THE CASE LAYOUT (DESIGN-orchestrator-loop.md section 16.2): every run first calls
+THE CASE LAYOUT (DESIGN-test-build-ci.md section 3.14.10): every run first calls
 scripts/selftest_layout.py over the tracked tree, and a refusal is the run's verdict (`=== SELF-TESTS: RED — layout: … ===`),
 so no gate, CI job or hand run runs the self-tests of a tree that breaks it. A file under a `<root>/selftests/` tree runs
 as any `test_*.py` does (rule b), with `PYTHONPATH` = `scripts/` prepended in `Runner.run_one`, the one place, so its
@@ -87,8 +87,7 @@ config. On Windows each self-test's TEMP (and TMP, TMPDIR) is a junction to a di
 a spelling that is not the directory's canonical path, so a self-test that compares a path it built under TEMP with one
 a tool resolved is red there, and with a junction it is red here too (#714's bounce row 25).
 On Windows `bash` is Git for Windows' own (host_bash.py), never System32's WSL launcher, which a
-PATH lookup can find first. The public-skills submodule some of them import (`tools/claude-skills`:
-`check_practices.py`) is fetched once when absent, as CI's fleet-practices step does.
+PATH lookup can find first.
 
 REUSE (DESIGN-test-build-ci.md §3.14.10): every run of a self-test is TRACED, and each PASS is recorded
 with the content of everything it read (scripts/self_test_inputs.py: the files and directory listings its Python
@@ -131,8 +130,8 @@ gate passes its run directory, so a gate's record keeps what each self-test did)
 with its state in this run: GREEN, RED, HANG, REUSED, or NOT RUN and why (another platform's, the other phase's, another
 shard's, not named by `--only`); and the platform, the phase, the shard, the verdict line and the exit code; on a CI
 runner also the run's id (GITHUB_RUN_ID). Every CI job that runs this runner uploads the directory as a `test-results-*`
-artifact of its own, the pattern queue_facts.fetch_bounce_results downloads, so the landing lane reads a merge-group
-red's self-tests from data, the job that ran them named by the artifact (land_lane.py `red_checks`), never from a log. `read_verdict` is the file's one reader. A file that cannot be written is
+artifact of its own, the pattern queue_facts.fetch_bounce_results downloads, so the gate (gate_host) reads a merge-group
+red's self-tests from data, the job that ran them named by the artifact, never from a log. `read_verdict` is the file's one reader. A file that cannot be written is
 said on the console, and the verdict stands.
 
 THE RED FILE (DESIGN-test-build-ci.md §3.14.10): with `--red-file PATH` a run says each self-test that ends RED the
@@ -187,11 +186,9 @@ FLAG = "--self-test"
 VERDICT = "=== SELF-TESTS: "
 #: The option that names THE RED FILE (module docstring); the gate's form of the SELF-TESTS audit passes it.
 RED_FILE_OPTION = "--red-file"
-#: The submodule `check_practices.py` lives in (the plan_wave fixtures import it).
-SUBMODULE = "tools/claude-skills"
 #: ⛔ A HANG DETECTOR, NEVER A VERDICT ON SPEED (module docstring): counted from the moment the self-test holds its
 #: budget place, so waiting behind other gates never counts, and set far above every PASS measured — the slowest,
-#: test_orchestrate_stop.ps1, took 466 s beside four other gates and 1,291 s under an unbounded fleet load. A run past it is HANG, exit HANG_EXIT.
+#: the deleted test_orchestrate_stop.ps1, took 466 s beside four other gates and 1,291 s under an unbounded fleet load. A run past it is HANG, exit HANG_EXIT.
 HANG_AFTER_S = 3600
 HANG_EXIT = 3
 #: The machine-wide budget (module docstring): one place per core, the width one gate alone runs at. Whether a 4-core CI runner gains from more places is a measurement, since
@@ -318,18 +315,6 @@ def discover(repo: Path = REPO) -> list[SelfTest]:
 
 
 # ── running ──────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-def ensure_submodule(repo: Path, say) -> str | None:
-    """Fetch the public-skills submodule when this checkout lacks it. Returns the failure, if any."""
-    if (repo / SUBMODULE / "skills").is_dir():
-        return None
-    say(f"self-tests: fetching the {SUBMODULE} submodule (absent in this checkout)")
-    r = subprocess.run(["git", "submodule", "update", "--init", SUBMODULE], cwd=repo, capture_output=True, text=True,
-                       encoding="utf-8", errors="replace", env=git_env())
-    if r.returncode != 0 or not (repo / SUBMODULE / "skills").is_dir():
-        return f"`git submodule update --init {SUBMODULE}` failed (exit {r.returncode}): {r.stderr.strip()}"
-    return None
-
 
 #: A self-test's state in one run: it ran and passed or failed, it hung, a recorded PASS was reused, or it does not
 #: run on this platform.
@@ -812,7 +797,7 @@ class Runner:
                    PYTHONUTF8="1")
         if temp is not None:  # CI's Windows runner's TEMP is an alias of its directory; so is this one (aliased_temp)
             env.update({name: str(temp) for name in TEMP_VARS})
-        if selftest_layout.in_tree(test.path):  # a case file's `import selftest_cases` resolves against scripts/ (DESIGN-orchestrator-loop.md section 16.2)
+        if selftest_layout.in_tree(test.path):  # a case file's `import selftest_cases` resolves against scripts/ (DESIGN-test-build-ci.md section 3.14.10)
             env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(self.repo / "scripts"), env.get("PYTHONPATH")]))
         # the run's own directories outside the repository: this run's scratch, and the temp directory the
         # self-test is handed (the alias, itself inside the scratch; elsewhere the one the scratch was made in)
@@ -1028,7 +1013,7 @@ def verdict(results: list[Result], platform: str, wall: float,
     reused = [r for r in results if r.state == REUSED]
     skipped = [r for r in results if r.state == NOT_RUN]
     by_reason: dict[tuple[str, str], list[str]] = {}
-    for r in skipped:  # one reason, said once, however many files share it (the twelve test_orchestrate parts do)
+    for r in skipped:  # one reason, said once, however many files share it (a family of parts that share a platform does)
         by_reason.setdefault((r.test.platform or "", r.test.platform_reason), []).append(r.test.path)
     not_run = (f" ({len(skipped)} not run on {platform}: "
                + "; ".join(f"{', '.join(paths)} — {p}-only: {reason}" for (p, reason), paths in by_reason.items()) + ")"
@@ -1196,7 +1181,7 @@ def main(argv: list[str] | None = None) -> int:
         refused = selftest_layout.check_repo(py_handles_flag, REPO, git_env())
     except (OSError, subprocess.CalledProcessError) as e:
         return finish(2, f"{VERDICT}NOT RUN — the case layout cannot be read: {e} ===")
-    if refused:  # no gate, CI job or hand run runs the self-tests of a tree that breaks the layout (DESIGN-orchestrator-loop.md section 16.2)
+    if refused:  # no gate, CI job or hand run runs the self-tests of a tree that breaks the layout (DESIGN-test-build-ci.md section 3.14.10)
         for line in refused:
             print(f"layout: {line}")
         return finish(1, f"{VERDICT}RED — layout: {len(refused)} refusal(s), the first: {refused[0]} ===")
@@ -1220,9 +1205,6 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{len(tests)} self-tests")
         return 0
     say = lambda s: print(s, flush=True)  # noqa: E731
-    failure = ensure_submodule(REPO, say)
-    if failure:
-        return finish(2, f"{VERDICT}NOT RUN — {failure} ===")
     phase, deferred = select(tests, args.built)
     start, cpu = time.monotonic(), HostCpu.sample()
     try:
@@ -1515,8 +1497,8 @@ NET_SHELL_ARM = re.compile(r"""(^|\s)--self-test\)|=\s*["']--self-test["']""")
 NET_STANDALONE = re.compile(r"^test_[^/]*\.(py|ps1)$")
 #: Self-tests the net must find on the real tree, or the net is broken: the orchestrator's, a hook's, the gate's, this
 #: runner's own and the conformance harness's generator.
-NET_KNOWN = ("scripts/orchestrator/test_alloc.py", "scripts/orchestrator/test_orchestrate_core.ps1",
-             "scripts/orchestrator/landing_check.py", "scripts/hooks/test_forbidden_commands.py",
+NET_KNOWN = ("scripts/orchestrator/test_alloc.py", "scripts/hooks/tooling_check.py",
+             "scripts/hooks/session_start.py", "scripts/hooks/test_forbidden_commands.py",
              "scripts/guard-population.sh", "scripts/selftests/gate/test_verdicts.py", "scripts/self_tests.py",
              "conformance-suite/harness/generate.py")
 

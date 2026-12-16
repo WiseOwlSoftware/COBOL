@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb586_level88_range_boundaries
 *> rules: [SR-13.18.63.3-2]
-*> accept: [85]
+*> accept: [85, 2002]
 *> source-format: free
 *> portable: unverified
 *>---

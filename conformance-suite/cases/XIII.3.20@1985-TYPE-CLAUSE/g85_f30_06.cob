@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f30_06
       *> rules: [1985-SR-XIII.3.20.3-3]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.20.3 SR3 - PAGE HEADING and PAGE FOOTING report

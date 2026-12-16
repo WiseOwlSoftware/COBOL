@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> ⛔ A REPORT GROUP ITEM MAY BE NATIONAL, AND A USAGE CLAUSE ON A REPORT GROUP ENTRY IS NOT SCENERY
       *> (kb/Work PB541). ISO/IEC 1989:2023 §2023:13.18.60.3 SR7 names TWO admitted phrases: "Only the DISPLAY or
       *> NATIONAL phrase may be specified in any USAGE clause associated with a report group item." The gate

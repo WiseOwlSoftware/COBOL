@@ -4,7 +4,7 @@
       *>    1985-FMT-VII.2.4.2, 1985-SR-VIII.2.3.3-3,
       *>    1985-GR-VIII.2.3.4-5, 1985-SR-IX.2.3.3-3,
       *>    1985-GR-IX.2.3.4-6, 1985-FMT-IX.2.4.2, 1985-SR-XIII.2.3.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -113,7 +113,9 @@ the tests pin.
 - **A WiseOwl compile option** a WiseOwl test needs is its file `wiseowl/options/<id>.json`, `{"<option>": "<value>"}` (`sign-encoding`:
   `ibm` · `ascii`; `numeric-display`: `decimal` · `digits`; `flag-extensions`: `on` · `off`; `repository-update`: `on` · `off`; `conformance-checking`: `on` · `off`; `listing`: `on` · `off`, the text listing written beside the program's assembly as `<id>.lst` in its run directory, where the program may read it, kb/Work PB5926); the generator refuses one for a test of `cases/`. A build step (`wiseowl/options/<id>.<step file>.json`) may also name `std`, an edition (`85` · `2002` · `2014` · `2023`): the edition that unit compiles at, where the test's source and every other unit compile at the edition the test runs at (a program of an older edition called through a newer one's prototype); a whole test never names it.
 - **A second compiler's verdict.** A test that accepts at a held edition older than the newest and names a row of that
-  edition's catalog is in the second compiler's population (`harness/measurements.py`), and once an edition's record is
+  edition's catalog is in the second compiler's population (`harness/measurements.py`); at an edition of
+  `measurements.WHOLE_POPULATION` (2002) the population is every test accepted or flagged there, a catalog row or not, so a 1985
+  test placed at 2002 is measured there too. Once an edition's record is
   `complete` the generator reports every test of the population with no recorded verdict as an out-of-date record, which leaves
   the tree RED (the suites are still written, so the test can be run).
   To record one, on the host that has `cobc` (on Windows, under WSL): `generate.py --check` names each unrecorded

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1914_debugging_line_between_literal_parts
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1914 - a debugging line written between the parts of a continued literal.

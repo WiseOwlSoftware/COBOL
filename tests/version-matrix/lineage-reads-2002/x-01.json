@@ -1,0 +1,1031 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-01 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-01",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-3.1.8-1",
+   "2002-GR-3.1.8-2",
+   "2002-GR-3.1.8-3",
+   "2002-GR-3.3-1",
+   "2002-GR-3.3-2",
+   "2002-GR-5.4-3",
+   "2002-SR-5.4-1",
+   "2002-SR-5.4-2",
+   "2002-GR-6-1",
+   "2002-GR-6-2",
+   "2002-GR-6-p1",
+   "2002-SR-6-3",
+   "2002-GR-6.1-p1",
+   "2002-GR-6.1.1-T1.1",
+   "2002-GR-6.1.1-T1.2",
+   "2002-GR-6.1.1-T1.3",
+   "2002-GR-6.1.1-T1.4",
+   "2002-GR-6.1.1-T1.5",
+   "2002-GR-6.1.1-T1.6",
+   "2002-GR-6.1.1-p2",
+   "2002-SR-6.1.1-p1",
+   "2002-GR-6.1.2-T1.1",
+   "2002-GR-6.1.2-T1.2",
+   "2002-GR-6.1.2-T1.3",
+   "2002-GR-6.1.2-T1.4"
+  ]
+ },
+ "read": {
+  "slice": "x-01",
+  "seed": null,
+  "probe-compiler": "probes run with E:/COBOL-wt/suite85-test-first/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 00:52, WiseOwl COBOL 45.0.0) because the pinned E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist on this host",
+  "cases": [
+   {
+    "rule-id": "2002-GR-3.1.8-1",
+    "to": [
+     "GR-4.2.10-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "scope-2002": [
+     "item 1 of the definition of a nonstandard extension (3.1.8): documented language elements not defined in the standard"
+    ],
+    "evidence-2002": [
+     "a definition item: no requirement of its own; the requirements on nonstandard extensions are 3.1.8's closing paragraphs (2002-GR-3.1.8-3)"
+    ],
+    "compiler-at-2002": "not probed: a definition item; the warning mechanism it feeds is probed under 2002-GR-3.1.8-3",
+    "citations": [
+     {
+      "cite": "§2002:3.1.8 GR1",
+      "quote": "documented language elements not defined in this International Standard",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:4.2.10 GR1",
+      "quote": "documented language elements not defined in this Working Draft International Standard",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:I.1.5.2.5.2",
+      "quote": "nonstandard extensions (language elements or functions not defined in Standard COBOL)",
+      "check": "OK"
+     }
+    ],
+    "reason": "An item of the list 'Nonstandard extensions are ... any of the following'. It defines a term and requires nothing of a program or an implementation. 1985 states the same idea in I.1.5.2.5.2, a clause the 1985 catalog does not carry (no 1985 id).",
+    "needs": "a signed derivation: not testable because it is one item of a definition",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-3.1.8-2",
+    "to": [
+     "GR-4.2.10-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "scope-2002": [
+     "item 2 of the definition of a nonstandard extension: different functionality for an element not required for conformance, standard support not claimed"
+    ],
+    "evidence-2002": [
+     "a definition item: no requirement of its own"
+    ],
+    "compiler-at-2002": "not probed: a definition item",
+    "citations": [
+     {
+      "cite": "§2002:3.1.8 GR2",
+      "quote": "where that language element is not required for conformance to this International Standard, and standard support for that element is not claimed by the implementor",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:4.2.10 GR2",
+      "quote": "where that language element is not required for conformance to this Working Draft International Standard",
+      "check": "OK"
+     }
+    ],
+    "reason": "An item of the definition list of 3.1.8. 1985 has a near statement in I.1.5.2.5 (syntax of an unclaimed level gets the standard function or is identified as a nonstandard extension), a clause the 1985 catalog does not carry; no testable requirement.",
+    "needs": "a signed derivation: not testable because it is one item of a definition",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-3.1.8-3",
+    "to": [
+     "GR-4.2.10-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "scope-2002": [
+     "item 3 of the definition (different functionality for a required element, with standard behaviour and an implementor-defined selection mechanism)",
+     "added reserved words for extensions do not break conformance",
+     "documentation identifies claimed nonstandard extensions and the reserved words added for them",
+     "an optional compile-time warning mechanism flags syntactically distinguishable nonstandard extensions"
+    ],
+    "evidence-2002": [
+     "item 3: not shown at 2002 by a probe (docs/conformance/7/DOC-A.1-158.md names --source-format as the selection mechanism)",
+     "reserved words: not shown at 2002",
+     "documentation: docs/conformance/3.2/index.md (edition-neutral register)",
+     "warning mechanism: covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pF_flag-001 (warning COBOL2894 for USAGE COMP-5 at --std 2002 --flag-extensions)"
+    ],
+    "compiler-at-2002": "correct for the warning mechanism (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes/pF_extension_comp5_2002.cob compiled with --std 2002 --flag-extensions: warning COBOL2894); probes run with E:/COBOL-wt/suite85-test-first/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 00:52, WiseOwl COBOL 45.0.0) because the pinned E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist on this host",
+    "citations": [
+     {
+      "cite": "§2002:3.1.8 GR3",
+      "quote": "An implementation shall provide a warning mechanism that optionally can be invoked by the user at compile time to indicate use of a nonstandard extension in a compilation group",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:4.2.10 GR3",
+      "quote": "An implementation shall provide a warning mechanism that optionally may be invoked by the user at compile time",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:I.1.5.2.5.2",
+      "quote": "A conforming implementation of Standard COBOL must provide a warning mechanism, which optionally may be invoked by the user at compile time",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states the documentation and warning-mechanism requirements in I.1.5.2.5.2, which the 1985 catalog does not carry, so no counterpart-1985 id exists; 2002 adds item 3 (a required element may have nonstandard functionality if the standard behaviour is also there and selectable) and the duty to specify added reserved words, neither stated in 1985. Against the pointer the words are the same ('can be invoked'/'is required to flag' versus 'may be invoked'/'shall flag').",
+    "needs": "a decision on crediting a rule whose 1985 counterpart is an uncatalogued Section I clause; a 2002 witness for item 3 and the reserved-word documentation (the warning mechanism is shown by pF at 2002)",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes/pF_extension_comp5_2002.cob"
+   },
+   {
+    "rule-id": "2002-GR-3.3-1",
+    "to": [
+     "GR-4.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "scope-2002": [
+     "item 1 of the definition of a conforming run unit"
+    ],
+    "evidence-2002": [
+     "a definition: no requirement on a program or implementation"
+    ],
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:3.3 GR1",
+      "quote": "is composed of one or more runtime modules, each resulting from a successful compilation of a conforming compilation unit",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:4.4 GR1",
+      "quote": "is composed of one or more runtime modules, each resulting from a successful compilation of a conforming compilation unit",
+      "check": "OK"
+     }
+    ],
+    "reason": "An item of 'A conforming run unit is one that:'. It defines a term. The 1985 catalog has no Section I rows and 1985 has no 'conforming run unit' clause.",
+    "needs": "a signed derivation: not testable because it defines the term conforming run unit",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-3.3-2",
+    "to": [
+     "GR-4.4-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "scope-2002": [
+     "item 2 of the definition of a conforming run unit; undefined results of violations; the B.2 undefined list"
+    ],
+    "evidence-2002": [
+     "a definition and a statement about undefined behaviour: nothing a program can show"
+    ],
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:3.3 GR2",
+      "quote": "complies with the explicitly stated provisions and specifications of standard COBOL with respect to the runtime behavior of that run unit",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:4.4 GR2",
+      "quote": "complies with the explicitly stated provisions and specifications of standard COBOL with respect to the runtime behavior of that run unit",
+      "check": "OK"
+     }
+    ],
+    "reason": "Defines the term and states that results of violations are undefined (B.2 in 2002, A.2 in 2023). 2023 adds an informative sentence on rounding. No testable requirement.",
+    "needs": "a signed derivation: not testable because it defines the term conforming run unit",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-5.4-3",
+    "to": [
+     "GR-5.5-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "scope-2002": [
+     "an operand constrained to 'integer' by a general rule, evaluated at runtime: native arithmetic (implementor-defined), standard arithmetic (zero or no nonzero fraction digits of the standard intermediate data item), native arithmetic expressions"
+    ],
+    "evidence-2002": [
+     "not shown at 2002: the pointer's tests pb1890_position_expression_* are accept {from: 2023}"
+    ],
+    "compiler-at-2002": "not probed: needs ARITHMETIC IS STANDARD at --std 2002. Note 1 ('exponent ... greater than 31') rests on 2002's 32-digit standard intermediate data item; the known defect that the compiler uses 34 digits at --std 2002 reaches this rule's standard-arithmetic case",
+    "citations": [
+     {
+      "cite": "§2002:5.4 GR3",
+      "quote": "If standard arithmetic is in effect, the operand shall be equal to a standard intermediate data item that has the unique value zero",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:5.5 GR3",
+      "quote": "If any mode of standard arithmetic is in effect, the operand shall be equal to a standard intermediate data item whose form corresponds to the form of arithmetic that is in effect",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no runtime evaluation rule for an 'integer' operand and no standard arithmetic (searched §1985 III.2 'Integer' and VI.6.3.1.5 arithmetic expressions); standard arithmetic is new in 2002. 2002 also differs from the pointer: one standard arithmetic of 32 digits (Notes 1-2) against 2023's modes, and item c) on native arithmetic expressions, which 2023's rule lacks.",
+    "needs": "its own verdict: a 2002 witness under ARITHMETIC IS STANDARD (and the 32-digit defect named)",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-5.4-1",
+    "to": [
+     "SR-5.5-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-III.2-p142"
+    ],
+    "scope-2002": [
+     "integer-n in every general format: an unsigned, nonzero fixed-point integer literal unless the format's rules say otherwise"
+    ],
+    "evidence-2002": [
+     "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pD1_integer_n_signed_2002-001 (OCCURS +3 refused at --std 2002, COBOL7737 citing §2002:5.4 SR1)"
+    ],
+    "compiler-at-2002": "correct (pD1); probes run with E:/COBOL-wt/suite85-test-first/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 00:52, WiseOwl COBOL 45.0.0) because the pinned E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist on this host",
+    "citations": [
+     {
+      "cite": "§2002:5.4 SR1",
+      "quote": "it refers to a fixed-point integer literal that shall be unsigned and non-zero unless otherwise specified in the associated rules",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p142",
+      "quote": "integer must be a numeric literal which is an integer, and it must be neither signed nor zero unless explicitly allowed by the rules for that format",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:5.5 SR1",
+      "quote": "it refers to a fixed-point integer literal that shall be unsigned and nonzero unless otherwise specified in the associated rules",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated: an unsigned, nonzero integer literal unless the format allows otherwise. 'fixed-point' only excludes 2002's new floating-point literals, which 1985 lacks. The pointer is the same sentence.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes/pD1_integer_n_signed_2002.cob"
+   },
+   {
+    "rule-id": "2002-SR-5.4-2",
+    "to": [
+     "SR-5.5-2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-III.2-p141",
+     "1985-GR-III.2-L2.2"
+    ],
+    "scope-2002": [
+     "a literal constrained to 'integer' by a syntax rule: an integer literal",
+     "a data-name or identifier constrained to 'integer': an integer intrinsic function or a fixed-point numeric item with no fraction positions"
+    ],
+    "evidence-2002": [
+     "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pD2_integer_item_decimals_2002-001 (PERFORM N TIMES with N PIC 9V9 refused at --std 2002, COBOL1646)"
+    ],
+    "compiler-at-2002": "correct (pD2); probes run with E:/COBOL-wt/suite85-test-first/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 00:52, WiseOwl COBOL 45.0.0) because the pinned E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist on this host",
+    "citations": [
+     {
+      "cite": "§2002:5.4 SR2",
+      "quote": "a fixed-point numeric data item, other than an intrinsic function, whose description does not include any digit positions to the right of the radix point",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 GRL2.2",
+      "quote": "A numeric data item defined in the Data Division that does not include any digit positions to the right of the decimal point",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p141",
+      "quote": "A numeric literal that does not include any digit positions to the right of the decimal point",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:5.5 SR2",
+      "quote": "if that operand is a data-name or an identifier, it shall reference one of the following",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's definition of Integer, (1) a literal and (2) a data item with no fraction positions and (3) an integer function (item 3 is not a catalog row), is the same constraint; 2002's 'fixed-point' excludes only floating-point items and literals, new in 2002. The cross-reference changed number only (8.3.1.2.2.1 to 8.3.3.3.2, both 'Fixed-point numeric literals').",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes/pD2_integer_item_decimals_2002.cob"
+   },
+   {
+    "rule-id": "2002-GR-6-1",
+    "to": [
+     "GR-6.1-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.7.1-p1"
+    ],
+    "scope-2002": [
+     "fixed-form and free-form reference format: described in character positions; the compiler accepts source and library text in reference format; the implementor specifies lines and positions; an implied separator space before the first and after the last character-string"
+    ],
+    "evidence-2002": [
+     "fixed form: covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pA_fixed_2002-002",
+     "free form: covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pC_free_2002-001",
+     "pb1359_floating_continuation_fixed and _free (rules include GR-6.1-1) ran and passed at 2002 in the adopt-2002 S1 run (E:/COBOL-coord/scratch/op-20261114/adopt-2002/s1-run-classified.json)"
+    ],
+    "compiler-at-2002": "correct (pA, pC); probes run with E:/COBOL-wt/suite85-test-first/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 00:52, WiseOwl COBOL 45.0.0) because the pinned E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist on this host",
+    "citations": [
+     {
+      "cite": "§2002:6 GR1",
+      "quote": "For purposes of analyzing the text of a compilation group, the first character-string of a compilation group is treated as though it were preceded by a separator space",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.1 p1",
+      "quote": "each compiler accepts source programs written in reference format and produces an output listing of the source program in reference format",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:6.1 GR1",
+      "quote": "A COBOL compiler shall accept source text and library text written in reference format",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 requires the compiler to produce an output listing in reference format, which 2002's rule does not; 2002 adds d) (implied separator spaces at the ends of the compilation group) and covers free form, neither in 1985. Against the pointer only the NOTE is dropped.",
+    "needs": "KEPT to GR-6.1-1 with a 2002 witness: pb1359_floating_continuation_fixed/_free pass at 2002 (S1), pA and pC",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes/pA_fixed_2002.cob"
+   },
+   {
+    "rule-id": "2002-GR-6-2",
+    "to": [
+     "GR-6.1-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "scope-2002": [
+     "fixed-form lines processed as though logically converted to free form (6.4)",
+     "converted lines meet the free-form rules except line length and the retained literal characters"
+    ],
+    "evidence-2002": [
+     "covered at 2002 by pb1493_floating_comment_fixed (rules include GR-6.1-2; passed at 2002 in S1) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pA_fixed_2002-002"
+    ],
+    "compiler-at-2002": "correct (pA); probes run with E:/COBOL-wt/suite85-test-first/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 00:52, WiseOwl COBOL 45.0.0) because the pinned E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist on this host",
+    "citations": [
+     {
+      "cite": "§2002:6 GR2",
+      "quote": "A COBOL compiler shall process fixed-form reference format lines as though the lines had been logically converted from fixed form to free form",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:6.1 GR2",
+      "quote": "A COBOL compiler shall process fixed-form reference format lines as though the lines had been logically converted from fixed form to free form",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no free form and no logical conversion (searched §1985 IV.7 and the COPY/REPLACE rules, which place text by 'the rules for reference format'). The pointer is the same sentence (6.4 renumbered 6.5).",
+    "needs": "KEPT to GR-6.1-2 with the 2002 witness pb1493_floating_comment_fixed (S1 pass)",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes/pA_fixed_2002.cob"
+   },
+   {
+    "rule-id": "2002-GR-6-p1",
+    "to": [
+     "GR-7.3.24.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "scope-2002": [
+     "two reference formats, mixed by SOURCE FORMAT directives",
+     "the default reference format is fixed"
+    ],
+    "evidence-2002": [
+     "default fixed and a switch to free: covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pC_free_2002-001; pb1361_directive_in_format_in_effect passed at 2002 (S1)"
+    ],
+    "compiler-at-2002": "correct (pC); probes run with E:/COBOL-wt/suite85-test-first/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 00:52, WiseOwl COBOL 45.0.0) because the pinned E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist on this host",
+    "citations": [
+     {
+      "cite": "§2002:6 p1",
+      "quote": "The two types of reference format may be mixed within and between source text and library text by use of SOURCE FORMAT compiler directives",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:7.3.24.3 GR2",
+      "quote": "The default reference format of a compilation group is fixed form",
+      "check": "OK"
+     }
+    ],
+    "reason": "Free form and the SOURCE FORMAT directive are new in 2002; 1985 has one reference format (IV.7.1). The 2023 sentence of 6.1 is not a catalog row; the default is GR-7.3.24.3-2.",
+    "needs": "its own verdict: pC at 2002 is the candidate witness",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes/pC_free_2002.cob"
+   },
+   {
+    "rule-id": "2002-SR-6-3",
+    "to": [
+     "SR-6.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "scope-2002": [
+     "free-form line length 0 to 255",
+     "the implementor specifies free-form line terminators"
+    ],
+    "evidence-2002": [
+     "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pI_free_line_255_256_2002-001 (255 positions accepted, 256 refused with COBOL2653 at --std 2002); the pointer's tests pb1496_* are accept {from: 2023} and do not run at 2002",
+     "terminators: DOC-A.1-157 (item 156: LF or CR LF), edition-neutral"
+    ],
+    "compiler-at-2002": "correct (pI); probes run with E:/COBOL-wt/suite85-test-first/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 00:52, WiseOwl COBOL 45.0.0) because the pinned E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist on this host",
+    "citations": [
+     {
+      "cite": "§2002:6 SR3",
+      "quote": "The number of character positions on a line may vary from line to line, ranging from a minimum of 0 to a maximum of 255",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:6.1 SR3",
+      "quote": "The number of character positions on a line may vary from line to line, ranging from a minimum of 0 to a maximum of 255",
+      "check": "OK"
+     }
+    ],
+    "reason": "Free form is new in 2002 (no 1985 rule). The pointer is the same sentence, but its witnesses run only from 2023.",
+    "needs": "KEPT to SR-6.1-3 with a 2002 witness: probe pI",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes/pI_free_line_255_256_2002.cob"
+   },
+   {
+    "rule-id": "2002-GR-6.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "scope-2002": [
+     "classifies indicators as fixed or floating"
+    ],
+    "evidence-2002": [
+     "a classification: nothing a program shows"
+    ],
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:6.1 p1",
+      "quote": "Each indicator is classified as either a fixed indicator or a floating indicator",
+      "check": "OK"
+     }
+    ],
+    "reason": "A definition of terms used by 6.1.1 and 6.1.2. 1985 has no indicator classification. The 2023 sentence (6.2.1) is not a catalog row.",
+    "needs": "a signed derivation: not testable because it classifies terms",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-6.1.1-T1.1",
+    "to": [
+     "SR-6.3.4-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-IV.7.2.4-p1"
+    ],
+    "scope-2002": [
+     "a fixed-form line with * in the indicator area is a comment line"
+    ],
+    "evidence-2002": [
+     "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pA_fixed_2002-002 (an * comment line among the parts of a continued literal) and pb1493_floating_comment_fixed (rules include SR-6.3.4-1; passed at 2002 in S1)"
+    ],
+    "compiler-at-2002": "correct (pA); probes run with E:/COBOL-wt/suite85-test-first/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 00:52, WiseOwl COBOL 45.0.0) because the pinned E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist on this host",
+    "citations": [
+     {
+      "cite": "§2002:6.1.1 Table 1 row 1",
+      "quote": "* | comment indicator | a comment line",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.2.4 p1",
+      "quote": "A comment line is any line with an asterisk or slant in the indicator area of the line",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:6.3.4 SR1",
+      "quote": "Comment-text of a comment line when the indicator area contains a fixed comment indicator",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 asterisk comment line restated. 1985's placement limit (after the Identification Division header) is not part of this row (2002 places comment lines in 6.2.6.1).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes/pA_fixed_2002.cob"
+   },
+   {
+    "rule-id": "2002-GR-6.1.1-T1.2",
+    "to": [
+     "SR-6.3.4-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-IV.7.2.4-p1"
+    ],
+    "scope-2002": [
+     "a fixed-form line with / in the indicator area is a comment line",
+     "page ejection before it in a source listing"
+    ],
+    "evidence-2002": [
+     "comment line: covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pA_fixed_2002-002 (line 3 is a / line; the program runs)",
+     "page ejection: covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pA_listing-001 (--std 2002 --listing on: a form feed and the PAGE 2 heading come immediately before listing line 3, the / line)"
+    ],
+    "compiler-at-2002": "correct (pA, pA_listing); probes run with E:/COBOL-wt/suite85-test-first/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 00:52, WiseOwl COBOL 45.0.0) because the pinned E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist on this host",
+    "citations": [
+     {
+      "cite": "§2002:6.1.1 Table 1 row 2",
+      "quote": "/ | comment indicator | a comment line with page ejection",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.2.4 p1",
+      "quote": "The slant in the indicator area causes page ejection prior to printing the comment line in the listing of the source program",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:6.3.4 SR1",
+      "quote": "Comment-text of a comment line when the indicator area contains a fixed comment indicator",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 slant comment line restated. The 2023 page-ejection sentence (6.3.7.2) has no catalog row, so the page-ejection part is witnessed at 2002 by the listing probe.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes/pA_fixed_2002.cob"
+   },
+   {
+    "rule-id": "2002-GR-6.1.1-T1.3",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VI.7.3-p1"
+    ],
+    "scope-2002": [
+     "a fixed-form line with D in the indicator area is a debugging line"
+    ],
+    "evidence-2002": [
+     "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pB_debug_mode_2002-001 and pB_debug_nomode_2002-001 (the D line runs WITH DEBUGGING MODE and is a comment without it) and the 2002 test conformance-suite/cases/6.1.2@2002-FLOATING-INDICATORS/g2002_fi_debug_lines_on (accept [2002])"
+    ],
+    "compiler-at-2002": "correct (pB); probes run with E:/COBOL-wt/suite85-test-first/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 00:52, WiseOwl COBOL 45.0.0) because the pinned E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist on this host",
+    "citations": [
+     {
+      "cite": "§2002:6.1.1 Table 1 row 3",
+      "quote": "D | debugging indicator | a debugging line",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.7.3 p1",
+      "quote": "A debugging line is any line with a 'D' in the indicator area of the line",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated. No 2023 rule to point at (2023's fixed indicator table has no D). Its 1985 twin is recorded CONFORMS by its own test (1985-GR-VI_7_3-p1, accept [85]), not KEPT, so by the brief this is not SAME.",
+    "needs": "settled by crediting the 2002 test g2002_fi_debug_lines_on or probe pB as the row's own 2002 witness (the 1985 twin's record is CONFORMS, not KEPT)",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes/pB_debug_mode_2002.cob"
+   },
+   {
+    "rule-id": "2002-GR-6.1.1-T1.4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.7.3-p1"
+    ],
+    "scope-2002": [
+     "a fixed-form line with lower-case d in the indicator area is a debugging line"
+    ],
+    "evidence-2002": [
+     "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pB_debug_mode_2002-001 (LOWER-D displayed WITH DEBUGGING MODE) and pB_debug_nomode_2002-001 (not displayed without it)"
+    ],
+    "compiler-at-2002": "correct (pB); probes run with E:/COBOL-wt/suite85-test-first/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 00:52, WiseOwl COBOL 45.0.0) because the pinned E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist on this host",
+    "citations": [
+     {
+      "cite": "§2002:6.1.1 Table 1 row 4",
+      "quote": "d | debugging indicator | a debugging line",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.7.3 p1",
+      "quote": "A debugging line is any line with a 'D' in the indicator area of the line",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 names only 'D'; 2002 adds lower-case 'd' as a debugging indicator. No 2023 rule (2023 has no debugging indicator).",
+    "needs": "its own verdict: the compiler at --std 2002 treats a d line as a debugging line (probe pB)",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes/pB_debug_mode_2002.cob"
+   },
+   {
+    "rule-id": "2002-GR-6.1.1-T1.5",
+    "to": [
+     "GR-6.5-6",
+     "SR-6.3.5-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-IV.7.2.2-p2"
+    ],
+    "scope-2002": [
+     "a fixed-form line with a hyphen in the indicator area is a continuation line (words, literals, picture strings)"
+    ],
+    "evidence-2002": [
+     "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pA_fixed_2002-002 (a continued alphanumeric literal and the word VALUE broken as VAL / UE) and E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pE_boolean_fixed_continuation_2002-001; the pointer's witness pb1491_continued_literal_logical_line is accept [85] and does not run at 2002"
+    ],
+    "compiler-at-2002": "correct (pA, pE); probes run with E:/COBOL-wt/suite85-test-first/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 00:52, WiseOwl COBOL 45.0.0) because the pinned E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist on this host",
+    "citations": [
+     {
+      "cite": "§2002:6.1.1 Table 1 row 5",
+      "quote": "- (hyphen) | continuation indicator | a continuation line",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.2.2 p2",
+      "quote": "A hyphen in the indicator area of a line indicates that the first nonblank character in area B of the current line is the successor of the last nonblank character of the preceding line",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:6.5 GR6",
+      "quote": "If the line is a fixed-form continuation line identified by a fixed continuation indicator",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 hyphen continuation line restated; 2023's table row is the same (with an obsolete note). The pointer's own test does not run at 2002, so the 2002 evidence is the probes.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes/pA_fixed_2002.cob"
+   },
+   {
+    "rule-id": "2002-GR-6.1.1-T1.6",
+    "to": [
+     "GR-6.5-5"
+    ],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [],
+    "scope-2002": [
+     "a fixed-form line with a space in the indicator area is a source line (not a comment, debugging or continuation line)"
+    ],
+    "evidence-2002": [
+     "covered by every probe at 2002, e.g. E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pA_fixed_2002-002"
+    ],
+    "compiler-at-2002": "correct (pA); probes run with E:/COBOL-wt/suite85-test-first/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 00:52, WiseOwl COBOL 45.0.0) because the pinned E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist on this host",
+    "citations": [
+     {
+      "cite": "§2002:6.1.1 Table 1 row 6",
+      "quote": "space | source indicator | any line that is not a comment line, a debugging line, or a continuation line",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.2.2 p3",
+      "quote": "If there is no hyphen in the indicator area of a line, it is assumed that the first nonblank character in the line is preceded by a space",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:6.5 GR5",
+      "quote": "If the line is a fixed-form line, contains a source indicator, and is not a continuation line",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no source-indicator rule; a line with a space in column 7 is an ordinary line only by implication from the definitions of comment, debugging and continuation lines (IV.7.2.2 p3, IV.7.2.4, VI.7.3). 2023's row reads 'not a comment line or a continuation line' (no debugging line), so the pointer's scope lacks the debugging case, which pB covers at 2002.",
+    "needs": "settled by deciding whether an implied 1985 counterpart (1985-GR-IV.7.2.2-p3 with the comment, debugging and continuation definitions) counts; otherwise class new-in-2002 with probe pA as witness",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes/pA_fixed_2002.cob"
+   },
+   {
+    "rule-id": "2002-GR-6.1.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "scope-2002": [
+     "fixed indicators are characters of the implementor's coded character set, not COBOL characters"
+    ],
+    "evidence-2002": [
+     "a classification of characters: nothing a program shows"
+    ],
+    "compiler-at-2002": "not probed: no testable requirement",
+    "citations": [
+     {
+      "cite": "§2002:6.1.1 p2",
+      "quote": "Fixed indicators are characters in the implementor-defined coded character set or sets used for fixed-form reference format",
+      "check": "OK"
+     }
+    ],
+    "reason": "States what kind of character a fixed indicator is (with a NOTE on upward compatibility). No requirement a program can show; 1985 has no such classification. The 2023 sentence (6.2.2) is not a catalog row.",
+    "needs": "a signed derivation: not testable because it classifies characters",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-6.1.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "scope-2002": [
+     "lead-in: fixed indicators go in the indicator area; the table follows"
+    ],
+    "evidence-2002": [
+     "the requirements are the table rows 2002-GR-6.1.1-T1.1 to T1.6, read separately"
+    ],
+    "compiler-at-2002": "not probed: a lead-in to an enumeration",
+    "citations": [
+     {
+      "cite": "§2002:6.1.1 p1",
+      "quote": "Fixed indicators may be specified in the indicator area of fixed-form reference format",
+      "check": "OK"
+     }
+    ],
+    "reason": "Introduces the enumeration; its content is the rows (2002's list has D and d, 2023's does not). Nothing beyond the rows to test.",
+    "needs": "a signed derivation: not testable because it only introduces the table rows",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-6.1.2-T1.1",
+    "to": [
+     "SR-6.2.3.2-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "scope-2002": [
+     "*> as the first character-string: a comment line",
+     "*> after character-strings: an inline comment (6.1.2.1)",
+     "in fixed and free form"
+    ],
+    "evidence-2002": [
+     "covered at 2002 by pb1493_floating_comment_fixed and pb1493_floating_comment_free (passed at 2002 in S1) and probes E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pC_free_2002-001 and pB_debug_mode_2002-001"
+    ],
+    "compiler-at-2002": "correct (pB, pC); probes run with E:/COBOL-wt/suite85-test-first/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 00:52, WiseOwl COBOL 45.0.0) because the pinned E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist on this host",
+    "citations": [
+     {
+      "cite": "§2002:6.1.2 Table 1 row 1",
+      "quote": "an inline comment when specified following one or more character-strings in the program-text area",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:6.2.3.2 SR1",
+      "quote": "a space is implied immediately following a floating comment indicator",
+      "check": "OK"
+     }
+    ],
+    "reason": "Floating comment indicators are new in 2002 (1985 has only the * and / comment lines, IV.7.2.4). The 2023 table row is not a catalog row; SR-6.2.3.2-1 is the nearest with tests.",
+    "needs": "KEPT to SR-6.2.3.2-1 with the 2002 witnesses pb1493_floating_comment_fixed/_free (S1 pass)",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes/pC_free_2002.cob"
+   },
+   {
+    "rule-id": "2002-GR-6.1.2-T1.2",
+    "to": [
+     "GR-6.5-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "scope-2002": [
+     ">> followed by a compiler-directive word (with or without a space) begins a compiler-directive line (7.2)"
+    ],
+    "evidence-2002": [
+     "covered at 2002 by pb1361_directive_in_format_in_effect and pb1067_library_text_source_format (passed at 2002 in S1) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pC_free_2002-001"
+    ],
+    "compiler-at-2002": "correct (pC); probes run with E:/COBOL-wt/suite85-test-first/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 00:52, WiseOwl COBOL 45.0.0) because the pinned E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist on this host",
+    "citations": [
+     {
+      "cite": "§2002:6.1.2 Table 1 row 2",
+      "quote": "a compiler-directive line when followed by a compiler-directive word - with or without an intervening space",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:6.5 GR1",
+      "quote": "If the line is a SOURCE FORMAT directive, the reference format mode is determined and the SOURCE FORMAT directive line is logically discarded",
+      "check": "OK"
+     }
+    ],
+    "reason": "Compiler directives are new in 2002 (1985 has none). The set of directives the row defers to differs between 2002 (7.2) and 2023 (7.3).",
+    "needs": "its own verdict: the 2002 witnesses pb1361 and pb1067 (S1 pass) and pC",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes/pC_free_2002.cob"
+   },
+   {
+    "rule-id": "2002-GR-6.1.2-T1.3",
+    "to": [
+     "SR-6.2.3.2-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "scope-2002": [
+     "a quotation symbol and hyphen at the end of an unterminated literal with the same quotation symbol continues the literal"
+    ],
+    "evidence-2002": [
+     "covered at 2002 by pb1359_floating_continuation_fixed and _free (passed at 2002 in S1) and probes E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pC_free_2002-001 and pH_national_floating_continuation_2002-001"
+    ],
+    "compiler-at-2002": "correct (pC, pH); probes run with E:/COBOL-wt/suite85-test-first/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 00:52, WiseOwl COBOL 45.0.0) because the pinned E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist on this host",
+    "citations": [
+     {
+      "cite": "§2002:6.1.2 Table 1 row 3",
+      "quote": "continuation of a literal when specified in an un-terminated literal with the same quotation symbol in its opening delimiter",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:6.2.3.2 SR4",
+      "quote": "A floating literal continuation indicator shall be specified only for an alphanumeric, boolean, or national literal",
+      "check": "OK"
+     }
+    ],
+    "reason": "The floating literal continuation indicator is new in 2002 (1985 continues literals only with the hyphen, IV.7.2.2).",
+    "needs": "KEPT to SR-6.2.3.2-4 with the 2002 witnesses pb1359_floating_continuation_fixed/_free (S1 pass)",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes/pH_national_floating_continuation_2002.cob"
+   },
+   {
+    "rule-id": "2002-GR-6.1.2-T1.4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "scope-2002": [
+     ">>D followed by a space: a debugging line, fixed and free form"
+    ],
+    "evidence-2002": [
+     "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/runs/pB_debug_mode_2002-001 (FLOAT-D shown) and pB_debug_nomode_2002-001 (not shown), and the 2002 tests in conformance-suite/cases/6.1.2@2002-FLOATING-INDICATORS (g2-floating-debugging-indicator-after-spaces-mode and -no-mode)"
+    ],
+    "compiler-at-2002": "correct (pB); probes run with E:/COBOL-wt/suite85-test-first/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 00:52, WiseOwl COBOL 45.0.0) because the pinned E:/COBOL-wt/coderead85-tree-d/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe does not exist on this host",
+    "citations": [
+     {
+      "cite": "§2002:6.1.2 Table 1 row 4",
+      "quote": ">>D | debugging indicator | a debugging line when followed by at least one space character",
+      "check": "OK"
+     }
+    ],
+    "reason": "The floating debugging indicator is new in 2002 (1985 has only the D fixed indicator, VI.7.3); 2023 has no debugging indicator, so no pointer.",
+    "needs": "its own verdict: the 2002 tests in cases/6.1.2@2002-FLOATING-INDICATORS and probe pB",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes/pB_debug_mode_2002.cob"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-01",
+  "note": "Refuter probes ran with E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (--std 2002 and --std 85) because the brief's pinned compiler is gone. new-in-2002 DIFFERENT rows checked against the 1985 text by subject; none disputed.",
+  "cases": [
+   {
+    "rule-id": "2002-SR-5.4-1",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "Same requirement in all three: 'integer' (1985) / 'integer-n' (2002, 2023) in a general format is an unsigned nonzero integer literal unless the format's rules allow otherwise. 'fixed-point' only excludes 2002's floating-point literals; a 2002 integer literal ('contains no decimal point') admits exactly the literals 1985's definition (1) admits. The constant-name substitution of 2002's constant entry is a separate rule's permission, not this rule. The 2023 text is word-identical (non-zero/nonzero).",
+    "citations": [
+     {
+      "cite": "§2002:5.4 SR1",
+      "quote": "fixed-point integer literal that shall be unsigned and non-zero",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p142",
+      "quote": "integer must be a numeric literal which is an integer, and it must be neither signed nor zero",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:5.5 SR1",
+      "quote": "it refers to a fixed-point integer literal that shall be unsigned and nonzero",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.2.2.1 p2",
+      "quote": "An integer literal is a fixed-point numeric literal that contains no decimal point",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-5.4-2",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "The syntax-rule constraint 'integer' admits an integer literal or a numeric item with no fraction positions (or an integer function) in 2002, as 1985's definition (1)/(2)/(3) does; 'fixed-point' excludes only 2002's floating-point items. The runtime part (SR3, standard arithmetic) is a separate row the reader classed new-in-2002. 2023 SR2 is word-identical but for the cross-reference number.",
+    "citations": [
+     {
+      "cite": "§2002:5.4 SR2",
+      "quote": "a fixed-point numeric data item, other than an intrinsic function, whose description does not include any digit positions to the right of the radix point",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 GRL2.2",
+      "quote": "A numeric data item defined in the Data Division that does not include any digit positions to the right of the decimal point",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:5.5 SR2",
+      "quote": "a fixed-point numeric data item, other than an intrinsic function, whose description does not include any digit positions to the right of the radix point",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-6.1.1-T1.1",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/refute-x/runs/rft1_areaA_continuation-003",
+    "reason": "The row maps * in the indicator area to a comment line, as 1985's first sentence does. Attacked on placement: the 1985 counterpart row also says a comment line may appear only after the Identification Division header, which 2002 6.2.6.1 relaxed to any line of a compilation group; but that permission is the 6.2.6.1 row, not this table row, and this row's own statement is unchanged (the refuter probe's * line before the header is accepted at 2002). The credit must not extend to 2002's 6.2.6.1 placement row.",
+    "citations": [
+     {
+      "cite": "§2002:6.1.1 Table 1 row 1",
+      "quote": "* | comment indicator | a comment line",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.2.4 p1",
+      "quote": "A comment line is any line with an asterisk or slant in the indicator area of the line",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.2.4 p1",
+      "quote": "A comment line can appear as any line in a source program after the Identification Division header",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:6.2.6.1 p1",
+      "quote": "A comment line may be written as any line of a compilation group",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:6.3.4 SR1",
+      "quote": "Comment-text of a comment line when the indicator area contains a fixed comment indicator",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-6.1.1-T1.2",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "Slant = comment line with page ejection in the listing, in 1985 and 2002 alike; same placement caveat as T1.1 (that is the 6.2.6.1 row). 2023 keeps the slant with page ejection (6.3.7.2, no catalog row); SR-6.3.4-1 covers the comment-line part.",
+    "citations": [
+     {
+      "cite": "§2002:6.1.1 Table 1 row 2",
+      "quote": "/ | comment indicator | a comment line with page ejection",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.2.4 p1",
+      "quote": "The slant in the indicator area causes page ejection prior to printing the comment line",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:6.3.4 SR1",
+      "quote": "Comment-text of a comment line when the indicator area contains a fixed comment indicator",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-6.1.1-T1.5",
+    "verdict": "OVERTURNED",
+    "class": "changed",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/refute-x/runs/rft1_areaA_continuation-003 (--std 2002: accepted; prints 123 and the continued literal) and E:/Temp/claude/s/219738629643/scratchpad/rd02/out/refute-x/runs/rft1_areaA_continuation-004 (--std 85: COBOL3735 'text of a continuation line ... that begins in area A', citing §1985:IV.7.2.2); program E:/Temp/claude/s/219738629643/scratchpad/rd02/out/refute-x/probes/rft1_areaA_continuation.cob",
+    "reason": "What the hyphen indicates changed. The 1985 counterpart's indicating sentence makes the successor the first nonblank character in AREA B and requires area A of a continuation line to be blank (and a continued literal's quotation mark to be in area B). 2002 removed areas A and B (F.2 item 54): a 2002 continuation line resumes at the first non-space character of the program-text area, column 8 onward. A continuation line with text in columns 8-11 is illegal in 1985 and a legal 2002 continuation line; the compiler shows exactly this split (rejects at 85, accepts at 2002). A 1985 test of this row (e.g. an area-A rejection) does not witness the 2002 row.",
+    "citations": [
+     {
+      "cite": "§1985:IV.7.2.2 p2",
+      "quote": "the first nonblank character in area B of the current line is the successor of the last nonblank character of the preceding line",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.2.2 p2",
+      "quote": "Area A of a continuation line must be blank",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.2.2 p2",
+      "quote": "the first nonblank character in area B of the continuation line must be a quotation mark",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:6.1.1 Table 1 row 5",
+      "quote": "- (hyphen) | continuation indicator | a continuation line",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:6.4 GR7",
+      "quote": "the content of the program-text area, beginning with the first non-space character, is appended",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:6.2.4 p5",
+      "quote": "The first non-space character in the program-text area of the continuation line shall be a quotation symbol",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:F.2 item 54",
+      "quote": "Restrictions of area A and area B have been removed",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:6.5 GR6",
+      "quote": "the content of the program-text area, beginning with the first non-space character, is appended",
+      "check": "OK"
+     }
+    ]
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "29770748ac8e521c864b7b5d9f16b0e17e536d1de9fcb33d2de04aea5cbc0938",
+  "read": "052f48380c1ec98919cefcddb875e8f93df2f4556f3a3b6f025f104d54e57b9f",
+  "refute": "8d1250a4bfbdbcb58a4af68509d0ffb795c70cc2b85fb65d436840248bac78a3"
+ }
+}

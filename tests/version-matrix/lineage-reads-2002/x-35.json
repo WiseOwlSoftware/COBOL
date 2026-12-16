@@ -1,0 +1,1275 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-35 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-35",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-14.5.2.1.1-p3",
+   "2002-GR-14.5.2.1.1-p4",
+   "2002-GR-14.5.2.1.1-p5",
+   "2002-GR-14.5.2.1.2-p1",
+   "2002-GR-14.5.2.1.2.1-3",
+   "2002-GR-14.5.2.1.2.1-L2.1",
+   "2002-GR-14.5.2.1.2.1-p1",
+   "2002-GR-14.5.2.1.2.1-p4",
+   "2002-GR-14.5.2.1.2.2-p1",
+   "2002-GR-14.5.2.2-p1",
+   "2002-GR-14.5.2.2-p2",
+   "2002-GR-14.5.3-1",
+   "2002-GR-14.5.3-3",
+   "2002-GR-14.5.3-p1",
+   "2002-GR-14.5.3-p3",
+   "2002-GR-14.5.3-p4",
+   "2002-GR-14.5.3-p5",
+   "2002-GR-14.5.3-p6",
+   "2002-GR-14.5.3-p7",
+   "2002-GR-14.5.3-p8",
+   "2002-GR-14.5.3-p9",
+   "2002-GR-14.5.4-6",
+   "2002-GR-14.5.4-7",
+   "2002-GR-14.5.4-p1",
+   "2002-GR-14.5.4-p2"
+  ]
+ },
+ "read": {
+  "slice": "x-35",
+  "seed": null,
+  "probe-compiler": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the worktree build named by the brief's COMPILER section; read only)",
+  "cases": [
+   {
+    "rule-id": "2002-GR-14.5.2.1.1-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.2.1.1 p3",
+    "clause-2023": "14.6.2.2 (uncatalogued)",
+    "scope-2002": [
+     "a method instance is active from activation until GOBACK, STOP or a method-format EXIT (implicit or explicit)"
+    ],
+    "evidence-2002": {
+     "activation and end by EXIT METHOD": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2_exit_method_ends_method-001 (2002 test, EXPECT: MATCH at --std 2002)",
+     "activation and return": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2mid01-override-same-name-superclass-001 (methods activated and returning at --std 2002, EXPECT: MATCH)",
+     "the active state itself (recursion, re-entry)": "not shown"
+    },
+    "compiler-at-2002": "correct for activation and return (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2_exit_method_ends_method-001 (2002 test, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.2.1.1 p3",
+      "quote": "An instance of a method is placed in an active state when it is successfully activated and remains active until the execution of a GOBACK or STOP statement or implicit or explicit method format of the EXIT statement within this instance of this method.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: 1985 has no class, object, factory or method (no CLASS-ID, OBJECT, FACTORY, METHOD-ID or INVOKE in the 1985 text). The 2023 sentence is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2_exit_method_ends_method-001 (2002 test, EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "its own verdict: g2_exit_method_ends_method and g2mid01-override-same-name-superclass (MATCH at --std 2002), plus a method ended by GOBACK",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.2.1.1-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.2.1.1 p4",
+    "clause-2023": "14.6.2.2 (uncatalogued)",
+    "scope-2002": [
+     "a program instance is active from activation by the operating system or a call until STOP, a program-format EXIT in a called program, or GOBACK"
+    ],
+    "evidence-2002": {
+     "EXIT PROGRAM ends a called program's activation": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2exi02_exit_program_called-001 (EXIT PROGRAM in a called program returns, EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/actv-001 (at --std 2002: SUBA CNT=1 LCL=6 EXT1=41 / GOBACK INSIDE PERFORM / CNT=2 LCL=6 EXT1=42, A2, AFTER PERFORM / after CANCEL CNT=1 LCL=6 EXT1=43 / INITIAL SUBI CNT=1 twice / MAIN EXT1=43)",
+     "EXIT PROGRAM in a program not called does not": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2_exit_program_main_is_continue-001 (EXIT PROGRAM in a main program is no transfer, EXPECT: MATCH at --std 2002)",
+     "GOBACK ends an activation": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/actv-001 (at --std 2002: SUBA CNT=1 LCL=6 EXT1=41 / GOBACK INSIDE PERFORM / CNT=2 LCL=6 EXT1=42, A2, AFTER PERFORM / after CANCEL CNT=1 LCL=6 EXT1=43 / INITIAL SUBI CNT=1 twice / MAIN EXT1=43) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/recur-001 (a RECURSIVE program ending each instance with GOBACK at --std 2002: LEVEL 3 / 2 / 1)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/actv-001 (at --std 2002: SUBA CNT=1 LCL=6 EXT1=41 / GOBACK INSIDE PERFORM / CNT=2 LCL=6 EXT1=42, A2, AFTER PERFORM / after CANCEL CNT=1 LCL=6 EXT1=43 / INITIAL SUBI CNT=1 twice / MAIN EXT1=43); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2exi02_exit_program_called-001 (EXIT PROGRAM in a called program returns, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.2.1.1 p4",
+      "quote": "An instance of a program is placed in an active state when it is successfully activated by the operating system or successfully called from a runtime element.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no rule saying when a program is active (it forbids a call to the calling program, X.5.2.4 GR15, and has no GOBACK); the active-state model, with GOBACK among its ends, is new in 2002. The 2023 sentence is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/actv.cob",
+    "widening": null,
+    "needs": "its own verdict: probe actv.cob with g2exi02_exit_program_called and g2_exit_program_main_is_continue as 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.2.1.1-p5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.2.4.1-3"
+    ],
+    "clause-2002": "14.5.2.1.1 p5",
+    "clause-2023": "14.6.2.2 (uncatalogued)",
+    "scope-2002": [
+     "on every activation of a function, method or program, its PERFORM control mechanisms are reset",
+     "and the initial alphanumeric and national program collating sequences are in effect"
+    ],
+    "evidence-2002": {
+     "PERFORM reset on a later activation (last-used program left by GOBACK inside a PERFORM range)": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/actv-001 (at --std 2002: SUBA CNT=1 LCL=6 EXT1=41 / GOBACK INSIDE PERFORM / CNT=2 LCL=6 EXT1=42, A2, AFTER PERFORM / after CANCEL CNT=1 LCL=6 EXT1=43 / INITIAL SUBI CNT=1 twice / MAIN EXT1=43) (second call runs A1 THRU A2 to its end: A2, AFTER PERFORM)",
+     "PERFORM reset at initial state": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-X_2_4_1-3-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002)",
+     "initial collating sequences re-established": "not shown"
+    },
+    "compiler-at-2002": "correct for the PERFORM part (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/actv-001 (at --std 2002: SUBA CNT=1 LCL=6 EXT1=41 / GOBACK INSIDE PERFORM / CNT=2 LCL=6 EXT1=42, A2, AFTER PERFORM / after CANCEL CNT=1 LCL=6 EXT1=43 / INITIAL SUBI CNT=1 twice / MAIN EXT1=43))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.2.1.1 p5",
+      "quote": "Whenever an instance of a function, method, or program is activated, the control mechanisms for all PERFORM statements contained in that instance of the function, method, or program are set to their initial states and the initial program collating sequences are in effect.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.2.4.1 GR3",
+      "quote": "The control mechanisms for all PERFORM statements contained in the program are set to their initial states.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 resets the PERFORM control mechanisms as part of the program's initial state (X.2.4.1 GR3), and otherwise keeps 'the state of the program' 'unchanged from its state when last exited' (X.5.2.4 GR5). 2002 resets them on every activation, initial or last-used, and adds that the initial program collating sequences (alphanumeric and national) are in effect. The reset is shown at --std 2002 for a program left by GOBACK inside a PERFORM range; the collating-sequence part is not shown.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/actv.cob",
+    "widening": null,
+    "needs": "its own verdict: probe actv.cob for the PERFORM reset, plus a 2002 witness that a SET LOCALE change to a locale-based collating sequence does not survive into the next activation",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.2.1.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.2.1.2 p1",
+    "clause-2023": "14.6.2.3.1 (uncatalogued)",
+    "scope-2002": [
+     "statement that activated data is in the initial or the last-used state"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:14.5.2.1.2 p1",
+      "quote": "When a function, method, or program is activated, the data within is in either the initial state or the last-used state.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Introduces the two states defined in 14.5.2.1.2.1 and 14.5.2.1.2.2; the requirements are there.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.2.1.2.1-3",
+    "to": [
+     "GR-14.6.2.3.2-3"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-X.2.4.2-2"
+    ],
+    "clause-2002": "14.5.2.1.2.1 item 3",
+    "clause-2023": "14.6.2.3.2 GR3",
+    "scope-2002": [
+     "static data of a program is placed in the initial state at its first activation after a CANCEL of it or of a program containing it"
+    ],
+    "evidence-2002": {
+     "CANCEL of the program": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/actv-001 (at --std 2002: SUBA CNT=1 LCL=6 EXT1=41 / GOBACK INSIDE PERFORM / CNT=2 LCL=6 EXT1=42, A2, AFTER PERFORM / after CANCEL CNT=1 LCL=6 EXT1=43 / INITIAL SUBI CNT=1 twice / MAIN EXT1=43) (CNT=1 after CANCEL) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g85_bf06_02-001 (the 1985 KEPT twin's test, EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb154_cancel_cascade-2002-1 (the 2023 row's test, MATCH at --std 2002)",
+     "CANCEL of a containing program": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g85_bf06_02-001 (the 1985 KEPT twin's test, EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb154_cancel_cascade-2002-1 (the 2023 row's test, MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/actv-001 (at --std 2002: SUBA CNT=1 LCL=6 EXT1=41 / GOBACK INSIDE PERFORM / CNT=2 LCL=6 EXT1=42, A2, AFTER PERFORM / after CANCEL CNT=1 LCL=6 EXT1=43 / INITIAL SUBI CNT=1 twice / MAIN EXT1=43); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g85_bf06_02-001 (the 1985 KEPT twin's test, EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb154_cancel_cascade-2002-1 (the 2023 row's test, MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.2.1.2.1 GR3",
+      "quote": "The first time the program in which it is described is activated after the execution of a CANCEL statement referencing the program or CANCEL statement referencing a program that directly or indirectly contains the program.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.2.3.2 GR3",
+      "quote": "The first time the program in which it is described is activated after the execution of a CANCEL statement referencing the program or CANCEL statement referencing a program that directly or indirectly contains the program.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.2.4.2 GR2",
+      "quote": "The first time the program is called after the execution of a CANCEL statement referencing the program or a CANCEL statement referencing a program that directly or indirectly contains the program.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word the 2023 item; the 1985 item restated ('called' becomes 'activated', which for a program is a call). The 1985 record is KEPT to GR-14.6.2.3.2-3. The item is one of three cases of 'Static data is placed in the initial state', the same three in 2002 and 2023. The tests match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/actv.cob",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.2.1.2.1-L2.1",
+    "to": [
+     "GR-14.6.2.3.2-L2.2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.2.4.1-1"
+    ],
+    "clause-2002": "14.5.2.1.2.1 list 2 item 1",
+    "clause-2023": "14.6.2.3.2 list 2 item 2",
+    "scope-2002": [
+     "at initial state, internal data of the working-storage, local-storage and communication sections is initialized per the VALUE clause"
+    ],
+    "evidence-2002": {
+     "working-storage": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/cdval-001 (VALUE-initialized items in working-storage, local-storage and a CD record printed 'WS LS CD 42' at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/actv-001 (at --std 2002: SUBA CNT=1 LCL=6 EXT1=41 / GOBACK INSIDE PERFORM / CNT=2 LCL=6 EXT1=42, A2, AFTER PERFORM / after CANCEL CNT=1 LCL=6 EXT1=43 / INITIAL SUBI CNT=1 twice / MAIN EXT1=43) (CNT VALUE 0)",
+     "local-storage": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/cdval-001 (VALUE-initialized items in working-storage, local-storage and a CD record printed 'WS LS CD 42' at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/actv-001 (at --std 2002: SUBA CNT=1 LCL=6 EXT1=41 / GOBACK INSIDE PERFORM / CNT=2 LCL=6 EXT1=42, A2, AFTER PERFORM / after CANCEL CNT=1 LCL=6 EXT1=43 / INITIAL SUBI CNT=1 twice / MAIN EXT1=43) (LCL VALUE 5 on every call)",
+     "communication section": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/cdval-001 (VALUE-initialized items in working-storage, local-storage and a CD record printed 'WS LS CD 42' at --std 2002) (CD record items with VALUE 'CD' and 42)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/cdval-001 (VALUE-initialized items in working-storage, local-storage and a CD record printed 'WS LS CD 42' at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.2.1.2.1 GRL2.1",
+      "quote": "The internal data described in the working-storage section, local-storage section, and communication section is initialized as described in 13.16.61, VALUE clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.2.4.1 GR1",
+      "quote": "The program's internal data contained in the Working-Storage Section and the Communication Section are initialized.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.2.3.2",
+      "quote": "The internal data described in the working-storage section and local-storage section is initialized as described in 13.18.63, VALUE clause.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 initializes working storage and the communication section; 2002 adds the local-storage section (new in 2002). The 2023 pointer covers working and local storage but not the communication section, which this 2002 rule also governs; probe cdval shows all three at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/cdval.cob",
+    "widening": null,
+    "needs": "its own verdict: probe cdval.cob (and actv.cob) as the 2002 witness, the communication-section arm included",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.2.1.2.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.2.4.2-3"
+    ],
+    "clause-2002": "14.5.2.1.2.1 p1",
+    "clause-2023": "14.6.2.3.2 (uncatalogued lead)",
+    "scope-2002": [
+     "automatic data (local storage) and initial data (data of an initial program) are placed in the initial state on every activation of their function, method or program"
+    ],
+    "evidence-2002": {
+     "local storage of a program": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/actv-001 (at --std 2002: SUBA CNT=1 LCL=6 EXT1=41 / GOBACK INSIDE PERFORM / CNT=2 LCL=6 EXT1=42, A2, AFTER PERFORM / after CANCEL CNT=1 LCL=6 EXT1=43 / INITIAL SUBI CNT=1 twice / MAIN EXT1=43) (LCL=6 on each of three calls)",
+     "local storage of a method": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002-gr-11-6-3-5-method-name-shadows-object-001 (object data initialized by VALUE when the object is created, O:OBJ-W / O:OBJ-P; method local storage per invocation, S1:MTH-W; EXPECT: MATCH at --std 2002)",
+     "initial program's data": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/actv-001 (at --std 2002: SUBA CNT=1 LCL=6 EXT1=41 / GOBACK INSIDE PERFORM / CNT=2 LCL=6 EXT1=42, A2, AFTER PERFORM / after CANCEL CNT=1 LCL=6 EXT1=43 / INITIAL SUBI CNT=1 twice / MAIN EXT1=43) (SUBI CNT=1 twice)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/actv-001 (at --std 2002: SUBA CNT=1 LCL=6 EXT1=41 / GOBACK INSIDE PERFORM / CNT=2 LCL=6 EXT1=42, A2, AFTER PERFORM / after CANCEL CNT=1 LCL=6 EXT1=43 / INITIAL SUBI CNT=1 twice / MAIN EXT1=43); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002-gr-11-6-3-5-method-name-shadows-object-001 (object data initialized by VALUE when the object is created, O:OBJ-W / O:OBJ-P; method local storage per invocation, S1:MTH-W; EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.2.1.2.1 p1",
+      "quote": "Automatic data and initial data is placed in the initial state every time the function, method, or program in which it is described is activated.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.2.4.2 GR3",
+      "quote": "Every time the program is called, if it possesses the initial attribute.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 re-initializes only a program with the initial attribute on every call. 2002 adds automatic data (the local-storage section, new in 2002) and functions and methods. Shown at --std 2002 for program and method local storage and for an initial program. The 2023 sentence is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/actv.cob",
+    "widening": null,
+    "needs": "its own verdict: probe actv.cob and g2002-gr-11-6-3-5-method-name-shadows-object as 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.2.1.2.1-p4",
+    "to": [
+     "GR-14.6.2.3.2-L2.7"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.2.1.2.1 p4",
+    "clause-2023": "14.6.2.3.2 list 2 item 7 (second sentence)",
+    "scope-2002": [
+     "the initial alphanumeric and national program collating sequences are determined (OBJECT-COMPUTER) before data is placed in the initial state"
+    ],
+    "evidence-2002": {
+     "determination before initialization": "not shown (the 2023 row's test pb1133_recursive_container_dynamic_initial witnesses the dynamic-length sentence of that row, not this one)"
+    },
+    "compiler-at-2002": "not probed: a program showing it needs VALUE HIGH-VALUE or LOW-VALUE under a PROGRAM COLLATING SEQUENCE whose extreme characters differ from the native ones",
+    "citations": [
+     {
+      "cite": "§2002:14.5.2.1.2.1 p4",
+      "quote": "Before data is placed in the initial state, the initial alphanumeric and national program collating sequences are determined as specified in 12.2.5, OBJECT-COMPUTER paragraph.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.2.3.2",
+      "quote": "Before data is placed in the initial state, the initial alphanumeric and national program collating sequences are determined as specified in 12.3.6, OBJECT-COMPUTER paragraph.",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule orders the collating sequence before initialization, and the national program collating sequence is new in 2002 (searched §1985 VI.4.4 OBJECT-COMPUTER and X.2.4 Initial State). The 2023 row carries the same sentence (12.3.6 for 12.2.5) but its test does not show it.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: VALUE HIGH-VALUE under a PROGRAM COLLATING SEQUENCE alphabet whose highest character is not the native one, printed by ordinal at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.2.1.2.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.5.2.4-5",
+     "1985-GR-X.5.3.4-9"
+    ],
+    "clause-2002": "14.5.2.1.2.2 p1",
+    "clause-2023": "14.6.2.3.3 (uncatalogued)",
+    "scope-2002": [
+     "only static and external data are in the last-used state",
+     "external data is last-used except at run-unit activation",
+     "static data is last-used except when in the initial state"
+    ],
+    "evidence-2002": {
+     "static data last-used": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/actv-001 (at --std 2002: SUBA CNT=1 LCL=6 EXT1=41 / GOBACK INSIDE PERFORM / CNT=2 LCL=6 EXT1=42, A2, AFTER PERFORM / after CANCEL CNT=1 LCL=6 EXT1=43 / INITIAL SUBI CNT=1 twice / MAIN EXT1=43) (CNT=2 on the second call)",
+     "external data last-used across CANCEL": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/actv-001 (at --std 2002: SUBA CNT=1 LCL=6 EXT1=41 / GOBACK INSIDE PERFORM / CNT=2 LCL=6 EXT1=42, A2, AFTER PERFORM / after CANCEL CNT=1 LCL=6 EXT1=43 / INITIAL SUBI CNT=1 twice / MAIN EXT1=43) (EXT1 41, 42, 43 through a CANCEL)",
+     "automatic data not last-used": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/actv-001 (at --std 2002: SUBA CNT=1 LCL=6 EXT1=41 / GOBACK INSIDE PERFORM / CNT=2 LCL=6 EXT1=42, A2, AFTER PERFORM / after CANCEL CNT=1 LCL=6 EXT1=43 / INITIAL SUBI CNT=1 twice / MAIN EXT1=43) (LCL=6 every call)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/actv-001 (at --std 2002: SUBA CNT=1 LCL=6 EXT1=41 / GOBACK INSIDE PERFORM / CNT=2 LCL=6 EXT1=42, A2, AFTER PERFORM / after CANCEL CNT=1 LCL=6 EXT1=43 / INITIAL SUBI CNT=1 twice / MAIN EXT1=43))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.2.1.2.2 p1",
+      "quote": "Static and external data are the only data that are in the last-used state.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.2.4 GR5",
+      "quote": "On all other entries into the called program, the state of the program",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.3.4 GR9",
+      "quote": "The contents of data items in external data records described by a program are not changed when that program is cancelled.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 keeps the whole program state unchanged between calls of a non-initial program and keeps external data across CANCEL; 2002 restricts the last-used state to static and external data, so the new automatic (local-storage) data is re-initialized on each activation. Shown at --std 2002. The 2023 sentence is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/actv.cob",
+    "widening": null,
+    "needs": "its own verdict: probe actv.cob as the 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.2.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.2.2 p1",
+    "clause-2023": "14.6.2.4 (uncatalogued)",
+    "scope-2002": [
+     "an object's internal data and file connectors are initialized at creation as for a program's initial state",
+     "screen-item attributes likewise (screen section declined at --std 2002)"
+    ],
+    "evidence-2002": {
+     "object data initialized by VALUE at creation": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002-gr-11-6-3-5-method-name-shadows-object-001 (object data initialized by VALUE when the object is created, O:OBJ-W / O:OBJ-P; method local storage per invocation, S1:MTH-W; EXPECT: MATCH at --std 2002)",
+     "object file connectors": "not shown",
+     "screen items": "declined at --std 2002 under §2002:B.3 item 1"
+    },
+    "compiler-at-2002": "correct for object data (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002-gr-11-6-3-5-method-name-shadows-object-001 (object data initialized by VALUE when the object is created, O:OBJ-W / O:OBJ-P; method local storage per invocation, S1:MTH-W; EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.2.2 p1",
+      "quote": "The initial state of an object is the state of the object immediately after it is created.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: 1985 has no class, object, factory or method (no CLASS-ID, OBJECT, FACTORY, METHOD-ID or INVOKE in the 1985 text). The 2023 sentence is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2002-gr-11-6-3-5-method-name-shadows-object-001 (object data initialized by VALUE when the object is created, O:OBJ-W / O:OBJ-P; method local storage per invocation, S1:MTH-W; EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "its own verdict: g2002-gr-11-6-3-5-method-name-shadows-object (MATCH at 2002), plus a witness for an object's file connector not in an open mode at creation",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.2.2-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.2.2 p2",
+    "clause-2023": "14.6.2.4 (uncatalogued)",
+    "scope-2002": [
+     "the initial program collating sequences are determined before object data is initialized"
+    ],
+    "evidence-2002": {
+     "(all)": "not shown"
+    },
+    "compiler-at-2002": "not probed: needs a class whose OBJECT-COMPUTER collating sequence changes HIGH-VALUE",
+    "citations": [
+     {
+      "cite": "§2002:14.5.2.2 p2",
+      "quote": "Before object data is placed in the initial state, the initial alphanumeric and national program collating sequences are determined as specified in 12.2.5, OBJECT-COMPUTER paragraph.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: 1985 has no class, object, factory or method (no CLASS-ID, OBJECT, FACTORY, METHOD-ID or INVOKE in the 1985 text). The 2023 sentence is uncatalogued.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: object data VALUE HIGH-VALUE under a class's PROGRAM COLLATING SEQUENCE, at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.3-1",
+    "to": [
+     "GR-14.6.3-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-IV.4.4.2-1"
+    ],
+    "clause-2002": "14.5.3 GR1",
+    "clause-2023": "14.6.3 GR1",
+    "scope-2002": [
+     "implied return from the last paragraph of a range run under PERFORM, USE, SORT or MERGE",
+     "implicit transfer from an iterating PERFORM's control to the first paragraph of its range"
+    ],
+    "evidence-2002": {
+     "PERFORM, USE, SORT, MERGE ranges": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb3511_sort_merge_procedure_ends_at_last_paragraph-001 (EXPECT: MATCH at --std 2002), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb367_use_procedure_is_the_section-2002-1 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb1148_perform_exit_paragraph_go_to_next-2002-1 (MATCH at --std 2002): the 2023 row GR-14.6.3-1's three tests"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb3511_sort_merge_procedure_ends_at_last_paragraph-001 (EXPECT: MATCH at --std 2002), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb367_use_procedure_is_the_section-2002-1 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb1148_perform_exit_paragraph_go_to_next-2002-1 (MATCH at --std 2002): the 2023 row GR-14.6.3-1's three tests)",
+    "citations": [
+     {
+      "cite": "§2002:14.5.3 GR1",
+      "quote": "If a paragraph is being executed under control of another COBOL statement such as PERFORM, USE, SORT, and MERGE, and the paragraph is the last paragraph in the range of the controlling statement, then an implied transfer of control occurs from the last statement in the paragraph to the control mechanism of the last executed controlling statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.4.2 GR1",
+      "quote": "If a paragraph is being executed under control of another COBOL statement (for example, PERFORM, USE, SORT, and MERGE) and the paragraph is the last paragraph in the range of the controlling statement, then an implied transfer of control occurs from the last statement in the paragraph to the control mechanism of the last executed controlling statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.3 GR1",
+      "quote": "If a procedure is being executed under control of another COBOL statement such as PERFORM, USE, SORT, and MERGE, and the procedure is the last procedure in the range of the controlling statement",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule word for word ('for example' becomes 'such as'). 2023 says 'procedure' for 'paragraph', a widening that keeps the paragraph case. The 1985 record is KEPT to GR-14.6.3-1, and that row's three tests match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb3511_sort_merge_procedure_ends_at_last_paragraph-001 (EXPECT: MATCH at --std 2002), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb367_use_procedure_is_the_section-2002-1 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb1148_perform_exit_paragraph_go_to_next-2002-1 (MATCH at --std 2002): the 2023 row GR-14.6.3-1's three tests",
+    "widening": "2023 says 'procedure' where 2002 says 'paragraph'; the 2002 case is included",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.3-3",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IV.4.4.2-3"
+    ],
+    "clause-2002": "14.5.3 GR3",
+    "clause-2023": "14.6.3 GR3 (changed wording)",
+    "scope-2002": [
+     "implicit transfer to a declarative section when a statement causes its execution: I-O error declaratives, exception-condition declaratives, USE BEFORE REPORTING",
+     "the return after the declarative (rule 1)"
+    ],
+    "evidence-2002": {
+     "I-O error declarative": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb367_use_procedure_is_the_section-2002-1 (a USE AFTER ERROR declarative entered from an I-O statement and control returning, MATCH at --std 2002)",
+     "USE BEFORE REPORTING from GENERATE": "not shown",
+     "the 1985 twin's own test": "does not run at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_4_4_2-p1-003 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_4_4_2-3-003 (the 1985 twins' own tests do not run at --std 2002: they use ALTER and LABEL RECORDS, refused as deleted, COBOL0810/COBOL0902, correctly)"
+    },
+    "compiler-at-2002": "correct where shown (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb367_use_procedure_is_the_section-2002-1 (a USE AFTER ERROR declarative entered from an I-O statement and control returning, MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.3 GR3",
+      "quote": "When any COBOL statement is executed that results in the execution of a declarative section, an implicit transfer of control to the declarative section occurs.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.4.2 GR3",
+      "quote": "When any COBOL statement is executed which results in the execution of a declarative section, an implicit transfer of control to the declarative section occurs.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.3 GR3",
+      "quote": "When any COBOL statement is executed that results in the execution of exception processing procedures, an implicit transfer of control to those procedures occurs as specified in 14.6.13.1, Exception conditions.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule word for word. The 2023 row speaks of 'exception processing procedures' as specified in 14.6.13.1, which reaches the error and exception declaratives but not a USE BEFORE REPORTING declarative entered from GENERATE, which this 2002 rule (like 1985's) also governs. The 1985 record is its own CONFORMS, and its test cannot run at --std 2002 because it uses ALTER and LABEL RECORDS, deleted in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb367_use_procedure_is_the_section-2002-1 (a USE AFTER ERROR declarative entered from an I-O statement and control returning, MATCH at --std 2002)",
+    "widening": null,
+    "needs": "KEPT to GR-14.6.3-3 for the exception declaratives (pb367 matches at 2002) plus a 2002 witness for a USE BEFORE REPORTING declarative entered from GENERATE; or a 2002 copy of 1985-GR-IV_4_4_2-3 without ALTER and LABEL RECORDS",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.3-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IV.4.4.2-p1"
+    ],
+    "clause-2002": "14.5.3 p1",
+    "clause-2023": "14.6.3 (uncatalogued lead)",
+    "scope-2002": [
+     "control passes from statement to statement in written order unless an explicit transfer overrides it or there is no next executable statement; that is an implicit transfer"
+    ],
+    "evidence-2002": {
+     "sequential flow": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1_transfer_of_control_implicit-001 (the 2023 row GR-14.6.3-3's golden, EXPECT: MATCH at --std 2002) and every program run here",
+     "the 1985 twin's own test": "does not run at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_4_4_2-p1-003 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_4_4_2-3-003 (the 1985 twins' own tests do not run at --std 2002: they use ALTER and LABEL RECORDS, refused as deleted, COBOL0810/COBOL0902, correctly)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1_transfer_of_control_implicit-001 (the 2023 row GR-14.6.3-3's golden, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.3 p1",
+      "quote": "The flow of control mechanism transfers control from statement to statement in the sequence in which they were written unless an explicit transfer of control overrides this sequence or there is no next executable statement to which control may be passed.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.4.2 p1",
+      "quote": "The mechanism that controls program flow transfers control from statement to statement in the sequence in which they were written in the source program unless an explicit transfer of control overrides this sequence or there is no next executable statement to which control can be passed.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated. The 2023 sentence is uncatalogued, the 1985 record is its own CONFORMS, and its test uses ALTER, which 2002 deletes, so it cannot serve at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1_transfer_of_control_implicit-001 (the 2023 row GR-14.6.3-3's golden, EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "a 2023 catalog row for the lead of §2023:14.6.3, or a decision that l1_transfer_of_control_implicit (MATCH at --std 2002) may witness the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.3-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.3 p3",
+    "clause-2023": "14.6.3 (uncatalogued lead)",
+    "scope-2002": [
+     "lead-in to the list of implicit control-flow alterations"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: it introduces the list"
+    },
+    "compiler-at-2002": "not probed: it introduces the list",
+    "citations": [
+     {
+      "cite": "§2002:14.5.3 p3",
+      "quote": "COBOL provides the following types of implicit control flow alterations that override the statement-to-statement transfers of control:",
+      "check": "OK"
+     }
+    ],
+    "reason": "Introduces items 1 to 3, which carry the requirements.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it only introduces the list",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.3-p4",
+    "to": [
+     "GR-14.6.3-3"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-IV.4.4.2-p4"
+    ],
+    "clause-2002": "14.5.3 p4",
+    "clause-2023": "14.6.3 GR3 (third and fourth sentences)",
+    "scope-2002": [
+     "only procedure branching or conditional statements transfer control explicitly",
+     "EXIT PROGRAM transfers control only in a called program"
+    ],
+    "evidence-2002": {
+     "EXIT PROGRAM in a called program": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2exi02_exit_program_called-001 (EXIT PROGRAM in a called program returns, EXPECT: MATCH at --std 2002)",
+     "EXIT PROGRAM in a program not called": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2_exit_program_main_is_continue-001 (EXIT PROGRAM in a main program is no transfer, EXPECT: MATCH at --std 2002)",
+     "explicit transfers": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1_transfer_of_control_implicit-001 (the 2023 row GR-14.6.3-3's golden, EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1_transfer_of_control_implicit-001 (the 2023 row GR-14.6.3-3's golden, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2_exit_program_main_is_continue-001 (EXIT PROGRAM in a main program is no transfer, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2exi02_exit_program_called-001 (EXIT PROGRAM in a called program returns, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.3 p4",
+      "quote": "The procedure branching statement EXIT PROGRAM causes an explicit transfer of control only when the statement is executed in a called program.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.3 GR3",
+      "quote": "An explicit transfer of control may be caused only by the execution of a procedure branching or conditional statement. The procedure branching statement EXIT PROGRAM causes an explicit transfer of control only when the statement is executed in a called program.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.4.2 p4",
+      "quote": "An explicit transfer of control can be caused only by the execution of a procedure branching or conditional statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph without its ALTER sentence (ALTER is deleted in 2002, and the compiler refuses it at --std 2002, COBOL0810), otherwise word for word; the 2023 row carries the 2002 requirements word for word. The 2023 row's golden and the 2002 EXIT tests match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2_exit_program_main_is_continue-001 (EXIT PROGRAM in a main program is no transfer, EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.3-p5",
+    "to": [
+     "GR-14.6.3-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.3 p5",
+    "clause-2023": "14.6.3 GR3 (fifth sentence)",
+    "scope-2002": [
+     "control transferred to a paragraph with no statements proceeds as if it held a CONTINUE sentence"
+    ],
+    "evidence-2002": {
+     "PERFORM and GO TO of an empty paragraph": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/emptyp-001 (PERFORM of a paragraph with no statements returns, and GO TO it falls through to the next paragraph, at --std 2002: AFTER PERFORM EMPTY / FELL THROUGH TO P2) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2_exit_alone_in_paragraph-001 (EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/emptyp-001 (PERFORM of a paragraph with no statements returns, and GO TO it falls through to the next paragraph, at --std 2002: AFTER PERFORM EMPTY / FELL THROUGH TO P2))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.3 p5",
+      "quote": "If control is transferred either implicitly or explicitly to a paragraph containing no statements, execution proceeds as if the paragraph contained only a single sentence consisting of a CONTINUE statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.3 GR3",
+      "quote": "If control is transferred either implicitly or explicitly to a procedure containing no statements, execution proceeds as if the procedure contained only a single sentence consisting of a CONTINUE statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 permits a paragraph of zero sentences (IV.6.4.1.2 p3) but states no execution rule for one (searched IV.4.4.2 and IV.6.4); the rule is new in 2002. The 2023 row says 'procedure' (a widening that keeps the paragraph case).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/probes/emptyp.cob",
+    "widening": "2023 says 'procedure' where 2002 says 'paragraph'",
+    "needs": "KEPT to GR-14.6.3-3 with probe emptyp.cob as the 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.3-p6",
+    "to": [
+     "GR-14.6.3-3"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-IV.4.4.2-p5"
+    ],
+    "clause-2002": "14.5.3 p6",
+    "clause-2023": "14.6.3 GR3 (sixth sentence)",
+    "scope-2002": [
+     "the term 'next executable statement'"
+    ],
+    "evidence-2002": {
+     "the term as used by the flow rules": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1_transfer_of_control_implicit-001 (the 2023 row GR-14.6.3-3's golden, EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1_transfer_of_control_implicit-001 (the 2023 row GR-14.6.3-3's golden, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.3 p6",
+      "quote": "In this document, the term 'next executable statement' is used to refer to the next COBOL statement to which control is transferred according to the rules above and the rules associated with each language element.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.4.2 p5",
+      "quote": "In this document, the term 'next executable statement' is used to refer to the next COBOL statement to which control is transferred according to the rules above and the rules associated with each language element.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.3 GR3",
+      "quote": "In this document, the term 'next executable statement' is used to refer to the next COBOL statement to which control is transferred according to the rules above and the rules associated with each language element.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word in all three editions. The 1985 record is CONFORMS with the 2023 row's tests (l1_transfer_of_control_implicit), which match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1_transfer_of_control_implicit-001 (the 2023 row GR-14.6.3-3's golden, EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.3-p7",
+    "to": [
+     "GR-14.6.3-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.4.4.2-L2.4"
+    ],
+    "clause-2002": "14.5.3 p7",
+    "clause-2023": "14.6.3 GR3 (seventh sentence)",
+    "scope-2002": [
+     "no next executable statement when EXIT FUNCTION, EXIT METHOD, EXIT PROGRAM, GOBACK or STOP transfers control outside the source element"
+    ],
+    "evidence-2002": {
+     "EXIT PROGRAM, STOP": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1_transfer_of_control_implicit-001 (the 2023 row GR-14.6.3-3's golden, EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2exi02_exit_program_called-001 (EXIT PROGRAM in a called program returns, EXPECT: MATCH at --std 2002)",
+     "GOBACK": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/recur-001 (a RECURSIVE program ending each instance with GOBACK at --std 2002: LEVEL 3 / 2 / 1) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb3511_implicit_goback_go_to_out_of_perform-001 (EXPECT: MATCH at --std 2002)",
+     "EXIT FUNCTION": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2_exit_function_ends_function-001 (2002 test, EXPECT: MATCH at --std 2002)",
+     "EXIT METHOD": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2_exit_method_ends_method-001 (2002 test, EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (as shown by the runs named)",
+    "citations": [
+     {
+      "cite": "§2002:14.5.3 p7",
+      "quote": "There is no next executable statement when the execution of an EXIT FUNCTION, EXIT METHOD, EXIT PROGRAM, GOBACK, or STOP statement transfers control outside the COBOL source element.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.4.2 GRL2.4",
+      "quote": "A STOP RUN statement or EXIT PROGRAM statement that transfers control outside the COBOL program.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.3 GR3",
+      "quote": "There is no next executable statement when the execution of an EXIT PROGRAM, GOBACK, or STOP statement transfers control outside the COBOL source element.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 names STOP RUN and EXIT PROGRAM; 2002 adds GOBACK, EXIT FUNCTION and EXIT METHOD. The 2023 row names EXIT PROGRAM, GOBACK and STOP only, so the EXIT FUNCTION and EXIT METHOD cases of this 2002 rule have no evidence through the pointer; the 2002 EXIT tests show them at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/g2_exit_function_ends_function-001 (2002 test, EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "its own verdict: KEPT to GR-14.6.3-3 for EXIT PROGRAM, GOBACK and STOP, with g2_exit_function_ends_function and g2_exit_method_ends_method (MATCH at --std 2002) as 2002 witnesses for the other two",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.3-p8",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IV.4.4.2-L2.1",
+     "1985-GR-IV.4.4.2-L2.2"
+    ],
+    "clause-2002": "14.5.3 p8",
+    "clause-2023": "14.6.3 GR3 (eighth and ninth sentences, changed)",
+    "scope-2002": [
+     "in any declarative section, no next executable statement after its last statement when not under another statement's control, or when in a PERFORM range from another section and not the PERFORM's exit; flow undefined"
+    ],
+    "evidence-2002": {
+     "the defined path (the declarative's last statement is the PERFORM's exit)": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_4_4_2-L2_2-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002)",
+     "the undefined cases": "nothing to show: the 2002 rule leaves the flow undefined"
+    },
+    "compiler-at-2002": "correct where defined (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_4_4_2-L2_2-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.3 p8",
+      "quote": "In these cases the flow of control is undefined.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.4.2 GRL2.2",
+      "quote": "The last statement in a declarative section when the statement is in the range of an active PERFORM statement executed in a different section and this last statement of the declarative section is not also the last statement of the procedure that is the exit of the active PERFORM statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.3 GR3",
+      "quote": "In the declarative section for a fatal exception condition, there is no next executable statement after either the last statement when the paragraph in which it appears is not being executed under the control of some other COBOL statement",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 cases (IV.4.4.2 items 1 and 2, with 1985's 'undefined', IV.4.4.2 p7) restated for every declarative section. 2023 keeps the cases only for fatal-exception declaratives and makes them terminate the run unit, so the 2023 row cannot carry this rule; both 1985 records are their own CONFORMS (CHANGED to 2023).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_4_4_2-L2_2-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "a decision that 1985-GR-IV_4_4_2-L2_2 (MATCH at --std 2002) witnesses the defined path and that the undefined cases need no test (a signed derivation)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.3-p9",
+    "to": [
+     "GR-14.6.3-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.4.4.2-L2.3",
+     "1985-GR-IV.4.4.2-L2.5",
+     "1985-GR-IV.4.4.2-p7"
+    ],
+    "clause-2002": "14.5.3 p9",
+    "clause-2023": "14.6.3 GR3 (last two sentences)",
+    "scope-2002": [
+     "no next executable statement after the last statement of a source element (not under another statement's control), after the end marker, or with no procedure division statements",
+     "then an implicit GOBACK is executed (a called program returns; a main program ends the run unit)"
+    ],
+    "evidence-2002": {
+     "falling off a called program's end returns": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_4_4_2-L2_5-001 (the 1985 twin's test: falling off a called program's end returns, EXPECT: MATCH at --std 2002)",
+     "falling off out of a PERFORM, and a main program's end": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb3511_implicit_goback_go_to_out_of_perform-001 (EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1_transfer_of_control_implicit-001 (the 2023 row GR-14.6.3-3's golden, EXPECT: MATCH at --std 2002)",
+     "function or method with no statements": "not shown"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb3511_implicit_goback_go_to_out_of_perform-001 (EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_4_4_2-L2_5-001 (the 1985 twin's test: falling off a called program's end returns, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.3 p9",
+      "quote": "In these cases, an implicit GOBACK statement without any optional phrases is executed.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.4.2 p7",
+      "quote": "When there is no next executable statement and control is not transferred outside the COBOL program, the program flow of control is undefined unless the program execution is in the nondeclarative procedures portion of a program under control of a CALL statement, in which case an implicit EXIT PROGRAM statement is executed.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.3 GR3",
+      "quote": "In these cases, an implicit GOBACK statement without any optional phrases is executed.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 defines only the called-program case (an implicit EXIT PROGRAM) and leaves a main program's fall-off undefined; 2002 executes an implicit GOBACK in every case, which ends the run unit for a main program. The 2023 row carries the 2002 sentences ('procedure' for 'paragraph'), and its tests match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/pb3511_implicit_goback_go_to_out_of_perform-001 (EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "KEPT to GR-14.6.3-3: l1_transfer_of_control_implicit and pb3511_implicit_goback_go_to_out_of_perform match at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.4-6",
+    "to": [
+     "GR-14.6.4-6"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.4 item 6",
+    "clause-2023": "14.6.4 item 6",
+    "scope-2002": [
+     "item identification step 6: the length of a variable-length data item (a group with a variable-table OCCURS, 2002 13.16.36.3 rule 8) is evaluated before reference modification"
+    ],
+    "evidence-2002": {
+     "ODO group length before reference modification": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb1123_odo_length_before_refmod-2002-1 (the 2023 row's test; output equal to its .out ignoring trailing blanks, diff -w)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb1123_odo_length_before_refmod-2002-1 (the 2023 row's test; output equal to its .out ignoring trailing blanks, diff -w))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.4 GR6",
+      "quote": "length evaluation for a variable-length data item",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.4",
+      "quote": "length evaluation for an occurs-depending group item",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no ordered item-identification process (it says only that subscripting and reference modification are evaluated once, first: IV.4.3.8 p4). In 2002 a variable-length data item is a group with a variable-table OCCURS (13.16.36.3 rule 8), which is 2023's 'occurs-depending group item', so the pointer's evidence reaches the whole step; it holds at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb1123_odo_length_before_refmod-2002-1 (the 2023 row's test; output equal to its .out ignoring trailing blanks, diff -w)",
+    "widening": null,
+    "needs": "KEPT to GR-14.6.4-6 with pb1123_odo_length_before_refmod as the 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.4-7",
+    "to": [
+     "GR-14.6.4-7"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.4 item 7",
+    "clause-2023": "14.6.4 item 7",
+    "scope-2002": [
+     "item identification step 7, the last: reference modification"
+    ],
+    "evidence-2002": {
+     "reference modification after subscripts, functions and lengths": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb1123_odo_length_before_refmod-2002-1 (the 2023 row's test; output equal to its .out ignoring trailing blanks, diff -w) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c09_item_ident_func_subscript-001 (the 2023 rows' test, EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb1123_odo_length_before_refmod-2002-1 (the 2023 row's test; output equal to its .out ignoring trailing blanks, diff -w); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c09_item_ident_func_subscript-001 (the 2023 rows' test, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.4 GR7",
+      "quote": "reference modification",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.4",
+      "quote": "reference modification Unless otherwise specified, item identification is done for an identifier as the first step in the evaluation of that identifier",
+      "check": "OK"
+     }
+    ],
+    "reason": "The step order is new in 2002; 1985 only says subscripting and reference modification are evaluated once at the start of the statement (IV.4.3.8 p4), not their order relative to each other or to the other steps.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb1123_odo_length_before_refmod-2002-1 (the 2023 row's test; output equal to its .out ignoring trailing blanks, diff -w)",
+    "widening": null,
+    "needs": "KEPT to GR-14.6.4-7 with pb1123_odo_length_before_refmod and l1c09_item_ident_func_subscript as 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.4 p1",
+    "clause-2023": "14.6.4 (uncatalogued lead)",
+    "scope-2002": [
+     "item identification evaluates all of an identifier's references, in the order of the list, each nested identifier or arithmetic expression in full before the next step"
+    ],
+    "evidence-2002": {
+     "ordered steps": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c09_item_ident_func_subscript-001 (the 2023 rows' test, EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb1123_odo_length_before_refmod-2002-1 (the 2023 row's test; output equal to its .out ignoring trailing blanks, diff -w)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c09_item_ident_func_subscript-001 (the 2023 rows' test, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.4 p1",
+      "quote": "If a step in the evaluation of an identifier requires evaluation of another identifier or an arithmetic expression, that evaluation is done in full before proceeding to the next step.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no item-identification process (searched IV.4.3.8 and VI.3; only 'evaluated only once as the first operation', IV.4.3.8 p4). The 2023 lead is uncatalogued; its list items are GR-14.6.4-1 to -7.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/l1c09_item_ident_func_subscript-001 (the 2023 rows' test, EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "its own verdict: l1c09_item_ident_func_subscript and pb1123_odo_length_before_refmod as 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.4-p2",
+    "to": [
+     "GR-14.6.4-7"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.8-p4"
+    ],
+    "clause-2002": "14.5.4 p2",
+    "clause-2023": "14.6.4 item 7 (second sentence)",
+    "scope-2002": [
+     "unless otherwise specified, item identification is the first step of evaluating an identifier, and a statement's identifiers are identified left to right as its first operation"
+    ],
+    "evidence-2002": {
+     "once, first, left to right": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb1123_unstring_string_item_identification_once-2002-1 (the 2023 row's test; output equal to its .out ignoring trailing blanks, diff -w) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_4_3_8-p4-001 (the 1985 row's own test, EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb1123_unstring_string_item_identification_once-2002-1 (the 2023 row's test; output equal to its .out ignoring trailing blanks, diff -w); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/1985-GR-IV_4_3_8-p4-001 (the 1985 row's own test, EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.4 p2",
+      "quote": "Unless otherwise specified, item identification is done for an identifier as the first step in the evaluation of that identifier and the identifiers within a statement are evaluated in left to right order as the first operation of the execution of that statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.8 p4",
+      "quote": "Unless otherwise specified by the rules for a statement, any subscripting and reference modification are evaluated only once as the first operation of the execution of that statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 makes subscripting and reference modification first and once; 2002 makes the whole of item identification (adding function evaluation, inline method invocation, object properties, locale and length steps) first, and adds left-to-right order. The 2023 row GR-14.6.4-7 carries this sentence word for word; its test and the 1985 row's test match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x33/runs/free-pb1123_unstring_string_item_identification_once-2002-1 (the 2023 row's test; output equal to its .out ignoring trailing blanks, diff -w)",
+    "widening": null,
+    "needs": "KEPT to GR-14.6.4-7 with pb1123_unstring_string_item_identification_once and 1985-GR-IV_4_3_8-p4 as the 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-35",
+  "note": "Four SAME, upheld. new-in-2002 rows checked: method and program active state (1985 has no 'active state' text; grepped), collating sequence determined before initial state, object initial state, empty paragraph executes as CONTINUE (1985 permits an empty paragraph in its feature list but states no such rule; grepped), item identification and its length-evaluation and reference-modification steps; none stated in 1985.",
+  "cases": [
+   {
+    "rule-id": "2002-GR-14.5.2.1.2.1-3",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "Word for word 2023; 1985 'called' becomes 'activated' (a CANCELled program is next activated by a call). Attacked: what 'placed in the initial state' does in 2002 (GRL2.1-4) includes communication-section data, screen-item attributes and based items; the CD reach is common to 1985 (its initial state covers the Communication Section too) and screen and based items are new facilities 2023 also has. The three cases of static-data initialisation are the same in 2002 and 2023.",
+    "citations": [
+     {
+      "cite": "§2002:14.5.2.1.2.1 GR3",
+      "quote": "The first time the program in which it is described is activated after the execution of a CANCEL statement referencing the program",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.2.3.2 GR3",
+      "quote": "The first time the program in which it is described is activated after the execution of a CANCEL statement referencing the program",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.2.4.2 GR2",
+      "quote": "The first time the program is called after the execution of a CANCEL statement referencing the program",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.2.1.2.1 GRL2.1",
+      "quote": "The internal data described in the working-storage section, local-storage section, and communication section is initialized as described in 13.16.61, VALUE clause.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.3-1",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "1985 word for word; 2023 says 'procedure' for 'paragraph' (the last paragraph of a range ending in a section is that section's last paragraph, so control returns at the same point). Attacked: the USE case in 2002 includes USE for exception-names, whose continuation after the declarative is governed by the 2002 exception rules (14.5.12), not this sentence; the undefined end of a declarative not under control (2002) versus abnormal termination (2023) is a different sentence. No phrase of this rule changed.",
+    "citations": [
+     {
+      "cite": "§2002:14.5.3 GR1",
+      "quote": "If a paragraph is being executed under control of another COBOL statement such as PERFORM, USE, SORT, and MERGE, and the paragraph is the last paragraph in the range of the controlling statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.3 GR1",
+      "quote": "If a procedure is being executed under control of another COBOL statement such as PERFORM, USE, SORT, and MERGE, and the procedure is the last procedure in the range of the controlling statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.4.2 GR1",
+      "quote": "and the paragraph is the last paragraph in the range of the controlling statement, then an implied transfer of control occurs from the last statement in the paragraph to the control mechanism of the last executed controlling statement.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.3-p4",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "The 1985 paragraph less its ALTER sentence (ALTER deleted in 2002); 2023 drops only the definitional first sentence. Attacked: 2002 adds procedure branching statements (EXIT PERFORM/PARAGRAPH/METHOD/FUNCTION, GOBACK, RAISE, RESUME), but the rule is a closure over 'procedure branching or conditional statement' in every edition, and EXIT PROGRAM only in a called program is unchanged.",
+    "citations": [
+     {
+      "cite": "§2002:14.5.3 p4",
+      "quote": "The procedure branching statement EXIT PROGRAM causes an explicit transfer of control only when the statement is executed in a called program.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.3 GR3",
+      "quote": "An explicit transfer of control may be caused only by the execution of a procedure branching or conditional statement. The procedure branching statement EXIT PROGRAM causes an explicit transfer of control only when the statement is executed in a called program.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.4.2 p4",
+      "quote": "The procedure branching statement EXIT PROGRAM causes an explicit transfer of control only when the statement is executed in a called program.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.3-p6",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "Word for word in all three. Attacked: it defers to 'the rules above and the rules associated with each language element', and some of those differ (the undefined end of a declarative in 2002 vs abnormal termination in 2023; declaratives vs exception processing procedures), but each is its own catalogued rule judged on its own; this sentence is a definition with no requirement of its own (arguably not-a-rule), so crediting it carries no behaviour the deferred rules do not.",
+    "citations": [
+     {
+      "cite": "§2002:14.5.3 p6",
+      "quote": "In this document, the term 'next executable statement' is used to refer to the next COBOL statement to which control is transferred according to the rules above and the rules associated with each language element.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.4.2 p5",
+      "quote": "In this document, the term 'next executable statement' is used to refer to the next COBOL statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.3 GR3",
+      "quote": "In this document, the term 'next executable statement' is used to refer to the next COBOL statement",
+      "check": "OK"
+     }
+    ]
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "71d66356c306d9be7184319144b5732bc6753ad32b99e13d0a28aefd2a1c818f",
+  "read": "10298bcc6635c4e7abb4f86f0584348ed4104d600f356c4cb0927d8cb05502c1",
+  "refute": "bf9c5508007cf8d23779d650517dfb980125351fcb2ba620ca8b865cea0360a5"
+ }
+}

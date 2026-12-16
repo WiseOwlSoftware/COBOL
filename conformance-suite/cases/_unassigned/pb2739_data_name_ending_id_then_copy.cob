@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2739_data_name_ending_id_then_copy
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> files: [PB2739ID.cpy]
       *> source-format: fixed
       *>---

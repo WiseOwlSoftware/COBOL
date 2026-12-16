@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_pb7024_pin_open_attribute_check
       *> rules: [1985-GR-VII.4.3.4-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

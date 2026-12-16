@@ -2,10 +2,13 @@
       *> id: pb1226_report_filler_entry_name
       *> rules: [SR-13.15.3-2, SR-13.18.20.3-2, SR-13.18.20.3-3,
       *>    GR-13.18.20.4-1, FMT-13.15.2, FMT-13.18.20.2]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1226/PB1287 - ISO 13.15.2 / 13.18.20: the entry-name clause of a
       *> report group description entry may be written in its FILLER format.
       *> 13.18.20.3 SR3: "If the entry-name clause is specified in a data

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w85_pb1247_line_placement_unpaged_85
       *> rules: [1985-GR-XIII.3.15.4-2, 1985-GR-XIII.3.5.6-6]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

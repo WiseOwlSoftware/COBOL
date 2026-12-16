@@ -1,10 +1,19 @@
       *>--- conformance-case
       *> id: pb4031_report_source_size_checking
       *> rules: [GR-13.18.53.4-2, GR-7.3.25.4-6, GR-14.7.5-4, GR-14.7.5-3, DOC-A.1-70]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: steps 1 and 2 overflow with checking off, where
+      *>   "the implementor defines whether or not execution will
+      *>   continue" (§2002:14.5.12.1.2 GR5); step 7's overflow of a
+      *>   native float-long product is a size error only where "the
+      *>   implementor defines that the range of values allowed for the
+      *>   intermediate data item is to be checked" (§2002:14.6.4 GR4);
+      *>   and the read-back lines split the report file on characters
+      *>   of the native set, its logical record structure being the
+      *>   implementor's (§2002:13.3.4.3 GR4).
       *> PB4031 - a report SOURCE expression's implicit COMPUTE under the
       *> EC-SIZE-TRUNCATION checking of the statement that PRINTS it.
       *>
@@ -35,8 +44,9 @@
       *>          raise: 500 and 500
       *>   STEP 5 GENERATE RX-N, WS-A = 100: 10000 into 9(3) raises
       *>   STEP 6 GENERATE RX-E: the same into ZZ9 raises
-      *>   STEP 7 GENERATE RX-F, WS-D = 1.0E200: WS-D x WS-D is past
-      *>          binary64, an intermediate the arithmetic cannot form,
+      *>   STEP 7 GENERATE RX-F, WS-D = 1.0E200 (FLOAT-LONG): WS-D x
+      *>          WS-D is past this implementation's float-long range
+      *>          (binary64), an intermediate the arithmetic cannot form,
       *>          so the condition is rule 3's EC-SIZE-OVERFLOW, as in a
       *>          COMPUTE statement, not the final transfer's truncation
       *>   STEP 8 TERMINATE R-RX prints its CONTROL FOOTING FINAL,
@@ -70,7 +80,7 @@
        01  WS-EOF    PIC X     VALUE "N".
        01  WS-A      PIC 999   VALUE 100.
        01  WS-B      PIC 999   VALUE 100.
-       01  WS-D      COMP-2    VALUE 1.0E200.
+       01  WS-D      FLOAT-LONG VALUE 1.0E200.
        01  WS-STEP   PIC 9     VALUE 0.
        01  WS-RAISED PIC 9     VALUE 0.
        01  WS-I      PIC 99    VALUE 0.

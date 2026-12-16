@@ -1,0 +1,1098 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-07 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-07",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-8.2-p12",
+   "2002-GR-8.2-p13",
+   "2002-GR-8.2-p14",
+   "2002-GR-8.2-p2",
+   "2002-GR-8.2-p3",
+   "2002-GR-8.2-p4",
+   "2002-GR-8.2-p5",
+   "2002-GR-8.2-p6",
+   "2002-GR-8.2-p7",
+   "2002-GR-8.2-p8",
+   "2002-GR-8.2-p9",
+   "2002-GR-8.2.1-T1",
+   "2002-GR-8.2.1-p1",
+   "2002-GR-8.3-p1",
+   "2002-GR-8.3.1-p1",
+   "2002-SR-8.3.1.1-1",
+   "2002-SR-8.3.1.1-2",
+   "2002-SR-8.3.1.1-3",
+   "2002-SR-8.3.1.1-4",
+   "2002-SR-8.3.1.1-5",
+   "2002-SR-8.3.1.1-p1",
+   "2002-SR-8.3.1.1-p2",
+   "2002-GR-8.3.1.1.1-L2.1",
+   "2002-GR-8.3.1.1.1-L2.2",
+   "2002-GR-8.3.1.1.1-L4.2"
+  ]
+ },
+ "read": {
+  "slice": "x-07",
+  "seed": null,
+  "compiler": "pinned tree E:/COBOL-wt/coderead85-tree-d is absent (no cobol.exe there); probes ran E:/COBOL/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (main build, 2026-12-13 14:18) through scripts/orchestrator/run_probe.py --tree E:/COBOL",
+  "cases": [
+   {
+    "rule-id": "2002-GR-8.2-p12",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "content of a locale whose LC_COLLATE lacks one of the two collating sequences: it shall define a national sequence with a correspondence for the usage display characters",
+     "that correspondence converts alphanumeric to national characters in a locale-based relation condition"
+    ],
+    "evidence-2002": {
+     "locale content requirement": "not shown: not probed (a requirement on the locales the implementation supplies, read from the host culture; no three-line program builds a deficient locale)",
+     "conversion in a locale-based relation condition": "not shown"
+    },
+    "compiler-at-2002": "not probed: the rule constrains locale content, and the compiler's locales come from the host .NET culture",
+    "citations": [
+     {
+      "cite": "§2002:8.2 p12",
+      "quote": "this correspondence is used in converting alphanumeric characters to national characters in locale-based evaluation of a relation condition",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text: 'locale' has 0 occurrences and 1985 has no national data, no LOCALE clause and no SET LOCALE; the locale facility is new in 2002. No 2023 rule is catalogued for 8.2's text, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: a locale-based comparison of an alphanumeric and a national operand under a locale with only a national LC_COLLATE sequence, or a signed derivation that no supplied locale lacks either sequence"
+   },
+   {
+    "rule-id": "2002-GR-8.2-p13",
+    "to": [
+     "GR-14.9.39.4-23"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.2",
+    "clause-2023": "14.9.39.4",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SET LOCALE LC_MESSAGES and SET LOCALE LC_NUMERIC are accepted and executed (set)",
+     "the categories can be saved and restored (query: format 11 saves LC_ALL, which includes them)",
+     "COBOL itself makes no other use of LC_MESSAGES and LC_NUMERIC"
+    ],
+    "evidence-2002": {
+     "set LC_MESSAGES / LC_NUMERIC": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/locale_set-001 (SET LOCALE LC_MESSAGES TO SYSTEM-DEFAULT and SET LOCALE LC_NUMERIC TO USER-DEFAULT compile and run at --std 2002: LOCALE OK)",
+     "save and restore": "covered by the same probe (SET SAVED TO LOCALE LC_ALL ... SET LOCALE LC_ALL TO SAVED)",
+     "no other use": "not shown (a negative)"
+    },
+    "compiler-at-2002": "correct (as far as shown: E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/locale_set-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.2 p13",
+      "quote": "the ability to set and query these locale categories is provided so that applications may use it",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text: 'locale' has 0 occurrences and 1985 has no national data, no LOCALE clause and no SET LOCALE; the locale facility is new in 2002. Pointer: the 2023 SET locale general rule, whose witnesses (pb64t1_set_locale_categories) cover the category arms.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/locale_set-001",
+    "widening": null,
+    "needs": "a 2002 witness: the probe locale_set as a test that runs at --std 2002"
+   },
+   {
+    "rule-id": "2002-GR-8.2-p14",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "description of what LC_ALL may contain; it places no requirement on a program or an implementation"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: nothing a program can show"
+    },
+    "compiler-at-2002": "not probed: no testable requirement",
+    "citations": [
+     {
+      "cite": "§2002:8.2 p14",
+      "quote": "The set of cultural elements constituting LC_ALL may include categories and cultural elements not used by COBOL.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A statement of what a locale may hold beyond COBOL's use; permissive, with no observable consequence. Searched the 1985 text: 'locale' has 0 occurrences and 1985 has no national data, no LOCALE clause and no SET LOCALE; the locale facility is new in 2002.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it only permits extra locale content that COBOL ignores"
+   },
+   {
+    "rule-id": "2002-GR-8.2-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "normative reference: locale category and field names come from ISO/IEC 9945-2:1993",
+     "implementor latitude: a locale's format and implementation may differ given logically-equivalent functionality"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a reference and a latitude, not a behaviour"
+    },
+    "compiler-at-2002": "not probed: no testable requirement",
+    "citations": [
+     {
+      "cite": "§2002:8.2 p2",
+      "quote": "The format and implementation of locales may differ from ISO/IEC 9945-2:1993 provided that logically-equivalent functionality is supported.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Defines where the names come from and licenses a different locale format; the behaviour lies in the rules that use locales. Searched the 1985 text: 'locale' has 0 occurrences and 1985 has no national data, no LOCALE clause and no SET LOCALE; the locale facility is new in 2002.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it names a reference standard and grants format latitude"
+   },
+   {
+    "rule-id": "2002-GR-8.2-p3",
+    "to": [
+     "GR-14.6.6-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.2",
+    "clause-2023": "14.6.6",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "locale-dependent values, formats and algorithms are taken from the locale at runtime, not fixed at compile time"
+    ],
+    "evidence-2002": {
+     "runtime determination": "not shown at --std 2002 (the 2023 pointer's DefaultLocaleDeterminationTests read the host environment at run time; not run at 2002 here)"
+    },
+    "compiler-at-2002": "not probed: needs one compiled program run under two host locales",
+    "citations": [
+     {
+      "cite": "§2002:8.2 p3",
+      "quote": "the specific values, formats, or algorithms associated with the locale categories are determined at runtime",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text: 'locale' has 0 occurrences and 1985 has no national data, no LOCALE clause and no SET LOCALE; the locale facility is new in 2002.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: one compiled program run under two user-default locales giving two results"
+   },
+   {
+    "rule-id": "2002-GR-8.2-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "description of system-default and user-default locales as operating-environment facilities"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description"
+    },
+    "compiler-at-2002": "not probed: no testable requirement",
+    "citations": [
+     {
+      "cite": "§2002:8.2 p4",
+      "quote": "Some operating environments provide a locale for system-wide use, called a system-default locale.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Introduces the two terms by describing operating environments ('Some ... might also provide'); the requirements are in p5 to p9. Searched the 1985 text: 'locale' has 0 occurrences and 1985 has no national data, no LOCALE clause and no SET LOCALE; the locale facility is new in 2002.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it describes operating environments"
+   },
+   {
+    "rule-id": "2002-GR-8.2-p5",
+    "to": [
+     "GR-14.6.6-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.2",
+    "clause-2023": "14.6.6",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "at run unit activation the current runtime locale is the user default locale",
+     "it stays until another locale is established by SET (any locale current; user default settable)",
+     "it has effect only in compilation units using locale features"
+    ],
+    "evidence-2002": {
+     "activation = user default": "not shown at --std 2002 (2023 pointer witnesses: unit LocaleStateTests.Activation_CopiesTheUserDefault_IntoEveryCategory..., edition-independent unit test, not a --std 2002 run)",
+     "SET establishes a locale": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/locale_set-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/locale_name-001",
+     "set the user default": "not shown (SET LOCALE USER-DEFAULT TO ... not probed)"
+    },
+    "compiler-at-2002": "correct (partly shown: SET forms run at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:8.2 p5",
+      "quote": "At the time a run unit is activated, the current runtime locale is set to the user default locale",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text: 'locale' has 0 occurrences and 1985 has no national data, no LOCALE clause and no SET LOCALE; the locale facility is new in 2002.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness for the activation locale and for SET LOCALE USER-DEFAULT TO locale-name"
+   },
+   {
+    "rule-id": "2002-GR-8.2-p6",
+    "to": [
+     "GR-14.9.39.4-23",
+     "DOC-A.1-118"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.2",
+    "clause-2023": "14.9.39.4",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SET LOCALE category TO USER-DEFAULT sets those categories to the user default locale",
+     "implementor documents how the user default is defined and supplies at least one"
+    ],
+    "evidence-2002": {
+     "SET ... TO USER-DEFAULT": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/locale_set-001 (runs at --std 2002)",
+     "implementor definition": "covered by the 2023 pointer DOC-A.1-118 (DefaultLocaleDeterminationTests; documentation item, edition-independent)"
+    },
+    "compiler-at-2002": "correct (as far as shown)",
+    "citations": [
+     {
+      "cite": "§2002:8.2 p6",
+      "quote": "Execution of a SET statement specifying USER-DEFAULT as the sending operand sets the current runtime locale for the specified locale categories to the user default locale.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text: 'locale' has 0 occurrences and 1985 has no national data, no LOCALE clause and no SET LOCALE; the locale facility is new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/locale_set-001",
+    "widening": null,
+    "needs": "a 2002 witness: probe locale_set as a --std 2002 test"
+   },
+   {
+    "rule-id": "2002-GR-8.2-p7",
+    "to": [
+     "GR-14.9.39.4-23",
+     "DOC-A.1-118"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.2",
+    "clause-2023": "14.9.39.4",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SET LOCALE category TO SYSTEM-DEFAULT sets those categories to the current system default locale",
+     "implementor documents how the system default is defined and supplies at least one"
+    ],
+    "evidence-2002": {
+     "SET ... TO SYSTEM-DEFAULT": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/locale_set-001 (SET LOCALE LC_MESSAGES TO SYSTEM-DEFAULT runs at --std 2002)",
+     "implementor definition": "covered by the 2023 pointer DOC-A.1-118 (documentation item)"
+    },
+    "compiler-at-2002": "correct (as far as shown)",
+    "citations": [
+     {
+      "cite": "§2002:8.2 p7",
+      "quote": "Execution of a SET statement specifying SYSTEM-DEFAULT as the sending operand sets the current runtime locale for the specified locale categories to the current system default locale.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text: 'locale' has 0 occurrences and 1985 has no national data, no LOCALE clause and no SET LOCALE; the locale facility is new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/locale_set-001",
+    "widening": null,
+    "needs": "a 2002 witness: probe locale_set as a --std 2002 test"
+   },
+   {
+    "rule-id": "2002-GR-8.2-p8",
+    "to": [
+     "GR-14.9.39.4-23"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.2",
+    "clause-2023": "14.9.39.4",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SET LOCALE category TO locale-name-1 uses the locale the SPECIAL-NAMES LOCALE clause associates",
+     "SET identifier TO LOCALE saves the current locale; a later SET restores it"
+    ],
+    "evidence-2002": {
+     "SET TO locale-name": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/locale_name-001 (SPECIAL-NAMES LOCALE MYLOC IS \"en-US\"; SET LOCALE LC_ALL TO MYLOC runs at --std 2002)",
+     "save and restore": "covered by probes locale_name-001 and locale_set-001 (SET SAVED TO LOCALE LC_ALL, SET LOCALE ... TO SAVED)",
+     "which locale results": "not shown (the probes display no locale-dependent value)"
+    },
+    "compiler-at-2002": "correct (as far as shown)",
+    "citations": [
+     {
+      "cite": "§2002:8.2 p8",
+      "quote": "The SET statement can be used to save information about the current locale so that the particular locale can later be made current by using another SET statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text: 'locale' has 0 occurrences and 1985 has no national data, no LOCALE clause and no SET LOCALE; the locale facility is new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/locale_name-001",
+    "widening": null,
+    "needs": "a 2002 witness that shows a locale-dependent result after SET LOCALE ... TO locale-name"
+   },
+   {
+    "rule-id": "2002-GR-8.2-p9",
+    "to": [
+     "GR-14.6.6-1",
+     "DOC-A.1-120"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.2",
+    "clause-2023": "14.6.6",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a default-locale switch by a non-COBOL module is not used until a SET makes it current",
+     "a switch by an activated COBOL module is used on return by its activator",
+     "implementor-defined whether a non-COBOL module's current-locale switch is used"
+    ],
+    "evidence-2002": {
+     "non-COBOL switch not used": "covered by the 2023 pointer DOC-A.1-120 (DefaultLocaleDeterminationTests.AHostCultureSwitchDuringARunUnit_IsNotUtilized...), not run at --std 2002",
+     "COBOL callee switch seen by caller": "not shown"
+    },
+    "compiler-at-2002": "not probed: needs a callee that switches a locale category and a locale-dependent result in the caller",
+    "citations": [
+     {
+      "cite": "§2002:8.2 p9",
+      "quote": "A locale switch for any locale categories by an activated COBOL runtime module is utilized on return by the activating runtime module.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Searched the 1985 text: 'locale' has 0 occurrences and 1985 has no national data, no LOCALE clause and no SET LOCALE; the locale facility is new in 2002.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: a called COBOL program that does SET LOCALE, and the caller observing the switched category on return"
+   },
+   {
+    "rule-id": "2002-GR-8.2.1-T1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.2.1",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "list of the ISO/IEC 9945-2 field names (LC_MONETARY, LC_TIME) that the 2002 text refers to elsewhere"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a reference table; the behaviour lies in the rules that use each field"
+    },
+    "compiler-at-2002": "not probed: no testable requirement",
+    "citations": [
+     {
+      "cite": "§2002:8.2.1 p1",
+      "quote": "The following locale field names are explicitly referenced:",
+      "check": "OK"
+     }
+    ],
+    "reason": "The table names fields so other clauses can cite them; it imposes nothing by itself. Searched the 1985 text: 'locale' has 0 occurrences and 1985 has no national data, no LOCALE clause and no SET LOCALE; the locale facility is new in 2002.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a table of names referenced elsewhere"
+   },
+   {
+    "rule-id": "2002-GR-8.2.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.2.1",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "introduction to the field-name table"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed"
+    },
+    "compiler-at-2002": "not probed: no testable requirement",
+    "citations": [
+     {
+      "cite": "§2002:8.2.1 p1",
+      "quote": "Several locale field names are referenced in the COBOL specification in order to clarify processing.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Introductory text. Searched the 1985 text: 'locale' has 0 occurrences and 1985 has no national data, no LOCALE clause and no SET LOCALE; the locale facility is new in 2002.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it introduces a table"
+   },
+   {
+    "rule-id": "2002-GR-8.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2-p1"
+    ],
+    "clause-2002": "8.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition: the lexical elements are character-strings and separators"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition; every compiled program exercises it"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3 p1",
+      "quote": "The lexical elements are character-strings and separators.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2 p1",
+      "quote": "The individual characters of the language are concatenated to form character-strings and separators.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 counterpart states the same classification (and more: the concatenation rules). 2023 has the identical sentence (8.3.1) but the 2023 catalog has no rule for it, so there is no pointer; the 1985 twin's record is CONFORMS (own witness), not KEPT. As a definition with no requirement of its own the class is not-a-rule; if the campaign wants it credited instead, the route is SAME through 1985-SR-IV.4.2-p1 once a 2002 run of its witness exists.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: a definition (or the 1985 twin's witness run at --std 2002)"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2-p1"
+    ],
+    "clause-2002": "8.3.1",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a character-string forms a COBOL word, a literal or a picture character-string (no comment-entry)",
+     "a character-string is delimited by separators"
+    ],
+    "evidence-2002": {
+     "no comment-entry in 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/author-001 (AUTHOR. SOMEONE WROTE THIS. refused at --std 2002: COBOL0902, the paragraph was removed in COBOL-2002)",
+     "delimited by separators": "covered by every compiled program (no specific witness)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/author-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1 p1",
+      "quote": "A character-string is a character or a sequence of contiguous characters that forms a COBOL word, a literal, or a picture character-string.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2 p1",
+      "quote": "which forms a COBOL word, a literal, a PICTURE character-string, or a comment-entry",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:F.1 item 1",
+      "quote": "AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED, and SECURITY paragraphs",
+      "check": "OK"
+     }
+    ],
+    "reason": "The enumeration lost comment-entry: 1985 lists four kinds of character-string, 2002 three, because 2002 deleted the comment paragraphs that held comment-entries (F.1 item 1). A 1985 program with AUTHOR. text is not a 2002 program; the probe shows the compiler refuses it at --std 2002. 2023 has the identical sentence but no catalogued rule, so no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/author-001",
+    "widening": null,
+    "needs": "its own verdict: the compiler's behaviour at --std 2002 for a comment-entry paragraph is a refusal (COBOL0902), as the probe author-001 shows"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1-1",
+    "to": [
+     "SR-8.3.2.1-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.1-1"
+    ],
+    "clause-2002": "8.3.1.1",
+    "clause-2023": "8.3.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a 2002 reserved word (the 2002 list, 8.9) shall not be a user-defined word or system-name"
+    ],
+    "evidence-2002": {
+     "2002-only reserved words refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/sr1_typedef-001 (01 TYPEDEF / 01 RAISE refused at --std 2002, COBOL0901 'TYPEDEF' is a reserved word in COBOL-2002) and by the 2023 row's pb301-screen-words-reserved-from-2002 (COL, CURSOR, SCREEN ... refused at 2002)",
+     "the same words are user words at 85": "control E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/sr1_typedef_85-001 (runs at --std 85: AB)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/sr1_typedef-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1 SR1",
+      "quote": "Reserved words shall not be used as user-defined words or system-names.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1 SR1",
+      "quote": "Reserved words form disjoint sets with user-defined words, system-names, and function-names.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The sentence restates 1985's, but the list it refers to changed: the 2002 reserved-word list (8.9) adds many words (TYPEDEF, RAISE, FACTORY, INVOKE, the screen words, ...), so 2002 forbids as user-defined words names 1985 allows. A 1985 test shows only 1985's list. The probe shows both arms. Side note: at 2002 the refusal of TYPEDEF is reported at its reference in DISPLAY (line 8) rather than at the declaration (line 5), and RAISE draws only a parse error; the program is refused either way.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/sr1_typedef-001",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 the compiler refuses 2002-new reserved words as user-defined words (probe sr1_typedef, control at 85)"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1-2",
+    "to": [
+     "SR-8.3.2.1-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1",
+    "clause-2023": "8.3.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "compiler-directive words that are not reserved may be user-defined words and system-names"
+    ],
+    "evidence-2002": {
+     "directive words as user words": "covered: the 2023 row's witness pb656_directive_words_as_user_words run at --std 2002 here matches its .out (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/tw_pb656_directive_words_as_user_words-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/tw_pb656_directive_words_as_user_words-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1 SR2",
+      "quote": "Compiler-directive words, except those that are also reserved words, may be used as user-defined words and system-names.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Compiler directives and compiler-directive words are new in 2002: searched the 1985 text for 'compiler directive' and 'compiler-directive word' (0 occurrences); 1985 has compiler-directing statements (COPY, REPLACE) but no directive words.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/tw_pb656_directive_words_as_user_words-001",
+    "widening": null,
+    "needs": "a 2002 witness: pb656_directive_words_as_user_words placed to run at --std 2002 (it passes there)"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1-3",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1",
+    "clause-2023": "8.3.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "context-sensitive words are user-defined words and system-names outside their construct"
+    ],
+    "evidence-2002": {
+     "context words as user words": "covered: the 2023 row's witness pb655_context_sensitive_user_words run at --std 2002 matches its .out (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/tw_pb655_context_sensitive_user_words-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/tw_pb655_context_sensitive_user_words-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1 SR3",
+      "quote": "Context-sensitive words may be used as user-defined words and system-names in contexts other than the language construct in which they are defined.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Context-sensitive words are new in 2002: 'context-sensitive' has 0 occurrences in the 1985 text.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/tw_pb655_context_sensitive_user_words-001",
+    "widening": null,
+    "needs": "a 2002 witness: pb655_context_sensitive_user_words placed to run at --std 2002 (it passes there)"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1-4",
+    "to": [
+     "SR-8.3.2.1-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.1-1"
+    ],
+    "clause-2002": "8.3.1.1",
+    "clause-2023": "8.3.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a word may be both a system-name and a user-defined word, under the 2002 rules for user-defined words and system-names (8.3.1.1.1, 8.3.1.1.2)",
+     "in 2002 text-name and library-name are system-names, so a COPY text-name may equal a data-name"
+    ],
+    "evidence-2002": {
+     "system-name and user word": "covered: the 2023 row's witness l1c03_system_name_as_user_word run at --std 2002 matches its .out (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/tw_l1c03_system_name_as_user_word-001)",
+     "text-name equal to a data-name": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/textname_dataname-001 (COPY CPYA. and 01 CPYA accepted at --std 2002: CD); control E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/textname_dataname-002 refuses it at --std 85 (COBOL2692, text-name and data-name)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/textname_dataname-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1 SR4",
+      "quote": "A given word may be used as a system-name and as a user-defined word, subject to the rules specified in 8.3.1.1.1, User-defined words, and 8.3.1.1.2, System-names.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1 SR1",
+      "quote": "The same COBOL word may be used as a function-name, as a system-name, and as a user-defined word.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1.2 p2",
+      "quote": "— feature-name\\ — library-name\\ — switch-name\\ — text-name",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.1 SRL2.15",
+      "quote": "15. text-names",
+      "check": "OK"
+     }
+    ],
+    "reason": "The permission is 1985's, but the rules it is subject to changed: 2002's system-names include library-name and text-name, which 1985 makes user-defined words of their own disjoint sets. So COPY CPYA with a data-name CPYA is legal in 2002 and not in 1985; the probes show both arms.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/textname_dataname-001",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 a text-name may equal a data-name (probe textname_dataname-001), plus l1c03 placed to run at 2002"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1-5",
+    "to": [
+     "SR-8.3.2.1-5"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.1-2"
+    ],
+    "clause-2002": "8.3.1.1",
+    "clause-2023": "8.3.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "intrinsic-function-names may be user-defined words and system-names",
+     "except LENGTH, RANDOM, SIGN and SUM",
+     "except a function named in a REPOSITORY function-specifier"
+    ],
+    "evidence-2002": {
+     "function name as user word": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/sr5_norepo-001 (01 UPPER-CASE runs at --std 2002) and the 2023 row's pb65_repository_r5_intrinsic_names run at --std 2002 (matches .out, E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_pb65_repository_r5_intrinsic_names-001)",
+     "REPOSITORY exception": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/sr5_repo-001 (FUNCTION UPPER-CASE INTRINSIC then 01 UPPER-CASE refused at --std 2002, COBOL1649)",
+     "LENGTH, RANDOM, SIGN, SUM": "covered via SR1 (all four are 2002 reserved words); not separately probed"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/sr5_repo-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1 SR5",
+      "quote": "intrinsic function names identified in a function-specifier in the REPOSITORY paragraph",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1 SR2",
+      "quote": "The COBOL words LENGTH, RANDOM, and SUM may not be used as a system-name or as a user-defined word regardless of context.",
+      "check": "OK"
+     }
+    ],
+    "reason": "2002 adds SIGN to the excepted names and adds the REPOSITORY exception (the REPOSITORY paragraph is new in 2002: 0 occurrences in 1985). SIGN was already a 1985 reserved word (SIGN clause), so that addition changes nothing a program shows; the REPOSITORY exception does.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/sr5_repo-001",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 the REPOSITORY exception is enforced (probe sr5_repo), plus pb65_repository_r5_intrinsic_names placed to run at 2002"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.1-p1"
+    ],
+    "clause-2002": "8.3.1.1",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a COBOL word has at most 31 characters",
+     "its characters are basic letters, basic digits, extended letters, hyphen and underscore",
+     "no hyphen or underscore first or last",
+     "kinds: compiler-directive word, context-sensitive word, intrinsic-function-name, reserved word, system-name, user-defined word"
+    ],
+    "evidence-2002": {
+     "31 accepted, 32 refused": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/p1_len31-001 (31-character word with hyphen and underscore runs) and E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/p1_len32-001 (32 characters refused, COBOL1567 31-character maximum for COBOL-2002)",
+     "underscore not first": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/p1_lead_us-001 (_ABC refused, COBOL2773)",
+     "extended letters": "not shown at --std 2002 (2023 witness pb1402_extended_letters not run here)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/p1_len31-001, p1_len32-001, p1_lead_us-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1 p1",
+      "quote": "A COBOL word is a character-string of not more than 31 characters",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1 p1",
+      "quote": "A COBOL word is a character-string of not more than 30 characters",
+      "check": "OK"
+     }
+    ],
+    "reason": "Three changes from 1985: 31 characters (1985: 30), the underscore and extended letters admitted (1985: letters, digits, hyphen only; 'underscore' has 0 occurrences in 1985), and three new kinds of word. 2023's sentence says 63 and is not a catalogued rule, so there is no pointer; the 2002 limit is the compiler's own edition switch and the probes show it.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/p1_len32-001",
+    "widening": null,
+    "needs": "its own verdict: the probes p1_len31/p1_len32/p1_lead_us as --std 2002 tests, plus an extended-letter case"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1-p2",
+    "to": [
+     "SR-8.3.2.2-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1",
+    "clause-2023": "8.3.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a compilation-variable-name may be the same word as a user-defined word, system-name, context-sensitive word or intrinsic-function-name"
+    ],
+    "evidence-2002": {
+     "compilation variable equal to a data-name": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/compvar_dataname-001 (>>DEFINE FLAGV AS 1 and 01 FLAGV PIC 9 VALUE 5: >>IF FLAGV = 1 selects, DISPLAY FLAGV shows 5, at --std 2002)",
+     "other kinds": "not shown"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/compvar_dataname-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1 p2",
+      "quote": "The same COBOL word may be used as a compilation-variable-name and as one of these other types of words.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Compilation variables (the DEFINE directive) are new in 2002: 1985 has no compiler directives. The 2023 pointer SR-8.3.2.2-1 states the same sharing for user-defined words.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/compvar_dataname-001",
+    "widening": null,
+    "needs": "a 2002 witness: probe compvar_dataname as a --std 2002 test"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1-L2.1",
+    "to": [
+     "GR-8.3.2.2-L2.1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1",
+    "clause-2023": "8.3.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "externalized to the operating environment: program-names of outermost programs, class-names (OO), function-prototype-names, interface-names, method-names, program-prototype-names, property-names, user-function-names"
+    ],
+    "evidence-2002": {
+     "program-names (AS and default)": "covered: the 2023 row's pb303_as_externalized_name run at --std 2002 matches its .out (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_pb303_as_externalized_name-001)",
+     "class, interface, method, property, prototype, user-function names": "not shown at --std 2002 (the 2023 row's REPOSITORY and external-repository witnesses not run here)"
+    },
+    "compiler-at-2002": "correct (partly shown: E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_pb303_as_externalized_name-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1 GRL2.1",
+      "quote": "program-names of outermost programs, class-names, function-prototype-names, interface-names, method-names, program-prototype-names, property-names, and user-function-names",
+      "check": "OK"
+     }
+    ],
+    "reason": "Externalization of names to the operating environment is a 2002 concept ('externaliz' has 0 occurrences in 1985); 1985's nearest text, X.5.2.4 GR1 (CALL literal-1 holds the PROGRAM-ID name), does not state it, and the OO names, prototypes and user functions are new. The 2023 item reads 'object-class-names' where 2002 reads 'class-names' (2002's class-name for object orientation): the same entity.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_pb303_as_externalized_name-001",
+    "widening": null,
+    "needs": "a 2002 witness for the OO and prototype names (the 2023 row's REPOSITORY witnesses run at --std 2002)"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1-L2.2",
+    "to": [
+     "GR-8.3.2.2-L2.2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.4.5.4-2",
+     "1985-GR-X.1.3.4-p2"
+    ],
+    "clause-2002": "8.3.1.1.1",
+    "clause-2023": "8.3.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "data-names, file-names and record-names of EXTERNAL items are externalized to the operating environment",
+     "with EXTERNAL AS literal-1 the literal is the externalized name"
+    ],
+    "evidence-2002": {
+     "same EXTERNAL name shares one item": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/ext_group-001 (SHARED-REC EXTERNAL in two programs: HELLO seen by the callee) and the 2023 row's pb1404_external_same_kind_is_one_instance run at --std 2002 (output equals .out)",
+     "AS literal externalizes": "covered by the same probe (LOCAL-NAME EXTERNAL AS \"XSHARE2\" and OTHER-NAME EXTERNAL AS \"XSHARE2\" share: WORLD) and the 2023 row's pb511_external_as_name run at 2002 (matches .out)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/ext_group-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1 GRL2.2",
+      "quote": "data-names, file-names, and record-names of items described with the EXTERNAL attribute.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.20.3 GR3",
+      "quote": "Literal-1, if specified, is the name of the file connector or record that is externalized to the operating environment.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.4.5.4 GR2",
+      "quote": "each record-name of the associated record description entries must be the same",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 identifies an external record among the COBOL programs of a run unit by its record-name (X.4.5.4 GR2, X.1.3.4 p2); 2002 externalizes the name to the operating environment, subject to the implementor's mapping, and lets EXTERNAL AS literal-1 supply that name, a form 1985 lacks. So the 2002 item governs a case (two different data-names joined by one AS literal) that 1985 does not have. The probe shows both the plain and the AS case at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/ext_group-001",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 EXTERNAL items with one externalized name (plain or AS) are one item (probe ext_group-001)"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1-L4.2",
+    "to": [
+     "GR-8.3.2.2-L4.2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1",
+    "clause-2023": "8.3.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "INVOKE or inline invocation through a universal object reference, under >>CALL-CONVENTION call-convention-name-1: the method-name is a literal mapped by the implementor to the externalized method name"
+    ],
+    "evidence-2002": {
+     "call-convention-name-1 arm": "not shown at --std 2002: the 2023 row's witness pb303_as_module_name_and_invoke is refused at 2002 because it uses FUNCTION MODULE-NAME (COBOL1502, a 2023 function: E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_pb303_as_module_name_and_invoke-001); w67q_pb1405_universal_externalized_name passes at 2002 but covers only the COBOL convention (L4.1)"
+    },
+    "compiler-at-2002": "not probed: needs the implementor's call-convention-names (pb1383 cases) and an OO pair; the existing witness does not run at 2002",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1 GRL4.2",
+      "quote": "When call-convention-name-1 is specified in an applicable CALL-CONVENTION compiler directive, that method-name is treated as a literal that maps, in a manner defined by the implementor, to the externalized name of the method to be invoked.",
+      "check": "OK"
+     }
+    ],
+    "reason": "INVOKE, universal object references and the CALL-CONVENTION directive are all new in 2002 (no INVOKE statement, 'CALL-CONVENTION' 0 occurrences in 1985).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/probes-x07/runs/twf_pb303_as_module_name_and_invoke-001",
+    "widening": null,
+    "needs": "a 2002 witness for the call-convention-name-1 arm (a version of pb303_as_module_name_and_invoke without FUNCTION MODULE-NAME)"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-07",
+  "note": "Refuter probes ran with E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (--std 2002 and --std 85) because the brief's pinned compiler is gone. new-in-2002 DIFFERENT rows checked against the 1985 text by subject; none disputed.",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "20c2c27de6ef9181dfd35acd649e79ca0e5746c8d97759b43b1daaf546fb323e",
+  "read": "1103e5e1b2b6ec7c3427d5aeb4cc741c27671012585c8a518df706b1e7b7225f",
+  "refute": "6560fb5476776c9d4410262e51b9478da17d304c2ed214a26641baaf30c82076"
+ }
+}

@@ -2,10 +2,13 @@
       *> id: pb5242_report_description_2002_forms
       *> rules: [SR-13.18.39.3-1, GR-13.18.39.4-2, FMT-13.18.39.2,
       *>    FMT-13.18.12.2, GR-13.18.12.4-1, SR-13.18.63.3-17]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB5242 - the 2002 forms of the report description that
       *> COBOL-85 does not have, written together and run: CODE IS, the
       *> page width, IS before a PAGE phrase's integer, the DE and CH

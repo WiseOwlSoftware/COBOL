@@ -1,23 +1,14 @@
-# build-local.ps1 — THE GATE, as one command (kb/Work PB1708, PB3022; docs/rearchitecture/DESIGN-test-build-ci.md
-# §3.14.1–§3.14.6, §3.17.3; the pwsh twin of build-local.sh). It sets the process PRIORITY and hands the gate to
-# scripts/gate.py, which holds this worktree's gate lock, decides the change's lane, runs the audits beside everything
-# after them, takes a gate slot, builds the solution and runs the WHOLE population of every test target
-# (scripts/build_targets.json) not up to date at its key, one host each at once (the classes red at the previous gate first, then longest first by the committed
-# weights), checks each population by name and prints `=== BUILD-LOCAL GATE: … ===`.
-# ⛔ THE GATE OUTLIVES THIS COMMAND (DESIGN-test-build-ci.md §3.14.12): the driver starts the gate
-# DETACHED in its run directory (`TestResults/build-local/<run>/`: gate.log, gate.pid, verdict.json) and follows it, so
-# a caller killed mid-gate (a workflow agent's return) leaves it running to its verdict, which
-# `python scripts/gate.py --await <run>` reads; and a re-gate of an unchanged tree answers from the recorded
-# GREEN (`… GREEN — REUSED: …`), running nothing.
-# ⛔ ONE GATE, ONE SHAPE (kb/Work PB3022): there is no mode and no scope. Every gate — an
-# implementer's, a re-gate after a fix — runs the whole population inside a gate slot (the shared cap, 2 by default,
-# `gate_slot.py set-cap`); CI's merge group is the first run of the merged tree, Linux and Release.
-# ⛔ ORDER, DON'T SKIP: no gate filters.
-# Usage:  pwsh scripts/build-local.ps1 -Priority BelowNormal     (every implementer gate)
-#         pwsh scripts/build-local.ps1                           (a landing's gate, at Normal priority)
-# ⛔ -Priority: Windows passes BelowNormal/Idle DOWN to child processes (and only those two
-# classes), so an implementer that sets it here runs its build, dotnet test, every testhost and every compiled COBOL
-# program below a landing's Normal-priority gate, which shares the one 32-core host with them.
+# build-local.ps1 - the local gate as one command (the pwsh twin of build-local.sh; docs/rearchitecture/
+# DESIGN-test-build-ci.md §3.14). It sets the process priority and runs scripts/gate.py, which takes this worktree's gate
+# lock, decides the change's lane, runs the audits beside the build, takes a gate slot, builds the solution, runs every
+# test target (scripts/build_targets.json) not up to date at its key, checks each population by name and prints
+# `=== BUILD-LOCAL GATE: ... ===`.
+# The gate runs detached in its run directory (`TestResults/build-local/<run>/`: gate.log, gate.pid, verdict.json), so
+# it reaches its verdict even if this command is killed; `python scripts/gate.py --await <run>` reads it. A re-gate of an
+# unchanged tree answers from the recorded GREEN (`... GREEN - REUSED: ...`).
+# Usage:  pwsh scripts/build-local.ps1 [-Priority BelowNormal|Idle]
+# -Priority: Windows passes BelowNormal and Idle down to child processes, so the build, dotnet test, every testhost and
+# every compiled COBOL program run at that priority.
 param([ValidateSet('Normal', 'BelowNormal', 'Idle')][string]$Priority = 'Normal')
 $ErrorActionPreference = 'Continue'
 if ($Priority -ne 'Normal') {

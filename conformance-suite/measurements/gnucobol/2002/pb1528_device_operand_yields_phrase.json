@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 14.5.3.3-Implicit-scope-termination", "cause": "gnucobol-nonconformance", "citation": "§2002:5.1.5.3"}

@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: pb1292_rd_code_identifier_forms_85
       *> rules: []
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1292 + PB1129 - the RD CODE clause's identifier-1 is an IDENTIFIER (ISO 13.18.12), so it may be
       *> subscripted or reference-modified. The identifier form is COBOL-2002's ("CODE IS identifier added", ISO/IEC 1989:2002
       *> Annex E.1 list of changes; 1985:XIII.3.6.2 prints `CODE literal-1` alone, kb/Work PB5078), so the id's _85 suffix is historical.

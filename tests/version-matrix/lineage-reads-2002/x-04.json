@@ -1,0 +1,1059 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-04 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-04",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-6.4-p1",
+   "2002-GR-6.4-p2",
+   "2002-GR-6.4-p3",
+   "2002-GR-7-T2.1",
+   "2002-GR-7-T2.10",
+   "2002-GR-7-T2.11",
+   "2002-GR-7-T2.4",
+   "2002-GR-7-T2.6",
+   "2002-GR-7-T2.9",
+   "2002-GR-7-p1",
+   "2002-GR-7-p2",
+   "2002-GR-7-p4",
+   "2002-GR-7-p6",
+   "2002-GR-7-p7",
+   "2002-GR-7.1-1",
+   "2002-GR-7.1-2",
+   "2002-GR-7.1-3",
+   "2002-GR-7.1-p5",
+   "2002-GR-7.1-p6",
+   "2002-SR-7.1-p2",
+   "2002-SR-7.1-p3",
+   "2002-SR-7.1-p4",
+   "2002-GR-7.1.1-p1",
+   "2002-GR-7.1.1.1-p1",
+   "2002-GR-7.1.1.2-p1"
+  ]
+ },
+ "read": {
+  "slice": "x-04",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-GR-6.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.4",
+    "clause-2023": "6.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "fixed form converted to free form before replacing and conditional compilation",
+     "continuation lines joined, comments and blank lines removed, in both formats",
+     "no maximum length for a converted line"
+    ],
+    "evidence-2002": {
+     "conversion before replacing": "covered by conformance:cases/6.5-Logical-conversion/pb1359_floating_continuation_copy_replacing (accept [2002]) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/ph-002",
+     "continuation joined, comments and blank lines removed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001 and conformance:cases/6.5-Logical-conversion/pb4241_continued_division_header_across_blank_line (accept [85, 2002, 2014])",
+     "no maximum converted length": "not shown (no case joins a logical line longer than 255 characters)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.4 p1",
+      "quote": "There is no restriction on the maximum line length of the free-format text resulting from logical conversion.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:6.4 p1",
+      "quote": "Source text and library text in fixed-form reference format are logically converted to free-form reference format before the application of replacing and conditional compilation actions.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Logical conversion is new in 2002. Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these. 2023 keeps the paragraph as uncatalogued prose of §2023:6.5.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x04/ph.cob",
+    "widening": null,
+    "needs": "its own verdict for the shown parts; a witness that a converted line over 255 characters is accepted",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-6.4-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.4",
+    "clause-2023": "6.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "logical conversion applied line by line, in the order the lines are obtained, to the end of the compilation group"
+    ],
+    "evidence-2002": {
+     "line order": "covered by the step witnesses (GR-6.5-1..9 cases that run at 2002, e.g. pb1067_library_text_source_format, pb1361_directive_in_format_in_effect, accept [2002])"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.4 p2",
+      "quote": "The rules of logical conversion are applied to each line of a compilation group in the order that lines of source text and library text are obtained by the compiler.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (logical conversion). Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these. A lead-in: its testable content is the order, which the step witnesses show.",
+    "probe": null,
+    "widening": null,
+    "needs": "its own verdict with the step witnesses named",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-6.4-p3",
+    "to": [
+     "GR-6.5-9"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.4",
+    "clause-2023": "6.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "after conversion, processing continues with the converted group",
+     "implementor-defined: the listing effect of logical conversion"
+    ],
+    "evidence-2002": {
+     "continues with the converted group": "covered by GR-6.5-9's witness pb1067_library_text_source_format (accept [2002])",
+     "listing effect defined": "covered by docs/conformance/7/DOC-A.1-117.md (listing on request at 2002; the effect of logical conversion)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.4 p3",
+      "quote": "The implementor shall define the effect on the source listing, if any, of logical conversion.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:6.5 GR9",
+      "quote": "The implementor shall define the effect on the source listing, if any, of logical conversion.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (logical conversion). Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these. The same words are the second half of 2023 GR-6.5-9, the pointer; its witness runs at 2002 and the implementor definition is DOC-A.1-117, written for every edition.",
+    "probe": null,
+    "widening": null,
+    "needs": "its own verdict: pb1067_library_text_source_format and DOC-A.1-117",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7-T2.1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7",
+    "clause-2023": "7.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the CALL-CONVENTION directive acts in the compilation stage"
+    ],
+    "evidence-2002": {
+     "accepted at 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pg-002 (the directive compiles at --std 2002)",
+     "compilation stage": "not separately observable beyond the directive's own rules, read for 2002 in lineage-reads-2002 q-01/q-03/u-02/u-03 (their probes run at 2002)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7 Table 2 row 1",
+      "quote": "CALL-CONVENTION | Compilation",
+      "check": "OK"
+     }
+    ],
+    "reason": "Compiler directives are new in 2002. Searched the 1985 text for compiler directives (\">>\", DEFINE, SOURCE FORMAT, TURN, conditional compilation, compilation variables, text manipulation stages): 1985 has the COPY and REPLACE statements only and no compiler directive or stage model. Being in the compilation stage means the directive acts in the order met in the structured compilation group; no program shows this apart from the directive's own rules. The 2023 stage table (§2023:7.1) is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x04/pg.cob",
+    "widening": null,
+    "needs": "its own verdict with the probe named as the 2002 witness",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7-T2.10",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7",
+    "clause-2023": "7.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the SOURCE FORMAT directive acts in the text-manipulation stage"
+    ],
+    "evidence-2002": {
+     "processed in text manipulation": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/ph-002 (a >>SOURCE FORMAT FREE in the false path of >>IF is processed: the following >>END-IF at column 5 closes it; control E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/ph_ctl-001 without the directive fails COBOL2616/COBOL2649)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7 Table 2 row 10",
+      "quote": "SOURCE FORMAT | Text-manipulation",
+      "check": "OK"
+     }
+    ],
+    "reason": "Compiler directives are new in 2002. Searched the 1985 text for compiler directives (\">>\", DEFINE, SOURCE FORMAT, TURN, conditional compilation, compilation variables, text manipulation stages): 1985 has the COPY and REPLACE statements only and no compiler directive or stage model. The text-manipulation stage is observable: the directive acts before conditional compilation, as the false-path probe shows. The 2023 stage table (§2023:7.1) is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x04/ph.cob",
+    "widening": null,
+    "needs": "its own verdict with the probe named as the 2002 witness",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7-T2.11",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7",
+    "clause-2023": "7.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the TURN directive acts in the compilation stage"
+    ],
+    "evidence-2002": {
+     "accepted at 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pg-002 (the directive compiles at --std 2002)",
+     "compilation stage": "not separately observable beyond the directive's own rules, read for 2002 in lineage-reads-2002 q-01/q-03/u-02/u-03 (their probes run at 2002)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7 Table 2 row 11",
+      "quote": "TURN | Compilation",
+      "check": "OK"
+     }
+    ],
+    "reason": "Compiler directives are new in 2002. Searched the 1985 text for compiler directives (\">>\", DEFINE, SOURCE FORMAT, TURN, conditional compilation, compilation variables, text manipulation stages): 1985 has the COPY and REPLACE statements only and no compiler directive or stage model. Being in the compilation stage means the directive acts in the order met in the structured compilation group; no program shows this apart from the directive's own rules. The 2023 stage table (§2023:7.1) is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x04/pg.cob",
+    "widening": null,
+    "needs": "its own verdict with the probe named as the 2002 witness",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7-T2.4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7",
+    "clause-2023": "7.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the FLAG-85 directive acts in the compilation stage"
+    ],
+    "evidence-2002": {
+     "accepted at 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pg-002 (the directive compiles at --std 2002)",
+     "compilation stage": "not separately observable beyond the directive's own rules, read for 2002 in lineage-reads-2002 q-01/q-03/u-02/u-03 (their probes run at 2002)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7 Table 2 row 4",
+      "quote": "FLAG-85 | Compilation",
+      "check": "OK"
+     }
+    ],
+    "reason": "Compiler directives are new in 2002. Searched the 1985 text for compiler directives (\">>\", DEFINE, SOURCE FORMAT, TURN, conditional compilation, compilation variables, text manipulation stages): 1985 has the COPY and REPLACE statements only and no compiler directive or stage model. Being in the compilation stage means the directive acts in the order met in the structured compilation group; no program shows this apart from the directive's own rules. FLAG-85 has no 2023 counterpart at all (2023 has FLAG-02 and FLAG-14). The 2023 stage table (§2023:7.1) is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x04/pg.cob",
+    "widening": null,
+    "needs": "its own verdict with the probe named as the 2002 witness",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7-T2.6",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7",
+    "clause-2023": "7.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the LEAP-SECOND directive acts in the compilation stage"
+    ],
+    "evidence-2002": {
+     "accepted at 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pg-002 (the directive compiles at --std 2002)",
+     "compilation stage": "not separately observable beyond the directive's own rules, read for 2002 in lineage-reads-2002 q-01/q-03/u-02/u-03 (their probes run at 2002)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7 Table 2 row 6",
+      "quote": "LEAP-SECOND | Compilation",
+      "check": "OK"
+     }
+    ],
+    "reason": "Compiler directives are new in 2002. Searched the 1985 text for compiler directives (\">>\", DEFINE, SOURCE FORMAT, TURN, conditional compilation, compilation variables, text manipulation stages): 1985 has the COPY and REPLACE statements only and no compiler directive or stage model. Being in the compilation stage means the directive acts in the order met in the structured compilation group; no program shows this apart from the directive's own rules. The 2023 stage table (§2023:7.1) is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x04/pg.cob",
+    "widening": null,
+    "needs": "its own verdict with the probe named as the 2002 witness",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7-T2.9",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7",
+    "clause-2023": "7.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the PROPAGATE directive acts in the compilation stage"
+    ],
+    "evidence-2002": {
+     "accepted at 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pg-002 (the directive compiles at --std 2002)",
+     "compilation stage": "not separately observable beyond the directive's own rules, read for 2002 in lineage-reads-2002 q-01/q-03/u-02/u-03 (their probes run at 2002)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7 Table 2 row 9",
+      "quote": "PROPAGATE | Compilation",
+      "check": "OK"
+     }
+    ],
+    "reason": "Compiler directives are new in 2002. Searched the 1985 text for compiler directives (\">>\", DEFINE, SOURCE FORMAT, TURN, conditional compilation, compilation variables, text manipulation stages): 1985 has the COPY and REPLACE statements only and no compiler directive or stage model. Being in the compilation stage means the directive acts in the order met in the structured compilation group; no program shows this apart from the directive's own rules. The 2023 stage table (§2023:7.1) is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x04/pg.cob",
+    "widening": null,
+    "needs": "its own verdict with the probe named as the 2002 witness",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "7",
+    "clause-2023": "7.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a description of what the facility contains"
+    ],
+    "evidence-2002": {
+     "-": "not probed: no testable requirement"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7 p1",
+      "quote": "The compiler directing facility consists of compiler directing statements for text manipulation, compiler directives for text manipulation, and compiler directives for specifying compilation options.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A description of the clause's content; it places no requirement on a program or an implementation.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it only describes the facility",
+    "compiler-at-2002": "not probed",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "7",
+    "clause-2023": "7.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a description of the two logical stages"
+    ],
+    "evidence-2002": {
+     "-": "not probed: the stage assignments are the table rows (2002-GR-7-T2.*)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7 p2",
+      "quote": "The actions of compiler directing statements and compiler directives occur in two logical stages of compilation group processing",
+      "check": "OK"
+     }
+    ],
+    "reason": "Describes the model; the testable content is in the stage table and in 7.1.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it only names the two stages",
+    "compiler-at-2002": "not probed",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "7",
+    "clause-2023": "7.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a description of the compilation stage"
+    ],
+    "evidence-2002": {
+     "-": "not probed: no testable requirement"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7 p4",
+      "quote": "The compilation stage completes the compilation process utilizing the structured compilation group.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A description.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it only describes the stage",
+    "compiler-at-2002": "not probed",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7-p6",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7",
+    "clause-2023": "7.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "implementor-defined: the stage of listing actions (LISTING, PAGE, COPY SUPPRESS)"
+    ],
+    "evidence-2002": {
+     "defined": "covered by docs/conformance/7/DOC-A.1-200.md (text-manipulation stage records them; the listing applies them after compilation)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7 p6",
+      "quote": "The implementor defines the stage during which actions associated with listings, if any, take place.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Listing directives and stages are new in 2002. Searched the 1985 text for compiler directives (\">>\", DEFINE, SOURCE FORMAT, TURN, conditional compilation, compilation variables, text manipulation stages): 1985 has the COPY and REPLACE statements only and no compiler directive or stage model. The implementor definition exists (DOC-A.1-200) and the compiler produces listings on request at 2002 (DOC-A.1-117).",
+    "probe": null,
+    "widening": null,
+    "needs": "its own verdict: a documentation item, closed by DOC-A.1-200",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7-p7",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.7.2-p3"
+    ],
+    "clause-2002": "7",
+    "clause-2023": "7.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "compilation-variable substitution into constant entries: text manipulation stage",
+     "inclusion or exclusion of debugging lines: compilation stage",
+     "parameterized classes and interfaces: expanded after text manipulation, at an implementor-defined time"
+    ],
+    "evidence-2002": {
+     "compilation variable in a constant entry": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/ph-002 (01 K CONSTANT FROM V with >>DEFINE V AS 2: W displays 2)",
+     "debugging lines after text manipulation": "covered by conformance:cases/7.1.3@2002-REPLACE-STATEMENT/g2-replace-debugging-line-no-mode and g2-replace-debugging-line-mode (accept [2002])",
+     "parameterized expansion after text manipulation": "covered by docs/conformance/7/DOC-A.1-201.md and conformance:cases/A.1-Implementor-defined-language-element-list/pb1522_replace_before_parameterized_expansion (accept [2002])"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7 p7",
+      "quote": "The inclusion or exclusion of debugging lines occurs in the compilation stage.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7 p7",
+      "quote": "The substitution of compilation-variable values into constant entries occurs in the text manipulation stage.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.7.2 p3",
+      "quote": "The presence or absence of the WITH DEBUGGING MODE clause is logically determined after all COPY and REPLACE statements are processed.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The debugging-line sentence matches 1985-GR-VI.7.2-p3 (the switch is decided after COPY and REPLACE); the paragraph adds two requirements 1985 does not have: compilation variables and parameterized classes (both new in 2002). 2023 drops the debugging sentence. Every part has 2002 evidence.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x04/ph.cob",
+    "widening": null,
+    "needs": "its own verdict with ph-002, the two REPLACE debugging cases and pb1522 as 2002 witnesses",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7.1-1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.1",
+    "clause-2023": "7.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "step 1: the expanded compilation group (lines logically converted, COPY library text incorporated, replacing deferred)",
+     "lines in a false path may be omitted",
+     "SOURCE FORMAT directives in a false path are processed"
+    ],
+    "evidence-2002": {
+     "COPY incorporated, replacing deferred": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/ph-002 (COPY CPYR REPLACING forms the REPLACE statement that then acts)",
+     "false path omitted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/ph-002 (COPY CPYBAD, non-COBOL library text, in the false path: no error)",
+     "SOURCE FORMAT in the false path processed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/ph-002 with control E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/ph_ctl-001"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7.1 GR1",
+      "quote": "SOURCE FORMAT directives in the false path shall be processed to correctly interpret input lines.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.1 GR1",
+      "quote": "Library text identified in COPY statements is incorporated; replacing actions are deferred to step 3.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The step model is new in 2002 (logical conversion, conditional compilation, SOURCE FORMAT). Searched the 1985 text for compiler directives (\">>\", DEFINE, SOURCE FORMAT, TURN, conditional compilation, compilation variables, text manipulation stages): 1985 has the COPY and REPLACE statements only and no compiler directive or stage model. Note: the 2002 text defers replacing \"to step 3\" while its step 3 is REPLACE and COPY replacing is step 2c; 2023 corrects this to step 2. Behaviour is the same (COPY replacing before REPLACE).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x04/ph.cob",
+    "widening": null,
+    "needs": "its own verdict: ph-002 and ph_ctl-001 at --std 2002",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7.1-2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.1",
+    "clause-2023": "7.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "step 2: DEFINE, IF and EVALUATE directives, compilation-variable substitution into constant entries, COPY replacing, in the order met"
+    ],
+    "evidence-2002": {
+     "DEFINE then IF selects the path": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/ph-002 (TRUE-PATH2)",
+     "substitution into a constant entry": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/ph-002 (K = 2)",
+     "COPY replacing": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/ph-002 (REPLACING ==VV== BY ==W== and ==RPL== BY ==REPLACE==)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7.1 GR2",
+      "quote": "the expanded compilation group is read and the following compiler directives and substitutions are processed in the order encountered in the expanded compilation group",
+      "check": "OK"
+     }
+    ],
+    "reason": "Conditional compilation and compilation variables are new in 2002. Searched the 1985 text for compiler directives (\">>\", DEFINE, SOURCE FORMAT, TURN, conditional compilation, compilation variables, text manipulation stages): 1985 has the COPY and REPLACE statements only and no compiler directive or stage model. 2023 adds PUSH and POP to this list (not part of the 2002 rule).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x04/ph.cob",
+    "widening": null,
+    "needs": "its own verdict: ph-002",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7.1-3",
+    "to": [
+     "GR-7.2.4.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-XII.3.4-4"
+    ],
+    "clause-2002": "7.1",
+    "clause-2023": "7.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "step 3: REPLACE acts on the conditionally-processed group (after COPY, conditional compilation and compilation-variable substitution)"
+    ],
+    "evidence-2002": {
+     "REPLACE after COPY": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/ph-002 (a REPLACE formed by COPY REPLACING acts on later text: R-OK2)",
+     "REPLACE after conditional compilation": "covered by conformance:cases/7.1.3@2002-REPLACE-STATEMENT cases (accept [2002]) for REPLACE generally; the false-path interaction not separately shown"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7.1 GR3",
+      "quote": "the conditionally-processed compilation group is read and the replacing actions of REPLACE statements are applied in order",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XII.3.4 GR4",
+      "quote": "Any REPLACE statements contained in a source program are processed after the processing of any COPY statements contained in a source program.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 orders REPLACE after COPY; 2002 keeps that and also places REPLACE after the conditional-compilation directives and compilation-variable substitution, which 1985 does not have. 1985-GR-XII.3.4-4 is KEPT to GR-7.2.4.4-1 and -9; GR-7.2.4.4-1 (REPLACE source text is the conditionally-processed group) is the pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x04/ph.cob",
+    "widening": null,
+    "needs": "its own verdict: ph-002; a witness that REPLACE does not act on lines of a false path would complete it",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7.1-p5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.1",
+    "clause-2023": "7.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "text manipulation: the processes take effect in the order of steps 1-3; implementor latitude in how"
+    ],
+    "evidence-2002": {
+     "order": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/ph-002 (steps 1-3 in one program)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7.1 p5",
+      "quote": "An implementor may optimize the actual processing and interactions in any manner as long as the final result is the same.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The three-step text-manipulation order is new in 2002 (1985 orders COPY before REPLACE only). Searched the 1985 text for compiler directives (\">>\", DEFINE, SOURCE FORMAT, TURN, conditional compilation, compilation variables, text manipulation stages): 1985 has the COPY and REPLACE statements only and no compiler directive or stage model.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x04/ph.cob",
+    "widening": null,
+    "needs": "its own verdict: ph-002",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7.1-p6",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "7.1",
+    "clause-2023": "7.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a convention of the standard's text: what 'compilation group' means after text manipulation"
+    ],
+    "evidence-2002": {
+     "-": "not probed: a rule about the standard's own wording"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7.1 p6",
+      "quote": "References to a compilation group after text manipulation processing are to the structured compilation group",
+      "check": "OK"
+     }
+    ],
+    "reason": "States how the standard's later text is to be read; no requirement on a program or implementation.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it fixes the meaning of a term in the standard's text",
+    "compiler-at-2002": "not probed",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-7.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.1",
+    "clause-2023": "7.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "initial text: COPY statements, compiler directives, alphanumeric/boolean/national literals, fixed and floating indicators, constant entries with FROM must be correct before text manipulation"
+    ],
+    "evidence-2002": {
+     "malformed indicators and literals diagnosed at 2002": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pe-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pe2-001 and the 6.1.2@2002 refused cases (accept [2002] fail-cases)",
+     "malformed directive diagnosed": "covered by conformance:cases/7.2@2002-COMPILER-DIRECTIVES/g2cd02_flag85_continued_refused and g2cd04_flag85_after_text_refused"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7.1 p2",
+      "quote": "The following elements and the separators required to distinguish them shall be syntactically correct in the initial source text and library text",
+      "check": "OK"
+     }
+    ],
+    "reason": "The list is new in 2002: directives, floating indicators, boolean and national literals and constant entries do not exist in 1985. Searched the 1985 text for compiler directives (\">>\", DEFINE, SOURCE FORMAT, TURN, conditional compilation, compilation variables, text manipulation stages): 1985 has the COPY and REPLACE statements only and no compiler directive or stage model.",
+    "probe": null,
+    "widening": null,
+    "needs": "its own verdict with the cases named",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-7.1-p3",
+    "to": [
+     "GR-7.2.4.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-XII.3.4-4"
+    ],
+    "clause-2002": "7.1",
+    "clause-2023": "7.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a REPLACE statement need be correct only after COPY replacing; one formed by COPY REPLACING is valid"
+    ],
+    "evidence-2002": {
+     "REPLACE formed by COPY REPLACING": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/ph-002 (library text 'RPL ==QQ== BY ==DISPLAY==.' with REPLACING ==RPL== BY ==REPLACE==; QQ \"R-OK\" W displays R-OK2)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7.1 p3",
+      "quote": "REPLACE statements shall be syntactically correct after the action of the replacing phrase of the COPY statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XII.3.4 GR4",
+      "quote": "Any REPLACE statements contained in a source program are processed after the processing of any COPY statements contained in a source program.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states only the processing order (REPLACE after COPY); 2002 states when a REPLACE statement's syntax is judged, so it explicitly permits a REPLACE that is valid only after COPY replacing. That is a different statement, not a rewording, so not SAME even though 1985-GR-XII.3.4-4 is KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x04/ph.cob",
+    "widening": null,
+    "needs": "its own verdict: ph-002",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-7.1-p4",
+    "to": [
+     "GR-7.2.2.5-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-XII.3.4-9",
+     "1985-GR-XII.2.4-8"
+    ],
+    "clause-2002": "7.1",
+    "clause-2023": "7.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "every element not in the 7.1 p2 list need be correct only after text manipulation (COPY, conditional compilation, REPLACE)"
+    ],
+    "evidence-2002": {
+     "invalid until REPLACE": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/ph-002 (QQ is not COBOL until REPLACE makes it DISPLAY)",
+     "1985 KEPT twins' witness": "conformance:cases/7.2.2.5-Text-words/pb1350_text_words_85 (85 only)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7.1 p4",
+      "quote": "Other indicators, language elements, and separators need not be syntactically correct until the completion of the text manipulation stage.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XII.3.4 GR9",
+      "quote": "Except for COPY and REPLACE statements, the syntactic correctness of the source program text cannot be determined until after all COPY and REPLACE statements have been completely processed.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rules say the same for COPY and REPLACE; 2002 extends the exempt set by naming what must be correct first (directives, floating indicators, constant entries with FROM) and widens the stage to include conditional compilation. Both 1985 rows are KEPT to GR-7.2.2.5-3 (the 2023 NOTE), which is the pointer; the extension is new.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x04/ph.cob",
+    "widening": null,
+    "needs": "its own verdict: ph-002 at --std 2002",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7.1.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "7.1.1",
+    "clause-2023": "7.2.2.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a cross-reference convention of the standard's text"
+    ],
+    "evidence-2002": {
+     "-": "not probed: a rule about the standard's own wording"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7.1.1 p1",
+      "quote": "Language elements referenced and not defined in 7, Compiler directing facility, have the meaning defined in 8, Language fundamentals.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Tells the reader where terms are defined; no requirement on a program or implementation.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a reading convention",
+    "compiler-at-2002": "not probed",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7.1.1.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "7.1.1.1",
+    "clause-2023": "7.2.2.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a classification: COPY and REPLACE are the compiler directing statements"
+    ],
+    "evidence-2002": {
+     "-": "not probed: a classification"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7.1.1.1 p1",
+      "quote": "The compiler directing statements are the COPY statement and the REPLACE statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A classification with no testable effect of its own (the COPY and REPLACE rules carry the behaviour). It differs from 1985, whose compiler directing statements also include ENTER and USE (§1985:IV.6.4.2).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it only names the statements",
+    "compiler-at-2002": "not probed",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-7.1.1.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "7.1.1.2",
+    "clause-2023": "7.2.2.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definitions of source text and library text"
+    ],
+    "evidence-2002": {
+     "-": "not probed: definitions"
+    },
+    "citations": [
+     {
+      "cite": "§2002:7.1.1.2 p1",
+      "quote": "Source text is the primary input to the compiler for a single compilation group.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Definitions; the COPY rules carry the behaviour of library text.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it defines two terms",
+    "compiler-at-2002": "not probed",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-04",
+  "note": "Refuter probes ran with E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (--std 2002 and --std 85) because the brief's pinned compiler is gone. new-in-2002 DIFFERENT rows checked against the 1985 text by subject; none disputed.",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "1a02b7b80b82597646154c5bd590e8719e2c0bc47d306bbb9f2035d7b354b2d5",
+  "read": "2a58a0e0d47a190b3a55fb8a373af685cd780fe1f3caafa89cefb55f39fa3353",
+  "refute": "3d8fdbfd2608a6a4584f74128e1adb6dc0237ed99f51d7a455e24bfaa0708dc5"
+ }
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1935_parenthesized_numeric_comparand
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       * kb/Work PB1935 - a parenthesized relation operand is an

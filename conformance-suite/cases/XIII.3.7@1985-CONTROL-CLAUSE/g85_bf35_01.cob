@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf35_01
       *> rules: [1985-GR-XIII.3.7.4-1, 1985-GR-XIII.3.7.4-2]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.7.4 GR1 - FINAL is the highest control, the first

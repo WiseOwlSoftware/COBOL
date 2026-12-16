@@ -5,20 +5,19 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> kb/Work PB989 - ISO 12.3.8.4 GR11 + 11.5.4 GR2: a function PROTOTYPE named by a REPOSITORY entry activates the
-      *> function whose EXTERNALIZED name is the prototype's literal-1, and a function DEFINITION that merely shares the
-      *> prototype's WORD (and follows the caller) is not that function.
+      *> kb/Work PB989 - a REPOSITORY function entry activates the function whose EXTERNALIZED name it carries, and a
+      *> function DEFINITION that merely shares the entry's WORD (and follows the caller) is not that function.
       *>
-      *> DERIVATION. PB989W is a function prototype AS "PB989X" (11.5.4 GR2: literal-1 "is the name of the function
-      *> prototype that is externalized to the operating environment"). The REPOSITORY entry `FUNCTION PB989W` names it
-      *> (12.3.8.3 SR10, first alternative: "the name of a function prototype specified in this compilation group").
-      *> GR11 a) takes the details from a function DEFINITION "specified previously in the same compilation group" whose
-      *> externalized name is the prototype's: PB989X (below the prototype, above the caller) is one, and PB989W (the
-      *> definition that FOLLOWS the caller, externalized "PB989W") is not previous and is not "PB989X" either. So the
-      *> call activates PB989X: 7 * 3 = 21. The old order-blind table keyed prototype and definition by WORD, replaced the
-      *> prototype with the following definition PB989W, and activated PB989W (7 * 5 = 35).
-      *> The second entry names the externalized name directly: `FUNCTION PB989V AS "PB989X"` is GR11 a) with literal-5
-      *> "PB989X" (NOTE 2), the same function: 21.
+      *> DERIVATION. §2002:12.2.7.3 GR11, NOTE: "Literal-3, if specified, is the externalized name of the function
+      *> prototype; otherwise, the externalized name is function-prototype-name-1." Both entries carry literal-3
+      *> "PB989X", the name of a function definition specified previously (§2002:12.2.7.2 SR10), so GR11a applies to
+      *> each: "if the externalized name of the function prototype is the externalized name of a function definition
+      *> specified previously in the same compilation group, the details are taken from that function definition,
+      *> which is the function that will be activated". PB989X (below the prototype, above the caller) is that
+      *> definition: 7 * 3 = 21. The definition PB989W that FOLLOWS the caller shares the word PB989W of the first
+      *> entry but is externalized "PB989W", so it is not activated (it would give 7 * 5 = 35). The entry is written
+      *> with literal-3 because without it the externalized name would be PB989W, which GR11c resolves through the
+      *> external repository, whose content the user's repository mechanism decides (§2002:8.13).
       *> Expected: W=0021 then V=0021.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. PB989W AS "PB989X" IS PROTOTYPE.
@@ -44,7 +43,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           FUNCTION PB989W
+           FUNCTION PB989W AS "PB989X"
            FUNCTION PB989V AS "PB989X".
        DATA DIVISION.
        WORKING-STORAGE SECTION.

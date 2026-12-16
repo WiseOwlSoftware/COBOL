@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """The completion ledger, per edition (kb/Work PB5994): every edition's verdict on the page IS edition_status's for the
 same parts, at the top and in its own section, in the owner's order; the page reads COMPLETE for an edition only when all
-four of its parts are measured and zero; the work in flight is attributed to an edition by the editions its notes declare (never its name), and a
-landed branch is not in flight; an input the render could not read says UNMEASURED; and the landings' notes are counted
+four of its parts are measured and zero; an input the render could not read says UNMEASURED; and the landings' notes are counted
 filed and closed per edition, a note that declares none counted apart."""
 import itertools
 import re
@@ -65,34 +64,11 @@ def case_02b_a_bounded_inventory_at_zero_gap_is_not_complete(expect):
            C.clip(long_token, 40) == long_token[:38].rstrip() + " …" and C.clip(" " + "x" * 300, 40).strip(" …") != "")
 
 
-def case_03_the_work_in_flight_by_edition(expect):
-    editions_of = {"PB10": frozenset({1985}), "PB20": frozenset({2002, 2023})}
-    rows = [F.row("group-1985-fixes", "IN FLIGHT"), F.row("worktree-wf_x-1", "WAITING TO LAND", lead="PB20"),
-            F.row("pb10-thing", "BOUNCED"), F.row("tidy-tools", "DECISION"), F.row("done-1985", "LANDED")]
-    flight = C.in_flight(rows, editions_of)
-    expect.equal("a landed branch is not in flight", [b.name for b in flight],
-                 ["group-1985-fixes", "worktree-wf_x-1", "pb10-thing", "tidy-tools"])
-    by = {b.name: b for b in flight}
-    expect.equal("a name is no declaration", by["group-1985-fixes"].editions, frozenset())
-    expect.equal("the report's lead note", (by["worktree-wf_x-1"].notes, by["worktree-wf_x-1"].editions),
-                 (("PB20",), frozenset({2002, 2023})))
-    expect.equal("a note id in the name", (by["pb10-thing"].notes, by["pb10-thing"].editions), (("PB10",), frozenset({1985})))
-    page = C.render(F.ledger({}, flight=flight))
-    sec = {y: page[page.index(f'id="e{y}"'):] for y in C.ORDER}
-    expect("1985's section lists its notes' branches", "pb10-thing" in sec[1985].split('id="e2002"')[0]
-           and "group-1985-fixes" not in sec[1985].split('id="e2002"')[0])
-    expect("2002's lists the lead's", "worktree-wf_x-1" in sec[2002].split('id="e2023"')[0])
-    tail = page[page.index("Work in flight on no edition"):]
-    expect("a branch of no edition has its own list", "tidy-tools" in tail and "group-1985-fixes" in tail)
-
-
 def case_04_an_unread_input_is_unmeasured(expect):
-    page = C.render(F.ledger({}, flight=C.Unmeasured("planted: survey failed")))
-    expect("the survey's reason", "planted: survey failed" in page)
+    page = C.render(F.ledger({}))
     expect("the quota's reason", "planted: no quota" in page)
     expect("the log's reason", "planted: no log" in page)
-    expect.equal("each said UNMEASURED: the survey per edition and for no edition, the quota, the log",
-                 page.count("UNMEASURED"), 4 + 1 + 1 + 1)
+    expect.equal("each said UNMEASURED: the quota, the log", page.count("UNMEASURED"), 1 + 1)
 
 
 def case_05_the_landings_filed_and_closed(expect):

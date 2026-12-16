@@ -5,9 +5,10 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> CA2 (CONFORMANCE-FIX-QUEUE): INITIALIZE of a data-pointer / program-pointer / object-reference item
-      *> emits an implicit SET ... TO the predefined NULL (ISO 14.9.20.4 GR4/GR6c), NOT a MOVE. Pre-fix,
-      *> INITIALIZE of these categories emitted nothing, so the item kept its prior value.
+      *> INITIALIZE of a program-pointer item executes an implicit SET ... TO the predefined address NULL,
+      *> not a MOVE (§2002:14.8.19.3 GR4 and GR6). The item first receives the address of INITSUB through
+      *> the program-address-identifier ADDRESS OF PROGRAM (§2002:8.4.2.12.3 GR1), so it is not NULL before
+      *> the INITIALIZE and is NULL after it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INITPP.
        DATA DIVISION.
@@ -15,7 +16,7 @@
        01 PP USAGE PROGRAM-POINTER.
        PROCEDURE DIVISION.
        MAIN.
-           SET PP TO ENTRY "INITSUB".
+           SET PP TO ADDRESS OF PROGRAM "INITSUB".
            IF PP = NULL DISPLAY "BEFORE-NULL" ELSE DISPLAY "BEFORE-SET" END-IF.
            INITIALIZE PP.
            IF PP = NULL DISPLAY "AFTER-NULL" ELSE DISPLAY "AFTER-SET" END-IF.

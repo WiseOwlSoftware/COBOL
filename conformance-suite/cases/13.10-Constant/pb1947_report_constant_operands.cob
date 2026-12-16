@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1947 - ISO 13.10.3 SR2: "Except in a compiler directive, constant-name-1 may be used
       *>   anywhere that a format specifies a literal of the class and category of constant-name-1."
       *>   cite.py: OK  13.10.3 2)  (Syntax rules)

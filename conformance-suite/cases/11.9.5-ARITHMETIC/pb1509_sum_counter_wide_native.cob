@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1509 + PB1560 + PB1666 - a report SUM counter whose
       *> PICTURE has more than 18 digits, under ARITHMETIC IS NATIVE.
       *> The report engine carried every sum counter in a 64-bit long:

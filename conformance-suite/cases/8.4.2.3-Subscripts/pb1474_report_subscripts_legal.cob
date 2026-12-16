@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: pb1474_report_subscripts_legal
       *> rules: [SR-8.4.2.3.3-8]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1474 - the LEGAL side of ISO 8.4.2.3.3 SR8: "In the report section, neither a sum counter nor the LINE-COUNTER and PAGE-COUNTER
       *> identifiers may be used as a subscript."   cite.py: OK  8.4.2.3.3 8)   conformance:negative/pb1474-* are the refused side.
       *> A data item described outside the report section subscripts a table freely, and PAGE-COUNTER stays legal as a SOURCE operand of its own
