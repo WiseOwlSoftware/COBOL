@@ -17,7 +17,7 @@
   "rule-id": "1985-SR-VI.5.8.3-1",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 the compiler must refuse an OCCURS clause (either format) on an entry of level 01, 66, 77 or 88 in any section, and on any entry that has a variable occurrence data item (an ODO table element or an item under one, III.2) subordinate to it at any depth, whether the enclosing OCCURS is format 1 or format 2; an ODO table at level 02-49 with no OCCURS above it, containing fixed OCCURS, stays legal.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ClausePlacementRules; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ScreenClausePlacement; src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#OdoResolvePass",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ClausePlacementRule.cs#ClausePlacementRules; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ScreenClausePlacement; src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#OdoResolvePass",
   "edition-consulted": [],
   "edition-search": "Read the OCCURS NotAtLevel row of ClausePlacementRules.Rules (line 169) and the nested-ODO test in OdoResolvePass (COBOL0854, comment 'illegal at every edition'); grep 'Edition|DialectLevel|Version|IsActive' over DataBinder.ClausePlacement.cs and OdoResolvePass.cs: only Edition.Error/Edition.At (diagnostic sink and cursor), no edition comparison. Level 66/88 forms are refused by the grammar/entry-format screen (COBOL0001, COBOL1747), with no edition switch either.",
   "behaviour-differs-by-edition": "no",
