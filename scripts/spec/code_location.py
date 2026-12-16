@@ -29,7 +29,6 @@ the base DECLARES and the head only mentions.
 from __future__ import annotations
 
 import argparse
-import collections
 import dataclasses
 import hashlib
 import json
@@ -61,8 +60,6 @@ true try typeof unchecked unsafe using virtual volatile while""".split())
 #: which also open a `ref` type), and a local function's: the one vocabulary (scripts/csharp_modifiers.py).
 MODIFIERS = csharp_modifiers.DECLARATION
 LOCAL_MODIFIERS = csharp_modifiers.LOCAL_FUNCTION
-#: The accessibility modifiers: no part of a member's text digest (`CSharpSymbols.member_digest`).
-ACCESS = csharp_modifiers.ACCESS
 #: The contextual words of a pattern: `(1, true) or (3, true) => ...` in a switch expression is an arm, never a local function.
 PATTERN_WORDS = frozenset(("and", "or", "not", "when"))
 #: The two-character operators kept whole (never `>>`: a generic argument list closes one `>` at a time).
@@ -418,13 +415,6 @@ class _Declarations:
         self.kind = [x.kind for x in toks]
         self.n = len(self.t)
         self.paths: set[str] = set()
-        #: Every parameter name of a method, constructor, indexer or local function (a declaration the rename rule of a re-site
-        #: asks, `CSharpSymbols.declares`; never a scope path, so no location resolves to one).
-        self.parameter_names: set[str] = set()
-        #: Every name declared, each as its full scope path in declaration order, and the token span [start, end) of each
-        #: member's declaration and body by its dotted path (the text a RE-SITE compares).
-        self.declared: list[tuple[str, ...]] = []
-        self.spans: dict[str, set[tuple[int, int]]] = {}
         self.match: dict[int, int] = {}
         stack: list[int] = []
         for k, x in enumerate(self.t):
@@ -440,7 +430,6 @@ class _Declarations:
 
     def declare(self, scope: list[str], name: str) -> None:
         path = scope + [name]
-        self.declared.append(tuple(path))
         for k in range(len(path)):
             self.paths.add(".".join(path[k:]))
 
@@ -564,7 +553,6 @@ class _Declarations:
                 continue
             if self.tok(self.close(j) + 1) in ("{", "=>", "where"):
                 self.declare(scope, name)
-                self.parameters(j, self.parameter_names.add)
 
     def parameters(self, k: int, declare: Callable[[str], None]) -> None:
         """Each parameter name of the list opening at `k` (`(` or `[`), handed to `declare`: the last name before its `=` or
@@ -619,38 +607,21 @@ class _Declarations:
                 k += 1
             k += 1
 
-    def span(self, open_: tuple[int, int] | None, k: int, scope: list[str]) -> None:
-        """Close the member iteration `open_` (its first token, attribute lists included, and the declarations made before it)
-        at token `k`: each name it declared directly in `scope` has the span."""
-        if open_ is None:
-            return
-        start, mark = open_
-        for path in self.declared[mark:]:
-            if len(path) == len(scope) + 1 and list(path[:-1]) == scope:
-                self.spans.setdefault(".".join(path), set()).add((start, min(k, self.n)))
-
     def members(self, k: int, end: int, scope: list[str]) -> None:
         """Every declaration of a compilation unit, a namespace or a type body: the tokens [k, end)."""
-        open_: tuple[int, int] | None = None
-        attrs: int | None = None   # the first token of the attribute lists in front of the next declaration
         while k < end:
-            self.span(open_, k, scope)
-            open_ = None
             x = self.t[k]
             if x in (";", "}"):
                 k += 1
                 continue
             if x == "[":
-                attrs = k if attrs is None else attrs
                 k = self.close(k) + 1
                 continue
             if x == "using" or (x == "global" and self.tok(k + 1) == "using") or (x == "extern" and self.tok(k + 1) == "alias"):
-                attrs = None
                 while k < end and self.t[k] != ";":
                     k += 1
                 k += 1
                 continue
-            open_, attrs = (k if attrs is None else attrs, len(self.declared)), None
             j = k
             while self.tok(j) in MODIFIERS:   # `ref` and `readonly` of a `ref` return type too: `type_end` takes it either way
                 j += 1
@@ -720,7 +691,6 @@ class _Declarations:
                 continue
             if self.is_type_start(j) and self.tok(j + 1) == "(":   # a constructor
                 self.declare(scope, head)
-                self.parameters(j + 1, self.parameter_names.add)
                 k = self.rest(j + 1)
                 self.locals_in(j, k, scope)
                 continue
@@ -736,15 +706,12 @@ class _Declarations:
             nxt = self.tok(nk)
             if nxt in ("(", "<") or (name == "this" and nxt == "[") or nxt in ("{", "=>"):
                 self.declare(scope, name)
-                if self.tok(opens := self.skip_angle(nk)) in ("(", "["):
-                    self.parameters(opens, self.parameter_names.add)
                 k = self.rest(nk)
                 self.locals_in(nk, k, scope)
             elif nxt in ("=", ";", ",", "["):
                 k = self.fields(after, scope)
             else:
                 k = self.rest(nk)
-        self.span(open_, k, scope)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -753,45 +720,6 @@ class CSharpSymbols:
     every suffix of its qualified path (the C# `CSharpSymbols`)."""
     code: str
     paths: frozenset[str]
-    #: The tokens, and each declared member's token spans by its dotted path (`member_digest`).
-    tokens: tuple[str, ...] = ()
-    spans: dict[str, frozenset[tuple[int, int]]] = dataclasses.field(default_factory=dict)
-    #: Every parameter name a method, constructor, indexer or local function of the file declares (`_Declarations`).
-    parameters: frozenset[str] = frozenset()
-
-    def member_keys(self, symbol: str) -> list[str]:
-        """The dotted paths `symbol` names: the one itself, or every path that ends in `.symbol`."""
-        return sorted(k for k in self.spans if k == symbol or k.endswith("." + symbol))
-
-    def declares(self, name: str) -> bool:
-        """Does this file DECLARE the simple name `name`: a type, a member, a field, an enum member, a local function, or a
-        parameter of any of them (the declarations whose rename a re-site may carry, kb/Work PB6839)? A local variable is no
-        declaration here, so its rename is an edit."""
-        return name in self.paths or name in self.parameters
-
-    def member_tokens(self, symbol: str) -> list[str] | None:
-        """The tokens `member_digest` hashes, in order (every outermost span of `symbol`, accessibility modifiers left out), for
-        a comparison token by token (the rename rule of a re-site, kb/Work PB6839); None when the file declares no such name."""
-        spans = self._outermost(symbol)
-        return [t for a, b in spans for t in self.tokens[a:b] if t not in ACCESS] if spans else None
-
-    def _outermost(self, symbol: str) -> list[tuple[int, int]]:
-        spans = sorted({sp for key in self.member_keys(symbol) for sp in self.spans[key]})
-        return [sp for sp in spans if not any(o != sp and o[0] <= sp[0] and sp[1] <= o[1] for o in spans)]
-
-    def member_digest(self, symbol: str) -> str | None:
-        """THE DIGEST OF A MEMBER'S TEXT (DESIGN-spec-conformance-review.md 10.6.1): the SHA-256 of the tokens of
-        every span the declared name `symbol` has in this file (overloads and partial parts alike, the outermost span of each),
-        declaration and body, attributes included, as the lexer reads them: comments, white space, indentation and line endings
-        are no token, so they cannot change it. Nor can an ACCESSIBILITY modifier (`ACCESS`: public, private, protected and
-        internal, reserved words that stand nowhere else): a member moved out of the type it was private to must widen its
-        access to be called from the type it left, and access does not change what the member computes, which is what the read
-        judged. Nothing else can. None when the file declares no such name."""
-        spans = self._outermost(symbol)
-        if not spans:
-            return None
-        body = "\n".join(" ".join(t for t in self.tokens[a:b] if t not in ACCESS) for a, b in spans)
-        return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
     def words(self) -> list[str]:
         return sorted(set(_WORD.findall(self.code)))
@@ -806,27 +734,10 @@ def csharp_symbols(src: str) -> CSharpSymbols:
     toks = csharp_tokens(src)
     d = _Declarations(toks)
     d.members(0, d.n, [])
-    return CSharpSymbols(" ".join(t.text for t in toks), frozenset(d.paths), tuple(d.t),
-                         {k: frozenset(v) for k, v in d.spans.items()}, frozenset(d.parameter_names))
+    return CSharpSymbols(" ".join(t.text for t in toks), frozenset(d.paths))
 
 
-# -- a grammar rule's text -------------------------------------------------------------------------------------
-
-def grammar_rule_digest(text: str, rule: str) -> str | None:
-    """The SHA-256 of the tokens of the rule `rule` a grammar file's `text` declares (`grammar_source.rule_tokens`: comments
-    and white space are no token, actions and predicates are), or None unless the file declares it exactly once (a rule declared
-    twice has no one text) or the file does not parse as rules (`grammar_source.parse` refuses a rule with no `;`)."""
-    return grammar_rule_digests(grammar_declared(text)).get(rule)
-
-
-def grammar_rule_digests(rules: list["grammar_source.Rule"]) -> dict[str, str | None]:
-    """Every rule name of a parsed grammar file (`grammar_declared`) mapped to its text's digest (`grammar_rule_digest`), None
-    for a name declared more than once. One parse serves every rule of the file: `Tree` keeps it per path, so a sweep over a
-    file's rules (`Tree.equal_members`) is linear in the file, not quadratic."""
-    counts = collections.Counter(r.name for r in rules)
-    return {r.name: hashlib.sha256(" ".join(grammar_source.rule_tokens(r)).encode("utf-8")).hexdigest()
-            if counts[r.name] == 1 else None for r in rules}
-
+# -- a grammar file's rules ---------------------------------------------------------------------------------------------------
 
 def grammar_declared(text: str) -> list["grammar_source.Rule"]:
     """The rules a grammar file's `text` declares (`grammar_source.parse`, THE grammar reader), none when it does not parse."""
@@ -846,7 +757,6 @@ class Tree:
         self._texts: dict[str, str | None] = {}
         self._cs: dict[str, CSharpSymbols] = {}
         self._g4: dict[str, list["grammar_source.Rule"]] = {}
-        self._g4_digests: dict[str, dict[str, str | None]] = {}
 
     def text(self, path: str) -> str | None:
         if path not in self._texts:
@@ -863,12 +773,6 @@ class Tree:
         if path not in self._g4:
             self._g4[path] = grammar_declared(self.text(path) or "")
         return self._g4[path]
-
-    def rule_digests(self, path: str) -> dict[str, str | None]:
-        """Each rule `path` declares mapped to its text's digest (`grammar_rule_digests`), computed once per path."""
-        if path not in self._g4_digests:
-            self._g4_digests[path] = grammar_rule_digests(self.grammar_rules(path))
-        return self._g4_digests[path]
 
     def symbol_resolves(self, path: str, symbol: str) -> bool:
         """THE PREDICATE (`SymbolResolves`): is `symbol` in the CODE of `path`, which exists?"""
@@ -892,43 +796,6 @@ class Tree:
         if pathlib.PurePosixPath(path).suffix.lower() != ".cs":
             return self.symbol_resolves(path, symbol)
         return symbol in self.symbols(path).paths
-
-    def member_tokens(self, path: str, symbol: str) -> list[str] | None:
-        """The tokens of the C# member `symbol` declared in `path` (`CSharpSymbols.member_tokens`); None for any other file
-        or no such declaration. A grammar rule has no rename rule (kb/Work PB6839), so it has no tokens here."""
-        if pathlib.PurePosixPath(path).suffix.lower() != ".cs" or self.text(path) is None:
-            return None
-        return self.symbols(path).member_tokens(symbol)
-
-    def member_digest(self, path: str, symbol: str) -> str | None:
-        """The digest of the text of the member `symbol` declared in `path`: a C# member (`CSharpSymbols.member_digest`) or a
-        grammar rule (`grammar_rule_digest`). None when the file is absent, is of another kind, or declares no
-        such name: only a declaration has a text of its own."""
-        suffix = pathlib.PurePosixPath(path).suffix.lower()
-        if suffix not in (".cs", ".g4") or self.text(path) is None:
-            return None
-        if suffix == ".g4":
-            return self.rule_digests(path).get(symbol)
-        return self.symbols(path).member_digest(symbol)
-
-    def equal_members(self, path: str, digest: str) -> list[str]:
-        """Every location `path#Symbol` in `path` whose member text digests to `digest`: in a C# file each declared dotted
-        path, named by its shortest suffix that digests so (the simple name unless another declaration shares it); in a grammar
-        file each rule it declares once."""
-        suffix = pathlib.PurePosixPath(path).suffix.lower()
-        if suffix == ".g4" and self.text(path) is not None:
-            return [f"{path}#{name}" for name, d in sorted(self.rule_digests(path).items()) if d == digest]
-        if suffix != ".cs" or self.text(path) is None:
-            return []
-        symbols, found = self.symbols(path), []
-        for key in sorted(symbols.spans):
-            parts = key.split(".")
-            for n in range(1, len(parts) + 1):
-                suffix = ".".join(parts[-n:])
-                if symbols.member_digest(suffix) == digest:
-                    found.append(f"{path}#{suffix}")
-                    break
-        return found
 
 
 def _decode(data: bytes) -> str:

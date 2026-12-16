@@ -2119,15 +2119,6 @@ becomes a register row; DECIDED here (kb/Work PB6003):
 4. `lineage_reads.py --check` holds each generated refuter record file to its slice's tracked read record
    (`refutation_errors`): a hand edit, or a file of a slice with no derivation refute, is red.
 
-#### 10.6.1 The code read at an edition: retired (2026-12-16)
-
-The tracked store of 1985 code reads (`tests/version-matrix/code-reads-1985/`, its writer `code_reads.py`, its reader
-`code_read_store.py`, its landing check `code_read_landing.py`) is retired by the owner's decision of 2026-12-16: it was
-process, not a user-facing guarantee. A 1985 row's verdict stands on the inventory and its own-edition witness or
-derivation (section 10.6); `edition_status.py` measures three parts (the inventory GAP, the open notes, the catalog
-prose holes). Moving or editing code no longer owes a re-read. The store's history is in git (removed by the change
-that wrote this paragraph).
-
 ### 10.7 Lineage runs forward: the decision, the switch's requirements, the open questions (kb/Work PB5679; STAGED)
 
 **What this section is.** The decision that the rule lineage runs forward, the requirements a design of the change of
