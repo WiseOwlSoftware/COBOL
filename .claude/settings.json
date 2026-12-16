@@ -35,7 +35,7 @@
             "type": "command",
             "command": "python \"$CLAUDE_PROJECT_DIR/scripts/hooks/session_start.py\"",
             "timeout": 300,
-            "statusMessage": "Probing live state..."
+            "statusMessage": "Session start..."
           }
         ]
       }
@@ -58,16 +58,6 @@
         ]
       },
       {
-        "matcher": "Agent|Workflow",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/scripts/hooks/dispatch_guard.py\"",
-            "timeout": 90
-          }
-        ]
-      },
-      {
         "matcher": "PowerShell",
         "hooks": [
           {
@@ -79,29 +69,6 @@
             "type": "command",
             "command": "python \"$CLAUDE_PROJECT_DIR/scripts/hooks/worktree_rm_allow.py\"",
             "if": "PowerShell(git *rm *)",
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/scripts/hooks/golden_registered.py\"",
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/scripts/hooks/unpushed.py\"",
             "timeout": 30
           }
         ]

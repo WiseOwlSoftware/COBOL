@@ -18,11 +18,11 @@ ensure_utf8()
 
 HOOK = pathlib.Path(__file__).with_name("forbidden_commands.py")
 REPO = HOOK.resolve().parents[2]
-# another repository, for the unit-push rule: a real git directory whose origin is not this repository's
+# another repository, for the push rules: a real git directory whose origin is not this repository's
 OTHER_DIR = scratch_dir("fc-other-")
 ScratchRepo.init(OTHER_DIR).git("remote", "add", "origin", "https://example.invalid/other.git")
 OTHER = OTHER_DIR.as_posix()
-# THIS repository's origin URL (read through the fixture, which only reads): the push destinations a unit must reach
+# THIS repository's origin URL (read through the fixture, which only reads): the push destinations the rules resolve
 # through whatever git configuration names them. Each scratch repository's `origin` IS this repository;
 # the extra setting makes git publish somewhere else, or (the twins) to origin again.
 THIS_ORIGIN = ScratchRepo(REPO).git("remote", "get-url", "origin")
@@ -53,7 +53,7 @@ REWRITE = same_origin("fc-rewrite-", (f"url.{ELSEWHERE}.pushInsteadOf", THIS_ORI
 # where the session is): a scratch repository on a branch this test names, its origin this repository's. A push that
 # names no repository is resolved from ITS branch and configuration, so no verdict depends on which branch the
 # developer's or the gate's checkout is on (the hook asked the real checkout `git symbolic-ref HEAD`).
-SESSION = same_origin("fc-session-", branch="unit-work")
+SESSION = same_origin("fc-session-", branch="session-work")
 # Directories that EXIST, for the cases that push from another repository by a relative path or a path with a space: a
 # push from a directory that does not exist is refused, since its destination cannot be determined.
 ScratchRepo.init(pathlib.Path(SESSION) / "tools" / "claude-skills").git("remote", "add", "origin", ELSEWHERE)
@@ -126,7 +126,7 @@ CASES = [
     ("git push origin main", True),
     ("git push -q origin HEAD:refs/heads/main", True),
     ("git push origin HEAD:worktree-agent-abc123", False),                # a work branch, never main
-    ("python scripts/orchestrator/enqueue.py land worktree-agent-abc123", False),   # the landing script itself
+    ("gh pr merge 2830 --auto", False),   # the landing itself
     ("cd " + bash_path(SKILLS) + " && git push -q origin main", False),
     ("cd /e/COBOL && git push origin HEAD:main", True),
     ("cd E:/COBOL && git push origin HEAD:main", True),     # the Windows form of this repo's path
@@ -152,11 +152,11 @@ CASES = [
     ('dotnet test x.csproj --filter "FullyQualifiedName~Drift"', False),   # unredirected output is not refused (kb/Work PB5234)
     ('dotnet test x.csproj --filter "FullyQualifiedName~Drift" 2>&1 | tail -5', False),
     ("dotnet test x.csproj", False),
-    # a command chained after a verdict command is not refused (the deleted rule had 1 true refusal in 127 cases, and
-    # enqueue.py refuses a tip no GREEN gate record covers); each of these was refused by the deleted rule
+    # a command chained after a verdict command is not refused (the deleted rule had 1 true refusal in 127 cases);
+    # each of these was refused by the deleted rule
     ("dotnet test x.csproj > t.log 2>&1 && git commit -m x", False),
     ("dotnet build WiseOwl.Cobol.sln -c Debug && dotnet test x.csproj > t.log", False),
-    ("python scripts/orchestrator/enqueue.py land b > l.log 2>&1; git log -1", False),
+    ("gh pr create --fill > l.log 2>&1; git log -1", False),
     ("pwsh -File scripts/build-local.ps1 -Priority BelowNormal *> b.log || true", False),
     # 5. WSL lifecycle commands are the owner's to run
     ("wsl --terminate Ubuntu", True),
@@ -514,7 +514,7 @@ PS_CASES = [
 
 
 # A guard against a hung hook, never a time expectation: a case's verdict is its exit code. At 30 s (the hook's own
-# settings.json timeout) a unit-push case, whose hook asks git for the push's remote, timed out on a host at 100 % CPU
+# settings.json timeout) a push case, whose hook asks git for the push's remote, timed out on a host at 100 % CPU
 # inside a gate: a RED no change of the hook caused.
 HANG_GUARD = 300
 #: The hook's own git budget for every case (WISEOWL_COBOL_GUARD_BUDGET_S), below HANG_GUARD: at the
@@ -524,8 +524,8 @@ HANG_GUARD = 300
 CASE_BUDGET_S = "240"
 
 
-def blocked(cmd: str, unit: bool = False, tool: str = "Bash") -> bool:
-    return hook(cmd, unit, tool).returncode == 2
+def blocked(cmd: str, tool: str = "Bash") -> bool:
+    return hook(cmd, tool).returncode == 2
 
 
 def reason(cmd: str) -> str:
@@ -533,15 +533,12 @@ def reason(cmd: str) -> str:
     return hook(cmd).stderr
 
 
-def hook(cmd: str, unit: bool = False, tool: str = "Bash", budget: str = CASE_BUDGET_S,
+def hook(cmd: str, tool: str = "Bash", budget: str = CASE_BUDGET_S,
          stall: str | None = None) -> subprocess.CompletedProcess:
-    # The environment is part of the case: an orchestrator unit has COBOL_COORD_DIR, an attended session never does. Set or
-    # removed EXPLICITLY, so the result never depends on who runs this test.
-    env = {k: v for k, v in os.environ.items() if k not in ("COBOL_COORD_DIR", "WISEOWL_COBOL_GUARD_STALL_S")}
+    # The stall is part of the case: set or removed EXPLICITLY, so the result never depends on who runs this test.
+    env = {k: v for k, v in os.environ.items() if k != "WISEOWL_COBOL_GUARD_STALL_S"}
     if stall is not None:
         env["WISEOWL_COBOL_GUARD_STALL_S"] = stall
-    if unit:
-        env["COBOL_COORD_DIR"] = "E:/COBOL-coord"
     env["WISEOWL_COBOL_GUARD_BUDGET_S"] = budget
     env["WISEOWL_COBOL_GUARD_SELFTEST"] = "1"   # the hook runs outside Claude Code's 30 s kill here
     return subprocess.run([sys.executable, str(HOOK)], input=json.dumps({"tool_name": tool, "tool_input": {"command": cmd},
@@ -550,109 +547,13 @@ def hook(cmd: str, unit: bool = False, tool: str = "Bash", budget: str = CASE_BU
                           env=env)
 
 
-# Inside an orchestrator unit a `git push` to ANOTHER repository is refused, whatever the flags (PB2044: a unit pushed
-# the public skills repo with `git push -q origin HEAD:main`), judged by the remote's URL; a push of the unit's own
-# branch of THIS repository passes (kb/Work PB5234). The directory that exists nowhere (NOWHERE) has no remote to
-# read, so the rule fails closed on it; OTHER is a real repository with another remote.
-UNIT_CASES = [
-    ("git push -q origin HEAD:main", True),
-    ("cd " + bash_path(NOWHERE) + " && git push -q origin main", True),
-    ("git -C " + NOWHERE + " push origin main", True),
-    ("git -c core.askpass=x push origin v1.18.0", False),   # this repository (kb/Work PB5234)
-    ("git --no-pager push --quiet origin HEAD:refs/heads/main", True),
-    ("git push origin HEAD:worktree-agent-abc123", False),                   # its own branch, this repository
-    ("git push -u origin claude/batch-7", False),
-    ("git push -q origin HEAD 2>&1 | tail -1", False),
-    ("git push origin HEAD:main", True),                                     # rule 2: this repository's main
-    ("cd " + bash_path(NOWHERE) + "/site; git push", True),                  # no repository there: fails closed
-    ("cd " + OTHER + " && git push -u origin x", True),                      # another repository's branch
-    ("git -C " + OTHER + " push origin v1.18.0", True),                      # and its tag
-    ("git push https://github.com/WiseOwlSoftware/claude-skills.git x", True),  # a URL that is another repository
-    ("git push https://github.com/WiseOwlSoftware/COBOL x", False),          # the same repository spelled as a URL
-    ("python scripts/orchestrator/enqueue.py land worktree-agent-abc123", False),   # its push is the script's
-    ("python scripts/orchestrator/enqueue.py queue --title T --body-file m.txt", False),   # its push is the script's
-    ("git log --grep=push", False),
-    ("git log --oneline -3 -- scripts/orchestrator/enqueue.py", False),
-    ("git commit -q -m 'document git push for the owner'", False),
-    ('git commit -q -m "PB2044: a unit ran git push -q origin HEAD:main"', False),
-    ("bash -c 'cd " + bash_path(NOWHERE) + " && git push -q origin main'", True),   # the payload of bash -c IS a command line
-    ('pwsh -Command "git -C ' + NOWHERE + ' push origin main"', True),
-    ("git status -s", False),
-    # THE SHAPE THE UNIT ACTUALLY USED: a heredoc, then the commit and the push after its terminator
-    ("cd " + bash_path(NOWHERE) + "; git add -A; cat > ../m.txt <<'EOF'" + chr(10) + "v1.17.1: a fix" + chr(10) + "EOF" + chr(10)
-     + "git commit -q -F ../m.txt; git push -q origin HEAD:main", True),
-    ("cat > ../m.txt <<'EOF'" + chr(10) + "the unit ran git push -q origin HEAD:main" + chr(10) + "EOF" + chr(10)
-     + "git commit -q -F ../m.txt", False),                                    # the word inside the heredoc BODY is text
-    # a quoted `<<` hides nothing: the push after it is read; each of these shapes, pointed at another repository
-    # (blocked) and at this one (passes), so a push that went unseen would fail the first of each pair
-    (QS + "git -C " + OTHER + " push", True),
-    (QS + "git push", False),
-    ("git commit -q -m 'x' && xargs -n1 git -C " + OTHER + " push origin < refs.txt", True),   # git wherever it stands in the step
-    # this repository, but its refspecs come from xargs, unreadable to the scan, after a commit: rule 2c
-    ("git commit -q -m 'x' && xargs -n1 git push origin < refs.txt", True),
-    ("git status && git push origin HEAD", True),                 # no git call before a push
-    ("cd . && echo pushing && git push origin HEAD", False),   # a location change and a literal print may
-    # a push inside a command substitution is a push
-    ("out=$(git -C " + bash_path(NOWHERE) + " push origin main 2>&1)", True),
-    ("out=$(git push -q origin HEAD:main 2>&1)", True),
-    ("echo `git -C " + OTHER + " push`", True),
-    ("echo `git push`", False),
-    # the destination is resolved as git resolves it, not read from the first word that has no dash
-    ("git push --repo=https://github.com/WiseOwlSoftware/claude-skills.git", True),   # no refspec: the old rule read origin
-    ("git push -q --force --repo=https://github.com/WiseOwlSoftware/claude-skills.git", True),
-    ("git push --repo=https://github.com/WiseOwlSoftware/claude-skills.git HEAD", True),
-    ("git push --repo https://github.com/WiseOwlSoftware/claude-skills.git HEAD", True),
-    ("git push --repo=https://github.com/WiseOwlSoftware/COBOL", False),   # the same repository
-    ("git push --repo origin", False),
-    # with --repo AND a positional word git takes the positional word as the repository (HEAD is no remote: refused)
-    ("git push --repo=https://github.com/WiseOwlSoftware/COBOL HEAD", True),
-    # git prefers the positional repository to --repo (measured with two bare repositories), so the positional word decides
-    ("git push --repo=origin https://github.com/WiseOwlSoftware/claude-skills.git HEAD", True),
-    ("git push --repo origin https://github.com/WiseOwlSoftware/claude-skills.git HEAD", True),
-    ("git push --repo=https://github.com/WiseOwlSoftware/claude-skills.git origin HEAD", False),   # origin wins: this repository
-    # git's own inputs that move a push out of the remote's configuration are refused (the twins are the plain pushes)
-    ("git --git-dir=" + OTHER + "/.git push origin HEAD", True),
-    ("git --git-dir " + OTHER + "/.git push", True),
-    ("GIT_DIR=" + OTHER + "/.git git push origin HEAD", True),
-    ("export GIT_DIR=" + OTHER + "/.git; git push origin HEAD", True),
-    ("env GIT_DIR=" + OTHER + "/.git git push", True),
-    ("GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=url." + ELSEWHERE + ".pushInsteadOf GIT_CONFIG_VALUE_0=" + THIS_ORIGIN
-     + " git push " + THIS_ORIGIN + " HEAD", True),
-    ("git -c url." + ELSEWHERE + ".pushInsteadOf=" + THIS_ORIGIN + " push " + THIS_ORIGIN + " HEAD", True),
-    ("git -c url." + ELSEWHERE + ".insteadOf=" + THIS_ORIGIN + " push origin HEAD", True),
-    ("cd " + REWRITE + " && git push " + THIS_ORIGIN + " HEAD", True),     # a configured rewrite applies to a literal URL
-    ("cd " + REWRITE + " && git push origin HEAD", True),                  # and to a remote's URL
-    ("git push " + THIS_ORIGIN + " HEAD", False),
-    # `-C` to a repository whose origin is this one (a scratch one: rule 2c scans what a push of THIS repository's own
-    # checkout would publish, which no self-test may read)
-    ("git -C " + SAME + " push origin HEAD", False),
-    ("git commit -q -m 'GIT_DIR=x is why'", False),                        # the name in a message is text
-    ("git push --repo=" + OTHER + " HEAD", True),                              # a path to another repository
-    ("git push -o ci.skip https://github.com/WiseOwlSoftware/claude-skills.git x", True),   # `-o`'s value is no repository
-    ("git push --receive-pack=x origin HEAD", False),
-    ("git -c remote.origin.pushurl=" + ELSEWHERE + " push origin HEAD", True),   # the call's own configuration
-    ("cd " + SAME + " && git push origin HEAD", False),
-    ("cd " + SAME + " && git push", False),                                    # no repository named: origin
-    ("cd " + SAME + " && git push other HEAD", True),                          # a second remote that is not this one
-    ("cd " + SAME + " && git push -u other x", True),
-    ("cd " + PUSHURL + " && git push origin HEAD", True),                      # origin fetches here, pushes elsewhere
-    ("cd " + PUSHURL + " && git push", True),
-    ("cd " + PUSHURL_SAME + " && git push origin HEAD", False),
-    ("cd " + PUSH_DEFAULT + " && git push", True),                             # remote.pushDefault
-    ("cd " + PUSH_DEFAULT + " && git push origin HEAD", False),                # an explicit remote overrides it
-    ("cd " + PUSH_DEFAULT_SAME + " && git push", False),
-    ("cd " + BRANCH_PUSH + " && git push", True),                              # branch.<b>.pushRemote beats pushDefault
-    ("cd " + BRANCH_REMOTE + " && git push", True),                            # branch.<b>.remote beats origin
-]
-
 fails =[(c, e) for c, e in CASES if blocked(c) != e]
-fails += [(f"[unit] {c}", e) for c, e in UNIT_CASES if blocked(c, unit=True) != e]
 fails += [(f"[PowerShell] {c}", e) for c, e in PS_CASES if blocked(c, tool="PowerShell") != e]
-# The same pushes in an ATTENDED session (no COBOL_COORD_DIR): rule 2 alone decides.
+# Pushes to a work branch, to another repository and to this repository's main: rule 2 decides.
 ATTENDED = [("git push -u origin claude/batch-7", False), ("git -C " + SKILLS + " push origin v1.18.0", False),
             ("git push -q origin HEAD:main", True)]
 fails += [(f"[attended] {c}", e) for c, e in ATTENDED if blocked(c) != e]
-# rule 2c: a push to this repository that would publish a licence stamp, attended or in a unit
+# rule 2c: a push to this repository that would publish a licence stamp
 STAMP_CASES = [
     ("cd " + STAMPED + " && git push origin HEAD:refs/heads/pb-topic", True),
     ("git -C " + STAMPED + " push -u origin pb-topic", False),               # names no commit: git refuses it
@@ -670,7 +571,6 @@ STAMP_CASES = [
     ("cd " + bash_path(NOWHERE) + " && git push origin HEAD:pb-topic", True),   # an unreadable directory: fails closed
 ]
 fails += [(f"[stamp] {c}", e) for c, e in STAMP_CASES if blocked(c) != e]
-fails += [(f"[unit stamp] {c}", e) for c, e in STAMP_CASES[:1] + STAMP_CASES[-3:-1] if blocked(c, unit=True) != e]
 fails += [(f"[PowerShell stamp] {c}", True) for c in ["git -C " + STAMPED + " push origin HEAD:pb-topic"]
           if not blocked(c, tool="PowerShell")]
 _said = reason("cd " + STAMPED + " && git push origin HEAD:pb-topic")
@@ -797,17 +697,10 @@ REDIRECTED += ["git -C " + LATER_DIR + " init -q && git -C " + LATER_DIR + " rem
                + " && git -C " + LATER_DIR + " push origin HEAD:pb-topic",
                "git clone -q " + CLEAN + " " + LATER_DIR + " && cd " + LATER_DIR + " && git push origin HEAD:pb-topic"]
 fails += [(f"[made by the line] {c}", True) for c in REDIRECTED[2:] if not blocked(c)]
-STAMP_TOTAL = (len(STAMP_CASES) + 3 + 1 + 1 + len(LATER_CASES) + 1 + 1 + len(BUDGET_QUIET) + 1 + 1
+STAMP_TOTAL = (len(STAMP_CASES) + 1 + 1 + len(LATER_CASES) + 1 + 1 + len(BUDGET_QUIET) + 1 + 1
                + len(REDIRECTED) + len(DESTINATION) + len(DESTINATION_PS) + len(DESTINATION_PASS) + len(BUDGET_READS))
-# the PowerShell tool inside a unit: its environment assignments redirect git the same way
-UNIT_PS = [("$env:GIT_DIR = '" + OTHER + "/.git'; git push origin HEAD", True),
-           ("$env:GIT_DIR='" + OTHER + "/.git'; git push", True),
-           ("Set-Item env:GIT_DIR '" + OTHER + "/.git'; git push", True),
-           ("git push origin HEAD", False),
-           ("git -C " + OTHER + " push origin HEAD", True)]
-fails += [(f"[unit PowerShell] {c}", e) for c, e in UNIT_PS if blocked(c, unit=True, tool="PowerShell") != e]
 for c, e in fails:
     print(f"FAIL: expected {'BLOCK' if e else 'PASS'}: {c!r}")
-total = len(CASES) + len(UNIT_CASES) + len(PS_CASES) + len(ATTENDED) + len(UNIT_PS) + STAMP_TOTAL
+total = len(CASES) + len(PS_CASES) + len(ATTENDED) + STAMP_TOTAL
 print(f"forbidden_commands self-test: {total - len(fails)}/{total} " + ("GREEN" if not fails else "RED"))
 sys.exit(1 if fails else 0)
