@@ -241,7 +241,7 @@ def watch(cdir: pathlib.Path, party: str, interval: float, timeout: float, *,
     """Return the inbox's messages NEW TO THIS SESSION, the open ones no earlier watch of the same session returned, as
     soon as there is one, and record them delivered; [] once `timeout` seconds pass (0 = wait forever). A message the
     session has seen and cannot close yet (one waiting on the owner, a landing still running) does not end the next
-    watcher at once, so a watcher stays armed beside it: with "any open message" the Stop hook and an instantly exiting
+    watcher at once, so a watcher stays armed beside it: with "any open message" a session and an instantly exiting
     watcher looped, one turn per cycle. Each session keeps its own record,
     pruned to the open messages, so a closed one drops out. `root` is the watching session's process ("auto" reads it
     from the process table, and prunes the records of sessions that have ended); the self-test passes it."""
@@ -265,10 +265,8 @@ def watch(cdir: pathlib.Path, party: str, interval: float, timeout: float, *,
 # THE WATCHER IS THE ONLY WAKE-UP between the two lanes (the ListAgents doorbell does not cross config dirs), and only
 # the session itself can arm it: a watcher is useful only as that session's own BACKGROUND Bash task, whose exit
 # re-invokes the session. A hook cannot arm it, so every place a session looks at the mailbox — session-probe at every
-# start, resume, clear and compaction, and every list and done — says whether THIS session has one,
-# and the Stop hook
-# `scripts/hooks/inbox_guard.py` refuses an attended turn's end while `status` reads false (a watcher
-# that fired mid-session must be re-armed).
+# start, resume, clear and compaction, and every list and done — says whether THIS session has one (a watcher that
+# fired mid-session must be re-armed).
 WATCH_CMD = "python scripts/orchestrator/mailbox.py watch --inbox {lane} --timeout 0"
 CLAUDE_IMAGES = ("claude", "claude.exe")
 WATCHER = re.compile(r"mailbox\.py\S*\s(?:.*\s)?watch\b.*?--inbox[=\s]+(\w+)")   # global options may precede watch

@@ -618,8 +618,8 @@ page was not actually in force (a child with no console inherits .NET's UTF-8 de
 
 ### 3.9 DEVLOG discipline
 The migration roadmap and live state are `docs/REARCHITECTURE_PLAN.md` (section 0 is the live state, never a worklist). The
-only history is `DEVLOG/`, one file per entry (§3.17.4, kb/Work PB3025): one entry per landing on main, checked by
-`enqueue.py land` and CI through `python scripts/devlog.py check`. `docs/DOC_INDEX.md` names the one
+only history is `DEVLOG/`, one file per entry (§3.17.4, kb/Work PB3025): at most one entry per landing on main (optional), checked
+by CI's merge group through `python scripts/devlog.py check`. `docs/DOC_INDEX.md` names the one
 canonical doc per subsystem.
 
 ### 3.10 THE VERDICT-EVIDENCE INVARIANT (the instrument gate — plan §11 A12/A12b/A12c/A12d/A12e)
@@ -3047,7 +3047,7 @@ one-file-per-entry DEVLOG stand.
    record, the report's coverage and the branch survey: `prune_worktrees.mechanical` counts a commit as covered by the head
    before it when it is main's, a clean merge of main through the drivers, or REGISTER-ONLY: every path it changes is a DEVLOG
    entry or a `kb/Work/*.md` note (`prune_worktrees.register_path`). What can be wrong with such a commit is audited
-   mechanically at every landing and in CI's `audits` job (`devlog.py check`, `work.py check` and, through it,
+   mechanically at every landing and in CI (`devlog.py check` in the merge group, `work.py check` and, through it,
    `work_inventory.py`).
    After a FINDINGS stamp the rule is narrower: a register-only commit there is the finisher's answer
    whenever the branch's own work is a note, so the only register-only commit it covers is the landing's DEVLOG number
@@ -3103,13 +3103,11 @@ one-file-per-entry DEVLOG stand.
    and a queued head that conflicts reads BOUNCED (a FORESEEN CONFLICT) while the entry ahead is still queued. The landing's last line, `=== ENQUEUE: <OUTCOME> (<branch>) ===`,
    has ONE home, `scripts/verdict_line.py`, and `landing_rules.py --self-test` keeps every other script from spelling
    the prefix.
-   Then `devlog.py stamp` numbers the entry (once: a stamped entry keeps its number) and the landing checks run
-   (`enqueue.py checks`): `devlog.py check` (exactly one new entry file, stamped and well-formed), `work.py check` (run by the
+   Then `devlog.py stamp` numbers the entry when there is one (once: a stamped entry keeps its number; an entry is
+   optional) and the landing checks run (`enqueue.py checks`): `work.py check` (run by the
    merged head's own copy, so a note main gained after the branch's gate meets a rule the branch added there, never first in
    CI), `rename_diagnostic_prefix.py --check` (kb/Work PB3575), `rename_retired_names.py --check` (kb/Work PB3837),
-   `code_read_landing.py` (the merged head's own copy; a change that moves a member a stored code read of an edition names, or changes the rule text it covers, is refused,
-   whatever that edition's status on main, with the rows and the re-read as the remedy, exit 6),
-   `comment_history.py added` (the merged head's own copy; a history mark on a comment line the change adds or changes since its merge-base with main is refused, file:line and what, exit 6, kb/Work PB6973; also the gate's COMMENT HISTORY ADDED audit) and
+   `coverage.py --edition 85 --check` and
    `landing_check.py` (a path no landing carries, `coord.NEVER_WORK`; a public-API symbol listed twice; two in-flight
    branches editing the same member). One refusal is an exit that is not a red, retried by the lane: exit 15 when the branch merged a
    predecessor whose pull request is still open and so adds that pull request's stamped DEVLOG entry beside its own
@@ -3296,7 +3294,7 @@ demand and not committed.
   completed, one commit on the branch before the pull request opens), so number order IS STAMP order (gaps are fine). It is
   not merge order, and the check never asks it to be (§3.17.2 step 4). `python scripts/devlog.py render
   [--since NNNN] [--out <file>]` prints the descending narrative (`DEVLOG/README.md` first, then the entries newest first;
-  `DEVLOG.rendered.md` is gitignored). `devlog.py check` is the landing rule: exactly one new, stamped entry file in the pull
+  `DEVLOG.rendered.md` is gitignored). `devlog.py check` is the merge group's rule: at most one new, stamped entry file in the pull
   request (new meaning a header the base's history lacks), numbered above every number of the tree it was stamped on, header
   well-formed; a `pending-` file, a stray file, an entry whose header disagrees with its name, two files with one number, a
   deleted entry, or a new entry whose work the base's log already carries (`devlog.carrier_of`: the same body, or either

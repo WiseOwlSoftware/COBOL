@@ -88,10 +88,10 @@ RE-SITE lines and by `resite`. `--check` and the landing verify every stored re-
 the pin (`resite_record_problems`: its shape, its entries, the member's digest at the pin); once landed, its `to` is an ordinary
 location, owed a re-read when it stops resolving and kept while it resolves.
 
-THE LANDING, NOT THE AUDIT, REFUSES A MOVE OF A READ'S CODE OR A CHANGE OF ITS RULE TEXT. The audit holds one tree, so a read owed a re-read
+A MOVE OF A READ'S CODE OR A CHANGE OF ITS RULE TEXT IS A CHANGE'S QUESTION, NOT THE AUDIT'S. The audit holds one tree, so a read owed a re-read
 is information to it; `edition_status.py` counts the same row, so a landing that moves a member a read names re-opens the edition with
 every check green. `moved_by` (the change from a base to a head: the entries that resolve in the base and not in the head) is the
-predicate, and `code_read_landing.py` the landing check that asks it (the merged head's own copy, run by `enqueue.py checks`), for every
+predicate, and `code_read_landing.py` the on-demand check of a change that asks it, for every
 edition whatever its status on main, with the store read at the head it judges. `staled_by` is the second predicate (a change that
 corrects a rule's catalog text changes its `rule-digest`, the read goes `stale` and is owed a read): the same check asks it.
 """

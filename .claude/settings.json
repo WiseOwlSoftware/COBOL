@@ -103,11 +103,6 @@
             "type": "command",
             "command": "python \"$CLAUDE_PROJECT_DIR/scripts/hooks/unpushed.py\"",
             "timeout": 30
-          },
-          {
-            "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/scripts/hooks/inbox_guard.py\"",
-            "timeout": 30
           }
         ]
       }

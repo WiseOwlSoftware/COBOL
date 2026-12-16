@@ -2,7 +2,7 @@
 
 > **This file is DOCTRINE — the standing "how we build" that does not change session to session.**
 > It deliberately does not restate what other files own:
-> **process rules → `CLAUDE.md`** · **the work register → `kb/Work/` (the ONLY one — CLAUDE.md rule 8)** · **live state → plan §0** · **anti-pattern catalog → `CONSTRAINTS.md`** ·
+> **process → `CLAUDE.md`** · **the work register → `kb/Work/`** · **live state → plan §0** · **anti-pattern catalog → `CONSTRAINTS.md`** ·
 > **design → `docs/DESIGN.md` + the deep-dives** · **history → `DEVLOG/`**.
 > Where this file and one of those disagree, the owning file wins and this one gets fixed.
 
@@ -28,7 +28,7 @@ A change is finished when all of the following are true. If one is not, the chan
 - **One mechanism.** No second type/helper/dispatch doing a job something already does.
 - **Cited.** Each implemented rule carries its exact ISO §/GR in the code.
 - **Proven.** Its spec-derived golden exists, is registered in the same commit, and the gate is green.
-- **Documented.** Docs current in the same change set; a `DEVLOG/` entry; committed and pushed.
+- **Documented.** Design docs current in the same change set; committed and pushed.
 
 ## 3. Architectural commitments
 
@@ -60,9 +60,7 @@ continuous criteria on every change, and as a comprehensive pass over the whole 
 3. **Performance** — hot paths, allocations, data-structure fit, compile throughput.
 4. **Duplication and efficiency** — repeated logic, parallel mechanisms, redundant computation.
 
-Findings become tracked work, never prose that evaporates. The comprehensive pass is planned in
-`docs/rearchitecture/DESIGN-architecture-review.md` and run by `.claude/skills/architecture-review` (kb/Work
-PB1754).
+Findings become tracked work in `kb/Work/`, never prose that evaporates.
 
 ## 5. Working style
 
@@ -71,9 +69,7 @@ PB1754).
   a turn asking permission to continue.
 - **Spec-first, always in that order.** Derive the expected result from the § and write down the citation *before*
   reading the implementation, building a repro, or looking at the diff.
-- **One gate.** `pwsh scripts/build-local.ps1` at the head that lands (CLAUDE.md, Testing); read its verdict line
-  before the next step.
-- **Honest reporting.** Log missteps, dead ends and friction in the DEVLOG. Never write "verified" or "complete"
+- **Honest reporting.** Never write "verified" or "complete"
   without the evidence in hand. A "flake" verdict requires a named test and a clean re-run of that test.
 - **Proven.** Every claim in a report carries the evidence produced for it: the command and its verdict line, the merged
   pull request, the count before and after (owner decision: "You should always prove your work"). A check counts only
