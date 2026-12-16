@@ -760,7 +760,7 @@ def self_test() -> int:
                     "scripts/a.py:9: git status without --no-optional-locks",
                     "scripts/b.sh:1: git status without --no-optional-locks",
                     "scripts/b.sh:5: git status without --no-optional-locks"], found)
-    real = locking_reads_in(root)
+    real = locking_reads_in(pathlib.Path(__file__).resolve().parents[1])   # the real tree
     check("locking_reads: no live tool runs a status that takes the index lock", not real, real)
     print(f"=== git_batch self-test: {'GREEN' if not fails else 'RED'} ({len(fails)} failure(s)) ===")
     return 1 if fails else 0
