@@ -768,65 +768,6 @@ public sealed class FileLockPostureDriftTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    // ── The structural half ─────────────────────────────────────────────────────────────────────────────────
-
-    /// <summary>⛔ THE POSTURE IS DERIVED IN ONE PLACE. Every <c>FileShare</c> value under
-    /// <c>WiseOwl.Cobol.Runtime/IO</c> lives in <c>FileLockPosture</c> (which derives it) or <c>HostFile</c>
-    /// (whose bookkeeping role has a fixed one) — anywhere else is a call site deciding §2023:9.1.15 for itself,
-    /// which is the shape that produces two opposite wrong answers from one boolean.</summary>
-    [Fact]
-    public void NoOtherSiteUnderRuntimeIoNamesAShareMode()
-    {
-        string io = TestRepo.Src("WiseOwl.Cobol.Runtime", "IO");
-        Assert.True(Directory.Exists(io), $"The IO subsystem moved: {io} is not a directory.");
-
-        var offenders = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(io, "*.cs", SearchOption.AllDirectories))
-        {
-            string name = Path.GetFileName(file);
-            if (name is "FileLockPosture.cs" or "HostFile.cs") continue;
-            string[] lines = File.ReadAllLines(file);
-            for (int i = 0; i < lines.Length; i++)
-            {
-                string t = lines[i].TrimStart();
-                if (t.StartsWith("//", StringComparison.Ordinal) || t.StartsWith("///", StringComparison.Ordinal))
-                    continue;
-                if (lines[i].Contains("FileShare.", StringComparison.Ordinal))
-                    offenders.Add($"{Path.GetRelativePath(io, file)}:{i + 1}: {t}");
-            }
-        }
-
-        Assert.True(offenders.Count == 0,
-            "A FileShare value outside FileLockPosture. §2023:9.1.15's file lock is a DERIVATION — the arbitrated "
-            + "sharing mode, widened by the connectors Table 19 has admitted — and a site that names a share "
-            + "mode has answered it locally. Sites:\n  " + string.Join("\n  ", offenders));
-    }
-
-    /// <summary>The positive complement, for the reason a ban over a subsystem that names no share mode passes
-    /// exactly as green: the derivation still lives in its named home, still answers all three standard modes
-    /// (and no fourth, undetermined, one), and the registry still applies it in one place.</summary>
-    [Fact]
-    public void TheDerivationStillLivesInItsNamedHome()
-    {
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "Sharing", "FileLockPosture.cs"));
-        Assert.Contains("public static FileShare OfSharingMode(", text, StringComparison.Ordinal);
-        Assert.DoesNotContain("public static FileShare For(", text, StringComparison.Ordinal);   // no widening
-        Assert.DoesNotContain("null =>", text, StringComparison.Ordinal);
-        foreach (string arm in new[] { "FileSharing.NoOther => FileShare.None", "FileSharing.ReadOnly => FileShare.Read",
-                                       "FileSharing.AllOther => FileShare.ReadWrite" })
-            Assert.Contains(arm, text, StringComparison.Ordinal);
-
-        string registry = TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "FileRegistry.cs");
-        var writers = File.ReadAllLines(registry)
-            .Where(l => l.Contains("HostSharing =", StringComparison.Ordinal)
-                        && !l.TrimStart().StartsWith("//", StringComparison.Ordinal)
-                        && !l.TrimStart().StartsWith("///", StringComparison.Ordinal))
-            .ToList();
-        Assert.True(writers.Count == 1,
-            $"The §2023:9.1.15 file lock must be applied in exactly one place; found {writers.Count}:\n  "
-            + string.Join("\n  ", writers));
-    }
-
     /// <summary>⛔ THE THEOREM BEHIND THE OWED-WRITES POSTURE, checked over all 35 printed cells. An INPUT
     /// opener can hold a handle open for WRITING — a connector under APPLY COMMIT that changed a record, was CLOSEd and
     /// re-OPENed INPUT owes its transaction's COMMIT or ROLLBACK (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.10)

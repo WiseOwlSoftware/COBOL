@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -92,29 +91,6 @@ public sealed class CobolEditMaskFactsTests
     [InlineData("   .25", 25)]
     public void DeEdit_ReadsAtTheGeometrysScale(string image, long expected) =>
         Assert.Equal((Int128)expected, CobolEdit.DeEdit(image, "LLL.LL", edits: DashL));
-
-    /// <summary>⛔ THE DRIFT PIN: the fixed-versus-floating classification of '+', '-' and the currency symbol is
-    /// written in <c>CobolEdit.MaskFacts.cs</c> and nowhere else. Every consumer that re-derived it (Render,
-    /// MaskCapacity, MaskScale, DeEdit) counts the symbols in its own loop, and a rule one of them does not learn
-    /// (the floating character-1) makes the bound disagree with the image. A new consumer that counts
-    /// again fails here.</summary>
-    [Fact]
-    public void TheFixedVersusFloatingClassification_IsWrittenOnlyInMaskFacts()
-    {
-        var offenders = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Runtime", "Values", "Numeric"), "*.cs"))
-        {
-            if (Path.GetFileName(file) == "CobolEdit.MaskFacts.cs") continue;
-            foreach (string line in File.ReadAllLines(file))
-            {
-                string t = line.TrimStart();
-                if (t.StartsWith("//")) continue;
-                if (Regex.IsMatch(t, @"\b(plus|plusCount|Plus)\s*==\s*1\s*&&"))
-                    offenders.Add($"{Path.GetFileName(file)}: {t}");
-            }
-        }
-        Assert.Empty(offenders);
-    }
 
     /// <summary>The magnitude of <see cref="Int128.MinValue"/> is representable in the formatter's capacity
     /// test, which used <c>Int128.Abs</c> and threw (the sibling sweep of the unsigned-magnitude

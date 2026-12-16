@@ -4316,8 +4316,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// <paramref name="counter"/> for the clause's own rules to judge (a record key outside the file's records, a LINAGE operand
     /// that is signed); from COBOL-2002 on, and for a name that is no counter, <see cref="ReportEntryReferenceRefused"/> speaks and
     /// the method returns true. Every clause arm that resolves a data-name operand in a section other than the report section asks
-    /// this — <c>DataBinder.ResolveClauseOperand</c> and the file-control key arms — and
-    /// <c>ReportItemOperandDriftTests</c> pins the callers of the raw refusal.</summary>
+    /// this — <c>DataBinder.ResolveClauseOperand</c> and the file-control key arms.</summary>
     /// <returns>True when the reference was refused (reported); otherwise <paramref name="counter"/> is the COBOL-85 sum counter
     /// or null, and the caller's own verdict stands.</returns>
     internal bool ReportItemOperandRefused(NameCandidates<DataItem> survivors, string subject, WrittenDataName operand,

@@ -16,8 +16,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// capacity register's own <c>SET capacity-register TO</c> does. The expectation is the phrase and its rule
 /// citation, derived from the cited general rules and not from a run.</para>
 /// <para>The sibling messages of <c>FileRegistry</c> (<c>OPEN WITH NO REWIND</c>, <c>OPEN REVERSED</c>) are raised only
-/// when the binder let a verb reach the wrong connector, a compiler defect that no source reaches, so the source scan
-/// <c>DiagnosticOpeningElisionDriftTests</c> is their witness.</para>
+/// when the binder let a verb reach the wrong connector, a compiler defect that no source reaches.</para>
 /// </summary>
 public sealed class IndexAmountMessageHeadTests
 {

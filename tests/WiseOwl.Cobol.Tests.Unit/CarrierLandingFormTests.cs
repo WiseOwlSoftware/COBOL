@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Numerics;
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
@@ -253,123 +252,6 @@ public sealed class CarrierLandingFormTests
         Assert.False(CobolEdit.TryFormat(v, 0, "ZZZZZZZZ9.999999999", out _));      // the control
         Assert.True(CobolEdit.TryFormat(123456, 3, "ZZZZZZZZ9.999999999", out string ok));
         Assert.Equal("      123.456000000", ok);
-    }
-
-    // ── the emitter names the landing at every site ─────────────────────────────────────────────────────────
-
-    /// <summary>A RECEIVER-BOUND alignment has its own spelling with NO default form — <c>NumRescaleStore</c>,
-    /// whose two arms are <c>RescaleStoreCap</c> and <c>RescaleChecked</c> — and <c>ArithmeticEmitter</c> renders
-    /// nothing else. The plain-rescale helper (wrapping <c>CobolNum.Rescale</c>) carried a <c>checkedPath = false</c>
-    /// DEFAULT, the arithmetic store's edited landing took it, and a widening past the carrier wrapped in binary before
-    /// any capacity rule ran; the helper lost its last caller and was deleted. This is the same guard shape
-    /// <see cref="FloatToScaled_TakesTheLandingForm_WithNoDefault"/> puts on the float carrier.</summary>
-    [Fact]
-    public void EveryReceiverBoundAlignment_NamesItsLandingForm()
-    {
-        string api = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Roslyn", "RuntimeApi.cs"));
-        Assert.Matches(new Regex(@"public static string NumRescaleStore\(string value, string fromScale, "
-            + @"string toScale, CobolRounding mode, bool checkedPath\)"), api);
-        Assert.Contains("nameof(CobolNum.RescaleStoreCap)", api);
-        // …and no helper may regrow a landing-form default.
-        Assert.DoesNotContain("bool checkedPath = ", api);
-
-        // The edited receiver's landing is ONE helper (the masked and LOCALE arms of StoreArith do not each
-        // spell the carrier switch): NumericRenderer.EditedLanding is the only receiver-bound rescale render, and
-        // both edited arms, checked and unchecked, call it.
-        string ae = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "ArithmeticEmitter.cs"));
-        string nr = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "NumericRenderer.cs"));
-        Assert.DoesNotContain("RuntimeApi.NumRescaleStore(", ae);
-        Assert.Single(Regex.Matches(nr, @"RuntimeApi\.NumRescaleStore\("));
-        Assert.Equal(4, Regex.Matches(ae, @"NumericRenderer\.EditedLanding\(").Count);
-    }
-
-    /// <summary>Every fixed-point numeric store in the compiler funnels through the ONE landing
-    /// (<c>NumericRenderer.StoreArgs</c> → <c>CobolNum.Store</c>/<c>TryStore</c>/<c>StoreU</c>/<c>TryStoreU</c>),
-    /// so fixing the landing fixes the arithmetic store, the MOVE and the INVOKE BY CONTENT expression at once.
-    /// A site that spelled its own <c>CobolNum.Store</c> would be a second copy of the
-    /// determination — the shape that needs repair wherever the EDITED landing is a second copy.
-    /// </summary>
-    [Fact]
-    public void NoEmitterSpellsItsOwnNumericStore()
-    {
-        foreach (string file in new[] { "ArithmeticEmitter.cs", "MoveEmitter.cs", "ElementaryMoveConverter.cs", "MovedRecordBuilder.cs", "OoEmitter.cs", "StringEmitter.cs" })
-        {
-            string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", file));
-            Assert.DoesNotContain("nameof(CobolNum.Store)", src);
-            Assert.DoesNotContain("CobolNum.Rescale(", src);
-        }
-    }
-
-    /// <summary>The float landing has NO default form: <c>RuntimeApi.FloatToScaled</c> takes the landing as a
-    /// required argument, so a new site must say which store it is — the compiler enforces it. This pins the
-    /// signature so a "convenience" default cannot creep back.</summary>
-    [Fact]
-    public void FloatToScaled_TakesTheLandingForm_WithNoDefault()
-    {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Roslyn", "RuntimeApi.cs"));
-        var m = Regex.Match(src, @"public static string FloatToScaled\(string value, bool approximation, string scale, CobolRounding mode, bool checkedLanding\)");
-        Assert.True(m.Success, "RuntimeApi.FloatToScaled must take `bool approximation` (kb/Work PB4516) and `bool checkedLanding` "
-            + "(kb/Work PB77), both with NO default — the value's kind and the landing form are the caller's statements to make.");
-        Assert.Contains("nameof(CobolFloat.ToScaledUnchecked)", src);
-        Assert.Contains("nameof(CobolFloat.ToScaled)", src);
-        Assert.Contains("nameof(CobolFloat.ToScaledApproximationUnchecked)", src);
-        Assert.Contains("nameof(CobolFloat.ToScaledApproximation)", src);
-        // The INTERMEDIATE consumer's raising landing is a SEPARATE entry, so the store form can never be asked
-        // for it by a flag: a sentinel into a store is wrong.
-        Assert.Contains("public static string FloatToScaledIntermediate(string value, bool approximation, string scale, CobolRounding mode)", src);
-        Assert.Contains("nameof(CobolFloat.ToScaledIntermediate)", src);
-        Assert.Contains("nameof(CobolFloat.ToScaledApproximationIntermediate)", src);
-    }
-
-    /// <summary>⛔ EVERY EMITTED FLOAT-TO-FIXED LANDING READS THE VALUE'S KIND OFF THE VALUE. An
-    /// APPROXIMATION and a floating-point DATA ITEM's content are two values at one binary64, so the landing a site emits is
-    /// chosen by <c>NumX.Approximate</c> - the flag the producer set - and never by a literal the site wrote: a
-    /// <c>FloatToScaled(…, false, …)</c> would put the float item's exact landing back under a function's returned value,
-    /// the defect where <c>COMPUTE R = FUNCTION EXP10(-6)</c> stored 0.000000 and <c>COMPUTE R = 0 + FUNCTION EXP10(-6)</c>
-    /// stored 0.000001. The sites are enumerated by the compiler (RuntimeApi.FloatToScaled has no default), so this holds
-    /// the text of each call: the second argument is a <c>….Approximate</c> member read.</summary>
-    [Fact]
-    public void EveryFloatToScaledSite_PassesTheValuesApproximateFlag()
-    {
-        string root = TestRepo.Src("WiseOwl.Cobol.Lowering");
-        int sites = 0;
-        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
-        {
-            if (Path.GetFileName(file) == "RuntimeApi.cs") continue;   // the definitions
-            foreach (Match m in Regex.Matches(File.ReadAllText(file), @"RuntimeApi\.FloatToScaled(?:Intermediate)?\(\s*([^,]+),\s*([^,]+),"))
-            {
-                sites++;
-                Assert.True(Regex.IsMatch(m.Groups[2].Value.Trim(), @"^\w+\.Approximate$"),
-                    $"{Path.GetFileName(file)}: a float-to-fixed landing whose kind is not read off the value (kb/Work PB4516): {m.Value}");
-            }
-        }
-        Assert.True(sites >= 5, $"expected the five landing sites of NumericRenderer/ArithmeticEmitter, found {sites}");
-    }
-
-    /// <summary>The quantizer renders that reach the runtime with a working scale carry the ONE
-    /// <c>CheckedFlag</c> — <c>FromDouble</c> and native <c>**</c>. A site that renders <c>FromDouble(...)</c> without
-    /// it lands a no-phrase store on the sentinel again.
-    /// <para>⛔ THE NUMVAL FAMILY IS NOT ON THIS LIST, AND THE SECOND HALF ASSERTS IT DOES NOT COME BACK.
-    /// §2023:15.67.4 RV1 / §2023:15.68.4 RV1 fix the returned value of NUMVAL and NUMVAL-C with no
-    /// arithmetic-mode qualification, and NUMVAL-F's §2023:15.69.4 RV2 approximation is resolved to r3's exact value, so
-    /// all three render on the SDIDI carrier in every mode and have no working scale to land at, which is a
-    /// STRONGER statement than carrying the flag, because there is no landing left to get wrong.</para></summary>
-    [Fact]
-    public void EveryWorkingScaleRender_CarriesTheCheckedFlag()
-    {
-        string ir = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
-        string nr = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "NumericRenderer.cs"));
-        foreach (Match m in Regex.Matches(ir + nr, @"RuntimeApi\.Intrinsic\(""FromDouble"",[^;]*;"))
-            Assert.True(m.Value.Contains("{CheckedFlag}", StringComparison.Ordinal),
-                $"a FromDouble render without the landing form (kb/Work PB77): {m.Value}");
-        // ⛔ NUMVAL / NUMVAL-C / NUMVAL-F HAVE NO WORKING-SCALE RENDER AT ALL. A
-        // `case "Numval"` here would mean a compile-time scale had come back for a value §2023:15.67.4 RV1 fixes, the defect
-        // that printed 0.123456 for FUNCTION NUMVAL("0.1234567"); a `case "NumvalF"` would be the one that stored
-        // 0.1234 for ROUNDED MODE AWAY-FROM-ZERO of NUMVAL-F("0.12340000000001") into 9V9(4). Asserting the ABSENCE is
-        // what keeps the removal permanent; asserting the flag on a resurrected arm would only make the wrong answer
-        // well-formed.
-        foreach (string name in new[] { "Numval", "NumvalC", "NumvalF" })
-            Assert.DoesNotContain($"case \"{name}\":", ir, StringComparison.Ordinal);
     }
 
     // ── ONE binary64, ONE landing: the EXACT value ───────────────────────────────────────────

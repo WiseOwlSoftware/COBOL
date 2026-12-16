@@ -23,9 +23,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// store mutex (<c>StoreHandle.Coherent</c>, <c>FileLockPosture.AdmitsAnotherRunUnit</c>) is.
 /// The predicate is the connector's, not the engine's alone: weakening it to <c>AdmitsAnotherWriter</c> (the streaming
 /// writer's question) leaves a READ ONLY writer outside the mutex while the INPUT reader the standard
-/// admits is beside it, and the case that pins the choice by source text
-/// (<c>StoreCoherenceTests.The_keyed_store_asks_about_any_run_unit_and_the_sequential_release_about_any_other_connector</c>)
-/// is the one that notices.</para>
+/// admits is beside it.</para>
 ///
 /// <para><b>The witness.</b> A medium (<see cref="RefusingPageMedium"/> through <c>PageMediumObserver</c>) sees
 /// every page write and sync of the writer's statement BEFORE it is made, and asks the host there what a reader of

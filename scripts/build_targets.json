@@ -1,6 +1,10 @@
 {
   "about": "THE BUILD'S GRAPH (kb/Work PB5207, PB5218, PB5231; scripts/buildgraph.py). Each target has a KIND: a `test` target is a test assembly, which records a PASS; a `generated` target is a Python command that writes declared OUTPUTS into a directory of the worktree's own and records their DIGEST. Each declares its INPUTS (path patterns, each naming its reader), its exclusions (each naming why), the FACETS its key covers (all of `facets` unless it names fewer) and the targets it DEPENDS on. A target's key is a digest of its facets, the OUTPUT DIGEST of each dependency (never the dependency's inputs) and the git blob ids of the tracked paths its inputs match, less its exclusions; its record is stored once per target and key in the one store every worktree shares. An input missed here is a FALSE GREEN: the BUILD TARGETS audit (`python scripts/buildgraph.py check`) fails when a test source of an assembly names a repository path outside its target's inputs, and every run of a generated target is traced and refused when it reads outside its inputs. The test targets' order is the gate's host start order, the longest population first; scripts/test_population.py GATED_ASSEMBLIES reads the test assemblies from here (kb/Work PB5230).",
   "facets": ["platform", "configuration", "toolchain"],
+  "root_anchors": {
+    "about": "THE ONE-HOME RULE (scripts/buildgraph.py root_anchors): a test source reaches the repository only through tests/_shared/TestRepo.cs. These are where a hand-rolled root-finder starts from; the build targets audit refuses each in a narrowly declared test target outside a judged statement.",
+    "anchors": ["AppContext.BaseDirectory", "AppDomain.CurrentDomain.BaseDirectory", "Directory.GetCurrentDirectory("]
+  },
   "build": {
     "about": "What building a test assembly and the compiler it tests reads, shared by every test target ('@build').",
     "inputs": {
@@ -91,6 +95,8 @@
       },
       "judged": {
         "conformance-suite/harness/generate.py|load_implementor_only|path.is_file()": "IMPLEMENTOR_ONLY_PATH, conformance-suite/implementor-only.json (a self-test plants its own under a temporary directory)",
+        "conformance-suite/harness/generate.py|load_closed_departures|path.is_file()": "CLOSED_DEPARTURES_PATH, conformance-suite/closed-departures.json (a self-test plants its own under a temporary directory)",
+        "conformance-suite/harness/generate.py|load_closed_departures|doc.is_file()": "the docs/conformance document the register names, confined to docs/conformance/ by the is_relative_to refusal in the same condition",
         "conformance-suite/harness/generate.py|load_implementor_only|file.is_file()": "a refuter record file the register names, confined to conformance-suite/ by the is_relative_to refusal just before it; conformance-suite/implementor-only-refutations/",
         "conformance-suite/harness/generate.py|Reader._library_text|path.is_file()":"self.root is the suite (Reader(SUITE)): a test's declared library file beside it, under conformance-suite/",
         "conformance-suite/harness/generate.py|Reader.read_tree|(self.root / TREES['cases']).is_dir()": "conformance-suite/cases (self.root is SUITE)",
@@ -249,16 +255,16 @@
         "specs/ANSI_COBOL_1985.md": "the 1985 text a table's edition column is checked against (RecordClauseRuleDriftTests.EveryRowSince2002_IsInThe2002ClauseAndNotInThe1985RecordClause, kb/Work PB5196; EcRaiseSiteDriftTests.EarlierEditions_NumberTheRulesAsCobol2023Does, kb/Work PB6175)",
         "data/unicode/": "the pinned UCD and CLDR tables the runtime's generated tables come from (CollationTableTests, CldrCollationSettingsTests, GraphemeBreakerTests)",
         "docs/rearchitecture/spec-rule-catalog.json": "the standard's rules as the catalog extracts them (EcRaiseSiteDriftTests)",
-        "tests/version-matrix/reserved-words.json": "CobolWordsDriftTests, ReservedWordsDriftTests, InitializeLaneDriftTests, ...",
+        "tests/version-matrix/reserved-words.json": "CobolWordsDriftTests, ReservedWordsDriftTests, ...",
         "tests/version-matrix/reserved-words-2002.json": "ReservedWordsDriftTests",
         "tests/version-matrix/cobol-words.json": "CobolWordsDriftTests, NonstandardExtensionRegisterDriftTests, ScreenFacilityConstructDriftTests, WhenOperandAheadDriftTests",
-        "tests/version-matrix/context-sensitive-words.json": "ContextSensitiveWordsDriftTests, CobolWordsReachDriftTests, CobolWordsSpellingSweepDriftTests",
+        "tests/version-matrix/context-sensitive-words.json": "ContextSensitiveWordsDriftTests, CobolWordsReachDriftTests",
         "tests/version-matrix/context-sensitive-words-2002.json": "ContextSensitiveWordsDriftTests",
         "tests/version-matrix/intrinsic-introductions.json": "IntrinsicIntroductionDriftTests",
         "tests/version-matrix/conformance-register.json": "ConformanceRegister (DeclinedFacilityAnnexDriftTests)",
         "tests/version-matrix/constructs/": "the construct catalogue (TestRepo.ConstructRows: ConstructRegistryDriftTests, DataBinderNameReferenceDriftTests, DocumentedFactsDriftTests, RegistryShapeDriftTests)",
         "tests/nist/": "the NIST corpus programs a compiler test compiles (StorageFormEquivalenceTests, LexerDfaCacheDriftTests)",
-        "conformance-suite/": "the suite's programs, options and adapter its tests read beside the manifests (TestRepo.SuiteCase, SuiteManifest.Root, LexerDfaCacheDriftTests, NumericDisplayFormDriftTests, ConformanceSuiteAdapterDriftTests), and every record of its tests, whose shape RegistryShapeDriftTests holds to one file per test",
+        "conformance-suite/": "the suite's programs, options and adapter its tests read beside the manifests (TestRepo.SuiteCase, SuiteManifest.Root, LexerDfaCacheDriftTests, ConformanceSuiteAdapterDriftTests), and every record of its tests, whose shape RegistryShapeDriftTests holds to one file per test",
         "tests/doc-facts/": "the compiler facts the documents state and the manual's programs (DocFacts, DocumentedFactsDriftTests, UserManualDriftTests)"
       },
       "exclude": {
@@ -279,7 +285,6 @@
         "tests/WiseOwl.Cobol.Tests.Unit/Listing/IlDisassemblerTests.cs|var pe = new PEReader(File.OpenRead(typeof(IlDisassemblerTests).Assembly.Location));": "the test assembly itself, whose metadata names the method token the test decodes: a build output, no repository file",
         "tests/WiseOwl.Cobol.Tests.Unit/Listing/ListingJsonSchemaDriftTests.cs|string path = Path.ChangeExtension(typeof(ListingDocument).Assembly.Location, \".xml\");": "the XML documentation file the Listing project builds beside its assembly (src/, which @build covers), copied beside the test host: a build output, no repository file",
         "tests/WiseOwl.Cobol.Tests.Unit/Architecture/BinderMemberReadersDriftTests.cs|string written = Path.Combine(AppContext.BaseDirectory, \"binder-member-readers.measured.json\");": "WRITES the measured readers into the test host's build output for a person to diff; nothing is read",
-        "tests/WiseOwl.Cobol.Tests.Unit/Listing/NameTableOwnershipDriftTests.cs|private static readonly string MeasuredFile = Path.Combine(AppContext.BaseDirectory, \"name-table-ownership.measured.txt\");": "WRITES the measured name-table findings into the test host's build output for a person to read; nothing is read",
         "tests/WiseOwl.Cobol.Tests.Unit/Architecture/BinderMemberReadersDriftTests.cs|[MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
         "tests/WiseOwl.Cobol.Tests.Unit/CsNameReservationDriftTests.cs|[MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
         "tests/WiseOwl.Cobol.Tests.Unit/ImportedTypeNameDriftTests.cs|.Append(MetadataReference.CreateFromFile(typeof(ICobolProgram).Assembly.Location));": "a Roslyn compilation reference to an assembly the test host has loaded (the framework's, or a product assembly built from src/, which @build covers): no repository file is read through it",
@@ -292,8 +297,7 @@
         "tests/WiseOwl.Cobol.Tests.Unit/PhysicalFileIdentityDriftTests.cs|Assert.Equal(Path.Combine(Environment.CurrentDirectory, \"pb2748-id.dat\"), CobolFile.ResolveHostPath(\"pb2748-id.dat\"));": "the EXPECTED value: the runtime resolves a relative host name against the working directory; nothing is read",
         "tests/WiseOwl.Cobol.Tests.Unit/PhysicalFileIdentityDriftTests.cs|Assert.Equal(Path.Combine(Environment.CurrentDirectory, \"custmast.txt\"), CobolFile.ResolveHostPath(\"CUSTMAST\"));": "the EXPECTED value: the runtime resolves a relative host name against the working directory; nothing is read",
         "tests/WiseOwl.Cobol.Tests.Unit/ProcessObservationDriftTests.cs|Assert.Equal(Environment.CurrentDirectory, HostLoad.RunDirectory(null));": "the EXPECTED value of HostLoad.RunDirectory's default, compared as text; nothing is read",
-        "tests/WiseOwl.Cobol.Tests.Unit/ProcessObservationDriftTests.cs|Assert.Equal(Environment.CurrentDirectory, HostLoad.RunDirectory(\"\"));": "the EXPECTED value of HostLoad.RunDirectory's default, compared as text; nothing is read",
-        "tests/WiseOwl.Cobol.Tests.Unit/SharedReadCoherenceDriftTests.cs|src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.WholeStore.cs": "asserted ABSENT: the whole store and its file were deleted (kb/Work PB3334); a file reappearing there is under src/, which @build covers"
+        "tests/WiseOwl.Cobol.Tests.Unit/ProcessObservationDriftTests.cs|Assert.Equal(Environment.CurrentDirectory, HostLoad.RunDirectory(\"\"));": "the EXPECTED value of HostLoad.RunDirectory's default, compared as text; nothing is read"
       }
     },
     "repo-drift": {

@@ -201,7 +201,7 @@ internal static class RecordFraming
     /// STARTS, for the backward READ, is <see cref="FrameIndex"/>'s answer, from the same walk.
     /// <para>⛔ IT WALKS THE STREAM IT IS GIVEN, NOT A PATH. Re-opening by path would be a second answer to the presence
     /// question (<see cref="HostFile.Probe"/> is the ONE place the runtime asks the operating environment about a physical
-    /// file, once per OPEN by <c>FileConnector.Open</c>, never by an organization body — <c>HostFileProbeDriftTests</c>), and could take a second handle on a file the connector holds under a deny-share mode. The walk
+    /// file, once per OPEN by <c>FileConnector.Open</c>, never by an organization body), and could take a second handle on a file the connector holds under a deny-share mode. The walk
     /// moves the stream position and leaves it where it stops. <see cref="VaryingRecordCodec.CountRecords"/> hands it an
     /// auxiliary stream, because it runs where the connector's own handle is a writer.</para>
     /// <para><paramref name="from"/> and <paramref name="to"/> bound the walk to the frames that START in

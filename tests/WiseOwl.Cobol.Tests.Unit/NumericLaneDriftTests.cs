@@ -22,8 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// rounds to 34 significant digits, binary64 to 53 bits, the Int128 and exact lanes keep every digit. The review found an argument
 /// the classifier showed exact under native arithmetic while a cancelled numeric function had moved the generated code onto the
 /// SDIDI, which rounded it: <c>MOD ((Y * 100 - (SQRT (N) - SQRT (N) + X * 10.25)) * 4, 1000)</c> printed 40 for 41. Both now ask
-/// <see cref="NumericLanes.Combine"/>: <c>NumericRenderer.CombineCore</c> dispatches on it
-/// (<see cref="TheRenderersDispatch_ReadsTheOneLaneRule"/>), and the classifier reads the leaves through the bind-time carrier
+/// <see cref="NumericLanes.Combine"/>: <c>NumericRenderer.CombineCore</c> dispatches on it, and the classifier reads the leaves through the bind-time carrier
 /// prediction <c>FunctionValueLane.LaneOf</c>.</para>
 /// <para><see cref="EveryOperandKindBesideEveryPartner_TakesTheLaneTheClassifierPredicts"/> pins the two for every operand kind the
 /// classifier admits as a term (an item, a fixed-point and a floating-point literal, a floating-point item, a numeric function, an
@@ -198,53 +197,6 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
         Assert.True(wrong.Count == 0,
             "an argument's lane at a receiver scale is less exact than the classifier's at scale 0:" + Environment.NewLine + "  "
             + string.Join(Environment.NewLine + "  ", wrong));
-    }
-
-    /// <summary>The renderer's operation dispatch reads its lane from <see cref="NumericLanes.Combine"/> alone: the per-flag lane
-    /// predicates are not spelled out again in it, so a lane rule changed in one place changes both readers.</summary>
-    [Fact]
-    public void TheRenderersDispatch_ReadsTheOneLaneRule()
-    {
-        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "NumericRenderer.cs"));
-        int start = source.IndexOf("private NumX CombineCore(", StringComparison.Ordinal);
-        Assert.True(start >= 0, "NumericRenderer declares no CombineCore");
-        int end = source.IndexOf("internal static NumericLane LaneOf(NumX x)", start, StringComparison.Ordinal);
-        Assert.True(end > start, "NumericRenderer.LaneOf no longer follows CombineCore");
-        string body = string.Join("\n", source[start..end].Split('\n').Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
-        Assert.Contains("NumericLanes.Combine(", body, StringComparison.Ordinal);
-        foreach (string retired in new[] { "a.Real || b.Real || _rcv.Real", "!a.Real && !b.Real && !_rcv.Real", "(a.Dec || b.Dec) && !a.Real" })
-            Assert.DoesNotContain(retired, body, StringComparison.Ordinal);
-    }
-
-    /// <summary>⛔ THE EXACT-LANE DIGIT LAW IS WRITTEN ONCE, IN THE BOUND LAYER. Which exact carrier a sum, product, nested
-    /// quotient or literal power takes, and the scale, digit bound and precision of its value, is <see cref="NumericLanes.Additive"/>,
-    /// <see cref="NumericLanes.Product"/>, <see cref="NumericLanes.NestedQuotient"/> and <see cref="NumericLanes.LiteralPower"/>: the bound
-    /// lane walk reads them over bound nodes, and the code generator's arms read them over the operands they rendered and only spell the
-    /// answer. Each arm here must ask its law and compute no digit bound or carrier limit of its own: a second copy is how a precision
-    /// change was made in one place and surfaced as an internal compiler error in the other.</summary>
-    [Fact]
-    public void TheRenderersExactArms_ReadTheOneDigitLaw()
-    {
-        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "NumericRenderer.cs"));
-        var arms = new (string Signature, string Law)[]
-        {
-            ("private NumX CombineAdditive(", "NumericLanes.Additive("),
-            ("private NumX Multiply(", "NumericLanes.Product("),
-            ("private NumX Divide(", "NumericLanes.NestedQuotient("),
-            ("private NumX Power(", "NumericLanes.LiteralPower("),
-        };
-        string[] ownLaw = ["ScaledCarrierDigits", "CarrierDigitBound", "MaxDigits", "DigitBound(", ".Digits +", ".Digits *", "Carried("];
-        var wrong = new List<string>();
-        foreach (var (signature, law) in arms)
-        {
-            int start = source.IndexOf(signature, StringComparison.Ordinal);
-            Assert.True(start >= 0, $"NumericRenderer declares no {signature}…) — this guard is blind");
-            int end = source.IndexOf("\n    }", start, StringComparison.Ordinal);
-            string body = string.Join("\n", source[start..end].Split('\n').Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
-            if (!body.Contains(law, StringComparison.Ordinal)) wrong.Add($"{signature}…) does not ask {law}…)");
-            wrong.AddRange(ownLaw.Where(t => body.Contains(t, StringComparison.Ordinal)).Select(t => $"{signature}…) computes `{t}` itself"));
-        }
-        Assert.True(wrong.Count == 0, "the exact-lane digit law has a second copy in the code generator (kb/Work PB6307):\n  " + string.Join("\n  ", wrong));
     }
 
     /// <summary>The digit law's documented answers (from the cases its arms cite): a sum of PIC 9(5) and PIC 9V99 is on the

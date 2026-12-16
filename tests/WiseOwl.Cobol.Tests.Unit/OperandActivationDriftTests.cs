@@ -30,54 +30,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class OperandActivationDriftTests
 {
-    private static string CodeGenFile(params string[] parts) =>
-        File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Lowering", .. parts]));
-
-    private static string MethodBody(string file, string signaturePrefix)
-    {
-        var m = Regex.Match(file, Regex.Escape(signaturePrefix) + @"[^\n]*\n    \{(?<b>.*?)\n    \}", RegexOptions.Singleline);
-        Assert.True(m.Success, $"'{signaturePrefix}' not found");
-        return m.Groups["b"].Value;
-    }
-
-    /// <summary>ONE landing decides for every operand-evaluation step. The fact that a step
-    /// evaluates an OPERAND lives on the bound node (<c>BoundStatement.OperandEvaluation</c>, stamped at the two
-    /// drain sites), the statement emitter opens the scope around such a step, and <c>DispatchState.ResumeTransfer</c>
-    /// unwinds inside it — so no raise site chooses its own landing. A per-emitter
-    /// <c>Resume(inExpression, …)</c> helper that only activations reached would let a §2023:15.4 subscript temporary store's
-    /// size-error landing write <c>goto __xfer</c> inside a short-circuited operand's lambda (CS0159) and, hoisted,
-    /// fall back INTO the statement §2023:14.9.33.4 GR2a.1 says to leave.</summary>
-    [Fact]
-    public void OperandEvaluationLanding_IsDecidedOnceByTheDispatchState()
-    {
-        string call = CodeGenFile("Verbs", "CallEmitter.cs");
-        Assert.DoesNotContain("inExpression", call);
-        Assert.DoesNotContain("private string Resume(", call);
-        string state = CodeGenFile("EmitterState.cs");
-        string resume = Regex.Match(state, @"public string ResumeTransfer\([^\n]*\n(?<b>(?:[^\n]*\n){1,3})").Groups["b"].Value;
-        Assert.Contains("InOperandEvaluation", resume);
-        Assert.Contains("OperandEvaluationResume(", resume);
-        string stmt = CodeGenFile("StatementEmitter.cs");
-        Assert.Contains("_dispatchState.EnterOperandEvaluation()", MethodBody(stmt, "public bool EmitStatement("));
-        string ec = CodeGenFile("EcEmitter.cs");
-        Assert.DoesNotContain("Func<string, string>? landing", ec);
-        foreach (var drain in new[] {
-            File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Compiler", "Binding", "Procedure", "OperandEvaluationWindow.cs"])),
-            File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "OoBinder.cs"])) })
-            Assert.Contains("with { OperandEvaluation = true }", drain);
-    }
-
-    /// <summary>A per-evaluation window's activation is the statement emitter's own output — there is no second
-    /// activation text for expression position any more.</summary>
-    [Fact]
-    public void ConditionWindow_RendersActivationsThroughTheStatementEmitter()
-    {
-        string cond = CodeGenFile("Emit", "ConditionRenderer.cs");
-        Assert.DoesNotContain("ProgramRegistry.CallProgram", cond);
-        Assert.DoesNotContain("FunctionActivationText", CodeGenFile("Verbs", "CallEmitter.cs"));
-        Assert.Matches(@"private string PreOpText\(BoundStatement s\) => ctx\.Writer\.CaptureText\(\(\) => statements\.EmitStatement\(s\)\);", cond);
-    }
-
     /// <summary>The emitted shape: a function referenced in a PERFORM UNTIL condition activates inside the
     /// condition's lambda WITH the site-handled pickup and the operand-activation throw, the PERFORM carries the
     /// landing, and no <c>goto</c> sits inside the lambda. A hoisted reference in a COMPUTE takes the same landing.

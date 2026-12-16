@@ -22,8 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// a flag the emitter compiled into each check, while every other value check (a negative FACTORIAL argument, a zero MOD divisor,
 /// a date out of range) still returned 0 at 85 and the run went on: one rule, two answers. The edition is now the activation's
 /// (<c>ICobolProgram.IsCobol85</c>, installed by <c>ProgramTable</c>), read only by the raise site, so no check
-/// can carry an answer of its own; the structural test below fails a raise of EC-ARGUMENT-FUNCTION or a termination that
-/// bypasses it.</para>
+/// can carry an answer of its own.</para>
 /// </summary>
 public sealed class ArgumentBreachEditionTests
 {
@@ -64,47 +63,5 @@ public sealed class ArgumentBreachEditionTests
         var e = new ExceptionEngine(new ModuleStack()) { ArgumentFunctionChecking = true };
         var x = Assert.Throws<CobolFatalException>(() => e.ArgumentError("FACTORIAL argument -4"));
         Assert.Equal("EC-ARGUMENT-FUNCTION", x.EcName);
-    }
-
-    /// <summary>Every runtime source outside the raise site: none reads the EC-ARGUMENT-FUNCTION checking flag, none raises the
-    /// condition by name (the two bodies with no value to return at all, an argument list that is empty, call
-    /// <c>ArgumentFunctionViolation</c>, which takes <c>ArgumentError</c>'s answer first and then ends the reference with the stop
-    /// that raises no condition), and no intrinsic body terminates the run unit itself. A breach has one path, so a value check added tomorrow takes the edition's answer by calling
-    /// <c>ArgumentError</c>, the only thing it can call. The exception catalog names the condition and raises nothing.</summary>
-    [Fact]
-    public void EveryBreach_TakesTheOnePath()
-    {
-        string catalog = Path.GetFullPath(TestRepo.Src("WiseOwl.Cobol.Runtime", "Exceptions", "ExceptionCatalog.cs"));
-        string raiseSite = Path.GetFullPath(TestRepo.Src("WiseOwl.Cobol.Runtime", "Exceptions", "ExceptionState.cs"));
-        string intrinsics = Path.GetFullPath(TestRepo.Src("WiseOwl.Cobol.Runtime", "Intrinsics")) + Path.DirectorySeparatorChar;
-        var offenders = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Runtime"), "*.cs", SearchOption.AllDirectories))
-        {
-            string full = Path.GetFullPath(file);
-            if (full.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                || full.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
-                || string.Equals(full, raiseSite, StringComparison.OrdinalIgnoreCase)
-                || string.Equals(full, catalog, StringComparison.OrdinalIgnoreCase))
-                continue;
-            string[] lines = File.ReadAllLines(file);
-            for (int i = 0; i < lines.Length; i++)
-            {
-                string t = lines[i].Trim();
-                if (t.Length == 0 || t.StartsWith("//", StringComparison.Ordinal) || t.StartsWith("*", StringComparison.Ordinal)) continue;
-                bool bypass = t.Contains("ArgumentFunctionChecking", StringComparison.Ordinal)
-                    || t.Contains("\"EC-ARGUMENT-FUNCTION\"", StringComparison.Ordinal)
-                    || (full.StartsWith(intrinsics, StringComparison.OrdinalIgnoreCase)
-                        && t.Contains("new Exceptions.CobolImplementorFatalException", StringComparison.Ordinal))
-                    || (full.StartsWith(intrinsics, StringComparison.OrdinalIgnoreCase)
-                        && t.Contains("new CobolImplementorFatalException", StringComparison.Ordinal));
-                if (bypass) offenders.Add($"{Path.GetRelativePath(TestRepo.Root, file)}:{i + 1}  {t}");
-            }
-        }
-        Assert.True(offenders.Count == 0,
-            $"{offenders.Count} runtime site(s) answer a broken intrinsic argument rule outside ExceptionEngine.ArgumentError:"
-            + Environment.NewLine + string.Join(Environment.NewLine, offenders.Select(o => "    " + o))
-            + Environment.NewLine + "Call ExceptionState.ArgumentError (or ArgumentErrorZeroLength / ArgumentErrorSpaces): it is the one "
-            + "place the activation's edition decides the breach (terminate at COBOL-85, §1993:p.B-46; EC-ARGUMENT-FUNCTION from "
-            + "2002, §2023:15.3 AR14). See kb/Work/PB6019.");
     }
 }

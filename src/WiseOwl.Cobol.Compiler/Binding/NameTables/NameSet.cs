@@ -5,8 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 /// <summary>The name classes of §1985:X.1.3.8.2 GR1's set as the rows of <see cref="NameSet"/> read them, a set of
-/// them being a question's classes. Each member is named after the <see cref="DeclarationKind"/> its declarations are answered as
-/// (<c>GlobalNameClassDriftTests</c> holds the two lists and the resolver's arms to one another).</summary>
+/// them being a question's classes. Each member is named after the <see cref="DeclarationKind"/> its declarations are answered as.</summary>
 [Flags]
 internal enum NameSetClass
 {
@@ -47,7 +46,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
     /// <summary>The classes of the name set a reference can be refused as naming when it names no data item, the ones
     /// <see cref="Declarations.OtherThanData"/> asks <see cref="NearestInNameSet"/> for in a reference's scope. The
     /// other classes are answered by the data-name lookup itself (a data item, a report entry, a sum counter) or by their own one
-    /// lookup (a CAPACITY register, <c>ReferenceResolver.CapacityRegisterFor</c>, <c>CapacityRegisterReferenceDriftTests</c>).</summary>
+    /// lookup (a CAPACITY register, <c>ReferenceResolver.CapacityRegisterFor</c>).</summary>
     internal const NameSetClass ReferenceableOtherThanData = NameSetClass.ConstantName | NameSetClass.IndexName
         | NameSetClass.FileName | NameSetClass.ReportName | NameSetClass.CdName | NameSetClass.ConditionName;
 
@@ -207,7 +206,4 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
 
     private static int IndexLine(NameCandidates<IndexDeclaration> indexes) =>
         indexes.Single is { } index ? index.Table.ReferenceSite.DeclaredAt.Line : 0;
-
-    /// <summary>The flags the rows answer, in their order (<c>GlobalNameClassDriftTests</c>: every flag has exactly one row).</summary>
-    internal static IEnumerable<NameSetClass> RowClasses => Rows.Select(static r => r.Class);
 }

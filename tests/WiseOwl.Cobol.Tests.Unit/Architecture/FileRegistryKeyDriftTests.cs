@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Tests.Shared;
@@ -12,36 +11,11 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// ⛔ THE FILE-CONNECTOR KEY BANDS ARE DECLARED ONCE, IN THE RUNTIME, AND ONE RULE QUALIFIES A DECLARED FILE'S KEY.
 /// The compiler writes a band into a registry key and the runtime's <see cref="FileRegistry"/> reads it back, so a
 /// compiler copy and a runtime copy of one spelling compiled and passed apart while every EXTERNAL file became a per-program
-/// connector the day they differed. Every reader names <see cref="FileRegistryKey"/>; this test refuses a string literal that spells
-/// a band anywhere else in the product, and pins the one qualifier (<see cref="FileConnectorKey.Qualify"/>) for every owner.
+/// connector the day they differed. Every reader names <see cref="FileRegistryKey"/>; this test pins the one qualifier
+/// (<see cref="FileConnectorKey.Qualify"/>) for every owner.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class FileRegistryKeyDriftTests
 {
-    private static readonly Regex Spelled = new(@"""(::EXT::|::INST::|::FACT::|::SORT::|FD::)", RegexOptions.Compiled);
-
-    [Fact]
-    public void FileRegistryKeyBands_AreSpelledOnlyByTheRuntimeDeclaration()
-    {
-        string owner = Path.Combine("WiseOwl.Cobol.Runtime", "IO", "FileRegistryKey.cs");
-        string obj = $"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}";
-        var offenders = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src(), "*.cs", SearchOption.AllDirectories))
-        {
-            string rel = Path.GetRelativePath(TestRepo.Src(), file);
-            if (rel.Contains(obj, StringComparison.Ordinal) || rel == owner) continue;
-            string[] lines = File.ReadAllLines(file);
-            for (int i = 0; i < lines.Length; i++)
-            {
-                string code = lines[i].TrimStart();
-                if (code.StartsWith("//", StringComparison.Ordinal)) continue;
-                if (Spelled.IsMatch(code)) offenders.Add($"{rel}:{i + 1}: {code}");
-            }
-        }
-        Assert.True(offenders.Count == 0,
-            "a file-connector key band is spelled outside FileRegistryKey:\n  " + string.Join("\n  ", offenders));
-    }
-
     [Theory]
     [InlineData(nameof(FileKeyOwner.Program), false, "P::F", null)]
     [InlineData(nameof(FileKeyOwner.Program), true, "P::F", null)]

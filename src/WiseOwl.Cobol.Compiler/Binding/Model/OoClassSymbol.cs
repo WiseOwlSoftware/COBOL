@@ -397,7 +397,7 @@ public sealed class OoClassSymbol
     /// the order method resolution inspects the classes in (docs/conformance records the reading). Cycle-safe: each class
     /// is yielded once (§2023:11.3.3 SR4 reports a cycle and <c>OoClassTableBuilder.Build</c> cuts it). Every reader of the
     /// lineage (method resolution, §2023:9.3.6; the IMPLEMENTS closure, §2023:11.8.4 GR2; conformance, the RAISING rules)
-    /// iterates this, never <see cref="Superclasses"/> in a loop of its own (pinned by <c>InheritanceClosureDriftTests</c>).</summary>
+    /// iterates this, never <see cref="Superclasses"/> in a loop of its own.</summary>
     public IEnumerable<OoClassSymbol> Lineage()
     {
         var seen = new HashSet<OoClassSymbol>(ReferenceEqualityComparer.Instance);
@@ -459,7 +459,7 @@ public sealed class OoClassSymbol
 
     /// <summary>The method THIS class's own definition declares under <paramref name="name"/> in one half (§2023:11.4), its superclasses
     /// not searched, or null: the one step every roster walk takes per class. Read through <see cref="MethodRoster"/>
-    /// (<c>FindOwn</c>, <c>FindInherited</c>), never by a reader of its own (<c>MethodRosterLookupDriftTests</c>).</summary>
+    /// (<c>FindOwn</c>, <c>FindInherited</c>), never by a reader of its own.</summary>
     internal OoMethodSymbol? OwnMethod(ExternalizedMethodName name, bool factory) =>
         (factory ? _factoryMethods : _methods).TryGetValue(name, out var m) ? m : null;
 

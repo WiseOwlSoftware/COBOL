@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// subscript, reference-modifier position, offset or ordinal to the C# <c>long</c> expression that computes it. Every
 /// reader of a position field renders through here, so the text of a position is decided in exactly one place.
 /// <para>Only the code generator calls it: no binder code renders a position, and no carrier of the place model
-/// holds position text (<c>PositionCarrierDriftTests</c>).</para>
+/// holds position text.</para>
 /// </summary>
 internal static class PositionRenderer
 {

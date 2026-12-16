@@ -27,8 +27,7 @@ internal static class ValueClauseImage
     /// "<i>the value of</i>" two VALUE-clause operands, and on a numeric-edited subject that value IS this
     /// edited image — so <c>DataBinder</c> has to ask the same question during BINDING, where no
     /// <c>EmitContext</c> exists. An emit-context parameter would have forced a second copy of SR6 into the
-    /// binder, which is the defect this method was extracted to end
-    /// (<c>ConditionValueRecipeDriftTests</c> names every reader).</remarks>
+    /// binder, which is the defect this method was extracted to end.</remarks>
     internal static string? EditedImageOfNumericValue(int dialectLevel, DataItem item, PicInfo pic, string raw)
     {
         bool decimalPointIsComma = pic.DecimalPointIsComma;   // the DESCRIBING unit's mode (§2023:12.3.7.4 GR14b

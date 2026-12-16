@@ -64,7 +64,7 @@ internal readonly record struct PageHeader(PageKind Kind, byte Flags, ushort Ent
     /// fail its checksums ('30') or read as foreign ('39'). It is the host's I/O block and the size the costs of 2.2.1.2
     /// were measured at, and it is written here as the literal it is on disk. It is NOT the §2023:12.4.5.14.3 GR1 input-output
     /// area (<c>IoAreaSizing.InputOutputAreaBytes</c>, docs/CONFORMANCE.md DOC-A.1-164), an implementor tunable it once
-    /// aliased: retuning the area must never move a page. <c>StorePageSizeDriftTests</c> pins both.</summary>
+    /// aliased: retuning the area must never move a page.</summary>
     public const int PageSize = 4096;
 
     /// <summary>The header's size; the body starts here.</summary>

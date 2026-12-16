@@ -88,8 +88,7 @@ public sealed class OoInterfaceSymbol
     /// names its interfaces, so an interface comes before every interface it inherits from unless a nearer path reaches that
     /// one first. This interface is never yielded as its own ancestor, even over a cyclic graph, which the walk terminates
     /// (§2023:11.6.3 SR3 reports the cycle). Every reader of the closure (the method surface, the IMPLEMENTS closure, the
-    /// SR3 cycle and §2023:11.7.3 SR4b checks, the RAISING rules) iterates this, never <c>.Inherits</c> in a loop of its own
-    /// (pinned by <c>InheritanceClosureDriftTests</c>).</summary>
+    /// SR3 cycle and §2023:11.7.3 SR4b checks, the RAISING rules) iterates this, never <c>.Inherits</c> in a loop of its own.</summary>
     public IEnumerable<OoInterfaceSymbol> InheritedClosure(bool includeSelf)
     {
         if (includeSelf) yield return this;

@@ -234,8 +234,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         // §2023:13.18.5.3 SR2 (`01 A TYPE VT BASED.`, a variable-length group), and last
         // §2023:13.18.60.3 SR14 arm B. §2023:13.18.60.3 SR15 is not here because its TYPE twin is a rule of its own
         // (§2023:13.18.57.3 SR8, COBOL2960), and SR14 arm A's subject is a group that WROTE its usage, which a TYPE entry
-        // never does. UsageDeclarationPlacementDriftTests
-        // .EveryWrittenEntryScreenIsAskedOfTheTypeEntryToo pins that list and that order.
+        // never does.
         foreach (var item in binder.CompositionForest().Where(i => i.TypeName is not null))
         {
             using var _ = binder.Edition.At(item);

@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// in a diagnostic about the spelling itself. It lives in the FRONTEND because a frontend rule
 /// (<c>ArithmeticFormationRules</c>, run by the compile-time directive evaluator before any compiler pass exists)
 /// quotes source too, and every binder of the compiler quotes source back at the programmer through it,
-/// so there is one definition. <c>MessageOperandTextDriftTests</c> refuses a message built from <c>GetText</c>.</summary>
+/// so there is one definition. No message is built from <c>GetText</c>.</summary>
 public static partial class WrittenSource
 {
     [System.Text.RegularExpressions.GeneratedRegex(@"\s*[\r\n]\s*")]

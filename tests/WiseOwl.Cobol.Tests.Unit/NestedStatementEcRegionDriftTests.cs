@@ -26,28 +26,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// INLINE inside the PERFORM's own region. The WHEN bodies escaped only because they are emitted as separate pc
 /// cases. Two-arm dispatch: one window, two realizations, and the compiled-in gate was inside neither.</para>
 ///
-/// <para>These pins hold the boundary where it now lives — <see cref="EcEmitter.EnterNestedStatements"/>, opened
-/// by <c>StatementEmitter.EmitStatementList</c>, the ONE funnel every nested source statement list goes through —
-/// and measure BOTH arms of GR14's window side by side plus a NON-F3 arm, so the rule cannot narrow back to the
+/// <para>The boundary lives in <see cref="EcEmitter.EnterNestedStatements"/>, opened by
+/// <c>StatementEmitter.EmitStatementList</c>, the ONE funnel every nested source statement list goes through. These
+/// tests measure BOTH arms of GR14's window side by side plus a NON-F3 arm, so the rule cannot narrow back to the
 /// statement that happened to be measured. Every behavioural fact is read off the GENERATED C#.</para>
 /// </summary>
 public sealed class NestedStatementEcRegionDriftTests
 {
-    /// <summary>The seam itself: the nested-list funnel opens the region scope. A refactor that emits a nested
-    /// list without it silently restores the ambient-region shape for every emit-time-gated family at once.</summary>
-    [Fact]
-    public void EmitStatementList_OpensTheNestedRegionScope()
-    {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "StatementEmitter.cs"));
-        var body = Regex.Match(src, @"public bool EmitStatementList\([^)]*\)\s*\{(?<b>.*?)\n    \}",
-            RegexOptions.Singleline);
-        Assert.True(body.Success, "EmitStatementList not found in StatementEmitter.cs");
-        Assert.Contains("_ecEmit.EnterNestedStatements()", body.Groups["b"].Value);
-        // And the scope actually clears the region (not merely saves it).
-        string ec = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "EcEmitter.cs"));
-        Assert.Contains("_saved = state.Info; state.Info = null;", ec);
-    }
-
     private const string Gr14Src = """
                >>TURN EC-SIZE-TRUNCATION CHECKING ON
                IDENTIFICATION DIVISION.

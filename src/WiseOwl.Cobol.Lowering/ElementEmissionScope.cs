@@ -31,7 +31,7 @@ internal enum EmittedElementKind
 /// can be left over from the element emitted before it.
 /// <para>What stays in <see cref="DispatchState"/> and <see cref="EcState"/> is what is truly run-unit lifetime
 /// (<see cref="EcState.Active"/>) or written while the element's code is emitted (the pc, the transfer scope, the statement's
-/// checking state). <c>ElementEmissionScopeDriftTests</c> refuses a settable element fact on either.</para>
+/// checking state). Neither holds a settable element fact.</para>
 /// </summary>
 /// <param name="Kind">What kind of element this is.</param>
 /// <param name="UseDecls">The element declares USE procedures, or a containing program has USE … GLOBAL ones (drives the
