@@ -1,0 +1,353 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Parsing;
+
+using WiseOwl.Cobol.Compiler.Binding.Model;
+
+namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
+
+using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportGroupRules;
+using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry;
+
+using Core = CobolParserCore;
+using WiseOwl.Cobol.Runtime;
+
+/// <summary>
+/// ⛔ THE SCREENS OVER THE BOUND REPORT GROUPS THAT THE RESOLVE LOOP ASKS (DESIGN-architecture-review.md §8.3 (12), step 7): the §2023:13.18.57.3
+/// SR13 to SR15 census, the group-lines screen, and the §2023:13.18.14.3 SR7 and SR8 column arrangement over the nominal placements, each read
+/// through <see cref="ReportPageGeometry"/>. The report section's binder holds it as <c>_layout</c> until the resolver takes it (step 13).
+/// </summary>
+internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : ReportSectionPart(host, scope)
+{
+    /// <summary>⛔ THE CENSUS OF A REPORT'S GROUPS (ISO §2023:13.18.57.3 SR13–SR15), asked once every CH/CF
+    /// has its control level (<see cref="ControlLevelOf"/>, SR10/SR11):
+    /// <list type="bullet">
+    /// <item>SR13 — "REPORT HEADING, PAGE HEADING, REPORT FOOTING, and PAGE FOOTING may each appear no more than once
+    /// in any given report description."</item>
+    /// <item>SR14 — "At most one CONTROL HEADING and at most one CONTROL FOOTING may be defined for each control data
+    /// item or FINAL of the CONTROL clause for any given report." Counted per RESOLVED level, so an omitted operand
+    /// (SR11) and a written one naming the same control collide. A CH or CF whose operand SR10/SR11 refused has no
+    /// level and is not counted twice.</item>
+    /// <item>SR15 — "Each report description shall include at least one body group", a DETAIL, CONTROL HEADING or
+    /// CONTROL FOOTING (SR15's own definition). SR16 only relaxes it to a CONTROL group alone (a summary report,
+    /// GENERATE report-name), so any one body group meets it.</item>
+    /// </list>
+    /// The run-time <c>CobolReport.AddGroup</c> keeps one slot per type (per control level), so an unscreened second
+    /// group silently REPLACED the first and its lines were never printed.</summary>
+    internal void ScreenReportGroupCensus(ReportModel model)
+    {
+        var first = new Dictionary<(ReportGroupKindModel Kind, int Level), ReportGroupModel>();
+        foreach (var g in model.Groups)
+        {
+            if (g.Kind == ReportGroupKindModel.Detail) continue;
+            bool control = g.Kind is ReportGroupKindModel.ControlHeading or ReportGroupKindModel.ControlFooting;
+            if (control && g.ControlLevel < 0) continue;
+            if (first.TryAdd((g.Kind, control ? g.ControlLevel : -1), g)) continue;
+            using var at = Edition.At(g.Entry);
+            Edition.Error(DiagnosticCatalog.ReportGroupSetRule, $"RD '{model.DisplayName}': report group '{g.Name ?? "FILLER"}' is a second "
+                + (control
+                    ? $"{ReportGroupTypeWords(g.Kind)} for control '{model.Controls[g.ControlLevel].Display}' ("
+                        + $"'{first[(g.Kind, g.ControlLevel)].Name ?? "FILLER"}' is the first); at most one CONTROL HEADING and at "
+                        + "most one CONTROL FOOTING may be defined for each control data item or FINAL of the CONTROL clause ("
+                        + Edition.Edition.CiteRule("§1985:XIII.3.20.3 SR4", "§2023:13.18.57.3 SR14", "§2002:13.16.55.2 SR14", "§2014:13.18.57.2 SR14") + ")"
+                    : $"{ReportGroupTypeWords(g.Kind)} ('{first[(g.Kind, -1)].Name ?? "FILLER"}' is the first); REPORT HEADING, "
+                        + "PAGE HEADING, REPORT FOOTING, and PAGE FOOTING may each appear no more than once in any given report "
+                        + $"description ({Edition.Edition.CiteRule("§1985:XIII.3.20.3 SR2", "§2023:13.18.57.3 SR13", "§2002:13.16.55.2 SR13", "§2014:13.18.57.2 SR13")})"));
+        }
+        if (model.Groups.Count > 0 && !model.Groups.Exists(g => g.Kind is ReportGroupKindModel.Detail
+                or ReportGroupKindModel.ControlHeading or ReportGroupKindModel.ControlFooting))
+        {
+            using var at = Edition.At(model.Groups[0].Entry);
+            Edition.Error(DiagnosticCatalog.ReportGroupSetRule, $"RD '{model.DisplayName}' describes no body group: each report "
+                + "description shall include at least one body group, a DETAIL, CONTROL HEADING or CONTROL FOOTING group "
+                + $"({Edition.Edition.CiteRule("§1985:XIII.3.20.3 SR7", "§2023:13.18.57.3 SR15", "§2002:13.16.55.2 SR15", "§2014:13.18.57.2 SR15")})");
+        }
+    }
+
+    /// <summary>⛔ THE LINE SET OF EACH REPORT GROUP (ISO §2023:13.18.35.3 SR6 a)–e)), asked once
+    /// the group is complete and the page regions are known:
+    /// <list type="bullet">
+    /// <item>a) "If any two or more absolute lines are defined using line numbers that are not in increasing numerical
+    /// order, they shall each be subject to a different PRESENT WHEN clause."</item>
+    /// <item>b) "If any two or more lines, or groups of lines, overlap each other, they shall each be subject to a
+    /// different PRESENT WHEN clause." Two absolute lines with the same number. A relative line overlaps nothing the
+    /// description fixes: its position is its predecessor's plus integer-2, and §2023:13.18.35.4 GR3 excepts the integer-2
+    /// of zero ("the non-space characters of a relative line specified with an integer-2 of zero will overwrite the
+    /// corresponding characters of the preceding line") from the overlap rule altogether.</item>
+    /// <item>c) "Any absolute report lines shall be defined in such a way that no line appears above the upper limit
+    /// or below the lower limit allowed for the report group" — <see cref="GroupLimits"/>; only in a report divided
+    /// into pages, the only report with page regions (§2023:13.18.39.4 GR2).</item>
+    /// <item>d) "If the report group consists of one or more absolute lines, not subject to any PRESENT WHEN clause,
+    /// and ends in a set of relative lines, or groups of relative lines, they shall not cause the report group's lower
+    /// limit to be exceeded unless each of them is subject to a different PRESENT WHEN clause, in which case this rule
+    /// applies only to the vertically largest of them." The tail is every line after the group's last absolute one
+    /// (itself unconditional), judged whole unless <see cref="EachDifferentPresentWhen"/>, and then by the one that
+    /// ends lowest when it alone of the tail is present; the placement is <see cref="MinimumLastLine"/>, the one walk,
+    /// asked for a chosen set of present lines.</item>
+    /// <item>e) "If the description of any absolute line appears later than that of a relative line, they shall each
+    /// be subject to a different PRESENT WHEN clause."</item>
+    /// </list>
+    /// The pairs of a), b) and e) are over WRITTEN entries — each entry's first line, in description order — so the
+    /// repetitions of a repeating entry (§2023:13.18.38.3 SR26's overlap rule) and the operands of a multiple LINE clause
+    /// (SR10 c)) are not compared with each other, and a replay never reports one fault once per repetition.</summary>
+    internal void ScreenReportGroupLines(ReportModel model)
+    {
+        foreach (var g in model.Groups)
+        {
+            var firstLines = new List<ReportLineModel>();
+            foreach (var l in g.Lines)
+                if (l.Entry is not null && !firstLines.Exists(f => ReferenceEquals(f.Entry, l.Entry))) firstLines.Add(l);
+
+            void Violation(ReportLineModel l, string rule) =>
+                Edition.Error(DiagnosticCatalog.ReportLineClauseRule, $"RD '{model.DisplayName}': {rule}");
+
+            string LineWords(ReportLineModel l) => l.Kind == ReportLineKindModel.Absolute ? $"LINE {l.Value}" : $"LINE PLUS {l.Value}";
+
+            for (int j = 0; j < firstLines.Count; j++)
+                for (int i = 0; i < j; i++)
+                {
+                    var li = firstLines[i];
+                    var lj = firstLines[j];
+                    if (DifferentPresentWhen([.. li.PresentWhenCtxs], [.. lj.PresentWhenCtxs])) continue;
+                    using var at = Edition.At(lj.Entry);
+                    bool iAbsolute = li.Kind == ReportLineKindModel.Absolute, jAbsolute = lj.Kind == ReportLineKindModel.Absolute;
+                    if (iAbsolute && jAbsolute && lj.Value < li.Value)
+                        Violation(lj, $"the absolute lines {LineWords(li)} and {LineWords(lj)} of one report group are not in "
+                            + "increasing numerical order and are not each subject to a different PRESENT WHEN clause "
+                            + $"({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR4", "§2023:13.18.35.3 SR6a", y2002: "§2002:13.16.33.2 SR6a", y2014: "§2014:13.18.35.2 SR6a")})");
+                    else if (iAbsolute && jAbsolute && lj.Value == li.Value)
+                        Violation(lj, $"the lines {LineWords(li)} and {LineWords(lj)} of one report group overlap and are not "
+                            + $"each subject to a different PRESENT WHEN clause ({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR4", "§2023:13.18.35.3 SR6b", y2002: "§2002:13.16.33.2 SR6b", y2014: "§2014:13.18.35.2 SR6b")})");
+                    else if (!iAbsolute && jAbsolute)
+                        Violation(lj, $"the absolute line {LineWords(lj)} is described after the relative line {LineWords(li)} "
+                            + "of one report group, and they are not each subject to a different PRESENT WHEN clause "
+                            + $"({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR3", "§2023:13.18.35.3 SR6e", y2002: "§2002:13.16.33.2 SR6e", y2014: "§2014:13.18.35.2 SR6e")})");
+                }
+
+            if (!model.Paged) continue;
+            var (upper, lower) = GroupLimits(g, model, Edition.DialectLevel);
+            var reportedEntries = new HashSet<Core.ReportGroupEntryContext?>(ReferenceEqualityComparer.Instance);
+            foreach (var l in g.Lines)
+            {
+                if (l.Kind != ReportLineKindModel.Absolute || (l.Value >= upper && l.Value <= lower)) continue;
+                if (!reportedEntries.Add(l.Entry)) continue;
+                using var at = Edition.At(l.Entry);
+                Violation(l, $"the absolute line {LineWords(l)} of {ReportGroupTypeWords(g.Kind).ToLowerInvariant()} report group "
+                    + $"'{g.Name ?? "FILLER"}' lies "
+                    + (l.Value < upper ? $"above the upper limit {upper}" : $"below the lower limit {lower}")
+                    + $" the report group may occupy ({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR1", "§2023:13.18.35.3 SR6 c", y2002: "§2002:13.16.33.2 SR6c", y2014: "§2014:13.18.35.2 SR6c")}); limits per "
+                    + Edition.Edition.Cite("§1985:XIII.3.8.3 SR8 from the PAGE clause)", "§2023:13.18.57.4 GR7/GR8 from the PAGE clause, §2023:13.18.39.4)", y2002: "§2002:13.16.55.3 GR7/GR8 from the PAGE clause, §2002:13.16.37.3)", y2014: "§2014:13.18.57.3 GR7/GR8 from the PAGE clause, §2014:13.18.39.3)"));
+            }
+
+            // §2023:13.18.39.4 GR1/GR2 — a heading or footing group is confined to its region. A group of RELATIVE lines
+            // only has no absolute line for SR6 c) to bound, but where §2023:13.18.35.4 GR5 b puts its first line is a
+            // number the description fixes: HEADING + integer-2 − 1 (a report heading, a page heading with no report
+            // heading before it), FOOTING + integer-2 (a page footing, a report footing with no page footing before
+            // it) — the seeds MinimumLastLine walks. A page heading after a report heading, a report footing after a page
+            // footing, start LOWER (the previous group's final LINE-COUNTER plus integer-2); at COBOL-85 the description
+            // fixes that preceding group, so the walk starts from it (Cobol85FinalLineCounter); from
+            // COBOL-2002 PRESENT WHEN makes it conditional and the walk starts from the region. So each of the two
+            // questions is answered on every page the group is printed on:
+            //   - its LAST line against the lower limit — GR2 d) "any report heading (when not on a page by itself) or
+            //     page heading shall be defined so that it terminates before" FIRST DETAIL; GR2 a) "No report line will
+            //     appear below" the page limit, which is the lower limit of a page or report footing (GR8 g);
+            //   - its FIRST line against the upper limit (RelativeFirstLine) — GR2 c) "No report line will appear
+            //     higher than" the HEADING integer; GR2 g) "Any page footing or report footing (when not on a page by
+            //     itself) shall be defined so that it begins after" the FOOTING integer.
+            // A body group is confined by the page-fit test it takes at run time (GR4), so it is not asked here.
+            if (g.Kind is ReportGroupKindModel.ReportHeading or ReportGroupKindModel.PageHeading
+                    or ReportGroupKindModel.PageFooting or ReportGroupKindModel.ReportFooting)
+            {
+                int? preceding = Cobol85FinalLineCounter(g, model, Edition.DialectLevel);
+                var bound = RelativeGroupLowerLimit(g, model, Edition.DialectLevel, lower);
+                if (!g.Lines.Exists(l => l.Kind == ReportLineKindModel.Absolute)
+                    && MinimumLastLine(g, model, null, preceding) is { } relativeEnd && relativeEnd > bound.Limit)
+                {
+                    var last = g.Lines[^1];
+                    using var at = Edition.At(last.Entry);
+                    Violation(last, $"the relative lines of {ReportGroupTypeWords(g.Kind).ToLowerInvariant()} report group "
+                        + $"'{g.Name ?? "FILLER"}' reach line {relativeEnd}"
+                        + (preceding is { } p ? $", placed after the {(g.Kind == ReportGroupKindModel.PageHeading
+                            ? "report heading" : "page footing")}'s final LINE-COUNTER setting {p}" : "")
+                        + $", past {bound.Words}");
+                }
+
+                // The candidates for the group's first line: a relative line is first when every line above it may be
+                // absent (PRESENT WHEN, or a repetition guard), so the walk stops at the first unconditional line.
+                foreach (var l in g.Lines)
+                {
+                    if (l.Kind != ReportLineKindModel.Absolute && !l.NextPage
+                        && MinimumLastLine(g, model, only => ReferenceEquals(only, l)) is { } first
+                        && first < RelativeFirstLineFloor(g, model))
+                    {
+                        using var at = Edition.At(l.Entry);
+                        bool heading = g.Kind is ReportGroupKindModel.ReportHeading or ReportGroupKindModel.PageHeading;
+                        Violation(l, $"the relative {LineWords(l)} can be the first line of "
+                            + $"{ReportGroupTypeWords(g.Kind).ToLowerInvariant()} report group '{g.Name ?? "FILLER"}', and "
+                            + $"{Edition.Edition.Cite("§1985:XIII.3.15.4 GR4", "§2023:13.18.35.4 GR5 b)", y2002: "§2002:13.16.33.3 GR5b", y2014: "§2014:13.18.35.3 GR5b")} prints it on line {first}, "
+                            + (heading ? $"above the HEADING integer {model.Heading}, the first line position on which a heading "
+                                + $"may be printed ({Edition.Edition.CiteRule("§1985:XIII.3.8.3 SR8)", "§2023:13.18.39.4 GR2 c))", y2002: "§2002:13.16.37.3 GR2c)", y2014: "§2014:13.18.39.3 GR2c)")}"
+                                : $"not after the FOOTING integer {model.Footing}, after which a footing shall begin ("
+                                + $"{EditionInfo.Designated(Edition.Edition.Cite("§1985:XIII.3.8.3 SR8)", "§2023:13.18.39.4 GR2 g))", y2002: "§2002:13.16.37.3 GR2g)", y2014: "§2014:13.18.39.3 GR2g)"))}")
+                            + Edition.Edition.Cite("", "; limits per §2023:13.18.57.4 GR7)", y2002: "; limits per §2002:13.16.55.3 GR7)", y2014: "; limits per §2014:13.18.57.3 GR7)"));
+                    }
+                    if (l.PresentWhenCtxs.Count == 0 && l.RepetitionGuards.Count == 0) break;
+                }
+            }
+
+            // §1985:XIII.3.8.3 SR9 — "All report groups must be described such that they can be presented on one page."
+            // SR8 c) and d) confine a control heading, detail or control footing group to FIRST DETAIL through LAST DETAIL
+            // (FOOTING for the footing), so a group of relative lines whose unconditional lines already reach past that
+            // limit, placed from FIRST DETAIL (§1985:XIII.3.10.8, the first body group on a page), fits no page. COBOL-2002
+            // and later make the page-fit a run-time condition (§2023:13.18.35.4 GR2: EC-REPORT-PAGE-LIMIT), so the
+            // description is not refused there. Absolute lines are SR6 c)'s and d)'s, above and below.
+            if (!DialectBehaviors.IsActive(DialectBehavior.ReportGroupPageFitAtCompileTime, Edition.DialectLevel)
+                && g.Kind is ReportGroupKindModel.Detail or ReportGroupKindModel.ControlHeading or ReportGroupKindModel.ControlFooting
+                && g.Lines.Count > 0 && !g.Lines.Exists(l => l.Kind == ReportLineKindModel.Absolute)
+                && MinimumLastLine(g, model) is { } bodyEnd && bodyEnd > lower)
+            {
+                var last = g.Lines[^1];
+                using var at = Edition.At(last.Entry);
+                Violation(last, $"the relative lines of {ReportGroupTypeWords(g.Kind).ToLowerInvariant()} report group "
+                    + $"'{g.Name ?? "FILLER"}' reach line {bodyEnd} from the first detail line {model.FirstDetail}, past the "
+                    + $"group's lower limit {lower}: the report group cannot be presented on one page (§1985:XIII.3.8.3 SR9; "
+                    + "SR8 c, d)");
+            }
+
+            // d) — a group of unconditional absolute lines that ends in relative lines. The tail is every line after
+            // the group's last absolute one; the rule is asked of all of it, unless each tail line carries a PRESENT
+            // WHEN clause the others do not, and then of the vertically largest alone — each in turn, with the
+            // unconditional lines, as the only one present.
+            int lastAbsolute = g.Lines.FindLastIndex(l => l.Kind == ReportLineKindModel.Absolute);
+            if (lastAbsolute >= 0 && lastAbsolute < g.Lines.Count - 1
+                && g.Lines[lastAbsolute].PresentWhenCtxs.Count == 0 && g.Lines[lastAbsolute].RepetitionGuards.Count == 0)
+            {
+                var tail = g.Lines.Skip(lastAbsolute + 1).ToList();
+                var upToAbsolute = new HashSet<ReportLineModel>(g.Lines.Take(lastAbsolute + 1), ReferenceEqualityComparer.Instance);
+                var tailClauses = tail.Select(l => (IReadOnlyList<object>)[.. l.PresentWhenCtxs]).ToList();
+                int? extent = EachDifferentPresentWhen(tailClauses)
+                    ? tail.Select(only => MinimumLastLine(g, model, l => upToAbsolute.Contains(l) || ReferenceEquals(l, only))).Max()
+                    : MinimumLastLine(g, model, _ => true);
+                if (extent is { } last && last > lower)
+                {
+                    using var at = Edition.At(tail[^1].Entry);
+                    Violation(tail[^1], $"the relative lines at the end of {ReportGroupTypeWords(g.Kind).ToLowerInvariant()} "
+                        + $"report group '{g.Name ?? "FILLER"}' carry its last line to line {last}, past the group's lower limit "
+                        + $"{lower}, and are not each subject to a different PRESENT WHEN clause ({Edition.Edition.CiteRule("§1985:XIII.3.8.3 SR9", "§2023:13.18.35.3 SR6d", y2002: "§2002:13.16.33.2 SR6d", y2014: "§2014:13.18.35.2 SR6d")})");
+                }
+            }
+        }
+    }
+
+    /// <summary>The words both column-placement rules (SR7, SR8) end their message with: the items "shall each be subject to a
+    /// different PRESENT WHEN clause", and the citation of <paramref name="rule"/>.</summary>
+    private static string ColumnPresentWhenRule(string rule) =>
+        $"are not each subject to a different PRESENT WHEN clause ({EditionInfo.Designated(rule)})";
+
+    /// <summary>⛔ THE PRINTABLE ITEMS OF ONE REPORT LINE, AS A SET (ISO §2023:13.18.14.3 SR7, SR8), asked
+    /// of each line after the whole source element is described, because the printable-size is a picture's. The
+    /// walk is the NOMINAL one (<see cref="NominalPlacements"/>), so a rule is judged on what the entries as
+    /// written place, never on one presentation's presence pattern:
+    /// <list type="bullet">
+    /// <item>SR7 — "Within a given report line, any two or more absolute items defined using column numbers that are
+    /// not in increasing numerical order shall be subject to a different PRESENT WHEN clause."</item>
+    /// <item>SR8 a) — "If any two or more items overlap each other, they shall each be subject to a different
+    /// PRESENT WHEN clause." Two placements of ONE entry are never compared (the repetitions of an OCCURS entry belong to
+    /// the STEP rule of §2023:13.18.38.3 SR26, the out-of-order operands of a multiple COLUMN clause to the SR10 b) screen of
+    /// §2023:13.18.14.3); the operands of one multiple COLUMN clause that overlap are, having one clause between them.</item>
+    /// <item>SR8 b) — "The rightmost column positions of all absolute items shall not exceed the page width."</item>
+    /// <item>SR8 c) — "If the report line ends in a set of relative printable items or consists only of such, they shall
+    /// not cause the page width to be exceeded unless each of them is subject to a different PRESENT WHEN clause, in
+    /// which case this rule applies only to the largest of them." The tail is the placements after the last absolute
+    /// one, judged whole (every item present) unless <see cref="EachDifferentPresentWhen"/>, and then by the one that
+    /// ends furthest right when it alone of the tail is present. Items under different clauses may all be present at
+    /// run time, which is what the run-time EC-REPORT-PAGE-WIDTH (§2023:13.18.14.4 GR5) and EC-REPORT-COLUMN-OVERLAP (GR4)
+    /// are left to report.</item>
+    /// </list>
+    /// Reported once per pair of WRITTEN entries (<paramref name="reported"/>), however many lines and repetitions
+    /// the entries are bound into.</summary>
+    internal void ScreenReportColumnArrangement(ReportModel model, ReportLineModel ln,
+        HashSet<(Core.ReportGroupEntryContext?, Core.ReportGroupEntryContext?, int)> reported)
+    {
+        var all = NominalPlacements(ln);
+        if (all.Count == 0) return;
+        const int Sr7 = 7, Sr8a = 81, Sr8b = 82, Sr8c = 83;
+        string EntryName(ReportFieldModel f) => f.PrintItem.DisplayName;
+        bool Report(NominalPlacement a, NominalPlacement? b, int rule, string message)
+        {
+            if (!reported.Add((a.Field.Entry, b?.Field.Entry, rule))) return false;
+            using var at = Edition.At(a.Field.Entry);
+            Edition.Error(DiagnosticCatalog.ReportColumnClauseRule, $"RD '{model.DisplayName}': {message}");
+            return true;
+        }
+
+        for (int j = 0; j < all.Count; j++)
+        {
+            var pj = all[j];
+            // SR8 b)
+            if (pj.Spec.Kind == ReportColumnKindModel.Absolute && model.PageWidth is { } width && pj.Right > width)
+                Report(pj, null, Sr8b, $"the absolute item '{EntryName(pj.Field)}' at COLUMN {pj.Spec.Value} ends in column "
+                    + $"{pj.Right}, past the page width {width}"
+                    + (model.PageWidthWritten ? "" : " (assumed 999, §2023:13.18.39.4 GR5)")
+                    + "; the rightmost column positions of all absolute items shall not exceed the page width "
+                    + "(ISO §2023:13.18.14.3 SR8 b)" + NotInCobol85("a page width") + ")");
+            for (int i = 0; i < j; i++)
+            {
+                var pi = all[i];
+                bool sameEntry = pi.Field.Entry is not null && ReferenceEquals(pi.Field.Entry, pj.Field.Entry);
+                if (sameEntry && !ReferenceEquals(pi.Field, pj.Field)) continue;   // two repetitions of one entry
+                // Two operands of one multiple COLUMN clause that are not in increasing order are SR10 b)'s, said once
+                // by ScreenReportColumnClauses; only increasing operands that overlap are left for SR8 a).
+                if (sameEntry && pi.Spec.Kind == ReportColumnKindModel.Absolute && pj.Spec.Kind == ReportColumnKindModel.Absolute
+                    && pj.Spec.Value <= pi.Spec.Value) continue;
+                var clausesI = PresentWhenClausesOf(pi.Field, Edition.DialectLevel);
+                var clausesJ = PresentWhenClausesOf(pj.Field, Edition.DialectLevel);
+                if (DifferentPresentWhen(clausesI, clausesJ)) continue;
+                // SR7 — absolute items by their written column numbers, in the order they are written.
+                if (!sameEntry && pi.Spec.Kind == ReportColumnKindModel.Absolute && pj.Spec.Kind == ReportColumnKindModel.Absolute
+                    && pj.Spec.Value <= pi.Spec.Value)
+                {
+                    Report(pj, pi, Sr7, $"the absolute items '{EntryName(pi.Field)}' (COLUMN {pi.Spec.Value}) and "
+                        + $"'{EntryName(pj.Field)}' (COLUMN {pj.Spec.Value}) are not in increasing numerical order and "
+                        + Edition.Edition.Cite(
+                            "the printable items of a print line must be defined in ascending column number order (§1985:XIII.3.11.3 SR2)",
+                            ColumnPresentWhenRule("§2023:13.18.14.3 SR7"),
+                            y2002: ColumnPresentWhenRule("§2002:13.16.14.2 SR7"), y2014: ColumnPresentWhenRule("§2014:13.18.14.2 SR7")));
+                    continue;
+                }
+                // SR8 a)
+                if (pj.Left <= pi.Right && pi.Left <= pj.Right)
+                    Report(pj, pi, Sr8a, $"the items '{EntryName(pi.Field)}' (columns {pi.Left}-{pi.Right}) and "
+                        + $"'{EntryName(pj.Field)}' (columns {pj.Left}-{pj.Right}) overlap and "
+                        + Edition.Edition.Cite(
+                            "each printable item must occupy a unique sequence of contiguous character positions (§1985:XIII.3.11.3 SR2)",
+                            ColumnPresentWhenRule("§2023:13.18.14.3 SR8a"),
+                            y2002: ColumnPresentWhenRule("§2002:13.16.14.2 SR8a"), y2014: ColumnPresentWhenRule("§2014:13.18.14.2 SR8a")));
+            }
+        }
+
+        // SR8 c) — the relative tail: the placements after the last absolute one, judged as a whole unless each carries
+        // a different PRESENT WHEN clause, and then by the largest alone: the item that, with every item before the
+        // tail present and no other tail item, ends furthest right.
+        int lastAbsolute = all.FindLastIndex(p => p.Spec.Kind == ReportColumnKindModel.Absolute);
+        if (lastAbsolute == all.Count - 1 || model.PageWidth is not { } pageWidth) return;   // no page width at COBOL-85
+        var tail = all.Skip(lastAbsolute + 1).ToList();
+        int prefixEnd = lastAbsolute >= 0 ? all[lastAbsolute].Right : 0;
+        int extent = EachDifferentPresentWhen(tail.Select(p => (IReadOnlyList<object>)PresentWhenClausesOf(p.Field, Edition.DialectLevel)).ToList())
+            ? tail.Max(p => p.Spec.Kind is ReportColumnKindModel.Relative or ReportColumnKindModel.AnchorSeed
+                ? prefixEnd + p.Spec.Value + p.Size - 1 : p.Right)
+            : tail.Max(p => p.Right);
+        if (extent > pageWidth)
+        {
+            var widest = tail.OrderByDescending(p => p.Right).First();
+            Report(widest, null, Sr8c, $"the report line ends in relative items, and they reach column {extent}, past the page "
+                + $"width {pageWidth}" + (model.PageWidthWritten ? "" : " (assumed 999, §2023:13.18.39.4 GR5)")
+                + " although they are not each subject to a different PRESENT WHEN clause, or the largest of those that "
+                + "are is itself too wide; relative printable items at the end of a report line shall not cause the "
+                + "page width to be exceeded (ISO §2023:13.18.14.3 SR8 c)" + NotInCobol85("a page width") + ")");
+        }
+    }
+}

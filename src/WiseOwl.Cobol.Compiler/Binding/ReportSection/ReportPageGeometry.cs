@@ -40,7 +40,7 @@ internal static class ReportPageGeometry
     }
 
     /// <summary>⛔ THE ONE NOMINAL HORIZONTAL WALK OF A REPORT LINE (ISO §2023:13.18.14.4 GR6–GR9), read by the line-width
-    /// computation and by <c>ReportSectionBinder.ScreenReportColumnArrangement</c>, so the two cannot place an item in different
+    /// computation and by <c>ReportLayoutScreens.ScreenReportColumnArrangement</c>, so the two cannot place an item in different
     /// columns: absolute operands at the leftmost column <see cref="ReportColumnSpec.AbsoluteLeftmost"/> gives,
     /// relative (PLUS) operands against the line's horizontal counter, a step anchor's later repetitions at the
     /// anchor plus their displacement (§2023:13.18.38.4 GR12). Every field of <paramref name="ln"/> is present unless

@@ -1846,13 +1846,28 @@ stored 1985 code reads that name one with `code_reads.py resite` (a pure move, b
    four stored 1985 reads that name them (1985-FMT-XIII.3.7.2, 1985-GR-XIII.3.7.4-3, 1985-SR-XIII.3.7.3-3, 1985-SR-XIII.3.20.3-4) were taken, so `resite`
    refuses them and each is owed a re-read, which `code_reads.py plan` lists for the 1985 lane; the check stays green.
 5. `ReportDescriptionBinder`.
+   *As built:* `ReportDescriptionBinder` (`ReportSection/ReportDescriptionBinder.cs`) holds `BindReportDescriptionClauses`, the PAGE integers' screen and
+   `MaxPageLimit`, CODE's capture (`BindCodeClause`, `CodeFigurativeCharacters`, `Screen85CodeLiteral`, `CodeLiteralRule`) and the PAGE phrase words; it takes the
+   driver's `_controls`. A field initializer cannot read another field, so the driver builds it on first use (`Description => field ??= new(_d, _scope, _controls)`).
+   The 1985 reads that name the moved members saw text main has since changed, so `resite` refuses them and each is owed a re-read (`code_reads.py plan`).
 6. `ReportEntryScreens`, with `ReportEntryClauseTable.cs`.
+   *As built:* `ReportEntryScreens` (`ReportSection/ReportEntryScreens.cs`) holds `ReportEntryRuns` (static), the ten per-run screens, `ScreenReportUsage`,
+   `ScreenReportEntryPicture` and its `_reportPicturesScreened` set; `ReportEntryClauseTable.cs` joined the folder and its namespace. The driver exposes it as
+   `Screens` (internal: `DataBinder.DescribeReportItem` asks `ReportSection.Screens.ScreenReportUsage`); the refused 1985 reads are owed a re-read.
 7. `ReportNextGroupBinder` and `ReportLayoutScreens` (the two readers of the geometry).
+   *As built:* `ReportNextGroupBinder` holds `BindNextGroupClauses` (the driver's `_nextGroup`); `ReportLayoutScreens` holds `ScreenReportGroupCensus`,
+   `ScreenReportGroupLines`, `ScreenReportColumnArrangement` and its rule words `ColumnPresentWhenRule` (the driver's `_layout`). The refused 1985 reads are
+   owed a re-read.
 8. the presence chain: `ReportGroupBuild` and `ReportRepetitionFrame` become top-level types, and
    `ReportGroupBuild.Present` writes the chain, the counters and the guards of a target the four model types expose through
    `IReportPresence` (public, `Binding/`, beside `ReportModel.cs`); `PresentCountersOf` and `VaryingUsesOf` move with it. No file
    but `ReportGroupBuild.cs` adds to `PresentWhenCtxs` or `RepetitionGuards` or sets
    `PresentCounters`.
+   *As built:* `ReportGroupBuild` and `ReportRepetitionFrame` are top-level in `ReportSection/ReportGroupBuild.cs`; `ReportGroupBuild.Present(target, ownCond, inScope,
+   fromDepth)` is the one writer, with `PresentCountersOf` (private) and `VaryingUsesOf` (internal, which the walk also asks), and `GuardsHere` is private.
+   `IReportPresence` (`Binding/IReportPresence.cs`) is implemented by `ReportLineModel`, `ReportSumModel`, `ReportFieldModel` and `ReportItemOccurrence`. The four
+   recipes it replaced (kb/Work PB6674) differed only in the field's depth slice and its own condition (dropped when the field opened a line), which `fromDepth`
+   and the caller's argument carry; the oracle is IDENTICAL over 26217 cases.
 9. `ReportOperandBinder`.
 10. `ReportEntryBinder`.
 11. `ReportOperandNames`.
