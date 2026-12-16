@@ -12,8 +12,8 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
-/// THE ONE PLACE A CLOSED GENERAL FORMAT'S RESIDUE IS REFUSED BY NAME — a sibling to
-/// <see cref="DeclinedFacilityPass"/>, run right after it from <c>BinderDriver</c>.
+/// THE ONE PLACE A CLOSED GENERAL FORMAT'S RESIDUE IS REFUSED BY NAME — a post-bind parse-tree rule set run from
+/// <c>BinderDriver</c>'s fused walk, beside <see cref="ExpressionFormationPass"/>.
 ///
 /// <para>WHAT IT CLOSES. A catch-all word run that matches ANY run of words is,
 /// wherever it sits in an alternative list, a TOTAL SINK for everything the named alternatives miss. It is
@@ -40,8 +40,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// five paragraph formats, their separator periods, read through <see cref="ParagraphPeriods"/>; see
 /// <see cref="ScreenParagraphPeriods"/>.)</para>
 ///
-/// <para>WHY A PARSE-TREE WALK AND NOT A BINDER HOOK — the <see cref="DeclinedFacilityPass"/> argument, and here
-/// it is load-bearing rather than convenient. The §2023:13.16.2 refusal cannot live in <c>DataBinder.BindEntry</c>,
+/// <para>WHY A PARSE-TREE WALK AND NOT A BINDER HOOK — it is load-bearing rather than convenient. The §2023:13.16.2 refusal cannot live in <c>DataBinder.BindEntry</c>,
 /// which is NOT reached for every written entry: the level-66 and level-88 paths return before it, so an
 /// unrecognized word on <c>88 CN WIBBLE VALUE 1.</c> would be dropped in silence, only COBOL1747 firing, by a refusal placed there.
 /// Four of the
@@ -68,8 +67,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : IRuleWalkPartic
     /// <summary>The every-rule handler. It does not descend into a PROCEDURE DIVISION: the error production (either form) is reachable only from the
     /// identification division, the environment division and the data division (every row of
     /// <see cref="ClosedFormats.ByContext"/> is in one of those three), so the largest part of a real compilation
-    /// unit carries none. ⚠ The same verification <see cref="DeclinedFacilityPass"/> records applies and is what
-    /// makes the skip safe rather than a silent hole: a nested program's divisions are SIBLINGS of
+    /// unit carries none. ⚠ A verification makes the skip safe rather than a silent hole: a nested program's divisions are SIBLINGS of
     /// <c>procedureDivision</c> in <c>programUnit</c>, a method's <c>dataDivision?</c> is a sibling of its
     /// <c>procedureDivision?</c> inside <c>methodDefinition</c>, and the FACTORY / OBJECT paragraphs spell their
     /// method list with literal tokens rather than the <c>procedureDivision</c> rule.

@@ -343,7 +343,7 @@
     "lines": 2,
     "at85": "a CobolSizeError's detail: at COBOL-85 the arithmetic statement takes it (its ON SIZE ERROR phrase, or none and the statement goes on, §1985:VI.6.4.2 p3) and a condition is false, so it is never printed; only an EC-SIZE raise prints it, and COBOL-85 cannot enable one (re-probed 2026-12-09: FACTORIAL(34) and 0 ** -1 in COMPUTE and IF print nothing)"
   },
-  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolLocaleEdit.cs#CobolLocaleEdit.DeEdit": {
+  "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolLocaleEdit.cs#CobolLocaleEdit.DeEditCore": {
     "lines": 2,
     "at85": "PICTURE format 2 locale editing (COBOL-2002), refused at --std 85"
   },

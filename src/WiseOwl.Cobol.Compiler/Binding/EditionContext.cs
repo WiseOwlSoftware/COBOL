@@ -576,8 +576,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// policy lives in the catalogue (where it is documented and drift-tested) and never in a local test at
     /// the site: <see cref="DiagnosticSeverity.Warning"/> ⇒ ACCEPT-INERT (the facility is additive — the program
     /// compiles, runs, and the facility does nothing: COBOL1778, satisfying §2023:4.2.6 ¶3's
-    /// mandatory compile-time warning mechanism for their Annex A.3 elements, and COBOL1580, whose A.4.14
-    /// VALIDATE is instead a §2023:4.2.7 element this implementation documents rather than is obliged to warn about; the descriptor's <c>Annex</c> datum is what tells the two apart);
+    /// mandatory compile-time warning mechanism for its Annex A.3 element; the descriptor's <c>Annex</c> datum names the licence);
     /// <see cref="DiagnosticSeverity.Error"/> ⇒ REFUSE (an inert
     /// compile would change the ANSWER, so Annex A.4.1's "shall accept the syntax … only when support … is
     /// claimed" applies to an optional element, and §2023:4.2.6 ¶3's "The implementor is not required to produce
@@ -598,17 +597,11 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// surface — calls THIS, never a local <c>if (severity == …)</c>
     /// and never a second Report/Declined twin (feedback_one_mechanism_per_job).</para>
     /// <para>⛔ NOT routed through <see cref="Removed"/>: that is the strict/permissive migration seam for
-    /// constructs an edition REMOVED. A declined optional element has no pre-removal semantics to preserve —
-    /// but SOME declines do have an INERT reading, and whether this one does is the descriptor's
-    /// <see cref="DiagnosticDescriptor.PermissiveInert"/> fact, read in <see cref="Refuses"/> and nowhere else. The
-    /// axis is whether an accepted element could change the answer the source states. A decline of a clause the
-    /// facility's statement does not yet act on (the A.4.14 VALIDATE clauses, COBOL1708) can be tolerated under
-    /// <c>--permissive</c> and bound to a no-op. A decline that would REBIND the
-    /// source to a different construct cannot: an inert A.4.2 screen ACCEPT is re-read as the device ACCEPT
-    /// and moves the wrong data (COBOL1560/1707), an inert FORMAT clause changes which bytes reach the
-    /// medium (1705), an inert WRITE FILE writes the wrong record (1706). Those four are
-    /// <c>PermissiveInert: false</c> and <c>--permissive</c> does not move them in either direction — which
-    /// is also, measurably, how the accept-inert rows have always behaved.</para>
+    /// constructs an edition REMOVED. A declined optional element has no pre-removal semantics to preserve, and every
+    /// refused decline would REBIND the source to a different construct if it were accepted: an inert A.4.2 screen
+    /// ACCEPT is re-read as the device ACCEPT and moves the wrong data (COBOL1560/1707), an inert FORMAT clause changes
+    /// which bytes reach the medium (1705), an inert WRITE FILE writes the wrong record (1706). So <c>--permissive</c>
+    /// moves none of them in either direction.</para>
     /// <para><paramref name="seen"/> is the site's naming of WHICH element of the module was written (the
     /// module owns the code, the site owns the spelling); omit it and the descriptor's own
     /// <see cref="DiagnosticDescriptor.Title"/> is the whole message — the byte-identical shape the
@@ -625,17 +618,11 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
         else Warning(descriptor, message);
     }
 
-    /// <summary>⛔ THE ONE REFUSE RULE for a declined element, under THIS compile's options: an
-    /// <see cref="DiagnosticSeverity.Error"/> descriptor refuses, unless it is
-    /// <see cref="DiagnosticDescriptor.PermissiveInert"/> and the compile is <see cref="Permissive"/>, in which case
-    /// the element is accepted inert like a <see cref="DiagnosticSeverity.Warning"/> row. <see cref="Declined"/>
-    /// reports by it, and a site that must also BIND by the posture (EcNameResolution.Advise: an accepted
-    /// exception-name resolves, a refused one does not) reads it here. A local
-    /// <c>descriptor.Severity == …</c> test drops the permissive half: under <c>--permissive</c> the name is
-    /// warned as accepted and then dropped, and the RAISE that writes it dies as COBOL2362, a refusal with no
-    /// rule-naming diagnostic.</summary>
-    public bool Refuses(DiagnosticDescriptor descriptor) =>
-        descriptor.Severity == DiagnosticSeverity.Error && !(descriptor.PermissiveInert && Permissive);
+    /// <summary>⛔ THE ONE REFUSE RULE for a declined element: an <see cref="DiagnosticSeverity.Error"/> descriptor refuses, and a
+    /// <see cref="DiagnosticSeverity.Warning"/> one accepts the element inert. <see cref="Declined"/> reports by it, and a site that must
+    /// also BIND by the posture (EcNameResolution.Advise: an accepted exception-name resolves, a refused one does not) reads it here,
+    /// never the descriptor's severity itself.</summary>
+    public bool Refuses(DiagnosticDescriptor descriptor) => descriptor.Severity == DiagnosticSeverity.Error;
 
     /// <summary>The <see cref="IDiagnosticSink"/> bridge: render a structured <see cref="EditionDiagnostic"/>
     /// back onto the legacy string channels with byte-identical text — an <see cref="DiagnosticSeverity.Error"/>
