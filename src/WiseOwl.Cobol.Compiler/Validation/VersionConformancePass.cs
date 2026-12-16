@@ -1309,7 +1309,8 @@ internal sealed class VersionConformancePass
                 && sentences[0].statement() is { Length: 1 } first
                 && first[0].useStatement() is { } use && use.DEBUGGING() is not null)
             {
-                Visit(use);
+                // Positioned, as VisitChildren positions every child: the 0902 names the USE statement, not the section header.
+                VisitPositioned(use);
                 return null;
             }
             // The sentences after the USE statement are F.2 item 90's too (ISO §2023:14.2.1 Format 1 prints
