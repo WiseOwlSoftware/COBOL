@@ -431,8 +431,8 @@ in 19 files: 3 lines in 2 `src` files (`KeyedStore.cs`, `RunUnitFileLock.cs`) an
 fault-injecting media `DyingPageMedium`, `RefusingPageMedium` and `PageArrayMedium` among them. Every one changes to
 `PageMediumObserver` in the same slice, a mechanical rename best done with a Roslyn rewrite, so the slice changes the test fixtures as
 well as the engine: about 350 lines in all. The page format, the six rules of 2.2.1.6 and
-every crash point of 2.2.1.16 are unchanged, so `PagedFileCrashMatrixTests`, `TransactionFaultMatrixTests` and the keyed stores'
-drift tests must stay green untouched, and they are the slice's behaviour-neutrality oracle. New engine tests: an `M` store is `Message`
+every crash point of 2.2.1.16 are unchanged, so `PagedFileCrashMatrixTests` and `TransactionFaultMatrixTests`
+stay as they are and show the slice changes no behavior. New engine tests: an `M` store is `Message`
 to `Describes`, and the core completes, refuses and discards for a client with no transaction. `McsStore` itself, on top, is about 350
 lines: the codecs, the tag tables, open and seed, the statement, the devices.
 

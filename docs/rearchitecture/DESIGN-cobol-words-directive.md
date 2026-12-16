@@ -70,8 +70,7 @@ opened an argument region; a de-reserved PICTURE still swallowed the next word a
 later reader of the filled stream (`DebuggingLineRewriter`'s source-unit boundaries) saw the words
 the DIRECTIVE had changed. `CobolLexer.NextToken` now applies `CobolWordsRewriter.Plan` (one per group, built from
 the map, memoized) FIRST, then records the EFFECTIVE type as the previous token and acts on it (PIC pushes PICMODE
-there, not as a rule command). Nothing is retyped a second time downstream. `CobolLexerWordRetypeDriftTests` holds
-that no DEFAULT-mode keyword rule carries a mode command.
+there, not as a rule command). Nothing is retyped a second time downstream.
 
 | Option | Token action (Frontend) | Reserved-set action (Compiler) | Intrinsic action (Compiler) |
 |---|---|---|---|
@@ -84,7 +83,7 @@ The rewriter operates on **token TYPE** (keyword→identifier) and **token TEXT*
 disjoint sets, so within a directive order is irrelevant; across directives SR5 forbids overlap. The
 keyword→identifier direction matches on the token's TEXT as well as its type, because one token type can carry
 several COBOL words (`PIC : 'PICTURE' | 'PIC'` — the one multi-spelling keyword rule; the figurative spellings
-ZERO/ZEROS/ZEROES etc. are one token per word, pinned by `KeywordSpellingDriftTests`) while SR3
+ZERO/ZEROS/ZEROES etc. are one token per word) while SR3
 names exactly one.
 
 ### §2.1 The rewriter is HALF the mechanism — the name-level resolution is the other half
@@ -236,8 +235,7 @@ is the user-word token type.
   too. A word a
   directive WITHDREW is named through `Editions.Diagnostics.WithdrawnWordNote` (`Cause`, `OfSyntax`; the syntax-error note, the
   DECIMAL-POINT and CURRENCY PICTURE SYMBOL clause binders; the operation itself carries no message prose): under UNDEFINE the syntax that requires it is not available (GR3), under
-  SUBSTITUTE it is written with literal-5 (GR4). The drift test
-  `CobolWordsReachDriftTests.EveryReservedWordsSynonym_RejectsAsAUserWord_OnBothSidesOfTheLexerPartition` takes every
+  SUBSTITUTE it is written with literal-5 (GR4). `CobolWordsReachDriftTests.EveryReservedWordsSynonym_RejectsAsAUserWord_OnBothSidesOfTheLexerPartition` takes every
   §2023:8.9 word of the COBOL-2023 list, so the next reserved word needs no edit.
 
 ## §5 Syntax-rule validation (split by where the facts live)
@@ -312,9 +310,7 @@ that parses the operand never sees it. Each stage that owns an operand therefore
 (`CobolWordsDirectiveProcessor.CheckOperand`, the same for `TurnDirectiveProcessor` and `FlagDirectiveProcessor`): the same
 parse, the same diagnostic, nothing applied and no timeline read (a compilation-variable-name in a literal slot is accepted
 by its shape; SR3/SR4 categories, SR5 uniqueness and the DEFINE lookup belong to the directive that is compiled).
-`StageOperandChecks` registers one entry per owner stage and the driver asks it in an omitted branch;
-`CompilerDirectiveCatalogDriftTests.EveryStageOwner_HasACheckOnlyEntryOrIsTheDriver` fails for a Stage row whose owner has
-none.
+`StageOperandChecks` registers one entry per owner stage and the driver asks it in an omitted branch.
 
 ## §6 Hazards & resolutions
 
@@ -359,9 +355,6 @@ a no-op and output is byte-identical (the zero-overhead invariant).
 - **Incr D — intrinsic-function-name synonyms.** `IntrinsicBinder` map consultation. Intrinsic EQUATE/SUBSTITUTE
   goldens.
 
-Each increment: fresh build → characterization + `CobolWordsDirectiveTests` filter + a CLI probe (wave-local
-gate) → commit + push + a DEVLOG entry.
-
 ## §10 Tests
 
 - **Unit** `tests/WiseOwl.Cobol.Tests.Unit/CobolWordsDirectiveTests.cs` — the directive parser (each option,
@@ -371,14 +364,12 @@ gate) → commit + push + a DEVLOG entry.
   `HI`), SUBSTITUTE, UNDEFINE, intrinsic-synonym — listed in `2023/manifest.json`.
 - **Conformance negative** `tests/conformance/negative/cobol_words_*.cob` (+ `.err`) — below-2023 (0900),
   RESERVE-used-as-user-word (0901), SR violations (1623) — listed in `negative/manifest.json`.
-- **Version matrix** — the `cobol-words-directive-2023` row drives `VersionMatrixTests` + `ConstructRegistryDriftTests`.
+- **Version matrix** — the `cobol-words-directive-2023` row drives `VersionMatrixTests`.
 - **Reach drift** `tests/WiseOwl.Cobol.Tests.Unit/CobolWordsReachDriftTests.cs` — the §2.1 invariant, measured: every
   lexed §2023:8.9/§2023:8.10 word resolves to a token type; the lex probe agrees with the vocabulary wherever both answer;
   the multi-spelling keywords are reached ONLY by the probe (so removing it fails here, not silently in a user's
   program); the population really is partitioned between the two mechanisms; `Resolve` implements GR2–GR5; and
   `TokenIs` does not re-resolve a word the retype already resolved.
-- **§2023:8.10 table drift** `tests/WiseOwl.Cobol.Tests.Unit/ContextSensitiveWordsDriftTests.cs` — the generated table
-  equals its JSON AND the spec section, and no word is in both §2023:8.9-at-2023 and §2023:8.10.
 - **Conformance, the name-level half** `tests/conformance/2023/pb250_cobol_words_phrase_word_{equate,undefine}.cob`
   (a §15 phrase word the lexer does not tokenize, both directions),
   `conformance-suite/cases/_unassigned/pb250_cobol_words_multi_spelling.cob` (UNDEFINE "ZERO" leaves ZEROS/ZEROES reserved),
