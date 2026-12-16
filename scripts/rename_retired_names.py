@@ -47,8 +47,7 @@ WHAT IT NEVER RENAMES OR AUDITS (EXCEPT, the one list): history and frozen recor
 day (CLAUDE.md rule 6; kb/Work PB785) — DEVLOG/, the applied verdict batches under adjudication/, the frozen evidence
 under docs/rearchitecture/evidence/, and the legacy archive pointer, which names the tree at its tag; the files that
 own a rule about the names — the two decision notes that quote the owner (kb/Work PB3575), the two rename scripts; and
-`.claude/settings.local.json`, the per-machine settings every checkpoint leaves out of its commit (MANDATORY-PRACTICES
-L7), so no commit could carry its conversion. Inside a file, a witness the traceability inventory records as RETIRED
+`.claude/settings.local.json`, the per-machine settings no commit carries, so no commit could carry its conversion. Inside a file, a witness the traceability inventory records as RETIRED
 keeps the spelling it was retired under (PROTECTED, as in rename_diagnostic_prefix.py).
 
 ⭐ AN AUDIT, NOT A TEST (`--check`; the gate driver's RETIRED NAMES audit, CI's `audits` job, the battery, and the

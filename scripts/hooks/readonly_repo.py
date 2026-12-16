@@ -4,7 +4,7 @@ Write/Edit/NotebookEdit whose target lies inside a git working tree (the main ch
 
 Owner decision: "the repo is read-only to you" is a sentence in every
 refuter/adjudicator brief, and a sentence is forgotten; this makes it structural. The roles still need Write for their
-checkpoint files (`<out>/<stage>-<slug>.jsonl`, reports) — those live in the agent's own scratch directory (MANDATORY-PRACTICES P16), which is not a git tree, so
+checkpoint files (`<out>/<stage>-<slug>.jsonl`, reports) — those live in the agent's own scratch directory, which is not a git tree, so
 they pass. Anything unparseable passes (a hook must never wedge an agent), but a git that does not ANSWER in time
 REFUSES the write: passing it would let a read-only role write inside a tree under a loaded host. A refusal wedges
 nothing: the write is re-issued.

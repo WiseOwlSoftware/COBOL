@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
-"""script_layering.py — THE PIPELINE SCRIPTS' IMPORT DAG (docs/rearchitecture/DESIGN-orchestrator-loop.md
-section 16.10).
+"""script_layering.py — THE GATE SCRIPTS' IMPORT DAG.
 
     python scripts/script_layering.py --check       # every declared module's imports against the DAG below
     python scripts/script_layering.py --self-test   # the planted cases, then --check over this tree
 
-⛔ WHY. The five pipeline scripts each did several jobs (plan_wave.py, prune_worktrees.py, gate.py, enqueue.py,
-land_lane.py), and every fix appended to them; PB3726 splits each into library modules with ONE job each. A split is
-kept only if the modules stay layered: a report reader that imports the planner, or a survey module that imports the
-CLI built on it, is the tangle coming back. This audit holds the layering by structure, not by a list of forbidden
+⛔ WHY. gate.py and inert_lane.py each did several jobs, and every fix appended to them; each was split into library
+modules with ONE job each. A split is kept only if the modules stay layered: a verdict reader that imports the driver,
+or a classification that imports the CLI built on it, is the tangle coming back. This audit holds the layering by structure, not by a list of forbidden
 pairs: the DAG below is the one declaration, read from each module's own syntax tree (every `import` and `from ...
 import`, at module level, inside a function, or under `if TYPE_CHECKING:`), and the self-test runs `--check` over the
 tree (scripts/self_tests.py runs it in every gate of a change that touches tooling, and in CI).
@@ -16,8 +14,8 @@ tree (scripts/self_tests.py runs it in every gate of a change that touches tooli
 THE RULES (--check):
   1. DECLARED   a declared module may import another declared module only where the DAG lets it: a module of an
                 EARLIER tier of a line both are on (LINES), or, from scripts/orchestrator/, a declared module of
-                scripts/ itself (the gate's modules: "or in scripts/", section 16.10). Modules that are not declared (the
-                standard library, work.py, git_batch.py, alloc.py, ...) are not constrained here.
+                scripts/ itself. Modules that are not declared (the standard library, work.py, git_batch.py, alloc.py,
+                ...) are not constrained here.
   2. ACYCLIC    the DAG itself has no cycle: the union of every line's tier order is a partial order.
   3. ABSENT     a declared module whose file does not exist yet (a later step creates it: NODES names the step) is
                 skipped: it imports nothing and nothing imports it.
@@ -26,7 +24,7 @@ THE RULES (--check):
                 import of the module itself or of any module of its split is. Its split's landing removes the stand-in,
                 and from then on the module is checked like any other.
   5. TESTS      an import inside a function named `self_test` or `_self_test` is test code, not a layer: a script's cases
-                move to scripts/selftests/ (section 16.2), which the DAG does not constrain.
+                move to scripts/selftests/, which the DAG does not constrain.
   6. PRESENT    a declared module that existed before the restructure (NODES names no step) exists, and a split is
                 all or nothing: once one module of a split exists (SPLITS), every one does. A rename or a deletion would
                 otherwise read as "not created yet" (rule 3) and leave the net blind to the module's imports.
@@ -44,7 +42,7 @@ from standard_streams import ensure_utf8  # (scripts/, this file's own directory
 REPO = pathlib.Path(__file__).resolve().parents[1]
 
 #: THE DAG: each LINE is a sequence of TIERS (tuples of module names). A module may import every module of an EARLIER
-#: tier of any line it is on; modules of one tier never import each other. Section 16.10 of the design draws these lines.
+#: tier of any line it is on; modules of one tier never import each other.
 LINES: tuple[tuple[tuple[str, ...], ...], ...] = (
     # scripts/: the gate
     # (the audits' list first: the verdict's `audit_reasons` and the host both read it; the run store reads the host's lock)
@@ -58,23 +56,6 @@ LINES: tuple[tuple[tuple[str, ...], ...], ...] = (
     (("gate_watchdog",), ("gate_host",), ("gate_legs",), ("gate",)),
     # the real host measures a tree without the paths that are never work (`coord.NEVER_WORK`)
     (("coord",), ("gate_host",)),
-    # scripts/orchestrator/: the branch survey, its CLI last
-    (("coord",), ("reports",), ("branch_classify",), ("review_coverage",), ("branch_lifecycle",), ("branch_survey",),
-     ("prune_worktrees",)),
-    # the planner, its CLI last
-    (("coord",), ("reports",), ("branch_classify",), ("inflight",), ("clusters",), ("groups",), ("dispatch_ledger",),
-     ("plan_wave",)),
-    # the survey reads the planner's in-flight rule and the notes' weights; the planner reads the survey
-    (("inflight", "clusters"), ("branch_survey",)),
-    (("review_coverage", "branch_lifecycle", "branch_survey", "prune_worktrees"), ("plan_wave",)),
-    # the landing step, its CLI last
-    (("coord",), ("landing_verdict",), ("land_checks", "land_tree", "land_evidence", "land_queue"), ("enqueue",)),
-    # the landing lane, its CLI last; the review lane is built on its state, its stops and its survey
-    (("coord",), ("landing_verdict", "lane_state"), ("conflict_brief", "lane_decide", "lane_watch"), ("lane_status",),
-     ("land_lane",), ("review_lane",)),
-    # the review lane starts a turned-back branch's finisher from the report's own record: the turn-back headings are
-    # the report reader's (reports.TURN_BACKS; DESIGN-landing-pipeline.md section 7.4)
-    (("coord",), ("reports",), ("review_lane",)),
 )
 
 #: Every declared module: its repo-relative file, and the kb/Work step that creates it (None: it exists already).
@@ -93,41 +74,13 @@ NODES: dict[str, tuple[str, str | None]] = {
     "inert_watch": ("scripts/inert_watch.py", "PB5398"),
     "inert_lane": ("scripts/inert_lane.py", None),
     "coord": ("scripts/orchestrator/coord.py", None),
-    "reports": ("scripts/orchestrator/reports.py", "PB3728"),
-    "branch_classify": ("scripts/orchestrator/branch_classify.py", "PB3731"),
-    "review_coverage": ("scripts/orchestrator/review_coverage.py", "PB3731"),
-    "branch_lifecycle": ("scripts/orchestrator/branch_lifecycle.py", "PB3731"),
-    "branch_survey": ("scripts/orchestrator/branch_survey.py", "PB3731"),
-    "prune_worktrees": ("scripts/prune_worktrees.py", None),
-    "inflight": ("scripts/orchestrator/inflight.py", "PB3728"),
-    "clusters": ("scripts/orchestrator/clusters.py", "PB3728"),
-    "groups": ("scripts/orchestrator/groups.py", "PB3728"),
-    "dispatch_ledger": ("scripts/orchestrator/dispatch_ledger.py", "PB3728"),
-    "plan_wave": ("scripts/orchestrator/plan_wave.py", None),
-    "landing_verdict": ("scripts/orchestrator/landing_verdict.py", "PB3735"),
-    "land_checks": ("scripts/orchestrator/land_checks.py", "PB3735"),
-    "land_tree": ("scripts/orchestrator/land_tree.py", "PB3735"),
-    "land_evidence": ("scripts/orchestrator/land_evidence.py", "PB3735"),
-    "land_queue": ("scripts/orchestrator/land_queue.py", "PB3735"),
-    "enqueue": ("scripts/orchestrator/enqueue.py", None),
-    "lane_state": ("scripts/orchestrator/lane_state.py", "PB3737"),
-    "conflict_brief": ("scripts/orchestrator/conflict_brief.py", "PB3737"),
-    "lane_decide": ("scripts/orchestrator/lane_decide.py", "PB3737"),
-    "lane_watch": ("scripts/orchestrator/lane_watch.py", "PB3737"),
-    "lane_status": ("scripts/orchestrator/lane_status.py", "PB3737"),
-    "land_lane": ("scripts/orchestrator/land_lane.py", None),
-    "review_lane": ("scripts/orchestrator/review_lane.py", None),
 }
 
 #: Each pipeline script that is split: the step that splits it and the modules that step creates out of it. Until the
 #: first of them exists, the script stands for them (rule 4); from then on every one of them exists (rule 6).
 SPLITS: dict[str, tuple[str, tuple[str, ...]]] = {
-    "plan_wave": ("PB3728", ("reports", "inflight", "clusters", "groups", "dispatch_ledger")),
-    "prune_worktrees":("PB3731", ("branch_classify", "review_coverage", "branch_lifecycle", "branch_survey")),
     "gate": ("PB5411", ("gate_audits", "gate_verdict", "gate_runs", "gate_host", "gate_reuse", "gate_generated", "gate_legs")),
     "inert_lane": ("PB5398", ("lane_classification", "source_reads", "inert_watch")),
-    "enqueue": ("PB3735", ("landing_verdict", "land_checks", "land_tree", "land_evidence", "land_queue")),
-    "land_lane": ("PB3737", ("lane_state", "conflict_brief", "lane_decide", "lane_watch", "lane_status")),
 }
 
 TEST_FUNCTIONS = ("self_test", "_self_test")

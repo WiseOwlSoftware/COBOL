@@ -473,6 +473,16 @@ r = subprocess.run([sys.executable, str(HERE / "budget.py"), "--json", "--borrow
                    capture_output=True, text=True)
 check("grant: --borrow-days is no argument of budget.py", (r.returncode, "unrecognized arguments: --borrow-days" in r.stderr),
       (2, True))
+# --grant is record_grant's command line: it appends the owner's words, and a refusal appends nothing and exits 2.
+cli_dir = grant_world("cli")
+cli = [sys.executable, str(HERE / "budget.py"), "--grant", "--account", "account1", "--by", G_BY, "--now", G_SET.isoformat(),
+       "--coord", str(cli_dir), "--telemetry-dir", str(G_TELEMETRY)]
+ok = subprocess.run(cli + ["--days", "2", "--expires", G_EXPIRES, "--owner-words", G_WORDS], capture_output=True, text=True)
+bad = subprocess.run(cli + ["--days", "9", "--expires", G_EXPIRES, "--owner-words", G_WORDS], capture_output=True, text=True)
+kept = json.loads((cli_dir / budget.GRANTS).read_text(encoding="utf-8"))
+check("grant: --grant records the owner's grant, and a refused one appends nothing and exits 2",
+      (ok.returncode, bad.returncode, "grant refused" in bad.stderr, [(e["days"], e["owner_words"]) for e in kept]),
+      (0, 2, True, [(2, G_WORDS)]))
 
 for f in fails:
     print("FAIL:", f)

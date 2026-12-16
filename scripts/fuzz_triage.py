@@ -388,8 +388,8 @@ def prior_records(repo: pathlib.Path) -> str:
 
 
 def _coord():
-    """scripts/orchestrator/coord.py: the one home of the coordination directory, the stop-file names, the roles' turn
-    caps and the rule for where a fleet's files may live."""
+    """scripts/orchestrator/coord.py: the one home of the coordination directory, the stop-file names, the roles' turn caps
+    and the rule for where a fleet's files may live."""
     sys.path.insert(0, str(HERE / "orchestrator"))
     import coord  # noqa: PLC0415
     return coord

@@ -51,7 +51,7 @@ records blast radius + gate results.
 - the legacy byte-array engine, NIST-oracle era → **2026-06-08 pivot** → WiseOwl COBOL (typed-native, spec-first).
 - DEVLOG/ is the ONLY historical doc: one file per entry, rendered newest first by `scripts/devlog.py render`; real date+time header stamps, completed at the landing by `devlog.py stamp`; one entry per landing on main (kb/Work PB2605, PB3025).
 - Legacy compiler survives only as a differential oracle until G8/P15 cut-over.
-- Doctrine sources: [[PROMPT]], [[CLAUDE]], [[CONSTRAINTS]].
+- Doctrine sources: [[PROMPT]], [[CLAUDE]].
 
 ## See also
 - [[kb/Context/Goals]] — the North Star & process rules.
