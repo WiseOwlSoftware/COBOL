@@ -38,8 +38,10 @@ branches others use. A Mythos or Fable dispatch needs the owner's approval for t
 does to a user's program. A fix flips its note's `status` in the same change.
 
 ## Tooling
-The gate, landing and agent tooling that exist today (`scripts/build-local.ps1`, `scripts/orchestrator/enqueue.py`,
-the skills) are means, not rules. Use them, change them or replace them as the goal requires.
+The gate and agent tooling that exist today (`scripts/build-local.ps1`, the skills, the agents) are means, not rules.
+Use them, change them or replace them as the goal requires. Landing is a pull request set to auto-merge
+(`gh pr create`, then `gh pr merge <n> --auto`): GitHub's merge queue runs CI (`ci-gate`) on the merged tree and
+main moves only when it is green.
 
 ## Where things live
 `docs/DOC_INDEX.md` maps the docs. Specs: `specs/`; the licensed PDFs are the private submodule `specs-private`

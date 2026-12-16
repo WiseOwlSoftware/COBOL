@@ -3,18 +3,14 @@ name: spec-lookup
 description: Use BEFORE implementing, debugging, or adjudicating any COBOL semantics, syntax, output, or "is this a bug" question - derives the expected behavior from the ISO spec and produces a citable section/rule before any code is read or written.
 ---
 
-> ⛔ **BASE SKILL FIRST.** Invoke `brent-tools:spec-oracle` (Skill tool) before reading on — its order of operations
-> (derive and cite BEFORE reading code), the specific-rule rule, the checked citation, "only now read the code", the
-> failure modes and the latitude precedence are the procedure. If the plugin is not loaded (a cloud session receives
-> no project marketplace), Read `tools/claude-skills/skills/spec-oracle/SKILL.md` instead
-> (`git submodule update --init tools/claude-skills` if the path is missing). THEN apply this overlay: where the
-> COBOL standard, its tools and the owner's decisions live. It wins on conflict. Pinned: **brent-tools 1.22.0**
-> (`tools/claude-skills`).
+> **Base skill:** `brent-tools:spec-oracle` (or `tools/claude-skills/skills/spec-oracle/SKILL.md` when the plugin is
+> not loaded) holds the procedure: derive and cite before reading code. This overlay says where the COBOL standard and
+> its tools live, and wins on conflict.
 
 # Spec lookup
 
-The recurring drift here is jumping into repros to OBSERVE behavior instead of DERIVING correct behavior (CLAUDE.md
-rule 1). If you catch yourself starting from a failing diff, stop and restart at the base's step 1.
+The usual mistake is to observe behavior from a repro instead of deriving the correct behavior from the spec. Start
+from the clause, not from a failing diff.
 
 ## 1. Find the governing rule
 
@@ -38,8 +34,8 @@ illegal.
 2. Only to settle a genuine doubt, render the page: `python scripts/render-spec-page.py <page>` (anchor `page-N`
    equals PDF page N; needs `specs-private`) and LOOK at it.
 
-**Never escalate a figure-reading question to the owner.** The diagram answers it. Never derive a general format
-from prose alone.
+A figure-reading question is answered by the diagram, not the owner. Do not derive a general format from prose
+alone.
 
 ## 3. The citation, checked by the project's tool
 
@@ -47,9 +43,9 @@ The base's triple (citation · derived expectation · applicability) is what a g
 from — never an oracle's output. Applicability here is the edition: does this differ across 85/2002/2014/2023?
 Check Annex E. **Write the citation with its edition** — `§<edition>:<locator>[ <rule>]`, e.g. `§2023:14.9.25.3 SR1`,
 `§1985:VI.5.3.4 GR3` (the Roman section, then that section's own paragraph); `scripts/spec/citation.py` is the format's
-specification and its parser. **Check it mechanically:**
-`python scripts/spec/cite.py --check "§2023:<clause>[ <rule>]" "<text>"` (CLAUDE.md rule 1 — a citation you did not run
-`--check` on is not a citation, and an INHERITED one is the usual failure). It checks every part in every edition: the
+specification and its parser. **Check it:**
+`python scripts/spec/cite.py --check "§2023:<clause>[ <rule>]" "<text>"`. A citation copied from a note without
+re-deriving it is the usual failure. It checks every part in every edition: the
 clause, the rule list of that kind, the ordinal, a sub-item path (`GR6c`, `GR6d.2`), and that the quotation (four real
 words or more) lies inside that rule or sub-item; a FAIL names the part (`no-ordinal`, `text-not-in-rule`, ...) and the
 designator the text really sits under. In an edition with no rule catalog yet (2014) it reads
@@ -57,7 +53,7 @@ rule boundaries from the printed labels and marks the verdict `[LABEL MODE ...]`
 
 ## 4. Latitude and defects in the standard
 
-- **Implementor latitude** follows the owner's precedence (CLAUDE.md rule 1, via `kb/Work/R13`): the ISO
+- **Implementor latitude** follows the owner's precedence (`kb/Work/R13`): the ISO
   spec where it controls → otherwise GnuCOBOL → if GnuCOBOL has nothing, IBM Enterprise COBOL or Micro Focus. It
   settles latitude only, never GnuCOBOL's non-ISO extensions. Record the choice in `docs/conformance/`
   (a `D-<KEY>.md` file in `3/`, or the row file of its register; `docs/CONFORMANCE.md` is the rendered view, never edited).

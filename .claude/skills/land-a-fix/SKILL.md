@@ -1,87 +1,79 @@
 ---
 name: land-a-fix
-description: Use when landing a conformance fix-queue item or any spec-derived fix - the complete loop from spec citation through golden, manifest registration, gate, DEVLOG, commit and push. Invoke it when starting a CA/V queue item or any "fix this bug" task.
+description: Use when fixing a kb/Work defect or any spec-derived bug and taking it to main - spec citation, root-cause fix and sibling sweep, the conformance-suite test, the register update, the gate, and the pull request set to auto-merge.
 ---
 
-> **Generic base:** [`engineering-standards`](https://github.com/BrentRector/claude-skills/blob/main/skills/engineering-standards/SKILL.md) + [`dotnet-engineering`](https://github.com/BrentRector/claude-skills/blob/main/skills/dotnet-engineering/SKILL.md) + [`variant-analysis`](https://github.com/BrentRector/claude-skills/blob/main/skills/variant-analysis/SKILL.md) in [BrentRector/claude-skills](https://github.com/BrentRector/claude-skills) — the reusable discipline, with the owner's bar in its sibling `engineering-standards`. THIS skill is the WiseOwl COBOL application of it and wins on conflict.
+> **Generic base:** `brent-tools:engineering-standards`, `brent-tools:dotnet-engineering` and
+> `brent-tools:variant-analysis` carry the reusable discipline. This skill is the WiseOwl COBOL application; it wins on
+> conflict.
 
 # Land a fix
 
-> ⛔ **ONE WORK REGISTER: `kb/Work/`.** `python scripts/spec/work.py next` answers "what now" (`blocked`, `unharmed`, `analyses`, `landed` and `upstream` are its other views). **Keep it current in the SAME change set as the work**, and **never start a list, table, tracker or "remaining work" section anywhere else** — overlapping registers drift apart and each claims to be canonical (CLAUDE.md rule 8).
-
-
-The work register is **`kb/Work/`** — one note per item, and
-`python scripts/spec/work.py next` prints the ranked list (session-probe shows it every session).
-
-⛔ **WORK THE `Fix next` VIEW TOP-DOWN, NOT SEVERITY TOP-DOWN.** It ranks on what a defect DOES to a user's
-program — `not landed AND (wrong-answer OR crashes) AND not blocked` — because severity cannot separate the
-cases that matter: a defect that makes `FUNCTION LENGTH` silently wrong and one in rule-id numbering with zero wrong answers
-can both be `[MAJOR]`. Each item's forensic prose is in its own note body.
+`python scripts/spec/work.py next` ranks the open notes by harm to a user's program, not by severity label: a wrong
+answer outranks a cosmetic defect that is also `[MAJOR]`. Each note's body holds its evidence and candidate fix.
 
 ## 1. Derive before you read
 
-Use the `spec-lookup` skill. Produce the §/GR, the expected behavior, and the edition applicability BEFORE reading
-the implementation. Work items carry a candidate fix — **verify it against the spec text; some are false
-positives.**
+Use the `spec-lookup` skill: the §/rule, the expected behavior and the editions it applies to, before you read the
+implementation. A note's candidate fix is a lead; check it against the spec text, because some are false positives.
+Re-probe the note on your own build first (`python scripts/orchestrator/run_probe.py --root <scratch>/runs --std
+<edition> --tree <worktree> <program.cob>`, a new directory per run). A note that no longer reproduces is closed with
+the evidence (`git log -S` finds the landing that fixed it).
 
 ## 2. Scope it completely
 
-The spec plus the subsystem deep-dive (`docs/DESIGN.md` §0.5 indexes them) define the scope. Tests
-verify; they never scope. Implement every SR and GR of the rule, not the leg the failing test happens to hit.
-
-**Deferral is debt.** "Document as a known non-conformance", "stage loud", "schedule for a dedicated pass", or
-"reject the legal construct" are all debt, and only an explicit owner decision. If the correct fix is genuinely
-large, surface the effort as a bare question — do not pre-decide the deferral.
+The spec and the subsystem design (`docs/DESIGN.md` §0.5 lists them) set the scope; tests verify it. Implement every
+syntax and general rule of the clause, not only the leg a failing test hits. A deferral, or rejecting legal source, is
+debt: record it as a `kind: decision` note if you take it.
 
 ## 3. Fix the root cause, then sweep
 
-**Before you edit a file, ask which drift rules govern it:** `python scripts/spec/drift_rules.py <path> …` (derived from every `*DriftTests` summary; the full index is a rendered view, `python scripts/spec/drift_rules.py --out <path>`, never committed). Read the SPECIFIC rules it prints and honor them in the change — a drift test is a structural rule the gate will enforce anyway, and learning it from a red gate costs a cycle.
-
-No workaround, no shim, no relabeling a defect a "quirk". Never edit valid COBOL to dodge a compiler bug — if the
-source is valid, the compiler is broken.
-
-**Which idiom the fix is written in** (kb/Work PB6857, `docs/rearchitecture/DESIGN-emit-tree.md` section 9): in a Converted or Lowered emit family (its files are in `src/WiseOwl.Cobol.Lowering/Tree/ConvertedFamilySources.txt`) build nodes with `EmitBuilder`; a `CodeWriter` or `CSharpRecorder` call there is build error WOCA0006. In an Unconverted family edit the text as before.
-
-**Every bug is a pattern.** Grep for the sibling instances and fix them in the same pass. Paste the fresh grep;
-never write "swept" without one.
+- `python scripts/spec/drift_rules.py <path> …` lists the drift tests that govern a file. Read the rules it prints
+  before you edit; the gate enforces them anyway.
+- The emit idiom (`docs/rearchitecture/DESIGN-emit-tree.md` section 9): in a Converted or Lowered emit family (listed in
+  `src/WiseOwl.Cobol.Lowering/Tree/ConvertedFamilySources.txt`) build nodes with `EmitBuilder`; a `CodeWriter` or
+  `CSharpRecorder` call there fails the build with WOCA0006. In an Unconverted family edit the text as before.
+- Every bug is a pattern: name the arm of the dispatch you fixed, grep for the others, fix them in the same change.
+- Fix what you find in files you have already read, unless it needs a redesign; then file a `kb/Work` note with its
+  repro and code site.
+- Diagnostic codes: `session_probe.py` prints the next free one; register it in `DiagnosticCatalog`
+  (`pwsh scripts/gen-diagnostics-doc.ps1` renders the gitignored `docs/DIAGNOSTICS.md`).
 
 ## 4. Cite it in the code
 
-The exact section AND rule number (`§2023:14.9.24.4 GR4b`), not "per the spec".
+The exact clause and rule (`§2023:14.9.24.4 GR4b`), checked with `python scripts/spec/cite.py --check`.
 
-## 5. Write the test in the conformance suite
+## 5. The test
 
-- Expected value **computed from the spec**, never copied from another compiler or from observed output.
-- A test is `conformance-suite/cases/<ISO clause>-<Name>/<id>.cob` opening with its metadata header (`id`, `rules`,
-  `accept`, `source-format`, `files`; `conformance-suite/README.md`, 'Adding a test') and its `<id>.out`. There is
-  no manifest: the generator reads the header, and the suite runner (`ConformanceSuiteTests`) runs every test.
-- A program WiseOwl must refuse names no `accept` edition and gets a file of its own,
-  `conformance-suite/wiseowl/diagnostics/<test id>.json` = `{"refuse-at": [<editions>], "expect": "<code or a message substring>"}`
-  (one file per refusal, so two landings never edit one file).
-- A test of WiseOwl's own behaviour (documented non-support, a WiseOwl option) goes in `wiseowl/cases/`.
+- A suite test is `conformance-suite/cases/<ISO clause>-<Name>/<id>.cob` with its metadata header (`id`, `rules`,
+  `accept`, `source-format`, `files`; `conformance-suite/README.md`, "Adding a test") and its expected `<id>.out`.
+  Expected values come from the spec, never from another compiler's output. No manifest: the runner
+  (`ConformanceSuiteTests`) reads the headers.
+- A program WiseOwl must refuse names no `accept` edition and has its own file
+  `conformance-suite/wiseowl/diagnostics/<test id>.json` = `{"refuse-at": [<editions>], "expect": "<code or message substring>"}`.
+- For an edition-gated rule: one test that accepts at the introducing edition, one that is refused below it.
+- A test of WiseOwl's own behavior (documented non-support, a WiseOwl option) goes in `conformance-suite/wiseowl/cases/`.
+- When the change reaches SORT, MERGE or file I/O (I-O status, declaratives, sharing, locking, the runtime's I/O or
+  sort code), test the abnormal and exception paths as fully as the success path: each I-O status the statement can
+  answer, EC-I-O with and without a USE declarative and FILE STATUS, AT END and INVALID KEY with and without the
+  phrase, lock contention, work-file failures, and refused writes or syncs through the fault-injecting test medium.
+- `python conformance-suite/harness/generate.py --check` rejects a malformed header or an undeclared file.
+- Parser, emitter and test go in one commit. A new construct also needs the `new-construct` skill's edition-gate sweep.
 
-`python conformance-suite/harness/generate.py --check` refuses a malformed header, an undeclared file and any file
-under the removed `tests/conformance/`; it is a gate audit that runs before the build.
+## 6. The register
 
-If the fix gates a construct's `introducedIn`, run the edition-gate sweep — see the `new-construct` skill.
+In the commit that lands the fix, flip the note's `status: landed` and write `closes_rows:` (the inventory rows the fix
+re-verdicted move from `inventory_rows` to `closes_rows`; none is `closes_rows: []` plus a `closes_rows_reason:`).
+Inventory changes go through a `record_verdicts` batch (`python scripts/spec/record_verdicts.py --dry-run <batch>`, then
+apply), never a hand edit of the JSON. `python scripts/spec/work.py check` must pass. Fix any doc the change makes
+untrue in the same commit; a design doc that specified the wrong thing gets corrected.
 
-## 6. Gate, then commit
+A `DEVLOG/pending-<slug>.md` entry (first line `## <Title>`) is optional; write one when the story is worth keeping.
 
-Use the `gate` skill. Read the verdict line, then commit as a separate call.
+## 7. Gate, push, open the pull request
 
-## 7. DEVLOG, commit, push
-
-- DEVLOG: one file per entry (kb/Work PB3025). Write `DEVLOG/pending-<slug>.md`: the first line `## <Title>`
-  (no number, no stamp), then the narrative — what changed, why, what broke, what was learned; log the failures
-  too. The landing does not number or stamp it, and an unstamped pending entry on main is harmless (kb/Work PB7234).
-  One entry per landing on main at most, and optional. No landing records or commits an arch-oracle baseline:
- a restructuring wave compares against its own base commit with `scripts/arch/compare_oracle.py`.
-- Commit message: write it to a file under your own scratch directory (MANDATORY-PRACTICES P16; an attended session: its own subdirectory of the session scratchpad) and use `git commit -F <file>`. Do NOT inline a PowerShell
-  here-string in the Bash tool — it is POSIX sh and the markers leak into the message.
-- **Update the item's `kb/Work/` note in the SAME commit** — `status: landed`, and `closes_rows:` naming the
-  traceability-inventory rows this fix re-verdicted (`closes_rows: []` plus a `closes_rows_reason:` when it
-  closed none). `work.py check` (the gate's WORK REGISTER audit) is red on a landed `kind: defect` note that says neither, and on
-  a row named as closed that the inventory still counts as a GAP (owner decision).
-  ⚠ There is no fix-queue LANDED header: `CONFORMANCE-FIX-QUEUE.md` is
-  a pointer. Update plan §0 only for what §0 owns — live state, gates, owner decisions, narrative; never a worklist.
-- **Push.** Every checkpoint.
+1. Gate with the `gate` skill and read its verdict line.
+2. Commit with a message file (`git commit -F <file>`), push the branch, then
+   `gh pr create --base main --head <branch> --title "<subject>" --body-file <file>` and `gh pr merge <n> --auto`.
+3. The merge queue runs CI (`ci-gate`) on the merged tree; main moves only when it is green. Watch the pull request
+   until it merges; a red merge group is fixed on the branch at its root, never retried blind.
