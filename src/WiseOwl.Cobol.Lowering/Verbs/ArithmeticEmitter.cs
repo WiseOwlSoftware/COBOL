@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Lowering.Roslyn;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
@@ -443,6 +444,9 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
             ctx.Writer.Line($"string {tmp} = {value};");
             value = tmp;
         }
+        // From 2014 the value is STORED and a positionless one fills the receiver (below); §2002:14.8.7.3 GR3 MOVES it, so at
+        // 2002 the one-position value of a lone ZERO (§2002:8.3.1.2.5.3 GR2c) is zero-filled like any other.
+        bool replicate = DialectBehaviors.IsActive(DialectBehavior.BooleanComputeReplicatesPositionlessValue, ctx.Data.DialectLevel);
         foreach (var t in cb.Targets)
         {
             // OperandPic: a GROUP-USAGE BIT receiver's store width is its as-if PICTURE 1(m)
@@ -456,12 +460,12 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
             // data item"); the '0'-padding store would turn all-ones into 100…0. A slice's length is a run-time
             // value, so its repetition is the runtime's, through the one figurative slice fill MOVE also uses
             // (PlaceRenderer.WriteFill).
-            if (cb.Rhs is BoundBoolAll fill && t is RefModPlace slice)
+            if (replicate && cb.Rhs is BoundBoolAll fill && t is RefModPlace slice)
             {
                 ctx.Writer.Line(PlaceRenderer.WriteFill(slice, EmitText.CsLiteral(fill.Bits)));
                 continue;
             }
-            string store = cb.Rhs is BoundBoolAll all && width > 0
+            string store = replicate && cb.Rhs is BoundBoolAll all && width > 0
                 ? EmitText.CsLiteral(ReplicateBits(all.Bits, width))
                 : width < 0
                     ? value   // a ref-mod boolean receiver — the slice write fits via SpliceInto (pad '0')
@@ -773,8 +777,15 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
 
         string flag = $"__sizeErr{ctx.Names.NextSizeErr()}";
         w.Line($"bool {flag} = false;");
+        // ⛔ THE PHRASE ENABLES CHECKING ITSELF. "When the SIZE ERROR phrase is specified for an arithmetic statement, checking for
+        // the size error condition is enabled for the arithmetic operations that take place in developing and storing the result
+        // of that arithmetic statement" (§2002:14.6.4; §2023:14.7.5 the same), and an enabled condition that exists "is raised, the
+        // last exception status is set to indicate that exception condition" (§2002:14.5.12.1; kb/Work PB5751's addendum). So a
+        // statement with ON SIZE ERROR records every EC-SIZE name, with or without a >>TURN; the phrase still takes the
+        // processing (EmitSizeHandling runs no selection and no fatal default for it).
+        IReadOnlyList<string> statusNames = sizeErr?.OnError is not null ? ExceptionCatalog.SizeErrorNames : ecSize;
         string? ecnVar = null;
-        if (ecSize.Count > 0)
+        if (statusNames.Count > 0)
         {
             ecnVar = $"__sizeEc{ctx.Names.NextEc()}";
             w.Line($"string {ecnVar} = \"\";");
@@ -804,7 +815,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
         ecState.SizeErrOnlyNames = null;
 
         if (ecnVar is not null)
-            ec.EmitSizeHandling(flag, ecnVar, ecSize, hasPhrase: sizeErr?.OnError is not null);
+            ec.EmitSizeHandling(flag, ecnVar, statusNames, hasPhrase: sizeErr?.OnError is not null);
 
         ConditionalPhrase.EmitPair(w, statements, flag, sizeErr?.OnError, sizeErr?.NotOnError,
             new NotPhraseCondition($"!{flag}", ComplementsPhrase: true, Gate: null));

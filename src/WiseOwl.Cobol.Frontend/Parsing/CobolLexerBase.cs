@@ -449,12 +449,25 @@ public closed class CobolLexerBase : Lexer
     // (3) What is left may be the word IS: in `PICTURE IS, X(2)` the match was "IS,", one character
     // longer than PIC_IS's "IS", so this rule won it; with its separator given back it is the IS PIC_IS would have
     // lexed, and the one decision about an IS in this mode is OnPictureIs's (the IS keyword once, the string after).
+    // (4) `PIC ZZ9. .` — a '.' that ends the character-string and is followed, after spaces, by the separator period
+    // (§2002:13.16.38.2 SR8 and §2002:F.2 item 101: "When the last symbol of a PICTURE character-string is a period or a
+    // comma, one or more spaces may precede the following separator period"). The greedy match cannot take it — a '.'
+    // before a space ends the string — so it is taken here, at every edition: no other reading of the text is legal,
+    // and the editions that forbid the space (§2014:13.18.40.2 SR7 "without an intervening separator space", 1985
+    // unclear per F.2) refuse the construct by name in VersionConformancePass, not with a syntax error at the second
+    // period. A trailing ',' is NOT taken this way: `PIC 99, .` is also the picture 99 and a separator comma, legal at
+    // every edition, so (2) keeps reading the comma as the separator.
     private protected void OnPictureString()
     {
         var t = Text;
         if (t.Length > 1 && t[t.Length - 1] == '.')
         {
             CutTokenTo(t.Length - 1);
+        }
+        else if (InputStream.LA(1) == '.' && SpacedSeparatorPeriodFollows())
+        {
+            InputStream.Consume();
+            Column++;
         }
         else if (t.Length > 1 && (t[t.Length - 1] == ',' || t[t.Length - 1] == ';'))
         {
@@ -467,6 +480,16 @@ public closed class CobolLexerBase : Lexer
             }
         }
         PopMode();
+    }
+
+    /// <summary>Whether the '.' at LA(1) is followed by one or more spaces or line ends and then a separator period (a '.'
+    /// followed by a space, a line end or the end of the text) — rule (4) of <see cref="OnPictureString"/>.</summary>
+    private bool SpacedSeparatorPeriodFollows()
+    {
+        int k = 2;
+        while (InputStream.LA(k) is ' ' or '\n' or '\r') k++;
+        if (k == 2 || InputStream.LA(k) != '.') return false;
+        return InputStream.LA(k + 1) is ' ' or '\n' or '\r' or IntStreamConstants.EOF;
     }
 
     private protected void OnDelimitedLiteral()

@@ -61,8 +61,10 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
 
     private const string VaryingEc = "EC-VALIDATE-VARYING";
 
-    /// <summary>Whether the statement being emitted wrote a jump to its unsuccessful end (<see cref="SetCounter"/>), so the label is written.</summary>
-    private bool _unsuccessfulReached;
+    /// <summary>Whether the statement being emitted wrote a jump to its end label: a raise of EC-VALIDATE-VARYING, which makes the statement
+    /// unsuccessful (<see cref="SetCounter"/>), or a RESUME NEXT STATEMENT out of stage five's declarative (<see cref="EmitStageFive"/>); so the label
+    /// is written.</summary>
+    private bool _endReached;
 
     /// <summary>Puts back the record a statement filled with spaces for its stages (§2023:14.9.50.4 GR8), before anything outside the statement can
     /// read it: stage five's declaratives, a raise of EC-VALIDATE-VARYING, the statement's end; null when the statement fills none.</summary>
@@ -199,10 +201,11 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
                 w.Line($"bool {record} = false;   // condition-2 of a PRESENT WHEN clause (§2023:13.18.41.4 GR5)");
             }
         }
-        // A raise of EC-VALIDATE-VARYING ends the statement, which is unsuccessful (§2023:13.18.64.4 GR6): a RESUME NEXT STATEMENT that returns to the
-        // raise site leaves it at this label (§2023:14.9.33.4 GR2a).
-        string? unsuccessful = raisesVarying ? $"__vend{id}" : null;
-        _unsuccessfulReached = false;
+        // The statement's end. A raise of EC-VALIDATE-VARYING ends the statement, which is unsuccessful (§2023:13.18.64.4 GR6): a RESUME NEXT
+        // STATEMENT that returns to the raise site leaves it at this label (§2023:14.9.33.4 GR2a). So does one out of stage five's declarative.
+        string end = $"__vend{id}";
+        string? unsuccessful = raisesVarying ? end : null;
+        _endReached = false;
         var plan = new StagePlan(counts, presence, (counters, occurrence) => EstablishCounters(counters, occurrence, unsuccessful), Refill, Mark);
 
         // The default values the later stages read (§2002:13.16.16.3 GR2, GR3): one per element, whatever the occurrence, held in its temporary
@@ -292,31 +295,61 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         }
 
         _restoreRecord?.Invoke();
-        EmitStageFive(indicators, raisesFormat, raisesContent, raisesRelation);
+        EmitStageFive(indicators, raisesFormat, raisesContent, raisesRelation, id, end);
         EmitStatuses(v, id);
-        if (_unsuccessfulReached) w.Line($"{unsuccessful}: ;   // the end of an unsuccessful VALIDATE (§2023:13.18.64.4 GR6)");
+        if (_endReached) w.Line($"{end}: ;   // the end of the VALIDATE, reached early by a RESUME NEXT STATEMENT (§2023:14.9.33.4 GR2; §2023:14.9.50.4 GR3)");
     }
 
-    /// <summary>Stage five, error indication (§2023:14.9.50.4 GR6e), over the internal indicators of the elements.</summary>
-    private void EmitStageFive(Dictionary<ValidateElement, string> indicators, bool raisesFormat, bool raisesContent, bool raisesRelation)
+    /// <summary>Stage five, error indication (§2023:14.9.50.4 GR6e), over the internal indicators of the elements: each condition whose kind an
+    /// indicator holds is set to exist, in the order the rule names them, and the FIRST one raised alone selects the exception processing
+    /// (§2023:14.9.49.4 GR11; §2002:14.8.45.3 GR11: "The exception condition that is used to determine which USE statement to select is the first one
+    /// that occurs in the order of evaluation of the statement that causes the exception to exist"). A later condition is set, and is the last exception
+    /// status when the statement ends (§2023:14.6.13.1.1), but runs no declarative and no WHEN phrase, even when the first selects none. It is set after
+    /// the selection, so EXCEPTION-STATUS in the declarative names the condition that caused it (§2023:14.6.13.1.1). A RESUME NEXT STATEMENT out of the
+    /// declarative leaves the statement at <paramref name="end"/>, past the VALIDATE-STATUS clauses (§2023:14.9.33.4 GR2; §2023:14.9.50.4 GR3); a
+    /// declarative that completes normally continues the statement "as if the exception condition had not been set to exist" (§2023:14.9.50.4 GR6).</summary>
+    private void EmitStageFive(Dictionary<ValidateElement, string> indicators, bool raisesFormat, bool raisesContent, bool raisesRelation, int id, string end)
     {
         var w = ctx.Writer;
         if (indicators.Count == 0) return;
         // Stage five — error indication (GR6 e): "If any of these internal indicators is set to invalid on format, an EC-VALIDATE-FORMAT exception
         // condition is set to exist, if any of these internal indicators is set to invalid on content, an EC-VALIDATE-CONTENT exception condition is
         // set to exist, and if any of these internal indicators is set to invalid on relation, an EC-VALIDATE-RELATION exception condition is set to
-        // exist". Each is nonfatal, so execution continues as if each had not been set (GR6), and each is raised in that order.
-        w.Line("// VALIDATE — stage five, error indication (ISO §2023:14.9.50.4 GR6e)");
-        string any = string.Join(" | ", indicators.Values);
-        if (raisesFormat)
-            using (w.Block($"if ((({any}) & {InvalidOnFormat}) != 0)"))
-                ec.EmitConditionRaise(FormatEc, "VALIDATE: an element is invalid on format (ISO §2023:14.9.50.4 GR6e)");
-        if (raisesContent)
-            using (w.Block($"if ((({any}) & {InvalidOnContent}) != 0)"))
-                ec.EmitConditionRaise(ContentEc, "VALIDATE: an element is invalid on content (ISO §2023:14.9.50.4 GR6e)");
-        if (raisesRelation)
-            using (w.Block($"if ((({any}) & {InvalidOnRelation}) != 0)"))
-                ec.EmitConditionRaise(RelationEc, "VALIDATE: an element is invalid on relation (ISO §2023:14.9.50.4 GR6e)");
+        // exist".
+        var raised = new List<(string Ec, int Kind, string Why)>(3);
+        if (raisesFormat) raised.Add((FormatEc, InvalidOnFormat, "VALIDATE: an element is invalid on format (ISO §2023:14.9.50.4 GR6e)"));
+        if (raisesContent) raised.Add((ContentEc, InvalidOnContent, "VALIDATE: an element is invalid on content (ISO §2023:14.9.50.4 GR6e)"));
+        if (raisesRelation) raised.Add((RelationEc, InvalidOnRelation, "VALIDATE: an element is invalid on relation (ISO §2023:14.9.50.4 GR6e)"));
+        if (raised.Count == 0) return;
+        w.Line("// VALIDATE — stage five, error indication (ISO §2023:14.9.50.4 GR6e); the first condition raised selects (ISO §2023:14.9.49.4 GR11)");
+        string kinds = $"__vk{id}";
+        w.Line($"int {kinds} = {string.Join(" | ", indicators.Values)};");
+        string? selected = raised.Count > 1 ? $"__vx{id}" : null;
+        if (selected is not null) w.Line($"bool {selected} = false;   // a condition of this statement has been raised, and selected (ISO §2023:14.9.49.4 GR11)");
+        for (int i = 0; i < raised.Count; i++)
+        {
+            var (name, kind, why) = raised[i];
+            using (w.Block($"if (({kinds} & {kind}) != 0)"))
+            {
+                ec.EmitConditionSet(name, why);
+                if (i == 0)
+                {
+                    Select(name);
+                    continue;
+                }
+                using (w.Block($"if (!{selected})"))
+                    Select(name);
+            }
+        }
+
+        void Select(string name)
+        {
+            if (selected is not null) w.Line($"{selected} = true;");
+            string r = ec.EmitConditionSelection(name);
+            if (!ec.UnitHasDispatchFunnel) return;   // no declarative and no WHEN phrase: nothing can RESUME
+            _endReached = true;
+            w.Line($"if ({r} == {RuntimeApi.Access.DispatchResultResumeNext}) goto {end};   // RESUME NEXT STATEMENT (ISO §2023:14.9.33.4 GR2; §2023:14.9.50.4 GR3)");
+        }
     }
 
     /// <summary>Stage five's VALIDATE-STATUS clauses (§2023:14.9.50.4 GR6 e: the data items whose entries contain a clause "with a FOR phrase that
@@ -511,7 +544,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             _restoreRecord?.Invoke();
             ec.EmitConditionRaise(VaryingEc, $"VALIDATE: VARYING {c.Name} {phrase} evaluated to a noninteger value (ISO §2023:13.18.64.4 GR6)",
                 CsLiteral($"VALIDATE: VARYING {c.Name} {phrase} evaluated to a noninteger value (ISO §2023:13.18.64.4 GR6)"));
-            _unsuccessfulReached = true;
+            _endReached = true;
             w.Line($"goto {unsuccessful};   // resumed: the statement is unsuccessful and ends here (§2023:13.18.64.4 GR6; §2023:14.9.33.4 GR2a)");
         }
     }
