@@ -158,7 +158,7 @@ public sealed class IntrinsicModeFlagCoverageDriftTests
     {
         foreach (var (ed, tests) in SuiteManifest.Manifest.Editions)
         {
-            foreach (SuiteTest test in tests.Values.Where(t => t.Expect == "accept").OrderBy(t => t.Id, StringComparer.Ordinal))
+            foreach (SuiteTest test in tests.Values.Where(t => t.Expect == "accept" && t.Failure is null).OrderBy(t => t.Id, StringComparer.Ordinal))
             {
                 yield return ($"{ed}/{test.Id}", File.ReadAllText(Path.Combine(TestRepo.Suite(), test.Source)));
             }

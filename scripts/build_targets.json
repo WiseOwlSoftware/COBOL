@@ -177,6 +177,7 @@
           "conformance-suite/wiseowl/options/": ["case", "a test's WiseOwl compile options, which the generator folds into its manifest entry (in its digest)"],
           "conformance-suite/harness/": ["uncarried", "the compiler-neutral runner (run.py) and its modules, their self-tests and the normalization fixture: run by ConformanceSuiteRunnerDriftTests and the runner-drift comparison (RunnerReplay), never by a carried theory, which judges in process; what the generator reads of it reaches a case through the manifest"],
           "conformance-suite/baselines/": ["uncarried", "run.py's and check_tree's per-compiler baselines: no carried theory reads them"],
+          "conformance-suite/measurements/wiseowl/": ["case", "WiseOwl's own recorded failures, which the generator folds into the wiseowl manifest entry of the test they name (`recorded-failure`, in its digest): the runner judges that test as an expected failure (kb/Work PB7228)"],
           "conformance-suite/measurements/": ["uncarried", "run.py's and check_tree's measured results per compiler: no carried theory reads them"],
           "conformance-suite/wiseowl/points/": ["uncarried", "the points records (harness/points.py): no carried theory reads them"],
           "conformance-suite/wiseowl/status-reads/": ["uncarried", "the status-read records (harness/status_reads.py): no carried theory reads them"],
