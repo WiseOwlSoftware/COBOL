@@ -57,6 +57,6 @@ On start, read the file and skip the families already in it.
 
 ## Stop and caps
 Before each record check the owner's global `<<STOP_GLOBAL>>` and this fleet's `<<STOP_FLEET>>`; if either exists, return
-`SPLIT` with the undecided families. Turn cap <<TURN_CAP>>. READ-ONLY inside every git tree: write only under
+`SPLIT` with the undecided families. READ-ONLY inside every git tree: write only under
 `<<TRIAGE>>/`. Never end your turn while a background job of yours runs. Your final message is a table (family, outcome,
 one line) of at most 40 lines.
