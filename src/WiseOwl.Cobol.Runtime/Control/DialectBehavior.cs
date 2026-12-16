@@ -353,7 +353,7 @@ public enum DialectBehavior
     /// self addend. So at <c>--std 85</c> <c>SA SUM SB SC</c>, <c>SB SUM SC</c>, <c>SC SUM WS-A</c> gives SA the zero SB
     /// still holds, and <c>S5 SUM WS-A S5</c> is legal and doubles S5's subtotal (VCR row 7.87). Both
     /// editions are QUOTED. The consumers are <c>ReportWriterEmitter.RegisterCrossEngineAdditions</c> (the order) and
-    /// <c>ReportSectionBinder.ScreenRolledChains</c>'s call (the refusal).</summary>
+    /// <c>ReportSumResolver.ScreenRolledChains</c>'s call (the refusal).</summary>
     SumAdditionsInDependencyOrder = 31,
     /// <summary>§2023:14.9.30.4 GR15 and §2023:14.9.51.4 GR21 — a READ of a line sequential file pads a line shorter than the
     /// minimum record size with trailing spaces (no record length conflict) and truncates an over-length one with '06', after
@@ -384,7 +384,7 @@ public enum DialectBehavior
     /// entry as the operand is refused (COBOL6764), a sum counter of another report is refused (COBOL2731), and a
     /// non-repeating sum counter of the same group is a crossfoot; from 2002 the first two are legal and the third is refused
     /// (COBOL2730) (VCR row 7.89). Both editions are QUOTED. The consumer is
-    /// <c>ReportSectionBinder.ResolveRolledAddend</c> and its <c>RolledRepetitionFault</c>.</summary>
+    /// <c>ReportSumResolver.ResolveRolledAddend</c> and its <c>RolledRepetitionFault</c>.</summary>
     SumDataNameRules = 33,
     /// <summary>§2002:13.16.37.3 GR5 and §2023:13.18.39.4 GR5 — "If integer-2 is omitted, a value of 999 is assumed for the page
     /// width": from 2002 every report has a page width, the PAGE clause's integer-2 or 999, which bounds the COLUMN clause's operands
@@ -441,7 +441,7 @@ public enum DialectBehavior
     /// greater than the operand's. §1985:XIII.3.19.3 SR4: "Data-name-2 must not be a lower level control than the
     /// associated control for the report group in which the RESET phrase appears": the operand's index is not greater than
     /// the footing's, so the footing's own control is admitted. The consumer is
-    /// <c>ReportSectionBinder.ScreenResetLevel</c>.</summary>
+    /// <c>ReportSumResolver.ScreenResetLevel</c>.</summary>
     SumResetLevelOrder = 40,
     /// <summary>§2002:13.16.35.2 restricts the NEXT GROUP clause by group type alone (SR4: "The NEXT GROUP clause shall not
     /// be specified in a page heading or report footing"). §1985:XIII.3.16.3 SR1: "A report group entry must not contain a
