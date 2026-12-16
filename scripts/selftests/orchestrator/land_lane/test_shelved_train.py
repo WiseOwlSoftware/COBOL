@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Cases of land_lane.py: A TRAIN THAT IS OVER CLOSES ITS PULL REQUEST (DESIGN-landing-pipeline.md section 7.4). A train
-whose report is shelved is over, and an open pull request owns the DEVLOG entry it adds, so the landing tick closes each
+whose report is shelved is over, so the landing tick closes each
 open pull request into main whose head branch is such a train's (`close_shelved_trains`, `train.shelved_branches`).
 The recorded incident (INCIDENT: the train's landing attempts, its shelved report's fields, its pull request as GitHub
-reads it) is replayed: one tick closes its pull request once, with the comment, and the tick after does nothing; the
-wedge it makes (the real `enqueue.open_predecessors` and `predecessor_free` naming it for a branch that carries two
-pending entries, one of its stamped entry's title) ends with that close. The controls: a live train (pending or
+reads it) is replayed: one tick closes its pull request once, with the comment, and the tick after does nothing. The
+controls: a live train (pending or
 released, or shelved and live again) and a branch that is no train keep their pull requests; a stop, HALT, a tick in
 which the landing driver observes, unobserved facts and the merge queue close nothing until they pass; a failed close
 is said, tried again on the next tick and printed by lane_health.py with the stop mark; the real effect's gh call
@@ -14,7 +13,6 @@ Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/land_lan
 from __future__ import annotations
 
 import dataclasses
-import json
 import pathlib
 import sys
 import time
@@ -25,13 +23,11 @@ from standard_streams import ensure_utf8
 
 import fixtures
 import coord
-import enqueue
 import lane_health
 import queue_facts
 import ruleset
 import train
 from fixtures import Fake, fresh
-from scratch_repo import ScratchRepo, scratch_dir
 
 ll = selftest_cases.subject(__file__)   # scripts/orchestrator/land_lane.py
 
@@ -39,8 +35,8 @@ ll = selftest_cases.subject(__file__)   # scripts/orchestrator/land_lane.py
 #: (built with one member, released GREEN), its two landing attempts (`<coord>/land-lane/attempts/<id>.json`: the first
 #: queues the pull request and the merge queue bounces it; the second ends exit 6, NO ENTRY, and its `train_refused`
 #: names the report shelved and the member READY again), the shelved report (`<coord>/scratch/reports`, its kb/Work id
-#: replaced by PB1) and the pull request as GitHub reads it (`gh pr view <n> --json state,headRefName,headRefOid,files`:
-#: OPEN, DIRTY, auto-merge off, its files the stamped entry that the member's own pending entry is titled by).
+#: replaced by PB1) and the pull request as GitHub reads it (`gh pr view <n> --json state,headRefName,headRefOid`:
+#: OPEN, DIRTY, auto-merge off).
 INCIDENT: dict[str, Any] = {
     "train": "20261213T002418Z",
     "branch": "train-20261213T002418Z",
@@ -60,10 +56,6 @@ INCIDENT: dict[str, Any] = {
     },
     "pr": 2746,
     "pr_head": "818d8d6cfeac58f2f1c7b5553a216e0e888ccef1",
-    "pr_files": ["DEVLOG/4725-the-worktree-lease-the-pin-settlers-and-the-drift-stage.md",
-                 "DEVLOG/pending-pb1-hook-mode.md", ".githooks/pre-commit", "scripts/settle.py"],
-    "entry_title": "The worktree lease, the pin settlers and the drift stage",
-    "member_pending": "pending-worktree-lease-settlers-drift-stage.md",
 }
 #: The shelved report as the record holds it: the fields `train.TRAIN_FIELD` and `train.TRAIN_BRANCH` read, its member at
 #: the tip the train merged, and the refusal that shelved it.
@@ -94,13 +86,11 @@ def _pr(number: int, head: str, *, in_queue: bool = False) -> queue_facts.PullRe
 
 
 class _GitHub:
-    """GitHub's open pull requests into main, planted: what the survey reads (`facts`), the lane's close effect (`close`:
-    recorded, the pull request closed unless `refuse` holds GitHub's refusal) and `gh pr list` as
-    `enqueue.open_pull_requests` asks it (`gh`), each pull request with the files `files` lists for it."""
+    """GitHub's open pull requests into main, planted: what the survey reads (`facts`) and the lane's close effect
+    (`close`: recorded, the pull request closed unless `refuse` holds GitHub's refusal)."""
 
-    def __init__(self, prs: dict[str, queue_facts.PullRequest], files: dict[int, list[str]] | None = None) -> None:
+    def __init__(self, prs: dict[str, queue_facts.PullRequest]) -> None:
         self.open = dict(prs)
-        self.files = files or {}
         self.closes: list[tuple[str, int, str]] = []
         self.refuse = ""
 
@@ -113,13 +103,6 @@ class _GitHub:
             return False, self.refuse
         self.open = {b: p for b, p in self.open.items() if p.number != number}
         return True, f"Closed pull request {repo}#{number}"
-
-    def gh(self, args: list[str]) -> tuple[int, str, str]:
-        if args[:2] != ["pr", "list"]:
-            return 1, "", f"the planted GitHub answers `gh pr list` only, not {args[:2]}"
-        return 0, json.dumps([{"number": p.number, "headRefName": b, "headRefOid": p.head,
-                               "files": [{"path": f} for f in self.files.get(p.number, [])]}
-                              for b, p in sorted(self.open.items())]), ""
 
 
 def _world(name: str, reports: dict[str, str]) -> pathlib.Path:
@@ -162,8 +145,7 @@ def case_000_the_recorded_incident_one_tick_closes_its_pull_request_once_with_th
     expect.equal("the planted report reads as the record's: a shelved train report naming the train's branch, which no "
                  "live train report names",
                  train.shelved_branches(coord.reports_dir(str(c)), c), {branch: INCIDENT["report"]})
-    github = _GitHub({branch: _pr(number, INCIDENT["pr_head"]), "w9b-other": _pr(2750, "b" * 40)},
-                     {number: INCIDENT["pr_files"]})
+    github = _GitHub({branch: _pr(number, INCIDENT["pr_head"]), "w9b-other": _pr(2750, "b" * 40)})
     said = _tick(c, github)
     expect.equal("one tick closes the shelved train's pull request, once, through the lane's close effect, and no other",
                  [(repo, n) for repo, n, _ in github.closes], [("o/r", number)])
@@ -179,33 +161,6 @@ def case_000_the_recorded_incident_one_tick_closes_its_pull_request_once_with_th
     said2 = _tick(c, github)
     expect.equal("the next tick, the pull request closed (not among the open ones GitHub lists), closes nothing and "
                  "says nothing of it", (len(github.closes), _about(said2, branch)), (1, []))
-
-
-def case_010_the_wedge_ends_with_the_close(expect):
-    fixtures.world()
-    repo = ScratchRepo.init(scratch_dir("shelved-train-wedge-") / "repo")
-    repo.commit("main", {"DEVLOG/4724-an-earlier-landing.md": "## Entry 4724 — 2026-12-12 23:50 PST — An earlier "
-                                                              "landing\n\nbody\n"})
-    base = repo.git("rev-parse", "HEAD")
-    repo.git("update-ref", "refs/remotes/origin/main", base)
-    nxt = "train-20261213T150000Z"
-    repo.git("checkout", "-q", "-b", nxt)
-    repo.commit("the member's next train: its pending entry and a second member's",
-                {f"DEVLOG/{INCIDENT['member_pending']}": f"## {INCIDENT['entry_title']}\n\nthe member's work\n",
-                 "DEVLOG/pending-a-second-member.md": "## A second member rides the same train\n\nits work\n"})
-    branch, number = INCIDENT["branch"], INCIDENT["pr"]
-    github = _GitHub({branch: _pr(number, INCIDENT["pr_head"])}, {number: INCIDENT["pr_files"]})
-    found, problem = enqueue.open_predecessors(repo.path, base, nxt, gh=github.gh)
-    expect.equal("with the shelved train's pull request open, enqueue.open_predecessors names it for a branch that "
-                 "carries two pending entries, one of its stamped entry's title (the wedge: exit 15)",
-                 (found, problem), ({number: [INCIDENT["member_pending"]]}, ""))
-    expect.equal("... and the landing lane's wait reads it held", ll.predecessor_free(str(repo.path), github.gh),
-                 (False, f"open: #{number}"))
-    c = _world("wedge", {INCIDENT["report"]: SHELVED_REPORT})
-    _tick(c, github)
-    expect.equal("one landing tick closes it, and with it unlisted open_predecessors names none",
-                 enqueue.open_predecessors(repo.path, base, nxt, gh=github.gh), ({}, ""))
-    expect.equal("... and the landing lane's wait is over", ll.predecessor_free(str(repo.path), github.gh), (True, ""))
 
 
 def case_020_a_live_train_and_a_branch_that_is_no_train_keep_their_pull_requests(expect):

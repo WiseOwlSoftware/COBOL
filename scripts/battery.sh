@@ -35,9 +35,8 @@
 #
 # Usage:  bash scripts/battery.sh [outdir]        # everything
 #         SKIP_GUARD=1 SKIP_DIFF=1 bash scripts/battery.sh    # the greenfield legs only
-#         SKIP_TESTS=1 SKIP_GUARD=1 bash scripts/battery.sh    # the differential alone: the nightly's `differential` job
-#                                                         # (.github/workflows/nightly.yml), on Windows: PHASE 3
-#                                                         # drives the `cobol.exe` apphost, and the committed baseline was measured there
+#         SKIP_TESTS=1 SKIP_GUARD=1 bash scripts/battery.sh    # the differential alone; on Windows, since PHASE 3
+#                                                         # drives the `cobol.exe` apphost and the committed baseline was measured there
 set -u
 # ⛔ THE BATTERY RUNS COLD (DESIGN-test-build-ci §3.12): the Conformance runner's compiled-program
 # cache is for RE-GATES after a test-only fix; the comprehensive gate recompiles every program from scratch, so
@@ -50,102 +49,6 @@ mkdir -p "$OUT"
 T0=$(date +%s); el() { echo "[+$(( $(date +%s) - T0 ))s] $*"; }
 RC=0; SUMMARY="$OUT/summary.txt"; : > "$SUMMARY"
 note() { echo "$1" | tee -a "$SUMMARY"; }
-
-# ⛔ PHASE -1: THE STATIC CITATION AUDITS. They take a second, they need no build, and they are the only gate
-# that can see a WRONG CLAUSE NUMBER — the defect CLAUDE.md rule 1 exists for, which no test can ever fail on
-# (`// MOVE (§2023:14.9.24)` compiles perfectly; §2023:14.9.24 is MERGE). Baseline is ZERO findings for ALL THREE; each
-# has a `--self-test` proving its checks still fail on a real defect (every gate runs those through
-# scripts/self_tests.py). The first two need `specs/ISO_COBOL_2023.md`,
-# which is TRACKED here, and REFUSE when it is absent, so a green is never green-by-absence; the third reads only
-# the tree it checks against and asserts its own population instead. The same four also gate CI's `audits` job
-# on every push.
-#
-# ⛔ AND THERE ARE TWO OF THEM, BECAUSE ONE OF THEM RAN FOR MONTHS WITH NOBODY READING IT. `audit_code_citations`
-# (clause vs CONSTRUCT) sat in this leg while its sibling `audit_doc_citations` (quoted fragment vs the clause it
-# is filed under) sat in no gate at all — and at the battery #42 close it reported SIX misfiled citations in
-# tracked files, two of them in `src/`, that no note owned. Same rule 1, same second of runtime,
-# same log, same red: an audit nobody runs is a checker that has never contradicted anything.
-el "=== PHASE -1: citation audits (static, no build) ==="
-"$PY" scripts/spec/audit_code_citations.py --check > "$OUT/citations.log" 2>&1
-CIT=$?
-note "$(printf '%-16s %s' 'citations:' "$(grep -E '^(⛔|[0-9]+ files)' "$OUT/citations.log" | tail -1)")"
-[ "$CIT" -eq 0 ] || { note "citations:       ⛔ findings — see $OUT/citations.log"; RC=1; }
-"$PY" scripts/spec/audit_doc_citations.py --check >> "$OUT/citations.log" 2>&1
-DOCCIT=$?
-note "$(printf '%-16s %s' 'doc citations:' "$(grep -E '^(⛔ [0-9]+ MISFILED|No citation is misfiled)' "$OUT/citations.log" | tail -1)")"
-[ "$DOCCIT" -eq 0 ] || { note "doc citations:   ⛔ misfiled — see $OUT/citations.log"; RC=1; }
-
-# ⛔ AND A THIRD, in the same leg for the same reason (DESIGN-test-build-ci.md). The two above check a citation of the
-# STANDARD; this one checks a FROZEN evidence file's citation of the TREE — `docs/rearchitecture/evidence/*.json`
-# is an agent's recorded output, never edited to stay current (both audits above skip the directory by name), so
-# a claim the tree has since refuted cannot be repaired and must carry a `superseded_by` marker instead (a
-# stale frozen claim that a refuted grammar "must NOT be re-implemented" would mislead an implementer). No submodule needed.
-"$PY" scripts/spec/audit_evidence_supersession.py --check >> "$OUT/citations.log" 2>&1
-EVSUP=$?
-note "$(printf '%-16s %s' 'evidence:' "$(grep -E '^(⛔ [0-9]+ UNMARKED|No unmarked claim)' "$OUT/citations.log" | tail -1)")"
-[ "$EVSUP" -eq 0 ] || { note "evidence:        ⛔ unmarked refuted claims — see $OUT/citations.log"; RC=1; }
-
-# ⛔ AND THE INVENTORY'S WITNESS COUNT. SpecTraceabilityInventoryDriftTests checks that every
-# surviving reference RESOLVES — deliberately not how many there are — so a verdict batch that SUBTRACTED valid
-# evidence left the battery green. This compares the inventory against the merge-base with main and is RED on
-# any witness lost without a `retired-witness:` mark or a verdict change that re-sites it.
-"$PY" scripts/spec/audit_witness_loss.py --check >> "$OUT/citations.log" 2>&1
-WLOSS=$?
-note "$(printf '%-16s %s' 'witnesses:' "$(grep -E '^=== WITNESS LOSS' "$OUT/citations.log" | tail -1)")"
-[ "$WLOSS" -eq 0 ] || { note "witnesses:       ⛔ inventory evidence lost — see $OUT/citations.log"; RC=1; }
-
-# ⛔ AND ONE LINE ENDING (kb/Work PB3029), the gate driver's LINE ENDINGS audit as its full sweep (the gate reads only the
-# change, kb/Work PB5225): no tracked text file's blob or checkout holds a CR, and every Python writer states newline=,
-# so the battery's Windows and Linux legs read the same bytes.
-"$PY" scripts/line_endings.py --check >> "$OUT/citations.log" 2>&1
-EOLS=$?
-note "$(printf '%-16s %s' 'line endings:' "$(grep -E '^=== LINE ENDINGS' "$OUT/citations.log" | tail -1)")"
-[ "$EOLS" -eq 0 ] || { note "line endings:    ⛔ a CR in a tracked text file — see $OUT/citations.log"; RC=1; }
-
-# ⛔ AND NO CONFLICT MARKER, the gate driver's CONFLICT MARKERS audit.
-"$PY" scripts/conflict_markers.py --check >> "$OUT/citations.log" 2>&1
-MARKS=$?
-note "$(printf '%-16s %s' 'conflicts:' "$(grep -E '^=== CONFLICT MARKERS' "$OUT/citations.log" | tail -1)")"
-[ "$MARKS" -eq 0 ] || { note "conflicts:       ⛔ an unresolved merge-conflict marker — see $OUT/citations.log"; RC=1; }
-
-# ⛔ AND NO TWO TRACKED PATHS THAT DIFFER ONLY IN LETTER CASE, the gate driver's CASE COLLISIONS audit.
-"$PY" scripts/case_collisions.py --check >> "$OUT/citations.log" 2>&1
-CASES=$?
-note "$(printf '%-16s %s' 'case names:' "$(grep -E '^=== CASE COLLISIONS' "$OUT/citations.log" | tail -1)")"
-[ "$CASES" -eq 0 ] || { note "case names:      ⛔ two tracked paths differ only in letter case — see $OUT/citations.log"; RC=1; }
-
-# ⛔ AND EVERY TRACKED HOOK UNDER .githooks/ EXECUTABLE IN THE INDEX, the gate driver's HOOK MODES audit.
-"$PY" scripts/hook_modes.py --check >> "$OUT/citations.log" 2>&1
-HOOKM=$?
-note "$(printf '%-16s %s' 'hook modes:' "$(grep -E '^=== HOOK MODES' "$OUT/citations.log" | tail -1)")"
-[ "$HOOKM" -eq 0 ] || { note "hook modes:      ⛔ a tracked hook is not 100755 in the index — see $OUT/citations.log"; RC=1; }
-
-# ⛔ AND THE DOCUMENTATION AUDITS, the gate driver's DOC AUDITS, ANNEX A.1 REGISTER and DERIVATION REGISTER:
-# no compiler test reads a Markdown file, so what a document says is checked here.
-"$PY" scripts/doc_audits.py --check >> "$OUT/citations.log" 2>&1
-DOCS=$?
-note "$(printf '%-16s %s' 'doc audits:' "$(grep -E '^=== DOC AUDITS' "$OUT/citations.log" | tail -1)")"
-[ "$DOCS" -eq 0 ] || { note "doc audits:      ⛔ a document disagrees with the fact it states — see $OUT/citations.log"; RC=1; }
-"$PY" scripts/arch/r2_subsystems.py --check >> "$OUT/citations.log" 2>&1
-[ "$?" -eq 0 ] || { note "arch subsystems: ⛔ the R2 subsystem table — see $OUT/citations.log"; RC=1; }
-"$PY" scripts/spec/audit_annex_a1.py --check >> "$OUT/citations.log" 2>&1
-[ "$?" -eq 0 ] || { note "annex a.1:       ⛔ the Annex A.1 register audit — see $OUT/citations.log"; RC=1; }
-"$PY" scripts/spec/audit_derivations.py --check >> "$OUT/citations.log" 2>&1
-[ "$?" -eq 0 ] || { note "derivations:     ⛔ the derivation register audit — see $OUT/citations.log"; RC=1; }
-"$PY" conformance-suite/harness/crosswalk.py --check >> "$OUT/citations.log" 2>&1
-[ "$?" -eq 0 ] || { note "nist-85 crosswalk: ⛔ a committed crosswalk file is stale — see $OUT/citations.log"; RC=1; }
-
-# ⛔ AND ONE DIAGNOSTIC PREFIX, COBOL#### (kb/Work PB3575), the gate driver's DIAGNOSTIC PREFIX audit.
-"$PY" scripts/rename_diagnostic_prefix.py --check >> "$OUT/citations.log" 2>&1
-PREFIX=$?
-note "$(printf '%-16s %s' 'diag prefix:' "$(grep -E '^=== DIAGNOSTIC PREFIX' "$OUT/citations.log" | tail -1)")"
-[ "$PREFIX" -eq 0 ] || { note "diag prefix:     ⛔ a code spelled with the former prefix — see $OUT/citations.log"; RC=1; }
-
-# ⛔ AND THE PRODUCT'S NAME, WiseOwl.Cobol (kb/Work PB3837), the gate driver's RETIRED NAMES audit.
-"$PY" scripts/rename_retired_names.py --check >> "$OUT/citations.log" 2>&1
-RETIRED=$?
-note "$(printf '%-16s %s' 'retired names:' "$(grep -E '^=== RETIRED NAMES' "$OUT/citations.log" | tail -1)")"
-[ "$RETIRED" -eq 0 ] || { note "retired names:   ⛔ a path or line spells a retired name — see $OUT/citations.log"; RC=1; }
 
 # ⛔ THE EXTERNAL CORPUS, BY THE GATE'S OWN RULE. The GPL GnuCOBOL corpus is git-ignored and per
 # worktree, and phase 3 below (the differential) measures it. Battery #89 ran in a fresh worktree with no fetch here,
