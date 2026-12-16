@@ -17,10 +17,10 @@
   "rule-id": "1985-SR-VI.5.9.3-1",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 an entry that has subordinate entries (a group, not an elementary item per §1985:III.2) must be refused when it carries a PICTURE clause, naming the PICTURE and the rule; a PICTURE on an entry with no subordinates, and a picture-less group, must be accepted.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckPictureRequiredPass.cs#CheckElementaryOnlyClauses; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckPictureRequiredPass.cs#ElementaryOnlyClausesOn; src/WiseOwl.Cobol.Compiler/Binding/ClausePlacementRule.cs#ClausePlacementRules; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#HasSubordinates",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckPictureRequiredPass.cs#CheckElementaryOnlyClauses; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckPictureRequiredPass.cs#ElementaryOnlyClausesOn; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ClausePlacementRules; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#HasSubordinates",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/ClausePlacementRule.cs#ClausePlacementRules",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ClausePlacementRules",
     "switches": "the PICTURE row carries Rule1985 §1985:VI.5.9.3 SR1 and the 1985 sentence; only the citation text differs",
     "same-arm-as-latest": true
    },
@@ -96,5 +96,12 @@
    "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportEntryClausePresence: refuses PICTURE on a Report Section group entry with its own citation (XIII.3.9.3 SR4d); a seed site the reader's code-location does not name"
   ],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ClausePlacementRules",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ClausePlacementRules.cs#ClausePlacementRules",
+   "digest": "9acaa90cacdf002e66442474416180e56efcb234e3af5b4b6c2c6b945cb8f3d4"
+  }
+ ]
 }
