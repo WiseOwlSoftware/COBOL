@@ -14,7 +14,7 @@ TEST_FREE_LANES = lane_classification.TEST_FREE_LANES
 under = lane_classification.under
 
 
-def refused(make) -> bool:
+def _refused(make) -> bool:
     """Whether a constructor refuses its arguments (ValueError)."""
     try:
         make()
@@ -144,10 +144,10 @@ def case_12_empty_change_touches_tooling_what_self_test(expect):
 def case_13_lane_whose_tooling_set_without_reads_tooling(expect):
     expect.equal("a lane whose `tooling` is set without `reads_tooling`, an inert lane that reads tooling, and a tooling lane "
                  "without the flag are refused",
-                 [refused(lambda: Lane("full", "x", tooling=True, reads_tooling=False)),
-                  refused(lambda: Lane("inert", "x", tooling=False, reads_tooling=True)),
-                  refused(lambda: Lane("tooling", "x", tooling=False, reads_tooling=True)),
-                  refused(lambda: Lane("full", "x", tooling=False, reads_tooling=True))],
+                 [_refused(lambda: Lane("full", "x", tooling=True, reads_tooling=False)),
+                  _refused(lambda: Lane("inert", "x", tooling=False, reads_tooling=True)),
+                  _refused(lambda: Lane("tooling", "x", tooling=False, reads_tooling=True)),
+                  _refused(lambda: Lane("full", "x", tooling=False, reads_tooling=True))],
                  [True, True, True, False])
 
 
@@ -202,7 +202,7 @@ def case_19_listing_pattern_entry_covers_every_path_matches(expect):
 
 def case_20_lane_one_three_tooling_lane_always_runs(expect):
     expect.equal("a lane is one of the three, and the tooling lane always runs the self-tests while the inert one never does",
-                 [refused(lambda n=n, t=t: Lane(n, "", tooling=t, reads_tooling=t)) for n, t in
+                 [_refused(lambda n=n, t=t: Lane(n, "", tooling=t, reads_tooling=t)) for n, t in
                   (("inert", True), ("tooling", False), ("code", True), ("full", False))], [True, True, True, False])
 
 
