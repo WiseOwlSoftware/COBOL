@@ -7,6 +7,6 @@ every fixed-width receiver were already right, and SPACE, ZERO, QUOTE and ALL li
 without the receiver's character context: `AlphanumericMove.TryBuildRunTimeWidth` passed `PicCategory.Alphanumeric`, and
 `ElementaryMoveConverter.SendingCharacters` called `OperandText.AsString` with no category. `MoveClassifier.CharacterContext` is now the one
 reader of a receiver's figurative context; the tree arm fills from the receiver, and `SendingCharacters` takes the receiver (item or slice)
-and passes its context. Witnesses: `pb7201_figurative_national_dynamic_length` (2023; the unfixed build prints `MD=[B]`) and
+and passes its context. Witnesses: `pb7201_figurative_national_dynamic_length` (2014 and 2023; the unfixed build prints `MD=[B]`) and
 `pb7201_figurative_national_any_length` (2014 and 2023). The probe also found FUNCTION LENGTH of a dynamic-length national item returning its
 byte count, filed as kb/Work PB7240.

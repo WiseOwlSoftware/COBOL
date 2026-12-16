@@ -1,13 +1,13 @@
 *>--- conformance-case
 *> id: pb7201_figurative_national_dynamic_length
 *> rules: [GR-8.3.3.6.4-1, GR-8.3.3.6.4-3, GR-8.3.3.6.4-6, GR-8.3.3.6.4-7]
-*> accept: {from: 2023}
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB7201 - a figurative constant MOVEd into a DYNAMIC LENGTH national item is a national value.
       *> ISO 8.3.3.6.4 GR1: "When a figurative constant is used in a context requiring national characters, the
-      *>   figurative constant represents a national character value."  (cite.py --check: OK GR1)
+      *>   figurative constant represents a national character value."  (cite.py --check: OK GR1; the same text is §2014:8.3.1.2.5.3 GR1, OK)
       *> GR7: "If the context of the figurative constant requires national characters, the national program
       *>   collating sequence is used; otherwise, the alphanumeric program collating sequence is used."
       *>   (cite.py --check: OK GR7; GR6 says the same of HIGH-VALUE)

@@ -8,7 +8,7 @@
       *> kb/Work PB7201 - a figurative constant MOVEd into an ANY LENGTH national formal parameter is a national value
       *> repeated to the length of the argument.
       *> ISO 8.3.3.6.4 GR1: "When a figurative constant is used in a context requiring national characters, the
-      *>   figurative constant represents a national character value."  (cite.py --check: OK GR1)
+      *>   figurative constant represents a national character value."  (cite.py --check: OK GR1; the same text is §2014:8.3.1.2.5.3 GR1, OK)
       *> GR7: "If the context of the figurative constant requires national characters, the national program
       *>   collating sequence is used; otherwise, the alphanumeric program collating sequence is used."
       *>   (cite.py --check: OK GR7; GR6 says the same of HIGH-VALUE)
