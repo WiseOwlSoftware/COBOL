@@ -84,19 +84,23 @@ internal readonly record struct InvocationArg(
         SoleOperand.PredefinedObject(arith)?.SELF() is not null;
 
     /// <summary>The inline form's <c>argument</c> reading (§2023:8.4.3.4.2). No passing phrase exists in that
-    /// general format, so the mode is §2023:14.9.23.4 GR6's default — exactly what a bare INVOKE argument takes.
-    /// <c>Expression</c> is set for the arithmetic / boolean arms because the sole-reference and sole-literal
-    /// reductions (<c>OoBindInvocationArg</c>) are what recover an identifier-2 or literal-2 that parsed into
-    /// one; what survives as an expression genuinely has no storage.</summary>
+    /// general format, so the mode is §2023:14.9.23.4 GR6's default — exactly what a bare INVOKE argument takes, and the
+    /// argument is read exactly as <see cref="OfInvokeArgument"/> reads a keyword-less one: the sole-identifier reduction
+    /// sets <c>Ref</c> HERE, so every consumer of the argument (the deferred expansion path's resolution of each identifier
+    /// argument among them) sees identifier-2 in one place (kb/Work PB6379). <c>Expression</c> is set only for what has
+    /// no storage: neither an identifier, a literal, an address-identifier, SELF nor OMITTED.</summary>
     public static InvocationArg OfInlineArgument(Core.ArgumentContext a)
     {
         var operand = a.expressionArgument();   // the ONE operand brace INVOKE's BY CONTENT shares
-        bool self = IsSoleSelf(operand?.arithmeticExpression());
+        var arith = operand?.arithmeticExpression();
+        var reference = SoleOperand.DataRef(arith);
+        bool self = IsSoleSelf(arith);
         return new(
             ByValueWritten: false, ByReferenceWritten: false, ByContentWritten: false,
             Omitted: a.OMITTED() is not null,
-            Expression: operand?.literal() is null && a.OMITTED() is null && operand?.addressIdentifier() is null && !self,
-            operand?.booleanExpression(), operand?.arithmeticExpression(), operand?.literal(), Ref: null,
+            Expression: reference is null && operand?.literal() is null && a.OMITTED() is null
+                && operand?.addressIdentifier() is null && !self,
+            operand?.booleanExpression(), arith, operand?.literal(), reference,
             operand?.addressIdentifier(), self);
     }
 }

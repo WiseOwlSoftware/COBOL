@@ -1346,8 +1346,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // (§2023:14.9.23.3 SR9 confines BY REFERENCE to an identifier).
         bool explicitContent = arg.ByContentWritten || byValue;   // a BY VALUE argument is a detached value (GR6 b))
         // An operand that survives the reductions below as an EXPRESSION has no storage, so §2023:14.9.23.3 SR9
-        // cannot be met and GR6 a)2 assumes BY CONTENT. Only the inline form can reach this: an INVOKE
-        // spells its own phrase, so `arg.Expression` is false there and this path is byte-inert for it.
+        // cannot be met and GR6 a)2 assumes BY CONTENT. Both readers set `arg.Expression` alike: a keyword-less INVOKE
+        // argument and an inline argument that is neither an identifier, a literal, an address-identifier, SELF nor
+        // OMITTED (InvocationArg; a phrase-written INVOKE argument says its own mode, so it is false there).
         bool impliedContent = arg.Expression && !arg.ByValueWritten;
 
         // ── ONE OPERAND, FOUR CHANNELS — resolved ONCE, here (ISO §2023:14.9.23.2 BY CONTENT: `arithmetic-
