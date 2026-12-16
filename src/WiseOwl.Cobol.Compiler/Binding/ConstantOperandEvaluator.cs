@@ -1,21 +1,16 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Globalization;
-using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Frontend.Preprocessor;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Compiler.Symbols;
 /// <summary>THE AS AND FROM OPERANDS OF A CONSTANT ENTRY, EVALUATED (ISO §2023:13.10.4 GR1/GR2/GR4, one job of the
 /// constant-entry binder): AS literal-1 (a string literal, or ONE constant-name standing for its literal), AS
 /// arithmetic-expression-1 through the shared compile-time evaluator, and FROM compilation-variable-name-1 read in the

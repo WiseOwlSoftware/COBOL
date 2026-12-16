@@ -5,7 +5,6 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering;
 using Xunit;
-using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 

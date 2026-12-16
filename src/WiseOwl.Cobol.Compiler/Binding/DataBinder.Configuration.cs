@@ -1,19 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
-using WiseOwl.Cobol.Frontend.Common;
-using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Runtime.Collation;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>
 /// The configuration-section services the data binder keeps for itself: the REPOSITORY paragraph's specifier screens

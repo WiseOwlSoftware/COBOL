@@ -2,9 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Buffers.Binary;
 using WiseOwl.Cobol.Runtime.IO;
-using WiseOwl.Cobol.Tests.Shared;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;

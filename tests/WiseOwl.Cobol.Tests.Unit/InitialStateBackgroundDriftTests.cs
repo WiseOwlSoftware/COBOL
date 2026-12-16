@@ -3,7 +3,6 @@
 using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding;
 using Xunit;
-using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 

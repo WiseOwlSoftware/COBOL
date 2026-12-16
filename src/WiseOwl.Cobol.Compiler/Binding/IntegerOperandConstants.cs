@@ -1,21 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Globalization;
-using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
-using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Frontend.Preprocessor;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Compiler.Symbols;
 /// <summary>⛔ AN INTEGER CONSTANT-NAME WHERE A FORMAT SPECIFIES AN INTEGER (ISO §2023:13.10.3 SR2, one job of the
 /// constant-entry binder): every <c>integer-n</c> position the <c>integerOperand</c> grammar rule prints, the bare data reference
 /// a "data-name-1 or integer-1" operand parsed a constant-name as (LINAGE), and the repetition count of a PICTURE

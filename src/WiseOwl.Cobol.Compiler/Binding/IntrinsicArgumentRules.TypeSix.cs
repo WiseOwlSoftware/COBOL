@@ -3,7 +3,6 @@
 using System.Numerics;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 

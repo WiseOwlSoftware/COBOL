@@ -3,5 +3,4 @@
 
 // The lowering reads the compiler's bound tree and implements its back-end contract (kb/Work PB6834), so every file of
 // this assembly sees the compiler's root namespace and the contract's.
-global using WiseOwl.Cobol.Compiler;
 global using WiseOwl.Cobol.Compiler.Backend;

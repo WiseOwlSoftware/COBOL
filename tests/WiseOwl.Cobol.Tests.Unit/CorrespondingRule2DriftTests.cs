@@ -4,7 +4,6 @@ using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;

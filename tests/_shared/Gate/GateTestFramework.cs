@@ -8,7 +8,6 @@
 // [assembly: Xunit.TestFramework].
 #nullable enable
 using System.Reflection;
-using Xunit;
 using Xunit.Abstractions;
 using Xunit.Sdk;
 

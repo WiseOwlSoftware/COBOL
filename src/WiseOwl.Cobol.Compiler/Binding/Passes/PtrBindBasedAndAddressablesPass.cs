@@ -8,7 +8,6 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Compiler.Oo;
 
 /// <summary>
 /// The PtrBindBasedAndAddressables pass: row 27 of the per-unit resolve pipeline (ExternalAndGlobalBound to StorageCellsClaimed).

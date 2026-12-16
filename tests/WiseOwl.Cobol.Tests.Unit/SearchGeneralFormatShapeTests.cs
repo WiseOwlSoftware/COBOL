@@ -5,7 +5,6 @@ using WiseOwl.Cobol.Tests.Shared;                             // TestRepo — th
 using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;

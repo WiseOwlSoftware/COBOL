@@ -5,7 +5,6 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>The operand CLASSES a statement's identifier-position syntax rule can enumerate. Each member is one
