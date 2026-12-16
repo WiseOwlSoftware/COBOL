@@ -4,7 +4,7 @@
 `Place` must satisfy so a further back end (direct CIL, written with System.Reflection.Metadata or with Mono.Cecil) is
 droppable in **without touching the frontend, binder, or bound tree**; the type every back end derives from; how every
 back end calls the ONE `WiseOwl.Cobol.Runtime`; the concrete additions each of PHASE-05/06/07 needs; and the
-executable **backend-contract test** that fails the build if a bound node ever exposes C#.
+**backend contract** that no bound node exposes C#.
 
 **Status:** the seam and all three back ends are BUILT, in assemblies of their own; the two CIL back ends
 are BUILT as well (kb/Work PB6834, §3.5 and §3.6): the seam is a data model, and the lowering compiles the construct families its coverage table lists as Lowered or Partial and refuses the rest by name.
@@ -49,8 +49,8 @@ neutrality is enforced by a test, not by convention.*
    and carries no Roslyn, Cecil or writer package; the host composes the one a compilation uses.
 5. **PHASE-05/06/07 each gain one concrete guarantee** (§5) so the IR is neutral and the seam is executably proven
    the moment `Place` goes structural — the neutrality can then never silently rot across phases 08–15.
-6. **The backend-contract test** (§6) is the enforcement: a reflection + analyzer test that FAILS the build if any
-   `Place` subtype or `Bound*` node exposes a `string`-returning render member or stores a raw C# identifier/path.
+6. **The backend contract** (§6) states what the neutral tree holds: no `Place` subtype or `Bound*` node exposes a
+   `string`-returning render member or stores a raw C# identifier/path.
 
 ---
 
@@ -106,7 +106,7 @@ droppable in without touching the frontend/binder/bound tree, every fact a backe
   LINKAGE root is a `MethodDataLocal` (`DataItem.ActivationLocal`) and a method Tier-B REDEFINES class's string backing a
   `MethodRedefinesBackingLocal` (`RedefinesClass.BackingLocal`), so a backend never infers slot versus field from an
   item's section and owner. The current leaks of this shape are §1.3 L4; L7, the access text, is removed. A field that carries a C# spelling or fragment is named for it
-  (`CsName`, `*Path`, `*Field`), and the §6 contract test never classifies such a name neutral.
+  (`CsName`, `*Path`, `*Field`), and the §6 contract never counts such a name neutral.
 - **Roslyn `Syntax*` nodes or `using` decisions** — the `using WiseOwl.Cobol.Runtime;` / `using WiseOwl.Cobol.Runtime.IO;`
   choices (`ProgramEmitter.cs`) are a C#-source concern; a CIL backend has no `using`s. These live in
   the Roslyn backend, keyed off which `RuntimeMembers` members were referenced.
@@ -123,17 +123,16 @@ droppable in without touching the frontend/binder/bound tree, every fact a backe
 | L4 | **Storage-member text on bound and model nodes (OPEN)** — the index cells `BoundIndexRef.IndexField`, `SetIndexTarget.IndexField`, `BoundSearch.IndexField` (`Binding/Bound/BoundTree.cs`), `IndexDeclaration.Cell` and `PositionIndexCell.Cell` (`Binding/Model/Position.cs`); the data-address pointers `PositionPointerOffset.PointerField`, `PositionPointerDynBase.PointerField`, `RedefinesClass.BasedPointerField` and `BoundOdoExtent.BasedAddress`; the ALTER fields `BoundAlterEntry.AlterField` and `BoundGoToAlterable.AlterField`; a file's `FileModel.InstanceKeyField`; a factory class's `BoundSetObjectRef.SourceFactoryCs`; and, measured since the frozen data binding replaced the binder on the backend input, the storage tier's channels, cell backings and bridges (`StorageTierSlice.StaticRootFields`, `.StaticBasedBridgeAddrs`, `.StaticAddressableCells`, `.StaticIndexCells`, `.AddressableBackings`, `.BasedBridges`, `.AddressableCellOf`), the cell lifetimes keyed by cell field (`DataBindResult.CellLifetimes`, `.CellFieldsOf`) and the linkage root fields the emitter does not declare (`LinkageFacts.SuppressedRootFields`); and a formal parameter's carrier and argument area, which the binder formats as member text (`LinkageFormal.CarrierField`, `LinkageFormal.ArgumentAreaField`, `FormalCarrier.AreaPointerName`, `OoFormal.AreaPointerClrName`) and the backend declares from that text (which formal owns an area class's pointer is already the reference `RedefinesClass.AreaFormal`, never a name comparison). (`BoundMethod` is not a leak: its `ClrName` is the method's allocated CLR name, §1.1.) | The node names a storage member by text instead of carrying the symbol it belongs to; a backend that lowers that storage differently has no symbol to start from. | Store the **symbol** — the index `DataItem` (SSOT §3.5: an index IS its 1-based occurrence field), the BASED item, the altered paragraph, the file, the class — and read its CLR name off it. **(Addition to P6 — §5.)** |
 | L5 | **The backend seam — IN PLACE.** `CodeGenBackend` (`Compiler/Backend/CodeGenBackend.cs`) is the ONE seam; `RoslynBackend : CodeGenBackend` consumes the immutable `BoundCompilation` and performs no binding; `BinderDriver` produces the tree; `Lowerer.Lower` (`WiseOwl.Cobol.Lowering`) turns the bound tree into an `EmitModule` and `CSharpPrinter.Print` renders C# from it (`CSharpEmitter` and `EmitBound` are deleted). | (Resolved — a second backend now has a defined `CodeGenBackend` to implement against `BoundCompilation`.) | **DONE**: binding is extracted into the Binder phase (`BinderDriver` → `BoundCompilation`); `CodeGenBackend` is materialized so the driver hands `BoundCompilation` to a selected backend. |
 | L6 | **The backend input carries the binder and the parse tree** — (removed) `BoundUnit.Data`/`.Refs`, `OoClassUnit.Data`/`.Refs`/`.FactoryData`/`.FactoryRefs`, `BoundCompilation.InterfaceData` and `EmitContext.Data` held the `DataBinder` and the `ReferenceResolver`; (removed) `BoundUnit.Ctx` and `BoundCompilation.Tree`; the bound layer still DECLARES a binder, `StatementBinder` (`Binding/Bound/StatementBinder.cs`, namespace `WiseOwl.Cobol.Compiler.Binding.Bound`), whose member returns the parse tree (`Children`; `InputOutputStatement` left it for `Binding/InputOutputStatementForms.cs`); (removed) the OO symbols held parse contexts too (`OoClassSymbol.Ctx`, `OoInterfaceSymbol.Ctx`, `OoMethodSymbol.Ctx`, the class and interface `Expansion`), and the method's signature record held its bound declaratives (`OoMethodBinding.Declaratives`); (removed) the emitters encoded each unit's external-repository record at emit time through the binder-side `RepositoryCodec`; and (removed) the emitters asked the class table (`BoundCompilation.OoClasses`, `EcState.OoClasses`) and the binder's description builder and pair-mode relation (`ActivationDescriptions`, `OoConformance.SignatureDifference`) at emit time. | A second backend cannot form a `Place` or read a data fact without driving the binder and the ANTLR tree; §1.1 lists neither. | **`PlaceBuilder` is in the model layer and runs at bind time (DONE):** `Binding/Model/PlaceBuilder.cs` builds the `Place` of an item from the model and `IPlaceFacts` (two facts the binder implements), the `PlaceTablePass` (after the storage-form pass) fills each unit's `PlaceTable` (`BoundUnit.Places`, `OoClassUnit.Places`/`FactoryPlaces`) and every report CONTROL operand's `ReportControlModel.Place`, and the emitters read finished `Place`s: `UnitEmitters.Refs` and the emit-time `ResolveItem` calls are gone. What remains is the Format-2 table SORT, which windows its elements and keys at its own comparator's run-time element numbers (`PlaceTable.Window`, `.CurrentOccurrenceCount`: three call sites in `SortEmitter`), so those positions are not known at bind time; **the frozen data binding in place of the binder (DONE):** `DataBindResult` (`Binding/Model/DataBindResult.cs`), made once per element by `DataBinder.Result` after the group tail (`ElementBinders.Freeze`), is what `BoundUnit.Data`, `OoClassUnit.Data` / `FactoryData`, `BoundCompilation.InterfaceData` and `EmitContext.Data` carry: the frozen forest, file and storage-tier slices (in `Binding/Model`), the report scope, the checking flags, `ConfigurationFacts`, `LinkageFacts`, and the answers the emitters asked the binder; the binders and resolvers stay on the bind session (`BindSession.Binders`); **the unit and compilation parse contexts are binder-side (DONE):** `BoundUnit.Ctx` is the bind session's `SourceMap` (`Of`, `NameOf`, read by the binders and the bind-time validation passes only), `BoundCompilation.Tree` is gone (the conformance pass walks `GroupBindContext.Tree`), and the `CSharpEmitter.Bind` facade that took the parse root is deleted, every caller binding with `BinderDriver.Bind`; **the OO symbols' contexts are binder-side (DONE):** `OoClassTable.Build` records each source class's, interface's and method's definition, and what made a class or an interface an expansion, in the same bind session `SourceMap` (`Of(symbol)`, `ExpansionOf`), the method's declaratives are on the class's bound program beside its statements (`BoundMethod.Declaratives`), its body is the data binder's (`OoDataBinder.BodyOf`), and the OPTIONS float-phrase factories are the binder's `FloatFormatPhrase`, so the symbols, `OoMethodBinding` and `OptionsModel.cs` name no parse context or bound node; **they are in the model (DONE):** with `NamingConvention`, `StandardMethod`, `OoFormal` and `OoMethodDataScope` in `Binding/Model`, the method's census and constant tables staying binder state (`SourceElementScopes.CensusOf(OoMethodSymbol)`, the class half's `ConstantEntryBinder`) ( `DESIGN-architecture-review.md` §8.1 and §8.3 (1), (4)); **the repository records are model data and the encode runs at bind time (DONE):** `RepositoryRecord` and its sub-records are in `Binding/Model`, `RepositoryPublication.Publish` writes each published unit's record at the end of `BinderDriver.Bind` (`BoundUnit.Record`, `OoClassUnit.Record`, `BoundCompilation.InterfaceRecords`, `PublishesSignatures`, `EntryUnits`), and `BoundUnit.RepositoryKind` replaced `RepositoryCodec.KindOf`, so the record crosses the seam as data and no emitter names the codec; **the OO answers are bound data (DONE):** `AdapterPair`, `OoStandardClasses` and the crossing-form predicates (`ActivationCrossing`) are in `Binding/Model`, `BoundCompilation` carries the defined interfaces and the imported types (`Interfaces`, `Imported`) in place of the class table, and `BackendAnswers.Write`, at the end of `BinderDriver.Bind`, writes the activation descriptions (`BoundUnit.FormalDescriptions` / `ReturningDescription`, `OoMethodBinding.FormalDescriptions` / `ReturningDescription`), the host entry's one-description formal pairs (`BoundUnit.FormalsOfOneDescription`), the RAISING phrase's resolved classes and interfaces (`RaisingObject`) and an external file's §2023:12.4.5.3 GR1 identity (`FileModel.SelectFingerprint`, `FileEntryIdentity.Of`), so no emitter names `WiseOwl.Cobol.Compiler.Oo` (the edges file has no `CodeGen → Compiler.Oo` row); `StatementBinder` moves to `Binding/Procedure`. |
-| L7 | **C# access text built from names in the binder (DONE)** — a carrier-resident linkage formal's `DataItem.ClrName` was rewritten to `__lnk{Uid}.Value` (`LinkageBinder.CallBindLinkage`, `OoDataBinder.BindMethodData`); a path re-anchoring (`AccessPath.Reroot`, since deleted: a GLOBAL file's clause operands are bridged like a global root) joined `__outer.` / a container's class name onto `RootFieldSegment.CsField`; `LinkageBinder.GlobalBridgesOf` built each `CallBridge`'s path as `anchor + member` (`CallBridge.Field`, `.Path`) through `BoundUnit.AnchorOf`; `BoundUnit.ClassRef` joined nested class names with `.`; `MemberSegment.CsMember` held a runtime member's name (`StorageCell.Ref`) beside the CLR names; `SortBinder.SortMemberPath` joined a key's member names with `.` (`BoundTableSortKey.MemberPath`). | Each was a C# member-access expression, or a runtime member's spelling, in a field that should hold a name; a CIL backend has no `.Value` property access to lower from text, and `ClrName` was false for the carrier formal. | **Removed.** A carrier-resident formal keeps its name and carries its carrier as a fact (`DataItem.ResidentCarrier`); its access path is the carrier root then a `CarrierValueSegment`, and the guard's carrier pass-through is a flag (`OmittedFormalGuard.PassesCarrier`), not a prefix searched for in root text. A containing program's member is the contained class's own by a bridge, which carries the member's CLR name and its `ContainerAnchor` (`Instance(depth)` or `Static(depth)`, the container's depth either way, decided by `BoundUnit.AnchorOf`; `CallBridge.MemberClrName`, `.Anchor`), so a root segment names no program. A cell-backed area's step to its backing string is a `CellBackingSegment`, so a `MemberSegment` holds only a member's CLR name (`MemberSegment.MemberClrName`). A sort key carries its member chain of items (`BoundTableSortKey.MemberChain`). The Roslyn backend spells each access (`PlaceRenderer.RenderPath`, `PlaceRenderer.RootStorage`, `ProgramClassEmitter.Anchored` for a bridge, as nodes, the class reference in `ProgramEmitter`); `ModelAccessStructureTests` pins it, and the §6 contract test holds no L7 leak row. |
-| L8 | **C# method locals in the model (DONE)** — were `PositionLocal.CsName` and `LocalVector.CsName` (`Binding/Model/Position.cs`), `BoundReportVaryingRef.CsName` with `ReportVaryingModel.CsName` (`__kv{Uid}`), and the siblings the sweep found: `InitializeLoop.Var` (`__iniN`), `TableElementMove.Var` (`__vlmN`), `CorrespondingHoist.Local` with the anchor's `RootFieldSegment` (`__corrNs`/`__corrNt`), and the table(ALL) vectors `__allN`/`__holdN` the binders formatted; and three access paths `RootFieldSegment.CsField` rooted at a C# method local's name: the method arm's carrier local (`DataItem.ResidentCarrier`, a string set from `OoFormal.CarrierLocal` by `OoDataBinder.BindMethodData`), the Roslyn backend's hoisted cell (`PlaceIdentification.FreezeView`) and the element cell `ViewCursor.AtElementCell` was handed (`Binding/Procedure/PlaceCursor.cs`); and a METHOD's own data: its LOCAL-STORAGE and LINKAGE roots and its Tier-B REDEFINES backing are locals of the method, but `PlaceBuilder.AddRoot`, `PlaceBuilder.BuildBackingPath` and `OoEmitter.MethodRootPlace` rooted them at `RootFieldSegment(DataItem.ClrName)` / `RootFieldSegment(RedefinesClass.BackingClrName)`, the segment of a class member. | A local's name is a Roslyn decision; CIL addresses a local by slot. These were honestly named `CsName`, but they were a backend's names on a neutral node. | Each now carries a `MethodLocal`: a `StatementLocal(StatementLocalRole, Ordinal)` the binder makes, and a CORRESPONDING anchor's member paths start at a `LocalRootSegment`. The Roslyn backend spells them in `LocalNames.Of` (the binder's statement locals keep their former C# names; a method's carrier local is `__mlnk{Uid}`) and a CIL backend allocates a slot per identity. Every root is a `RootSegment`, which carries the formal's omitted-argument guard: a `RootFieldSegment` holds only a CLR name (`MemberClrName`), and a local is a `LocalRootSegment`. A carrier-resident formal's carrier is a fact, `DataItem.ResidentCarrier` a `FormalCarrier` (`Member`, the program class's carrier member; `Local`, the method's carrier local, a `StatementLocalRole.MethodFormalCarrier` identity spelled `__mlnk{Uid}`), which makes its own root; the backend's hoisted cell and a recreation's element cell are `CSharpLocal`s on a `LocalRootSegment`. A method's data root carries its local's identity, `DataItem.ActivationLocal` (a `MethodDataLocal` over the root, set by `OoDataBinder.BindMethodData`), and a method Tier-B class its backing's, `RedefinesClass.BackingLocal` (a `MethodRedefinesBackingLocal`, derived: a stored class whose canonical is a level-1 method root); `PlaceBuilder.StorageRoot` is the one choice between a member root and a local root, and the Roslyn backend spells both identities by the storage's allocated CLR name, so the emitted C# is unchanged. `ModelAccessStructureTests` pins the carrier (`AMethodsResidentFormal_IsRootedAtItsCarrierLocalsIdentity`) and the method's data (`AMethodsDataRoots_AreRootedAtTheirLocalsIdentity`, every root of its fixture, with the area formal and object data as member roots), and the §6 contract test holds no L8 leak row. |
-| L9 | **C# source text, runtime spellings and C# operators on the model and the bound tree (OPEN)** — the model's C# text: `PicInfo.DefaultInitializer`, `ObjectRefDescriptor.ClrTypeName`, `OmittedProbe`'s `Carrier.CarrierField` and `MethodFlag.FlagParam`, and `HostType.CsType`, the C# type text `HostSurface.TypeOf` returns for a description (built on `PicInfo.Carrier`); and `BoundCodedSetClassCondition.Kind` (a runtime enum member's name). The condition and START nodes' operators are not in the row: `BoundRelational.Op` and `BoundKeyedStart.Op` carry the `RelationalOperator` enum (moved to `Frontend.Common`, a layer the bound tree may reference) and `BoundLogical.Op` the `LogicalOperator` enum, and the C# lowering spells both in one place, `Lowering.Emit.CSharpOperators`, for the condition renderer and the run-time START call. | §1.2's first two bullets: C# a CIL backend would have to parse back, and runtime names it would have to resolve from text. | Carry the fact (the PICTURE profile's fields, a relational-operator enum, the coded-set kind as the runtime enum value); each backend spells it, the Roslyn backend through `RuntimeApi`. Removed so far (first slice): `PicInfo.SignKind` is the runtime's `NumericSign` enum, read as the enum by every screen (one `PicInfo.HasSeparateSign`, one `PicInfo.ZonedWidth`), and persisted by the member's name only in the repository attribute; the HIGHEST-ALGEBRAIC carrier choice (§2023:15.43.4 RV2) asks `PicInfo.IsBinaryFloat`, not the carrier type's name. `OmittedFormalGuard.Presence` is no C# boolean expression any more but the formal's `OmittedProbe`, the one presence fact the condition and a forward read too (kb/Work PB6878). `PicInfo.ProfileInitializer` (a `new NumProfile { … }` initializer) is gone: the model states the profile as values (`PicInfo.ProfileValues`) and the C# back end builds the initializer as an emit-tree node (`NumProfileTree.Of`, kb/Work PB6882). The pattern's removed member: `IntrinsicCarrierRules` keys its sets (`CrossAligningFunctions`, `SdidiQuotientFunctions`, `ExactParseFunctions`) and `AlignmentMayLeaveCarrier` on the intrinsic-function-name as its catalog row spells it (`IntrinsicSig.Name`: `"MOD"`, `"NUMVAL"`), never on a runtime body (`"ModScaled"`), and each backend spells the call; the §6 contract test holds them as COBOL words and `IntrinsicCarrierRuleKeyDriftTests` holds every key to its catalog row. |
+| L7 | **C# access text built from names in the binder (DONE)** — a carrier-resident linkage formal's `DataItem.ClrName` was rewritten to `__lnk{Uid}.Value` (`LinkageBinder.CallBindLinkage`, `OoDataBinder.BindMethodData`); a path re-anchoring (`AccessPath.Reroot`, since deleted: a GLOBAL file's clause operands are bridged like a global root) joined `__outer.` / a container's class name onto `RootFieldSegment.CsField`; `LinkageBinder.GlobalBridgesOf` built each `CallBridge`'s path as `anchor + member` (`CallBridge.Field`, `.Path`) through `BoundUnit.AnchorOf`; `BoundUnit.ClassRef` joined nested class names with `.`; `MemberSegment.CsMember` held a runtime member's name (`StorageCell.Ref`) beside the CLR names; `SortBinder.SortMemberPath` joined a key's member names with `.` (`BoundTableSortKey.MemberPath`). | Each was a C# member-access expression, or a runtime member's spelling, in a field that should hold a name; a CIL backend has no `.Value` property access to lower from text, and `ClrName` was false for the carrier formal. | **Removed.** A carrier-resident formal keeps its name and carries its carrier as a fact (`DataItem.ResidentCarrier`); its access path is the carrier root then a `CarrierValueSegment`, and the guard's carrier pass-through is a flag (`OmittedFormalGuard.PassesCarrier`), not a prefix searched for in root text. A containing program's member is the contained class's own by a bridge, which carries the member's CLR name and its `ContainerAnchor` (`Instance(depth)` or `Static(depth)`, the container's depth either way, decided by `BoundUnit.AnchorOf`; `CallBridge.MemberClrName`, `.Anchor`), so a root segment names no program. A cell-backed area's step to its backing string is a `CellBackingSegment`, so a `MemberSegment` holds only a member's CLR name (`MemberSegment.MemberClrName`). A sort key carries its member chain of items (`BoundTableSortKey.MemberChain`). The Roslyn backend spells each access (`PlaceRenderer.RenderPath`, `PlaceRenderer.RootStorage`, `ProgramClassEmitter.Anchored` for a bridge, as nodes, the class reference in `ProgramEmitter`); The §6 contract holds no L7 leak row. |
+| L8 | **C# method locals in the model (DONE)** — were `PositionLocal.CsName` and `LocalVector.CsName` (`Binding/Model/Position.cs`), `BoundVaryingCounterRef.CsName` with `ReportVaryingModel.CsName` (`__kv{Uid}`), and the siblings the sweep found: `InitializeLoop.Var` (`__iniN`), `TableElementMove.Var` (`__vlmN`), `CorrespondingHoist.Local` with the anchor's `RootFieldSegment` (`__corrNs`/`__corrNt`), and the table(ALL) vectors `__allN`/`__holdN` the binders formatted; and three access paths `RootFieldSegment.CsField` rooted at a C# method local's name: the method arm's carrier local (`DataItem.ResidentCarrier`, a string set from `OoFormal.CarrierLocal` by `OoDataBinder.BindMethodData`), the Roslyn backend's hoisted cell (`PlaceIdentification.FreezeView`) and the element cell `ViewCursor.AtElementCell` was handed (`Binding/Procedure/PlaceCursor.cs`); and a METHOD's own data: its LOCAL-STORAGE and LINKAGE roots and its Tier-B REDEFINES backing are locals of the method, but `PlaceBuilder.AddRoot`, `PlaceBuilder.BuildBackingPath` and `OoEmitter.MethodRootPlace` rooted them at `RootFieldSegment(DataItem.ClrName)` / `RootFieldSegment(RedefinesClass.BackingClrName)`, the segment of a class member. | A local's name is a Roslyn decision; CIL addresses a local by slot. These were honestly named `CsName`, but they were a backend's names on a neutral node. | Each now carries a `MethodLocal`: a `StatementLocal(StatementLocalRole, Ordinal)` the binder makes, and a CORRESPONDING anchor's member paths start at a `LocalRootSegment`. The Roslyn backend spells them in `LocalNames.Of` (the binder's statement locals keep their former C# names; a method's carrier local is `__mlnk{Uid}`) and a CIL backend allocates a slot per identity. Every root is a `RootSegment`, which carries the formal's omitted-argument guard: a `RootFieldSegment` holds only a CLR name (`MemberClrName`), and a local is a `LocalRootSegment`. A carrier-resident formal's carrier is a fact, `DataItem.ResidentCarrier` a `FormalCarrier` (`Member`, the program class's carrier member; `Local`, the method's carrier local, a `StatementLocalRole.MethodFormalCarrier` identity spelled `__mlnk{Uid}`), which makes its own root; the backend's hoisted cell and a recreation's element cell are `CSharpLocal`s on a `LocalRootSegment`. A method's data root carries its local's identity, `DataItem.ActivationLocal` (a `MethodDataLocal` over the root, set by `OoDataBinder.BindMethodData`), and a method Tier-B class its backing's, `RedefinesClass.BackingLocal` (a `MethodRedefinesBackingLocal`, derived: a stored class whose canonical is a level-1 method root); `PlaceBuilder.StorageRoot` is the one choice between a member root and a local root, and the Roslyn backend spells both identities by the storage's allocated CLR name, so the emitted C# is unchanged. The §6 contract holds no L8 leak row. |
+| L9 | **C# source text, runtime spellings and C# operators on the model and the bound tree (OPEN)** — the model's C# text: `PicInfo.DefaultInitializer`, `ObjectRefDescriptor.ClrTypeName`, `OmittedProbe`'s `Carrier.CarrierField` and `MethodFlag.FlagParam`, and `HostType.CsType`, the C# type text `HostSurface.TypeOf` returns for a description (built on `PicInfo.Carrier`); and `BoundCodedSetClassCondition.Kind` (a runtime enum member's name). The condition and START nodes' operators are not in the row: `BoundRelational.Op` and `BoundKeyedStart.Op` carry the `RelationalOperator` enum (moved to `Frontend.Common`, a layer the bound tree may reference) and `BoundLogical.Op` the `LogicalOperator` enum, and the C# lowering spells both in one place, `Lowering.Emit.CSharpOperators`, for the condition renderer and the run-time START call. | §1.2's first two bullets: C# a CIL backend would have to parse back, and runtime names it would have to resolve from text. | Carry the fact (the PICTURE profile's fields, a relational-operator enum, the coded-set kind as the runtime enum value); each backend spells it, the Roslyn backend through `RuntimeApi`. Removed so far (first slice): `PicInfo.SignKind` is the runtime's `NumericSign` enum, read as the enum by every screen (one `PicInfo.HasSeparateSign`, one `PicInfo.ZonedWidth`), and persisted by the member's name only in the repository attribute; the HIGHEST-ALGEBRAIC carrier choice (§2023:15.43.4 RV2) asks `PicInfo.IsBinaryFloat`, not the carrier type's name. `OmittedFormalGuard.Presence` is no C# boolean expression any more but the formal's `OmittedProbe`, the one presence fact the condition and a forward read too (kb/Work PB6878). `PicInfo.ProfileInitializer` (a `new NumProfile { … }` initializer) is gone: the model states the profile as values (`PicInfo.ProfileValues`) and the C# back end builds the initializer as an emit-tree node (`NumProfileTree.Of`, kb/Work PB6882). The pattern's removed member: `IntrinsicCarrierRules` keys its sets (`CrossAligningFunctions`, `SdidiQuotientFunctions`, `ExactParseFunctions`) and `AlignmentMayLeaveCarrier` on the intrinsic-function-name as its catalog row spells it (`IntrinsicSig.Name`: `"MOD"`, `"NUMVAL"`), never on a runtime body (`"ModScaled"`), and each backend spells the call; the §6 contract counts them as COBOL words, and every key is a catalog row's. |
 
 L1/L2 are already scheduled by `DESIGN-codegen-backend.md §2.3` + PHASE-07 Step 11. **L3/L4 are NOT** — they live in
 `BoundTree.cs` records the bound-tree design treats as neutral but which still carry C# path/identifier strings. §5
 adds them to PHASE-06 explicitly. L5 (the P6→P7 seam extraction) is **DONE** — `CodeGenBackend` is in place and a `BoundCompilation` crosses the backend boundary. L6 is **DONE** for what it names (the architecture review's L6 record): no `BoundCompilation`, bound unit or `EmitContext` carries a binder, a resolver or a parse context. One residue stays a tolerated row of the architecture review's edges file (DESIGN-architecture-review §8.1), with its remover: the binder the bound layer still declares (`StatementBinder`). The emitter's call into the binder driver is gone: the external item identity is a model member, `DataItem.ExternalItemIdentity`. L7 and L8,
 the residue of the name-allocator correction, are **DONE**: the access text the binder built from
 names is structure on the model now, and a method local is a `MethodLocal` identity on the node, an
-access path rooted at one included, a method's own data among them. L4 and L9 are OPEN. Every member the OPEN rows name is a tolerated leak row of the §6 contract test, which refuses any text
-member of the backend input it does not classify, so the rows can only shrink.
+access path rooted at one included, a method's own data among them. L4 and L9 are OPEN. Every member the OPEN rows name is a tolerated leak of the §6 contract, and the rows can only shrink.
 
 ---
 
@@ -198,8 +197,7 @@ public sealed record BackendArtifact(
   line Roslyn's own formatter renders), the driver reads only those, and the `.g.cs` is the Roslyn backend's own
   artifact rather than a seam option. The seam file, the model, the binders and the driver reference no
   `Microsoft.CodeAnalysis` type; the facts the model does not ask Roslyn (the identifier characters,
-  `CsNames.IsIdentifierStartCharacter`/`IsIdentifierPartCharacter`, and the C# reserved keywords) it states, each
-  pinned to Roslyn by a drift test (`RoslynFreeSeamDriftTests`, `CsNameReservationDriftTests`). A Roslyn use
+  `CsNames.IsIdentifierStartCharacter`/`IsIdentifierPartCharacter`, and the C# reserved keywords) it states. A Roslyn use
   outside the C# back end is a build error: the compiler assembly holds no Roslyn reference (kb/Work PB6832).
 - **Consumes:** the immutable `BoundCompilation` (P6 result) — units, the OO class model, the `SymbolTable`, and
   structural `Place`s — plus `BackendOptions`. **Performs no binding** (binding is the Binder phase's job —
@@ -238,7 +236,7 @@ serves it, and nothing in a compile reads a reflection object or looks a member 
 
 - **The runtime marks what generated code may call.** `[GeneratedCodeCallable]` (`WiseOwl.Cobol.Runtime`) is applied to
   each public member and type a compiled program names: a method, a constructor, a property (both accessors), a field, a
-  type. Its drift test is D3 (below), so the mark follows what the emitters really emit.
+  type. D3 (below) holds it to what the emitters really emit.
 - **`Compiler.SourceGen`'s `RuntimeMembersGenerator` emits `WiseOwl.Cobol.Backend.Cil.Catalog.RuntimeMembers`.** It reads
   the marked symbols from the referenced runtime assembly and the base-library members from
   `Backend.Cil/Catalog/base-library.members.txt` (one canonical signature a line; `type ` names a type), which it resolves
@@ -250,12 +248,12 @@ serves it, and nothing in a compile reads a reflection object or looks a member 
   its overloads:** an overloaded member adds its parameter types' simple names (and its return type's, when overloads share
   their parameters); entries that still meet on a name all take their types' namespace-qualified names; a name that meets
   another even then is a build error, never a number. So a new overload can take a name away (the old name stops compiling)
-  but never give it to another member. `RuntimeMemberNamesDriftTests` pins every name (`runtime-member-names.txt`).
+  but never give it to another member.
 - **The canonical signature text** is `static|instance [assembly]Declaring::name`arity(parameters)return`, a field
   `field static|instance [assembly]Declaring::name:type`, with `~` for a value type, `<…>` for an instantiation, `!n` and `!!n`
   for generic parameters, `T[]`, `T&` and `modreq(…)`/`modopt(…)`. Three writers state the one grammar:
   `CatalogSignature` (the generator, from a symbol), `SignatureReader` (the importer, into the seam's references) and
-  `CanonicalSignatures` (the drift test, from a built assembly's metadata).
+  `CanonicalSignatures` (from a built assembly's metadata).
 - **`ReferenceImporter` imports by signature.** `Type(TypeEntry, arguments)`, `Method(MemberEntry, declaringArguments,
   methodArguments)` and `Field(MemberEntry, declaringArguments)` parse the text into `IlType`/`IlMethod`/`IlFieldRef` (a
   core-library built-in is the seam's primitive), naming the assembly by the reference assembly of its simple name. A
@@ -264,14 +262,8 @@ serves it, and nothing in a compile reads a reflection object or looks a member 
   the program ran. `Named(TypeEntry)` is the one way to the open definition. The few places where the
   compiler's own data names a runtime member (the repository attributes the binder builds, the members of a `NumProfile` its
   picture states) go through `CatalogIndex`, which answers an entry or fails loudly.
-- **D3, `RuntimeMemberCatalogueDriftTests`:** every member reference to the runtime or the base library in the assemblies of
-  the oracle population is a catalogue entry. The gate and the merge group check every 60th case; the nightly's
-  `member-census` job (`.github/workflows/nightly.yml`) runs `WiseOwl.Cobol.ArchOracle memberrefs --out FILE` over the whole
-  population every day, writing the paste-ready line of each missing member and exiting 5 on any miss. The whole census does
-  not ride the gate's program-differential capture: that capture compiles only the cases it cannot carry, and by design never
-  decides a verdict (`scripts/gate_differential.py`), so a census there would be neither whole nor loud. Its cost, 146 s at 8
-  threads for 24,291 cases on the dev host, is a nightly's. `CilCatalogueDriftTests` holds every catalogue entry to
-  a definition in the reference assemblies and the runtime.
+- **D3:** every member reference to the runtime or the base library in a compiled program is a catalogue entry, and
+  every catalogue entry is a definition in the reference assemblies and the runtime.
 
 The C# printer keeps emitting text (`RuntimeApi` names members with `nameof`), and the emit tree of PB6838 will call
 `RuntimeMembers` entries from the lowering for both printers (plan r2 section 4.2, P1a).
@@ -280,7 +272,7 @@ The C# printer keeps emitting text (`RuntimeApi` names members with `nameof`), a
 
 > No shared `NameMangler` applies at RENDER time, and no name is absent from a node. The owner-approved `DESIGN-external-repository.md`
 > makes the emitted names an ABI allocated at BIND time, and the code follows it; this section, §1.1, §1.2, L4, §4,
-> §5 and §6 assertion 2 state that design.
+> §5 and §6 rule 2 state that design.
 
 Every name the module EMITS for a COBOL word — the record structs' members, the program class's roots, the REDEFINES
 backings and cells, the OO classes, interfaces and methods, the host-entry classes, the published records and their
@@ -293,8 +285,8 @@ an ABI: another compilation unit, another assembly and a host bind to them, and 
 names as a Roslyn-built one. A per-backend name mangler applied at render time would be the defect.
 
 **A CLR name is never a C# keyword.** Every scope kind is seeded with
-`CsNames.CSharpReservedKeywords` (written in the model, which references no Roslyn, and pinned to Roslyn's
-`SyntaxFacts.GetReservedKeywordKinds` by `CsNameReservationDriftTests`), so a
+`CsNames.CSharpReservedKeywords` (written in the model, which references no Roslyn, and equal to Roslyn's
+`SyntaxFacts.GetReservedKeywordKinds`), so a
 lowercase data-name `int` is allocated `int_2`. The allocated name is then the same text in the metadata and in the
 generated C#, needs no `@` spelling anywhere, and stays a valid identifier when a prefix or suffix is joined to it
 (`_redef_int_2`). The `@int` escape it replaced was a C#-only spelling on the model, and the names derived from it
@@ -375,8 +367,6 @@ branch-level IR" holds: the C# printer preserves structure and has no lowered fo
   it writes the PE (and the portable PDB when `BackendOptions.EmitPdb`) through the file protocol of every back end
   (`OutputFileProtocol.Replace`, the PDB after the assembly), then `AssemblyPackager.Package`. A back end is
   `CilBackend` plus an `IIlWriter`.
-- **An architecture test pins the reference graph**: it runs `MetadataReader` over each built
-  assembly's AssemblyRef table, the way the drift tests pin the ReadyToRun shape.
 - **The repository attributes are the compiler's, not a back end's.** `RepositoryAttributes`
   (`Compiler/Backend/RepositoryAttributes.cs`) is the ONE place a repository attribute is decided (DESIGN-external-repository
   §3.9, §6.2): it yields each attribute as values (type, constructor arguments, named arguments). The C# back end
@@ -470,8 +460,7 @@ ends read it and keep no table of their own (kb/Work PB6855 moved it here from `
 composes the C# printer and an IL printer over the one emit tree:
 
 - With no family `Lowered` it is the C# back end exactly: no tree is walked for admission and no IL printer is
-  constructed, so a default compile loads no `Backend.Cil*` assembly and no Mono.Cecil (`BackendLoadingDriftTests`, the
-  plan's D9). `BackendArtifact.Chosen` names `csharp` and `ChosenReason` says no family is lowered yet.
+  constructed, so a default compile loads no `Backend.Cil*` assembly and no Mono.Cecil. `BackendArtifact.Chosen` names `csharp` and `ChosenReason` says no family is lowered yet.
 - Otherwise it lowers once, asks `Admission.Decide` of the tree (a walk of the emit tree by the generated shape sink: every
   node is judged by its `Origin`, and a raw-text node, a family below the floor, a node of no origin or a non-raw node
   under the migration hatch each decline with a reason), and prints that SAME module with one printer. A decline is a
@@ -500,9 +489,7 @@ composes the C# printer and an IL printer over the one emit tree:
 
 - Admission is a whitelist (`CilLowering.Admit`, `ProgramLowering.Unlowered`, each `StatementLowering` arm): a program
   is lowered only when every fact of it that the C# back end reads to decide what to emit is one the lowering states a
-  rule for. A new statement kind cannot compile without an arm (the visitor is generated from the closed hierarchy). A
-  new property of the compilation, a unit, a data item or a lowered statement fails `CilAdmissionCensusDriftTests`
-  until someone decides whether it is admitted. There is no separate predicate that could drift from the lowering: the
+  rule for. A new statement kind cannot compile without an arm (the visitor is generated from the closed hierarchy). There is no separate predicate that could drift from the lowering: the
   arm that cannot lower is the arm that refuses.
 - Refusals come in two tiers. `Admit` collects every refusal the compilation and its one unit draw; data items and
   statements are read only for an admitted unit. Each family and shape is reported once, with the source position when
@@ -517,17 +504,15 @@ composes the C# printer and an IL printer over the one emit tree:
   (POSIX sysexits `EX_UNAVAILABLE`) for `BackendRefused`: the program is legal and another back end compiles it. The
   listing's outcome is `ListingOutcome.BackendRefused`.
 
-**Drift tests.** Every concrete bound statement type belongs to exactly one family (`EmitFamiliesDriftTests`); every
-family that is `Converted` or `Lowered` has a witness program that compiles under both writers, runs, and gives the C#
-back end's output; every refusal the interim CIL lowering's source states (each `Refuse` of `CilLowering.Admit`,
-`ProgramLowering` and `StatementLowering`, each `Unlowered` shape) has a refusal witness that draws it, or is listed in
-`CilCoverageDriftTests.Unreachable` with the reason no program reaches it (a file statement needs a file, which `Admit`
-refuses first). A refusal is witnessed, not a family: an `Unconverted` family whose statements the interim lowering
-compiles has no refused witness, and nothing holds that it should, because `Admission.Decide` refuses every family
-below its floor; `ConvertedFamilySources.txt` (read by analyzer WOCA0006) is held equal to the
-sources of the `Converted` and `Lowered` families, and the analyzer holds those members free of raw C# text (per member;
-DESIGN-emit-tree.md section 9). Lowering the next family is: write its arms, change its status in `EmitFamilies.All`, and the tests demand its
-witnesses.
+Every concrete bound statement type belongs to exactly one family (`EmitFamilies`); every family that is `Converted` or
+`Lowered` has a witness program that compiles under both writers, runs, and gives the C# back end's output; every
+refusal the interim CIL lowering's source states (each `Refuse` of `CilLowering.Admit`, `ProgramLowering` and
+`StatementLowering`, each `Unlowered` shape) has a refusal witness that draws it, or is one no program reaches (a file
+statement needs a file, which `Admit` refuses first). A refusal is witnessed, not a family: an `Unconverted` family
+whose statements the interim lowering compiles has no refused witness, because `Admission.Decide` refuses every family
+below its floor. `ConvertedFamilySources.txt` (read by analyzer WOCA0006) lists the sources of the `Converted` and
+`Lowered` families, and the analyzer holds those members free of raw C# text (per member; DESIGN-emit-tree.md
+section 9). Lowering the next family is: write its arms, change its status in `EmitFamilies.All`, and give it its witnesses.
 
 ---
 
@@ -545,7 +530,6 @@ describe the tree as it is; the rest are design.
 | exists | `Binding/Model/CsNames.cs` (`CsNames.Allocate`, the seeded `CsNameScope`s) — the ONE allocator of the CLR names both backends emit | §2.4; no per-backend name mangler is created. |
 | refactor | `Binding/Model/Place.cs` `Read()/Write()` strings → structural `Place` + `AccessSegment` | L1/L2 removal (also P7 Step 11 / `DESIGN-codegen-backend.md §2.3`). |
 | refactor | `BoundTree.cs` C#-text node fields (`BoundSearch.IndexField`; `BoundIndexRef.IndexField`; `SetIndexTarget.IndexField`) → symbol/`Place` references; the binder's C# access text (§1.3 L7) → structure (DONE); the model's C# locals (§1.3 L8) → `MethodLocal` identities (DONE) | **L3/L4 removal — NEW; not in P7.** (§5, addition to P6.) |
-| built | `tests/WiseOwl.Cobol.Tests.RepoDrift/Architecture/BackendContractDriftTests.cs` (reflection + a scan of the back-end assembly) | Enforce §1: no `string`-returning render member / no raw-C#-identifier field on any `Place`/`Bound*` (§6). Generalizes `DESIGN-codegen-backend.md §6 R5`. |
 | built | assemblies `WiseOwl.Cobol.Backend.Cil` (`CilBackend`, `Lowering/`, `Model/` with `IlModule`, `IlBodyBuilder` and `IIlWriter`, `Catalog/`, `Families/`), `WiseOwl.Cobol.Backend.Cil.Srm` and `WiseOwl.Cobol.Backend.Cil.Cecil` (one `CodeGenBackend` each, `BackendId.CilSrm` / `CilCecil`) | The two CIL back ends, each writer isolated with its own dependency (§3). Answers topology Open Q4. |
 | create *(PHASE-16 M0, optional)* | a `NullBackend` and an in-box `System.Reflection.Emit` `DisplayBackend` | Dependency-free seam-proof (§3.3). |
 | built | `Cli/Program.cs` — `--backend csharp\|srm\|cecil` (default `csharp`) selects the `BackendId` handed to `Backends.Create`; an unknown id is a loud error naming the shipped ones | CLI selection (§3.2). |
@@ -580,73 +564,45 @@ splice into the named phase file (fuller bullets follow).
   The `BackendNeutral` capability makes "the tree is neutral" a declared, asserted pipeline fact (§3.1 there).
 
 - **PHASE-07 (`PHASE-07-visitor-dispatch-emitter-decomposition.md`) — one-line addition:**
-  > *Add **Step 13** — land the executable **backend-contract test** (§6) AND a **seam-proof second backend** (a
+  > *Add **Step 13** — land the **backend contract** (§6) AND a **seam-proof second backend** (a
   > `NullBackend` + a tiny in-box `System.Reflection.Emit` `DisplayBackend`) behind `CodeGenBackend`, run right
   > after Step 11's structural `Place`, so neutrality is **proven by a second consumer**, not merely asserted —
   > before phases 08–15 can silently re-introduce C# into a node.*
 
-  Fuller: P7 Step 11 already makes `Place` structural and adds the neutrality *reflection* test (§6 R5 there). This
-  addition **strengthens** it: (a) the contract test also scans `Bound*` node fields for raw C# identifiers (L3/L4),
+  Fuller: P7 Step 11 already makes `Place` structural and states the neutrality contract (§6 R5 there). This
+  addition **strengthens** it: (a) the contract also covers `Bound*` node fields for raw C# identifiers (L3/L4),
   not just `Place` render methods; (b) a real second `CodeGenBackend` implementation compiles against
   `BoundCompilation` at the end of P7, catching any residual C#-in-node by *construction* (it simply won't compile /
   won't have a string to lower). This is the "seam never silently rots" guarantee.
 
 ---
 
-## 6. The backend-contract test (the enforcement)
+## 6. The backend contract
 
-One test fixture in the Characterization/Unit project, three assertions — all fail the build if violated:
+The neutral tree, every `Place` and `Bound*` record and every model type a back end can reach (§1.1), states facts and
+carries no C# text:
 
-1. **No `string`-returning render member on the neutral tree.** Reflect over every `Place` subtype and every
-   `Bound*` record; assert none declares a public/internal `string Read(...)`, `string Write(...)`, or any member
-   whose name matches `^(Read|Write|Render|Emit|AsCs|ToCsharp)` returning `string`. (Generalizes
-   `DESIGN-codegen-backend.md §6 R5`.)
-2. **No C# spelling or C# fragment on a bound node.** Assert no `Place`/`Bound*` record has a `string` field whose
-   name matches `(CsName|CsField|CsMember|Path|Field|IndexField|TablePath|SendingPath|ReceivingPath)` — the
+1. **No `string`-returning render member on the neutral tree.** No `Place` subtype or `Bound*` record declares a
+   `string Read(...)`, `string Write(...)`, or any member named `Read`, `Write`, `Render`, `Emit`, `AsCs` or `ToCsharp`
+   that returns `string`. (Generalizes `DESIGN-codegen-backend.md §6 R5`.)
+2. **No C# spelling or C# fragment on a bound node.** No `Place` or `Bound*` record has a `string` field named
+   `CsName`, `CsField`, `CsMember`, `Path`, `Field`, `IndexField`, `TablePath`, `SendingPath` or `ReceivingPath`: the
    L2/L3/L4/L7/L8 shapes. A `ClrName` (or `*ClrName`) field is an allocated CLR name (§1.1, §2.4) and is neutral by
-   construction. (A curated allow-list covers the other *legitimately-neutral* strings: `BoundStringLiteral.Value`,
-   `*.Text` source literals, `EcStatementInfo.Location`, `SectionName`/`CobolName`.)
-3. **The seam has ≥2 real consumers (not yet true).** Assert `CodeGenBackend` has at least the `RoslynBackend` and a second
-   back end's implementation, and that a fixed tiny `BoundCompilation` (a DISPLAY-only program) round-trips through
-   **both** producing byte-identical stdout. This is the executable proof that the tree carries no C#: a
-   non-C# backend can consume it.
+   construction. The other legitimately neutral strings are COBOL words, CLR names, literal values, run-time data,
+   diagnostic text and identity keys (`BoundStringLiteral.Value`, `*.Text` source literals,
+   `EcStatementInfo.Location`, `SectionName`/`CobolName`). A text member that is none of these is a leak, and §1.3
+   names the rows that remove each one.
+3. **The seam has at least two real consumers.** The Roslyn and the CIL back ends compile the same `BoundCompilation`
+   and the programs they build write the same stdout. A non-C# back end consuming the tree is the executable proof that
+   the tree carries no C#.
 
-The test is **incremental-friendly**: assertions 1–2 land as a ratchet (an allow-list shrinks to the curated set as
-nodes convert); assertion 3 lands with the seam-proof (§3.2, §3.3). In CI it is a hard gate — a new node with a C#
-string field fails the build, exactly the "missing-arm-is-a-compile-error" culture extended to neutrality.
-
-**As built: `tests/WiseOwl.Cobol.Tests.RepoDrift/Architecture/BackendContractDriftTests.cs`** (in the
-repository-drift assembly since kb/Work PB5230: it reads the architecture edges file's layers).
-- **The population is measured, not named.** A backend reaches a model type three ways: by holding a value (a field
-  of a value it holds), by calling a member (what a method or property returns: `HostSurface.TypeOf` returns a
-  `HostType`) and by naming a type outright (a static function or table, a constant, the generated visitor interface it
-  implements). So `BackendInput` walks from EVERY type `docs/rearchitecture/architecture-edges.json` places in
-  `compiler.model` and `compiler.bound`, following each field's type (instance and static) and each member's return
-  type through arrays and generic arguments, and to every subtype of a reached type; a member whose type lies outside
-  those layers is a walk exit, not descended. A walk from `BoundCompilation` by instance field alone missed 83 of the
-  layers' types, `HostType` among them, whose `CsType` the host-entry emitter writes verbatim). The test therefore holds every `Bound*` record, every `Place` and access-path type and every model type and
-  function a backend can reach (§1.1), and a new node, function result or table is held the day it is declared. A
-  FIELD typed `object` or a delegate is refused: the walk cannot see through it, and a delegate is code, not a fact (a
-  method returning `object`, the generated `BoundStatementTree.OwnValueParts`, is a traversal over parts already on the
-  input). A type the source generator declares carries `[GeneratedCode]` naming it, so the test knows its declaring
-  file.
-- **Assertions 1 and 2 classify every text member.** A member that carries text (an instance field whose type holds
-  `string`, directly or as an element) or returns it (a method or computed property) is either neutral by construction
-  (a field named `ClrName` or `*ClrName`, §2.4), a NEUTRAL row of `BackendContract.Table` (the curated allow-list, by
-  kind: COBOL word, CLR name, literal value, run-time datum, diagnostic text, identity key), or a LEAK row naming its §1.3
-  row and the kb/Work notes that remove it. An unclassified member fails, a row whose member is gone fails (the leak rows
-  only shrink), and a name matching assertion 1's render pattern or assertion 2's C#-spelling pattern (`Cs` as a word,
-  `Path`, `Field`) cannot be neutral. This is stricter than the name pattern alone: `PicInfo.DefaultInitializer` (C#
-  initializer text) matches neither pattern and is a leak row (L9); `BoundRelational.Op`, once a C# operator in the same
-  position, now carries an enum.
-- **The parse-context half is the edges file's.** `architecture-edges.json` allows no edge from `compiler.model` or
-  `compiler.bound` to `frontend.parse` or `compiler.binding`, so its walk (ArchitectureEdgesDriftTests) pinned each such
-  field at a tolerated row until its removal (L6: `BoundCompilation.Tree` and `BoundUnit.Ctx`, removed;
-  the binder fields, removed); the contract test asserts the file keeps refusing those edges, and refuses the one parse-tree reference that
-  walk cannot see, a member holding or returning an ANTLR runtime type, unless an L6 leak row names it (today only
-  `StatementBinder`'s).
-- **Assertion 3 is held open by a pin.** Until a second back end lands, the test asserts `RoslynBackend` is the only
-  `CodeGenBackend`, so a second backend cannot land without the round-trip assertion that replaces the pin.
+A back end reaches a model type by holding a value, by calling a member (`HostSurface.TypeOf` returns a `HostType`) and
+by naming a type outright (a static function or table, a constant, the generated visitor interface it implements), so
+the contract covers every type `docs/rearchitecture/architecture-edges.json` places in `compiler.model` and
+`compiler.bound`, and every subtype of one reached. A field typed `object` or a delegate is not a fact a back end can
+read, and a delegate is code, not a fact. The parse-context half is the edges file's: it allows no edge from
+`compiler.model` or `compiler.bound` to `frontend.parse` or `compiler.binding`, and a member holding or returning an
+ANTLR runtime type is an L6 leak (today only `StatementBinder`'s).
 
 ---
 
@@ -662,8 +618,8 @@ repository-drift assembly since kb/Work PB5230: it reads the architecture edges 
    families). A descriptor must key on the overload the backend needs. Mitigation: `RuntimeMember` carries an arity
    / parameter-shape key; `nameof`-anchor the type + method; the Roslyn compile-step still catches a wrong overload
    in the generated C#, and the CIL resolver throws loudly on an ambiguous import.
-3. **Neutrality bit-rot if PHASE-16 is deferred (the original problem).** Mitigation: the §6 contract test +
-   assertion 3's seam-proof backend keep neutrality enforced *even with no full CIL backend built* — the whole point
+3. **Neutrality bit-rot if PHASE-16 is deferred (the original problem).** Mitigation: the §6 contract +
+   rule 3's seam-proof backend keep neutrality real *even with no full CIL backend built* — the whole point
    of pulling the seam-proof forward into P7 Step 13.
 4. **CIL control-flow lowering parity (HIGH, PHASE-16 only).** The PC dispatcher (`while(true)switch`), inline
    PERFORM loops, EVALUATE chains, and EC try/finally must lower to correct branches privately. Mitigation: the
@@ -678,7 +634,7 @@ repository-drift assembly since kb/Work PB5230: it reads the architecture edges 
    to the COBOL source lines (the frontend already carries line info the binder can thread onto bound nodes as an
    optional neutral `SourceSpan`). (Listing step 8:) the neutral span exists, `BoundStatement.Span` (`StatementSpan`,
    stamped by `StatementBinder.BindStatement`), and the Roslyn backend writes its sequence points and PDB from it; the CIL
-   backend writes the same points from the same span, and the listing's `SequencePointCoverageDriftTests` holds both. Confirm whether COBOL-source-level debugging of the emitted assembly is a v1 goal
+   backend writes the same points from the same span, and both cover the listing's statements. Confirm whether COBOL-source-level debugging of the emitted assembly is a v1 goal
    or a follow-on (it does not affect the seam or neutrality — only the CIL backend's PDB writer).
 3. **Separate assemblies per back end (DECIDED, owner, kb/Work PB6832).** Each of the three back ends is a DLL of
    its own, apart from the compiler and from each other (§3.1); the CIL pair shares the lowering assembly. This answers

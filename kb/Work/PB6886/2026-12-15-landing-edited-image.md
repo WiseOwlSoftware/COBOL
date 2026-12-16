@@ -16,7 +16,7 @@ This file stands beside the note (CLAUDE.md rule 8). It lands the last shapes th
 - **Re-verdict**: "a floating-point edited sender with a currency string" has no legal source. A floating-point edited picture holds no currency symbol
   (§2023:13.18.40.6 Table 10's row E has no cs column; the compiler says COBOL1658), so `DecimalSent` drops the refusal.
 - **Handed on**: the 1985 and 2002 sign holder's sender capture (`A is var __sg0 ? … : default!`) needs a var pattern with a designation in both printers: kb/Work
-  PB7241. A floating-point item stored as its image is reachable only as a window or a view: kb/Work PB6878. Every computed sender (an arithmetic expression, a
+  PB7244. A floating-point item stored as its image is reachable only as a window or a view: kb/Work PB6878. Every computed sender (an arithmetic expression, a
   function, the wide and exact lanes, a literal past 18 digits into a floating-point receiver, a compiler-synthesized literal past `Int128`) is the arithmetic
   expression families' conversion (the plan's package 2-5), not a MOVE shape: its value is `NumX` text until those families are nodes. `ConvertSource`'s numeric
   arms stay for those callers, so the closing condition's "deleted with their last caller" moves with them.

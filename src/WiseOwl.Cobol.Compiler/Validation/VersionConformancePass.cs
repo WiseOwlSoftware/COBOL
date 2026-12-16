@@ -528,8 +528,8 @@ internal sealed class VersionConformancePass
         // The data-description ENTRY-NAME slot (§2023:13.16 level-number data-name-1): the
         // slot is optional, and a cobolWord token that lands in it is always the entry's NAME.
         // ⚠ THE GROUND IS NOT "NO
-        // dataDescriptionClause alternative begins with a cobolWord-admitted token", which the declined-A.4.14
-        // validationClause arm (Grammar/Core/CobolDeclined.g4) makes FALSE: DEFAULT, DESTINATION, PRESENT,
+        // dataDescriptionClause alternative begins with a cobolWord-admitted token", which the A.4.14
+        // validationClause arm (Grammar/Core/CobolValidation.g4) makes FALSE: DEFAULT, DESTINATION, PRESENT,
         // VAL-STATUS and VALIDATE-STATUS all lead an alternative AND all ride cobolWord (they must, so
         // `01 DESTINATION PIC X.` keeps drawing the named 0901 rather than a parse error). The CONCLUSION
         // survives on a stronger footing: ANTLR's prediction here is FULL-CONTEXT, so the token lands in a
@@ -672,15 +672,6 @@ internal sealed class VersionConformancePass
             try { return base.VisitChildren(unit); }
             finally { _debuggingModeDeclared = outer; }
         }
-
-        /// <summary>⛔ THIS WALK NEVER ENTERS A CONSTRUCT REFUSED WHOLE: a node that
-        /// <see cref="DeclinedFacilityPass.IsDeclined"/> answers for is not descended, so no word inside one reaches the
-        /// §2023:8.9 funnel in <see cref="VisitCobolWord"/> — the declining pass's one diagnostic is the whole posture there.
-        /// Asked of the node being entered, once per node, rather than of every word's ancestors up to the root; and keyed by
-        /// <see cref="DeclinedFacilityPass.DeclinedConstructRoots"/>, so a new declined grammar rule is skipped here with no
-        /// edit (<c>DeclinedFacilityDriftTests.ParseArm_SkipsEveryDeclinedRoot</c>).</summary>
-        public override object? VisitChildren(Antlr4.Runtime.Tree.IRuleNode node) =>
-            DeclinedFacilityPass.IsDeclined(node) ? DefaultResult : base.VisitChildren(node);
 
         /// <summary>The per-source-unit state at each program unit, contained ones included: each reads its own mode.</summary>
         public override object? VisitProgramUnit(CobolParserCore.ProgramUnitContext ctx) => InUnit(ctx);
@@ -3092,15 +3083,36 @@ internal sealed class VersionConformancePass
         /// <summary>A clause of the §2023:13.16.2 validation-clauses group — the VALIDATE facility's data description
         /// syntax, a COBOL-2002 introduction, gated on RECOGNITION. The arm is the union grammar, so at
         /// --std 85 <c>05 A PIC X(4) DEFAULT IS "AB".</c> reaches here and names the edition where the {is2002()}?
-        /// construct gate made it a generic COBOL5506 or COBOL1941. From 2002 <c>DeclinedFacilityPass</c> refuses the
-        /// clause by name (COBOL1708, Annex A.4.14). Ungated by entry kind, as the decline is: the clause is refused
-        /// wherever it is written. Nothing below it is diagnosed (one diagnostic per clause, the decline's posture).
+        /// construct gate made it a generic COBOL5506 or COBOL1941. From 2002 the clause is the VALIDATE facility's and binds
+        /// (<c>ValidateBinder</c>). Ungated by entry kind: the clause exists only from 2002 wherever it is written. Nothing below it is
+        /// diagnosed by the version pass (one diagnostic per clause): below 2002 the clause is refused whole, and from 2002 the binder screens it.
         /// A COBOL-85 name spelled DEFAULT, PRESENT, VALIDATE-STATUS or VAL-STATUS never reaches here: the
         /// reservation gate retypes a declared free word to a user-defined word.</summary>
         public override object? VisitValidationClause(CobolParserCore.ValidationClauseContext ctx)
         {
-            Check(Constructs.ValidationClauses2002, $"the {DeclinedFacilityPass.ClauseName(ctx)} clause");
+            Check(Constructs.ValidationClauses2002, $"the {ClauseName(ctx)} clause");
             return null;
+        }
+
+        /// <summary>Words that lead a clause but carry no identity: §2023:5.2.3 optional words, not underlined in the printed general formats,
+        /// dropped when the clause is named from its leading keywords (<c>DEFAULT IS "AB"</c> is the DEFAULT clause).</summary>
+        private static readonly HashSet<string> Connectives = new(CobolNames.Comparer) { "IS", "ARE" };
+
+        /// <summary>The clause named from its OWN leading keywords: the terminals before the first sub-rule, minus the §2023:5.2.3 optional
+        /// connectives. Yields CLASS · DEFAULT · DESTINATION · INVALID WHEN · PRESENT WHEN · VARYING · VALIDATE-STATUS · VAL-STATUS, with no
+        /// code per alternative. The grammar contract it rests on: an alternative of <c>validationClause</c> puts its operands in a sub-rule,
+        /// never inline as terminals (<c>validateClassOperand</c> exists for that reason), so the CLASS clause is never named after its operand.</summary>
+        internal static string ClauseName(CobolParserCore.ValidationClauseContext ctx)
+        {
+            var words = new List<string>();
+            var alt = ctx.GetChild(0);   // the matched alternative's own context; its leading terminals are the keywords
+            for (int i = 0; i < alt.ChildCount; i++)
+            {
+                if (alt.GetChild(i) is not Antlr4.Runtime.Tree.ITerminalNode t) break;
+                string w = t.GetText().ToUpperInvariant();
+                if (!Connectives.Contains(w)) words.Add(w);
+            }
+            return words.Count > 0 ? string.Join(' ', words) : alt.GetText().ToUpperInvariant();
         }
 
         /// <summary>The §2023:13.18.63 format-5 content-validation tail of a level-88 VALUE clause — the same COBOL-2002
@@ -3504,9 +3516,7 @@ internal sealed class VersionConformancePass
             // ⚠ A ladder would also be WRONG in two slots: it would exempt ENTRY-CONVENTION's entry-convention-name-1 and the
             // LOCALE clause's external-locale-name-1, which are SYSTEM-NAMES (§2023:8.3.2.3.1) — and §2023:8.3.2.1 SR1 forbids
             // a reserved word as a system-name exactly as it does as a user-defined word. They reach the funnel.
-            // What remains below is not position-keyed. A DECLINED construct is refused whole by the pass that owns it, and THIS walk never
-            // enters one: VisitChildren above skips every node DeclinedFacilityPass.IsDeclined answers for, so a word inside a declined
-            // construct cannot reach this funnel and needs no per-word ancestor walk to the root.
+            // What remains below is not position-keyed.
             // EXCEPTION-OBJECT ANYWHERE INSIDE A STATEMENT is a reference to the PREDEFINED OBJECT REFERENCE
             // (§2023:8.4.3.6), never a user-defined word: §2023:8.4.3.6.3 SR2 declares the name ("implicitly described as
             // class object and category object reference, as an external data item, and as a universal object
