@@ -12,14 +12,10 @@ model, or a Claude model through the Claude Code CLI. The model produces LEADS (
 spec decides"); nothing it writes enters `kb/Work/`, a golden or the conformance suite without a check against the standard
 (CLAUDE.md rule 1). GnuCOBOL is a net, never authority.
 
-Owner rules the whole pipeline keeps:
+What the pipeline does and does not do:
 
-- **Fix nothing without approval.** The owner: "Also, run the fuzz analysis and report its findings. Do not begin
-  fixing any fuzz identified issues without my explicit approval." The triage reads, adjudicates and records; a confirmed
-  WiseOwl defect becomes a `kb/Work` note only when the owner has approved the batch, and nothing in this pipeline changes the
-  compiler.
-- **The run cadence**: one run, its triage, every confirmed defect fixed and landed, the judge rebuilt
-  from that main, then the next run. The harness refuses to start while a non-`process_only` `kb/Work` note tagged `fuzz` is open.
+- **It changes no compiler code.** The triage reads, adjudicates and records; a confirmed WiseOwl defect becomes a
+  `kb/Work` note, fixed as any other compiler defect is.
 - **The upstream bar** (owner decision): a GnuCOBOL defect is recorded reproducibly, as a `kind: upstream`
   note carrying the eight items of the bar; every "GnuCOBOL is wrong" verdict goes to an independent refuter before it is
   filed; nothing is posted or submitted outside WiseOwlSoftware without the owner's approval of the exact text; no GnuCOBOL
@@ -297,7 +293,7 @@ one a `CIL` code is the back end naming a program it does not compile yet (an ad
 `pair-report.md` (a refusal that also carries a front-end code is a lead); every other lead class is a csharp/cecil disagreement to be
 read. A pair run's report is `pair-report.md`, written where the GnuCOBOL differential writes `report.md` (`Fuzz.write_report`, every
 REPORT_EVERY rows and at the end); a pair run writes no `report.md`, whose headings are GnuCOBOL's. `Settings.pair` is the one hook in `Fuzz` (the compilers it loads,
-its judge and its correction text); the cadence rule of section 1 does not bind a pair run, whose leads are not GnuCOBOL's.
+its judge and its correction text).
 `--replay DIR...` judges the programs stored under run directories with no model call, one judgement per distinct program text (SHA-256 of
 the text with LF line ends), a correction round's `.rN.cob` excluded, `--limit N` taking a seeded sample (`--seed`) and a rerun over the same
 `--out` skipping what it holds except a RUNNER_ERROR row (the harness's failure: the row is dropped and the program judged again). A text is
