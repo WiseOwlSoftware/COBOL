@@ -1,0 +1,29 @@
+[ 12.34] 
+[  1.5 ] invalid 
+[1 2.34] invalid 
+[  0.00] 
+[- 12] 
+[+ 12] invalid 
+[  12] 
+[12/31/99] 
+[12-31-99] invalid 
+[AB CD] 
+[ABXCD] invalid 
+[XY/12] 
+[X1/12] invalid 
+[XY/1A] invalid 
+[+1.5E+02] 
+[+1.5X+02] invalid 
+[123CR] 
+[123  ] 
+[123DB] invalid 
+[  $1.50] 
+[$  1.50] invalid 
+[   ] 
+[    ] invalid 
+[**12] 
+[*1*2] invalid 
+[AB CD] 
+[AB/CD] invalid 
+[1 2] invalid 
+OUT-E [  7]

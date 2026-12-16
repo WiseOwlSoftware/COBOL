@@ -74,9 +74,10 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private void DeclareCounters()
     {
         var bindings = ctx.Data.State.ValidationBindings;
-        // Below COBOL-2002 the clause is no syntax of the edition: VersionConformancePass refuses it by its edition (COBOL0900), and its syntax rules
-        // are not asked. Its counters are still declared, so a reference to one is not reported as an undefined name beside that refusal.
-        bool asks = ctx.Edition.Edition.Year >= 2002;
+        // Where the clause is no syntax of the edition, VersionConformancePass refuses it by its edition (COBOL0900; the binder reads that gate's
+        // verdict, never asks one), and its syntax rules are not asked. Its counters are still declared, so a reference to one is not reported as
+        // an undefined name beside that refusal.
+        bool asks = ConstructRegistry.GateErrorCodeAt(ctx.Edition.Edition, Constructs.ValidationClauses2002) is null;
         foreach (var clauses in ctx.Data.State.Clauses.ValidationClauseEntries)
         {
             if (clauses.Varying is not { } varying) continue;
@@ -234,7 +235,11 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             // A strongly-typed group item: one of a strong type, or a type declaration's own STRONG entry (§2023:8.5.3.3).
             DataItem? strong = null;
             for (DataItem? x = item; x is not null; x = x.Parent) if (StrongTypeModel.DeclaredStrong(x)) strong = x;
-            if (strong is not null)
+            if (item.Level is 1 or 77)
+                ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                    $"'{name}' is a level-{item.Level:00} entry and has a PRESENT WHEN clause; the PRESENT WHEN clause shall not be specified in a "
+                    + $"data description entry that has a level number of 1 or 77 ({Rule("§2002:13.14.2 SR18", "§2014:13.16.2 SR20", "§2023:13.16.3 SR20")})");
+            else if (strong is not null)
                 ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
                     $"'{name}' is {(ReferenceEquals(strong, item) ? "a strongly-typed group item" : "subordinate to a strongly-typed group item")} "
                     + "and has a PRESENT WHEN clause; the PRESENT WHEN clause shall not be specified for a strongly-typed group item or any item "
@@ -632,13 +637,6 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         string written = operand.Written;
         if (item.IsElementary)
         {
-            if (item.Pic is { } pic && ItemCategory.IsEditedCategory(pic))
-            {
-                // §2023:14.9.50.4 GR6 a: the check against the PICTURE of an edited item is not built (design section 6, S4); passing it
-                // as valid would report a record the standard calls invalid, so the operand is refused.
-                Unbuilt(written, $"the edited item '{item.DisplayName}' has a format check this stage does not build");
-                return false;
-            }
             var place = cur.ToPlace();
             if (!OperandClassScreen.IsIn(place, ElementClasses)) return true;
             if (!BindElement(place, FormatTest(place, item), operand, classes, out var element)) return false;
@@ -1112,10 +1110,12 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Stage one's test for one elementary item (§2023:14.9.50.4 GR6 a: "compatibility with the PICTURE, SIGN, and USAGE clauses"): the content
     /// a numeric item holds is a number (the numeric class test, §2023:8.8.4.4.4 GR3n), an alphabetic item holds only letters and spaces (GR3 b) and a
-    /// boolean item only 0 and 1 (GR3 e). Null for an item every content suits.</summary>
+    /// boolean item only 0 and 1 (GR3 e); an edited item's content is one its PICTURE admits (<see cref="BoundPictureConformance"/>,
+    /// §2023:13.18.40.4 GR15, GR19). Null for an item every content suits.</summary>
     private static BoundCondition? FormatTest(Place place, DataItem item)
     {
         if (item.Pic is not { } pic) return null;
+        if (ItemCategory.IsEditedCategory(pic)) return new BoundPictureConformance(new BoundFieldOperand(place));
         char? kind = pic.Category switch
         {
             PicCategory.Numeric when pic.IsClassNumeric => 'N',
