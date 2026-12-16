@@ -299,7 +299,7 @@ regroup of the grammar), and no rule name is defined in two files (`GrammarRuleU
 
 ```
 import CobolIdentification, CobolEnvironment, CobolData, CobolProcedure, CobolExpressions, CobolReportWriter, CobolIO,
-       CobolControlFlow, CobolOO, CobolScreen, CobolDeclined, CobolCommunication, CobolWords;
+       CobolControlFlow, CobolOO, CobolScreen, CobolValidation, CobolCommunication, CobolWords;
 ```
 
 `CobolExtensionsJsonXml` is **removed from the import list** (D5). Each fragment states what it owns in a banner
@@ -704,10 +704,10 @@ period-alone FOLLOW set. The screen description entry needs no predicate: its `s
 ⛔ **A KEYWORD SLOT MAY NOT BORROW `cobolWord`.** The gate gives `cobolWord` one meaning —
 *user-defined word* — so a rule that used it to match a reserved KEYWORD that happens to carry a lexer token is
 broken at exactly the editions §2023:8.9 reserves that word, and the parse-error path below then prints a FALSE
-One slot shows it: `validateStatusStage` (`Grammar/Core/CobolDeclined.g4`), the VALIDATE-STATUS clause's ON phrase, whose three
+One slot shows it: `validateStatusStage` (`Grammar/Core/CobolValidation.g4`), the VALIDATE-STATUS clause's ON phrase, whose three
 choice indicators FORMAT / CONTENT / RELATION are all UNDERLINED in §2023:13.18.62.2 — keywords (§2023:5.2.2), not names.
 FORMAT is §2023:8.9-reserved from 2002 and does have a token (the FD FORMAT clause, §2023:13.18.24), so a rule that matched it
-through `cobolWord` would make `ON FORMAT …` a parse error at 2002+ instead of the declined-facility COBOL1708. **The answer is a
+through `cobolWord` would make `ON FORMAT …` a parse error at 2002+ instead of the stage the clause names. **The answer is a
 token arm in the BORROWING rule, never an exclusion from the gate** — the word is reserved, and every other slot must keep
 rejecting it. **The axis is "is this word §2023:8.9-reserved at any edition", never "does it carry a token"**: the reservation
 GATE inside `cobolWord` cannot reach an IDENTIFIER, but the §2023:8.9 FUNNEL can — `VisitCobolWord`'s `CheckedTokenTypes`
@@ -733,8 +733,7 @@ enclosing rule. The NAME arm of each brace stays `cobolWord`, and that split exp
 exempted WRONGLY: `entry-convention-name-1` and `external-locale-name-1` are SYSTEM-NAMES (§2023:8.3.2.3.1), and §2023:8.3.2.1
 rule 1 forbids a reserved word there exactly as in a user-defined word, so `LOCALE L1 IS USER-DEFAULT` is now
 COBOL0901 (`conformance:cases/8.3.2-COBOL-words/pb764-reserved-word-as-system-name`). What the funnel still lets pass is
-NON-positional only: a bare §15 function-argument phrase word, a construct declined whole
-(`DeclinedFacilityPass.EnclosingDeclinedConstruct`, its set drift-tested against `CobolDeclined.g4`'s entry points),
+NON-positional only: a bare §15 function-argument phrase word
 and the EXCEPTION-OBJECT / DEBUG- registers. `FormatWordDriftTests` derives the tokenless §2023:8.9-reserved words from
 `reserved-words.json` and the lexer, parses every enabled positive golden that writes one at its own edition, and
 fails on any such word that reaches `cobolWord` outside those allowances — so a new format that borrows
@@ -2054,8 +2053,8 @@ join the table the same way, which is the table doing its job: a tenth format is
 - **ONE table.** `Frontend/Cst/ClosedFormats.cs` keys the format's §, subject, noun (`clause` vs `paragraph` —
   the §2023:12.3.2 and §2023:11.2.1 lists are lists of PARAGRAPHS, and calling one a clause sends the reader to the wrong
   subclause) and code on the PARENT context type.
-- **ONE pass.** `Compiler/Validation/ClosedFormatPass.cs`, a sibling of `DeclinedFacilityPass` run from
-  `BinderDriver`. A parse-tree walk rather than a binder hook, and here that is load-bearing: the §2023:13.16.2
+- **ONE pass.** `Compiler/Validation/ClosedFormatPass.cs`, run from
+  `BinderDriver`'s fused walk beside `ExpressionFormationPass`. A parse-tree walk rather than a binder hook, and here that is load-bearing: the §2023:13.16.2
   refusal in a `DataBinder.BindEntry` hook would never run on the level-66 and level-88 paths, which return before it, so
   `88 CN WIBBLE VALUE 1.` would drop the word in silence (only
   COBOL1747 would fire). Four of the other formats bind nothing at all by construction.

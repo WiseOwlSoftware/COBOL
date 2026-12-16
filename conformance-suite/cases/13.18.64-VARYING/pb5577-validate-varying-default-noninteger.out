@@ -1,0 +1,4 @@
+defaults 183
+  EC-VALIDATE-VARYING
+after noninteger
+checking off

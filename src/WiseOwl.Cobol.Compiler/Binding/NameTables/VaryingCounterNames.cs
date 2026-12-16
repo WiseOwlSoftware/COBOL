@@ -6,7 +6,8 @@ using WiseOwl.Cobol.Compiler.Symbols;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-/// <summary>What a VARYING clause's data-name-1 is, declared in one report group description entry (ISO §2023:13.18.64.3 SR2).</summary>
+/// <summary>What a VARYING clause's data-name-1 is, declared in one report group description entry or data description entry (ISO §2023:13.18.64.3
+/// SR2).</summary>
 internal enum VaryingCounterDeclaration
 {
     /// <summary>Declared: no other counter of the entry, and none of an entry above it, carries the name.</summary>
@@ -54,4 +55,19 @@ internal sealed class VaryingCounterNames(ElementEntries entries, ReportModel mo
 
     /// <summary>The current entry, of <paramref name="level"/>, is done: its counters are above the entries subordinate to it.</summary>
     public void EndEntry(int level) => _enclosing.AddRange(_own.Select(n => (level, n)));
+
+    /// <summary>Declare one data-name-1 of a data description entry's VARYING clause (the VALIDATE leg, §2023:13.18.64.3 SR2), <paramref name="word"/>,
+    /// against <paramref name="own"/>, the counters the clause declared before it, and <paramref name="enclosing"/>, those of the entries the entry is
+    /// subordinate to: the same verdicts as a report group description entry's (<see cref="Declare"/>), over the walk the data division's entries
+    /// already carry.</summary>
+    public static VaryingCounterDeclaration DeclareInDataEntry(ElementEntries entries, Frontend.Parsing.CobolParserCore.CobolWordContext word,
+        IEnumerable<string> own, IEnumerable<string> enclosing)
+    {
+        string name = word.GetText();
+        entries.Enter(NameClass.ReportVarying, name, NameKeys.PositionOf(word.Start), word);
+        var key = NameKeys.Key(name);
+        return own.Any(n => NameKeys.Key(n) == key) ? VaryingCounterDeclaration.TwiceInEntry
+            : enclosing.Any(n => NameKeys.Key(n) == key) ? VaryingCounterDeclaration.DeclaredAbove
+            : VaryingCounterDeclaration.Declared;
+    }
 }

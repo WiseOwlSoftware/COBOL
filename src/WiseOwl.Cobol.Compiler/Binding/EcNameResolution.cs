@@ -27,7 +27,7 @@ internal static class EcNameResolution
     /// only level-3 is legal (the RAISE/RAISING contexts — checked BEFORE the introduction gate so the level
     /// error keeps priority for a level-2 name of a later family); COBOL0878 when the name's family postdates
     /// the targeted edition. Otherwise <see cref="Advise"/> decides: it carries the §2023:15.33 width advisory AND the
-    /// declined-facility postures (the EC-SCREEN / EC-VALIDATE refusals)
+    /// declined-facility postures (the EC-SCREEN refusal)
     /// and returns false when it refused.
     /// <para>⛔ <paramref name="level3"/> is the RAISING SITE, not a bool, because the rule it enforces has a
     /// DIFFERENT ordinal in each of the three statements that reach here (EXIT §2023:14.9.14.3 SR3 · GOBACK
@@ -91,8 +91,7 @@ internal static class EcNameResolution
     /// shadow another and the order is immaterial.
     /// <para>⛔ EACH ROW'S DESCRIPTOR IS ITS POSTURE, read in <see cref="Advise"/> through
     /// <see cref="EditionContext.Refuses"/>, the one rule <see cref="EditionContext.Declined"/> reports by at every
-    /// other declined site: an <c>Error</c> row REFUSES the name (unless its descriptor is <c>PermissiveInert</c>
-    /// and the compile is <c>--permissive</c>), a <c>Warning</c> row ACCEPTS it inert and names the facility. There
+    /// other declined site: an <c>Error</c> row REFUSES the name, a <c>Warning</c> row ACCEPTS it inert and names the facility. There
     /// is no second table and no flag.</para>
     /// <para>WHY REFUSING THE NAME IS THE CONFORMING ANSWER for an OPTIONAL module, not over-strictness: §2023:14.6.13.1.1 says "The
     /// implementor is not required to raise any exception conditions for level-3 exception-names that are
@@ -145,7 +144,7 @@ internal static class EcNameResolution
     /// the same name legitimately appears at TURN + RAISE + USE in one program.</summary>
     /// <returns><see langword="false"/> when the name was REFUSED (a declined module whose row's descriptor
     /// <see cref="EditionContext.Refuses"/> it: EC-SCREEN always) — every caller must treat that as an unresolved name. An
-    /// accepted row (a Warning row, or a PermissiveInert Error row under <c>--permissive</c>) is named and returns
+    /// accepted row (a Warning row) is named and returns
     /// <see langword="true"/>.</returns>
     public static bool Advise(EditionContext edition, EcInfo info, string where = "exception-name")
     {
@@ -161,8 +160,7 @@ internal static class EcNameResolution
         {
             // The row's descriptor decides under this compile's options, by the ONE rule EditionContext.Declined
             // reports with (EditionContext.Refuses), never by a local severity test and never by the annex that
-            // lists the facility: an accepted name (a Warning row, or a PermissiveInert Error row under
-            // --permissive) is named and resolves; a refused one is named and does not.
+            // lists the facility: an accepted name (a Warning row) is named and resolves; a refused one is named and does not.
             if (edition.Refuses(declined.Descriptor))
             {
                 edition.Declined(declined.Descriptor,
