@@ -426,7 +426,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
 
     /// <summary>The scope a report entry's clause expression binds in (<see cref="ReferenceResolver.VaryingScope"/>): the counters in
     /// the order the entries declare them, so the symbol table's lookup finds the nearest declaration of a spelling last.</summary>
-    private static List<ReportVaryingModel> ScopeOf(IEnumerable<ReportVaryingModel> counters) => [.. counters];
+    private static List<VaryingCounterModel> ScopeOf(IEnumerable<VaryingCounterModel> counters) => [.. counters];
 
     /// <summary>A bare reference to a VARYING counter in scope (ISO §2023:13.18.64.4 GR3/GR4 — "this allows data-name-1 to be
     /// used as a source data item, as a subscript to a source data item …"): the compose-local integer the placement
@@ -437,9 +437,9 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     public BoundExpr? VaryingExpr(Core.DataReferenceContext dref) =>
         ctx.Refs.VaryingScope is not null && dref.dataReferenceSuffix().Length == 0
             && dref.cobolWord() is { } w
-            && ctx.Data.Symbols.Identify(w, NameClasses.ReportVarying, report: true, reportSite: ctx.Refs.ReportSite)?.Symbol
+            && ctx.Data.Symbols.Identify(w, NameClasses.VaryingCounter, report: true, reportSite: ctx.Refs.ReportSite)?.Symbol
                 is { } counter
-            ? new BoundReportVaryingRef(counter.Local) : null;
+            ? new BoundVaryingCounterRef(counter.Local) : null;
 
     /// <summary><c>INITIATE report-name…</c> (ISO §2023:14.9.21): each name shall be an RD entry (SR1); a multi-name
     /// statement IS a separate INITIATE statement per report-name in written order (§2023:14.9.21.4 GR5) — one

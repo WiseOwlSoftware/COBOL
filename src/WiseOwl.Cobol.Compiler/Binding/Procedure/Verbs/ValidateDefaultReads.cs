@@ -127,6 +127,7 @@ internal static class ValidateDefaultReads
         BoundClassCondition n => n with { Operand = Map(n.Operand, f) },
         BoundUserClassCondition n => n with { Operand = Map(n.Operand, f) },
         BoundCodedSetClassCondition n => n with { Operand = Map(n.Operand, f) },
+        BoundPictureConformance n => n with { Operand = new BoundFieldOperand(f(n.Operand.Place)) },
         BoundBooleanCondition n => n with { Expr = Map(n.Expr, f) },
         _ => c,
     };

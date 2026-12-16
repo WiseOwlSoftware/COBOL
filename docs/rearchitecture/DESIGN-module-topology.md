@@ -330,7 +330,7 @@ in `CobolErrorStrategy` as a token-keyed vendor hint (a parse-error re-diagnosis
 `EditionContext` **splits**: an immutable `EditionInfo` (DialectLevel/Permissive/MaxDigits) stays in Editions; the
 diagnostic-sink half becomes `DiagnosticSink` (in `Frontend/Common` or Editions, `IReadOnlyList` views) — the 290
 `data.Edition.Error(...)` sites retarget to the sink. `constructs/`/`reserved-words.json` remain the canonical
-catalogue with drift tests.
+catalogue.
 
 ### 2.12 CodeGen ↔ Runtime coupling
 

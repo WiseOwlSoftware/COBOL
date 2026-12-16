@@ -1209,7 +1209,7 @@ public static class DiagnosticCatalog
         No1985Rule: "The rule on an SD record description in an input-output statement is COBOL-2002's (§2002:13.3.5.2 SR4) and ScreenSortMergeRecordReferences returns below 2002; the 1985 SD entry's rule, §1985:XI.3.2.3 SR3, forbids only input-output statements for the sort or merge file itself ('no input-output statements may be executed for this sort or merge file').");
     // The APPLY COMMIT antecedent family had no code anywhere — its rows were CONFORMS "witnessed by the
     // refusal of the antecedent" (the since-retired COBOL1709 refusing APPLY COMMIT, kb/Work PB371), which was
-    // PermissiveInert, so under --permissive every forbidden shape compiled with zero errors.
+    // accepted inert under --permissive, so there every forbidden shape compiled with zero errors.
     // FileControlBinder.ScreenApplyCommitSubject is the ONE report.
     public static readonly DiagnosticDescriptor ApplyCommitSubjectRule = new(
         "COBOL2974", "apply-commit-subject-rule", DiagnosticSeverity.Error,
@@ -4155,27 +4155,14 @@ public static class DiagnosticCatalog
     //    every site routes through `EditionContext.Declined(descriptor, seen)`, never a local strictness test
     //    and never a second helper (feedback_one_mechanism_per_job).
     //
-    //    • ACCEPT-INERT (Warning) — COBOL1580 / 1778. These facilities are ADDITIVE: the
-    //      program still means what it says with them absent (VALIDATE validates nothing, a RECORD DELIMITER selects a framing §2023:12.4.5.11.4 GR1
-    //      forbids the program from seeing), so the program COMPILES, RUNS, and the facility is inert, with
-    //      §2023:14.6.13.1.1 licensing NO exception conditions. Before this band these constructs produced a
-    //      GENERIC parse error, which satisfied neither obligation below nor the "never a silent wrong
-    //      answer" rule.
-    //      ⛔ TWO DIFFERENT LICENCES REACH THIS ONE DISPOSITION, and conflating them is
-    //      a defect — the descriptor's `Annex` datum is what tells them apart, and `PostureClause` derives
-    //      the § from it so that no site writes the clause by hand:
-    //        · 1778 (RECORD DELIMITER, A.3 item 26) is
-    //          PROCESSOR-DEPENDENT (1578, the asynchronous messaging facility, and 1579, commit and rollback, A.3 items 4 and 6-7, are retired),
-    //          and §2023:4.2.6 ¶3 makes the warning MANDATORY: "shall provide a warning mechanism at compile time to indicate use of syntactically-detectable
-    //          processor-dependent language elements not supported". There the warning IS the obligation.
-    //        · 1580 (VALIDATE) is NOT in Annex A.3 at all — it is Annex A.4.14, OPTIONAL, and §2023:4.2.7 carries
-    //          no warning-mechanism sentence to mandate anything. What §2023:4.2.7 requires is that the
-    //          non-support be identified in user documentation (docs/CONFORMANCE.md §4 item 3 and §5 row
-    //          A.4.14); naming the statement instead of failing the compile is this implementation's CHOICE,
-    //          taken because the facility is additive and §2023:4.2.13 additionally makes it obsolete at
-    //          COBOL-2023. Citing §2023:4.2.6 for it would claim a mandate the standard does not give AND
-    //          misdescribe the posture: a decline under the processor-dependent clause reads "we could not",
-    //          a decline under the optional clause reads "we chose not to, and documented it".
+    //    • ACCEPT-INERT (Warning) — COBOL1778. The facility is ADDITIVE: the program still means what it says with it
+    //      absent (a RECORD DELIMITER selects a framing §2023:12.4.5.11.4 GR1 forbids the program from seeing), so the
+    //      program COMPILES, RUNS, and the facility is inert. 1778 (RECORD DELIMITER, A.3 item 26) is PROCESSOR-DEPENDENT
+    //      (1578, the asynchronous messaging facility, and 1579, commit and rollback, A.3 items 4 and 6-7, are retired),
+    //      and §2023:4.2.6 ¶3 makes the warning MANDATORY: "shall provide a warning mechanism at compile time to indicate
+    //      use of syntactically-detectable processor-dependent language elements not supported". There the warning IS
+    //      the obligation; the descriptor's `Annex` datum names the licence, and `PostureClause` derives the § from it so
+    //      that no site writes the clause by hand.
     //
     //    • REFUSE (Error) — COBOL1560 / 1584 / 1705 / 1706 / 1707. These facilities are NOT additive:
     //      compiled inert they change the ANSWER (which bytes reach the medium; which record description entry
@@ -4205,15 +4192,12 @@ public static class DiagnosticCatalog
     // ⛔ COBOL1579 ("commit-rollback-unsupported") is RETIRED — NEVER REALLOCATE IT. It named COMMIT and ROLLBACK
     //    accepted inert while the facility was declined; they are built on the keyed store engine.
 // ⛔ COBOL1580 ("validate-facility-unsupported") is RETIRED — NEVER REALLOCATE IT. It named the VALIDATE statement accepted inert while the
-    //    facility was declined; the facility is implemented in stages (docs/rearchitecture/DESIGN-validate-facility.md), so the statement runs.
+    //    facility was declined; the facility is implemented (docs/rearchitecture/DESIGN-validate-facility.md), so the statement runs.
 
-    // ── The VALIDATE statement's OPERANDS are identifiers whether or not the facility is supported.
-    //    COBOL1580 declines the FACILITY (the statement is accepted and inert); it never declined the
-    //    §2023:14.9.50.3 syntax rules, which are about the identifier and which §2023:4.2.7 does not license an
-    //    implementation to skip, so each is a plain Error. Three codes, one per FAMILY of the rule's wording:
+    // ── The VALIDATE statement's OPERAND rules. The §2023:14.9.50.3 syntax rules are about the identifier, so each
+    //    is a plain Error. Three codes, one per FAMILY of the rule's wording:
     //    where the operand may sit (SR1), what class it may be (SR2), and what its description entry may be (SR4,
-    //    SR5). SR3 (a VALIDATE-STATUS clause referencing the operand) reads a DATA-division clause the declined
-    //    facility REFUSES by name (COBOL1708), so the program it would apply to is already refused, and SR6 is
+    //    SR5). SR3 (a VALIDATE-STATUS clause referencing the operand) is a description-entry rule (COBOL4779), and SR6 is
     //    COBOL1607's. ──
 
     /// <summary>COBOL4777 — §2023:14.9.50.3 SR1: a VALIDATE operand that is reference-modified or is not a data item
@@ -4223,8 +4207,7 @@ public static class DiagnosticCatalog
         "A VALIDATE operand is reference-modified, or is not a data item described in the file, linkage, "
         + "local-storage or working-storage section. §2023:14.9.50.3 SR1: \"Identifier-1 shall reference a data item "
         + "described in the file, linkage, local-storage, or working-storage section. Identifier-1 shall not be "
-        + "reference-modified.\" The VALIDATE facility being unsupported (COBOL1580) does not lift the rule: an "
-        + "operand of the statement is still an identifier.",
+        + "reference-modified.\"",
         "ISO §2023:14.9.50.3 SR1",
         No1985Rule: No1985Validate);
 
@@ -4367,22 +4350,9 @@ public static class DiagnosticCatalog
     //    (or, for the declined modules' EXCEPTION-NAMES, no diagnostic at all — they were ACCEPTED against
     //    families with zero setting sites), so a user learned their syntax was bad rather than that this
     //    implementation does not provide the facility.
-    public static readonly DiagnosticDescriptor ValidateDataDivisionClauseUnsupported = new(
-        "COBOL1708", "validate-data-division-clause-unsupported", DiagnosticSeverity.Error,
-        "A data-division clause of the VALIDATE facility (the §2023:13.16.2 validation-clauses group — CLASS, "
-        + "DEFAULT, DESTINATION, INVALID, PRESENT WHEN format 2, VARYING's validation leg, "
-        + "VALIDATE-STATUS/VAL-STATUS — or the §2023:13.18.63 format-5 content-validation entry) is written. The "
-        + "VALIDATE facility is an OPTIONAL element (Annex A.4.14) whose support WiseOwl COBOL does not claim "
-        + "(docs/CONFORMANCE.md §4 item 3, §5), and at COBOL-2023 it is additionally OBSOLETE (§2023:4.2.13; Annex "
-        + "F.2 item 5); Annex A.4.1 admits the syntax only when support IS claimed, so the clause is refused by "
-        + "name. Every clause of the group exists from COBOL-2002; below that edition it is not declined but refused "
-        + "by its edition (COBOL0900, kb/Work PB5007), and a COBOL-85 name spelled DEFAULT, PRESENT, VALID, "
-        + "VALIDATE-STATUS or VAL-STATUS stays a user-defined word there (§2023:8.9). Annex A.4 does not list "
-        + "CLASS among A.4.14's items — it reaches the module through §2023:13.16.2's validation-clauses group, "
-        + "which opens with `[ class-clause ]` (owner decision, kb/Work PB375, 2026-09-02).",
-        "ISO §2023:4.2.7 / Annex A.4.1 / Annex A.4.14 / §2023:13.16.2 / §2023:4.2.13", DeclinedOptionalElement,
-        PermissiveInert: true, Annex: DeclinedAnnex.A4,
-        No1985Rule: No1985Validate);
+    // ⛔ COBOL1708 ("validate-data-division-clause-unsupported") is RETIRED — NEVER REALLOCATE IT. It refused by name the clauses of the
+    //    §2023:13.16.2 validation-clauses group while the VALIDATE facility was declined; every clause of the group, and the format-5
+    //    content-validation entry, is built (docs/rearchitecture/DESIGN-validate-facility.md), so the facility is claimed and none is refused.
     // COBOL1709 (apply-commit-clause-unsupported) refused a SEQUENTIAL or LINE SEQUENTIAL operand of the APPLY COMMIT
     // clause by name while commit and rollback covered the keyed organizations only; the transaction journal
     // (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2) covers the sequential ones, so the operand is accepted and the

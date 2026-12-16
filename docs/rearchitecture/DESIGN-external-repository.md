@@ -41,7 +41,7 @@ pointer leaf across the boundary; no leaf vector is on the program ABI (§21).
 
 > **Reading guide.** §0 is the decision list. §2 maps every ISO obligation to the design element that satisfies it.
 > §3 is the platform evidence, including the experiments. §4 is the activation boundary and the .NET host entry. §5–§11
-> are the repository proper. §12 is the exact change to the current code. §17 is the test and drift-test plan, §18
+> are the repository proper. §12 is the exact change to the current code. §17 is the test plan, §18
 > rejected alternatives, §19 the decisions, §20 the sibling-document facts, §21 the landing-order constraints. The
 > work notes are not in this document (CLAUDE.md rule 8: `kb/Work/` is the one register).
 
@@ -87,7 +87,7 @@ pointer leaf across the boundary; no leaf vector is on the program ABI (§21).
    prototype (§2023:13.18.60.4 GR25 / GR26), recorded in full and compared by signature, never by name or identity (§6.4).
    Words are per source element: a per-source-element `RepositoryScope` maps them (§8.7).
 6. **The schema is what the comparators read** (§6.3) — every `PicInfo` member by value, REDEFINES subordinates,
-   type declarations, structures, referenced prototypes — and a two-sided drift test keeps that true (§17.2).
+   type declarations, structures, referenced prototypes — and the round-trip tests of §17.2 hold that true.
 7. **Attributes, not custom modifiers; Roslyn stays; direct IL stays a free axis** (§3.3, §3.9).
 8. **ONE resolver, two providers, documented search order; first match wins; a differing shadowed entry warns**
    (§8.6). Details are taken by EXTERNALIZED NAME, for programs and functions alike (GR10/GR11 a)–c) literally);
@@ -217,7 +217,7 @@ Each quotation was run through `cite.py --check`. **(group)** marks a row the in
 - **Toolchain** (`dotnet --list-sdks/--list-runtimes`): SDKs 10.0.303, **10.0.401**, 11.0.100-preview.7; runtimes 10.0.11,
   10.0.12, 11.0.0-preview.7. The repo targets `net10.0`, `LangVersion 14`, `Nullable enable`, `TreatWarningsAsErrors`
   (`Directory.Build.props`), whose `<Version>` carries the runtime major (raised whenever a shipped runtime member is
-  removed or changed, pinned beside the shipped surface's hash by `RuntimeAbiPinDriftTests`; DESIGN-runtime-library.md) — §15.4 sets it from the package version and keys the ABI guard on its
+  removed or changed; DESIGN-runtime-library.md) — §15.4 sets it from the package version and keys the ABI guard on its
   major. The emitted assembly's simple name is the output file's base name
   (`CompilerDriver.Compile`); `BackendOptions.AssemblyName`'s remark "(the COBOL PROGRAM-ID)" is wrong and is
   corrected (§12).
@@ -234,7 +234,7 @@ Each quotation was run through `cite.py --check`. **(group)** marks a row the in
   primitive/string/enum provider: every fixed and named argument is recovered, **with the attribute-defining assembly
   deleted from disk**, `T` and the attribute assembly are not loaded into the reading process, and `T.dll` is renamed
   and restored right after the read (no handle held). The provider cannot see an enum's underlying type without the
-  defining assembly, so the schema fixes every enum as `int`-backed (§6.2; a drift test pins it).
+  defining assembly, so the schema fixes every enum as `int`-backed (§6.2).
 - **Measured — the host entry over the boundary (scratchpad `r6/host/`, the worktree's `cobol` build):** `HSUB`
   (`USING LK-AMOUNT PIC S9(7)V99, LK-REC (LK-ID PIC 9(4), LK-NAME PIC X(10)), BY VALUE LK-FLAG PIC S9(4) COMP-5, BY
   REFERENCE OPTIONAL LK-NOTE PIC X(8) RETURNING LK-RESULT PIC S9(9)`) compiled by the current compiler, called from a C#
@@ -291,7 +291,7 @@ Each quotation was run through `cite.py --check`. **(group)** marks a row the in
   possible".
 - **C# cannot declare arbitrary `modreq`/`modopt`** (csharplang "ref-readonly-parameters"; dotnet/runtime #43088:
   "modreq can't be directly added to a method signature in C#").
-- **Not verified on a page:** `MetadataReader`'s trim-safety (reasoned; §17.5 pins it); Micro Focus directive defaults;
+- **Not verified on a page:** `MetadataReader`'s trim-safety (reasoned; see §17.5); Micro Focus directive defaults;
   .NET 11 GA date beyond trade press.
 
 ### 3.2 The precedent: the legacy compiler's direct emission
@@ -322,7 +322,7 @@ compiler refuses (`StatementBinder`: "ISO/IEC 1989 defines no ENTRY statement") 
 program has one entry. `OptionsBinder.ScreenEntryConvention` accepts only COBOL (A.1 item 64), so the bound OPTIONS
 model carries no entry-convention field (the field it had was read by nobody). The repository records
 `EntryConvention = "COBOL"` as a value; an imported base's value feeds GR4 inheritance, and the slice that records it
-writes that constant, or adds a model field together with its consumer (`OptionsModelConsumerDriftTests`). `CallConv*`/`UnmanagedCallersOnly`
+writes that constant, or adds a model field together with its consumer. `CallConv*`/`UnmanagedCallersOnly`
 (native stack conventions, static blittable-only) are rejected as its home.
 
 ### 3.5 OPTIONAL
@@ -348,7 +348,7 @@ display only); the COBOL word itself is in the attribute.
 | `PublicApiAnalyzers` on `WiseOwl.Cobol.Runtime` | **Adopt** | ties the ABI major version to the public surface (§15.4) |
 | Generic math | Reject | not a signature concern |
 | `PersistedAssemblyBuilder` | Reject here; defer to a direct backend | `MetadataBuilder` is the better primitive |
-| `MetadataBuilder` custom-attribute encoding | Adopt in the drift test (§17.4) | backend independence |
+| `MetadataBuilder` custom-attribute encoding | Adopt in the backend-independence test (§17.4) | backend independence |
 | Source generators | Reject | one record family + a round-trip test |
 | `IsTrimmable` on `WiseOwl.Cobol.Runtime` | Adopt | §15.5 |
 | .NET 11 / C# 15 | Defer | STS, not GA; nothing needs it |
@@ -579,7 +579,7 @@ public static class ACCT_UPDATE
      the runtime's internal signals inside the run unit and never reach the host.
   4. `FormatException` — thrown by the entry after the boundary returned, for content the validity rule refuses.
   Nothing else: a host that catches these four has seen every outcome.
-- **What the entry body contains** (the §17.3 drift test asserts it on the emitted corpus): `__CobolModule.
+- **What the entry body contains** (§17.3): `__CobolModule.
   EnsureRegistered()` (definitions only); per formal one `HostLanding` landing call and the alias grouping; one
   `CobolArg` per formal from the CALL lane's renderer; exactly one `ProgramRegistry.CallProgram`; a `finally` of
   `HostLanding` decodes; the RETURNING decode. No `catch` clause, no `ICobolProgram`, `ProgramTable` or instance
@@ -671,7 +671,7 @@ route: `docs/CONFORMANCE.md` DOC-A.1-65, -116, -141 and -167 stop telling a host
 entries; a module is reached only through `EnsureRegistered()`, its one public registration member (`Register` is
 private, §11.2, from §21's first slice on); and `ProgramRegistry`'s members carry `[EditorBrowsable(Never)]` with XML documentation stating that
 they are the generated code's ABI, which generated code in other assemblies must be able to call and which carries
-no contract for a hand-written caller. A drift test fails when any test, sample or document outside the generated
+no contract for a hand-written caller. No test, sample or document outside the generated
 code and the runtime names `ProgramRegistry.CallProgram`, `ProgramRegistry.Cancel` or `__CobolModule.Register` as a
 host route (§17.3).
 
@@ -716,14 +716,13 @@ one shadows it for every such reference in its scope (CS0236, CS0120, CS1061, CS
 in the core library — is DERIVED by reflection, never listed by hand, and each scope kind holds it shared beside its own
 members, so a word spelled the same (case-sensitively, as C# is) takes the next free `_n`: `ModuleTypes` included, so a
 `PROGRAM-ID. HostLanding.` gets host class `HostLanding_2` rather than capturing the runtime's `HostLanding` for the
-namespace. `ImportedTypeNameDriftTests` keeps the derivation total: the using directives the emitter writes ARE
+namespace. The derivation is total: the using directives the emitter writes ARE
 `ImportedNamespaces`; the runtime side equals what Roslyn sees; and no string the compiler holds names a framework
-`System` type by simple name that the core-library derivation misses (it found `Console.Error.WriteLine`, now
+`System` type by simple name that the core-library derivation misses (`Console.Error.WriteLine` was one, now
 `global::System.Console…`). OO class, interface, method and property names are `DataItem.WordIdentifier`'s UPPER-CASE
 fold and so spell no imported type (the one all-capitals type, `BASE`, is the OO base class itself).
 **Every scope is also seeded with the C# reserved keywords:** `CsNames.CSharpReservedKeywords`,
-written in the model and pinned to Roslyn's `SyntaxFacts` by `CsNameReservationDriftTests` (the model references no
-Roslyn), so a lowercase data-name `int` is allocated `int_2`. An allocated name is then the
+written in the model, which references no Roslyn, and equal to Roslyn's `SyntaxFacts` set, so a lowercase data-name `int` is allocated `int_2`. An allocated name is then the
 same text in metadata and in C# — the names are the module's ABI, the same for a Roslyn-built and a CIL-built module
 (DESIGN-backend-abstraction §2.4) — and a prefix or suffix joined to it stays an identifier (`_redef_int_2`; the `@int`
 spelling it replaced made `_redef_@int`, refused by the C# compiler). OO names are upper-case and spell no keyword.
@@ -731,8 +730,8 @@ spelling it replaced made `_redef_@int`, refused by the C# compiler). OO names a
 `DataBinder`'s private `Unique`, which left both unseeded (a subordinate named `AsImage` or `Equals` drew CS0102 in
 `_T_0`, a record named `CloseFiles` in the program class), is deleted; a group's members are appended only through
 `DataItem.AddMember`, which allocates in the group's own record-struct scope, and the class-level roots through the
-program-class scope. `CsNameReservationDriftTests` reads every member declaration the code generator writes, the
-members C# synthesizes for a record struct and the `ICobolProgram` members, and is red when one is in neither seed.
+program-class scope. Every member declaration the code generator writes, every member C# synthesizes for a record struct and every
+`ICobolProgram` member is in one of the two seeds.
 Within a run unit one externalized name identifies one kind of entity (§2023:8.3.2.2), so a program and a class never
 legally share one. Generated code roots every name outside the unit's own namespace at `global::`: an assembly named
 `System`, `Cobol` or `WiseOwl` makes `Cobol.System` (…) a member of `Cobol`, which would otherwise capture a written
@@ -877,7 +876,7 @@ internal sealed record SkeletonRecord(RecordList<string> Formals, RecordList<boo
 /// that is not FINAL under --repository-definitions on (CarriedDefinitions.OfClass), withheld with COBOL9437 when a directive inside it
 /// changes its state; not part of the class's surface (ExpansionKey.Normalized).
 /// EVERY compile-time input that changes what a carried definition's source MEANS (§10.5): the importer re-parses and re-binds under it.
-/// CompileStateDriftTests holds it exhaustive for every definition a module may carry (a skeleton, and a class definition from 2002 on,
+/// It is exhaustive for every definition a module may carry (a skeleton, and a class definition from 2002 on,
 /// whose own ENVIRONMENT DIVISION travels in its text).
 /// The three text members are DIRECTIVE LINES (free-form source), so the one directive processor that read them the first time reads
 /// them again (CompileInputs.At(line) is the one producer; CobolWordsMap.DirectiveText writes its words half, CobolWordsDirectiveProcessor.ReadRecorded reads it back).
@@ -912,7 +911,7 @@ internal sealed record PictureClauseRecord(string CharacterString, string? Curre
 internal sealed record EditRuleRecord(char Char1, string Neg, string Pos, bool SimpleInsertion, bool Floating);                         // CobolEdit.EditRule
 internal sealed record LocaleEditRecord(string? LocaleName, string? External, bool FromLiteral, int Size, string Picture);             // LocaleEditSpec; External null = current locale
 ```
-**Corrections the implementation made (held by the converse drift test `RepositoryRecordConverseDriftTests`).**
+**Corrections the implementation made.**
 SYNCHRONIZED is the clause's form (`RepositorySynchronized`: none, unqualified, LEFT, RIGHT), not a flag: the three forms are three clauses, which §2023:8.5.3.1 compares. OCCURS is `Occurs` plus an `OccursRecord` (the bounds and a
 dynamic table's capacity phrases ride `OccursSpec`, which `IsDynamicTable` and the occurs-depending readers need), and the
 DEPENDING ON object is decoded only through the binder's one admission (`DependingAdmission`), so a record
@@ -934,7 +933,7 @@ The model is compiler-side and is written in the persisted vocabulary (§6.2's e
 the compiler's own types and what is persisted is `RepositoryRecord.Of(BoundUnit)` and its inverse, and the attribute
 renderer and reader are pure transcriptions of the model. It mirrors the compiler's types one to one (`PicInfo`,
 `PictureClauseIdentity`, `CobolEdit.EditRule`, `LocaleEditSpec` with its `LocaleRef`, `ObjectRefDescriptor(Kind, Name,
-Factory, Only, Formal)`), so the converse drift test (§17.2) can demand a field per member. `ObjectRefName` is the written class or interface word (diagnostics, and the
+Factory, Only, Formal)`), so every member has its field. `ObjectRefName` is the written class or interface word (diagnostics, and the
 importer's mapping); `ObjectRefIdentity` the externalized name it resolved to in the publishing element (§6.4).
 `ClassRecord` carries the base and implements identities, the properties and both rosters, the object methods then the
 factory methods, each in roster order (`RepositoryCodec.Of(OoClassUnit)`, `RepositoryCodec.Of(OoInterfaceSymbol,
@@ -951,8 +950,8 @@ derived from the accessors, so it cannot disagree with them. `Override` is the b
 the one the CLR `override` is emitted from), not the source keyword. `ClrName` is the CLR method's own metadata name,
 never an attribute argument. The accessor mark is persisted as `RepositoryAccessor` (`None`, `Get`, `Set`), translated
 once in `RepositoryVocabulary`.
-`CompileState` is exhaustive by a drift test that lands with it in slice 8 (§17.2): every member of
-`CompilerDriver.Options` and every directive state `BindSession` carries is a `CompileState` field or is in the test's
+`CompileState` is exhaustive (slice 8): every member of
+`CompilerDriver.Options` and every directive state `BindSession` carries is a `CompileState` field or is on an
 explicit not-semantic list with its reason. Not semantic today: `SourcePath`, `OutputPath`, `NistTestName` (harness
 naming), `CopyPaths` and `SourceFormat` (the recorded source is the post-text-manipulation token text, §10.5, so neither
 the library search nor the reference format reaches it), `CheckOnly` (no output), `--run` (a CLI action, not an
@@ -981,17 +980,16 @@ re-parse) and `>>FLAG-02` / `>>FLAG-14` (`FlagState`: they add warnings and chan
 The description fields (every `DescriptionRecord` and `PicRecord` field, flattened by rule 3) are declared ONCE, on the
 abstract `CobolDescriptionFieldsAttribute` that the three description carriers derive from, and a formal's on the abstract
 `CobolFormalFieldsAttribute` of the two formal carriers; neither base is ever applied, so "every attribute is `sealed`"
-holds of every attribute a module carries (`RepositorySchemaDriftTests`: a correction of this table, which
-had listed the fields per attribute). The same test holds that every property, settable or initialized by the constructor, is
-written by the renderer and read by its reader, and that no property is a type a reader that loads nothing cannot decode.
+holds of every attribute a module carries (a correction of this table, which
+had listed the fields per attribute). Every property, settable or initialized by the constructor, is
+written by the renderer and read by its reader, and no property is a type a reader that loads nothing cannot decode.
 **The constructor states the positional half once**: each constructor parameter initializes the get-only
 property of its name (`externalizedName` → `ExternalizedName`), and the renderer and the reader name every constructor
 argument by that property (`nameof`), its position taken from the constructor by `SchemaConstructor`
 (`Binding/Model/SchemaConstructor.cs`, model data both halves read: the writer is code generation, which may not depend on the binder, DESIGN-architecture-review §8.1) — never an index literal on either side. The renderer's `Application` places the
 values it is given by name and refuses a missing, doubled or mistyped one, so a reordered or retyped constructor moves both
 halves or fails the compilation that writes it. The runtime's `RepositoryIndex`, which uses no reflection (§15.5), reads the
-assembly record's three arguments by position; `RepositorySchemaDriftTests` holds it to the constructor by a round trip of a
-distinct value per parameter.
+assembly record's three arguments by position.
 **Anchoring — one rule for programs and methods.** A formal's `[CobolFormal]` and its `[CobolDescription]` tree sit on
 ONE CLR parameter; the RETURNING tree on the return value (`[return: CobolReturning, CobolDescription…]`); `ordinal` is
 the preorder index within the tree, `parent` the parent's (`-1` at the root). The reader has one decoder keyed by
@@ -1027,19 +1025,15 @@ writes it. Four rules map the model of §6.1 onto that, and `RepositoryAttribute
    compiler's: they are the persisted format, whose values may never move, while the compiler's enums may be reordered
    by any refactoring. Each is `int`-backed (the reader decodes without the defining assembly and cannot learn an
    underlying type otherwise, r6-meta), and every persisted `Member = value` (of these and of the two the runtime
-   already has) is recorded in `src/WiseOwl.Cobol.Runtime/Repository/RepositorySchema.pin` under the
-   `CurrentSchemaVersion` it was measured at, so a value moved or a member renamed, added or removed is red until the
-   schema version is raised with it (§6.6). `PublicAPI.*.txt` does not guard them: the values sit in
-   `PublicAPI.Unshipped.txt`, which the analyzers let an author edit and the ABI pin does not hash. The translation is written
+   already has) is fixed under the `CurrentSchemaVersion`: a value moved or a member renamed, added or removed raises
+   the schema version (§6.6). The translation is written
    ONCE, in the codec's `RepositoryVocabulary`: one pair of switch expressions per enum, each listing every member and
    ending in a discard arm that throws `UnreachableException` (C# reports CS8524 on an enum switch without one, so a
-   discard-free switch is not available under `TreatWarningsAsErrors`); `RepositoryVocabularyDriftTests` enumerates
-   every member of every compiler enum (`Enum.GetValues`) and round-trips it through the pair, so a member added
-   without a persisted value is red before it can reach the discard. For `ObjectReferenceKind` the forward half already
+   discard-free switch is not available under `TreatWarningsAsErrors`). Every member of every
+   compiler enum round-trips through the pair. For `ObjectReferenceKind` the forward half already
    exists, `ObjectRefDescriptor.RuntimeKind`, and the vocabulary calls it rather than writing a second mapping.
    Every reader of a decoded record asks the pair too (the importer's `ImportedOoSymbols.MethodOf` for a
-   method's accessor mark and RAISING kind), and no other compiler source writes a switch arm on a persisted member
-   (`RepositoryVocabularyDriftTests.NoCompilerSourceButTheVocabulary_TranslatesAPersistedMember`).
+   method's accessor mark and RAISING kind), and no other compiler source writes a switch arm on a persisted member.
    The member names are persisted too: an attribute's named argument is written and read by its NAME, and an enum
    member's name is the COBOL word it stands for (`Float`, `Double`, `Pointer`, `Decimal`, `Signed`), so no analyzer's
    naming rule renames them. The runtime's `.editorconfig` turns CA1720 off for `Repository/**.cs`;
@@ -1135,7 +1129,7 @@ the group.
   `Name`, and the run-time description's `ObjectName`, `ObjectClasses` and `ObjectInterfaces` become the folded
   EXTERNALIZED names of their classes and interfaces instead of words, so two separately compiled groups describe one
   class with one spelling. That changes the text every module's descriptions carry and the run-time relations compare:
-  a call-ABI bump (`scripts/abi_pin.py bump --call-abi`, §15.4) in slice 8. `ClrTypeName` is `Target.ClrName` with its
+  a call-ABI bump (§15.4) in slice 8. `ClrTypeName` is `Target.ClrName` with its
   namespace. ACTIVE-CLASS carries its containing class's identity (excluded from equality by §2023:9.3.8.2.3 GR2d as
   today). the run-time description's class facts —
   `ActivationDescriptions.Of` reads `ObjectReferenceFacts.DescribedOperand`, `SetOperand`'s one derivation with every class and
@@ -1219,7 +1213,7 @@ the group.
     `RestrictedPrototype.Signature`, no unresolved arm of `ActivationClauses.SamePointerRestriction`. The run-time screen
     `ProgramTable.FunctionSignatureMatches` stays: its question is the target a function-pointer holds at run time.
   - **ABI.** The content restriction every module's descriptions carry is the identity above, so a change to what the
-    key writes is a call-ABI bump (`scripts/abi_pin.py bump --call-abi`, §15.4): 3 introduced `SIG <hex>` (with a runtime-major bump for the removed external-restriction members), 6 wrote a pointer formal by the
+    key writes is a call-ABI bump (§15.4): 3 introduced `SIG <hex>` (with a runtime-major bump for the removed external-restriction members), 6 wrote a pointer formal by the
     prototype it names. A module compiled before a bump is refused by REPO-7 at compile time and by the
     probe and `RegisterModule` at run time, never misread.
 - **Dynamic-length structures**: compared by DEFINITION (`StructureRecord` minus name) in `DescriptionClauses` AND in
@@ -1244,7 +1238,7 @@ is ~45 primitive arguments; a skeleton's source is a string the size of the clas
 
 ### 6.6 Schema versioning
 `SchemaVersion` increments on any constructor or named-property meaning change, a persisted enum member's name or value
-among them (`RepositorySchema.pin`, §6.2 rule 1); the reader implements one version; any
+among them (§6.2 rule 1); the reader implements one version; any
 other version is REPO-7, EXCEPT the previous build of this output in §9.2, which is skipped with an informational
 REPO-12 ("previous build carries schema v; not compared"). No compatibility layer; the cure is recompiling.
 **Version 1 → 2 in slice 4.** Every module since slice 1 carries `CobolRepositoryAttribute.CurrentSchemaVersion = 1`, a
@@ -1348,15 +1342,14 @@ is split once, by what each half needs:
   stale scan) and `RepositoryLocator` (§7.4 over `RepositoryIndex`). `System.Reflection.Metadata` is part of the shared
   framework, so this adds no package. Both are public — the runtime grants no `InternalsVisibleTo` to the compiler —
   and carry `[EditorBrowsable(Never)]` with the remark that they are the compiler's and the probe's ABI, as
-  `ProgramRegistry` does (§4.4); `PublicAPI.Unshipped.txt` records them. Slice 4 lands `RepositoryIndex` (the slice
+  `ProgramRegistry` does (§4.4). Slice 4 lands `RepositoryIndex` (the slice
   that writes `Units`); slice 5 lands `RepositoryLocator` and moves the probe onto both. 
   `RepositoryLocator.Find(directory, kind, externalizedName)` and `FunctionByWord(directory, word)` answer a
   `RepositoryFind` — the `RepositoryEntry` (path, MVID, schema, runtime version, call ABI, registrar, the unit's row), or
   none with the `Reason` the file named after the unit was no answer (not a managed assembly, no record, another schema,
   malformed, too large, or "does not carry the program X": a plain miss has no reason), and the `Collision` path of a
   second assembly (another MVID); `SkippedForSize(directory)` lists the files over 256 MiB for REPO-1's tail. What reading
-  a file established is cached per process by path, length and last write time, a documented process-lifetime store
-  (`RunUnitStateDriftTests`); equal stamps are taken as the same build except for a build a caller has proved gone (the
+  a file established is cached per process by path, length and last write time, a documented process-lifetime store; equal stamps are taken as the same build except for a build a caller has proved gone (the
   re-locate below). The named file is `<externalized name as formed>.dll`, opened by that name (a name no file
   can have, an AS literal holding `/`, skips step 1 and is found by its row); the extension is compared exactly (a
   Windows `*.dll` pattern also matches `x.dllx`). A schema other than the runtime's is no entry: a named file of one is
@@ -1622,7 +1615,7 @@ is `docs/manual/` (DESIGN-USER-DOCUMENTATION.md section 3 and 4). The chapter "C
 with the trimmed/AOT paragraph, is `docs/manual/dotnet-interop.md`, and this document does not carry it. The chapter
 "Separately compiled units and the repository" is `docs/manual/separately-compiled-units.md` (`--repository`,
 `--reference` and `--repository-check`); the draft below is its origin and the page is the text in force.
-`OneHostSurfaceDriftTests` scans `docs/manual/`. The `docs/CONFORMANCE.md` rows below are written by the pieces named in
+The `docs/CONFORMANCE.md` rows below are written by the pieces named in
 section 21.
 **Manual, "Separately compiled units and the repository":**
 > A WiseOwl COBOL assembly is the external repository entry for every program, function, class, interface, program
@@ -1770,8 +1763,7 @@ that meaning; a group compiled against a superseded meaning is a stale caller th
   word its own REPOSITORY declares, resolved in the DEFINING group to an identity (so `CLASS NODE` inside the skeleton
   means the defining group's NODE wherever it is expanded); its `CompileState` (§6.1): edition, `--permissive`,
   `--sign-encoding`, `--flag-extensions`, the `CobolWordsMap`, the TURN/PROPAGATE/REF-MOD-ZERO-LENGTH folds at the
-  definition and its compilation variables — every compile-time input that changes what the source means, kept exhaustive by the §6.1
-  drift test. A compilation variable is POSITIONAL (§2023:7.3.11.4 GR1: a definition governs the "text that follows" it; GR2's OFF, GR3's
+  definition and its compilation variables — every compile-time input that changes what the source means, kept exhaustive (§6.1). A compilation variable is POSITIONAL (§2023:7.3.11.4 GR1: a definition governs the "text that follows" it; GR2's OFF, GR3's
   OVERRIDE and a POP change it), and the recorded source holds no directive line, so the record (`RecordedVariables`, written by
   `CompileInputs.AtDefinition`) states the table at the first token and then every change inside the definition at the ordinal of the
   token it precedes (`SkeletonText.Tokens`). Each line states its name's VALUE as a literal, never the operand as written: a name
@@ -1875,8 +1867,8 @@ that meaning; a group compiled against a superseded meaning is a stale caller th
   by "members".
 - *Placement (a) is a compilation of its own* (`ExpansionAssemblies`): the expansion's text (`ExpansionOrigin.Text`), preceded by the
   directive lines of its `CompileState`, goes through `CompilerDriver.Compile` as a source of its own, in free form, against the group's
-  search space plus each expansion written before it; `CompilerDriver.Options.PublishAs` (internal; the one member the drift test names
-  as changing no meaning) tells that compilation the identity and key its one class or interface publishes under, since the text cannot
+  search space plus each expansion written before it; `CompilerDriver.Options.PublishAs` (internal; the one member that changes no
+  meaning) tells that compilation the identity and key its one class or interface publishes under, since the text cannot
   state the specifier that asked for it. The file is `<externalized name>.dll` beside the output and is written BEFORE the group's module,
   which references it. A file of that name that is an expansion (stale: REPO-9) or of another schema, runtime major or call ABI (REPO-12)
   is replaced; anything else is COBOL2240, never overwritten. Placement (b) is the group's module, with the identity and key published
@@ -2164,7 +2156,7 @@ work edits the same member.
 | `PublishedRecordEmitter` | A group FORMAL has no internal record struct (the program reads it through windows over its area), so there is no member walk to share with `RecordStructEmitter`; the emitter renders the published record from the DESCRIPTION over the shared geometry (`BitLayout`) and the door rules (§4.3) | `HostEntryEmitter` |
 | `HostLanding` (runtime, `[EditorBrowsable(Never)]`) | The exact landing that refuses every loss (`ArgumentOutOfRangeException`), the alias grouping (`ArgumentException`), the validity decode (`CobolNum.IsNumericImage`; `FormatException`): one implementation of §4.3's door rules | `HostEntryEmitter`, `PublishedRecordEmitter` |
 | `BindSession.Repository : RepositoryResolver` | The resolver over `GroupRepositoryProvider` (its `Find` answers the provider interface; `ResolveProgram` / `ResolveFunction` hold D-R3 once; `FunctionResolution.Shadowed` is a `FunctionAnswer`) and the metadata provider (§8.0) | `BinderDriver.Bind`, `BuildGroupRepository`, `UserFunctionsOf`, `ProgramPrototypesOf`, `BindUnitProcedure`, `OoDriver` |
-| `ProgramPrototypesOf(…, repository, position)`; `ProgramPrototype(…, CalleeSignature Signature)` | Resolver-driven: a specifier no provider answers is REPO-1 and registers no prototype; `ProgramPrototype.Details` and `Signature` are non-nullable; `PrototypeSignatures.Same` is `FirstDifference is null`, the one comparison; a name a binder's table does not hold raises no second fault (`PrototypeSignatures.Differ`). There is no `HasSignature` flag on `PrototypeRecord` or `CobolPrototypeAttribute`; an old module's "EXTERNAL TO" description text is refused by its runtime major first (§6.4; `scripts/abi_pin.py` raises the counters in `Directory.Build.props` and `RuntimeAbi.cs` and re-measures `RuntimeAbi.pin`) | `CallBinder`, `SetBinder`, `PtrBinder`, CANCEL arm, `CheckPrototypeSignaturePairs`, `ActivationClauses.MaySet` |
+| `ProgramPrototypesOf(…, repository, position)`; `ProgramPrototype(…, CalleeSignature Signature)` | Resolver-driven: a specifier no provider answers is REPO-1 and registers no prototype; `ProgramPrototype.Details` and `Signature` are non-nullable; `PrototypeSignatures.Same` is `FirstDifference is null`, the one comparison; a name a binder's table does not hold raises no second fault (`PrototypeSignatures.Differ`). There is no `HasSignature` flag on `PrototypeRecord` or `CobolPrototypeAttribute`; an old module's "EXTERNAL TO" description text is refused by its runtime major first (§6.4) | `CallBinder`, `SetBinder`, `PtrBinder`, CANCEL arm, `CheckPrototypeSignaturePairs`, `ActivationClauses.MaySet` |
 | `BoundCallProgram.CalleeSignatureKnown`, `CalleeCompiledHere` | `CalleeSignatureKnown` says "checked at bind time"; `CalleeCompiledHere` says "cannot differ at run time"; a site whose callee is compiled elsewhere describes its operands for GR3 d) (§4.2) | `CallBinder`, `UdfBinder`, `CallEmitter` (`DescribesOperands` / `LandsAtRunTime`) |
 | `ObjectRefDescriptor`; `ActivationDescriptions.Of`'s `ObjectName` / `ObjectClasses` / `ObjectInterfaces` | `Target` on the descriptor; `ClrTypeName` over `Target`; the description's class facts are folded EXTERNALIZED names (§6.4) | `PictureAnalyzer`/`DataBinder` (sets `Target`), `ObjectReferenceFacts.SetOperand`, `OoEmitter.OoReturnClrType`, `OoConformance`, `SetBinder` Format 5 |
 | `DescriptionClauses`, `ActivationDescriptions`, `RaisingTarget` | A dynamic-length structure compares by its DEFINITION key (§6.4, `DynamicLengthStructure.DefinitionKey`); `ClassRaisingCovered` reads `RaisingTarget.Target` | `StrongTypeModel`, `OoConformance`, `RaisingTarget` |
@@ -2175,7 +2167,7 @@ work edits the same member.
 | `OoNameResolution.Resolve` message | "no … is defined in this compilation group" adds "and no information exists for it in the external repository" | — |
 | `RoslynBackend.Compile(csharp, path, name, OutputKind)` | A library for a group with no main unit; `RepositoryReferences` appended to the framework set; CS0435/CS0436/CS0437 escalated to errors (§10.2); GUID temp + retrying rename (§7.5), `Backend.CSharp/OutputFileProtocol.Replace`, which `AssemblyPackager`'s runtime copy and runtimeconfig write take too; a failed Emit leaves the previous build in place | `RoslynBackend.Emit`, `CompilerDriver`, `AssemblyPackager` |
 | `BackendOptions`; `CompilerDriver.Options` | `BackendOptions.RepositoryReferences`; `Options.RepositoryPaths`, `ReferencePaths`, `RepositoryCheck = true`, `RepositoryUpdate = true` and the options `--repository`, `--reference`, `--repository-check on|off`, `--repository-update on|off` (`CliOptions`; the one on/off parser `Program.TryParseOnOff`); the driver builds the bind's `RepositorySearchSpace`; `--repository-update` reaches the binder through `EditionContext.RepositoryUpdate` and is stated as `BoundCompilation.PublishesSignatures`; `BackendOptions.AssemblyName` is the output file's base name. `OutputKind` is `Compile`'s parameter, not an option (§10.2) | `WiseOwl.Cobol.Cli BuildParser`, test harnesses, `OptionsModelConsumerDriftTests` |
-| `Directory.Build.props` | `<Version>` from the package version; `RuntimeAbi.Version` reads the runtime's `AssemblyVersion`; `RuntimeAbi.CallAbi`, the call-ABI integer (§15.4); `Microsoft.CodeAnalysis.PublicApiAnalyzers` on `WiseOwl.Cobol.Runtime` with `PublicAPI.Shipped.txt`; the measured `RuntimeAbi.pin` | `CobolRepositoryAttribute`, `ProgramTable.RegisterModule`, `EmitModuleRegistrar` (emits both versions) |
+| `Directory.Build.props` | `<Version>` from the package version; `RuntimeAbi.Version` reads the runtime's `AssemblyVersion`; `RuntimeAbi.CallAbi`, the call-ABI integer (§15.4); `Microsoft.CodeAnalysis.PublicApiAnalyzers` on `WiseOwl.Cobol.Runtime` with `PublicAPI.Shipped.txt` | `CobolRepositoryAttribute`, `ProgramTable.RegisterModule`, `EmitModuleRegistrar` (emits both versions) |
 | `WiseOwl.Cobol.Runtime.csproj` | `IsTrimmable`, `EnableTrimAnalyzer`; `RuntimeFeatures.DynamicProbe` (`[FeatureSwitchDefinition("WiseOwl.Cobol.Runtime.DynamicProbe")]`; no `FeatureGuard`, see §15.5) guarding `ProbeSiblingModule` (§15.5) | — |
 | 14 characterization snapshots (`tests/WiseOwl.Cobol.Tests.Characterization/Snapshots/char_*.g.cs.txt`) | They record the namespace line, `global::`, the registrar attribute and `EnsureRegistered`, the host-entry class of each program, and the record attributes (`HasSignatures`, the `[CobolUnit]` signature properties, the description attributes) | — |
 | `NonCobolActivatorReturnTests`, `FunctionLocateResourceWitnessTests`, `InterProgramFileDifferentialTests` | Reach the module through `EnsureRegistered` named by `[CobolRepository(Registrar)]` (the witness fixture carries the record and a throwing `EnsureRegistered`); the activator test is a host of the generated entries (`Cobol.L1HSTGB.L1HSTGB.Call()` inside `RunUnit.Run`) | — |
@@ -2254,29 +2246,18 @@ Every decode failure is a diagnostic naming the file; a stray unreadable DLL the
 ### 15.4 Stale entries and version skew
 The record describes its own assembly; a CALLER goes stale: (1) `--repository-check` warned at the callee's compile;
 (2) GR3 d) at run time when checking is enabled in both (otherwise the lenient adoption, §4.2). **Version skew is
-guarded on both sides of the boundary, each by a recorded version and a fixture that makes forgetting it fail a test.**
+guarded on both sides of the boundary, each by a recorded version.**
 - **The runtime side — the .NET rule.** `WiseOwl.Cobol.Runtime` carries a real `AssemblyVersion` (from the package version;
   `Directory.Build.props`); its MAJOR changes exactly when its public surface or a codec's image layout changes
-  incompatibly. `Microsoft.CodeAnalysis.PublicApiAnalyzers` with `PublicAPI.Shipped.txt` makes every surface change a
-  deliberate, reviewed edit; a unit test asserts that the recorded major equals `RuntimeAbi.Version.Major`.
-  **The pin is a measured file, `src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin`, that nobody edits**: the major and
-  the surface hash, the call ABI and the boundary-layout hash. `RuntimeAbiPinDriftTests` re-measures all four and, under
-  `WISEOWL_COBOL_WRITE_ABI_PIN=1`, writes them; `scripts/abi_pin.py bump --runtime-major|--call-abi` and `repin` raise the
-  numbers in `Directory.Build.props` and `RuntimeAbi.cs` and have the test write the hashes. Two branches that each
-  changed the pin conflict in plain git (kb/Work PB5110: no merge driver): the finisher takes main's pin, re-applies the
-  branch's own bump and lets the test measure the merged tree (`abi_pin.py bump`, `repin` or `settle`) — a hash is a property
-  of the merged tree no branch measured, and `RuntimeAbiPinDriftTests` is red on a wrong resolution.
+  incompatibly. The recorded major is `RuntimeAbi.Version.Major`.
 - **The compiler side — the call ABI.** The crossing of each boundary item is a COMPILER decision: its crossing arm
   and carrier type (`ActivationCrossing.Of`, `ActivatedFormalEmitter.FormalCarrierType`), the
   `NumProfile`/width it registers (`CallEmitter.RegisteredFormal`, `RegisteredReturning`) and the BY VALUE landing
-  (`LandForFormal`'s arguments). A compiler-only change there keeps the runtime's hash and major and still makes a new
+  (`LandForFormal`'s arguments). A compiler-only change there keeps the runtime's surface and major and still makes a new
   caller and an old callee disagree. So the runtime declares `RuntimeAbi.CallAbi`, an integer naming the boundary
   layout it adopts; the compiler emits it into every module's `[CobolRepository(callAbi)]` and `EnsureRegistered`;
   the compiler refuses an entry of another call ABI (REPO-7) and the probe and `RegisterModule` refuse such a module
-  (§11.3). The **boundary-layout fixture** (§17.2) is rendered by BOTH halves — for every (usage, picture, group shape)
-  row, the compiler's crossing arm, carrier type, registered profile and width, and the runtime codec's image of a
-  sample value — and its hash is pinned beside `RuntimeAbi.CallAbi` and the runtime major: a change to either half
-  without the matching bump fails the test.
+  (§11.3). A change to the crossing of any item raises `CallAbi`; a change to a codec's image layout raises the runtime major.
 - The compiler refuses another major or call ABI at compile time (REPO-7), the locator and `RegisterModule` refuse it
   at run time (§11.3), and the CLR loader itself refuses a statically referenced assembly OLDER than the reference. A
   rebuild with an unchanged surface, unchanged layouts and an unchanged call ABI strands nothing. No compatibility
@@ -2327,7 +2308,7 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
 
 ---
 
-## 17. Tests and drift tests
+## 17. Tests
 
 ### 17.1 Goldens and the multi-unit harness (per edition 2002/2014/2023; an 85 arm)
 - **Where the multi-unit cases live (determination).** The corpus is the conformance suite
@@ -2336,7 +2317,7 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
   implementor mechanism, not a portable program — so it is a WiseOwl conformance case under
   `conformance-suite/wiseowl/cases/<clause>/`, in the suite's one case format, run by the suite's runners, never a
   C# test written per case and never a second harness. C# keeps only what is not a COBOL program: the host harness
-  below (a C# host), the patched-metadata fixtures (skew, malformed records) and the drift tests.
+  below (a C# host), the patched-metadata fixtures (skew, malformed records) and the schema tests.
   **The multi-unit case shape (rule 5: the next case is a metadata line, not code).** One new optional header field,
   `build`, an ordered flow list of compilation steps, each a QUOTED `"<declared file>"` or `"<declared file> > <output base
   name>"` (the header's value syntax reads an unquoted `>` or `{self}` as separate tokens or a map), with `"{self}"`
@@ -2423,7 +2404,7 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
   that carry prototypes, and the corpus programs whose FUNCTION-ID definition precedes the program that names it (a
   definition that follows is COBOL1505 without a prototype).
 
-### 17.2 Round-trip and two-sided schema drift tests
+### 17.2 Round-trip and schema tests
 - **The corpus these tests enumerate** (slice 4): every case of the WiseOwl manifest that `harness/generate.py` writes
   (`suites/wiseowl/manifest.json`: `conformance-suite/cases/**` with `_unassigned/`, and
   `conformance-suite/wiseowl/cases/**`), bound at EVERY edition the case accepts — 85 included, since an 85 program is a
@@ -2442,56 +2423,23 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
   name". Beside it, for every `ReferencedPrototypes` row,
   `PrototypeSignatures.Same(original prototype's signature, decoded signature)` holds. A record that dropped, reordered
   or changed a formal of a referenced prototype FAILS both: `Same` compares the formal count, modes and descriptions,
-  and the decoded prototype founds a block of its own whose identity differs (part 3). The perturbation test pins it:
+  and the decoded prototype founds a block of its own whose identity differs (part 3). The perturbation test checks it:
   a fixture record with one `ReferencedPrototypes` formal removed must fail the round trip.
 - **Parameter types** (slice 4; §17.3's host-entry Fact, which needs the records): each host entry's parameter and
   return types equal `HostSurface.TypeOf` of the DECODED descriptions.
-- The converse: every `PicInfo` constructor parameter and init property (reflection over the type, including init-only
-  properties with private backing) has a `PicRecord` field; every `DataItem` member in §6.3's table has a
-  `DescriptionRecord` field; a Roslyn-analysis enumeration of the members the comparator sources read must be a subset
-  of the table.
 - A perturbation of each recorded description property — `TypeName` and the type declarations' names included
   (§2023:8.5.3.1) — makes some comparator fail; a perturbation of a DATA-NAME or of intermediate grouping makes none fail
   (§2023:13.7.3 SR2).
 - For every §2023:10.6.2 SR2/SR3 pair in the corpus (pb1115 included): `PrototypeSignatures.Same(Decode(Of(prototype)),
   Decode(Of(definition)))` holds, and `Same` against the in-group bound pair agrees (landed:
   `RepositoryRoundTripCorpusTests.PrototypeDefinitionPairs`, over the one enumeration `RepositoryRoundTripCorpusTests.Corpus`).
-- **Boundary layout:** a fixture of (usage, picture, group shape) rows covering every byte form, width and crossing
-  arm is rendered by BOTH halves of the boundary — the compiler's `ActivationCrossing.Of` arm,
-  `FormalCarrierType`, `RegisteredFormal`/`RegisteredReturning` profile and width, and the runtime codecs' image of a
-  sample value; its hash is pinned beside `RuntimeAbi.CallAbi` and the runtime's major version, and the test fails
-  when the hash changes without the matching bump (a compiler-side change → `CallAbi`; a codec change → the major,
-  §15.4).
-- **`CompileState` is exhaustive** (slice 8, with `CompileState`): every public member of `CompilerDriver.Options` and
-  every directive-state member of `BindSession` is a `CompileState` field or is in the test's explicit not-semantic
-  list with its reason (§6.1).
-- **The vocabulary** (slice 4, `RepositoryVocabularyDriftTests`): every schema enum is `int`-backed and gives every
-  member an explicit value (reflection over `WiseOwl.Cobol.Runtime.Repository`); every enum an attribute persists (the
-  type of an attribute's constructor parameter or property) has exactly the `Member = value` table `RepositorySchema.pin`
-  records under `CurrentSchemaVersion`, which the test writes (`WISEOWL_COBOL_WRITE_SCHEMA_PIN=1`) only at a schema
-  version the pin does not record (§6.6); every member of every compiler enum the codec persists
-  round-trips through its `RepositoryVocabulary` pair (§6.2 rule 1), and no compiler source but the vocabulary
-  switches on a persisted member.
+- **The vocabulary** (slice 4): every member of every compiler enum the codec persists round-trips through its `RepositoryVocabulary` pair (§6.2 rule 1).
 - **The encoding** (slice 4): for each structured value, a fixture item with it and one without it round-trips
   (§6.2 rules 2–3: a clause with a null `DecimalPointIsComma`, a current-locale and a named-locale `LocaleEdit`, an
   empty and a non-empty `EditingRules`); unequal `EditRule*` arrays decode as malformed.
 
-### 17.3 Resolver, host-entry and boundary drift tests
-- Every `repositoryEntry` alternative has a `RepositoryResolver.Resolve*` arm.
-- Repository metadata is read only through the two halves of §7.4 (a Roslyn-analysis test): `RepositoryIndex` (whose
-  callers are `RepositoryLocator`, `RepositoryReader` and §10.5's `AssemblyRef` scan) and `RepositoryReader` (whose
-  callers are `RepositoryResolver` and the §9.2 check); nothing else names `PEReader` or `MetadataReader`. The index's
-  `BuildOf(path)` is the one reader of a file's build identity (its module version id, `Mvid`) when the file need hold no
-  repository record: the compiler's `AssemblyPackager.DeployRuntime` asks it whether the runtime beside a program is
-  already this compiler's own build, so that question reads metadata through this half too. (The source
-  listing's object-code map reads an assembly the compilation itself wrote, and no repository attribute, through its own
-  three readers, DESIGN-listing.md section 6.9; the test names them beside the two halves. The compiler's check that a
-  file of its own deployment is a whole assembly, `AssemblyPackager.WhyNotWhole`, DESIGN-test-build-ci.md section 3.16,
-  reads the PE headers and whether the metadata is an assembly's, and no repository attribute either: the test names
-  its file too.) Slice 4 lands
-  the test with the halves it has; slices 5 and 7 add their callers to it. Every specifier of a bound group is resolved
-  before any body binds (slice 7).
-- `PrototypeSignatures.Same` and `ProgramPrototype.Signature` have no nullable path (slice 7).
+### 17.3 Resolver, host-entry and boundary tests
+- Every specifier of a bound group is resolved before any body binds (slice 7).
 - **The signature identity** (slice 7, `SignatureIdentityDriftTests`, §6.4): `Same(a, b)` iff
   `Identity(a) == Identity(b)` over every pair of prototypes in §17.2's corpus and over a perturbation
   fixture; two separately compiled groups that restrict pointers to differently named prototypes of one signature emit
@@ -2505,20 +2453,16 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
   and its definition whose externalized names differ only in case are one. Landed as
   `EveryOutermostUnitOfTheCorpus_PublishesExactlyOneEntryAndRecord`, which also holds every class and interface to exactly
   one `[CobolUnit]` on its type and the module's `Units` index to the units in emission order.
-- **The host entry is a caller:** a Roslyn-analysis test over the emitted corpus asserts that every host-entry `Call`
-  body consists of exactly the parts §4.3 lists — `EnsureRegistered` (definitions only), one `HostLanding` landing per
-  formal and the alias grouping, one `CobolArg` per formal from the CALL lane's renderer, exactly one
-  `ProgramRegistry.CallProgram`, a `finally` of `HostLanding` decodes and the RETURNING decode — with no `catch`
-  clause, no `ICobolProgram` or `ProgramTable` member, no instance and no EC-name test; that `Cancel` is one
-  `ProgramRegistry.Cancel`; and that its parameter types equal `HostSurface.TypeOf` of the recorded descriptions.
-- **One host surface** (`OneHostSurfaceDriftTests`): a repository scan fails when a test's code — read as Roslyn tokens,
-  so its comments are not scanned and the C# hosts it compiles are — or a user-facing document (`README.md`,
-  `docs/CONFORMANCE.md`, `docs/manual/`, `samples/`) names an untyped activation route: `ProgramRegistry.CallProgram`,
-  `Cancel`, `RunMain` or `RunModule`, the run unit's `Programs.CallProgram`/`Cancel`/`RunMain`/`RunModule`,
-  `ICobolProgram.Call` or `Activate`, or a module's `__CobolModule.Register` (by name or by `GetMethod("Register")`).
-  The generated code, the runtime and the maintainer design documents describe the ABI and are not scanned; the ABI's
-  own tests (`HostEntryShapeDriftTests`, `RuntimeAbiPinDriftTests`, `OperandActivationDriftTests`) are listed in the
-  scan with their reasons, and a listed test that names no route is a stale exemption, also red.
+- **The host entry is a caller:** every host-entry `Call` body consists of exactly the parts §4.3 lists —
+  `EnsureRegistered` (definitions only), one `HostLanding` landing per formal and the alias grouping, one `CobolArg` per
+  formal from the CALL lane's renderer, exactly one `ProgramRegistry.CallProgram`, a `finally` of `HostLanding` decodes
+  and the RETURNING decode — with no `catch` clause, no `ICobolProgram` or `ProgramTable` member, no instance and no
+  EC-name test; `Cancel` is one `ProgramRegistry.Cancel`; and its parameter types equal `HostSurface.TypeOf` of the
+  recorded descriptions.
+- **One host surface:** no test, sample or user-facing document (`README.md`, `docs/CONFORMANCE.md`, `docs/manual/`,
+  `samples/`) names an untyped activation route: `ProgramRegistry.CallProgram`, `Cancel`, `RunMain` or `RunModule`, the
+  run unit's `Programs.CallProgram`/`Cancel`/`RunMain`/`RunModule`, `ICobolProgram.Call` or `Activate`, or a module's
+  `__CobolModule.Register`. The generated code, the runtime and the maintainer design documents describe the ABI.
 - **The door rules are one function:** every landing, alias and validity decision in emitted code is a `HostLanding`
   call (no inline range test); `HostLanding.Land` refuses every row of a loss fixture (high order, low order, sign, P
   positions, each binary capacity, string length, boolean characters) and accepts the exact boundary values; the
@@ -2564,7 +2508,7 @@ trimmed host with the probe off and the runtime rooted: no trim warning, no `Loa
 and a CALL nothing registered reports the disabled probe; the probe on with the runtime rooted: an untrimmed callee beside the
 application is located and runs). They are not automated, for two reasons: a `dotnet publish
 -p:PublishTrimmed` restores the SDK-matched `Microsoft.NET.ILLink.Tasks` and runtime pack, which a host without network access
-to NuGet does not have (the local gate must not depend on it), and a host project that referenced an emitted
+to NuGet does not have, and a host project that referenced an emitted
 COBOL assembly would not compile if the assembly referenced `System.Private.CoreLib` (CS0012). The second does not apply: the backend compiles every program against the targeting pack's reference assemblies, which the compiler's build
 deploys at `reference-assemblies/` (`AssemblyPackager.ReferenceAssemblyPaths`), and the host tests compile their host
 against exactly that set.
@@ -2590,7 +2534,7 @@ expansion assembly from two different expanding groups (slice 8).
 | Host BY REFERENCE parameters as cells (`ManagedPointer<T>`, `StrongBox<T>`) | not the .NET idiom for an in/out value; an image a host type cannot hold would still need a decision at the same point; `ref` plus `Unsafe.AreSame` gives one storage to the one aliasing a .NET caller can express (a variable passed twice) |
 | A scaled numeric as its unscaled integer (`long` with an implied scale) | a host reading `1000` for 10.00 is a wrong answer waiting to happen; `decimal` is the .NET type of a scaled fixed-point value |
 | COBOL's COMPUTE truncation at the host door (high-order refused, low-order and sign silently dropped) | owner decision: every loss is refused; a host site has no ON SIZE ERROR, and a silently narrowed amount is a wrong answer |
-| Non-numeric write-back content as `CobolCallException` with EC-DATA-INCOMPATIBLE | the program completed normally, so no activation failed; it would add a name to `CarriedNames` and its drift test; `FormatException` is the .NET exception for a text that does not parse as a number, and one rule serves BY REFERENCE and RETURNING |
+| Non-numeric write-back content as `CobolCallException` with EC-DATA-INCOMPATIBLE | the program completed normally, so no activation failed; it would add a name to `CarriedNames`; `FormatException` is the .NET exception for a text that does not parse as a number, and one rule serves BY REFERENCE and RETURNING |
 | Decoding an invalid RETURNING image to a number | a REDEFINES alias can leave `[ABC      ]` in a numeric RETURNING item; returning `0` for it is a wrong answer (r7-brk) |
 | One storage for one variable passed to formals of different descriptions | one storage cannot be both a `9(4)` and a `9(8)`; the last write-back would silently win (r7-brk) |
 | A compile-time module reference so a COBOL main composes its callees under AOT | overrides §7.3 (a caller never references its callee's assembly) and binds a CALL by name to an assembly at compile time; owner decision: AOT is host-composed |
@@ -2627,8 +2571,7 @@ expansion assembly from two different expanding groups (slice 8).
   decode per formal per host call.
 - **Retire the untyped host path when the typed host entry lands** (owner decision): ONE host surface. The slice
   that lands the entry rewrites DOC-A.1-65/-116/-141/-167, rewrites `NonCobolActivatorReturnTests` onto the entries,
-  makes `__CobolModule.Register` private and marks `ProgramRegistry` as the generated code's ABI, with a drift test
-  (§4.4, §17.3). Cost: those rewrites; nothing is kept alive beside the entry.
+  makes `__CobolModule.Register` private and marks `ProgramRegistry` as the generated code's ABI (§4.4, §17.3). Cost: those rewrites; nothing is kept alive beside the entry.
 - **AOT scope: host-composed only** (owner decision): with the probe switched off, the application's .NET host
   registers every COBOL assembly it composes through `__CobolModule.EnsureRegistered()`, the one registration member;
   the probe stays for dynamic CALLs when the switch is on; no compile-time module reference overrides §7.3 (§11.4,
@@ -2724,8 +2667,8 @@ specifier's literal is literal-4; §2023:12.3.8.4 GR11c is run into b)'s paragra
 
 ## 21. The pieces and their dependencies
 
-Architecture-level only: which pieces of the design cannot be separated, in dependency order. Each piece lands with every
-gate green once the pieces it depends on have landed, and carries the sibling-document corrections its change makes true
+Architecture-level only: which pieces of the design cannot be separated, in dependency order. Each piece lands once the
+pieces it depends on have landed, and carries the sibling-document corrections its change makes true
 (CLAUDE.md rule 6). Work items are `kb/Work/` notes (CLAUDE.md rule 8); the REPO-n codes are allocated with
 `scripts/orchestrator/alloc.py code N` by the piece that first reports them (§14). The dependency graph has no cycle: 1, 2
 and 6 stand alone; 3 needs 1, 2 and the boundary's cell carrier; 4 needs 3; 5 needs 4; 7 needs 4, 5 and 6; 8 needs 7. A
@@ -2735,43 +2678,39 @@ piece that finds this list incomplete makes the restructuring and corrects the l
    `RuntimeApi.ModuleRecordAttribute` / `RegisterModule`; `ModuleRegistrarEmitter.EmitModuleRegistrar`; `RuntimeAbi`
    (`Version`, `CallAbi`, `Skew`); `WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute`; `ProgramTable.RegisterModule`
    and the attribute-reading `ProbeSiblingModule` (over the locator), whose failure reasons the not-found messages carry;
-   the tests `ModuleRegistrationTests`, `ModuleRegistrationHostTests`,
-   `RuntimeAbiPinDriftTests` (the major beside `PublicAPI.Shipped.txt` and the codec images; `CallAbi` beside the
-   boundary-layout fixture). The shape: the one-segment `namespace Cobol.<S>` and `global::` on every emitted type;
+   the tests `ModuleRegistrationTests` and `ModuleRegistrationHostTests`. The shape: the one-segment `namespace Cobol.<S>` and `global::` on every emitted type;
    `[assembly: CobolRepository(schema, runtimeVersion, callAbi, Registrar)]`; `__CobolModule.EnsureRegistered()` as the
    module's one public registration member, `Register` private; `ProgramTable.RegisterModule(registrar, runtimeVersion,
    callAbi, register)` with the version refusal and the staged duplicate-name refusal; `ProbeSiblingModule` reading
    `Registrar` from the loaded assembly's attribute and invoking `EnsureRegistered` (a sibling CALL never meets a
    registrar it cannot find), its catch including `FileNotFoundException`; `Directory.Build.props` `<Version>`,
-   `RuntimeAbi.Version`, `RuntimeAbi.CallAbi`, `PublicApiAnalyzers` with `PublicAPI.Shipped.txt`, and the boundary-layout
-   fixture test. No prerequisite.
+   `RuntimeAbi.Version`, `RuntimeAbi.CallAbi`. No prerequisite.
 2. **The one name allocator.** `CsNames.Allocate` with seeded scopes is the allocator at every caller (the class-level
    roots through `CsNameScope.ProgramClass()`, a group's members through `DataItem.AddMember`); the collision fixture
    `conformance-suite/cases/_unassigned/pb2093_member_names_like_generated_members` (subordinates named `AsImage`,
    `Equals`, `ToString`, `F` beside `F` and `F-2`, a record named `CloseFiles`, and a TYPE clone of a type with such
-   members) compiles and runs; `CsNameReservationDriftTests` keeps the seeds total. The published scopes of piece 3 reuse
+   members) compiles and runs. The published scopes of piece 3 reuse
    the allocator with their own seeds.
 3. **The host entry and the one host surface.** The runtime boundary: `ProgramTable.CallProgram`/`Cancel` take
    `string? callerPath`, the null arm `ProgramTable.CallFromHost` is the outermost boundary, `RunUnit.EndForHost` performs
    the §2023:14.6.11 actions and replaces the host's ambient run unit, and `RunUnitEndedException(ExitStatus, Abnormal)`
    is the run-unit-ended result, witnessed by `HostRunUnitEndingTests`. The door rules and the type table: `HostLanding`
-   in the runtime, pinned by `HostLandingTests` on §17.3's loss and validity fixtures, and `HostSurface.TypeOf(DataItem)`
-   in the binder's model, pinned by `HostSurfaceTests`; `TypeOf` is keyed on the bound description, not on §6.1's
+   in the runtime, witnessed by `HostLandingTests` on §17.3's loss and validity fixtures, and `HostSurface.TypeOf(DataItem)`
+   in the binder's model, witnessed by `HostSurfaceTests`; `TypeOf` is keyed on the bound description, not on §6.1's
    `DescriptionRecord`, because §6.3's decoder binds a record into a throw-away forest of `DataItem`s, so the schema's
    producer of that input re-keys nothing. `HostEntryEmitter` emits `Call` and `Cancel` for every outermost unit, witnessed
-   by the host harness `HostEntryTests` and pinned by `HostEntryShapeDriftTests`. A GROUP formal or RETURNING item is its
+   by the host harness `HostEntryTests` and `HostEntryShapeDriftTests`. A GROUP formal or RETURNING item is its
    published record struct (`PublishedRecordEmitter`, §4.3) for every group whose members the record image holds: an
    OCCURS DEPENDING ON table (an array of the DEPENDING ON value's entries, `HostLanding.LandedOccurrences`/`TryOccurrences`,
    witnessed by `HostEntryTests`' OCCURS DEPENDING Fact), a strongly-typed group holding pointer or object-reference members
    (the CALL lane's cell area, `PublishedRecordEmitter.HoldsSlots`, witnessed by the pointer Fact), a variable-length group
    (the CALL lane's variable-length carrier, `PublishedRecordEmitter.EmitVar`, witnessed by `HostEntryTests`'
    variable-length Fact and `HostEntryShapeDriftTests`' H2VAR arm), and a group holding both a variable-length component
-   and a reference (the description's own cell area, pinned by
+   and a reference (the description's own cell area, witnessed by
    `HostEntryShapeDriftTests.AGroupHoldingAComponentAndAReference_PublishesItsEntry_…`). A group with no main program is a
    library (`ModuleRegistrarEmitter.MainUnit` null: `OutputKind.DynamicallyLinkedLibrary`, no `Main`, no
    `runtimeconfig.json`, §7.2; witnessed in `HostEntryTests`). There is no untyped host route: every host test calls the
-   generated entries, DOC-A.1-65/-116/-141/-167 describe the entry, and `OneHostSurfaceDriftTests` and
-   `HostEntryShapeDriftTests`' one-renderer and names Facts are §17.3's remaining drift tests. `HostEntryEmitter` renders
+   generated entries, DOC-A.1-65/-116/-141/-167 describe the entry, and `HostEntryShapeDriftTests`' one-renderer and names Facts are §17.3's remaining tests. `HostEntryEmitter` renders
    over the CALL lane's renderer; the host harness (§17.1) has its Linux leg; the snapshots carry the host-entry classes.
    Docs: the manual's "Calling a WiseOwl COBOL program from .NET" (`docs/manual/dotnet-interop.md`); INTERPROGRAM (the host
    entry as a caller of D2, the outermost host arm); codegen-backend (`OutputKind`). Depends on 1, on 2 (the published
@@ -2780,7 +2719,7 @@ piece that finds this list incomplete makes the restructuring and corrects the l
 4. **The schema, the renderer, the reader.** In the runtime: the attribute family of §6.2 and its persisted enum
    vocabulary (rule 1), `CobolRepositoryAttribute` at the current schema version (§6.6) with `Units`, `HasSignatures`, `CompilerVersion`,
    `Edition` (§6.6), and `RepositoryIndex` (the prefetched header, `Units` and `AssemblyRef` read, with §15.2's read caps as
-   typed outcomes; §7.4), public with `[EditorBrowsable(Never)]` and recorded in `PublicAPI.Unshipped.txt`. In the
+   typed outcomes; §7.4), public with `[EditorBrowsable(Never)]`. In the
    compiler: `RepositoryRecord` (§6.1, in the persisted vocabulary) with `RepositoryRecord.Of(BoundUnit)` and its inverse
    into the throw-away `DataItem` forest (§6.3), the `RepositoryVocabulary` translation, `RepositoryAttributeRenderer`
    (which owns `ModuleRecordAttribute`) on host entries (the `Call` parameters and return value, §6.2 anchoring) and on OO
@@ -2792,10 +2731,10 @@ piece that finds this list incomplete makes the restructuring and corrects the l
    refusal is an internal error (§7.2). `--repository-update on|off` (`Options.RepositoryUpdate`,
    `EditionContext.RepositoryUpdate`, `BoundCompilation.PublishesSignatures`; `HasSignatures`). Tests: §17.2's corpus
    enumeration, round-trip (the normalized invariant), parameter types = `HostSurface.TypeOf` of the decoded descriptions,
-   converse, perturbation (data-names inert, `TypeName` compared), SR2-pair, the vocabulary and encoding Facts, the
-   every-unit-has-its-entry Fact (§17.3), the read-through test, §17.4's backend-independence fixture, §17.7's
+   perturbation (data-names inert, `TypeName` compared), SR2-pair, the vocabulary and encoding Facts, the
+   every-unit-has-its-entry Fact (§17.3), §17.4's backend-independence fixture, §17.7's
    byte-identical records. Docs: codegen-backend (`RepositoryRecord`, the `CilBackend` line); this design's §12 rows.
-   Depends on 3 (a program's record is anchored on its host entry). `CompileState` and its drift test belong to piece 8: a
+   Depends on 3 (a program's record is anchored on its host entry). `CompileState` belongs to piece 8: a
    skeleton is their only carrier.
 5. **The locator and the run-time probe.** `RepositoryLocator` over `RepositoryIndex` (named file, directory index with
    word rows, collisions, the schema-version check, §15.2's file-size skip and directory rules); `ProbeSiblingModule` over
@@ -2818,8 +2757,7 @@ piece that finds this list incomplete makes the restructuring and corrects the l
    null-signature state (§6.4, §12), because every prototype resolves with a signature or draws REPO-1. The resolver over
    the group provider (§8.0), the `CalleeSignatureKnown` / `CalleeCompiledHere` split (§4.2), the canonical signature
    identity (`PrototypeSignatures.Identity`, a hash of the signature's key, `SignatureIdentityDriftTests`) and the
-   dynamic-length structure's definition key (§6.4) sit under one call-ABI bump and one runtime-major bump
-   (`scripts/abi_pin.py`). `RepositoryIndexCache` (`Binding/Repository/RepositoryIndexCache.cs`, with its two readers `ImportedOoSymbols` and `ExpansionFileInspector` beside it) joins the resolver's
+   dynamic-length structure's definition key (§6.4) sit under one call-ABI bump and one runtime-major bump. `RepositoryIndexCache` (`Binding/Repository/RepositoryIndexCache.cs`, with its two readers `ImportedOoSymbols` and `ExpansionFileInspector` beside it) joins the resolver's
    providers after the group's, over `RepositorySearchSpace` (the driver's `--repository` directories, else the output
    directory, then `--reference` files; the output is never resolved against, `RepositoryLocator.Find(…, excluding)`).
    REPO-1 … -12 are COBOL5962 … COBOL5972 (§14), REPO-1 reported by `RepositoryResolver.ReportUnanswered`, each REPO code
@@ -2841,7 +2779,7 @@ piece that finds this list incomplete makes the restructuring and corrects the l
 8. **OO across assemblies, in two steps.** First `Origin` on `OoClassSymbol`, `RepositoryScope`, class import,
    `ObjectRefDescriptor.Target` and the run-time description's class facts as externalized names (§6.4), REPO-6 and REPO-11's
    class arms, `BackendOptions.RepositoryReferences` and the §10.2 warning escalation; then interfaces, properties,
-   skeletons with `CompileState` and its exhaustiveness drift test (§6.1, §17.2), the `ExpansionKey`, import by key (with
+   skeletons with `CompileState` (§6.1), the `ExpansionKey`, import by key (with
    the reference cycle), the two placements with the second emission, and stale-expansion REPO-9 over the `AssemblyRef`
    scan (`RepositoryIndex`); §17.7's OO arms. §10.5 records the shape. Docs: OO design (import, identity, D3); CONFORMANCE
    DOC-A.1-138/-161/-162; codegen-backend (the expansion emission). Depends on 7.

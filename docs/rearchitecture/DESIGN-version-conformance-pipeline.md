@@ -152,9 +152,7 @@ after parsing — never by a grammar action or a side table keyed on the parse n
   existed. `START NOSUCHF FIRST` at `--std 85` named COBOL1639 and no edition; so did `START SDF FIRST` on an
   SD, `START IXF KEY = NOSUCHK WITH LENGTH 3`, `READ NOSUCHF PREVIOUS ADVANCING ON LOCK` (two phrases at once)
   and `INVOKE NOSUCHO "M1"`. A gate belongs on the bound arm only when NO parse rule identifies the construct;
-  everything else fires on recognition. `EditionGateArmDriftTests` derives both arms from the pass source and
-  requires every bound-arm construct to name the resolved fact it needs, so the assignment is enforced rather
-  than remembered.
+  everything else fires on recognition. Every bound-arm construct names the resolved fact it needs.
 
 ### 2.3 Forward-detection (only where disambiguation is load-bearing)
 Two constructs cannot be ungated outright without mis-parsing a valid below-edition program (§4 #2, #4). They keep a
@@ -214,7 +212,6 @@ folding an orthogonal rule into the edition pass silently widens a charter that 
 | `FlagConformancePass` | migration flagging (§2023:7.3.14 FLAG-02 / §2023:7.3.15 FLAG-14) | always Warning | the user's `>>FLAG` directive state, regardless of `--std` | post-bind |
 | `ExpressionFormationPass` | non-edition SYNTAX-RULE conformance (§2023:8.8.1.2 Table 3, §2023:8.8.2 Table 4; the identifier's suffix order, §2023:8.4.2.3.2 / §2023:8.4.3.1.2 Format 3 — COBOL2776) | Error | the parse tree alone — no edition, no directive state | post-bind |
 | `LiteralScreen` (a frontend body, `Frontend/Parsing`; `BinderDriver` runs it on the unit's tree, and the conditional-compilation stage's fragment funnels on each directive operand's tree — lexed apart from the unit — with the edition gates of a literal's format only in a compiled branch) | a LITERAL's own syntax rules (§2023:8.3.3.2.3 SR1/SR5/SR6, §2023:8.3.3.4.3 SR1/SR2/SR3, §2023:8.3.3.5.3 SR1/SR4/SR5 — length ≤ 8,191 positions of its class from COBOL-2014 and ≤ 160 below it — the edition-keyed bound `CobolLiteral.MaxPositions`, COBOL0814; content repertoire of the prefixed formats, COBOL2630; hexadecimal grouping, COBOL1635; and §2023:8.3.3.3.2 SR2, a numeric literal's sign abutting its digits, COBOL2155); and the edition gates of a literal's FORMAT (`GateFormat`, COBOL0900): `X"…"` (hex-alphanumeric-literal-2002), the national `N"…"`/`NX"…"` and boolean `B"…"`/`BX"…"` literals (national-data-2002, boolean-data-2002: position-blind: a statement-scoped version-pass arm would let a VALUE OF, level-88 or SPECIAL-NAMES literal through), the zero-length literal and the floating-point literal | Error | every literal TOKEN of the raw tree, DEFAULT-mode and SUBSCRIPT-mode twins alike, and every `signedNumericLiteral` / `signedIntegerLiteral` node that carries a sign (a plain walk, not a visitor, so no override can hide a literal; `LiteralScreenDriftTests` derives the token set from the lexer) | post-bind |
-| `DeclinedFacilityPass` | Annex A.4 optional elements this implementation does not claim | Error | the claim register (`docs/CONFORMANCE.md` §5), not the edition | post-bind |
 | `ClosedFormatPass` | a CLOSED general format's residue (§2023:4.2.2 — every error production, `unrecognizedClause` or `unrecognizedDataClause`, the grammar reached, COBOL1941/1970/1971, named by its format and § from `ClosedFormats.ByContext`) | Error | the parse tree alone, at every edition and strictness | post-bind |
 | `LevelNumberPass` | the level-number's own syntax rules (§2023:13.18.33.3 SR2/4/5/6, §2023:13.18.33.4 GR2, §2023:13.16.3 SR1/SR2) | Error | the parse tree alone — the entry's SECTION ancestry and its BODY | **pre-bind** |
 
@@ -236,19 +233,18 @@ screens only:
 | Walk | Screens, in the order their diagnostics are reported | Why it sits where it does |
 |---|---|---|
 | pre-bind, the written tree | `LevelNumberPass`, `AreaPlacementPass` (1985), `IntegerOperandPass`, `ProcedureFormatPass` | pure syntax rules that must precede the binder (above); the area pass's head collection and token screen are one pre-order walk, because a head is registered when its node is entered, before any token it concerns |
-| post-bind, every text of the group | `ExpressionFormationPass`, `DeclinedFacilityPass` (2002 and later), `ClosedFormatPass` | pure syntax rules over `GroupBindContext.Texts`, which exists only once the OO expansions have bound |
+| post-bind, every text of the group | `ExpressionFormationPass`, `ClosedFormatPass` | pure syntax rules over `GroupBindContext.Texts`, which exists only once the OO expansions have bound |
 
 **Diagnostic order is preserved, not assumed.** Interleaving the screens in one walk would reorder the log, so each screen reports into a
 lane of its own (`EditionContext.DeferTo`, with the cursor each diagnostic was reported at) and `BinderDriver` replays the lanes
 (`EditionContext.Replay`) at the place each separate walk would report, with the screens that are not rule walks (the literal and
-word-character token screens) between them. The architecture oracle (`scripts/arch/capture_oracle.py`, over the corpus, the NIST programs and the matrix cells) is byte-identical before and after.
+word-character token screens) between them.
 
 **What stays a separate walk, and why.** `VersionConformancePass.ParseArm` is the group tail's terminal pass: it reads the bound model through
 the tail's state and orders its gates after every other tail pass, so it cannot move into either fused walk without
 reordering the gate. `FlagConformancePass` follows it and is a no-op without a `>>FLAG` directive. `LiteralScreen` and
 `WordCharacterScreen` scan tokens through their own explicit stack and sit between the lanes. `EndMarkerPass` and
-`DirectivePlacementPass` read unit headers and directive sites and never walk the tree. `BinderTreeWalkCountDriftTests` pins the
-walkers that exist, so a new whole-tree walk is a decision, not an accident.
+`DirectivePlacementPass` read unit headers and directive sites and never walk the tree.
 
 **Two axes, one pass, two codes.** A level-number is constrained twice over and the constraints are independent:
 by the SECTION its entry lives in (§2023:13.18.33.3 — four *different* sets; 77 is legal in working-storage and illegal
@@ -265,8 +261,7 @@ uncompilable C#.
 `reportGroupEntry`, the report section's `constantEntry`, `screenDescriptionEntry` — and they reach different
 binders. (A fifth, the non-ISO `linkageProcedureParameter`, reached none at all and its entries silently vanished;
 it is deleted.) A per-binder check would have been one copy of one rule per binder with the next
-site guaranteed to be forgotten. `LevelNumberArmDriftTests` reads the `.g4` files and fails until
-`LevelNumberRules.Classify` names every rule that spells a level-number and every section that hosts a data
+site guaranteed to be forgotten. `LevelNumberRules.Classify` names every rule that spells a level-number and every section that hosts a data
 description entry.
 
 **Why the formation tables cannot be edition-gated.** They have no `introducedIn`: the (unary, unary) and
@@ -307,8 +302,7 @@ becomes enforced, and the version matrix compiles its `source` at all four editi
 compiler-instruction "as specified in the syntax of each directive", so "may this word head a `>>` line at this
 edition" and "may these words follow it" are two questions with one answer each per directive; the second is the
 row's `directiveOperand` column, and `CompilerDirectiveCatalog.CheckOperand` is its ONE producer —
-**COBOL1911** for the whole family. The column is a TOTAL partition, enforced by the generator and by
-`CompilerDirectiveCatalogDriftTests`: `words` (a closed set from the printed general format — with the optional
+**COBOL1911** for the whole family. The column is a TOTAL partition, enforced by the generator: `words` (a closed set from the printed general format — with the optional
 words, whether the choice may be omitted, whether a catalogued directive-name or a user-defined word is
 admissible), `text` (the content is not checked, and the citation says by WHOSE decision — §2023:7.3.19.3 SR2 for
 PAGE's comment-text-1, unbuilt residue for §2023:7.3.12.2's DISPLAY operand syntax, the removed clauses for the two
@@ -350,10 +344,9 @@ At an edition without directives (`--std 85`) `FormatSegments` recognizes NO dir
 line is ordinary text there, so pseudo-text may begin with one), the line reaches the conditional-compilation driver,
 and the driver emits the introduction gate (COBOL0900) and the operand check as for every other directive word. The
 COBOL0900 edge is therefore asked in ONE place, the driver; `OnSourceFormatDirective` never gates at 85 because it is
-not reached there, and a drift test that exempted SOURCE from the driver gate would reintroduce an under-rejection. `CompilerDirectiveCatalogDriftTests` re-derives the roster from the
-`#### 7.3.N <WORD> directive` headings of `specs/ISO_COBOL_2023.md`, checks each row cites its own clause, asserts
-`TextStages.LeftDirectives` is a subset of the catalog, and drives the real stage to prove every recognized word is
-rejected at 85 — so "one site, complete roster" stays true rather than being remembered.
+not reached there, and exempting SOURCE from the driver gate would reintroduce an under-rejection. The roster is the
+`#### 7.3.N <WORD> directive` headings of `specs/ISO_COBOL_2023.md`; each row cites its own clause, and every recognized word is
+rejected at 85.
 
 #### 2.4.3 A RULE that differs by edition: the behaviour register, never an inline year
 
@@ -363,7 +356,7 @@ that 2002 made a general rule) is asked where the binder or emitter applies it, 
 register: a member of `WiseOwl.Cobol.Runtime.DialectBehavior` (its row in `DialectBehaviors`: the edition it changed in,
 the new and old edges' citations, a title) asked through the one predicate `DialectBehaviors.IsActive`, with its
 `docs/VERSION_CHANGE_REFERENCE.md` row (Table 1 for 2014 to 2023, Table 7 for earlier windows; both edges quoted,
-`cite.py --check`; the `<!-- behavior:id -->` anchor held by `DialectBehaviorRegistryDriftTests` and the DOC AUDITS). A
+`cite.py --check`; the `<!-- behavior:id -->` anchor). A
 site never writes `Edition.DialectLevel < 2002`, `edition.Year >= 2014`, a switch arm `< 2002 =>` or `Year is 2002`. A move is behaviour-neutral by construction when the member's `ChangedIn` is
 the year the site compared with; a window that is not one edge (`is2023 || DialectLevel < 2002`) is two members.
 
@@ -443,7 +436,7 @@ finally funnels every bind-time `Check` into the one pass.
   any bound node (the parse-tree arm re-recognizes the syntactic gates instead); split bind/emit in
   `CompilerDriver` (bind → pass → HALT on errors → emit); point `CheckOnly` / `check-batch` / `EditionHarness` /
   the INV-1 continuity + INV-1-strong legs so their verdicts include pass diagnostics (§2.5). No behavior change
-  (same diagnostics, now from one pass) — proven byte-identical by the full legacy guard + INV-1 sweep. Delivers
+  (same diagnostics, now from one pass) — checked by the legacy guard + INV-1 sweep. Delivers
   "no codegen on errors" + "dedicated pass".
 
 ## 6. Risks
@@ -458,11 +451,9 @@ finally funnels every bind-time `Check` into the one pass.
   also fails to bind), and only a genuinely-semantic gate (identity = a resolved bound attribute) belongs on the
   bound-tree arm. No `.Syntax`/parse back-reference is added to a bound node to bridge the two (the BoundTree
   invariant); a misassigned syntactic gate would silently drop its diagnostic on a semantic-error path.
-  **This risk MATERIALIZED for five gates and is now mechanically closed**: the misassignment is
-  not a review question but two CI facts — `EditionGateArmDriftTests` requires every BOUND-arm construct to
-  name the resolved fact that keeps it there (and forbids an unadjudicated construct gated from both arms), and
-  its survival theory recompiles every gated construct's own `constructs/` program with the
-  procedure-division operands broken, requiring the edition diagnostic to outlive the bind.
+  **This risk MATERIALIZED for five gates.** Every BOUND-arm construct names the resolved fact that keeps it
+  there, and no construct is gated from both arms. The edition diagnostic of every gated construct's own
+  `constructs/` program outlives the bind when its procedure-division operands are broken.
 
 ## 7. SSOT / doc impact
 
