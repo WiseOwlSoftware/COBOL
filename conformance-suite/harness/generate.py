@@ -926,7 +926,8 @@ class Reader:
                                                              f"form the implementor's)")
             for issue in (cobol.usage_issues(expanded, case.accept) + cobol.storage_issues(expanded)
                           + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded)
-                          + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, case.accept)):
+                          + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, case.accept)
+                          + cobol.relation_of_literals_issues(expanded, case.accept)):
                 self.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
 
     @staticmethod

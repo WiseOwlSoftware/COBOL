@@ -4,6 +4,7 @@
       *>    1985-GR-VI.6.3.1.1.2-L2.2]
       *> accept: [85, 2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1470G1.

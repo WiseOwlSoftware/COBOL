@@ -49,14 +49,24 @@
            SYMBOLIC CHARACTERS S1 S2 S3 S4 S5 S70 S90 S97
                ARE 1 2 3 4 5 70 90 97 IN AL
            SYMBOLIC CHARACTERS NUL SOH ARE 1 2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 C4 PIC X.
+       01 C5 PIC X.
+       01 CN PIC X.
+       01 CS PIC X.
        PROCEDURE DIVISION.
        MAIN.
+           MOVE S4 TO C4.
+           MOVE S5 TO C5.
+           MOVE NUL TO CN.
+           MOVE SOH TO CS.
            DISPLAY "SPEC=[" S1 S2 S3 S70 S90 S97 "]".
-           IF S4 = NUL
+           IF C4 = CN
                DISPLAY "S4-IS-U0000=Y"
            ELSE
                DISPLAY "S4-IS-U0000=N".
-           IF S5 = SOH
+           IF C5 = CS
                DISPLAY "S5-IS-U0001=Y"
            ELSE
                DISPLAY "S5-IS-U0001=N".
