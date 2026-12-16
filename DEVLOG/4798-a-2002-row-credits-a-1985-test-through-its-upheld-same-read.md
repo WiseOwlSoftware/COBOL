@@ -1,4 +1,4 @@
-## A 2002 row credits a 1985 test through its upheld SAME read, and all 75 shards of the 2002 reads are in
+## Entry 4798 — 2026-12-15 09:09 PST — A 2002 row credits a 1985 test through its upheld SAME read, and all 75 shards of the 2002 reads are in
 
 PB7218 (the operator's decision): for the suite's witness only, a 1985 test credits a 2002 row when the row's 2002 lineage read is SAME, its refuter record UPHELD, the 1985 rule the read pairs (a KEPT 1985 record reaching a 2023 rule the read points at) is one the test names, the test is accepted at 2002 and the 85|2002 variants register does not alter the rule. `lineage.read_continued_by` pairs the rows, `lineage.upheld_reads` names the reads and `obligations.continuation` unions them with the KEPT-chain credit; no record format changes and no verdict closes. The 2002 rows term went from 4,623 to 4,463 on the decision alone.
 

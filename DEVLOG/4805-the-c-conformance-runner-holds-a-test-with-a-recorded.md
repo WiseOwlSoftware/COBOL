@@ -1,4 +1,4 @@
-## The C# conformance runner holds a test with a recorded WiseOwl failure to that failure
+## Entry 4805 — 2026-12-15 14:34 PST — The C# conformance runner holds a test with a recorded WiseOwl failure to that failure
 
 PB7195 let the Python harness record the tests WiseOwl fails (`conformance-suite/measurements/wiseowl/<edition>/<id>.json`), but the C# tests never read them. On a scratch checkout of `origin/suite02-reads` (d5abcaf3fe), the Conformance tests of its three recorded cases ran RED: `suite02-picture-period-then-space-then-separator` FAIL "it did not translate", `suite02-debugging-removed-flagged` FAIL "no diagnostic at the marked line 29", `suite02-sqrt-standard-arithmetic-truncates-to-32-digits` FAIL "the output differs" (3 Failed of the 7 matched by the filter). At 85 there are no records, so main was green; the 2002 branches would have turned the target red in a train.
 

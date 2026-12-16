@@ -1,4 +1,4 @@
-## The 85|2002 source classification: misses found and closed
+## Entry 4799 — 2026-12-15 10:28 PST — The 85|2002 source classification: misses found and closed
 
 PB7215's refuter named 25 missed reach patterns and register gaps. This landing fixes the classification at its mechanism and judges every candidate the triggers find.
 

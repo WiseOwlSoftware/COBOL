@@ -1,4 +1,4 @@
-## PB5577: VALIDATE builds the VARYING clause, the edited-picture check, GR7c, GR8 and VALIDATE-STATUS
+## Entry 4809 — 2026-12-15 18:40 PST — PB5577: VALIDATE builds the VARYING clause, the edited-picture check, GR7c, GR8 and VALIDATE-STATUS
 
 - **VARYING (§2023:13.18.64, §2002:13.16.62).** The validation leg was declined (COBOL1708). Counters are now established for each
   occurrence at each stage, readable in DESTINATION subscripts, DEFAULT identifiers and conditions; a noninteger FROM or BY raises the

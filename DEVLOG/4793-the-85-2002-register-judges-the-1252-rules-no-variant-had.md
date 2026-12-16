@@ -1,4 +1,4 @@
-## The 85|2002 register judges the 1252 rules no variant had named
+## Entry 4793 — 2026-12-15 06:11 PST — The 85|2002 register judges the 1252 rules no variant had named
 
 The 1266 tests accepted at 85 that PB7209 classed `unresolved` cite 1252 distinct rules: 1184 rules of the 1985 text and 68 rules of the 2023 text that a 1985 test cites and no 1985 rule carries into. Their change records were CHANGED (390), REMOVED (171) or absent (623), or there was no 1985 source (68), and no register item judged them.
 

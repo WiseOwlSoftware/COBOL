@@ -1,4 +1,4 @@
-## The 2002 points term: statement phrases, clause parts and the compilation group have witnesses; 1,278 owed points fall to 384
+## Entry 4802 — 2026-12-15 13:04 PST — The 2002 points term: statement phrases, clause parts and the compilation group have witnesses; 1,278 owed points fall to 384
 
 PB7227 continues PB7217's measurement of the 2002 points. The re-probe: `reachable.py --edition 2002 --prove` named 1,499 points no
 witness program earns; after this change the owed points no legal program earns are 384 (`coverage.py --edition 2002 --record`).

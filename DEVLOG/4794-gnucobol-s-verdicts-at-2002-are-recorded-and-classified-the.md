@@ -1,4 +1,4 @@
-## GnuCOBOL's verdicts at 2002 are recorded and classified; the earnability proof has its first clause shells
+## Entry 4794 — 2026-12-15 06:21 PST — GnuCOBOL's verdicts at 2002 are recorded and classified; the earnability proof has its first clause shells
 
 GnuCOBOL 3.2.0 (WSL `cobc`, `run.py --compiler gnucobol --editions 2002`) ran the 663 tests of the second-compiler
 population at 2002 (652 had no verdict, 11 were recorded): PASS 152, FAIL 494, NOT APPLICABLE 4, NO VERDICT 13. The 507

@@ -1,4 +1,4 @@
-## The 2002 suite made correct: causes, corrected expectations, the report-file read-back decision
+## Entry 4800 — 2026-12-15 11:42 PST — The 2002 suite made correct: causes, corrected expectations, the report-file read-back decision
 
 PB7220 (PB7194 phase 2 at 2002). The 1,325 tests GnuCOBOL 2002 failed with no cause each have one: six adjudicators ruled by shard, one refuter read every ruling and overturned 288 and amended 88 (237 of the overturned were non-portable rulings). The convention is that a cause records why cobc failed: a mixed test whose cobc failure is on a mandatory rule is `gnucobol-nonconformance`, and portability is a separate fact. Final counts: gnucobol-nonconformance 955, non-portable-test 263, wiseowl-expectation-defect 107.
 

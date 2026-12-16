@@ -1,4 +1,4 @@
-## PB6886 landed: every edited numeric MOVE, the image-stored receiver and the floating-point group image are emit-tree nodes
+## Entry 4814 — 2026-12-15 23:39 PST — PB6886 landed: every edited numeric MOVE, the image-stored receiver and the floating-point group image are emit-tree nodes
 
 The numeric MOVE shapes left on the text path are now nodes of family Move: a PICTURE EDITING phrase's rules as a typed `EditRule[]` (so the edit, the
 float edit and both de-edits take them), a LOCALE-edited receiver, a floating-point edited receiver (`FormatFloatStore`, all four value overloads),
