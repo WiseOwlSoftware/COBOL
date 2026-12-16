@@ -1275,12 +1275,13 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     {
         var item = place.Item;
         var tests = new List<BoundCondition>(classes);
-        if (tests.Count > 0 && !IsCharacterClass(place))
+        bool characterView = tests.Count > 0 && !IsCharacterClass(place);
+        if (characterView && !ItemCategory.IsDisplayOrNationalUsage(item))
         {
-            // §2002:13.16.11.3 GR4 checks a group's subordinate elementary items "as described in 8.8.4.1.3", and the class condition's
-            // own rules refuse some class words over a numeric or boolean item (§2023:8.8.4.4.3 SR4): this stage checks the subordinates of
-            // the classes a CLASS clause may itself be written for (SR1).
-            Unbuilt(operand.Written, $"the CLASS clause of a group above '{item.DisplayName}' checks an item of a class this stage does not check");
+            // §2023:13.18.11.4 GR4 applies GR3 to each subordinate elementary item, and GR3 checks "each character of the value": an item of
+            // another usage holds no characters for the class condition's rules (§2023:8.8.4.4.4 GR3) to read.
+            Unbuilt(operand.Written, $"the CLASS clause of a group above '{item.DisplayName}' checks the characters of an item whose usage is "
+                + "neither display nor national");
             return null;
         }
         if (item.IsElementary && ClassTestOf(item) is { } own) tests.Add(own);
@@ -1298,7 +1299,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             if (BindWhen(when, item, operand, activations, $"the WHEN phrase of the content-validation entry of '{item.DisplayName}'") is not { } bound) return null;
             entries.Add((entry.Values, bound));
         }
-        return new ContentChecks(tests, entries, activations, declared?.ContentEntries is [{ Valid: true }, ..]);
+        return new ContentChecks(tests, entries, activations, declared?.ContentEntries is [{ Valid: true }, ..], characterView);
     }
 
     /// <summary>A condition an entry of the operand writes, for one statement: the WHEN phrase's condition-1 of a content-validation entry
@@ -1340,8 +1341,11 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// <summary>Stage three's checks of one element, built over a place: the element itself, or the default value stage one holds for it.
     /// <paramref name="Entries"/> are one kind, VALID or INVALID (<paramref name="Valid"/>; §2002:13.16.61.2 SR27). <paramref name="Activations"/> are
     /// the function activations the entries' WHEN conditions read, run once per check ahead of the entries (<see cref="BindWhen"/>).</summary>
+    /// <param name="CharacterView">The CLASS tests are a group's over a subordinate item of another class (numeric, numeric-edited or boolean, of
+    /// usage display or national): §2023:13.18.11.4 GR4 applies GR3, "each character of the value of the data item", so each test reads the
+    /// item's characters, a reference-modified view of its whole storage (§2023:8.4.3.3.4 GR5), never its value as a number.</param>
     private sealed record ContentChecks(IReadOnlyList<BoundCondition> Classes, IReadOnlyList<(Condition88 Values, BoundCondition? When)> Entries,
-        IReadOnlyList<BoundStatement> Activations, bool Valid)
+        IReadOnlyList<BoundStatement> Activations, bool Valid, bool CharacterView)
     {
         public bool IsEmpty => Classes.Count == 0 && Entries.Count == 0;
 
@@ -1351,7 +1355,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         public BoundCondition? On(Place at)
         {
             if (IsEmpty) return null;
-            var all = new List<BoundCondition>(Classes.Select(c => ClassTestOn(c, at)));
+            Place characters = CharacterView ? new RefModPlace(at, new PositionConstant(1), null) : at;
+            var all = new List<BoundCondition>(Classes.Select(c => ClassTestOn(c, characters)));
             if (Entries.Count > 0)
             {
                 var members = new List<BoundCondition>();
