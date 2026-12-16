@@ -1851,6 +1851,9 @@ stored 1985 code reads that name one with `code_reads.py resite` (a pure move, b
    driver's `_controls`. A field initializer cannot read another field, so the driver builds it on first use (`Description => field ??= new(_d, _scope, _controls)`).
    The 1985 reads that name the moved members saw text main has since changed, so `resite` refuses them and each is owed a re-read (`code_reads.py plan`).
 6. `ReportEntryScreens`, with `ReportEntryClauseTable.cs`.
+   *As built:* `ReportEntryScreens` (`ReportSection/ReportEntryScreens.cs`) holds `ReportEntryRuns` (static), the ten per-run screens, `ScreenReportUsage`,
+   `ScreenReportEntryPicture` and its `_reportPicturesScreened` set; `ReportEntryClauseTable.cs` joined the folder and its namespace. The driver exposes it as
+   `Screens` (internal: `DataBinder.DescribeReportItem` asks `ReportSection.Screens.ScreenReportUsage`); the refused 1985 reads are owed a re-read.
 7. `ReportNextGroupBinder` and `ReportLayoutScreens` (the two readers of the geometry).
 8. the presence chain: `ReportGroupBuild` and `ReportRepetitionFrame` become top-level types, and
    `ReportGroupBuild.Present` writes the chain, the counters and the guards of a target the four model types expose through
