@@ -988,6 +988,21 @@ def case_27_a_closed_flaky_defect_is_refused_while_its_case_goes_unobserved_sinc
         [it for it in W.load(work) if it.get("status") == "open"], work, d / "repo", cdir), [])
 
 
+def case_28_a_closed_departure_names_a_landed_decision(expect):
+    # kb/Work PB7229: closed-departures.json closes a non-support row for good only by a landed `kind: decision` note; the
+    # generator reads no kb/ file, so the register checks this half.
+    items = [{"id": "PB1", "kind": "decision", "status": "landed"}, {"id": "PB2", "kind": "defect", "status": "landed"},
+             {"id": "PB3", "kind": "decision", "status": "open"}]
+    register = scratch_dir("work-closed-departures-") / "closed-departures.json"
+    expect.equal("an absent register names nothing", W.closed_departure_problems(items, register), [])
+    register.write_text(json.dumps({"$comment": "c", "rows": {"R-ok": {"decision": "PB1"}, "R-defect": {"decision": "PB2"},
+                                                             "R-open": {"decision": "PB3"}, "R-none": {"decision": "PB9"}}}),
+                        encoding="utf-8", newline=NL)
+    found = W.closed_departure_problems(items, register)
+    expect.equal("a landed decision stands; a note of another kind, one not landed and an id no note has are each named",
+                 [m.split(": ")[1].split(" ")[0] for m in found], ["R-defect", "R-open", "R-none"])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
