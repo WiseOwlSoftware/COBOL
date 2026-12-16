@@ -21,8 +21,7 @@ verdict); an entry removed, kept or moved passes. So two branches that each add 
 file that passes, where a ceiling both raised by one reads one short.
 
 Exit 0 passes; exit 1 refuses, naming each added entry without its decision; any other exit is "could not run", never
-a pass. The gate runs it base-scoped (`gate_audits.BASE_SCOPED`: `--base <the gate's base>`); without `--base`, the
-base is origin/main.
+a pass. Run it by hand; without `--base`, the base is origin/main.
 """
 from __future__ import annotations
 

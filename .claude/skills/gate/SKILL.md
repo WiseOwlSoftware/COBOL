@@ -34,25 +34,12 @@ goes green while CI fails.
 pwsh scripts/build-local.ps1 -Priority BelowNormal *> <log>
 ```
 
-The driver, `scripts/gate.py` (DESIGN-test-build-ci.md §3.13, §3.14), holds the worktree's GATE LOCK (a
-second gate in the same worktree is refused), decides the change's LANE (`python scripts/inert_lane.py classify --base
-<rev>`: a change no test reads is the INERT LANE, which runs the audits alone — `docs/`, `kb/`, `DEVLOG/` and EVERY `*.md`, except a path a script self-test reads (a skill, an agent definition, a brief, the `docs/` data in `TOOLING_READS`): what a document says is the DOC AUDITS audit, never a test; a change whose every other path
-is tooling in `scripts/`, `.github/`, `tools/` or `.claude/` (or a self-test's data under an inert entry) that no compiler test or the build reads — not under
-`lane_classification.py`'s `CODE_READS` — is the TOOLING LANE, which runs the audits with the script self-tests and no slot, build or
-test host, its verdict `TOOLING LANE`), starts the audits BESIDE
-everything after them (outside the slot; FAIL-FAST: a red audit known before the slot or the hosts ends the gate in
-seconds with `NO TEST RAN`, and one found while the hosts run STOPS them — run `python
-scripts/rendered_views.py --check` and the citation audits yourself before gating to avoid the round trip; one audit,
-`SELF-TESTS`, is every script self-test, discovered and run in parallel by `scripts/self_tests.py`, and
-runs ONLY WHEN YOUR CHANGE TOUCHES A SCRIPT (a path under `scripts/`, `.github/`, `tools/`, `.claude/`, or a
-`.py`/`.ps1`/`.sh` file: the `tooling=` line of `inert_lane.py classify`; a compiler data file a self-test reads, its
-`TOOLING_READS` list, starts none, owner decision, kb/Work PB4409; CI's merge group runs every Linux self-test
-whatever the change, and the Windows ones whenever the `reads_tooling=` line is true: a script or that data) — every gate
-passes `--reuse`, so a self-test whose inputs are unchanged since a recorded PASS is REUSED, not run; one still running an
-hour after taking its budget place is `SELF-TESTS HANG`, never RED, DESIGN-test-build-ci.md §3.14.10; a
-script's tests live in `<root>/selftests/<path>/<name>/` as `case_` functions, `scripts/selftest_layout.py` is the run's
-first step and its refusal is `=== SELF-TESTS: RED — layout: … ===`, and `python scripts/self_tests.py --only <case file>`
-runs one by hand, DESIGN-orchestrator-loop.md §16.2) and
+The driver, `scripts/gate.py` (DESIGN-test-build-ci.md §0, §3.13, §3.14), holds the worktree's GATE LOCK (a
+second gate in the same worktree is refused), decides the change's LANE (`scripts/lane_classification.py`: a change
+no compiler test or build reads runs the tree audits alone, no slot, build or test host), starts the tree audits
+BESIDE everything after them (`scripts/gate_audits.py` `AUDITS`: BUILD TARGETS, CONFORMANCE SUITE, EDITION GATES,
+RULE CHAINS, the checks that guard what the compiler emits or what its tests read; FAIL-FAST: a red audit ends the
+gate and stops the hosts; `python scripts/gate.py --audits-only` runs them alone), runs no script self-test, and
 fetches the per-worktree GnuCOBOL corpus when absent, then takes a GATE SLOT (`scripts/gate_slot.py`: at most N gates
 build or test at once, repository-wide — `gate-slot: waiting, k ahead` is the cap working), builds the solution, runs
 the PREFLIGHT and then the WHOLE population of every test target (`scripts/build_targets.json`) not up to date at its key, one `dotnet test` host each, started on the built dll (no MSBuild evaluation), at once (Server GC), each population then checked by name against its `--list-tests` (`scripts/test_population.py check`).
@@ -114,7 +101,7 @@ the PREFLIGHT and then the WHOLE population of every test target (`scripts/build
   `gate_slot.py status` prints the cap, every held slot and the queue. No environment variable sets it. **An inert-lane
   gate takes no slot at all**.
 - **The gate runs nothing on Linux** (owner decision; MANDATORY-PRACTICES I8): CI's merge group runs
-  the whole Linux population and every Linux self-test, so a Linux-only red is found in the queue. `bash
+  the whole Linux population, so a Linux-only red is found in the queue. `bash
   scripts/linux-gate.sh --nice` (CI's whole Linux legs, ~6 min; `--legs unit,conformance,characterization,guard` picks)
   is the tool that reproduces a Linux CI red on this box, run by hand and not a step of any change's gate; its newest
   run's red classes go first at the worktree's next gate. **A change that touches `scripts/**` owes one run of it before
@@ -142,9 +129,9 @@ ran in one run (kb/Work PB5099). The merge group runs the families `tests/_share
 leg (today the runner-drift family, `BothRunnersVerdictDriftTests_P*`, on Linux: kb/Work PB6591), so Windows has
 those cases from the local gate at the branch's head alone, which is what the rule already asks of it. CI and every local host run the same tool versions, the latest releases, from the one
 manifest `toolchain.env`. The merge
-group is the FIRST run of (a) the merged tree, (b) Linux, (c) Release with a cold compile cache, (d) the Windows tooling
-self-tests on a tooling change and (e) GitHub's runners; a red there is one of those five, a flake or infrastructure,
-never an untested case. A red of class (b), (c) or (e) is also a finding against the pipeline's record of that class,
+group is the FIRST run of (a) the merged tree, (b) Linux, (c) Release with a cold compile cache and (d) GitHub's
+runners; a red there is one of those four, a flake or infrastructure,
+never an untested case. A red of class (b), (c) or (d) is also a finding against the pipeline's record of that class,
 filed with its rate; a flake is a kb/Work defect fixed at its root, never retried inside the run.
 
 **Do NOT run per commit:** the battery or the NIST guard (`scripts/guard-fast.sh`).
@@ -170,28 +157,13 @@ filed with its rate; a flake is a kb/Work defect fixed at its root, never retrie
   PB3024): main takes only pull requests GitHub's merge queue has tested, administrators included, so a bare
   `git push origin HEAD:main` is refused by the server (owner decision, question 23). The
   landing is therefore a SCRIPT, not a habit: **`python scripts/orchestrator/enqueue.py land <branch>`** (kb/Work
-  PB3023) merges main in, stamps the DEVLOG entry and ends in one pull request into the queue, gating nothing: no CI wait; the
+  PB3023) merges main in and ends in one pull request into the queue, gating nothing: no CI wait; the
   merge group runs the matrix and is the CI verdict, and a pull request's own run is the cheap jobs only. It refuses
   (exit 8) before merging anything while `ruleset.py check` does not report the queue ACTIVE. Never run its
-  inner `queue` verb by hand: `land` is what merges main in and stamps the DEVLOG entry. There is no other
+  inner `queue` verb by hand: `land` is what merges main in. There is no other
   landing path: main refuses a direct push (kb/Work PB3024).
-- ⚠ **A docs-only push runs `changes` + `ci-gate` and nothing else** — seconds, not a matrix. `paths-ignore` was
-  removed because a workflow that declines to START leaves a required per-commit check unsatisfiable; the same
-  path list now lives in the `changes` job, one layer down, where it decides whether the MATRIX runs.
-
-`guard-fast.sh` is **not** CI-complete: CI builds Release, local builds Debug. Any change whose semantics differ by
-build configuration gets a local `-c Release` leg before push. Better: do not write configuration-divergent
-compiler behavior.
-
-SERIAL does not mean comprehensive-per-change. The grammar batch is serial (one shared parser, so implement
-constructs one after another) but still gets ONE comprehensive gate for the whole batch.
-
-## Reading the verdict — where false greens come from
-
-The base's "Read the verdict line", "Flakes and attribution" and "A filter that matches nothing" sections apply as
-written (full output to a file, no source edits while a gate runs, no flake without the test's name and an isolated
-re-run). Here, additionally:
-
+- ⚠ **A pull request's own run is `changes` + `ci-gate` and nothing else**; every merge group runs the whole
+  matrix, a docs-only change included.
 - **Read the verdict LINE, never a shell exit status.** A chain's status is its last command's, so nothing reads one
   as a verdict: a landing reads the gate's record (`enqueue.py land` refuses a tip no GREEN record covers). Chaining
   after a verdict command is therefore not refused (kb/Work PB5234: 1 true refusal of 127, and that one the landing

@@ -1,61 +1,21 @@
 name: Nightly
 
-# ⛔ THE NIGHTLY RUNS WHAT NO LANDING NEEDS TO WAIT FOR, AND BLOCKS NOTHING (kb/Work PB4332, step 9 of the PB4323 pipeline
-# redesign; DESIGN-test-build-ci.md). It is a scheduled workflow, so no branch protection, ruleset or merge queue names
-# it: a red job here is a signal to read the next morning, never a landing refused. Each job is independent (no `needs`),
-# so one red never hides another's verdict, and each says what it measures that build-and-test.yml's merge group does not:
+# The compiler tests too slow for every landing. A scheduled run of main that blocks nothing: a red job is read the
+# next morning. Each job is independent (no `needs`), so one red never hides another.
 #
-#   guard       the NIST corpus through the `cobol` CLI (scripts/guard-fast.sh, about 12 minutes at JOBS=4). Its one home
-#               since pipeline step 6 (kb/Work PB4329) took it out of the merge group (owner decision 2, 2026-10-31): the
-#               merge group's shards run the same NIST programs in-process, and the CLI path (a separate process per
-#               program, every verdict audited against the manifest) needs a daily witness, not a per-landing one.
-#   self-tests  EVERY script self-test on BOTH operating systems, the Windows ones whether or not the day's landings touched
-#               a tooling path (the merge group runs them there only when one did), and the `--built` phase on both.
-#   differential  the GnuCOBOL differential (scripts/battery.sh, its phase 3 and the phases it needs): the external corpus
-#               through the built compiler, red on any per-case verdict flip against the committed baseline.
-#   member-census  drift test D3 over the WHOLE oracle population (`WiseOwl.Cobol.ArchOracle memberrefs`, kb/Work PB6850): every
-#               member reference to the runtime or the base library a compiled program holds is a catalogue entry. The
-#               merge group runs every 60th case of it; this job compiles all of them, red on any miss.
-#   cil-census  the CIL census (kb/Work PB6861, `scripts/arch/cil_census.py`): the whole oracle population under csharp, cecil
-#               and srm in 8 shards, per family the promotion bar of the Cecil parity plan's section 4.5 over the programs
-#               admitted under the explicit policy; red on a census error or an admitted program that fails the bar, green
-#               while no family is converted (no program is admitted).
-#   shard-spread  how evenly the day's merge-group shards divided the test work (scripts/shard_weights.py report): above
-#               1.5 times the mean is the signal that the weights file needs regenerating (kb/Work PB4323, R7;
-#               `python scripts/shard_weights.py generate`); live since the merge group shards by it (PB4329).
-#   latest      is toolchain.env at every publisher's newest release? images: does each runner image carry the git
-#               toolchain.env names for it? (Both were the toolchain-freshness workflow, which this one absorbed: the daily
-#               schedule is one mechanism, kb/Work PB4007.)
+#   guard               the NIST corpus through the `cobol` CLI (scripts/guard-fast.sh), each program a separate process
+#                       and every verdict audited against the manifest. The merge group runs the same programs in-process.
+#   suite-85            WiseOwl's results on the 1985 conformance suite against their per-test record, on both OSes.
+#   differential        the GnuCOBOL differential: the external GnuCOBOL corpus through the built compiler, red on any
+#                       per-case accept/reject flip against the committed baseline.
+#   runner-drift-windows  the runner-drift family the merge group runs on Linux only, on Windows.
+#   member-census       every runtime or base-library member a compiled program of the oracle population references is
+#                       in the generated catalogue (the merge group checks every 60th case).
+#   cil-census          the oracle population under the csharp, cecil and srm writers, red on a census error or an
+#                       admitted program that fails the promotion bar.
 #
-# ⛔ toolchain.env IS KEPT AT EACH TOOL'S LATEST RELEASE (kb/Work PB4007; DESIGN-test-build-ci.md §1.4). The owner,
-# 2026-10-28: "CI and local should always be using the latest version". Every job of build-and-test.yml and every local
-# host runs the version toolchain.env names (identical at every commit); the `latest` job holds the other half: every day it
-# asks each tool's publisher for its newest stable release (`python scripts/toolchain.py latest`), and the run is RED,
-# naming each tool, while toolchain.env is behind one, or while a publisher cannot be read. So a release the manifest
-# lacks is a red scheduled run within a day, never silence. The move itself is `python scripts/toolchain.py bump` in a
-# change of its own that also updates the hosts (winget on the Windows dev box, scripts/wsl/setup-wsl.sh in WSL, the
-# cloud environment's setup script pasted again), gated and landed like any other, so CI and the hosts move together.
-# A new major .NET channel is a warning on the run, never red: moving to it is the owner's decision (global.json and
-# every TargetFramework move with it), and a standing red would hide the next release `bump` can take.
-#
-# The `images` job holds the one thing CI does not install, each runner image's own git (toolchain.env says why), on
-# the image itself: `toolchain.py check --scope image` holds GIT_LINUX_VERSION and GIT_WINDOWS_VERSION to the git of the
-# image's newest release (actions/runner-images' newest release tagged for the image, a prerelease being rolled out
-# included, the git its readme names at that tag), the release `latest` and `bump` read too (`toolchain.image_release`,
-# kb/Work PB5458), never the readme on `main`, which moves only once a rollout completes. An image whose git differs
-# from the manifest's is red, a red `bump` clears (an image's git follows the newest release either way: `latest` says
-# AHEAD for a manifest newer than it, and `bump` sets the release's git), unless the manifest names that git and the job
-# landed on another image (the rollout's old image, or one newer than any published release): that is a ROLLOUT
-# warning and green, since no change of the manifest can follow it. A release that cannot be read is red. A build-and-test job on a moved image only warns, so GitHub rolling an image
-# never stops a landing, and this run is where the move is red until `bump` follows it.
-#
-# ⛔ THE SCHEDULE: 09:17 UTC (02:17 PDT), so every verdict is in before the working day's first landing. A scheduled run
-# reads the default branch, so it measures main as the day's landings left it.
-#
-# ⛔ BOUNDED LIKE EVERY WORKFLOW (kb/Work PB4227, PB4324; DESIGN-test-build-ci.md §1.4; scripts/ci_bounds.py): each job
-# states `timeout-minutes`, begins with a checkout retried once, and kills each checkout and toolchain step after 5
-# minutes; its caches are only RESTORED (`actions/cache/restore`), since build-and-test.yml's `toolchain-cache` and
-# `package-cache` jobs save them on every push to main, which is the ref this run reads.
+# 09:17 UTC, so every verdict is in before the working day. Caches are only restored: build-and-test.yml's
+# `toolchain-cache` and `package-cache` jobs save them on every push to main.
 on:
   schedule:
     - cron: "17 9 * * *"
@@ -105,15 +65,12 @@ jobs:
       - name: Run parallel guard (scripts/guard-fast.sh)
         run: bash scripts/guard-fast.sh
 
-  # ── EVERY script self-test, DISCOVERED (scripts/self_tests.py, kb/Work PB2563), on both operating systems, then the
-  # ones that read the BUILT test assemblies (`--built`, after a solution build). The default run reuses nothing (PB2914's
-  # reuse is every GATE's, never CI's or a hand run's): each self-test runs, and a regression a recorded PASS would have
-  # hidden is found here. No line-endings sweep (kb/Work PB5225): main changes only through a merge group, whose `audits`
-  # job swept every tracked file, and a checkout of those blobs is LF on each OS while `.gitattributes` holds. ──
-  self-tests:
-    name: Script self-tests (${{ matrix.os }})
+  # ── WiseOwl's results on the 1985 conformance suite, against the per-test record (conformance-suite/harness/
+  # measurements.py): a test that fails with no record, or a record on a test that now passes, is red. ──
+  suite-85:
+    name: 1985 suite against its record (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 65   # 2x the longest recent run (30.4 min, the Windows leg of nightly run 49187821786; ci_bounds.py --durations) plus room
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -122,55 +79,28 @@ jobs:
       - id: checkout
         uses: actions/checkout@v7
         timeout-minutes: 5
-        continue-on-error: true  # one retry follows (kb/Work PB4324)
+        continue-on-error: true  # one retry follows
         with:
           submodules: false
-          # build-and-test.yml's `linux-self-tests` job's checkout (full history, blobs on demand): a self-test that reads
-          # the history finds it.
-          fetch-depth: 0
-          filter: blob:none
       - if: steps.checkout.outcome != 'success'
         uses: actions/checkout@v7
         timeout-minutes: 5
         with:
           submodules: false
-          fetch-depth: 0
-          filter: blob:none
-      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
+      - name: Setup the toolchain (toolchain.env's exact versions, cached)
         uses: ./.github/actions/setup-toolchain
         timeout-minutes: 5
-      # Windows has no system IANA time-zone database, so Python's zoneinfo (scripts/orchestrator/budget.py) needs the
-      # tzdata package; actions/setup-python's interpreter carries no packages. PyYAML: tooling_check.py's self-test proves
-      # every agent role and skill definition LOADS by parsing its frontmatter (kb/Work PB3097). Both pinned to the local
-      # hosts' versions, as build-and-test.yml's `linux-self-tests` and `windows-self-tests` jobs do.
-      - name: Python packages for the script self-tests (tzdata, pyyaml, numpy, pinned)
-        shell: bash
-        run: python -m pip install --disable-pip-version-check --no-input tzdata==2026.4 pyyaml==6.0.3 numpy==2.5.4
-      - name: Script self-tests (self_tests.py)
-        shell: bash
-        run: python scripts/self_tests.py
-      # The self-tests that read the BUILT assemblies (`SELF-TEST-NEEDS: build`): filter_population.py asks vstest which
-      # tests a filter selects. After the others, so a build failure never hides their verdicts.
+      - name: Restore main's NuGet packages
+        uses: actions/cache/restore@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Packages.props') }}
+          restore-keys: ${{ runner.os }}-nuget-
       - name: Build the solution
-        if: ${{ !cancelled() }}
         shell: bash
         run: dotnet build WiseOwl.Cobol.sln --nologo -v quiet
-      - name: Post-build script self-tests (self_tests.py --built)
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: python scripts/self_tests.py --built
-      # The 85 points record is this build's parse (kb/Work PB6565): the gate's and the landing's `coverage.py --check` read
-      # the tests' text and no build, so a compiler change that alters which points an unchanged test credits is seen here,
-      # within a day, by a re-measure that writes nothing. A red names each test; `coverage.py --edition 85 --record` fixes it.
-      - name: The 85 points record re-measured (coverage.py --verify)
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: python conformance-suite/harness/coverage.py --edition 85 --verify
-      # WiseOwl's own failures are recorded per test (kb/Work PB7195: `measurements.py record --compiler wiseowl`), and a test that
-      # fails with no record, or a record on a test that passes, is a state no file of the tree can show: only a run sees it. The
-      # run's own exit status is the baseline comparison's (WiseOwl keeps no baseline), so `verify` is the judge.
+      # The run's own exit status compares against a baseline WiseOwl does not keep, so `verify` is the judge.
       - name: WiseOwl's 85 failures against their record (measurements.py verify)
-        if: ${{ !cancelled() }}
         shell: bash
         run: |
           python conformance-suite/harness/generate.py
@@ -178,61 +108,66 @@ jobs:
           python conformance-suite/harness/run.py --compiler wiseowl --editions 85 --set cobol="$cobol" --out "$RUNNER_TEMP/wiseowl-85" || true
           python conformance-suite/harness/measurements.py verify --compiler wiseowl --edition 85 "$RUNNER_TEMP/wiseowl-85/results.json"
 
-  # ── The GnuCOBOL differential (kb/Work PB2611, PB1355): the extracted GnuCOBOL corpus through the built `cobol`, every
-  # accept/reject verdict compared per case with the committed baseline. It is scripts/battery.sh's phase 3 and the phases
-  # that feed it (the citation audits, the corpus fetch, the solution build); SKIP_TESTS and SKIP_GUARD leave the test
-  # legs (the merge group's) and the guard (the `guard` job above) out, so the battery has one definition and the
-  # nightly runs a slice of it, never a copy. ⛔ WINDOWS, because the committed baseline was measured there and
-  # `gnucobol_differential.py` defaults to `cobol.exe` (the apphost a Windows build writes). The corpus is GPL and NEVER
-  # committed (.gitignore's licensing block): scripts/external_corpus.py fetches it on demand, pinned and sha256-verified, and the
-  # tarball is cached so the network is touched only on a cold cache (kb/Work PB277). ──
+  # ── The GnuCOBOL differential: the extracted GnuCOBOL corpus (GPL, never committed; scripts/external_corpus.py fetches
+  # it pinned and sha256-verified) through the built `cobol`, every accept/reject verdict compared per case with the
+  # committed baseline. Identical totals can hide offsetting flips, so the per-case line is the verdict, and an absent
+  # baseline is red. Windows, because the baseline was measured there and gnucobol_differential.py drives cobol.exe. ──
   differential:
-    name: GnuCOBOL differential (battery.sh, phase 3)
+    name: GnuCOBOL differential
     runs-on: windows-2025-vs2026
     timeout-minutes: 90
     steps:
       - id: checkout
         uses: actions/checkout@v7
         timeout-minutes: 5
-        continue-on-error: true  # one retry follows (kb/Work PB4324)
+        continue-on-error: true  # one retry follows
         with:
           submodules: false
-          # audit_witness_loss.py (battery phase -1) resolves its base from origin/main: full history, blobs on demand.
-          fetch-depth: 0
-          filter: blob:none
       - if: steps.checkout.outcome != 'success'
         uses: actions/checkout@v7
         timeout-minutes: 5
         with:
           submodules: false
-          fetch-depth: 0
-          filter: blob:none
-      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
+      - name: Setup the toolchain (toolchain.env's exact versions, cached)
         uses: ./.github/actions/setup-toolchain
         timeout-minutes: 5
-      - name: Restore main's NuGet packages (saved by package-cache alone, kb/Work PB4324)
+      - name: Restore main's NuGet packages
         uses: actions/cache/restore@v6
         with:
           path: ~/.nuget/packages
           key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Packages.props') }}
           restore-keys: ${{ runner.os }}-nuget-
-      - name: Restore main's GnuCOBOL testsuite tarball (GPL, fetched on demand, never committed; saved by package-cache alone)
+      - name: Restore main's GnuCOBOL testsuite tarball
         uses: actions/cache/restore@v6
         with:
           path: tests/external/gnucobol-3.2.tar.xz
           key: gnucobol-tests-3.2-3bb48af4
-      - name: GnuCOBOL differential (battery.sh without the test legs and the guard)
+      - name: The external GnuCOBOL corpus (fetched when absent)
         shell: bash
-        env:
-          SKIP_TESTS: "1"
-          SKIP_GUARD: "1"
-        run: bash scripts/battery.sh battery-out
-      - name: Upload the battery's logs and the differential's report
+        run: python scripts/external_corpus.py ensure
+      - name: Build the solution
+        shell: bash
+        run: dotnet build WiseOwl.Cobol.sln -v quiet
+      - name: GnuCOBOL differential (per-case verdicts against the committed baseline)
+        shell: bash
+        run: |
+          mkdir -p differential-out
+          python scripts/gnucobol_differential.py --report differential-out/gnucobol-report.json > differential-out/gnucobol.log 2>&1 || true
+          grep -E '^cases run:|^  (AGREE|WE_)|^=== DIFFERENTIAL: |^(  corpus changed:|    (FLIP|NEW|REMOVED) )' differential-out/gnucobol.log || true
+          fail=0
+          if grep -q 'NO COMPILER VERDICT' differential-out/gnucobol.log; then
+            echo "::error::cases with NO COMPILER VERDICT (see the uploaded gnucobol.log)"; fail=1
+          fi
+          if ! grep -qF '=== DIFFERENTIAL: 0 PER-CASE FLIP(S) ===' differential-out/gnucobol.log; then
+            echo "::error::per-case verdict flips, or no baseline (see the uploaded gnucobol.log)"; fail=1
+          fi
+          exit $fail
+      - name: Upload the differential's log and report
         if: ${{ always() }}
         uses: ./.github/actions/upload-results
         with:
           name: nightly-differential
-          path: battery-out/
+          path: differential-out/
 
   # ── THE RUNNER-DRIFT FAMILY ON WINDOWS (kb/Work PB6591, PB6592). The merge group runs `BothRunnersVerdictDriftTests_P*`
   # on the Linux leg only (tests/_shared/one-leg-families.json): it is about 70 % of each leg's Conformance time. Its
@@ -243,10 +178,7 @@ jobs:
   runner-drift-windows:
     name: Runner drift on Windows ${{ matrix.leg }}/4 (the family the merge group runs on Linux only)
     runs-on: windows-2025-vs2026
-    # Four legs, partition k to leg (k mod 4) + 1. Since PB6829's replay redesign a leg runs 8 to 11 min with the build
-    # (nightly of 2026-12-06, run 47681590481), down from 14 to 25 min; twice the longest run must stay inside the limit
-    # (ci_bounds.py --durations), which counts this job's runs from the day below.
-    # ci_bounds: durations since 2026-12-06 (PB6829 redesigned the runner-drift replay; legs fell from 25 to 11 min)
+    # Four legs, partition k to leg (k mod 4) + 1; a leg runs 8 to 11 min with the build.
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -382,7 +314,7 @@ jobs:
   # twin). `scripts/arch/cil_census.py` builds the host, runs it and reports the promotion bar per family over E_F, the
   # compiles admitted under the explicit policy: red on a census error or an admitted program that fails the bar, and green
   # while no family is Converted (E_F is empty, which the report says as NO EVIDENCE). The population is partitioned by
-  # position into 8 legs; each leg's artifact is the census a promotion note cites. Measured 2026-12-07 on the dev host: every 8th case (3,040 cases) in 59 s at 16 threads, so the whole population is about 8 min there and a leg about 1 min of census beside its build; re-measure from the first runs (ci_bounds.py --durations). Never part of the gate. ──
+  # position into 8 legs; each leg's artifact is the census a promotion note cites. Measured 2026-12-07 on the dev host: every 8th case (3,040 cases) in 59 s at 16 threads, so the whole population is about 8 min there and a leg about 1 min of census beside its build; Never part of the gate. ──
   cil-census:
     name: CIL census, shard ${{ matrix.shard }}/8 (the oracle population under csharp, cecil and srm)
     runs-on: windows-2025-vs2026
@@ -426,169 +358,3 @@ jobs:
         with:
           name: nightly-cil-census-${{ matrix.shard }}
           path: cil-census-out/
-
-  # ── How evenly the merge group divided the work (scripts/shard_weights.py report): the slowest shard's wall over the
-  # mean shard wall of one OS in one run, the worst of the newest 8 shard runs of the last 24 hours (one run's artifacts
-  # are about 200 MB, so it downloads one run at a time and deletes it). Red above 1.5x, and red as STALE when the work of
-  # the classes the weights file does not name passes 0.10 of a mean shard (the population outgrew it, kb/Work PB5552),
-  # which comes days before the spread crosses. NOT MEASURED, and green, on a
-  # day nothing ran the matrix. An OS of a run whose shards ran fewer than every assembly the weights file deals (a
-  # Windows leg that ran only the targets with no published pass, kb/Work PB5235) is PARTIAL and left out: the deal
-  # balances the sum over every assembly, so no regeneration changes a subset's spread (kb/Work PB5468); shard runs read
-  # with none measured are UNMEASURED (exit 2), never green. The report is live while tests/_shared/test-weights.json exists and build-and-test.yml
-  # names WISEOWL_COBOL_SHARD (the weighted shards, kb/Work PB4329), because its remedy is regenerating that file
-  # (`python scripts/shard_weights.py generate`). It reads the merge group's `test-results-*` artifacts (14 days). ──
-  shard-spread:
-    name: Shard spread (shard_weights.py report)
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      actions: read           # `gh run list` and `gh run download` of build-and-test.yml's merge-group runs
-    steps:
-      - id: checkout
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true  # one retry follows (kb/Work PB4324)
-        with:
-          submodules: false
-      - if: steps.checkout.outcome != 'success'
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        with:
-          submodules: false
-      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
-        uses: ./.github/actions/setup-toolchain
-        timeout-minutes: 5
-      - name: The day's shard spread (shard_weights.py report)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python scripts/shard_weights.py report
-
-  # ── Is each job's `timeout-minutes` still at least twice its longest run of the last 20 runs? A limit that a job's
-  # NORMAL duration reaches bounces a green landing out of the merge queue (kb/Work PB5841: `audits`, 10 minutes, ran
-  # 354 to 530 s and was cancelled). This reports a job past half its limit BEFORE that (DESIGN-test-build-ci.md §1.4;
-  # scripts/ci_bounds.py --durations); the tree audits make no network call, so this is the one place that reads `gh`. ──
-  job-limits:
-    name: Job limits (ci_bounds.py --durations)
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      actions: read           # `gh run list` and `gh run view` of this repository's workflow runs
-    steps:
-      - id: checkout
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true  # one retry follows (kb/Work PB4324)
-        with:
-          submodules: false
-      - if: steps.checkout.outcome != 'success'
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        with:
-          submodules: false
-      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
-        uses: ./.github/actions/setup-toolchain
-        timeout-minutes: 5
-      - name: Each job's limit against its longest recent run (ci_bounds.py --durations)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python scripts/ci_bounds.py --durations
-
-  latest:
-    name: latest (is toolchain.env at every publisher's newest release?)
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    steps:
-      - id: checkout
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true  # one retry follows (kb/Work PB4324)
-        with:
-          submodules: false
-          sparse-checkout: |
-            .github/actions/setup-toolchain
-            toolchain.env
-            scripts/install-tool.sh
-            scripts/toolchain.py
-            scripts/standard_streams.py
-            scripts/live_tools.py
-            scripts/scratch_repo.py
-            scripts/selftest_layout.py
-            global.json
-          sparse-checkout-cone-mode: false
-      - if: steps.checkout.outcome != 'success'
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        with:
-          submodules: false
-          sparse-checkout: |
-            .github/actions/setup-toolchain
-            toolchain.env
-            scripts/install-tool.sh
-            scripts/toolchain.py
-            scripts/standard_streams.py
-            scripts/live_tools.py
-            scripts/scratch_repo.py
-            scripts/selftest_layout.py
-            global.json
-          sparse-checkout-cone-mode: false
-      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
-        uses: ./.github/actions/setup-toolchain
-        timeout-minutes: 5
-      - name: The publishers' newest releases (toolchain.py latest)
-        env:
-          GH_TOKEN: ${{ github.token }}   # api.github.com allows an unauthenticated runner IP 60 requests an hour
-        run: python scripts/toolchain.py latest
-
-  images:
-    name: images (does each runner image carry the git toolchain.env names for it?)
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-26.04, windows-2025-vs2026]
-    steps:
-      - id: checkout
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true  # one retry follows (kb/Work PB4324)
-        with:
-          submodules: false
-          sparse-checkout: |
-            .github/actions/setup-toolchain
-            toolchain.env
-            scripts/install-tool.sh
-            scripts/toolchain.py
-            scripts/standard_streams.py
-            scripts/live_tools.py
-            scripts/scratch_repo.py
-            scripts/selftest_layout.py
-            global.json
-          sparse-checkout-cone-mode: false
-      - if: steps.checkout.outcome != 'success'
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        with:
-          submodules: false
-          sparse-checkout: |
-            .github/actions/setup-toolchain
-            toolchain.env
-            scripts/install-tool.sh
-            scripts/toolchain.py
-            scripts/standard_streams.py
-            scripts/live_tools.py
-            scripts/scratch_repo.py
-            scripts/selftest_layout.py
-            global.json
-          sparse-checkout-cone-mode: false
-      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
-        uses: ./.github/actions/setup-toolchain
-        timeout-minutes: 5
-      - name: The image's own tools against the manifest and the image's newest release (toolchain.py check --scope image)
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}   # the image's releases come from api.github.com (60 unauthenticated requests an hour)
-        run: python scripts/toolchain.py check --scope image

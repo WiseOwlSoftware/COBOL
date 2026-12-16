@@ -5,7 +5,7 @@ a stored code read covers.
 
     python scripts/spec/code_read_landing.py [--rev REV] [--base BASE] [--root DIR]
 
-`enqueue.py checks` runs it from the MERGED head's own tree (like `work.py check`), with `--rev <head> --base origin/main`.
+Run on demand (no gate or landing runs it), with `--rev <head> --base origin/main`.
 Exit 0 passes; exit 1 refuses, naming the rows and the remedy; any other exit is "could not run", never a pass.
 
 WHY. A code read is evidence at its pin, and a read whose code moved is owed a RE-READ

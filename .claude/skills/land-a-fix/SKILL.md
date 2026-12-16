@@ -73,13 +73,8 @@ Use the `gate` skill. Read the verdict line, then commit as a separate call.
 
 - DEVLOG: one file per entry (kb/Work PB3025). Write `DEVLOG/pending-<slug>.md`: the first line `## <Title>`
   (no number, no stamp), then the narrative — what changed, why, what broke, what was learned; log the failures
-  too. The landing numbers and stamps it with `python scripts/devlog.py stamp <branch>` (the number from
-  `alloc.py devlog`, the header completed as `## Entry NNNN — YYYY-MM-DD HH:MM TZ — Title`, one commit). One entry
-  per LANDING ON MAIN, not per commit (owner decision): the landing checks
-  (`scripts/orchestrator/enqueue.py checks`, run by `enqueue.py land` before the pull request, kb/Work PB3023)
-  refuse a landing whose range adds no new, stamped entry numbered above the tree it was stamped on, or more than one,
-  or deletes one (exit 6, `scripts/devlog.py check`: a merge group is built on the groups queued ahead
-  of it, so the number is never held to the group's base). No landing records or commits an arch-oracle baseline:
+  too. The landing does not number or stamp it, and an unstamped pending entry on main is harmless (kb/Work PB7234).
+  One entry per landing on main at most, and optional. No landing records or commits an arch-oracle baseline:
  a restructuring wave compares against its own base commit with `scripts/arch/compare_oracle.py`.
 - Commit message: write it to a file under your own scratch directory (MANDATORY-PRACTICES P16; an attended session: its own subdirectory of the session scratchpad) and use `git commit -F <file>`. Do NOT inline a PowerShell
   here-string in the Bash tool — it is POSIX sh and the markers leak into the message.

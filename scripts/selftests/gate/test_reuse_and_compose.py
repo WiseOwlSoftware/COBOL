@@ -214,8 +214,8 @@ def case_40_a_stopped_run_is_recovered_from_its_own_files(expect):
         # target is in it, DESIGN-landing-pipeline.md section 3.2)
         for k in ("keys", "audit_reds", "recorded"):
             rec.pop(k, None)
-        rec.update(verdict="RED", exit_code=1, reasons=["SELF-TESTS HANG"], populations={}, tree_end=None,
-                   line=f"{VERDICT}RED — SELF-TESTS HANG — fail-fast: an audit that ran beside the test hosts was RED "
+        rec.update(verdict="RED", exit_code=1, reasons=["RULE CHAINS RED"], populations={}, tree_end=None,
+                   line=f"{VERDICT}RED — RULE CHAINS RED — fail-fast: an audit that ran beside the test hosts was RED "
                         "and STOPPED them: their results are partial and NOT measured ===")
         (r / VERDICT_FILE).write_text(json.dumps(rec), encoding="utf-8", newline="\n")
         remove_tree(d / "store")   # the old gate recorded nothing in the store
@@ -290,7 +290,7 @@ def case_40_a_stopped_run_is_recovered_from_its_own_files(expect):
     d.mkdir()
     r = old_stopped(d)
     rec = read_record(r) or {}
-    (r / VERDICT_FILE).write_text(json.dumps({**rec, "reasons": ["SELF-TESTS HANG", "Unit POPULATION UNMEASURED (x)"]}),
+    (r / VERDICT_FILE).write_text(json.dumps({**rec, "reasons": ["RULE CHAINS RED", "Unit POPULATION UNMEASURED (x)"]}),
                                   encoding="utf-8", newline="\n")
     reason, _ = rederive_in(d, r)
     expect("a run recorded under another toolchain, or RED for a reason no audit gave, is REFUSED",

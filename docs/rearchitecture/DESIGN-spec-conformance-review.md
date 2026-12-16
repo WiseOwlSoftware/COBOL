@@ -2493,8 +2493,8 @@ longer resolve in the working tree, or that the read's own pin DECLARES in their
 re-read as information (the audit judges one tree and cannot know what main reads). (4) A LANDING MAY NOT MOVE THE CODE A STORED READ
 NAMES NOR CHANGE THE RULE TEXT IT COVERS: a read owed a re-read is information to the audit and a term of `edition_status.py`'s CODE READS
 part, so a landing that renamed a member a read names (five rows; PR #1946, two) turned an edition that read COMPLETE on main NOT
-COMPLETE with every check green. The landing's own check, `code_read_landing.py` (run by `enqueue.py checks` from the merged head's tree,
-exit 6), refuses the change from origin/main to the merged head when `code_reads.moved_by` finds a stored read of an older edition with a
+COMPLETE with every check green. `code_read_landing.py` (run on demand, by the 1985 lane before it lands a change that touches read code; exit 1
+names the rows) judges the change from origin/main to the merged head when `code_reads.moved_by` finds a stored read of an older edition with a
 `code-location` entry that resolves in main and does not resolve in the head, or that main's file DECLARES and the head's file only mentions (`code_location.location_moved`: the resolving predicate accepts a call site, so a member that moved while its caller stayed behind, such as `BindSetCondition`, resolves at the head and no check says it left), whatever that edition's status on main (so that
 a pass limited to an edition not COMPLETE on main cannot let un-resolved pins accumulate while the edition is open for other
 reasons). The store, the rows and the schema are read as committed at the head it judges, never from a working tree. It names the rows and

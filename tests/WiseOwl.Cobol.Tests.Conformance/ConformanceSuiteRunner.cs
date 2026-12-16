@@ -8,8 +8,9 @@ using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
-/// <summary>A test's verdict and why (<see cref="ConformanceSuiteRunner"/>).</summary>
-internal readonly record struct SuiteResult(string Verdict, string Reason);
+/// <summary>A test's verdict and why (<see cref="ConformanceSuiteRunner"/>); <paramref name="Kind"/> is how a FAIL or NO VERDICT fails, which a test
+/// with a recorded WiseOwl failure is held to (<see cref="RecordedFailureJudgement"/>); <see cref="FailureKind.None"/> for a PASS or NOT APPLICABLE.</summary>
+internal readonly record struct SuiteResult(string Verdict, string Reason, FailureKind Kind = FailureKind.None);
 
 /// <summary>
 /// ⛔ THE IN-PROCESS RUNNER OF THE CONFORMANCE SUITE (DESIGN-conformance-suite.md §5, §13 S1c): one
@@ -79,7 +80,7 @@ internal static class ConformanceSuiteRunner
         }
         catch (HarnessNonObservationException e)
         {
-            return new(NoVerdict, $"the program did not finish, so nothing was observed: {e.Message}");
+            return new(NoVerdict, $"the program did not finish, so nothing was observed: {e.Message}", FailureKind.Hang);
         }
         catch (Exception e) when (e is SuiteHarnessException or IOException or UnauthorizedAccessException)
         {
@@ -162,15 +163,15 @@ internal static class ConformanceSuiteRunner
             var (result, crash) = step.File is null
                 ? Compile(options, seen, "compile", test.Id)
                 : Compile(UnitOptions(test, step.File, step.Output!, step.Options, edition, work), null, "", "");
-            if (result is null) return new(NoVerdict, $"the compiler crashed on {what}: {crash}");
-            if (!result.Success) return new(Fail, $"{what} did not translate ({result.Status}): {FirstLines(result.Errors)}");
+            if (result is null) return new(NoVerdict, $"the compiler crashed on {what}: {crash}", FailureKind.Abend);
+            if (!result.Success) return new(Fail, $"{what} did not translate ({result.Status}): {FirstLines(result.Errors)}", FailureKind.RefusedLegal);
             if (step.File is null && WarnsVerdict(result, test.Warns, null, Path.GetFileName(options.SourcePath)) is { } unwarned) return unwarned;
         }
         foreach (SuiteServer server in test.Servers ?? [])
         {
             var (result, crash) = Compile(UnitOptions(test, server.File, server.Output, server.Options, edition, work), null, "", "");
-            if (result is null) return new(NoVerdict, $"the compiler crashed on server {server.Name}, {Path.GetFileName(server.File)}: {crash}");
-            if (!result.Success) return new(Fail, $"server {server.Name}, {Path.GetFileName(server.File)}, did not translate ({result.Status}): {FirstLines(result.Errors)}");
+            if (result is null) return new(NoVerdict, $"the compiler crashed on server {server.Name}, {Path.GetFileName(server.File)}: {crash}", FailureKind.Abend);
+            if (!result.Success) return new(Fail, $"server {server.Name}, {Path.GetFileName(server.File)}, did not translate ({result.Status}): {FirstLines(result.Errors)}", FailureKind.RefusedLegal);
         }
 
         // The servers run beside the test and end with it (DESIGN-message-control.md §0 Q9); the exit status is not judged (§2023:3.2).
@@ -197,7 +198,7 @@ internal static class ConformanceSuiteRunner
         if (!test.ExpectedOutput.TryGetValue(key, out string? expectedPath))
             throw new SuiteHarnessException($"the manifest has no expected output for {(key.Length == 0 ? "no A.1 value" : key)}");
         string expected = CutRunner.Normalize(File.ReadAllText(Path.Combine(SuiteManifest.Root, expectedPath)));
-        if (stdout != expected) return new(Fail, Difference(expected, stdout, expectedPath));
+        if (stdout != expected) return new(Fail, Difference(expected, stdout, expectedPath), FailureKind.OutputDiffers);
         return test.OutputFile is null ? new(Pass, "") : OutputFileVerdict(test.OutputFile, work);
     }
 
@@ -211,14 +212,14 @@ internal static class ConformanceSuiteRunner
         string expectedFile = Path.Combine(SuiteManifest.Root, declared.Expected);
         string written = Path.Combine(work, declared.Name);
         if (!File.Exists(expectedFile))
-            return new(Fail, $"the declared output file {declared.Name} cannot be judged: its expected content {declared.Expected} is absent");
+            return new(Fail, $"the declared output file {declared.Name} cannot be judged: its expected content {declared.Expected} is absent", FailureKind.OutputDiffers);
         if (!File.Exists(written))
-            return new(Fail, $"the program left no output file {declared.Name} in its run directory (expected: {declared.Expected})");
+            return new(Fail, $"the program left no output file {declared.Name} in its run directory (expected: {declared.Expected})", FailureKind.OutputDiffers);
         var utf8 = new System.Text.UTF8Encoding(false);
         string expected = CutRunner.Normalize(utf8.GetString(File.ReadAllBytes(expectedFile)));
         string actual = CutRunner.Normalize(utf8.GetString(File.ReadAllBytes(written)));
         return actual == expected ? new(Pass, "")
-            : new(Fail, Difference(expected, actual, declared.Expected, $"the output file {declared.Name}"));
+            : new(Fail, Difference(expected, actual, declared.Expected, $"the output file {declared.Name}"), FailureKind.OutputDiffers);
     }
 
     private static SuiteResult Flagged(string edition, SuiteTest test, string work, SuiteObservation seen)
@@ -227,18 +228,18 @@ internal static class ConformanceSuiteRunner
             throw new SuiteHarnessException($"its control {test.Control} is not a test of the {edition} manifest");
         CompilerDriver.Options flagOptions = FlagOptions(test, edition, work);
         var (compiled, crash) = Compile(AcceptOptions(control, edition, Path.Combine(work, "control")), seen, "compile", control.Id);
-        if (compiled is null) return new(NoVerdict, $"the compiler, on its control {control.Id}, crashed: {crash}");
+        if (compiled is null) return new(NoVerdict, $"the compiler, on its control {control.Id}, crashed: {crash}", FailureKind.Abend);
         if (!compiled.Success)
             return new(NotApplicable, $"its control {control.Id} did not compile ({compiled.Status}), so the compiler "
                 + "lacks what the test needs (§2023:3.2)");
 
         var (flagged, flagCrash) = Compile(flagOptions, seen, "flag", test.Id);
-        if (flagged is null) return new(NoVerdict, $"the compiler crashed: {flagCrash}");
+        if (flagged is null) return new(NoVerdict, $"the compiler crashed: {flagCrash}", FailureKind.Abend);
         int[] lines = DiagnosticLines(flagged, Path.GetFileName(flagOptions.SourcePath));
         if (lines.Contains(test.Line))
             return WarnsVerdict(flagged, test.Warns, test.Line, Path.GetFileName(flagOptions.SourcePath)) ?? new(Pass, "");
         string where = lines.Length > 0 ? $"diagnostics at line(s) {string.Join(", ", lines)}" : "no diagnostic reported";
-        return new(Fail, $"no diagnostic at the marked line {test.Line} ({where})");
+        return new(Fail, $"no diagnostic at the marked line {test.Line} ({where})", FailureKind.AcceptedMustReject);
     }
 
     /// <summary>The verdict on a test's WiseOwl warning pin (<c>wiseowl/diagnostics/</c>'s <c>warn-at</c>): null when the

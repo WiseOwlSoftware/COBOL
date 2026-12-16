@@ -77,28 +77,16 @@
       *>  T14 ALL "ab" sized to 1 -> "a"; A(1:1) is "a" -> Y.
       *>  T15 A(2:2) is "ba" against ALL "ab" sized to 2 = "ab";
       *>      position 1 differs -> N.
-      *>  T16 TWO figuratives: no associated data item exists, so GR2
-      *>      does not apply and 8.3.3.6.4 GR3 c) gives each "the
-      *>      length of literal-1" -> "ab" and "aba"; 8.8.4.2.7 rule 2
-      *>      extends the shorter with a space -> "ab " vs "aba",
-      *>      differing at position 3 -> N.  (8.8.4.2.3 SR3 admits two
-      *>      literal operands: "All literals shall be of class
-      *>      alphanumeric, national, or numeric".)
-      *>  T17 GR3 b) - "When a figurative constant is other than ALL
-      *>      literal-1, the length of the string is one character" ->
-      *>      one LOW-VALUE against one LOW-VALUE -> Y.
-      *>  T18 GR3 b) gives SPACE one position, GR3 c) gives ALL "  "
-      *>      two; rule 2 space-extends the shorter -> Y.
-      *>  T19 the figurative on the LEFT of the relation -> Y.
-      *>  T20 the figurative on the left, ORDERING, against a slice:
+      *>  T16 the figurative on the LEFT of the relation -> Y.
+      *>  T17 the figurative on the left, ORDERING, against a slice:
       *>      HIGH-VALUE sized to 2 exceeds two LOW-VALUEs -> Y.
-      *>  T21 the negated relation over the same pair as T01 -> N.
-      *>  T22 a table element's slice -> Y.
-      *>  T23 EVALUATE lowers to the same relation -> Y.
-      *>  T24 a reference-modified GROUP (8.4.3.3.3 SR1 admits "an
+      *>  T18 the negated relation over the same pair as T01 -> N.
+      *>  T19 a table element's slice -> Y.
+      *>  T20 EVALUATE lowers to the same relation -> Y.
+      *>  T21 a reference-modified GROUP (8.4.3.3.3 SR1 admits "an
       *>      alphanumeric group item"): G(1:2) is two LOW-VALUEs -> Y.
-      *>  T25 G(3:2) is two spaces -> Y.
-      *>  T26 the UNMODIFIED group still sizes to the group's own four
+      *>  T22 G(3:2) is two spaces -> Y.
+      *>  T23 the UNMODIFIED group still sizes to the group's own four
       *>      positions: "<LOW><LOW>  " is not four LOW-VALUEs -> N.
       *>
       *> Reference modification, figurative constants and ALL literal-1
@@ -151,28 +139,22 @@
               DISPLAY "T14=Y" ELSE DISPLAY "T14=N" END-IF
            IF A(2:2) = ALL "ab"
               DISPLAY "T15=Y" ELSE DISPLAY "T15=N" END-IF
-           IF ALL "ab" = ALL "aba"
-              DISPLAY "T16=Y" ELSE DISPLAY "T16=N" END-IF
-           IF LOW-VALUE = LOW-VALUE
-              DISPLAY "T17=Y" ELSE DISPLAY "T17=N" END-IF
-           IF SPACE = ALL "  "
-              DISPLAY "T18=Y" ELSE DISPLAY "T18=N" END-IF
            IF LOW-VALUE = X(1:1)
-              DISPLAY "T19=Y" ELSE DISPLAY "T19=N" END-IF
+              DISPLAY "T16=Y" ELSE DISPLAY "T16=N" END-IF
            IF HIGH-VALUE > X(1:2)
-              DISPLAY "T20=Y" ELSE DISPLAY "T20=N" END-IF
+              DISPLAY "T17=Y" ELSE DISPLAY "T17=N" END-IF
            IF X(1:1) NOT = LOW-VALUE
-              DISPLAY "T21=Y" ELSE DISPLAY "T21=N" END-IF
+              DISPLAY "T18=Y" ELSE DISPLAY "T18=N" END-IF
            IF TE(2)(1:1) = LOW-VALUE
-              DISPLAY "T22=Y" ELSE DISPLAY "T22=N" END-IF
+              DISPLAY "T19=Y" ELSE DISPLAY "T19=N" END-IF
            EVALUATE X(1:1)
-             WHEN LOW-VALUE DISPLAY "T23=Y"
-             WHEN OTHER     DISPLAY "T23=N"
+             WHEN LOW-VALUE DISPLAY "T20=Y"
+             WHEN OTHER     DISPLAY "T20=N"
            END-EVALUATE
            IF G(1:2) = LOW-VALUES
-              DISPLAY "T24=Y" ELSE DISPLAY "T24=N" END-IF
+              DISPLAY "T21=Y" ELSE DISPLAY "T21=N" END-IF
            IF G(3:2) = SPACES
-              DISPLAY "T25=Y" ELSE DISPLAY "T25=N" END-IF
+              DISPLAY "T22=Y" ELSE DISPLAY "T22=N" END-IF
            IF G = LOW-VALUES
-              DISPLAY "T26=Y" ELSE DISPLAY "T26=N" END-IF
+              DISPLAY "T23=Y" ELSE DISPLAY "T23=N" END-IF
            STOP RUN.

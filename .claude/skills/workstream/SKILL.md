@@ -101,8 +101,8 @@ is read from its verdict line, never from a chain's exit status.
 Ids and codes come from ONE locked allocator, `python scripts/orchestrator/alloc.py pb N | code N | devlog | wave` (`peek <kind>` reads
 without reserving); agents never pick their own (five collisions in one day each cost a renumbering pass). `plan_wave.py` allocates a
 wave's codes and its wave number through it, the enqueue unit its lead ids; a HAND dispatch takes its wave number from `alloc.py wave`
-before it names a report `w<wave><letter>-PB<lead>`. DEVLOG numbers are allocated at enqueue: `devlog.py stamp` (run by
-`enqueue.py land`) takes the next one once, and nobody numbers an entry by hand (kb/Work PB3025). `session-probe` prints the next
+before it names a report `w<wave><letter>-PB<lead>`. The landing no longer numbers a DEVLOG entry: an entry lands as
+`DEVLOG/pending-<slug>.md` and nobody numbers one by hand (kb/Work PB7234). `session-probe` prints the next
 free diagnostic code (`alloc.py peek code --probe`).
 
 ## 5. On restart after a cutoff

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""enqueue.py — THE LANDING STEP, A SCRIPT: one finished branch, brought up to main, its local gate verified, its DEVLOG
-entry stamped, checked, and handed to GitHub's merge queue as one pull request (kb/Work PB3023, PB3024, PB3612;
+"""enqueue.py — THE LANDING STEP, A SCRIPT: one finished branch, brought up to main, its local gate verified, checked,
+and handed to GitHub's merge queue as one pull request (kb/Work PB3023, PB3024, PB3612;
 DESIGN-test-build-ci.md sections 3.17.2 step 3, 3.17.5 and 3.17.6). No agent lands anything: the loop's landing lane
 (land_lane.py) runs this per WAITING TO LAND branch, and an agent is dispatched only for what a script
 cannot decide (a conflict, an untested tip, a red gate, a queue bounce).
@@ -17,7 +17,7 @@ cannot decide (a conflict, an untested tip, a red gate, a queue bounce).
      directory holds `cobol-land.lock`, an exclusive OS lock (freed when its holder dies, so a dead run never blocks
      the branch) that a run holds until its outcome line. A second run, a hand-run `land` beside the landing lane's
      (the loop's lane records only its own attempts) or two by hand, ends `=== ENQUEUE: REFUSED — another land of
-     <branch> runs (<holder>) ===` with exit 13 and nothing touched: it raced the first on the merge, the DEVLOG stamp,
+     <branch> runs (<holder>) ===` with exit 13 and nothing touched: it raced the first on the merge,
      the push and the gates' files, and the loser's gate would delete the winner's clone mid-test. It is
      no red and no stop (no report line, no finisher): the lane retries it once the lock is free. A dry run takes none.
   0b. NO SOLO LANDING WHILE A TRAIN WAITS (kb/Work PB6357 item 3): a branch that is no TRAIN (train.py: a
@@ -61,7 +61,7 @@ cannot decide (a conflict, an untested tip, a red gate, a queue bounce).
      LANDING GATES NOTHING: not the merge with main, not a moved main, not a lane's tip. The merge queue's CI (`ci-gate`,
      the whole population on the exact merge, both operating systems) is the gate for the merge, and the landing lane
      classifies every red it bounces (land_lane.py). FIRST THE GATE LOCK: before the
-     record is read, and again before every later write of the worktree (each catch-up merge and the stamp of step 4), a
+     record is read, and again before every later write of the worktree (each catch-up merge of step 4), a
      gate of the worktree that runs now (`gate_busy`: the worktree's gate lock is held, `gate_runs.live_gate`, an OS lock
      freed when its holder dies, so never a reused process id; or a run is STARTING, `gate_runs.gate_phase`: spawned moments
      ago by the launcher, its child alive, the lock not yet taken, for START_WINDOW_S at most) ends the
@@ -89,42 +89,20 @@ cannot decide (a conflict, an untested tip, a red gate, a queue bounce).
      `linux_first`), and a landing by hand runs it by hand. A change that touches no script owes none, and neither
      does a branch that carries the record's writer neither at its tip nor at its merge base: its own tool can
      leave no record, and it is held to the rule from its first merge of main.
-  4. MAIN AGAIN, then the stamp, then `queue` (below). Main moves while a branch waits (the queue merges other pull
-     requests), and `queue` takes only a head that descends from main; so origin/main is fetched again and, when it
-     moved, MERGED in once more, never gated: the merge group, which builds this pull
-     request on the current main, runs the whole population (DESIGN-test-build-ci.md section 3.17.2 step 4). A
-     conflict here is exit 4, as in step 2. Then `devlog.py stamp
-     <branch>`: the branch's `DEVLOG/pending-<slug>.md` is numbered (alloc.py devlog: number order is stamp order) and
-     stamped in one commit; an entry stamped by an earlier run keeps its number, even when main has since landed a
-     higher one (the queue orders landings after their stamps). Then `queue`, the pull request titled with
-     that entry's title and carrying the entry and the commit list as its body. Should main move again between the
-     fetch and `queue`'s own (seconds), step 4 runs again, at most CATCH_UP times. A branch that merged a PREDECESSOR
-     (a branch of its own lineage that was stamped and queued first) carries that branch's stamped entry beside its
-     own until the predecessor's pull request merges; `devlog.py stamp` folds only pending entries (a stamped entry is
-     another pull request's title and keeps its number), so the branch adds two entries and has no
-     single one to title its pull request with. When every extra stamped entry belongs to an OPEN pull request into
-     main that add the entry (`open_predecessors`: GitHub's own list of the files each current head changes, else
-     the branch containing the head; the branch's own pull request is none), and exactly one entry is left, that is exit 15, PREDECESSOR QUEUED: nothing is queued, no report line, the
-     branch keeps the merge and the stamp, and the lane lands it again at this head once no such pull request is open
-     (`land_lane.predecessor_free`, the same reader). A pull request that CLOSED without merging is
-     not open, so the same branch then ends exit 6 NO ENTRY as before: a stop for a finisher, not a wait.
-     THE SAME WAIT COVERS A PREDECESSOR NOT YET STAMPED HERE: a branch that merged a predecessor carries
-     the predecessor's PENDING entry, and the predecessor, reviewed CLEAN, lands on its own. Folding that pending entry
-     into this branch's would put the predecessor's work on main through two pull requests (two merge bases, the
-     PublicAPI `merge=union` duplicates). So when the branch carries more than one pending entry and an open
-     pull request into main already adds a stamped entry of the same title (`open_predecessors`, the pending arm), it
-     is exit 15 BEFORE anything is stamped; once that pull request merges, main comes in, the pending file leaves with
-     it (or `devlog.py stamp` drops it, its title being a stamped entry of the tree) and only this branch's own entry
-     is stamped. `devlog.py stamp` is all or nothing: a failed git write is rolled back and ends the
-     landing exit 2 (the lane retries it once), never exit 6 "needs a pending entry".
+  4. MAIN AGAIN, then `queue` (below). Main moves while a branch waits (the queue merges other pull requests), and
+     `queue` takes only a head that descends from main; so origin/main is fetched again and, when it moved, MERGED in
+     once more, never gated: the merge group, which builds this pull request on the current main, runs the whole
+     population (DESIGN-test-build-ci.md section 3.17.2 step 4). A conflict here is exit 4, as in step 2. Then `queue`,
+     the pull request titled by the branch's newest non-merge commit subject (else the branch name), its body the
+     branch's commit list (`pull_request_text`). Should main move again between the fetch and `queue`'s own (seconds),
+     step 4 runs again, at most CATCH_UP times.
 Every outcome ends on ONE line `=== ENQUEUE: <OUTCOME> … ===` for a caller to block on (MANDATORY-PRACTICES P2).
 
 `queue`, run in the landing worktree on its committed, up-to-date HEAD:
   1. ⛔ THE QUEUE GUARD, FIRST: `ruleset.py check` must report the merge queue ACTIVE on main, or nothing is pushed or
      opened (exit 8). A pull request runs only the cheap CI jobs, so its
      `ci-gate` passes on them; opened before the ruleset exists, `gh pr merge --auto` would merge it with NO
-     whole-population run. scripts/orchestrator/landing_rules.py holds that no other file in the tree opens or queues a pull
-     request, so this guard is the only door.
+     whole-population run. No other file in the tree opens or queues a pull request, so this guard is the only door.
   2. HEAD must be on a branch (not main, not detached) and a descendant of a freshly fetched origin/main (`land` merges
      it in; exit 2 otherwise).
   3. `checks` (below) on origin/main..HEAD.
@@ -151,8 +129,6 @@ Every outcome ends on ONE line `=== ENQUEUE: <OUTCOME> … ===` for a caller to 
 
 `checks` — THE LANDING CHECKS, one sequence in one place (`land` runs it before it opens the pull request), each
 refusing on the landing's own range before a CI run is spent:
-  devlog.py check   (exactly one new, stamped DEVLOG/ entry, numbered above the tree it was stamped on and unique)
-                    → exit 6
   landing_check.py  (a never-carried path or a duplicate public-API symbol; an in-flight overlap by member only
                     warns) → exit 3 (STOP: a finisher's new commit, never retry as is)
   work.py check     (the work register of the MERGED head, read by that head's own work.py: a branch is gated at its
@@ -166,23 +142,6 @@ refusing on the landing's own range before a CI run is spent:
   rename_retired_names.py --check   (the RETIRED NAMES audit of the MERGED head, by that head's own copy, for the
                     same reason: a branch cut before the code took the product's name, WiseOwl.Cobol, that merges main
                     cleanly — a new note tagged or worded with a retired name — meets it here; kb/Work PB3837) → exit 6
-  code_read_landing.py   (the CODE READS of an older edition, by the MERGED head's own copy: a change that moves or deletes
-                    a member a stored code read names, or that changes the rule text a stored code read covers (its
-                    rule-digest), leaves that read owed a re-read or a read, a term edition_status.py counts, with
-                    every other check green, because the gate's CODE READS audit calls them information; the check
-                    refuses it naming the rows, whatever the edition's status on main, unless the branch carries
-                    their re-read (code_reads.py import --replace))
-                    → exit 6
-  edges_landing.py   (the TOLERATED EDGES of the MERGED head against `--base`, by that head's own copy: a change that adds
-                    a walked pair to a tolerated row of docs/rearchitecture/architecture-edges.json, or adds a row, keeps
-                    every gate green while the row's census `uses` falls behind the code, and the next change that
-                    records a census goes red for it; refused unless the change records a census (the file's `census`
-                    key moves), DESIGN-architecture-review §8.1 "The landing of a pair") → exit 6
-  comment_history.py added   (the COMMENT HISTORY ADDED audit of the MERGED head, by that head's own copy: a history mark -- a
-                    date, a wave or run number, a review round id, the past tense of the code, the id of a defect or
-                    analysis note -- on a comment line the change adds or changes since its merge-base with `--base`
-                    refuses it, file:line and what; a mark on a line the change leaves alone is not counted, so the
-                    files that still carry old marks block nothing) → exit 6
   coverage.py --edition 85 --check   (the POINTS RECORD of the MERGED head, by that head's own copy: a test accepted at 85
                     with no points record, or a changed one whose record was not re-measured, makes `suite_status.py
                     --edition 85` read ERROR with no gate seeing it; the finisher runs `coverage.py --edition 85
@@ -202,8 +161,7 @@ every step is idempotent) · 11 the branch is not reviewed at its tip (`land` on
 worktree is running or starting (`land` only; nothing written, nothing is red, no report line; step 3)
 · 13 another `land` of the branch is running: its land lock
 is held (`land` only; nothing ran, nothing is red, no report line; step 0) · 14 the branch is not TESTED at its tip: no
-recorded GREEN local gate covers it (`land` only; nothing merged; step 3) · 15 the branch carries a stamped entry of a
-predecessor's still-open pull request (`land` only; nothing queued, no report line; step 4) · 16 the passes could not
+recorded GREEN local gate covers it (`land` only; nothing merged; step 3) · 16 the passes could not
 be published (`queue` step 4) · 17 --fix-first: GitHub refused the jump, and the pull request is queued at the back
 with auto-merge (`queue` step 4; the record says NOT JUMPED). A shared file never holds a
 branch (owner): git merges two edits of one file, and a merge group that does conflict bounces the pull
@@ -235,14 +193,12 @@ import buildgraph  # noqa: E402  (scripts/: the build store and its transport to
 import abi_pin  # noqa: E402  (scripts/: the ABI pin's Failure, the class a merge that could not be completed carries)
 import coord  # noqa: E402
 import detached  # noqa: E402  (scripts/: THE one opener of a file several processes append to, `detached.open_shared_text`)
-import devlog  # noqa: E402  (scripts/: the one definition of a landing's new entry, its pending entries and its stamp)
 import gate_slot  # noqa: E402  (the OS lock: the land lock)
 import landing_measure  # noqa: E402
 import linux_gate_record  # noqa: E402  (scripts/: the record of a Linux run, and the run a landing asks for)
 import git_batch  # noqa: E402  (scripts/: the coverage rule's base, origin/main, `tested_locally`'s default)
 import git_merge  # noqa: E402  (scripts/: the one merge of main into a branch, plain git, PB5110)
 import train  # noqa: E402  (the READY branches waiting for a train: the solo landing's refusal, kb/Work PB6357)
-import queue_facts  # noqa: E402  (THE reader of GitHub's facts about the open pull requests and the merge queue)
 import ruleset  # noqa: E402
 import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line)
 import worktree_lease  # noqa: E402  (scripts/: THE worktree lease)
@@ -257,11 +213,9 @@ EXIT_UNREVIEWED = 11
 EXIT_GATE_BUSY = 12   # a gate of the worktree is running (it holds its gate lock, or its verdict is not in yet): nothing ran, nothing is red
 EXIT_LAND_BUSY = 13   # another `land` of this branch holds the worktree's land lock: nothing ran, nothing is red
 EXIT_UNTESTED = 14    # no recorded GREEN local gate covers the branch's tip: nobody tested it (kb/Work PB3612)
-EXIT_PREDECESSOR_QUEUED = 15   # the branch carries a stamped DEVLOG entry of a still-open pull request: nothing is wrong, main will have it
 EXIT_STORE_UNPUBLISHED = 16   # the branch is pushed but this host's passes could not be published to the store ref: no pull request is opened (kb/Work PB5235)
-#: A landing check refused the branch (`CHECKS`: DEVLOG, register, diagnostic prefix, retired names, code reads, edges,
-#: comment history, the conformance suite), or the DEVLOG stamp left no single entry to title it (NO ENTRY, DEVLOG STAMP
-#: FAILED): the branch is STOPPED, a train's as any other's (its report, its members' and its gate stay as they are), and
+#: A landing check refused the branch (`CHECKS`: register, diagnostic prefix, retired names, the conformance suite):
+#: the branch is STOPPED, a train's as any other's (its report, its members' and its gate stay as they are), and
 #: the review lane's refusal finisher takes it, briefed by the refusing check's own lines (`refusing_output`).
 EXIT_REFUSED = 6
 EXIT_TRAIN_WAITING = 18   # step 0b: READY branches wait for a train and the branch is no train: nothing ran, nothing is red; landed once none waits (kb/Work PB6357)
@@ -269,7 +223,7 @@ EXIT_NOT_JUMPED = 17   # --fix-first: GitHub refused the jump to the queue's fro
 #: THE LAND LOCK: `<worktree git dir>/cobol-land.lock`, an exclusive OS lock (gate_slot.ExclusiveLock,
 #: freed when its holder dies, so a dead run never blocks a branch) that one `land` of a branch holds from before its first
 #: read to its outcome line. A branch is checked out in exactly one worktree, so the worktree's lock IS the branch's. Two
-#: runs on one branch race on the worktree (merge, DEVLOG stamp, push) and on everything the gates write: the second run's gate deletes the first's clone mid-test,
+#: runs on one branch race on the worktree (merge, push) and on everything the gates write: the second run's gate deletes the first's clone mid-test,
 #: and the first holds a gate slot while its test hangs.
 LAND_LOCK_NAME = "cobol-land.lock"
 # How many times `land` brings a moved main in before it gives up (exit 2): main moves about once per landing the queue
@@ -303,24 +257,17 @@ class Check(NamedTuple):
 # The register check reads the merged head's kb/Work with the merged head's own work.py: a note main gained since the
 # branch's gate (a branch is gated at its own head, never again after main comes in) is read by the rule the branch
 # carries, so a rule a branch adds (a stored `blocked:` key is refused) cannot meet a note it never saw
-# for the first time in the merge group's CI. Its refusal is exit 6, a finisher's, like DEVLOG's.
+# for the first time in the merge group's CI. Its refusal is exit 6, a finisher's.
 # The diagnostic-prefix audit is the same shape for the same reason (kb/Work PB3575): a branch cut before
 # the rename merges main cleanly, its own gate never ran the audit, and CI's `audits` job would be the first to see the
 # old spelling. It reads the merged head's tree with that head's own script; its refusal is exit 6 (the finisher runs
 # the rename), and its exit 2 (the tree could not be listed) is NOT RUN.
-# The code-read check is the same shape for a different reason: the gate's CODE READS audit calls a read
-# whose code moved information, never red, while `edition_status.py` counts it, so it needs main to be refused; it reads
-# the merged head against `--base` with that head's own script. Its refusal is exit 6 (the finisher re-reads the rows).
-CHECKS = (Check("devlog.py check", ("devlog.py", "check"), EXIT_REFUSED),
-          Check("landing_check.py", ("orchestrator/landing_check.py",), 3, every_nonzero_refuses=True),
+CHECKS = (Check("landing_check.py", ("orchestrator/landing_check.py",), 3, every_nonzero_refuses=True),
           Check("work.py check", ("spec/work.py", "check"), EXIT_REFUSED, takes_base=False, takes_range=False, in_tree=True),
           Check("rename_diagnostic_prefix.py --check", ("rename_diagnostic_prefix.py", "--check"), EXIT_REFUSED, takes_base=False,
                 takes_range=False, in_tree=True),
           Check("rename_retired_names.py --check", ("rename_retired_names.py", "--check"), EXIT_REFUSED, takes_base=False,
                 takes_range=False, in_tree=True),
-          Check("code_read_landing.py", ("spec/code_read_landing.py",), EXIT_REFUSED, in_tree=True),
-          Check("edges_landing.py", ("arch/edges_landing.py",), EXIT_REFUSED, in_tree=True),
-          Check("comment_history.py added", ("comment_history.py", "added"), EXIT_REFUSED, in_tree=True),
           Check("coverage.py --check", ("../conformance-suite/harness/coverage.py", "--edition", "85", "--check"), EXIT_REFUSED,
                 takes_base=False, takes_range=False, in_tree=True))
 
@@ -366,7 +313,7 @@ def refusing_output(log: str) -> list[str]:
     """The lines of a landing's log that the REFUSING check printed: those after the last `CHECK_MARK` line (`run_checks`
     stops at the first refusal, so the last check announced is the one that refused) up to enqueue's own `⛔ enqueue:`
     line. Never a line of a check that passed (its warnings name paths a refusal does not concern). A log with no mark
-    yields none (NO ENTRY and DEVLOG STAMP FAILED refuse before any check runs): the refusal's brief is then its verdict
+    yields none: the refusal's brief is then its verdict
     line alone (review_lane.refusal_brief)."""
     lines = log.splitlines()
     marks = [i for i, ln in enumerate(lines) if ln.startswith(CHECK_MARK)]
@@ -630,7 +577,7 @@ def queue(cwd: pathlib.Path, title: str, body_file: str, *, gh: Gh, state: Calla
 # ── the queue watch's remedies ──────────────────────────────────────────────────────────────────
 # The landing lane's queue watch (land_lane.py) follows each pull request this script queued into GitHub's merge queue
 # and, when one is not in it past the grace, applies these, one per stalled read: they live HERE because this is the
-# only file that queues a pull request (scripts/orchestrator/landing_rules.py), behind the same ACTIVE guard as `queue`.
+# only file that queues a pull request, behind the same ACTIVE guard as `queue`.
 # THEIR CONTRACT IS AN ANSWER, NEVER AN EXCEPTION: GitHub that gives no answer
 # (ruleset.Unobserved: gh missing, or silent past its timeout) is (False, why), so the watch records a FAILED read and
 # escalates on the next one, and the tick that runs the watch goes on to launch its landings. A raised Unobserved aborted
@@ -801,127 +748,24 @@ def body_size(text: str) -> int:
     return len(text.encode("utf-8")) + text.count("\n")
 
 
-def bounded_body(entry: str, entry_path: str, branch: str, commits: str, closing: str = "",
-                 limit: int = BODY_LIMIT) -> str:
-    """The pull request's body within GitHub's limit (`body_size`). The entry, the branch, the commit list and the
-    landing's `closing` lines when they fit. Else the commit list is its count: the pull request's own page lists the
-    commits. Else the entry too is cut, after the last whole paragraph that fits, and a line names the file that holds
-    all of it, which the pull request adds. The branch and the closing lines are in every shape. A landing whose entry
-    is longer than the limit is queued like any other, never refused at `gh pr create`."""
-    listed = f"\n\nBranch: `{branch}`\n\nCommits:\n{commits}\n{closing}"
-    if body_size(entry + listed) <= limit:
-        return entry + listed
-    counted = (f"\n\nBranch: `{branch}`\n\nCommits: {len(commits.splitlines())}, listed on the pull request's own page.\n"
-               f"{closing}")
-    if body_size(entry + counted) <= limit:
-        return entry + counted
-    more = f"\n\nThe entry continues in `{entry_path}`, which this pull request adds."
-    room = limit - body_size(more + counted)
-    kept: list[str] = []
-    used = 0
-    for paragraph in entry.split("\n\n"):
-        need = body_size(paragraph) + (body_size("\n\n") if kept else 0)
-        if used + need > room:
-            break
-        kept.append(paragraph)
-        used += need
-    return "\n\n".join(kept) + more + counted
+def bounded_body(branch: str, commits: str, closing: str = "", limit: int = BODY_LIMIT) -> str:
+    """The pull request's body within GitHub's limit (`body_size`): the branch, the commit list and the landing's
+    `closing` lines when they fit, else the commit list's count (the pull request's own page lists the commits). The
+    branch and the closing lines are in every shape, so a landing of many commits is queued like any other, never
+    refused at `gh pr create`."""
+    listed = f"Branch: `{branch}`\n\nCommits:\n{commits}\n{closing}"
+    if body_size(listed) <= limit:
+        return listed
+    return f"Branch: `{branch}`\n\nCommits: {len(commits.splitlines())}, listed on the pull request's own page.\n{closing}"
 
 
 def pull_request_text(wt: pathlib.Path, base: str, branch: str, closing: str = "") -> tuple[str, str]:
-    """(title, body) of the branch's pull request: the title of the ONE DEVLOG entry the landing adds — the landing
-    rule's own definition, `devlog.landing_entries` (kb/Work PB3023 a file-name test read the migrating
-    landing, which adds the whole history as files, as ~1,940 entries) — and as the body that entry, the branch's
-    commit list and the landing's `closing` lines, within GitHub's limit (`bounded_body`). ("", "") when the landing
-    adds no single entry or the range cannot be read."""
-    try:
-        files, new = devlog.landing_entries(wt, base, "HEAD")
-    except devlog.RangeError:
-        return "", ""
-    if len(new) != 1:
-        return "", ""
-    header, _, body = files[new[0]].partition("\n")
-    m = re.match(r"^## Entry (\d+) \S+ \S+ \S+ \S+ \S+ (.+)$", header)
-    title = f"DEVLOG {m.group(1)}: {m.group(2).strip()}" if m else header.lstrip("# ").strip()
+    """(title, body) of the branch's pull request: titled by the newest non-merge commit's subject of `base..HEAD`
+    (else the branch name), with the branch's commit list and the landing's `closing` lines as its body, within
+    GitHub's limit (`bounded_body`)."""
     commits = _git(wt, "log", "--no-merges", "--format=- %h %s", f"{base}..HEAD").stdout.strip()
-    return title, bounded_body(body.strip(), f"{devlog.DIR}/{new[0]}", branch, commits, closing)
-
-
-#: What `open_predecessors` asks GitHub for: each open pull request's CURRENT head and the files it changes (GitHub lists
-#: the first FILES_LISTED of them, so a longer list may be cut off).
-PR_LIST_FIELDS = "number,headRefName,headRefOid,files"
-FILES_LISTED = 100
-
-
-def open_pull_requests(branch: str, *, gh: Gh) -> tuple[list[tuple[int, str, set[str]]], str]:
-    """THE ONE LISTING of the open pull requests into main (`open_predecessors`): ((number, current
-    head, the files GitHub lists for that head) of each one but `branch`'s own, "") or ([], why GitHub could not be
-    read). A list of FILES_LISTED files or more may have been cut off."""
-    try:
-        rc, out, err = gh(["pr", "list", "--base", "main", "--state", "open", "--limit", "200", "--json", PR_LIST_FIELDS])
-    except ruleset.Unobserved as exc:
-        return [], f"GitHub gave no answer ({exc})"
-    if rc != 0:
-        return [], f"gh could not list the open pull requests (exit {rc}): {(out + err).strip()}"
-    try:
-        return [(int(pr["number"]), str(pr["headRefOid"]), {str(f["path"]) for f in pr.get("files") or []})
-                for pr in json.loads(out or "[]") if pr.get("headRefName") != branch], ""
-    except (ValueError, KeyError, TypeError, AttributeError) as exc:
-        return [], f"the open pull request list is not the JSON asked for ({exc})"
-
-
-def open_predecessors(wt: pathlib.Path, base: str, branch: str, *, gh: Gh) -> tuple[dict[int, list[str]], str]:
-    """THE ONE READER of "which still-open pull requests own a DEVLOG entry this branch carries": (the
-    open pull requests into main that add a stamped DEVLOG entry the branch carries and `base` does not have yet, each
-    mapped to those entries, "" | why GitHub or the range could not be read). A pull request owns an entry when its
-    CURRENT head adds it (its `files`), or adds a stamped entry of the title of a PENDING entry the branch carries beside
-    its own (the predecessor's, not yet stamped here; the names it maps are `pending-<slug>.md`), or, for
-    a file list GitHub cut off, when the branch CONTAINS its head: the head
-    moves after the branch merged it (a bounce re-landed with newer main, a catch-up merge) and the entry stays its own
-. The branch's own pull request (a bounce's, reused by `queue`) is none of its predecessors. `land`
-    asks it to tell a wait from a stop; the landing lane's `predecessor_free` asks it to know when the wait is over."""
-    listed, problem = open_pull_requests(branch, gh=gh)
-    if problem:
-        return {}, problem
-    try:
-        carried = devlog.landing_entries(wt, base, "HEAD")[1]   # the entries main does not have yet
-    except devlog.RangeError as exc:
-        return {}, f"the landing's DEVLOG entries could not be read ({exc})"
-    # THE PENDING ARM: a branch that carries MORE THAN ONE pending entry carries a predecessor's, which
-    # the predecessor's own landing stamps on the predecessor's branch, so the pull request holds the STAMPED entry of the
-    # same title (the stamp's file name is `NNNN-<slug of the title>.md`). That pull request owns the pending entry.
-    titles = devlog.pending_titles(wt)
-    pending = {devlog.slugify(t): n for n, t in titles.items()} if len(titles) > 1 else {}
-    found: dict[int, list[str]] = {}
-    for number, oid, paths in listed:
-        stamped_slugs = {m.group("slug") for p in paths if (m := devlog.ENTRY_NAME.match(p.rsplit("/", 1)[-1]))
-                         and p.startswith(f"{devlog.DIR}/")}
-        if owned := [n for n in carried if f"{devlog.DIR}/{n}" in paths] + [n for s, n in pending.items() if s in stamped_slugs]:
-            found[number] = owned
-        elif len(paths) >= FILES_LISTED and _git(wt, "merge-base", "--is-ancestor", oid, "HEAD").returncode == 0 \
-                and _git(wt, "merge-base", "--is-ancestor", oid, base).returncode != 0:
-            try:   # a file list cut off: the entries the contained head adds, read from the head itself
-                if owned := [n for n in devlog.landing_entries(wt, base, oid)[1] if n in carried]:
-                    found[number] = owned
-            except devlog.RangeError as exc:
-                return {}, f"pull request #{number}'s DEVLOG entries could not be read ({exc})"
-    return found, ""
-
-
-def awaited_predecessors(wt: pathlib.Path, base: str, branch: str, *, gh: Gh) -> tuple[list[int], str]:
-    """The open pull requests `land` waits for when the branch adds no single stamped entry: (their
-    numbers, "") when the landing's new entries, less those the open predecessors own (`open_predecessors`), leave
-    EXACTLY ONE — the branch's own, which main will then add alone —; ([], "") when waiting would not help (no such
-    pull request, or a residue other than one: a real NO ENTRY); ([], why) when GitHub or the range was unreadable."""
-    queued, problem = open_predecessors(wt, base, branch, gh=gh)
-    if problem or not queued:
-        return [], problem
-    try:
-        new = devlog.landing_entries(wt, base, "HEAD")[1]
-    except devlog.RangeError as exc:
-        return [], f"the landing's DEVLOG entries could not be read ({exc})"
-    owned = {name for names in queued.values() for name in names}
-    return (sorted(queued), "") if len([n for n in new if n not in owned]) == 1 else ([], "")
+    subject = _git(wt, "log", "--no-merges", "-1", "--format=%s", f"{base}..HEAD").stdout.strip() or branch
+    return subject, bounded_body(branch, commits, closing)
 
 
 def fetch_main(wt: pathlib.Path) -> str | None:
@@ -1096,7 +940,6 @@ def linux_tested(wt: pathlib.Path, head: str, base: str = git_batch.BASE) -> Tes
 
 def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: Gh,
          state: Callable[[], tuple[str, str]], checks: Callable[[pathlib.Path, str, str], int],
-         stamp: Callable[[pathlib.Path, str], int] | None = None,
          blocked: Callable[[str, pathlib.Path, str], None] | None = None,
          review: Callable[[str, pathlib.Path, str], str | None] = review_gate,
          busy: Callable[[pathlib.Path], str] = gate_busy,
@@ -1181,14 +1024,14 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
         return end(2, "REFUSED — main is not a branch to land")
     if wt is None or not wt.is_dir():
         return end(2, f"REFUSED — no worktree has {branch} checked out (pass --worktree)")
-    # A FIX FIRST landing states the red it removes (kb/Work PB5483), refused before the lock, the merge or the stamp.
+    # A FIX FIRST landing states the red it removes (kb/Work PB5483), refused before the lock, the merge or the queue.
     first: FixFirst | None = None
     if fix_first is not None:
         first, why = fix_first_cause(fix_first, wt)
         if first is None:
             return end(2, f"REFUSED — {why}: nothing ran")
     # 0. THE LAND LOCK, before the first read of the worktree: a second run on the branch would find the
-    # first one's merge half done ("dirty") and race it on the stamp, the push and the gates. It is its own outcome, exit
+    # first one's merge half done ("dirty") and race it on the merge, the push and the gates. It is its own outcome, exit
     # 13: nothing ran, nothing is red, so no report line and no finisher; the landing lane retries it once the lock is
     # free. A dry run changes nothing and takes none.
     if not dry_run:
@@ -1204,9 +1047,9 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
             return end(EXIT_LAND_BUSY, f"REFUSED — another land of {branch} runs ({holder}): nothing ran and nothing is "
                                        "red; landed again once its lock is free")
         land_lock.append(lock)
-        # 0a. THE WORKTREE LEASE (DESIGN-landing-pipeline.md section 9.1): the landing holds it while it merges, stamps and pushes, so no other
+        # 0a. THE WORKTREE LEASE (DESIGN-landing-pipeline.md section 9.1): the landing holds it while it merges and pushes, so no other
         # agent's commit races its merge (the commit guard refuses one) and no starter takes the worktree under it. Its
-        # own merge and stamp commits present it (worktree_lease.Held sets WISEOWL_COBOL_LEASE). Another holder's live
+        # own merge commits present it (worktree_lease.Held sets WISEOWL_COBOL_LEASE). Another holder's live
         # lease is exit 13 like the land lock: nothing ran and nothing is red.
         try:
             leased = worktree_lease.hold(wt, "land", f"enqueue.py land {branch} (pid {os.getpid()})", "a landing",
@@ -1219,10 +1062,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     here = worktree_state(wt)
     if here is None or here.branch != branch:
         return end(2, f"REFUSED — no worktree has {branch} checked out (pass --worktree)")
-    # An interrupted stamp (the entry written, the pending file gone, nothing committed) is dirty on purpose: step 4's
-    # stamp completes it (devlog.half_stamp_paths), so its paths are no refusal.
-    interrupted = devlog.half_stamp_paths(wt) if here.dirty else set()
-    if dirty := [d for d in here.dirty if d[3:].strip() not in interrupted]:
+    if dirty := here.dirty:
         return end(2, f"REFUSED — the worktree {wt} has {len(dirty)} uncommitted path(s) ({dirty[0].strip()}): commit "
                       "or remove them; a landing carries only commits")
     if failed := fetch_main(wt):
@@ -1231,8 +1071,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     if here.head == _git(wt, "rev-parse", base).stdout.strip():
         return end(0, "NOTHING TO LAND — the branch is origin/main")
     # A branch the queue already merged has its tip INSIDE main (the merge commit has it as a parent): a second run of the
-    # landing has nothing to merge, gate, stamp or queue, and would fall through to exit 6 NO ENTRY, which the lane reads
-    # as a stop. The run that merged it holds the land lock while it queues, so a run that gets here
+    # landing has nothing to merge, gate or queue. The run that merged it holds the land lock while it queues, so a run that gets here
     # either follows it or is a re-run after the merge.
     if _git(wt, "merge-base", "--is-ancestor", here.head, base).returncode == 0:
         return end(0, "NOTHING TO LAND — the branch's tip is already on origin/main (its pull request merged)")
@@ -1295,60 +1134,25 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     # 2. Main in, by merge.
     if dry_run:
         behind = _git(wt, "merge-base", "--is-ancestor", base, "HEAD").returncode != 0
-        return end(0, f"DRY RUN — would {'merge origin/main into ' + branch + ', ' if behind else ''}stamp and queue it")
+        return end(0, f"DRY RUN — would {'merge origin/main into ' + branch + ', ' if behind else ''}queue it")
     before = _git(wt, "rev-parse", "HEAD").stdout.strip()
     if not (merged := merge(wt, branch, base)).clean:
         return stopped(merged, "before the queue")
     settled(before)
-    # 4. Main again (it moves while a branch waits), the DEVLOG stamp, the queue. Another open pull request that
+    # 4. Main again (it moves while a branch waits), then the queue. Another open pull request that
     # changes the same file never holds the branch: git merges the two, and a merge group that
     # does conflict bounces, and is fixed then.
     for attempt in range(1, CATCH_UP + 1):
         if failed := fetch_main(wt):
             return end(2, f"NOT QUEUED — {failed}")
-        if (rc := gate_running()) is not None:   # the catch-up merge and the stamp write the worktree too
+        if (rc := gate_running()) is not None:   # the catch-up merge writes the worktree too
             return rc
         before = _git(wt, "rev-parse", "HEAD").stdout.strip()
         if not (merged := merge(wt, branch, base)).clean:
             return stopped(merged, "while the pull request was being queued")
         settled(before)
-        # A predecessor landing on its own is never folded into this branch's entry: wait for its pull
-        # request before anything is stamped. One pending entry is the branch's own and asks GitHub nothing.
-        if len(list((wt / "DEVLOG").glob("pending-*.md"))) > 1:
-            queued, problem = open_predecessors(wt, base, branch, gh=gh)
-            if problem:
-                return end(EXIT_GITHUB, f"NOT QUEUED — whether an open pull request already lands a pending DEVLOG entry "
-                                        f"the branch carries could not be read: {problem}")
-            if queued:
-                return end(EXIT_PREDECESSOR_QUEUED,
-                           f"PREDECESSOR QUEUED — the branch carries the pending DEVLOG entry of the open pull "
-                           f"request(s) {', '.join('#' + str(n) for n in sorted(queued))}, which lands it on its own: "
-                           "nothing stamped or queued; landed again once they merge (kb/Work PB3693)")
-        if (rc := gate_running()) is not None:
-            return rc
-        stamp_rc = (stamp or _stamp)(wt, branch)
-        if stamp_rc == devlog.EXIT_GIT:
-            return end(2, "DEVLOG STAMP FAILED — a git call of the stamp failed (its stderr is above) and was rolled "
-                          "back, the pending entry as it was; nothing is stamped or queued, and the lane retries it once")
-        if stamp_rc != 0:
-            return end(EXIT_REFUSED, "DEVLOG STAMP FAILED (above): the branch needs one `DEVLOG/pending-<slug>.md` "
-                          "(first line `## <Title>`) that the stamp can number")
         title, body = pull_request_text(
             wt, base, branch, f"\nFix first (kb/Work PB5483): {first.cause}\n" if first is not None else "")
-        if not title:
-            # A merged predecessor's stamped entry rides beside this branch's own until ITS pull request merges
-            #: a wait, with nothing queued and no report line; the lane lands this head again once no
-            # open pull request owns an entry the branch carries (land_lane.predecessor_free).
-            waiting, problem = awaited_predecessors(wt, base, branch, gh=gh)
-            if problem:
-                return end(EXIT_GITHUB, f"NOT QUEUED — the branch adds no single stamped DEVLOG entry and whether an open "
-                                        f"predecessor owns the others could not be read: {problem}")
-            if waiting:
-                return end(EXIT_PREDECESSOR_QUEUED,
-                           f"PREDECESSOR QUEUED — the branch carries the stamped DEVLOG entries of the open pull "
-                           f"request(s) {', '.join('#' + str(n) for n in waiting)} beside its own: nothing queued; landed "
-                           "again once they merge")
-            return end(EXIT_REFUSED, "NO ENTRY — the branch adds no single stamped DEVLOG entry to title its pull request")
         body_file = pathlib.Path(_git(wt, "rev-parse", "--absolute-git-dir").stdout.strip()) / "enqueue-pr-body.md"
         body_file.write_text(body, encoding="utf-8", newline="\n")
         rc = queue(wt, title, str(body_file), gh=gh, state=state,
@@ -1365,18 +1169,6 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
         say(f"enqueue: main moved again before the queue took the branch; bringing it in (attempt {attempt + 1} of "
             f"{CATCH_UP})" if attempt < CATCH_UP else "enqueue: main kept moving")
     return end(2, f"NOT QUEUED — main moved under every one of {CATCH_UP} catch-up merges; re-run")
-
-
-def _stamp(wt: pathlib.Path, branch: str) -> int:
-    """`devlog.py stamp` when the branch has a stamp to do (`devlog.stamp_due`: a pending entry, or a stamp that was
-    interrupted before its commit); 0 when it has none. A stamped entry keeps its number on every later run, a re-run
-    after a bounce included (number order is stamp order, and the landing checks hold it to the tree it
-    was stamped on), so there is nothing to re-stamp. Returns the stamp's exit (`devlog.EXIT_GIT` is a git failure it
-    rolled back)."""
-    if not devlog.stamp_due(wt):
-        return 0
-    return subprocess.run([sys.executable, str(HERE.parent / "devlog.py"), "stamp", branch, "--repo", str(wt)],
-                          cwd=wt).returncode
 
 
 # ── self-test ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1730,7 +1522,7 @@ def self_test() -> int:
                rc_nothing == 0 and any("nothing to land" in ln for ln in lines) and rc_title == 2,
                f"{rc_nothing} {rc_title}")
 
-        devlog_check, partition, register, prefix, retired, code_reads, edges, comments, points_record = (c.command for c in CHECKS)
+        partition, register, prefix, retired, points_record = (c.command for c in CHECKS)
 
         def runner(results: dict[tuple[str, ...], int], seen: list[tuple[tuple[str, ...], list[str]]]):
             def run(check: Check, args: list[str]) -> int:
@@ -1738,8 +1530,8 @@ def self_test() -> int:
                 return results.get(check.command, 0)
             return run
         mapped = []
-        for results in ({devlog_check: 1}, {partition: 1}, {devlog_check: 2}, {partition: 2}, {register: 1},
-                        {register: 2}, {prefix: 1}, {prefix: 2}, {retired: 1}, {retired: 2}, {code_reads: 1}, {code_reads: 2}, {edges: 1}, {edges: 2}, {comments: 1}, {comments: 2}, {points_record: 1}, {points_record: 2}, {}):
+        for results in ({partition: 1}, {partition: 2}, {register: 1}, {register: 2}, {prefix: 1}, {prefix: 2},
+                        {retired: 1}, {retired: 2}, {points_record: 1}, {points_record: 2}, {}):
             seen: list[tuple[tuple[str, ...], list[str]]] = []
             mapped.append(run_checks("S", "B", runner(results, seen), say=lines.append))
         seen = []
@@ -1749,95 +1541,59 @@ def self_test() -> int:
                "reads, branch review R1-1 of PB6401's train)",
                lines == [f"{CHECK_MARK}{c.name}" for c in CHECKS], f"{lines}")
         missing = [c.command[0] for c in CHECKS if not (HERE.parent / c.command[0]).is_file()]
-        expect("checks runs the nine landing scripts in order, the range only to the five that read one, and maps each "
-               "refusal to its own code: DEVLOG 6, landing check 3, register 6, diagnostic prefix 6, retired names 6, "
-               "code reads 6, edges 6, comment history 6, points record 6, unreadable 2",
-               mapped == [6, 3, 2, 3, 6, 2, 6, 2, 6, 2, 6, 2, 6, 2, 6, 2, 6, 2, 0] and not missing
-               and seen == [(devlog_check, ["--rev", "S", "--base", "B"]), (partition, ["--rev", "S", "--base", "B"]),
-                            (register, []), (prefix, []), (retired, []), (code_reads, ["--rev", "S", "--base", "B"]),
-                            (edges, ["--rev", "S", "--base", "B"]),
-                            (comments, ["--rev", "S", "--base", "B"]), (points_record, [])],
+        expect("checks runs the five landing scripts in order, the range only to the one that reads one, and maps each "
+               "refusal to its own code: landing check 3, register 6, diagnostic prefix 6, retired names 6, "
+               "points record 6, unreadable 2",
+               mapped == [3, 3, 6, 2, 6, 2, 6, 2, 6, 2, 0] and not missing
+               and seen == [(partition, ["--rev", "S", "--base", "B"]),
+                            (register, []), (prefix, []), (retired, []), (points_record, [])],
                f"{mapped} {seen} missing={missing}")
 
-        # The register check, the two rename audits, the code-read and edges checks run the merged head's OWN scripts from the worktree's tree;
-        # the other two this lane's: a worktree whose copies
+        # The register check, the two rename audits and the points record run the merged head's OWN scripts from the
+        # worktree's tree; landing_check.py this lane's: a worktree whose copies
         # refuse is exit 1, one whose copies pass is exit 0.
         for code in (1, 0):
             tree = root / f"register-{code}"
             (tree / "scripts" / "spec").mkdir(parents=True)
-            for in_tree in CHECKS[2:]:
+            for in_tree in CHECKS[1:]:
                 (tree / "scripts" / in_tree.command[0]).parent.mkdir(parents=True, exist_ok=True)
                 (tree / "scripts" / in_tree.command[0]).write_text(f"import sys; sys.exit({code})", encoding="utf-8",
                                                                    newline=chr(10))
-            expect(f"the register check, the two rename audits, the code-read and edges checks run the worktree's own scripts (exit {code})",
-                   all(_script_runner(tree)(c, []) == code and c.in_tree for c in CHECKS[2:])
-                   and not CHECKS[0].in_tree and not CHECKS[1].in_tree,
+            expect(f"the register check, the two rename audits and the points record run the worktree's own scripts (exit {code})",
+                   all(_script_runner(tree)(c, []) == code and c.in_tree for c in CHECKS[1:])
+                   and not CHECKS[0].in_tree,
                    f"code {code}")
 
-        # The migrating landing (kb/Work PB3023): the base holds the monolithic DEVLOG.md, the branch adds
-        # the whole history as files plus its own one entry; the pull request is titled from that one (devlog.check's).
+        # The pull request's title is the newest non-merge commit's subject, its body the commit list.
         migr = ScratchRepo.init(root / "mig")
         mig = migr.path
-        hist = {10: "## Entry 10 — 2026-03-01 — oldest\n\nold body\n\n", 11: "## Entry 11 — 2026-03-02 — older\n\nb\n\n"}
-        (mig / "DEVLOG.md").write_text("# Log\n\n" + hist[11] + hist[10], encoding="utf-8", newline="\n")
-        migr.git("add", "DEVLOG.md")
-        migr.git("commit", "--quiet", "-m", "the monolith")
-        migr.git("switch", "--quiet", "-c", "migrating")
-        migr.git("rm", "--quiet", "DEVLOG.md")
-        (mig / "DEVLOG").mkdir()
-        (mig / "DEVLOG" / "0010-oldest.md").write_text(hist[10], encoding="utf-8", newline="\n")
-        (mig / "DEVLOG" / "0011-older.md").write_text(hist[11], encoding="utf-8", newline="\n")
-        (mig / "DEVLOG" / "0012-pb7-the-migration.md").write_text(
-            "## Entry 12 — 2026-10-12 09:00 PDT — PB7: the migration\n\nWhy it moved.\n", encoding="utf-8", newline="\n")
-        migr.git("add", "DEVLOG")
-        migr.git("commit", "--quiet", "-m", "split the log")
-        mig_title, mig_body = pull_request_text(mig, "main", "migrating")
-        expect("land: the migrating landing (the whole history added as files) titles its pull request from its ONE new "
-               "entry, the landing rule's own (devlog.landing_entries)",
-               mig_title == "DEVLOG 12: PB7: the migration" and "Why it moved." in mig_body, f"{mig_title!r}")
+        (mig / "base.txt").write_text("base", encoding="utf-8", newline="\n")
+        migr.git("add", "base.txt")
+        migr.git("commit", "--quiet", "-m", "the base")
+        migr.git("switch", "--quiet", "-c", "no-entry")
+        (mig / "code.txt").write_text("x", encoding="utf-8", newline="\n")
+        migr.git("add", "code.txt")
+        migr.git("commit", "--quiet", "-m", "PB8: the fix")
+        bare_title, bare_body = pull_request_text(mig, "main", "no-entry")
+        expect("land: the pull request is titled by the newest non-merge commit's subject, its body the branch and the "
+               "commit list",
+               bare_title == "PB8: the fix" and bare_body.startswith("Branch: `no-entry`")
+               and "PB8: the fix" in bare_body, f"{bare_title!r} {bare_body!r}")
 
-        # THE BODY'S LIMIT: GitHub refuses a pull request body past BODY_LIMIT, and the body is the landing's whole entry
-        # and commit list. The replay: a landing whose one entry is longer than the limit.
-        expect("body: an entry and a commit list that fit are the body as they stand",
-               bounded_body("Why.", "DEVLOG/0001-x.md", "fix", "- 1 a\n- 2 b")
-               == "Why.\n\nBranch: `fix`\n\nCommits:\n- 1 a\n- 2 b\n")
+        # THE BODY'S LIMIT: GitHub refuses a pull request body past BODY_LIMIT.
+        expect("body: a commit list that fits is the body as it stands",
+               bounded_body("fix", "- 1 a\n- 2 b") == "Branch: `fix`\n\nCommits:\n- 1 a\n- 2 b\n")
         many = "\n".join(f"- {n:07x} a commit whose subject is as long as subjects are, give or take a few words"
                          for n in range(900))
-        counted = bounded_body("Why.", "DEVLOG/0001-x.md", "fix", many)
-        expect("body: a commit list that does not fit beside the entry is its count, the entry whole",
-               body_size("Why." + many) > BODY_LIMIT and body_size(counted) <= BODY_LIMIT
-               and counted == "Why.\n\nBranch: `fix`\n\nCommits: 900, listed on the pull request's own page.\n",
+        counted = bounded_body("fix", many)
+        expect("body: a commit list that does not fit is its count",
+               body_size(many) > BODY_LIMIT and body_size(counted) <= BODY_LIMIT
+               and counted == "Branch: `fix`\n\nCommits: 900, listed on the pull request's own page.\n",
                counted[-120:])
-        paragraphs = [f"Paragraph {n}: " + "the landing's own words, " * 9 for n in range(400)]
-        long_body = "\n\n".join(paragraphs)
-        migr.git("switch", "--quiet", "-c", "long")
-        (mig / "DEVLOG" / "0013-pb8-a-long-entry.md").write_text(
-            "## Entry 13 — 2026-10-13 09:00 PDT — PB8: a long entry\n\n" + long_body + "\n", encoding="utf-8",
-            newline="\n")
-        migr.git("add", "DEVLOG")
-        migr.git("commit", "--quiet", "-m", "a long entry")
-        long_title, cut = pull_request_text(mig, "migrating", "long")
-        more = "\n\nThe entry continues in `DEVLOG/0013-pb8-a-long-entry.md`, which this pull request adds."
-        tail = more + "\n\nBranch: `long`\n\nCommits: 1, listed on the pull request's own page.\n"
-        kept = cut[:-len(tail)].split("\n\n") if cut.endswith(tail) else []
-        expect("REPLAY, THE ENTRY LONGER THAN GITHUB'S LIMIT: the control, the entry alone is past the limit; the body is "
-               "within it, cut after the last whole paragraph that fits, and names the entry's file, the branch and "
-               "the commits' count",
-               long_title == "DEVLOG 13: PB8: a long entry" and body_size(long_body) > BODY_LIMIT
-               and body_size(cut) <= BODY_LIMIT and 0 < len(kept) < len(paragraphs) and kept == paragraphs[:len(kept)]
-               and body_size("\n\n".join(paragraphs[:len(kept) + 1]) + tail) > BODY_LIMIT,
-               f"{long_title!r} {body_size(long_body)} {body_size(cut)} {len(kept)} of {len(paragraphs)} {cut[-200:]!r}")
         closing = "\nFix first: the cause\n"
-        _, cut_closed = pull_request_text(mig, "migrating", "long", closing)
-        kept_closed = cut_closed[:-len(tail + closing)].split("\n\n") if cut_closed.endswith(tail + closing) else []
-        expect("body: the landing's closing lines end the body in every shape and are inside the limit: the entry that "
-               "fits, and the cut one, which keeps no more paragraphs than it does without them",
-               bounded_body("Why.", "DEVLOG/0001-x.md", "fix", "- 1 a", closing)
-               == "Why.\n\nBranch: `fix`\n\nCommits:\n- 1 a\n" + closing
-               and bounded_body("Why.", "DEVLOG/0001-x.md", "fix", many, closing) == counted + closing
-               and body_size(cut_closed) <= BODY_LIMIT and 0 < len(kept_closed) <= len(kept)
-               and kept_closed == paragraphs[:len(kept_closed)],
-               f"{body_size(cut_closed)} {len(kept_closed)} of {len(kept)} {cut_closed[-160:]!r}")
+        expect("body: the landing's closing lines end the body in both shapes",
+               bounded_body("fix", "- 1 a", closing) == "Branch: `fix`\n\nCommits:\n- 1 a\n" + closing
+               and bounded_body("fix", many, closing) == counted + closing)
 
         # ── land (kb/Work PB3023): a branch `fix` in its own worktree, cut before main moved twice ──────────────────
         scratch.git("switch", "--quiet", "main")
@@ -1853,20 +1609,6 @@ def self_test() -> int:
         scratch.git("push", "--quiet", "origin", "main")
         fix_tip = fix.git("rev-parse", "HEAD")
 
-        def stamper(calls: list[str]):
-            def stamp(w: pathlib.Path, b: str) -> int:
-                calls.append(b)
-                if not (w / "DEVLOG" / "0042-pb1-the-fix.md").is_file():
-                    (w / "DEVLOG").mkdir(exist_ok=True)
-                    for pending in (w / "DEVLOG").glob("pending-*.md"):
-                        pending.unlink()
-                    (w / "DEVLOG" / "0042-pb1-the-fix.md").write_text(
-                        "## Entry 42 — 2026-10-11 14:00 PDT — PB1: the fix\n\nWhy it was wrong.\n", encoding="utf-8", newline="\n")
-                    ScratchRepo(w).git("add", "DEVLOG")
-                    ScratchRepo(w).git("commit", "--quiet", "-m", "DEVLOG 42: stamp the entry")
-                return 0
-            return stamp
-
         absent = lambda: (ruleset.ABSENT, "no ruleset")   # noqa: E731
         notes: list[str] = []
         record = lambda b, w, line: notes.append(line)    # noqa: E731
@@ -1877,14 +1619,14 @@ def self_test() -> int:
         settled_in: list[pathlib.Path] = []   # the worktrees the landing settled after a merge of main moved the head
 
         def run_land(state=active, checks=lambda w, s, b: 0, gh: Gh | None = None,
-                     stamped: list[str] | None = None, branch: str = "fix", wtree: pathlib.Path = lw, **kw) -> int:
+                     branch: str = "fix", wtree: pathlib.Path = lw, **kw) -> int:
             """`land` with planted collaborators; the gate lock is the REAL one (`gate_busy` on the scratch worktree)."""
             return land(root, branch, wtree, review=kw.pop("review", reviewed), tested=kw.pop("tested", proved),
                         linux=kw.pop("linux", lambda w, head, base: None),
                         settle=kw.pop("settle", lambda w: settled_in.append(w)),
                         waiting=kw.pop("waiting", lambda b, w: ([], False)),
                         gh=gh or fake_gh([], []), state=state, checks=checks,
-                        stamp=stamper([] if stamped is None else stamped), blocked=record, say=lines.append, **kw)
+                        blocked=record, say=lines.append, **kw)
 
         def main_moves(name: str, text: str) -> None:
             """Another landing reaches main (the queue merged it): a commit on origin's main."""
@@ -1946,25 +1688,25 @@ def self_test() -> int:
         tree_failed = abi_pin.Failure(abi_pin.MERGE_FAILED, "the measuring run exited 1:" + chr(10)
                                       + "error CS0103: The name 'x' does not exist in the current context")
         planted = lambda failure: (lambda w, b, base: git_merge.Merged(incomplete=failure))   # noqa: E731
-        stamped, notes[:] = [], []
-        rc_env = run_land(stamped=stamped, merge=planted(host_blocked))
+        notes[:] = []
+        rc_env = run_land(merge=planted(host_blocked))
         env_line = lines[-1]
-        rc_tree = run_land(stamped=stamped, merge=planted(tree_failed))
+        rc_tree = run_land(merge=planted(tree_failed))
         expect("land: a clean merge of main that could not be completed for a cause in the ENVIRONMENT (a pin settle whose "
-               "build met a locked DLL) is exit 2, MERGE NOT COMPLETED, with NO report line and nothing stamped or gated: "
+               "build met a locked DLL) is exit 2, MERGE NOT COMPLETED, with NO report line and nothing gated: "
                "the lane retries it once and a second is the operator's, never a finisher's CONFLICT (kb/Work PB3673)",
                rc_env == 2 and env_line.startswith(verdict_line.PREFIX + "MERGE NOT COMPLETED (before the queue)")
                and "[merge-blocked]" in env_line and "MSB3027" in env_line and "CONFLICT" not in env_line
                and verdict_line.outcome_files(verdict_line.parse(env_line).outcome) == []
-               and not stamped and fix.git("rev-parse", "HEAD") == fix_tip, f"{rc_env} {env_line!r} {notes}")
+               and fix.git("rev-parse", "HEAD") == fix_tip, f"{rc_env} {env_line!r} {notes}")
         expect("land: a clean merge of main that could not be completed because of the merged tree itself (its pin, build or "
                "measuring test) blocks like a red: exit 5, the report told on ONE line and why, a finisher's; still no "
-               "CONFLICT and nothing stamped or gated (kb/Work PB3673)",
+               "CONFLICT and nothing gated (kb/Work PB3673)",
                rc_tree == EXIT_MERGE_INCOMPLETE and len(notes) == 1 and notes[0].startswith("BLOCKED: enqueue — bringing origin/main in before "
                "the queue was clean, but it could not be completed because of the merged tree itself ([merge-failed]")
                and "CS0103" in notes[0] and "\n" not in notes[0]
                and lines[-1].startswith(verdict_line.PREFIX + "MERGE NOT COMPLETED, BRANCH-CARRIED (before the queue)")
-               and verdict_line.outcome_files(verdict_line.parse(lines[-1]).outcome) == [] and not stamped,
+               and verdict_line.outcome_files(verdict_line.parse(lines[-1]).outcome) == [],
                f"{rc_tree} {notes} {lines[-1:]}")
         expect("land: the class of a merge that could not be completed is the gate's ONE classification: every tag "
                "abi_pin can answer with is a NOT_RUN_CAUSES row, the host's an ENVIRONMENT one and the tree's a BRANCH one",
@@ -1976,7 +1718,7 @@ def self_test() -> int:
             calls.append(1)
             return git_merge.Merged(incomplete=host_blocked) if len(calls) == 2 else merge_main(w, b, base)
         log, notes[:] = [], []
-        rc_late_env = run_land(gh=fake_gh([], log), stamped=stamped, merge=late_environment)
+        rc_late_env = run_land(gh=fake_gh([], log), merge=late_environment)
         expect("land: the same arm at the catch-up merge while the landing queues: exit 2, MERGE NOT COMPLETED (while the "
                "pull request was being queued), nothing queued",
                rc_late_env == 2 and lines[-1].startswith(verdict_line.PREFIX + "MERGE NOT COMPLETED (while the pull request "
@@ -2005,22 +1747,21 @@ def self_test() -> int:
                f"{rc_in} {plain.returncode} {rc_files} {got}")
         fix.git("reset", "--quiet", "--hard", fix_tip)
 
-        stamped = []
-        rc_inactive =[run_land(state=st, stamped=stamped)
+        rc_inactive =[run_land(state=st)
                        for st in (absent, lambda: (ruleset.DRIFT, "x"), lambda: (ruleset.SKIPPED, "offline"))]
-        expect("land: the queue not ACTIVE (ABSENT, DRIFT or SKIPPED) is exit 8 before anything is merged, gated, "
-               "stamped or pushed: main takes only queued pull requests (kb/Work PB3023 review R1-1)",
-               rc_inactive == [EXIT_QUEUE_NOT_ACTIVE] * 3 and not stamped
+        expect("land: the queue not ACTIVE (ABSENT, DRIFT or SKIPPED) is exit 8 before anything is merged, gated "
+               "or pushed: main takes only queued pull requests (kb/Work PB3023 review R1-1)",
+               rc_inactive == [EXIT_QUEUE_NOT_ACTIVE] * 3
                and fix.git("rev-parse", "HEAD") == fix_tip and "fix" not in scratch.git("ls-remote", "--heads", "origin")
                and lines[-1].startswith(verdict_line.PREFIX + "QUEUE NOT ACTIVE"), f"{rc_inactive} {lines[-1:]}")
 
         # kb/Work PB3612: the landing does not gate; it reads the record of the implementer's gate.
-        stamped, notes[:] = [], []
-        rc_untested = run_land(tested=unproved, stamped=stamped)
+        notes[:] = []
+        rc_untested = run_land(tested=unproved)
         expect("land: a tip no recorded GREEN local gate covers is exit 14, UNTESTED, before anything is merged: the "
-               "report is told to send a finisher to gate it, the landing runs no gate, stamps nothing, and the branch "
+               "report is told to send a finisher to gate it, the landing runs no gate, and the branch "
                "is unchanged (kb/Work PB3612)",
-               rc_untested == EXIT_UNTESTED and not stamped and fix.git("rev-parse", "HEAD") == fix_tip
+               rc_untested == EXIT_UNTESTED and fix.git("rev-parse", "HEAD") == fix_tip
                and len(notes) == 1 and notes[0].startswith("BLOCKED: enqueue — no local gate is recorded GREEN")
                and "build-local.ps1" in notes[0] and lines[-1].startswith(verdict_line.PREFIX + "UNTESTED"),
                f"{rc_untested} {notes} {lines[-1:]}")
@@ -2080,12 +1821,12 @@ def self_test() -> int:
         gate_run(1, verdict=gate_verdict.NOT_RUN_CAUSES["host-exhausted"].verdict, exit_code=2,
                  unjudged={"Conformance": ["N.Conf.A"]}, exhausted=["commit"])
         exhausted_run = seen()
-        stamped, notes[:] = [], []
-        rc_exhausted = run_land(tested=tested_locally, stamped=stamped)
+        notes[:] = []
+        rc_exhausted = run_land(tested=tested_locally)
         expect("tested_locally and land: a NOT RUN [host-exhausted] record is no GREEN record: the tip is UNTESTED, exit 14, "
-               "before anything is merged or stamped (kb/Work PB5697)",
+               "before anything is merged (kb/Work PB5697)",
                not exhausted_run.ok and "host-exhausted" in exhausted_run.text and rc_exhausted == EXIT_UNTESTED
-               and not stamped and fix.git("rev-parse", "HEAD") == fix_tip and lines[-1].startswith(verdict_line.PREFIX + "UNTESTED"),
+               and fix.git("rev-parse", "HEAD") == fix_tip and lines[-1].startswith(verdict_line.PREFIX + "UNTESTED"),
                f"{exhausted_run} {rc_exhausted} {lines[-1:]}")
 
         # a record the BRANCH's older driver wrote (an older schema: no head_tree) is that
@@ -2109,14 +1850,14 @@ def self_test() -> int:
         red_not_old = seen()      # the newest run read RED: the remedy is about the newest GREEN one, which is dirty here
         shutil.rmtree(results_dir)
         # The remedy rides the BLOCKED line: an old driver's record -> merge first; a dirty tree -> gate the tip.
-        stamped, notes[:] = [], []
+        notes[:] = []
         gate_run(1, **old_gate)
-        rc_old = run_land(tested=tested_locally, stamped=stamped)
+        rc_old = run_land(tested=tested_locally)
         old_notes = list(notes)
         shutil.rmtree(results_dir)
         notes[:] = []
         gate_run(1, tree="T-dirty")
-        rc_dirty_land = run_land(tested=tested_locally, stamped=stamped)
+        rc_dirty_land = run_land(tested=tested_locally)
         dirty_notes = list(notes)      # (the next block clears the run directory first)
         expect("tested_locally: a record written by a gate older than the lander (schema below the landable one, or no "
                "head_tree) is its own reason (the gate's age, never 'uncommitted changes') and stale; a schema-3 record "
@@ -2152,18 +1893,17 @@ def self_test() -> int:
         gate_lock = gate_host.Host(lw).lock_path()
         with gate_slot.ExclusiveLock.try_take(gate_lock, f"gate {lw} (pid 4243, since T{gate_runs.RUN_LABEL}{owed})"):
             running_now = gate_busy(lw)
-            stamped = []
-            rc_owed = run_land(tested=tested_locally, stamped=stamped)
-            owed_line, owed_notes, owed_stamped = lines[-1], list(notes), list(stamped)
+            rc_owed = run_land(tested=tested_locally)
+            owed_line, owed_notes = lines[-1], list(notes)
             owed_tip, owed_dirty = fix.git("rev-parse", "HEAD"), dirty_paths(lw)
             behind = fix.run("merge-base", "--is-ancestor", "origin/main", "HEAD").returncode != 0
         expect("land: a gate of the worktree RUNNING (its gate lock is held) is exit 12, GATE BUSY, even with an older "
-               "GREEN record covering the tip: nothing merged, stamped, queued or reported, the branch unchanged, the "
+               "GREEN record covering the tip: nothing merged, queued or reported, the branch unchanged, the "
                "line naming the run that runs; a run with no verdict whose gate.pid names a live process but whose gate "
                "lock is free is a gate that died, never busy (the older record still covers the tip) (kb/Work PB3662, "
                "PB4204)",
                running_now == f"the gate run {owed.name} of this worktree is running" and rc_owed == EXIT_GATE_BUSY
-               and not owed_stamped and not owed_notes and owed_tip == tip_before and not owed_dirty and behind
+               and not owed_notes and owed_tip == tip_before and not owed_dirty and behind
                and owed_line.startswith(verdict_line.PREFIX + f"GATE BUSY — the gate run {owed.name} of this worktree is running")
                and died_busy == "" and died.ok and "gate run 000001" in died.text,
                f"{running_now!r} {rc_owed} {owed_line} {died_busy!r} {died} {owed_notes}")
@@ -2176,7 +1916,7 @@ def self_test() -> int:
         gate_runs.write_spawn(young, os.getpid())              # the child the launcher spawned: alive
         starting_now = gate_busy(lw)
         notes[:] = []
-        rc_starting = run_land(tested=tested_locally, stamped=[])
+        rc_starting = run_land(tested=tested_locally)
         starting_notes = list(notes)
         child = subprocess.Popen([sys.executable, "-c", "pass"])
         child.wait()
@@ -2229,11 +1969,11 @@ def self_test() -> int:
 
         # THE LANDING GATES NOTHING, a lane's tip included. A lane MANDATORY-PRACTICES I10 does not review
         # (`--lane registrar`) gates its own tip like any branch; with no record it is exit 14, before anything is merged.
-        stamped, notes[:] = [], []
-        rc_lane_untested = run_land(lane="registrar", tested=unproved, stamped=stamped)
+        notes[:] = []
+        rc_lane_untested = run_land(lane="registrar", tested=unproved)
         expect("land: a lane no one reviews, with no recorded gate, is exit 14 UNTESTED like any branch (the landing gates "
-               "nothing, kb/Work PB4331): nothing merged or stamped, the report told the lane gates its own tip",
-               rc_lane_untested == EXIT_UNTESTED and not stamped and fix.git("rev-parse", "HEAD") == fix_tip
+               "nothing, kb/Work PB4331): nothing merged, the report told the lane gates its own tip",
+               rc_lane_untested == EXIT_UNTESTED and fix.git("rev-parse", "HEAD") == fix_tip
                and len(notes) == 1 and "The registrar lane gates its own tip" in notes[0]
                and lines[-1].startswith(verdict_line.PREFIX + "UNTESTED"), f"{rc_lane_untested} {notes} {lines[-1:]}")
 
@@ -2346,11 +2086,11 @@ def self_test() -> int:
         notes[:] = []
 
         # a second `land` of a branch whose first still runs is REFUSED at the land lock (exit 13): it
-        # touches nothing (no gate, no stamp, no report line), a dry run takes no lock, and every outcome releases it.
-        stamped, notes[:] = [], []
+        # touches nothing (no gate, no report line), a dry run takes no lock, and every outcome releases it.
+        notes[:] = []
         first = gate_slot.ExclusiveLock.try_take(land_lock_path(lw), "enqueue.py land fix (pid 4242, started 2026-10-24T11:00:00)")
         try:
-            rc_second = run_land(stamped=stamped)
+            rc_second = run_land()
             second_line = lines[-1]
             rc_dry_beside = run_land(dry_run=True)
         finally:
@@ -2363,20 +2103,20 @@ def self_test() -> int:
         if again is not None:
             again.release()
         expect("land: a second land of a branch whose first still runs is REFUSED at the land lock, exit 13, naming the "
-               "holder: nothing gated, stamped or reported (kb/Work PB3310); a dry run takes no lock; an early outcome "
+               "holder: nothing gated or reported (kb/Work PB3310); a dry run takes no lock; an early outcome "
                "releases it",
-               rc_second == EXIT_LAND_BUSY and not stamped and not notes
+               rc_second == EXIT_LAND_BUSY and not notes
                and second_line.startswith(verdict_line.PREFIX + "REFUSED — another land of fix runs (enqueue.py land fix (pid 4242")
                and rc_dry_beside == 0 and rc_early == 2 and free_after,
                f"{rc_second} {second_line} {rc_dry_beside} {rc_early} {free_after} {notes}")
 
         # THE WORKTREE LEASE (DESIGN-landing-pipeline.md section 9.1): a landing in a worktree another holder's live lease holds (a lane's
         # finisher at work) is exit 13 and touches nothing; handed that lease, it nests over it and gives it back.
-        stamped, notes[:] = [], []
+        notes[:] = []
         job = worktree_lease.take(lw, "job", "review-lane F1", "conflict finisher",
                                   worktree_lease.heartbeat_file(lw, "F1"), coord_dir=root / "lease-coord")
         try:
-            rc_leased = run_land(stamped=stamped)
+            rc_leased = run_land()
             leased_line = lines[-1]
             kept = worktree_lease.Lease.parse(worktree_lease.read_reason(lw)) == job
             rc_dry_leased = run_land(dry_run=True, lease=job.id)
@@ -2385,7 +2125,7 @@ def self_test() -> int:
             worktree_lease.release(lw, job.id)
         expect("land: a worktree leased to another holder is REFUSED, exit 13, naming the holder, and the lease is left as "
                "it was; a landing handed the lease writes it back when it ends",
-               rc_leased == EXIT_LAND_BUSY and not stamped and not notes and kept and back
+               rc_leased == EXIT_LAND_BUSY and not notes and kept and back
                and "leased to another holder" in leased_line and "review-lane F1" in leased_line
                and rc_dry_leased == 0, f"{rc_leased} {leased_line} {kept} {rc_dry_leased} {back}")
 
@@ -2393,28 +2133,29 @@ def self_test() -> int:
         measured: list[tuple[pathlib.Path, str, int]] = []
         rc_q = run_land(gh=fake_gh(prs, log), measure=lambda w, b, n, f: measured.append((w, b, n)))
         create = next((a for a in log if a[:2] == ["pr", "create"]), [])
-        expect("land: a tested tip opens one pull request titled from the DEVLOG entry, whose body carries the entry "
-               "and the commits, and queues it, with no gate run by the landing (kb/Work PB3612)",
-               rc_q == 0 and create and create[create.index("--title") + 1] == "DEVLOG 42: PB1: the fix"
-               and "Why it was wrong." in pathlib.Path(create[create.index("--body-file") + 1]).read_text(encoding="utf-8")
+        expect("land: a tested tip opens one pull request titled by its newest commit's subject, whose body carries "
+               "the commits, and queues it, with no gate run by the landing (kb/Work PB3612)",
+               rc_q == 0 and create and create[create.index("--title") + 1]
+               == fix.git("log", "--no-merges", "-1", "--format=%s", "refs/remotes/origin/main..HEAD")
+               and "Commits:" in pathlib.Path(create[create.index("--body-file") + 1]).read_text(encoding="utf-8")
                and lines[-1].startswith(verdict_line.PREFIX + "ENQUEUED"), f"{rc_q} {create} {lines[-3:]}")
         expect("land: the queued pull request is measured once, in the branch's worktree (kb/Work PB3028)",
                len(measured) == 1 and measured[0][0] == lw and measured[0][1] == "fix",
                str(measured))
         # FIX FIRST through `land` (kb/Work PB5483): an unstated cause is refused before the land lock, the merge or the
-        # stamp; a non-ACTIVE queue still refuses (exit 8); a stated one keeps every guard and jumps.
-        stamped, notes[:] = [], []
+        # queue; a non-ACTIVE queue still refuses (exit 8); a stated one keeps every guard and jumps.
+        notes[:] = []
         tip_before_first = fix.git("rev-parse", "HEAD")
-        rc_no_cause = run_land(stamped=stamped, fix_first="please hurry")
+        rc_no_cause = run_land(fix_first="please hurry")
         no_cause_line = lines[-1]
-        rc_first_inactive = run_land(state=absent, stamped=stamped, fix_first="run 19283746501")
+        rc_first_inactive = run_land(state=absent, fix_first="run 19283746501")
         land_q, land_log, land_measured = ["40"], [], []
         rc_land_first = run_land(gh=queue_gh(land_q, land_log, prs, fix.git("rev-parse", "HEAD")),
                                  fix_first="run 19283746501", measure=lambda w, b, n, f: land_measured.append(f))
-        expect("land --fix-first: an unstated cause is exit 2 REFUSED before anything is merged, stamped or queued; the "
+        expect("land --fix-first: an unstated cause is exit 2 REFUSED before anything is merged or queued; the "
                "queue not ACTIVE is still exit 8; a stated cause lands through every guard and is enqueued at the FRONT, "
                "its verdict line and its record saying so (kb/Work PB5483)",
-               rc_no_cause == 2 and "names no red" in no_cause_line and not stamped and not notes
+               rc_no_cause == 2 and "names no red" in no_cause_line and not notes
                and fix.git("rev-parse", "HEAD") == tip_before_first and rc_first_inactive == EXIT_QUEUE_NOT_ACTIVE
                and rc_land_first == 0 and land_q[0] == "17"
                and lines[-1].startswith(verdict_line.PREFIX + "ENQUEUED — fix first, at the FRONT")
@@ -2424,18 +2165,24 @@ def self_test() -> int:
         expect("land: a landing check's refusal keeps its own code",
                rc_again == 6, f"{rc_again}")
 
-        # kb/Work PB3023 the queue merges another pull request while the landing stamps and queues.
+        # kb/Work PB3023 the queue merges another pull request while the landing queues.
         moved_tip, log = own_commit("f.txt"), []
-        stamper_inner = stamper([])
         moved: list[int] = []
 
-        def stamp_while_main_moves(w: pathlib.Path, b: str) -> int:
-            if not moved:
-                moved.append(1)
-                main_moves("g.txt", "g")
-            return stamper_inner(w, b)
+        def merge_then_main_moves(name: str, text: str) -> Callable[[pathlib.Path, str, str], git_merge.Merged]:
+            """The catch-up merge (the second merge of main) merges, then main moves before `queue` fetches."""
+            calls: list[int] = []
+
+            def merge(w: pathlib.Path, b: str, base: str) -> git_merge.Merged:
+                calls.append(1)
+                merged = merge_main(w, b, base)
+                if len(calls) == 2 and not moved:
+                    moved.append(1)
+                    main_moves(name, text)
+                return merged
+            return merge
         rc_moved = land(root, "fix", lw, review=reviewed, tested=proved, gh=fake_gh(prs, log), state=active,
-                        checks=lambda w, s, b: 0, stamp=stamp_while_main_moves, blocked=record,
+                        checks=lambda w, s, b: 0, merge=merge_then_main_moves("g.txt", "g"), blocked=record,
                         say=lines.append)
         head = fix.git("rev-parse", "HEAD")
         expect("land: main moving while the landing queues is merged in again WITHOUT any gate and the branch is queued "
@@ -2448,15 +2195,8 @@ def self_test() -> int:
 
         clash_after, log, notes[:] = own_commit("h.txt"), [], []
         moved.clear()
-        stamper_late = stamper([])
-
-        def stamp_while_main_clashes(w: pathlib.Path, b: str) -> int:
-            if not moved:
-                moved.append(1)
-                main_moves("h.txt", "main's h")
-            return stamper_late(w, b)
         rc_late = land(root, "fix", lw, review=reviewed, tested=proved, gh=fake_gh(prs, log), state=active,
-                       checks=lambda w, s, b: 0, stamp=stamp_while_main_clashes,
+                       checks=lambda w, s, b: 0, merge=merge_then_main_moves("h.txt", "main's h"),
                        blocked=record, say=lines.append)
         expect("land: a conflict bringing the moved main in while the landing queues is exit 4: the merge is aborted, the "
                "branch unchanged, the report told, and nothing queued",
@@ -2467,7 +2207,7 @@ def self_test() -> int:
 
         # A merge of main that changed a file the branch also changes (a true textual merge
         # in a shared file) is not re-gated: the merge group is the first run of
-        # the merged tree (the rule of CLAUDE.md Testing), so the landing merges, stamps and queues it like any other.
+        # the merged tree (the rule of CLAUDE.md Testing), so the landing merges and queues it like any other.
         main_moves("shared.txt", chr(10).join(f"line {i}" for i in range(1, 10)) + chr(10))
         assert fetch_main(lw) is None
         merge_main(lw, "fix", base_ref)
@@ -2480,7 +2220,7 @@ def self_test() -> int:
         rc_overlap = run_land(gh=fake_gh(prs, log))
         merged_tip = fix.git("rev-parse", "HEAD")
         expect("land: bringing main in over a file the branch also changes (a clean textual merge in shared.txt) runs no "
-               "gate: the merged head is merged, stamped and queued, the merge group its first run (kb/Work PB4331)",
+               "gate: the merged head is merged and queued, the merge group its first run (kb/Work PB4331)",
                rc_overlap == 0 and lines[-1].startswith(verdict_line.PREFIX + "ENQUEUED")
                and fix.run("merge-base", "--is-ancestor", before_merge, merged_tip).returncode == 0
                and fix.run("merge-base", "--is-ancestor", "refs/remotes/origin/main", merged_tip).returncode == 0
@@ -2562,215 +2302,24 @@ def self_test() -> int:
                "FINDINGS" in findings and "--lane" in no_report and rc_lane == 0,
                f"{findings!r} {no_report!r} {rc_lane}")
 
-        # ── a merged predecessor's open pull request ──────────────────────────────────────────────
-        # `succ` merged `pred`, whose entry 0050 was stamped when its pull request #701 was queued; #701 is still open,
-        # so `succ` adds two stamped entries (0050 and its own 0051) and has no single one to title its pull request.
-        assert fetch_main(wt) is None
-        pred = scratch.worktree(root / "pred-wt", branch="pred", start="origin/main")
-        (pred.path / "DEVLOG").mkdir()
-        (pred.path / "DEVLOG" / "0050-pb9-the-predecessor.md").write_text(
-            "## Entry 50 — 2026-10-24 10:00 PDT — PB9: the predecessor\n\nWhy.\n", encoding="utf-8", newline="\n")
-        pred.git("add", "DEVLOG")
-        pred.git("commit", "--quiet", "-m", "the predecessor, stamped and queued as #701")
-        pred_tip = pred.git("rev-parse", "HEAD")
-        succ = scratch.worktree(root / "succ-wt", branch="succ", start="origin/main")
-        succ.git("merge", "--quiet", "--no-edit", "pred")
-        own_before_stamp = succ.git("rev-parse", "HEAD")
-        (succ.path / "DEVLOG" / "pending-successor.md").write_text("## PB9: the successor\n\nWhy.\n",
-                                                                    encoding="utf-8", newline="\n")
-        succ.git("add", "DEVLOG")
-        succ.git("commit", "--quiet", "-m", "the successor's entry")
-
-        def stamp_successor(w: pathlib.Path, b: str) -> int:
-            if not (w / "DEVLOG" / "0051-pb9-the-successor.md").is_file():
-                for pending in (w / "DEVLOG").glob("pending-*.md"):
-                    pending.unlink()
-                (w / "DEVLOG" / "0051-pb9-the-successor.md").write_text(
-                    "## Entry 51 — 2026-10-24 10:30 PDT — PB9: the successor\n\nWhy.\n", encoding="utf-8", newline="\n")
-                ScratchRepo(w).git("add", "DEVLOG")
-                ScratchRepo(w).git("commit", "--quiet", "-m", "DEVLOG 51: stamp the entry")
-            return 0
-
-        def listing_gh(listed: list[tuple[int, str, str, list[str]]], log: list[list[str]], fail: bool = False) -> Gh:
-            """GitHub as `open_predecessors` reads it: `pr list --json PR_LIST_FIELDS`, each pull
-            request's number, branch, current head and the files it changes, and queue_facts.read's two calls (the
-            repository and the one GraphQL query: every listed pull request has auto-merge on, as the queueing leaves it).
-            Any other call is the queue's: answered like fake_gh."""
-            def gh(args: list[str]) -> tuple[int, str, str]:
-                log.append(list(args))
-                if args[:2] == ["pr", "list"] and PR_LIST_FIELDS in args:
-                    return (1, "", "GraphQL: rate limited") if fail else (0, json.dumps(
-                        [{"number": n, "headRefName": h, "headRefOid": o, "files": [{"path": f} for f in files]}
-                         for n, h, o, files in listed]), "")
-                if args[:2] in (["repo", "view"], ["api", "graphql"]):
-                    return queue_facts.fake([queue_facts.node(n, h, o, auto="2026-10-25T10:00:00Z")
-                                             for n, h, o, _files in listed])(args)
-                return fake_gh([], log)(args)
-            return gh
-        pred_files = ["DEVLOG/0050-pb9-the-predecessor.md"]
-        own_pr = (702, "succ", own_before_stamp, pred_files)   # a bounce's pull request: the branch's own, never a predecessor
-        succ_land = lambda gh, **kw: land(   # noqa: E731
-            root, "succ", succ.path, review=reviewed, tested=proved, gh=gh, state=active, checks=lambda w, s, b: 0,
-            stamp=stamp_successor, blocked=record, say=lines.append, **kw)
-        notes[:] = []
-        log_wait: list[list[str]] = []
-        rc_wait = succ_land(listing_gh([(701, "pred", pred_tip, pred_files), own_pr], log_wait))
-        wait_line, tip_wait = lines[-1], succ.git("rev-parse", "HEAD")
-        asked, problem_wait = open_predecessors(succ.path, base_ref, "succ", gh=listing_gh([(701, "pred", pred_tip, pred_files), own_pr], []))
-        expect("land: a branch carrying the stamped entry of a merged predecessor whose pull request is still OPEN into "
-               "main (and the branch's own pull request, which is none) waits: exit 15, PREDECESSOR QUEUED naming the "
-               "pull request, with nothing pushed, opened or queued and no report line (kb/Work PB3145)",
-               rc_wait == EXIT_PREDECESSOR_QUEUED and wait_line.startswith(verdict_line.PREFIX + "PREDECESSOR QUEUED")
-               and "#701" in wait_line and "#702" not in wait_line and not notes
-               and not [a for a in log_wait if a[:2] in (["pr", "create"], ["pr", "merge"])]
-               and "succ" not in scratch.git("ls-remote", "--heads", "origin")
-               and asked == {701: ["0050-pb9-the-predecessor.md"]} and not problem_wait,
-               f"{rc_wait} {wait_line} {notes} {log_wait} {asked} {problem_wait}")
-        # Review #701's head MOVED after the successor merged it (a bounce re-landed with newer main): the new head
-        # is no ancestor of the successor, and the entry the successor carries is still #701's. The files GitHub lists
-        # for its current head say so; a pull request that lists no such file owns nothing.
-        pred.git("commit", "--quiet", "--allow-empty", "-m", "the predecessor's bounce re-landed with newer main")
-        pred_moved = pred.git("rev-parse", "HEAD")
-        moved, problem_moved = open_predecessors(succ.path, base_ref, "succ",
-                                                 gh=listing_gh([(701, "pred", pred_moved, pred_files)], []))
-        stranger, _ = open_predecessors(succ.path, base_ref, "succ",
-                                        gh=listing_gh([(703, "other", pred_moved, ["README.md"])], []))
-        rc_moved = succ_land(listing_gh([(701, "pred", pred_moved, pred_files), own_pr], []))
-        moved_line = lines[-1]
-        expect("land: a predecessor whose pull request head MOVED after the branch merged it (no ancestor of the branch "
-               "now) still owns the entry it carried, by the files GitHub lists for its current head: exit 15, not "
-               "exit 6; a pull request that lists no such file owns nothing (review R1-2)",
-               pred_moved != pred_tip and moved == {701: ["0050-pb9-the-predecessor.md"]} and not problem_moved
-               and stranger == {} and rc_moved == EXIT_PREDECESSOR_QUEUED
-               and moved_line.startswith(verdict_line.PREFIX + "PREDECESSOR QUEUED"),
-               f"{moved} {problem_moved} {stranger} {rc_moved} {moved_line}")
-        rc_unread = succ_land(listing_gh([], [], fail=True))
-        unread_line = lines[-1]
-        rc_closed = succ_land(listing_gh([own_pr], []))
-        closed_line = lines[-1]
-        expect("land: GitHub that cannot list the open pull requests is exit 9 (retried once by the lane), never a wait; a "
-               "predecessor whose pull request is no longer open (closed unmerged) leaves two stamped entries and no "
-               "pull request to wait for: exit 6, NO ENTRY, as before (kb/Work PB3145)",
-               rc_unread == EXIT_GITHUB and "could not be read" in unread_line and rc_closed == 6
-               and closed_line.startswith(verdict_line.PREFIX + "NO ENTRY") and succ.git("rev-parse", "HEAD") == tip_wait,
-               f"{rc_unread} {unread_line} {rc_closed} {closed_line}")
-        scratch.git("merge", "--quiet", "--no-edit", "pred")      # #701 reaches main: the queue merged it
-        scratch.git("push", "--quiet", "origin", "main")
-        log_after: list[list[str]] = []
-        measured_after: list[int] = []
-        rc_after = succ_land(listing_gh([own_pr], log_after), measure=lambda w, b, n, f: measured_after.append(n))
-        create_after = next((a for a in log_after if a[:2] == ["pr", "create"]), [])
-        expect("land: once the predecessor's pull request has merged the same head lands: main brought in, ONE new entry "
-               "left, the pull request titled from it and queued (kb/Work PB3145)",
-               rc_after == 0 and lines[-1].startswith(verdict_line.PREFIX + "ENQUEUED") and create_after
-               and create_after[create_after.index("--title") + 1] == "DEVLOG 51: PB9: the successor",
-               f"{rc_after} {lines[-2:]} {log_after}")
-        # ── a predecessor that lands on its own is never folded into the carrier's entry ──────────────
-        # `carr` merged `pre`, whose PENDING entry it carries beside its own; `pre`, reviewed CLEAN, was landed alone and
-        # its pull request #801 (still open) adds the stamped entry of the same title. Stamping `carr` now would fold
-        # `pre`'s title into `carr`'s entry: main would get the work through two pull requests.
-        assert fetch_main(wt) is None
-        pre = scratch.worktree(root / "pre-wt", branch="pre", start="origin/main")
-        (pre.path / "DEVLOG").mkdir(exist_ok=True)
-        (pre.path / "DEVLOG" / "pending-pre.md").write_text("## PB8: the predecessor that lands alone\n\nWhy.\n",
-                                                            encoding="utf-8", newline="\n")
-        pre.git("add", "DEVLOG")
-        pre.git("commit", "--quiet", "-m", "the predecessor's checkpoint")
-        carr = scratch.worktree(root / "carr-wt", branch="carr", start="origin/main")
-        carr.git("merge", "--quiet", "--no-edit", "pre")
-        (carr.path / "DEVLOG" / "pending-carr.md").write_text("## PB8: the carrier's own\n\nWhy.\n",
-                                                              encoding="utf-8", newline="\n")
-        carr.git("add", "DEVLOG")
-        carr.git("commit", "--quiet", "-m", "the carrier's entry")
-        carr_tip = carr.git("rev-parse", "HEAD")
-        pre_files = ["DEVLOG/0070-pb8-the-predecessor-that-lands-alone.md", "scripts/x.py"]
-        stamped_calls: list[str] = []
-
-        def counting_stamp(rc: int) -> Callable[[pathlib.Path, str], int]:
-            def run(w: pathlib.Path, b: str) -> int:
-                stamped_calls.append(b)
-                return rc
-            return run
-        carr_land = lambda gh, st, **kw: land(   # noqa: E731
-            root, "carr", carr.path, review=reviewed, tested=proved, gh=gh, state=active, checks=lambda w, s, b: 0,
-            stamp=st, blocked=record, say=lines.append, **kw)
-        carr_log: list[list[str]] = []
-        carr_asked, carr_problem = open_predecessors(carr.path, base_ref, "carr",
-                                                     gh=listing_gh([(801, "pre", pre.git("rev-parse", "HEAD"), pre_files)], []))
-        rc_carr = carr_land(listing_gh([(801, "pre", pre.git("rev-parse", "HEAD"), pre_files)], carr_log),
-                            counting_stamp(0))
-        carr_line = lines[-1]
-        expect("land: a branch carrying a merged predecessor's PENDING entry whose own pull request is open (it adds the "
-               "stamped entry of that title) waits BEFORE it stamps: exit 15 PREDECESSOR QUEUED naming the pull request, "
-               "nothing stamped, pushed or queued, the pending files untouched (kb/Work PB3693)",
-               rc_carr == EXIT_PREDECESSOR_QUEUED and carr_line.startswith(verdict_line.PREFIX + "PREDECESSOR QUEUED")
-               and "#801" in carr_line and not stamped_calls and carr.git("rev-parse", "HEAD") == carr_tip
-               and sorted(p.name for p in (carr.path / "DEVLOG").glob("pending-*.md")) == ["pending-carr.md", "pending-pre.md"]
-               and carr_asked == {801: ["pending-pre.md"]} and not carr_problem
-               and not [a for a in carr_log if a[:2] in (["pr", "create"], ["pr", "merge"])],
-               f"{rc_carr} {carr_line} {stamped_calls} {carr_asked} {carr_problem}")
-        rc_carr_other = carr_land(listing_gh([(802, "other", "0" * 40, ["DEVLOG/0071-pb1-something-else.md"])], []),
-                                  counting_stamp(0))
-        rc_carr_gone = carr_land(listing_gh([], []), counting_stamp(0))
-        rc_carr_unread = carr_land(listing_gh([], [], fail=True), counting_stamp(0))
-        unread_carr = lines[-1]
-        expect("land: an open pull request that adds no entry of a carried pending title is no predecessor, and once the "
-               "predecessor's pull request has merged (none is open) the stamp runs; GitHub unreadable is exit 9, not a "
-               "wait and not a stamp (kb/Work PB3693)",
-               len(stamped_calls) == 2 and rc_carr_unread == EXIT_GITHUB and "could not be read" in unread_carr
-               and rc_carr_other != EXIT_PREDECESSOR_QUEUED and rc_carr_gone != EXIT_PREDECESSOR_QUEUED,
-               f"{stamped_calls} {rc_carr_other} {rc_carr_gone} {rc_carr_unread} {unread_carr}")
-        # An INTERRUPTED stamp (entry written, pending file gone, nothing committed) is no "uncommitted path" refusal: the
-        # stamp completes it; a stray edit beside it still is one.
-        cut = scratch.worktree(root / "cut-wt", branch="cut", start="origin/main")
-        (cut.path / "DEVLOG" / "pending-cut.md").write_text("## PB8: cut\n\nWhy.\n", encoding="utf-8", newline="\n")
-        cut.git("add", "DEVLOG")
-        cut.git("commit", "--quiet", "-m", "the entry")
-        (cut.path / "DEVLOG" / "0099-pb8-cut.md").write_text(
-            "## Entry 99 — 2026-10-24 10:00 PDT — PB8: cut\n\nWhy.\n", encoding="utf-8", newline="\n")
-        (cut.path / "DEVLOG" / "pending-cut.md").unlink()
-        stamped_calls.clear()
-        cut_land = lambda gh, st, **kw: land(   # noqa: E731
-            root, "cut", cut.path, review=reviewed, tested=proved, gh=gh, state=active, checks=lambda w, s, b: 0,
-            stamp=st, blocked=record, say=lines.append, **kw)
-        cut_land(listing_gh([], []), counting_stamp(0))
-        interrupted_line = lines[-1]
-        (cut.path / "stray.txt").write_text("an edit", encoding="utf-8", newline="\n")
-        rc_stray = cut_land(listing_gh([], []), counting_stamp(0))
-        expect("land: an interrupted stamp's uncommitted paths do not stop the landing before its stamp step, a stray edit "
-               "beside them still does (exit 2, REFUSED)",
-               stamped_calls == ["cut"] and "REFUSED" not in interrupted_line and rc_stray == 2
-               and "REFUSED" in lines[-1] and "stray.txt" in lines[-1], f"{stamped_calls} {interrupted_line} {lines[-1]}")
-        # ── the stamp's exits: a rolled-back git failure is exit 2, a refusal is exit 6 ────────────────
-        rc_git = carr_land(listing_gh([], []), counting_stamp(devlog.EXIT_GIT))
-        git_line = lines[-1]
-        rc_refused = carr_land(listing_gh([], []), counting_stamp(1))
-        refused_line = lines[-1]
-        expect("land: a stamp that failed on a git call (devlog.EXIT_GIT, rolled back) ends exit 2 so the lane retries "
-               "it once, naming the rollback; any other stamp failure is exit 6 and says the branch needs a stampable "
-               "pending entry, not that git failed (kb/Work PB3367)",
-               rc_git == 2 and git_line.startswith(verdict_line.PREFIX + "DEVLOG STAMP FAILED") and "rolled back" in git_line
-               and rc_refused == 6 and refused_line.startswith(verdict_line.PREFIX + "DEVLOG STAMP FAILED")
-               and "pending" in refused_line, f"{rc_git} {git_line} {rc_refused} {refused_line}")
         # ── a branch the queue already merged ──────────────────────────────────────────────────────────
         # The first run queued the branch and the queue merged it (a merge commit: the branch's tip is a parent of main's).
-        # A second run of the landing on it has nothing left to do, and would end exit 6 NO ENTRY (a stop to the lane).
+        # A second run of the landing on it has nothing left to do.
         gone = scratch.worktree(root / "merged-wt", branch="merged", start="main")
         (gone.path / "merged.txt").write_text("merged by the queue", encoding="utf-8", newline="\n")
         gone.git("add", "merged.txt")
         gone.git("commit", "--quiet", "-m", "the branch the queue merges")
         scratch.git("merge", "--quiet", "--no-ff", "-m", "Merge pull request #17 from merged", "merged")
         scratch.git("push", "--quiet", "origin", "main")
-        stamped_merged, log_merged = [], []
-        rc_merged = run_land(branch="merged", wtree=gone.path, stamped=stamped_merged,
-                             gh=fake_gh([], log_merged))
+        log_merged: list[list[str]] = []
+        rc_merged = run_land(branch="merged", wtree=gone.path, gh=fake_gh([], log_merged))
         expect("land: a branch whose pull request the queue already merged (its tip is inside origin/main) is NOTHING TO "
-               "LAND, exit 0: nothing gated, stamped or queued, never exit 6 NO ENTRY (kb/Work PB3157)",
+               "LAND, exit 0: nothing gated or queued (kb/Work PB3157)",
                rc_merged == 0 and lines[-1].startswith(verdict_line.PREFIX + "NOTHING TO LAND")
-               and not stamped_merged and not log_merged, f"{rc_merged} {lines[-1:]} {stamped_merged} {log_merged}")
+               and not log_merged, f"{rc_merged} {lines[-1:]} {log_merged}")
         # ── a shared file never holds a branch (owner) ─────────────────────────────────────────────────
         # A branch that changes the files two landings most often both edit (a work note, a public-API baseline, the
-        # runtime ABI pin), while another open pull request IN the queue changes the same files, is stamped and queued like
+        # runtime ABI pin), while another open pull request IN the queue changes the same files, is queued like
         # any other: git merges the two, and a merge group that does conflict bounces the pull request, which a finisher
         # fixes then. Nothing here asks GitHub which files it lists.
         samples = {"note": "kb/Work/PB9999.md", "api": "src/Lib/PublicAPI.Unshipped.txt",
@@ -2781,40 +2330,18 @@ def self_test() -> int:
             (drv.path / rel).write_text(f"the branch's {rel}", encoding="utf-8", newline="\n")
         drv.git("add", "-A")
         drv.git("commit", "--quiet", "-m", "the branch changes the commonly shared files")
-        drv_tip = drv.git("rev-parse", "HEAD")
 
-        def stamp_drv(w: pathlib.Path, b: str) -> int:
-            (w / "DEVLOG").mkdir(exist_ok=True)
-            (w / "DEVLOG" / "0060-pb9-the-driver-files.md").write_text(
-                "## Entry 60 — 2026-10-25 10:00 PDT — PB9: the driver files\n\nWhy.\n", encoding="utf-8", newline="\n")
-            ScratchRepo(w).git("add", "DEVLOG")
-            ScratchRepo(w).git("commit", "--quiet", "-m", "DEVLOG 60: stamp the entry")
-            return 0
         drv_land = lambda gh, **kw: land(   # noqa: E731
             root, "drv", drv.path, review=reviewed, tested=proved, gh=gh, state=active, checks=lambda w, s, b: 0,
-            stamp=kw.pop("stamp", stamp_drv), blocked=record, say=lines.append, **kw)
+            blocked=record, say=lines.append, **kw)
         log_shared: list[list[str]] = []
-        rc_shared = drv_land(listing_gh([(920, "other", "o", list(samples.values()))], log_shared), measure=lambda w, b, n, f: None)
-        expect("land: a branch whose shared files an open pull request IN the queue changes too is stamped and "
+        rc_shared = drv_land(fake_gh([], log_shared), measure=lambda w, b, n, f: None)
+        expect("land: a branch whose shared files an open pull request IN the queue changes too is "
                "queued (exit 0, ENQUEUED): a shared file is never a hold, and no file list is asked for (kb/Work PB5109)",
                rc_shared == 0 and lines[-1].startswith(verdict_line.PREFIX + "ENQUEUED")
                and any(a[:2] == ["pr", "create"] for a in log_shared)
-               and not [a for a in log_shared if a[:2] == ["pr", "list"] and "files" in " ".join(a)]
-               and drv.git("rev-parse", "HEAD") != drv_tip,
+               and not [a for a in log_shared if a[:2] == ["pr", "list"] and "files" in " ".join(a)],
                f"{rc_shared} {lines[-2:]} {log_shared}")
-        # A BOUNCED BRANCH KEEPS ITS NUMBER: its entry is already stamped
-        # and main has since taken a higher one, and `_stamp` must leave it alone: no pending file, no devlog.py run.
-        bounced = root / "bounced"
-        (bounced / "DEVLOG").mkdir(parents=True)
-        kept = bounced / "DEVLOG" / "1994-kept.md"
-        kept.write_text("## Entry 1994 — 2026-10-13 07:00 UTC — Kept\n\nbody\n", encoding="utf-8", newline="\n")
-        before = kept.read_text(encoding="utf-8")
-        rc = _stamp(bounced, "worktree-bounced")
-        expect("_stamp: a branch whose entry is already stamped (a bounce main overtook) is not re-stamped: exit 0, the "
-               "entry file unchanged, no pending file made (kb/Work PB3123)",
-               rc == 0 and kept.read_text(encoding="utf-8") == before
-               and sorted(p.name for p in (bounced / "DEVLOG").iterdir()) == ["1994-kept.md"],
-               f"rc={rc} files={sorted(p.name for p in (bounced / 'DEVLOG').iterdir())}")
     finally:
         remove_tree(root)
 
@@ -2840,15 +2367,15 @@ def self_test() -> int:
            "calls (kb/Work PB3024)", not early, f"missing or before the guard: {early}")
     land_body = function("land")
     early = after(land_body, "if st != ruleset.ACTIVE:",
-                  ("(rc := gate_running())", "tested(wt", "merge(wt, branch, base)", "(stamp or _stamp)", "queue(wt"))
-    expect("shape: land() asks for an ACTIVE queue before it reads the record, merges main in or stamps, and has no "
+                  ("(rc := gate_running())", "tested(wt", "merge(wt, branch, base)", "queue(wt"))
+    expect("shape: land() asks for an ACTIVE queue before it reads the record, or merges main in, and has no "
            "direct-push path onto main (kb/Work PB3023 review R1-1)",
            not early and "push-main" not in land_body, f"missing or before the guard: {early}")
     early = after(land_body, "gate_slot.ExclusiveLock.try_take(",
-                  ("worktree_state(wt)", "fetch_main(wt)", "busy(wt)", "merge(wt, branch, base)", "(stamp or _stamp)",
+                  ("worktree_state(wt)", "fetch_main(wt)", "busy(wt)", "merge(wt, branch, base)",
                    "queue(wt"))
     expect("shape: land() takes the worktree's land lock before it reads the worktree and before anything is merged, "
-           "gated, stamped or pushed, and a second land is EXIT_LAND_BUSY (kb/Work PB3310)",
+           "gated or pushed, and a second land is EXIT_LAND_BUSY (kb/Work PB3310)",
            not early and "EXIT_LAND_BUSY" in land_body, f"missing or before the lock: {early}")
     expect("shape: the queue step writes the landing record itself, on both entry points, so no brief has to remember "
            "to (kb/Work PB3028)",
@@ -2884,7 +2411,7 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("checks", help="the landing checks on base..rev")
     c.add_argument("--rev", default="HEAD")
     c.add_argument("--base", default="origin/main")
-    lnd = sub.add_parser("land", help="THE landing step: the local-gate evidence, main in, the DEVLOG stamp, the checks, the queue")
+    lnd = sub.add_parser("land", help="THE landing step: the local-gate evidence, main in, the checks, the queue")
     lnd.add_argument("branch")
     lnd.add_argument("--worktree", type=pathlib.Path, help="the branch's worktree (default: found by git worktree list)")
     lnd.add_argument("--lane", choices=UNREVIEWED_LANES,
