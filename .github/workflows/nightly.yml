@@ -101,7 +101,12 @@ jobs:
         shell: bash
         run: |
           python conformance-suite/harness/generate.py
-          cobol=$(ls "$PWD"/src/WiseOwl.Cobol.Cli/bin/Debug/*/cobol.exe "$PWD"/src/WiseOwl.Cobol.Cli/bin/Debug/*/cobol 2>/dev/null | head -1)
+          # The first built driver that exists: cobol.exe on Windows, cobol elsewhere (a glob that matches nothing stays literal).
+          cobol=""
+          for f in "$PWD"/src/WiseOwl.Cobol.Cli/bin/Debug/*/cobol.exe "$PWD"/src/WiseOwl.Cobol.Cli/bin/Debug/*/cobol; do
+            [ -f "$f" ] && { cobol="$f"; break; }
+          done
+          [ -n "$cobol" ] || { echo "::error::no built cobol driver under src/WiseOwl.Cobol.Cli/bin/Debug"; exit 1; }
           python conformance-suite/harness/run.py --compiler wiseowl --editions 85 --set cobol="$cobol" --out "$RUNNER_TEMP/wiseowl-85" || true
           python conformance-suite/harness/measurements.py verify --compiler wiseowl --edition 85 "$RUNNER_TEMP/wiseowl-85/results.json"
 

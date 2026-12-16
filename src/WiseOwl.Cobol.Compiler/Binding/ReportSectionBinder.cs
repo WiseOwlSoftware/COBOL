@@ -4,7 +4,6 @@ using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -32,6 +31,9 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
 {
     /// <summary>The one capture of an operand that names a control (<see cref="ReportControlOperands"/>).</summary>
     private readonly ReportControlOperands _controls = new(host, scope);
+
+    /// <summary>The post-build reading of the names a clause operand writes (<see cref="ReportOperandNames"/>).</summary>
+    private readonly ReportOperandNames _names = new(host, scope);
 
     /// <summary>The walk of the report group entries (<see cref="ReportEntryBinder"/>), which shares the driver's parts.</summary>
     private ReportEntryBinder Entries => field ??= new(_d, _scope, _controls, Screens, Operands);
@@ -208,7 +210,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         var codeOperand = DataBinder.KeyReference(code.Reference!);
         using var codeAt = Edition.At(code.Reference!);   // identifier-1 as written
         string where = $"RD '{model.DisplayName}': the CODE clause";
-        code.Item = LookupQualified(codeOperand, where, out bool ambiguous);
+        code.Item = _names.LookupQualified(codeOperand, where, out bool ambiguous);
         if (code.Item is not { } item)
         {
             // A report entry's data-name is declared, and §2023:13.15.3 SR7 bars this clause from naming it:
@@ -408,7 +410,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             foreach (var ctl in model.Controls)
                 if (!ctl.IsFinal && ctl.Operand is { } op)
                 {
-                    ctl.Item = LookupQualified(op.Operand, $"RD '{model.DisplayName}': CONTROL operand", out bool ctlAmbiguous);
+                    ctl.Item = _names.LookupQualified(op.Operand, $"RD '{model.DisplayName}': CONTROL operand", out bool ctlAmbiguous);
                     if (ctl.Item is null && !ctlAmbiguous)
                     {
                         // §2023:13.18.16.3 SR2 — "Data-name-1 shall not be defined in the report section." The report
@@ -417,7 +419,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                         // ByName. This arm gives SR2 its own rejection, asked only AFTER resolution failed —
                         // a name declared in ordinary storage TOO resolves there (§2023:8.4.2.1) and is not an SR2
                         // reference, which is the §2023:13.15.3 SR16 scan's own reasoning.
-                        if (IsReportSectionOnlyName(op.Operand.Name))
+                        if (_names.IsReportSectionOnlyName(op.Operand.Name))
                             Edition.Error(DiagnosticCatalog.ReportControlOperandShape, $"RD '{model.DisplayName}': CONTROL operand '{op}' names a "
                                 + "report section data item: data-name-1 shall not be defined in the report "
                                 + $"section ({Edition.Edition.CiteRuleByChain("§2023:13.18.16.3 SR2", y2002: "§2002:13.16.15.2 SR2", y2014: "§2014:13.18.16.2 SR2")})");
@@ -489,7 +491,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                                 // counter identifier or a sum counter defined in the current report." identifier-1 is
                                 // screened by the SAME walk the expression arm is (below), and resolved by the same
                                 // host binder in the procedure phase.
-                                case FieldReferenceSource rs when ReportSectionNameIn(rs.Ref, model) is { } badRef:
+                                case FieldReferenceSource rs when _names.ReportSectionNameIn(rs.Ref, model) is { } badRef:
                                     Edition.Error(DiagnosticCatalog.ReportExpressionOperandSection, $"RD '{model.DisplayName}': SOURCE "
                                         + $"'{rs.Written}' names the report section item '{badRef}', which is neither a "
                                         + "report counter nor a sum counter of this report. If identifier-1 specifies a "
@@ -503,7 +505,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                                 // inside the expression shall be a report counter or a sum counter OF THIS
                                 // REPORT. The identifiers themselves are resolved by the ONE expression binder
                                 // in the procedure phase.
-                                case FieldComputeSource cs when ReportSectionNameIn(cs.Ctx, model) is { } bad:
+                                case FieldComputeSource cs when _names.ReportSectionNameIn(cs.Ctx, model) is { } bad:
                                     Edition.Error(DiagnosticCatalog.ReportExpressionOperandSection, $"RD '{model.DisplayName}': SOURCE "
                                         + $"'{cs.Written}' contains '{bad}', which names a report section item that "
                                         + "is neither a report counter nor a sum counter of this report. An "
@@ -559,14 +561,14 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
 
             // §2023:8.4.2.3.3 SR8 — no sum counter, LINE-COUNTER or PAGE-COUNTER as a report section subscript, asked once
             // every report is described (a sum counter may belong to a later report description).
-            ScreenReportSubscripts(model);
+            _names.ScreenReportSubscripts(model);
 
             // VARYING SR2 (§2023:13.18.64.3): data-name-1 shall not be defined elsewhere in the source element — the arm over
             // what ELSE defines the name (the two over other VARYING clauses are ScreenReportVaryingClauses'). A data
             // item or constant is in ByName; a report group entry, printable item or sum counter is a report section
             // name of some report of the source element, all of which are described by now.
             foreach (var name in model.VaryingNames)
-                if (_d.Symbols.DataNames.DeclaresOwnDataName(name) || IsReportSectionOnlyName(name))
+                if (_d.Symbols.DataNames.DeclaresOwnDataName(name) || _names.IsReportSectionOnlyName(name))
                     Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"RD '{model.DisplayName}' VARYING '{name}': the counter "
                         + $"data-name shall not be defined elsewhere in the source element (ISO §2023:13.18.64.3 SR2{Since2002})");
 
@@ -657,7 +659,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         // is SR6's — does any identifier in it name a report-section item?
         if (addend.IsExpression)
         {
-            if (ReportSectionNameIn(addend.Ctx) is { } rsName)
+            if (_names.ReportSectionNameIn(addend.Ctx) is { } rsName)
             {
                 Edition.Error(DiagnosticCatalog.ReportExpressionOperandSection, $"RD '{model.DisplayName}': SUM addend "
                     + $"'{addend.Written}' contains '{rsName}', which names a report section item. If the addend "
@@ -691,7 +693,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             ResolveRolledAddend(addend, term, sum, model);
             return;
         }
-        if (LookupQualified(addend.Operand, $"RD '{model.DisplayName}': SUM addend", out bool sumAmbiguous) is not { } item)
+        if (_names.LookupQualified(addend.Operand, $"RD '{model.DisplayName}': SUM addend", out bool sumAmbiguous) is not { } item)
         {
             if (sumAmbiguous) return;
             Edition.Error(DiagnosticCatalog.ReportSumAddendUnresolved, $"RD '{model.DisplayName}': SUM addend '{addend.Written}' does not resolve "
@@ -717,7 +719,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     }
 
     /// <summary>Is this addend SR4's <c>data-name-1</c> (a report section item) rather than SR5's identifier-1? A name
-    /// declared in the report section AND NOWHERE ELSE is (<see cref="IsReportSectionOnlyName"/> — the set §2023:13.18.16.3
+    /// declared in the report section AND NOWHERE ELSE is (<see cref="ReportOperandNames.IsReportSectionOnlyName"/> — the set §2023:13.18.16.3
     /// SR2 and §2023:13.15.3 SR16 use: a name ALSO declared in ordinary storage resolves THERE, §2023:8.4.2.1); so is one a
     /// REPORT-name qualifier points at an entry of (SR4 g) — the report-name says which report description's entry
     /// is meant, whatever else the word names).</summary>
@@ -1097,124 +1099,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         return -1;
     }
 
-    /// <summary>True when <paramref name="name"/> is defined in the report section AND NOWHERE ELSE — the test
-    /// §2023:13.18.16.3 SR2 needs of a CONTROL operand and §2023:13.15.3 SR16 needs of a PRESENT WHEN condition. A name
-    /// also declared in ordinary storage resolves THERE (§2023:8.4.2.1), so it is not a report-section reference; the
-    /// set is therefore "report-section-exclusive", never "every report-section name".</summary>
-    private bool IsReportSectionOnlyName(string name) => _d.Symbols.Declared.IsReportSectionOnlyName(name);
-
-    /// <summary>⛔ THE ONE SECTION SCREEN OVER A REPORT VALUE CLAUSE'S ARITHMETIC-EXPRESSION OPERAND. Both clauses constrain which items the identifiers INSIDE the expression may name, and
-    /// they draw the line in different places — so one walk, one caller-supplied policy:
-    /// <list type="bullet">
-    /// <item>SUM, ISO §2023:13.18.54.3 SR6: "If the addend is arithmetic-expression-1, any identifiers it contains may
-    /// reference entries in any section of the data division other than the report section." Nothing of the
-    /// report section is admitted — not a sum counter, and (by §2023:8.4.3.15.3 SR1, "In the report section,
-    /// PAGE-COUNTER and LINE-COUNTER may be referenced only in a SOURCE clause") not a report counter either.
-    /// Pass <paramref name="countersOf"/> = null.</item>
-    /// <item>SOURCE, ISO §2023:13.18.53.3 SR4: "If identifier-1 specifies a report section item, it shall be a report
-    /// counter identifier or a sum counter defined in the current report. This same Syntax rule applies to any
-    /// identifier appearing in arithmetic-expression-1." Pass the CURRENT report.</item>
-    /// </list>
-    /// Returns the first offending identifier as written, or null when every identifier is admissible.</summary>
-    private string? ReportSectionNameIn(Antlr4.Runtime.Tree.IParseTree node, ReportModel? countersOf = null)
-    {
-        // A subscript list's names are read by SubscriptWordsOfReference below, which leaves §2023:8.4.2.3.3 SR8's counters
-        // to ScreenReportSubscripts; walking into the list as well would judge a counter subscript a second time.
-        if (node is Core.SubscriptPartContext) return null;
-        if (node is Core.DataReferenceContext dref)
-        {
-            if (dref.LINE_COUNTER() is not null || dref.PAGE_COUNTER() is not null)
-            {
-                // A report counter is admissible only in a SOURCE clause (§2023:8.4.3.15.3 SR1), and — "report counter
-                // identifier", SR4's first admitted item — of ANY report: §2023:8.4.2.2.3 SR9/SR10's third sentence says
-                // how the counter of a DIFFERENT report is referenced ("shall be qualified explicitly by the
-                // report-name associated with the different report"), so that spelling is legal. A qualifier that
-                // names no report is the qualification rule's own error, reported where the counter is bound;
-                // it is not a report section NAME and is not flagged here.
-                if (countersOf is null) return WrittenSource.Of(dref);
-                return null;
-            }
-            if (dref.cobolWord()?.GetText() is { } w && IsReportSectionOnlyName(w))
-            {
-                // A sum counter of the CURRENT report is SR4's other admitted report-section item.
-                // A counter the written qualifiers reach in ANOTHER report only (SC OF R2) is no counter "defined in the current
-                // report" though the current report also owns a counter of that base word (§1985:XIII.3.19.3 SR5: the
-                // report-name is a sum counter's highest qualifier, so homonyms are legal).
-                bool ownCounter = countersOf is not null && _d.Symbols.Declared.IsSumCounterOf(countersOf, w)
-                    && !_d.Symbols.Reports.NamesOnlyCountersOfOtherReports(dref, countersOf);
-                return ownCounter ? null : WrittenSource.Of(dref);
-            }
-            // identifier-1 is a qualified-data-name-with-subscripts (§2023:8.4.3.1.2): a name inside a SUBSCRIPT or a
-            // reference-modification is an identifier of the clause too (SR4's "any identifier appearing in…"). A
-            // subscript's words are read here: a report section item other than a sum counter or a
-            // counter register — those are §2023:8.4.2.3.3 SR8's, said once by ScreenReportSubscripts — is a report section
-            // name like any other.
-            foreach (var subscripted in SubscriptWordsOfReference(dref))
-                if (!IsReportSubscriptCounter(subscripted) && IsReportSectionOnlyName(subscripted)) return subscripted;
-            for (int i = 0; i < dref.ChildCount; i++)
-                if (ReportSectionNameIn(dref.GetChild(i), countersOf) is { } inner) return inner;
-            return null;
-        }
-        for (int i = 0; i < node.ChildCount; i++)
-            if (ReportSectionNameIn(node.GetChild(i), countersOf) is { } bad) return bad;
-        return null;
-    }
-
-    /// <summary>The words of the SUBSCRIPTS of one written reference: every name written in
-    /// its subscript lists (<c>subscriptPart</c>). The reference counts only when its base word is a data item or a
-    /// report section entry — a keyword-omitted function call has the same parenthesised shape, and its arguments
-    /// are not subscripts (§2023:8.4.3.2.3 SR2) — and a reference modification (<c>refModPart</c>) has none.</summary>
-    private IEnumerable<string> SubscriptWordsOfReference(Core.DataReferenceContext dref)
-    {
-        if (dref.cobolWord()?.GetText() is not { } baseWord || !(_d.Symbols.DataNames.DeclaresOwnDataName(baseWord) || IsReportSectionOnlyName(baseWord)))
-            yield break;
-        foreach (var suffix in dref.dataReferenceSuffix())
-        {
-            var parts = suffix.subscriptPart() is { } direct ? [direct]
-                : suffix.qualification()?.subscriptPart() ?? [];
-            foreach (var part in parts)
-                foreach (var word in SubscriptIdentifiers(part)) yield return word;
-        }
-    }
-
-    private static IEnumerable<string> SubscriptIdentifiers(Antlr4.Runtime.Tree.IParseTree node) =>
-        ParseTreeWalk.SelfAndDescendants(node).OfType<Antlr4.Runtime.Tree.ITerminalNode>()
-            .Where(t => WrittenListReader.IsNameToken(t.Symbol) || t.Symbol.Type is Core.LINE_COUNTER or Core.PAGE_COUNTER)
-            .Select(t => t.GetText());
-
-    /// <summary>Is <paramref name="word"/> one of the identifiers ISO §2023:8.4.2.3.3 SR8 bars as a report section subscript:
-    /// the LINE-COUNTER or PAGE-COUNTER register, or a sum counter — the name of a report section entry (and of no
-    /// ordinary-storage item, §2023:8.4.2.1) that contains a SUM clause.</summary>
-    private bool IsReportSubscriptCounter(string word) => _d.Symbols.Declared.IsReportSubscriptCounter(word);
-
-    /// <summary>⛔ ISO §2023:8.4.2.3.3 SR8 — "In the report section, neither a sum counter nor the LINE-COUNTER
-    /// and PAGE-COUNTER identifiers may be used as a subscript." Asked ONCE per written entry, over every clause that
-    /// can carry a subscripted reference — SOURCE, SUM, VARYING, OCCURS … DEPENDING ON — because the rule is about the
-    /// SUBSCRIPT wherever it is written, not about one clause's operand: three arms each resolved the base name and
-    /// evaluated the subscript in the procedure phase, and none asked it. A PRESENT WHEN condition is §2023:13.15.3 SR16's
-    /// (it refuses every sum counter, register and report section item the condition references, subscript or not),
-    /// so it is not asked twice. A report section item that is neither is the clause's own section rule
-    /// (<see cref="ReportSectionNameIn"/>, §2023:13.18.53.3 SR4 / §2023:13.18.54.3 SR6).</summary>
-    private void ScreenReportSubscripts(ReportModel model)
-    {
-        foreach (var ge in model.WrittenEntries)
-            foreach (var clause in ge.reportGroupBody().reportGroupClause())
-            {
-                if (clause.reportPresentWhenClause() is not null) continue;
-                foreach (var word in _d.Symbols.ReportSubscriptCountersIn(SubscriptWordsOf(clause)))
-                    {
-                        using var at = Edition.At(clause);
-                        Edition.Error(DiagnosticCatalog.ReportSubscriptCounter, $"RD '{model.DisplayName}' entry "
-                            + $"'{ge.dataName().NameOrNull() ?? "FILLER"}': '{word}' is used as a subscript. In the report "
-                            + "section, neither a sum counter nor the LINE-COUNTER and PAGE-COUNTER identifiers may be used "
-                            + $"as a subscript ({Edition.Edition.CiteRule("§1985:XIII.1.2.4", "§2023:8.4.2.3.3 SR8", y2002: "§2002:8.4.1.2.2 SR8", y2014: "§2014:8.4.1.2.2 SR8")})");
-                    }
-            }
-    }
-
-    private IEnumerable<string> SubscriptWordsOf(Antlr4.Runtime.Tree.IParseTree node) =>
-        ParseTreeWalk.SelfAndDescendants(node).OfType<Core.DataReferenceContext>().SelectMany(SubscriptWordsOfReference);
-
     /// <summary>⛔ THE ONE ASK OF A DATA DIVISION CLAUSE'S OPERAND THAT NO DATA ITEM ANSWERS BUT A REPORT ENTRY MAY:
     /// the edition's two verdicts in one place, so a clause arm cannot take the 2002 section rule at COBOL-85 or forget the 85 reading.
     /// At COBOL-85 a sum counter is the clause's own data-name (<see cref="SumCounterOperand85"/>), returned in
@@ -1330,16 +1214,5 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             + "defines none.",
         _ => throw new System.Diagnostics.UnreachableException("a report entry's declaration fact carries its format"),
     };
-
-    /// <summary>Resolve a report clause's (possibly IN/OF-qualified) data-name — CONTROL, SOURCE, SUM — through the
-    /// ONE §2023:8.4.2.2 resolver (<see cref="SymbolTable.IdentifyDataName(WrittenDataName, Model.Scope)"/>) and the ONE ambiguity verdict
-    /// (<see cref="DataBinder.UniqueOrReportAmbiguous"/>). <paramref name="ambiguous"/> says the null was reported here as
-    /// §2023:8.4.2.2.3 SR1's ambiguity; any other null names nothing, which the caller's own clause rule reports.
-    /// <para>⛔ THIS WAS A PRIVATE FIRST-MATCH TWIN: an unqualified name took <c>ByName[n][0]</c>
-    /// and a qualified one the first candidate whose chain matched, so <c>RD RPT CONTROL IS K OF G</c> with both
-    /// <c>A.G.K</c> and <c>B.G.K</c> declared compiled clean and broke control on whichever K came first. Its
-    /// qualifier walk also knew nothing of the file-name qualifier (§2023:8.4.2.2.2 Format 1).</para></summary>
-    private DataItem? LookupQualified(WrittenDataName operand, string face, out bool ambiguous) =>
-        _d.UniqueOrReportAmbiguous(_d.Symbols.IdentifyDataName(operand, Model.Scope.Program), face, operand.Written, out ambiguous);
 
 }
