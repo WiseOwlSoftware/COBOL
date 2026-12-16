@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cases of run_probe.py (MANDATORY-PRACTICES P17): every refusal runs nothing, each run is a NEW
+"""Cases of run_probe.py: every refusal runs nothing, each run is a NEW
 directory that keeps what the earlier run wrote, and MATCH, DIFFERS and the timeout read as the docstring says.
 
 The compiler is this Python interpreter (`--exe sys.executable`) and each "program" is a Python script with a `.cob`

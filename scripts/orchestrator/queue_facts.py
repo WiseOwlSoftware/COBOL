@@ -6,10 +6,8 @@
     python scripts/orchestrator/queue_facts.py --self-test
 
 Nothing else asks GitHub about a pull request's place in the queue. This docstring names no count of callers (a count
-rots): `grep -rn "queue_facts.<operation>" scripts` finds the callers of an operation. `read` answers the
-branch survey (prune_worktrees.live_survey: ENQUEUED, NOT QUEUED, BOUNCED), the landing lane's queue watch (land_lane.py
-tick), which takes the facts the survey read on the same tick. No landing is held on a file another
-open pull request shares (the owner's rule).
+rots): `grep -rn "queue_facts.<operation>" scripts` finds the callers of an operation. `read` answers this
+script's own listing of the open pull requests.
 
 WHAT ONE READ RETURNS ({head branch: PullRequest}, or None when GitHub could not be asked):
   - ONE GraphQL query: the merge queue's own entries on main (`mergeQueue(branch: "main")`, the queue's record of who
@@ -31,8 +29,8 @@ WHAT ONE READ RETURNS ({head branch: PullRequest}, or None when GitHub could not
 `fetch_bounce_results` asks for the REDS of a bounce: it downloads the test results of the
 newest failed merge-group run of a branch's open pull request into the worktree (`gate_host.CI_BOUNCE_RESULTS`), where the
 gate runs their classes first (`gate_host.Host.fetch_bounce_results`, called before every gate's order is drawn), and
-keeps the run's failed and stopped jobs and steps beside them (the REST jobs API of the run), which the landing lane's
-classification reads (`bounce_jobs`; land_lane.py `red_facts`).
+keeps the run's failed and stopped jobs and steps beside them (the REST jobs API of the run; `bounce_jobs` reads
+them).
 `live_heads` asks which commits the queue is TESTING: it returns the head commit of each of the
 queue's current entries (`mergeQueue(branch: "main").entries.headCommit`: the merge-group commit its workflow run tests)
 for CI's `supersede` job (scripts/orchestrator/cancel_superseded.py), which cancels every unfinished merge-group run whose
@@ -139,8 +137,7 @@ class PullRequest:
     @property
     def conflicts(self) -> bool:
         """GitHub cannot create its merge commit (mergeStateStatus DIRTY): the branch conflicts with main, so neither
-        auto-merge nor a re-run nor a reopen can queue it; only the branch can, by bringing main in (MANDATORY-PRACTICES
-        L12: a finisher). Read before the queue takes it."""
+        auto-merge nor a re-run nor a reopen can queue it; only the branch can, by bringing main in. Read before the queue takes it."""
         return not self.in_queue and self.merge_state == 'DIRTY'
 
     @property
