@@ -12,8 +12,9 @@ order: 3
      RECORD VARYING ... DEPENDING file processed as though filled with spaces beyond the DEPENDING item's length (GR8), the overlap
      rules (GR9, GR10, **COBOL9098**), stage three's content validation (GR6 c), stage four's relation validation (GR6 d) and stage
      five's **EC-VALIDATE-FORMAT**, **EC-VALIDATE-CONTENT** and **EC-VALIDATE-RELATION** (GR6e), each nonfatal, and its VALIDATE-STATUS
-     update after them. Refused by name (**COBOL7363**): a DEFAULT clause naming an element of the operand that it follows (GR10's
-     exception). Its OPERANDS are screened against §2023:14.9.50.3: every identifier-1 is resolved (an undefined name
+     update after them. A DEFAULT clause naming an element of the operand that it follows (GR10's exception) reads that element as a
+     condition does, its own default where stage one establishes it and its content otherwise (§2023:13.18.17.4 GR1, GR2):
+     `conformance:cases/13.18.17-DEFAULT/pb7235-default-names-earlier-element`. Its OPERANDS are screened against §2023:14.9.50.3: every identifier-1 is resolved (an undefined name
      is the ordinary **COBOL1639**) and screened against SR1 (reference-modified, or not described in the file, linkage, local-storage or
      working-storage section, **COBOL4777**), SR2 (class index, message-tag, object or pointer, **COBOL4778**), SR4 (a 66-level entry) and
      SR5 (ANY LENGTH), **COBOL4779**. SR3 (an entry within identifier-1 whose VALIDATE-STATUS clause names identifier-1 or an item within it) is **COBOL4779**, and SR6 is
@@ -36,7 +37,9 @@ order: 3
      bound by the class condition's own rules (§2023:8.8.4.4.3), and a named format-5 entry is also an ordinary condition-name
      (§2023:13.16.4 GR4). A WHEN condition reads the default value stage one establishes for an element of the operand
      (§2023:13.18.17.4 GR1), as the INVALID clause does below. Refused by name (**COBOL7363**): a container's entry with a
-     WHEN phrase validated in a contained program, and a group's CLASS clause over a subordinate of a class other than alphabetic, alphanumeric or national. Pinned by
+     WHEN phrase validated in a contained program, and a group's CLASS clause over a subordinate whose usage is neither display nor national. A
+     group's CLASS clause checks a numeric, numeric-edited or boolean subordinate of usage display or national on its characters (§2023:13.18.11.4
+     GR3, GR4): `conformance:cases/13.18.11-CLASS/pb7235-group-class-numeric-subordinate`. Pinned by
      `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-stage` and its refusals. Stage three checks a subordinate before its group
      (§2002:14.8.46.3 GR6c) and activates a function in a WHEN condition at the check, after stage two's moves (§2023:8.4.3.2.4 GR1):
      `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-order`. Each entry's WHEN condition activates its functions once per
