@@ -404,9 +404,9 @@ public static partial class CobolNum
         return CobolClass.IsNumericZoned(image, layout.AlwaysSeparate ? 2 : 1, layout.Leading, item.SignEncoding);
     }
 
-    /// <summary>§2023:8.8.4.4.4 GR3n.1c over a PACKED image: every digit nibble is 0–9, the signed form's trailing
-    /// nibble is a sign nibble (0xA–0xF — a digit there is not a representation of any sign), and the decoded
-    /// value is within the picture's range. The nibble layout is <see cref="ParsePackedImage"/>'s, read the same
+    /// <summary>§2023:8.8.4.4.4 GR3n.1c over a PACKED image: every digit nibble is 0–9, the trailing nibble of the form that
+    /// reserves one is C, D or F (the valid representations of a sign, DOC-A.1-86 and DOC-A.1-215; decoding still reads every
+    /// nibble, B and D as negative, so another system's file reads), and the decoded value is within the picture's range. The nibble layout is <see cref="ParsePackedImage"/>'s, read the same
     /// way in both directions.</summary>
     private static bool IsNumericPackedImage(string? image, in NumProfile item)
     {
@@ -418,9 +418,17 @@ public static partial class CobolNum
             if (((i % 2 == 0 ? StorageByte.ToByte(image[i / 2]) >> 4 : StorageByte.ToByte(image[i / 2])) & 0x0F) > 9) return false;
         // The storage-byte law's byte of each position — the one ParsePackedImage decodes — so the class test and the
         // value agree on a position holding a character with no byte image.
-        if (hasSignNibble && (StorageByte.ToByte(image[n - 1]) & 0x0F) < 0x0A) return false;
-        return Fits(ParsePackedImage(image, item), item);
+        if (hasSignNibble && (StorageByte.ToByte(image[n - 1]) & 0x0F) is not (0x0C or 0x0D or 0x0F)) return false;
+        return InPackedPictureRange(ParsePackedImage(image, item), item);
     }
+
+    /// <summary>GR3 n)1.c's range half over a packed image: "the numeric value is within the range of values implied by the PICTURE clause". The
+    /// magnitude is the item's capacity discipline (<see cref="Fits"/>). A PICTURE with no S implies no negative value (§2023:13.18.40.4 GR14d: the
+    /// symbol 'S' "indicates the presence ... of an operational sign"), and the packed form is the one representation in which an unsigned item can
+    /// still carry a negative sign (its sign half-byte, D before a nonzero value), so it is out of range there. A binary image has no sign of its own:
+    /// an unsigned one decodes as its magnitude. A store keeps the magnitude in an unsigned receiver (§2023:14.9.25.4 GR6d.2.b), which is why
+    /// <see cref="Fits"/> itself asks only the magnitude.</summary>
+    private static bool InPackedPictureRange(Int128 value, in NumProfile item) => Fits(value, item) && (item.Signed || value >= 0);
 
     /// <summary>An item with no byte representation (<see cref="NumericByteForm.None"/> — no shipping
     /// numeric usage since the R40 INDEX pin; the guard for an unstated future usage) reached a byte boundary. That is a
