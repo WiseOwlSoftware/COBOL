@@ -2056,7 +2056,7 @@ few nanoseconds. The clause's source position is captured at bind time on `FileM
 `LinageClauseRules` (the LINAGE operand rules, §1985:VII.3.7.3 SR1/SR3)), and its `Message` is the body alone: `Render` appends the
 citation `CitationAt(edition)` names, the 1985 rule below COBOL-2002 and the 2023 one above. A row 1985 does not print
 (`Since` above 85) has no `Of1985`, and every row in force at 85 has one. A sum counter named by one of these clauses at COBOL-85 is the clause's data-name
-(§1985:XIII.3.9.3 SR10d), reaches the clause's own rules through `ReportSectionBinder.ReportItemOperandRefused` (the one ask the
+(§1985:XIII.3.9.3 SR10d), reaches the clause's own rules through `ReportItemReferences.ReportItemOperandRefused` (the one ask the
 clause arms make, in place of the 2023 section rule §2023:13.8.6.2.3), and is refused under the 1985 rule it breaks.
 
 **The quantities are the standard's own, each is written down once, and every one is in BYTES.** GR3 sizes a

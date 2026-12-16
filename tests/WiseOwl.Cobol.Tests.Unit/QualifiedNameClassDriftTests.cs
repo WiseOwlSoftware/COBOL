@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Reflection;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Tests.Shared;
@@ -43,5 +44,54 @@ public sealed class QualifiedNameClassDriftTests
             $"QualifiedNameClasses disagrees with ISO §2023:8.4.2.2.2 — unrouted: [{string.Join(", ", missing)}]; not "
             + $"in the standard: [{string.Join(", ", extra)}]. Route each qualified-name format's references through "
             + "ONE resolution that counts candidates (§2023:8.4.2.2.3 SR1), and name it here (kb/Work PB919).");
+    }
+
+    private const BindingFlags Declared =
+        BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+
+    /// <summary>Each row names the member that owns its format's resolution, and each verdict site the member that counts a name
+    /// class's candidates: a row whose owner no longer declares its member (the member moved and the row stayed) routes the
+    /// format to nothing. A verdict site's member must also call the one §2023:8.4.2.2.3 SR1 verdict,
+    /// <c>DataBinder.UniqueOrReportAmbiguous</c>, read from its IL.</summary>
+    [Fact]
+    public void EveryRowAndVerdictSite_NamesAMemberItsOwnerDeclares_AndEachVerdictSiteCallsTheVerdict()
+    {
+        var faults = new List<string>();
+        foreach (var row in QualifiedNameClasses.All)
+        {
+            if (row.Owner.GetMember(row.Member, Declared).Length == 0)
+                faults.Add($"{row.Format}: {row.Owner.Name} declares no member '{row.Member}'");
+            foreach (var site in row.VerdictSites ?? [])
+            {
+                var methods = site.Owner.GetMethods(Declared).Where(m => m.Name == site.Member).ToList();
+                if (methods.Count == 0)
+                    faults.Add($"{row.Format} / {site.NameClass}: {site.Owner.Name} declares no method '{site.Member}'");
+                else if (!methods.Any(CallsTheVerdict))
+                    faults.Add($"{row.Format} / {site.NameClass}: {site.Owner.Name}.{site.Member} does not call "
+                        + "DataBinder.UniqueOrReportAmbiguous");
+            }
+        }
+        Assert.True(faults.Count == 0, "QualifiedNameClasses names a member that is not there or does not count its candidates "
+            + "through the one verdict:\n  " + string.Join("\n  ", faults));
+    }
+
+    /// <summary>Does <paramref name="method"/>'s IL hold a <c>call</c> or <c>callvirt</c> of
+    /// <c>DataBinder.UniqueOrReportAmbiguous</c>? Each opcode byte is followed by a metadata token, resolved in the method's module;
+    /// a byte that is no such opcode resolves to no method of that name.</summary>
+    private static bool CallsTheVerdict(MethodInfo method)
+    {
+        byte[] il = method.GetMethodBody()?.GetILAsByteArray() ?? [];
+        Type[] typeArgs = method.DeclaringType!.IsGenericType ? method.DeclaringType.GetGenericArguments() : [];
+        Type[] methodArgs = method.IsGenericMethod ? method.GetGenericArguments() : [];
+        for (int i = 0; i + 4 < il.Length; i++)
+        {
+            if (il[i] is not (0x28 or 0x6F)) continue;
+            int token = BitConverter.ToInt32(il, i + 1);
+            MethodBase? callee;
+            try { callee = method.Module.ResolveMethod(token, typeArgs, methodArgs); }
+            catch (ArgumentException) { continue; }
+            if (callee is { Name: "UniqueOrReportAmbiguous" } && callee.DeclaringType == typeof(DataBinder)) return true;
+        }
+        return false;
     }
 }

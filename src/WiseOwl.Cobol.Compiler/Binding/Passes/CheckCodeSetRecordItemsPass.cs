@@ -112,7 +112,7 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
         var seen = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
         foreach (var name in file.ReportNames)
         {
-            // The clause's report-name was referenced where the REPORT clauses are screened (ReportSectionBinder.ScreenReportClauseNames),
+            // The clause's report-name was referenced where the REPORT clauses are screened (ReportResolver.ScreenReportClauseNames),
             // so this reading is a probe; an unresolved REPORT name is that screen's to refuse.
             if (binder.Symbols.IdentifyReport(binder.FileControl.WrittenReportName(name), report: false)
                 is not { } report) continue;
