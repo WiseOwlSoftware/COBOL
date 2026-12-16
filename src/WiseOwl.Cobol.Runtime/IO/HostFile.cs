@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <see cref="FileConnector.Open"/> and never by an organization body: <see cref="Probe"/> ("is it there, and
 /// may this process observe it?", handed down to <c>OpenCore</c>; <c>FileRegistry.DeleteFile</c> takes the same
 /// answer for §2023:14.9.10.4 GR14/GR16) and <see cref="PermitsWrite"/> ("may this process WRITE it?", §2023:14.9.27.4
-/// GR16 / §2023:9.1.13.6 GR6a). <c>HostFileProbeDriftTests</c> keeps it that way: <c>File.Exists</c>,
+/// GR16 / §2023:9.1.13.6 GR6a). <c>File.Exists</c>,
 /// <c>FileInfo.Exists</c> and <c>File.GetAttributes</c> are forbidden everywhere else under
 /// <c>WiseOwl.Cobol.Runtime/IO</c>, because every hand-written probe is another chance to answer "absent" to a
 /// question the operating environment refused to answer at all — and <see cref="PermitsWrite"/> may be CALLED
@@ -26,9 +26,9 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// file the connector holds open for WRITE is refused by the operating environment and the refusal escapes an
 /// OPEN that §2023:9.1.15 and Table 19 had already ALLOWED (<c>OPEN EXTEND</c> on a sharing-active
 /// LINE SEQUENTIAL file killed the run unit with an unhandled <c>IOException</c> naming "another process" that
-/// was the program itself). <c>HostFileProbeDriftTests</c> forbids every other stream/content open under
-/// <c>WiseOwl.Cobol.Runtime/IO</c> for the same reason it forbids <c>File.Exists</c>: the mistake is invisible in
-/// review and costs a crash, so the guard is structural.</para>
+/// was the program itself). Every other stream/content open under
+/// <c>WiseOwl.Cobol.Runtime/IO</c> is forbidden for the same reason <c>File.Exists</c> is: the mistake is invisible in
+/// review and costs a crash.</para>
 /// <para>What it does NOT hold: the reading of a host FAILURE (<see cref="HostFaultClassifier"/>: the errno and
 /// HRESULT tables and the I-O status a DELETE FILE or WRITE answers for one), the size of a connector's input-output areas
 /// (<see cref="IoAreaSizing"/>), the file vocabulary's enums (one file each) and the shared append stream

@@ -229,7 +229,7 @@ public readonly record struct EditionInfo
     /// construct came with COBOL-2002, so COBOL-85 has no rule of its own to cite. At COBOL-85 its construct gate refuses the
     /// construct (COBOL0876/0879/0880, COBOL0900), and a message that also speaks there sends the reader to the rule of the
     /// edition that introduced it, <paramref name="y2002"/>, never to an empty citation or to COBOL-2023's text. A caller
-    /// writes no empty edition argument to <see cref="CiteRule"/> (<c>CiteRuleArgumentDriftTests</c>).</summary>
+    /// writes no empty edition argument to <see cref="CiteRule"/>.</summary>
     public string CiteRuleFrom2002(string y2002, string later, string? y2014 = null) => Designated(CiteFrom2002(y2002, later, y2014));
 
     /// <summary>The text <see cref="Cite"/> chooses for a construct COBOL-2002 introduced: <paramref name="y2002"/> stands for

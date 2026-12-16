@@ -2621,8 +2621,7 @@ internal sealed class VersionConformancePass
         /// Eight of the printed thirteen entered with the editions that made their DATA CATEGORY
         /// possible, and §2023:8.9 reserves each word from exactly that edition — BOOLEAN, DATA-POINTER, NATIONAL,
         /// NATIONAL-EDITED, OBJECT-REFERENCE and PROGRAM-POINTER from 2002, FUNCTION-POINTER from 2014,
-        /// MESSAGE-TAG from 2023 (tests/version-matrix/reserved-words.json, and
-        /// <c>InitializeLaneDriftTests</c> pins this mapping against it so a new word cannot be mis-banded).
+        /// MESSAGE-TAG from 2023 (tests/version-matrix/reserved-words.json).
         /// The five COBOL-85 words are ungated.
         /// <para>The gate is HERE and not in the grammar on purpose: a category-name slot can hold nothing but a
         /// category-name, so no user-defined word competes for it and there is nothing for a

@@ -1656,8 +1656,7 @@ internal static class RuntimeApi
     /// slice the compiler computes (a REDEFINES view, an occurs-depending group's current extent, an INVOKE/CALL
     /// boundary prefix, a READ … INTO current record) as opposed to a reference modification the PROGRAM wrote,
     /// which is <see cref="StrRefMod(string, string, string, bool)"/>. The first is lenient by design (a short
-    /// image pads); the second ends the run unit on a range violation.
-    /// <c>RuntimeApiWindowDriftTests</c> holds the two lists apart.</summary>
+    /// image pads); the second ends the run unit on a range violation.</summary>
     public static string StrWindow(string s, string start, string len) =>
         $"{nameof(CobolString)}.{nameof(CobolString.Window)}({s}, {start}, {len})";
 

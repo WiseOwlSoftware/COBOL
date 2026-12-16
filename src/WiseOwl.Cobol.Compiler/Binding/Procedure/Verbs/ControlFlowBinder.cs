@@ -152,8 +152,8 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
     /// of it, through the SAME entry the written MOVE's screens use: <see cref="MoveBinder.ScreenImplicitMoveToPosition"/>
     /// over the exit status's position, an elementary integer — §2023:14.9.25.3 SR1 (an index, message-tag, object or
     /// pointer operand is COBOL0809) and the whole validity chain, SR2 and SR6–SR10, whose Table 16 refuses a
-    /// boolean sender to a numeric receiver as COBOL0819 exactly as the header arm does
-    /// (<c>MoveTable16AskerDriftTests</c> forbids a hand-composed subset of that question). Any other operand
+    /// boolean sender to a numeric receiver as COBOL0819 exactly as the header arm does,
+    /// never a hand-composed subset of that question. Any other operand
     /// renders through <c>NumericRenderer.ExitStatus</c>, so a scaled or floating one is accepted as GnuCOBOL
     /// accepts it. §2023:14.9.18.4 GR10 only says the contents are passed to the operating system, with constraints
     /// the implementor defines; the truncation toward zero is that determination, docs/CONFORMANCE.md item 192,

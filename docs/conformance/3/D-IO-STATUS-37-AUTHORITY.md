@@ -5,7 +5,7 @@
   the host with `File.GetAttributes`, whose failures distinguish a missing file
   (`FileNotFoundException`/`DirectoryNotFoundException` → §2023:9.1.13.6 GR5's '35') from a refused one
   (`UnauthorizedAccessException` → GR3's '37'); `File.Exists` collapses both to `false` and is banned throughout
-  `Runtime/IO` for that reason (`HostFileProbeDriftTests`). `FileConnector.Open` answers GR3 from the probe
+  `Runtime/IO` for that reason. `FileConnector.Open` answers GR3 from the probe
   for INPUT/I-O/EXTEND — OUTPUT is excluded because GR18 makes it a creation that never consults presence, so a
   writable-but-unlistable directory still accepts a new file — and `FileRegistry.DeleteFile` takes the same probe
   for §2023:14.9.10.4 GR14/GR16. Any refusal the probe cannot see still maps from `UnauthorizedAccessException` in

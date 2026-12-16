@@ -254,8 +254,8 @@ output. A statement that transmits to a device:
    carry. The cut `SetLength` makes when a dead tail was longer is not written through and needs not be: a tail a power loss
    keeps lies past the committed end, which the next run unit's first statement cuts. A flush per statement, the barrier
    this replaced, asks the volume to flush its whole write cache, and on GitHub's Windows runners its median ran from 4 ms to
-   830 ms a call between merge groups against CM102M's 544 sends; `McsDeviceBarrierDriftTests` keeps every flush of the MCS
-   under a device's creation and every device write on a write-through handle;
+   830 ms a call between merge groups against CM102M's 544 sends; every flush of the MCS
+   is under a device's creation and every device write is on a write-through handle;
 3. sets `DeviceEnds[device]` to the new length in the same store statement;
 4. completes the store statement.
 

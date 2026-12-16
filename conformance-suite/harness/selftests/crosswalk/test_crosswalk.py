@@ -261,6 +261,11 @@ def case_13_the_term_counts_open_units_unenumerated_sites_and_rows_no_cleared_te
     got = T.owed(held, {"r1": "suite", "r2": "accepted-uncleared", "n1": "non-support"})
     expect.equal("a unit whose only unmet row is non-support awaits an implementation; one with an observable row unmet is owed",
                  (got["awaiting"], got["unsubsumed"], T.authoring_owed(got)), (2, 1, 1))
+    closed = T.owed(held, {"r1": "suite", "r2": "suite", "n1": "closed-departure"})
+    expect.equal("a unit whose only unmet row is a closed departure is met (a landed decision settles it): nothing awaits",
+                 (closed["awaiting"], closed["unsubsumed"]), (0, 0))
+    mixed = T.owed(held, {"r1": "suite", "r2": "suite", "n1": "non-support"})
+    expect.equal("a non-support row with no closing decision (an ENTER row) stays awaiting", mixed["awaiting"], 3)
     try:
         T.owed(crosswalk, {"r1": "suite"})
         expect("a row the catalog lacks fails loudly", False, "no error")

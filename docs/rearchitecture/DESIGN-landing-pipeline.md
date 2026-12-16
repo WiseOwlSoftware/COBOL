@@ -557,11 +557,11 @@ has gone to main and the probe at the new head has not answered, the planner pla
 The gate's preflight (the classes `build_targets.json` declares, run after the build and before the population, RED in
 minutes) holds 12 classes. The pins that cost whole gates were not among them: 23 gates, 11.3 h, went red on a drift
 class only after the population ran (`CilAdmissionCensusDriftTests`, `RuntimeMemberNamesDriftTests`,
-`SpecTraceabilityInventoryDriftTests`, `NameTableOwnershipDriftTests` and others), against 2.4 h for the 24 reds the
+`SpecTraceabilityInventoryDriftTests` and others), against 2.4 h for the 24 reds the
 preflight caught.
 
 The declared preflight cannot simply grow: its budget is 16 s in all and 10 s a class, and the drift layer is 646
-classes weighing 2,786 s by the measured weights (78 of them over 10 s, `NameTableOwnershipDriftTests` at 97 s).
+classes weighing 2,786 s by the measured weights (78 of them over 10 s).
 
 - **The drift stage.** Beside the declared preflight and before the rest of the population, the gate runs the drift
   layer in the same per-assembly preflight hosts (`gate_legs.Legs.preflight`, after joining the listings): every class whose name ends `DriftTests` or `RatchetTests`, in every test target, and the
@@ -838,7 +838,7 @@ into a wrong value (both lower 18 to 17; the tree holds 16), and the next gate i
 
 A count, a ceiling or a hash of the entries, stored beside the entries, is the one shape plain git merges wrongly:
 two branches each raise `135` to `136`, git sees one identical edit, and the true count is 137
-(`NameTableOwnershipDriftTests`' ceilings, `cite-resolve-baseline.json`'s `count`, a `walkUses` both branches lowered).
+(`cite-resolve-baseline.json`'s `count`, a `walkUses` both branches lowered).
 
 - The pins and baselines are declared once, in `tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json`: each file by path (a
   path ending in `/` is every `*.json` file under it) with the kind of its entries. `RegistryShapeDriftTests` holds

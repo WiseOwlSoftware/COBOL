@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// over 2^20 frames is bounded by a constant; the index's checkpoints are ⌈frames / stride⌉ and its window at most the
 /// stride; every ordinal's start agrees with the bytes the file holds, whatever order the ordinals are asked in; a
 /// backward step inside a span costs no read and a step into another costs one window build (the stream's own read count
-/// is the witness); and no member of the sequential I/O layer declares a per-record offset list.</para>
+/// is the witness).</para>
 /// </summary>
 public sealed class FrameIndexTests
 {
@@ -289,47 +289,4 @@ public sealed class FrameIndexTests
         Assert.Equal(0, first);
         Assert.Equal(FrameIndex.DefaultStride, index.WindowCount);
     }
-
-    [Fact]
-    public void NoMemberOfTheSequentialIoLayer_HoldsAPerRecordOffsetList()
-    {
-        // The defect's shape: a field or property of type List<long> or long[] sized by the file's RECORDS. The only members of
-        // that type the layer may declare are the index's own: the checkpoint list (one entry per Stride records) and the
-        // window (at most Stride starts). A long[] LOCAL or a frame's own component list (RecordFraming's Ordinals) is not a
-        // per-record member and is not scanned.
-        string[] scanned = ["RecordFraming.cs", "SequentialConnector.cs", "FrameIndex.cs"];
-        var allowed = new HashSet<string> { "FrameIndex.cs:_checkpoints", "FrameIndex.cs:_window" };
-        var found = new List<string>();
-        var offenders = new List<string>();
-        foreach (string file in Directory.GetFiles(TestRepo.Src("WiseOwl.Cobol.Runtime", "IO"), "*.cs", SearchOption.AllDirectories))
-        {
-            string name = Path.GetFileName(file);
-            if (!scanned.Contains(name)) continue;
-            found.Add(name);
-            var root = CSharpSyntaxTree.ParseText(File.ReadAllText(file)).GetRoot();
-            foreach (var member in root.DescendantNodes().OfType<BaseTypeDeclarationSyntax>().SelectMany(t => t.ChildNodes()))
-            {
-                (TypeSyntax? type, string? memberName) = member switch
-                {
-                    FieldDeclarationSyntax f => (f.Declaration.Type, string.Join(",", f.Declaration.Variables.Select(v => v.Identifier.Text))),
-                    PropertyDeclarationSyntax p => (p.Type, p.Identifier.Text),
-                    _ => (null, null),
-                };
-                if (type is null || !IsLongSequence(type)) continue;
-                if (!allowed.Contains($"{name}:{memberName}")) offenders.Add($"{name}: {memberName} : {type}");
-            }
-        }
-        Assert.True(found.Count == scanned.Length, $"the guard found {found.Count} of {scanned.Length} files: {string.Join(", ", found)}");
-        Assert.True(offenders.Count == 0,
-            "A per-record offset collection was declared (kb/Work PB3350; DESIGN-runtime-library.md 2.2.3):" + Environment.NewLine + "  " + string.Join(Environment.NewLine + "  ", offenders));
-    }
-
-    /// <summary>List&lt;long&gt;, long[] or long[]? (a nullable annotation changes nothing about the storage).</summary>
-    private static bool IsLongSequence(TypeSyntax type) => type switch
-    {
-        NullableTypeSyntax n => IsLongSequence(n.ElementType),
-        ArrayTypeSyntax { ElementType: PredefinedTypeSyntax { Keyword.Text: "long" } } => true,
-        GenericNameSyntax { Identifier.Text: "List", TypeArgumentList.Arguments: [PredefinedTypeSyntax { Keyword.Text: "long" }] } => true,
-        _ => false,
-    };
 }

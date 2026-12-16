@@ -54,8 +54,8 @@ public readonly record struct MoveStore(BoundOperand Sender, MoveKind Kind, Move
     /// RECEIVER before the ordinary store reads the sender (<see cref="OverlapStoreKind.LeadingSpaces"/>) or it IS the
     /// whole store, the runtime's in-place conversion (<see cref="OverlapStore.IsInPlace"/>).
     /// <see cref="OverlapStore.None"/> for every MOVE whose operands cannot be proven to overlap. An init-only
-    /// property, not a positional member, so the three-element deconstruction the emitter is pinned to
-    /// (<c>ZeroLengthSubstitutionDriftTests</c>) is unchanged.</summary>
+    /// property, not a positional member, so the three-element deconstruction the emitter
+    /// uses is unchanged.</summary>
     public OverlapStore Overlap { get; init; }
 }
 
@@ -311,7 +311,7 @@ public static class MoveClassifier
     /// never numeric, GR6 c)). So the slice takes EVERY elementary move's sender-category rules — §2023:14.9.25.4 GR6a
     /// "If the sending operand is described as being signed numeric, the operational sign is not moved" among
     /// them — and a group sender into it is still GR4's group move: the slice is only the PLACE the emitter's
-    /// receiving half writes. <c>RefModMoveClassificationDriftTests</c> pins that no arm here answers on the
+    /// receiving half writes. No arm here answers on the
     /// receiver's place shape before the sender is asked.</para></summary>
     public static MoveKind Kind(BoundOperand source, Place target)
     {

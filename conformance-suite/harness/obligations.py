@@ -10,6 +10,8 @@ an FMT row owes an accepted test and every coverage point (the points are PB6050
 accepted-test half and `suite_status.py` reads the points term from its own tool). Each row is counted ONCE, under the
 first witness kind that holds:
 
+    closed-departure     the row's verdict is DOCUMENTED-NON-SUPPORT and a landed owner decision closes the departure for good
+                         (`closed-departures.json`, kb/Work PB7229): nothing to observe, and nothing will ever implement it
     non-support          the row's verdict is DOCUMENTED-NON-SUPPORT: nothing to observe until implemented
     suite                a test of the suite (a cleared test) that accepts at the edition names the row in its header `rules`
     determination        a DOC row docs/CONFORMANCE.md §7 determines
@@ -56,11 +58,11 @@ import inventory_view  # noqa: E402  (scripts/spec: the one view of a held editi
 import lineage  # noqa: E402  (scripts/spec: the continuation of an older edition's rule)
 
 #: The witness kinds in the order a row is counted under the first that holds.
-WITNESS = ("non-support", "suite", "determination", "derivation", "implementor-only", "accepted-uncleared",
+WITNESS = ("closed-departure", "non-support", "suite", "determination", "derivation", "implementor-only", "accepted-uncleared",
            "wiseowl-tree-only", "refusal-only", "other-edition-only", "header-omits", "shared-test", "no-test")
 #: The kinds that owe no suite test: a row no program can observe yet, one a derivation settles, and one whose every
 #: observable effect is the implementor's (WiseOwl's own test pins that choice; no portable test can show it).
-UNOBSERVABLE = frozenset({"non-support", "derivation", "implementor-only"})
+UNOBSERVABLE = frozenset({"closed-departure", "non-support", "derivation", "implementor-only"})
 
 #: §6.1's row kinds (DOC rows are the later editions' only). A kind this table lacks is refused, never given a default obligation.
 OBLIGATION = {
@@ -142,6 +144,7 @@ def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostic
              determined: Callable[[dict[str, Any]], bool], derived: Callable[[dict[str, Any]], bool],
              test_refs: Callable[[dict[str, Any]], list[str]], edition: str = "85",
              implementor_only: Callable[[dict[str, Any]], bool] = lambda row: False,
+             departure_closed: Callable[[dict[str, Any]], bool] = lambda row: False,
              continues: Callable[[dict[str, Any]], Iterable[str]] = lambda row: ()) -> list[RowFacts]:
     """Every row of one edition's catalog with its obligation and its witness kind (the module docstring). A row ruled
     `implementor-only` that no test names at the edition is refused (ValueError): the ruling stands in for the portable
@@ -168,7 +171,7 @@ def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostic
         accepted = [c for c in tests if accepts(c, edition)]
         repair: tuple[str, ...] = ()
         if row.get("verdict") == NON_SUPPORT:
-            witness = "non-support"
+            witness = "closed-departure" if departure_closed(row) else "non-support"
         elif any(c.cleared_at(edition) for c in accepted):
             witness = "suite"
         elif determined(row):
@@ -311,7 +314,7 @@ def facts_of_repository(edition: str = "85") -> tuple[list[RowFacts], list[Any],
     rows = inventory_view.inventory(year, schema)
     facts = classify(rows, reader.cases, diagnostics=inputs.diagnostics, determined=inputs.determined,
                      derived=inputs.derived, implementor_only=inputs.implementor_only,
-                     continues=continuation(edition, rows, inputs),
+                     departure_closed=inputs.departure_closed, continues=continuation(edition, rows, inputs),
                      test_refs=lambda row: schema.split(row.get("test-ref", ""), schema.test_ref_sep), edition=edition)
     return facts, reader.cases, inputs
 

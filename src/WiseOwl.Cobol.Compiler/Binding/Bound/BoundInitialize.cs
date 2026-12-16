@@ -220,7 +220,7 @@ public sealed record InitializeErrorAction(string Feature) : InitializeAction
 /// <para><see cref="MessageTag"/> is spellable as a category-name (§2023:8.9 reserves MESSAGE-TAG from 2023) and classifies a
 /// USAGE MESSAGE-TAG receiver (<see cref="PicCategory.MessageTag"/>).</para>
 /// <para>⛔ ORDINALS ARE LOAD-BEARING: <see cref="InitializeCategorySet"/> is a bitmask over them, so the member
-/// count must stay under 32. <c>InitializeLaneDriftTests</c> pins that, and pins that every member is reachable
+/// count must stay under 32, and every member must be reachable
 /// from a grammar category-name.</para></summary>
 public enum InitializeCategory
 {

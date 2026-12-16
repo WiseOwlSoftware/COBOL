@@ -85,6 +85,7 @@ RESERVED_WORDS_PATH = REPO / "tests" / "version-matrix" / "reserved-words.json"
 SPEC_PATH = REPO / "specs" / "ISO_COBOL_2023.md"
 IMPLEMENTOR_DEFINED_PATH = SUITE / "implementor-defined.json"
 IMPLEMENTOR_ONLY_PATH = SUITE / "implementor-only.json"
+CLOSED_DEPARTURES_PATH = SUITE / "closed-departures.json"
 #: WiseOwl's refusals and compile options, ONE FILE PER TEST (§4): a landing that adds a refusal adds a file no other
 #: landing touches, so no two branches edit one shared registry and no merge driver is needed (kb/Work PB4147).
 DIAGNOSTICS_DIR = SUITE / "wiseowl" / "diagnostics"
@@ -303,6 +304,9 @@ class Inputs:
     #: Is the row ruled implementor-only (implementor-only.json, `load_implementor_only`): every effect a program can show
     #: of it is the implementor's choice, so no portable test can witness it (obligations.py)?
     implementor_only: Callable[[dict[str, Any]], bool] = lambda row: False
+    #: Is the row a DOCUMENTED-NON-SUPPORT row whose departure a landed owner decision closes for good
+    #: (closed-departures.json, `load_closed_departures`)? Nothing will implement it, so no unit waits on it (obligations.py)
+    departure_closed: Callable[[dict[str, Any]], bool] = lambda row: False
     #: The content variants of the 85|2002 edge (scripts/spec/variants.py) and, for each newer rule, the older rules that carry into it:
     #: what `placement.standing` reads to class a test of the older edition's rules across the edge (section 3.5, slice S12).
     edge_register: Any = placement.variants.EMPTY
@@ -1614,6 +1618,45 @@ def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], older: di
     return frozenset(ruled), problems
 
 
+CLOSED_DEPARTURE_FIELDS = ("decision", "document")
+NON_SUPPORT_VERDICT = "DOCUMENTED-NON-SUPPORT"
+#: A note id of the work register: the spelling of an entry's `decision`.
+_NOTE_ID = re.compile(r"PB[0-9]+")
+
+
+def load_closed_departures(path: Path, rows: dict[str, dict[str, Any]], root: Path = REPO) -> tuple[frozenset[str], list[Problem]]:
+    """closed-departures.json: the DOCUMENTED-NON-SUPPORT rows whose departure a landed owner decision closes for good
+    (kb/Work PB7229), and its problems. An entry names the row, the deciding note (`decision`, the id of a note of kb/Work)
+    and the conformance document (`document`, a file under docs/conformance/) that states the departure; an entry whose row is
+    not recorded DOCUMENTED-NON-SUPPORT, whose decision is no note id or whose document is missing, is refused: a departure that
+    waits on work is never closed by an entry. That the note is a landed `kind: decision` is the register's own check
+    (scripts/spec/work.py `closed_departure_problems`): the generator reads no kb/ file, which no generated target may read."""
+    problems: list[Problem] = []
+    raw = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"rows": {}}
+    closed: set[str] = set()
+    for rule_id, entry in raw.get("rows", {}).items():
+        if rule_id.startswith("$"):
+            continue
+        if rule_id not in rows:
+            problems.append((path.name, f"{rule_id} is no row of a held edition"))
+            continue
+        if rows[rule_id].get("verdict") != NON_SUPPORT_VERDICT:
+            problems.append((path.name, f"{rule_id} is not a {NON_SUPPORT_VERDICT} row, so no decision closes a departure of it"))
+            continue
+        if missing := [f for f in CLOSED_DEPARTURE_FIELDS if not str(entry.get(f, "")).strip()]:
+            problems.append((path.name, f"{rule_id} states no {', '.join(missing)}"))
+            continue
+        if not _NOTE_ID.fullmatch(str(entry["decision"])):
+            problems.append((path.name, f"{rule_id}: decision {entry['decision']!r} is no note id of kb/Work (PB<n>)"))
+            continue
+        doc = (root / entry["document"]).resolve()
+        if Path(entry["document"]).is_absolute() or not doc.is_relative_to((root / "docs" / "conformance").resolve()) or not doc.is_file():
+            problems.append((path.name, f"{rule_id}: document {entry['document']!r} is no file under docs/conformance/"))
+            continue
+        closed.add(rule_id)
+    return frozenset(closed), problems
+
+
 def reserved_words() -> dict[str, frozenset[str]]:
     """edition -> the words reserved-words.json records the standard reserving at that edition (its `r<edition>`)."""
     words = json.loads(RESERVED_WORDS_PATH.read_text(encoding="utf-8"))["words"]
@@ -1667,6 +1710,8 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
     a1, problems = load_implementor_defined(IMPLEMENTOR_DEFINED_PATH, rows)
     implementor_only, bad_implementor_only = load_implementor_only(IMPLEMENTOR_ONLY_PATH, rows, older)
     problems += bad_implementor_only
+    departure_closed, bad_closed = load_closed_departures(CLOSED_DEPARTURES_PATH, rows)
+    problems += bad_closed
     diagnostics, bad_diagnostics = config.load_sidecars(DIAGNOSTICS_DIR, SUITE)
     bad_diagnostics += expand_diagnostic_editions(diagnostics, schema)
     options, bad_options = config.load_sidecars(OPTIONS_DIR, SUITE)
@@ -1719,6 +1764,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
         implementor_only=lambda row: row.get("rule-id") in implementor_only,
+        departure_closed=lambda row: row.get("rule-id") in departure_closed,
         edge_register=edge, read_credit=read_credit, successors=placement.successors(rows, older),
         variant_baseline=placement.load_baseline(), reach=(edge_reach := reach.load("85|2002")),
         credited=reach.credited("85") if any(s.points for s in edge_reach.specs.values()) else {})
@@ -2799,6 +2845,33 @@ def self_test() -> int:
               (reasons.get("1985-GR-X.1-6"), reasons.get("1985-GR-X.1-7")))
         check("arm: ... an absent register rules no row", load_implementor_only(root / "absent.json", planted_rows,
                                                                             planted_older, root)
+              == (frozenset(), []))
+
+    # closed-departures.json: the entry that stands and each refusal (kb/Work PB7229). The note's kind and status are the
+    # register's check (scripts/spec/work.py `closed_departure_problems`), so the planted root holds no kb/ at all.
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        (root / "docs" / "conformance" / "3").mkdir(parents=True)
+        (root / "docs" / "conformance" / "3" / "D.md").write_text("d\n", encoding="utf-8", newline="\n")
+        deciding = {"decision": "PB1", "document": "docs/conformance/3/D.md"}
+        planted = {r: {"verdict": NON_SUPPORT_VERDICT} for r in ("R-ok", "R-badid", "R-nodoc", "R-field", "R-outside")}
+        planted["R-conforms"] = {"verdict": "CONFORMS"}
+        (root / "closed.json").write_text(json.dumps({"rows": {
+            "R-ok": deciding, "R-badid": deciding | {"decision": "kb/Work/PB1.md"},
+            "R-nodoc": deciding | {"document": "docs/conformance/3/none.md"}, "R-field": {"decision": "PB1"},
+            "R-outside": deciding | {"document": "kb/Work/PB1.md"}, "R-conforms": deciding, "R-absent": deciding}}),
+            encoding="utf-8", newline="\n")
+        closed, bad = load_closed_departures(root / "closed.json", planted, root)
+        said = {m.split(":")[0].split(" ")[0]: m for _, m in bad}
+        check("arm: a non-support row with a note id and its document stands, and no other entry does",
+              closed == frozenset({"R-ok"}) and len(bad) == 6, (closed, bad))
+        check("arm: ... refused: a decision that is no note id, a missing document or field, a document outside "
+              "docs/conformance/, a row that is not non-support, a row of no held edition",
+              "no note id" in said.get("R-badid", "")
+              and "no file under docs/conformance" in said.get("R-nodoc", "") and "no file under docs/conformance" in said.get("R-outside", "")
+              and "states no document" in said.get("R-field", "") and "no decision closes" in said.get("R-conforms", "")
+              and "no row of a held edition" in said.get("R-absent", ""), said)
+        check("arm: ... an absent register closes no departure", load_closed_departures(root / "absent.json", planted, root)
               == (frozenset(), []))
 
     # The program-text reader's own arms.

@@ -34,11 +34,12 @@ def _row(rid, kind="GR", verdict="", ref=""):
     return {"rule-id": rid, "kind": kind, "verdict": verdict, "test-ref": ref}
 
 
-def _classify(rows, cases, diagnostics=None, determined=(), derived=(), implementor_only=()):
+def _classify(rows, cases, diagnostics=None, determined=(), derived=(), implementor_only=(), departure_closed=()):
     return {f.rule_id: f for f in T.classify(
         rows, cases, diagnostics=diagnostics or {}, determined=lambda r: r["rule-id"] in determined,
         derived=lambda r: r["rule-id"] in derived, test_refs=lambda r: [r["test-ref"]] if r["test-ref"] else [],
-        implementor_only=lambda r: r["rule-id"] in implementor_only)}
+        implementor_only=lambda r: r["rule-id"] in implementor_only,
+        departure_closed=lambda r: r["rule-id"] in departure_closed)}
 
 
 FIXED = ("      *>--- conformance-case\n      *> id: a\n      *> rules: [SR-1-1]\n      *> accept: [85]\n"
@@ -64,6 +65,16 @@ def case_01_each_witness_kind_is_counted_under_the_first_that_holds(expect):
     expect.equal("a shared-test row repairs nothing: its test accepts another edition too", got["R-shared"].repair, ())
     expect.equal("an SR row owes an accepted test of the legal form", got["R-ref"].obligation, T.OBLIGATION["SR"])
     expect.equal("the repairs are test id to rows", T.repairs(got.values()), {"t-acc": ["R-hdr"]})
+
+
+def case_01a_a_non_support_row_with_a_closing_decision_is_a_closed_departure(expect):
+    rows = [_row("R-wait", verdict=T.NON_SUPPORT), _row("R-closed", verdict=T.NON_SUPPORT), _row("R-plain")]
+    got = _classify(rows, [], departure_closed={"R-closed", "R-plain"})
+    expect.equal("a non-support row with no closing decision waits on work", got["R-wait"].witness, "non-support")
+    expect.equal("a non-support row a decision closes is a closed departure", got["R-closed"].witness, "closed-departure")
+    expect.equal("a row that is not non-support is never a closed departure", got["R-plain"].witness, "no-test")
+    c = T.counts(got.values())
+    expect.equal("both kinds are unobservable: neither is owed a test", (c["observable"], c["unmet"]), (1, 1))
 
 
 def case_02_the_counts_count_every_row_once(expect):

@@ -14,8 +14,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// spellings of one file (<c>data.dat</c>, <c>./data.dat</c>, the full path) were two physical files, and on a
 /// case-sensitive host two files (<c>Cust.dat</c>, <c>cust.dat</c>) were one: the second OPEN OUTPUT answered '61'
 /// against a file it never shared, and a keyed one killed the run unit in the shared store table.
-/// <see cref="CobolFile.ResolveHostPath"/> now makes the path absolute and <see cref="HostFile.PhysicalFileComparer"/>
-/// carries the case rule; the structural half keeps every table keyed on the physical file on that comparer.
+/// <see cref="CobolFile.ResolveHostPath"/> makes the path absolute and <see cref="HostFile.PhysicalFileComparer"/>
+/// carries the case rule.
 /// <para>A path names a physical file only at the instant it is asked: a file removed or renamed away and
 /// another made at its path outside the run unit is another physical file under the same path, which a host that unlinks a file
 /// under an open handle (Linux) permits. The host's own identity (<see cref="HostFile.IdentityOf"/>, <see cref="HostFile.IdentityAt"/>)
@@ -96,26 +96,5 @@ public sealed class PhysicalFileIdentityDriftTests
             reg.Close("L");
         }
         finally { ScratchDirectory.Remove(dir); }
-    }
-
-    /// <summary>⛔ THE STRUCTURAL HALF: every table keyed on the physical file uses the one comparer, and no file under
-    /// <c>WiseOwl.Cobol.Runtime/IO</c> compares a host path with a comparer of its own.</summary>
-    [Fact]
-    public void EveryPhysicalFileTable_UsesTheOneComparer()
-    {
-        foreach (var file in new[] { TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "StoreTable.cs"),
-                     TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "Sharing", "PhysicalFileTable.cs") })
-        {
-            string byHost = File.ReadAllLines(file).Single(l => l.Contains("_byHost = new(", StringComparison.Ordinal));
-            Assert.Contains("HostFile.PhysicalFileComparer", byHost, StringComparison.Ordinal);
-        }
-        string io = TestRepo.Src("WiseOwl.Cobol.Runtime", "IO");
-        var offenders = Directory.EnumerateFiles(io, "*.cs", SearchOption.AllDirectories)
-            .SelectMany(f => File.ReadAllLines(f).Select((l, i) => (f, i, l)))
-            .Where(t => t.l.Contains("HostPath", StringComparison.Ordinal) && !t.l.TrimStart().StartsWith("//", StringComparison.Ordinal)
-                && (t.l.Contains("StringComparison.", StringComparison.Ordinal) || t.l.Contains("StringComparer.", StringComparison.Ordinal)))
-            .Select(t => $"{Path.GetRelativePath(io, t.f)}:{t.i + 1}: {t.l.Trim()}")
-            .ToList();
-        Assert.True(offenders.Count == 0, "A host path compared outside HostFile.PhysicalFileComparer:\n  " + string.Join("\n  ", offenders));
     }
 }

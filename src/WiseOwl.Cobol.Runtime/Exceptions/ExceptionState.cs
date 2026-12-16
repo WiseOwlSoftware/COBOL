@@ -787,8 +787,8 @@ public sealed class ExceptionEngine
     /// the caller writes the <c>throw</c>, so the compiler's flow analysis sees the path end):
     /// <see cref="RefModViolation"/>, <see cref="DataPtrNullViolation"/>, <see cref="BoundPtrViolation"/>,
     /// <see cref="ArgumentFunctionViolation"/>, <see cref="OoNullViolation"/> and <see cref="OoMethodViolation"/>, and the RAISE of a fatal exception-name whose checking is not enabled
-    /// (<see cref="ExceptionState.RaiseNotEnabled"/>); <c>UncheckedAbortNamesNoConditionTests</c> pins that no runtime or emitted site throws a
-    /// condition-naming exception except through <see cref="FatalIfEnabled"/> or a listed always-raised condition.</para></summary>
+    /// (<see cref="ExceptionState.RaiseNotEnabled"/>). No runtime or emitted site throws a condition-naming exception except
+    /// through <see cref="FatalIfEnabled"/> or an always-raised condition.</para></summary>
     internal static CobolImplementorFatalException UncheckedAbort(string ec, string detail) =>
         new(
             $"{detail}; checking for {ec} is not enabled, so no exception condition is raised and the run unit is terminated "
@@ -1885,7 +1885,7 @@ public sealed class ExceptionEngine
 /// row DOC-A.1-90's own words give spaces — both silent, both in a user's program. The two members
 /// below exist so a site that has ALREADY raised (a <c>bool</c> screening predicate whose callers substitute
 /// differently by return type — <c>CobolDate.SecondsOutOfStandardForm</c>, <c>CobolDate.OffsetOutOfRange</c>)
-/// still reads the class rather than writing a literal. <c>ArgumentSubstituteDriftTests</c> keeps it true.</para>
+/// still reads the class rather than writing a literal.</para>
 /// </summary>
 public static class ArgumentSubstitute
 {

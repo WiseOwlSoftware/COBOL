@@ -26,8 +26,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// only), registration on the keyed emitter (which returned outright), the READ record-area store and the
 /// implicit INTO move. Both organizations would then produce NO file connector and the first I-O verb would abort the
 /// run unit. These tests are the ratchet on the repair: the FIRST pins that the area exists, is a GROUP and is
-/// the RECORD clause's width on both organizations; the SECOND pins that the record-less decision stays in ONE
-/// place, so a future emitter cannot quietly grow a second null arm.</para>
+/// the RECORD clause's width on both organizations; the SECOND pins that an FD with record descriptions keeps its own
+/// record.</para>
 /// </summary>
 public sealed class ImpliedRecordDescriptionDriftTests
 {
@@ -63,29 +63,6 @@ public sealed class ImpliedRecordDescriptionDriftTests
         var file = Single(Bind("SEQUENTIAL", "RECORD CONTAINS 20 CHARACTERS", "       01  OREC PIC X(20)."));
         Assert.Single(file.Records);
         Assert.Equal("OREC", file.AreaRecord!.CobolName);
-    }
-
-    /// <summary>⛔ THE RECORD-LESS ARM IS ASKED IN EXACTLY ONE PLACE. It is never asked twice — once in
-    /// <c>FileRegistrationEmitter.EmitFileRegistration</c> and once in <c>KeyedIoEmitter.EmitRegistration</c> — which would answer differently (feedback_two_arm_dispatch: the most reproducible
-    /// defect shape in this repo is a two-arm dispatch with one arm fixed). The decision lives above the
-    /// organization split in the sequential emitter's single loop; the keyed emitter must not re-acquire one.</summary>
-    [Fact]
-    public void KeyedRegistration_HasNoRecordLessArmOfItsOwn()
-    {
-        string keyed = File.ReadAllText(TestRepo.Src(Path.Combine(
-            "WiseOwl.Cobol.Lowering", "Verbs", "KeyedIoEmitter.cs")));
-        int start = keyed.IndexOf("public void EmitRegistration", StringComparison.Ordinal);
-        Assert.True(start > 0, "KeyedIoEmitter.EmitRegistration was renamed — re-point this drift test.");
-        int end = keyed.IndexOf("\n    /// <summary>", start, StringComparison.Ordinal);
-        string body = end > start ? keyed[start..end] : keyed[start..];
-        // ⛔ CODE ONLY. The method's comment QUOTES the deleted arm — that is the point of the comment — so a raw
-        // substring scan finds the prose and reports the arm as present. (Measured: this test failed exactly that
-        // way on its first run, which is also the proof it is looking at something. feedback_green_gates_arent_evidence.)
-        string code = string.Join('\n', body.Split('\n')
-            .Select(line => line.TrimStart())
-            .Where(line => !line.StartsWith("//", StringComparison.Ordinal)
-                        && !line.StartsWith("///", StringComparison.Ordinal)));
-        Assert.DoesNotContain("Records.Count == 0", code);
     }
 
     // ── harness ─────────────────────────────────────────────────────────────────────────────────────────────

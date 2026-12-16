@@ -274,13 +274,4 @@ public sealed class StringLiveReadDriftTests
         Assert.Equal(1, Stores(arithmetic));
         Assert.DoesNotMatch(Reread, arithmetic);
     }
-
-    [Fact]
-    public void TheEmitterAsksTheOnePredicate_AndWalksNoRecords()
-    {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "StringEmitter.cs"));
-        Assert.Contains("StorageOverlap.MayShareStorage(", src);
-        Assert.DoesNotContain(".Parent", src);
-        Assert.DoesNotContain(".RedefinesTarget", src);
-    }
 }

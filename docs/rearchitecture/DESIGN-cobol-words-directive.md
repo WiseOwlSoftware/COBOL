@@ -160,10 +160,7 @@ SYSTEM-DEFAULT); `SpecialNamesBinder` (the SPECIAL-NAMES LOCALE clause, the ALPH
 UCS-4/UTF-8/UTF-16 coded-set names, the `DECIMAL-POINT IS COMMA` word and the CURRENCY clause's `PICTURE SYMBOL` word);
 `CallBinder` and `VersionConformancePass` (`CALL … AS NESTED`, both arms, and the funnel's EXCEPTION-OBJECT exemption);
 `ReferenceResolver.IsExceptionObjectRegister` (the predefined register, through `OoBinder.OoIsExceptionObject(word, map)`, the one
-spelling test of that name). A new site that writes its own `string.Equals(text, "KEYWORD")` re-opens the defect, and
-`CobolWordsSpellingSweepDriftTests.NoCompilerSourceComparesAnUnlexedDirectiveWord_ByItsSpelling` refuses the raw-word form
-(`CobolNames.Same` / `CobolKeywords.Same` with the word as a literal) for every §2023:8.9/§2023:8.10 word the lexer has no token for,
-derived from the two tables and the lexer grammar, so the next such word needs no edit to the test.
+spelling test of that name). A new site that writes its own `string.Equals(text, "KEYWORD")` re-opens the defect.
 
 `CobolWordsReachDriftTests` measures all of this: every lexed §2023:8.9/§2023:8.10 word resolves to a token type, the lex
 probe agrees with the vocabulary wherever both answer, the multi-spelling words are reached ONLY by the probe,

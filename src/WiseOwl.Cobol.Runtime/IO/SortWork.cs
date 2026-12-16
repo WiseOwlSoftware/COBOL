@@ -42,7 +42,7 @@ internal sealed class SortWork : IDisposable
     private readonly long _keyBytes;
     private readonly SortLayouts _layouts = new();
 
-    /// <summary>⛔ THE ONE IN-MEMORY RECORD LIST — bounded by <see cref="Add"/>'s seal (<c>SortWorkBoundDriftTests</c>).</summary>
+    /// <summary>⛔ THE ONE IN-MEMORY RECORD LIST — bounded by <see cref="Add"/>'s seal.</summary>
     private readonly List<StoredFrame> _chunk = [];
     private long _chunkBytes;
 

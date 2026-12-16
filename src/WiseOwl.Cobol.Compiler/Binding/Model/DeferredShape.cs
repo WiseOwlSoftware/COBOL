@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <summary>⛔ THE CENSUS OF REFERENCE SHAPES THE RESOLVER DEFERS. Every
 /// deferred answer of the reference resolver (<c>RefOutcome.Deferred</c>) names one member, so the list of legal reference shapes WiseOwl COBOL has
 /// not built is THIS enum and nowhere else; <c>DeferredShapes.Describe</c> (beside the resolver's answer) gives each its text and its
-/// owner. A new deferral is a new member — <c>RefResolutionDriftTests</c> fails a member with no description.</summary>
+/// owner. A new deferral is a new member, and every member has a description.</summary>
 public enum DeferredShape
 {
     /// <summary>LINAGE-COUNTER / LINE-COUNTER / PAGE-COUNTER (§2023:8.4.3.14 / §2023:8.4.3.15) reached the resolver at a

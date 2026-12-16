@@ -142,7 +142,7 @@ internal readonly record struct BitAlignmentRule(string Clause, string Alignment
 /// <c>PIC X(4)</c> argument reached a <c>PIC X(2)</c> formal, a misaligned bit item crossed BY REFERENCE, and an
 /// object reference crossed into a formal of a different object-reference description — each one a diagnostic on
 /// the CALL side and a silent run on the function side. The rule lives here so the two activations cannot drift
-/// again; <c>ActivationConformanceDriftTests</c> pins that both lanes ask it. INVOKE's third lane is
+/// again; both lanes ask it. INVOKE's third lane is
 /// <c>OoBinder</c>'s, which asks the same run-time relations (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>),
 /// and it asks this type for everything its statement words like CALL's: the storage-section rule and the keyword-less
 /// mode test built on it (<see cref="ScreenSection"/>, <see cref="MeetsByReferenceRules"/> — §2023:14.9.23.3 SR9/SR11 and

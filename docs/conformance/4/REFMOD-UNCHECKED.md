@@ -22,6 +22,6 @@ order: 19
 > Slices the COMPILER chooses — a REDEFINES view, an occurs-depending group's current extent, an INVOKE/CALL
 > boundary prefix, the current record of a READ … INTO — are not reference modifications the program wrote, go through
 > `CobolString.Window` / `WindowInto` (`RuntimeApi.StrWindow` / `StrWindowInto`), and keep their lenient
-> space-extending semantics; `RuntimeApiWindowDriftTests` keeps the two lists apart. Pinned by
+> space-extending semantics. Pinned by
 > `RefModUncheckedTerminationTests`, `negative:pb1707-refmod-literal-out-of-range`, and the checked arm by
 > `2023/l1_fatal_ec_runtime_detection`.
