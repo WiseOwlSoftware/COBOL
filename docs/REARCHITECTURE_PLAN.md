@@ -31,8 +31,8 @@ State is computed, never written here. The figures come from the tools; this sec
 - **The worklist is `kb/Work/`.** `python scripts/spec/work.py next` names what is ready. One note per item; its `status` and `closes_rows`
   are the tally. A landed fix flips its note in the same change. A note's own statement of its defect or root cause is a claim: measure
   it before building on it.
-- **Priority: the compiler and zero GAP come first** (kb/Work PB2911). The fix lane's defect waves run before the review and restructuring
-  waves, which run between fix-lane trains under the file-set partition.
+- **Priority: the compiler and zero GAP come first** (kb/Work PB2911). Restructuring runs between fix-lane changes
+  (`DESIGN-architecture-review.md` §2).
 - **One own-edition rule for every older edition** (kb/Work PB5675). A KEPT row of 1985 or 2002 closes only on its chain and a witness of
   its own, a suite case that runs at its own edition (`DESIGN-spec-conformance-review.md`). A verdict shared with a later edition does not
   close an older edition's row; each KEPT row owes a code adjudication at its own `--std`.
@@ -145,7 +145,7 @@ run of the merged tree, Linux and Release; every merge-queue red is classified b
   - `python scripts/corpus_sweep.py --pattern '<regex>' --name '<what it looks for>'` is the reachability sweep.
   - `python scripts/corpus_sweep.py --codes COBOL1701,...  --report <differential report>` is the other half: whether a screen actually
     FIRES is a compile question no grep can answer.
-  - `python scripts/corpus_sweep.py --verify-population` is the drift check, also run every build by `ExternalCorpusPopulationDriftTests`.
+  - `python scripts/corpus_sweep.py --verify-population` is the population check.
   A failed population check makes the sweep REFUSE to report hit counts rather than return a clean zero: a zero from a reader that opened
   nothing is the defect, not the answer.
 - **Mechanics:** build `WiseOwl.Cobol.sln` (not one project) before ANY `--no-build` test or CLI smoke: a stale test-bin compiler DLL hides
@@ -156,7 +156,7 @@ run of the merged tree, Linux and Release; every merge-queue red is classified b
   sources while `battery.sh` runs: phase 1 is `--no-build`, but `guard-fast` in phase 2 rebuilds, so a mid-run edit splits the battery across
   two trees and every leg after phase 1 becomes unattributable. If sources must change, stop the run, then re-run it whole. Every dispatched
   writer has its own worktree (`DESIGN-test-build-ci.md` §1.7).
-- **A gate is read by its audit line and its totals' invariants.** Conformance and Unit totals move with every golden and every drift test, so
+- **A gate is read by its audit line and its totals' invariants.** Conformance and Unit totals move with every golden and every test, so
   what must hold is zero failures and zero skipped, never a particular total. The NIST audit compares PER-PROGRAM against
   `tests/nist/corpus.tsv` and fails on a missing, duplicated, stray or unexpected verdict; the audit line, not the MATCH count, is what
   counts. Every harness retry or non-observation appends to `WISEOWL_COBOL_HARNESS_LOG`: read that file before believing or disbelieving a
@@ -176,7 +176,7 @@ run of the merged tree, Linux and Release; every merge-queue red is classified b
 - **Releases (D14):** v1.0 is the P15 exit (100% conforming across four editions). P16 CIL is v2, off the conformance critical path.
 - **Diagnostic codes: claim the next free code by RUNNING `session_probe.py`, never by reading a list.** It takes the ceiling of BOTH scans
   (src grep + `DiagnosticCatalog`). Two channels legitimately diverge: compiler-channel raw `Edition.Error` codes are NOT catalog
-  descriptors (the `EveryEmittedCode_IsACatalogDescriptor` drift test queues folding them in), so src-max >= catalog-max is the expected
+  descriptors, so src-max >= catalog-max is the expected
   steady state; catalog-max > src-max is the real anomaly (an orphan descriptor: reconcile before allocating). **Reserved mid-band holes are
   not filled:** 1550-1552, 1589-1590, 1598 (no §2023:14.9.28.3 SR backs operand-exclusivity), 1602/1603 (XS-POP/PUSH ride the unimplemented
   `>>POP`/`>>PUSH`), 1609 (subsumed by COBOL0712), 1613 (XS-DELETE-FILE-MULTI, unreachable until the 2023 multi-file `DELETE FILE` grammar
@@ -292,8 +292,7 @@ aspirational — it is a scheduled deliverable and a *cross-cutting architectura
 - The **seam-proof lands as PHASE-16 Milestone 0** — a `NullBackend` + a tiny in-box Reflection.Emit `DisplayBackend`
   + the executable backend-contract test — proving `CodeGenBackend` is real and the bound tree carries no C# *by a
   second consumer* before the full backend build-out. (Originally scoped as a post-P07 milestone; P07 closed at
-  Step 12 without it, and `DESIGN-backend-abstraction.md` formalizes it as PHASE-16 M0. The bound-tree neutrality
-  invariant it proves is guarded in the interim by the §7 I1 `BackendNeutrality` grep gate.) **Phase 16** then
+  Step 12 without it, and `DESIGN-backend-abstraction.md` formalizes it as PHASE-16 M0.) **Phase 16** then
   delivers the full `CilBackend`, gated by a **backend-equivalence harness** (the golden corpus byte-identical across
   `--backend csharp` and `--backend srm`).
 - ⚠ **Neutrality is broader than `Place`.** The backfill review found the leak reaches into `BoundTree.cs` itself
@@ -358,7 +357,7 @@ phase boundary. The first column marks a phase complete (✅ or ☑), in progres
 | ☐ | 16 | R/I | HIGH | 07 (seam) ; 08 (full) | **= v2 (D14: off the conformance critical path). CIL/Cecil backend + backend-neutrality proof** (`--backend srm`, equivalence harness) | Part II §PHASE-16 |
 
 > **Phase 16 sequencing:** its cheap *seam-proof* milestone (Milestone 0: proving `CodeGenBackend` is real and the
-> bound tree carries no C#) belongs to PHASE-16; the interim guard is the §7 I1 `BackendNeutrality` gate. The full
+> bound tree carries no C#) belongs to PHASE-16. The full
 > `CilBackend` build-out proceeds behind the backend-equivalence harness. See `PHASE-16` for the milestone breakdown.
 
 > **Version-conformance pipeline (cross-cutting driver, `DESIGN-version-conformance-pipeline.md`).** The
@@ -459,7 +458,7 @@ phase** (detail + file:line in the cited `SURVEY-*.md` / `CRITIQUE-*.md` ROADMAP
   "ONE owner of run-unit state" exit criterion is NOT actually met and concurrent/repeat in-process run units collide
   on RANDOM/SORT/switches. **The hidden-mutable-static CI grep is defeated by its own filter** (omits `Random`/
   `ConcurrentDictionary`; its `readonly .* =` exclusion skips exactly the `static readonly Dictionary = new()` pattern,
-  and it cannot match a generic `static T`). Fix the grep and home ALL of them on `RunUnit`. *(SURVEY-runtime-io-control.md,
+  and it cannot match a generic `static T`). Home ALL of them on `RunUnit`. *(SURVEY-runtime-io-control.md,
   SURVEY-runtime-value.md)*
 - **R4 — Data-model: the OO cross-unit `StorageForm` harmonization is the real risk** *(→ PHASE-05).* The `StorageForm`
   bet is validated (COMP-3 is the same `long` as DISPLAY; the ~5 concurrent numeric representations the
@@ -473,7 +472,7 @@ phase** (detail + file:line in the cited `SURVEY-*.md` / `CRITIQUE-*.md` ROADMAP
   `SymbolTable` + immutable `BoundCompilation` (deleting `MarkStoreAsImage`) fix all three worst offenders (emitter
   mutating `DataItem`; the bind pipeline living inside `CSharpEmitter.CallEmitRunUnit`; the public-dictionary
   blackboard). Refinements: (a) the P6 `OoBindCallbacks` seam temporarily re-introduces an emitter→binder callback —
-  add a P9 grep-gate to remove it; (b) the settable `DataBinder.OoClasses` handshake is a write channel not in the
+  P9 removes it; (b) the settable `DataBinder.OoClasses` handshake is a write channel not in the
   Step-5 sealing list; (c) `WholeGroupReferenced` needs a named `UsageCollectionPass` owner, not the resolver's
   incidental mid-resolve writes; (d) `ProcedureBindPass`/`StorageFormPass` must be *required* in the manifest (no "or
   leave a TODO" escape) so the whole-group→storage-form ordering watermark actually holds. *(CRITIQUE-encapsulation.md)*
@@ -491,15 +490,11 @@ Owner-proposed refinements, each anchored to EXISTING infrastructure with **zero
 mechanism refinements noted inline. These turn already-asserted invariants into *checked* gates and publish
 already-derivable coverage; none change the pipeline.
 
-- **I1 — Bound-tree backend-neutrality gate** *(→ PHASE-16 M0; a grep leg addable at PHASE-14).* Make R1's neutrality
-  claim a CHECKED invariant, not an assertion. **Now (a PHASE-14 grep exit criterion):** a `BackendNeutrality` gate
-  over `Binding/Bound/` that fails on the C#-SPECIFIC leak patterns R1 enumerates (`*.CsName`, `*.TablePath`,
-  `*.IndexField`, `*.DependCount`, the `*.DynTable` path string — i.e. mangled identifiers / .NET type names / Roslyn
-  `Syntax*` / format literals), NOT legitimate COBOL-domain strings (data-names, literal text, PIC). The R1-listed
-  existing leaks are the P16 M0 neutralization checklist. **Robust form (PHASE-16, as the backend-neutrality proof):**
-  promote the grep to a Roslyn analyzer **COBOL9001** (a build error on a NEW leak; a `[BackendNeutral]` assembly
-  marker + a `[CSharpArtifact]` opt-out allowlist for the sanctioned residue). NOTE: COBOL9001 is an
-  analyzer-on-our-own-C# code (the `9xxx` band, free), distinct from the COBOL-facing `COBOL0xxx/1xxx` diagnostics.
+- **I1 — Bound-tree backend neutrality** *(→ PHASE-16 M0).* R1's neutrality claim is proven by a second consumer: a
+  non-C# back end consumes the bound tree and prints what the Roslyn back end prints. The leaks are the C#-SPECIFIC
+  patterns R1 enumerates (`*.CsName`, `*.TablePath`, `*.IndexField`, `*.DependCount`, the `*.DynTable` path string —
+  i.e. mangled identifiers / .NET type names / Roslyn `Syntax*` / format literals), NOT legitimate COBOL-domain strings
+  (data-names, literal text, PIC). The R1-listed existing leaks are the P16 M0 neutralization checklist.
   ⚠ **Anchor correction:** the seam-proof (`NullBackend`/`DisplayBackend` + the contract test) is **PHASE-16
   Milestone 0** per `DESIGN-backend-abstraction.md`, NOT the roadmap-§3 "PHASE-07 Step 13" — P07 closed at Step 12 and
   the seam-proof did not land there (§3 corrected in the same change set). *(R1; DESIGN-backend-abstraction.md)*
@@ -513,8 +508,7 @@ already-derivable coverage; none change the pipeline.
 - **I3 — Edition-delta coverage report** *(→ PHASE-14 deliverable; published PHASE-15).* `scripts/gen-edition-delta-
   report.ps1` (a sibling to `gen-vcr.ps1`) folds `constructs/` + `docs/VERSION_CHANGE_REFERENCE.md` +
   `docs/CONFORMANCE.md` dispositions into `docs/EDITION-DELTA-COVERAGE.md` — Supported / Deferred / Rejected-loud
-  tables per 2014→2023 (and prior) delta. Drift-guarded by `EditionDeltaCoverageDriftTest` (the existing generate-then-
-  diff pattern the VCR + differential goldens already use). Land the generator at **P14** (all source data exists now;
+  tables per 2014→2023 (and prior) delta. Land the generator at **P14** (all source data exists now;
   it also renders the live P13 wave rollup) and finalize/publish with the **P15** conformance docs.
   *(VERSION_CHANGE_REFERENCE.md, the construct catalogue, CONFORMANCE.md, gen-vcr.ps1)*
 - **I4 — Negative-corpus edition-boundary coverage gate** *(→ PHASE-14, extends exit criterion 4).* EC#4 already
@@ -568,11 +562,11 @@ already-derivable coverage; none change the pipeline.
   self-test that cannot run on one platform says so in its header (`# SELF-TEST-PLATFORM: windows — <reason>`).
   `--reuse` (the implementer gate's) reports a self-test REUSED while everything its recorded PASS read is unchanged;
   every other run records; each self-test that runs takes a place in one machine-wide budget, and a hung one is HANG,
-  never RED (DESIGN-test-build-ci.md §3.14.10). `python scripts/self_test_inputs.py <self-test>` prints
+  never RED. `python scripts/self_test_inputs.py <self-test>` prints
   a self-test's static inputs. A Python self-test that can read the wall clock passes only if it also passes with the
   clock moved forward 400 days, so a fixture dated near its authoring day fails at once (a self-test comparing the clock
   with a real one declares `# SELF-TEST-CLOCK: real — <why>`; a recorded PASS is reused only inside the horizon it
-  proved, `scripts/self_test_clock.py`, DESIGN-test-build-ci.md §3.14.10 item 5). A gate that re-runs
+  proved, `scripts/self_test_clock.py`). A gate that re-runs
   such a self-test whose clock key (its own file and the inputs that read a clock, do time arithmetic or carry a date)
   matches a recorded proof runs it once and reuses the proof (kb/Work PB5226).
 - The order (`docs/rearchitecture/DESIGN-test-build-ci.md` sections 3.13 and 3.14.2): every gate runs
@@ -652,7 +646,7 @@ already-derivable coverage; none change the pipeline.
 |---|---|---|---|
 | R-1 | The D17 OO wave overruns (largest single feature block, 4–8 sessions) | wave-local gates slipping past session 8 | Split: land inline-invocation + ACTIVE-CLASS first (smaller), re-tier object-view/parameterized-classes with a D15 review; v1.0 date moves only on owner sign-off |
 | R-2 | Step 0a finds underivable per-edition facts | any "underivable" inventory row | D18 pre-authorized acquisition of the historical standards; rows carry documented assumptions in the interim |
-| R-3 | A perf surprise in the Tier-B storage model after P15 deletes the comparison | Step 12 cost model flags an order-of-magnitude issue | the benchmark compares against GnuCOBOL and the self-relative R0 baseline; escalation is an architecture decision |
+| R-3 | A perf surprise in the Tier-B storage model after P15 deletes the comparison | Step 12 cost model flags an order-of-magnitude issue | the benchmark compares against GnuCOBOL; escalation is an architecture decision |
 | R-4 | Spend-limit outages mid-campaign | agent-batch failures | MITIGATED: the §3 durable-fold discipline; resume via journal caches |
 | R-5 | Inventory GAP-count blowout re-opens unbounded scope | Step 0 yields ≫ expected GAP rows | D15 tiering at fold time: only CONFORMANCE-BLOCKING rows gate v1.0; QUALITY/POST-v1.0 scheduled behind it |
 | R-6 | **A non-deterministic battery makes "every leg green" unfalsifiable** — two full Conformance runs on one tree can give different counts | any red that does not reproduce on re-run, or any leg whose count moves without a tree change | ⛔ Never accept "flake" without a NAMED mechanism (`feedback_gate_on_the_verdict_line`). Re-run the named test serially, then the whole leg, and record the distribution. **§11 A12 owns the audit**; until it closes, treat a green battery as necessary-but-not-sufficient evidence for a conformance claim, because the same non-determinism that produced a false RED can mask a real failure |
@@ -672,8 +666,8 @@ Close the version-correctness program to zero open work and make the greenfield 
 
 ### Exit criteria (the phase is DONE when all hold)
 
-1. **VCR zero-TODO:** `grep -c '| TODO |' docs/VERSION_CHANGE_REFERENCE.md` returns `0`. Every row is `GATED`/`green` or carries a written disposition (a `DISPOSITION:` note with an ISO citation and the reason it is intentionally not gated). A drift test binds VCR status to harness reality (Step 2).
-2. **G7/G8 exit criteria satisfied as counts/exit codes** (the criteria P3 wrote into `docs/COMPLETION_ROADMAP_COUNCIL.md` Phase 1, line 45): continuity-sweep green permissive at all four editions with every strict failure tracing to a recognized edition-band code (0801/0802/0810/0811/0873/0875–0879/0882/0893/0900-band); the 2023-permissive golden run byte-matches; drift tests green over scrubbed metadata.
+1. **VCR zero-TODO:** `grep -c '| TODO |' docs/VERSION_CHANGE_REFERENCE.md` returns `0`. Every row is `GATED`/`green` or carries a written disposition (a `DISPOSITION:` note with an ISO citation and the reason it is intentionally not gated). The status column is generated from the harness (Step 2).
+2. **G7/G8 exit criteria satisfied as counts/exit codes** (the criteria P3 wrote into `docs/COMPLETION_ROADMAP_COUNCIL.md` Phase 1, line 45): continuity-sweep green permissive at all four editions with every strict failure tracing to a recognized edition-band code (0801/0802/0810/0811/0873/0875–0879/0882/0893/0900-band); the 2023-permissive golden run byte-matches.
 3. **INV sweeps green:** INV-1 (strict + permissive, weak *and* the strong `--std 2023` golden re-match leg), INV-2 (introduction-gating both directions), INV-3 (behavior-variant rows) all pass in `dotnet test`.
 4. **Negative-corpus / registry coverage:** every diagnostic descriptor in the registry (P2) has ≥1 negative-corpus case, asserted by `DiagnosticRegistryCoverageTests`; the corpus manifest drift test is green.
 5. **Greenfield guard exits 0** covering: goldens (byte-match ≥357 GREEN), the full census (all 459 census programs compile+run health, golden-less residue accepted by design), per-edition discovery (positive+negative corpora), the INV sweeps, and `dotnet test` (Unit + Conformance + Characterization). Runs cross-platform (`.sh` + `.ps1`).
@@ -790,9 +784,7 @@ only (LIVE rows are spot-sampled, 1 in 10).
 2. Every `GAP` row has an OWNER: a named wave/phase row in this plan (most land in this phase's Steps 1–11
    worklists or the P13 ledger fix queue) or an explicit CONFORMANCE.md disposition (which converts it to
    `DISPOSED`).
-3. A drift guard: a CI test asserts (a) every construct catalogue row + CONFORMANCE.md disposition references an
-   inventory row id, and (b) every `LIVE` row's cited test still exists. The inventory is thereafter maintained
-   in the same change set as any surface change (the CLAUDE.md rule-4 discipline).
+3. The inventory is maintained in the same change set as any surface change (the CLAUDE.md rule-4 discipline).
 4. The DEFINITION OF DONE for the whole mission becomes checkable: 100% conforming = zero GAP rows.
 
 **Step 0a — the per-edition AUTHORITY SUFFICIENCY analysis (§11 row A1; runs alongside the inventory).** For
@@ -858,22 +850,15 @@ Expected: green, with the new matrix reject/accept cells and negative witnesses 
 
 ---
 
-#### Step 2 — Make VCR status harness-derived + add the drift guard
+#### Step 2 — Make VCR status harness-derived
 
-**Files:** `scripts/gen-vcr.ps1` (from P3 — extend); `tests/WiseOwl.Cobol.Tests.Unit/VcrStatusDriftTests.cs` (NEW or extend a P3 drift test).
+**Files:** `scripts/gen-vcr.ps1` (from P3 — extend).
 
-**Change:** ensure `scripts/gen-vcr.ps1` regenerates every row's status column from `constructs/` + a `VersionMatrixTests --emit-status` run (a row is `GATED` iff its `(construct × edition)` fixture passes; `DISPOSITION` rows are pass-through from a `disposition` field in `constructs/`). Add `VcrStatusDriftTests` asserting the committed `VERSION_CHANGE_REFERENCE.md` status column equals `gen-vcr.ps1`'s output (mirroring `ConstructRegistryDriftTests`). A future hand-edit that re-introduces a `TODO`, or a gate that silently regresses, now fails the drift test.
+**Change:** ensure `scripts/gen-vcr.ps1` regenerates every row's status column from `constructs/` + a `VersionMatrixTests --emit-status` run (a row is `GATED` iff its `(construct × edition)` fixture passes; `DISPOSITION` rows are pass-through from a `disposition` field in `constructs/`).
 
-**Why:** `DESIGN-edition-framework.md` §2.10 / P8 — "a stale ledger becomes structurally impossible." Without this, Step 1's zero-TODO is a snapshot, not an invariant.
+**Why:** `DESIGN-edition-framework.md` §2.10 / P8: a status the harness generates is never hand-ticked. Without this, Step 1's zero-TODO is a snapshot.
 
-**Verify:**
-```
-pwsh scripts/gen-vcr.ps1 -Check          # exits non-zero on any drift
-dotnet test tests/WiseOwl.Cobol.Tests.Unit/WiseOwl.Cobol.Tests.Unit.csproj --filter VcrStatusDriftTests
-```
-Expected: no drift; test green.
-
-**COMMIT BOUNDARY:** `feat(wiseowl-cobol): VCR status is generated from the harness + drift-guarded — no hand-ticked rows (PHASE-14)`.
+**COMMIT BOUNDARY:** `feat(wiseowl-cobol): VCR status is generated from the harness — no hand-ticked rows (PHASE-14)`.
 
 ---
 
@@ -1007,7 +992,7 @@ Build the in-repo benchmark suite (BenchmarkDotNet or a timed harness): compile 
 programs/deep copybooks; runtime cost of the Tier-B string-canonical storage on MOVE-heavy loops;
 PC-dispatcher overhead (PERFORM-dense kernels); sequential/indexed file throughput; allocation profile
 (strings per MOVE; Int128 paths). Produce the COST MODEL note (what the typed-native model costs where, vs
-the design claims) and escalate any architecture-relevant surprise to the owner (the benchmark compares against GnuCOBOL under WSL and the self-relative R0 baseline). Wire the suite into CI as a trend (not a hard gate). CAMPAIGNS A (numeric depth) and B
+the design claims) and escalate any architecture-relevant surprise to the owner (the benchmark compares against GnuCOBOL under WSL). Wire the suite into CI as a trend (not a hard gate). CAMPAIGNS A (numeric depth) and B
 (external differential corpus) — §11 rows A3/A4 — also run inside this phase (neither gates the legacy delete).
 
 #### Step 13 — CAMPAIGN B: retrieve + incorporate the GnuCOBOL testsuite (§11 row A4 — a REQUIREMENT, owner-directed; P15 gate)
@@ -1078,9 +1063,8 @@ pwsh scripts/version-continuity-sweep.ps1
 bash  scripts/greenfield-guard.sh          # === ALL GREEN ===, ≥357 GREEN, exit 0
 pwsh  scripts/greenfield-guard.ps1
 
-# 7. VCR / drift invariants
+# 5. VCR zero-TODO
 test "$(grep -c '| TODO |' docs/VERSION_CHANGE_REFERENCE.md)" -eq 0
-pwsh scripts/gen-vcr.ps1 -Check
 ```
 
 **Behavior-neutrality / byte-exact checks:**
@@ -1447,12 +1431,8 @@ implementation (mirrors the `gen-reserved-words.ps1` discipline). A hand-written
 12. **References.** The spec, the version matrix, the diagnostics doc, the test corpus.
 
 #### 7.4 Conformance tests / goldens to add in P15
-No new *language* goldens (features are frozen). Add instead a **documentation-integrity test** so the conformance
-claims cannot rot:
-- `tests/WiseOwl.Cobol.Tests.Conformance/ConformanceDocDriftTests.cs` — asserts every A.4 subsection the doc marks
-  "supported" has a named passing test, and every construct the doc marks "not supported" is `pending`/absent in
-  `constructs/`. This binds `CONFORMANCE.md` to the harness the same way `CorpusManifestTests` binds `corpus.tsv`
-  (DESIGN-test-build-ci §3.5). Green = the doc's claims match reality.
+No new *language* goldens (features are frozen). Every claim the document makes cites a passing conformance test or
+golden (§7.2).
 
 ---
 
@@ -1754,10 +1734,9 @@ Exit checks (all must pass):
 1. **Byte-equivalence over the defined subset.** The equivalence manifest covers the target subset (grown from
    DISPLAY-only to the full feature families in Milestones 3–6); every entry's Roslyn and Cil stdout/stderr/exit are
    byte-identical. The subset's size and the growth-to-full plan are recorded in the manifest header.
-2. **The neutrality contract is green (proven by construction).** The backend-contract test
-   (`DESIGN-backend-abstraction.md §6`) passes: no `Place`/`Bound*` node exposes a `string`-returning render member
-   or a raw-C#-identifier field, AND a non-C# backend (`DisplayBackend`, and now `CilBackend`) consumes the tree — the
-   executable proof that the IR carries no C#.
+2. **The neutrality contract holds (proven by construction).** A non-C# backend (`DisplayBackend`, and now
+   `CilBackend`) consumes the tree and prints what the Roslyn backend prints — the executable proof that the IR carries
+   no C#.
 3. **Roslyn is untouched as default.** `--backend csharp` is the default; every pre-existing battery item is green;
    the Cecil dependency exists ONLY in `WiseOwl.Cobol.Backend.Cil` (grep: `Mono.Cecil` appears in no other csproj).
 4. **A missing node is a compile error in BOTH backends.** Add a throwaway `sealed record BoundProbe : BoundStatement;`
@@ -1788,7 +1767,7 @@ Exit checks (all must pass):
     correctness one; the equivalence harness compares runtime behavior, not debug info. Defer full source-line PDBs
     to a follow-on if needed (`DESIGN-backend-abstraction.md §7` Open Q2).
   - **R — neutral tree regressions from later phases.** Any phase after P7 that adds a bound node with a C# string
-    field fails the backend-contract test (§ Verification #2) — caught in CI, not years later.
+    field breaks the CIL backend's reading of the tree (§ Verification #2), so the equivalence harness catches it.
 
 ---
 

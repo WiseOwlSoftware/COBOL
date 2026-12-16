@@ -11,8 +11,7 @@
       *> the entry is therefore refused BY NAME, the edition diagnostic
       *> COBOL0900 naming its introduction, as the VALIDATE statement is
       *> (cases/14.9.50-VALIDATE/pb3148-validate-statement-below-2002),
-      *> with no COBOL1708 decline beside it: the facility is not
-      *> COBOL-85's to decline. It drew a generic COBOL5506 at the
+      *> and nothing beside it. It drew a generic COBOL5506 at the
       *> literal ("expected EXTERNAL or GLOBAL") when the clause's
       *> grammar arm asked the edition. A COBOL-85 program that names an
       *> item DEFAULT keeps it (the reservation gate). The refusal at

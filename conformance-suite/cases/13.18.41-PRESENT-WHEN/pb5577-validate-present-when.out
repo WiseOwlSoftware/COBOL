@@ -1,0 +1,19 @@
+1 kind 1
+  PRESENT
+  PRESENT
+  CHECK N
+  CHECK U
+  CHECK U
+2 kind 2
+3 kind 2 out of range
+  PRESENT
+  PRESENT
+  CHECK U
+  CHECK U
+  EC-VALIDATE-CONTENT
+4 kind defaulted
+  PRESENT
+  PRESENT
+  CHECK U
+  CHECK U
+  EC-VALIDATE-FORMAT

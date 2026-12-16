@@ -245,7 +245,16 @@
     "WiseOwl.Cobol.Lowering/Verbs/TransactionEmitter.cs#TransactionEmitter.EmitStatement(BoundCommitRollback)",
     "WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ValidateEmitter.DistributionStage.Element(ValidateElement)",
     "WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ValidateEmitter.Emit(BoundValidate)",
+    "WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ValidateEmitter.EmitStageFive(Dictionary<ValidateElement, string>, bool, bool, bool)",
+    "WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ValidateEmitter.EmitStatuses(BoundValidate, int)",
+    "WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ValidateEmitter.EstablishCounters(IReadOnlyList<ValidateCounter>, string, string)",
     "WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ValidateEmitter.FormatStage.Element(ValidateElement)",
-    "WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ValidateEmitter.StageWalker.Visit(ValidateLoop)"
+    "WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ValidateEmitter.Mark(ValidateStatusMark, bool, Action)",
+    "WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ValidateEmitter.SetCounter(ValidateCounter, bool, string)",
+    "WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ValidateEmitter.StageWalker.Occurrences(ValidateLoop, string, string)",
+    "WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ValidateEmitter.StageWalker.Visit(ValidateLoop)",
+    "WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ValidateEmitter.StageWalker.Visit(ValidatePinned)",
+    "WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ValidateEmitter.StageWalker.Visit(ValidatePresent)",
+    "WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ValidateEmitter.Walk(IReadOnlyList<ValidateStep>, ValidateEmitter.IValidateElementStage, ValidateEmitter.StagePlan, bool)"
   ]
 }

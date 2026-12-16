@@ -1808,9 +1808,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             Parent = parent,
             DeclaredAt = new(entry.Start.Line, entry.Start.Column),
         };
-        // §2023:13.18.63.3 SR25 — a format 3 VALUE clause under a CONSTANT RECORD entry (DataBinder.ValuePlacement,
-        // the ONE placement screen). The rule is format 3's: SR36 does not apply it to format 5.
-        if (validPhrase is null) ScreenConditionValuePlacement(name!, parent);
+        // §2023:13.18.63.3 SR25 — a format 3 or format 5 VALUE clause under a CONSTANT RECORD entry (DataBinder.ValuePlacement,
+        // the ONE placement screen): the rule names formats 3, 4 and 5 itself.
+        ScreenConditionValuePlacement(name, parent, format5: validPhrase is not null);
 
         if (entry.dataDescriptionBody().dataDescriptionClauses() is { } clauses)
             foreach (var clause in clauses.dataDescriptionClause())
@@ -2487,6 +2487,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         Core.ValidateDestinationClauseContext? validateDestination = null;  // DESTINATION (§2002:13.16.17; its stage two)
         Core.ValidateClassClauseContext? validateClass = null;              // CLASS (§2002:13.16.11; its stage three)
         List<Core.ConditionContext>? validateInvalid = null;                // INVALID (§2002:13.16.29; its stage four), every one written
+        Core.ConditionContext? validatePresent = null;                      // PRESENT WHEN format 2 (§2002:13.16.39; selects among the elements)
+        Core.ValidateVaryingClauseContext? validateVarying = null;          // VARYING (§2002:13.16.62; the counters of a table's occurrences)
+        List<Core.ValidateStatusClauseContext>? validateStatus = null;      // VALIDATE-STATUS (§2002:13.16.60; stage five), every one written
 
         // The §2023:13.16.2 Format-1 clause slots this entry WRITES. ⛔ THE operand of every §2023:13.16.3
         // permitted-set rule below — SR12, SR13, SR17, SR18 are all "…in the same data description entry…" rules
@@ -2619,18 +2622,25 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // entry of every section reaches, so SR1's level screen is made here, once: "only at the 01 level of a record
                     // description entry in the file, linkage, local-storage, or working-storage section" (a 77 is not a record).
                     selectWhen = new SelectWhenSpec { ConditionName = sw.OTHER() is not null ? null : sw.conditionName().GetText(), At = Edition.Cursor };
-                else if (clause.validationClause() is { } vc && ValidationClauses.IsBuilt(vc))
+                else if (clause.validationClause() is { } vc)
                 {
-                    // DEFAULT, DESTINATION (§2002:13.16.16, §2002:13.16.17; S2), CLASS (§2002:13.16.11; S3) and INVALID (§2002:13.16.29; S4) of
+                    // DEFAULT, DESTINATION (§2002:13.16.16, §2002:13.16.17; S2), CLASS (§2002:13.16.11; S3), INVALID and PRESENT WHEN (§2002:13.16.29, §2002:13.16.39; S4) of
                     // docs/rearchitecture/DESIGN-validate-facility.md: captured as written, their operands resolved in the procedure phase
                     // (ValidateBinder.ScreenClauses). The general format brackets each clause once (§2002:13.14.1), so the first one written is the
-                    // entry's and ClosedFormatPass refuses a second. The other clauses of the validation group are still DeclinedFacilityPass's
-                    // (COBOL1708) until their stages land.
+                    // entry's and ClosedFormatPass refuses a second.
                     validateDefault ??= vc.validateDefaultClause();
                     validateDestination ??= vc.validateDestinationClause();
                     validateClass ??= vc.validateClassClause();
                     // INVALID (§2002:13.16.29; S4): the group repeats it, so every one is kept and stage four joins them by OR (§2002:14.8.46.3 GR6d).
                     if (vc.validateInvalidClause() is { } invalid) (validateInvalid ??= []).Add(invalid.condition());
+                    // PRESENT WHEN, format 2 (§2002:13.16.39; S4): a report group description entry's clause is the report writer's own rule
+                    // (reportPresentWhenClause), so this one is the validation format.
+                    validatePresent ??= vc.validatePresentWhenClause()?.condition();
+                    // VARYING (§2002:13.16.62; S4): a report group description entry's clause is the report writer's own rule (reportVaryingClause),
+                    // so this one is read by the VALIDATE statement.
+                    validateVarying ??= vc.validateVaryingClause();
+                    // VALIDATE-STATUS (§2002:13.16.60; S5): the group repeats it, so every one is kept, in the order stage five applies them (§2023:13.18.62.4 GR5).
+                    if (vc.validateStatusClause() is { } status) (validateStatus ??= []).Add(status);
                 }
                 else if (clause.alignedClause() is not null)
                     // ALIGNED (ISO §2023:13.18.1). The COBOL-2002 introduction gate is
@@ -2644,7 +2654,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // general format's residue is reported. It is reported there, not in this loop, because BindEntry is NOT
                 // reached for every written entry: the level-66 and level-88 paths return before it, so an
                 // unrecognized word on `88 CN WIBBLE VALUE 1.` would be dropped in silence here. A parse-tree walk
-                // sees the written syntax whether or not anything binds it (the DeclinedFacilityPass argument).
+                // sees the written syntax whether or not anything binds it.
                 // The `DataClauseKind.Unrecognized` BIT is still read below: an entry whose only defect is an
                 // unrecognized word draws COBOL1941 alone, and one that ALSO violates a §2023:13.16.3 permitted-set
                 // rule draws both.
@@ -3193,10 +3203,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // has run. Exactly the placement argument CheckUsageDeclarations records for §2023:13.18.60.3 SR14.
         item.IsAligned = isAligned;
         if (selectWhen is not null) BindSelectWhen(item, selectWhen);
-        if (validateDefault is not null || validateDestination is not null || validateClass is not null || validateInvalid is not null)
+        if (validateDefault is not null || validateDestination is not null || validateClass is not null || validateInvalid is not null
+            || validatePresent is not null || validateVarying is not null || validateStatus is not null)
         {
-            var clauses = new ValidationClauses(item, validateDefault, validateDestination, validateClass);
+            var clauses = new ValidationClauses(item, validateDefault, validateDestination, validateClass)
+                { PresentWhen = validatePresent, Varying = validateVarying };
             clauses.Invalid.AddRange(validateInvalid ?? []);
+            clauses.Status.AddRange(validateStatus ?? []);
             State.Clauses.RecordValidationClauses(clauses);
         }
 
@@ -4174,7 +4187,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// the statement), so a later edition never reaches such a file and the list never needs the items;</item>
     /// <item>the items a GLOBAL entry's DEFAULT and DESTINATION clauses name (<see cref="ValidationOperandItems"/>), which the stage two of
     /// the contained program's VALIDATE statement on the record moves from and to (§2002:14.8.46.3 GR6b):
-    /// DEFAULT has no global-name rule (§2002:13.16.16.2), so its identifier may be a local item of this element.</item>
+    /// DEFAULT has no global-name rule (§2002:13.16.16.2), so its identifier may be a local item of this element; and the items its VARYING
+    /// clause's arithmetic expressions name, which that statement evaluates for each occurrence (§2002:13.16.62.3 GR3), with no global-name
+    /// rule either (§2002:13.16.62.2).</item>
     /// </list>
     /// They are bridged and placed like a global root and are NOT inherited as names. One list: <see cref="GlobalPlaceableItems"/>,
     /// <c>InheritStep</c>'s bridges and its member-name reservation all read it.</summary>
@@ -4204,15 +4219,16 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         return roots;
     }
 
-    /// <summary>Each data item a word of <paramref name="clauses"/>' DEFAULT identifier or DESTINATION identifiers names - the identifier
-    /// itself and every data-name or index-name (its table) in its subscripts and reference modifier - identified in this element's own
+    /// <summary>Each data item a word of <paramref name="clauses"/>' DEFAULT identifier, DESTINATION identifiers or VARYING arithmetic expressions
+    /// names - an identifier itself and every data-name or index-name (its table) in its subscripts and reference modifier - identified in this element's own
     /// scope, the scope the procedure phase binds the clause in (<c>ValidateBinder.ScreenClauses</c>; a GLOBAL entry is a program's, so no
     /// method scope is active). A word that identifies no single item names none here: that resolution reports it.</summary>
     private IEnumerable<DataItem> ValidationOperandItems(ValidationClauses clauses)
     {
-        var references = new List<Core.DataReferenceContext>();
+        var references = new List<Antlr4.Runtime.Tree.IParseTree>();
         if (clauses.Default?.dataReference() is { } d) references.Add(d);
         if (clauses.Destination is { } dest) references.AddRange(dest.dataReference());
+        if (clauses.Varying is { } varying) references.AddRange(varying.validateVaryingSpec().SelectMany(s => s.arithmeticExpression()));
         foreach (var reference in references)
         {
             var tokens = ParseTreeWalk.SelfAndDescendants(reference).OfType<Antlr4.Runtime.Tree.ITerminalNode>().Select(t => t.Symbol).ToList();

@@ -13,10 +13,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A FACILITY STATEMENT'S OPERANDS ARE ALL READ (CLAUDE.md rule 5).
-/// <para>A declined VALIDATE, SEND or RECEIVE binds to a no-op that binds NOTHING else: an undefined name, a reference-modified
-/// VALIDATE operand and a pointer operand compiles clean, and so does an undefined name in the statement list of a
-/// SEND's ON EXCEPTION phrase. None of the three is declined, but the census
-/// still guards them: the operands the grammar gives each facility statement rule are a census that
+/// <para>A VALIDATE, SEND or RECEIVE statement bound to a no-op would bind NOTHING else: an undefined name, a reference-modified
+/// VALIDATE operand and a pointer operand would compile clean, and so would an undefined name in the statement list of a
+/// SEND's ON EXCEPTION phrase. None of the three is a no-op, and the census
+/// guards them: the operands the grammar gives each facility statement rule are a census that
 /// fails when a rule grows one, until the binder reads it or the roster says why it cannot.</para>
 /// </summary>
 public sealed class DeclinedFacilityOperandDriftTests

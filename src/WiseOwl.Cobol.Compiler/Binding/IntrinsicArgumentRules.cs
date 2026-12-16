@@ -1590,7 +1590,7 @@ internal static partial class IntrinsicArgumentRules
         BoundLinageCounterRef or BoundReportCounterRef => AlgebraicRanges.IsCounterRegister(e),
         // An index-name's value is an occurrence number (§2023:13.18.38), a report VARYING counter and an OCCURS DEPENDING extent are
         // scale-0 integers by construction (their node docs).
-        BoundIndexRef or BoundReportVaryingRef or BoundOdoExtent => true,
+        BoundIndexRef or BoundVaryingCounterRef or BoundOdoExtent => true,
         BoundPower pw => ProvablyIntegral(pw.Base) && IsIntegerPower(pw.Base, pw.Exp, ProvablyIntegral(pw.Exp)),
         BoundUdfEvaluatedExpr udf => ProvablyIntegral(udf.Inner),
         // ⛔ NOT PROVEN: a literal the fold cannot read, an item that is no numeric item, a quotient (the fold took the
@@ -1703,7 +1703,7 @@ internal static partial class IntrinsicArgumentRules
                 return bv.Pow((int)ev.Numerator);
             // ⛔ THE FOLD READS LITERALS ONLY: every other kind is no literal, and null is "not a constant", never a value.
             case BoundBinary or BoundPower or BoundNumRef or BoundIntrinsicCall or BoundIndexRef or BoundLinageCounterRef
-                or BoundReportCounterRef or BoundReportVaryingRef or BoundOdoExtent or BoundExprError or BoundUdfEvaluatedExpr:
+                or BoundReportCounterRef or BoundVaryingCounterRef or BoundOdoExtent or BoundExprError or BoundUdfEvaluatedExpr:
             default:
                 return null;
         }
