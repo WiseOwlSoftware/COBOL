@@ -1276,11 +1276,8 @@ read DECISION, a question for no owner (`test_train.py`).
 
 **A train that is over closes its pull request.** A train whose report is shelved (`.red`: a RED train or bisection
 subset, or a released train parked) is over: no lane gates, reviews or lands it, and its members ride later trains on
-their own branches. Its pull request must not outlive it, because an open pull request owns the DEVLOG entry it adds.
-`enqueue.open_predecessors` reads every open pull request into main as a predecessor that will land, so a branch that
-carries that entry, or a pending entry of its title beside another (a member's next train, which carries a second
-member), ends `enqueue.py land` exit 15, PREDECESSOR QUEUED, and `land_lane.predecessor_free` holds it while that pull
-request is open: for ever, since no lane lands it. So the landing tick closes it (`land_lane.close_shelved_trains`,
+their own branches. Its pull request must not outlive it: no lane lands it, so it would stay open for ever.
+So the landing tick closes it (`land_lane.close_shelved_trains`,
 right after the queue watch, on the facts the survey read): each open pull request into main whose head branch is a
 train whose report is shelved and that no live train report, pending or released, names (`train.shelved_branches`) is
 closed with a comment naming the shelved report (the `close` effect: `gh pr close`). GitHub's own state is the record:

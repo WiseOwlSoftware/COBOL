@@ -419,7 +419,7 @@ name which text became a node (the IL equality is the neutrality proof; kb/Work 
 
 **Drift.** `ArchOracleDriftTests` holds every `[PartitionedRowSource]` of the Conformance assembly enrolled, every
 non-sentinel row a case, no two rows one case, and an observation free of machine paths and the clock. It pins the
-enumerator; no capture is committed for it to pin (`landing_rules.py --self-test` keeps it so).
+enumerator; no capture is committed for it to pin.
 
 ### 4.2 The oracle of item 3: tokens and parse trees
 

@@ -15,15 +15,9 @@ so no gate, CI job or hand run runs the self-tests of a tree that breaks it. A f
 as any `test_*.py` does (rule b), with `PYTHONPATH` = `scripts/` prepended in `Runner.run_one`, the one place, so its
 `import selftest_cases` resolves; run bare it fails at that import. `--only <path> ...` runs the named discovered files.
 
-⛔ WHY ONE RUNNER, AND WHY DISCOVERY. Hand lists of self-tests (one in the gate driver's AUDITS, another in a CI job, another
-in linux-gate.sh) diverge, and a self-test on none of them (the loop's unit choice, the allocator's lock, the wave
-planner, …) runs in no gate and no CI job at all, so a regression in it passes everything. A list goes stale the day a
-self-test is added.
-This runner FINDS them, and the local gate (scripts/gate_audits.py AUDITS, only for a change that touches tooling,
-and beside its build and legs, never inside the gate slot), the Linux gate
-(scripts/linux-gate.sh leg `selftests`) and CI (`linux-self-tests` on Linux and `windows-self-tests` on Windows, each a
-matrix of shards, `--shard K/N`) all run
-THIS entry point, so no gate can run a self-test CI does not, or the reverse (the CI invariant).
+⛔ WHY ONE RUNNER, AND WHY DISCOVERY. A hand list of self-tests goes stale the day a self-test is added; this runner
+FINDS them. No gate and no CI job runs it: the script self-tests are the tools' own, run by hand (and by the Linux gate,
+scripts/linux-gate.sh, for a change that touches a script) when a tool changes.
 
 THE DISCOVERY RULE (one rule, `discover`): a tracked file under one of the live tools' trees (`live_tools.ROOTS`:
 scripts/, .claude/ and the conformance suite's harness, whose generator is a gate audit and must self-test like one)
@@ -34,8 +28,7 @@ is a self-test when
       `= "--self-test"` test outside a comment. It runs as `<file> --self-test`.
   (b) otherwise, it is NAMED `test_*.py` or `test_*.ps1`: a standalone test script. It runs bare.
 This runner's own self-test holds the rule to a broader net over the real tree (`net`), so a self-test
-written in a shape this rule misses fails a self-test instead of silently never running; it also holds every gate entry
-point to running this runner and naming no self-test by hand (`entry_point_arms`).
+written in a shape this rule misses fails a self-test instead of silently never running.
 
 PLATFORM: every self-test runs on every platform unless its file declares otherwise, on a `#` comment line among its
 first HEADER_LINES lines (so a docstring that SHOWS the marker, as this one does, never declares it):
@@ -159,7 +152,6 @@ import ast
 import concurrent.futures
 import contextlib
 import datetime as dt
-import fnmatch
 import hashlib
 import json
 import os
@@ -1153,48 +1145,6 @@ def shard_of(tests: list[SelfTest], shard: tuple[int, int]) -> list[SelfTest]:
     return [t for i, t in enumerate(tests) if i % n == k - 1]
 
 
-#: The step of a CI job that deals the population: this runner with `--shard ${{ matrix.shard }}/<N>`.
-CI_SHARD_RUN = re.compile(r"\bscripts/self_tests\.py --shard \$\{\{ matrix\.shard \}\}/(\d+)(?=\s|$)")
-#: A sharded job's name ends `${{ matrix.shard }}/<N>`.
-CI_SHARD_NAME = re.compile(r"\$\{\{ matrix\.shard \}\}/(\d+)$")
-
-
-def ci_shard_findings(workflow: str) -> tuple[dict[str, int], list[str]]:
-    """⛔ ONE COUNT PER LEG: each job of the CI `workflow` that runs this runner with `--shard` states its count N once,
-    as its matrix list `shard: [1, …, N]`; its name (`… ${{ matrix.shard }}/N`) and its step's
-    `--shard ${{ matrix.shard }}/N` say the same N, so the next change of a count is one edit of one job and a mismatch is
-    a finding. Exactly one such job runs on each platform (its `runs-on` label's first word, ubuntu and windows), so
-    neither platform's self-tests fall back into one job. Returns ({job id: its N}, the findings)."""
-    from ci_workflow import jobs  # noqa: PLC0415 — this directory's: the one reader of a CI workflow's shape
-    counts: dict[str, int] = {}
-    bad: list[str] = []
-    platforms: dict[str, list[str]] = {}
-    for j in jobs(workflow):
-        if not any("scripts/self_tests.py" in s.code and "--shard" in s.code for s in j.steps):
-            continue
-        platforms.setdefault((j.value("runs-on") or "").split("-")[0], []).append(j.id)
-        listed = j.matrix.get("shard")
-        args = sorted({m.group(1) for s in j.steps for m in CI_SHARD_RUN.finditer(s.code)})
-        name = CI_SHARD_NAME.search((j.value("name") or "").strip("'\""))
-        if not listed or list(listed) != [str(k) for k in range(1, len(listed) + 1)]:
-            bad.append(f"{j.id}: its matrix `shard` list {list(listed or [])} is not 1, 2, …, N")
-            continue
-        n = str(len(listed))
-        if args != [n]:
-            bad.append(f"{j.id}: its matrix deals {n} shards and its step hands the runner "
-                       f"{['--shard ${{ matrix.shard }}/' + a for a in args] or 'no `--shard ${{ matrix.shard }}/N`'}")
-        if name is None or name.group(1) != n:
-            bad.append(f"{j.id}: its matrix deals {n} shards and its name {j.value('name')!r} does not end "
-                       f"`${{{{ matrix.shard }}}}/{n}`")
-        if args == [n] and name is not None and name.group(1) == n:
-            counts[j.id] = int(n)
-    for platform in ("ubuntu", "windows"):
-        if len(platforms.get(platform, [])) != 1:
-            bad.append(f"{len(platforms.get(platform, []))} jobs deal the self-tests to shards on {platform} "
-                       f"({platforms.get(platform, [])}): one per platform")
-    return counts, bad
-
-
 def _refused(parse: Callable[[str], object], text: str) -> bool:
     try:
         parse(text)
@@ -1546,7 +1496,6 @@ def self_test() -> int:
     red_file_arms(check)
     fleet_arms(check)
     net_arms(check)
-    entry_point_arms(check)
     print(f"self_tests.py --self-test: {'ALL GREEN' if not fails else f'{len(fails)} FAILED'}")
     return 1 if fails else 0
 
@@ -1608,120 +1557,6 @@ def net_arms(check: Callable[[str, object, object], None]) -> None:
           [k for k in NET_KNOWN if k not in found], [])
     check("arm: THE REAL TREE: every self-test the net finds is discovered by the runner (widen `classify`, never a "
           "list: kb/Work PB2563)", [p for p in found if p not in discovered], [])
-
-
-def _module_literal(path: Path, name: str):
-    """The literal value of the top-level assignment `name = …` in the Python module at `path`, read from its syntax
-    tree: what the module declares, without importing it (and everything it imports) into this self-test."""
-    for node in ast.parse(path.read_text(encoding="utf-8")).body:
-        targets = node.targets if isinstance(node, ast.Assign) else [node.target] if isinstance(node, ast.AnnAssign) else []
-        if any(isinstance(t, ast.Name) and t.id == name for t in targets) and node.value is not None:
-            return ast.literal_eval(node.value)
-    raise LookupError(f"{path.name} no longer declares `{name} = …`")
-
-
-def hand_named(sources: dict[str, str], tests: list[SelfTest]) -> list[str]:
-    """Every code line of `sources` (a gate entry point's text, by where it is) that runs a discovered self-test by hand:
-    a flag-handling one named with `--self-test`, a standalone one named at all. This runner is the one exception."""
-    named: list[str] = []
-    for where, text in sources.items():
-        for raw in text.splitlines():
-            line = raw.strip()
-            if line.startswith("#"):
-                continue
-            named += [f"{where}: {t.path} in `{line}`" for t in tests if t.path != "scripts/self_tests.py"
-                      and (f"{t.path} {FLAG}" in line if t.handles_flag else t.path in line)]
-    return named
-
-
-def entry_point_arms(check: Callable[[str, object, object], None]) -> None:
-    """Every gate entry point runs this runner: the local gate's audits (SELF-TESTS, only for a change that touches
-    tooling, TOOLING_ONLY) and its post-build half, the Linux gate's two legs, CI's `linux-self-tests` and
-    `linux-built-self-tests` jobs on Linux and `windows-self-tests` on Windows; only the gate REUSES a recorded PASS
-; and none of them runs a discovered self-test itself (a hand list again)."""
-    from ci_workflow import jobs  # noqa: PLC0415 — this directory's: the one reader of a CI workflow's shape
-    scripts = REPO / "scripts"
-    gate_audits = scripts / "gate_audits.py"
-    audits = _module_literal(gate_audits, "AUDITS")
-    linux = (scripts / "linux-gate.sh").read_text(encoding="utf-8")
-    workflow = (REPO / ".github" / "workflows" / "build-and-test.yml").read_text(encoding="utf-8")
-    check("arm: the gate's audits run this runner, its post-build half `--built`, the runner only for a change that "
-          "touches tooling, and with --reuse",
-          (("SELF-TESTS", ["scripts/self_tests.py"]) in audits, _module_literal(gate_audits, "BUILT_SELF_TESTS"),
-           _module_literal(gate_audits, "TOOLING_ONLY"), _module_literal(gate_audits, "SELF_TESTS_REUSE")),
-          (True, ["scripts/self_tests.py", "--built"], ("SELF-TESTS",), "--reuse"))
-    # linux-gate.sh runs its legs in parallel in the AUDIT clone, outside the inert watch of its test
-    # legs: each runner call may redirect to its leg's result file and run in the background.
-    check("arm: the Linux gate's two self-test legs run this runner, and neither the Linux gate nor CI reuses a PASS",
-          (bool(re.search(r'(?m)^\s*selftests_leg selftests "\$auditsnap"( > "\$out/selftests\.result" 2>&1 &)?\r?$', linux)),
-           bool(re.search(r'(?m)^\s+selftests_leg selftests-built "\$auditsnap" --built'
-                          r'( > "\$out/selftests-built\.result" 2>&1 &)?\r?$', linux)),
-           "--reuse" in linux, "--reuse" in workflow), (True, True, False, False))
-
-    def runs(jid: str) -> list[str]:
-        """The one-line `run:` commands of a job's steps (a block scalar is not one line)."""
-        return [v for s in by[jid].steps if (v := s.value("run")) and v not in ("|", ">", "|-", ">-")]
-    by = {j.id: j for j in jobs(workflow)}
-    # the self-tests are their own jobs, never a step of a test shard or of the audits.
-    check("arm: CI's linux-self-tests and linux-built-self-tests jobs (Linux) and windows-self-tests (Windows) run this "
-          "runner on their platforms; neither the audits job nor a test shard runs it, and neither sharded job builds",
-          ("python3 scripts/self_tests.py --built" in runs("linux-built-self-tests"),
-           [by[j].value("runs-on").split("-")[0] for j in ("linux-self-tests", "linux-built-self-tests", "windows-self-tests")],
-           any("self_tests.py" in r for j in ("audits", "windows-shard", "linux-shard") for r in runs(j)),
-           ["dotnet build" in by[j].code for j in ("linux-self-tests", "windows-self-tests")]),
-          (True, ["ubuntu", "ubuntu", "windows"], False, [False, False]))
-    counts, findings = ci_shard_findings(workflow)
-    check("arm: ONE COUNT PER LEG: each CI job that deals the self-tests to shards states its count once, its matrix "
-          "list 1..N, and its name and its `--shard` argument say that N; one such job per platform",
-          (sorted(counts), findings), (["linux-self-tests", "windows-self-tests"], []))
-    sharded = ("jobs:\n"
-               "  lin:\n    name: Lin ${{ matrix.shard }}/3\n    runs-on: ubuntu-x\n    strategy:\n      matrix:\n"
-               "        shard: [1, 2, 3]\n    steps:\n      - run: python3 scripts/self_tests.py --shard ${{ matrix.shard }}/3\n"
-               "  win:\n    name: Win ${{ matrix.shard }}/2\n    runs-on: windows-x\n    strategy:\n      matrix:\n"
-               "        shard: [1, 2]\n    steps:\n      - run: python scripts/self_tests.py --shard ${{ matrix.shard }}/2\n")
-    mismatches = {
-        "the list alone grown (name and argument both disagree)": sharded.replace("shard: [1, 2, 3]", "shard: [1, 2, 3, 4]"),
-        "a list with a gap": sharded.replace("shard: [1, 2, 3]", "shard: [1, 2, 4]"),
-        "the name's count": sharded.replace("Lin ${{ matrix.shard }}/3", "Lin ${{ matrix.shard }}/4"),
-        "the argument's count": sharded.replace("--shard ${{ matrix.shard }}/3", "--shard ${{ matrix.shard }}/2"),
-        "a platform's whole population in one job": sharded.replace(" --shard ${{ matrix.shard }}/2", "")}
-    check("arm: a count the three places do not agree on is a finding, each way it can disagree, and so is a platform "
-          "whose self-tests run unsharded; the agreeing planted workflow is clean",
-          (ci_shard_findings(sharded), [len(ci_shard_findings(v)[1]) for v in mismatches.values()]),
-          (({"lin": 3, "win": 2}, []), [2, 1, 1, 1, 1]))
-    # THE VERDICT FILE reaches the landing lane: each job that runs this runner uploads VERDICT_DIR after the run, as an
-    # artifact the bounce fetch downloads (queue_facts.RESULTS_PATTERN) and ci-gate never reads as a test shard's.
-    results_pattern = _module_literal(scripts / "orchestrator" / "queue_facts.py", "RESULTS_PATTERN")
-    shard_pattern = next(p for s in by["ci-gate"].steps if (p := s.input("pattern")))
-
-    def sample(name: str) -> str:
-        """An artifact name with each `${{ … }}` expression standing for one value."""
-        return re.sub(r"\$\{\{[^}]*\}\}", "1", name)
-
-    def uploads_verdict(steps: list) -> bool:
-        after = steps[next(i for i, s in enumerate(steps) if "scripts/self_tests.py" in s.code) + 1:]
-        return any(s.value("uses") == "./.github/actions/upload-results"
-                   and (s.input("path") or "").rstrip("/") == VERDICT_DIR.as_posix()
-                   and fnmatch.fnmatch(sample(s.input("name") or ""), results_pattern)
-                   and not fnmatch.fnmatch(sample(s.input("name") or ""), shard_pattern) for s in after)
-    running = [j for j in by.values() if any("scripts/self_tests.py" in s.code for s in j.steps)]
-    check("arm: every CI job that runs this runner uploads its verdict file after the run, under the pattern the bounce "
-          "fetch downloads and never one ci-gate reads as a test shard's",
-          (sorted(j.id for j in running), [j.id for j in running if not uploads_verdict(j.steps)]),
-          (["linux-built-self-tests", "linux-self-tests", "windows-self-tests"], []))
-    tests = discover(REPO)
-    planted = [SelfTest("scripts/x.py", True, None, ""), SelfTest("scripts/o/test_y.ps1", False, None, "")]
-    check("arm: a self-test named in an entry point is found: a flag-handling one with its flag, a standalone one at all; "
-          "a comment, the runner and the flag-handler's other modes are not",
-          hand_named({"w": "# scripts/x.py --self-test\npython scripts/x.py --check\npwsh scripts/o/test_y.ps1\n"
-                           "python scripts/x.py --self-test\npython scripts/self_tests.py\n"}, planted),
-          ["w: scripts/o/test_y.ps1 in `pwsh scripts/o/test_y.ps1`", "w: scripts/x.py in `python scripts/x.py --self-test`"])
-    sources = {"scripts/gate_audits.py AUDITS": "\n".join(" ".join(cmd) for _, cmd in audits),
-               "scripts/linux-gate.sh": linux, ".github/workflows/build-and-test.yml": workflow}
-    sources |= {f"scripts/{n}": (scripts / n).read_text(encoding="utf-8")
-                for n in ("build-local.ps1", "build-local.sh", "battery.sh")}
-    check(f"arm: THE REAL TREE: no gate entry point runs one of the {len(tests)} discovered self-tests by hand",
-          hand_named(sources, tests), [])
 
 
 def _rewrite(module: Path, text: str) -> None:
