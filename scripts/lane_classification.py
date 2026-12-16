@@ -360,8 +360,6 @@ CLASSIFICATION = Classification(inert={
     MARKDOWN_ENTRY: "every Markdown file: a note, a design, a brief, a skill, a README; read by people, the harness and the "
                "audits (scripts/, run in every lane), never by a compiler test (kb/Work PB4453; the one exception is the "
                "ISO text, a READ entry)",
-    "DEVLOG/": "the development log: read by scripts/devlog.py (render, next; its self-test reads only planted trees) "
-               "and by people",
     "docs/": "the documentation tree: read by people and by the doc audits (scripts/, run in every lane); no compiler "
              "test reads a Markdown file (kb/Work PB4453), and the data files a compiler test reads are READ entries",
     "kb/": "the knowledge base and THE work register (kb/Work): read by scripts/spec/work.py and work_inventory.py (the "
@@ -535,7 +533,6 @@ CLASSIFICATION = Classification(inert={
    # merge group.
    # Nothing else is excused.
    corpora={
-       "DEVLOG/": "devlog.py check (the DEVLOG audit), in every lane; the planner and pruning self-tests read entries",
        "kb/": "work.py check and work_inventory.py (the WORK REGISTER audit), rendered_views.py --check, in every lane; "
               "make_dispatch_specs' and ledger_plan's self-tests read the register",
    })
@@ -550,7 +547,7 @@ CLASSIFICATION = Classification(inert={
 #: edited or deleted case, a harness script, the compiler, another test) is not.
 SUITE_ADDED = ("conformance-suite/cases/",)
 SUITE_RECORDS = ("conformance-suite/baselines/", "conformance-suite/measurements/", "conformance-suite/wiseowl/points/",
-                 "conformance-suite/wiseowl/status-reads/", "tests/nist/crosswalk/", "kb/Work/", "DEVLOG/pending-")
+                 "conformance-suite/wiseowl/status-reads/", "tests/nist/crosswalk/", "kb/Work/")
 SUITE_RECORD_SUFFIXES = (".json", ".md")
 
 

@@ -10,7 +10,7 @@ SECTIONS' order, so the wall time is the slowest section. A section that raises 
 UNREAD line of its own and never costs the others theirs. Adding a section is one entry in SECTIONS.
 
 Each rule the probe states stays beside the line that applies it: the rule itself lives in the script the section calls
-(alloc.py, work.py, prune_worktrees.py, ...) and the probe prints, never recomputes.
+(work.py, prune_worktrees.py, ...) and the probe prints, never recomputes.
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ import datetime as dt
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -149,11 +150,25 @@ def memory_index() -> list[str]:
 
 
 # ── the diagnostic band ──
+DIAG_CODE = re.compile(r"\bCOBOL(\d{4})\b")
+DIAG_CATALOG_CODE = re.compile(r'"COBOL(\d{4})"')
+DIAG_CATALOG = "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs"
+
+
 def diag() -> list[str]:
-    """The next-free rule (the CEILING of the src scan, the catalog scan and every code already reserved for an in-flight
-    worktree) lives ONCE, in scripts/orchestrator/alloc.py (`code_scans`, which carries the 1573/1518 and 1999/2096
-    collision history). The probe prints its line and never recomputes it."""
-    return [f"diag   : {py('scripts/orchestrator/alloc.py', 'peek', 'code', '--probe').text}"]
+    """The next free diagnostic code: one above the CEILING of every COBOL#### code in src/**/*.cs (outside bin/obj) and
+    every quoted code in the catalog. Both scans count: the compiler's raw codes are not all catalog descriptors, and a
+    catalog code above every emitted one is an orphan descriptor (the COBOL1573/1518 collision)."""
+    src_max = 0
+    for p in (REPO / "src").rglob("*.cs"):
+        if {"bin", "obj"} & set(p.relative_to(REPO).parts):
+            continue
+        text = p.read_text(encoding="utf-8", errors="replace")
+        src_max = max([src_max, *(int(m.group(1)) for m in DIAG_CODE.finditer(text))])
+    cat = (REPO / DIAG_CATALOG).read_text(encoding="utf-8", errors="replace")
+    cat_max = max((int(m.group(1)) for m in DIAG_CATALOG_CODE.finditer(cat)), default=0)
+    return [f"diag   : src max COBOL{src_max:04d} · catalog max COBOL{cat_max:04d} → next free = "
+            f"COBOL{max(src_max, cat_max) + 1:04d}"]
 
 
 # ── the VCR todo count ──
@@ -216,13 +231,6 @@ def rendered_views() -> list[str]:
     if py("scripts/rendered_views.py", "conformance").rc != 0:
         out.append("conform: docs/CONFORMANCE.md did not render - run: python scripts/rendered_views.py conformance")
     return out
-
-
-# ── the fuzz ledger ──
-def fuzz() -> list[str]:
-    """The Artifact and FUZZ-LEDGER.md must show the same ledger. The rule lives in fuzz_history.py; the probe prints its
-    one status line (current, PUBLISH OWED or REGENERATE OWED)."""
-    return [f"fuzz   : {l}" for l in py("scripts/fuzz_history.py", "status").lines]
 
 
 def ci_disabled() -> list[str]:
@@ -302,7 +310,6 @@ SECTIONS: list[tuple[str, Section]] = [
     ("work next", work_next),
     ("work check", work_check),
     ("rendered views", rendered_views),
-    ("fuzz", fuzz),
     ("ci disabled", ci_disabled),
     ("ci main", ci_main),
     ("merge queue", merge_queue),
