@@ -38,13 +38,13 @@ internal readonly record struct GroupMoveRoute(GroupMoveArm Arm, IReadOnlyList<(
 /// <para><b>What it converts.</b> Into a group (<see cref="MoveKind.Group"/>) whose place <see cref="PlaceTree"/> builds: the image arm (the receiver's
 /// <c>FromImage</c> of a figurative constant's whole-width fill, an <c>ALL literal</c> repeated to the width (§2023:8.3.3.6.4 GR2), or any other sender's image fitted by
 /// <c>CobolString.Store</c>); the aligned-leaves arm (each leaf pair an elementary store); the leaves arm of two record structs of one strong type
-/// (<c>WithLeaves(AsLeaves())</c>). Into an elementary receiver from a group (<see cref="MoveKind.GroupToElementary"/>): a fixed-width alphanumeric, edited, national or
+/// (<c>WithLeaves(AsLeaves())</c>); §2023:14.9.25.4 GR9's move between groups one or both of which is variable-length (<see cref="TryVariableLength"/>). Into an elementary receiver from a group (<see cref="MoveKind.GroupToElementary"/>): a fixed-width alphanumeric, edited, national or
 /// boolean receiver, whose storage area takes the image fitted to its width, right-justified for a JUSTIFIED receiver (§2023:13.18.32.4 GR2), and whose characters are
 /// decoded from that area by its usage (a national item's UTF-16BE pairs, a usage-bit item's packed bits; a boolean item's characters made boolean positions, D-B5); a
 /// numeric receiver, held as its image or decoded into its native carrier; a receiver of a run-time width: a reference-modified slice over the slice's run-time length, a
 /// dynamic-length item taking the image whole as its content (§2023:8.5.1.10.4), an ANY LENGTH item fitted to its carrier's length (§2023:13.18.2.4 GR1b). A
 /// sending image is a group's <c>AsImage()</c>, an alphanumeric, edited or boolean item's characters, a usage-bit item's packed bits, a national item's UTF-16BE pairs
-/// (D-N1), a native fixed-point item's <c>CobolNum.FormatImage</c> bytes, a numeric literal's digits (<c>CobolNum.GroupDigits</c>, docs/CONFORMANCE.md D-B4), an
+/// (D-N1), a native numeric item's <c>CobolNum.FormatImage</c> bytes or a floating-point item's IEEE bytes, a numeric literal's digits (<c>CobolNum.GroupDigits</c>, docs/CONFORMANCE.md D-B4), an
 /// alphanumeric literal's characters or a national literal's pairs.</para>
 /// <para><b>Order.</b> §2023:14.9.25.4 GR1: when both operands identify at run time the sending value is evaluated into a local first, through the one node form of that
 /// rule every converted family asks (<c>PlaceIdentification.SenderFirst</c>).</para>
@@ -52,7 +52,7 @@ internal readonly record struct GroupMoveRoute(GroupMoveArm Arm, IReadOnlyList<(
 /// class's store as the pair's kind decides; what CORRESPONDING adds is the identification of each group operand once at the start of the statement (§2023:14.7.6 GR6), a
 /// <c>ref</c> local over the group (<see cref="TryAnchor"/>), declared to <see cref="PlaceTree"/> so the pairs' places, which are rooted at it, build.</para>
 /// <para>Every other shape keeps <see cref="MoveEmitter"/>'s and <see cref="CorrespondingEmitter"/>'s text, and kb/Work PB6873 states why for each and names the note that
-/// owns it (kb/Work PB6894 for most): a refusal is the unconverted path and never another meaning.</para>
+/// owns it: a refusal is the unconverted path and never another meaning.</para>
 /// </summary>
 internal static class GroupMove
 {
@@ -91,9 +91,61 @@ internal static class GroupMove
             case GroupMoveArm.Island:
                 statement = EmitText.LoudStmt(b, IslandReason(target.Item));
                 return true;
+            case GroupMoveArm.VariableLength:
+                return TryVariableLength(ctx, tree, target, sender, senderFirst, out statement);
             default:
-                return false;   // GR9's variable-length composer keeps its text (kb/Work PB6894)
+                return false;
         }
+    }
+
+    /// <summary>⛔ §2023:14.9.25.4 GR9, <c>MoveEmitter.VariableLengthGroupMove</c>'s text as nodes: the receiver takes <c>FromVarImage</c> of the sender's §2023:8.5.1.12 carrier
+    /// seen in the receiver's shape (<c>VarGroupConversion.Reshape</c> when the two shapes differ, <c>PlaceRenderer.VarGroupInShape</c>). A variable-length sender's carrier is its
+    /// struct's <c>AsVarImage</c> at its current extent (<see cref="PlaceTree.VarGroupImage"/>), a fixed-length one its sending image with no components
+    /// (<c>new CobolVarGroup(image, [])</c>, §2023:8.5.1.12.1: only one operand need be variable-length); a fixed-length receiver takes the moved carrier's fixed run, its whole
+    /// record image, through its <c>FromImage</c>. An operand whose shape this implementation cannot compose is the loud statement the text states
+    /// (<c>MoveEmitter.VarShapeReason</c>); a group in a storage cell keeps its text (its window, kb/Work PB6878).</summary>
+    private static bool TryVariableLength(EmitContext ctx, TreeEmission tree, Place target, BoundOperand sender, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
+    {
+        statement = null;
+        var b = tree.Builder;
+        var send = MoveClassifier.VariableLengthGroupSender(sender, target)
+            ?? throw new InvalidOperationException("GroupRoute chose GR9's arm for a pair whose sender is not a variable-length group operand");
+        if (VarGroupCarrier(tree, send) is not var (carrier, sendShape))
+        {
+            statement = EmitText.LoudStmt(b, MoveEmitter.VarShapeReason(send.Item, "the sending operand of a variable-length group MOVE"));
+            return true;
+        }
+        if (carrier is null) return false;
+        var receiver = target.Item;
+        bool variable = VariableLengthCompatibility.IsVariableLength(receiver);
+        if (VariableLengthCompatibility.GroupAtoms(receiver) is not { } receiveShape || !(variable ? receiver.CurrentExtentImageCapable : target.ImageCapable))
+        {
+            statement = EmitText.LoudStmt(b, MoveEmitter.VarShapeReason(receiver, "the receiving operand of a variable-length group MOVE"));
+            return true;
+        }
+        statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, carrier, RuntimeRefs.Types.CobolVarGroup, value =>
+        {
+            var moved = GroupCompatibility.SameShape(sendShape, receiveShape) ? value
+                : b.Call(RuntimeRefs.VarGroupConversion.Reshape, null, value, ctx.Atoms.RefNode(b, sendShape), ctx.Atoms.RefNode(b, receiveShape));
+            return PlaceTree.TryBuild(() => variable ? tree.Places.WriteVarGroupImage(target, moved)
+                : tree.Places.WriteGroupImage(target, AlphanumericMove.Fit(b, b.Call(RuntimeRefs.CobolVarGroup.get_Fixed, moved), receiver.ImageWidth, justified: false)),
+                out var store) ? store : null;
+        });
+        return statement is not null;
+    }
+
+    /// <summary><c>PlaceRenderer.VarGroupOperand</c> as nodes: the §2023:8.5.1.12 carrier of a group operand that meets a variable-length group, and its atoms. Null when the
+    /// operand cannot be composed (the loud statement); a null carrier with its shape when it composes but not as nodes (a storage cell's window).</summary>
+    private static (EmitExpr? Carrier, GroupAtom[] Shape)? VarGroupCarrier(TreeEmission tree, Place group)
+    {
+        if (VariableLengthCompatibility.GroupAtoms(group.Item) is not { } shape) return null;
+        if (VariableLengthCompatibility.IsVariableLength(group.Item))
+            return group.Item.CurrentExtentImageCapable ? (PlaceTree.TryBuild(() => tree.Places.VarGroupImage(group), out var carrier) ? carrier : null, shape) : null;
+        if (!group.ImageCapable) return null;
+        var b = tree.Builder;
+        return (PlaceTree.TryBuild(() => tree.Places.SendingGroupImage(group, transfer: false), out var image)
+            ? b.New(RuntimeRefs.CobolVarGroup.New, image, b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [RuntimeRefs.Types.VarComponent]), null))
+            : null, shape);
     }
 
     /// <summary>Why a group MOVE into <paramref name="receiver"/>, a group with no character image (<see cref="GroupMoveArm.Island"/>), fails loud: the one text both its
@@ -212,7 +264,7 @@ internal static class GroupMove
     }
 
     /// <summary><c>StorageImage.GroupMoveSender</c> as nodes: the sending operand's storage image under GR4, or null for a sender whose image is still text (a reference-modified,
-    /// view or alias operand, a variable-length group in a storage cell, a numeric function value and every other computed sender: kb/Work PB6894).</summary>
+    /// view or alias operand and a variable-length group in a storage cell, kb/Work PB6878; a numeric function value and every other computed sender, the arithmetic families).</summary>
     private static EmitExpr? SenderImage(TreeEmission tree, BoundOperand sender)
     {
         var b = tree.Builder;
@@ -262,7 +314,7 @@ internal static class GroupMove
         EmitExpr? characters = item.Pic switch
         {
             { Category: PicCategory.National } => Read(tree, place),
-            // a run-time-length bit carrier packs every position it holds (CobolBits.Pack of one argument): a dynamic-length item, which this class does not move (kb/Work PB6894)
+            // a run-time-length bit carrier packs every position it holds (CobolBits.Pack of one argument): a dynamic-length bit item, which has no legal source (§2023:13.18.19.3 SR1, COBOL1561)
             { Category: PicCategory.Boolean, Usage: Usage.Bit } when item.IsDynamicLength => null,
             // §2023:8.5.1.6.3: a usage-bit item is its positions packed eight to a byte (an elementary operand is a run of one)
             { Category: PicCategory.Boolean, Usage: Usage.Bit } pic => Read(tree, place) is { } bits ? b.Call(BitsPack, null, bits, b.Constant(IntType, pic.Length)) : null,

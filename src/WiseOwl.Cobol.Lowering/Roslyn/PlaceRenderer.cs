@@ -1030,6 +1030,12 @@ internal static class PlaceRenderer
         ComposeVarGroup(group, transfer ? VarGroupUse.TransferImage : VarGroupUse.Image) is VarGroupComposition.Struct { Inner: var inner }
             ? (inner, group as OdoGroupPlace) : null;
 
+    /// <summary>The struct arm of <see cref="VarGroupImage"/>'s composition, for <c>PlaceTree.VarGroupImage</c>: the place whose record struct's generated <c>AsVarImage</c> composes
+    /// the statement operand's carrier, and the occurs-depending wrapper whose CURRENT count that method takes (§2023:13.18.38.4 GR8), null for a group that holds no such table.
+    /// Null when <see cref="ComposeVarGroup"/> composes the operand from a storage cell's window or not at all (the Tier-C loud), so the tree and the text read the one decision.</summary>
+    internal static (Place Inner, OdoGroupPlace? Odo)? VarGroupOperandStruct(Place group) =>
+        ComposeVarGroup(group, VarGroupUse.Operand) is VarGroupComposition.Struct { Inner: var inner } ? (inner, group as OdoGroupPlace) : null;
+
     /// <summary>⛔ THE ONE-WAY CHARACTER IMAGE OF A VARIABLE-LENGTH GROUP OPERAND, or null when <paramref name="p"/> is not
     /// one: the current-extent image DISPLAY shows (CONFORMANCE.md A.1 item 57), gated by
     /// <see cref="DataItem.CurrentExtentTransferImageCapable"/> - the capability of every consumer that

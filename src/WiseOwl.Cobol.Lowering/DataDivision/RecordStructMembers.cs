@@ -45,7 +45,16 @@ internal static class RecordStructMembers
     /// table: its current-extent image, DISPLAY's format of the group (DOC-A.1-57), the table's occurrences cut to the count the operand passes (§2023:13.18.38.4 GR8).</summary>
     public const string CurrentImageName = "CurrentImage";
 
+    /// <summary>The name of a variable-length group's <c>public readonly CobolVarGroup AsVarImage([int __odo, ]bool __agree = false, bool __byReference = false)</c>: its
+    /// §2023:8.5.1.12 carrier, the fixed run and each variable-length component, the OCCURS DEPENDING table cut to the count the operand passes (§2023:13.18.38.4 GR8).</summary>
+    public const string AsVarImageName = "AsVarImage";
+
+    /// <summary>The name of a variable-length group's <c>public void FromVarImage(CobolVarGroup __v, bool __storage = false[, int __odo = int.MaxValue])</c>: its members
+    /// taken from a carrier of its own shape, the OCCURS DEPENDING table to the receiving count (§2023:13.18.38.4 GR8a; the maximum by default, GR8b).</summary>
+    public const string FromVarImageName = "FromVarImage";
+
     private static readonly PrimitiveType Text = new(Primitive.String);
+    private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Void = new(Primitive.Void);
     private static readonly ArrayType Leaves = new(new PrimitiveType(Primitive.Object));
@@ -74,6 +83,21 @@ internal static class RecordStructMembers
     /// <summary><c>CurrentImage()</c> of the variable-length group's record struct <paramref name="structType"/>, or <c>CurrentImage(int)</c> when <paramref name="odo"/>: the group
     /// holds an OCCURS DEPENDING table whose current count the caller passes (<see cref="GroupImageCodec.OdoParameter"/>).</summary>
     public static MethodRef CurrentImage(ModuleType structType, bool odo) => new(structType, CurrentImageName, odo ? [Int] : [], Text, false, 0);
+
+    /// <summary><c>AsVarImage(bool, bool)</c> of the variable-length group's record struct <paramref name="structType"/>, or <c>AsVarImage(int, bool, bool)</c> when
+    /// <paramref name="odo"/>: the group holds an OCCURS DEPENDING table whose current count the caller passes first.</summary>
+    public static MethodRef AsVarImage(ModuleType structType, bool odo)
+    {
+        int first = odo ? 1 : 0;
+        return new(structType, AsVarImageName, odo ? [Int, Bool, Bool] : [Bool, Bool], RuntimeRefs.Types.CobolVarGroup, false, 0, MethodRole.Ordinary,
+            [new ParameterDefault(first, "__agree", false), new ParameterDefault(first + 1, "__byReference", false)], false);
+    }
+
+    /// <summary><c>FromVarImage(CobolVarGroup, bool)</c> of the variable-length group's record struct <paramref name="structType"/>, or
+    /// <c>FromVarImage(CobolVarGroup, bool, int)</c> when <paramref name="odo"/>: the group holds an OCCURS DEPENDING table whose receiving count the caller may pass.</summary>
+    public static MethodRef FromVarImage(ModuleType structType, bool odo) =>
+        new(structType, FromVarImageName, odo ? [RuntimeRefs.Types.CobolVarGroup, Bool, Int] : [RuntimeRefs.Types.CobolVarGroup, Bool], Void, false, 0, MethodRole.Ordinary,
+            odo ? [new ParameterDefault(1, "__storage", false), new ParameterDefault(2, "__odo", int.MaxValue)] : [new ParameterDefault(1, "__storage", false)], false);
 
     /// <summary><c>WithLeaves(object?[])</c> of the record struct <paramref name="structType"/>, which returns the struct.</summary>
     public static MethodRef WithLeaves(ModuleType structType) => new(structType, WithLeavesName, [Leaves], structType, false, 0);

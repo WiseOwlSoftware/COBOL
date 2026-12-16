@@ -201,8 +201,8 @@ public sealed class SetNodesTests
     /// <summary>⛔ SET condition-name TO TRUE or FALSE (§2023:14.9.39 Format 4) is the VALUE recipe's node stored into the conditional variable (GR6: the first VALUE literal;
     /// GR7: the FALSE literal), "according to the rules for the VALUE clause": an elementary variable by its store, an ordinary group by its image (<c>FromImage</c>), a bit
     /// group by its boolean positions (<c>FromBits</c>, §2023:13.18.29.4 GR1b) and a national group by its national positions (<c>FromNat</c>, GR2b), each a Set statement
-    /// node with no hole and no text. The record structs declare the members the nodes call. An occurs-depending group's store splices its current extent
-    /// (§2023:13.18.38.4 GR8), a decorator the place tree has no store for, so that SET keeps its text.</summary>
+    /// node with no hole and no text. The record structs declare the members the nodes call. An occurs-depending group whose data-name-1 lies outside it stores only its current
+    /// extent, spliced over its image (§2023:13.18.38.4 GR8a; kb/Work PB6894).</summary>
     [Fact]
     public void ASetOfConditionNames_IsTheValueRecipeStoredAsNodes()
     {
@@ -210,7 +210,7 @@ public sealed class SetNodesTests
         var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
         string printed = CSharpPrinter.Print(module);
         var sets = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Set).ToList();
-        Assert.Equal(8, sets.Count);
+        Assert.Equal(9, sets.Count);
         Assert.All(sets, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", sets.Select(o => EmitTreeDump.Dump(o.Node!)));
         Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
@@ -228,8 +228,7 @@ public sealed class SetNodesTests
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
-        // the occurs-depending group's GR8 splice keeps the text SetEmitter writes
-        Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("OG.FromImage(", StringComparison.Ordinal));
+        Assert.Contains("OG.FromImage(CobolString.WindowInto(OG.AsImage(), 1, CobolTable.OdoExtentChars(", printed, StringComparison.Ordinal);
     }
 
     private const string SizeSource = """

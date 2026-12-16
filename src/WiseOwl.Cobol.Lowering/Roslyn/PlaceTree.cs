@@ -526,8 +526,7 @@ internal sealed class PlaceTree
     {
         if (PlaceRenderer.VarGroupStruct(group, transfer) is not var (inner, odo))
             throw Unbuilt("the current-extent image of a variable-length group in a storage cell or with no image (a cell window's composition, the Tier-C island)");
-        EmitExpr[] count = odo is null ? [] : [_b.Call(RuntimeRefs.CobolTable.OdoExtent, null, ToOccurrence(CountRead(odo.Depending)),
-            _b.Constant(Int, odo.MinOccurs), _b.Constant(Int, odo.MaxOccurs), _b.Constant(Int, 0), _b.Constant(Int, 1))];
+        EmitExpr[] count = odo is null ? [] : [CurrentCount(odo)];
         Func<ModuleType, MethodRef> member = structType => RecordStructMembers.CurrentImage(structType, odo is not null);
         return inner switch
         {
@@ -535,6 +534,51 @@ internal sealed class PlaceTree
             DynTablePlace d => StructCall(d.Path, AccessDir.Sending, member, count),
             PlaceDecorator d => throw Unbuilt($"the current-extent image of a {d.GetType().Name} over a variable-length group (a slice or an image view)"),
             _ => throw Unbuilt($"the current-extent image of a {inner.GetType().Name}"),
+        };
+    }
+
+    /// <summary>An occurs-depending group's current occurrence count (§2023:13.18.38.4 GR8): <c>CobolTable.OdoExtent</c> of data-name-1 clamped to the table's bounds,
+    /// <c>PlaceRenderer.OdoCountArgument</c>'s current arm, the count a variable-length group's generated methods take.</summary>
+    private EmitExpr CurrentCount(OdoGroupPlace odo) => _b.Call(RuntimeRefs.CobolTable.OdoExtent, null, ToOccurrence(CountRead(odo.Depending)),
+        _b.Constant(Int, odo.MinOccurs), _b.Constant(Int, odo.MaxOccurs), _b.Constant(Int, 0), _b.Constant(Int, 1));
+
+    /// <summary>⛔ A VARIABLE-LENGTH GROUP OPERAND'S §2023:8.5.1.12 CARRIER AT ITS CURRENT EXTENT: <c>PlaceRenderer.VarGroupImage</c>'s record-struct arm, the struct's
+    /// <c>AsVarImage</c> with the operand's current OCCURS DEPENDING count first when it holds the table (§2023:13.18.38.4 GR8) and <c>__agree</c> true (a statement's read asks
+    /// a LINKAGE dynamic-length member to agree with its clause, §2023:14.6.13.2 GR5). A group composed from a storage cell's window, or not at all, refuses (kb/Work PB6894).</summary>
+    public EmitExpr VarGroupImage(Place group)
+    {
+        if (PlaceRenderer.VarGroupOperandStruct(group) is not var (inner, odo))
+            throw Unbuilt("the carrier of a variable-length group in a storage cell or with no image (a cell window's composition, the Tier-C island)");
+        var flag = new PrimitiveType(Primitive.Boolean);
+        EmitExpr[] args = odo is null ? [_b.Constant(flag, true), _b.Constant(flag, false)] : [CurrentCount(odo), _b.Constant(flag, true), _b.Constant(flag, false)];
+        Func<ModuleType, MethodRef> member = structType => RecordStructMembers.AsVarImage(structType, odo is not null);
+        return inner switch
+        {
+            MemberPlace m => StructCall(m.Path, AccessDir.Sending, member, args),
+            DynTablePlace d => StructCall(d.Path, AccessDir.Sending, member, args),
+            _ => throw Unbuilt($"the carrier of a {inner.GetType().Name} over a variable-length group (a slice or an image view)"),
+        };
+    }
+
+    /// <summary>⛔ THE STORE OF A §2023:8.5.1.12 CARRIER INTO A VARIABLE-LENGTH GROUP THAT IS A STATEMENT'S RECEIVING OPERAND (§2023:14.9.25.4 GR9):
+    /// <c>PlaceRenderer.WriteVarGroupImage</c>'s record-struct arm with <c>receivingOperand</c>, the struct's <c>FromVarImage</c> on the receiving accessor of a dynamic-table
+    /// element (§2023:8.5.1.9.3). An occurs-depending receiver whose data-name-1 lies outside it takes its table to the current count (§2023:13.18.38.4 GR8a), every other one
+    /// to the maximum (GR8b, the parameter's default). A group in a storage cell and one with no current-extent image refuse.</summary>
+    public EmitStmt WriteVarGroupImage(Place group, EmitExpr carrier)
+    {
+        EmitExpr? count = group is OdoGroupPlace o && PlaceRenderer.UsesCurrentExtent(o, AccessDir.Receiving) ? CurrentCount(o) : null;
+        var inner = group;
+        while (inner is OdoGroupPlace wrapper) inner = wrapper.Inner;
+        if (!inner.Item.CurrentExtentImageCapable) throw Unbuilt("a carrier stored into a variable-length group with no current-extent image (the Tier-C island)");
+        bool odo = DataItem.HasOdoBeneath(inner.Item);
+        EmitExpr storage = _b.Constant(new PrimitiveType(Primitive.Boolean), false);
+        EmitExpr[] args = !odo ? [carrier, storage] : [carrier, storage, count ?? _b.Constant(Int, int.MaxValue)];
+        Func<ModuleType, MethodRef> member = structType => RecordStructMembers.FromVarImage(structType, odo);
+        return inner switch
+        {
+            MemberPlace m => _b.Do(StructCall(m.Path, AccessDir.Sending, member, args)),
+            DynTablePlace d => _b.Do(StructCall(d.Path, AccessDir.Receiving, member, args)),
+            _ => throw Unbuilt($"a carrier stored into a {inner.GetType().Name} (a storage cell's window, a slice or an image view)"),
         };
     }
 
@@ -562,13 +606,19 @@ internal sealed class PlaceTree
 
     /// <summary>The statement that distributes <paramref name="image"/> into the group <paramref name="group"/>: <c>PlaceRenderer.WriteGroupImage</c>'s record-struct arm, the
     /// struct's <c>FromImage</c>, called on the receiving accessor of a dynamic-table element (§2023:8.5.1.9.3, <c>PlaceRenderer.GroupTarget</c>) and on the place otherwise.
-    /// Its other arms refuse as <see cref="GroupImage"/>'s do (a group with no image is the loud Tier-C island).</summary>
+    /// An occurs-depending group takes the image into its inner, spliced over the inner's image at its current extent when data-name-1 lies outside the group (§2023:13.18.38.4
+    /// GR8a, <c>PlaceRenderer.ReceiveInto</c>: <c>CobolString.WindowInto</c>) and whole otherwise (GR8b; kb/Work PB6894). Its other arms refuse as <see cref="GroupImage"/>'s do
+    /// (a group with no image is the loud Tier-C island).</summary>
     public EmitStmt WriteGroupImage(Place group, EmitExpr image) => group switch
     {
         RedefViewPlace { Coding: null } v => WindowWrite(v, image),
         RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"a group image stored into a {group.GetType().Name} (its write distributes it)"),
-        PlaceDecorator d => throw Unbuilt($"a group image stored into a {d.GetType().Name} (an occurs-depending extent, a slice or an image view)"),
         _ when !group.ImageCapable => throw Unbuilt("a group image stored into a group that has none (the Tier-C island)"),
+        // §2023:13.18.38.4 GR8a: data-name-1 outside the group, so the image lands in the current extent only, spliced over the inner's image (PlaceRenderer.ReceiveInto)
+        OdoGroupPlace o when PlaceRenderer.UsesCurrentExtent(o, AccessDir.Receiving) =>
+            WriteGroupImage(o.Inner, _b.Call(WindowInto, null, GroupImage(o.Inner, transfer: false), _b.Constant(Int, 1), CurrentChars(o), image, _b.Constant(Char, ' '))),
+        OdoGroupPlace o => WriteGroupImage(o.Inner, image),   // GR8b: data-name-1 inside, the maximum length
+        PlaceDecorator d => throw Unbuilt($"a group image stored into a {d.GetType().Name} (a slice or an image view)"),
         MemberPlace m => _b.Do(StructCall(m.Path, AccessDir.Sending, RecordStructMembers.FromImage, image)),
         DynTablePlace d => _b.Do(StructCall(d.Path, AccessDir.Receiving, RecordStructMembers.FromImage, image)),
         _ => throw Unbuilt($"a group image stored into a {group.GetType().Name}"),
