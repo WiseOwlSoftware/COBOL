@@ -17,7 +17,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// one fold (its <see cref="FlagState.Scan"/> is the stage's running form) and <see cref="FlagOptions.Warning"/> the one
 /// warning. The test below holds the running form to the compile-time fold.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class FlagFoldDriftTests
 {
     /// <summary>The stage's running form folds like the compile-time form: default OFF (§2023:7.3.15.4 GR5), ALL fans out

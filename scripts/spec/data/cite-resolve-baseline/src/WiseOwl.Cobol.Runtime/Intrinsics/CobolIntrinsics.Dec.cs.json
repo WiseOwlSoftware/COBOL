@@ -12,31 +12,31 @@
   "reason": "the catalog gives that ordinal no one rule of the clause"
  },
  {
-  "line": 40,
+  "line": 39,
   "citation": "§2023:15.4.1",
   "kind": "designator-not-canonical",
   "reason": "the catalog gives that ordinal no one rule of the clause"
  },
  {
-  "line": 188,
+  "line": 187,
   "citation": "§2023:15.4.1",
   "kind": "designator-not-canonical",
   "reason": "the catalog gives that ordinal no one rule of the clause"
  },
  {
-  "line": 214,
+  "line": 213,
   "citation": "§2023:15.84.3",
   "kind": "designator-not-canonical",
   "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
  },
  {
-  "line": 231,
+  "line": 230,
   "citation": "§2023:15.36.3",
   "kind": "designator-not-canonical",
   "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
  },
  {
-  "line": 256,
+  "line": 255,
   "citation": "§2023:15.4.1",
   "kind": "designator-not-canonical",
   "reason": "the catalog gives that ordinal no one rule of the clause"

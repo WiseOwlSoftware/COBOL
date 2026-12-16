@@ -17,7 +17,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// facts hold the runtime's two readers of the same rule, <c>CobolTable.OdoExtentTrimmed</c> (an OCCURS DEPENDING extent in
 /// positions) and <c>CobolBits.Strided</c> (the carrier of the occurrences), to it at every count.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class AlignedBitTableExtentDriftTests
 {
     /// <summary>The table of the golden (<c>05 TA PIC 1(3) USAGE BIT ALIGNED OCCURS 0 TO 4</c> after one bit item): the

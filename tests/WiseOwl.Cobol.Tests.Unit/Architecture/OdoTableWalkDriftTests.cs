@@ -17,7 +17,6 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// the record's minimum extent and the group operand's geometry could answer differently about one record. A redefinition is
 /// skipped because §2023:13.18.44.3 SR5 refuses an occurs-depending table in either definition (COBOL0855).
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class OdoTableWalkDriftTests
 {
     /// <summary>Behaviour: the walk finds the table at depth, skips a redefinition and the group's own clause, and every question

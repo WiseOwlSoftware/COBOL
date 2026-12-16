@@ -36,7 +36,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// case red with the original CS1503.
 /// </para>
 /// </remarks>
-[Trait("Sweep", "tree")]
 public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
 {
     /// <summary>Every <see cref="PicCategory"/>, so the population is the model's and not a copy of it.</summary>

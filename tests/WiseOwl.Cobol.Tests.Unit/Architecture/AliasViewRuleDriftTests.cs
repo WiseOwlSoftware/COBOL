@@ -13,7 +13,6 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// change to the rule had to find every copy. It is now <see cref="DataItem.AliasCanonical"/>,
 /// <see cref="DataItem.IsAliasView"/> and, for the canonical's side, <see cref="DataItem.IsPlainMember"/>.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class AliasViewRuleDriftTests
 {
     /// <summary>Behaviour: the view forwards to its canonical; the canonical and a standalone item are plain members; a

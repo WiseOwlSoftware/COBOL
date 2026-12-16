@@ -16,7 +16,6 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// the built assembly finds (name, staticness, parameter and return types, by-ref kinds, optional parameters' defaults, accessors), and that the CIL
 /// catalogue and this one hold the same members.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class RuntimeRefsDriftTests
 {
     private const string RuntimeAssemblyName = "WiseOwl.Cobol.Runtime";

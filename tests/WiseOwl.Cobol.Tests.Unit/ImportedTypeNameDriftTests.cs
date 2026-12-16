@@ -26,7 +26,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// public type Roslyn sees in those namespaces, and gives a COBOL word spelled like an imported type the next free name
 /// in every scope kind.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class ImportedTypeNameDriftTests
 {
     /// <summary>The compilation the generated code is compiled against, as far as its names go: the framework's reference

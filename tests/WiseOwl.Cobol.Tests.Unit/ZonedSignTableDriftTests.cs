@@ -19,7 +19,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// convention added to <see cref="SignEncoding"/> is checked the moment it exists rather than the day somebody
 /// remembers to widen a test.</para>
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class ZonedSignTableDriftTests
 {
     private static SignEncoding[] All => Enum.GetValues<SignEncoding>();

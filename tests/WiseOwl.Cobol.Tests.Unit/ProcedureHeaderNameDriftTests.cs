@@ -20,7 +20,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// qualifier (COBOL5716). These tests pin that a qualified header is refused once per header and that bare headers with
 /// qualified references stay legal.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class ProcedureHeaderNameDriftTests
 {
     private const string QualifiedParagraphHeader = """

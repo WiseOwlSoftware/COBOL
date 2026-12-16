@@ -37,7 +37,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>A pointer decoded from another group's repository record is held to the same rule end to end
 /// (<see cref="ADecodedPointer_MayContainWhatItsPrototypesSignatureAllows_NeverWhatItsNameDoes"/>; DESIGN-external-repository §6.4).</para>
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class PrototypePointerTypeDriftTests
 {
     // ── decoded identities (DESIGN-external-repository §6.4 part 3) ─────────────────────────────────────

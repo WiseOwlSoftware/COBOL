@@ -16,7 +16,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// alias control would be read as the renamed item; and INITIALIZE's RENAMES screen would need its own decorator unwrap.
 /// <para>The test below pins that the accessor sees through every decoration to a recorded alias.</para>
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class PlaceNamedItemDriftTests
 {
     private static DataItem Item(string name) => new() { Level = 5, CobolName = name, ClrName = name };

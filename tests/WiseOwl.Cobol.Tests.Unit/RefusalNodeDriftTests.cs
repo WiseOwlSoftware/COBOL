@@ -17,7 +17,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <see cref="EditionContext"/> refusal ledger, and <c>StatementBinder.BindStatement</c> fails the compile with
 /// COBOL2362 when a statement bound a refusal and drew no error. These tests keep the constructors closed and pin
 /// that a refusal with no error recorded fails the compile.</para></summary>
-[Trait("Sweep", "tree")]
 public sealed class RefusalNodeDriftTests
 {
     private static readonly Type[] RefusalNodes =

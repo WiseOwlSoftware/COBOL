@@ -13,7 +13,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// implementor default and opened as ALL OTHER, silently. These tests pin the one rendering: every named mode renders to
 /// its own member, and <see cref="SharingMode.None"/>, which names no mode, fails loudly instead of rendering as ALL
 /// OTHER.</summary>
-[Trait("Sweep", "tree")]
 public sealed class SharingModeRenderingDriftTests
 {
     [Theory]

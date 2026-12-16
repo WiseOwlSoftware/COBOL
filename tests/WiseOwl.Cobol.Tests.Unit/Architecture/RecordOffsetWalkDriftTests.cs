@@ -19,7 +19,6 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// layout (<c>ItemLength.StandardLayout</c>) kept a third, a running offset advanced by each storage child's <c>OccupiedBytes</c>;
 /// it reads the walk rooted at the group (<c>RecordLayout.OffsetsInGroupWithEveryIndexOne</c>).
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class RecordOffsetWalkDriftTests
 {
     /// <summary>Behaviour: the whole-record answer and the one-item answer are the same walk, item by item: a redefiner sits at

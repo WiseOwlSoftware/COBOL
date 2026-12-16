@@ -20,7 +20,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// through <c>FixedFormLine</c> and <c>CharacterPositions</c>, and the test below holds the listing's positions to the front
 /// end's.</para>
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class PhysicalLinesDriftTests
 {
     [Fact] // ListingPositions answers as CharacterPositions does, on every text of up to four of {X, space, high, low}.

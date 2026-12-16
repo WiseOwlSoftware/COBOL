@@ -24,7 +24,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// into the seam's <see cref="WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic"/> to the text Roslyn itself renders, so the restructuring changes no
 /// byte a user sees.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class RoslynFreeSeamDriftTests
 {
     /// <summary>The model's identifier character classes are Roslyn's, for every UTF-16 code unit: a name

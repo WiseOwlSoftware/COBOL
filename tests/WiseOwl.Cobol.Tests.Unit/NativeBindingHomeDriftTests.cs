@@ -16,7 +16,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// statement of the shape is one more copy. The <c>struct flock</c> the <c>fcntl</c> binding passes is pinned at its native size:
 /// the kernel writes the whole struct back, so a managed struct one field short lets it write past the argument.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class NativeBindingHomeDriftTests
 {
     /// <summary>Linux 64-bit <c>struct flock</c>: <c>l_type</c> at 0, <c>l_whence</c> at 2, <c>l_start</c> at 8, <c>l_len</c> at 16,

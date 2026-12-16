@@ -16,7 +16,6 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// and the two differ before the REDEFINES pass links the target. <see cref="DataItem.StorageChildren"/> is the one answer, decided on
 /// the written clause; no compiler source filters a group's <c>Children</c> by either property in a query of its own.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class StorageChildrenDriftTests
 {
     /// <summary>Behaviour: a written REDEFINES is no storage child before its target is linked as after; an entry whose REDEFINES

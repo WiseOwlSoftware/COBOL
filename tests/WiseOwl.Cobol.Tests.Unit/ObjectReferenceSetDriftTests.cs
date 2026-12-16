@@ -16,7 +16,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// the compiler's entry delegates to the table, the run-time relations ask it, and the table answers each arm from the class
 /// facts an operand carries.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class ObjectReferenceSetDriftTests
 {
     private static ObjectReferenceOperand Class(string name, bool factory = false, bool only = false,

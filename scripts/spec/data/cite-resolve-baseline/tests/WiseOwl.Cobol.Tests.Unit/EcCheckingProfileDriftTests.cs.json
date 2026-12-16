@@ -1,12 +1,6 @@
 [
  {
-  "line": 49,
-  "citation": "§2023:14.9.18.4 GR1",
-  "kind": "designator-not-canonical",
-  "reason": "a test's string literal: an expectation changes only with the message it quotes"
- },
- {
-  "line": 127,
+  "line": 48,
   "citation": "§2023:14.9.18.4 GR1",
   "kind": "designator-not-canonical",
   "reason": "a test's string literal: an expectation changes only with the message it quotes"

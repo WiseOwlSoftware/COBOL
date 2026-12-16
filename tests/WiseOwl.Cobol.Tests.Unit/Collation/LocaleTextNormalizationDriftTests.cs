@@ -19,7 +19,6 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// (2) every unquoted ASCII letter of every culture's d_fmt / t_fmt is a token the renderer handles, so the next ICU
 /// release cannot slip an unrendered letter into a result.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class LocaleTextNormalizationDriftTests
 {
     private static bool IsHostVarying(char c) =>

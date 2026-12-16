@@ -17,7 +17,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// HIGH-VALUE has no byte image, and a <c>(byte)</c> cast of one is its truncated low-order byte — the euro read as 0xAC
 /// through a national REDEFINES view — so every character-to-byte reduction goes through <c>StorageByte.ToByte</c> (the
 /// pure law) or <c>StorageByte.ImageByte</c> (the run-time storage-image reader that also sets EC-DATA-CONVERSION).</summary>
-[Trait("Sweep", "tree")]
 public sealed class StorageByteLawDriftTests
 {
     /// <summary>⛔ A HEXADECIMAL ALPHANUMERIC LITERAL IS A BYTE-TO-CHARACTER SITE TOO. X"hh" is the

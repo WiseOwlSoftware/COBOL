@@ -16,7 +16,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// unit's mode for an item's PICTURE. The unit's own mode stays the right answer for exactly the things the unit
 /// itself writes or runs. The test below pins the picture's own answer.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class DecimalPointModeDriftTests
 {
     [Fact]

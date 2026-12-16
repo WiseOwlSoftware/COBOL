@@ -22,7 +22,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>Every <c>B_…</c> token the lexer defines is classified, and the classification names no token the lexer does not
 /// define, so the next boolean operator word fails here until it is placed in a tier.</para>
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class BooleanOperatorTokenDriftTests
 {
     /// <summary>An upper bound on the token types the lexer defines (a few hundred); the vocabulary answers null

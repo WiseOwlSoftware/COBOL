@@ -25,7 +25,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// arguments through that property.</item>
 /// </list>
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class RepositorySchemaDriftTests
 {
     private static readonly Type[] Attributes = [.. typeof(CobolRepositoryAttribute).Assembly.GetTypes()
