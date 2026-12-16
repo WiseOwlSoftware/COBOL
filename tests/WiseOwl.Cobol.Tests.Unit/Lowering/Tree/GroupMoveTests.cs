@@ -382,4 +382,102 @@ public sealed class GroupMoveTests
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
     }
+
+    private const string VariableLengthSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. GMVAR.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 N  PIC 9(2) VALUE 2.
+               01 D1.
+                  05 DA PIC X(3).
+                  05 DD PIC X DYNAMIC LENGTH.
+                  05 DB PIC X(2).
+               01 D2.
+                  05 EA PIC X(3).
+                  05 ED PIC X DYNAMIC LENGTH.
+                  05 EB PIC X(2).
+               01 D3.
+                  05 FA PIC X(3).
+                  05 FDX PIC X DYNAMIC LENGTH LIMIT 10.
+               01 FG.
+                  05 FGT PIC X(3) OCCURS 3.
+               01 DO1.
+                  05 DO-D PIC X DYNAMIC LENGTH.
+                  05 DO-T PIC X(2) OCCURS 1 TO 4 DEPENDING ON N.
+               01 DO2.
+                  05 DO2-D PIC X DYNAMIC LENGTH.
+                  05 DO2-T PIC X(2) OCCURS 1 TO 4 DEPENDING ON N.
+               01 DT1.
+                  05 DT-E PIC X(3) OCCURS DYNAMIC CAPACITY IN DT-C.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE D1 TO D2.
+                   MOVE D1 TO D3.
+                   MOVE FG TO DT1.
+                   MOVE DT1 TO FG.
+                   MOVE DO1 TO DO2.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ §2023:14.9.25.4 GR9's move between groups one or both of which is variable-length is one Move statement node (kb/Work PB6894): the receiver's
+    /// <c>FromVarImage</c> of the sender's §2023:8.5.1.12 carrier, reshaped when the two shapes differ (§2023:8.5.1.12.3); a fixed-length sender is its image with no components
+    /// and a fixed-length receiver takes the carrier's fixed run; an occurs-depending operand whose data-name-1 lies outside it passes its current count both ways
+    /// (§2023:13.18.38.4 GR8a), the sender evaluated first (GR1).</summary>
+    [Fact]
+    public void AVariableLengthGroupMove_IsAMoveStatementNode()
+    {
+        var module = EmitTreeLoweringTests.Lowered(VariableLengthSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        Assert.Equal(5, moves.Count);
+        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        string[] expected =
+        [
+            "D2.FromVarImage(D1.AsVarImage(true));",
+            "D3.FromVarImage(VarGroupConversion.Reshape(D1.AsVarImage(true), __GroupAtoms.",
+            "DT1.FromVarImage(VarGroupConversion.Reshape(new CobolVarGroup(FG.AsImage(), global::System.Array.Empty<VarComponent>()), __GroupAtoms.",
+            "FG.FromImage(CobolString.Store(VarGroupConversion.Reshape(DT1.AsVarImage(true), __GroupAtoms.",
+            "CobolVarGroup __sending = DO1.AsVarImage(CobolTable.OdoExtent(CobolPosition<PositionUse.Subscript>.Read(N, _P_",
+            "DO2.FromVarImage(__sending, false, CobolTable.OdoExtent(CobolPosition<PositionUse.Subscript>.Read(N, _P_",
+            "public readonly CobolVarGroup AsVarImage(bool __agree = false, bool __byReference = false)",
+            "public void FromVarImage(CobolVarGroup __v, bool __storage = false, int __odo = int.MaxValue)",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+    }
+
+    private const string OccursDependingSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. GMODO.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 N  PIC 9(2) VALUE 3.
+               01 V1.
+                  05 VC PIC 9(2) VALUE 3.
+                  05 VT PIC X(2) OCCURS 1 TO 5 DEPENDING ON VC.
+               01 V3.
+                  05 VT3 PIC X(2) OCCURS 1 TO 5 DEPENDING ON N.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE "ABCDEFGHIJ" TO V1.
+                   MOVE "ABCDEFGHIJ" TO V3.
+                   STOP RUN.
+        """;
+
+    /// <summary>An occurs-depending group receiving a group MOVE is a Move statement node (kb/Work PB6894): with data-name-1 inside it takes the image at its maximum length,
+    /// and with data-name-1 outside only the part of its table area data-name-1 names, spliced over its image (§2023:13.18.38.4 GR8a and GR8b).</summary>
+    [Fact]
+    public void AnOccursDependingReceiver_IsAMoveStatementNode()
+    {
+        var module = EmitTreeLoweringTests.Lowered(OccursDependingSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        Assert.Equal(2, moves.Count);
+        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        Assert.Contains("V1.FromImage(CobolString.Store(\"ABCDEFGHIJ\", 12));", printed, StringComparison.Ordinal);
+        Assert.Contains("V3.FromImage(CobolString.WindowInto(V3.AsImage(), 1, CobolTable.OdoExtentChars(CobolPosition<PositionUse.Subscript>.Read(N, _P_", printed, StringComparison.Ordinal);
+    }
 }

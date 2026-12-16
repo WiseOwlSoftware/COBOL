@@ -339,7 +339,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     {
         var parts = VarParts(group);
         int totalFixed = parts.Sum(p => p.FixedWidth);
-        using (w.Block($"public readonly CobolVarGroup AsVarImage({AsVarImageParameters(group)})"))
+        using (w.Block($"public readonly CobolVarGroup {RecordStructMembers.AsVarImageName}({AsVarImageParameters(group)})"))
         {
             var fixedParts = new List<string>();
             // The carrier's components, each whole: its content; for a table of variable-length group
@@ -446,7 +446,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
         // content even when this description's LIMIT is smaller (the shortened copy was then written back over the
         // caller's). A read through this description agrees with its maximum (CurrentMemberImage: §2023:14.6.13.2 GR5);
         // every other store — a MOVE into the group — still truncates (§2023:8.5.1.10.4).
-        using (w.Block($"public void FromVarImage({FromVarImageParameters(group)})"))
+        using (w.Block($"public void {RecordStructMembers.FromVarImageName}({FromVarImageParameters(group)})"))
         {
             w.Line($"string __s = {RuntimeApi.StrStore("__v.Fixed", $"{totalFixed}")};");
             int off = 0, dynAt = 0;
