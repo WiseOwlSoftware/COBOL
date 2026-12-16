@@ -132,11 +132,11 @@ internal sealed class OdoResolvePass : IBindPass
             DataItem? counter = null;
             bool counterAmbiguityReported = false;
             if (!declaration && tier.Count == 0)
-                counter = binder.ReportSection.SumCounterOperand85(dependingOperand,
+                counter = binder.ReportReferences.SumCounterOperand85(dependingOperand,
                     $"OCCURS DEPENDING ON '{writtenDep}' on '{subject}'", out counterAmbiguityReported);
             if (counterAmbiguityReported) continue;   // the ONE verdict of the reference
             if (counter is null && !declaration && tier.Count != 1
-                && binder.ReportSection.ReportEntryReferenceRefused(tier, $"OCCURS DEPENDING ON '{writtenDep}' on '{subject}'", depName, dependingOperand.Qualifiers))
+                && binder.ReportReferences.ReportEntryReferenceRefused(tier, $"OCCURS DEPENDING ON '{writtenDep}' on '{subject}'", depName, dependingOperand.Qualifiers))
                 continue;
             if (counter is null && tier.Count == 0)
             {
