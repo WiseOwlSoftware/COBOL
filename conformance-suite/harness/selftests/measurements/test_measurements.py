@@ -233,22 +233,26 @@ def case_08_a_complete_record_reports_a_test_added_without_a_verdict(expect):
 
 def case_09_a_cleared_test_recorded_non_portable_is_refused(expect):
     class Case:
-        def __init__(self, test_id, accept, in_suite):
-            self.test_id, self.accept, self.in_suite = test_id, accept, in_suite
+        def __init__(self, test_id, accept, in_suite, withdrawn_at=frozenset()):
+            self.test_id, self.accept, self.in_suite, self.withdrawn_at = test_id, accept, in_suite, withdrawn_at
+
+        def cleared_at(self, edition):
+            return self.in_suite and edition not in self.withdrawn_at
 
     root = scratch_dir("measure-nonportable-")
     (root / "baselines").mkdir()
     non_portable = {"bucket": "compile: x", "cause": "non-portable-test"}
     gap = {"bucket": "compile: x", "cause": "gnucobol-nonconformance", "citation": "§1985:IV.1.1 GR1"}
-    recorded = {"85": {"cleared": non_portable, "withdrawn": non_portable, "gap": gap},
+    recorded = {"85": {"cleared": non_portable, "withdrawn": non_portable, "gap": gap, "failed-here": non_portable},
                 "2002": {"elsewhere": non_portable}}
     T.write(root, "stub", "stub 1", {e: {"verdicts": {t: "FAIL" for t in failures}, "failures": failures}
                                       for e, failures in recorded.items()})
     cases = [Case("cleared", ["85"], True), Case("withdrawn", ["85"], False), Case("gap", ["85"], True),
-             Case("elsewhere", ["85"], True)]
+             Case("elsewhere", ["85"], True), Case("failed-here", ["85"], True, frozenset({"85"}))]
     found = T.cleared_non_portable(T.load_all(root), cases)
     expect.equal("a test cleared at the edition it is recorded `non-portable-test` at is refused against its own record file; "
-                 "a withdrawn test, a cleared test of another cause and a test cleared at another edition are not",
+                 "a withdrawn test, a cleared test of another cause, a test cleared at another edition and a test WiseOwl fails "
+                 "at the edition (not cleared there, kb/Work PB7226) are not",
                  [path for path, _ in found], ["measurements/stub/85/cleared.json"])
     expect("the message names the edition, the test and the two ways out",
            "85 cleared:" in found[0][1] and "withdraw the test" in found[0][1] and "correct the recorded cause" in found[0][1],
@@ -359,6 +363,9 @@ def case_13_a_failure_file_withdraws_its_test_at_its_edition_and_one_on_no_test_
         def __init__(self, test_id, accept, in_suite, flag=None):
             self.test_id, self.accept, self.in_suite, self.tree, self.flag = test_id, accept, in_suite, "cases", flag
             self.withdrawn_at = frozenset()
+
+        def cleared_at(self, edition):
+            return self.in_suite and edition not in self.withdrawn_at
 
     root = scratch_dir("measure-own-check-")
     fail = {"verdict": "FAIL", "bucket": "refused-legal: x", "cause": "unclassified"}
