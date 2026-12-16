@@ -3,7 +3,6 @@ name: cobol-locator
 description: READ-ONLY mechanical lookups that need no spec or compiler judgment — locating the code site (file#member) of a kb/Work note, running orient.py / fix_clusters.py / where.py and summarizing, measuring transcripts or logs (turn counts, tool mix, token tallies), gathering facts for a brief. Writes only outside git trees (the scratch directory its brief names). Not for verdicts, goldens, fixes or root-cause analysis.
 model: sonnet
 effort: medium
-maxTurns: 120
 disallowedTools: NotebookEdit
 hooks:
   PreToolUse:

@@ -18,8 +18,8 @@
         "exclude": []
       }
     },
-    "$bypass_actors": "Empty: enforced for administrators, as the classic protection's enforce_admins was (every push is made with the owner's credentials).",
-    "bypass_actors": [],
+    "$bypass_actors": "The owner added one: the repository's admin role (RepositoryRole 5) may bypass the ruleset through a pull request only, never by a direct push.",
+    "bypass_actors": [{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "pull_request"}],
     "rules": [
       {
         "type": "pull_request",
