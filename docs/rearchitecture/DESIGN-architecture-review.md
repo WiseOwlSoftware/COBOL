@@ -1873,6 +1873,8 @@ stored 1985 code reads that name one with `code_reads.py resite` (a pure move, b
     *As built:* `ReportOperandNames` holds the eight members kb/Work PB6701 names (`LookupQualified`, `IsReportSectionOnlyName`, `ReportSectionNameIn` and
     `ScreenReportSubscripts` its internal seams); the driver holds it as `_names`. The refused 1985 reads are owed a re-read.
 12. `ReportSumResolver`; the `ScreenRolledAddend` row of `QualifiedNameClasses` follows it.
+    *As built:* `ReportSumResolver` holds the ten members kb/Work PB6702 names; it takes the driver's `_names`, and the driver builds it on first use as
+    `Sums` (`RecordUponTriggers`, static, through the type). The refused 1985 reads are owed a re-read.
 13. `ReportResolver`: `ResolveReports` leaves the driver, and `ResolveReportsPass` calls `DataBinder.ReportResolution`.
     At the end state no bind-phase part names a resolve-phase part, nor the other way round;
     outside the folder only `DataBinder` names `ReportSectionBinder`; the driver keeps its three members, its composition and
