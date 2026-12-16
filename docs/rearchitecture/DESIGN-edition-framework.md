@@ -24,7 +24,7 @@
 The edition subsystem is *conceptually* already singular — `ConstructRegistry.Check` is the one
 gating funnel and `EditionContext.Removed` is the one severity seam — but it is **physically
 fragmented across three namespaces and two assemblies with no shared low layer**, which forces
-duplication the drift tests only partially protect.
+duplication.
 
 Assembly layering (verified): `Runtime` → `Frontend` → `Compiler` → `Cli`. **`Frontend` has no
 project reference to `Compiler`.** The canonical registry lives *above* the frontend, so the
@@ -38,12 +38,12 @@ frontend physically cannot see it. Every duplication below is a symptom of that 
 | P4 | **Two parallel mechanisms for removed / introduction gating** (singular-pattern violation). Most gates route through `ConstructRegistry.Check`, but a handful stay inline with pinned codes: `0816` END-ACCEPT (intro), `0803` ROUNDED MODE (intro), `0810` ALTER / `0811` bare GO TO / `0882` CALL ON OVERFLOW (removed). None are registry rows, so **none enter the version matrix**. | `StatementBinder.Accept.cs:45`, `StatementBinder.cs:1229`, `StatementBinder.AlterSwitches.cs:119,137`, `StatementBinder.Call.cs:176` |
 | P5 | **`DialectLevel` is double-sourced.** `CobolParserCoreBase.DialectLevel` (Frontend, `{ get; set; } = 85`), `Frontend.DialectLevel` (init = 85), and `EditionContext.DialectLevel` (Compiler) are three independent stores set from `Options.DialectLevel` by hand; a fourth default (`Options` = 2023, CLI `--std` = 2023-or-85). Four defaults that must be kept equal by convention. | `CobolParserCoreBase.cs:17`, `Frontend.cs:45`, `EditionContext.cs:29`, `CompilerDriver.cs:38` |
 | P6 | **`EditionContext` is an overloaded "edition" object that is really `EditionInfo + DiagnosticSink`.** It carries the immutable edition facts (DialectLevel/Permissive/MaxDigits) *and* two `public List<string>` accumulators (`Diagnostics`, `Warnings`) that are stringly-typed (`$"error {code}: {message}"`) and mutable-exposed. 290 call sites. The "edition" name mislabels a diagnostic sink. | `EditionContext.cs:37-56` |
-| P7 | **Edition metadata lives in 3+ representations, drift-protected in only some.** `constructs/` ↔ `ConstructRegistry.Entries` (drift-tested both ways ✓); `reserved-words.json` ↔ `ReservedWords.Table.cs` (drift-tested ✓); but `EditionGateHints` (P1), the frontend preprocessor gates (P2), and the inline gates (P4) are **not** bound to the registry, and `VERSION_CHANGE_REFERENCE.md` is a hand-maintained rendering that has gone **stale** (117 `TODO` rows; e.g. CALL ON OVERFLOW row shows TODO though `0882` is live). | drift tests present for 2 of ≥5 encodings; `docs/VERSION_CHANGE_REFERENCE.md` |
+| P7 | **Edition metadata lives in 3+ representations.** `constructs/` ↔ `ConstructRegistry.Entries`; `reserved-words.json` ↔ `ReservedWords.Table.cs`; but `EditionGateHints` (P1), the frontend preprocessor gates (P2), and the inline gates (P4) are **not** bound to the registry, and `VERSION_CHANGE_REFERENCE.md` is a hand-maintained rendering that has gone **stale** (117 `TODO` rows; e.g. CALL ON OVERFLOW row shows TODO though `0882` is live). | `docs/VERSION_CHANGE_REFERENCE.md` |
 | P8 | **The version-gating track is unaudited.** The matrix harness (`VersionMatrixTests`) computes expected accept/reject from `constructs/`, which is good — but VCR status is hand-ticked, not harness-driven, so it cannot be trusted as the gap list. Genuine holes exist (e.g. SYNCHRONIZED-on-group emits a generic `COBOL0001` under both 2002 and 2023, no gate). | critique `iso-pending` [HIGH]; `docs/VERSION_CHANGE_REFERENCE.md` |
 | P9 | **`EditionValidator` hard-couples to generated grammar token ints + positional heuristics** (`CheckedTokenTypes` HashSet of `CobolLexer.*` constants, `IsProvableUserWordPosition` rule-shape switch). Correct but fragile against grammar edits, and it lives in `Validation` while consuming `Frontend` generated types. | `EditionValidator.cs:268-388` |
 
 **What is already good and MUST be preserved:** the `Check`-is-the-one-funnel discipline; the
-`constructs/`/`reserved-words.json` drift tests; the `EditionContext.Removed` severity seam;
+`constructs/`/`reserved-words.json` tables; the `EditionContext.Removed` severity seam;
 the `ConstructAvailability` verdict shape; the `pending`-row scheduling mechanism; the conservative
 "only high-confidence reserved words reject" policy; the rich ISO §-citation on every row.
 
@@ -207,13 +207,9 @@ consts, and (unchanged) `ReservedWords.Table` are **generated**, not hand-mainta
   `ConstructRegistry.Check` interpolates it into the edition-gate message and passes it as the diagnostic's
   citation, so a C# member, grammar rule, file, "LIVE"/wave status or DEVLOG/register id in it is text a user reads
   and a refactor silently edits. Where the code that gates a construct lives is found from the row's id and
-  diagnostic code. `scripts/spec/audit_code_citations.py` (CONSTRUCT-CODE, in the gate's CITATIONS audit) refuses a
-  `citation` of any row or directive block that names code or project history.
+  diagnostic code.
 - Magic-string ids at call sites become `Constructs.LabelRecordsRemoved2002` (compile-checked;
   greppable to one definition). `Check(ed, sink, Constructs.DeleteFile2023, where)`.
-- The existing `ConstructRegistryDriftTests` becomes redundant for json↔registry (they are now the
-  same source) but is **kept and repurposed** to assert the generator output is in sync with a
-  committed snapshot, and that every `Constructs.*` const is referenced somewhere (no orphan rows).
 
 If a source generator is judged too heavy (Open Question Q1), the fallback is a **pre-build MSBuild
 target** running `scripts/gen-constructs.ps1` (mirroring `gen-reserved-words.ps1`) with the failed
@@ -249,7 +245,7 @@ This is the singular design: every edition diagnostic has ONE origin — the `Ve
 The five inline gates (`0816`, `0803`, `0810`, `0811`, `0882`) become `constructs/` rows with
 their **pinned codes kept** (`DiagnosticCode` field), and their call sites become
 `ConstructRegistry.Check(ed, sink, Constructs.EndAccept2002, where)` etc. They then automatically
-enter the version matrix (positive+negative fixtures required by the drift discipline). ALL `Check`
+enter the version matrix (with positive+negative fixtures). ALL `Check`
 call sites funnel into the ONE `VersionConformancePass` over the bound tree; the binder itself is
 edition-AGNOSTIC (zero `Check` calls save the UDF exception; the §1.1 ledger is the complete remainder) — the funnel runs after bind, before emit.
 
@@ -270,7 +266,7 @@ which absorbs and replaces `EditionValidator`:
 - **Make the harness the single source of VCR status.** Generate `docs/VERSION_CHANGE_REFERENCE.md`
   from `constructs/` + the harness result (a `python scripts/doc_audits.py --write-vcr` + a `--emit-status` mode of
   `VersionMatrixTests`), so a row's status is *derived* from a passing (construct × edition) fixture,
-  never hand-ticked. A stale ledger becomes structurally impossible.
+  never hand-ticked.
 - **Every VCR row needs a positive + negative fixture** in `constructs/` (the schema already
   supports `expectDiagnostic` / `expectDiagnosticBelow`); the audit backfills the missing
   85→2002 and 2002→2014 row sets the doc admits are absent, and adds the known holes (SYNCHRONIZED-
@@ -290,9 +286,8 @@ user-invocable compile-time warning mechanism, and that mechanism flagging only 
 extensions. All three are read from ONE table, `NonstandardExtensionRegister` (`WiseOwl.Cobol.Editions`,
 `NonstandardExtension.cs`): a row per extension (id, display, support, origin, standard form, distinguishable, usage
 spellings, reserved words). It is hand-authored C# and not generated JSON because nothing outside the compiler and its
-tests reads it; `docs/CONFORMANCE.md` §3.2 is the documentation half, held equal to it by
-`NonstandardExtensionRegisterDriftTests`, which also joins it to `cobol-words.json` `extensionReserved`, to the
-grammar's `usageKeyword` (a silent new vendor usage word fails) and to the binder sites. The warning is
+tests reads it; `docs/CONFORMANCE.md` §3.2 is the documentation half. The table joins to `cobol-words.json` `extensionReserved`, to the
+grammar's `usageKeyword` and to the binder sites. The warning is
 `cobol --flag-extensions` → `CompilerDriver.Options.FlagExtensions` → `EditionContext.FlagExtensions` (the
 `--sign-encoding` thread), emitted ONLY through `EditionContext.Extension` as COBOL2894. A usage spelling is found by
 row in the one usage funnel; a statement or phrase is one `Extension(ExtensionIds.X, …)` call at the one place its
@@ -327,10 +322,9 @@ unconditionally through `EditionContext.Removed`) and implementor latitude (`--s
 
 ## 4. Migration notes (keep the battery green throughout)
 
-The battery: greenfield conformance + unit + repo-drift + characterization + the FULL NIST legacy guard (current
+The battery: greenfield conformance + unit + characterization + the FULL NIST legacy guard (current
 counts live in the STATUS banners), plus
-the edition-specific suites (`VersionMatrixTests`, `ConstructRegistryDriftTests`,
-`ReservedWordsDriftTests`, `EditionGateDiagnosticTests`, `ReservedWordPosition*`,
+the edition-specific suites (`VersionMatrixTests`, `EditionGateDiagnosticTests`, `ReservedWordPosition*`,
 `MoveEditionDifferentialTests`, `CallExceptionPhraseEditionTests`, `DataSkeletonEditionTests`).
 Behavior must stay byte-stable; the `Check` body is copied verbatim, so no diagnostic text changes.
 
@@ -344,8 +338,7 @@ Ordered, each step ends green:
    `Error/Warning/Removed/Diagnostics/Warnings/DialectLevel/MaxDigits` members unchanged. All 290 call
    sites compile untouched. Run full battery. *(No behavior change — pure relocation + adapter.)*
 2. **Generate the registry.** Add the source generator (or MSBuild gen), enrich `constructs/`
-   with `display`/`citation`/`diagnosticCode`, delete the hand-written `Entries`. The drift test flips
-   to "generator output == committed snapshot". Run battery. *(No behavior change.)*
+   with `display`/`citation`/`diagnosticCode`, delete the hand-written `Entries`. Run battery. *(No behavior change.)*
 3. **Introduce `Constructs.*` id consts** at call sites (mechanical find/replace of magic strings).
    Battery.
 4. **Fold the five inline gates** into rows + `Check`, with positive/negative fixtures. Battery + the
@@ -405,8 +398,7 @@ behavior.
   failure, java+pwsh already prerequisites for ANTLR). *Mitigation:* Q1 fallback to an MSBuild
   pre-build script mirroring the proven `gen-reserved-words.ps1` discipline.
 - **R4 — Enriching `constructs/` with `display`/`citation` could desync from ISO wording.**
-  *Mitigation:* the citations move verbatim from the current `ConstructDialectStatus` rows; the drift
-  test now guards the *rendered* doc too.
+  *Mitigation:* the citations move verbatim from the current `ConstructDialectStatus` rows.
 - **R5 — `EditionInfo` as a `record struct` threaded widely** risks accidental defaulting (a `default`
   `EditionInfo` is `Year=0`). *Mitigation:* `Year=0` is invalid; add a guard in `Check`/`Has` that
   throws on an unvalidated year, and default the parser/driver fields to `EditionInfo.Latest`
@@ -421,7 +413,7 @@ behavior.
 
 1. **Q1 — Registry generation mechanism? ✅ RESOLVED: committed PowerShell script.** `scripts/gen-constructs.ps1`
    emits the committed `.g.cs` (mirroring `gen-reserved-words.ps1`), NOT a Roslyn source generator; the
-   diagnostics doc uses the same discipline via `scripts/gen-diagnostics-doc.ps1` (the drift test renders it).
+   diagnostics doc uses the same discipline via `scripts/gen-diagnostics-doc.ps1`.
 2. **Q2 — Delete `EditionGateHints` outright, or keep a registry-driven thin recognizer? ✅ RESOLVED:
    deleted — the recognizer does not exist in the end state.** Forward predicate stamping was disproved
    (R1); the bind-time gating migration then folds EVERY gated construct — including the
@@ -444,6 +436,6 @@ behavior.
    `CompileDiagnostics`) + retiring the adapter is the optional P7 churn.
 6. **Q6 — General diagnostic-descriptor registry here or a separate dimension? ✅ RESOLVED: seeded HERE, broader
    registry deferred to P7.** The edition band + the `COBOL0899` split + the reused `COBOL1533` live in
-   `WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog` (`docs/DIAGNOSTICS.md` + `DiagnosticRegistryDriftTests`).
+   `WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog` (`docs/DIAGNOSTICS.md`).
    The full every-code→descriptor migration + folding the frontend's parse-layer descriptors / its 3-value
    `DiagnosticSeverity` into this home is the P7 follow-on.
