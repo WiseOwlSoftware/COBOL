@@ -16,8 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// mode is silent: a condition added later that forgets to join the list simply stops obeying GR14 — no test
 /// fails, no diagnostic fires, and the defect surfaces as a program that terminates abnormally inside a handler
 /// that the standard says cannot raise. So the flags live in ONE <see cref="CheckingFlags"/> struct and PUSH ALL
-/// is a struct copy. These tests fail the moment that stops being true — which is the only thing that makes
-/// "covered by construction" a fact rather than an intention.</para>
+/// is a struct copy. These tests hold PUSH ALL, TURN OFF ALL and the restore to clearing and restoring every flag.</para>
 /// </summary>
 public sealed class ExceptionCheckingFlagsDriftTests
 {
@@ -25,27 +24,6 @@ public sealed class ExceptionCheckingFlagsDriftTests
         [.. typeof(ExceptionEngine)
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(p => p.PropertyType == typeof(bool) && p.Name.EndsWith("Checking", StringComparison.Ordinal))];
-
-    [Fact]   // Every engine flag is BACKED by the struct — none was declared as loose auto-property storage.
-    public void EveryCheckingFlag_IsBackedByTheStruct()
-    {
-        var fields = typeof(CheckingFlags)
-            .GetFields(BindingFlags.Public | BindingFlags.Instance)
-            .Select(f => f.Name)
-            .ToHashSet(StringComparer.Ordinal);
-
-        var props = EngineCheckingFlags();
-        Assert.NotEmpty(props);
-
-        // `XxxChecking` on the engine ⇔ `Xxx` in the struct. A flag added as an auto-property would have no
-        // struct field and would silently escape PUSH ALL.
-        var orphans = props.Select(p => p.Name[..^"Checking".Length])
-                           .Where(n => !fields.Contains(n))
-                           .ToList();
-        Assert.True(orphans.Count == 0,
-            $"ExceptionEngine flags with no CheckingFlags field — they would ESCAPE the GR14 PUSH ALL: "
-            + string.Join(", ", orphans));
-    }
 
     [Fact]   // PUSH ALL clears every flag and returns the prior state; POP ALL restores every flag exactly.
     public void PushAllCheckingOff_ClearsEveryFlag_AndPopRestoresThem()

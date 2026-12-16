@@ -97,7 +97,7 @@ public enum ObjectRefKind
 /// function of <paramref name="Name"/> over the group's one class table, so it is NOT part of the description's equality
 /// (<see cref="Equals(ObjectRefDescriptor)"/>): two descriptions of one class are one description whoever built them. The
 /// descriptor names the class by identity and never holds its symbol, because <c>Binding.Model</c> may not reference
-/// <c>Compiler.Oo</c> (architecture-edges.json).</param>
+/// <c>Compiler.Oo</c> (the allowed edges of DESIGN-architecture-review §8.1).</param>
 /// <param name="ClrName">The emitted CLR type name of the class or interface (<c>OoClassSymbol.ClrName</c>): the word's
 /// upper-case fold (<c>DataItem.WordIdentifier</c>) for a class of the compilation group, so null stands for it, and the FULL
 /// name under <c>global::</c> for one IMPORTED from another assembly (DESIGN-external-repository §10.1). Like

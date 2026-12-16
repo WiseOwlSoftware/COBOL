@@ -90,8 +90,8 @@ its reason.
 else. The SOUND net is the dynamic proof (kb/Work PB5235: a CI shard fails when a test opens a tracked path outside its
 target's declared inputs); only it sees a path computed in a CHILD PROCESS (a script or a compiled program a test runs,
 whose reads no source of the test spells), in NATIVE code, through REFLECTION, or any value formed at run time (a path
-read from a file, built in a loop, passed through a helper the audit does not follow), and `repo-drift`'s bare roots,
-which this audit counts but does not refuse.
+read from a file, built in a loop, passed through a helper the audit does not follow), and a broad target's bare
+roots, which this audit counts but does not refuse.
 """
 from __future__ import annotations
 
@@ -274,15 +274,7 @@ class TestTarget(Target):
     #: THE GATE'S PREFLIGHT: its test classes, fully qualified, whose red means a derived or pinned file
     #: is stale and which run in seconds; the gate runs them after the build and before the whole population.
     preflight: tuple[str, ...] = ()
-    #: ITS STAGE (`STAGES`): `population`, run by one host beside the others; `exclusive`, a target whose tests start a build
-    #: (DESIGN-landing-pipeline.md section 3.2), run alone after the solution build and before the preflight with every gate slot held.
-    stage: str = "population"
     KIND: ClassVar[str] = "test"
-
-
-#: THE STAGES A TEST TARGET RUNS IN (DESIGN-landing-pipeline.md section 3.2): `population` beside the other hosts,
-#: `exclusive` alone (`Graph.exclusive`).
-STAGES = ("population", "exclusive")
 
 
 @dataclass(frozen=True)
@@ -309,17 +301,6 @@ def _preflight(name: str, project: str, spec: Mapping | None) -> tuple[str, ...]
             raise GraphError(f"{name}: preflight class {cls!r} gives no reason (why its red means a stale derived or "
                              "pinned file)")
     return tuple(spec)
-
-
-def _stage(name: str, spec: Mapping) -> str:
-    """A test target's declared stage (`STAGES`; `population` when it declares none). An exclusive target declares no
-    preflight: it runs alone before the preflight, so its classes have nothing to run ahead of."""
-    stage = spec.get("stage", "population")
-    if stage not in STAGES:
-        raise GraphError(f"{name}: no such stage {stage!r} (one of {', '.join(STAGES)})")
-    if stage == "exclusive" and spec.get("preflight"):
-        raise GraphError(f"{name}: an exclusive target declares a preflight; it already runs before the preflight, alone")
-    return stage
 
 
 def _differential(name: str, inputs: tuple[str, ...], spec: Mapping | None, project: str = "",
@@ -413,15 +394,6 @@ def _excluded(path: str, entry: str, cls: lane_classification.Classification) ->
 PARTITION_SUFFIX = re.compile(r"_P\d+$")
 #: The drift stage's rule (Graph.drift_stage): a class whose name ends with one of these.
 DRIFT_STAGE_SUFFIXES = ("DriftTests", "RatchetTests")
-#: The drift classes the stage leaves to the population, each with why.
-DRIFT_STAGE_EXCLUDED = {
-    "WiseOwl.Cobol.Tests.RepoDrift.AnalyzerBuildsOnceDriftTests":
-        "a Release build of the runtime in a copy of the tree: minutes, and it hangs under host load (kb/Work PB6641; "
-        "kb/Work PB7075 gives build-spawning tests a target of their own)",
-    "WiseOwl.Cobol.Tests.Conformance.BothRunnersVerdictDriftTests":
-        "the suite's in-process judgement (JudgedSuite: a compile and a run of every suite test, in partitions), a "
-        "behaviour class pinning no file: 1,107 of the stage's 2,786 s of measured class time and its longest host",
-}
 
 
 @dataclass(frozen=True)
@@ -484,30 +456,19 @@ class Graph:
         that declares none is absent."""
         return {t.assembly: t.preflight for t in self.tests().values() if t.preflight}
 
-    def drift_stage(self, listed: Mapping[str, Iterable[str]]) -> tuple[dict[str, tuple[str, ...]], list[str]]:
-        """THE DRIFT STAGE (DESIGN-landing-pipeline.md section 5.1): (assembly -> its stage classes, the
-        classes left out as 'Class (why)'). `listed` is each assembly's classes as its built listing names them. A class is
-        in the stage when its name, less a partition suffix `_P<n>`, ends `DriftTests` or `RatchetTests`, or when the
-        targets file adds it (`drift_extra`). By rule, never by measurement: an unmeasured class runs. Only
-        DRIFT_STAGE_EXCLUDED is left out, each with why."""
+    def drift_stage(self, listed: Mapping[str, Iterable[str]]) -> dict[str, tuple[str, ...]]:
+        """THE DRIFT STAGE (DESIGN-landing-pipeline.md section 5.1): assembly -> its stage classes. `listed` is each
+        assembly's classes as its built listing names them. A class is in the stage when its name, less a partition
+        suffix `_P<n>`, ends `DriftTests` or `RatchetTests`, or when the targets file adds it (`drift_extra`). By rule,
+        never by measurement: an unmeasured class runs."""
         extra = {c for c, _ in self.drift_extra}
         stage: dict[str, set[str]] = {}
-        left: set[str] = set()
         for asm, classes in listed.items():
             for c in classes:
                 whole = PARTITION_SUFFIX.sub("", c)
-                if not (whole.rsplit(".", 1)[-1].endswith(DRIFT_STAGE_SUFFIXES) or whole in extra):
-                    continue
-                if whole in DRIFT_STAGE_EXCLUDED:
-                    left.add(f"{whole.rsplit('.', 1)[-1]} ({DRIFT_STAGE_EXCLUDED[whole]})")
-                    continue
-                stage.setdefault(asm, set()).add(c)
-        return {a: tuple(sorted(c)) for a, c in sorted(stage.items())}, sorted(left)
-
-    def exclusive(self) -> tuple[str, ...]:
-        """THE EXCLUSIVE STAGE: the assemblies of the test targets declared `"stage": "exclusive"` (their tests start a
-        build, DESIGN-landing-pipeline.md section 3.2), in the file's order; the gate runs each alone (`gate_legs.Legs.exclusive`)."""
-        return tuple(t.assembly for t in self.tests().values() if t.stage == "exclusive")
+                if whole.rsplit(".", 1)[-1].endswith(DRIFT_STAGE_SUFFIXES) or whole in extra:
+                    stage.setdefault(asm, set()).add(c)
+        return {a: tuple(sorted(c)) for a, c in sorted(stage.items())}
 
     def tests(self) -> dict[str, TestTarget]:
         return {n: t for n, t in self.targets.items() if isinstance(t, TestTarget)}
@@ -583,15 +544,12 @@ def load_targets(path: Path = TARGETS_FILE) -> Graph:
                 targets[name] = TestTarget(**common, assembly=t["assembly"], project=t["project"],
                                            differential=_differential(name, tuple(inputs), t.get("differential"),
                                                                           t["project"], build),
-                                           preflight=_preflight(name, t["project"], t.get("preflight")),
-                                           stage=_stage(name, t))
+                                           preflight=_preflight(name, t["project"], t.get("preflight")))
             elif kind == GeneratedTarget.KIND:
                 if "differential" in t:
                     raise GraphError(f"{name}: a generated target has no differential (only a test target's cases are carried)")
                 if "preflight" in t:
                     raise GraphError(f"{name}: a generated target has no preflight (only a test target has test classes)")
-                if "stage" in t:
-                    raise GraphError(f"{name}: a generated target has no stage (only a test target starts a host)")
                 targets[name] = GeneratedTarget(**common, command=tuple(t["command"]), outputs=tuple(t["outputs"]),
                                                 env=t["env"])
             else:
@@ -2077,18 +2035,14 @@ def self_test() -> int:
         transport_arms(root, arm)
         real_graph = load_targets()
         rt = real_graph.targets
-        arm("the real targets file loads: unit, conformance, characterization, the exclusive build-graph (keyed to the build "
-            "files, not the product's sources: DESIGN-landing-pipeline.md section 3.2) and the generated conformance-suite, which "
+        arm("the real targets file loads: unit, conformance, characterization and the generated conformance-suite, which "
             "conformance depends on and which comes first; @build expanded; the inventory is the generator's input and "
             "not conformance's",
-            sorted(real_graph.tests()) == ["build-graph", "characterization", "conformance", "repo-drift", "unit"]
-            and real_graph.exclusive() == ("BuildGraph",) and rt["build-graph"].stage == "exclusive"
-            and not rt["build-graph"].matches("src/WiseOwl.Cobol.Runtime/Program.cs")
-            and rt["build-graph"].matches("src/WiseOwl.Cobol.Runtime/WiseOwl.Cobol.Runtime.csproj")
+            sorted(real_graph.tests()) == ["characterization", "conformance", "unit"]
             and list(real_graph.generated()) == ["conformance-suite"] and rt["conformance"].depends == ("conformance-suite",)
             and real_graph.order.index("conformance-suite") < real_graph.order.index("conformance")
             and "src/" in rt["conformance"].inputs and "@build" not in rt["conformance"].inputs
-            and "src/" in rt["unit"].inputs and not rt["unit"].broad and rt["repo-drift"].broad
+            and "src/" in rt["unit"].inputs and not rt["unit"].broad
             and rt["conformance-suite"].matches("tests/version-matrix/inventory/r.json")
             and not rt["conformance"].matches("tests/version-matrix/inventory/r.json")
             and not rt["conformance"].matches("conformance-suite/harness/generate.py")

@@ -1,7 +1,7 @@
 """gate_fake_host.py — A PLANTED MACHINE FOR THE GATE (docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.2):
 a `gate_host.Host` whose populations are small and whose test hosts write the trx and the log the real ones write, each case
 planting one defect into them. An ordinary module, no case and no expectation: the gate's case files
-(`scripts/selftests/gate/`) and `scripts/arch/perf_baseline.py`'s self-test both plant `gate.Gate` over it."""
+(`scripts/selftests/gate/`) plant `gate.Gate` over it."""
 
 from collections import Counter
 import json
@@ -82,9 +82,7 @@ class FakeHost(Host):
     POPULATION = {
         "Conformance": ["N.Conf.A", "N.Conf.B", "N.Conf.C", "N.Conf.D", "N.Conf.E", "N.Conf.F"],
         "Unit": ["N.Unit.A", "N.Unit.B", "N.Unit.C", "N.Unit.D"],
-        "RepoDrift": ["N.Drift.A", "N.Drift.B", "N.Drift.C"],
         "Characterization": ["N.Char.A", "N.Char.B"],
-        "BuildGraph": ["N.Build.A"],
     }
 
     def __init__(self, root: Path, lock: Path, plant: set[str] = frozenset(),
@@ -117,9 +115,6 @@ class FakeHost(Host):
         #: Every host the gate started, in order, by its file name (`<assembly>` or `preflight-<assembly>`), and the
         #: cases each ran (a case runs once).
         self.hosts_run: list[str] = []
-        #: The hosts started while the exclusive stage held every slot (`widen_slot` .. `narrow_slot`).
-        self.hosts_widened: list[str] = []
-        self.widened = False
         self.cases_run: list[str] = []
         self.committed_tree = self.trees[0]  # HEAD's tree: a gate of a clean working tree measures it
         self.slots_taken = 0
@@ -276,16 +271,6 @@ class FakeHost(Host):
         path.write_bytes(b"a.txt\0src/b.cs\0")
         return path
 
-    def widen_slot(self, slot, say):
-        """The exclusive stage's hold, planted: recorded in `events` (the cap and the queue are gate_slot.py's self-test)."""
-        self.events.append("widen")
-        self.widened = True
-        say("gate-slot: planted: the exclusive stage holds every slot")
-
-    def narrow_slot(self, slot):
-        self.events.append("narrow")
-        self.widened = False
-
     def default_base(self) -> str:
         return self.base_sha
 
@@ -325,27 +310,13 @@ class FakeHost(Host):
         over a planted graph (`graph`). The real key's digest over a real tree is buildgraph.py's self-test and the
         real-key arm here."""
         if self.planted_graph is not None:
-            return self._build_graph_passed(super().target_keys(tree, facets, outputs, refused))
+            return super().target_keys(tree, facets, outputs, refused)
         planted = self.keys.get(tree, tree)
         out = {}
         for asm in GATED_ASSEMBLIES:
             value = planted.get(asm, tree) if isinstance(planted, dict) else planted
-            if asm in self.graph().exclusive() and "build-graph" not in self.plant:
-                value = "build-files"   # no planted change touches a build file
             out[asm] = f"{asm}:{value}|{facets['platform']}|{facets['configuration']}|{facets['toolchain']}"
-        return self._build_graph_passed(out)
-
-    def _build_graph_passed(self, keys: dict) -> dict:
-        """THE EXCLUSIVE STAGE'S TARGETS ARE UP TO DATE unless the arm plants `build-graph` (DESIGN-landing-pipeline.md section 3.2): their key
-        is the build files, which no other planted change touches, so the store holds their pass at it, as a host's
-        store holds one from the last change that touched a build file."""
-        store = self.store()
-        for asm in self.exclusive_passed():
-            name, k = self.graph().by_assembly()[asm].name, keys.get(asm)
-            if k and store.lookup(name, k) is None:
-                store.record(name, k, {"assembly": asm, "run": "planted", "worktree": "planted",
-                                       "counts": {"ran": len(self.POPULATION[asm])}})
-        return keys
+        return out
 
     def head(self) -> str | None:
         return self.head_commit
@@ -416,6 +387,16 @@ class FakeHost(Host):
             raise RuntimeError("planted: a defect in the driver's own code")
         return "build" not in self.plant
 
+    #: THE PLANTED BUILT SETTLER (`built_settlers`): one whose command reads Unit's build, as a ratchet run by a Unit
+    #: drift test would; the planted settle (`settle`) runs it, so its command never runs.
+    BUILT_SETTLER = settle.Settler("planted-ratchet", ("python", "-c", "pass"), ("docs/planted-ratchet.json",),
+                                   "planted: it only lowers its file", lambda doc: [], built="Unit")
+
+    def built_settlers(self, assemblies):
+        """The planted table's built settlers (`BUILT_SETTLER`) whose build is one of `assemblies`: the gate's settle step
+        over a settler the real table need not hold (`settle.built_for`)."""
+        return settle.built_for(assemblies, (self.BUILT_SETTLER,))
+
     def settle(self, spawn, settlers, say, may_commit):
         """The planted settle (`Host.settle`): `settle` plants a settler that lowers its file, committed once `may_commit`
         lets it (HEAD moves to `settled-1`, HEAD's tree to the next planted tree); `settle-refused` a worktree no
@@ -449,8 +430,6 @@ class FakeHost(Host):
     def run_host(self, asm, run, env, spawn, name, say) -> int:
         self.envs[name] = dict(env)
         self.hosts_run.append(name)
-        if self.widened:
-            self.hosts_widened.append(name)
         if f"hang-{name}" in self.plant:   # a host that blocks for ever, judged by the REAL watchdog
             try:
                 return self.watched(list(HANG_FOREVER), asm, run, env, spawn, name, say)
@@ -489,17 +468,12 @@ class FakeHost(Host):
         out.write_text(stacks, encoding="utf-8", newline="\n")
         return stacks, ""
 
-    def exclusive_passed(self) -> tuple[str, ...]:
-        """The exclusive stage's targets the store holds a pass for at their key (`_build_graph_passed`): every one,
-        unless the arm plants `build-graph`. A gate starts no host for them."""
-        return () if "build-graph" in self.plant else self.graph().exclusive()
-
     def population_hosts(self) -> list[str]:
-        """The assemblies whose population host a gate in a fresh directory starts: every gated one but those
-        `exclusive_passed` names and those the planted preflight runs whole (`planted_preflight_whole`). The
-        "audit-after-hosts" arm's order is that each of them has returned (`hosts_done`)."""
-        skip = set(self.exclusive_passed()) | set(self.planted_preflight_whole())
-        return sorted(a for a in GATED_ASSEMBLIES if a not in skip)
+        """The assemblies whose population host a gate in a fresh directory starts: every gated one but those the
+        planted preflight runs whole (`planted_preflight_whole`). The "audit-after-hosts" arm's order is that each of
+        them has returned (`hosts_done`)."""
+        whole = set(self.planted_preflight_whole())
+        return sorted(a for a in GATED_ASSEMBLIES if a not in whole)
 
     def planted_preflight_whole(self) -> list[str]:
         """The assemblies the planted preflight runs whole (every planted case is of a declared class): their population
@@ -517,13 +491,13 @@ class FakeHost(Host):
         for tag in OBSERVED:
             if f"exhausted-{tag}" in self.plant and asm == "Conformance":
                 return {conf[0]: OBSERVED[tag], conf[1]: OBSERVED["empty-output"]}
-        if "starved-alone" in self.plant and asm == "RepoDrift":   # a non-observation, nothing beside it
-            return {self.POPULATION["RepoDrift"][0]: OBSERVED["starved-child"]}
-        if "unobserved" in self.plant and asm == "RepoDrift":   # a non-observation on a host with processors to spare
-            return {self.POPULATION["RepoDrift"][0]: UNOBSERVED_TEXT}
+        if "starved-alone" in self.plant and asm == "Unit":   # a non-observation, nothing beside it
+            return {unit[0]: OBSERVED["starved-child"]}
+        if "unobserved" in self.plant and asm == "Unit":   # a non-observation on a host with processors to spare
+            return {unit[0]: UNOBSERVED_TEXT}
         if "unobserved-mixed" in self.plant:   # the same beside a genuine red of another host
-            return ({self.POPULATION["RepoDrift"][0]: UNOBSERVED_TEXT} if asm == "RepoDrift"
-                    else {self.POPULATION["Unit"][0]: GENUINE_TEXT} if asm == "Unit" else {})
+            return ({unit[0]: UNOBSERVED_TEXT} if asm == "Unit"
+                    else {conf[0]: GENUINE_TEXT} if asm == "Conformance" else {})
         if "empty-only" in self.plant and asm == "Conformance":
             return {conf[0]: OBSERVED["empty-output"], conf[1]: OBSERVED["silent-exit"]}
         if "exhausted-mixed" in self.plant:
@@ -557,7 +531,7 @@ class FakeHost(Host):
             return 1
         red = (asm == "Conformance" and "red" in self.plant) or (
             stem != asm and "preflight-red" in self.plant and asm == "Characterization") or (
-            stem != asm and "drift-red" in self.plant and asm == "RepoDrift")   # a red drift-stage case (DESIGN-landing-pipeline.md section 5.1)
+            stem != asm and "drift-red" in self.plant and asm == "Unit")   # a red drift-stage case (DESIGN-landing-pipeline.md section 5.1)
         if red:
             cases[0] = (cases[0][0], ["Failed"])
         ran = {n for n, _ in cases}

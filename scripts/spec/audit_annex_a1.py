@@ -24,8 +24,8 @@ as a filed determination; and each row's `Pinned by` cell AGREES with the invent
 ⭐ IT FOUND ONE ON ITS FIRST RUN. The determination for the maximum fractional-seconds precision (§2023:15.3.3.2)
 was filed as **item 87**; item 87 is *FORMATTED-CURRENT-DATE (accuracy of returned time)* — a different, still
 undocumented obligation. The determination belongs to **item 202**, "Time formats and corresponding function
-values (maximum precision not less than nine fractional digits)". That is the INHERITED-CITATION failure mode
-CLAUDE.md rule 1 names: the quoted text was genuinely in the standard and the NUMBER was never re-derived.
+values (maximum precision not less than nine fractional digits)". That is the INHERITED-CITATION failure mode:
+the quoted text was genuinely in the standard and the NUMBER was never re-derived.
 
 The authority is `docs/rearchitecture/spec-rule-catalog.json`'s DOC rows, which `extract_rule_catalog.py`
 parses straight out of Annex A.1 — so this script adds no second copy of the register (feedback_one_rule_one_place).

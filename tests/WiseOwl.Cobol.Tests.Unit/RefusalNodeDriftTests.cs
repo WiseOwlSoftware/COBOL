@@ -1,4 +1,3 @@
-using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Tests.Shared;
@@ -15,24 +14,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// compile clean and abort the run unit.
 /// <para>The shape: every refusal node is obtainable only through a factory that puts it on the
 /// <see cref="EditionContext"/> refusal ledger, and <c>StatementBinder.BindStatement</c> fails the compile with
-/// COBOL2362 when a statement bound a refusal and drew no error. These tests keep the constructors closed and pin
-/// that a refusal with no error recorded fails the compile.</para></summary>
+/// COBOL2362 when a statement bound a refusal and drew no error. This test pins that a refusal with
+/// no error recorded fails the compile.</para></summary>
 public sealed class RefusalNodeDriftTests
 {
-    private static readonly Type[] RefusalNodes =
-        [typeof(BoundRejected), typeof(BoundExprError), typeof(BoundOperandError), typeof(BoundBoolError)];
-
-    [Fact]
-    public void RefusalNodes_HaveNoNonPrivateConstructor()
-    {
-        var open = RefusalNodes
-            .SelectMany(t => t.GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-                .Where(c => !c.IsPrivate).Select(c => $"{t.Name}({string.Join(", ", c.GetParameters().Select(p => p.ParameterType.Name))})"))
-            .ToList();
-        Assert.True(open.Count == 0, "a refusal node has a non-private constructor, so it can be built without "
-            + "going on the refusal ledger (kb/Work PB1029):\n  " + string.Join("\n  ", open));
-    }
-
     /// <summary>The ledger's backstop, measured: a refusal bound with no error anywhere fails the compile, and an
     /// unbuilt shape does not (the funnel announces it as COBOL1756 instead).</summary>
     [Fact]

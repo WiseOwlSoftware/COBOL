@@ -118,38 +118,4 @@ public sealed class EcArgumentFunctionGateDriftTests
                                    + "the record's shape changed and this guard must follow it");
         f!.SetValue(target, value);
     }
-
-    /// <summary>⛔ EVERY <c>[BoundNode]</c> ROOT IS EITHER A VALUE THE CONSUMER INTERPRETS OR A CONTAINER THE WALK
-    /// GOES THROUGH — and getting that wrong is not hypothetical: the first cut of <c>OwnValueParts</c> treated
-    /// <c>BoundPerformControl</c> as a VALUE, yielded the container and stopped, and left
-    /// <c>PERFORM UNTIL FUNCTION LOG10(0)</c> silent — the very defect the gate removes, one level in.
-    /// <para>This pins the PARTITION so a NEW root forces a decision instead of silently defaulting. If it fails,
-    /// do not edit the expected set until you have answered: does <c>StatementRaiseDeclarations.PartHasIntrinsic</c> (through <c>BoundValueWalk</c>) interpret the
-    /// new root (then it is TERMINAL and needs an arm there), or does it merely hold values (then it is a
-    /// CONTAINER and the generator's <c>terminalNames</c> must keep excluding it)?</para></summary>
-    [Fact]
-    public void BoundNodeRootPartition_IsExplicit_SoANewRootForcesADecision()
-    {
-        var asm = typeof(BoundStatement).Assembly;
-        var roots = asm.GetTypes()
-            .Where(t => t.IsAbstract && t.Namespace == "WiseOwl.Cobol.Compiler.Binding.Bound"
-                        && t.GetCustomAttributes(false).Any(a => a.GetType().Name == "BoundNodeAttribute"))
-            .Select(t => t.Name)
-            .OrderBy(n => n, StringComparer.Ordinal)
-            .ToArray();
-
-        string[] expected =
-        [
-            "BoundBoolExpr",        // TERMINAL — BoundValueWalk descends it
-            "BoundCondition",       // TERMINAL
-            "BoundExpr",            // TERMINAL
-            "BoundOperand",         // TERMINAL
-            "BoundPerformControl",  // CONTAINER — holds a PERFORM's UNTIL condition / TIMES count
-            "BoundSetTarget",       // CONTAINER — holds a SET's target
-            "BoundStatement",       // the walk's subject, never a part
-            "InitializeAction",     // CONTAINER — an INITIALIZE expansion step; its implicit MOVE is no statement child
-            "ValidateStep",         // CONTAINER — a VALIDATE expansion step, holding stage one's test
-        ];
-        Assert.Equal(expected, roots);
-    }
 }

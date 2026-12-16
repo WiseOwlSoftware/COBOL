@@ -266,15 +266,6 @@ class Host:
         true withdraws its ticket and raises `QueueAbandoned`."""
         return GateSlots.for_repo(self.repo).acquire(label, say=say, abandon=abandon)
 
-    def widen_slot(self, slot: Slot, say: Callable[[str], None]) -> None:
-        """THE EXCLUSIVE STAGE'S HOLD (DESIGN-landing-pipeline.md section 3.2): `slot` comes to hold every slot of the gate pool
-        (`GateSlots.widen`), so no other gate runs beside the stage; `narrow_slot` gives the rest back."""
-        GateSlots.for_repo(self.repo).widen(slot, say=say)
-
-    def narrow_slot(self, slot: Slot) -> None:
-        """The exclusive stage is over: `slot` gives back the slots `widen_slot` took and keeps its own."""
-        slot.narrow()
-
     def peak_commit(self) -> int | None:
         """The peak commit of this gate's slot-held tree so far, in bytes (process_job.bound_peak_bytes):
         the build and every test host, what the commit admission's threshold is measured from. None when no slot bound
@@ -612,6 +603,11 @@ class Host:
         return subprocess.run(["dotnet", "build", GATE_BUILD, "-v", "quiet"], cwd=self.repo,
                               **spawn()).returncode == 0
 
+    def built_settlers(self, assemblies: Sequence[str]) -> tuple[settle.Settler, ...]:
+        """The settlers of the table (`settle.SETTLERS`) whose command reads the build of one of `assemblies`, the
+        targets a gate tests (`settle.built_for`)."""
+        return settle.built_for(assemblies)
+
     def settle(self, spawn: Spawn, settlers: Sequence[settle.Settler], say: Callable[[str], None],
                may_commit: Callable[[], str | None]) -> settle.Settled:
         """THE BUILT SETTLERS over this worktree's build (`settle.run`; DESIGN-landing-pipeline.md section 5.3): each command
@@ -701,11 +697,6 @@ class Host:
         path = run / TRACKED_FILES_NAME
         path.write_bytes(listed.stdout)
         return path
-
-    def exclusive(self) -> tuple[str, ...]:
-        """THE EXCLUSIVE STAGE (scripts/build_targets.json `"stage": "exclusive"`, `buildgraph.Graph.exclusive`;
-        DESIGN-landing-pipeline.md section 3.2): the assemblies whose tests start a build, each run alone after the solution build."""
-        return self.graph().exclusive()
 
     def test_dll(self, asm: str) -> Path:
         """`asm`'s BUILT test assembly, the one thing every gate host starts on: `dotnet test <dll>` runs

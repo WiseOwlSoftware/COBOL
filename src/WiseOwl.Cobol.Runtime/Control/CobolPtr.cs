@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>
 /// The data-pointer runtime operations (Phase-4b increment 2 — ADDRESS OF / BASED / SET ADDRESS OF /
 /// ALLOCATE-FREE over the ONE <see cref="ManagedPointer"/> carrier and the ONE <see cref="StorageCell"/>
-/// shared-storage shape; PHASE4_RECONCILIATION "M2-DATA-5 / M2-PROC-5 — increment 2" design). Helpers, not a
+/// shared-storage shape; INTERPROGRAM_DESIGN.md D1). Helpers, not a
 /// second carrier: every pointer VALUE stays a <see cref="ManagedPointer"/>; every pointed storage stays a
 /// character-image cell (never a byte substrate). Fatal exception conditions throw
 /// <see cref="CobolFatalException"/> (the documented runtime raise-point channel; §2023:14.6.13.1.3 #7/#8

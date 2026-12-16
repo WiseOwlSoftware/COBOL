@@ -13,7 +13,7 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
 /// <summary>
 /// The data-pointer statement emitters (Phase-4b increment 2 — ISO §2023:14.9.39 Formats 7/10, §2023:14.9.3, §2023:14.9.15;
-/// the PHASE4_RECONCILIATION "M2-DATA-5 / M2-PROC-5 — increment 2" design; P7 Step 9d — a real collaborator over
+/// INTERPROGRAM_DESIGN.md D1; P7 Step 9d — a real collaborator over
 /// the per-unit <see cref="EmitContext"/>). Every pointer VALUE renders onto the ONE <c>ManagedPointer</c>
 /// carrier; every runtime rule lives in <c>CobolPtr</c> (Deref/UpBy/Allocate/Free) — the emitters only wire
 /// places to helpers, through the <see cref="RuntimeApi"/> façade.

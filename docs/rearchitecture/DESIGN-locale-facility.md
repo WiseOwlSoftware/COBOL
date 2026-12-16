@@ -522,20 +522,20 @@ the values layer's raise contract removes (DESIGN-architecture-review §8.3 (7))
 
 - "*Two zero-length operands are equal*" (§2023:8.8.4.2.11 sentence 2's tail) falls out: both trim to `""`.
 - ⚠ Note the **all-spaces ⇒ one space** clause is not the same as `TrimEnd`: `"    "` becomes `" "`, not `""`.
-  A test pins the three cases (`""`, `"   "`, `"a  "`) because this is the sentence most likely to be
+  A test checks the three cases (`""`, `"   "`, `"a  "`) because this is the sentence most likely to be
   "simplified" into a plain trim.
 - **⚖ DETERMINATION L6 — `EC-LOCALE-INCOMPATIBLE` (§2023:8.8.4.2.11 sentence 3) — RE-DERIVED over the derived table
  .** The table assigns an explicit or UTS #10 Table 16 implicit weight to EVERY well-formed code point —
   assigned, unassigned and noncharacter alike (U+FFFE/U+FFFF carry CLDR's explicit minimum/maximum) — so the one
   operand "the locale does not define a collating sequence for" is ill-formed UTF-16: an **unpaired surrogate**.
   That sets the fatal EC-LOCALE-INCOMPATIBLE; the comparison still returns a deterministic order (the lone unit is
-  walked as its own code point). Documented under §2023:4.2.7 and pinned by
+  walked as its own code point). Documented under §2023:4.2.7 and shown by
   `CobolCollationTests.LocaleArm_UnpairedSurrogate_SetsEcLocaleIncompatible`, which fires it.
 - **⚖ DETERMINATION L11 — the algorithm "associated with LC_COLLATE" (§2023:8.8.4.2.11 sentence 2).** The locale's
   CLDR collation at its CLDR defaults: the locale's tailoring over the root table at TERTIARY strength with
   NON-IGNORABLE variables (case and accents distinguish; punctuation weighs at level 1) — what ICU/CLDR give a
   locale's default `strcoll`-style comparison. The four-level ISO/IEC 14651 default ordering (variables shifted to
-  level 4) is what STANDARD-COMPARE provides (§4.9). Documented under §2023:4.2.7; pinned by the `pb101_alphabet_locale_pcs`
+  level 4) is what STANDARD-COMPARE provides (§4.9). Documented under §2023:4.2.7; shown by the `pb101_alphabet_locale_pcs`
   golden and `CobolCollationTests`.
 
 #### 4.4.4 HIGH-VALUE / LOW-VALUE under a locale-based sequence
@@ -672,7 +672,7 @@ That is not a shortfall: §2023:8.2.1 requires locale categories to be "*as spec
 7*" with implementations free to differ "*provided that logically-equivalent functionality is supported*"
 (`--check` OK), and ISO 9945's LC_CTYPE `toupper`/`tolower` are themselves strictly per-character maps. So
 under WiseOwl COBOL's LC_CTYPE the correspondence is always one-to-one and §2023:15.57.4 RV5's second sentence is
-vacuously satisfied — documented under §2023:4.2.7, and pinned by a Turkish-I golden that proves the *tailoring*
+vacuously satisfied — documented under §2023:4.2.7, and shown by a Turkish-I golden that proves the *tailoring*
 is live (`LOWER-CASE("I" LOCALE tr)` → `ı`, U+0131, witnessed by `FUNCTION ORD`, never by the console echo).
 
 **As built — ✅ T5.** The clause binds to a `ClassificationSpec(LocalePhrase?
@@ -1047,7 +1047,7 @@ only the separators and group sizes, and NO editing rule reads `frac_digits`.
    in the compiler's `--version` banner and in `CONFORMANCE.md`; results are guaranteed reproducible only
    within one mode.
 3. **ICU version skew** across hosts changes tailorings. `LocaleFacts` records
-   `CultureInfo.CompareInfo.Version` (the sort version) and the goldens pin **relational outcomes**
+   `CultureInfo.CompareInfo.Version` (the sort version) and the goldens assert **relational outcomes**
    (`"côte" < "coter"` in `fr-FR`) rather than absolute weights, since relational outcomes are what the
    standard specifies and what survives an ICU upgrade.
 
@@ -1119,7 +1119,7 @@ catch.
   coded character set's behavior; `>>TURN EC-LOCALE-MISSING CHECKING ON` → the class test and the case
   function each raise at use, the statement interrupted; catches a classification that silently falls back.
 - ✅ `locale_classification_order` — the OBJECT-COMPUTER `objectComputerClause*` rule; the
-  negative `pb64t5-classification-twice` pins the at-most-once rule (COBOL2104).
+  negative `pb64t5-classification-twice` checks the at-most-once rule (COBOL2104).
 - `object_computer_no_name` — `OBJECT-COMPUTER. PROGRAM COLLATING SEQUENCE IS a.` with computer-name-1 omitted
   (the computer-name is optional, §2023:12.3.6.2); **not a locale golden** — it belongs with the OBJECT-COMPUTER rules and ships with G3.
 - `object_computer_obsolete_gates` — MEMORY SIZE / SEGMENT-LIMIT at `--std 2002` and SOURCE-COMPUTER
@@ -1138,17 +1138,16 @@ behavioural test list.
 **T-C · Edition matrix.** All seven `constructs/` rows × four `--std` values; plus the sweep that every
 currently-green corpus program still compiles at every edition.
 
-**T-D · Differential.** The four GnuCOBOL cases in §9 flip from `WE_REJECT_THEY_ACCEPT` to accepted; the
-baseline is regenerated and each flip attributed by name in the DEVLOG. ⚠ GnuCOBOL's `LOCALE-DATE`/`-TIME`
-tests assert only non-blankness, so agreement there is weak evidence — the *format* must be pinned by T-A, not
+**T-D · Differential.** The four GnuCOBOL cases in §9 flip from `WE_REJECT_THEY_ACCEPT` to accepted. ⚠ GnuCOBOL's `LOCALE-DATE`/`-TIME`
+tests assert only non-blankness, so agreement there is weak evidence — the *format* must be checked by T-A, not
 by the differential.
 
-**T-E · Determinism — ✅ T1:** The test process launcher pins both variables to `INVARIANT`
+**T-E · Determinism — ✅ T1:** The test process launcher sets both variables to `INVARIANT`
 for every program it runs; a test that wants another default passes it in `env`. The whole conformance harness exports `WISEOWL_COBOL_USER_LOCALE=INVARIANT` and
 `WISEOWL_COBOL_SYSTEM_LOCALE=INVARIANT` by default, and each locale golden sets its own. Without this the goldens pass
 on the author's machine and fail in CI — a failure mode this repo has already paid for once with a BOM.
 
-**T-F · NIST.** The CCVS corpus contains no locale coverage; the NIST leg is a **guard** here, proving the
+**T-F · NIST.** The CCVS corpus contains no locale coverage; its programs show that the
 `computerAttributes` grammar replacement (G3) and the `CobolString.Compare` collapse (§4.4.1) regress nothing.
 
 ---
@@ -1187,12 +1186,11 @@ on the author's machine and fail in CI — a failure mode this repo has already 
 
 ## 12. Migration plan — seven increments
 
-The facility is built in seven increments; the table names what each one is. A defect
-in the facility is a `kb/Work/` note, never a paragraph here (CLAUDE.md rule 8).
+The facility is built in seven increments; the table names what each one is.
 
 | # | Increment | Closes |
 |---|---|---|
-| T1 | `LocaleSymbol` + `LocaleRef` (`Binding/Model/LocaleSymbol.cs`; `LocaleCollatingSpec(LocaleRef)`); `LocaleState` on `RunUnit` in its full form (`LocaleValue` per category, `LocaleCategorySet`, the saved-locale `SavedLocalePointer` handle, `SetFrom*` / `SetUserDefaultFrom*` / `Save`); `LocaleIdentification.Normalize` (L1); the SPECIAL-NAMES LOCALE clause declares (`SpecialNamesBinder.LocaleBind`, SR10/SR11 through the ONE text-literal rule shared with ORDER TABLE, COBOL4250 duplicates, §2023:12.3.7.4 GR1 inheritance); `SET` formats 11/12 (`SetLocaleBinder.BindSetLocale` / `BindSaveLocale` → `BoundSetLocale` / `BoundSaveLocale` → `SetEmitter`); the NAMED `IS LOCALE locale-name-2` alphabet (T3's remainder); the EC-LOCALE ambient gates (MISSING / INVALID-PTR / INCOMPATIBLE — `CheckingFlags`, `ExceptionState.Locale*Error`, `EcBinder`, `EcEmitter.FatalAmbientGates`; the EC-LOCALE names legal again); the SORT/MERGE snapshot (§2023:14.6.6 GR5 — `CobolCollation.Snapshot`, `CobolSort.Init(name, keys, collation, national)` — both GR5 sequences, and the key descriptors); COBOL1664–1668; construct rows `special-names-locale-2002` / `set-locale-2002` / `set-save-locale-2002`; goldens `tests/conformance/2002/pb64t1_*` + eight negatives; the harness pins `WISEOWL_COBOL_USER_LOCALE` / `WISEOWL_COBOL_SYSTEM_LOCALE` to the root (T-F). `LocaleFacts` (S5) is NOT part of T1 — it is the LC_CTYPE / LC_MONETARY / LC_TIME snapshot the T4–T6 consumers need and lands with T4. | item 9, 10 (clause half) |
+| T1 | `LocaleSymbol` + `LocaleRef` (`Binding/Model/LocaleSymbol.cs`; `LocaleCollatingSpec(LocaleRef)`); `LocaleState` on `RunUnit` in its full form (`LocaleValue` per category, `LocaleCategorySet`, the saved-locale `SavedLocalePointer` handle, `SetFrom*` / `SetUserDefaultFrom*` / `Save`); `LocaleIdentification.Normalize` (L1); the SPECIAL-NAMES LOCALE clause declares (`SpecialNamesBinder.LocaleBind`, SR10/SR11 through the ONE text-literal rule shared with ORDER TABLE, COBOL4250 duplicates, §2023:12.3.7.4 GR1 inheritance); `SET` formats 11/12 (`SetLocaleBinder.BindSetLocale` / `BindSaveLocale` → `BoundSetLocale` / `BoundSaveLocale` → `SetEmitter`); the NAMED `IS LOCALE locale-name-2` alphabet (T3's remainder); the EC-LOCALE ambient gates (MISSING / INVALID-PTR / INCOMPATIBLE — `CheckingFlags`, `ExceptionState.Locale*Error`, `EcBinder`, `EcEmitter.FatalAmbientGates`; the EC-LOCALE names legal again); the SORT/MERGE snapshot (§2023:14.6.6 GR5 — `CobolCollation.Snapshot`, `CobolSort.Init(name, keys, collation, national)` — both GR5 sequences, and the key descriptors); COBOL1664–1668; construct rows `special-names-locale-2002` / `set-locale-2002` / `set-save-locale-2002`; goldens `tests/conformance/2002/pb64t1_*` + eight negatives; the harness sets `WISEOWL_COBOL_USER_LOCALE` / `WISEOWL_COBOL_SYSTEM_LOCALE` to the root (T-F). `LocaleFacts` (S5) is NOT part of T1 — it is the LC_CTYPE / LC_MONETARY / LC_TIME snapshot the T4–T6 consumers need and lands with T4. | item 9, 10 (clause half) |
 | T2 | `CobolCollation` collapse; ordinary programs' generated text unchanged | (enables T3) |
 | T3 | `LocaleCollation` + `ALPHABET … IS LOCALE [locale-name-2]` + PCS + SORT/MERGE + indexed keys + MAX/MIN + HIGH/LOW-VALUE + ORD/CHAR; the named form is the sequence of THAT locale (its L1-normalized tag in the carrier; EC-LOCALE-MISSING at use when unavailable); the SORT/MERGE sequence is snapshotted at statement start (§2023:14.6.6 GR5) | items 10 (alphabet half), §2023:8.8.4.2.11 |
 | T4 | `Runtime/Intrinsics/CobolLocale.cs` (`Compare` over the ONE `LocaleCollation` carrier + the sign map; `Date` / `Time` / `TimeFromSeconds` over `LocaleFacts` — `Runtime/Globalization/LocaleFacts.cs`, the ONE place a `CultureInfo` is read, L10: `d_fmt` = ShortDatePattern, `t_fmt` = LongTimePattern, rendered over the pattern's tokens so §2023:15.53.3 AR3's hour 24 / seconds 99 and a scaled argument's fraction render); the catalog rows bind Runtime with the `'l'` locale-name kind (`IntrinsicArgumentRules.NonOperandArgumentKinds['l']`, `IntrinsicBinder.BindLocaleFunction`, `BoundIntrinsicCall.Locale` — the ONE `LocaleRef`), the Verified schemas screen the operands (the 8/6-position widths); EC-LOCALE-MISSING at use, **EC-LOCALE-INVALID** (§2023:8.2.1 — no culture data; a new ambient gate) ; `RuntimeDetermined` needed no enum member: the dynamic-length string every §15 string function already returns IS the run-time-determined length | items 2–5 |

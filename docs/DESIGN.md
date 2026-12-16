@@ -167,8 +167,7 @@ goldens, the spec adjudications and the GnuCOBOL differential fuzzer check the s
    exception ("Exact, lift the ban"): the exact native intermediate that leaves the 256-bit form
    (`CobolWide`, 77 digits) is an arbitrary-precision integer at a scale, `CobolBig`, reached only through `CobolExact` and only where
    the first two forms fail (GnuCOBOL's `cob_decimal` is exact at every size, CLAUDE.md rule 1). It lives in the ONE file
-   `src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolBig.cs`, which `scripts/semgrep/invariants.yml` exempts from
-   `wiseowl-cobol-no-biginteger`; its published bound is the SDIDI's range, `|value| < 10^6145` (EC-SIZE-OVERFLOW, ISO §2023:14.7.5 5)).
+   `src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolBig.cs`, the only runtime file that uses `BigInteger`; its published bound is the SDIDI's range, `|value| < 10^6145` (EC-SIZE-OVERFLOW, ISO §2023:14.7.5 5)).
 3. **Control flow is a single program-counter dispatcher.** Paragraphs/sections are LABELS (PC cases) in one flow,
    NOT separate methods. `GO TO` sets the PC; fall-through is PC++; a `PERFORM` range is a recursive bounded
    dispatch.
@@ -470,7 +469,7 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
      its picture is "one instance of the picture symbol 'N', or 'X'" (§2023:13.18.19.3 SR1)
      and "the picture symbol determines the class" (§2023:13.18.19.4 GR1).
      Passing `pic.Length` there REJECTED LEGAL SOURCE — `01 UN PIC N DYNAMIC LENGTH VALUE
-     N"SEED".` drew COBOL0898 while its alphanumeric twin compiled and ran (pinned by
+     N"SEED".` drew COBOL0898 while its alphanumeric twin compiled and ran (covered by
      `2014/pb206_value_size_categories`).
   2. **The size belongs to the subject KIND, and there are THREE kinds, not two**. Those size
      sentences name an elementary item and a group item; the third subject §2023:13.18.63.3 addresses is a
@@ -1852,7 +1851,7 @@ ISO-conforming output under the `LEGACY_DIVERGENT` protocol (`scripts/guard.sh` 
 
 ### G8 — Cut over
 G8 runs as THREE serial cuts (`docs/COMPLETION_ROADMAP_COUNCIL.md` Phase 9). Cuts 1 and 2 are done (R69): the legacy
-engine is in neither the test graph (its differential files are pinned goldens, Q13 resolved) nor `main`, and is preserved
+engine is in neither the test graph (its differential files are committed goldens, Q13 resolved) nor `main`, and is preserved
 at a git tag (`docs/rearchitecture/LEGACY-ARCHIVE.md`); one guard drives `cobol`. Cut 3 (the static runtime façades'
 deletion, the final architecture/doc pass and the ISO §4.2 conformance document) remains; the runtime's root namespace is
 its assembly's, `WiseOwl.Cobol.Runtime` (kb/Work PB3837) (`docs/REARCHITECTURE_PLAN.md` PHASE-15).

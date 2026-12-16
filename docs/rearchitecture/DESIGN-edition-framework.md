@@ -6,7 +6,7 @@
 > Scope: the four-compilers-in-one machinery — construct registry, reserved words, gating
 > (introduction / removal / obsolete / behavior-variant), `EditionContext` threading, the version
 > test matrix, and the version-gating audit. Upholds the HARD INVARIANTS (typed-native, spec-first,
-> battery-green-throughout, singular pattern, four editions in one).
+> singular pattern, four editions in one).
 > SSOT cross-refs: `docs/DESIGN.md` §16 (G0–G8), `docs/VERSION_TEST_MATRIX_DESIGN.md`,
 > `docs/VERSION_CHANGE_REFERENCE.md`.
 
@@ -320,52 +320,6 @@ unconditionally through `EditionContext.Removed`) and implementor latitude (`--s
 
 ---
 
-## 4. Migration notes (keep the battery green throughout)
-
-The battery: greenfield conformance + unit + characterization + the FULL NIST legacy guard (current
-counts live in the STATUS banners), plus
-the edition-specific suites (`VersionMatrixTests`, `EditionGateDiagnosticTests`, `ReservedWordPosition*`,
-`MoveEditionDifferentialTests`, `CallExceptionPhraseEditionTests`, `DataSkeletonEditionTests`).
-Behavior must stay byte-stable; the `Check` body is copied verbatim, so no diagnostic text changes.
-
-Ordered, each step ends green:
-
-1. **Stand up `WiseOwl.Cobol.Editions`, move leaf types.** Move `EditionCodes`, `ConstructDialectStatus`,
-   `ConstructRegistry` (still hand-written `Entries`), `ReservedWords*` into the new assembly. Add
-   `EditionInfo`, `IDiagnosticSink`, `DiagnosticSeverity`, `EditionSeverityPolicy`, `EditionDiagnostic`.
-   Reference `Editions` from `Frontend` and `Compiler`. **Keep `EditionContext` as a thin adapter**
-   that wraps `EditionInfo` + a `List<string>`-backed `IDiagnosticSink` and exposes the old
-   `Error/Warning/Removed/Diagnostics/Warnings/DialectLevel/MaxDigits` members unchanged. All 290 call
-   sites compile untouched. Run full battery. *(No behavior change — pure relocation + adapter.)*
-2. **Generate the registry.** Add the source generator (or MSBuild gen), enrich `constructs/`
-   with `display`/`citation`/`diagnosticCode`, delete the hand-written `Entries`. Run battery. *(No behavior change.)*
-3. **Introduce `Constructs.*` id consts** at call sites (mechanical find/replace of magic strings).
-   Battery.
-4. **Fold the five inline gates** into rows + `Check`, with positive/negative fixtures. Battery + the
-   new matrix rows must pass. *(This is the only step that could shift a diagnostic; the pinned codes
-   are preserved, so message text is stable — assert via `EditionGateDiagnosticTests`.)*
-5. **Retire the parse-layer edition gates (the bind-time gating migration).** Drop the edition
-   `{isXXXX()}?` predicates batch by batch, each construct gaining a bind-time
-   `ConstructRegistry.Check` at its recognition point (the residue-first batches of
-   `DESIGN-version-conformance-pipeline.md` §5; a shared `.g4` change needs the FULL legacy guard
-   each batch). Only the two load-bearing forward-detects (`retryPhraseAhead()`, `boolExprAhead()`)
-   survive, for tokenization only. When the last batch lands, **delete `ReservedWordEditionHints`**
-   (the vendor JSON/XML `COBOL0313` disposition moves to `CobolErrorStrategy` as a token-keyed
-   vendor hint). Battery.
-6. **Frontend preprocessor** switches to `EditionSeverityPolicy` + `Check`; delete the inner
-   `EditionGates` severity duplication. Battery.
-7. **Retire the `EditionContext` adapter.** Migrate the 290 sites to `EditionInfo` + `IDiagnosticSink`
-   in slices (per binder partial / per emitter partial), deleting the adapter last. This is the
-   largest mechanical step; it is safe because the adapter guarantees identical behavior until each
-   site is moved. Battery after each slice.
-8. **VCR generation + behavior-variant matrix + the audit backfill.** Independent of 1–7; can proceed
-   in parallel once the registry is the single source.
-
-Rollback granularity is per-step; steps 1–3 and 8 are pure-additive/relocation and cannot regress
-behavior.
-
----
-
 ## 5. Risks
 
 - **R1 — ANTLR speculative predicate evaluation — ⛔ MATERIALIZED; forward stamping
@@ -391,7 +345,7 @@ behavior.
   covered the not-yet-migrated residue and is then DELETED; its vendor JSON/XML `COBOL0313` branch
   relocates to `CobolErrorStrategy` as a token-keyed vendor hint. All edition diagnosis funnels into
   the ONE `VersionConformancePass` — the recognizer does not exist in the end state.
-- **R2 — 290-site `EditionContext` migration churn.** *Mitigation:* the adapter (step 1) lets the
+- **R2 — 290-site `EditionContext` migration churn.** *Mitigation:* the `EditionContext` adapter lets the
   rename land with zero behavior risk; sites migrate in independently-testable slices; the adapter is
   deleted only when the last site is gone.
 - **R3 — Source generator toolchain burden** (must regen portably on both OSes, fail the build on

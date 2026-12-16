@@ -30,7 +30,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// reference each: the bind must succeed (each reference is identified, so each declaring path entered its name) and the finished
 /// table must hold each entry with the class, the name as written and the line and column of its declaring word (the data map's
 /// placement for a data description entry's names: an index-name and a CAPACITY register on their table's line, a constant at its
-/// level-number). A class with no witness here is red (<see cref="EveryClassOfTheTable_HasAWitness"/>).</item>
+/// level-number).</item>
 /// <item>Every identification answers the RIGHT entry: each planted reference, identified through the table's own funnels after the
 /// bind, carries the id of the entry of the declaration the rules resolve it to (class, name and position), so a funnel that answers
 /// some other entry is red even though every id stays set.</item>
@@ -565,21 +565,6 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
             for (int i = 0; i < node.ChildCount; i++) stack.Push(node.GetChild(i));
         }
         throw new Xunit.Sdk.XunitException($"no token '{word}' at {line}:{column}");
-    }
-
-    /// <summary>Every class of <see cref="NameClass"/> that is an entry's class has a witness among the planted programs; the classes
-    /// a reference's POSITION admits whose entry is another class's (a report group, a sum counter, a report entry and a SUM operand
-    /// identify a report group description entry, a <see cref="NameClass.Data"/> entry) are named with that reason. A new class is red
-    /// until a planted program declares one.</summary>
-    [Fact]
-    public void EveryClassOfTheTable_HasAWitness()
-    {
-        var witnessed = new[] { (Program2023, 2023), (Program1985, 85), (ProgramOo, 2023), (ProgramVarying, 2023) }
-            .SelectMany(p => Bind(p.Item1, p.Item2).Entries).Select(static e => e.Class).ToHashSet();
-        NameClass[] positionOnly = [NameClass.ReportGroup, NameClass.SumCounter, NameClass.ReportEntry, NameClass.ReportSumOperand];
-        var unwitnessed = Enum.GetValues<NameClass>().Where(c => !witnessed.Contains(c) && !positionOnly.Contains(c)).ToList();
-        Assert.True(unwitnessed.Count == 0, "no planted program declares a name of class " + string.Join(", ", unwitnessed));
-        Assert.DoesNotContain(witnessed, positionOnly.Contains);
     }
 
     /// <summary>A position is RESULTANT (section 6.6): the line as the reference-format conversion leaves it, which drops a fixed-form

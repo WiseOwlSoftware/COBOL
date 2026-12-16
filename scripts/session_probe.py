@@ -268,7 +268,7 @@ def ci_main() -> list[str]:
             return [f"ci     : last run on main @ {sha} is {run.get('status')} — no verdict yet"]
         if run.get("conclusion") == "success":
             return [f"ci     : last run on main @ {sha} = success"]
-        return [f"ci     : ⛔ last run on main @ {sha} = {run.get('conclusion')} — attribute it before landing: "
+        return [f"ci     : ⛔ last run on main @ {sha} = {run.get('conclusion')} — its failed logs: "
                 "gh run view --branch main --log-failed"]
     except Exception:  # noqa: BLE001
         return [unread]

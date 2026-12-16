@@ -1,11 +1,8 @@
 # PERFORM Format 3 (§14.9.28.2) — PDF-verified figure resolution
 
 **Source:** ISO/IEC 1989:2023 PDF **page 712** (printed folio 682), rendered at 400 dpi
-(`python3 scripts/render-spec-page.py 712 --dpi 400`) and read glyph-by-glyph 2026-07-20. This resolves the three
-"open questions" the rejected C5 re-derivation left for owner adjudication (the corrected, implementation-ready
-design is `PHASE-13-c5-perform-format3-DESIGN.md`; the defective re-derivation JSON was deleted) — they are all
-answered by the DIAGRAM + the §8.9 reserved-word list, per the standing render-the-PDF rule
-(`feedback_spec_diagrams_render_pdf`). No owner adjudication is required.
+(`python3 scripts/render-spec-page.py 712 --dpi 400`). It answers three figure-reading questions for the design in
+`PHASE-13-c5-perform-format3-DESIGN.md`; all three are answered by the DIAGRAM and the §8.9 reserved-word list.
 
 ## The figure as printed (page 712)
 
@@ -59,19 +56,10 @@ occurs exactly once in the entire standard (this figure). Therefore the figure's
 `I-O`**, resolved from the spec itself. Use the existing `I_O` token; do NOT introduce a bare `IO` keyword (`IO` is a
 legal user-defined word at every edition).
 
-## ⚠ These answers were ALREADY in the repaired markdown — the render only CONFIRMS the repair
+## The repaired markdown already carries these answers
 The 2026-07-19 diagram-repair pass (specs submodule `763a521`) re-rendered all 244 general-format figures and
 corrected the markdown notes. For THIS figure the repaired notes at `specs/ISO_COBOL.md` §14.9.28.2 (lines
 29082–29083) already state, correctly: "the outermost delimiter around the WHEN group is a pair of **braces** (a
 required group)" (⇒ Q1), and "printed as the two lines `{ exception-name-1 …` and `{ exception-name-2 FILE
 file-name-2 } …`" (stacked ⇒ Q2), and they transcribe `IO` faithfully (Q3's `I-O` derives from §8.9). The 400-dpi
-render of page 712 matches the repaired notes glyph-for-glyph — the repair HELD. So neither the C5 re-derivation nor
-this session needed to treat these as "open questions": the corrected spec markdown answered Q1/Q2 outright and Q3 by
-one step of §8.9 reasoning. LESSON (durable): trust the repaired figure NOTES first; render only to verify a doubt —
-never escalate a figure-reading to owner adjudication.
-
-## Remaining C5 blockers (NOT figure questions)
-The C5 re-derivation's OTHER rejection defects still require a corrected design before implementation: the greedy
-`useEcEntry+`/`useOnTarget` mis-parse of a following `RESUME`/statement, the ~12 missed cross-statement syntax rules
-(POP/PUSH/CLOSE/DELETE/OPEN/MERGE/SORT/… restrictions and the `EXIT PERFORM CYCLE` ban), the stale diagnostic number,
-and the wrong subclause citations. This note closes only the three figure-reading questions.
+render of page 712 matches the repaired notes glyph-for-glyph — the repair HELD. The corrected spec markdown answers Q1/Q2 outright and Q3 by one step of §8.9 reasoning.

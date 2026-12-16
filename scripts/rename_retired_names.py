@@ -16,8 +16,8 @@ an implementor variable there would be a switch a program can name), the design 
 (`docs/DESIGN.md`, `docs/REARCHITECTURE_PLAN.md`, …), and prose names the product WiseOwl COBOL.
 
 ⭐ RE-RUNNABLE AND IDEMPOTENT, like scripts/rename_diagnostic_prefix.py (kb/Work PB3575), whose rules it applies first
-so a branch cut before both renames converts in one run. A branch cut before this rename runs it again after merging
-main (the finisher brief's CONFLICT arm says so): every rule matches only a retired spelling, so a second run changes
+so a branch cut before both renames converts in one run. A branch cut before this rename can run it again after merging
+main: every rule matches only a retired spelling, so a second run changes
 nothing. It MOVES every tracked path that spells a retired name (`git mv`, a directory at a time; into a directory the
 merge already created, a file at a time), then rewrites the BYTES of every tracked file, so a file's encoding, line
 endings and every byte the rules do not match survive; a file whose first 8,192 bytes hold a NUL is binary (git's
@@ -47,11 +47,10 @@ WHAT IT NEVER RENAMES OR AUDITS (EXCEPT, the one list): history and frozen recor
 day (CLAUDE.md rule 6; kb/Work PB785) — DEVLOG/, the applied verdict batches under adjudication/, the frozen evidence
 under docs/rearchitecture/evidence/, and the legacy archive pointer, which names the tree at its tag; the files that
 own a rule about the names — the two decision notes that quote the owner (kb/Work PB3575), the two rename scripts; and
-`.claude/settings.local.json`, the per-machine settings no commit carries, so no commit could carry its conversion. Inside a file, a witness the traceability inventory records as RETIRED
+`.claude/settings.local.json`, the per-machine settings file, which is not committed. Inside a file, a witness the traceability inventory records as RETIRED
 keeps the spelling it was retired under (PROTECTED, as in rename_diagnostic_prefix.py).
 
-⭐ AN AUDIT, NOT A TEST (`--check`; the gate driver's RETIRED NAMES audit, CI's `audits` job, the battery, and the
-landing check `enqueue.py checks` runs on the MERGED head with that head's own copy of this script, exit 6). A tracked
+⭐ AN AUDIT, NOT A TEST (`--check`; the gate driver's RETIRED NAMES audit and CI's `audits` job run it). A tracked
 path or a line of a tracked file outside EXCEPT that spells a retired name (RETIRED, one pattern, case-insensitive) is
 RED, naming each; it is an audit because a test that reads
 every tracked file makes every path one a test reads. A broken enumeration (no git, too few tracked paths) is NOT RUN,
@@ -111,7 +110,7 @@ RETIRED = re.compile(_ci(b"Cobol") + rb"(?:[._-]|\\+\.|\(\?!|\(\?:|\()?" + _ci(b
 #: listed here and lose its prefix.
 DOC_STEMS = (
     b"ARCHITECTURE", b"CONDITIONS_EXCEPTIONS_DESIGN", b"CONTROL_FLOW_DESIGN", b"DATA_MODEL_DESIGN", b"DESIGN",
-    b"FILES_DESIGN", b"INTERPROGRAM_DESIGN", b"INTRINSICS_DESIGN", b"NUMERIC_DESIGN", b"OO_DESIGN", b"OO_SLICE_BRIEFS",
+    b"FILES_DESIGN", b"INTERPROGRAM_DESIGN", b"INTRINSICS_DESIGN", b"NUMERIC_DESIGN", b"OO_DESIGN",
     b"PIPELINE_DESIGN", b"PROJECT_ORG_DESIGN", b"REARCHITECTURE_PLAN", b"REDEFINES_DESIGN", b"REPORT_WRITER_DESIGN",
     b"STRING_OPS_DESIGN", b"VALIDATION_DESIGN",
 )
@@ -378,8 +377,8 @@ def self_test() -> int:
         (f"(e == 85 ? {old} : {old}2023).CompileRunAndReadFile(s); (n ? {old}2014 : {old}).CompileAndRun(s)",
          "(e == 85 ? WiseOwlCobol : WiseOwlCobol2023).CompileRunAndReadFile(s); "
          "(n ? WiseOwlCobol2014 : WiseOwlCobol).CompileAndRun(s)", "the compiler field chosen by a ternary"),
-        (f"docs/{up}_DESIGN.md, [[{up}_REARCHITECTURE_PLAN]], {up}_FILES_DESIGN §3, {up}_OO_SLICE_BRIEFS",
-         "docs/DESIGN.md, [[REARCHITECTURE_PLAN]], FILES_DESIGN §3, OO_SLICE_BRIEFS", "the design documents"),
+        (f"docs/{up}_DESIGN.md, [[{up}_REARCHITECTURE_PLAN]], {up}_FILES_DESIGN §3, {up}_OO_DESIGN",
+         "docs/DESIGN.md, [[REARCHITECTURE_PLAN]], FILES_DESIGN §3, OO_DESIGN", "the design documents"),
         (f"the docs/{up}_*.md files and the docs/{up}_*_DESIGN.md corpus",
          "the docs/*.md files and the docs/*_DESIGN.md corpus", "a glob over the design documents"),
         (f"{up}_CLOCK, {up}_GATE_PLAN, {up}_GATE_PLAN_SHA256, \"{up}_GATE_\", {up}_*, {up}_<NAME>",

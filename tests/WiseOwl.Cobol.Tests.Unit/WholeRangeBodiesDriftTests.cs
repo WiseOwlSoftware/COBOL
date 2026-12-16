@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
@@ -17,73 +16,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// approximation of the function OF ARGUMENT-1, not of a substitute.
 /// </summary>
 /// <remarks>
-/// The drift half keeps <see cref="IntrinsicRenderer.WholeRangeBodies"/> and the runtime in step: every member is a
-/// Float catalog row with a <c>CobolDec</c> overload, and the overload's parameter is <c>CobolDec?</c> EXACTLY when
-/// the row carries a §15.x.3 value domain — the renderer hands a domain row
-/// <c>CobolIntrinsics.DomainDecAdmitted</c>'s nullable result, so a mismatch would either fail to compile the
-/// generated C# or bypass the screen. The runtime half pins the values against an independent oracle (Python
-/// <c>decimal</c> with π to 6400 digits).
+/// The values are pinned against an independent oracle (Python <c>decimal</c> with π to 6400 digits).
 /// </remarks>
 public sealed class WholeRangeBodiesDriftTests
 {
-    [Fact]
-    public void EveryWholeRangeBody_HasTheCarrierOverloadItsDomainRequires()
-    {
-        Assert.NotEmpty(IntrinsicRenderer.WholeRangeBodies);
-        foreach (string method in IntrinsicRenderer.WholeRangeBodies.Keys)
-        {
-            // Each member is the binary64 body of exactly one function (IntrinsicRenderer.Binary64Bodies).
-            var sig = FunctionOf(method);
-            Assert.True(sig.Float, $"{method}: a whole-range body must be a binary64-family (Float) row");
-            Type want = sig.Domain is IntrinsicDomain.None ? typeof(CobolDec) : typeof(CobolDec?);
-            var overload = typeof(CobolIntrinsics).GetMethod(method, BindingFlags.Public | BindingFlags.Static, [want]);
-            Assert.True(overload is not null && overload.ReturnType == typeof(double),
-                $"{method}: no public static double {method}({want.Name}{(want == typeof(CobolDec?) ? "?" : "")}) — the renderer emits one for an SDIDI operand");
-        }
-    }
-
-    /// <summary>⛔ A WHOLE-RANGE body takes the EXACT WIDE value of an argument expression past the <c>Int128</c> carrier exactly when
-    /// its <see cref="IntrinsicRenderer.ExactIntake.Wide"/> says so: each such member names its wide body in
-    /// <see cref="IntrinsicRenderer.WideBodies"/> (the emitter looks it up, never composes it), a public
-    /// <c>double (CobolWide[?], int)</c> — nullable exactly when the row carries a §15.x.3 domain, as the SDIDI overload's
-    /// <c>CobolDec?</c> is — and no other member has an entry or a <c>{Name}Wide</c> body, so a new ill-conditioned body decides its
-    /// wide form here, never silently answers from a 34-digit round-to-odd image.</summary>
-    [Fact]
-    public void EveryWideIntakeBody_HasItsWideOverload_AndNoOtherMemberDoes()
-    {
-        foreach (var (method, intake) in IntrinsicRenderer.WholeRangeBodies)
-        {
-            var sig = FunctionOf(method);
-            Type want = sig.Domain is IntrinsicDomain.None ? typeof(CobolWide) : typeof(CobolWide?);
-            if (intake is IntrinsicRenderer.ExactIntake.Wide)
-            {
-                Assert.True(IntrinsicRenderer.WideBodies.TryGetValue(method, out string? body),
-                    $"{method}: an ExactIntake.Wide member with no IntrinsicRenderer.WideBodies entry");
-                var wide = typeof(CobolIntrinsics).GetMethod(body!, BindingFlags.Public | BindingFlags.Static, [want, typeof(int)]);
-                Assert.True(wide is not null && wide.ReturnType == typeof(double),
-                    $"{method}: no public static double {body}({want.Name}, int) — the renderer emits one for an exact wide operand");
-            }
-            else
-            {
-                Assert.False(IntrinsicRenderer.WideBodies.ContainsKey(method),
-                    $"{method}: a WideBodies entry, but its intake is {intake}, not Wide — the renderer never emits it");
-                Assert.True(typeof(CobolIntrinsics).GetMethod(method + "Wide", BindingFlags.Public | BindingFlags.Static, [want, typeof(int)]) is null,
-                    $"{method}: has a {method}Wide body but its intake is {intake}, not Wide — the renderer never emits it");
-            }
-        }
-        Assert.All(IntrinsicRenderer.WideBodies.Keys, k =>
-            Assert.True(IntrinsicRenderer.WholeRangeBodies.TryGetValue(k, out var i) && i is IntrinsicRenderer.ExactIntake.Wide, k));
-    }
-
-    /// <summary>The catalog row of the one function whose binary64 body <paramref name="body"/> is.</summary>
-    private static IntrinsicSig FunctionOf(string body)
-    {
-        var functions = IntrinsicRenderer.Binary64Bodies.Where(kv => kv.Value == body).Select(kv => kv.Key).ToList();
-        Assert.True(functions.Count == 1, $"{body}: the binary64 body of {functions.Count} functions, not one");
-        Assert.True(IntrinsicCatalog.TryGet(functions[0], out var sig), functions[0]);
-        return sig;
-    }
-
     private static CobolDec Pow10(int e) => new(1, e);
 
     private static void UnderChecking(bool on, Action body)

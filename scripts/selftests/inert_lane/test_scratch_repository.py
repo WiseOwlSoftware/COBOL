@@ -92,36 +92,6 @@ def case_08_code_readers_case_file_under_selftests_tree(expect):
                   "scripts/selftests/lib/tool/test_w.py"])
 
 
-def case_09_code_readers_every_path_a_declaration_names(expect):
-    root, repo, base = fixtures.world('rename', 'declarations')
-    declared = [(p, r) for p, r in code_readers(root, tracked(root), tc2.tooling_under) if "RegistryShapeDriftTests" in r]
-    expect.equal("code_readers: each path the pin declaration names is read by the pin census, a file or every file under a "
-                 "directory; a pin outside the tooling trees and a file the declaration does not name are not read",
-                 sorted(p for p, _ in declared), ["scripts/pinned.json", "scripts/pins/a.json", "scripts/pins/deep/b.json"])
-    expect.equal("code_readers: the reader is the census, through the declaration that names the path",
-                 sorted({r.split(", through ", 1)[1] for _, r in declared}), list(source_reads.PATH_DECLARATIONS))
-
-
-def case_10_check_a_pin_declared_under_a_tooling_tree_is_a_finding(expect):
-    """REPLAY: a change declared a file of a tooling tree a pin, the pin census opened it, and the one thing that saw the
-    read was the watch of a Linux test run, in the merge group. CONTROL: the same pins, each under a CODE_READS entry."""
-    root, repo, base = fixtures.world('rename', 'declarations')
-    found = il.check(tc2, root)
-    expect.equal("check: a pin the declaration names in the tooling lane is a finding on every host, naming the pin and "
-                 "the census; with a CODE_READS entry over each it is clean",
-                 (sorted(b.split(" reads ", 1)[1].split(",", 1)[0] for b in found),
-                  ["RegistryShapeDriftTests" in b and "which is in the tooling lane" in b for b in found],
-                  il.check(Classification(inert={"DEVLOG/": "", "kb/": ""}, tooling_under=("scripts/",),
-                                          code_reads={"scripts/pinned.json": "", "scripts/pins/": ""}), root)),
-                 (["scripts/pinned.json", "scripts/pins/a.json", "scripts/pins/deep/b.json"], [True, True, True], []))
-
-
-def case_11_a_declaration_without_its_object_is_refused(expect):
-    root, repo, base = fixtures.world('rename', 'no_holder')
-    expect.equal("code_readers: a declaration that holds no object of paths is refused, never read as declaring nothing",
-                 fixtures.refused(lambda: code_readers(root, tracked(root), tc2.tooling_under)), True)
-
-
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

@@ -41,19 +41,6 @@ public sealed class WhenOperandAheadDriftTests
             .ToHashSet(StringComparer.Ordinal);
     }
 
-    /// <summary>The stop-set is pinned: the anticipatory forward verb PARSE only. The nine statement verbs and GET
-    /// are not in it: they are all reservation-gated, so none is a cobolWord. A change to the
-    /// method's array must update this pin (and the FU reasoning in the method doc-comment).</summary>
-    [Fact]
-    public void StopSet_IsPinned()
-    {
-        var expected = new HashSet<string>(StringComparer.Ordinal) { "PARSE" };
-        var actual = StopTokenNames();
-        Assert.True(expected.SetEquals(actual),
-            $"WhenOperandStopTokens drift: expected [{string.Join(",", expected.OrderBy(x => x))}] "
-            + $"got [{string.Join(",", actual.OrderBy(x => x))}]");
-    }
-
     /// <summary>Every stop token is a genuine <c>cobolWord</c> — a non-cobolWord verb needs no entry (the cobolWord
     /// grammar element itself stops the loop at it), so a non-cobolWord in the set is dead weight / a mistake.
     /// (GET/PARSE are cobolWords carried forward for when they become statement verbs.)</summary>

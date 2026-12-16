@@ -20,7 +20,7 @@ FINDS them. No gate and no CI job runs it: the script self-tests are the tools' 
 scripts/linux-gate.sh, for a change that touches a script) when a tool changes.
 
 THE DISCOVERY RULE (one rule, `discover`): a tracked file under one of the live tools' trees (`live_tools.ROOTS`:
-scripts/, .claude/ and the conformance suite's harness, whose generator is a gate audit and must self-test like one)
+scripts/, .claude/ and the conformance suite's harness, whose generator is a gate audit)
 is a self-test when
   (a) it HANDLES `--self-test`: a .py file whose code (not a docstring or a comment) compares an argument with the
       string `--self-test` or declares it with `add_argument` — read from its syntax tree, so a script that only
@@ -52,7 +52,7 @@ that reads the tracked tree as a population, declared the same way and checked a
 trace shows no git command over the whole repository is RED; a whole-tree git command without the declaration is judged):
     # SELF-TEST-POPULATION: tree — <why it reads the whole tracked tree>
 
-UNKEYED READ (the owner's rule): a self-test that passes but whose trace holds a read the tracer
+UNKEYED READ: a self-test that passes but whose trace holds a read the tracer
 cannot key (self_test_inputs.py `UnkeyedRead`: a git subcommand, option or argument form outside `GIT_GRAMMAR`, the
 declared grammar `git_reads` reads a command by; pathspec magic it does not model; a path outside the repository or past
 its top; a trace record of no known kind) is RED, labelled `UNKEYED READ`, naming each command and its directory, and

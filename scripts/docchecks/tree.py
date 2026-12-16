@@ -20,12 +20,7 @@ MIN_MARKDOWN = 500
 #: The tracked Markdown files that legitimately hold a NUL, each with why. A file is here only when no agent's tool write
 #: produced its bytes: RECORD DATA a program wrote and a report quotes byte for byte. A stale entry (the file holds no
 #: NUL) is a finding, so the list cannot rot into a blanket exemption.
-EXEMPT = {
-    "docs/rearchitecture/evidence/fleet-optimization/2026-10-21-differential-fuzz-overnight/report.md":
-        "the overnight differential-fuzz report quotes the two compilers' output for a FORMAT2 edited-numeric program byte for "
-        "byte, and WiseOwl's output holds NUL characters in the zero-suppressed positions (the finding it reports); a frozen "
-        "evidence record, never edited",
-}
+EXEMPT: dict[str, str] = {}
 
 
 def nul_findings(files: dict[str, bytes], exempt: dict[str, str] = EXEMPT) -> list[str]:

@@ -110,7 +110,7 @@ fact under a generated chapter leaves it to that chapter's generator.
 **The tool ships the ReadyToRun runtime (owner decision, kb/Work PB2528; DESIGN-test-build-ci §3.16).**
 The `WiseOwl.COBOL` package is the CLI's publish output, and that output already carries
 `ReadyToRun/<rid>/WiseOwl.Cobol.Runtime.dll` for every platform of `CobolRuntimeReadyToRunIdentifiers` (`win-x64`,
-`linux-x64`), the same images the gates' programs run. The `cobol` command deploys the one for the platform it runs
+`linux-x64`), the same images the test programs run. The `cobol` command deploys the one for the platform it runs
 on beside every compiled program, and the portable runtime on any other platform. The CLI's publish fails if any
 image is missing (`CobolAssertReadyToRunRuntimePublished`), so the tool pack needs no step of its own for
 them; which further platforms the package targets (`osx-arm64`, `linux-arm64`, `win-arm64`) is decided with the

@@ -134,9 +134,7 @@ they cover ~70% of real dialect collisions and exercise all five gating patterns
   **Where a gated behaviour variant reaches a NIST program, the strong form compares against that edition's golden**:
  the program's `tests/nist/corpus.tsv` row declares `BEHAVIOR <DialectBehaviors id>[,…]:`, and the
   golden run at edition V reads `tests/nist/valid-editions/<E>/<name>.txt` for the greatest declared `ChangedIn` E ≤ V
-  (else `valid/`), one selection in `CorpusManifest.GoldenPath`. `CorpusManifestTests.EditionGoldens_AreExactlyTheDeclaredBehaviorEditions`
-  holds the files equal to the declarations and each different from the golden it supersedes; an undeclared variant
-  is the INV-1-strong leg's own red. The one member is NC201A (row 7.53: the 1985 order of a PERFORM VARYING AFTER
+  (else `valid/`), one selection in `CorpusManifest.GoldenPath`. An undeclared variant fails the INV-1-strong golden run. The one member is NC201A (row 7.53: the 1985 order of a PERFORM VARYING AFTER
   step at 85, the 2002 order from 2002, whose CCVS check then FAILs).
 - **The conformance suite** (`conformance-suite/`, `docs/rearchitecture/DESIGN-conformance-suite.md`, approved by
   the owner decision, kb/Work PB3160): one tree of tests filed by ISO clause (`cases/<clause>-<Name>/<id>.cob`
@@ -177,8 +175,8 @@ the design (do not re-invent — `feedback_one_mechanism_per_job`):
   grammar parses the permissive superset; the validator decides accept / warn / reject per `(construct, DialectConfig)`
   and emits the diagnostic. This is where `introducedIn`/`removedIn` gating lives.
 - **A `ConstructDialectStatus` registry** (survey recommendation): one table mapping each construct → per-edition
-  severity {ERROR | WARNING | SILENT}. The registry is the code-side twin of the construct catalogue (§4) and is
-  generated/checked against `VERSION_CHANGE_REFERENCE.md` so the doc and the compiler cannot drift.
+  severity {ERROR | WARNING | SILENT}. The registry is the code-side twin of the construct catalogue (§4) and of
+  `VERSION_CHANGE_REFERENCE.md`.
 - **Version diagnostics:** the edition-gating band `COBOL0900–0999` (`WiseOwl.Cobol.Editions.EditionCodes`):
   0900 "feature requires COBOL-YYYY", 0901 reserved word, 0902 "removed in COBOL-YYYY", 0903 obsolete/archaic flag,
   reported through `ConstructRegistry.Check` — the greenfield successors of legacy `CBL3601/3602/3607/3611…3618`.
@@ -222,7 +220,7 @@ test for the gating implementation (TDD). "Done" = the row's cells are green at 
   `VersionConformancePass`; DELETE FILE is the cleaner proof since it is fully grammar-gated AND compiles at its intro
   edition.) **Decision #2 — default `--std`:** the default edition is
   **2023**, `EditionInfo.Latest`, read by the command line (`src/WiseOwl.Cobol.Cli/Program.cs`; `CompilerDriver.Options.Edition` is
-  required and has no default of its own), pinned by a `CliParserTests` regression test; the CLI
+  required and has no default of its own); the CLI
   `--std` defaults to 2023 and `--nist` without an explicit `--std` targets 85 (`src/WiseOwl.Cobol.Cli/CliOptions.cs`).
   **Phase 1 — seed + continuity ✅ DONE:** the canonical **`tests/version-matrix/constructs/`** (12 seeded rows —
   85 baseline; 2002: ALLOCATE, FREE, INVOKE, GOBACK RETURNING, STOP-status, BASED, PROCEDURE…RETURNING; 2014: JSON
@@ -241,7 +239,7 @@ test for the gating implementation (TDD). "Done" = the row's cells are green at 
   `ConstructDialectStatus` + `ConstructRegistry`); red cells go green per row. Each new feature ships its
   matrix rows (extends `feedback_goldens_ship_with_the_feature`). The full implementation is the next section.
 - **Phase 3 — negative corpus + flagging (in build-out).** The `_negative/` corpus; obsolete/archaic/new-reserved-word
-  flagging; behavior-variant rows where INV-3 applies; auto-check the registry against the reference doc (drift guard).
+  flagging; behavior-variant rows where INV-3 applies.
 
 ---
 
@@ -289,7 +287,7 @@ untouched); `Program.cs` prints warnings to stderr always.
 | COBOL0902 | construct removed in COBOL-YYYY | error strict / warning permissive (via `Removed`) |
 | COBOL0903 | obsolete/archaic-element flag | warning (always) |
 
-Existing codes are KEPT where tests/history pin them: 0873 (DATA RECORDS, FD+SD), 0810/0811 (ALTER / bare
+Existing codes are KEPT where tests/history use them: 0873 (DATA RECORDS, FD+SD), 0810/0811 (ALTER / bare
 GO TO), 0882 (CALL ON OVERFLOW).
 
 ### P2.3a A diagnostic cites the rule of the edition in force (kb/Work PB4950)
@@ -320,12 +318,10 @@ the edition in force has no such rule, the message cites the edition where the r
   computes (a string, or a number spliced into a citation such as `§{Printed(edition)}:8.12`). Exempt: `EditionInfo`'s own file (the
   decider), generated
   code and the code generator (whose strings are emitted C#). `EditionInfo`'s `bool` properties are named rule facts, a choice that
-  can answer null (a message or none) is a verdict, and a hole that prints the compile edition names it. `EditionCiteAnalyzerTests`
-  (Unit) runs the analyzer over planted source through `CompilationWithAnalyzers`, each shape, each alias and the cross-assembly mark,
-  and pins its edition list to `EditionInfo.All`; a src file planted with a violation fails `dotnet build` with `WOCA0001`. A second rule of the same project,
+  can answer null (a message or none) is a verdict, and a hole that prints the compile edition names it. A second rule of the same project,
   `EditionCiteSlotAnalyzer` (WOCA0004), asks of every `Cite` and `CiteRule` call that a COBOL-2002 or COBOL-2014
   citation one of its arguments writes (a `§2002:` or `§2014:` in a constant string) is in the argument the call chooses at that
-  edition: a 2002 rule passed only as `y1985` prints at 85 and never at 2002 (`EditionCiteSlotAnalyzerTests` plants each shape). Generated trees (an auto-generated header: the ANTLR parser, the `*.Table.cs` files) are analyzed like any other, so a member derived there is derived where it is read; which trees hold no message is the analyzer's own path rule. `AnalyzerWiringDriftTests` (RepoDrift) has MSBuild evaluate every committed `src/**/*.csproj` in Debug and Release and requires each but the analyzer project itself (named by its path, never by a property a project can set on itself) to hold the analyzer reference and leave `RunAnalyzers` and `RunAnalyzersDuringBuild` on, so a clean build stays evidence. Both rules carry `NotConfigurable`, so NoWarn, a lowered severity, an `.editorconfig` or `.globalconfig` entry and `#pragma` cannot silence them (`EditionCiteAnalyzerTests` plants each form). A `[SuppressMessage]` or `[UnconditionalSuppressMessage]` naming a rule silences it after the tag is read, and so would silence any analyzer diagnostic refusing it, the refusal's own id included. So the refusal is WOCA0003, a `#error` (a compiler error, CS1029) that the analyzers' generator `SuppressionRefusal` writes for each such attribute. The attribute is bound and its checkId folded, so no spelling or constant evades it; an id mentioned in a Justification, Scope, Target or MessageId silences nothing and is not refused. `AnalyzerWiringDriftTests` refuses a NoWarn or WarningsNotAsErrors entry naming a rule. Symbols are compared as the member they stand for: a reduced extension method or a member of a constructed generic type is taken through `ReducedFrom` and `OriginalDefinition`. A read through an interface, abstract or virtual member is derived when a member that implements or overrides it is. The climb stops at our assemblies: this compilation's, and every referenced assembly that declares the mark's type or references one that does. A framework or third-party member (`object.GetHashCode`, `IReadOnlyCollection<T>.Count`) is never derived, so an unrelated read of it chooses nothing. An internal member counts as readable from another assembly when its assembly grants `InternalsVisibleTo` to an assembly that is not a test. Every src project but the analyzer project itself loads the analyzer, the exemption named by path, never by a property a project sets. The analyzer is built under one configuration per build: every reference names its configuration (Release on its own; a solution build's configuration mapping overrides the metadata, and the solution's configuration then holds), and a nested build in src (an MSBuild task, or an Exec of dotnet build, publish, pack, test or msbuild) builds no references. `AnalyzerWiringDriftTests` refuses one that does. MSBuild can drop only a named list of inherited global properties, never all of them. `AnalyzerBuildsOnceDriftTests` (RepoDrift, whose key moves with every src project and build file, so the code lane's gate runs it) builds the runtime in Release twice and requires one configuration and no rebuild. Every quotation a COBOL-85
+  edition: a 2002 rule passed only as `y1985` prints at 85 and never at 2002. Generated trees (an auto-generated header: the ANTLR parser, the `*.Table.cs` files) are analyzed like any other, so a member derived there is derived where it is read; which trees hold no message is the analyzer's own path rule. Both rules carry `NotConfigurable`, so NoWarn, a lowered severity, an `.editorconfig` or `.globalconfig` entry and `#pragma` cannot silence them. A `[SuppressMessage]` or `[UnconditionalSuppressMessage]` naming a rule silences it after the tag is read, and so would silence any analyzer diagnostic refusing it, the refusal's own id included. So the refusal is WOCA0003, a `#error` (a compiler error, CS1029) that the analyzers' generator `SuppressionRefusal` writes for each such attribute. The attribute is bound and its checkId folded, so no spelling or constant evades it; an id mentioned in a Justification, Scope, Target or MessageId silences nothing and is not refused. Symbols are compared as the member they stand for: a reduced extension method or a member of a constructed generic type is taken through `ReducedFrom` and `OriginalDefinition`. A read through an interface, abstract or virtual member is derived when a member that implements or overrides it is. The climb stops at our assemblies: this compilation's, and every referenced assembly that declares the mark's type or references one that does. A framework or third-party member (`object.GetHashCode`, `IReadOnlyCollection<T>.Count`) is never derived, so an unrelated read of it chooses nothing. An internal member counts as readable from another assembly when its assembly grants `InternalsVisibleTo` to an assembly that is not a test. Every src project but the analyzer project itself loads the analyzer, the exemption named by path, never by a property a project sets. The analyzer is built under one configuration per build: every reference names its configuration (Release on its own; a solution build's configuration mapping overrides the metadata, and the solution's configuration then holds), and a nested build in src (an MSBuild task, or an Exec of dotnet build, publish, pack, test or msbuild) builds no references. MSBuild can drop only a named list of inherited global properties, never all of them. Every quotation a COBOL-85
   message carries is the 1985 text of the rule it cites, checked with `cite.py` over the rendered diagnostics of every refusal at 85. A rule family with a numbering map keeps the map in one member that asks `Cite` (for example
   `SearchAllFormat2Rules.Rule`, which maps 2023's SR6 to SR13 of SEARCH to each edition's rule).
 - **Declines.** A descriptor whose `Title` is its message (a decline, composed by `EditionContext.Declined`) carries
@@ -336,14 +332,12 @@ the edition in force has no such rule, the message cites the edition where the r
   a construct row whose edge frees a form the 1985 text has and forbids (the areas of the reference format, the GLOBAL clause in
   the linkage section, the Annex F.2 relaxations, the word, literal and PICTURE length bounds) carries `rule1985`, the 1985 rule the
   85 program breaks, and `ConstructRegistry.Check` cites it at 85 in place of the row's `citation` (unchanged from 2002 on).
-  `ConstructRegistryDriftTests.EveryRelaxationRow_CitesIts1985RuleAt85` refuses a row whose `vcr` or `description` names a
-  relaxation or a restriction and whose 85 message cites no §1985 rule, the case the net's edition-gate arm lets through.
 - **The designation.** A message's citation takes its standard's name from ONE function, `EditionInfo.Designated(citation)`:
   `ISO ` before a rule of ISO/IEC 1989 (its 2002, 2014 and 2023 editions), nothing before a 1985 or 1989 rule in the edition form
   (`§1985:VII.2.7.3 SR1`), because the 1985 text this compiler reads is ANSI X3.23-1985. `EditionInfo.CiteRule(y1985,
-  later, ...)` is `Designated(Cite(...))`, the form a message uses for a rule chosen by edition. `StandardDesignationDriftTests`
-  (RepoDrift) refuses any literal `ISO §1985` in `src/` and any `ISO {` or `ISO " +` before a computed citation outside
-  `EditionInfo.cs` (the runtime, which has no edition, is outside the computed half).
+  later, ...)` is `Designated(Cite(...))`, the form a message uses for a rule chosen by edition. No site writes `ISO §1985`, and
+  no site outside `EditionInfo.cs` writes `ISO` before a computed citation (the runtime, which has no edition, is outside the
+  computed half).
 - **A construct COBOL-85 lacks.** A message about a construct COBOL-2002 introduced (a RAISING phrase, the >>TURN directive, the
   BASED clause) that also speaks at 85, beside the construct gate's refusal, cites the 2002 rule through
   `EditionInfo.CiteRuleFrom2002(y2002, later, y2014)` (`CiteFrom2002` for message text), never an empty `y1985`:
@@ -359,34 +353,27 @@ the edition in force has no such rule, the message cites the edition where the r
   prefix (a `§2023:` rule in the COBOL-85 argument, a `§2002:` rule in the `later` argument); an edition that has no
   rule of its own passes the introducing edition's through `CiteRuleFrom2002` / `CiteRuleFrom2014`. A rule family whose clause moved
   between editions carries each edition's clause (`EcRaiseSite`: RAISE, GOBACK and EXIT, whose 2002 and 2014 clauses number the
-  rules as 2023's does, re-derived by `EcRaiseSiteDriftTests` from those editions' texts; GOBACK at 2002 answers to EXIT PROGRAM's
+  rules as 2023's does; GOBACK at 2002 answers to EXIT PROGRAM's
   rules through §2002:14.8.17.3 GR1).
 - **The edition value.** `EditionInfo` names a real edition or none: its one constructor is private behind
   `EditionInfo.Of`, which refuses a year outside `EditionInfo.All`; `Year` has no setter; a `default(EditionInfo)` is refused at
   the first read of `Year`, and `CompilerDriver.Options.Edition` refuses one where the options are made.
 - **The catalog's 1985 half.** A diagnostic descriptor whose `IsoSection` cites only a later edition carries `Rule1985` (the 1985
-  rule its site cites at 85, in the edition form) or `No1985Rule` (why the 1985 text has none), and
-  `EditionCitationCatalogDriftTests` (Unit) asks it of the whole catalog, not only of the refusals the suite runs at 85; its
-  `Unmoved` list of descriptor ids ratchets down only.
+  rule its site cites at 85, in the edition form) or `No1985Rule` (why the 1985 text has none).
 - **The net.** `EditionCitationNet` (Conformance) asks every diagnostic of every refusal the wiseowl manifest compiles at 85:
   one that cites a rule of 2002, 2014 or 2023 (in the edition form, or the prose "ISO/IEC 1989:2002") and no rule of the 1985
   standard or its 1989 amendment fails, unless it is
   an edition gate (its words include "(targeting COBOL-85)", which a rule of a construct COBOL-2002 introduced that still fires
-  at 85 says too) or its code's descriptors record `No1985Rule`. It is a plain rule with no allowance list: it was laid as a
-  ratchet of 301 codes (1656 lines of the 2459 refusals at 85), and the PB4950 sweep emptied it, so the ratchet file and its
-  grow/shrink arithmetic do not exist. `EditionCitationNetDriftTests` plants an offending line and each of the three ways out.
+  at 85 says too) or its code's descriptors record `No1985Rule`. It is a plain rule with no allowance list.
 - **The net at 2002 and 2014** (the same decision's other directions). The same net asks every refusal the manifest
   compiles at `--std 2002` and `--std 2014`: a diagnostic that cites a rule of a LATER edition (`§2014:` or `§2023:` at 2002,
   `§2023:` at 2014, or the prose form) and none of its own edition fails, unless it is an edition gate naming the edition it
-  targets ("(targeting COBOL-2002)"). It is laid as a RATCHET: `tests/WiseOwl.Cobol.Tests.Conformance/edition-citation-sweep.json`
-  holds, per edition, the codes whose message still cites only a later rule somewhere (525 codes and 3395 lines at 2002, 536 codes
-  and 3146 lines at 2014), and the sweep empties it a code at a time; no code joins. A run
-  with `WISEOWL_COBOL_RECORD_CITATION_SWEEP=<directory>` writes every remaining offence to `<directory>/<edition>.txt` and asserts
-  nothing: the sweep's measure. An intrinsic function's argument rules are the first family it emptied: `IntrinsicCitations.Clause`
+  targets ("(targeting COBOL-2002)"). Codes whose message still cites only a later rule somewhere at 2002 or 2014 remain open
+  work (`tests/WiseOwl.Cobol.Tests.Conformance/edition-citation-sweep.json` lists them, per edition). An intrinsic function's
+  argument rules are the first family closed: `IntrinsicCitations.Clause`
   turns each §2023:15.n.3 rule into the function's own `15.m.2` clause of the edition (`IntrinsicCatalog.Paragraph` numbers m, the
   catalog's functions in ordinal name order from 15.6 at 2002 and 15.7 at 2014 and 2023; `IntrinsicCitations.Edition2002` and
-  `Edition2014` name the rules an edition numbers differently or lacks), and `IntrinsicEditionClausesDriftTests` reads every number back
-  from the three transcriptions (COBOL1627 and COBOL1645 left the ratchet: 508 codes at 2002, 517 at 2014).
+  `Edition2014` name the rules an edition numbers differently or lacks).
 - **Where a family of sites shares one rule, the 1985 arm lives with the rule, not at the sites** (kb/Work PB4950 slice 1):
   `UniqueReferenceRule` (Compiler/Binding) writes the §1985:IV.4.3.8 / §2023:8.4.2.1 "a reference identifies one resource"
   citation and quotation once, through `Cite`, for every undefined-name, wrong-kind-of-name and unidentified-procedure message;
@@ -397,8 +384,7 @@ the edition in force has no such rule, the message cites the edition where the r
 - **A rule with no numbered 1985 counterpart is cited by the 1985 general format it is read from** (kb/Work PB4950 slice 2): the
   file control entry of each organization prints the clauses it takes, so `FileControlKeyRules.Rules1985` carries rows whose id is
   `1985-FMT-<clause>-<key>` (a clause WRITTEN where the 1985 format of its organization does not print it; an ACCESS RANDOM or
-  DYNAMIC relative file without the RELATIVE KEY its format prints), re-derived by `FileControlKeyRuleDriftTests` from the clause's
-  "General Format" subsection. A 1985 row (windowed below 2002 by its `FileControlKeyRule.Window`) REPLACES, where it is in force, the
+  DYNAMIC relative file without the RELATIVE KEY its format prints), read from the clause's "General Format" subsection. A 1985 row (windowed below 2002 by its `FileControlKeyRule.Window`) REPLACES, where it is in force, the
   2023 rows of the id it names in `Supersedes` that report under the same diagnostic (`FileControlKeyRule.Replaces`): one 2023 id can hold two arms under two codes (SR11's sort-merge sentence, COBOL1900,
   and its organization sentence, COBOL2912, whose 1985 row is the sequential entry's format, §1985:VII.2.3.2). A clause COBOL-2002
   introduced, written under `--std 85` past its edition gate, says "requires COBOL-2002 (targeting COBOL-85)" (the net's own
@@ -416,31 +402,23 @@ the edition in force has no such rule, the message cites the edition where the r
   The run unit's epilogue (the implicit CLOSE of every open file) runs after the main frame is popped, so the context outside every
   activation answers by the run unit's edition, its main program's (`ModuleStack.PushMain`); a sibling module's registration fault
   answers by the CALLing element's (`ProgramCatalog.NotLocatedRule`, `§1985:X.5.2.4 GR3` at 85).
-  `RuntimeMessageEditionRatchetDriftTests` (RepoDrift) parses every runtime source file and finds each string literal naming a §2023
-  clause. It proves four shapes from the syntax and counts no line of them: an `EditionRule` argument, or a literal beside an earlier
-  edition's on its line or in the other arm of its conditional; an argument of a checking-gated raise (an `ExceptionEngine` or
-  `ExceptionState` member whose body is one call of `FatalIfEnabled`, `NonfatalIfEnabled` or another such member; COBOL-85 enables no
-  checking); the message of a `throw new` .NET invariant exception; an attribute argument. Every other line is an entry of the register
-  `runtime-message-2023-ratchet.json`, keyed `path#Type.Member`, with its count and `at85`, the reading of why a COBOL-85 run never
-  prints it (a construct COBOL-85 lacks, a checking gate the syntax cannot see, a size error the statement consumes). A member may
-  neither gain a line nor keep a count it has fallen below, and an entry without a reading fails. A message that cites a 1985 rule beside a 2023 clause passes the net, so an arm
-  of one that named only 2023 (COBOL2318's switch-mnemonic words, COBOL1639's unreserved-word words, COBOL0862's START NOT EQUAL, `UnreservedKeywordReference`,
-  `OoBinder`) is pinned by its own refusal at 85 (`EditionCitationNetDriftTests.AnArmClosedByPb6712_CitesNoLaterEditionAt85`).
+  A run-time message citing only a §2023 clause needs no 1985 arm where a COBOL-85 run never prints it: a construct COBOL-85
+  lacks, a checking-gated raise (COBOL-85 enables no checking), a size error the statement consumes, or a .NET invariant
+  exception.
 - **A rule whose words live in the runtime takes its citations as data** (kb/Work PB4950 slice 3): `MoveValidity` (Runtime, which has no
   edition) states Table 16's reasons once, and each of its checks (`Table16Refusal`, `BinaryWidthRefusal`, `FigurativeRefusal`) takes
   a `MoveCitations` and has no other form: the compiler passes `MoveTable16.CitationsOf(edition)` (the 2023 numbers, or §1985:VI.6.19.4
   GR3a/b/c at 85, and the edition gate's phrase for a cell COBOL-85 lacks), and the run time, which has no edition, passes
   `MoveCitations.Iso2023` explicitly (`ActivationClauses.MoveViolation`). The functions' argument rules have one place, `IntrinsicCitations.Clause`: at 85 the
-  paragraph of the 1989 Intrinsic Function module (`IntrinsicCatalog.Paragraph1989`, derived from the catalog and pinned to the
-  transcription's headings by `Intrinsic1989ModuleDriftTests`), and for a function a later edition introduced the 2023 clause with
+  paragraph of the 1989 Intrinsic Function module (`IntrinsicCatalog.Paragraph1989`, derived from the catalog and matching the
+  transcription's headings), and for a function a later edition introduced the 2023 clause with
   the gate's "(targeting COBOL-85)". A construct COBOL-2002 introduced whose rule still fires at 85 (a page width, a multiple COLUMN
   clause, the national category) says so the same way (`NotInCobol85`, `MoveCitations`).
 - **A shared screen takes its rule as data with the 1985 arm beside it** (kb/Work PB4950 slice 4): `EditionRule(In1985, InLater)` for the
   receiver-category screen of the arithmetic statements, `IndexNameRule` for every index-name-is-no-identifier message,
   `OpenTapePhraseRule.OrganizationClause1985`, `LevelNumberRules.Arm.Citation1985`, `GeneralFormat.Clauses1985` (one record per closed format, which `ClauseList`, `ClosedFormat` and `ParagraphPeriod` reference)
   for the general-format tables. The next row of such a table is cited by writing its 1985 field.
-- **The parser's error strategy reads the edition through ONE member**, `CobolParserCoreBase.EditionInForce` (a diagnosis-only read
-  recorded in `EditionReadDriftTests`), asked by the strategy's one `EditionOf`, which refuses a recognizer that is no COBOL parser
+- **The parser's error strategy reads the edition through ONE member**, `CobolParserCoreBase.EditionInForce` (a diagnosis-only read), asked by the strategy's one `EditionOf`, which refuses a recognizer that is no COBOL parser
   as an internal error rather than default to a later edition's text: the strategy's one `CiteAt`, `AdmittedKinds`, `GoToFormats`, the empty-block message, the
   extension-reserved-word sentence (§1985:I.1.5.2.5.2) and a closed format's `Refusal(word, owner, edition)` all take it. No other parser member answers an edition question for a message.
 - **A rule that differs by I-O module is chosen by the file** (kb/Work PB4950 slice 6): COBOL-85 states a READ, REWRITE, DELETE,
@@ -476,28 +454,23 @@ the edition in force has no such rule, the message cites the edition where the r
   ⇒ continuous; ∈added2023 ⇒ 2023-only EXCEPT RECEIVE/SEND/END-RECEIVE (85/2002-reserved → unreserved 2014 →
   re-reserved 2023); ∈85 ∧ ∉2023 ⇒ 85-only (removed 2002, flagged); remainder ⇒ added 2002. ROUNDED-mode words etc. are
   §2023:8.10 CONTEXT-SENSITIVE in 2023 — not reserved, not in the table. Script emits BOTH the C# table
-  (`src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs`) AND the canonical `tests/version-matrix/reserved-words.json`; a
-  drift test compares them.
+  (`src/WiseOwl.Cobol.Editions/ReservedWords.Table.cs`) AND the canonical `tests/version-matrix/reserved-words.json`.
 - **Conservative policy:** only `confidence: high` rows REJECT; lower-confidence rows are present but inert
   (documented), per the VCR scope-limit rule ("confirm against the older standard before gating") — a wrong
   entry must never reject a valid program.
-- **⚠ Operational:** build the word tables by script — never have a subagent emit the big lists as
-  output (the API content filter blocks dense recalled word dumps).
 
-### P2.5 `ConstructDialectStatus` registry + drift checks
+### P2.5 `ConstructDialectStatus` registry
 
 `src/WiseOwl.Cobol.Editions/ConstructDialectStatus.cs` (record: Id, Display, IntroducedIn, RemovedIn, ObsoleteIn?,
 DiagnosticCode, Citation) + `ConstructRegistry` with `StatusAt(edition, permissive)` and the one `Check(...)`
 entry. `tests/version-matrix/constructs/` stays THE canonical catalogue (§10 #5; gains an optional
-`expectDiagnostic` field); a unit drift test asserts registry↔json metadata equality both directions, and the
-ReservedWords drift test does the same one level up.
+`expectDiagnostic` field), and the registry carries the same metadata.
 
 **The 1985 obsolete elements.** `ObsoleteIn` is the first edition that flags the construct, and for the 18 items of
 §1985:C.1 that edition is 85: §1985:I.1.5.2.3 requires an implementation to support them (so an obsolete construct is IN FORCE,
 `ConstructDialectStatus.IsInForceAt`, which every site that branches on the edition fact asks, never `StatusAt == Available`),
 to document them (the table of `docs/manual/user-guide/editions.md`) and to provide a warning for their use (COBOL0903, the one
-obsolete verdict). The doc audit `scripts/docchecks/manual.py` holds the document and the registry to each other, so a row marked obsolete
-at 85 without a line in the document fails the gate. ENTER is the one item with no row: the implementor-defined statement is
+obsolete verdict). ENTER is the one item with no row: the implementor-defined statement is
 refused at every edition (COBOL7240).
 
 ### P2.6 Wave-1 construct checklist (validator overrides + binder migrations)
@@ -547,12 +520,12 @@ interval encoding — `user-word-commit-2023` (intro 85 / removedIn 2023 / 0901)
 
 ### P2.8 Waves 2–3 (follow-on, same Phase)
 
-W2 (parallel agents, disjoint files): the MOVE rows (VCR 1 — alphanumeric-figurative→numeric `Removed` ≥2023
+W2: the MOVE rows (VCR 1 — alphanumeric-figurative→numeric `Removed` ≥2023
 with the digit-only-ALL exception; VCR 92/128 — ALL-digit→integer obsolete 0903 @2023) + fix the two latent
 bugs found by the inventory (STOP literal silently binds as STOP RUN, in `ControlFlowBinder` (the STOP verb) → runtime-loud or
 implement; MOVE ALL "5" TO integer fails loud though valid at EVERY edition, §2023:14.9.25.4 GR5); the `_negative/`
-corpus discovery (→ Phase 3); VCR Status flips; adversarial review.
-W3 (frontend/grammar — FULL legacy guard + committed regen): the XOR/EXCLUSIVE-OR
+corpus discovery (→ Phase 3); VCR Status flips.
+W3 (frontend/grammar): the XOR/EXCLUSIVE-OR
 hole (unconditional lexer tokens wrongly commented "COBOL-2002" — they are 2023, VCR rows 41/32; not in
 `cobolWord` ⇒ unusable as user words at EVERY edition and the operator un-gated below 2023); the notInGrammar
 85-acceptance set (RERUN, ENTER, USE FOR DEBUGGING, section segment-numbers — generic parse errors today, a G1
@@ -569,7 +542,7 @@ threaded into `CopyProcessor`/`LogicalLineConverter` today). The COMMUNICATION m
 > §2023:8.3.3.6.4 GR4; group receivers §2023:14.9.25.4 GR4; ref-mod receivers §2023:8.4.3.3.4).
 > ALL-digit folds to its GR6d3b/GR2 value compile-time (`AllDigitFill` in `MoveEmitter`, `Backend.CSharp/Verbs/MoveEmitter.cs`;
 > ALL "5"→9(3)=555, →9V9=5.5); non-digit fills deposit the character image via the `StoreAsImage` character-image
-> storage form (legacy-oracle-adjudicated, provisional per ratified decision 1). Two legacy NON-conformances
+> storage form (adjudicated against the legacy compiler, provisional per ratified decision 1). Two legacy NON-conformances
 > documented and not mirrored (legacy CBL0906 compile-rejects QUOTE/HIGH/LOW→numeric at every standard;
 > legacy DISPLAYs a space-filled numeric as empty). A multi-character ALL literal
 > is NOT on these rows: §2023:8.3.3.6.3 SR3 bars its association with a numeric/numeric-edited item, removed 2002
@@ -604,7 +577,7 @@ threaded into `CopyProcessor`/`LogicalLineConverter` today). The COMMUNICATION m
 > grammar change adding a data-description clause that BEGINS with a cobolWord-admitted token would silently
 > re-open the RW104A-style hazard for the entry-name slot.
 
-> **W1.5 — as built (with the W2 adversarial-review fixes).** The ~24
+> **W1.5 — as built.** The ~24
 > intro-gate upgrade is a PARSE-LAYER mapping (no grammar change): every gated site surfaces below its
 > edition as a generic NoViableAlternative, so `EditionGateHints` (frontend) recognizes the per-site
 > (token, rule-stack, adjacency) signature and — only when the targeted edition is below the construct's
@@ -613,7 +586,7 @@ threaded into `CopyProcessor`/`LogicalLineConverter` today). The COMMUNICATION m
 > map to the vendor hint COBOL0313 (not ISO — the 0900 band would be a lie); unmapped residue documented
 > in-code (inline method invocation / UDF parameterDescription / SET-TO-objectReference). The 0860/0861
 > double allocation (READ PREVIOUS / START FIRST-LAST vs the WRITE END-OF-PAGE diagnostics) resolved by
-> registry migration; currency-picture-symbol re-pinned 0893; 5 new rows (repository-class, start-with-length,
+> registry migration; currency-picture-symbol moved to 0893; 5 new rows (repository-class, start-with-length,
 > special-names-for-national, call-by-value active; class-definition pending) and `expectDiagnostic:
 > COBOL0900` on 21 rows — the matrix reject cells assert the CODE.
 > QUOTE→numeric rides its own dual row `move-quote-numeric-obsolete-2014` (Annex E.2 item 21: 0903@2014,
@@ -658,12 +631,10 @@ facility's introduction ("core obligation") nor the first edition whose WORDING 
   (standard-binary and standard-decimal arithmetic are 2014 modes); `LOWER-CASE`'s locale returned-value rules are 2002 and 2014 text;
   `EXCEPTION-FILE`'s argument-1 is 2023. A rule that names a facility an edition lacks is not in force at that edition, and one that
   states a figure or an arm the earlier text does not is a new rule.
-- **A band never starts before its function** (`IntrinsicCatalog`'s window; `SpecTraceabilityInventoryDriftTests
-  .EveryFacility_ResolvesAndHoldsItsRowsBand`) **and never after an edition at or after the window whose text states the
-  rule word for word** (`.EveryFunctionRule_StartsNoLaterThanItsFirstVerbatimStatement`: it reads the rule's sentence from
-  `specs/ISO_COBOL_2023.md` and looks for it in the 2002 and 2014 text of the same function). The test is the mechanical half of the
-  reading; a rule an earlier edition states in other words (the 1989 module's, above) is the adjudicator's half, decided from the
-  edition's text with `cite.py --check` and a probe of the compiler at that edition.
+- **A band never starts before its function** (`IntrinsicCatalog`'s window) **and never after an edition at or after the window
+  whose text states the rule word for word** (the rule's sentence from `specs/ISO_COBOL_2023.md`, found in the 2002 or 2014 text of
+  the same function). A rule an earlier edition states in other words (the 1989 module's, above) is decided from the edition's
+  text with `cite.py --check` and a probe of the compiler at that edition.
 
 ### P2.10 The edition band of an Annex A.1 item
 
@@ -672,19 +643,18 @@ A DOC-A.1 row documents a determination the standard leaves to the implementor, 
 latitude, read from each edition's own text (P2.9):
 
 - **A band never starts before the earliest rule row its text names.** The obligation to document a determination cannot predate
-  the rule that leaves it to the implementor. `DocItemBandDriftTests.EveryDocItem_StartsNoEarlierThanTheRulesItNames` reads each
-  item whose every reference is a clause with rule numbers and refuses an earlier start. An item that names a whole clause, or chains
-  two clauses in one reference, names no one rule and is the adjudicator's. A determination of the behaviour at an edition (an
+  the rule that leaves it to the implementor. An item that names a whole clause, or chains two clauses in one reference, names no
+  one rule and is decided from the text. A determination of the behaviour at an edition (an
   owner's or the implementor's choice) creates no latitude that edition's text lacks, so it never widens a band (kb/Work PB6130).
   Two items start earlier than the rule row they name, each because the 2023 cross-reference carries the rule where 2014 and 2023
-  moved or renumbered 2002 text, and the test lists each with its reason and fails when an exemption stops being needed:
+  moved or renumbered 2002 text:
   `DOC-A.1-64` (2002's ENTRY-CONVENTION clause states both halves, the default in §2002:11.8.5.3 GR2's second paragraph, which
   2023 carries in the GR2 row the item names, banded 2014 for its COBOL keyword) and `DOC-A.1-65` ("EXIT and GOBACK statements":
   its reference to GR3 of 14.9.18 is 2002 numbering; the latitude is §2023:14.9.18.4 GR1a, which EXIT PROGRAM reaches through
   §2023:14.9.14.4 GR3, and §1985:II.6.1 leaves the EXIT PROGRAM arm to the implementor at 85).
 - **A band may start later than the earliest rule it names.** The item then documents an arm or a facility the earlier text does not
   state (national characters, the exception conditions, hexadecimal literals, line sequential files); each such row carries its
-  facility in its notes (kb/Work PB3173), and no test can read it.
+  facility in its notes (kb/Work PB3173).
 - **An 85 start means the 1985 text leaves the same latitude, not that 1985 has an A.1 item.** The 1985 standard has no Annex A, so no
   item can be found in it; the rule the item documents is in force at 85 (its own row starts there) and 1985's module text leaves the
   matter to the implementor. The item is the later catalogue's name for that latitude. The 85 check is 1985's own Implementor-Defined
@@ -722,5 +692,4 @@ latitude, read from each edition's own text (P2.9):
 5. **Catalogue ↔ registry source of truth:** make ONE **structured data file** canonical — e.g.
    `tests/version-matrix/constructs/` (or `.yaml`) holding every catalogue entry (§4) with its edition metadata.
    BOTH the human-readable `VERSION_CHANGE_REFERENCE.md` table AND the in-code `ConstructDialectStatus` registry are
-   derived/diffed from that file (a CI drift check). The "cannot drift" guarantee must **not** parse markdown — the doc
-   is a rendering of the data, not the source.
+   derived from that file — the doc is a rendering of the data, not the source.

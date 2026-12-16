@@ -1,9 +1,0 @@
-{
-  "about": "THE PINS AND BASELINES (DESIGN-landing-pipeline.md section 5.4): each file a drift test or an audit compares the tree with, by repository path (a path ending in / is every *.json file under it), with the kind of its entries. RegistryShapeDriftTests.EveryPinAndBaseline_HoldsEntriesOnly holds each to entries only, and the PIN GROWTH audit (scripts/pin_growth.py, its KINDS) requires each entry a change adds to carry its decision.",
-  "pins": {
-    "docs/rearchitecture/architecture-edges.json": "edges",
-    "scripts/spec/data/cite-resolve-baseline/": "citations",
-    "scripts/semgrep/baseline.json": "findings",
-    "conformance-suite/baselines/": "verdicts"
-  }
-}

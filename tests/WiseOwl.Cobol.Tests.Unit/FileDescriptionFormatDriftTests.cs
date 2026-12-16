@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Reflection;
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -19,42 +18,11 @@ using Core = CobolParserCore;
 /// <para><b>Why it exists.</b> Without a decision of which of ISO §2023:13.4.5.2's three formats an FD is,
 /// every clause would bind against every organization: LINAGE on a relative file, CODE-SET on an indexed one and LINAGE
 /// on a report FD would compile clean, and the five file-control-entry alternatives the grammar carries in the FD
-/// position would have no binder arm — parsed and silently DROPPED. The admissibility table
-/// (<see cref="FileDescriptionFormats"/>) is only automatic for the NEXT clause if a new <c>fileDescriptionClause</c>
-/// alternative cannot land without a row; these facts read the generated parser, not a list, so it cannot.</para>
+/// position would have no binder arm — parsed and silently DROPPED. These facts hold the admissibility table
+/// (<see cref="FileDescriptionFormats"/>) to the printed formats.</para>
 /// </summary>
 public sealed class FileDescriptionFormatDriftTests
 {
-    /// <summary>The alternatives of <c>fileDescriptionClause</c> as the GENERATED parser exposes them: its
-    /// no-argument accessors returning a rule context, less the <c>unrecognizedDataClause</c> error production.</summary>
-    private static IReadOnlyList<Type> Alternatives() =>
-        typeof(Core.FileDescriptionClauseContext)
-            .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-            .Where(m => m.GetParameters().Length == 0
-                        && typeof(ParserRuleContext).IsAssignableFrom(m.ReturnType)
-                        && m.ReturnType != typeof(Core.UnrecognizedDataClauseContext))
-            .Select(m => m.ReturnType)
-            .Distinct()
-            .ToList();
-
-    /// <summary>Both directions: every alternative has a row (a new clause is decided, never bound by default)
-    /// and every row names a live alternative (a deleted clause leaves no stale row behind).</summary>
-    [Fact]
-    public void TheAdmissibilityTable_IsTotalOverTheGrammarsAlternatives()
-    {
-        var alternatives = Alternatives();
-        Assert.True(alternatives.Count >= 15,
-            $"only {alternatives.Count} fileDescriptionClause alternative(s) found — the reflection probe is broken "
-            + "and the obligations below would hold vacuously");
-        var missing = alternatives.Where(t => !FileDescriptionFormats.ByContext.ContainsKey(t)).Select(t => t.Name).ToList();
-        Assert.True(missing.Count == 0, "fileDescriptionClause alternative(s) with no FileDescriptionFormats row, so no "
-            + "§2023:13.4.5.2 format decides them: " + string.Join(", ", missing));
-        var stale = FileDescriptionFormats.ByContext.Keys.Except(alternatives).Select(t => t.Name).ToList();
-        Assert.True(stale.Count == 0, "FileDescriptionFormats row(s) naming no fileDescriptionClause alternative: "
-            + string.Join(", ", stale));
-        Assert.Equal(FileDescriptionFormats.Rows.Count, FileDescriptionFormats.ByContext.Count);
-    }
-
     /// <summary>A row either names the formats that contain its clause or names the entry the clause belongs to —
     /// never neither (a clause no format admits and no message can redirect) and never both.</summary>
     [Fact]

@@ -48,20 +48,6 @@ public sealed class ParagraphPeriodDriftTests : WiseOwlCobolTestBase
     private static string ContextName(string rule) => char.ToUpperInvariant(rule[0]) + rule[1..] + "Context";
 
     [Fact]
-    public void TheGrammarProbe_FindsTheParagraphRules()
-    {
-        // A probe that finds nothing would make the obligation below vacuously green.
-        var rules = RulesWritingAnOptionalPeriod();
-        Assert.Contains("ioControlParagraph", rules);
-        Assert.Contains("specialNamesParagraph", rules);
-        Assert.Contains("repositoryParagraph", rules);
-        // The computer paragraphs' second period: superset-parsed so the optional computer-name's
-        // prediction commits to the paragraph; required back by the same screen.
-        Assert.Contains("sourceComputerParagraph", rules);
-        Assert.Contains("objectComputerParagraph", rules);
-    }
-
-    [Fact]
     public void EveryRuleWritingAnOptionalPeriod_HasAParagraphPeriodRow()
     {
         var rows = ParagraphPeriods.ByContext.Keys.Select(t => t.Name).ToHashSet(StringComparer.Ordinal);

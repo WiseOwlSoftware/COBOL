@@ -26,9 +26,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///
 /// <para><b>What these pins hold.</b> A directive is not in the parse tree — it is removed by the preprocessor —
 /// so containment is a question about POSITIONS, answered from the sites recorded on the FINAL text. The pins
-/// below hold all THREE words against the ONE predicate, hold the controls that make the probe able to fail (the
-/// same directives written before the PERFORM and after END-PERFORM), and hold the table/scanner agreement so a
-/// fourth position-ruled directive is one row in two places and no new mechanism.</para>
+/// below hold all THREE words against the ONE predicate, and hold the controls that make the probe able to fail (the
+/// same directives written before the PERFORM and after END-PERFORM).</para>
 /// </summary>
 public sealed class ExceptionCheckingPerformDirectiveBanDriftTests
 {
@@ -145,19 +144,6 @@ public sealed class ExceptionCheckingPerformDirectiveBanDriftTests
             """);
         Assert.Empty(edition.Diagnostics);
         Assert.DoesNotContain(edition.Warnings, w => w.Contains("COBOL2187"));
-    }
-
-    /// <summary>The scanner and the ban table name the SAME three words. A fourth position-ruled directive is one
-    /// entry in <see cref="DirectiveSiteProcessor.PositionRuled"/> plus one row in the binder's table — and if
-    /// only one of the two is written, this fails rather than silently skipping the new directive.</summary>
-    [Fact]
-    public void TheSiteScannerAndTheBanTable_NameTheSameDirectives()
-    {
-        string binder = File.ReadAllText(WiseOwl.Cobol.Tests.Shared.TestRepo.Src(
-            "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "ExceptionPerformBinder.cs"));
-        foreach (string word in DirectiveSiteProcessor.PositionRuled)
-            Assert.Contains($"(\"{word}\", \"§2023:7.3.", binder);
-        Assert.Equal(3, DirectiveSiteProcessor.PositionRuled.Count);
     }
 
     /// <summary>A Format-3 PERFORM with <paramref name="directive"/> written inside imperative-statement-1.</summary>

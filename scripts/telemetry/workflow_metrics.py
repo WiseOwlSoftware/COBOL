@@ -13,8 +13,8 @@ agent it reads `journal.jsonl` (label, return value) and `agent-<id>.jsonl` (the
   wall_s       first to last transcript timestamp
   result       the agent's structured return value, verbatim
 
-Written for the fleet-optimization evidence record (docs/rearchitecture/evidence/fleet-optimization/): every experiment
-stores this JSON beside its write-up, so a later analysis never depends on transcripts that may be pruned. It reads
+An experiment can store this JSON beside its write-up, so a later analysis never depends on transcripts that may be
+pruned. It reads
 defensively: a line that does not parse is counted in `unparsed`, never silently dropped.
 """
 import argparse, datetime, json, pathlib, sys

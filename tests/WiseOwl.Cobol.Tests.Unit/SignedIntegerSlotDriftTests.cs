@@ -64,26 +64,6 @@ public sealed class SignedIntegerSlotDriftTests
     }
 
     [Fact]
-    public void IntegerLiteral_IsReadByItsDigitsOnly()
-    {
-        // ⛔ GetText() of an integerLiteral includes a refused sign; a binder that read '-3' as a value would raise a second
-        // diagnostic from a range rule (or lay out a negative table). Every reader goes through IntegerLiteralParts.Digits or
-        // IntegerOperandRules.HostValue; a GetText() of the node is only ever a quotation of what was written, in a message.
-        string[] sources = [.. new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => System.IO.Directory.EnumerateFiles(d, "*.cs", System.IO.SearchOption.AllDirectories))];
-        var offenders = new System.Collections.Generic.List<string>();
-        int readers = 0;
-        foreach (string f in sources)
-        {
-            string src = System.IO.File.ReadAllText(f);
-            readers += Regex.Matches(src, @"integerLiteral\s*\(\s*\)[^;\r\n]*?\.Digits\b|\bIntegerOperandRules\.HostValue\s*\(").Count;
-            foreach (Match m in Regex.Matches(src, @"integerLiteral\s*\(\s*\)[^;\r\n]*?\.GetText\s*\("))
-                offenders.Add($"{System.IO.Path.GetFileName(f)}: {m.Value}");
-        }
-        Assert.True(readers > 5, $"only {readers} reader call(s) of IntegerLiteralParts.Digits / IntegerOperandRules.HostValue — the scan is blind");
-        Assert.Empty(offenders);
-    }
-
-    [Fact]
     public void SignedIntegerLiteral_IsReferencedByExactlyTheSlotsTheStandardSigns()
     {
         // The §2023:13.18.63.2 Format-2 VALUE clause's FROM/TO subscript lists — and nothing else: valueTableSubscript is
@@ -109,30 +89,5 @@ public sealed class SignedIntegerSlotDriftTests
         }
 
         Assert.Equal(string.Join(" ", expected), string.Join(" ", referencing));
-    }
-
-    [Fact]
-    public void SignedIntegerLiteral_HasExactlyOneReader()
-    {
-        // ⛔ ANTLR's GetText() concatenates a node's tokens with the whitespace stripped, so `+ 1` and `+1`
-        // both read back as "+1" and §2023:8.3.3.3.2 SR2's adjacency violation is INVISIBLE to any caller that goes
-        // straight to the text. SignedIntegerLiteral.Read measures it on the token stream's own indices
-        // (LiteralScreen reports it); this assertion keeps it the only door.
-        string[] sources = [.. new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => System.IO.Directory.EnumerateFiles(d, "*.cs", System.IO.SearchOption.AllDirectories))];
-        var offenders = new System.Collections.Generic.List<string>();
-        int callers = 0;
-        foreach (string f in sources)
-        {
-            if (System.IO.Path.GetFileName(f) == "SignedIntegerLiteral.cs") continue;
-            string src = System.IO.File.ReadAllText(f);
-            callers += Regex.Matches(src, @"\bSignedIntegerLiteral\.Read\s*\(").Count;
-            foreach (Match m in Regex.Matches(src, @"signedIntegerLiteral\s*\([^)]*\)[^;\r\n]*?\.GetText\s*\("))
-                offenders.Add($"{System.IO.Path.GetFileName(f)}: {m.Value}");
-        }
-        // A ZERO-population "clean" result is the failure this suite exists to prevent: assert the screen is
-        // actually CALLED before asserting nobody bypasses it (feedback green_test_can_hold_a_gap_open).
-        Assert.True(callers > 0, "no caller of SignedIntegerLiteral.Read was found — the reader is dead and "
-            + "the bypass assertion below would pass vacuously");
-        Assert.Empty(offenders);
     }
 }

@@ -21,8 +21,8 @@ from gate_verdict import NOT_RUN_CAUSES, PREFLIGHT, read_verdict
 from host_resources import GENUINE_TEXT
 from test_population import CAUSE_CHARS, COLLECTIONS_DIFFER, failed_texts, failure_cause, read_trx
 
-#: THE RECORDED PREFLIGHT: the trx and log of a gate's RepoDrift preflight host (the drift stage), cut to its four failed
-#: cases and three of its passed ones, every text as the host wrote it. Each failure is a harness non-observation: the
+#: THE RECORDED PREFLIGHT: the trx and log of a gate's RepoDrift preflight host (the drift stage of an assembly since
+#: removed), cut to its four failed cases and three of its passed ones, every text as the host wrote it. Each failure is a harness non-observation: the
 #: child killed at its limit in both attempts, the host 100 % busy across each (the starved-child signature). Read as
 #: test reds, they would end a gate `RED — PREFLIGHT RED`, the population not run.
 RECORDED = Path(__file__).resolve().parents[2] / "testdata" / "gate" / "000002-20261213T180817Z"
@@ -96,20 +96,20 @@ def case_01b_the_drift_stage_runs_before_the_population_by_rule(expect):
         d = root / name
         d.mkdir()
         h = FakeHost(d, d / "gate.lock", plant=plant)
-        h.POPULATION = {**h.POPULATION, "RepoDrift": [*h.POPULATION["RepoDrift"], "N.Repo.ShapeDriftTests.A"]}
+        h.POPULATION = {**h.POPULATION, "Unit": [*h.POPULATION["Unit"], "N.Unit.ShapeDriftTests.A"]}
         sink.clear()
         o = Gate(h, d / "runs", say=sink.append).run()
         if plant:
             expect("a red drift-stage case ends the gate RED in its preflight host; no population host started",
-                   o.verdict == "RED" and f"{PREFLIGHT} RED: RepoDrift N.Repo.ShapeDriftTests.A" in o.line
-                   and "preflight-RepoDrift" in h.hosts_run and not o.runs, f"{o.line} {h.hosts_run}")
+                   o.verdict == "RED" and f"{PREFLIGHT} RED: Unit N.Unit.ShapeDriftTests.A" in o.line
+                   and "preflight-Unit" in h.hosts_run and not o.runs, f"{o.line} {h.hosts_run}")
         else:
-            only = h.envs["RepoDrift"].get(ONLY_CASES)
+            only = h.envs["Unit"].get(ONLY_CASES)
             expect("a green stage leaves the population less its class, each case once, the stage said",
-                   o.verdict == "GREEN" and "preflight-RepoDrift" in h.hosts_run and fixtures.hosted_once(h)
+                   o.verdict == "GREEN" and "preflight-Unit" in h.hosts_run and fixtures.hosted_once(h)
                    and only is not None and "ShapeDriftTests" not in open(only, encoding="utf-8").read()
                    and all(p.exact for p in o.populations.values())
-                   and said("the drift stage: RepoDrift 1 class(es)"), f"{o.line} {h.hosts_run}")
+                   and said("the drift stage: Unit 1 class(es)"), f"{o.line} {h.hosts_run}")
 
 
 def case_01c_the_record_holds_the_drift_stage_s_wall_time_only_when_the_stage_ran(expect):
@@ -121,7 +121,7 @@ def case_01c_the_record_holds_the_drift_stage_s_wall_time_only_when_the_stage_ra
         d = root / name
         d.mkdir()
         h = FakeHost(d, d / "gate.lock", plant=plant)
-        h.POPULATION = {**h.POPULATION, "RepoDrift": [*h.POPULATION["RepoDrift"], "N.Repo.ShapeDriftTests.A"]}
+        h.POPULATION = {**h.POPULATION, "Unit": [*h.POPULATION["Unit"], "N.Unit.ShapeDriftTests.A"]}
         o = Gate(h, d / "runs", say=sink.append).run()
         rec = json.loads((run_dirs(d / "runs")[-1] / VERDICT_FILE).read_text(encoding="utf-8"))
         stage = rec["timings"].get("drift_stage_s")
@@ -169,7 +169,7 @@ def case_04_the_audits_and_the_other_lanes_are_unchanged(expect):
     on, hn = gate("none", preflight={})
     expect("a gate whose targets declare no preflight runs the whole population as before, one host per assembly",
            on.verdict == "GREEN" and on.preflight == {} and sorted(hn.hosts_run) == sorted(
-               ["Conformance", "Unit", "RepoDrift", "Characterization"]) and PREFLIGHT not in on.line, on.line)
+               ["Conformance", "Unit", "Characterization"]) and PREFLIGHT not in on.line, on.line)
 
 
 def case_05_a_regate_after_a_preflight_red(expect):
@@ -244,41 +244,16 @@ def case_08_the_real_targets_declare_the_preflight(expect):
 
 
 
-def case_09_the_exclusive_stage_runs_a_build_starter_alone_before_the_preflight(expect):
-    """THE EXCLUSIVE STAGE (DESIGN-landing-pipeline.md section 3.2)."""
-    root, sink, gate, said = fixtures.world()
-    plain, hp = gate("exclusive-up-to-date")
-    expect("a change that touches no build file finds the build-graph target UP TO DATE: no exclusive stage, no widened "
-           "slot, no BuildGraph host",
-           plain.verdict == "GREEN" and "BuildGraph" in plain.up_to_date and "widen" not in hp.events
-           and "BuildGraph" not in hp.hosts_run and "exclusive_s" not in plain.timings, plain.line)
-    o, h = gate("exclusive-runs", plant={"build-graph"})
-    expect("a build-file change runs the build-graph target in the exclusive stage: after the build, before the preflight, "
-           "ALONE while every slot is held (the only host started between widen and narrow), then the population; its "
-           "population is checked and its pass recorded like any target's",
-           o.verdict == "GREEN" and h.events[-3:] == ["build", "widen", "narrow"] and h.hosts_widened == ["BuildGraph"]
-           and h.hosts_run[0] == "BuildGraph" and h.hosts_run[1] == "preflight-Characterization"
-           and o.populations["BuildGraph"].exact and "BuildGraph" in o.recorded and "exclusive_s" in o.timings
-           and sorted(h.hosts_run[2:]) == sorted(a for a in fixtures.RAN
-                                                                                    if a != "Characterization"),
-           f"{o.line} {h.events} {h.hosts_run} {h.hosts_widened}")
-    hung, hh = gate("exclusive-hang", plant={"build-graph", "hang-BuildGraph"})
-    expect("a build-starter that hangs ends the gate HUNG in the EXCLUSIVE stage: the slots are narrowed again, and "
-           "neither the preflight nor the population runs",
-           hung.verdict == "HUNG" and "EXCLUSIVE stage" in hung.line and hh.hosts_run == ["BuildGraph"]
-           and hh.events[-2:] == ["widen", "narrow"], f"{hung.line} {hh.events} {hh.hosts_run}")
-
-
 def case_10_every_host_is_handed_the_runs_tracked_file_list(expect):
     """THE TRACKED-FILE LIST, ONCE PER GATE (DESIGN-landing-pipeline.md section 3.3)."""
     root, sink, gate, said = fixtures.world()
-    o, h = gate("tracked", plant={"build-graph"})
+    o, h = gate("tracked")
     run = run_dirs(root / "tracked" / "runs")[-1]
     handed = {name: env.get("WISEOWL_COBOL_TRACKED_FILES") for name, env in h.envs.items()}
     expect("the gate lists the tracked files once, before any host, into the run directory, and hands that one file to "
-           "every host it starts: the exclusive stage's, the preflight's and the population's",
+           "every host it starts: the preflight's and the population's",
            o.verdict == "GREEN" and (run / "tracked-files.z").read_bytes().split(b"\0") == [b"a.txt", b"src/b.cs", b""]
-           and set(handed) >= {"BuildGraph", "preflight-Characterization", "Conformance"}
+           and set(handed) == {"preflight-Characterization", "Conformance", "Unit"}
            and set(handed.values()) == {str(run / "tracked-files.z")}, f"{o.line} {handed}")
 
 
@@ -290,11 +265,11 @@ def _recorded(busy: str = "100 % busy") -> tuple[dict[str, str], list[str]]:
 
 
 def _replay_host(d: Path, failures: dict[str, dict[str, str]], cases: list[str], **fake) -> FakeHost:
-    """A planted machine in `d` whose RepoDrift holds `cases` (the recorded preflight's: drift classes, which the drift
-    stage runs in the RepoDrift preflight host as the recorded gate did) and a case of no drift class (`N.Drift.A`, the
-    population's); each case `failures` names fails, with its text, in whichever host runs it."""
+    """A planted machine in `d` whose Unit holds `cases` (the recorded preflight's: drift classes, which the drift
+    stage runs in the Unit preflight host as the recorded gate ran them in its assembly's) and a case of no drift class
+    (`N.Unit.A`, the population's); each case `failures` names fails, with its text, in whichever host runs it."""
     host = FakeHost(d, d / "gate.lock", failures=failures, **fake)
-    host.POPULATION = {**host.POPULATION, "RepoDrift": [*cases, "N.Drift.A"]}
+    host.POPULATION = {**host.POPULATION, "Unit": [*cases, "N.Unit.A"]}
     return host
 
 
@@ -344,7 +319,7 @@ def case_12_a_preflight_the_host_starved_ends_the_gate_there_not_run_host_exhaus
     texts, cases = _recorded()
     d = root / "starved"
     d.mkdir()
-    h = _replay_host(d, {"RepoDrift": texts}, cases)
+    h = _replay_host(d, {"Unit": texts}, cases)
     o = Gate(h, d / "runs", say=sink.append).run()
     rec = _record(d)
     expect("the recorded failures end the gate at the preflight NOT RUN [host-exhausted], exit 2: the line names the "
@@ -353,22 +328,22 @@ def case_12_a_preflight_the_host_starved_ends_the_gate_there_not_run_host_exhaus
            o.verdict == NOT_RUN_CAUSES["host-exhausted"].verdict and o.exit_code == 2
            and "HOST EXHAUSTED (processor time exhausted): 4 case(s) UNJUDGED" in o.line
            and f"in the {PREFLIGHT}: the whole population did NOT run" in o.line and f"{PREFLIGHT} RED" not in o.line
-           and sorted(h.hosts_run) == ["preflight-Characterization", "preflight-RepoDrift"] and not o.runs
+           and sorted(h.hosts_run) == ["preflight-Characterization", "preflight-Unit"] and not o.runs
            and read_verdict(o.line.split(": ", 1)[1].removesuffix(" ===")).word == "NOT RUN", o.line)
     expect("its record: the host's reading and the four by host, the preflight's verdict with no red case and no "
            "reason, and the tree and keys at its end",
-           rec["exhausted"] == ["cpu"] and rec["unjudged"] == {"preflight-RepoDrift": sorted(texts)}
+           rec["exhausted"] == ["cpu"] and rec["unjudged"] == {"preflight-Unit": sorted(texts)}
            and rec["preflight"]["verdict"] == NOT_RUN_CAUSES["host-exhausted"].verdict
            and rec["preflight"]["red"] == [] and rec["preflight"]["reasons"] == []
            and rec["tree_end"] == rec["tree"] and rec["keys_end"] == rec["keys"], json.dumps(rec["preflight"]))
     again = _replay_host(d, {}, cases)
     o2 = Gate(again, d / "runs", say=sink.append).run()
-    expect("the next gate of the same tree, the host free: no RepoDrift preflight (its passes are carried), the four and "
+    expect("the next gate of the same tree, the host free: no Unit preflight (its passes are carried), the four and "
            "the population the first gate never ran; GREEN",
-           o2.verdict == "GREEN" and "preflight-RepoDrift" not in again.hosts_run
-           and sorted(c for c in again.cases_run if c.startswith("RepoDrift: "))
-           == sorted(f"RepoDrift: {n}" for n in [*texts, "N.Drift.A"])
-           and o2.carried.get("RepoDrift") == len(cases) - len(texts), f"{o2.line} {again.hosts_run}")
+           o2.verdict == "GREEN" and "preflight-Unit" not in again.hosts_run
+           and sorted(c for c in again.cases_run if c.startswith("Unit: "))
+           == sorted(f"Unit: {n}" for n in [*texts, "N.Unit.A"])
+           and o2.carried.get("Unit") == len(cases) - len(texts), f"{o2.line} {again.hosts_run}")
 
 
 def case_13_a_preflight_the_harness_could_not_observe_ends_the_gate_there_not_run_unobserved(expect):
@@ -378,12 +353,12 @@ def case_13_a_preflight_the_harness_could_not_observe_ends_the_gate_there_not_ru
     whose preflight passed nothing runs its preflight again, and a second non-observation there is RED at the preflight."""
     root, sink, gate, said = fixtures.world()
     texts, cases = _recorded("58 % busy")
-    names = [f"RepoDrift: {n}" for n in sorted(texts)]
+    names = [f"Unit: {n}" for n in sorted(texts)]
     worlds = {}
     for name in ("twice", "observed"):
         d = root / name
         d.mkdir()
-        h = _replay_host(d, {"RepoDrift": texts}, cases)
+        h = _replay_host(d, {"Unit": texts}, cases)
         worlds[name] = (d, Gate(h, d / "runs", say=sink.append).run(), h)
     d, o, h = worlds["twice"]
     rec = _record(d)
@@ -392,74 +367,59 @@ def case_13_a_preflight_the_harness_could_not_observe_ends_the_gate_there_not_ru
            o.verdict == NOT_RUN_CAUSES["unobserved"].verdict and o.exit_code == 2
            and "UNOBSERVED: 4 case(s) the harness could not observe" in o.line
            and f"in the {PREFLIGHT}: the whole population did NOT run" in o.line and not o.runs
-           and sorted(h.hosts_run) == ["preflight-Characterization", "preflight-RepoDrift"], o.line)
+           and sorted(h.hosts_run) == ["preflight-Characterization", "preflight-Unit"], o.line)
     expect("its record holds the four by assembly, no host reading, and the preflight's verdict with no red case",
-           rec["unobserved"] == {"RepoDrift": sorted(texts)} and rec["exhausted"] == [] and rec["unjudged"] == {}
+           rec["unobserved"] == {"Unit": sorted(texts)} and rec["exhausted"] == [] and rec["unjudged"] == {}
            and rec["preflight"]["verdict"] == NOT_RUN_CAUSES["unobserved"].verdict and rec["preflight"]["red"] == []
            and rec["tree_end"] == rec["tree"], json.dumps(rec["preflight"]))
-    second = _replay_host(d, {"RepoDrift": texts}, cases)
+    second = _replay_host(d, {"Unit": texts}, cases)
     o2 = Gate(second, d / "runs", say=sink.append).run()
     expect("unobserved again in the next gate of the same tree: RED — UNJUDGED TWICE, naming them",
            o2.verdict == "RED" and o2.exit_code == 1 and "UNJUDGED TWICE: 4 case(s)" in o2.line
-           and o2.unobserved_before == {"RepoDrift": sorted(texts)} and "preflight-RepoDrift" not in second.hosts_run,
+           and o2.unobserved_before == {"Unit": sorted(texts)} and "preflight-Unit" not in second.hosts_run,
            o2.line)
     d, _o, _h = worlds["observed"]
     seen = _replay_host(d, {}, cases)
     o3 = Gate(seen, d / "runs", say=sink.append).run()
     expect("observed and passed in the next gate: GREEN, naming the four in `observed_again` (the release waits for "
            "their defect)",
-           o3.verdict == "GREEN" and o3.observed_again == {"RepoDrift": sorted(texts)}
-           and sorted(c for c in seen.cases_run if c.startswith("RepoDrift: ")) == sorted([*names, "RepoDrift: N.Drift.A"]),
+           o3.verdict == "GREEN" and o3.observed_again == {"Unit": sorted(texts)}
+           and sorted(c for c in seen.cases_run if c.startswith("Unit: ")) == sorted([*names, "Unit: N.Unit.A"]),
            f"{o3.line} {seen.cases_run}")
     d = root / "preflight-again"
     d.mkdir()
-    first = Gate(_replay_host(d, {"RepoDrift": texts}, sorted(texts)), d / "runs", say=sink.append).run()
-    again = _replay_host(d, {"RepoDrift": texts}, sorted(texts))
+    first = Gate(_replay_host(d, {"Unit": texts}, sorted(texts)), d / "runs", say=sink.append).run()
+    again = _replay_host(d, {"Unit": texts}, sorted(texts))
     o4 = Gate(again, d / "runs", say=sink.append).run()
     expect("an assembly whose preflight passed no case runs its preflight again; unobserved again there, the gate ends "
            "at the preflight RED — UNJUDGED TWICE",
            first.verdict == NOT_RUN_CAUSES["unobserved"].verdict and o4.verdict == "RED"
            and "UNJUDGED TWICE: 4 case(s)" in o4.line and f"in the {PREFLIGHT}" in o4.line
-           and again.hosts_run == ["preflight-RepoDrift"], f"{first.line} | {o4.line} {again.hosts_run}")
+           and again.hosts_run == ["preflight-Unit"], f"{first.line} | {o4.line} {again.hosts_run}")
 
 
 def case_14_a_red_beside_an_unjudged_preflight_keeps_the_gate_red(expect):
     """THE CONTROLS (DESIGN-landing-pipeline.md section 3.1): an unjudged case never hides a red beside it. A FAILED case
     beside unobserved ones in the preflight is a PREFLIGHT RED naming only it, the unobserved named apart; a declared
-    class that ran no case is RED as it is alone; a red of the exclusive stage before an unobserved preflight is RED."""
+    class that ran no case is RED as it is alone."""
     root, sink, gate, said = fixtures.world()
     texts, cases = _recorded("58 % busy")
     genuine = sorted(texts)[0]
     d = root / "mixed"
     d.mkdir()
-    o = Gate(_replay_host(d, {"RepoDrift": {**texts, genuine: GENUINE_TEXT}}, cases), d / "runs", say=sink.append).run()
+    o = Gate(_replay_host(d, {"Unit": {**texts, genuine: GENUINE_TEXT}}, cases), d / "runs", say=sink.append).run()
     expect("a FAILED case beside three UNOBSERVED ones: PREFLIGHT RED naming the FAILED case alone, exit 1, the three "
            "named apart and recorded for the next gate",
-           o.verdict == "RED" and o.exit_code == 1 and f"{PREFLIGHT} RED: RepoDrift {genuine} —" in o.line
-           and "UNOBSERVED: 3 case(s)" in o.line and o.preflight["red"] == [f"RepoDrift: {genuine}"]
-           and o.unobserved == {"RepoDrift": sorted(texts)[1:]}, o.line)
+           o.verdict == "RED" and o.exit_code == 1 and f"{PREFLIGHT} RED: Unit {genuine} —" in o.line
+           and "UNOBSERVED: 3 case(s)" in o.line and o.preflight["red"] == [f"Unit: {genuine}"]
+           and o.unobserved == {"Unit": sorted(texts)[1:]}, o.line)
     d = root / "gone"
     d.mkdir()
-    gone = Gate(_replay_host(d, {"RepoDrift": texts}, cases, preflight={"RepoDrift": ("N.Gone",)}), d / "runs",
+    gone = Gate(_replay_host(d, {"Unit": texts}, cases, preflight={"Unit": ("N.Gone",)}), d / "runs",
                 say=sink.append).run()
     expect("a declared class that ran no case beside an UNOBSERVED preflight is RED, as it is alone",
            gone.verdict == "RED" and f"{PREFLIGHT} RED" in gone.line and "N.Gone ran no case" in gone.line
            and "UNOBSERVED: 4 case(s)" in gone.line, gone.line)
-    d = root / "exclusive-red"
-    d.mkdir()
-    o = Gate(_replay_host(d, {"RepoDrift": texts, "BuildGraph": {"N.Build.A": GENUINE_TEXT}}, cases,
-                          plant={"build-graph"}), d / "runs", say=sink.append).run()
-    expect("a test red of the exclusive stage before a preflight the harness could not observe: RED, naming it and the "
-           "unobserved cases, at the preflight",
-           o.verdict == "RED" and o.exit_code == 1 and "BuildGraph RED" in o.line and "UNOBSERVED: 4 case(s)" in o.line
-           and f"in the {PREFLIGHT}: the whole population did NOT run" in o.line, o.line)
-    d = root / "exclusive-and-preflight-red"
-    d.mkdir()
-    o = Gate(_replay_host(d, {"RepoDrift": {**texts, genuine: GENUINE_TEXT}, "BuildGraph": {"N.Build.A": GENUINE_TEXT}},
-                          cases, plant={"build-graph"}), d / "runs", say=sink.append).run()
-    expect("a test red of the exclusive stage beside a PREFLIGHT RED is named on its line too, with the unobserved cases",
-           o.verdict == "RED" and f"{PREFLIGHT} RED: RepoDrift {genuine} —" in o.line and "; BuildGraph RED" in o.line
-           and "UNOBSERVED: 3 case(s)" in o.line, o.line)
 
 
 #: A failed case's message as xunit writes it when the compiler refuses a torn runtime: an exception's type and message.
@@ -509,7 +469,7 @@ def case_15_the_fail_fast_verdict_says_what_was_observed(expect):
     d = root / "drift-unnamed"
     d.mkdir()
     h = FakeHost(d, d / "gate.lock", plant={"drift-red"})
-    h.POPULATION = {**h.POPULATION, "RepoDrift": [*h.POPULATION["RepoDrift"], "N.Repo.ShapeDriftTests.A"]}
+    h.POPULATION = {**h.POPULATION, "Unit": [*h.POPULATION["Unit"], "N.Unit.ShapeDriftTests.A"]}
     o = Gate(h, d / "runs", say=sink.append).run()
     expect("a red of the drift stage alone (no class the targets file declares) whose message names no cause says so, "
            "and not what a declared class's red means",

@@ -43,7 +43,7 @@ def case_00_a_host_that_blocks_for_ever_ends_the_gate_hung_naming_its_test(expec
            and hung.get("paths") == wd.module_paths(hung["modules"], h.repo) and "tests/_shared/" in hung["paths"], str(hung))
     expect("the other hosts ran to their end and are measured: only the hung host is unmeasured, and its unmeasured population "
            "is the hang's, no second reason",
-           all(a in o.populations for a in ("Conformance", "RepoDrift")) and "Unit" not in o.populations
+           all(a in o.populations for a in ("Conformance", "Characterization")) and "Unit" not in o.populations
            and "POPULATION" not in o.line.split(" — ", 1)[1].split(" — ")[0], o.line)
 
 

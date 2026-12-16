@@ -872,7 +872,6 @@ def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[s
         bad += work_inventory.live_problems(items, TERMINAL_STATUSES)
         bad += closed_departure_problems(items, REPO / "conformance-suite" / "closed-departures.json")
         bad += r3_program_problems(items)
-        bad += edges_remover_problems(items)
     return items, bad
 
 
@@ -945,8 +944,7 @@ HARM_FLAGS = tuple(HARM_LABELS)
 #: describes another project.
 HARM_CHECKED_KINDS = ("defect", "analysis")
 #: The harm words a review finding or an adjudicator's record uses (`wrong-answer`) and the frontmatter flag each files as
-#: (`wrong_answer`): HARM_FLAGS and `silent`, the qualifier no class ranks. The writers of defect notes (the R2 review's
-#: collector and census writer) read it, so a harm class added to HARM_LABELS is a word they accept and a flag they write.
+#: (`wrong_answer`): HARM_FLAGS and `silent`, the qualifier no class ranks.
 FINDING_HARMS = {flag.replace("_", "-"): flag for flag in (*HARM_FLAGS, "silent")}
 #: What a note with none of HARM_FLAGS is listed as.
 NO_HARM_LABEL = "process"
@@ -1309,20 +1307,15 @@ def topology_problems(items: list[dict]) -> list[str]:
 # ── the R3 program's two prerequisites, checked ─────────────────────────────────────────────────────────────────
 # ⛔ A WAVE THE PLANNER CAN DISPATCH IS ONE `blocked_by` LETS IT DISPATCH. A binding or code-generation rename with
 # `blocked_by: []` would be offered between fix-lane trains before anything measured it.
-# The FILE-SET PARTITION is the only gate between restructuring waves and fix-lane trains, and it lives where the
-# dispatcher decides (scripts/orchestrator/plan_wave.py, inflight.hold: a shared file holds nothing, only an edit to the
-# same member does). The register keeps only what it can verify alone: the measurement
-# (DESIGN-architecture-review §8.1): an open Move/rename or Extract note of the program must reach the note that lands
-# the architecture drift test through `blocked_by`.
-R3_PROGRAM, R3_DRIFT_TEST = "PB2119", "PB2417"
-R3_MEASURED_WAVES = ("move", "move-rename", "extract", "re-model")
+# The FILE-SET PARTITION between restructuring waves and fix-lane trains lives where the dispatcher decides
+# (scripts/orchestrator/plan_wave.py, inflight.hold: a shared file holds nothing, only an edit to the same member does).
+R3_PROGRAM = "PB2119"
 _WAVE_KIND = re.compile(r"\*\*Wave kind:\*\*\s*([\w-]+)", re.I)
-#: The wave kind of an R2 defect routed to the fix lane (scripts/arch/r2_collect.py WAVES; file_census_notes writes it):
+#: The wave kind of an R2 defect routed to the fix lane:
 #: a FIX-LANE note however it reaches the planner, so its declared set is its sites and never reads the member index.
 FIX_LANE_WAVE = "defect-for-fix-lane"
-#: The bold label file_census_notes writes before the files ONE STEP of a multi-step note edits: a structured site
-#: line, since a step's files can lie outside the census finding's Sites (a file such as
-#: IntrinsicCatalog.cs).
+#: The bold label before the files ONE STEP of a multi-step note edits: a structured site line, since a step's files
+#: can lie outside the note's Sites (a file such as IntrinsicCatalog.cs).
 STEP_FILES_LABEL = "The files this step edits"
 #: A note's STRUCTURED SITE BLOCK opens with a bold label (a paragraph or a list item) or a heading whose first words
 #: are "Code site(s)" or "Site(s)": `**Sites:**`, `**Code site.**`, `**Code sites (located ...).**`, `### Code site`;
@@ -1348,9 +1341,7 @@ _PLACEHOLDER = re.compile(r"[<>{}…]|\.\.\.")
 @dataclasses.dataclass(frozen=True)
 class NoteSites:
     """What a note DECLARES it works on: the repo-relative `paths` of its site blocks (files and
-    folders; `:line`, `#member` and `(member)` suffixes dropped), the `names` it moves or changes (member_index.py
-    resolves them to files and adds their callers), its `**Wave kind:**` (`wave`, empty for a fix-lane note): only
-    a restructuring note with no names falls back to the types its sites declare (member_index.note_names), and the
+    folders; `:line`, `#member` and `(member)` suffixes dropped), the `names` it moves or changes, its `**Wave kind:**` (`wave`, empty for a fix-lane note): and the
     MEMBERS it names in a file (`members`)."""
     paths: tuple[str, ...]
     names: tuple[str, ...]
@@ -1510,8 +1501,7 @@ def campaign_domain():
 
 
 def note_sites(text: str, roots: tuple[str, ...] | None = None, repo: pathlib.Path | None = None) -> NoteSites:
-    """THE ONE READER of a note's structured sites (DESIGN-architecture-review §8.7): the planner and the
-    landing check (inflight.declared_sets), the member index (member_index.note_file_set) and this register's checks
+    """THE ONE READER of a note's structured sites (DESIGN-architecture-review §8.7): this register's checks
     all read a note through it, and no other module scans a note's text for paths. A path counts only inside a site
     block and only under a campaign root (`roots`, default campaign_domain()'s); a path in prose, a `Gate:` line or a
     tool command, and a bare type name, declare nothing. With `repo` (the tree the claim is planned on), a file's
@@ -1600,8 +1590,7 @@ _SECTION_REF = re.compile(r"§(\d+(?:\.\d+)*)")
 
 def member_name(text: str) -> str | None:
     """The member a site's code span names (`Type.Member`, a trailing `()` dropped), or None when the text is no member
-    name (a file name, a phrase with a space). THE ONE definition of a member name: `_mention_members` reads it, and the
-    writers of site blocks (file_census_notes.render_r2) render a site in the form it is read."""
+    name (a file name, a phrase with a space). THE ONE definition of a member name: `_mention_members` reads it."""
     t = text.strip()
     return t.removesuffix("()") if _MEMBER_NAME.fullmatch(t) and not _FILE_NAME.search(t) else None
 
@@ -1680,7 +1669,7 @@ def undeclared_names(path: pathlib.Path, names: tuple[str, ...]) -> tuple[str, .
 def _members_located(path: pathlib.Path, names: tuple[str, ...]) -> bool:
     """Whether every one of `names` matches a unit `path` declares (source_units.match), so a claim on those members
     holds the code its edits reach. A file not on the tree yet (one the change creates) has nothing to check them
-    against and keeps them (so does a folder, which is no file claim: member_index.note_file_set drops it); a file
+    against and keeps them (so does a folder, which is no file claim); a file
     with no units (no reader for its kind, one the reader cannot balance, one it cannot read) cannot locate any name,
     and a name no unit matches (a deleted function, a local, a prose word in a code span) says nothing about where the
     edit lands: both claim the file whole, and `check` refuses the second for a note it
@@ -1880,41 +1869,11 @@ def build_output_problems(body: str) -> list[str]:
     return []
 
 
-def load_member_index():
-    """scripts/arch/member_index.py as a module (the one computation of a note's callers)."""
-    sys.path.insert(0, str(REPO / "scripts" / "arch"))
-    import member_index  # noqa: PLC0415
-    return member_index
-
-
-def r3_program_problems(items: list[dict], unknown_names: dict[str, list[str]] | None = None,
-                        repo: pathlib.Path = REPO) -> list[str]:
-    """The register's own checks of the R3 program (the cluster of `R3_PROGRAM`): every path an open note names exists;
-    every
-    name it moves or changes is one the member index knows (so the planner can compute its callers); and every
-    measured wave waits for the drift test. Whether a wave's edits meet running work's is the planner's, recomputed at
-    every plan (inflight.hold; DESIGN-architecture-review §8.7). `unknown_names` is {note id: unknown names}
-    (computed here when None); `repo` is the committed tree a named path must exist in (this repository's; a scratch
-    one in the cases)."""
-    by_id = {i.get("id"): i for i in items}
-
-    def reaches(it: dict, target: str) -> bool:
-        seen, todo = set(), list(it.get("blocked_by") or [])
-        while todo:
-            b = todo.pop()
-            if b == target:
-                return True
-            if b in seen or b not in by_id:
-                continue
-            seen.add(b)
-            todo.extend(by_id[b].get("blocked_by") or [])
-        return False
-
+def r3_program_problems(items: list[dict], repo: pathlib.Path = REPO) -> list[str]:
+    """The register's own checks of the R3 program (the cluster of `R3_PROGRAM`): every path an open note names exists,
+    and no site is a build output named without its source. `repo` is the committed tree a named path must exist in
+    (this repository's; a scratch one in the cases)."""
     r3 = [it for it in items if R3_PROGRAM in (it.get("cluster") or []) and it.get("status") not in TERMINAL_STATUSES]
-    if unknown_names is None:
-        mi = load_member_index()
-        index = mi.load()
-        unknown_names = {it["id"]: mi.resolve(index, mi.note_names(it.get("_body", ""), index)[0])[1] for it in r3}
     bad = []
     tracked = tracked_paths(repo) if r3 else frozenset()
     for it in r3:
@@ -1923,81 +1882,7 @@ def r3_program_problems(items: list[dict], unknown_names: dict[str, list[str]] |
             bad.append(f"{it['_file']}: names `{p}`, which does not exist — fix the path (a file the wave creates is "
                        f"marked `(new)`); the planner computes the wave's file set from what the note names")
         bad += [f"{it['_file']}: {msg}" for msg in build_output_problems(body)]
-        if unknown := unknown_names.get(it["id"]):
-            bad.append(f"{it['_file']}: moves or changes {', '.join(unknown)}, which the member index "
-                       f"(scripts/arch/member_index.py) does not know — a typo, or a member renamed since; the "
-                       f"wave's callers cannot be computed")
-        if it.get("id") == R3_DRIFT_TEST:
-            continue
-        wave = (m.group(1).lower() if (m := _WAVE_KIND.search(body)) else "")
-        if wave in R3_MEASURED_WAVES and not reaches(it, R3_DRIFT_TEST):
-            bad.append(f"{it['_file']}: an R3 {wave} wave that does not wait for {R3_DRIFT_TEST}, the architecture "
-                       f"drift test — its neutrality is 'the walk shows no row growing' (DESIGN-architecture-review "
-                       f"§8.1), which needs the walk landed first; add {R3_DRIFT_TEST} to blocked_by")
     return bad
-
-
-EDGES_FILE = "docs/rearchitecture/architecture-edges.json"
-_REMOVES_LINE = re.compile(r"^\*\*Removes\b[^\n]*", re.M)
-_NOTE_ID = re.compile(r"\bPB\d+\b")
-# The ratchet run, named by the drift test's own command constant (its one spelling) rather than restated here.
-EDGES_RATCHET = "WISEOWL_COBOL_ARCH_EDGES_RATCHET=1 on the drift test, as ArchitectureEdgesDriftTests.RatchetCommand runs it"
-# The one way a census-only row's last remover leaves the file (DESIGN-architecture-review §8.1 "The landing of a
-# remover"): the remover's landing records a census and ratchets, so the row's uses fall to what the code still holds.
-EDGES_CENSUS_LANDING = (f"record a census in the remover's landing (`python scripts/arch/census.py` on the committed "
-                        f"head, then `{EDGES_RATCHET}`): the ratchet keys the file to the new record, lowers the row's "
-                        f"uses to the census's count and deletes the row at zero")
-
-
-def edges_remover_problems(items: list[dict], edges: dict | None = None) -> list[str]:
-    """The register's side of the architecture edges file's removers (DESIGN-architecture-review §8.1 "The ratchet and
-    the removers"). Every note the file names as a remover — a tolerated pair's,
-    or a census-only row's own — is a note of the register that is not terminal (one that landed or retired while its
-    pair is still measured removed nothing, so the pair has no live remover), and its `**Removes …**` line names the
-    row as `` `From → To` `` (backticked, so `CodeGen → Binding` is never read inside `CodeGen → Binding.Repository`);
-    every note a row's `plan` names is a note of the register. The drift test (`ArchitectureEdgesDriftTests`) holds the
-    file against the code; this holds it against the register, here because no test reads `kb/Work/`
-    (scripts/inert_lane.py). `edges` is the parsed file (read from the tree when None)."""
-    if edges is None:
-        path = REPO / EDGES_FILE
-        if not path.exists():
-            return []
-        edges = json.loads(path.read_text(encoding="utf-8"))
-    by_id = {i.get("id"): i for i in items}
-    terminal = {n for n, it in by_id.items() if it.get("status") in TERMINAL_STATUSES}
-    bad = []
-    for row in edges.get("tolerated") or []:
-        name = f"{EDGES_FILE}: tolerated row {row['from']} -> {row['to']}"
-        link = f"`{row['from']} → {row['to']}`"
-        pairs = row.get("pairs") or []
-        removers = set(row.get("removedBy") or []) | {n for p in pairs for n in p.get("removedBy") or []}
-        for n in sorted(removers):
-            it = by_id.get(n)
-            if it is None:
-                bad.append(f"{name} names {n} as a remover, which kb/Work does not hold")
-            elif n in terminal:
-                done = f"{name} names {n} as a remover, but {n} is {it.get('status')}"
-                if not pairs and not set(row.get("removedBy") or []) - terminal:
-                    # a census-only row whose every remover is terminal: deleting them leaves a row no note removes,
-                    # which the drift test refuses, and only the census observer can show the uses gone
-                    bad.append(f"{done}, and the row is seen only by the census, so no change to removedBy can end it: "
-                               f"{EDGES_CENSUS_LANDING}; a row the new census still measures was not removed by {n} "
-                               f"(its uses are consts or nameofs it left), so name the note that removes the rest in "
-                               f"place of {n} (DESIGN-architecture-review §8.1 \"The landing of a remover\")")
-                else:
-                    bad.append(f"{done}: it removed what it removes, so delete it from every removedBy that still "
-                               f"names it (a vanished pair goes with it when the landing ratchets the file, "
-                               f"`{EDGES_RATCHET}`; a pair left with no remover is a dependency nobody removes; "
-                               f"DESIGN-architecture-review §8.1)")
-            elif link not in "\n".join(_REMOVES_LINE.findall(it.get("_body", ""))):
-                bad.append(f"{name} names {n} as a remover, but {n}'s **Removes** line does not name the row ({link}): "
-                           f"a remover names every row it removes from")
-        for n in dict.fromkeys(_NOTE_ID.findall(row.get("plan") or "")):
-            if n not in by_id:
-                bad.append(f"{name}: its plan names {n}, which kb/Work does not hold")
-    return bad
-
-
 
 
 def print_cluster(view: dict, as_json: bool) -> int:

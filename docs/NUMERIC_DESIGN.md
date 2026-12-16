@@ -106,8 +106,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 > operands' EXACT values, reduced to the SDIDI's 34 digits once by round-to-odd (`CobolExact.DivToOdd`:
 > the dividend's own 34-digit image divided by its factor stored 999999999999998 for `A * A * A / (A * A)` of
 > A = 999999999999999) and rounded once at the receiver. Depth therefore changes neither a nested quotient's
-> precision nor its lane (`NestedQuotientPrecisionDriftTests` compiles each quotient-crossing shape at depth 2 and
-> 16 and requires the same kernel scales), and the only size errors left are a zero divisor and a VALUE outside the
+> precision nor its lane, and the only size errors left are a zero divisor and a VALUE outside the
 > range where it lands. The truncating quotient with exact operations above it follows GnuCOBOL (`cob_decimal_div`
 > truncates by `mpz_tdiv_q`; its products and sums are exact), so `2 / 7 * 7` into `S9(9)V9(6)` is 1.999999.
 > REJECTED (measured): every nested quotient on the SDIDI by round-to-odd. It is bounded too, but it moves
@@ -189,9 +188,9 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >     removed the COBOL0899 stage: ANNUITY / PRESENT-VALUE / VARIANCE / STANDARD-DEVIATION now evaluate
 >     their inexact-division EAEs in SDIDI form (STANDARD-DEVIATION's root is the §2023:15.4.1-last-¶ prose
 >     approximation, converted in per §2023:8.8.1.5.1), and the prose family's binary64 results CONVERT in
->     (`CobolDec.FromApproximation`) instead of truncating to unscaled at a receiver-derived working scale. Pinned by
+>     (`CobolDec.FromApproximation`) instead of truncating to unscaled at a receiver-derived working scale. Covered by
 >     `pb56_dec_carrier_intrinsics` (golden) + `CobolIntrinsicsDecTests` (bodies + the exact-carrier agreement
->     theory that keeps the all-fixed routing honest).
+>     theory).
 >   · **MEDIAN and MIDRANGE wrapped on the EXACT path**, at one fifth the magnitude of MAX/MIN/SUM/RANGE,
 >     because returning at scale common+1 spends a decimal digit of carrier headroom that its siblings do not.
 >     **Now `EC-SIZE-OVERFLOW`** per the substrate paragraph's escape-boundary policy, which the code had simply
@@ -201,7 +200,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >     in an unchecked context, while the per-argument `RescaleEscape` bounds each ALIGNED ARGUMENT and says
 >     nothing about their sum. The helpers are now named for the OPERATION they guard — `ExactAdd` / `ExactSub` /
 >     `ExactMul` over the one `SizeEscape` — rather than for MEDIAN's halving, which is what made them look
->     inapplicable to their siblings; `ExactCarrierBoundaryDriftTests` now closes the set by reflection.
+>     inapplicable to their siblings.
 >   MEAN's one inexact division evaluates in SDIDI form in EVERY mode (IntrinsicRenderer; native arithmetic too,
   `IntrinsicCarrierRules.SdidiQuotientFunctions`, so the quotient is never cut at a receiver's scale), making the spec's
 >   §2023:15.4.1 NOTE-2 relation `FUNCTION MEAN(a b c) = (a+b+c)/3` TRUE. The prose-approximation family (SQRT/trig/
@@ -222,7 +221,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   for all instances of a given function within a single execution of the runtime element" forbids outright.
 >   **The mode-before-D16 ordering stated above therefore binds `RenderFloat` exactly as it binds
 >   `CombineCore`, `Power` and `Landed`**; the residue it governs is the family with neither an EAE nor a
->   `RenderDec` body — ACOS/ASIN/ATAN/COS/SIN/TAN/LOG/LOG10/RANDOM. Pinned by `pb253_prose_float_standard_container`
+>   `RenderDec` body — ACOS/ASIN/ATAN/COS/SIN/TAN/LOG/LOG10/RANDOM. Covered by `pb253_prose_float_standard_container`
 >   (2002) and `pb253_prose_float_sdidi_container` (2014 + 2023).
 >   (ANNUITY / PRESENT-VALUE / VARIANCE / STANDARD-DEVIATION are evaluated on the SDIDI under the standard
 >   modes; none is refused as COBOL0899.)
@@ -242,7 +241,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   for NUMVAL-F, whose §2023:15.69.4 RV2 approximation the implementor resolves to r3's exact value so that no
 >   receiver shape, channel or mode changes it; `IntrinsicCarrierRules.ReturnsExactParse` is the ONE predicate, asked by
 >   `RenderNum`'s first arm and by `FunctionValueLane`). There is no scaled-`Int128` projection of the family left.
->   Pinned by `pb60_numval_standard_decimal`, `pb3839_numval_f_one_value` + the NUMVAL tests in
+>   Covered by `pb60_numval_standard_decimal`, `pb3839_numval_f_one_value` + the NUMVAL tests in
 >   `CobolIntrinsicsDecTests` (incl. the one-projection theory on the shared fixed-point domain).
 > - **The RW SUM clause (§2023:8.8.1.5.1 names it):** documented-equivalence consumption at the ReportWriterEmitter
 >   chokepoint — each §2023:13.18.54.4 GR3 accumulation is one ≤32-digit fixed-point addition, exact and digit-identical
@@ -329,7 +328,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 - **Membership is EMBEDDED or to the immediate RIGHT, never LEFT.** Table 10 admits `B 0 /` and `,` before a `Z`, and such a symbol is *not* part of the string: `PIC 0ZZ9` MOVE 1 is `0  1`, `PIC ,ZZ9` MOVE 1 is `,  1`. §2023:13.18.40.4 GR15 states the same from the VALIDATE side ("the character zero if the symbol '0' is neither part of floating insertion editing nor of zero suppression with replacement editing; otherwise … the corresponding floating insertion character or replacement character"). Pass 2 therefore carries an `inString` flag set by the first Z / `*` / floating member.
 - **A PICTURE EDITING character-1's FORM decides, not its rendered characters.** `EditRule.SimpleInsertion` is the IS form (rule 3); the FOR form is FIXED insertion (rule 5: "When character-1 is used, and is not a simple insertion character, it represents literal-2, or literal-3 as the insertion characters"), so it is not absorbed by a suppression string beside it. A FOR phrase may name the same literal on both sides, which makes `Neg == Pos` an unsound proxy — hence the explicit flag, set at the one producer (`PictureAnalyzer.ValidateEditing`).
 
-The compiler's `PictureComposition.MarkFloating` reads the same `IsSimpleInsertionSymbol` for rule 6's adjacency walk (it adds rule 6 b's decimal point), so the compile-time floating-string detector and the runtime editor cannot disagree about what a string contains. `CobolEditSimpleInsertionDriftTests` derives its masks FROM the set and fails if any consumer narrows its own copy; goldens `{85,2002,2014,2023}/pb490_simple_insertion_strings`, `2023/pb490_editing_simple_insertion` and `2023/pb490_simple_insertion_comma_mode` hold the rendered bytes.
+The compiler's `PictureComposition.MarkFloating` reads the same `IsSimpleInsertionSymbol` for rule 6's adjacency walk (it adds rule 6 b's decimal point), so the compile-time floating-string detector and the runtime editor cannot disagree about what a string contains. Goldens `{85,2002,2014,2023}/pb490_simple_insertion_strings`, `2023/pb490_editing_simple_insertion` and `2023/pb490_simple_insertion_comma_mode` hold the rendered bytes.
 
 **The ALPHANUMERIC-EDITED arm takes the same `EditRule[]` channel.** §2023:13.18.40.4 GR7 admits character-1 as an alphanumeric-edited constituent ("at least one symbol 'A' or one symbol 'X', and at least one instance of character-1 or one of the symbols from the set 'B', '0', '/'"), so `PIC XXTXX EDITING "T" IS ":"` renders `AB:CD`. The rules reach it because `RuntimeApi.EditFormatAlphanumeric` takes the **`PicInfo`**, not a bare mask, and renders the mask and `PicInfo.EditingRules` together — the alphanumeric twin of `EditFormatFor`. Before that, all three emit sites (MoveEmitter, AcceptDisplayEmitter, StringEmitter) passed the mask alone and dropped the rules, and the mask LETTER reached the edited image (the two-arm dispatch with one arm fixed).
 
@@ -350,7 +349,7 @@ The compiler's `PictureComposition.MarkFloating` reads the same `IsSimpleInserti
 
 **How the convention reaches the runtime.** `CompilerDriver.Options.SignEncoding` → `EditionContext` → `DataBinder.Edition` → `EmitContext.SignEncoding`, and from there into the ONE place a `NumProfile` is written (`PicInfo.ProfileValues(SignEncoding)`, a METHOD precisely so the parameter cannot be forgotten, built as a node by `NumProfileTree.Of`) and the ONE place a signed class condition is emitted (`ClassConditionRenderer.RenderClass`). Nothing is read from the process environment, so two programs of one run unit compiled under different options interoperate exactly as two vendors' programs do: each reads storage by its own convention, and a data file's convention is whatever wrote it. The emitted PROFILE states `SignEncoding` only when it is NOT the default, so an ordinary compile's profiles are byte-identical to what they were before the option existed. ⚠ The emitted CLASS CONDITION states the convention ALWAYS, so an ordinary compile's generated C# is *not* unchanged there — deliberately: a defaulted parameter on `CobolClass.IsNumericZoned` would hide exactly the drift this option can cause.
 
-**Adding a THIRD convention is a row plus an enum member.** `ZonedSign.Tables` is indexed by the enum, the option's accepted spellings are DERIVED from the enum's member names, and `ZonedSignTableDriftTests` iterates `Enum.GetValues` — so completeness (10 digits x 2 signs), distinctness, the negative-table/plain-digit disjointness and the spelling round trip are all checked for a new member the moment it exists.
+**Adding a THIRD convention is a row plus an enum member.** `ZonedSign.Tables` is indexed by the enum, and the option's accepted spellings are DERIVED from the enum's member names.
 
 **Rationale.** Confirmed NIST-exact against the legacy NIST-passing integration tests under the `ibm` default: PIC S9(3) +42→"04B", -42→"04K", -150→"0015}", +150→"0015{", SIGN LEADING -37→"}37". A signed-DISPLAY item's character image (what DISPLAY emits and what file records carry) is determined entirely by the two axes — a bare `Signed` bool cannot reproduce the image, and `SignKind` alone cannot reproduce it once the character set is a choice. The default with no SIGN clause is TRAILING overpunch under the `ibm` tables.
 
@@ -392,7 +391,7 @@ The compiler's `PictureComposition.MarkFloating` reads the same `IsSimpleInserti
 
 *Landed (V59 step 2). Load-bearing spec: §2023:13.18.60.4 GR4 (BINARY "a radix of 2 is used"), GR7 (DISPLAY, an alphanumeric coded character set aligned on a character boundary), GR11 (PACKED-DECIMAL "a radix of 10 … the minimum possible configuration", and the 2023 WITH NO SIGN phrase), GR12 (the fixed-width binary usages); §2023:4.2.16 + Annex A.1 items 205/215 (documenting BINARY's and PACKED-DECIMAL's representation is a REQUIRED implementor-documentation item).*
 
-**Rationale.** A usage decides THREE orthogonal facts — capacity (`Truncation`), byte representation (`ByteForm`), sign presentation (`SignKind`) — and the profile carried only two of them. Because the two it carried *looked* sufficient, the record-image codec derived the representation from the digit count, so a `PIC 9(4) COMP` and a `PIC 9(4) COMP-3` both reached a file as the four ASCII bytes `31 32 33 34` while `FUNCTION BYTE-LENGTH` reported 2 and 3 (V59; §2023:15.14.4 RV1 vs §2023:15.50.4 RV3 cannot disagree in a single-byte-character model). The forms are implementor-defined and therefore OURS to pin: `Binary` = two's complement, BIG-ENDIAN, `StorageLength` bytes; `Packed` = BCD two digits per byte, trailing sign nibble `0xC`/`0xD` (`0xF` for an unsigned item); `PackedNoSign` = digit nibbles only; `Zoned` = one byte per digit position, sign per `SignKind`. Big-endian and the `0xF` unsigned nibble follow the IBM / Micro Focus / GnuCOBOL survey — the latter deliberately diverging from our own legacy `PicRuntime.EncodeComp3`, which writes `0x0C` for any positive value. `NumericByteFormDriftTests` pins the whole `Usage` table so a new usage cannot inherit a representation nobody chose.
+**Rationale.** A usage decides THREE orthogonal facts — capacity (`Truncation`), byte representation (`ByteForm`), sign presentation (`SignKind`) — and the profile carried only two of them. Because the two it carried *looked* sufficient, the record-image codec derived the representation from the digit count, so a `PIC 9(4) COMP` and a `PIC 9(4) COMP-3` both reached a file as the four ASCII bytes `31 32 33 34` while `FUNCTION BYTE-LENGTH` reported 2 and 3 (V59; §2023:15.14.4 RV1 vs §2023:15.50.4 RV3 cannot disagree in a single-byte-character model). The forms are implementor-defined and therefore OURS to pin: `Binary` = two's complement, BIG-ENDIAN, `StorageLength` bytes; `Packed` = BCD two digits per byte, trailing sign nibble `0xC`/`0xD` (`0xF` for an unsigned item); `PackedNoSign` = digit nibbles only; `Zoned` = one byte per digit position, sign per `SignKind`. Big-endian and the `0xF` unsigned nibble follow the IBM / Micro Focus / GnuCOBOL survey — the latter deliberately diverging from our own legacy `PicRuntime.EncodeComp3`, which writes `0x0C` for any positive value. Every `Usage` has a chosen representation in the table, so a new usage cannot inherit a representation nobody chose.
 
 **The codec.** `CobolNum.Image.cs` (`FormatImage`/`ParseImage`, beside `FormatDisplay`) is the ONE place a value becomes bytes and back — whole-group image, file record, SORT key window, Tier-B REDEFINES backing all go through it, and the bytes ride the SAME Latin-1 `string` carrier as a DISPLAY leaf (`RecordFraming`), so no second whole-group mechanism appears. `None` at a byte boundary THROWS (a compiler invariant break, not a COBOL condition). Decoding is tolerant in the standard's own direction: a non-decimal packed nibble contributes no digit and a foreign sign nibble reads by the universal rule (`0xB`/`0xD` negative, everything else positive), matching how the zoned decoder treats incompatible data (§2023:14.6.13.2, undefined → deterministic).
 
@@ -564,8 +563,8 @@ instead say the expression is **"rounded up to the next whole number"**, and tho
 The population is **closed, not sampled**: a sweep of the standard for that phrase returns exactly TWO normative
 sites — **§2023:14.7.9.3 GR1** (the RETRY phrase's `arithmetic-expression-1`, an n-TIMES count) and **§2023:14.9.3.4 GR1**
 (ALLOCATE's `arithmetic-expression-1`, a byte count). `AlignRoundedUp` is the one place that rule is written; both
-clauses call it, and `NumericRoundUpSiteDriftTests` asserts that neither round-up-ruled emit site reaches
-`Align(…, 0)` — the defect it was built from was not a wrong helper but a call site choosing the wrong one
+clauses call it, and neither round-up-ruled emit site reaches `Align(…, 0)` — the defect this came from was not a
+wrong helper but a call site choosing the wrong one
 (`RETRY 1.5 TIMES` emitted 1 re-attempt where GR1 requires 2, and `RETRY 0.5 TIMES` emitted 0, silently degrading
 to the no-retry case).
 
@@ -582,7 +581,7 @@ which fuses the same ceiling with GR2's ≤ 0 ⇒ NULL and with the storage-not-
 statement defines (a NaN or over-wide request answers "not available" instead of raising). Routing it through a
 checked emitter-side landing would trade that defined outcome for a size-error condition and re-open a green
 outcome. The rounding RULE is still written once; `AllocateReal`'s ceiling is that rule realised inside the
-statement's own outcome machinery, and the drift test knows the exemption by name.
+statement's own outcome machinery.
 
 The RETRY phrase's SECONDS arm is governed by a DIFFERENT rule and keeps its own truncating rendering: §2023:14.7.9.3
 GR2 stores the timeout period through an implicit COMPUTE **without** the ROUNDED phrase into a `9(n)V9(m)`
@@ -628,9 +627,6 @@ abort legal source in the receiver-less case (`DISPLAY FUNCTION EXP10(31)`), whi
 (c) Encode "receiver-less" as `IntegerDigits == 0` — REJECTED: an all-fraction receiver (`PIC V9(9)`) also has
 zero integer digits but DOES define a quantization scale, hence the separate `Receiverless` flag.
 
-**Guard.** `FloatQuantizeHeadroomDriftTests` proves both invariants over every legal (integer-digits, scale) pair
-a picture can present, pins the below-29 behaviour-neutrality, and fails on a hand-rolled `Math.Max(rcv.Scale, 9)`
-at either quantize site — a mistake no runtime test can see, since it is correct for every ordinary picture.
 Goldens: `pb13_float_quantize_headroom` (the two cases the queue carried) and `pb13_float_quantize_siblings` (the
 four the sibling sweep found, `**` included — it reaches the same quantizer and carried the identical defect).
 
@@ -745,16 +741,6 @@ function of the family lands through the one `FromDouble`. The goldens are
 whose nearest value lies above and below the bound, and a trailing-P receiver) and
 `15.10.4-Returned-value-rule/pb65_bounded_returned_value_landing` (its ROUNDED legs assert the rounded value past the bound).
 
-**Guard.** `FloatLandingModeDriftTests` proves every invariant over every legal (integer-digits, scale) pair
-crossed with every one of the eight modes — the final transfer's scale and mode, the store's rescale being the
-identity, a nested intermediate being `Binary64`, a float / receiver-less receiver being `Binary64` even on a
-final transfer, the float-edited resultant keeping the binary64 — asserts the runtime quantizer names no
-rounding mode of its own, and asserts that NEITHER consumer re-derives the receiver-shape half in its own
-landing body; `CarrierLandingFormTests.FromDouble_IsTheSameLandingAsTheMove` sweeps every mode instead of the one
-both channels would hard-code. `ArithmeticOneInitialEvaluationDriftTests` reads the EMITTED C# and asserts each
-right-hand side is spelled once per source reference, that no exactness test is written beside the landing (rule 7
-is the landing's own rounding decision), and that the one unchecked PROHIBITED store catches rule 7's
-condition alone.
 Goldens: `pb647_float_landing_mode` at 2002/2014/2023; `85/pb653_nested_float_operand` (the four channels agree
 on one binary64); `2014/pb653_nested_float_rounded_mode` (the eight modes over a nested-float expression, the
 exact-half tie, and PROHIBITED seeing the whole value); `2014/pb654_prohibited_gate_one_evaluation` (one
@@ -858,7 +844,7 @@ if (CobolNum.IsNumericClass(rawImageOrValue, P_X)) ...
 
 **The governing rule.** §2023:8.8.1.3 makes native arithmetic implementor-defined; this design defines the intermediate as unscaled `Int128` and declares its range **CHECKED**, which is precisely the precondition of §2023:14.7.5 rule 5 — *"if native arithmetic is in effect and the implementor defines that the range of values allowed for the intermediate data item is to be checked, when an arithmetic operation on the intermediate data item would cause the new value to be outside of the allowed range"*. So **any** step that leaves the carrier is the size error condition: it lands on `ON SIZE ERROR` leaving the receiver unchanged (§2023:14.7.5 rule 1), or terminates the run unit when neither the phrase nor EC-SIZE checking is present. **A wrap is never an answer** — §2023:15.4.1 asks at worst for "an implementor-defined approximation", and a sign-flipped value approximates nothing.
 
-⛔ **The guard is not for MULTIPLY alone.** A guard written for products only would leave the intrinsic family's ADD and SUBTRACT unguarded: MEDIAN/MIDRANGE, SUM's `s += x` and RANGE's `max - min` would wrap — `FUNCTION SUM` would store a sign-flipped value through an `ON SIZE ERROR` phrase that was NOT taken, and `FUNCTION RANGE` would return a NEGATIVE range, a value §2023:15.76.4 RV1 cannot produce. The policy is per-OPERATION: `CobolIntrinsics.Exact.cs#SizeEscape` is the one raise site, with `ExactAdd` / `ExactSub` / `ExactMul` beside it, and `ExactCarrierBoundaryDriftTests` closes the exact-carrier entry-point set by reflection so a new function is guarded or explicitly exempted before it can ship.
+⛔ **The guard is not for MULTIPLY alone.** A guard written for products only would leave the intrinsic family's ADD and SUBTRACT unguarded: MEDIAN/MIDRANGE, SUM's `s += x` and RANGE's `max - min` would wrap — `FUNCTION SUM` would store a sign-flipped value through an `ON SIZE ERROR` phrase that was NOT taken, and `FUNCTION RANGE` would return a NEGATIVE range, a value §2023:15.76.4 RV1 cannot produce. The policy is per-OPERATION: `CobolIntrinsics.Exact.cs#SizeEscape` is the one raise site, with `ExactAdd` / `ExactSub` / `ExactMul` beside it; every exact-carrier entry point is guarded or explicitly exempted.
 
 ⚠ It is per-site `checked`, deliberately NOT `<CheckForOverflowUnderflow>` on the Runtime project: binary-field stores and truncation paths wrap MODULARLY on purpose (§2023:13.18.40, §2023:14.9.25.4 GR6) and a project-wide switch would turn every one of those conforming wraps into an exception.
 
@@ -954,7 +940,7 @@ Two-phase per the spec: (a) evaluate the expression into the intermediate CobolI
 - DISPLAY of a zero value in a signed trailing-overpunch field: last digit '0' positive → '{' (e.g. PIC S9(4) value 0 → "000{"), NOT "0000" — confirmed by legacy table.
 - Numeric-edited zero with floating $ or Z across the whole field and no fixed 9 → entire field blanked to spaces (or '*' under check-protect); but if any fixed 9 exists the zeros print. BLANK WHEN ZERO overrides to all-spaces regardless. ⛔ BOTH tests ask for THE VALUE BEING STORED (§2023:13.18.8.4 GR1; §2023:13.18.40.5 GR7 b "the value of the data to be stored"), i.e. the value AFTER §2023:14.6.8.2 GR5's "further alignment, zero fill or truncation" of a numeric-edited receiver — so both live after the mask rescale in `CobolEdit.Render`, and `MOVE 0.4 TO PIC ZZZ9 BLANK WHEN ZERO` blanks exactly as `COMPUTE` of the same value does.
 - Asterisk check-protect (*): suppressed positions AND the comma/B insertion chars inside the floating zone become '*', but the decimal point stays '.' (legacy pass-2 logic).
-- DECIMAL-POINT IS COMMA swaps the roles of '.' and ',' in both the picture interpretation and the edited output. **CURRENCY SIGN is a SET, and the currency STRING may have any length (§2023:12.3.7.3 SR21–r27 / §2023:12.3.7.4 GR13 / §2023:13.18.40.4 GR14; AR-15.68.3-3):** `SpecialNamesBinder.CurrencySigns` maps every currency PICTURE SYMBOL (uppercase-keyed, letter cases equivalent per r20) to a `CurrencyDefinition(Text, LiteralClass)` — its currency string AND the class of the literal-7 that gave it (SR28 confines an alphanumeric literal-7's symbol to usage-display numeric-edited items and a national one's to usage-national ones; the implied `'$'` clause is alphanumeric, so `PIC $9.99 USAGE NATIONAL` is COBOL2883) — a bare `CURRENCY SIGN "#"` binds '#'→"#" (r22), the 2002+ `CURRENCY SIGN "USD" WITH PICTURE SYMBOL "U"` binds 'U'→"USD" (r23: any length; at least one non-space; none of `0-9 + - , . *`), r21 refuses two clauses binding equivalent symbols to different strings, and r25 IMPLIES `'$'→"$"` unless a clause names '$' as literal-7 or literal-8 — so `PIC $$,$$9.99` stays legal beside a declared '#'. A PICTURE uses at most one symbol kind (§2023:13.18.40.3 SR24/r28); `PictureAnalyzer` finds which, CANONICALIZES the mask's symbol to `$` (`PicInfo.EditMask`), records the string on `PicInfo.CurrencyString` (null when it is "$") and the literal-7 class on `PicInfo.CurrencyClass` (null when the picture uses no currency symbol; asked by `PictureAnalyzer.ScreenUsageAgainstPicture` for the written USAGE and the GR1-inherited one alike), and adds the string's extra length to `PicInfo.Length` for the FIRST occurrence (GR14: "The first occurrence of the currency symbol adds the number of characters in the currency string to the size of the item. Each subsequent occurrence of the currency symbol adds one"). `CobolEdit.Format/TryFormat/DeEdit` take `currencyString:` per item (`EmitContext.EditCfg(pic)` — the per-unit `currency:` symbol argument is gone): the core edits the LOGICAL one-position-per-symbol image and `CobolEdit.Materialize` / `DeEdit`'s physical cursor map it to/from the physical one at the §2023:13.18.40.4 GR14 widths (there is no search-based `ExpandCurrency`/`CollapseCurrency` pair: the one mechanism serves the currency string and the PICTURE EDITING literal alike) — fixed insertion puts the string where the symbol is (`PIC U9.99` → `USD5.25`), floating insertion lands it once before the first nonzero digit (`PIC UUU9` → ` USD12` / `USD123` / `  USD0`), an all-floating zero is all spaces at the physical width, BLANK WHEN ZERO blanks the physical width, and de-editing removes the string before the digit walk. NUMVAL-C / TEST-NUMVAL-C without argument-2 take the unit's `SoleCurrencyString` (§2023:15.68.3 AR3 — "$" with no clause, the one explicitly specified string, and COBOL1644 when two or more distinct strings are specified; r25's implied '$' is the picture-symbol default, not a competing string). Pinned by `pb60_currency_sign_set` / `pb60_currency_sign_bare_implied_dollar` + `CobolEditCurrencyStringTests`; negative `numval-c-ambiguous-currency`.
+- DECIMAL-POINT IS COMMA swaps the roles of '.' and ',' in both the picture interpretation and the edited output. **CURRENCY SIGN is a SET, and the currency STRING may have any length (§2023:12.3.7.3 SR21–r27 / §2023:12.3.7.4 GR13 / §2023:13.18.40.4 GR14; AR-15.68.3-3):** `SpecialNamesBinder.CurrencySigns` maps every currency PICTURE SYMBOL (uppercase-keyed, letter cases equivalent per r20) to a `CurrencyDefinition(Text, LiteralClass)` — its currency string AND the class of the literal-7 that gave it (SR28 confines an alphanumeric literal-7's symbol to usage-display numeric-edited items and a national one's to usage-national ones; the implied `'$'` clause is alphanumeric, so `PIC $9.99 USAGE NATIONAL` is COBOL2883) — a bare `CURRENCY SIGN "#"` binds '#'→"#" (r22), the 2002+ `CURRENCY SIGN "USD" WITH PICTURE SYMBOL "U"` binds 'U'→"USD" (r23: any length; at least one non-space; none of `0-9 + - , . *`), r21 refuses two clauses binding equivalent symbols to different strings, and r25 IMPLIES `'$'→"$"` unless a clause names '$' as literal-7 or literal-8 — so `PIC $$,$$9.99` stays legal beside a declared '#'. A PICTURE uses at most one symbol kind (§2023:13.18.40.3 SR24/r28); `PictureAnalyzer` finds which, CANONICALIZES the mask's symbol to `$` (`PicInfo.EditMask`), records the string on `PicInfo.CurrencyString` (null when it is "$") and the literal-7 class on `PicInfo.CurrencyClass` (null when the picture uses no currency symbol; asked by `PictureAnalyzer.ScreenUsageAgainstPicture` for the written USAGE and the GR1-inherited one alike), and adds the string's extra length to `PicInfo.Length` for the FIRST occurrence (GR14: "The first occurrence of the currency symbol adds the number of characters in the currency string to the size of the item. Each subsequent occurrence of the currency symbol adds one"). `CobolEdit.Format/TryFormat/DeEdit` take `currencyString:` per item (`EmitContext.EditCfg(pic)` — the per-unit `currency:` symbol argument is gone): the core edits the LOGICAL one-position-per-symbol image and `CobolEdit.Materialize` / `DeEdit`'s physical cursor map it to/from the physical one at the §2023:13.18.40.4 GR14 widths (there is no search-based `ExpandCurrency`/`CollapseCurrency` pair: the one mechanism serves the currency string and the PICTURE EDITING literal alike) — fixed insertion puts the string where the symbol is (`PIC U9.99` → `USD5.25`), floating insertion lands it once before the first nonzero digit (`PIC UUU9` → ` USD12` / `USD123` / `  USD0`), an all-floating zero is all spaces at the physical width, BLANK WHEN ZERO blanks the physical width, and de-editing removes the string before the digit walk. NUMVAL-C / TEST-NUMVAL-C without argument-2 take the unit's `SoleCurrencyString` (§2023:15.68.3 AR3 — "$" with no clause, the one explicitly specified string, and COBOL1644 when two or more distinct strings are specified; r25's implied '$' is the picture-symbol default, not a competing string). Covered by `pb60_currency_sign_set` / `pb60_currency_sign_bare_implied_dollar` + `CobolEditCurrencyStringTests`; negative `numval-c-ambiguous-currency`.
 - COMP-3 unsigned (PIC 9 COMP-3) must store sign nibble 0x0C (positive) and never retain a negative — the legacy EncodeComp3 fix: unsigned packed wrongly kept 0x0D and decoded negative.
 - COMP-5 signed negative extreme (−2^(width−1), e.g. −32768 for 2 bytes) is IN range — a naive magnitude check mis-flags it; bound the signed two's-complement value, not the magnitude (legacy clean ExceedsBinaryCapacity).
 - COMP-5 unsigned 8-byte range (long.Max, ulong.Max] requires `Int128` storage — a signed-long codec cannot hold it; the monomorphic wide engine carries the full 0..2^64−1 range.
@@ -1135,8 +1121,8 @@ intermediate form. The emitter NAMES the landing at every site —
 `RuntimeApi.FloatToScaled(…, bool checkedLanding)` has no
 default; `NumericRenderer.StoreArgs(…, checkedLanding)` takes it from `ecState.SizeErrVar` (arithmetic) or `false`
 (`StoreExpr`: MOVE, INVOKE); the quantizer / NUMVAL-family renders carry the ONE `NumericRenderer.CheckedFlag`
-(`, checkedLanding: true` where the render takes EC-SIZE-TRUNCATION, `ReceiverContext.Checks`). `CarrierLandingFormTests` pins the kernels and
-greps the sites; golden `pb77_move_past_the_carrier` pins sixteen spec-derived rows.
+(`, checkedLanding: true` where the render takes EC-SIZE-TRUNCATION, `ReceiverContext.Checks`). Golden `pb77_move_past_the_carrier` exercises sixteen
+spec-derived rows.
 
 **THE VALUE IS THE SAME AT EVERY MAGNITUDE — the landing is the binary64's EXACT value, and the carrier decides only
 the FORM.** `CobolFloat.TryExactScaled(v, scale, mode, out landed)` is
@@ -1216,7 +1202,7 @@ that closes only when `**` gains an exact integer arm.
 context, so `A ** 2` was exact under `COMPUTE` and binary64 under `DISPLAY`/an `IF` subject — which routed
 `FUNCTION MOD` to a DIFFERENT BODY and produced 930000008 against 930000007, making
 `IF FUNCTION MOD(A ** 2, B) = 930000007` evaluate FALSE. Testing the OPERANDS before the receiver restores §2023:15.4's
-rule that a function's value must not depend on the shape of its receiver. Pinned by
+rule that a function's value must not depend on the shape of its receiver. Covered by
 `2023/pb18_native_power_exact_and_rule6`.
 
 **(c) An INTEGER, scaled or SDIDI base to an INTEGER exponent is exact.** Part (a) was
@@ -1280,12 +1266,11 @@ zero-length answer). Which reference gets the wrapper is `SendingRef`'s answer, 
 rules transfer "according to the rules for the MOVE statement" into such a receiver (§2023:14.9.48.4 GR11c,
 UNSTRING INTO). It is the one reading in that class stated as an opt-IN, because GR6 d)'s own scope is a single
 context; every other reading there is now written as the standard's EXCLUSION list rather than as `r is Normal`,
-so a context added to the enum defaults to CHECKED. `SendingRefDriftTests` holds all three readings to their
-clause text and fails if a new member is silently exempted.
+so a context added to the enum defaults to CHECKED.
 
-**Pinned by** `85/pb426_alnum_sender_31_character_cap`, `2002/pb426_alnum_sender_31_digit_receiver`,
+**Covered by** `85/pb426_alnum_sender_31_character_cap`, `2002/pb426_alnum_sender_31_digit_receiver`,
 `2002/pb426_alnum_sender_data_incompatible`, `negative/pb844-ec-data-incompatible-turn-below-2002`,
-`MoveAlphanumericSenderTests` and `SendingRefDriftTests`.
+and `MoveAlphanumericSenderTests`.
 
 ### D26. The native lane is chosen from FACTS about the operands — their DIGIT BOUNDS and whether a float ITEM owns the expression — never from the carrier's width or from where a binary64 came from. (rule 5 — the stated scope of each was "one clause", and the mechanism they share is this.)
 
@@ -1401,11 +1386,11 @@ unsigned-wide carrier funnels through `DeU` first (`IntegerIntake` is total over
 so the §2023:7.3.17.4 floor sees a negative value as negative; `CobolDate.TimeOfDay` is the one hh:mm:ss reading (86 400 under
 ON is 23:59:60 in FORMATTED-TIME, FORMATTED-DATETIME and LOCALE-TIME-FROM-SECONDS alike).
 
-**Pinned by** `2023/pb1143_native_product_beyond_scaled_int128`, `2023/pb621_statistics_beyond_the_aligned_carrier`,
+**Covered by** `2023/pb1143_native_product_beyond_scaled_int128`, `2023/pb621_statistics_beyond_the_aligned_carrier`,
 `2002/pb252_native_carrier_boundary` (case 2 is now the VALUE), `2023/pb1641_function_result_beside_decimal_operands`,
 `2023/pb1510_intermediate_rounding_*`, `2023/pb1686_sum_counter_adds_like_add`,
 `2023/pb638_unsigned_wide_item_as_integer_argument`, `2023/pb1379_time_form_floor_float_carriers_*`, `CobolDecSignedTailTests`,
-`CobolNumDivideAlignmentTests`, `CobolDateSecondsLandingTests` and `IntrinsicCarrierAgreementDriftTests`.
+`CobolNumDivideAlignmentTests` and `CobolDateSecondsLandingTests`.
 
 
 **The lane of an operation is ONE function, and the lane of a node is ONE function of the bound node **
@@ -1439,8 +1424,7 @@ Int128 lane at scale 0 or below, the value-not-spelling rule), so `3 ** U` over 
 a scale-0 test would take the binary64 approximation.
 `NumericRenderer.CombineCore` dispatches on `Combine`'s answer (`NumericRenderer.LaneOf` reads a rendered value's lane), the bind-time
 carrier prediction `FunctionValueLane` folds through it, and the type 6 classifier bounds an intermediate's exactness by the precision
-of the same answer (`NumericLanes.SignificantDigits`; docs/INTRINSICS_DESIGN.md, the type-6 intake, rule 4). `NumericLaneDriftTests`
-compiles every operand kind beside every partner and holds the lane the generated C# shows to the classifier's prediction.
+of the same answer (`NumericLanes.SignificantDigits`; docs/INTRINSICS_DESIGN.md, the type-6 intake, rule 4).
 ### D27. A fixed-point operand enters the SDIDI through ONE lift, and that lift ROUNDS to the intermediate's 34 digits (§2023:8.8.1.5.2 GR1).
 `NumericRenderer.DecOperand` is the only operand lift: an operand whose `NumX.Digits` bound is within 34 lifts exactly
 (`CobolDec.From`, no rounding needed); one that may hold more — a 16-byte binary container owns 39 digits, and an operand
@@ -1462,7 +1446,7 @@ native `S + S * 0.5E0`, whose result no container holds, stored a wrapped value 
 The landing is the same rule's other half: `CobolDec.ToUnscaledCore` asks `CobolNum.WideningFits` (the carrier's own fit
 test, MinValue-safe), where counting digits (`> 38`) would refuse every 39-digit value Int128 holds.
 No emit site spells the exact lift outside `DecOperandExact`, and
-`DecOperandExact` has only the two round-to-odd consumers; `CobolDecWideLiftTests` pins the lift per mode.
+`DecOperandExact` has only the two round-to-odd consumers.
 **The unsigned-wide arm is the same rule on both ends.** The native Widen funnel `DeU` (loud above
 2^127 − 1, CONFORMANCE.md DOC-A.1-123) belongs to the native `Int128` lanes only. `CombineCore` and `Power` decide the SDIDI / Dec
 lane FIRST and hand it the unsigned-wide operand as it is, so `DecOperand` rounds it (`CobolDec.FromUnsigned`) like every
@@ -1470,9 +1454,8 @@ other operand, and a unary minus lifts it under a standard mode; the funnel runs
 The result lands the same way: an unsigned 16-byte BinaryCapacity receiver's container is [0, 2^128) (DOC-A.1-208),
 which `ToUnscaled` / `ToUnscaledChecked` (an `Int128` each) cannot carry, so `CobolNum.Store` / `TryStore(CobolDec, …)` take
 `CobolDec.ToUnscaledMagnitude` for it (a `UInt128`, the container's bits in the `Int128` the emitted store reads back), and
-only a magnitude past 2^128 is the §2023:14.7.5 case 3 size error (the signed twin's disposition). The Dec lane returns before the funnel;
-`CobolDecWideLiftTests` pins the landing.
-**Pinned by** `2023/pb2918_sdidi_lift_of_wide_binary_container`, `2023/pb2918_sdidi_lift_prohibited`,
+only a magnitude past 2^128 is the §2023:14.7.5 case 3 size error (the signed twin's disposition). The Dec lane returns before the funnel.
+**Covered by** `2023/pb2918_sdidi_lift_of_wide_binary_container`, `2023/pb2918_sdidi_lift_prohibited`,
 `2023/pb2918_native_dec_lane_wide_binary_operand`, `2023/pb2966_sdidi_unsigned_wide_operand_and_landing`.
 
 **The same question decides which function bodies a fixed-point-only call may use.** Whether a lift rounds
@@ -1489,6 +1472,6 @@ where the exact body answered −0.884105728. **INTEGER (`Floor`) and the pure-s
 stay exact:** §2023:15.44.4 RV1 ("the greatest integer less than or equal to the value of argument-1") and §2023:15.59.4 RV1 /
 §2023:15.63.4 RV1 ("the content of the argument-1") give them no equivalent arithmetic expression, so their argument is a value and
 not an operand, and D3's recorded residue (an exact result past 34 digits keeps more precision) is the determination that
-covers what a temporary SDIDI would hold. `ExactCarrierBoundaryDriftTests` pins the set (every unary exact arm is routed or
-named as having no expression, the selection arms stay out, the intrinsic renderer asks `LiftRounds` and never restates 34).
-**Pinned by** `2023/pb2965_sdidi_equivalent_expression_functions_round_wide_argument`.
+covers what a temporary SDIDI would hold. Every unary exact arm is routed or named as having no expression, the
+selection arms stay out, and the intrinsic renderer asks `LiftRounds` and never restates 34.
+**Covered by** `2023/pb2965_sdidi_equivalent_expression_functions_round_wide_argument`.

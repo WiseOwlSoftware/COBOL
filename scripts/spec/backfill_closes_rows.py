@@ -7,9 +7,8 @@
     python scripts/spec/backfill_closes_rows.py --self-test   # prove every derivation step here can FAIL
 
 ⭐ WHY THIS EXISTS. `closes_rows` is the back-link from a landed fix
-to the traceability-inventory rows it CLOSED. Every landing writes it in its own change set, and the back-fill
-covers each note that landed without it: a field that is empty on part of the history is a field no
-reader trusts and no gate can enforce. The back-fill is therefore part of the mechanism, not a tidy-up.
+to the traceability-inventory rows it CLOSED. The back-fill covers each note that landed without it, so the
+field is filled across the whole history.
 
 ⛔ AND IT IS DERIVED FROM THE APPLIED BATCHES, NOT FROM RECALL. Verdicts are only ever written by
 `record_verdicts.py`, and every application of one is a commit that changed
@@ -26,7 +25,7 @@ THE ATTRIBUTION RULE, in order — the first arm that yields a note wins:
   3. the commit's single id, when the commit names EXACTLY ONE — a landing of one cluster;
   4. otherwise UNATTRIBUTED. A train that names five notes and a row that names none cannot be divided, and
      guessing would put a row on a note that did not close it, which is the failure this whole field exists to
-     stop (`feedback_verdict_evidence_invariant`: a missing observation is not a negative one).
+     stop (a missing observation is not a negative one).
 
 A second source joins that one: a TERMINAL note still holding a row in `inventory_rows` that the inventory
 now calls OK. The register's own discipline says a row leaves `inventory_rows` when it is re-verdicted, so a

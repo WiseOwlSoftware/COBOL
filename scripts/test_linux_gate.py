@@ -16,7 +16,7 @@ the FACTS of its text against the workflows, which a shell self-test cannot read
   THE TREE'S OWN GIT: every git call of linux-gate.sh that names the tree goes through its one `wgit`,
     defined once per tree kind, each arm passing `--no-optional-locks`, a Windows drive read by Windows git (git.exe):
     Linux git reading a Windows tree through /mnt re-hashes every tracked file across 9P and writes the index back.
-  NO GATE STARTS IT (the owner's rule): the per-change gate runs nothing on Linux. No gate script (gate.py,
+  NO GATE STARTS IT: the per-change gate runs nothing on Linux. No gate script (gate.py,
     build-local.{ps1,sh}) names the tool's path in a command, the driver has no Linux leg and no `--plan-leg`, and
     linux-gate.sh has no mode but its legs and its question (`--ready`); a hand starts it.
   THE HARNESS LOG (DESIGN-test-build-ci.md §3.10): every `dotnet test` step of build-and-test.yml sets

@@ -20,7 +20,7 @@
 > bind → emit → runtime. Companion designs (pass-pipeline, emitter decomposition, diagnostics registry, editions)
 > are cross-referenced but owned elsewhere.
 > **Upholds the hard invariants:** typed-native data only (byte[] confined to a genuine Tier-C / file boundary);
-> spec-first (ISO/IEC 1989:2023, cited by §); battery stays green every phase; singular pattern; no-god-class;
+> spec-first (ISO/IEC 1989:2023, cited by §); singular pattern; no-god-class;
 > C# 15 / .NET 11; four-editions-in-one.
 
 ---
@@ -64,7 +64,7 @@ Consequences, all called out by the survey/critique:
    `CobolPosition<TUse>.Read(long, in NumProfile)` / `Read(string, in NumProfile)` (`CobolPosition.cs#Read`); `CobolNum.StoreDisplay(…, long)` /
    `(…, Int128)` / `(…, string)` (`CobolNum.cs:227,231,235`); `FormatDisplay(Int128,…)` / `(string,…)`
    (`CobolNum.cs:212,220`). Elegant, but it means a representation bug is **invisible until the generated C# hits
-   Roslyn** and picks the wrong overload. ⛔ **Or picks NONE**: a `PositionRead` that emits the profile-less position read (then `CobolTable.Occ(<field>)`) for every carrier, and a `double`, an unscaled `Int128`/`ulong`, a `ManagedPointer` or a group's `record struct` has no overload at all — CS1503 in the default lane, on legal source. The guard is the carrier list `ReferenceResolver.{Numeric,NonNumeric}PositionCarriers`, held to the runtime methods' real overloads by `PositionCarrierOverloadDriftTests`.
+   Roslyn** and picks the wrong overload. ⛔ **Or picks NONE**: a `PositionRead` that emits the profile-less position read (then `CobolTable.Occ(<field>)`) for every carrier, and a `double`, an unscaled `Int128`/`ulong`, a `ManagedPointer` or a group's `record struct` has no overload at all — CS1503 in the default lane, on legal source. The guard is the carrier list `ReferenceResolver.{Numeric,NonNumeric}PositionCarriers`, which names the carriers the runtime methods' overloads take.
 3. **Recompute-on-read.** `IsCharacterImage` / `IsImageCapable` / `ImageWidth` / `StrongRoot` are recursive
    computed properties (`DataItem.cs:74-83,245-300`) re-walked at ~119 sites — each an O(subtree) walk, and each
    silently sensitive to whenever `StoreAsImage` last flipped.
@@ -352,9 +352,6 @@ build; there was a predicate that stopped short.
   subtree with no shared-storage member") sent every other subtree to the member-wise default and lost the whole
   VALUE to one REDEFINES pair anywhere under the group. A NATIONAL group's area is stored in a byte-addressed
   backing as two bytes per position (`ImageInitializer.AreaImageOf`, D-N1), as its leaves' are.
-  `GroupValueAreaStorageFormDriftTests` plants a group VALUE over each storage form (typed members, each stored
-  tier rooted at a member in each unit, rooted at the group, a level down, a table, LOCAL-STORAGE) and asks the
-  binder that each case builds the class it names.
 - `RedefinesClass.Tier`/`.Width` become **init-only**, set once by `RedefinesClassifier` (§2.5) — no set-then-overwrite.
 - **Tier-C decision — AS BUILT (Step D, LANDED):** there is no Tier C. A genuine mixed-USAGE REDEFINES pun is
   ADMITTED as Tier B, and `ComputeTier`'s remaining reason arms carry only the boundaries that survive — the
@@ -438,7 +435,7 @@ build; there was a predicate that stopped short.
   3. **Dissolve `ComputeTier` arm 1** (float/COMP-5/BINARY-*/INDEX): the classifier's own Tier-B mark
      (`HasImageByteForm && Usage != Display`) already admits them textually — but treat that mark as
      UNPROVEN (it has been dead behind the reject; the first Tier-B COMP-5 window is a first execution),
-     and complete the lanes the widened members need, each with a byte-level pin:
+     and complete the lanes the widened members need, each proven at byte level:
      - the FLOAT arm-order fixes (`NumericRenderer` `IsFloat` before `StoreAsImage`; `ArithmeticEmitter`'s
        float receiver cast; `MoveEmitter`; `ValueInitializer`) and the `NumericImagePlace` float lane —
        today they emit UNCOMPILABLE C# (CS0030/CS1503) for a promoted float leaf;
@@ -479,7 +476,7 @@ build; there was a predicate that stopped short.
      `scripts/corpus_sweep.py`, which reads all seven populations (3,106 programs) through the same extractor
      the differential compiles with, and `--codes` for whether a screen actually FIRES. Measured that way, no
      population trips the Tier-C arm and the differential has no such row — every behavioral fact is NEW and spec-derived, so the goldens
-     are hand-authored discriminating pins (FUNCTION ORD byte reads over each widened leaf kind's window;
+     are hand-authored discriminating goldens (FUNCTION ORD byte reads over each widened leaf kind's window;
      the multi-01 FD/SD implicit class — 507 corpus constructs, none currently non-DISPLAY — gets its own
      golden; the `RedefinesTierBDifferentialTests` baked goldens are hash-keyed to source: ADD cases, never
      edit). The on-disk record-layout hazard V59 documented repeats for the widened usages and rides the
@@ -590,8 +587,8 @@ name-only test.
 clause shall be specified for the subject of the entry" — makes `01 P USAGE POINTER TO T.` itself nonconforming:
 the restricted pointer is declared as a **type declaration** and reached through a TYPE clause. With §2023:8.5.3.1
 ("Elementary type definitions shall not be specified with the STRONG phrase") the only legal shape is a GROUP
-strong typedef, a TYPEDEF'd `USAGE POINTER TO` entry, and a `TYPE` item of it — pinned by
-`conformance-suite/cases/13.18.60-USAGE/pb153_restricted_pointer`.
+strong typedef, a TYPEDEF'd `USAGE POINTER TO` entry, and a `TYPE` item of it, as the case
+`conformance-suite/cases/13.18.60-USAGE/pb153_restricted_pointer` shows.
 
 **Consumption screens** (all in the 0869 pointer band, where `PtrBinder` already reports every other §2023:14.9.39 /
 §2023:14.9.3 operand rule): `PtrBinder.BindAllocate` — §2023:14.9.3.3 SR5 and its SR4 converse, in both the based form and
@@ -719,7 +716,7 @@ ALIGNED (§2023:13.18.1), ANY LENGTH (§2023:13.18.2) and DYNAMIC LENGTH (§2023
 `conformance:cases/8.5.2.5-Boolean-category/pb522_group_usage_travels_with_the_description` measures the clauses that exist today, each
 against a byte-identical inline control.
 
-`conformance:cases/_unassigned/pb888_compiler_temp_takes_the_whole_description` pins the temporary's arm: a user-defined
+`conformance:cases/_unassigned/pb888_compiler_temp_takes_the_whole_description` checks the temporary's arm: a user-defined
 function returning a `GROUP-USAGE NATIONAL` group measures what its working-storage twin measures, and a
 two-receiver MOVE of a national-group table element gives each receiver what the one-receiver MOVE gives.
 
@@ -774,7 +771,7 @@ therefore states an equivalence, and the pass is built to make it true by constr
 ```
 
 — the same item, so the same verdict, the same diagnostic CODE and the same width, for **every** member of the
-`Usage` enum and every picture. `UsageInheritanceUsageDriftTests` (Conformance) enumerates the enum and checks it.
+`Usage` enum and every picture.
 
 **ONE derivation, three consumers.** The pass is one pre-order walk (`UsageInheritanceWalk` →
 `UsageInheritanceGroup` / `UsageInheritanceElementary`) over one derivation of an elementary item's EFFECTIVE
@@ -812,12 +809,10 @@ usage — its own clause, else the nearest enclosing one (a `GROUP-USAGE` clause
 
 **What the shape buys.** A `Usage` member added to the enum inherits, sheds and is screened without anyone
 touching this pass. The one hand-written table left is `UsageFamilies.IsPictureless`, and because it drives BOTH
-arms a wrong entry in it is invisible to any behavioural test — so it is checked against §2023:13.16.3 SR8's own
-sentence, re-read out of `specs/ISO_COBOL_2023.md`, by `PicturelessUsageSetDriftTests` (Unit).
-`UsageInheritanceUsageDriftTests` asserts the equivalence over the usage WORD × picture matrix **and `UsageInheritancePhraseDriftTests` over the
-clause's keyword-only PHRASES** (`UsageClausePhrases`, read off the §2023:13.18.60.2 figure; phrases carrying an
-operand are excluded by predicate, since the two arms would not be the same program). The phrase axis is what
-a phrase-blind defect would have had to pass: a word-only matrix stays green, because it never writes one.
+arms a wrong entry in it is invisible to any behavioural test; its authority is §2023:13.16.3 SR8's own
+sentence. The equivalence holds over the usage WORDS and over the clause's keyword-only PHRASES
+(`UsageClausePhrases`, read off the §2023:13.18.60.2 figure; phrases carrying an operand are excluded by predicate,
+since the two arms would not be the same program).
 
 **Boundary.** A picture-less elementary item whose effective usage REQUIRES a picture (`01 G USAGE COMP. 05 A.`,
 and the clause-less `01 G. 05 A.`) is NOT this pass's rule: that is §2023:13.16.3 SR8's second sentence, screened by
@@ -830,8 +825,7 @@ anything references it. `UsageInheritancePass` therefore walks the roots and the
 template; before this a `TYPEDEF GROUP-USAGE NATIONAL` over a `GROUP-USAGE BIT` subgroup (§2023:13.18.29.3 SR3), a group usage
 its member contradicts (§2023:13.18.60.3 SR2) or cannot describe (SR3), a `WITH NO SIGN` over a signed picture, a VALUE on an
 INDEX member compiled clean unreferenced, and a *valid* template with a picture-less group usage (`01 TG TYPEDEF USAGE
-BINARY-LONG. 05 A.`) was refused outright. The third spelling joins the equivalence above, and
-`UsageInheritanceUsageDriftTests` and `UsageInheritancePhraseDriftTests` assert it over the same matrix (both over `UsageInheritanceEquivalence`): `01 TG TYPEDEF USAGE u. 05 A ⟨pic⟩. 01 V TYPE TG.` gives the
+BINARY-LONG. 05 A.`) was refused outright. The third spelling joins the equivalence above: `01 TG TYPEDEF USAGE u. 05 A ⟨pic⟩. 01 V TYPE TG.` gives the
 verdict and the width of the written spellings, and the unreferenced declaration the same refusal.
 A walked template and its subject are one description to the §2023:8.5.3.1 comparison (`StrongTypeModel`), which asks the
 template form and the subject form of one declaration the same questions — a pointer restricted to a STRONG type holds the
@@ -920,8 +914,7 @@ a second time and independently by `boolean-data-2002` / `national-data-2002`, t
 2002 additions.
 
 **The class→symbol table.** `ImpliedPictureTests.Sr9_ImpliedPictureText_MatchesTheStandardsThreeArms` re-reads SR9 a/b/c out of
-`specs/ISO_COBOL_2023.md` on every run and asserts the class→symbol table, for the same reason
-`PicturelessUsageSetDriftTests` exists: a wrong symbol moves the synthesis and every behavioural expectation
+`specs/ISO_COBOL_2023.md` on every run and asserts the class→symbol table, because a wrong symbol moves the synthesis and every behavioural expectation
 together, so the standard's own sentence is the only independent oracle.
 - `NumProfile` (runtime) stays the runtime projection of `PicInfo`. Today `PicInfo` re-materializes it as an
   initializer STRING (`PicInfo.cs:301`). Keep that boundary (Binding must not depend on a runtime value type for its
@@ -973,26 +966,25 @@ elementary / group / `ALL 'x'` / Report-Writer SOURCE VALUEs. This closes the co
 
 ---
 
-## 4. Migration — keeping the battery green throughout
+## 4. Migration
 
-The battery (greenfield conformance + unit + 33 characterization + legacy guard NIST 353 MATCH) must stay green **every phase**.
-Strategy: introduce the new SSOT **in parallel**, prove byte-equivalence, then flip readers and delete the old fact.
+Strategy: introduce the new SSOT **in parallel**, prove equivalence, then flip readers and delete the old fact.
 
 **Phase D0 — Parallel `StorageForm` (no behavior change).**
 Add `StorageForm` + `StorageFormPass`, computing `Storage` for every item. Do NOT delete `StoreAsImage` yet — instead
 derive it read-only: `bool StoreAsImage => Storage is StorageForm.CharImage { Category: PicCategory.Numeric }`. Add a
 unit test asserting, over the whole conformance corpus, that the new pass's per-leaf verdict equals the old
-`MarkStoreAsImage` + PIC-derived computation for `ElementType`/`ImageWidth`/`IsCharacterImage`. Battery unchanged.
+`MarkStoreAsImage` + PIC-derived computation for `ElementType`/`ImageWidth`/`IsCharacterImage`.
 
 **Phase D1 — Own `WholeGroupReferenced`.**
 Add `UsageCollectionPass` computing `WholeGroupReferenced` from the bound tree. Assert it equals the set the
 `ReferenceResolver` mutation produced. Then delete the `ReferenceResolver.cs:280,303` writes and
-`CSharpEmitter.MarkStoreAsImage`, having `StorageFormPass` consume the pass's set. The Conformance tests and the legacy guard cover it (this touches the whole-group path — NC247A/ODO and group-MOVE goldens are the sentinels).
+`CSharpEmitter.MarkStoreAsImage`, having `StorageFormPass` consume the pass's set. The Conformance tests cover it (this touches the whole-group path — NC247A/ODO and group-MOVE goldens are the sentinels).
 
 **Phase D2 — Flip readers to `Storage`.**
 Migrate the ~119 `StoreAsImage`/`IsCharacterImage`/`ImageWidth`/`FieldType` sites to `Storage`/`RecordLayout`,
 file-by-file (FieldEmitter → NumericRenderer → OperandText → Place construction → Sort/Keyed geometry). Each file is
-its own commit + battery run. The runtime overload bridge (`Occ`/`StoreDisplay`/`FormatDisplay` triplets) stays
+its own commit. The runtime overload bridge (`Occ`/`StoreDisplay`/`FormatDisplay` triplets) stays
 during this phase so emitted text keeps compiling; it becomes redundant-but-harmless once every emit path chooses the
 expression from `Storage`.
 
@@ -1000,7 +992,7 @@ expression from `Storage`.
 Remove the derived `StoreAsImage`, convert `IsCharacterImage`/`IsImageCapable`/`ImageWidth` to init-only cached
 fields filled by StorageFormPass, route width through `RecordLayout`. Delete the 4 duplicate geometry copies.
 
-**Phase D4 — Structural cleanups (independent, each green-gated).**
+**Phase D4 — Structural cleanups (independent).**
 Slim `DataItem` (immutable core + init-only facts); extract `PictureAnalyzer`; move `StrongTypeModel`; init-only
 `RedefinesClass`; single-source Tier-C; `CobolLiteral.Decode` + apostrophe goldens; explicit `BindPipeline` with
 Requires/Produces asserts.

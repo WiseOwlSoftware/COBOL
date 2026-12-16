@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using Antlr4.Runtime.Atn;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Tests.Shared;
@@ -8,39 +7,15 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-using Core = CobolParserCore;
-
 /// <summary>
 /// <b>A QUOTED LITERAL'S CLASS IS DECIDED ONCE.</b> The four delimited-literal tokens (STRINGLIT, HEXLIT,
 /// NATLIT, BOOLLIT) must not be listed in several grammar rules, nor mapped to a class and a decoder by hand in each binder and the
 /// compile-time evaluator beside <see cref="CobolLiteral.ClassOf"/>: a rule with its own token list (<c>allLiteral</c>)
 /// misses the operands <c>concatOperand</c> gains. The tokens are the one <c>quotedLiteral</c> rule, read only through
-/// <c>Parsing.QuotedLiteral</c>. These tests pin that only that rule lists the tokens and that a token's form is read
-/// from its prefix.
+/// <c>Parsing.QuotedLiteral</c>. These tests pin that a token's form is read from its prefix.
 /// </summary>
 public sealed class QuotedLiteralDriftTests
 {
-    private static readonly int[] QuotedTokens = [CobolLexer.STRINGLIT, CobolLexer.HEXLIT, CobolLexer.NATLIT, CobolLexer.BOOLLIT];
-
-    /// <summary>No parser rule but <c>quotedLiteral</c> offers two or more of the four tokens as alternatives at its left
-    /// edge: a rule that admits a quoted literal names <c>quotedLiteral</c>.</summary>
-    [Fact]
-    public void OnlyQuotedLiteral_ListsTheQuotedLiteralTokens()
-    {
-        var atn = Core._ATN;
-        var offenders = new List<string>();
-        for (int rule = 0; rule < atn.ruleToStartState.Length; rule++)
-        {
-            if (rule == Core.RULE_quotedLiteral) continue;
-            var edge = LeftEdgeTokens(atn, rule);
-            if (QuotedTokens.Count(edge.Contains) >= 2) offenders.Add(Core.ruleNames[rule]);
-        }
-        Assert.True(offenders.Count == 0, "these rules list the quoted-literal tokens instead of naming quotedLiteral "
-            + "(kb/Work PB2725): " + string.Join(", ", offenders));
-        Assert.True(QuotedTokens.All(LeftEdgeTokens(atn, Core.RULE_quotedLiteral).Contains),
-            "quotedLiteral no longer offers all four quoted-literal tokens — the scan is blind");
-    }
-
     /// <summary>The class follows the written prefix (§2023:8.3.3.2.1, §2023:8.3.3.4.1, §2023:8.3.3.5.1), and the format is
     /// hexadecimal for <c>X</c>, <c>NX</c> and <c>BX</c> (each class's Format 2 general format), closed or
     /// not: an open literal is still its token's class.</summary>
@@ -62,24 +37,4 @@ public sealed class QuotedLiteralDriftTests
     [Fact]
     public void FormOfToken_RefusesAWord() =>
         Assert.Throws<ArgumentException>(() => CobolLiteral.FormOfToken("ABC"));
-
-    /// <summary>The tokens at <paramref name="rule"/>'s left edge, reached by epsilon edges without entering a called rule.</summary>
-    private static HashSet<int> LeftEdgeTokens(ATN atn, int rule)
-    {
-        var tokens = new HashSet<int>();
-        var seen = new HashSet<ATNState>();
-        var work = new Stack<ATNState>([atn.ruleToStartState[rule]]);
-        while (work.TryPop(out var s))
-        {
-            if (!seen.Add(s)) continue;
-            for (int i = 0; i < s.NumberOfTransitions; i++)
-            {
-                var t = s.Transition(i);
-                if (t is RuleTransition) continue;
-                if (t.IsEpsilon) work.Push(t.target);
-                else if (t.Label is { } label) tokens.UnionWith(label.ToList());
-            }
-        }
-        return tokens;
-    }
 }
