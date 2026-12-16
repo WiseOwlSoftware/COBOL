@@ -60,7 +60,15 @@ public sealed class IlPrinterTests
                 new Block([Set(total, Add(L(total), L(k)))])),
             new Return(L(total)),
         ]), []);
-        var type = new TypeDecl("Probe", TypeDeclKind.StaticClass, Visibility.Public, [], [run, round, sum], []);
+        // n + 1 is var v ? v + v : 0, and n is var w: a var pattern's capture (kb/Work PB7244, rule B16), the subject read once into the designation
+        var v = new Local(0, "v", Int);
+        var twice = new MethodDecl("Twice", [new ParameterDecl("n", Int, Nullability.Oblivious, null)], Int, Nullability.Oblivious, true, Visibility.Public, new Block([
+            new Return(new Conditional(new IsPattern(Add(new Load(n), K(1)), new VarPattern(), v), Add(L(v), L(v)), K(0))),
+        ]), []);
+        var w = new Local(0, "w", Int);
+        var holds = new MethodDecl("Holds", [new ParameterDecl("n", Int, Nullability.Oblivious, null)], new PrimitiveType(Primitive.Boolean), Nullability.Oblivious, true,
+            Visibility.Public, new Block([new Return(new IsPattern(new Load(n), new VarPattern(), w))]), []);
+        var type = new TypeDecl("Probe", TypeDeclKind.StaticClass, Visibility.Public, [], [run, round, sum, twice, holds], []);
         // an instance method as a delegate bound to this (kb/Work PB6977): Func<int> Bind() => Seven;, the receiver, ldftn, newobj
         var counter = new ModuleType("Counter");
         var funcOfInt = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`1", 1)), [Int]);
@@ -90,6 +98,8 @@ public sealed class IlPrinterTests
             Assert.Equal(0.25f, (float)probe.GetMethod("Round")!.Invoke(null, [0.5f])!);
             Assert.Equal(10, (int)probe.GetMethod("Sum")!.Invoke(null, [4])!);   // 1 + 2 + 3 + 4: both declarators initialized before the first test
             Assert.Equal(0, (int)probe.GetMethod("Sum")!.Invoke(null, [0])!);
+            Assert.Equal(10, (int)probe.GetMethod("Twice")!.Invoke(null, [4])!);   // (4 + 1) captured once, read twice
+            Assert.True((bool)probe.GetMethod("Holds")!.Invoke(null, [4])!);      // a var pattern always matches
             Type counter = a.GetTypes().Single(t => t.Name == "Counter");
             var bound = (Func<int>)counter.GetMethod("Bind")!.Invoke(Activator.CreateInstance(counter), [])!;
             Assert.Equal(7, bound());   // the delegate binds the instance method itself

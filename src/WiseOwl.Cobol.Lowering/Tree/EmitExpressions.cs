@@ -376,7 +376,7 @@ public sealed record StringConcat(ImmutableArray<EmitExpr> Parts) : EmitExpr
 
 /// <summary>A pattern a <see cref="SwitchExpr"/> arm or an <see cref="IsPattern"/> tests its subject against (C# 9 patterns): a constant, a relational bound and the conjunction of
 /// two (the forms an occurrence-run table needs), a property pattern (the published record's, kb/Work PB6912), and a type pattern and the disjunction of two (the exception-object
-/// selector's, kb/Work PB6909).</summary>
+/// selector's, kb/Work PB6909), and a var pattern (an <see cref="IsPattern"/>'s capture of its subject, kb/Work PB7244).</summary>
 [EmitNode]
 public abstract record EmitPattern : EmitNode;
 
@@ -404,6 +404,11 @@ public sealed record PropertyPattern(ImmutableArray<PropertySubpattern> Subpatte
 /// <summary>One <c>P: pattern</c> of a <see cref="PropertyPattern"/>: a property of the subject's type (an array's <c>Length</c> is <c>System.Array</c>'s) and the pattern its value
 /// matches.</summary>
 public sealed record PropertySubpattern(PropertyRef Property, EmitPattern Pattern) : EmitNode;
+
+/// <summary><c>var</c> (kb/Work PB7244: the 1985 and 2002 sign holder's store, <c>sender is var __sg0 ? store : default!</c>): the subject, read once, matches always and is
+/// assigned to the <see cref="IsPattern"/>'s designation, so the store reads the sender's value and its sign from one read (§1985:VI.6.19.4 GR2). It stands only as the whole
+/// pattern of an <see cref="IsPattern"/> that has a designation (rule B16).</summary>
+public sealed record VarPattern : EmitPattern;
 
 /// <summary><c>x is pattern d</c> (kb/Work PB6912 step 3: the published record's <c>__r.M is { } __t</c>): whether the subject
 /// matches. <paramref name="Designation"/>, when present, is a local the test declares in the enclosing scope (C#'s scope of a pattern variable in a condition, an expression

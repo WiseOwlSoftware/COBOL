@@ -126,8 +126,15 @@ internal static class NumericMove
                 v => tree.Places.TryWrite(target, v, out var store) ? store : null);
             return statement is not null;
         }
-        bool imageReceiver = ImageReceiverCarrier(ctx, target, sender) is not null;
-        if ((ReceiverCarrier(target) ?? ImageReceiverCarrier(ctx, target, sender)) is not { } carrier || !tree.Places.TryProfile(target.Item, out var profile)) return false;
+        bool imageReceiver = ImageReceiverCarrier(target) is not null;
+        if ((ReceiverCarrier(target) ?? ImageReceiverCarrier(target)) is not { } carrier || !tree.Places.TryProfile(target.Item, out var profile)) return false;
+        if (imageReceiver && SendersSignStore.KeepsSendersSign(ctx.Data.DialectLevel, sender, target.Item))
+        {
+            if (SendersSignStored(ctx, b, tree.Places, sender, target.Item, profile, carrier) is not { } signed) return false;
+            statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, signed, Text,
+                v => tree.Places.TryWrite(target, v, out var store) ? store : null);
+            return statement is not null;
+        }
         var stored = (Sent(ctx, b, tree.Places, sender, target.Item) ?? Landed(b, tree.Places, sender, target.Item)) is { } value ? Stored(b, value, profile, carrier)
             : DecimalSent(ctx, b, tree.Places, sender) is { } decimalValue ? DecimalStored(b, decimalValue, profile, carrier)
             : null;
@@ -140,14 +147,59 @@ internal static class NumericMove
 
     /// <summary>The carrier a fixed-point receiver stored as its character image narrows its store to before encoding it (a leaf of a group the program uses as a
     /// whole, kb/Work PB6890): <see cref="ArithmeticEmitter.NarrowingOf"/>'s, as for a native receiver (<see cref="NarrowingCarrier"/>). Null for any other receiver,
-    /// for a place that is a window or a view (kb/Work PB6878), and for the 1985 and 2002 sign holder that keeps the sender's sign (§1985:VI.6.19.4 GR4b.1,
-    /// <c>SendersSignStore.KeepsSendersSign</c>), whose store reads the sender once into a capture the text writes as a pattern variable.</summary>
-    private static PrimitiveType? ImageReceiverCarrier(EmitContext ctx, Place target, BoundOperand sender) =>
+    /// and for a place that is a window or a view (kb/Work PB6878). The 1985 and 2002 sign holder that keeps the sender's sign stores through
+    /// <see cref="SendersSignStored"/>.</summary>
+    private static PrimitiveType? ImageReceiverCarrier(Place target) =>
         target is MemberPlace or DynTablePlace
         && target.Item is { IsGroup: false, StoreAsImage: true, Pic: { Category: PicCategory.Numeric, IsFloat: false, LocaleEdit: null } pic }
-        && !SendersSignStore.KeepsSendersSign(ctx.Data.DialectLevel, sender, target.Item)
             ? NarrowingCarrier(pic)
             : null;
+
+    /// <summary>⛔ AT 1985 AND 2002 THE SIGN IS THE SENDING OPERAND'S (§1985:VI.6.19.4 GR4b.1: "When a signed numeric item is the receiving item, the sign of the sending
+    /// operand is placed in the receiving item"; <c>SendersSignStore.KeepsSendersSign</c>), <c>ElementaryMoveConverter.ConvertSource</c>'s sign holder arm as nodes (kb/Work
+    /// PB7244): the narrowed store encoded by <c>CobolNum.FormatImageSendersSign</c>, which writes a zero result with the sender's sign. The sign is read before the store
+    /// truncates, from the ONE read of the sender (§1985:VI.6.19.4 GR2: an operand "is evaluated only once"), captured by a var pattern, <c>(sender is var __sgN ? store :
+    /// default!)</c>, which both the store and the sign test read: a negative literal is negative with no capture; an image-carried sign holder's captured image is
+    /// decoded by the windowed reader (<see cref="NumValue.Decoded"/>) and its sign is its characters' (<c>CobolNum.ImageIsNegative</c>, a negative zero's included);
+    /// every other sender's captured value is tested by <c>CobolNum.IsNegative</c> of its carrier. Null, and the text kept, for a sender <see cref="Sent"/> has no
+    /// node value for.</summary>
+    private static EmitExpr? SendersSignStored(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target, EmitExpr profile, PrimitiveType carrier)
+    {
+        EmitExpr Store(NumValue value, EmitExpr negative)
+        {
+            var narrowed = Stored(b, value, profile, carrier);
+            return b.Call(RuntimeRefs.CobolNum.FormatImageSendersSign, null, NumValue.Widened(b, narrowed) ?? narrowed, negative, profile);
+        }
+        EmitExpr Captured(EmitExpr read, PrimitiveType type, Func<EmitExpr, EmitExpr> store)
+        {
+            var held = b.NewLocal($"__sg{ctx.Names.NextStoreTmp()}", type);
+            return b.Conditional(b.IsPattern(read, b.VarPattern(), held), store(b.Load(b.LocalAt(held))), b.Default(Text));
+        }
+        switch (sender)
+        {
+            case BoundNumericLiteral literal:   // SenderMayBeNegative admitted it: a minus sign and a non-zero digit
+                return Literal(b, literal.Text) is { } value ? Store(value, b.Constant(Bool, true)) : null;
+            case BoundFieldOperand { Place: not TableAllPlace and var place } when SendersSignStore.HoldsNegativeZero(place.Item):
+                if (!NumValue.IsImagePlace(place) || place.Item is not { StoreAsImage: true, Pic: { } pic } held
+                    || !places.TryRead(place, out var image) || image.Type is not PrimitiveType { Kind: Primitive.String }
+                    || !places.TryProfile(held, out var senderProfile)) return null;
+                return Captured(image, Text, h =>
+                    Store(NumValue.Decoded(b, h, pic, senderProfile, SendingRef.MoveToNumeric), b.Call(RuntimeRefs.CobolNum.ImageIsNegative, null, h, senderProfile)));
+            default:
+                if (Sent(ctx, b, places, sender, target) is not { } sent || IsNegativeOf(sent.Unscaled.Type) is not { } isNegative) return null;
+                return Captured(sent.Unscaled, (PrimitiveType)sent.Unscaled.Type, h => Store(sent with { Unscaled = h }, b.Call(isNegative, null, h)));
+        }
+    }
+
+    /// <summary>The <c>CobolNum.IsNegative</c> overload of a sending value's integer carrier; null for any other type.</summary>
+    private static MethodRef? IsNegativeOf(EmitType type) => type switch
+    {
+        PrimitiveType { Kind: Primitive.Int64 } => RuntimeRefs.CobolNum.IsNegative_Int64,
+        PrimitiveType { Kind: Primitive.Int128 } => RuntimeRefs.CobolNum.IsNegative_Int128,
+        PrimitiveType { Kind: Primitive.UInt64 } => RuntimeRefs.CobolNum.IsNegative_UInt64,
+        PrimitiveType { Kind: Primitive.UInt128 } => RuntimeRefs.CobolNum.IsNegative_UInt128,
+        _ => null,
+    };
 
     /// <summary>⛔ A NARROWED STORE ENCODED AS THE RECEIVER'S CHARACTER IMAGE, <c>NumericRenderer.ImageOfCarrier</c>'s fixed-point arm as nodes: <c>CobolNum.FormatImage(value,
     /// profile)</c> of the overload C# chooses for the narrowed carrier, a <c>long</c> through <c>Int128</c>'s implicit widening (the overload the text's
