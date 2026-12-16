@@ -30,12 +30,13 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// same), and the receiving half then aligns them. Written once so the receivers cannot disagree about the
     /// sign. The receiver is the figurative constant's context (§2023:8.3.3.6.4 GR1), so a HIGH-VALUE or LOW-VALUE sent to a national
     /// receiver of any width, a dynamic-length one included, is the national sequence's (GR6, GR7).</summary>
-    internal string SendingCharacters(BoundOperand source, DataItem receiver) =>
-        OperandText.AsString(source, num, deSign: true, characterCategory: MoveClassifier.CharacterContext(receiver));
+    internal string SendingCharacters(BoundOperand source, DataItem receiver) => SendingCharacters(source, MoveClassifier.CharacterContext(receiver));
 
     /// <summary><see cref="SendingCharacters(BoundOperand, DataItem)"/> into a place: a reference-modified slice's context is its own class.</summary>
-    internal string SendingCharacters(BoundOperand source, Place receiver) =>
-        OperandText.AsString(source, num, deSign: true, characterCategory: MoveClassifier.CharacterContext(receiver));
+    internal string SendingCharacters(BoundOperand source, Place receiver) => SendingCharacters(source, MoveClassifier.CharacterContext(receiver));
+
+    private string SendingCharacters(BoundOperand source, PicCategory context) =>
+        OperandText.AsString(source, num, deSign: true, characterCategory: context);
 
     /// <summary>⛔ THE NUMERIC VALUE A FILL SENDS to a numeric or numeric-edited receiver — a digit-only <c>ALL "literal"</c> at every
     /// edition, and at every edition a HIGH-VALUE, LOW-VALUE or QUOTE whose character is a digit (a PROGRAM COLLATING
