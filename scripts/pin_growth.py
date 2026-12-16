@@ -16,7 +16,7 @@ files of another shape is judged by the files that hold them at `--rev`.
 THE RULE. Between the merge base of `--base` and `--rev` (the change's own commits, whatever the base gained since) every
 pin file the change touches is read at both ends, as committed (never a working tree), and its entries are compared by
 identity, as a multiset: an entry the change adds must carry its decision, in the entry (KINDS says where: a
-classification's or a baseline entry's `reason`, a tolerated row's `plan`, a tolerated pair's `removedBy`, a recorded
+baseline entry's `reason`, a tolerated row's `plan`, a tolerated pair's `removedBy`, a recorded
 verdict); an entry removed, kept or moved passes. So two branches that each add an entry with its reason merge into a
 file that passes, where a ceiling both raised by one reads one short.
 
@@ -77,18 +77,6 @@ def edges_entries(doc: object) -> Iterator[Entry]:
             yield Entry(("pair", row["from"], row["to"], pair["from"], pair["to"]), pair.get("removedBy"), "removedBy")
 
 
-def member_entries(doc: object) -> Iterator[Entry]:
-    """The string-taking members classification (NameTableOwnershipDriftTests rule 3): each member, with its reason."""
-    for m in _rows(doc, "members"):
-        yield Entry(("member", m["member"]), m.get("reason"), "reason")
-
-
-def site_entries(doc: object) -> Iterator[Entry]:
-    """The name comparisons classification (NameTableOwnershipDriftTests rule 5): each site in its class, with its reason."""
-    for s in _rows(doc, "sites"):
-        yield Entry(("site", s["site"], s["class"]), s.get("reason"), "reason")
-
-
 def citation_entries(doc: object) -> Iterator[Entry]:
     """A citation baseline file (one per source): each entry by the audit's own key (`settle.citation_entries`), with
     the reason it stands."""
@@ -116,12 +104,8 @@ def finding_entries(doc: object) -> Iterator[Entry]:
 
 #: THE KINDS OF ENTRIES a pin may declare (PINS' values), each a function of the parsed file to its entries.
 KINDS: dict[str, Callable[[object], Iterable[Entry]]] = {
-    "edges": edges_entries, "members": member_entries, "sites": site_entries, "citations": citation_entries,
-    "verdicts": verdict_entries, "findings": finding_entries,
+    "edges": edges_entries, "citations": citation_entries, "verdicts": verdict_entries, "findings": finding_entries,
 }
-#: The kinds whose pins are classifications: each entry is a judgement a person wrote, so no settler may write one
-#: (settle.table_findings).
-CLASSIFICATIONS = ("members", "sites")
 
 
 def decided(value: object) -> bool:
@@ -168,14 +152,18 @@ def _read(root: pathlib.Path, rev: str, paths: list[str]) -> dict[str, object]:
     return out
 
 
-def declared(root: pathlib.Path, rev: str) -> dict[str, str]:
-    """{pin path: its kind} declared by PINS at `rev` ({} where PINS is absent)."""
+def declared(root: pathlib.Path, rev: str, retired: bool = False) -> dict[str, str]:
+    """{pin path: its kind} declared by PINS at `rev` ({} where PINS is absent). With `retired` (the merge base), a kind
+    this audit has no reader for is a kind the change retired: its pins are dropped, since a pin no longer declared adds
+    no entry (a path the head declares again is judged by the head's kind). At the head an unknown kind is NOT RUN."""
     doc = _read(root, rev, [PINS]).get(PINS)
     if doc is None:
         return {}
     table = doc.get("pins") if isinstance(doc, dict) else None
     if not isinstance(table, dict) or not all(isinstance(v, str) for v in table.values()):
         raise NotRun(f"{PINS} at {rev} holds no map of pin paths to kinds (`pins`)")
+    if retired:
+        return {p: k for p, k in table.items() if k in KINDS}
     unknown = sorted({k for k in table.values() if k not in KINDS})
     if unknown:
         raise NotRun(f"{PINS} at {rev} names kinds {unknown}, which this audit cannot read (KINDS: {sorted(KINDS)})")
@@ -191,7 +179,7 @@ def kind_of(path: str, pins: dict[str, str]) -> str | None:
 
 def check(root: pathlib.Path, rev: str, base: str, say: Callable[[str], None] = print) -> int:
     since = _git(root, "merge-base", base, rev).strip()
-    at_base = declared(root, since)
+    at_base = declared(root, since, retired=True)
     pins = {**at_base, **declared(root, rev)}   # both ends, the head's kind where both declare one
     if not pins:
         raise NotRun(f"no pin is declared: {PINS} is absent at every revision read")

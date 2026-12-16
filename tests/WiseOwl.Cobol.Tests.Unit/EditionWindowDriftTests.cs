@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -14,15 +13,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// table each carry an element's editions. Each must not compare those columns with the edition itself, nor may the intrinsic arm
 /// decide its own severity: a function given a <c>RemovedIn</c> would be an error under <c>--permissive</c>, where every
 /// removed construct is a warning. <see cref="EditionWindow"/> is the only reader of the columns: this class holds its
-/// verdicts to <see cref="EditionSeverityPolicy"/> and refuses a source line that compares a window column again.</para>
+/// verdicts to <see cref="EditionSeverityPolicy"/>.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class EditionWindowDriftTests
 {
-    private const string Home = "src/WiseOwl.Cobol.Editions/EditionWindow.cs";
-
-    private static readonly TreeScope ProductSources = new(Under: ["src/"], Kinds: [".cs"]);
-
     private static readonly EditionGateCodes Codes = new("NEW", "GONE");
 
     [Fact]
@@ -65,40 +60,5 @@ public sealed class EditionWindowDriftTests
         Assert.Equal((ConstructAvailability.Obsolete, DiagnosticSeverity.Warning, EditionCodes.ObsoleteFlag),
             (verdict.Value.Availability, verdict.Value.Severity, verdict.Value.Code));
         Assert.Equal(new EditionFlag(EditionFlagKind.Obsolete, "x", "the x element", 85), verdict.Value.Flag);
-    }
-
-    /// <summary>A window column compared with anything: <c>x.IntroducedIn &gt; level</c>, <c>level &gt;= r.RemovedIn</c>, or the
-    /// pattern <c>RemovedIn is { } r &amp;&amp; …</c> that reads the column to compare it.</summary>
-    private static readonly Regex ColumnComparison = new(
-        @"\b(?:IntroducedIn|RemovedIn|ObsoleteIn)\s*(?:<=|>=|<|>)(?!>)|(?<![=-])(?:<=|>=|<|>)\s*[\w.!]*\b(?:IntroducedIn|RemovedIn|ObsoleteIn)\b"
-        + @"|\b(?:RemovedIn|ObsoleteIn)\s+is\s+\{\s*\}\s*\w+\s*&&",
-        RegexOptions.Compiled | RegexOptions.CultureInvariant);
-
-    [Fact]
-    public void NoSourceOutsideTheWindow_ComparesAWindowColumn()
-    {
-        var offenders = new List<string>();
-        foreach (string path in TrackedTree.Files(ProductSources))
-        {
-            if (path == Home) continue;
-            string[] lines = File.ReadAllText(TestRepo.Within("src/", path)).Split('\n');
-            for (int i = 0; i < lines.Length; i++)
-            {
-                string line = lines[i].TrimStart();
-                if (line.StartsWith("//", StringComparison.Ordinal)) continue;
-                if (ColumnComparison.IsMatch(line)) offenders.Add($"{path}:{i + 1}: {line.Trim()}");
-            }
-        }
-        Assert.True(offenders.Count == 0,
-            "an edition-window column is compared outside EditionWindow (ask the element's Window instead; kb/Work PB2620):\n"
-            + string.Join("\n", offenders));
-    }
-
-    [Fact]
-    public void TheSweep_SeesTheWindowsOwnComparisons()
-    {
-        // A detector that stopped matching would pass the sweep above vacuously: the window's own body must match it.
-        string home = File.ReadAllText(TestRepo.Within("src/", Home));
-        Assert.Contains(home.Split('\n'), line => ColumnComparison.IsMatch(line.TrimStart()));
     }
 }

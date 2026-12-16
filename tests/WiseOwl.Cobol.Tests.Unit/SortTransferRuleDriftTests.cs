@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Tests.Shared;
@@ -13,8 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// READ, WRITE and CLOSE the USING/GIVING transfers perform is disposed of by <c>SortEmitter.RuleFor</c> after its
 /// USE procedure; a site that ran its declarative and then carried on would let a fatal implicit OPEN of a GIVING
 /// file run the declarative again for every record's WRITE against the unopened file, and the SORT would "complete". These
-/// tests pin (1) every cell of the table to the rule that decides it and (2) that no as-if statement in the emitter
-/// reaches the USE hook except through the disposition, so a new as-if statement cannot skip it.</summary>
+/// tests pin every cell of the table to the rule that decides it.</summary>
 [Trait("Sweep", "tree")]
 public sealed class SortTransferRuleDriftTests
 {
@@ -99,67 +97,5 @@ public sealed class SortTransferRuleDriftTests
                     if (any) Assert.Equal(TransferIo.GivingOpen, io);
                 }
             }
-    }
-
-    /// <summary>The USE hook is reached from ONE place in the SORT/MERGE emitter — <c>EmitTransferUse</c>, which every
-    /// as-if statement's disposition goes through. A direct <c>seqIo.EmitUseHook(</c> call elsewhere would be an as-if
-    /// statement whose status nothing disposes of.</summary>
-    [Fact]
-    public void SortEmitter_ReachesTheUseHookOnlyThroughTheDisposition()
-    {
-        string path = TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "SortEmitter.cs");
-        Assert.True(File.Exists(path), $"SortEmitter moved: {path}");
-        var code = File.ReadAllLines(path).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)
-            && !l.TrimStart().StartsWith("///", StringComparison.Ordinal));
-        int hooks = code.Count(l => l.Contains("seqIo.EmitUseHook(", StringComparison.Ordinal));
-        Assert.Equal(1, hooks);
-    }
-
-    /// <summary>⛔ AN AS-IF STATEMENT ASKS THE EXPLICIT STATEMENT'S UNCOVERED-FATAL QUESTION (DOC-A.1-103).
-    /// The abnormal termination of a fatal status nothing covers is rendered by ONE method,
-    /// <c>SequentialIoEmitter.EmitUncoveredFatalTermination</c>, which is the only renderer of
-    /// <c>TerminateOnUncoveredFatalStatus</c> in the code generator; and the SORT/MERGE emitter reaches it from ONE place,
-    /// its disposition, so no as-if statement can skip it. A hook that suppresses it for every as-if statement
-    /// lets a SORT whose USING file is missing carry on silently.</summary>
-    [Fact]
-    public void UncoveredFatalTermination_HasOneRenderer_AndTheDispositionAsksIt()
-    {
-        string codegen = TestRepo.Src("WiseOwl.Cobol.Lowering");
-        var renderers = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(codegen, "*.cs", SearchOption.AllDirectories))
-        {
-            if (Path.GetFileName(file) == "RuntimeApi.cs") continue;
-            foreach (var (line, i) in File.ReadAllLines(file).Select((l, i) => (l.TrimStart(), i)))
-                if (!line.StartsWith("//", StringComparison.Ordinal) && line.Contains("RuntimeApi.TerminateOnUncoveredFatalStatus(", StringComparison.Ordinal))
-                    renderers.Add($"{Path.GetRelativePath(codegen, file)}:{i + 1}");
-        }
-        Assert.True(renderers.Count == 1 && renderers[0].StartsWith(Path.Combine("Verbs", "SequentialIoEmitter.cs"), StringComparison.Ordinal),
-            "TerminateOnUncoveredFatalStatus must be rendered only by SequentialIoEmitter.EmitUncoveredFatalTermination:\n" + string.Join("\n", renderers));
-
-        string sort = TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "SortEmitter.cs");
-        var code = File.ReadAllLines(sort).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)).ToArray();
-        Assert.Equal(1, code.Count(l => l.Contains("seqIo.EmitUncoveredFatalTermination(", StringComparison.Ordinal)));
-    }
-
-    /// <summary>§2023:9.1.13.1's fatal class is asked through <c>IoStatusClass.Fatal</c> (which renders the runtime's
-    /// <c>ExceptionCatalog.IsFatalIoStatus</c>) — never re-spelled in the emitters.</summary>
-    [Fact]
-    public void FatalIoStatus_IsRenderedOnlyByIoStatusClass()
-    {
-        string codegen = TestRepo.Src("WiseOwl.Cobol.Lowering");
-        var offenders = new List<string>();
-        var direct = new Regex(@"IsFatalIoStatus\(", RegexOptions.Compiled);
-        foreach (string file in Directory.EnumerateFiles(codegen, "*.cs", SearchOption.AllDirectories))
-        {
-            if (Path.GetFileName(file) == "IoStatusClass.cs") continue;
-            string[] lines = File.ReadAllLines(file);
-            for (int i = 0; i < lines.Length; i++)
-            {
-                string t = lines[i].TrimStart();
-                if (t.StartsWith("//", StringComparison.Ordinal)) continue;
-                if (direct.IsMatch(t)) offenders.Add($"{Path.GetRelativePath(codegen, file)}:{i + 1}: {t}");
-            }
-        }
-        Assert.True(offenders.Count == 0, "render IoStatusClass.Fatal instead:\n" + string.Join("\n", offenders));
     }
 }

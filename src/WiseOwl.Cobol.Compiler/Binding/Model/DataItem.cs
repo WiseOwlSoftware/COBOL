@@ -988,7 +988,7 @@ public sealed class DataItem
     /// field, local or physical slot; every reference to it renders its canonical's typed field, which is the one storage
     /// area (§2023:13.18.44.4 GR1). Every non-canonical item of an Alias class is a member, because the classifier admits
     /// the tier only when every member is elementary (<c>ClassifyRedefinesClassesPass.ComputeTier</c>), so no subordinate
-    /// carries the class. No other file spells the tier test (<c>AliasViewRuleDriftTests</c>).</summary>
+    /// carries the class. No other file spells the tier test.</summary>
     public DataItem? AliasCanonical => Class is { Tier: RedefinesTier.Alias } cls && !IsCanonical ? cls.Canonical : null;
 
     /// <summary>True for a Tier-A (Alias) REDEFINES view, which owns no storage of its own (<see cref="AliasCanonical"/>).</summary>

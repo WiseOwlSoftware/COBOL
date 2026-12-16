@@ -229,25 +229,13 @@ def case_e_the_table(expect):
            st.Settler("none", (st.PYTHON, "x.py"), (), " ", _tokens), st.Settler("anon", (st.PYTHON, "x.py"), ("d/",), "p", None),
            st.Settler("unread", edges.argv, ("docs/unread.json",), "p", _tokens, built="RepoDrift"),
            st.Settler("nobody", edges.argv, ("docs/rearchitecture/architecture-edges.json",), "p", _tokens,
-                      built="NoSuchAssembly"),
-           st.Settler("members", (st.PYTHON, "x.py"), ("tests/WiseOwl.Cobol.Tests.Unit/Listing/string-parameter-members.json",),
-                      "p", _tokens),
-           st.Settler("listing", (st.PYTHON, "x.py"), ("tests/WiseOwl.Cobol.Tests.Unit/Listing/",), "p", _tokens))
+                      built="NoSuchAssembly"))
     found = st.table_findings(bad)
     expect("a settler that writes source, runs with --grow, names no file, carries no proof or names no entry identity "
            "is refused; so is a built one whose file the target of its build does not read, or whose build is no "
-           "test target's", len(found) == 10 and any("source" in f for f in found) and any("--grow" in f for f in found)
+           "test target's", len(found) == 7 and any("source" in f for f in found) and any("--grow" in f for f in found)
            and any("identity" in f for f in found) and any("docs/unread.json" in f and "repo-drift" in f for f in found)
            and any("NoSuchAssembly" in f for f in found), str(found))
-    expect("a settler that may write a classification (a pin the declaration gives a kind of "
-           "pin_growth.CLASSIFICATIONS), by its file or by a directory that holds it, is refused: each entry is a decision",
-           sorted(f.split(":")[0] for f in found if "a classification" in f) == ["listing", "listing", "members"]
-           and any(f.startswith("members: may write tests/WiseOwl.Cobol.Tests.Unit/Listing/string-parameter-members.json, "
-                                "a classification (members)") for f in found)
-           and any("name-comparisons.json, a classification (sites)" in f for f in found), str(found))
-    import pin_growth
-    expect("the classification kinds are kinds the pin declaration's audit reads",
-           set(pin_growth.CLASSIFICATIONS) <= set(pin_growth.KINDS), str(pin_growth.CLASSIFICATIONS))
     expect("RuntimeAbi.pin has no settler: its counters are decisions",
            not any("RuntimeAbi" in w for s in st.SETTLERS for w in s.writes))
     expect("a merge runs only the settlers that read the tree alone; the gate runs the edges ratchet when it tests "

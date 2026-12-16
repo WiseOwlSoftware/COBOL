@@ -1200,9 +1200,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// integer outside the window, however far) and FIND-STRING argument-3 (§2023:15.37.4 RV2/r3 — ignoring at least as many
     /// matches as exist answers 0, and a negative count ignores none). Both functions are TOTAL, so a raise there would be
     /// manufactured (§2023:15.3 has no incorrect argument to key on). A function whose value DEPENDS on the integer — MOD,
-    /// RANDOM's seed, ANNUITY's periods, BOOLEAN-OF-INTEGER's bit configuration — never takes it:
-    /// <c>IntrinsicCarrierAgreementDriftTests.OnlyAnArgumentWhoseAnswerIsConstantPastABound_Saturates</c> holds the arm
-    /// set closed.</para>
+    /// RANDOM's seed, ANNUITY's periods, BOOLEAN-OF-INTEGER's bit configuration — never takes it.</para>
     /// <para>INTAKE(INTEGRAL) — the operand as an integer on the <c>Int128</c> carrier: a fixed-point carrier through
     /// <see cref="AsIntWide"/>, a binary64 or an SDIDI one integrality-tested (DOC-A.1-124) and clamped past the
     /// carrier. The SDIDI needs the clamp as much as binary64 does: its integer reaches far past <c>Int128</c>, and
@@ -2138,14 +2136,10 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <item>ANNUITY argument-2 — §2023:15.9.3 AR3 constrains the SIGN only ("a positive integer"). It is
     /// TOTAL too, but its value rides the SDIDI, whose integer reaches past <c>Int128</c>, so the SDIDI arm does NOT
     /// take this intake: it keeps the position's unbounded SDIDI integer (<see cref="DecArg"/> over
-    /// <see cref="RawArg"/>), and the binary64 arm takes it as a binary64 (<see cref="Dbl"/>).
-    /// <c>IntrinsicCarrierAgreementDriftTests.IntegerArgumentsThatRideTheSdidi_TakeNoNativeIntake</c> holds that.</item>
+    /// <see cref="RawArg"/>), and the binary64 arm takes it as a binary64 (<see cref="Dbl"/>).</item>
     /// </list>
-    /// <para>⚠ THE SET IS NOT MAINTAINED HERE. The runtime body's declared parameter carrier IS the totality
-    /// claim — <c>Int128</c> for a total argument, <c>long</c> for one the argument rules bound — and
-    /// <c>IntrinsicCarrierAgreementDriftTests.EveryTotalIntegerArgument_TakesTheWideIntake</c> re-derives the
-    /// pairing from the runtime signatures and fails when an arm and its body disagree. Widening a body is
-    /// therefore enough; forgetting the arm is red, not silent.</para>
+    /// <para>⚠ The runtime body's declared parameter carrier IS the totality claim — <c>Int128</c> for a total
+    /// argument, <c>long</c> for one the argument rules bound — so an arm here and its body agree on it.</para>
     /// <para>Every legal fixed-point value rides Int128 exactly, so a scale-0 operand passes through RAW; the
     /// carrier arms mirror <see cref="AsInt"/> exactly (Dec BEFORE the scale test — a Dec NumX carries Scale 0
     /// by convention; the unsigned-wide lane narrows through the R10

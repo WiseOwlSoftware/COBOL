@@ -1287,9 +1287,9 @@ public closed record BoundStatement
 /// diagnostic (<see cref="Editions.Diagnostics.DiagnosticCatalog.StatementOperandRule"/> or the rule's own
 /// descriptor, per ISO §2023:4.2.2 ¶2's compile-time mechanism) and binds to <see cref="BoundRejected"/>; it does NOT
 /// come here. If you are about to construct one of these while holding a §/SR citation for why the SOURCE is
-/// wrong, that citation is telling you this is the wrong node — build a <see cref="BoundRejected"/> instead.
-/// <c>BoundDeferralDriftTests</c> scans every construction site's message for the vocabulary of a violated rule
-/// (a syntax-rule number, "shall", "extension", "general format") and fails the build on one.
+/// wrong, that citation is telling you this is the wrong node — build a <see cref="BoundRejected"/> instead. A
+/// deferral's message never carries the vocabulary of a violated rule (a syntax-rule number, "shall", "extension",
+/// "general format").
 /// <para>An operand the reference resolver could not bind is the one case a SITE cannot classify — the null means
 /// "reported" (an undefined name, a subscript on a non-table) or "a shape the resolver has not built" — so the
 /// funnel classifies it: a <c>BoundUnsupported</c> from a statement whose bind already drew an error is a

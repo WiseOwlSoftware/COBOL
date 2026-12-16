@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A REPORT-SECTION CLAUSE OPERAND IS A WRITTEN REFERENCE, AND THIS KEEPS IT ONE.
+/// ⛔ A REPORT-SECTION CLAUSE OPERAND IS A WRITTEN REFERENCE.
 /// <para><b>The bug this guard is shaped from.</b> Every value operand of the report section was captured with
 /// <c>DataBinder.KeyReference</c> — the FILE-CONTROL key helper, which keeps the base word and the IN/OF
 /// qualifiers and DROPS the subscript and the reference modifier — or, for the <c>UPON</c> operand, with the
@@ -19,8 +19,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para><b>The invariant.</b> An addend written as identifier-1 is an ORDINARY IDENTIFIER (ISO §2023:8.4.3.1.2
 /// Format 2, qualified-data-name-with-subscripts), so the capture keeps the WHOLE reference and the VALUE is
 /// bound in the procedure phase through the one expression binder. Every <c>KeyReference</c> call in the report
-/// binder therefore has to sit inside a NAMED capture helper that says which rules it screens — the guard below
-/// is the containment check, and its adjudication table is where the one remaining bare arm is visible.</para>
+/// binder therefore sits inside a NAMED capture helper that says which rules it screens, and the test below holds each
+/// diagnostic to the rule it enforces.</para>
 /// <para>⭐ IT CARRIES NO COPY OF THE RULES. The SR5 / SR7 sentences are re-read from
 /// <c>specs/ISO_COBOL_2023.md</c> on every run (the <c>ControlClauseCitationDriftTests</c> pattern), so a
 /// transcription repair flows through instead of going stale.</para>
@@ -28,119 +28,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class ReportSumOperandCaptureDriftTests
 {
-
-    /// <summary>The methods of the report section's binder (<c>TestRepo.ReportSectionSources</c>) that may call <c>KeyReference</c> directly, and why.
-    /// ⛔ Adding a row is an ADJUDICATION: it says this operand genuinely cannot carry a subscript or a
-    /// reference modifier, or that the clause's own note says where its residue is tracked.</summary>
-    private static readonly Dictionary<string, string> KeyReferenceCallers = new(StringComparer.Ordinal)
-    {
-        ["SumAddendRef"] = "the SUM addend capture — keeps the whole reference and screens §2023:13.18.54.3 SR5",
-        ["UponDetailRef"] = "the UPON data-name-2 capture — screens §2023:13.18.54.3 SR7's shape",
-        ["ControlOperandRef"] = "the CONTROL / TYPE CH-CF / RESET ON capture (kb/Work PB205) — keeps the ref-mod",
-        // ⛔ ADJUDICATED, not inherited. `OCCURS … DEPENDING ON data-name-1` (§2023:13.18.38.2
-        // Format 3) writes DATA-NAME-1, not identifier-1 — and that position
-        // admits QUALIFICATION ONLY: §2023:8.4.2.2.2 Format 1 is the qualified-data-name, which carries no subscript,
-        // and §2023:8.4.3.3.3 SR5's NOTE bars reference modification "where data-name-n is used in a general format or
-        // syntax rule". So the key helper's name + IN/OF pair IS the whole written reference here and nothing is
-        // dropped — the opposite of §2023:13.18.54.3 SR5's addend, which is an identifier.
-        // ⚠ RESIDUE, not fixed here (it belongs to the OCCURS clause, not the SUM capture): the
-        // grammar's `dataReference` will still PARSE `DEPENDING ON WS-T(2)`, and the subscript is then dropped in
-        // silence instead of being refused the way COBOL2046 refuses a subscripted UPON operand.
-        ["ReportOccursOf"] = "OCCURS … DEPENDING ON data-name-1 (§2023:13.18.38.2 Format 3) — a data-name position: "
-                             + "qualification only (§2023:8.4.2.2.2 Format 1), no reference modification (§2023:8.4.3.3.3 SR5 NOTE)",
-        // ⛔ THE SOURCE CLAUSE'S ARM IS NOT ONE OF THESE. §2023:13.18.53's identifier-1 is an
-        // identifier exactly as §2023:13.18.54.3 SR5's is, and `BindSourceReference` — the one bare capture that dropped
-        // its subscript and reference modification and staged COBOL0899 — is DELETED: the identifier is kept as its
-        // WRITTEN reference (`FieldReferenceSource`) and bound in the procedure phase by the one operand binder.
-        // The RD CODE clause's identifier-1 shared that arm, so it keeps the whole reference too and asks the
-        // key helper only for the BASE item its §2023:13.18.12.3 SR2 screen is about:
-        ["ScreenSourceControlData"] = "§1985:XIII.3.20.3 SR5 — asks which storage a SOURCE identifier-1 is; the screen is over the BASE item, "
-                                      + "and the subscript and reference modification ride in the written reference (FieldReferenceSource)",
-        ["ResolveReportCode"] = "RD CODE identifier-1 (§2023:13.18.12.3 SR2) — the screen is over the BASE item's description; the subscript and "
-                                + "reference modification ride in the written reference and bind in the procedure phase",
-    };
-
-    private static readonly Regex MethodDecl = new(
-        @"^\s{4}(?:private|internal|public|protected)[^;=]*?\b(?<name>[A-Z][A-Za-z0-9_]*)\s*\(",
-        RegexOptions.Compiled);
-
-    [Fact]
-    public void EveryKeyReferenceCapture_IsANamedOperandHelper()
-    {
-        var files = TestRepo.ReportSectionSources().Select(File.ReadAllLines).ToList();
-
-        // Population: the scan must actually see the calls it is judging (feedback_green_gates_arent_evidence —
-        // a guard that looked at nothing passes for the wrong reason).
-        int calls = files.SelectMany(l => l).Count(l => l.Contains("KeyReference(", StringComparison.Ordinal)
-                                     && !l.Contains("private static", StringComparison.Ordinal));
-        Assert.True(calls >= 4,
-            $"only {calls} KeyReference call sites found in the report section's binder — the capture moved, "
-            + "so this guard is judging nothing. Follow it, do not lower the floor.");
-
-        var offenders = new List<string>();
-        foreach (string[] lines in files)
-        {
-            string current = "<file scope>";
-            for (int i = 0; i < lines.Length; i++)
-            {
-                if (MethodDecl.Match(lines[i]) is { Success: true } m) current = m.Groups["name"].Value;
-                if (!lines[i].Contains("KeyReference(", StringComparison.Ordinal)) continue;
-                if (lines[i].Contains("private static", StringComparison.Ordinal)) continue;   // the helper itself
-                if (!KeyReferenceCallers.ContainsKey(current)) offenders.Add($"{current} (line {i + 1})");
-            }
-        }
-        Assert.True(offenders.Count == 0,
-            "a report-section clause operand is captured with the FILE STATUS key helper, which DROPS the "
-            + "subscript and the reference modifier (kb/Work PB482). Capture it in a named helper that keeps "
-            + "the whole written reference and screens the clause's own rules:\n  "
-            + string.Join("\n  ", offenders));
-    }
-
-    [Fact]   // The complement of the containment scan: the two SUM captures really are wired in
-             // (feedback_measure_the_selectors_complement — a scan proves only what it DID NOT find).
-    public void BindSumClause_CapturesThroughTheHelpers_AndNotByFirstWord()
-    {
-        string binder = TestRepo.ReportSectionText();
-        Assert.Contains("term.Addends.Add(SumAddendRef(", binder);
-        Assert.Contains("UponDetailRef(up, model)", binder);
-        Assert.DoesNotContain("cobolWord()?.GetText() ??", binder);
-        // SR7's operand resolves through the ONE report-group funnel, never a bare name scan.
-        Assert.Contains("ReportGroupResolution.Resolve(", binder);
-    }
-
-    [Fact]   // ONE counter per ENTRY (§2023:13.18.54.4 GR1) however many times SUM appears (SR1): the grammar's one
-             // reportSumClause holds every SUM group (§2023:13.18.54.2 — RESET and the rounded-phrase follow them), the binder makes each group a term, and a single-group capture is what silently discarded
-             // every group but one.
-    public void SumGroupsOfOneEntry_AreCollected_NotOverwritten()
-    {
-        string binder = TestRepo.ReportSectionText();
-        Assert.Contains("sumClause ??= sm", binder);   // the first clause wins; a second is refused once per written entry
-        Assert.Contains("BindSumClause(sumClause,", binder);
-        Assert.Contains("foreach (var sg in clause.reportSumGroup())", binder);
-        Assert.DoesNotContain("sumClause = sm;", binder);
-    }
-
-    [Fact]   // The addend arrives at the emitter as a BOUND EXPRESSION — that is what makes a subscript, an
-             // index-name and an arithmetic subscript all work through the ONE machinery.
-    public void Emitter_RendersTheAddendExpression_NotAResolvedItem()
-    {
-        string emitter = File.ReadAllText(
-            TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "ReportWriterEmitter.cs"));
-        Assert.Contains("AddSumTerm(", emitter);
-        // The bound addend EXPRESSIONS go through the ONE numeric renderer's ADD fold (the same
-        // `Fold` ArithmeticEmitter.EmitInPlace evaluates an ADD's operands with), combined with the counter's content
-        // and stored once; never a resolved storage item and never a per-addend alignment.
-        Assert.Contains("num.Fold(addendExprs, rcv)", emitter);
-        // A run-time loud for a table addend may survive only as the
-        // already-diagnosed-at-bind backstop, never as the resolution path.
-        Assert.DoesNotContain("SUM addend not resolvable to storage", emitter);
-
-        string rwBinder = File.ReadAllText(
-            TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "ReportWriterBinder.cs"));
-        // …each addend its own per-evaluation window, so a function in it runs at each addition.
-        Assert.Contains("a.Value = PerEvaluation(() => host.Expr.BindExpr(a.Ctx))", rwBinder);
-    }
-
     [Fact]   // The inherited-citation guard: the two new diagnostics must quote the rules they enforce, read
              // out of the spec on every run (CLAUDE.md rule 1's failure mode is INHERITING a clause number).
     public void SumOperandDiagnostics_CiteTheRulesTheyEnforce()

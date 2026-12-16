@@ -826,8 +826,8 @@ signature can compute keyed one declaration two ways, refusing a `TYPE TB` argum
 without the prototype. So the signature relation reaches a pointer by NAME whether it is a formal or a member: a
 strongly-typed group formal (§2023:9.3.8.2.3 GR7) whose member is `TO QA` and one whose member is `TO QB` are two
 signatures, as an elementary formal `TO QA` and one `TO QB` are.
-`PrototypePointerTypeDriftTests` pins that no profile projection leaves either restricted name in the record compare, and
-that no signature description reads what a pointer may contain.
+No profile projection leaves either restricted name in the record compare, and no signature description reads what a
+pointer may contain.
 
 ### D12. Parameterized classes and interfaces (§2023:9.3.12 / §2023:9.3.13) are EXPANDED, one ordinary class per expansion — never C# generics; the parameterized definition itself is a skeleton that emits nothing and binds only for its own rules.
 

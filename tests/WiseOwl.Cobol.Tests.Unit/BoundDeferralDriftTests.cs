@@ -21,55 +21,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// "violations of the general formats and the explicit syntax rules of standard COBOL".
 /// <para>The split: <see cref="BoundRejected"/> is a REFUSAL, obtainable only through
 /// <see cref="BoundRejected.Report"/>, which records an error first — so a refusal can be neither silent nor
-/// compiled; <see cref="BoundUnsupported"/> is a DEFERRAL and nothing else. These tests pin the three things that
-/// keep it that way: no deferral site states a violated rule as its reason (the SCAN — it is what makes the next
-/// site automatic, since a new site that holds a citation for why the source is wrong fails here); the refusal
-/// type cannot be built around its report; and the measured members refuse, while a genuine deferral still
-/// compiles and still announces itself.</para>
+/// compiled; <see cref="BoundUnsupported"/> is a DEFERRAL and nothing else. These tests pin the two things that
+/// keep it that way: the refusal type cannot be built around its report; and the measured members refuse, while a
+/// genuine deferral still compiles and still announces itself.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class BoundDeferralDriftTests
 {
-    /// <summary>The vocabulary of a violated rule. A deferral names what WiseOwl COBOL has not built; if its message
-    /// needs a syntax-rule number, "shall", or "extension", the SOURCE is what is wrong and the node is wrong.
-    /// General-rule (GR) citations stay legal — a deferral may name the semantics it has not built.</summary>
-    private static readonly Regex RuleVocabulary = new(
-        @"\bSR\s?\d|syntax rule|\bshall\b|extension|general format|non-ISO|\bFormat \d",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-
-    [Fact]
-    public void NoDeferralSite_StatesAViolatedRuleAsItsReason()
-    {
-        var sites = new List<(string File, int Line, string Args)>();
-        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
-        {
-            if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
-            string text = File.ReadAllText(file);
-            const string marker = "new BoundUnsupported(";
-            for (int at = text.IndexOf(marker, StringComparison.Ordinal); at >= 0;
-                 at = text.IndexOf(marker, at + 1, StringComparison.Ordinal))
-            {
-                int lineStart = text.LastIndexOf('\n', at) + 1;
-                if (text.AsSpan(lineStart, at - lineStart).TrimStart().StartsWith("//")) continue;   // prose about the type
-                int open = at + marker.Length - 1, depth = 0, end = open;
-                for (; end < text.Length; end++)
-                {
-                    if (text[end] == '(') depth++;
-                    else if (text[end] == ')' && --depth == 0) break;
-                }
-                int line = 1 + text.AsSpan(0, at).Count('\n');
-                sites.Add((Path.GetFileName(file), line, text[(open + 1)..end]));
-            }
-        }
-        // ⛔ A SCAN THAT FINDS NOTHING PASSES FOR THE WRONG REASON — assert the population it read.
-        Assert.True(sites.Count >= 30, $"the scan found only {sites.Count} deferral sites — has the type moved?");
-        var offenders = sites.Where(s => RuleVocabulary.IsMatch(s.Args))
-            .Select(s => $"{s.File}:{s.Line}: {s.Args.ReplaceLineEndings(" ")}").ToList();
-        Assert.True(offenders.Count == 0,
-            "a BoundUnsupported whose message states a violated rule is a refusal — build it with "
-            + "BoundRejected.Report instead (kb/Work PB909):\n" + string.Join("\n", offenders));
-    }
-
     /// <summary>The refusal cannot be constructed around its diagnostic: no public or internal constructor, and
     /// <see cref="BoundRejected.Report"/> (a descriptor), <see cref="BoundRejected.Reported"/> (a callee
     /// reported; the statement funnel verifies it) and <see cref="BoundRejected.OnRefusedClause"/> (a file

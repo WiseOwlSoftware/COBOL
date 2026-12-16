@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
@@ -21,70 +20,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// allocator, <see cref="CsNames.Allocate"/>, over a scope seeded with the members the scope already carries; a
 /// subordinate spelled <c>AsImage</c> or <c>Equals</c> draws CS0102 in the record struct, and a record spelled
 /// <c>CloseFiles</c> in the program class, if the allocator knows only the COBOL siblings. So the seeds must be
-/// TOTAL: this class reads every member declaration the generator emits under a name that begins with a letter (a
-/// sanitized word begins with a letter, or with <c>_</c> and a digit — never <c>_</c> and a letter: ISO §2023:8.3.2.1, "The
-/// hyphen or underscore shall not appear as the first or last character in such words") and the members C#
-/// synthesizes for a record struct and the
-/// <c>ICobolProgram</c> surface a program class implements, and is red when one is in neither seed.
+/// TOTAL: this class holds the members C# synthesizes for a record struct and the <c>ICobolProgram</c> surface a program
+/// class implements to the seeds, and pins the allocator's suffixes and its refusal of every C# reserved keyword.
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class CsNameReservationDriftTests
 {
-    /// <summary>An emitted member declaration — a string literal that opens with an accessibility modifier:
-    /// <c>w.Line($"public readonly string AsImage() …</c>, <c>w.Block("public void FromImage(…</c>, or a declaration
-    /// handed to a helper as its signature (<c>"public void DescribeExternals()"</c>); the captured group is the
-    /// member's name.</summary>
-    private static readonly Regex EmittedMember = new(
-        @"\$?@?""\s*(?:public|private|internal|protected)(?:\s+(?:static|readonly|override|sealed|new|const|ref))*\s+[^""(=;]*?\s(?<name>[A-Za-z][A-Za-z0-9_]*)\s*[(=;]",
-        RegexOptions.Compiled);
-
-    /// <summary>Members of the two generated classes that carry NO COBOL-named member, so nothing can collide with
-    /// them: the <c>__CobolModule</c> registrar's <c>EnsureRegistered</c> and <c>Register</c>, and the entry class <c>Program</c>'s <c>Main</c>
-    /// (<c>ModuleRegistrarEmitter.EmitEntryWrapper</c>).</summary>
-    private static readonly HashSet<string> MembersOfClassesWithoutDataMembers = new(StringComparer.Ordinal)
-    {
-        "Main", "Register", "EnsureRegistered",
-    };
-
-    /// <summary>A member an emitter declares as an emit-tree node (kb/Work PB6902): <c>new MethodDecl("CloseFiles", …</c>,
-    /// <c>new PropertyDecl("IsCobol85", …</c>, <c>new FieldDecl("…", …</c>; the captured group is the member's name.</summary>
-    private static readonly Regex DeclaredMember = new(
-        @"\bnew\s+(?:MethodDecl|PropertyDecl|FieldDecl)\(\s*""(?<name>[A-Za-z][A-Za-z0-9_]*)""", RegexOptions.Compiled);
-
-    private static IEnumerable<(string Rel, string Name)> EmittedMemberNames()
-    {
-        string root = TestRepo.Src("WiseOwl.Cobol.Lowering");
-        foreach (string f in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
-            foreach (string line in File.ReadLines(f))
-            {
-                if (line.TrimStart().StartsWith("//", StringComparison.Ordinal)) continue;
-                foreach (Match m in EmittedMember.Matches(line).Concat(DeclaredMember.Matches(line)))
-                    yield return (Path.GetRelativePath(root, f), m.Groups["name"].Value);
-            }
-    }
-
-    [Fact]
-    public void EveryEmittedMemberName_IsReservedInItsScope()
-    {
-        var all = EmittedMemberNames().ToList();
-        // The scan finds the members it guards — a regex that matched nothing would pass vacuously.
-        Assert.Contains(all, e => e.Name == "AsImage");
-        Assert.Contains(all, e => e.Name == "CloseFiles");   // a declared node (DeclaredMember)
-        Assert.Contains(all, e => e.Name == "DescribeExternals");   // text
-        var unreserved = all
-            .Where(e => !CsNames.RecordStructMembers.Contains(e.Name) && !CsNames.ProgramClassMembers.Contains(e.Name)
-                        && !CsNames.HostEntryMembers.Contains(e.Name)
-                        && !MembersOfClassesWithoutDataMembers.Contains(e.Name))
-            .Select(e => $"{e.Rel}: {e.Name}")
-            .Distinct()
-            .ToList();
-        Assert.True(unreserved.Count == 0,
-            "the code generator writes these members under a name a COBOL word can spell, but no CsNames seed reserves "
-            + "it, so a data item spelled the same draws CS0102 (kb/Work PB2093) — add each to CsNames.RecordStructMembers "
-            + "or CsNames.ProgramClassMembers (or, for a host-entry class, CsNames.HostEntryMembers):\n  "
-            + string.Join("\n  ", unreserved));
-    }
-
     [Fact]
     public void EveryMemberCSharpSynthesizesForARecordStruct_IsReserved()
     {

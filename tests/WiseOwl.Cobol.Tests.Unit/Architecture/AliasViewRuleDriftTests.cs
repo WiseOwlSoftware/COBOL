@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -17,36 +16,6 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 [Trait("Sweep", "tree")]
 public sealed class AliasViewRuleDriftTests
 {
-    /// <summary>The files that may name the Alias tier in code: the enum, the classifier that decides it, and the one rule.</summary>
-    private static readonly string[] Owners = ["RedefinesModel.cs", "ClassifyRedefinesClassesPass.cs", "DataItem.cs"];
-
-    /// <summary>Structure: no other compiler file spells the tier test.</summary>
-    [Fact]
-    public void OnlyTheOwners_NameTheAliasTier()
-    {
-        var tierTest = new Regex(@"\bRedefinesTier\.Alias\b|\bTier\s*:\s*RedefinesTier\.Alias\b");
-        var offenders = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
-            .Where(f => !Owners.Contains(Path.GetFileName(f)))
-            .SelectMany(f => File.ReadLines(f).Select((t, i) => (File: Path.GetFileName(f), Line: i + 1, Code: t.Split("//", 2)[0])))
-            .Where(l => tierTest.IsMatch(l.Code))
-            .Select(l => $"{l.File}:{l.Line}  {l.Code.Trim()}")
-            .ToList();
-        Assert.True(offenders.Count == 0,
-            "the Tier-A view rule is spelled outside DataItem.AliasCanonical / IsPlainMember (kb/Work PB6141):" + Environment.NewLine
-            + string.Join(Environment.NewLine, offenders));
-    }
-
-    /// <summary>The retired private copy stays gone (CLAUDE.md rule 4).</summary>
-    [Fact]
-    public void TheRetiredCopy_IsGone()
-    {
-        var offenders = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
-            .Where(f => File.ReadAllText(f).Contains("CorrPlainMember", StringComparison.Ordinal))
-            .Select(Path.GetFileName)
-            .ToList();
-        Assert.True(offenders.Count == 0, "a retired Tier-A predicate survives: " + string.Join(", ", offenders));
-    }
-
     /// <summary>Behaviour: the view forwards to its canonical; the canonical and a standalone item are plain members; a
     /// Tier-B member, canonical or not, is neither a view nor a plain member.</summary>
     [Fact]

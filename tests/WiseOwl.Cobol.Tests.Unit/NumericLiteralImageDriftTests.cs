@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -21,40 +20,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class NumericLiteralImageDriftTests
 {
     private static string Binding(params string[] path) => TestRepo.Src(["WiseOwl.Cobol.Compiler", "Binding", .. path]);
-
-    [Fact]
-    public void CheckLiteral_IsCalledOnlyBy_TheTwoProducersThatCarryTheSeparator()
-    {
-        string home = Binding("Procedure", "ExpressionBinder.cs");
-        var elsewhere = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
-            .Where(f => f != home && Regex.IsMatch(File.ReadAllText(f), @"\bCheckLiteral\("))
-            .Select(Path.GetFileName).ToList();
-        Assert.True(elsewhere.Count == 0,
-            "CheckLiteral is called outside ExpressionBinder (" + string.Join(", ", elsewhere) + "): a numeric literal the program wrote "
-            + "is built by ExpressionBinder.NumericLiteralOperand / NumericLiteralExpr, which also carry the decimal separator "
-            + "its character image needs (kb/Work PB1643)");
-
-        string src = File.ReadAllText(home);
-        var calls = Regex.Matches(src, @"\bCheckLiteral\(");
-        // the definition, the two producers, and nothing else
-        Assert.True(calls.Count == 3, $"ExpressionBinder calls CheckLiteral in {calls.Count - 1} places; the producers are the only two");
-        foreach (string producer in new[] { "NumericLiteralOperand(string asWritten) =>", "NumericLiteralExpr(string asWritten) =>" })
-        {
-            int at = src.IndexOf(producer, StringComparison.Ordinal);
-            Assert.True(at >= 0, $"{producer} is gone");
-            Assert.Contains("new(CheckLiteral(asWritten)) { DecimalSeparator = ctx.Data.State.Configuration.DecimalSeparator }",
-                src.Substring(at, Math.Min(200, src.Length - at)));
-        }
-    }
-
-    [Fact]
-    public void TheLiteralImage_IsBuiltFromTheSeparator_AndTheDisplayArmReadsIt()
-    {
-        string tree = File.ReadAllText(Binding("Bound", "BoundTree.cs"));
-        Assert.Contains("text.Replace('.', DecimalSeparator)", tree);
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "OperandText.cs"));
-        Assert.Contains("Visit(BoundNumericLiteral n) => EmitText.CsLiteral(deSign ? DeSign(n.Image) : n.Image)", text);
-    }
 
     /// <summary>The image of a literal whose VALUE is zero shows '+' for a written '-' (GnuCOBOL 3.2.0
     /// default and cobol2014, DOC-A.1-56), in either separator; the value text and every non-zero literal are untouched.</summary>

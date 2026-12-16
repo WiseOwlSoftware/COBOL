@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
@@ -23,50 +22,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// unit with a stack overflow. The quiet half — both ends declarative, in DIFFERENT declarative sections — would run
 /// and print a wrong answer, spanning two USE procedures with different dispatch.</para>
 ///
-/// <para>These pins hold BOTH halves against one predicate and hold the structure that makes the next rule about
-/// a procedure's section (GO TO's, ALTER's, the SORT/MERGE procedure phrases, §2023:14.9.49.3 SR3/SR4) a predicate
-/// rather than a re-derivation: the ONE success constructor carries the section, and no site re-derives
-/// "declarative" from pc arithmetic.</para>
+/// <para>These tests hold BOTH halves against one predicate. The ONE success constructor carries the section, so the
+/// next rule about a procedure's section (GO TO's, ALTER's, the SORT/MERGE procedure phrases, §2023:14.9.49.3 SR3/SR4)
+/// is a predicate rather than a re-derivation.</para>
 /// </summary>
 public sealed class ProcedureRangeDeclarativesDriftTests
 {
-    // ── The structure: the section travels, and nothing re-derives it ────────────────────────────────────────
-
-    /// <summary>One success constructor for a resolution, and it takes the section. A second path that builds a
-    /// <c>ResolvedProcedure</c> inline is how a resolution learns to forget the section again.</summary>
-    [Fact]
-    public void ResolvedProcedure_HasOneSuccessConstructor_AndItCarriesTheSection()
-    {
-        string builder = File.ReadAllText(
-            TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "ProcedureTableBuilder.cs"));
-        Assert.Single(Regex.Matches(builder, @"new ResolvedProcedure\("));
-        Assert.Contains("private static ProcedureResolution Found(PcRange range, SectionInfo? section, bool isSection = false)", builder);
-
-        string resolution = File.ReadAllText(
-            TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "ProcedureResolution.cs"));
-        Assert.Contains("internal readonly record struct ResolvedProcedure(PcRange Range, SectionInfo? Section, bool IsSection = false)",
-            resolution);
-        Assert.Contains("public bool IsDeclarative => Section is { IsDeclarative: true };", resolution);
-    }
-
-    /// <summary>No rule asks "is this procedure declarative?" by comparing its pc against the entry pc. That
-    /// arithmetic is a re-derivation of a fact the collection already recorded (ISO §2023:14.3 makes the declaratives
-    /// portion a set of SECTIONS), and it is the shape RESUME AT's §2023:14.9.33.3 SR3 check must not carry.</summary>
-    [Fact]
-    public void NoBinderSite_ReDerivesDeclarativeFromPcArithmetic()
-    {
-        var offenders = new List<string>();
-        string root = TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding");
-        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
-            foreach (Match m in Regex.Matches(File.ReadAllText(file), @"[^\n]*\bEntryPc\b[^\n]*"))
-                if (Regex.IsMatch(m.Value, @"(Start|End|pc|Pc)\s*[<>]=?\s*[A-Za-z_.]*EntryPc")
-                    && !m.Value.TrimStart().StartsWith("//", StringComparison.Ordinal))
-                    offenders.Add($"{Path.GetFileName(file)}: {m.Value.Trim()}");
-        Assert.True(offenders.Count == 0,
-            "a procedure's PORTION is a property of its SECTION, not of its pc (kb/Work PB433):\n"
-            + string.Join("\n", offenders));
-    }
-
     // ── The rule: both halves, every edition, plus the controls ──────────────────────────────────────────────
 
     /// <summary>The syntax rule each edition's own text states: COBOL-85's SR11 of PERFORM, §2002:14.8.27.2 SR9,

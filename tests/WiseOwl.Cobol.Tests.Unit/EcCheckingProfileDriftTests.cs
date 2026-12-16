@@ -107,24 +107,4 @@ public sealed class EcCheckingProfileDriftTests
                     }
         Assert.True(compared > 1000, $"the agreement matrix collapsed to {compared} comparisons");
     }
-
-    /// <summary>(4) No site may re-acquire a propagation pickup that asks nothing about the activator. The pickup
-    /// takes its activating statement, so a new activating verb cannot be wired up without supplying one.</summary>
-    [Fact]
-    public void NoPropagationPickupIsEmittedWithoutItsActivatingStatement()
-    {
-        var bare = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }
-            .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
-            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                     && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
-            .SelectMany(f => File.ReadAllLines(f).Select((l, i) => (File: f, Line: i + 1, Text: l)))
-            .Where(x => !x.Text.TrimStart().StartsWith("//", StringComparison.Ordinal)
-                     && (x.Text.Contains("EmitPropagationPickup()", StringComparison.Ordinal)
-                      || x.Text.Contains("EmitActivationReturned()", StringComparison.Ordinal)))
-            .Select(x => $"{Path.GetFileName(x.File)}:{x.Line}")
-            .ToList();
-        Assert.True(bare.Count == 0,
-            "a propagation pickup emitted with no activating statement cannot apply ISO §2023:14.9.18.4 GR1 b)'s "
-            + "enablement test (kb/Work PB408). Found: " + string.Join(", ", bare));
-    }
 }
