@@ -117,7 +117,7 @@ CONSTANT binder that quotes a multi-token operand (a qualified name `FOO OF X`, 
 `ALL "X"`) reads it through `WrittenSource.Of`, never `GetText()`, which runs the tokens together (`FOOOFX`).
 
 **Every fragment comes through one of three funnels** (`ParseOperandFragment` / `ParseCceFragment` /
-`ParseDisplayFragment` in `ConditionalCompilationProcessor`; `LiteralScreenDriftTests` pins that nothing else calls
+`ParseDisplayFragment` in `ConditionalCompilationProcessor`; nothing else calls
 `DirectiveExpressionFragment`), and each funnel asks two things of it: is it a fragment (COBOL1619) and is every literal
 in it sound. A directive operand is lexed apart from the unit, so the unit-tree walk never reaches its
 literals; the funnel hands the fragment to `LiteralScreen`, the body the unit walk uses, so a directive literal draws the
@@ -187,8 +187,8 @@ cceRelationOrBoolean
   binding fact).
 * **Edition gate.** A compile-time boolean expression is formed per §2023:8.8.2 OF THE TARGETED EDITION, so each
   evaluated fragment asks the ONE boolean-operator introduction gate (`BooleanOperatorGate`, shared with
-  `VersionConformancePass`): a `B-SHIFT-*` below 2023 is COBOL0900, exactly as its runtime twin
-  (`BooleanExpressionGateSiteDriftTests` pins both fragment sites). The evaluator
+  `VersionConformancePass`): a `B-SHIFT-*` below 2023 is COBOL0900, exactly as its runtime twin.
+  The evaluator
   dispatches on **which operand sub-node parsed**, not a token guess — necessary because `booleanExpression →
   valueOperand` would otherwise match every arithmetic/non-numeric operand.
 * **`DEFINED`** is not reserved in the source language — a token only inside the fragment via a primed lexer flag
@@ -365,8 +365,8 @@ both in the directive fragment (`compileTimeOperand`) and, as a latent-gap fix, 
   §2023:8.8.4.11.3); every operand evaluated **unconditionally** (a formation error in any operand is always reportable
   per §2023:7.3.8, regardless of branch truth). Test-pinned. §2023:7.3.8.2 SR1d makes the operand "A complex condition as
   specified in 8.8.4.9", so these tiers are the runtime condition tiers' connectives over a compile-time leaf:
-  ANTLR has no parameterized rules, so they are a second spelling, and `ConditionTierConnectiveDriftTests` requires
-  each cce tier's connective shape (operand rule names masked) to equal its runtime tier's. The copy had drifted —
+  ANTLR has no parameterized rules, so they are a second spelling, and each cce tier's connective shape
+  (operand rule names masked) equals its runtime tier's. The copy had drifted —
   no XOR tier and a self-recursive NOT, so `>>IF 1 = 2 XOR 1 = 1` was COBOL1619 and `>>IF NOT NOT 1 = 1`
   compiled. The XOR connective's 2023 introduction gate is `LogicalOperatorGate`, asked per
   fragment by `EvaluateCceText` (the `BooleanOperatorGate` precedent), so below 2023 it is COBOL0900. No
