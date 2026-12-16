@@ -385,7 +385,7 @@ dataDescriptionClause
     | dynamicLengthClause
     | groupUsageClause   // COBOL-2002 §2023:13.18.29 (kb/Work PB79); superset parse, introduction-gated by VersionConformancePass ParseArm.VisitGroupUsageClause
     | selectWhenClause   // ISO §2023:13.18.51 / §2002:13.16.49 — Annex A.4.8 item 2), claimed (kb/Work PB5578); introduction-gated by VersionConformancePass.VisitSelectWhenClause, screened by ResolveRecordFormatPass (COBOL7343)
-    | validationClause   // ISO §2023:13.16.2 validation-clauses — Annex A.4.14, DECLINED: recognize-only; superset parse, introduction-gated by VersionConformancePass ParseArm.VisitValidationClause (COBOL0900 below 2002, kb/Work PB5007) and refused by name at 2002 and later (COBOL1708); the rule and its rationale are in Grammar/Core/CobolDeclined.g4
+    | validationClause   // ISO §2023:13.16.2 validation-clauses — Annex A.4.14, the VALIDATE facility (kb/Work PB5577); superset parse, introduction-gated by VersionConformancePass ParseArm.VisitValidationClause (COBOL0900 below 2002, kb/Work PB5007); the rule and its rationale are in Grammar/Core/CobolValidation.g4
     | unrecognizedDataClause   // ⛔ LAST — the error production above; refused BY NAME by ClosedFormatPass (COBOL1941)
     ;
 
@@ -874,8 +874,8 @@ valueClause
       // audit:optional-word IN decided-by DataBinder.RangeAlphabetPhraseOf
       (IN refCobolWord1=cobolWord)?
       valueClauseFalsePhrase?
-      // Format 5 (content-validation-entry, ISO §2023:13.18.63.2) — the DECLINED A.4.14 tail
-      // `[IS|ARE] {INVALID|VALID} [WHEN condition-1]`, refused by name with COBOL1708 at bind. Written as
+      // Format 5 (content-validation-entry, ISO §2023:13.18.63.2) — the A.4.14 tail
+      // `[IS|ARE] {INVALID|VALID} [WHEN condition-1]`, the VALIDATE statement's stage three. Written as
       // a tail of the condition-name arm because formats 3 and 5 share their literal/THRU list; the printed
       // format-5 figure differs only in dropping the IS/ARE connective before the list, which this arm's
       // `(IS|ARE)?` already tolerates as a superset. UNGATED, the union grammar (kb/Work PB5007, replacing the

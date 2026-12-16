@@ -619,7 +619,7 @@
       "from": "WiseOwl.Cobol.Compiler.Binding",
       "to": "WiseOwl.Cobol.Compiler.Validation",
       "uses": 19,
-      "walkUses": 13,
+      "walkUses": 12,
       "removedBy": [
         "PB2320",
         "PB2404"
@@ -629,13 +629,6 @@
         {
           "from": "WiseOwl.Cobol.Compiler.Binding.BinderDriver",
           "to": "WiseOwl.Cobol.Compiler.Validation.ClosedFormatPass",
-          "removedBy": [
-            "PB2320"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.BinderDriver",
-          "to": "WiseOwl.Cobol.Compiler.Validation.DeclinedFacilityPass",
           "removedBy": [
             "PB2320"
           ]
@@ -1637,7 +1630,7 @@
       "from": "WiseOwl.Cobol.Lowering.Verbs",
       "to": "WiseOwl.Cobol.Compiler.Binding",
       "uses": 48,
-      "walkUses": 42,
+      "walkUses": 43,
       "removedBy": [
         "PB2399",
         "PB2405",
@@ -1868,6 +1861,13 @@
         {
           "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportSumTerm",
+          "removedBy": [
+            "PB2420"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
+          "to": "WiseOwl.Cobol.Compiler.Binding.VaryingCounterModel",
           "removedBy": [
             "PB2420"
           ]

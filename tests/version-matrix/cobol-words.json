@@ -335,7 +335,7 @@
    "token": "DESTINATION",
    "nameSlot": true,
    "subscriptTrigger": true,
-   "note": "DESTINATION clause (13.18.18) of the declined A.4.14 VALIDATE facility: 8.9-reserved at EVERY edition, yet name-slot-admitted so `01 DESTINATION PIC X.` keeps the named COBOL0901 funnel diagnostic (the COLUMN/LENGTH class)"
+   "note": "DESTINATION clause (13.18.18) of the A.4.14 VALIDATE facility: 8.9-reserved at EVERY edition, yet name-slot-admitted so `01 DESTINATION PIC X.` keeps the named COBOL0901 funnel diagnostic (the COLUMN/LENGTH class)"
   },
   {
    "token": "DISABLE",
@@ -1280,7 +1280,7 @@
    "token": "VALID",
    "nameSlot": true,
    "subscriptTrigger": true,
-   "note": "the VALUE clause format-5 content-validation entry (13.18.63) of the declined A.4.14 facility: added 2002, a user word at 85"
+   "note": "the VALUE clause format-5 content-validation entry (13.18.63) of the A.4.14 VALIDATE facility: added 2002, a user word at 85"
   },
   {
    "token": "VALIDATE",
@@ -1292,7 +1292,7 @@
    "token": "VALIDATE_STATUS",
    "nameSlot": true,
    "subscriptTrigger": true,
-   "note": "VALIDATE-STATUS clause (13.18.62) of the declined A.4.14 facility: added 2002, a user word at 85. 13.18.62.3 SR9 makes VALIDATE-STATUS and VAL-STATUS equivalent, and BOTH stay 8.9-reserved from 2002 independently of the decline"
+   "note": "VALIDATE-STATUS clause (13.18.62) of the A.4.14 VALIDATE facility: added 2002, a user word at 85. 13.18.62.3 SR9 makes VALIDATE-STATUS and VAL-STATUS equivalent, and BOTH stay 8.9-reserved from 2002 independently of the decline"
   },
   {
    "token": "VAL_STATUS",

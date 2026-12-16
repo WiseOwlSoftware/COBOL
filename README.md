@@ -199,8 +199,8 @@ its §2 dispositions every processor-dependent element of Annex A.3, its §5 eve
 §4 the facilities declined whole. Every element those two tables do not claim in full is named below by its Annex
 item, and a documentation audit (`scripts/doc_audits.py`, `scripts/docchecks/register.py`) fails when this list and the tables disagree:
 
-- The VALIDATE statement (A.4.14) is implemented in stages (format validation and EC-VALIDATE-FORMAT so far); the
-  facility's data-division clauses not yet built (COBOL1708) are refused by name.
+- The VALIDATE facility (A.4.14) is supported except for the shapes it refuses by name (COBOL7363), listed in §4
+  item 3 of the conformance statement: a part of an operand it cannot reach yet is never validated silently.
 - Screen handling (A.4.2; COBOL1560, COBOL1707) is refused with errors, which is how Annex A.4.1 reads for an
   optional module whose support is not claimed.
 - The FORMAT and SELECT WHEN clauses (A.4.8) are supported for every record shape but two, which are refused by name

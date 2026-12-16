@@ -167,17 +167,8 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
         hits.Count == 0 ? null : new(hits, [.. hits.Select(h => entries.EntryOf(written(h)))]);
 
     /// <summary>The entry of a VARYING counter: its declaring word, data-name-1 of the VARYING clause of the entry that declares it
-    /// (<see cref="VaryingCounterNames.Declare"/>). A counter is made per enclosing occurrence, so the declaration is its word.</summary>
-    internal SymbolId VaryingCounterEntry(ReportVaryingModel counter)
-    {
-        var key = NameKeys.Key(counter.Name);
-        foreach (var clause in counter.Entry.reportGroupBody().reportGroupClause())
-            if (clause.reportVaryingClause() is { } varying)
-                foreach (var spec in varying.reportVaryingSpec())
-                    if (spec.cobolWord() is { } word && NameKeys.Key(word.GetText()) == key)
-                        return entries.EntryOf(word);
-        return default;
-    }
+    /// (<see cref="VaryingCounterNames.Declare"/>). A report counter is made per enclosing occurrence, so the declaration is its word.</summary>
+    internal SymbolId VaryingCounterEntry(VaryingCounterModel counter) => entries.EntryOf(counter.Word);
 
     /// <summary>⛔ THE ONE LOOKUP OF A WRITTEN REPORT-GROUP REFERENCE: every report group the written head names
     /// (a qualified reference restricts the candidate reports to the one its report-name qualifier names, §2023:8.4.2.2.2 Format 1's
@@ -267,7 +258,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// source data item, as a subscript to a source data item …"), or null. The scope is the entry's and its enclosing entries'
     /// counters (§2023:13.18.64.3 SR2); a later counter of a spelling hides an earlier one, as the entry nearest the reference
     /// declares it last.</summary>
-    internal static ReportVaryingModel? VaryingCounterNamed(CobolName key, IReadOnlyList<ReportVaryingModel> varyings)
+    internal static VaryingCounterModel? VaryingCounterNamed(CobolName key, IReadOnlyList<VaryingCounterModel> varyings)
     {
         for (int i = varyings.Count - 1; i >= 0; i--)
             if (NameKeys.Key(varyings[i].Name) == key) return varyings[i];

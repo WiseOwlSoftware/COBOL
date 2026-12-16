@@ -241,6 +241,26 @@ public static class CobolLocaleEdit
     [GeneratedCodeCallable]
     public static Int128 DeEdit(string content, string picture, string? localeTag, bool blankWhenZero = false)
     {
+        Int128 value = DeEditCore(content, picture, localeTag, blankWhenZero, out string? incompatible);
+        if (incompatible is not null) ExceptionState.DataIncompatibleError(incompatible);
+        return value;
+    }
+
+    /// <summary>Whether a format-2 item's content is one its PICTURE admits under the locale current NOW (ISO §2023:13.18.40.4 GR19: "The
+    /// validation is carried out in accordance with the character classification and monetary specification in the locale"): a possible result of
+    /// <see cref="Format"/>, the test <see cref="DeEdit"/> makes (§2023:14.6.13.2 GR4), raising nothing.</summary>
+    [GeneratedCodeCallable]
+    public static bool ConformsToPicture(string content, string picture, string? localeTag, bool blankWhenZero = false)
+    {
+        DeEditCore(content, picture, localeTag, blankWhenZero, out string? incompatible);
+        return incompatible is null;
+    }
+
+    /// <summary>The de-editing walk of <see cref="DeEdit"/>: <paramref name="incompatible"/> names a content that is not a possible editing result
+    /// (null otherwise), and nothing is raised here.</summary>
+    private static Int128 DeEditCore(string content, string picture, string? localeTag, bool blankWhenZero, out string? incompatible)
+    {
+        incompatible = null;
         var p = Parse(picture);
         string s = content ?? "";
 
@@ -250,9 +270,8 @@ public static class CobolLocaleEdit
         if (allSpace)
         {
             if (blankWhenZero || p.AllZ) return 0;                          // r10 / r15 b) — possible results
-            ExceptionState.DataIncompatibleError(
-                "PICTURE format 2 de-editing: the item is all spaces, which is not a possible result for any "
-                + "editing operation in that data item (ISO §2023:14.6.13.2 r4)");
+            incompatible = "PICTURE format 2 de-editing: the item is all spaces, which is not a possible result for any "
+                + "editing operation in that data item (ISO §2023:14.6.13.2 r4)";
             return 0;
         }
 
@@ -267,11 +286,11 @@ public static class CobolLocaleEdit
         bool negDistinct = facts.Negative.SignPosn == 0 || facts.NegativeSign.Length > 0;
         if (p.HasPlus && negDistinct && TryUnwrap(t, MonetaryPlacement.ForPicture(facts.Negative, p.HasCs),
                 facts.Negative.SignPosn == 0 ? "" : facts.NegativeSign, cs, out string? numNeg))
-            return DeEditNum(numNeg!, p, facts, negative: true, s);
+            return DeEditNum(numNeg!, p, facts, negative: true, s, out incompatible);
         string posSign = p.HasPlus && facts.Positive.SignPosn != 0 ? facts.PositiveSign : "";
         if (TryUnwrap(t, MonetaryPlacement.ForPicture(facts.Positive, p.HasCs), posSign, cs, out string? numPos))
-            return DeEditNum(numPos!, p, facts, negative: false, s);
-        Incompatible(s);
+            return DeEditNum(numPos!, p, facts, negative: false, s, out incompatible);
+        incompatible = Incompatible(s);
         return 0;
     }
 
@@ -301,8 +320,9 @@ public static class CobolLocaleEdit
     /// Format's <see cref="GroupBoundaries"/> put them — every mon_grouping position, measured from the decimal
     /// delimiter, carries one (a separator elsewhere, or a missing one, is not a possible editing result);
     ///a separator LEFT of the first visible digit is the r14 b) truncation's remainder and is skipped.</summary>
-    private static Int128 DeEditNum(string num, in Shape p, MonetaryFacts facts, bool negative, string original)
+    private static Int128 DeEditNum(string num, in Shape p, MonetaryFacts facts, bool negative, string original, out string? incompatible)
     {
+        incompatible = null;
         Int128 value = 0;
         int fracSeen = -1, intDigits = 0;
         // The visible integer runs, left to right (at most one more than the separators, so num.Length + 1 bounds it).
@@ -330,18 +350,17 @@ public static class CobolLocaleEdit
             if (fracSeen < 0 && p.HasDot
                 && string.CompareOrdinal(num, i, facts.DecimalPoint, 0, facts.DecimalPoint.Length) == 0)
             { fracSeen = 0; i += facts.DecimalPoint.Length; continue; }
-            Incompatible(original);
+            incompatible = Incompatible(original);
             return 0;
         }
-        if (p.HasDot && fracSeen != p.DigitsRight) { Incompatible(original); return 0; }
-        if (!p.HasDot && fracSeen >= 0) { Incompatible(original); return 0; }
-        if (intDigits > p.DigitsLeft) { Incompatible(original); return 0; }
-        if (!facts.GroupingIsExact(groups[..ng])) { Incompatible(original); return 0; }
+        if (p.HasDot && fracSeen != p.DigitsRight) { incompatible = Incompatible(original); return 0; }
+        if (!p.HasDot && fracSeen >= 0) { incompatible = Incompatible(original); return 0; }
+        if (intDigits > p.DigitsLeft) { incompatible = Incompatible(original); return 0; }
+        if (!facts.GroupingIsExact(groups[..ng])) { incompatible = Incompatible(original); return 0; }
         return negative ? -value : value;
     }
 
-    private static void Incompatible(string content) =>
-        ExceptionState.DataIncompatibleError(
-            $"PICTURE format 2 de-editing: the item's content \"{content}\" is not a possible result for any "
-            + "editing operation in that data item under the locale in effect (ISO §2023:14.6.13.2 r4)");
+    private static string Incompatible(string content) =>
+        $"PICTURE format 2 de-editing: the item's content \"{content}\" is not a possible result for any "
+        + "editing operation in that data item under the locale in effect (ISO §2023:14.6.13.2 r4)";
 }

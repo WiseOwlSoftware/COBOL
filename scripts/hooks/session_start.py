@@ -191,29 +191,6 @@ def skills_block(source: str, lane: str) -> str:
     return f"{head}\n1. Invoke `session-start` NOW, before any other step.\n2. {lane_line}\n3. {WORK_SKILLS}\n\n"
 
 
-#: The lanes whose session ensures the landing driver: the two of the coordination directory (DESIGN-landing-pipeline.md
-#: section 9.4: the one driver serves every account lane and needs no supervisor).
-DRIVER_LANES = ("operator", "mythos")
-
-
-def ensure_driver(lane: str, run=subprocess.run) -> str:
-    """The MAIN checkout's `landing_driver.py ensure` for an attended session of a coordinated lane (a session in a
-    worktree runs main's, never its branch's): it starts the driver when none runs and returns at once. Never fails the
-    session: an error is a line."""
-    if lane not in DRIVER_LANES or os.environ.get("CLAUDE_CODE_REMOTE") == "true":
-        return ""
-    try:
-        sys.path.insert(0, str(REPO / "scripts" / "orchestrator"))
-        import account  # noqa: PLC0415  (account.main_checkout: THE main working tree of a checkout)
-        main = account.main_checkout(REPO)
-        r = run([sys.executable, str(main / "scripts" / "orchestrator" / "landing_driver.py"), "ensure"],
-                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60, cwd=str(main))
-        said = " ".join((r.stdout or r.stderr or "").split())
-        return f"landing driver: {said or f'ensure exit {r.returncode}'}\n\n"
-    except Exception as exc:  # noqa: BLE001 - a hook must never break the session
-        return f"landing driver: not ensured ({type(exc).__name__}: {exc})\n\n"
-
-
 def _self_test() -> int:
     fails: list[str] = []
 
@@ -243,25 +220,6 @@ def _self_test() -> int:
     check("a solo session has no mailbox to watch", "watcher" not in skills_block("startup", "solo"))
     check("an unreadable lane falls back without a watcher claim", "mailbox.py status" in skills_block("resume", "bogus"))
     check("session_lane never raises", isinstance(session_lane(), str))
-    seen: list[list[str]] = []
-
-    class Done:
-        returncode, stdout, stderr = 0, "driver: started (pid 7, log)", ""
-    said = ensure_driver("operator", run=lambda argv, **kw: seen.append(argv) or Done())
-    check("an attended operator session ensures the landing driver and says what `ensure` said (section 9.4)",
-          len(seen) == 1 and seen[0][-1] == "ensure" and "started (pid 7" in said)
-    import account
-    check("the `ensure` a session runs is the main checkout's, also from a worktree (section 9.4)",
-          len(seen) == 1 and pathlib.Path(seen[0][1]) == account.main_checkout(REPO) / "scripts" / "orchestrator" /
-          "landing_driver.py")
-    check("a loop agent or a solo session ensures no driver",
-          ensure_driver("loop:review-lane", run=lambda argv, **kw: seen.append(argv)) == ""
-          and ensure_driver("solo", run=lambda argv, **kw: seen.append(argv)) == "" and len(seen) == 1)
-
-    def boom(argv, **kw):
-        raise OSError("no python")
-    check("a driver that cannot be ensured is a line, never a failed session",
-          "not ensured (OSError" in ensure_driver("mythos", run=boom))
     for f in fails:
         print("FAIL:", f)
     print(f"=== SESSION-START HOOK SELF-TEST: {'GREEN' if not fails else f'RED ({len(fails)})'} ===")
@@ -276,13 +234,12 @@ def main() -> None:
     with ThreadPoolExecutor(max_workers=len(session_probe.SECTIONS) + 2) as pool:
         tooling_text = pool.submit(tooling, payload)
         lane = session_lane()
-        driver = pool.submit(ensure_driver, lane)
         probe_text = probe(pool)
         text = skills_block(str(payload.get("source") or "startup"), lane) + init_cloud_submodules() + \
             local_skills_hint() + (
                 "Mechanical live state (scripts/session_probe.py). Plan §0 is the live-state SSOT; "
                 "this is the computed half.\n\n" + probe_text
-            ) + tooling_text.result() + driver.result()
+            ) + tooling_text.result()
     json.dump(
         {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}},
         sys.stdout,

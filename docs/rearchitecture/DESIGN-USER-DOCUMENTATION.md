@@ -24,7 +24,7 @@ The facts exist; what is missing is a USER-facing presentation, versioned with t
 ## §2 Decisions (R50)
 
 1. **Docs-as-code, not a wiki.** The §2023:4.2.16 documentation describes ONE compiler version, so it is versioned,
-   reviewed and CI-checked with the code (the rustc book / Reference, CPython `Doc/`, GnuCOBOL's Texinfo manual,
+   reviewed and built with the code (the rustc book / Reference, CPython `Doc/`, GnuCOBOL's Texinfo manual,
    dotnet/docs all do this). A wiki is unversioned, unreviewed and cannot be generated.
 2. **Astro Starlight**, hosted on **wiseowlsoftware.com** (the existing Astro site, which carries Demeanor's docs).
 3. **The home page bifurcates** into two products; **Demeanor remains primary**.
@@ -80,7 +80,7 @@ Every behavioral statement on a hand-written page was run on the compiler it des
 (`cite.py --check`) or its CONFORMANCE.md determination. A page links its siblings with relative URLs that end in a slash
 (`../editions/`), so a bundle mounted at any version prefix keeps its links; it never links a file outside `docs/manual/`.
 
-**Generated** (`docs/manual/reference/`), each by one generator with a drift test:
+**Generated** (`docs/manual/reference/`), each by one generator:
 - *Conformance statement* (§2023:4.2.5, §2023:4.2.6, §2023:4.2.10) — from `docs/CONFORMANCE.md` §2–§5, §7 and the traceability
   inventory: the implementor-defined register, processor-dependent dispositions, optional-module (A.4) claims,
   documented non-support with its warning codes, and the limits.
@@ -91,20 +91,13 @@ Every behavioral statement on a hand-written page was run on the compiler it des
   enforces (§ citation) and a minimal example.
 - *Runtime API reference* — from the runtime assembly's XML documentation comments.
 
-## §5 Drift tests (what keeps "generated" true)
+## §5 Keeping the pages true
 
-One drift test per generator, in the Conformance or Unit assembly: regenerate into a temp directory and compare with
-`docs/manual/reference/`; a new diagnostic code, CLI option, `constructs/` row or CONFORMANCE.md determination
-without its page is RED. Every citation a generated page prints passes `cite.py --check` (the generator runs it).
-
-The hand-written pages outside `reference/` are kept true by `UserManualDriftTests` (Unit), which derives from the
-product what the pages repeat from it: every `--` option of the command line (`Program.BuildParser`), every exit status
-(`Program.ExitCode` and `Program.LibraryRunExitCode`), every diagnostic code (the catalogue and the parse-layer
-descriptors), every relative link and heading, and the compilation of every complete COBOL program in a `cobol` block.
-Where a page states behavior only a run can show, the run is a conformance test that also reads the page: the exit
-status examples of `run-units.md` are `StopGobackExitCodeTests.TheManualsExitStatusExamples_AreWhatTheProgramExitsWith`.
-A page that moves a fact under a generated chapter hands its guard to that chapter's drift test in the
-same change; it does not leave a hand-kept table without one.
+Each generator writes its chapter from the source it names, so a generated page states what the product states, and every
+citation a generated page prints passes `cite.py --check` (the generator runs it). Where a hand-written page states
+behavior only a run can show, the run is a conformance test that also reads the page: the exit status examples of
+`run-units.md` are `StopGobackExitCodeTests.TheManualsExitStatusExamples_AreWhatTheProgramExitsWith`. A page that moves a
+fact under a generated chapter leaves it to that chapter's generator.
 
 ## §6 Distribution (proposal)
 

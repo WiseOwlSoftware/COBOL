@@ -1,8 +1,8 @@
 # DESIGN - the VALIDATE facility (data validation, input distribution, error indication)
 
-> **Status: DESIGN, APPROVED BY THE CODEBASE OWNER (Claude, CLAUDE.md "Ownership"); S1, S2 and S3 BUILT, S4 IN PART (the INVALID clause), S5 NOT YET.**
-> The validation clauses still draw COBOL1708 until their stages land (`docs/conformance/5/A.4.14.md`, `docs/conformance/4/VALIDATE.md`);
-> the VALIDATE statement runs (`ValidateBinder`, `ValidateEmitter`), COBOL1580 and COBOL1710 are retired, and EC-VALIDATE-FORMAT is raised.
+> **Status: DESIGN, APPROVED BY THE CODEBASE OWNER (Claude, CLAUDE.md "Ownership"); S1 to S5 BUILT; Annex A.4.14 claimed Partial (`docs/conformance/5/A.4.14.md`) until the COBOL7363 refusals of kb/Work PB7235 are built.**
+> The VALIDATE statement runs (`ValidateBinder`, `ValidateEmitter`) with all five stages; the cases it still refuses by name (COBOL7363) are kb/Work
+> PB7235 and `docs/conformance/4/VALIDATE.md`. COBOL1580, COBOL1708 and COBOL1710 are retired.
 > Work register: kb/Work (the 2002 rows) with the 2023 rows of the same clauses.
 
 ## 1. Why the decline ends
@@ -19,11 +19,9 @@ on the 2002 text).
 keep two answers to one construct in the compiler for the sake of a licence the user never asked us to use; 2023
 marks the facility obsolete (Table 13 NOTE), which is an obsolescence warning (COBOL0903) the version matrix carries,
 not a reason to decline; where the 2023 clause text differs from 2002's (NONE in DEFAULT, message-tag) the edition's own
-text rules at its own `--std` (S1 to S5 read each clause at both). The facility's change sets therefore delete: `DeclinedFacilityBinder` (S1, replaced by `ValidateBinder`), COBOL1580 and
-COBOL1710 (S1: the three EC-VALIDATE negative goldens went with COBOL1710), and then `DeclinedFacilityPass`'s validation arms,
-`CobolDeclined.g4`'s validation rules and COBOL1708 (their negative goldens become positive goldens; S5), flipping the A.4.14 cells of
-`docs/conformance/` when the last stage lands: `docs/CONFORMANCE.md` section 5 keeps the module "Not claimed" until then (the suite
-profile claims a module as a whole). No shim keeps the old codes alive (CLAUDE.md rule 4).
+text rules at its own `--std` (S1 to S5 read each clause at both). The facility's change sets therefore deleted `DeclinedFacilityBinder` (S1, replaced by `ValidateBinder`), COBOL1580 and
+COBOL1710 (S1), and the decline pass `DeclinedFacilityPass` with COBOL1708 (S5: its negative goldens became positive goldens), and
+`docs/conformance/` claims module A.4.14. No shim keeps the old codes alive (CLAUDE.md rule 4).
 
 ## 2. Shape: expand at BIND time, as INITIALIZE does
 
@@ -45,15 +43,33 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
   names the element (§2002:13.16.60, in data-division order, GR6e).
 - An OCCURS dimension is a `ValidateLoop` (as `InitializeLoop`; S1) over the table's CURRENT count (`OccurrenceCounts.Current`: the
   fixed count, the DEPENDING item's value, a dynamic table's capacity). GR7c fixes the count at the format stage "for this and all
-  subsequent stages", because a DESTINATION move (stage two) can change the DEPENDING item: when a stage after the first runs (S2), the
-  emitter holds each top-level loop's count in a statement-local before stage one and every stage loops over it; a nested table's count is
-  read at each entry to its loop (an inner DEPENDING item changed by stage two is S4's, with the per-occurrence indicators). A VARYING counter (§2002:13.16.62) is set at loop entry and incremented per occurrence (S4: its counters are read by the INVALID WHEN and WHEN conditions S4 builds).
+  subsequent stages", because a DESTINATION move (stage two) or a function a condition activates can change the DEPENDING item: when a
+  stage after the first runs, stage one reads each variable count where its walk meets the table (never ahead of it: a table under an
+  absent PRESENT WHEN subject is not met, so its DEPENDING item is not evaluated) and holds it, one statement-local for a table outside
+  every loop and a `List<long>` read back by a cursor, in walk order, for a table inside one (a dynamic table nested in another; an OCCURS
+  DEPENDING table cannot be: §2023:13.18.38.3 SR10 admits a subordinate OCCURS clause "If the DEPENDING ON phrase is not specified"); every later stage reads the held count. A fixed count is held by none.
+  GR8: identifier-1 in a record of a RECORD VARYING ... DEPENDING file (`BoundValidate.VaryingRecordFile`) is processed as though filled with
+  spaces beyond the DEPENDING item's length; the emitter saves the record's image, stores it filled (`CobolFile.FilledBeyond`, the one
+  short-record fill) for stages one to four, and stores the saved image back before stage five, before a raise of EC-VALIDATE-VARYING and at
+  the statement's end (GR5: the statement changes no content). A VARYING counter (§2002:13.16.62) is a `ValidateCounter` of its table's
+  `ValidateLoop`: identified per declaration (`ValidateVaryingModel`, a `VaryingCounterModel` beside report writer's, named through the
+  one counter scope `ReferenceResolver.VaryingScope`), declared by each stage's loop and set at the start of each occurrence, FROM for
+  the first and BY added after (§2023:13.18.64.4 GR3), before the default values that read it (`ValidateLoop.Refills`). The value lands
+  through `VaryingCounters.Integer` (the runtime's one noninteger test, shared with report writer's EC-REPORT-VARYING); a noninteger
+  value raises EC-VALIDATE-VARYING and jumps to the statement's end (GR6). A table identifier-1 is one occurrence of (GR7 a) whose entry
+  writes the clause is a `ValidatePinned` step: each stage sets its counters for occurrences 1 through the one identifier-1's subscript
+  names, then processes the steps below once (docs/conformance/4/VALIDATE.md records the choice).
 - A REDEFINES entry is an element like any other (§2002:13.16.42.3 GR3: "each definition is used by the VALIDATE statement
-  independently of the others"); PRESENT WHEN (S4) selects among them. `MemberCursor.Child` is null for a non-canonical view of a Tier-B class
+  independently of the others"); PRESENT WHEN (S4, built) selects among them: an element whose entry writes the clause is a
+  `ValidatePresent` step holding its own steps and its subordinates', so condition-2 decides for the whole subtree (§2023:13.18.41.4 GR5 b).
+  Stage one evaluates condition-2, per occurrence, and records the answer (a `bool` outside every loop, a `List<bool>` read back by a cursor
+  inside one); every later stage reads the record, so a function condition-2 activates runs once and stage two's moves cannot change the
+  selection. Condition-2 is bound per statement through `BindWhen`, so it reads the default values of section 4a (Annex D.22.8.2's `IN-TYPE`
+  with `DEFAULT 1` selects its format by the default). `MemberCursor.Child` is null for a non-canonical view of a Tier-B class
   (INITIALIZE skips a redefinition), so `ValidateBinder.ChildCursor` builds that view's place as a reference to it is built,
   `PlaceBuilder.PlaceForItem` at the occurrence numbers of the tables above it.
 - An element or operand whose storage no cursor reaches is refused by name, COBOL7363, never validated in part.
-- No C# text in the bound node (BackendContractDriftTests). The emitter (`Lowering/Verbs/ValidateEmitter.cs`) renders the
+- No C# text in the bound node. The emitter (`Lowering/Verbs/ValidateEmitter.cs`) renders the
   plan; the five stage loops run over ALL elements before the next stage (GR4), so the emitter lays the stages out as five
   passes over the same element list, never one pass per element.
 
@@ -72,18 +88,22 @@ still valid without asking stage three's check again, which may activate a funct
 reads its own indicator (`ind == Valid`); for an element of a table with a content check and an INVALID clause, stage three appends each
 occurrence's answer to a per-statement `List<bool>` in walk order and stage four reads it back by a cursor in the same order (both stages
 walk the same loops over the same counts). Stage three runs whenever stage four reads its answer, EC-VALIDATE-CONTENT enabled or not, so it
-runs in full before stage four (GR4). The per-occurrence indicator still to build is for an inner DEPENDING count changed by stage two
-(GR7 c). The indicator is not part of the record (there is no byte substrate, CLAUDE.md "The project").
+runs in full before stage four (GR4); the held counts of GR7 c keep the walks equal. The indicator is not part of the record (there is no byte substrate, CLAUDE.md "The project").
 
 ## 4. The five stages (§2002:14.8.46.3 GR6)
 
-1. **Format (S1 built for numeric, alphabetic and boolean items).** Per elementary item: PICTURE/USAGE/SIGN compatibility. This is the
+1. **Format (S1 built for numeric, alphabetic and boolean items; S4 built for edited items).** Per elementary item: PICTURE/USAGE/SIGN compatibility. This is the
    numeric, alphabetic and boolean class tests the compiler already owns, bound as a `BoundClassCondition` and rendered by the one
    condition renderer (§2023:8.8.4.4.4 GR3 n, b, e), reused, not re-derived: a native numeric field folds to true, an image-stored (group
-   moved, READ, REDEFINES) one is tested on its characters. A failing item is InvalidFormat and its content is not changed (GR5). NOT YET:
-   the format check of an EDITED picture (numeric-edited and alphanumeric-edited: insertion characters present, the locale's monetary
-   specification, §2023:13.18.40.4 GR19) needs a picture-conformance predicate the runtime does not have (the de-editing of §2023:14.6.13.2
-   rule 4 is a MOVE-time decode, not a validator); it belongs with S4 and is registered in the work register; until then an operand holding an edited item is refused (COBOL7363), never reported valid. The DEFAULT
+   moved, READ, REDEFINES) one is tested on its characters. A failing item is InvalidFormat and its content is not changed (GR5). An
+   EDITED item (numeric-edited, alphanumeric-edited, national-edited) is tested by `BoundPictureConformance`, the content being one its
+   PICTURE admits (§2023:13.18.40.4 GR15: each position "will be checked to contain" what its symbol places there). For a numeric-edited
+   picture that is the content being a possible result of editing, the round trip the de-editing MOVE makes under EC-DATA-INCOMPATIBLE
+   checking (§2023:14.6.13.2 GR4), so one predicate answers both (`CobolEdit.ConformsToPicture`, `FloatConformsToPicture`; the format-2
+   twin `CobolLocaleEdit.ConformsToPicture` reads the locale current at the check, GR19); a suppression, floating or sign position is
+   right only where editing puts it, which no position-by-position test sees. An alphanumeric-edited or national-edited picture has only
+   simple insertion (§2023:13.18.40.5 GR2, Table 7), so its test is positional (`CobolEdit.SimpleInsertionConforms`: insertion characters,
+   'A' by the ALPHABETIC class test under the program's classification, '9' a digit). None raises: the check classifies. The DEFAULT
    value is established for every item §2002:13.16.16 covers, even with no DEFAULT clause. EC-DATA-INCOMPATIBLE raised by
    the format test is non-fatal inside VALIDATE (GR6).
 2. **Input distribution.** DESTINATION receivers get the item by an implicit MOVE: the existing MOVE path.
@@ -140,18 +160,29 @@ level-3 names, so a directive or declarative naming it covers whichever are rais
 
 ## 5. Syntax and the statement's rules
 
-The parse side exists (`Grammar/Core/CobolDeclined.g4` `validationClause`, `validateValidPhrase`); it is MOVED into the
-data-division grammar proper (renamed off "declined", predicates kept per edition) and each clause gets its binder in
-`DataBinder` (`ValuePlacement` for the format-5 entry). The statement's syntax rules SR1 to SR5 (§2002:14.8.46.2) are
-already screened by `DeclinedFacilityBinder.ScreenValidateOperand`; that member moves to `ValidateBinder` unchanged. SR3
-(a VALIDATE-STATUS clause referencing the operand) becomes live once the clause binds.
+The parse side is `Grammar/Core/CobolValidation.g4` (`validationClause`, `validateValidPhrase`, `validateStatusClause`), imported by the
+parser with the per-edition predicates kept; its printed keywords are those of the cited formats.
+Each clause is captured with its entry in `DataBinder` (`ClauseFacts.RecordValidationClauses`, `ClauseFacts.RecordContentEntry`; the format-5
+entry's placement by `DataBinder.ValuePlacement`, §2023:13.18.63.3 SR25). The statement's syntax rules SR1 to SR5 (§2002:14.8.46.2) are
+screened by `ValidateBinder`; SR3 (a VALIDATE-STATUS clause in identifier-1 that references identifier-1 or an item within it) is COBOL4779.
+
+**VALIDATE-STATUS (stage five).** `ValidateBinder.ScreenStatus` asks each clause's syntax rules once per entry (SR1 by the MOVE statement's own
+screen, SR2, SR3, the ON phrase's duplicate stage; `ScreenStatusTarget` SR5 to SR8), and `ScreenStatusOperands` asks SR4 (some VALIDATE statement
+of the compilation group reaches identifier-2) once the procedure divisions are bound. Each statement binds, per entry of the operand with
+the clause, one `ValidateStatusMark` per identifier-2 that is an element of the operand (`BoundValidate.Statuses`); the emitter runs them after
+the exception conditions are raised (GR6e: the indicators are complete when stage five starts). An indicator is NotProcessed (-1), NotAnElement
+(-2), 0 (valid) or the OR of the stage kinds that found it invalid: ERROR without ON takes effect on `ind > 0`, ERROR ON a mask on
+`ind > 0 && (ind & mask) != 0`, NO ERROR without ON on `ind == 0`, and NO ERROR ON a mask on `ind >= 0 && (ind & mask) == 0`. Several
+identifier-2 in one FOR phrase are ORed (GR2 and GR3 say "identifier-2" of the clause, and a clause takes effect when any of them does). The
+first clause that takes effect moves its literal-1 or identifier-1 (GR4, GR5); when none does, the subject is initialized (GR6). An entry with
+OCCURS takes one status per occurrence (GR8).
 
 ## 6. Stages of the build (each a landing: parser + binder + emitter + golden + manifest entry)
 
 - **S1 (BUILT)** the statement, the element walk (groups, REDEFINES views, fixed and ODO tables), the indicator, the FORMAT
   stage for numeric, alphabetic and boolean items, EC-VALIDATE-FORMAT; `BoundValidate`, `ValidateBinder`, `ValidateEmitter`; COBOL1580 and
   COBOL1710 retired, the EC-VALIDATE names resolve. NOT in S1 (DEFAULT is a clause, so it comes with its clause): the DEFAULT value
-  of §2023:13.18.17 and the edited-picture format check, both in S2/S4.
+  of §2023:13.18.17 (S2) and the edited-picture format check (S4).
 - **S2 (BUILT)** DEFAULT and DESTINATION (stage 2) and the overlap rules (§2002:14.8.46.3 GR9, GR10). The data phase
   captures the clauses with their entry (`ClauseFacts.RecordValidationClauses`); `ValidateBinder.ScreenClauses` asks their syntax rules once
   per entry at the start of the procedure phase, in the scope of the source element that declares the entry (a method's own items for a
@@ -183,17 +214,17 @@ already screened by `DeclinedFacilityBinder.ScreenValidateOperand`; that member 
   a group CLASS clause over a subordinate of a class other than alphabetic, alphanumeric or national. The VARYING validation leg moved to
   S4: its counters are read only by the WHEN and INVALID WHEN conditions.
 - **S4 (IN PART: INVALID WHEN BUILT, stage four and EC-VALIDATE-RELATION; the default value the WHEN and INVALID WHEN conditions read,
-  §2023:13.18.17.4 GR1, BUILT, section 4a)** the VARYING validation leg, PRESENT WHEN format 2 (and with it the selection among REDEFINES views, §2002:13.16.42.3 GR3), the held ODO count and per-occurrence indicators (GR7 c), RECORD VARYING padding (GR8), the edited-picture format check.
-- **S5** VALIDATE-STATUS (stage 5 updates), the EC-VALIDATE family goldens, the decline code deletions
-  (COBOL1708), the `docs/CONFORMANCE.md` flip of module A.4.14, rows closed by `record_verdicts`.
-
-Each stage keeps the decline for the clauses it has not yet built, so a clause is refused by name until it works and never
-accepted inert (the VALIDATE statement was accepted inert until S1, which ended it: an inert statement beside clauses that act at
-stage 1 would have been a wrong answer).
+  §2023:13.18.17.4 GR1, BUILT, section 4a; PRESENT WHEN format 2 and with it the selection among REDEFINES views, §2002:13.16.42.3 GR3,
+  BUILT, section 2; the stages run whenever a condition activates a function, checking on or off, BUILT; the VARYING validation leg and
+  EC-VALIDATE-VARYING, BUILT, section 2; the edited-picture format check, BUILT, section 4; the held occurrence count, GR7 c, BUILT, section 2;
+  the RECORD VARYING fill, GR8, BUILT, section 2)**.
+- **S5 (BUILT)** VALIDATE-STATUS (stage five, section 5), COBOL1708 and `DeclinedFacilityPass` deleted, the grammar fragment renamed
+  `CobolValidation.g4`, `docs/conformance/` module A.4.14 claimed Partial, rows closed by `record_verdicts`. The remaining COBOL7363 refusals are
+  kb/Work PB7235 (their inventory rows are PARTIAL).
 
 ## 7. Tests
 
 One positive golden per clause at its introducing edition (2002) and one refusal below it (COBOL0900, existing matrix row
 `validation-clauses-2002`); runtime goldens compute expected values from §2002:E.19.7.1 (the spec's own worked examples:
 USAGE DISPLAY and non-display items), not from observed output. Sort and file I/O tests (I11) are not reached: the
-statement reads storage only; a FILE SECTION operand is covered by the GR8 padding golden in S4.
+statement reads storage only; a FILE SECTION operand is covered by the GR8 fill golden (`pb5577-validate-record-varying-fill`).

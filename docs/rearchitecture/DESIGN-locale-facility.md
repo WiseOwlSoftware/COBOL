@@ -418,8 +418,7 @@ file alphabet that is not the PCS) — and the PCS members themselves are DECLAR
 runtime-module type, `Lowering/Roslyn/ObjectComputerEmit.cs` (the program class, and a CLASS-ID's instance and
 factory classes: a class with a PCS or a CHARACTER CLASSIFICATION needs it on its emitted
 methods; a method's classification is an activation LOCAL, a program's a field assigned in
-`__Activate`). The drift test `CobolCollationTests.Drift_TheCarrierIsTheOnlyCollatingParameterType`
-asserts the overload set stays collapsed and no public runtime surface takes a raw `ushort[]` or a concrete arm.
+`__Activate`). No public runtime surface takes a raw `ushort[]` or a concrete arm.
 
 ```csharp
 // Runtime/Values/Text/CobolCollation.cs — as landed
@@ -754,7 +753,7 @@ EVERY `mon_grouping` position, checked as a PREFIX at each character so TEST-NUM
 character no grouped completion admits. The size list has ONE reader, `MonetaryFacts.GroupSize` (the POSIX
 last-size repetition and trailing-0 stop), with `GroupingAdmits` (the scan: prefix or whole) and `GroupingIsExact`
 (the format-2 de-edit: every position, exactly what the edit writes) over it; the edit's own separator placement
-walks the same `GroupSize`, and `MonetaryFactsTests` pins all three against .NET's independent `N0` group-size
+walks the same `GroupSize`, and `MonetaryFactsTests` checks all three against .NET's independent `N0` group-size
 rendering for every host culture. Argument-1 is compared under DETERMINATION L12's ONE per-character fold
 (`LocaleFacts.TryFoldLocaleChar`, the same fold that normalizes every snapshot string): the scan runs over
 `LocaleFacts.NormalizeLocaleText(text, out origins)`, so a Cf character in the argument is ignorable and
@@ -841,8 +840,7 @@ will drift; the design requires it to call the §4.4.3 method.
 (`Verified`) declares the position `ArgClass.LocaleName`, a NAME class
 (`IntrinsicArgumentRules.NonOperandArgumentKinds`) that `IntrinsicBinder.BindLocaleFunction` resolves in the locale symbol
 table instead of binding an expression; `ArgSchema.At` counts the operands before it and the binder asks
-`ArgSchema.HasLocaleName` / `OperandCount`. `IntrinsicArgumentClassDriftTests.EveryArgClassMember_HasADisposition` holds
-every name class to the binder that resolves it, so a new name class cannot lack its binder.
+`ArgSchema.HasLocaleName` / `OperandCount`.
 
 ### 4.9 `STANDARD-COMPARE` and the `ORDER TABLE` clause (A.4.9 item 11 / A.3 item 25)
 
@@ -1028,7 +1026,7 @@ documented 0–15 is false — luy-KE uses 16) — and derives each pattern's
 THROWING when no convention reproduces a layout. `sep_by_space` is load-bearing (9 of the 17 negative
 patterns need it nonzero; `$ -n` and `n- $` exist only at sep 2); the POSITIVE pattern carries NO sign slot,
 so `p_sign_posn` = 1 is an explicit determination (never mirrored — the invariant's `n_sign_posn` is 0).
-The **drift test** (`MonetaryFactsTests`) asserts, for every specific culture on the host (≥400 asserted
+`MonetaryFactsTests` asserts, for every specific culture on the host (≥400 asserted
 examined), that WiseOwl COBOL's format-2 edit produces the same *placement shape* as `value.ToString("C",
 culture)`, and that the derived range equals the runtime's accepted maximum — the assertion that would have
 caught pattern 16 and will catch a 17. ⚠ The test builds its picture FROM the culture's `frac_digits` so the
@@ -1137,30 +1135,20 @@ generator; `LocaleState` category independence (setting LC_TIME leaves LC_COLLAT
 saved-locale handle lifetime; `CobolCollation` conformance across all four implementations against a shared
 behavioural test list.
 
-**T-C · Drift tests (the "automatic next case" guarantee).**
-1. `CobolString.Compare` has exactly ONE public overload taking a `CobolCollation` — fails if a fifth
-   comparison kind re-forks the API.
-2. Every `ArgClass` name member (`LocaleName` among them) names the binder that resolves it, so a new name class cannot lack its binder
-   closed for the new class (`IntrinsicArgumentClassDriftTests.EveryArgClassMember_HasADisposition`).
-3. The pattern→placement table covers every `CurrencyPositivePattern`/`CurrencyNegativePattern` value the
-   running .NET exposes.
-4. Every `EC-LOCALE-*` name registered in `ExceptionCatalog` has **at least one raise site** — the standing
-   answer to "registered but never raised".
-
-**T-D · Edition matrix.** All seven `constructs/` rows × four `--std` values; plus the sweep that every
+**T-C · Edition matrix.** All seven `constructs/` rows × four `--std` values; plus the sweep that every
 currently-green corpus program still compiles at every edition.
 
-**T-E · Differential.** The four GnuCOBOL cases in §9 flip from `WE_REJECT_THEY_ACCEPT` to accepted; the
+**T-D · Differential.** The four GnuCOBOL cases in §9 flip from `WE_REJECT_THEY_ACCEPT` to accepted; the
 baseline is regenerated and each flip attributed by name in the DEVLOG. ⚠ GnuCOBOL's `LOCALE-DATE`/`-TIME`
 tests assert only non-blankness, so agreement there is weak evidence — the *format* must be pinned by T-A, not
 by the differential.
 
-**T-F · Determinism — ✅ T1:** `CompilerUnderTest.RunExit` (the ONE process launcher) pins both variables to `INVARIANT`
+**T-E · Determinism — ✅ T1:** The test process launcher pins both variables to `INVARIANT`
 for every program it runs; a test that wants another default passes it in `env`. The whole conformance harness exports `WISEOWL_COBOL_USER_LOCALE=INVARIANT` and
 `WISEOWL_COBOL_SYSTEM_LOCALE=INVARIANT` by default, and each locale golden sets its own. Without this the goldens pass
 on the author's machine and fail in CI — a failure mode this repo has already paid for once with a BOM.
 
-**T-G · NIST.** The CCVS corpus contains no locale coverage; the NIST leg is a **guard** here, proving the
+**T-F · NIST.** The CCVS corpus contains no locale coverage; the NIST leg is a **guard** here, proving the
 `computerAttributes` grammar replacement (G3) and the `CobolString.Compare` collapse (§4.4.1) regress nothing.
 
 ---
@@ -1197,9 +1185,9 @@ on the author's machine and fail in CI — a failure mode this repo has already 
 
 ---
 
-## 12. Migration plan — seven increments, each independently battery-green
+## 12. Migration plan — seven increments
 
-The facility is built in seven increments, each independently battery-green; the table names what each one is. A defect
+The facility is built in seven increments; the table names what each one is. A defect
 in the facility is a `kb/Work/` note, never a paragraph here (CLAUDE.md rule 8).
 
 | # | Increment | Closes |
@@ -1209,7 +1197,7 @@ in the facility is a `kb/Work/` note, never a paragraph here (CLAUDE.md rule 8).
 | T3 | `LocaleCollation` + `ALPHABET … IS LOCALE [locale-name-2]` + PCS + SORT/MERGE + indexed keys + MAX/MIN + HIGH/LOW-VALUE + ORD/CHAR; the named form is the sequence of THAT locale (its L1-normalized tag in the carrier; EC-LOCALE-MISSING at use when unavailable); the SORT/MERGE sequence is snapshotted at statement start (§2023:14.6.6 GR5) | items 10 (alphabet half), §2023:8.8.4.2.11 |
 | T4 | `Runtime/Intrinsics/CobolLocale.cs` (`Compare` over the ONE `LocaleCollation` carrier + the sign map; `Date` / `Time` / `TimeFromSeconds` over `LocaleFacts` — `Runtime/Globalization/LocaleFacts.cs`, the ONE place a `CultureInfo` is read, L10: `d_fmt` = ShortDatePattern, `t_fmt` = LongTimePattern, rendered over the pattern's tokens so §2023:15.53.3 AR3's hour 24 / seconds 99 and a scaled argument's fraction render); the catalog rows bind Runtime with the `'l'` locale-name kind (`IntrinsicArgumentRules.NonOperandArgumentKinds['l']`, `IntrinsicBinder.BindLocaleFunction`, `BoundIntrinsicCall.Locale` — the ONE `LocaleRef`), the Verified schemas screen the operands (the 8/6-position widths); EC-LOCALE-MISSING at use, **EC-LOCALE-INVALID** (§2023:8.2.1 — no culture data; a new ambient gate) ; `RuntimeDetermined` needed no enum member: the dynamic-length string every §15 string function already returns IS the run-time-determined length | items 2–5 |
 | T5 | `ClassificationSpec` / `LocalePhrase` (`Binding/Model/LocaleSymbol.cs`; `SpecialNamesBinder.ResolveClassification`), `Runtime/Globalization/CharacterClassification.cs` (`Resolve` at each activation — the `__CLASSIFY` field, `DispatchEmitter`'s `__Activate` prologue; `LocalePhraseKind`), `CobolLocale.UpperCase / LowerCase` (the LOCALE phrase — `BindCaseFunctionWithLocale`, `BoundIntrinsicCall.Locale`; the classification — `__CLASSIFY.For(national)`), `CobolClass.IsAlphabetic* (s, LocaleFacts?)` (GR3 b1/c1/d1 — letters per LC_CTYPE, no space; the case round-trip), **`LocaleFacts.Require` — the ONE §2023:8.2.1 gate** (MISSING / INVALID at use, the LOCALE functions moved onto it), `SpecialNamesBinder.IsLocaleAlphabet` + COBOL1669 (§2023:8.8.4.4.3 SR2), EC-LOCALE-INVALID enabled on every statement of a module with a classification; construct rows `character-classification-2002` / `case-function-locale-phrase-2014`; goldens `2002/pb64t5_*` (three) + four negatives; `locale_keyword_a49` shrunk to the T6 functions. The GR3 a coded-character-set class condition and the SYMBOLIC CHARACTERS / CLASS `IN` / CODE-SET phrases bind through the same coded-character-set alphabet resolver. | items 6, 7, 13 |
-| T6 | `Runtime/Globalization/MonetaryFacts.cs` (the ONE LC_MONETARY snapshot, L12-normalized) + `MonetaryPlacement.cs` (the ONE POSIX renderer + the RUNTIME-derived pattern tables, range discovered, round-trip-proved) + `Runtime/Values/Numeric/CobolLocaleEdit.cs` (§2023:13.18.40.5 GR9–r15 editing/de-editing; **EC-LOCALE-SIZE's first raise site**, character-based per r14 b; DeEdit = the §2023:14.6.13.2 GR4 image-inverse, EC-DATA-INCOMPATIBLE) + the NUMVAL-C LOCALE scan (`CobolIntrinsics.NumvalLocale.cs` — templates from the snapshot, r4 NOT inherited, ANYCASE folds only the currency comparison via the locale's LC_CTYPE, §2023:15.94.4 positions ordinal); `PicInfo.LocaleEdit` (`LocaleEditSpec` — Length = SIZE, EditMask NULL, the doc that licenses every mask deref REWRITTEN), `AnalyzeLocaleEdited` (SR33–36 + Table 11's closed form `[+] [cs] Z… 9… [. Z…\|9…]`, DECIMAL-POINT IS COMMA inert per §2023:12.3.7.4 GR14), the DataBinder arms (SR32 both halves, SR19 → 1674, SR37 → 1664, ValidateNumericValue's locale legs), the REPORT-WRITER arm (one analyzer, three callers), the emit dispatch INSIDE `RuntimeApi.EditFormatFor`/`EditTryFormatLocale`/`ReceiverScaleOf` (the ONE receiver-scale rule replacing two drifted copies) + `NumericRenderer`'s de-edit arm + the three VALUE-image producers (`LocaleEditCompose` — runtime images, no compile-time image exists) + `ConditionRenderer`'s level-88 arm + `OoConformance`'s locale-identity axis + `HIGHEST-/LOWEST-ALGEBRAIC`'s locale arm; `BindNumvalCFamily`'s r5 arm (`BoundIntrinsicCall.LocaleWritten` — bare LOCALE ≠ no phrase) + the three renderer arms (native/Test/Dec); grammar `(IS? cobolWord)?` + the edition-free predicate (the ORDER TABLE precedent); rows `picture-locale-format2-2002` / `numval-c-locale-phrase-2002` (and `numval-c-anycase-keyword-2002` for the ANYCASE keyword, a 2002 form too); COBOL1673/1674; COBOL1518 + `LocaleUnsupported` + `IntrinsicBind.Unsupported` DELETED; goldens `2002/pb64t6_*` (6) + three negatives + the pb100/locale_keyword inversions; +60 Unit (the drift oracle over every host culture green first run) | items 8, 12 — **the module claim completes** |
+| T6 | `Runtime/Globalization/MonetaryFacts.cs` (the ONE LC_MONETARY snapshot, L12-normalized) + `MonetaryPlacement.cs` (the ONE POSIX renderer + the RUNTIME-derived pattern tables, range discovered, round-trip-proved) + `Runtime/Values/Numeric/CobolLocaleEdit.cs` (§2023:13.18.40.5 GR9–r15 editing/de-editing; **EC-LOCALE-SIZE's first raise site**, character-based per r14 b; DeEdit = the §2023:14.6.13.2 GR4 image-inverse, EC-DATA-INCOMPATIBLE) + the NUMVAL-C LOCALE scan (`CobolIntrinsics.NumvalLocale.cs` — templates from the snapshot, r4 NOT inherited, ANYCASE folds only the currency comparison via the locale's LC_CTYPE, §2023:15.94.4 positions ordinal); `PicInfo.LocaleEdit` (`LocaleEditSpec` — Length = SIZE, EditMask NULL, the doc that licenses every mask deref REWRITTEN), `AnalyzeLocaleEdited` (SR33–36 + Table 11's closed form `[+] [cs] Z… 9… [. Z…\|9…]`, DECIMAL-POINT IS COMMA inert per §2023:12.3.7.4 GR14), the DataBinder arms (SR32 both halves, SR19 → 1674, SR37 → 1664, ValidateNumericValue's locale legs), the REPORT-WRITER arm (one analyzer, three callers), the emit dispatch INSIDE `RuntimeApi.EditFormatFor`/`EditTryFormatLocale`/`ReceiverScaleOf` (the ONE receiver-scale rule replacing two drifted copies) + `NumericRenderer`'s de-edit arm + the three VALUE-image producers (`LocaleEditCompose` — runtime images, no compile-time image exists) + `ConditionRenderer`'s level-88 arm + `OoConformance`'s locale-identity axis + `HIGHEST-/LOWEST-ALGEBRAIC`'s locale arm; `BindNumvalCFamily`'s r5 arm (`BoundIntrinsicCall.LocaleWritten` — bare LOCALE ≠ no phrase) + the three renderer arms (native/Test/Dec); grammar `(IS? cobolWord)?` + the edition-free predicate (the ORDER TABLE precedent); rows `picture-locale-format2-2002` / `numval-c-locale-phrase-2002` (and `numval-c-anycase-keyword-2002` for the ANYCASE keyword, a 2002 form too); COBOL1673/1674; COBOL1518 + `LocaleUnsupported` + `IntrinsicBind.Unsupported` DELETED; goldens `2002/pb64t6_*` (6) + three negatives + the pb100/locale_keyword inversions; +60 Unit (over every host culture) | items 8, 12 — **the module claim completes** |
 | T7 | `ORDER TABLE ordering-name IS literal-9` (§2023:12.3.7.2, one clause; SR10/SR11; GR17 — a literal the engine cannot resolve warns COBOL1662 and sets EC-ORDER-NOT-SUPPORTED at every reference) + `STANDARD-COMPARE` (§2023:15.85: `BindStandardCompare`, ArgKinds `ssoi` with `'o'` = §2023:15.3 AR12, COBOL1663 for r5/r6 violations; runtime `CobolIntrinsics.StandardCompare` over `CollationEngine.Standard` / `StandardAtLevel`, r4 trim, r6/r7 result; EC-ORDER-NOT-SUPPORTED through the ambient-gate machinery, `"="` when checking is off) | item 11 |
 
 T2 is deliberately a **behaviour-free** commit: a refactor that changes results is indistinguishable from a
@@ -1221,13 +1209,13 @@ feature that breaks them.
 
 | # | Risk | Mitigation |
 |---|---|---|
-| R1 | ICU version/mode skew makes goldens host-dependent | T-F env pinning; relational (not absolute) assertions; the sort-version recorded in `LocaleFacts` |
-| R2 | The `CobolCollation` collapse regresses SORT/indexed/relation paths | T2 is behaviour-free and gated on a full battery + NIST; the `: c` order-equivalence proof is carried over verbatim |
+| R1 | ICU version/mode skew makes goldens host-dependent | T-E env pinning; relational (not absolute) assertions; the sort-version recorded in `LocaleFacts` |
+| R2 | The `CobolCollation` collapse regresses SORT/indexed/relation paths | T2 is behaviour-free; the `: c` order-equivalence proof is carried over verbatim |
 | R3 | Deleting `COBOL1518` breaks the negative corpus cases asserting it | Retired: `COBOL1518` does not exist and no case asserts it |
 | R4 | The ORD/CHAR order vector (65 k comparisons) is a startup cost | Lazy, per-culture, per-run-unit, and only for programs referencing ORD/CHAR under a locale PCS |
-| R5 | `EC-LOCALE-INCOMPATIBLE` is unreachable under ICU (DETERMINATION L6 could be wrong) | The drift test requires every registered EC to have a raise site **and** a golden that fires it |
+| R5 | `EC-LOCALE-INCOMPATIBLE` is unreachable under ICU (DETERMINATION L6 could be wrong) | Every registered EC has a raise site **and** a golden that fires it |
 | R6 | The 2002 edition windows are provisional | Inherited, marked provisional, unchanged by this work; re-derivable only with the 2002/2014 texts (decision #1) |
-| R7 | Locale editing quietly disagrees with .NET's own currency formatting | The generated placement table + the `ToString("C")` shape oracle (§8) |
+| R7 | Locale editing quietly disagrees with .NET's own currency formatting | The generated placement table + `MonetaryFactsTests`' `ToString("C")` shape comparison (§8) |
 | R8 | **Deleting the `computerAttributes` sink silently drops the MEMORY SIZE / SEGMENT-LIMIT / WITH DEBUGGING MODE edition gates** and the `_debuggingModeDeclared` flag behind VCR row 7.17 | §4.5 item 2: re-home all three onto typed visits in the same commit; `object_computer_obsolete_gates` (T-A) is the failing-first proof |
 
 ---
