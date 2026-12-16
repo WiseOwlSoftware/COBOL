@@ -9,7 +9,6 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 
-using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
