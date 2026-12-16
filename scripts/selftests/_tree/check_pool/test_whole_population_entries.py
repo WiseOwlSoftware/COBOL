@@ -39,12 +39,11 @@ REPO = selftest_cases.REPO
 
 #: THE ENTRIES: each live script that runs whole-population work -> the guards its `main` calls. `hold_check` lowers the
 #: process to BelowNormal and holds a check slot (a standalone check); `process_job.below_normal` only lowers it (the
-#: gate holds a gate slot, the self-tests' runner the machine-wide budget, the probe its landing slot).
+#: gate holds a gate slot, the self-tests' runner the machine-wide budget).
 ENTRIES: dict[str, tuple[str, ...]] = {
     "scripts/gate.py": ("hold_check", "process_job.below_normal"),
     "scripts/preflight.py": ("hold_check",),
     "scripts/self_tests.py": ("process_job.below_normal",),
-    "scripts/probe.py": ("process_job.below_normal",),
 }
 #: The calls that ARE whole-population work: the gate host's methods that run the audits and a test host (gate_host.Host,
 #: called on a host: `host.audits(...)`), and the standalone checks' bodies, by the file that defines and guards each.

@@ -1,5 +1,5 @@
 """lane_classification.py — THE LANES AND THE ONE CLASSIFICATION OF A PATH (the declaration and the
-classifier, docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.12) —
+classifier) —
 THE LANES: a change confined to paths NO TEST READS runs the audits and nothing else, and a change
 confined to tooling NO COMPILER TEST OR BUILD READS runs the audits and the script self-tests, with no build (docs/rearchitecture/DESIGN-test-build-ci.md §3.18).
 
@@ -15,8 +15,8 @@ THE RULE. A path is INERT when NO TEST OF EITHER KIND READS IT: it lies under an
 compiler test or build reads it: THE PROOF, the watch) and it is not TOOLING (no script self-test reads it: THE PROOF OF
 THE TOOLING FLAG). until then a path under an INERT entry was inert whoever else read it, the watch covers
 only the compiler's `dotnet test` runs, and the proof of the flag excused every INERT path, so a change to only
-.claude/skills/workstream/SKILL.md (a Markdown file, so INERT) ran no self-test in the gate while plan_wave's
-test_planner.py reads it; the merge group was its first run, and RED. A path under an INERT entry that a self-test reads
+a skill's Markdown file (so INERT) ran no self-test in the gate while a planner's self-test read it; the merge group was
+its first run, and RED. A path under an INERT entry that a self-test reads
 (a tooling-tree file, a script suffix, a TOOLING_READS entry) is a TOOLING-LANE path: the watch still proves no
 compiler test reads it, so it needs no build, and its self-tests run. A change is in the INERT LANE when
 its changed paths (`git diff --name-only --no-renames`, so a rename shows BOTH names and a code file renamed into an
@@ -29,8 +29,8 @@ it touches a path a script self-test reads, which is TOOLING (`is_tooling`): a p
 .github/, tools/, .claude/, and the two root files the script self-tests read through the checkout, `.gitattributes` and
 `toolchain.env`), ending in a `TOOLING_SUFFIXES` extension (.py, .ps1, .sh) anywhere, or under a `TOOLING_READS` entry: a
 path outside the scripts that a script self-test reads AS DATA, each entry naming its readers (tests/_shared/TestRepo.cs
-for scripts/spec/drift_rules.py, the .g4 grammar for scripts/spec/grammar_source.py, .agent-fleet.json for the
-orchestrator's self-tests, the rule catalog for the register audits, ...). The script self-tests
+for scripts/spec/drift_rules.py, the .g4 grammar for scripts/spec/grammar_source.py, the rule catalog for the register
+audits, ...). The script self-tests
 (scripts/self_tests.py) read tooling and those entries, so only such a change can turn a self-test red, and CI's
 `windows-self-tests` job runs only then. `tooling`: it touches a SCRIPT (`is_script_tree`: the trees and suffixes, never a
 TOOLING_READS data file), and only then does the LOCAL gate run the self-tests (its SELF-TESTS audit and the one self-test
@@ -289,9 +289,7 @@ class Classification:
         """Whether the repo-relative POSIX `path` (a directory may end in `/`) is inert: NO TEST OF EITHER KIND reads it. It
         lies under an INERT entry and under no READ entry (no compiler test or build reads it: the watch), and it is not
         tooling (no script self-test reads it: a tooling tree, a script suffix or a TOOLING_READS entry, held complete by
-        `unclassified_reads` on every self-test run). `.claude/skills/workstream/SKILL.md` matched the
-        Markdown entry, so a change to it alone was the inert lane and ran no self-test, while plan_wave's test_planner.py
-        reads it; the merge group was the first to run it, and RED."""
+        `unclassified_reads` on every self-test run). A Markdown file a self-test reads is tooling, not inert."""
         return self.unread_by_code(path) and not self.is_tooling(path)
 
     def classify(self, paths: list[str]) -> Lane:
@@ -406,14 +404,14 @@ CLASSIFICATION = Classification(inert={
    # entry is a directory the readers read as data (its files, or its names through git). Narrow by design: a new
    # entry makes every change to its path a tooling change, which runs the self-tests.
    tooling_reads={
-       ".agent-fleet.json": "scripts/orchestrator/test_orchestrate_adopt.ps1 and _ledger.ps1",
+       ".agent-fleet.json": "scripts/selftests/spec/work/test_work.py (the harm weights agree with work.py's HARM_FLAGS)",
        ".gitmodules": "scripts/hooks/tooling_check.py (its PB2605 repro runs every registered hook), "
                      "scripts/hooks/test_forbidden_commands.py",
        "Directory.Build.props": "scripts/abi_pin.py (settling the ABI pin)",
        "FUZZ-LEDGER.md": "scripts/test_fuzz_history.py (the ledger's tracked text, kb/Work PB6899)",
        "LICENSE": "scripts/arch/census.py (read on Linux)",
        "WiseOwl.Cobol.Gate.slnf": "scripts/selftests/gate/test_host.py",
-       "WiseOwl.Cobol.sln": "scripts/arch/census.py, scripts/linux-gate.sh, scripts/orchestrator/test_orchestrate_account.ps1",
+       "WiseOwl.Cobol.sln": "scripts/arch/census.py, scripts/linux-gate.sh",
        "conformance-suite/adapters/": "scripts/differential_fuzz.py (the GnuCOBOL and WiseOwl adapter files), "
                                       "scripts/orchestrator/run_probe.py (the WiseOwl adapter's environment)",
        "conformance-suite/argued-refutations/": "conformance-suite/harness/selftests/coverage/test_coverage.py (the points term "
@@ -431,7 +429,7 @@ CLASSIFICATION = Classification(inert={
                             "scripts/differential_fuzz.py and fuzz_batch.py",
        "docs/history/": "scripts/history_sha.py (the rewrite's commit map)",
        "docs/rearchitecture/DESIGN-test-build-ci.md": "scripts/ci_bounds.py (the section its docstring cites)",
-       "docs/rearchitecture/evidence/fleet-optimization/": "scripts/orchestrator/landing_measure.py and scripts/test_fuzz_triage.py",
+       "docs/rearchitecture/evidence/fleet-optimization/": "scripts/test_fuzz_triage.py",
        "docs/rearchitecture/spec-dispositions-2002/": "scripts/spec/cite.py, audit_code_citations.py, the lineage_reads and "
                                                      "measure_margin_levels self-tests",
        "docs/rearchitecture/spec-element-standing-1985.json": "scripts/selftests/spec/conformance_1985/test_render.py",
@@ -492,22 +490,18 @@ CLASSIFICATION = Classification(inert={
        "tests/doc-facts/inventory-anchor-kinds.json": "scripts/spec/code_location.py (the document kinds the resolver leaves "
                                                       "to the document audit) and the code_reads self-test",
        "tests/external/gnucobol-verdict-baseline.tsv": "scripts/corpus_sweep.py (the differential's committed cases)",
-       "tests/nist/corpus.tsv": "scripts/guard-nist-audit.sh, guard-verify.sh, linux-gate.sh, "
-                                "scripts/orchestrator/test_orchestrate_account.ps1",
+       "tests/nist/corpus.tsv": "scripts/guard-nist-audit.sh, guard-verify.sh, linux-gate.sh",
        "tests/nist/normalization-cases.json": "scripts/guard-verify.sh (the acceptance basis's parity table, kb/Work PB5460)",
        "tests/nist/run-environment.tsv": "scripts/guard-verify.sh (the NIST run environment both legs read, kb/Work PB3199)",
        "tests/version-matrix/": "the inventory and its schema (and the evidence records beside them: derivation-refutations/, "
-                                "the lineage screen's fixture, the read records lineage-reads-<year>/): scripts/spec/audit_*.py, the ledger's and edition_status's cases, "
-                                "scripts/orchestrator/land_lane.py, test_ledger_state.py, the rename audits and "
-                                "the eleven test_orchestrate_*.ps1 parts",
+                                "the lineage screen's fixture, the read records lineage-reads-<year>/): scripts/spec/audit_*.py, the ledger's and edition_status's cases "
+                                "and the rename audits",
    },
    # ⛔ CODE_READS: the tooling the compiler's build or tests read (module docstring, THE TOOLING LANE), held by the
    # watch on every Linux test run and by `check` (the INERT LANE audit) on every host. An entry names its readers: the
    # exact file a compiler test or the build reads, or a directory a compiler test reads below; a fact about the tooling
    # alone lives in that tooling's self-test, never here (item 1).
    code_reads={
-       ".claude/skills/workstream/templates/wf_r2_review.js": "scripts/arch/test_wf_r2_review.mjs, the workflow's dry "
-                                                               "run ArchReviewFleetDriftTests runs",
        ".gitattributes": "every compiler test: the checkout's bytes (line endings) of every file it reads",
        ".github/": "RepoDrift's CiArtifactDriftTests and ReadyToRunRuntimeDriftTests (every workflow and the results "
                    "actions)",
@@ -550,9 +544,6 @@ CLASSIFICATION = Classification(inert={
        # Data the scripts above read, seen only by the watch (measured on Linux).
        "scripts/orchestrator/model_rules.json": "scripts/orchestrator/coord.py (RULES_PATH) for scripts/arch/r2_cost.py's "
                                                 "self-test, which ArchReviewFleetDriftTests runs",
-       "scripts/orchestrator/train_state.py": "imported by scripts/spec/work.py (scripts/arch/r2_inputs.py, "
-                                              "ArchReviewFleetDriftTests): `work.py check` reads the journal of "
-                                              "unobserved cases through it",
        "scripts/process_job.py": "imported by scripts/gate_slot.py, which conformance-suite/harness/run.py imports (kb/Work PB6807)",
        "scripts/rendered_views.py": "imported by scripts/spec/work.py (scripts/arch/r2_inputs.py, ArchReviewFleetDriftTests)",
        "scripts/scratch_repo.py": "imported by conformance-suite/harness/generate.py (SuiteManifest) and "

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """selftest_layout.py — THE CASE LAYOUT RULE: where a script's tests live, and what a tests directory may hold
-(docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.2).
+(docs/rearchitecture/DESIGN-test-build-ci.md).
 
 `scripts/self_tests.py` calls `check_repo` first on every run: this module has no entry point of its own, and imports no
 runner (scratch_repo.py and inert_lane.py import it for the path rule, and a runner import would put the whole runner in
@@ -88,10 +88,8 @@ REMAINING: tuple[str, ...] = (
     "scripts/gate_growth.py",
     "scripts/gate_slot.py",
     "scripts/git_batch.py",
-    "scripts/git_merge.py",
     "scripts/history_sha.py",
     "scripts/hooks/session_start.py",
-    "scripts/hooks/test_dispatch_guard.py",
     "scripts/hooks/test_forbidden_commands.py",
     "scripts/hooks/test_own_scratch.py",
     "scripts/hooks/test_readonly_repo.py",
@@ -105,30 +103,15 @@ REMAINING: tuple[str, ...] = (
     "scripts/one_leg_families.py",
     "scripts/orchestrator/account.py",
     "scripts/orchestrator/cancel_superseded.py",
-    "scripts/orchestrator/compact_notes.py",
     "scripts/orchestrator/coord.py",
-    "scripts/orchestrator/enqueue.py",
-    "scripts/orchestrator/group_sizes.py",
-    "scripts/orchestrator/landing_check.py",
-    "scripts/orchestrator/landing_measure.py",
     "scripts/orchestrator/mailbox.py",
-    "scripts/orchestrator/progress.py",
     "scripts/orchestrator/queue_facts.py",
-    "scripts/orchestrator/review_findings.py",
-    "scripts/orchestrator/review_lane.py",
     "scripts/orchestrator/ruleset.py",
-    "scripts/orchestrator/test_adopt_main.py",
     "scripts/orchestrator/test_alloc.py",
     "scripts/orchestrator/test_budget.py",
-    "scripts/orchestrator/test_checkpoint.py",
     "scripts/orchestrator/test_inventory_ratchet.py",
-    "scripts/orchestrator/test_ledger_state.py",
-    "scripts/orchestrator/test_next_unit.py",
-    "scripts/orchestrator/test_rolling_wave.py",
     "scripts/orchestrator/test_watch_agent.py",
-    "scripts/orchestrator/turns_by_group_size.py",
     "scripts/process_job.py",
-    "scripts/prune_worktrees.py",
     "scripts/rename_diagnostic_prefix.py",
     "scripts/rename_retired_names.py",
     "scripts/rendered_views.py",
@@ -201,7 +184,6 @@ REMAINING: tuple[str, ...] = (
     "scripts/test_population.py",
     "scripts/toolchain.py",
     "scripts/toolchain_audit.py",
-    "scripts/verdict_line.py",
 )
 
 
