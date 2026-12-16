@@ -49,7 +49,7 @@ naming ONE of seven arms and signed by a dated decision. It stands in place of �
 **Every edition's rows.** §8 holds rows of every held edition, keyed `DRV-<rule-id>`; a rule-id
 of an older edition carries its year (`DRV-1985-GR-XIV.3.6.4-5`), and rule-ids are unique across the catalogs, so
 the id names the edition. Each row is checked against its OWN edition's catalog. The checkers read every held
-edition's store (`audit_derivations.py --check`, `SpecTraceabilityInventoryDriftTests.EveryDerivation_StandsUnderItsOwnArm`),
+edition's store (`audit_derivations.py --check`),
 and a §8 row that no row of a held edition claims is refused: a derivation on a row of an edition a checker did not
 open would otherwise be skipped, never checked.
 
@@ -72,8 +72,7 @@ Refusal 1 applies unchanged: a chained row with a spec-derived `test-ref` of its
 predicate per engine is `lineage.derivation_refusals` (Python) and `DerivationRefusalsAt` (C#): `Derivation.refusals`
 judged under the verdict the row is judged under (`lineage.chain_of`: a chained row's chain, `None` for every other
 row). The state rule (`lineage.state_of`, `lineage.unwitnessed` through `lineage.own_evidence`; `StateAt`), the writer
-(`record_verdicts.validate`), the audits (`audit_derivations.py --check`, `audit_witness_loss.py --check` through
-`statement_losses`) and the parity fixture ask it. Re-recording such a row as CHANGED with a verdict of its own was
+(`record_verdicts.validate`), the audit (`audit_derivations.py --check`) and the parity fixture ask it. Re-recording such a row as CHANGED with a verdict of its own was
 rejected: the requirement is the same, so the record would state a difference that does not exist.
 
 **Who signs** (`kb/Work/PB5373`). A `Signed` cell is a key `<signer>: <date>` of the schema's
@@ -95,7 +94,7 @@ record of the row's rule-id in it reading UPHELD. An overturned derivation becom
 | `unfalsifiable-under-determination` | a term of the rule is the implementor's to settle (the standard says so), this implementation's determination of that term is documented in the conformance register, and under that meaning of the term ALONE the rule's requirement is true of every state a compiler could produce, **any behaviour, a defective one included**, so no program can fail on it; `kb/Work/PB5831` | **REVIEWED ARGUMENT, shape-checked.** The `Names` cell is the register key of the determination, alone: a section 7 item (`DOC-A.1-<n>`) or a section 3 determination (`D-<NAME>`); the checker requires it to be a row of the register, read through the extract the DOC anchors read (`Schema.register_items`, `Schema.determination_keys`; no second parser). The argument cites the words that leave the term to the implementor, quotes the determination of the term, says why every behaviour satisfies the rule under that meaning alone, and that the derivation is CONTINGENT on it. |
 | `informative` | EVERY sentence of the rule INFORMS the reader of the standard and requires nothing of a program or of an implementation: it describes the standard's own text (its notation, organization, figures, tables, kinds of rule, the scope of a section), or it explains a requirement that another rule states; no behaviour of any compiler, a defective one included, and no program makes it false; `kb/Work/PB6012` | **REVIEWED ARGUMENT, shape-checked.** The `Names` cell takes one of two forms, each ending in a quotation in double quotes, of four or more words, that must lie inside the row's own catalog text in its edition (the comparison `undefined-in-rule` uses): `describes the standard's <what>: "<quotation>"` (`<what>` at least ten characters), or `explains <rule-id>: "<quotation>"`, the rule-id a rule of the row's own edition's catalog and not the row's own. The quotation is the words that make the document, or the reason, the sentence's subject. Never mechanical: a `claude:` signature needs its UPHELD refuter record (refusal 8). |
 
-**What is REFUSED, by the writer and by the gate.** Each of these is a bound the owner set, encoded rather than
+**What is REFUSED, by the writer and by the audit.** Each of these is a bound the owner set, encoded rather than
 described:
 
 1. a derivation on a row that already carries a **spec-derived `test-ref`** — the row demonstrably HAS an
@@ -200,8 +199,7 @@ confidence. Orchestrated: fan out over the §-clauses; loop-until-dry.
 a candidate heading yields a row only when its body carries a diagram or the "Format N" labels §2023:5.2.1 gives a
 multi-format construct. A candidate with neither is a PARENT clause about formats (§5.2 itself — skipped and printed)
 or a leaf whose diagram the transcription lost (a loud `--check` failure: restore the `<pre>`/`<u>` block from the
-rendered page). `CatalogCoverageDriftTests.EveryFmtRow_CarriesADiagramOrAFormatLabel` holds the bar over the written
-catalog.
+rendered page).
 
 ### Phase A, continued — the rows of unnumbered text (decision PB5448)
 
@@ -587,13 +585,12 @@ split, but only for a record decided against the parent's old text: one already 
 consecutive words of carved text, is left STALE for adjudication). The writer copies each applied batch that holds a
 move or a split to the edition's tracked moves (`rule_moves.MOVES_DIR`, `docs/rearchitecture/spec-moves-<year>/<the
 batch file's name>`, its moves and splits alone) in the same operation (`rule_moves.tracked_copies`):
-the WITNESS LOSS audit reads a split there to tell a parent a split withdrew from a hand edit
-(`audit_witness_loss.recorded_splits`), and each move names the read records (section 10.6) that read its OLD id when it
+each move names the read records (section 10.6) that read its OLD id when it
 was applied (`reads`). A read record is sealed by its digests, so it is never re-keyed: `lineage_reads.load` reads those
 slices' reads of the old id under the new one (`rule_moves.recorded_moves`, each batch's moves one simultaneous
 renaming), and a slice imported after the move means by the old id whatever rule holds it then. A read that, after
 every recorded move, still names an id the catalog does not hold (a relabel applied with no recorded move) is refused by
-the gate's LINEAGE READS audit and by `audit_batch.py import-reads` before it writes (`lineage_reads.unknown_rule_errors`,
+the LINEAGE READS audit and by `audit_batch.py import-reads` before it writes (`lineage_reads.unknown_rule_errors`,
 the one test). A copy whose file holds
 another batch is refused before anything is written. A
 regeneration that relabels a decided row unit writes the move batch itself (`text_units.moves`,
@@ -763,7 +760,7 @@ row:** the merge queue merges with plain git, so two pull requests that each add
 catalogue file conflict there, and the one 4,214-row file was the second cause of landing holds. Two landings that close
 different rows touch different files and merge with git's plain merge; a conflict means two branches changed the SAME
 row. A file is named by its rule id, nothing else lives in the directory, and two names differing only in case are
-refused (`RegistryShapeDriftTests`).
+refused.
 
 **The view, ONE PER LANGUAGE.** `scripts/spec/inventory_view.py` (`inventory(edition)` over a working tree, its root
 the repository's or another worktree's, and `inventory_at(rev, edition)` for a commit: every file the state rule reads,
@@ -771,15 +768,13 @@ the store, the catalog, the schema, `docs/CONFORMANCE.md`'s registers and the An
 it, `inventory_schema.Tree`) and
 `tests/_shared/TraceabilityInventory.cs` join the catalog and the store; the state is computed by the one state rule
 (`inventory_schema.Schema.state_for`, and for an older edition the chain, §10.2) and, on the C# side, by its twin
-(`SpecTraceabilityInventoryDriftTests.DerivedState`), which `EveryRuleState_AgreesWithThePythonView` holds to the Python
-view's state of every rule (`inventory_view.py --states`). Every reader reads the view; none opens a store file or a
+(`DerivedState` in `TraceabilityInventory.cs`). Every reader reads the view; none opens a store file or a
 catalog to rebuild it. The store (`inventory_store.py`) is the files only, and the view is a second module because it
 is a second job. The view refuses: a store file of a rule the catalog does not have, a store file holding a field no
 store file holds (a catalog field or a state copied in), and a store file whose `rule-digest` is not the catalog's text
 (an adjudication decided against other text, kb/Work PB698; `record_verdicts.py` accepts that one only for a rule its
 batch re-adjudicates). The store refuses a stray or misnamed file and two names that differ only in case. The refusals
-are said once, in Python: `inventory_view.py --check` is the gate's INVENTORY VIEW audit, in every lane, and no C# test
-re-checks them; the C# tests hold the C# view to the Python one. The view's order is the spec's (section or locator,
+are said once, in Python: `inventory_view.py --check` audits them, and no C# code re-checks them. The view's order is the spec's (section or locator,
 ordinal, id). The editions are DATA, `inventory-schema.json`'s `editions.of`, read by both languages: each edition's
 year, its band spelling and, for a held edition, its catalog, locator, store directory, legacy single file and the
 `adjudicated` fields its store holds (beside `store.keys`). No code names an edition's year: adding an edition is an
@@ -801,9 +796,8 @@ entry there (`lineage.py --self-test` adds a 2027 and watches the order, the bri
 
 > **⛔ THE `code-location` RULE.** `code-location` is a **path,
 > optionally plus a `#Symbol`** — never a line number. A line number rots on the next edit to the file, so 3,790
-> rows of them would hold the battery gate permanently red for reasons having nothing to do with conformance, and
-> a gate that cries wolf is a gate nobody reads. A symbol survives refactoring, moves with the code it names, and
-> fails only when the thing it points at actually stops existing — which is the one event worth failing on.
+> rows of them would be wrong for reasons having nothing to do with conformance. A symbol survives refactoring, moves
+> with the code it names, and stops resolving only when the thing it points at actually stops existing.
 
 > **⚙ THE `code-location` OF A `kind: DOC` ROW (Annex A.1), and why it has a second form.** A DOC row is not a
 > behavioural rule: it is an obligation to SPECIFY and to DOCUMENT an implementor-defined element (§2023:4.2.5), and a
@@ -816,7 +810,7 @@ entry there (`lineage.py --self-test` adds a 2027 and watches the order, the bri
 > rule-id `DOC-A.1-<n>` and not the bare item number. Two things follow. A determination filed under a
 > neighbouring item cannot be *spelled*, which is the structural answer to `kb/Work/A11` (the §2023:15.3.3.2
 > determination sat under item 87, whose obligation is FORMATTED-CURRENT-DATE's accuracy). And a bare number
-> could never have been an anchor at all: the gate resolves a `#Symbol` by a word search over the file, so `#7` —
+> could never have been an anchor at all: the resolver resolves a `#Symbol` by a word search over the file, so `#7` —
 > which five live rows carried, all `state: OK` — matched the digit 7 anywhere in a 790-line document.
 > `code-location.anchored-files` now holds each such file to its real anchor spaces (`DOC-A.1-<n>` for §7,
 > `4.2.16` for §1, `A.4.<n>` for §5) and forbids citing one bare.
@@ -830,7 +824,7 @@ entry there (`lineage.py --self-test` adds a 2027 and watches the order, the bri
 > nothing in the compiler to observe" would be contradicted by nothing *and confirmed by nothing*
 > (`feedback_verdict_evidence_invariant`). An item with genuinely nothing to observe is discharged by an
 > explicit owner decline per item, or stays open. The §7 row's machine-readable **`Pinned by`** cell names the
-> same spec-derived test(s), and `audit_annex_a1.py` holds the two in agreement — the determination and its
+> same spec-derived test(s): the determination and its
 > evidence are one artifact, which is the half the computed anchor does not cover.
 >
 > ⚠ **The anchor is owed by the rows with a determination to point at — and the REGISTER decides which those
@@ -847,7 +841,7 @@ entry there (`lineage.py --self-test` adds a 2027 and watches the order, the bri
 > language (`Schema.anchor_obliged` / `AnchorObliged`) asks the register, over one parser per language
 > (`conformance_source.Conformance.a1_rows` / `tests/_shared/ConformanceRegister.cs`). `audit_annex_a1.py` applies the
 > same test — the DNS selectors' rows *minus the ones §7 documents* (`unreachable_items`, emitted as `--json`'s
-> `unreachable`) — so the writer, the drift gate, the register gate and the REMAINING counter answer alike.
+> `unreachable`) — so the writer, the audit and the REMAINING counter answer alike.
 > ⛔ The first half was found only by landing the A.1 lane and the derived-verdict lane onto one tree
 >: the A.1 lane wrote the anchor rule where every DOC row was a determination, the derived lane then
 > stamped four DOC rows `DOCUMENTED-NON-SUPPORT`, and the writer refused the whole batch. ⛔ The second half was
@@ -861,7 +855,7 @@ entry there (`lineage.py --self-test` adds a 2027 and watches the order, the bri
 Workflow-orchestrated (owner: max parallelism for disjoint work). **Fan out by §-clause** (disjoint units).
 **Incremental accumulation** into the inventory — resumable across sessions; the GAP count is the burn-down. **Loop-
 until-dry + completeness critics** so nothing is silently uncovered. Every Phase-C fix lands with its **spec-derived
-golden** and a comprehensive gate (tiered testing, `feedback_tiered_gates`). This is many sessions of work; it is
+golden**. This is many sessions of work; it is
 paced by the inventory GAP, not big-banged.
 
 **⚖ Adjudication and fixing are TWO LANES THAT RUN CONCURRENTLY** (`kb/Work/PB278`).
@@ -875,9 +869,9 @@ worktree` pinned at a commit and writes verdict batch files; the fix lane edits 
 | lane | rows | unit of work | what closes a row |
 |---|---|---|---|
 | **Golden** | CONFORMS rows with an empty `test-ref` (139) + DOCUMENTED-NON-SUPPORT rows without a witness (18) | one writer agent per subject family (~10–14 rows), one refuter per file checking ONLY that each expected value is derivable from the cited rule text | a spec-derived golden (or witness) registered in the manifest; no compiler change |
-| **Derived verdict** | rules made unreachable by an A.4 module the owner has declared *Not claimed* (`CONFORMANCE.md` §5) | one `derived-verdicts` selector per module in `inventory-schema.json` (DATA — the PB198 mechanism) + one witness negative test per module | the selector + the witness; the drift test holds the population |
+| **Derived verdict** | rules made unreachable by an A.4 module the owner has declared *Not claimed* (`CONFORMANCE.md` §5) | one `derived-verdicts` selector per module in `inventory-schema.json` (DATA — the PB198 mechanism) + one witness negative test per module | the selector + the witness |
 | **Adjudication** | never-adjudicated rules (3,361) | `phase_b_batch.py` batches of ≤20 rules per agent, **dossier-fed** (§5.2), refuters read only the CONFORMS / DNS candidates | a verified verdict; CONFORMS rows then go to the golden lane, defective rows to `kb/Work/` |
-| **Fix** | defective rows (PARTIAL / NOT-IMPLEMENTED / DIVERGES) via their `kb/Work` notes | clusters by MECHANISM, not by note; the proven loop (implementer → self-review → fleet → director → lander) with the fleet sized in §5.3 | the fix + golden + re-verdict in one change set; one comprehensive battery per cluster batch |
+| **Fix** | defective rows (PARTIAL / NOT-IMPLEMENTED / DIVERGES) via their `kb/Work` notes | clusters by MECHANISM, not by note; the proven loop (implementer → self-review → fleet → director → lander) with the fleet sized in §5.3 | the fix + golden + re-verdict in one change set |
 | **A.1 documentation** | Annex A.1 DOC rows (222; 49 now carry a verdict, 45 §7 determinations exist) | the schema's `kinds.DOC` defines what a DOC row costs (§4); then batches by statement family | a §7 determination as `code-location` + a witness golden as `test-ref` — **except** a DOC row an A.4 module the owner declined has **withdrawn**, which belongs to the **Derived verdict** lane instead and closes on that module's witness alone (A.1's preamble makes the item not required, so there is no determination to file: §4, §8.1; four rows — items 84, 85, 173, 86). ⚠ A DOC row the derived lane stamps because the element is **optional and not provided** (PB280 Q1) is NOT that case: it has a determination, so it stays on this lane's evidence rules in full (items 127, 206) |
 
 ⛔ **THE ADJUDICATION LANE IS VERDICT-ONLY, AND THE GOLDEN LANE STAYS A SEPARATE LANE** (owner decision,
@@ -885,8 +879,7 @@ worktree` pinned at a commit and writes verdict batch files; the fix lane edits 
 verdict also author that row's witness, given a mechanically checked pre-run predicted expectation and an
 independent blind replicate?* — and the answer was **no: keep the lanes separate.** The proposal it declines is
 recorded whole, with the measurement that motivated it, in
-`docs/rearchitecture/evidence/` (the process review); that evidence is frozen and is **the analysis, not
-this document's process.**
+`kb/Work/PB468`.
 
 The reason is **independent derivation of the evidence.** An agent that has located and read the implementing code
 has already formed its expectation *from that code*; a witness the same agent then authors is checked against that
@@ -973,7 +966,6 @@ in §1 — located, verified, tested — cost what it is supposed to cost.
 ```
 python scripts/spec/record_verdicts.py --dry-run batch.json     # validate + report the GAP delta, write nothing
 python scripts/spec/record_verdicts.py batch.json [more.json]   # merge
-dotnet test tests/WiseOwl.Cobol.Tests.Unit --filter "FullyQualifiedName~SpecTraceabilityInventory"
 ```
 
 A record sets only the adjudicated fields (plus the two retirement control fields below) and is keyed by `rule-id`:
@@ -991,8 +983,8 @@ names one new test adds it and a record that omits the field keeps what the row 
 `notes` and `derivation` are single statements (`inventory_schema.STATEMENT_FIELDS`): a record that names one
 restates it and a record that omits one leaves it as the row has it (until then an omitted
 `notes` was written as empty and four landings erased 25 rows' forensic prose with every gate green). A statement
-never goes from saying something to saying nothing (`inventory_schema.statement_losses`, asked by the writer and by
-the auditor: writing a field empty over a non-empty one is refused, and the `derivation` of a row that cannot
+never goes from saying something to saying nothing (`inventory_schema.statement_losses`, asked by the writer:
+writing a field empty over a non-empty one is refused, and the `derivation` of a row that cannot
 stand on it, one that carries a spec-derived `test-ref` or whose verdict does not resolve, is the one excuse:
 `Schema.derivation_superseded`, the first two refusals of `Derivation.refusals`; a record re-adjudicating a
 derivation-closed rule to a defect verdict writes `"derivation": ""` to withdraw it), and a record that changes the verdict must restate `notes`, whose prose argues the old
@@ -1000,7 +992,7 @@ verdict. Three refinements, each measured:
 
 - **A witness leaves a row only by a named, reasoned retirement** — `"retire-witnesses": "<ref>; <ref>"` plus
   `"retire-reason"`. Each ref must be on the row; the writer drops it and appends `retired-witness: <ref>
-  (<reason>)` to the row's `notes`, which is the durable mark the gate below reads. Any other loss is refused.
+  (<reason>)` to the row's `notes`, which is the durable mark. Any other loss is refused.
 - **A re-adjudication re-sites `code-location`.** A record that CHANGES the verdict and names a code-location
   replaces that field (`inventory_schema.resites`): a PARTIAL row's code-location names the defect site, and a
   union would present it as implementation evidence for the CONFORMS record that closes it. The inventory's own
@@ -1009,43 +1001,19 @@ verdict. Three refinements, each measured:
   witnesses to an adjudicated row and restates nothing, so it is safe to re-apply on a merged tree after another
   batch re-adjudicated the same row.
 
-**The count is gated, not only the resolution.** `SpecTraceabilityInventoryDriftTests` checks that each surviving
-reference RESOLVES and deliberately not how many there are, so a batch that subtracted valid evidence
-would leave every gate green. `scripts/spec/audit_witness_loss.py --check` (run by `build-local.{sh,ps1}` and
-`battery.sh`) compares the inventory with the merge-base with main and is RED on any witness lost without a
-retirement mark or a re-site, and on any statement (`notes` prose, `derivation`, `verdict`, `editions`) that went
-from non-empty to empty; `--history` replays the file's git history under the merge rule and `--restore-batch`
-emits the batch owing back what the old overwrite silently removed (witness-only records for the witnesses, full
-records restating the row's own verdict for the erased `notes`).
+**The prose is read too.** The writer's shape rule (`inventory_schema.retired_symbols_left_in_prose`): once a witness is
+retired its symbol may not appear in the row's prose unless the row still cites it at another file, so the history of the
+change goes in the retirement's reason and the prose describes the code as it is. The prose is `notes` up to the first
+`retired-witness:` mark (the schema's `notes.retired-witness-mark`); a mark is history by construction and may name a
+symbol that is gone.
 
-**A symbol must be in the code, and the prose is read too.** One predicate,
-`SpecTraceabilityInventoryDriftTests.SymbolResolves`, decides whether a `#Symbol` still exists, for a `code-location`
-and for a `path#Symbol` spelling in a row's `notes`: the symbol must be in the file's CODE (a C# file's tokens, so a
-comment, a doc comment and a disabled region do not count but a string literal does; a grammar file's text without its
-comments; any other file's whole text), and in a C# file a dotted symbol is a qualified name, so the member must be
-DECLARED in that type of the file (a Roslyn walk of its declarations; a member of another type of the same file does not
-resolve it) while a simple name need only be used in the code. The old whole-body word search let `FileRegistry.cs#ReadLockGovern` resolve on three
-CONFORMS rows for as long as a comment narrated the method's removal, and left `notes`, the field a reader opens to
-learn why a row has its verdict, unread: a rename re-pointed the field the gate checks and five rows then
-contradicted themselves, a dated erratum stapled beneath prose that still described the dead method. The prose is
-`notes` up to the first `retired-witness:` mark (the schema's `notes.retired-witness-mark`, read by both engines); a
-mark is history by construction and may name a symbol that is gone. The writer's half is a shape rule decidable from
-the record and the row (`inventory_schema.retired_symbols_left_in_prose`): once a witness is retired its symbol may not
-appear in the prose unless the row still cites it at another file, so the history of the change goes in the
-retirement's reason and the prose describes the code as it is. What no resolver can read is a BARE identifier in old
-prose: it also narrates history and the standard's own words, so a stale bare name is caught only at the next
-retirement, and the rows that predate the rule are a measured residue.
-
-**The five parts, and why each is where it is.**
+**The parts, and why each is where it is.**
 
 | part | file | owns |
 |---|---|---|
 | the rules, as DATA | `tests/version-matrix/inventory-schema.json` | the verdict vocabulary, each verdict's `resolves` flag and required evidence, the legal editions, the `code-location` pattern, the `test-ref` forms, and **`kinds`** — the PER-KIND evidence rules (§4) |
 | the Python loader | `scripts/spec/inventory_schema.py` | parsing that schema, deriving `state`, and the ATOMIC inventory write |
 | the writer | `scripts/spec/record_verdicts.py` | validating a batch's SHAPE and merging it all-or-nothing — witnesses by union |
-| the witness-count gate | `scripts/spec/audit_witness_loss.py` | that no row LOSES a witness without a retirement or a re-site |
-| the battery gate | `tests/WiseOwl.Cobol.Tests.RepoDrift/SpecTraceabilityInventoryDriftTests.cs` | REFERENTIAL integrity, continuously |
-| the register audit | `scripts/spec/audit_annex_a1.py`, a gate audit (ANNEX A.1 REGISTER) | that `docs/CONFORMANCE.md` §7 is internally sound and agrees with the inventory |
 
 - **`kinds` is orthogonal to `verdicts`, and that is the point.** `verdicts` says what a VERDICT costs; `kinds`
   says what a ROW OF THIS KIND costs. Before it existed the schema described only one kind of claim — a
@@ -1053,20 +1021,19 @@ retirement, and the rows that predate the rule are a measured residue.
   §7 already carried 39 determinations, a third of that work invisible to the burn-down. Adding a kind is an
   edit to the JSON; the two evaluators read it, and neither carries a copy.
 
-- **The vocabulary is data, in one file.** Three consumers read it — the row builder, the writer and the C# gate —
+- **The vocabulary is data, in one file.** Three consumers read it — the row builder, the writer and the C# view —
   and none carries a copy. Adding a verdict is an edit to the JSON and nothing else. This is CLAUDE.md rule 5
   applied where drift is most likely, and the DA wave's lesson (`feedback_one_rule_one_place`) applied before the
   fact rather than after it.
-- **Shape at record time, reference at battery time — with NO overlap.** The writer checks that the rule-id is
-  real, the verdict is in the vocabulary, the required fields are filled, the editions are legal and each
-  reference parses. It does **not** check that a `code-location` symbol exists or that a `test-ref` names a real
-  test. That belongs to the gate, because it has to keep holding as the tree changes underneath a row recorded
-  sessions ago, and implementing it in both places would be the duplication this whole design is trying to avoid.
+- **The writer checks shape.** It checks that the rule-id is real, the verdict is in the vocabulary, the required fields
+  are filled, the editions are legal and each reference parses. It does **not** check that a `code-location` symbol
+  exists or that a `test-ref` names a real test; implementing that in a second place would be the duplication this
+  whole design is trying to avoid.
 - **All-or-nothing, then an atomic replace.** Every record across every named batch validates before any of them
   merges, and the write goes through a temp file. A half-applied batch is the worst outcome available: the rows
   that DID land look exactly like reviewed work, and nothing afterwards can tell them apart.
-- **`state` is recomputed, never believed.** Both the Python side and the gate derive it from the verdict and its
-  evidence. Closing a GAP by hand-editing a string fails the battery.
+- **`state` is recomputed, never believed.** Both the Python view and the C# view derive it from the verdict and its
+  evidence. Closing a GAP by hand-editing a string changes nothing.
 - **⛔ ONLY A SPEC-DERIVED TEST CLOSES A ROW — §1(c), enforced rather than trusted.** Each `test-ref` form carries
   `spec-derived`: `conformance` / `unit` / `conformance-test` yes; **`nist` and `characterization` no**, because a
   NIST CCVS golden and a characterization snapshot are regression NETS (CLAUDE.md rule 1) and a differential is
@@ -1106,8 +1073,7 @@ standard states and the determination this repository filed — never on an agen
 
 So the module's scope is written **once, as DATA**, in `inventory-schema.json` under `derived-verdicts`, and
 **both engines read it**: `DerivedSelector` in `scripts/spec/inventory_schema.py` (driven by
-`scripts/spec/derive_verdict_batch.py`, which emits the batch) and `DerivedVerdictDriftTests.Select` (which holds
-the population every build). Neither carries a selector.
+`scripts/spec/derive_verdict_batch.py`, which emits the batch) and its C# twin. Neither carries a selector.
 
 **A selector is `arms`: a disjunction of conjunctions.** Within an arm every field present must hold; a rule is
 selected when any arm holds and no entry-level `excludes-patterns` matches its text. The fields exist because the
@@ -1128,8 +1094,7 @@ Two properties belong to the **matcher**, not to any selector, because a convent
 a convention one author will forget. Clause prefixes match **component-wise** — §2023:13.18.30 is not inside §2023:13.18.3,
 and a raw `StartsWith` had the screen selector taking 543 rules instead of 156, flipping 32 CONFORMS rows to
 non-support. And the text is **hyphen-normalised** before matching, because 29 catalog rules spell an operand name
-with U+2011 where the rest use ASCII `-`, which silently *under*-selects — the direction that leaves the drift
-test green.
+with U+2011 where the rest use ASCII `-`, which silently *under*-selects — the direction nothing else reveals.
 
 ⛔ **`determination-prefix` is the first arm field that reads an artifact outside the catalog, and it has to be:
 a DOC row's implementation IS its determination.** Three consequences, each load-bearing. The §7 table therefore
@@ -1145,10 +1110,8 @@ provided." (item 206's element is PROVIDED: owner decision Q30 found that §2023
 SIGNED minimum bands are OPEN at the bottom). A predicate that matched *any* determination selects five rows and this
 file's own live assertion (every selected row's cell opens "Not provided.") turns RED. The `requirement` axis is blind
 live, because every "Not provided." row is on an optional item, so a predicate that dropped `requirement` altogether
-would select the same rows and leave `DerivedVerdictDriftTests` green. That is precisely the
-shape `feedback_green_gates_arent_evidence` names, so each axis is driven against a **fabricated** catalog and a
-**fabricated** register by `python scripts/spec/derive_verdict_batch.py --self-test`, which
-`TheSelectorEngine_ProvesEveryAxisCanFail` shells every build and which asserts the **case names**, because a
+would select the same rows. So each axis is driven against a **fabricated** catalog and a
+**fabricated** register by `python scripts/spec/derive_verdict_batch.py --self-test`, which asserts the **case names**, because a
 shrinking self-test still exits 0. The axis that most needs it is `requirement`: a **required** item whose §7 row
 said "Not provided." is a conformance *defect*, and stamping it DOCUMENTED-NON-SUPPORT would document
 non-conformance as if the owner had licensed it.
@@ -1187,32 +1150,6 @@ the reason, and the extractor emits one row per normative paragraph (`GR-9.1.16-
 `audit_catalog_coverage.py` holds each admitted clause to the same standard as a numbered one: the rows' text is the
 clause's text, sentence for sentence.
 
-**What the gate actually enforces** (eleven facts, and it is proven able to fail — see below): the inventory covers
-the catalog exactly, no row contradicts its catalog entry, every verdict is in the vocabulary, every stored `state`
-equals the derived one, every verdict carries its required evidence, every edition name is real, every
-`code-location` names a file that exists and a symbol still in it, and every `test-ref` resolves —
-`conformance:<edition>/<case>` and `characterization:` to a `.cob` on disk, `unit:<Class>.<Method>` and
-`conformance-test:<Class>.<Method>` to a method really declared in that class. Plus the two `kinds` facts (§4):
-every kind-anchored row whose VERDICT claims a determination carries the anchor its OWN rule-id computes (§4's
-`anchor-exempt-verdicts` carve-out), and every fragment on an `anchored-files` path is a legal anchor of that
-file's space — an anchored file being cited bare included.
-
-**And the register audit runs every build.** `audit_annex_a1.py --check` is a gate audit, run in every lane, following
-the precedent of a Unit class that shells a Python gate, which puts it in the per-commit wave-local
-gate, battery phase 1 and both CI unit jobs at once. It asserts its POPULATION (a run that filed nothing is not a
-pass), that every §7 row is filed under the item A.1 names, that no `DOC-A.1-<n>` token occurs outside a row key,
-that each row's `Pinned by` agrees with its inventory row's spec-derived `test-ref`, that every verdicted DOC row
-has a determination, and that the script's own `--self-test` still names every case it drives.
-
-> **⚠ A gate observed only passing is indistinguishable from a gate that inspects nothing**
-> (`feedback_green_gates_arent_evidence`), and this one will spend most of its life green over rows nobody has
-> touched. Two things answer that. `TheseChecks_ActuallyFail_OnAFabricatedInventory` drives every check above
-> against rows built to break it — one defect class at a time, plus positive controls so the failures cannot come
-> from a checker that rejects everything — and it runs on every build. And the gate was confirmed against the
-> REAL artifact once, by corrupting the inventory (then one file, `traceability-inventory.json`) in place: a row hand-promoted to `OK` and a
-> CONFORMS row citing a file and a golden that do not exist turned exactly three tests red, then green again on
-> restore.
-
 ### 8.2 The DERIVATION — how §1.1's evidence kind is recorded and checked
 
 §1.1 says WHAT a derivation is and what it may not do; this says where the parts live. **The reference shape is
@@ -1228,30 +1165,19 @@ row, cross-checked against a register PARSED by one reader per language.
 | the predicate | `inventory_schema.Derivation.refusals` / `DerivationRefusals`, asked at a row's own edition through `lineage.derivation_refusals` / `DerivationRefusalsAt` | every refusal of §1.1 with its stable code, judged under the verdict the row is judged under (`lineage.chain_of` / `ChainOf`: a chained row's chain, `kb/Work/PB5822`) |
 | the state rule | `Schema.state_for` / `DerivedState`; for a chained row of an older edition `lineage.state_of` (`own_evidence`) / `StateAt` | the same clause, in both engines, in the same change set |
 | the writer | `record_verdicts.validate` | the refusals of §1.1, at record time, on a row with its own verdict and on a chained row alike |
-| the gates | `audit_derivations.py --check` · `audit_witness_loss.py --check` · `SpecTraceabilityInventoryDriftTests` · `AnnexA2UndefinedListDriftTests` | that every derivation row of every held edition still holds at its own edition, that none is erased (`statement_losses`, a chained row's under its chain), that the two engines agree on the parity fixture (`tests/version-matrix/derivation-parity-cases.json`, chained cases included), and that the A.2 artifact still equals the spec |
 
 - **The A.2 list is a GENERATED ARTIFACT, not a parse at check time, and that is the shape that makes the next
   A.2 row automatic.** The extraction lives in exactly one place — a Python script that reads
   `specs/ISO_COBOL_2023.md` and resolves each item's citation against `spec-rule-catalog.json` — and both engines then
   read the resolved `rule-ids` as data. Parsing the spec markdown in C# as well would be the second parser this
   design spends its whole length avoiding, and re-parsing 66 items per row would put a 1.3 MB read on the path
-  `EveryRuleState_AgreesWithThePythonView` walks 4,311 times. `extract_annex_a2.py --check` regenerates and diffs, so
-  the artifact cannot go stale silently; `AnnexA2UndefinedListDriftTests` runs it every build, the
-  gate-audit precedent of `audit_annex_a1.py`.
+  every row's state walks. `extract_annex_a2.py` regenerates the artifact from the spec.
 - **Adding an A.2-arm row costs one register row.** The item→rule-id resolution is mechanical, so the next rule
   the standard declares undefined needs no edit to any list — only the determination and its `A.2 item <n>`.
-- **⛔ §7's `DOC-A.1-<n>` token invariant had to learn the second register.** `audit_annex_a1.py` asserts the
-  COUNT of each `DOC-A.1-<n>` token in `CONFORMANCE.md` equals the number of §7 rows keyed by it — a check that
-  exists because an inventory row resolves its anchor by a word search over the WHOLE file, so a prose mention
-  would otherwise read as a filed determination. A §8 row keyed `DRV-DOC-A.1-19` is a second, legitimate
-  occurrence. The invariant is therefore stated over BOTH registers (`§7 rows keyed T` + `§8 rows keyed DRV-T`),
-  and `check_pins` — which is what actually holds a DOC row's evidence in agreement with §7 — was widened at the
-  same time from "closes on a spec-derived test-ref" to "closes", so the guard that matters did not weaken.
-
 ## 9. RUNNING A PHASE-B BATCH — the fan-out, and what its prompt MUST carry
 
 A batch is: pick the next contiguous clause block → generate one input file per subject → fan out one agent per
-subject → hand each result to an INDEPENDENT agent told to overturn it → merge → gate.
+subject → hand each result to an INDEPENDENT agent told to overturn it → merge.
 
 ```
 python scripts/spec/phase_b_batch.py 15.32-15.44     # writes scratchpad/phase-b/in-<slug>.json, prints the slugs
@@ -1259,7 +1185,6 @@ python scripts/spec/phase_b_batch.py 15.32-15.44     # writes scratchpad/phase-b
 #   … run the workflow (one adjudicate agent + one refute agent per slug) …
 python scripts/spec/record_verdicts.py --dry-run scratchpad/phase-b/out-*.json
 python scripts/spec/record_verdicts.py scratchpad/phase-b/out-*.json
-dotnet test tests/WiseOwl.Cobol.Tests.Unit --filter "FullyQualifiedName~SpecTraceabilityInventory"
 ```
 
 `phase_b_batch.py` excludes rules that already carry a verdict, so a re-run after a partial batch is safe.
@@ -1469,7 +1394,7 @@ prose and its result-table rows are 19 units, disposed on their own records.
   inventory, the audit's requests, `cite.py --check` and the figure sweep; none remains, and the store records decided
   against one are refused by their `rule-digest` until they are decided again against the printed text.
 
-The catalog is written to `docs/rearchitecture/spec-rule-catalog-1985.json` and held by the gate's RULE CATALOGS
+The catalog is written to `docs/rearchitecture/spec-rule-catalog-1985.json` and checked by the RULE CATALOGS
 audit (`--held --check`, every held edition; for 1985 no finding, and the committed catalog is this run's). On the reconciled file it counts
 2,275 rows from 669 blocks (SR 660, GR 1,257, AR 65, RV 80, FMT 213), none of them provisional, and no finding; the
 content-keyed scan measures 89 paragraphs (777 ordinals, an upper bound), of which the manifest admits 52 (255 rows) and
@@ -1648,8 +1573,7 @@ already spoken). **Design correction:** the chain does not decide every citation
 2023 rule (641 of them: 2023 merged the Communication and Report Writer modules' rules, and split a 1985 syntax rule over
 general rules), which one a diagnostic violates is the diagnostic's fact, which no change record states; and a 1985 rule
 that refuses what a NEW 2023 rule refuses, under another subject's number, is no record's either. Those sites keep
-`Cite(y1985, later)` by hand, a judgment rather than a copy. The RULE CHAINS gate audit (`rule_chains.py --check`) holds
-the generated file equal to the lineage, refuses a chain call it cannot resolve to one 1985 rule or to a NEW one, and
+`Cite(y1985, later)` by hand, a judgment rather than a copy. `rule_chains.py --check` refuses a chain call it cannot resolve to one 1985 rule or to a NEW one, and
 refuses a hand pair whose 1985 arm IS what the chain derives; `--list` prints the hand pairs that differ from their chain
 for a reader to settle. Only 1985 to 2023 is derived while the lineage links no other pair (kb/Work PB5256), so at 2002 and
 2014 a chain call cites the 2023 rule, as a two-arm hand call does.
@@ -1670,8 +1594,7 @@ records. When all three are empty the `85` token leaves the stored `editions` an
 the band at 85 from `chain_bands`; until then the token is the only 85 position the 1026 unproven rules have, and
 deleting it would place them nowhere.
 
-**The edition gates rest on the lineage's edges.** `scripts/spec/edition_gates.py --check` (the gate's
-EDITION GATES audit) reads every gate, a `constructs/` window and a version predicate of the grammar (citing what its
+**The edition gates rest on the lineage's edges.** `scripts/spec/edition_gates.py --check` reads every gate, a `constructs/` window and a version predicate of the grammar (citing what its
 rule's comment cites), and holds each edge the held editions span to the rules its citation names. An edge between two
 held editions, a START or an END, rests on a cited rule that changes between them: a rule of the newer one that is NEW or
 that a CHANGED record names, or a rule of the older one whose record is REMOVED or CHANGED. Either side carries either
@@ -1728,7 +1651,7 @@ classified exactly once and every newer rule is reached or NEW.
 4. the fleet adjudication of the disputed and own-row rules against `--std=1985`;
 5. the derived bands (`lineage.chain_bands`, which the conformance suite's S5 reads), the `85` token leaving the
    stored `editions` once the stored and the derived 85 agree (the band drift measures how far apart they are, and
-   slice 4's adjudication closes it), and the edition-gate drift test (the EDITION GATES audit);
+   slice 4's adjudication closes it), and the EDITION GATES audit;
 6. the 1985 conformance statement (kb/Work PB4885): docs/CONFORMANCE.md section 9. Its claim (the high subset
    with the highest level of all five optional modules) is the one hand-written frame; the module-by-module table, the
    GAP rows and the obsolete elements of §1985:C.1 with the states of the rules each marks are computed from the 1985
@@ -1932,8 +1855,7 @@ can name 2002 ids before the reconciliation stops moving them. The extractor's `
 recording path (`inventory_view.py`, `inventory_store.py`, `record_verdicts.py --edition 2002`): no 2002 script. It holds no
 file (a store holds adjudication only), so every row is open: 3,290 rules, 3,290 GAP, printed by the session probe's
 `invent` line and the ledger beside 1985's and 2023's, which iterate `inventory_schema.HELD`. 2002 is held but not linked
-(§10.2): no change record names it yet. The gate's RULE CATALOGS, LINEAGE CANDIDATES and CATALOG COVERAGE audits (and
-CI's) read the held editions from the schema, so a newly held edition needs no new audit line.
+(§10.2): no change record names it yet. The RULE CATALOGS, LINEAGE CANDIDATES and CATALOG COVERAGE audits read the held editions from the schema, so a newly held edition needs no new audit line.
 
 **The lineage seed.** `python scripts/spec/lineage.py --candidates` writes `spec-lineage-candidates-<year>.json` for every
 older held edition: each rule paired with the next linked edition's rules of the same construct (`subject`), kind and
@@ -1983,8 +1905,8 @@ different question under the same trigger (another pending clause, another behav
 The writers refuse each RECORD that leaves a flag unanswered, alone (`lineage_screen.unanswered`): `audit_batch.py
 change-batch`, which lists it in `<out>.refused.json` and writes the rest, and
 `record_verdicts.py`, the one recording path, whatever wrote the batch. So every stored record answered its flags when it
-was written, and a flag the screen raises on a stored record later is the screen's change: the gate's LINEAGE SCREEN audit
-(`lineage_screen.py --check`, also a step of CI's audits job) lists it as OWED a re-read (`owed_records`), never red
+was written, and a flag the screen raises on a stored record later is the screen's change: `lineage_screen.py --check`
+lists it as OWED a re-read (`owed_records`), never red
 (otherwise a compiler change adding a behaviour would turn every stored 2002 record red). The reads answer
 the flags (section 10.6, `import-reads`). An UNFLAGGED pair is not thereby the same requirement: it is read like every
 other.
@@ -2008,7 +1930,7 @@ The 89 clauses of 2002 are 10 identical, 43 near, 30 changed and 6 removed.
 **Unknown fails closed.** A changed or removed pending clause the table does not judge flags every pair under its own
 clause number and every pair whose text names its title (`undecided_judgment`); a dialect behaviour that applies
 differently at 2002 and 2023 and that the table places in no 2002 clause flags every pair. Each is listed as OWED
-(`undecided`: the screen file's `owed`, printed by `--check`) and neither turns the gate red: a flag already asks the read
+(`undecided`: the screen file's `owed`, printed by `--check`) and neither is an error: a flag already asks the read
 the question the missing judgment would have narrowed, so a compiler change that adds a behaviour costs the next landing
 only the regeneration of the committed screen, `--write`, which is mechanical; on a STORED record the new flag is listed
 as owed a re-read, never red (above). A judgment that a clause governs nothing
@@ -2239,7 +2161,7 @@ proof; only then are the KEPT records written (for a stored row, by `witness-bat
 
 **A KEPT row closes on its own witness, at every older edition (kb/Work PB5675).** The chain says the older rule states
 the newer one's requirement; it does not show the compiler meets it at the older `--std`. So a chained row's state
-(`lineage.state_of`, mirrored by the C# `SpecTraceabilityInventoryDriftTests.StateAt`) is OK only when its chain is
+(`lineage.state_of`, mirrored by the C# `StateAt`) is OK only when its chain is
 closed (section 10.2) AND it carries own-edition evidence (`lineage.own_evidence`): a spec-derived `test-ref` of its own
 (`Schema.has_spec_derived_test`, the predicate a newest row closes on), or, where no program can witness its rule, a
 derivation of its own that stands (section 1.1, `lineage.derivation_refusals`, kb/Work PB5822: checked against its own
@@ -2284,17 +2206,14 @@ alone were converted and widened (DEVLOG of kb/Work PB5754).
 (`InitialReferenceFormat.Fixed`, or the format a suite case states in its header, `TestSourceFormat.OfSuiteCase`), or when
 the test compiles no program text at all (it drives a runtime, binder or lexer member directly, and no reference format is
 in question). `TestSourceFormat.Inline` text (free form, the default of the harness entries) compiled at 85 is the
-extension's regression test, and a test that compiles only at a later edition witnesses no 1985 row. The C# source is not
-the Python audit's to read, so the RepoDrift test `EditionWitnessFormatDriftTests` holds it: it reads every C# reference of
-`tests/version-matrix/inventory-1985/`, the test method's source and the members of its file it calls, and refuses one
-that names a free format or compiles through an `Inline`-defaulting entry without naming a fixed one. Measured when decided:
+extension's regression test, and a test that compiles only at a later edition witnesses no 1985 row. The same holds of a C# witness of a 1985 row: a test method that names a free format, or compiles through an `Inline`-defaulting entry without naming a fixed one, witnesses no 1985 row. Measured when decided:
 38 distinct C# witnesses of 1985 rows; 21 compile no text, 2 lex text with no reference format, 10 compile fixed form,
 4 compiled free form at 85 (both `ScheduledProgramTests`, `SequentialWriteBoundaryTests`, and
 `DocumentedNonSupportWitnessTests.RecordDelimiterStandard1_...`, whose golden states `fixed`), all four laid out in fixed
 columns already and now compiled fixed, and 1 (`SendersSignOneReadTests.ImageSender_...`, a 2002 compile) taken off
 1985-GR-VI.6.19.4-4, which keeps its three suite cases.
 
-**The audit.** `python scripts/spec/lineage_reads.py --check` (the gate's LINEAGE READS, and a step of CI's audits job),
+**The audit.** `python scripts/spec/lineage_reads.py --check`,
 over every older held edition, one reading of the suite shared by all: every read record interprets and still matches
 the digests it was imported with; every stored change record whose source names a read record is that read's decision
 (the record holds a read of the rule, the read is a SAME its refuter UPHELD, the record is KEPT into the read's rules);
@@ -2303,10 +2222,7 @@ there, or only diagnosed there for a diagnosable rule or a read whose licence pa
 (`Witnesses.own_problems`, which reads the row's references and its rule, never a target); and every row's own suite
 witnesses are in a reference format the row's edition defines (`format_problem`, above). A later change that narrows
 a witness's band, moves or deletes its case, or rewrites a read under a stored record, turns it red, naming the row and
-the case: an evidence loss is never one more GAP. The WITNESS LOSS audit (`audit_witness_loss.py --check`) compares
-every held edition's rows with the merge base's, so a witness erased from a chained row is red as a newest row's is, and
-so is a chained row's derivation erased while its chain is closed (`statement_losses` judges it under its chain, kb/Work
-PB5822). A chained row's derivation is no error of this audit: `audit_derivations.py --check` judges it (section 1.1).
+the case: an evidence loss is never one more GAP. A chained row's derivation is judged by `audit_derivations.py --check` (section 1.1).
 
 **1985, the earliest edition.** The 1985 pairing pairs none of its 2,274 rules (its wording never matches 2023's word
 for word), so the writer refuses every new 1985 KEPT record (`targets are not the pairing's`). That is intended: 1985 is
@@ -2460,7 +2376,7 @@ those with a test-ref of their own), leaving out a KEPT row the view computes OK
 closed on a derivation of its own (`lineage.derivation_refusals`, kb/Work PB5822) and needs no code read; the view's count
 of rows owed is the plan's count: the population the campaign's slices are built from.
 
-**The audit** (`code_reads.py --check`, the gate's CODE READS and a step of CI's audits job) is RED on a record that does
+**The audit** (`code_reads.py --check`) is RED on a record that does
 not parse to its shape, a rule the edition lacks, a citation that does not parse, is of an edition the repository does not
 hold or does not check, a read with no citation of an anchoring edition (the third acceptance), a code-location of no inventory shape, a held part edited since its import, a digest or pin of the wrong shape, an
 adjudication whose `ref` is no file, and a contradicted record whose `work` is no note; stale, undecided, owed and the reads owed a re-read are
@@ -2472,23 +2388,16 @@ pins' absent blobs in ONE request rather than one lazy fetch per blob (608 round
 and bounced pull request #2412); a pin reader whose `git cat-file` has ended raises, never answers "no such file".
 
 **A read is evidence at its pin; the tree moving is no failure.** A record names compiler members
-(`code-location`), and code moves: a fix renames, moves or removes a member a read named. No C# test resolves every stored
-read's locations in the CURRENT tree (such a test, `EveryCodeReadLocation_ResolvesInTheTree`, would turn a merged tree red for
-whichever branch landed second after every such fix, and invite re-siting reads under the branch's own pin to make the red go away).
+(`code-location`), and code moves: a fix renames, moves or removes a member a read named. Nothing resolves every stored
+read's locations in the CURRENT tree: such a check would turn a merged tree red for
+whichever branch landed second after every such fix, and invite re-siting reads under the branch's own pin to make the red go away.
 A read made at an older commit is not wrong
 because the code moved; it is OLD. So: (1) WHAT VALIDATES A READ, AND WHEN: the import, once, resolves each `code-location`
 entry (the locations alone; a remark is split off first) in the tree of the record's pin (`git cat-file --batch` of
 `<pin>:<path>`) and refuses the slice, naming the rule, the entry and the pin, when one does not resolve there: the file
-absent at the pin, or the member not in its code. The rule is the gate's own: `scripts/spec/code_location.py` is the
-Python twin of `SpecTraceabilityInventoryDriftTests.SymbolResolves`/`UnresolvedCodeLocations` (a C# file's simple name in
+absent at the pin, or the member not in its code. The rule is `scripts/spec/code_location.py`'s: a C# file's simple name in
 its tokens, a dotted name declared in it, a grammar file without comments, any other file whole, a document's anchor left
-to `docchecks/inventory.py`), and the C# gate keeps the two one rule twice over:
-`TheCodeLocationResolver_AgreesWithTheFixtureAndWithPython` (both engines and the recorded answer agree on every planted
-case of `tests/doc-facts/code-location-parity-cases.json`: a member present and absent, a name only in a comment, a doc
-comment or a disabled region, the file absent, a remark after the entry, qualified, local, positional, enum, indexer and
-event names, a string literal's anchor, a grammar rule and a document's anchor) and `EveryCSharpFilesSymbols_AgreeWithThePythonResolver`
-(for every tracked C# file under `src/`, Roslyn's declared names and code words and the Python engine's, one digest per
-file). (2) A MOVED READ IS OWED A RE-READ: `code_reads.moved_since(record, ctx)` is the entries of the record that no
+to `docchecks/inventory.py`. (2) A MOVED READ IS OWED A RE-READ: `code_reads.moved_since(record, ctx)` is the entries of the record that no
 longer resolve in the working tree, or that the read's own pin DECLARES in their file and the working tree only mentions there (the member left and its caller stayed). (3) `--check` never resolves a location: it prints the count of reads owed a
 re-read as information (the audit judges one tree and cannot know what main reads). (4) A LANDING MAY NOT MOVE THE CODE A STORED READ
 NAMES NOR CHANGE THE RULE TEXT IT COVERS: a read owed a re-read is information to the audit and a term of `edition_status.py`'s CODE READS
@@ -2499,7 +2408,7 @@ names the rows) judges the change from origin/main to the merged head when `code
 a pass limited to an edition not COMPLETE on main cannot let un-resolved pins accumulate while the edition is open for other
 reasons). The store, the rows and the schema are read as committed at the head it judges, never from a working tree. It names the rows and
 the remedy, the re-read on the branch (`plan`, a reader and a refuter, `import --replace`); a branch that carries it passes, and code that
-moved before main is `moved_since`'s. The gate's CODE READS audit stays information: it holds one tree. The other terms of
+moved before main is `moved_since`'s. The CODE READS audit stays information: it holds one tree. The other terms of
 `edition_status.py` (the inventory GAP, the open notes, the prose holes) change only by a verdict, a filed note or an edited transcription,
 each visible in its own diff, so none has this check. A withdrawn record changes only by a deliberate store edit. A STALE record (its rule's
 text changed) is the second way a landing turns a read owed with no diff line showing it (PR #1953 corrected the 1985 transcription
@@ -2509,8 +2418,7 @@ of six rules, their `rule-digest`s changed, and 1985 gained six code-read terms 
 on the branch (`import --replace` against the corrected text); a branch that carries it passes. Self-tests: `case_19` to `case_27` of `scripts/selftests/spec/code_reads/test_code_reads.py`.
 `verify-pins` (above) is the one hand verb for the records imported before the import resolved
 at the pin; it is no part of `--check`, because a pin's commit may be absent from a shallow CI checkout. The inventory's
-own `code-location` cells are unchanged: they describe the current compiler, `EveryCodeLocation_ResolvesInTheTree` still
-holds them to the tree, and a fix is expected to update them.
+own `code-location` cells are unchanged: they describe the current compiler, and a fix is expected to update them.
 
 **A pure move is re-sited, not re-read.** The landing check would make every move of a named member a
 re-read, though a member that moves with its text unchanged (an extraction of the architecture review) has nothing new to
@@ -2710,9 +2618,8 @@ Each requirement carries the acceptance case a design is tested against, with th
   silently when the basis moves: when the as-is relation it rests on is re-recorded altered or goes STALE, or the
   line-mate's adjudicated verdict changes in kind, the sharing row reopens, or an audit is red until it is re-judged.
   Today's chain state does this, because `lineage.state_of` reads the target row's state live, so a switch without it
-  is a regression. Acceptance, both cases; today's behaviour is shown by the C# test
-  `SpecTraceabilityInventoryDriftTests.TheseChecks_ActuallyFail_OnAFabricatedInventory` (its `StateAt` assertions) and
-  by `python scripts/spec/lineage.py --self-test`:
+  is a regression. Acceptance, both cases; today's behaviour is shown by
+  `python scripts/spec/lineage.py --self-test`:
   1. Rule A is word-identical in 2002 and 2023, and the 2002 row is closed on a shared CONFORMS. A later read records A's
      relation altered: the 2002 row must not stay closed. Today the same row with its record CHANGED and no verdict of its
      own is a GAP (`StateAt(kept with { Next = new("CHANGED", ...) })` is `GAP`), and a target whose text changed under
