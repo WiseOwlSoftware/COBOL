@@ -65,6 +65,18 @@
    "VCR-7.70": {
     "reached": false,
     "why": "CLOSE RFILE WITH LOCK is not followed by any OPEN of RFILE or of another connector."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "CLOSE RFILE WITH LOCK is the last I-O statement; no OPEN after the lock."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "CLOSE RFILE WITH LOCK is the last I-O statement; no OPEN after the lock."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "CLOSE RFILE WITH LOCK is the last I-O statement; no OPEN after the lock."
    }
   },
   "1985-FMT-VIII_4_4_2": {
@@ -137,12 +149,36 @@
    "VCR-7.70": {
     "reached": false,
     "why": "CLOSE F1 F2 WITH LOCK is followed only by OPEN INPUT F2 of the same connector; F1 and F2 are assigned to different files, so no other connector of the same physical file observes the lock."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "1985-FMT-VII_4_2_2-use-85": {
    "VCR-7.70": {
     "reached": false,
     "why": "CLOSE F1 F2 WITH LOCK is followed only by OPEN INPUT F2 of the same connector; no second connector of the same physical file exists."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "1985-FMT-VII_4_3_2": {
@@ -285,6 +321,18 @@
    "VCR-7.99": {
     "reached": false,
     "why": "Report heading is on LINE 1, inside the limit under both the 1985 FIRST DETAIL-1 rule and TYPE GR8; nothing printed depends on it."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "CLOSE RPT-FILE WITH LOCK is the last I-O statement; no OPEN after the lock."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "CLOSE RPT-FILE WITH LOCK is the last I-O statement; no OPEN after the lock."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "CLOSE RPT-FILE WITH LOCK is the last I-O statement; no OPEN after the lock."
    }
   },
   "1985-FMT-XIII_4_5_2": {
@@ -883,12 +931,28 @@
    "VCR-7.70": {
     "reached": false,
     "why": "The program reopens the same file-name LK-FILE it closed WITH LOCK; NP-FILE is a different file, so no other connector of the same file is observed."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "1985-GR-IX_1_3_4-L2_5": {
    "F.1-2": {
     "reached": false,
     "why": "The 42 is a CLOSE of a file not open, defined identically in 1985 and 2002 (2002 adds only UNLOCK), so the shown status does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.5": {
+    "reached": false,
+    "why": "Re-OPEN OUTPUT B-FILE (lines 48-49) uses the same file-name twice; A-FILE and B-FILE are different files. Status 41 at 1985 holds at 2002 too (§2002:9.1.12.6 GR1: file connector)."
    }
   },
   "1985-GR-IX_1_3_4-L2_6": {
@@ -921,12 +985,36 @@
    "VCR-7.70": {
     "reached": false,
     "why": "Only IX-FILE is closed WITH LOCK and reopened by the same file-name; no second connector of the same file."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "1985-GR-IX_4_2_4-2-use-85": {
    "VCR-7.70": {
     "reached": false,
     "why": "Only IX-FILE is closed WITH LOCK and reopened by the same file-name; no second connector of the same file."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "1985-GR-IX_4_4_4-14": {
@@ -1081,6 +1169,18 @@
    "VCR-7.70": {
     "reached": false,
     "why": "Judge reason is wrong in detail: OPEN INPUT FL in DC-P is executed (the .out shows CLOSED WITH LOCK 38), but it reopens FL itself, the same connector, and FA/FB/FC are other physical files; still not reached."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "FL is closed WITH LOCK and the OPEN INPUT is of FA, FB, FC (absent files, 35) with the chained USE procedures ending in OPEN INPUT FL, the same file-name as the locked one (38); 2002 keeps 38 for the same connector."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "FL is closed WITH LOCK and the OPEN INPUT is of FA, FB, FC (absent files, 35) with the chained USE procedures ending in OPEN INPUT FL, the same file-name as the locked one (38); 2002 keeps 38 for the same connector."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "FL is closed WITH LOCK and the OPEN INPUT is of FA, FB, FC (absent files, 35) with the chained USE procedures ending in OPEN INPUT FL, the same file-name as the locked one (38); 2002 keeps 38 for the same connector."
    }
   },
   "1985-GR-VIII_1_3_4-L2_5": {
@@ -1103,6 +1203,10 @@
    "VCR-7.63": {
     "reached": false,
     "why": "Its RECORD clause is Format 2 (RECORD IS VARYING IN SIZE ...), not RECORD CONTAINS integer-4 TO integer-5, so the Format 3 range cannot be exceeded."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.5": {
+    "reached": false,
+    "why": "The OPEN of an open file is OPEN INPUT FA after OPEN OUTPUT FA: the same file-name; FA..FH all assign to distinct files (REL4A..H)."
    }
   },
   "1985-GR-VIII_1_3_4-L2_6": {
@@ -1129,6 +1233,18 @@
    "VCR-7.70": {
     "reached": false,
     "why": "RELA is closed WITH LOCK and only RELA itself is reopened; RELB is a different physical file."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "1985-GR-VIII_2_6_1-p1-use-85": {
@@ -1139,12 +1255,36 @@
    "VCR-7.70": {
     "reached": false,
     "why": "RELA is closed WITH LOCK and only RELA itself is reopened; RELB is a different physical file."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "1985-GR-VIII_4_2_4-2": {
    "VCR-7.70": {
     "reached": false,
     "why": "Only the same file-name/connector is reopened after CLOSE WITH LOCK; no other connector of the physical file is opened afterwards."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "1985-GR-VIII_4_4_4-14": {
@@ -1157,6 +1297,18 @@
    "VCR-7.70": {
     "reached": false,
     "why": "RA-FILE is closed WITH LOCK and only RA-FILE itself is reopened; RB-FILE is a different physical file."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "1985-GR-VIII_4_4_4-5": {
@@ -1223,6 +1375,18 @@
    "VCR-7.70": {
     "reached": false,
     "why": "CLOSE F1 WITH LOCK is followed by OPEN INPUT F1 on the same single connector; no second connector of the same file exists, so the connector-versus-physical-file difference is not observed."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "1985-GR-VII_1_3_5-L2_1": {
@@ -1253,12 +1417,28 @@
    "VCR-7.70": {
     "reached": false,
     "why": "CLOSE F1 WITH LOCK and the OPEN INPUT F1 use the same file connector, locked under both the 1985 (physical file) and 2002 (connector) rule: 38 either way."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "1985-GR-VII_1_3_5-L2_4": {
    "F.1-2": {
     "reached": false,
     "why": "The 42 is a CLOSE of a file not open, the same at 1985 and 2002."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": false,
+    "why": "Single SELECT F, one OPEN OUTPUT F; no second file-name."
    }
   },
   "1985-GR-VII_1_3_5-p1-use-85": {
@@ -1369,12 +1549,36 @@
    "VCR-7.70": {
     "reached": false,
     "why": "CLOSE SFILE WITH LOCK is followed by OPEN INPUT SFILE through the same single connector; no other connector of the same file exists, so connector versus physical file is not observed."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "1985-GR-VII_3_6_1-p1-use-85": {
    "VCR-7.70": {
     "reached": false,
     "why": "CLOSE SFILE WITH LOCK is followed by OPEN INPUT SFILE through the same single connector; no other connector of the same file exists."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "1985-GR-VII_3_6_3-3": {
@@ -1475,12 +1679,36 @@
    "VCR-7.70": {
     "reached": false,
     "why": "CLOSE F1 WITH LOCK is followed by OPEN INPUT F1 through the same single connector; no other connector of the same file exists."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "1985-GR-VII_4_2_4-3-use-85": {
    "VCR-7.70": {
     "reached": false,
     "why": "CLOSE F1 WITH LOCK is followed by OPEN INPUT F1 through the same single connector; no other connector of the same file exists."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "1985-GR-VII_4_3_4-18": {
@@ -2013,12 +2241,20 @@
    "F.1-14": {
     "reached": false,
     "why": "The only exponentiations are A ** B (7 ** 2) and - B ** 2, integer exponents; no negative base is raised to a non-integer power."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "A ** B (7**2) and - B ** 2: at 1985 the unary minus binds first so the base is -2, but the exponent 2 is an integer, which 2002 also allows; no non-integer exponent appears."
    }
   },
   "1985-GR-VI_6_2_3-5": {
    "F.1-14": {
     "reached": false,
     "why": "A ** 0.5 has base 4 (positive) and Z ** 0 base zero; no negative base is raised to a non-integer power."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "Computes A ** 0.5 with A=4 (positive base) and Z ** 0 (zero base, exponent not greater than zero, size error at both editions); no negative base."
    }
   },
   "1985-GR-VI_6_3-p1": {
@@ -2077,12 +2313,20 @@
    "R:SR-8.3.3.6.3-3": {
     "reached": true,
     "why": "IF S4/S6/U3 = ALL \"12\" associates a two-character ALL literal with numeric items."
+   },
+   "R:1985-GR-VI.6.3.1.1.2-1": {
+    "reached": true,
+    "why": "N1 PIC S99PP SIGN TRAILING SEPARATE (size 3 at 1985, value 1200 has 4 digits at 2002) is compared with X3 = \"120\": at 1985 the 3-character temporary is \"120\" (N1 = X3 T in the .out), at 2002 the 4-digit \"1200\" is not equal to \"120\"."
    }
   },
   "1985-GR-VI_6_3_1_1_2-2": {
    "VCR-7.114": {
     "reached": true,
     "why": "IF N = G and IF SN = H compare numeric items (SN signed SIGN LEADING SEPARATE) with groups G and H; 1985 compares the character image (SIGNED EQUAL for \"-05\"), the 2002 elementary-alphanumeric rule treats the numeric operand differently, so the lines can differ (doubtful leg over-included)."
+   },
+   "R:1985-GR-VI.6.3.1.1.2-2": {
+    "reached": true,
+    "why": "SN (SIGN LEADING SEPARATE, size 3) is compared with group H: at 1985 the group-move image \"-05\" gives SIGNED EQUAL then NOT EQUAL (the .out), at 2002 the moved digits \"05\" give the reverse."
    }
   },
   "1985-GR-VI_6_3_1_1_2-p2": {
@@ -2859,6 +3103,18 @@
    "VCR-7.90": {
     "reached": false,
     "why": "The report has no COLUMN beyond about 20 and no line near 999 columns; with the PAGE clause carrying no width, the default page width of 999 never limits what prints."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "1985-GR-XIII_4_2_1-p1-use-85": {
@@ -2869,6 +3125,18 @@
    "VCR-7.90": {
     "reached": false,
     "why": "The report has no COLUMN beyond about 20 and no line near 999 columns; with the PAGE clause carrying no width, the default page width of 999 never limits what prints."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "1985-GR-XIII_4_2_4-3": {
@@ -3841,6 +4109,10 @@
    "F.1-14": {
     "reached": false,
     "why": "COMPUTE C = (A + B) * 2 - 4 / 2 ** 1: base 2 positive, exponent 1."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "The only exponentiation is 2 ** 1 inside a COMPUTE: positive base, integer exponent."
    }
   },
   "1985-SR-IV_4_2_2_2_3-L3_2": {
@@ -4147,6 +4419,18 @@
    "VCR-7.90": {
     "reached": false,
     "why": "The report has no COLUMN beyond about 20 and no line near 999 columns; with the PAGE clause carrying no width, the default page width of 999 never limits what prints."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "CLOSE RPT-FILE WITH LOCK is followed by DISPLAY and STOP RUN; no OPEN after the lock."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "CLOSE RPT-FILE WITH LOCK is followed by DISPLAY and STOP RUN; no OPEN after the lock."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "CLOSE RPT-FILE WITH LOCK is followed by DISPLAY and STOP RUN; no OPEN after the lock."
    }
   },
   "1985-SR-XIII_4_5_3-2": {
@@ -4505,6 +4789,10 @@
    "VCR-7.87": {
     "reached": false,
     "why": "The program has no Report Writer sum counters."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "The only exponentiation is 2 ** 3 ** 2: positive bases, integer exponents."
    }
   },
   "g85_bf01_01": {
@@ -5001,6 +5289,10 @@
    "F.1-14": {
     "reached": false,
     "why": "The exponentiations B ** 2, - A ** 2, - (A + B) ** 2 have integer exponent 2; no negative base is raised to a non-integer power."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "Exponentiations B ** 2, - A ** 2 and - (A + B) ** 2 have at most a negative base with the integer exponent 2, which 2002 allows."
    }
   },
   "g85_bf14_02": {
@@ -5019,6 +5311,10 @@
    "F.1-14": {
     "reached": false,
     "why": "The only exponentiation A ** 2 has a positive base and integer exponent; no negative base is raised to a non-integer power."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "The only exponentiation is A ** 2 (positive base, integer exponent)."
    }
   },
   "g85_bf15_02": {
@@ -6447,6 +6743,10 @@
    "F.1-14": {
     "reached": false,
     "why": "The one negative base, 'COMPUTE R = NEG4 ** HALF' (-4 ** 0.5), has no real result, so both editions raise the size error; the other legs use a zero base, which this item does not change."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "Line L3 raises NEG4 (-4) to HALF (0.5), but -4 ** 0.5 has no real result, so the size error exists at 1985 too (the .out shows L3 SIZE ERROR) and 2002 gives the same; the changed case (a real root at 1985) is not formed. Other lines use a zero base or integer exponents."
    }
   },
   "g85_f04_04": {
@@ -6675,18 +6975,54 @@
    "VCR-7.70": {
     "reached": false,
     "why": "CLOSE F1 WITH LOCK is followed by OPEN INPUT F1 through the same single connector (F2 is a different file never closed with lock); no second connector of the same file observes the lock."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "g85_f15_02": {
    "VCR-7.70": {
     "reached": false,
     "why": "F1 and F2 are different files (G85F15RA, G85F15RN); the program reopens F1 itself after CLOSE WITH LOCK, never through a second connector of the same file."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "g85_f15_03": {
    "VCR-7.70": {
     "reached": false,
     "why": "F1 and F2 are assigned to different files (G85F15IA, G85F15IN); only F1 is locked and reopened as F1."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "g85_f16_01": {
@@ -7733,6 +8069,14 @@
    "VCR-7.143": {
     "reached": false,
     "why": "No REWRITE names a record description shorter than the file's fixed record size (the REWRITE records equal the record size or the file is VARYING)."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.5": {
+    "reached": false,
+    "why": "Only SELECT F; OPEN OUTPUT F then OPEN INPUT F (lines 79, 87) on one file-name, no second file-name."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": false,
+    "why": "Only SELECT F; OPEN OUTPUT F then OPEN INPUT F (lines 79, 87) on one file-name, no second file-name."
    }
   },
   "l1_open_optional_create": {
@@ -8159,6 +8503,10 @@
    "VCR-7.63": {
     "reached": false,
     "why": "No WRITE or REWRITE has a record length outside a RECORD CONTAINS/VARYING range."
+   },
+   "R:1985-GR-IX.1.3.4-L2.5": {
+    "reached": false,
+    "why": "R-FILE and X-FILE assign to different files (L1C25E1/E2.DAT); no second file-name for one file."
    }
   },
   "l1c25_rewrite_position_unaffected": {
@@ -8201,6 +8549,14 @@
    "VCR-7.63": {
     "reached": false,
     "why": "The program writes RECORD IS VARYING (Format 2) or no Format 3 range; the 2002 rule at 13.16.41.3 GR19 belongs to RECORD CONTAINS integer-4 TO integer-5 only."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.5": {
+    "reached": false,
+    "why": "Single SELECT RELF; OPEN OUTPUT then OPEN I-O of the same name after close."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": false,
+    "why": "Single SELECT RELF; OPEN OUTPUT then OPEN I-O of the same name after close."
    }
   },
   "l1c26_rewrite_relative_invalid_key-bounds-use-85": {
@@ -8773,6 +9129,18 @@
    "VCR-7.143": {
     "reached": true,
     "why": "REWRITE R1 FROM W10 (R1 PIC X(10)) on F whose fixed record size is 20, and REWRITE G1 (PIC X(8)) on G RECORD CONTAINS 12: shorter descriptions; R1-ON-20/G1-ON-12 show 00 at 85 (.85.out) and 44 from 2002, and REC2/GREC differ."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.5": {
+    "reached": false,
+    "why": "F and G assign to different files (pb1168rs.dat, pb1168rg.dat)."
+   },
+   "R:1985-GR-IX.1.3.4-L2.5": {
+    "reached": false,
+    "why": "F and G assign to different files (pb1168rs.dat, pb1168rg.dat)."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": false,
+    "why": "F and G assign to different files (pb1168rs.dat, pb1168rg.dat)."
    }
   },
   "pb1171_report_file_legal_references": {
@@ -8823,6 +9191,18 @@
    "VCR-7.63": {
     "reached": false,
     "why": "The program writes RECORD IS VARYING (Format 2) or no Format 3 range; the 2002 rule at 13.16.41.3 GR19 belongs to RECORD CONTAINS integer-4 TO integer-5 only."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.5": {
+    "reached": false,
+    "why": "VF/RA and VG/RB share files, but VF and VG are closed (CLOSE VF, CLOSE VG) before RA and RB are opened, so no OPEN of an open file."
+   },
+   "R:1985-GR-IX.1.3.4-L2.5": {
+    "reached": false,
+    "why": "VF/RA and VG/RB share files, but VF and VG are closed (CLOSE VF, CLOSE VG) before RA and RB are opened, so no OPEN of an open file."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": false,
+    "why": "VF/RA and VG/RB share files, but VF and VG are closed (CLOSE VF, CLOSE VG) before RA and RB are opened, so no OPEN of an open file."
    }
   },
   "pb1190_varying_advancing_bounds-max-indexed-use-85": {
@@ -9171,6 +9551,18 @@
    "F.1-2": {
     "reached": false,
     "why": "CLOSE2=42 is a CLOSE of a file already closed, which 1985 also defines as 42; the other statuses are 00/07/05, so the output is unchanged."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.5": {
+    "reached": false,
+    "why": "S and G assign to different files (pb140cs.dat, pb140csg.dat)."
+   },
+   "R:1985-GR-IX.1.3.4-L2.5": {
+    "reached": false,
+    "why": "S and G assign to different files (pb140cs.dat, pb140csg.dat)."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": false,
+    "why": "S and G assign to different files (pb140cs.dat, pb140csg.dat)."
    }
   },
   "pb1415_all_zero_numeric_85": {
@@ -9223,6 +9615,14 @@
    "VCR-7.114": {
     "reached": false,
     "why": "Every comparison is between elementary items, literals or index-names (XA is elementary PIC X(4)); no numeric operand is compared with a group."
+   },
+   "R:1985-GR-VI.6.3.1.1.2-1": {
+    "reached": false,
+    "why": "ND, NS (embedded sign), NB and literal 12 have size equal to their digit count; XA/XE comparisons give the same temporary at both editions (no P, no SIGN SEPARATE)."
+   },
+   "R:1985-GR-VI.6.3.1.1.2-2": {
+    "reached": false,
+    "why": "No group item is an operand of any condition (T1 is only subscripted by index conditions)."
    }
   },
   "pb1470_relation_of_two_literals_runs": {
@@ -9237,6 +9637,10 @@
    "VCR-7.144": {
     "reached": false,
     "why": "The only figurative-versus-literal comparisons are \"A\" = SPACE and SB = \"B\", where the literal has the figurative's own length of 1."
+   },
+   "R:1985-GR-VI.6.3.1.1.2-2": {
+    "reached": false,
+    "why": "Compares only literals and a numeric item with literals (1 = N OR 2, \"A\" = SPACE, \"AB\" = \"AB \"); no numeric operand is compared with a group item."
    }
   },
   "pb1477_cond88_odo_figurative": {
@@ -9275,6 +9679,18 @@
    "F.1-2": {
     "reached": false,
     "why": "CLOSE-NR2/CLOSE-RL/CLOSE-UR=42 are CLOSEs of a file not open, as 1985 defines 42; no WRITE in I-O mode, UNLOCK, lock or sharing, so the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.5": {
+    "reached": false,
+    "why": "Single SELECT F; its OPEN OUTPUT WITH NO REWIND re-open (41) is through the same file-name, not a second one."
+   },
+   "R:1985-GR-IX.1.3.4-L2.5": {
+    "reached": false,
+    "why": "Single SELECT F; its OPEN OUTPUT WITH NO REWIND re-open (41) is through the same file-name, not a second one."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": false,
+    "why": "Single SELECT F; its OPEN OUTPUT WITH NO REWIND re-open (41) is through the same file-name, not a second one."
    }
   },
   "pb1523_global_fd_records_and_redefiners": {
@@ -9323,6 +9739,10 @@
    "F.1-14": {
     "reached": false,
     "why": "R1 COMPUTE R = - 2 ** 2 raises the negative base -2 to the integer exponent 2, which gives 4 in both editions. No non-integer exponent is used."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "Exponentiations are - 2 ** 2, 2 ** 3 * 4 and 2 ** 3 ** 2 with literal bases and integer exponents (at most a negative base with the integer exponent 2); no non-integer exponent."
    }
   },
   "pb1655_all_literal_refmod_receiver": {
@@ -9627,6 +10047,10 @@
    "F.1-14": {
     "reached": false,
     "why": "The negative bases (B-MINUS ** N-ODD/N-EVEN, B-M3 ** N-THREE) are raised to integer exponents only; no non-integer exponent of a negative base."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "Bases 1, 0, -1, 2, -3 are raised only to integer exponents (N-ODD, N-EVEN, N-TEN, N-THREE); negative bases with integer exponents are legal at 2002."
    }
   },
   "pb2693_dup_orders_survive_close": {
@@ -9855,6 +10279,18 @@
    "F.1-2": {
     "reached": false,
     "why": "The 23s it shows (REL/IDX-START, REL/IDX-RANDOM1/2) come from a START or random READ on an absent OPTIONAL input file, a cause 1985 already gives 23 (1985 relative/indexed I-O Status 23 b.2); the other statuses are 05/10/46/00, so the output is the same at 2002."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.5": {
+    "reached": false,
+    "why": "Every SELECT names its own file; opens are per distinct file-name and none opens a file already open through another name."
+   },
+   "R:1985-GR-IX.1.3.4-L2.5": {
+    "reached": false,
+    "why": "Every SELECT names its own file; opens are per distinct file-name and none opens a file already open through another name."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": false,
+    "why": "Every SELECT names its own file; opens are per distinct file-name and none opens a file already open through another name."
    }
   },
   "pb336_optional_absent_read_46_85": {
@@ -10079,6 +10515,10 @@
    "VCR-7.109": {
     "reached": false,
     "why": "Line 54 IF 10 ** -15 / 2 > 0 (and the FUNCTION NUMVAL relations) lack a variable, which §1985:VI.6.3.1.1 flags and §2002:8.8.4.1.1 does not; the 85 side is a warning and the condition is evaluated as written at both (D-RELLITERAL), so the printed lines are identical; the test's own accept {from: 85} with one golden says the same."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "The only exponentiation is 10 ** -15: positive base with an integer exponent."
    }
   },
   "pb3563_renames_thru_numeric_leaf_characters": {
@@ -10123,6 +10563,14 @@
    "VCR-7.114": {
     "reached": false,
     "why": "No group operand: N is compared with the elementary alphanumeric function UPPER-CASE(X) and the literal '0007'."
+   },
+   "R:1985-GR-VI.6.3.1.1.2-1": {
+    "reached": false,
+    "why": "Compares N PIC 9(4) with \"0007\" and with FUNCTION UPPER-CASE (X); N has standard-data-format size 4 and 4 digits, so the temporary is the same length at 1985 and 2002."
+   },
+   "R:1985-GR-VI.6.3.1.1.2-2": {
+    "reached": false,
+    "why": "No group item is an operand of any condition (only elementary X, S, N, functions and literals)."
    }
   },
   "pb369_global_file_use_selection": {
@@ -10215,6 +10663,10 @@
    "VCR-7.28": {
     "reached": true,
     "why": "Writes ALL ZERO as an arithmetic-expression operand (1 + ALL ZERO, 2 ** ALL ZERO, T(ALL ZERO + 2:2)) and in 88 C VALUE ALL ZERO -5. 1985 permits these; 2002 refuses ZERO with ALL where a numeric literal is required."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "The only exponentiation is 2 ** ALL ZERO (positive base, exponent 0)."
    }
   },
   "pb3861_set_index_to_integer_literal": {
@@ -10737,6 +11189,10 @@
    "F.1-14": {
     "reached": false,
     "why": "COMPUTE X = Y ** 0 with Y = 4: a positive base (the .7 past margin R is not read)."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "The only exponentiation is Y ** 0 with Y=4: positive base, integer exponent."
    }
   },
   "pb5022_report_sum_crossfoot_same_group": {
@@ -10965,6 +11421,14 @@
    "VCR-7.114": {
     "reached": true,
     "why": "IF SN = H, IF H2 = SN, IF ST = T and EVALUATE SN WHEN LO THRU HI compare separate-sign numerics with groups. The sign character counts at 1985 (U3/U5/U6 EQUAL, U7 IN) but not at 2002 (NOT EQUAL, OUT), as the two .out files show."
+   },
+   "R:1985-GR-VI.6.3.1.1.2-1": {
+    "reached": false,
+    "why": "Every nonnumeric operand compared with N, SN or ST is a group item (G, H, H2, T, LO, HI); no elementary item or nonnumeric literal is compared with a numeric operand."
+   },
+   "R:1985-GR-VI.6.3.1.1.2-2": {
+    "reached": true,
+    "why": "SN and ST (SIGN SEPARATE, size 3, 2 digits) are compared with groups H, H2, T: at 1985 GR2 the group move keeps the sign character (\"-05\", \"05-\"), at 2002 the integer is moved as two digits \"05\", so U3-U7 flip (the program's .85.out differs from its .out)."
    }
   },
   "pb5107_enable_io_both_ways": {
@@ -11141,6 +11605,14 @@
    "VCR-7.114": {
     "reached": true,
     "why": "IF SE = GS and IF GL = SL compare embedded-sign numerics with their redefining groups: EQUAL at 1985 (their own bytes), NOT EQUAL at 2002 (the elementary move drops the sign)."
+   },
+   "R:1985-GR-VI.6.3.1.1.2-1": {
+    "reached": false,
+    "why": "Both comparisons are against group items (GS, GL, PG redefining the numeric items); no elementary nonnumeric item or literal is compared."
+   },
+   "R:1985-GR-VI.6.3.1.1.2-2": {
+    "reached": true,
+    "why": "SE (S99, embedded sign) = GS compares the numeric item with a group redefining its own bytes: at 1985 GR2 the group move carries the overpunched sign (EQUAL), at 2002 the integer is moved as the digits \"05\" (NOT EQUAL); the .85.out and .out differ."
    }
   },
   "pb5132_disable_io_both_ways": {
@@ -11235,6 +11707,10 @@
    "VCR-7.109": {
     "reached": false,
     "why": "Every relation condition contains at least one data-item variable, so none is literal-only."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": true,
+    "why": "NB = -32 is raised to 0.2, EX (0.4) and EN (-0.2), and FUNCTION MAX (NB N40) ** 0.6 is a negative base to a non-integer exponent; 1985 returns the real root (-2.00, 4.00, -0.50 in the .out), and 2002 GR6c makes each a size error (EC-SIZE-EXPONENTIATION), so the output differs."
    }
   },
   "pb518_clause_placement_legal": {
@@ -11291,6 +11767,10 @@
    "VCR-7.63": {
     "reached": true,
     "why": "FX is RECORD CONTAINS 3 TO 5; WRITE RX2 writes 2 bytes (below 3) and WRITE RX6 writes 6 bytes (above 5), outside the Format 3 range."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": true,
+    "why": "Correct value: reached=true. FX has Format 3 'RECORD CONTAINS 3 TO 5' and the .out records 00 for WRITEs of 2 and 6 bytes (1985: size 'completely defined in the record description entry', §1985:VII.3.8.4 GR14), but §2002:9.1.12.6 GR4 c) makes a write outside 'the fixed-or-variable-length format of the RECORD clause' status 44, a change inside this item's own row 2002-GR-9.1.12.6-4; the test is accept [85] with a separate _2002 twin."
    }
   },
   "pb5198_rerun_records_device_85": {
@@ -11303,12 +11783,36 @@
    "VCR-7.70": {
     "reached": false,
     "why": "Only the same file-name/connector is reopened after CLOSE WITH LOCK; no other connector of the physical file is opened afterwards."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "pb5200_use_mode_of_open_refused_closed_with_lock_38-use-85": {
    "VCR-7.70": {
     "reached": false,
     "why": "Only the same file-name/connector is reopened after CLOSE WITH LOCK; no other connector of the physical file is opened afterwards."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "pb5202-report-code-set-sign-separate": {
@@ -11325,6 +11829,10 @@
    "F.1-14": {
     "reached": false,
     "why": "Every power has base N = 3 (positive); no negative base is raised."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "The bases are N=3 (positive) and exponents 2, U, - (- U) and 0 are integers; no negative base is raised to a non-integer exponent."
    }
   },
   "pb5209_all_subscript_reference_modified_85": {
@@ -11337,6 +11845,18 @@
    "VCR-7.70": {
     "reached": false,
     "why": "N1, N2 and S1 share one physical file, but N1/N2 are used before the lock; after CLOSE S1 WITH LOCK only S1 itself is reopened, so another connector is never observed."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "CLOSE S1 WITH LOCK then OPEN INPUT S1 (line 65) through the same file-name; N1/N2 were closed without lock. Status stays 38 at 2002 (§2002:14.8.26.3 GR24), so no second connector is opened after the lock."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "CLOSE S1 WITH LOCK then OPEN INPUT S1 (line 65) through the same file-name; N1/N2 were closed without lock. Status stays 38 at 2002 (§2002:14.8.26.3 GR24), so no second connector is opened after the lock."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "CLOSE S1 WITH LOCK then OPEN INPUT S1 (line 65) through the same file-name; N1/N2 were closed without lock. Status stays 38 at 2002 (§2002:14.8.26.3 GR24), so no second connector is opened after the lock."
    }
   },
   "pb5210_close_lock_exception_paths_85": {
@@ -11347,6 +11867,22 @@
    "VCR-7.70": {
     "reached": true,
     "why": "After 'CLOSE S1 WITH LOCK', 'OPEN INPUT S2' (another connector of the same physical file) is expected 38 at 1985; at 2002 only S1's connector is locked, so the S2 OPEN would not be refused as locked."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": true,
+    "why": "CLOSE S1 WITH LOCK, then OPEN INPUT S2 (line 74), a second file-name on the same physical file pb5210x.dat; the .out expects 38 for it, but at 2002 S2's connector is not locked so it differs. The reopen through S1 (line 76) stays 38."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": true,
+    "why": "CLOSE S1 WITH LOCK, then OPEN INPUT S2 (line 74), a second file-name on the same physical file pb5210x.dat; the .out expects 38 for it, but at 2002 S2's connector is not locked so it differs. The reopen through S1 (line 76) stays 38."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": true,
+    "why": "CLOSE S1 WITH LOCK, then OPEN INPUT S2 (line 74), a second file-name on the same physical file pb5210x.dat; the .out expects 38 for it, but at 2002 S2's connector is not locked so it differs. The reopen through S1 (line 76) stays 38."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": true,
+    "why": "S1 and S2 name one file; OPEN INPUT S2 while S1 is open (lines 66-69) displays 'OPEN INPUT S2 41' in the .out, an outcome that differs at 2002."
    }
   },
   "pb5210_close_lock_locks_physical_file_85": {
@@ -11361,6 +11897,18 @@
    "VCR-7.70": {
     "reached": true,
     "why": "After CLOSE S1 WITH LOCK, OPEN INPUT S2 (a second file-name on the same physical file pb5210s.dat) shows 38 at 1985; at 2002 the lock is on S1's file connector only, so OPEN S2 (and R2, I2) would succeed and the output differs."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": true,
+    "why": "CLOSE S1/R1/I1 WITH LOCK, then OPEN INPUT/OUTPUT/I-O through the second file-name S2/R2/I2 of the same physical file (lines 80-90, 100-108, 117-125); the .out expects 38, but at 2002 a second file connector is not locked (§2002:14.8.26.3 GR24 locks the referenced file connector), so those OPENs give 00."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": true,
+    "why": "CLOSE S1/R1/I1 WITH LOCK, then OPEN INPUT/OUTPUT/I-O through the second file-name S2/R2/I2 of the same physical file (lines 80-90, 100-108, 117-125); the .out expects 38, but at 2002 a second file connector is not locked (§2002:14.8.26.3 GR24 locks the referenced file connector), so those OPENs give 00."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": true,
+    "why": "CLOSE S1/R1/I1 WITH LOCK, then OPEN INPUT/OUTPUT/I-O through the second file-name S2/R2/I2 of the same physical file (lines 80-90, 100-108, 117-125); the .out expects 38, but at 2002 a second file connector is not locked (§2002:14.8.26.3 GR24 locks the referenced file connector), so those OPENs give 00."
    }
   },
   "pb5215_group_condition_name_alphanumeric": {
@@ -11929,6 +12477,10 @@
    "F.1-14": {
     "reached": false,
     "why": "2 ** U and 1 ** M have positive bases; M = -2 is an integer exponent."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "Computes 2 ** U and 1 ** M (M=-2): bases 2 and 1 are positive, so no negative base appears."
    }
   },
   "pb5362-external-value-of-same-value": {
@@ -12085,6 +12637,10 @@
    "VCR-7.114": {
     "reached": false,
     "why": "A signed numeric literal's image is its digits alone under both 1985 VI.6.3.1.1.2 GR2 and 2002 8.8.4.1.1.4, so every comparison with the groups gives the same result."
+   },
+   "R:1985-GR-VI.6.3.1.1.2-2": {
+    "reached": false,
+    "why": "The numeric operands are integer literals (-5, +5, -12, -11): their size is their digit count (1 or 2) at 1985 and the same count at 2002, and the literal sign is not a stored character in either, so the A-K results are the same."
    }
   },
   "pb5423_reset_on_qualified_control": {
@@ -12223,6 +12779,10 @@
    "VCR-7.63": {
     "reached": false,
     "why": "WRITE WR with LW 20 and 7 lies within 1 to 20 and REWRITE RR with LR=10 lies within 5 to 10; no Format 3 CONTAINS clause exists."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": false,
+    "why": "WF and RDF name one file, but CLOSE WF precedes OPEN I-O RDF, and CLOSE RDF precedes OPEN INPUT WF; never open together."
    }
   },
   "pb5481_literal_subject_literal_object_85": {
@@ -12247,6 +12807,10 @@
    "F.1-17": {
     "reached": false,
     "why": "'DIVIDE 7 BY VALUE-ZERO GIVING R1 REMAINDER R2' divides by zero, so no remainder is computed, and R2 is reset by MOVE 0 before it is shown."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "NEG4 ** HALF (-4 ** 0.5) has no real result, so it is a size error at 1985 as at 2002 and the program continues either way; the other exponentiation is VALUE-ZERO ** 0."
    }
   },
   "pb5489_receive_into_numeric_characters_85": {
@@ -12263,6 +12827,10 @@
    "VCR-7.109": {
     "reached": false,
     "why": "Every relation condition contains at least one data-item variable, so none is literal-only."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "The only exponentiation is Z ** 0 with Z=0 (zero base, exponent 0), a size error at both editions; no negative base."
    }
   },
   "pb5567-external-alternate-keys-in-another-order": {
@@ -12539,6 +13107,10 @@
    "F.1-7": {
     "reached": false,
     "why": "STANDARD-1 serves only as program collating sequence (or the program has no national-position character in a compared, sorted or collated operand); the characters compared are letters and digits, and any [ | # appear only in DISPLAY text or a PICTURE, never ordered."
+   },
+   "R:1985-GR-VI.6.3.1.1.2-1": {
+    "reached": false,
+    "why": "WP, WZ, WE and WX are 5-character items with 5 digits (no P, no separate sign), so the size and digit count agree; WP = WE and WX = WZ compare identically at 1985 and 2002."
    }
   },
   "pb5774_control_index_data_item_85": {
@@ -13039,6 +13611,10 @@
    "VCR-7.56": {
     "reached": false,
     "why": "Every SEARCH starts after SET idx TO 1 (or a valid in-table value), never below the first occurrence."
+   },
+   "R:1985-GR-VI.6.3.1.1.2-2": {
+    "reached": false,
+    "why": "All conditions compare numeric literals/expressions with numeric literals or sign-test them; no group item is an operand."
    }
   },
   "pb5829_sizes_unchanged_by_later_open_85": {
@@ -13223,12 +13799,20 @@
    "F.1-14": {
     "reached": false,
     "why": "1024 ** K with K = 0.5 has a positive base."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "Computes 1024 ** K with K=0.5: the exponent is non-integer but the base 1024 is positive."
    }
   },
   "pb5886_integer_term_shapes": {
    "F.1-14": {
     "reached": false,
     "why": "The only power is N ** 2 with N = 1, a positive base and an integer exponent."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "Only N ** 2 with N=1 (positive base, integer exponent) is an exponentiation; the rest are ORD/MOD/MAX/INTEGER terms."
    }
   },
   "pb5888-external-relative-key-groups-differ-85": {
@@ -13255,18 +13839,30 @@
    "F.1-14": {
     "reached": false,
     "why": "N ** 13 with N = 2: a positive base and an integer exponent."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "Computes N ** 13 with N=2: positive base, integer exponent."
    }
   },
   "pb5891_p_scaled_exponent_85": {
    "F.1-14": {
     "reached": false,
     "why": "3 ** U and 2 ** Z have positive bases and integer exponents (40, 20)."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "Computes 3 ** U and 2 ** Z with P-scaled integer exponents (400, 200): positive bases."
    }
   },
   "pb5891_scaled_product_exponent": {
    "F.1-14": {
     "reached": false,
     "why": "1 ** (K * PZ): the base is 1 and the exponent is 10."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "Computes 1 ** (K * PZ) (exponent 10): base 1 is positive, exponent integer-valued."
    }
   },
   "pb5893_argument_fixed_receiver_85": {
@@ -13413,6 +14009,10 @@
    "F.1-14": {
     "reached": false,
     "why": "The only exponentiation M ** 3 has a positive base and integer exponent; no negative base is raised to a non-integer power."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "The only exponentiation is M ** 3 / 4 with M=2: positive base, integer exponent."
    }
   },
   "pb5924-braces-legal-85": {
@@ -13667,12 +14267,28 @@
    "F.1-2": {
     "reached": true,
     "why": "The second SELECT's OPEN of the already-open physical file shows 41 (B-IN, C-IO, C-EXT, C-OUT, A-IO); at 2002 41 is keyed to the connector and the sharing conflict answers 61, so the shown statuses change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.5": {
+    "reached": false,
+    "why": "Correct value: reached=false. All four SELECTs are ORGANIZATION IS SEQUENTIAL, so their statuses come from §1985:VII.1.3.5 (the test's own rules list only 1985-GR-VII.1.3.5-L2.4); the relative-file rule §1985:VIII.1.3.4 governs no file in this program."
+   },
+   "R:1985-GR-IX.1.3.4-L2.5": {
+    "reached": false,
+    "why": "Correct value: reached=false. All four SELECTs are ORGANIZATION IS SEQUENTIAL; the indexed-file rule §1985:IX.1.3.4 governs no file here (its 41s come from VII.1.3.5, the only 1985 rule the test lists)."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": true,
+    "why": "F-A, F-B, F-C name one file; OPEN INPUT F-B while F-A open, and OPEN I-O/EXTEND/OUTPUT F-C, I-O F-A while F-B open; the .out shows 41 (1985) in B-IN, C-IO, C-EXT, C-OUT, A-IO, which are 00 or 61 at 2002."
    }
   },
   "pb617_integer_arg_literal_constant": {
    "F.1-14": {
     "reached": false,
     "why": "The only exponentiation is 2 ** 6, a positive base; no negative base is raised to a non-integer exponent."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "The only exponentiation is 2 ** 6 + 4: positive base, integer exponent."
    }
   },
   "pb6230_initialize_receiver_identified_at_store_85": {
@@ -13721,6 +14337,10 @@
    "VCR-7.115": {
     "reached": true,
     "why": "IF C2 * C2 = 3 compares an expression over the COMP-2 item C2 with a literal, a floating-point comparison whose rule (algebraic value vs native arithmetic) differs between the editions."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "Exponentiations are C2 ** 2 and FUNCTION SQRT(10) ** 2: positive base, integer exponent."
    }
   },
   "pb655_post85_words_user_words": {
@@ -14499,6 +15119,10 @@
    "F.1-14": {
     "reached": false,
     "why": "The only exponentiation 2 ** 2 has a positive base and integer exponent; no negative base is raised to a non-integer power."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "The only exponentiation is 2 ** 2: positive base, integer exponent."
    }
   },
   "pb7030_class_tests_alnum_85": {
@@ -14763,6 +15387,18 @@
    "VCR-7.84": {
     "reached": false,
     "why": "FF's LINAGE 5 FOOTING 4 are literals and valid."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "CLOSE FA LOCK (line 65) is followed only by OPEN OUTPUT FF, a different physical file (pb7031sf.prt); nothing opens the locked file."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "CLOSE FA LOCK (line 65) is followed only by OPEN OUTPUT FF, a different physical file (pb7031sf.prt); nothing opens the locked file."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "CLOSE FA LOCK (line 65) is followed only by OPEN OUTPUT FF, a different physical file (pb7031sf.prt); nothing opens the locked file."
    }
   },
   "pb7031_write_advancing_forms_85": {
@@ -14851,6 +15487,18 @@
    "VCR-7.70": {
     "reached": false,
     "why": "CLOSE WITH LOCK is used on W1 and W2 only at the end and the program never re-opens them or another connector, so what the lock covers is not observed."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "The only CLOSE ... LOCK (W1, W2, line 143) is the last statement before STOP RUN; nothing is opened afterwards."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "The only CLOSE ... LOCK (W1, W2, line 143) is the last statement before STOP RUN; nothing is opened afterwards."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "The only CLOSE ... LOCK (W1, W2, line 143) is the last statement before STOP RUN; nothing is opened afterwards."
    }
   },
   "pb7032_relative_fd_record_forms_85": {
@@ -14887,6 +15535,18 @@
    "VCR-7.70": {
     "reached": false,
     "why": "CLOSE OPT-FILE LOCK is the last file action before STOP RUN, so no later OPEN observes the lock."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "The only CLOSE OPT-FILE LOCK (line 126) is followed by STOP RUN; nothing is opened afterwards."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "The only CLOSE OPT-FILE LOCK (line 126) is followed by STOP RUN; nothing is opened afterwards."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "The only CLOSE OPT-FILE LOCK (line 126) is followed by STOP RUN; nothing is opened afterwards."
    }
   },
   "pb7033_cancel_forms_85": {
@@ -15173,6 +15833,18 @@
    "VCR-7.90": {
     "reached": false,
     "why": "No PAGE width is written and every COLUMN in the program ends far inside 2002's default width of 999, so nothing is truncated or changed."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "CLOSE PRT3 LOCK / PRT6 LOCK are followed by OPEN OUTPUT PRT4 / PRT7, which assign different physical files (PB7034L4/L7.RPT); no OPEN of a locked file, every status is 00."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "CLOSE PRT3 LOCK / PRT6 LOCK are followed by OPEN OUTPUT PRT4 / PRT7, which assign different physical files (PB7034L4/L7.RPT); no OPEN of a locked file, every status is 00."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "CLOSE PRT3 LOCK / PRT6 LOCK are followed by OPEN OUTPUT PRT4 / PRT7, which assign different physical files (PB7034L4/L7.RPT); no OPEN of a locked file, every status is 00."
    }
   },
   "pb7034_io_control_and_select_forms_85": {
@@ -15553,6 +16225,14 @@
    "F.1-2": {
     "reached": false,
     "why": "Shows 10, 46 and the START INVALID 23 for a key not in the empty relative file, a 23 meaning 1985 already has; the output does not change at 2002."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.5": {
+    "reached": false,
+    "why": "Three SELECTs name three different files (pb810-s/-r/-x.dat), each closed before reopen; no OPEN through a second file-name of an open file."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": false,
+    "why": "Three SELECTs name three different files (pb810-s/-r/-x.dat), each closed before reopen; no OPEN through a second file-name of an open file."
    }
   },
   "pb823_refmod_class_numeric": {
@@ -16113,6 +16793,18 @@
    "VCR-7.70": {
     "reached": false,
     "why": "CLOSE F1 WITH LOCK is followed by OPEN INPUT F1 (the same connector); F2 is a separate physical file."
+   },
+   "R:1985-GR-VII.1.3.5-L2.3": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
+   },
+   "R:1985-GR-IX.1.3.4-L2.4": {
+    "reached": false,
+    "why": "Reopens through the same file-name that was closed WITH LOCK (the .out shows 38); at 2002 that file connector is itself locked, so the status stays 38 (§2002:14.8.26.3 GR24) and the output does not change."
    }
   },
   "w85_pb7024_code_set_round_trip": {
@@ -16507,6 +17199,30 @@
    "F.2-108": {
     "reached": false,
     "why": "Each index-name is declared once in a single INDEXED BY and never reused as a second declaration or qualified, so the uniqueness difference does not arise."
+   }
+  },
+  "1985-GR-VI_6_3_1_1_2-1-scaled": {
+   "R:1985-GR-VI.6.3.1.1.2-1": {
+    "reached": true,
+    "why": "PP PIC 99PP (value 1200, size 2, 4 digits) is compared with \"12\" and \"1200\": at 1985 the temporary is 2 characters (EQUAL 12, NOT EQUAL 1200 in the .out), at 2002 the integer 1200 has 4 digits so the two answers swap."
+   }
+  },
+  "1985-GR-VI_6_3_1_1_2-1": {
+   "R:1985-GR-VI.6.3.1.1.2-1": {
+    "reached": false,
+    "why": "NUM 9(3) and SN S9(3) SIGN LEADING SEPARATE are compared with \"012\", \"12\" and A4; the MOVE rule drops the separate sign and counts the size one less, so the 1985 temporary \"012 \" and the 2002 temporary \"012\" compare the same after space padding (same four answers at both)."
+   }
+  },
+  "1985-SR-IV_7_2-p9": {
+   "R:1985-SR-IV.7.2-p9": {
+    "reached": false,
+    "why": "Every item is placed where 1985 allows it: 01 and divisions in position 8, 05 in area B, the paragraph name P2 in position 11 (area A), statements in position 12+; text past margin R is still ignored at 2002, so nothing 1985 refuses is written."
+   }
+  },
+  "w85_pb7024_reference_format": {
+   "R:1985-SR-IV.7.2-p9": {
+    "reached": false,
+    "why": "01 levels start in position 8, P1 in 8 and P2 in position 11 (area A), statements and 05 in area B; all placements are legal at 1985, so it writes nothing 1985 refuses."
    }
   }
  }

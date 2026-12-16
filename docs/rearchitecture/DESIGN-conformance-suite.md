@@ -708,7 +708,7 @@ edition (§5): a flagged twin fails only when WiseOwl accepts the source at an e
 the lineage (`lineage.continued_by`): a 2002 row continues the 1985 rules whose chained (KEPT) record carries into the same
 rule of the next linked edition that the 2002 row's own chained record names (the records bridge over 2002). A test of such a
 1985 rule that accepts at 2002 names the row too (`obligations.classify` `continues`), unless the 85|2002 register records a
-variant of that rule (`obligations.continuation`): the register is what says the rule is not the same at 2002. A 2002 row
+variant of that rule (`obligations.continuation`): the register is what says the rule is not the same at 2002. A 2002 row's upheld SAME read (`tests/version-matrix/lineage-reads-2002/`, kb/Work PB7218) pairs it with 1985 rules too: the chained rules whose record reaches a rule the read points at and the counterpart the reader names, by the one predicate `lineage.read_continued_by` (`Inputs.read_credit`), which gives a row its witness (`obligations.continuation`) and puts the paired 1985 rule's band at 2002 (`Inputs.band`), so placement and the rows term never read it twice. A 2002 row
 with no chained record continues nothing; its witness is a 2002 test. A test is placed at 2002 (`placement.py --place`:
 `accept` becomes `[85, 2002]`, spelled by `inventory_schema.spell_placement`) only as the class `unchanged` and only when every rule the test names has 2002 in its band (a 1985 rule whose change record is not chained KEPT has none, and the generator refuses the test at 2002; `--place` holds such a test back and prints how many); the harness
 run at 2002 then judges it, and a test the 2002 text refuses (a removed clause its program uses, a restriction the 2002
@@ -1172,9 +1172,11 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   defect that holds it, `PB<number>`). `measurements.py record --compiler wiseowl --edition 85 results.json`
   writes a failing test's file from a real run (a whole run is fine, as for GnuCOBOL; it keeps a cause already adjudicated for the same
   bucket), removes the file of a test the run shows passing, and leaves the files of tests the run did not cover; no file is written by hand.
-  **Clearing is unchanged: a test WiseOwl fails does not clear** (it stays `portable: unverified` or in no suite), so the check refuses
-  a file on a CLEARED test (`measurements.failure_records`: WiseOwl passes every cleared test, so the file is out of date) and reports
-  a file on a test no `cases/` test of the edition has as stale. What no file of the tree can show is a failing test with no file (nothing
+  **A test WiseOwl fails is not cleared where it fails**: a record is keyed by the pair test and edition, and a file WITHDRAWS its test at
+  its edition (`measurements.withdraw` sets `Case.withdrawn_at`; `Case.cleared_at(edition)` is what the manifests, the suite baselines,
+  the completeness report and the obligations' suite witness read), so a test accepted at 85 and 2002 that WiseOwl fails at 2002 stays cleared at 85
+  with no `portable: unverified` that would withdraw it at both. `measurements.failure_records` reports a file on a test no `cases/` test of the
+  edition has as stale. What no file of the tree can show is a failing test with no file (nothing
   but a run knows a test fails): `measurements.py verify --compiler wiseowl --edition 85 results.json` compares a run with the files and
   names each test they disagree on, a failure with no file, a file on a passing test and a bucket that moved; it is exit 1, and the
   nightly's step "WiseOwl's 85 failures against their record" (`run.py --compiler wiseowl --editions 85`, then `verify`) is its caller. A test accepted at 85 that WiseOwl cannot parse credits no coverage points (§3.4). The

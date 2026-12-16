@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1989-GR-A_2_25_1-p1
       *> rules: [1989-GR-A.2.25.1-p1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.25.1 p1 (THE MEDIAN FUNCTION). An output test: the

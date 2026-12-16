@@ -305,9 +305,17 @@ def continued_by(older: Iterable[dict[str, Any]], newer: Iterable[dict[str, Any]
     return out
 
 
-def upheld_reads(year: int, directory: pathlib.Path | None = None) -> dict[str, list[str]]:
-    """Each rule of edition `year` whose newest read record is SAME and whose refuter record is UPHELD, with the rules the read
-    points at (`to`): the reads `read_continued_by` credits (kb/Work PB7218). A read a later read names in its `supersedes` is
+class UpheldRead(NamedTuple):
+    """The newest SAME read of a rule the refuter UPHELD: the rules of the newest edition it points at (`to`) and the rules of the
+    older edition the reader names as the same requirement (`counterpart`)."""
+
+    to: list[str]
+    counterpart: list[str]
+
+
+def upheld_reads(year: int, directory: pathlib.Path | None = None) -> dict[str, UpheldRead]:
+    """Each rule of edition `year` whose newest read record is SAME and whose refuter record is UPHELD, with what the read says of
+    it: the reads `read_continued_by` credits (kb/Work PB7218). A read a later read names in its `supersedes` is
     replaced by it, as `lineage_reads.supersede` replaces it. The records are read as written here, for the suite's test credit
     alone: `lineage_reads.py --check` is what verifies their digests and normalizes them, and no decision rests on this reading."""
     d = directory or (inventory_schema.REPO / "tests" / "version-matrix" / f"lineage-reads-{year}")
@@ -322,23 +330,26 @@ def upheld_reads(year: int, directory: pathlib.Path | None = None) -> dict[str, 
                 replaced.add((c["supersedes"], c["rule-id"]))
         for c in (doc.get("refute") or {}).get("cases") or []:
             refuted[doc["slice"], c["rule-id"]] = c["verdict"]
-    return {rid: list(c["to"]) for (s, rid), c in reads.items()
+    return {rid: UpheldRead(list(c["to"]), list(c.get("counterpart-1985") or [])) for (s, rid), c in reads.items()
             if (s, rid) not in replaced and c["verdict"] == "SAME" and refuted.get((s, rid)) == "UPHELD"}
 
 
-def read_continued_by(older: Iterable[dict[str, Any]], pointers: dict[str, list[str]], schema: Schema) -> dict[str, list[str]]:
-    """THE READ CREDIT (kb/Work PB7218): each rule of an unlinked held edition to the rules of the older edition whose chained
-    (KEPT) record reaches a rule of the newer rule's read `pointers` (its SAME read the refuter upheld, with the rules it
-    points at). It serves the suite's test credit only: no record is written and no verdict closes. A rule absent from the
-    result has no upheld read, or none a KEPT rule of the older edition reaches."""
+def read_continued_by(older: Iterable[dict[str, Any]], upheld: dict[str, UpheldRead], schema: Schema) -> dict[str, list[str]]:
+    """THE READ CREDIT (kb/Work PB7218), the one predicate of whether a read carries an older rule to the newer edition: each rule
+    of an unlinked held edition to the rules of the older edition its upheld SAME read pairs it with, the rules whose chained (KEPT)
+    record reaches a rule the read points at (`to`) and the rules the reader names as its counterpart. It serves the suite's test
+    credit alone (the rows a test witnesses and the editions a test of the older rule is placed at): no record is written and no
+    verdict closes. A rule absent from the result has no upheld read, or none an older rule is paired with."""
+    rules = list(older)
+    known = {r["rule-id"] for r in rules}
     reaching: dict[str, list[str]] = {}
-    for r in older:
+    for r in rules:
         if chained(r, schema):
             for t in r["next"].get("to") or []:
                 reaching.setdefault(t, []).append(r["rule-id"])
     out: dict[str, list[str]] = {}
-    for rid, to in pointers.items():
-        sources = {x for t in to for x in reaching.get(t, [])}
+    for rid, read in upheld.items():
+        sources = {x for t in read.to for x in reaching.get(t, [])} | {x for x in read.counterpart if x in known}
         if sources:
             out[rid] = sorted(sources)
     return out
@@ -607,9 +618,10 @@ def self_test() -> int:
                     schema) == {"2002-SR-13.18.38.3-1": ["1985-SR-VI.5.8.3-1"]},
        "the continuation rule: a newer rule continues the older rule whose KEPT record reaches the same rule; a CHANGED record or an unclassified rule continues nothing")
     ok(read_continued_by([row(), row(kind="CHANGED", to=["GR-14.9.21.4-2"], reason="x")],
-                         {"2002-a": ["SR-13.18.38.3-1"], "2002-b": ["GR-14.9.21.4-2"], "2002-c": []}, schema)
-       == {"2002-a": ["1985-SR-VI.5.8.3-1"]},
-       "the read credit: a rule continues the older rule whose KEPT record reaches a rule its read points at; a CHANGED record, an unreached pointer and an empty pointer credit nothing")
+                         {"2002-a": UpheldRead(["SR-13.18.38.3-1"], []), "2002-b": UpheldRead(["GR-14.9.21.4-2"], []),
+                          "2002-c": UpheldRead([], []), "2002-d": UpheldRead([], ["1985-SR-VI.5.8.3-1", "1985-absent"])}, schema)
+       == {"2002-a": ["1985-SR-VI.5.8.3-1"], "2002-d": ["1985-SR-VI.5.8.3-1"]},
+       "the read credit: a rule continues the older rule whose KEPT record reaches a rule its read points at and the older rule its read names as its counterpart; a CHANGED record, an unreached pointer, an empty read and a counterpart the older edition lacks credit nothing")
     from scratch_repo import scratch_dir  # noqa: PLC0415  (scripts/: the one scratch fixture)
     planted = scratch_dir("upheld-reads-")
     rec = {"slice": "r-02", "read": {"cases": [
@@ -622,7 +634,7 @@ def self_test() -> int:
            "refute": {"cases": [{"rule-id": "e", "verdict": "UPHELD"}]}}
     for name, doc in (("r-01", old), ("r-02", rec)):
         (planted / f"{name}.json").write_text(json.dumps(doc), encoding="utf-8", newline="\n")
-    ok(upheld_reads(2002, planted) == {"a": ["T"], "e": ["T"]},
+    ok(upheld_reads(2002, planted) == {"a": UpheldRead(["T"], []), "e": UpheldRead(["T"], [])},
        "the upheld reads: only a SAME its refuter UPHELD, the newest read of a rule (a superseded read is replaced); an OVERTURNED, a DIFFERENT and an unrefuted SAME credit nothing")
     ok(chain_bands(ed, [row(), row(kind="CHANGED", to=["SR-13.18.38.3-2"], reason="x"), dict(row(), next={})], schema)
        == {"SR-13.18.38.3-1": ("85", "2002", "2014")},

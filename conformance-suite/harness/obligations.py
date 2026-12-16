@@ -169,7 +169,7 @@ def classify(rows: Iterable[dict[str, Any]], cases: Iterable[Any], *, diagnostic
         repair: tuple[str, ...] = ()
         if row.get("verdict") == NON_SUPPORT:
             witness = "non-support"
-        elif any(c.in_suite for c in accepted):
+        elif any(c.cleared_at(edition) for c in accepted):
             witness = "suite"
         elif determined(row):
             witness = "determination"
@@ -282,8 +282,8 @@ def repair_headers(root: Path, cases: Iterable[Any], todo: dict[str, list[str]])
 
 def continuation(edition: str, rows: list[dict[str, Any]], inputs: Any) -> Callable[[dict[str, Any]], Iterable[str]]:
     """Each row of `edition`'s catalog to the rules of the older edition it continues (a KEPT chain through the same rule, or
-    its upheld SAME read, kb/Work PB7218) and no variant alters: the register of the edge (`inputs.edge_register`) names
-    the older rules whose content differs at the newer edition, and those credit nothing.
+    its upheld SAME read, `inputs.read_credit`, kb/Work PB7218) and no variant alters: the register of the edge
+    (`inputs.edge_register`) names the older rules whose content differs at the newer edition, and those credit nothing.
     An edition that is not the edge's newer one continues nothing."""
     edge = inputs.edge_register
     if edition != edge.newer:
@@ -291,9 +291,8 @@ def continuation(edition: str, rows: list[dict[str, Any]], inputs: Any) -> Calla
     older = inventory_view.inventory(int(edge.older) + 1900, inputs.schema)
     altered = edge.by_rule()
     carried = lineage.continued_by(older, rows, inputs.schema)
-    upheld = lineage.upheld_reads(int(edition))
-    read = lineage.read_continued_by(older, upheld, inputs.schema)
-    return lambda row: sorted({x for x in carried.get(row["rule-id"], []) + read.get(row["rule-id"], []) if x not in altered})
+    return lambda row: sorted({x for x in carried.get(row["rule-id"], []) + inputs.read_credit.get(row["rule-id"], [])
+                               if x not in altered})
 
 
 @functools.cache

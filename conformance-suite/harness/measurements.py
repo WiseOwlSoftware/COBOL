@@ -27,8 +27,9 @@ expectation: a positive test (accepted at the edition) fails when WiseOwl refuse
 first diagnostic), cannot parse it, or prints other output (`output-differs:`); a negative test (flagged at the edition, judged
 against its control) fails only when WiseOwl ACCEPTS what it must reject (`accepted-must-reject:`), a compile failure being
 that test's correct result. The population is every test of `cases/` accepted or flagged at the edition, a catalog row or not. `record --compiler wiseowl` writes the file of a test the run shows failing, removes
-the file of one it shows passing, and leaves the files of the tests the run did not cover. `failure_records` refuses a file on a
-cleared test (WiseOwl passes every cleared test) and reports one on a test of no `cases/` accepting the edition as stale;
+the file of one it shows passing, and leaves the files of the tests the run did not cover. A file WITHDRAWS its
+test at its edition (`withdraw`: the key of a record is the pair test and edition, so a test accepted at 85 and failing at 2002 is
+cleared at 85 only), and `failure_records` reports one on a test of no `cases/` accepting the edition as stale;
 `verify` compares a run with the files and names each test they disagree on.
 
 This is not `baselines/<compiler>/`: a baseline names only tests the edition's SUITE holds (a cleared test,
@@ -374,30 +375,39 @@ def cleared_non_portable(measured: Measured, cases: Iterable[Any]) -> list[tuple
     return out
 
 
-def failure_records(measured: Measured, cases: Iterable[Any]) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
-    """The refusals and the stale records of every failures-only compiler's record (the module docstring), as `(relative
-    path, message)`: a file on a CLEARED test is refused (a clearing needs WiseOwl to pass the test, §8 Stage 2, so the file is
-    out of date or the test was cleared wrongly), and a file on a test no `cases/` test of its edition has is stale (`record`
-    drops it at the next measurement). That a `wiseowl-defect`'s note is a kb/Work item is the register's check, not this one's:
-    the conformance target reads no note."""
+def withdraw(measured: Measured, cases: Iterable[Any]) -> None:
+    """A failures-only compiler's record withdraws a test at the edition it is recorded at (`Case.withdrawn_at`): a test is cleared
+    at an edition when WiseOwl passes it there (§8 Stage 2), so the record of a failure is the one withdrawal a test accepted at
+    several editions can carry for one of them, with no `portable: unverified` that would withdraw it at the others. The key of
+    a record is the pair (test, edition), as a verdict's is (kb/Work PB7226)."""
+    failed: dict[str, set[str]] = {}
+    for compiler, (raw, _) in measured.items():
+        if compiler in FAILURES_ONLY:
+            for edition, body in ((raw or {}).get("editions") or {}).items():
+                for t in body["failures"]:
+                    failed.setdefault(t, set()).add(edition)
+    for c in cases:
+        if c.tree == "cases" and c.test_id in failed:
+            c.withdrawn_at = frozenset(failed[c.test_id])
+
+
+def failure_records(measured: Measured, cases: Iterable[Any]) -> list[tuple[str, str]]:
+    """The stale records of every failures-only compiler's record (the module docstring), as `(relative path, message)`: a file
+    on a test no `cases/` test of its edition has (`record` drops it at the next measurement). A file on a cleared test is no
+    refusal: it withdraws the test at its edition (`withdraw`), and a file on a test that passes is what `verify` names. That a
+    `wiseowl-defect`'s note is a kb/Work item is the register's check, not this one's: the conformance target reads no note."""
     by_id = {c.test_id: c for c in cases if c.tree == "cases"}
-    refusals: list[tuple[str, str]] = []
     stale: list[tuple[str, str]] = []
     for compiler, (raw, _) in measured.items():
         if compiler not in FAILURES_ONLY:
             continue
         for edition, body in ((raw or {}).get("editions") or {}).items():
-            for t, f in sorted(body["failures"].items()):
-                where = f"{DIRECTORY}/{compiler}/{edition}/{config.sidecar_name(t)}"
+            for t in sorted(body["failures"]):
                 case = by_id.get(t)
                 if case is None or not judged_at(case, edition):
-                    stale.append((where, f"{edition} {t}: no test of `cases/` accepted or flagged at {edition} has this id"))
-                elif case.in_suite:
-                    refusals.append((where, f"{edition} {t}: the test is cleared, so {compiler} passes it, and its file records "
-                                            f"a failure: run it (`run.py --compiler {compiler}`) and `measurements.py record "
-                                            f"--compiler {compiler}`, which removes the file of a passing test, or withdraw the "
-                                            f"test again (§8, kb/Work PB7195)"))
-    return refusals, stale
+                    stale.append((f"{DIRECTORY}/{compiler}/{edition}/{config.sidecar_name(t)}",
+                                  f"{edition} {t}: no test of `cases/` accepted or flagged at {edition} has this id"))
+    return stale
 
 
 def failure_counts(root: Path, compiler: str, edition: str) -> dict[str, Any]:
