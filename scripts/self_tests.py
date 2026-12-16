@@ -1495,12 +1495,10 @@ _FLEET_SLEEP_S, _FLEET_CAP, _FLEET_GATES = 0.5, 2, 4
 NET_QUOTED_FLAG = re.compile(r"""["']--self-test["']""")
 NET_SHELL_ARM = re.compile(r"""(^|\s)--self-test\)|=\s*["']--self-test["']""")
 NET_STANDALONE = re.compile(r"^test_[^/]*\.(py|ps1)$")
-#: Self-tests the net must find on the real tree, or the net is broken: the orchestrator's, a hook's, the gate's, this
-#: runner's own and the conformance harness's generator.
-NET_KNOWN = ("scripts/orchestrator/test_alloc.py", "scripts/hooks/tooling_check.py",
-             "scripts/hooks/session_start.py", "scripts/hooks/test_forbidden_commands.py",
-             "scripts/guard-population.sh", "scripts/selftests/gate/test_verdicts.py", "scripts/self_tests.py",
-             "conformance-suite/harness/generate.py")
+#: Self-tests the net must find on the real tree, or the net is broken: the hooks', the NIST guard's, this runner's own
+#: and the conformance harness's generator.
+NET_KNOWN = ("scripts/hooks/tooling_check.py", "scripts/hooks/session_start.py", "scripts/guard-population.sh",
+             "scripts/self_tests.py", "conformance-suite/harness/generate.py")
 
 
 def net(repo: Path, paths: list[str]) -> list[str]:

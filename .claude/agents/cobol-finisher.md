@@ -20,14 +20,13 @@ merge. Its cause is found before anything changes.
 - A conflict is resolved by bringing `origin/main` into the branch, each hunk against the spec and both sides' intent.
   A red merge group: `gh run view <id>
   --log-failed` attributes it to its job, step and test; the cause is the merged tree, Linux, Release, the runner, or
-  a flake, and a flake is a `kb/Work` defect with a root cause. A red local gate: its run directory
-  (`TestResults/build-local/<run>/`) holds the logs.
+  a flake, and a flake is a `kb/Work` defect with a root cause.
 - The fix is at the root cause, with its siblings, and to the spec (`python scripts/spec/cite.py --check` validates a
   citation).
-- `pwsh scripts/build-local.ps1 -Priority BelowNormal` runs the local gate; the `gate` skill explains its verdict line.
+- `pwsh scripts/build-local.ps1 -Priority BelowNormal` runs the local check (the `gate` skill).
 - `git push origin <branch>` updates the pull request; its auto-merge picks up the new head (`gh pr merge <n> --auto`
   sets it if it is off). Main is never pushed to directly, and nothing is force-pushed.
-- `git stash` is refused by the guard hook (the stash is shared by every worktree); work in progress lives in commits.
+- Do not use `git stash` (the stash is shared by every worktree); work in progress lives in commits.
   Files kept outside the worktree go in the scratch directory your prompt names.
 
 Settings: effort `medium` (the default for every role) and a 1-hour prompt cache, because the finisher waits on a gate.
