@@ -6,9 +6,9 @@
 //   (2) the orderer runs the named classes first, then longest first, and its output is a permutation of its input
 //   (4) every test project under tests/ that the gate runs links tests/_shared/Gate/
 //   (5) no discovered display name in a gated assembly contains the repository root
-// Arms (3) and (6), and the ONE SHAPE sweep, check the pipeline's SCRIPTS, so they are the scripts' own:
-// scripts/self_test_arms.py holds the arms gate.py's and test_population.py's self-tests declare, test_population.py's runs its caller, trx-writer
-// and trx-reader audits over the real tree, and `gate.py --audit-shape` is the gate's ONE SHAPE audit.
+// Arms (3) and (6) check the pipeline's SCRIPTS, so they are the scripts' own: scripts/self_test_arms.py holds the
+// arms gate.py's and test_population.py's self-tests declare, and test_population.py's runs its caller, trx-writer and
+// trx-reader audits over the real tree.
 
 using System.Reflection;
 using System.Text;
