@@ -6,10 +6,9 @@ pre-refactor emitter; every later rearchitecture phase asserts against them to *
 behavior.
 
 ## Layout
-- `positive/*.cob` — programs expected to COMPILE. Exercised by both gates:
+- `positive/*.cob` — programs expected to COMPILE:
   - **gate 2** (`DiagnosticSnapshotTests`) — the WiseOwl COBOL diagnostic surface (a CheckOnly compile), snapshotted to
     `../WiseOwl.Cobol.Tests.Characterization/Snapshots/<name>.<edition>.diag.txt`.
-  - **gate 3** (`EmittedCSharpSnapshotTests`) — the generated C#, snapshotted to `<name>.<edition>.g.cs.txt`.
 - `negative/*.cob` — programs expected to FAIL with a diagnostic. Exercised by **gate 2 only** (they emit no C#).
 - `<name>.std` sidecar (optional) — the ISO edition to compile at. **Default = 85** (the core edition). Feature
   programs that need a later edition carry a sidecar (e.g. `char_typedef.std` = `2002`).
