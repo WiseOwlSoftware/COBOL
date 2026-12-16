@@ -46,6 +46,14 @@ public sealed record BoundValidate(Place Written, IReadOnlyList<ValidateStep> St
 /// each reader asks per occurrence.</summary>
 public sealed record ValidateDefault(Place Held, BoundMove? FromClause, BoundInitialize? Initialize);
 
+/// <summary>One counter of a table's VARYING clause as one VALIDATE statement establishes it (§2023:13.18.64.4 GR3): <see cref="Counter"/> the local
+/// every reference to it reads (<see cref="BoundVaryingCounterRef"/>), named by the backend; <see cref="From"/> arithmetic-expression-1, moved to it for
+/// the first occurrence (null: 1, GR3 a); <see cref="By"/> arithmetic-expression-2, added to it for each later occurrence (null: 1, GR3 b). Each
+/// expression is bound for the statement, with the functions it activates carried as its own evaluation (<see cref="BoundUdfEvaluatedExpr"/>), since
+/// it is evaluated at each occurrence of each stage. A noninteger value is EC-VALIDATE-VARYING (GR6). <see cref="Name"/> is data-name-1, for a
+/// message.</summary>
+public sealed record ValidateCounter(MethodLocal Counter, string Name, BoundExpr? From, BoundExpr? By);
+
 /// <summary>One step of an expanded VALIDATE operand: an element, or the loop over one table dimension. A <c>[BoundNode]</c> CONTAINER root:
 /// the generated <c>IValidateStepVisitor&lt;T&gt;</c> is the one dispatch over its leaves, and the generated value walk reads
 /// each element's test through it.</summary>
@@ -57,6 +65,9 @@ public closed record ValidateStep
 
     /// <summary>The present subjects of this step (<see cref="ValidatePresent"/>), itself and those below it, in definition order.</summary>
     public abstract IEnumerable<ValidatePresent> PresentSubjects();
+
+    /// <summary>The table loops of this step (<see cref="ValidateLoop"/>), itself and those below it, in definition order.</summary>
+    public abstract IEnumerable<ValidateLoop> Loops();
 }
 
 /// <summary>One element of a VALIDATE operand. <see cref="FormatValid"/> is stage one's test (§2023:14.9.50.4 GR6 a: "Each elementary data item is
@@ -92,19 +103,54 @@ public sealed record ValidateElement(Place Place, BoundCondition? FormatValid,
 
     /// <inheritdoc/>
     public override IEnumerable<ValidatePresent> PresentSubjects() => [];
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateLoop> Loops() => [];
 }
 
 /// <summary>One OCCURS dimension below identifier-1 (§2023:14.9.50.4 GR7 b: "each occurrence of the data item to be processed independently of the
 /// other occurrences at all five stages"): <see cref="Body"/> once per occurrence 1..<see cref="Count"/>, the count being the table's current number of
 /// occurrences (the fixed count, or the value of the DEPENDING item, GR7 c; <c>OccurrenceCounts.Current</c>). <see cref="Var"/> is the loop counter by
-/// its identity (<see cref="MethodLocal"/>): the backend names it.</summary>
-public sealed record ValidateLoop(MethodLocal Var, AllCount Count, IReadOnlyList<ValidateStep> Body) : ValidateStep
+/// its identity (<see cref="MethodLocal"/>): the backend names it.
+/// <para><see cref="Counters"/> are the counters the table's VARYING clause declares (§2002:13.16.62; §2023:13.18.64), in the order written: GR7 b
+/// "any number of counters, defined as data-names in the VARYING clause, are initially set and implicitly incremented for each occurrence, whenever
+/// the repeating data item is processed", and §2023:13.18.64.4 GR3 establishes them "for each repetition of the associated data item during each
+/// stage", so every stage's loop declares them and sets them at the start of each occurrence, before the body reads them.
+/// <see cref="Refills"/> are the default values of the elements of <see cref="Body"/> whose DEFAULT identifier names such a counter: the value
+/// depends on the occurrence, so it is established again at the start of each occurrence of each stage, after the counters, where a default
+/// that depends on no occurrence is established once ahead of stage one (<see cref="BoundValidate.Defaults"/>).</para></summary>
+public sealed record ValidateLoop(MethodLocal Var, AllCount Count, IReadOnlyList<ValidateStep> Body, IReadOnlyList<ValidateCounter> Counters,
+    IReadOnlyList<ValidateDefault> Refills) : ValidateStep
 {
     /// <inheritdoc/>
     public override IEnumerable<ValidateElement> Elements() => Body.SelectMany(s => s.Elements());
 
     /// <inheritdoc/>
     public override IEnumerable<ValidatePresent> PresentSubjects() => Body.SelectMany(s => s.PresentSubjects());
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateLoop> Loops() => [this, .. Body.SelectMany(s => s.Loops())];
+}
+
+/// <summary>The occurrence identifier-1's subscript pins in one table it lies in whose entry wrote a VARYING clause (§2023:14.9.50.4 GR7a:
+/// "the value of the subscript or subscripts shall specify the particular occurrence of the data item to be processed"), with the steps below it
+/// (<see cref="Body"/>), processed once. Its <see cref="Counters"/> hold the values §2023:13.18.64.4 GR3 gives that occurrence, "established for
+/// each repetition of the associated data item": at each stage they are set for occurrence 1 (GR3 a) and advanced for each occurrence up to
+/// <see cref="Occurrence"/> (GR3 b), so a BY phrase that reads a counter yields the value a walk of the whole table gives the occurrence, and a
+/// function either phrase activates is activated as often. <see cref="Var"/> counts those occurrences, by its identity (the backend names it);
+/// <see cref="Refills"/> are the default values that read a counter and depend on no repetition below (as <see cref="ValidateLoop.Refills"/>).
+/// Outermost table first: an inner pinned table is a step of the outer one's <see cref="Body"/>.</summary>
+public sealed record ValidatePinned(MethodLocal Var, Position Occurrence, IReadOnlyList<ValidateCounter> Counters,
+    IReadOnlyList<ValidateDefault> Refills, IReadOnlyList<ValidateStep> Body) : ValidateStep
+{
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateElement> Elements() => Body.SelectMany(s => s.Elements());
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidatePresent> PresentSubjects() => Body.SelectMany(s => s.PresentSubjects());
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateLoop> Loops() => Body.SelectMany(s => s.Loops());
 }
 
 /// <summary>A group of the operand that is an element of its own (<see cref="Group"/>: its entry wrote a DESTINATION clause, a CLASS clause or
@@ -119,6 +165,9 @@ public sealed record ValidateGroup(ValidateElement Group, IReadOnlyList<Validate
 
     /// <inheritdoc/>
     public override IEnumerable<ValidatePresent> PresentSubjects() => Members.SelectMany(s => s.PresentSubjects());
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateLoop> Loops() => Members.SelectMany(s => s.Loops());
 }
 
 /// <summary>An element of the operand whose entry wrote a PRESENT WHEN clause, format 2 (§2002:13.16.39; §2023:13.18.41), with the steps of the element
@@ -135,4 +184,7 @@ public sealed record ValidatePresent(BoundCondition Present, IReadOnlyList<Valid
 
     /// <inheritdoc/>
     public override IEnumerable<ValidatePresent> PresentSubjects() => [this, .. Body.SelectMany(s => s.PresentSubjects())];
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateLoop> Loops() => Body.SelectMany(s => s.Loops());
 }

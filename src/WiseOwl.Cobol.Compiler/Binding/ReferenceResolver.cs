@@ -210,7 +210,7 @@ public sealed class ReferenceResolver
         !Probing && Reports.First(rule, written);
 
     private ReportModel? _enclosingReport;
-    private IReadOnlyList<ReportVaryingModel>? _varyingScope;
+    private IReadOnlyList<VaryingCounterModel>? _varyingScope;
 
     /// <summary>The report whose REPORT SECTION clause operands are being bound (ISO §2023:13.18.53.3 SR4 — the sum counters a
     /// SOURCE operand may name are those "defined in the current report"), or null in the procedure division and
@@ -230,7 +230,7 @@ public sealed class ReferenceResolver
     /// site (<see cref="ReportSite"/>, <c>NameClass.ReportVarying</c>): the operand and expression binders through
     /// <c>ReportWriterBinder.VaryingExpr</c>, and the subscript renderer (<see cref="ResolveSubscriptName"/>), which is how a
     /// counter subscripts a source item (GR4's NOTE). The committer holds it, as <see cref="EnclosingReport"/>.</summary>
-    internal IReadOnlyList<ReportVaryingModel>? VaryingScope
+    internal IReadOnlyList<VaryingCounterModel>? VaryingScope
     {
         get => _committer._varyingScope;
         set => _committer._varyingScope = value;

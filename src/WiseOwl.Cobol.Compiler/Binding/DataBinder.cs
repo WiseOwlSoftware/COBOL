@@ -2488,6 +2488,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         Core.ValidateClassClauseContext? validateClass = null;              // CLASS (§2002:13.16.11; its stage three)
         List<Core.ConditionContext>? validateInvalid = null;                // INVALID (§2002:13.16.29; its stage four), every one written
         Core.ConditionContext? validatePresent = null;                      // PRESENT WHEN format 2 (§2002:13.16.39; selects among the elements)
+        Core.ValidateVaryingClauseContext? validateVarying = null;          // VARYING (§2002:13.16.62; the counters of a table's occurrences)
 
         // The §2023:13.16.2 Format-1 clause slots this entry WRITES. ⛔ THE operand of every §2023:13.16.3
         // permitted-set rule below — SR12, SR13, SR17, SR18 are all "…in the same data description entry…" rules
@@ -2635,6 +2636,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // PRESENT WHEN, format 2 (§2002:13.16.39; S4): a report group description entry's clause is the report writer's own rule
                     // (reportPresentWhenClause), so this one is the validation format.
                     validatePresent ??= vc.validatePresentWhenClause()?.condition();
+                    // VARYING (§2002:13.16.62; S4): a report group description entry's clause is the report writer's own rule (reportVaryingClause),
+                    // so this one is read by the VALIDATE statement.
+                    validateVarying ??= vc.validateVaryingClause();
                 }
                 else if (clause.alignedClause() is not null)
                     // ALIGNED (ISO §2023:13.18.1). The COBOL-2002 introduction gate is
@@ -3198,9 +3202,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         item.IsAligned = isAligned;
         if (selectWhen is not null) BindSelectWhen(item, selectWhen);
         if (validateDefault is not null || validateDestination is not null || validateClass is not null || validateInvalid is not null
-            || validatePresent is not null)
+            || validatePresent is not null || validateVarying is not null)
         {
-            var clauses = new ValidationClauses(item, validateDefault, validateDestination, validateClass) { PresentWhen = validatePresent };
+            var clauses = new ValidationClauses(item, validateDefault, validateDestination, validateClass)
+                { PresentWhen = validatePresent, Varying = validateVarying };
             clauses.Invalid.AddRange(validateInvalid ?? []);
             State.Clauses.RecordValidationClauses(clauses);
         }
@@ -4179,7 +4184,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// the statement), so a later edition never reaches such a file and the list never needs the items;</item>
     /// <item>the items a GLOBAL entry's DEFAULT and DESTINATION clauses name (<see cref="ValidationOperandItems"/>), which the stage two of
     /// the contained program's VALIDATE statement on the record moves from and to (§2002:14.8.46.3 GR6b):
-    /// DEFAULT has no global-name rule (§2002:13.16.16.2), so its identifier may be a local item of this element.</item>
+    /// DEFAULT has no global-name rule (§2002:13.16.16.2), so its identifier may be a local item of this element; and the items its VARYING
+    /// clause's arithmetic expressions name, which that statement evaluates for each occurrence (§2002:13.16.62.3 GR3), with no global-name
+    /// rule either (§2002:13.16.62.2).</item>
     /// </list>
     /// They are bridged and placed like a global root and are NOT inherited as names. One list: <see cref="GlobalPlaceableItems"/>,
     /// <c>InheritStep</c>'s bridges and its member-name reservation all read it.</summary>
@@ -4209,15 +4216,16 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         return roots;
     }
 
-    /// <summary>Each data item a word of <paramref name="clauses"/>' DEFAULT identifier or DESTINATION identifiers names - the identifier
-    /// itself and every data-name or index-name (its table) in its subscripts and reference modifier - identified in this element's own
+    /// <summary>Each data item a word of <paramref name="clauses"/>' DEFAULT identifier, DESTINATION identifiers or VARYING arithmetic expressions
+    /// names - an identifier itself and every data-name or index-name (its table) in its subscripts and reference modifier - identified in this element's own
     /// scope, the scope the procedure phase binds the clause in (<c>ValidateBinder.ScreenClauses</c>; a GLOBAL entry is a program's, so no
     /// method scope is active). A word that identifies no single item names none here: that resolution reports it.</summary>
     private IEnumerable<DataItem> ValidationOperandItems(ValidationClauses clauses)
     {
-        var references = new List<Core.DataReferenceContext>();
+        var references = new List<Antlr4.Runtime.Tree.IParseTree>();
         if (clauses.Default?.dataReference() is { } d) references.Add(d);
         if (clauses.Destination is { } dest) references.AddRange(dest.dataReference());
+        if (clauses.Varying is { } varying) references.AddRange(varying.validateVaryingSpec().SelectMany(s => s.arithmeticExpression()));
         foreach (var reference in references)
         {
             var tokens = ParseTreeWalk.SelfAndDescendants(reference).OfType<Antlr4.Runtime.Tree.ITerminalNode>().Select(t => t.Symbol).ToList();

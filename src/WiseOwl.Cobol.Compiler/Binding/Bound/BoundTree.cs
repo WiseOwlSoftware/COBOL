@@ -430,7 +430,7 @@ public sealed record BoundReportCounterRef(ReportModel Report, bool IsPage, int 
 /// counter by its identity (<see cref="MethodLocal"/>), which the backend names where it declares it.
 /// Produced only by the report-section compose emission (a counter is referable only within its entry, §2023:13.18.64.3
 /// SR2).</summary>
-public sealed record BoundReportVaryingRef(MethodLocal Counter) : BoundExpr;
+public sealed record BoundVaryingCounterRef(MethodLocal Counter) : BoundExpr;
 
 /// <summary>An OCCURS DEPENDING table's CURRENT extent (ISO §2023:13.18.38.4 GR8 — "the rules of the OCCURS clause for a
 /// sending data item", which §2023:15.50.4 RV4b / §2023:15.14.4 RV2b invoke): <paramref name="FixedWidth"/> plus

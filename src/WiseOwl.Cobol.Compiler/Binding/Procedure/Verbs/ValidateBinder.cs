@@ -3,11 +3,14 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Compiler.Binding.ReportSection;
+using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -41,14 +44,16 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// identifier-1's entry or below it) asks a clause that is still declined by name (COBOL1708, stage S5), so no program it applies to compiles.</summary>
     public void ScreenClauses()
     {
+        DeclareCounters();
         foreach (var clauses in ctx.Data.State.Clauses.ValidationClauseEntries)
         {
             int errors = ctx.Edition.ErrorsRecorded;
             var mark = host.Window.Mark;
             // An entry's clause operands name what the source element that declares it sees: a method's entry its
-            // method's items, an object's entry the object's, whichever method's statement later asks (each stage two enters the same scope).
+            // method's items, an object's entry the object's, whichever method's statement later asks (each stage two enters the same scope),
+            // and the VARYING counters of the entry and of the entries it is subordinate to (§2002:13.16.62.2 SR2).
             ClauseOperands? bound;
-            using (ctx.Data.EnterScopeOf(clauses.Item)) bound = ScreenEntry(clauses);
+            using (ctx.Data.EnterScopeOf(clauses.Item)) bound = InCounterScope(CountersInScope(clauses.Item), () => ScreenEntry(clauses));
             // A screen evaluates nothing: what its resolutions staged is each statement's own to bind, so operands that staged an
             // evaluation are no operands another program can move through.
             bool perEvaluation = host.Window.DrainPerEvaluation(mark) is not null;
@@ -57,6 +62,163 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             // (ValidationClauseBindings): they never resolve the clause's words in their own scope.
             else if (bound is not null && clauses.Item.IsGlobalName) ctx.Data.State.ValidationBindings.Record(clauses.Item, perEvaluation ? null : bound);
         }
+    }
+
+    /// <summary>⛔ THE ONE DECLARATION OF A DATA DESCRIPTION ENTRY'S VARYING COUNTERS (§2002:13.16.62; §2023:13.18.64), one
+    /// <see cref="ValidateVaryingModel"/> per data-name-1, in definition order, so an entry's enclosing counters are declared before its own. Each is
+    /// entered as the declaration of its word, and the clause's syntax rules are asked once per entry, COBOL9097: SR1 (the entry contains an OCCURS
+    /// clause), SR2 (data-name-1 "shall not be defined elsewhere in the source element, except as data-name-1 in another VARYING clause of an entry not
+    /// subordinate to the subject of the current entry") and SR3 (no counter of the clause in its own arithmetic-expression-1). The expressions bind once
+    /// here, with the counters of the entries above and of the clause in scope, so their faults are reported once, and the model keeps them for every
+    /// VALIDATE statement, a contained program's included (<see cref="BindCounters"/>).</summary>
+    private void DeclareCounters()
+    {
+        var bindings = ctx.Data.State.ValidationBindings;
+        // Below COBOL-2002 the clause is no syntax of the edition: VersionConformancePass refuses it by its edition (COBOL0900), and its syntax rules
+        // are not asked. Its counters are still declared, so a reference to one is not reported as an undefined name beside that refusal.
+        bool asks = ctx.Edition.Edition.Year >= 2002;
+        foreach (var clauses in ctx.Data.State.Clauses.ValidationClauseEntries)
+        {
+            if (clauses.Varying is not { } varying) continue;
+            var item = clauses.Item;
+            string name = item.DisplayName;
+            using var at = ctx.Edition.At(varying);
+            if (asks && !item.IsTable)
+                ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                    $"'{name}' has a VARYING clause and no OCCURS clause; the entry containing the VARYING clause shall also contain an OCCURS clause "
+                    + $"({Rule("§2002:13.16.62.2 SR1", "§2014:13.18.64.2 SR1", "§2023:13.18.64.3 SR1")})");
+            var enclosing = item.Parent is { } parent ? CountersInScope(parent) : [];
+            var group = new List<ValidateVaryingModel>();
+            foreach (var spec in varying.validateVaryingSpec())
+            {
+                var word = spec.cobolWord();
+                string counter = word.GetText();
+                ctx.Data.Symbols.Entries.Enter(NameClass.ReportVarying, counter, NameKeys.PositionOf(word.Start), word);
+                string? conflict = group.Any(g => CobolNames.Same(g.Name, counter)) ? "is defined twice in this VARYING clause"
+                    : enclosing.Any(g => CobolNames.Same(g.Name, counter)) ? "is defined in the VARYING clause of an entry this entry is subordinate to"
+                    : ctx.Data.Symbols.DataNames.DeclaresOwnDataName(counter) ? "is a data-name of the source element"
+                    : null;
+                if (asks && conflict is not null)
+                    ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                        $"'{name}' has a VARYING clause whose data-name-1 '{counter}' {conflict}; data-name-1 shall not be defined elsewhere in the source "
+                        + "element, except as data-name-1 in another VARYING clause of an entry not subordinate to the subject of the current entry "
+                        + $"({Rule("§2002:13.16.62.2 SR2", "§2014:13.18.64.2 SR2", "§2023:13.18.64.3 SR2")})");
+                group.Add(new ValidateVaryingModel
+                {
+                    Name = counter,
+                    Word = word,
+                    FromCtx = spec.FROM() is not null ? spec.arithmeticExpression(0) : null,
+                    ByCtx = spec.BY() is not null ? spec.arithmeticExpression(spec.FROM() is not null ? 1 : 0) : null,
+                    Uid = ctx.Data.TakeUid(),
+                    Item = item,
+                    Enclosing = enclosing,
+                });
+            }
+            foreach (var v in group) v.Group = group;
+            bindings.RecordCounters(item, group);
+            foreach (var v in group)
+                if (asks && v.FromCtx is { } from && group.FirstOrDefault(g => ReportGroupRules.HasWord(from, g.Name)) is { } own)
+                    ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                        $"'{name}' has a VARYING clause whose data-name-1 '{own.Name}' is referenced in arithmetic-expression-1 of the same clause; "
+                        + "data-name-1 shall not be referenced in arithmetic-expression-1 of the same VARYING clause "
+                        + $"({Rule("§2002:13.16.62.2 SR3", "§2014:13.18.64.2 SR3", "§2023:13.18.64.3 SR3")})");
+            // The expressions' faults, reported once.
+            IReadOnlyList<VaryingCounterModel> scope = [.. enclosing, .. group];
+            foreach (var v in group)
+            {
+                if (v.FromCtx is { } from) v.From = BindCounterExpr(from, item, scope);
+                if (v.ByCtx is { } by) v.By = BindCounterExpr(by, item, scope);
+            }
+        }
+    }
+
+    /// <summary>A VARYING clause's arithmetic-expression, bound in the scope of the element that declares <paramref name="item"/>'s entry with
+    /// <paramref name="scope"/>'s counters nameable; a function it activates is carried as its own evaluation (<see cref="BoundUdfEvaluatedExpr"/>), as
+    /// it is evaluated at each occurrence of each stage (§2023:13.18.64.4 GR3). Null when its binding was refused (reported).</summary>
+    private BoundExpr? BindCounterExpr(Core.ArithmeticExpressionContext e, DataItem item, IReadOnlyList<VaryingCounterModel> scope)
+    {
+        int errors = ctx.Edition.ErrorsRecorded;
+        var mark = host.Window.Mark;
+        BoundExpr bound;
+        using (ctx.Data.EnterScopeOf(item)) bound = InCounterScope(scope, () => host.Expr.BindExpr(e));
+        var carried = host.Window.AttachPerEvaluation(bound, mark);
+        return ctx.Edition.ErrorsRecorded == errors ? carried : null;
+    }
+
+    /// <summary>The counters <paramref name="item"/>'s own VARYING clause declares: this element's declaration, or a container's for a GLOBAL
+    /// record (<see cref="ValidationClauseBindings.CountersOf"/>). Empty when the entry wrote none.</summary>
+    private IReadOnlyList<ValidateVaryingModel> CountersOf(DataItem item)
+    {
+        if (ctx.Data.State.Clauses.ValidationClausesOf(item) is not null) return ctx.Data.State.ValidationBindings.CountersOf(item);
+        foreach (var container in ctx.Data.State.Inherited.ContainerValidationClauses)
+            if (container.ClausesOf(item) is not null) return container.CountersOf(item);
+        return [];
+    }
+
+    /// <summary>The counters a clause of <paramref name="item"/>'s entry may name (§2002:13.16.62.2 SR2: "This definition of data-name-1 may be
+    /// referenced only within the current entry or a subordinate entry"): those of the entry and of every entry it is subordinate to, outermost
+    /// first, so the lookup finds the nearest declaration of a spelling last (<c>ReportNames.VaryingCounterNamed</c>).</summary>
+    private List<ValidateVaryingModel> CountersInScope(DataItem item)
+    {
+        var chain = new List<DataItem>();
+        for (DataItem? x = item; x is not null; x = x.Parent) chain.Add(x);
+        chain.Reverse();
+        return [.. chain.SelectMany(CountersOf)];
+    }
+
+    /// <summary>Bind with <paramref name="counters"/> nameable (<see cref="ReferenceResolver.VaryingScope"/>, the one scope a VARYING counter's
+    /// reference is identified in; <c>ReportWriterBinder.VaryingExpr</c>, <c>PositionBinder</c>), restored after.</summary>
+    private T InCounterScope<T>(IReadOnlyList<VaryingCounterModel> counters, Func<T> bind)
+    {
+        var saved = ctx.Refs.VaryingScope;
+        ctx.Refs.VaryingScope = counters.Count == 0 ? null : counters;
+        try { return bind(); }
+        finally { ctx.Refs.VaryingScope = saved; }
+    }
+
+    /// <summary>The counters <paramref name="child"/>'s VARYING clause declares, bound for one statement's loop over its occurrences
+    /// (§2023:13.18.64.4 GR3): each expression with the established counters of the entries above it and the clause's own in scope. Null when one
+    /// is refused (reported): its binding failed, it names a counter this statement does not establish, or the clause is a container's whose
+    /// expression this stage does not carry into a contained program.</summary>
+    private List<ValidateCounter>? BindCounters(DataItem child, Operand operand)
+    {
+        var counters = CountersOf(child);
+        var bound = new List<ValidateCounter>(counters.Count);
+        if (counters.Count == 0) return bound;
+        bool container = ctx.Data.State.Clauses.ValidationClausesOf(child) is null;
+        string phrase = $"the VARYING clause of '{child.DisplayName}'";
+        foreach (var counter in counters)
+        {
+            if (counter.FromCtx is null && counter.ByCtx is null)
+            {
+                bound.Add(new ValidateCounter(counter.Local, counter.Name, null, null));
+                continue;
+            }
+            BoundExpr? from = null, by = null;
+            foreach (var (e, declared, isFrom) in new[] { (counter.FromCtx, counter.From, true), (counter.ByCtx, counter.By, false) })
+            {
+                if (e is null) continue;
+                if (declared is null) return null;   // its binding was refused where the entry is declared (reported there)
+                BoundExpr x = declared;
+                if (declared is BoundUdfEvaluatedExpr)
+                {
+                    // A function the expression activates is carried by each statement's own evaluation: bound again here, in the scope of the
+                    // element that declares the entry, which a contained program validating its container's GLOBAL record is not.
+                    if (container)
+                    {
+                        Unbuilt(operand.Written, $"{phrase} is written in a containing program and evaluates a function or a method at each use, which "
+                            + "this stage does not carry into a contained program");
+                        return null;
+                    }
+                    if (BindCounterExpr(e, child, [.. CountersInScope(child.Parent!), .. counter.Group]) is not { } again) return null;
+                    x = again;
+                    operand.State.Activates = true;
+                }
+                if (isFrom) from = x; else by = x;
+            }
+            bound.Add(new ValidateCounter(counter.Local, counter.Name, from, by));
+        }
+        return bound;
     }
 
     /// <summary>Screen one entry's clauses, and answer their operands as bound here (null when the subject has no place, under a refused
@@ -276,16 +438,22 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     + "or a method at each use, which this stage does not carry into a contained program");
             return bound;
         }
+        // The VARYING counters of the entry and the entries above it are nameable (a subscript of a DESTINATION receiver or of the DEFAULT identifier,
+        // §2023:13.18.64.4 GR4 NOTE): the statement establishes each, for a table it walks (ValidateLoop) or one identifier-1 pins (ValidatePinned).
+        var counters = CountersInScope(item);
         using var declaring = ctx.Data.EnterScopeOf(item);   // the entry's own element's names, as ScreenClauses resolved them
-        var receivers = new List<ClauseReceiver>();
-        foreach (var dref in clauses.Destination?.dataReference() ?? [])
+        return InCounterScope(counters, () =>
         {
-            if (host.Expr.ResolveReceiving(dref) is not { } receiver) return null;   // reported by ScreenClauses' resolution
-            receivers.Add(new ClauseReceiver(receiver, WrittenSource.Of(dref)));
-        }
-        BoundOperand? sender = null;
-        if (clauses.Default is { } d && !IsNone(d) && (sender = DefaultSender(d)) is null) return null;   // reported by ScreenClauses
-        return new ClauseOperands(sender, receivers);
+            var receivers = new List<ClauseReceiver>();
+            foreach (var dref in clauses.Destination?.dataReference() ?? [])
+            {
+                if (host.Expr.ResolveReceiving(dref) is not { } receiver) return null;   // reported by ScreenClauses' resolution
+                receivers.Add(new ClauseReceiver(receiver, WrittenSource.Of(dref)));
+            }
+            BoundOperand? sender = null;
+            if (clauses.Default is { } d && !IsNone(d) && (sender = DefaultSender(d)) is null) return null;   // reported by ScreenClauses
+            return new ClauseOperands(sender, receivers);
+        });
     }
 
     /// <summary>The rule the edition in force numbers, designated for a message (the facility begins at 2002, so no 1985 rule exists).</summary>
@@ -331,10 +499,54 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             Unbuilt(written, "its storage form is one this stage cannot reach");
             return null;
         }
-        var steps = new List<ValidateStep>();
         var operand = new Operand(place, written, new OperandState());
-        return Expand(cursor, steps, operand, OccurrenceKey(place), [])
-            ? new BoundValidate(place, steps, operand.State.Fills, operand.State.Activates) : null;
+        var key = OccurrenceKey(place);
+        if (PinnedTables(place, key, operand) is not { } pinned) return null;
+        var steps = new List<ValidateStep>();
+        if (pinned.Count > 0) _refills.Push([]);
+        bool expanded = Expand(cursor, steps, operand, key, []);
+        var pinnedRefills = pinned.Count > 0 ? _refills.Pop() : [];
+        if (!expanded) return null;
+        // Innermost first, so each pinned table holds the steps below it; the defaults that read a pinned counter are established in the innermost.
+        for (int i = pinned.Count - 1; i >= 0; i--)
+        {
+            var (occurrence, counters) = pinned[i];
+            steps = [new ValidatePinned(NextLoopVar(), occurrence, counters, i == pinned.Count - 1 ? pinnedRefills : [], steps)];
+        }
+        var validate = new BoundValidate(place, steps, operand.State.Fills, operand.State.Activates);
+        // A default established at each occurrence (ValidateLoop.Refills) is stage one's value in every later stage only while stage two moves
+        // nothing into the storage its DEFAULT identifier reads.
+        foreach (var (item, reads) in operand.State.OccurrenceDefaults)
+            if (validate.Elements().SelectMany(e => e.FromActual ?? []).SelectMany(m => m.Targets).Any(r => StorageExtent.SameStorageLine(r, reads.Item)))
+            {
+                Unbuilt(written, $"the DEFAULT clause of '{item.DisplayName}' names a VARYING counter and '{reads.Item.DisplayName}', which a DESTINATION clause "
+                    + "of the operand moves into at stage two, so the default stage one establishes is not the value a later stage would read again");
+                return null;
+            }
+        return validate;
+    }
+
+    /// <summary>The tables identifier-1 lies in, or is an occurrence of, whose entry wrote a VARYING clause, outermost first, each with the occurrence
+    /// identifier-1's subscript pins (§2023:14.9.50.4 GR7a) and its counters bound for the statement (<see cref="ValidatePinned"/>). Null when one is
+    /// refused (reported): its counters' binding failed, or identifier-1's place does not say which occurrence it is.</summary>
+    private List<(Position Occurrence, List<ValidateCounter> Counters)>? PinnedTables(Place place, IReadOnlyList<Position>? key, Operand operand)
+    {
+        var chain = new List<DataItem>();
+        for (DataItem? x = place.Item; x is not null; x = x.Parent) if (CountersOf(x).Count > 0) chain.Add(x);
+        chain.Reverse();
+        var pinned = new List<(Position, List<ValidateCounter>)>(chain.Count);
+        foreach (var table in chain)
+        {
+            if (key is null || table.SubscriptArity < 1 || table.SubscriptArity > key.Count)
+            {
+                Unbuilt(operand.Written, $"the VARYING clause of '{table.DisplayName}' counts the occurrences of a table identifier-1 lies in, and "
+                    + "identifier-1's storage form does not say which occurrence it is");
+                return null;
+            }
+            if (BindCounters(table, operand) is not { } counters) return null;
+            pinned.Add((key[table.SubscriptArity - 1], counters));
+        }
+        return pinned;
     }
 
     /// <summary>identifier-1 as resolved and as written: what the expansion reports against and what GR9 and GR10 compare storage with; and what
@@ -349,6 +561,10 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         public readonly Dictionary<DataItem, (DataItem Temp, Place Held)> ByItem = new(ReferenceEqualityComparer.Instance);
         public readonly List<ValidateDefault> Fills = [];
         public bool Activates;
+
+        /// <summary>Each element whose default is established at each occurrence (<see cref="ValidateLoop.Refills"/>), with the place its DEFAULT
+        /// identifier reads.</summary>
+        public readonly List<(DataItem Item, Place Reads)> OccurrenceDefaults = [];
     }
 
     /// <summary>The occurrence numbers identifier-1's own reference already pins (<see cref="PlaceCursor.OccurrencePositions"/>) — the subscripts a
@@ -363,6 +579,10 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private const OperandClasses ElementClasses = OperandClasses.NumericElementaryItem | OperandClasses.OtherClassItem;
 
     private int _loopVar;   // program-unique loop-counter ordinal
+
+    /// <summary>The default values of the loop being expanded, innermost on top, whose DEFAULT identifier names a VARYING counter
+    /// (<see cref="ValidateLoop.Refills"/>, <see cref="TryHoldDefault"/>).</summary>
+    private readonly Stack<List<ValidateDefault>> _refills = new();
 
     /// <summary>The next per-occurrence loop counter of the unit, by its identity: the backend names it.</summary>
     private MethodLocal NextLoopVar() => new StatementLocal(StatementLocalRole.ValidateOccurrence, _loopVar++);
@@ -470,9 +690,15 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 Unbuilt(written, $"the occurrences of the table '{name}' cannot be reached or counted here");
                 return false;
             }
+            // GR7b: the counters of the table's VARYING clause, "initially set and implicitly incremented for each occurrence".
+            if (BindCounters(child, operand) is not { } counters) return false;
             var body = new List<ValidateStep>();
-            if (!Expand(element, body, operand, inner, below)) return false;
-            if (body.Count > 0) steps.Add(new ValidateLoop(v, count, body));
+            _refills.Push([]);
+            bool expanded = Expand(element, body, operand, inner, below);
+            var refills = _refills.Pop();
+            if (!expanded) return false;
+            if (body.Count > 0 || counters.Any(c => c.From is BoundUdfEvaluatedExpr || c.By is BoundUdfEvaluatedExpr))
+                steps.Add(new ValidateLoop(v, count, body, counters, refills));
         }
         return true;
     }
@@ -599,9 +825,25 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             initialize = host.Init.BindImplicitDefault(tempPlace);
         held = (temp, tempPlace);
         operand.State.ByItem[item] = held;
-        operand.State.Fills.Add(new ValidateDefault(tempPlace, fromClause, initialize));
+        var fill = new ValidateDefault(tempPlace, fromClause, initialize);
+        if (sender is BoundFieldOperand { Place: var reads } && DefaultReadsCounter(item))
+        {
+            // A DEFAULT identifier that names a VARYING counter (§2023:13.18.64.4 GR4 NOTE: "as part of the identifier in the DEFAULT clause") reads a
+            // value of the occurrence, so the default is established again at each occurrence of each stage, after the counters (ValidateLoop.Refills).
+            // Each stage reads the same occurrence of the same identifier, so the value is stage one's while no stage-two move changes the
+            // identifier's storage, which BindOperand asks once the operand's DESTINATION clauses are bound.
+            _refills.Peek().Add(fill);
+            operand.State.OccurrenceDefaults.Add((item, reads));
+        }
+        else operand.State.Fills.Add(fill);
         return true;
     }
+
+    /// <summary>Whether <paramref name="item"/>'s DEFAULT identifier names a VARYING counter of its entry or of an entry above it
+    /// (§2002:13.16.62.2 SR2), so its value depends on the occurrence.</summary>
+    private bool DefaultReadsCounter(DataItem item) =>
+        ClausesOf(item).Clauses?.Default?.dataReference() is { } written
+        && CountersInScope(item).Any(c => ReportGroupRules.HasWord(written, c.Name));
 
     /// <summary>How a reference a condition of the statement makes reads its data item (§2002:13.16.16.3 GR1, through
     /// <see cref="ValidateDefaultReads"/>). A reference to an element of the operand reads the default value stage one established for the occurrence
@@ -629,6 +871,12 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (!fromClause && format is null && !(item.IsGroup && item.GroupUsage is GroupUsage.National)) return ReferenceRead.Content;
         if (DefaultApplies(read, item, format, none: false) is not { } established) return ReferenceRead.Content;
         string name = item.DisplayName;
+        if (fromClause && DefaultReadsCounter(item))
+        {
+            Unbuilt(operand.Written, $"{phrase} reads '{name}', whose DEFAULT identifier names a VARYING counter, so its default value is one of an "
+                + "occurrence, which this stage reads only in the item's own stages two and three");
+            return ReferenceRead.Refusal;
+        }
         if (operandItem.SubscriptArity > 0 || read is PlaceDecorator)
         {
             Unbuilt(operand.Written, $"{phrase} reads '{name}', whose default value this stage reads only through a reference to the item itself "
@@ -755,10 +1003,12 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// check whether the entry applies (§2002:13.16.61.3 GR22), so the check runs them once, ahead of its entries.</para></summary>
     private BoundCondition? BindWhen(Core.ConditionContext when, DataItem item, Operand operand, List<BoundStatement> activations, string phrase)
     {
+        // The VARYING counters the statement establishes for the entry and the entries above it (§2002:13.16.62.2 SR2) are nameable.
+        var counters = CountersInScope(item);
         int errors = ctx.Edition.ErrorsRecorded;
         var mark = host.Window.Mark;
         BoundCondition bound;
-        using (ctx.Data.EnterScopeOf(item)) bound = host.Cond.BindCondition(when);
+        using (ctx.Data.EnterScopeOf(item)) bound = InCounterScope(counters, () => host.Cond.BindCondition(when));
         if (ctx.Edition.ErrorsRecorded != errors) return null;
         // The functions the condition activates run ahead of it, so it is asked as the evaluation it is: their arguments are no operand positions.
         var taken = host.Window.DrainPerEvaluation(mark);

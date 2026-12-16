@@ -709,7 +709,7 @@ off-by-one through every later counter check.
   `ReportFieldModel.SourceAt(rep)` so each repetition of a multiple COLUMN entry gets its own operand. A SOURCE
   identifier-1 arrives as the BOUND OPERAND the one operand binder made of it (`FieldReferenceSource.Value`) and takes
   the same one conversion as every other operand; SOURCE counters/sums/VARYING counters render through `NumericRenderer`
-  (`BoundReportCounterRef` / the sum counter's place / `BoundReportVaryingRef` — one case each; both relation
+  (`BoundReportCounterRef` / the sum counter's place / `BoundVaryingCounterRef` — one case each; both relation
   conditions and MOVE sources route through the renderer).
 - Compose-side 2002 decoration (`EmitFieldPlacements`; the plain '85 shape — one absolute operand,
   unconditional, no VARYING, all-absolute line — keeps its exact single-statement emission, the

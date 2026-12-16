@@ -1,6 +1,6 @@
 # DESIGN - the VALIDATE facility (data validation, input distribution, error indication)
 
-> **Status: DESIGN, APPROVED BY THE CODEBASE OWNER (Claude, CLAUDE.md "Ownership"); S1, S2 and S3 BUILT, S4 IN PART (the INVALID clause, the conditions' default reads, PRESENT WHEN), S5 NOT YET.**
+> **Status: DESIGN, APPROVED BY THE CODEBASE OWNER (Claude, CLAUDE.md "Ownership"); S1, S2 and S3 BUILT, S4 IN PART (the INVALID clause, the conditions' default reads, PRESENT WHEN, the VARYING clause), S5 NOT YET.**
 > The validation clauses still draw COBOL1708 until their stages land (`docs/conformance/5/A.4.14.md`, `docs/conformance/4/VALIDATE.md`);
 > the VALIDATE statement runs (`ValidateBinder`, `ValidateEmitter`), COBOL1580 and COBOL1710 are retired, and EC-VALIDATE-FORMAT is raised.
 > Work register: kb/Work (the 2002 rows) with the 2023 rows of the same clauses.
@@ -47,7 +47,14 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
   fixed count, the DEPENDING item's value, a dynamic table's capacity). GR7c fixes the count at the format stage "for this and all
   subsequent stages", because a DESTINATION move (stage two) can change the DEPENDING item: when a stage after the first runs (S2), the
   emitter holds each top-level loop's count in a statement-local before stage one and every stage loops over it; a nested table's count is
-  read at each entry to its loop (an inner DEPENDING item changed by stage two is S4's, with the per-occurrence indicators). A VARYING counter (§2002:13.16.62) is set at loop entry and incremented per occurrence (S4: its counters are read by the INVALID WHEN and WHEN conditions S4 builds).
+  read at each entry to its loop (an inner DEPENDING item changed by stage two is S4's, with the per-occurrence indicators). A VARYING counter (§2002:13.16.62) is a `ValidateCounter` of its table's
+  `ValidateLoop`: identified per declaration (`ValidateVaryingModel`, a `VaryingCounterModel` beside report writer's, named through the
+  one counter scope `ReferenceResolver.VaryingScope`), declared by each stage's loop and set at the start of each occurrence, FROM for
+  the first and BY added after (§2023:13.18.64.4 GR3), before the default values that read it (`ValidateLoop.Refills`). The value lands
+  through `VaryingCounters.Integer` (the runtime's one noninteger test, shared with report writer's EC-REPORT-VARYING); a noninteger
+  value raises EC-VALIDATE-VARYING and jumps to the statement's end (GR6). A table identifier-1 is one occurrence of (GR7 a) whose entry
+  writes the clause is a `ValidatePinned` step: each stage sets its counters for occurrences 1 through the one identifier-1's subscript
+  names, then processes the steps below once (docs/conformance/4/VALIDATE.md records the choice).
 - A REDEFINES entry is an element like any other (§2002:13.16.42.3 GR3: "each definition is used by the VALIDATE statement
   independently of the others"); PRESENT WHEN (S4, built) selects among them: an element whose entry writes the clause is a
   `ValidatePresent` step holding its own steps and its subordinates', so condition-2 decides for the whole subtree (§2023:13.18.41.4 GR5 b).
@@ -189,7 +196,8 @@ already screened by `DeclinedFacilityBinder.ScreenValidateOperand`; that member 
   S4: its counters are read only by the WHEN and INVALID WHEN conditions.
 - **S4 (IN PART: INVALID WHEN BUILT, stage four and EC-VALIDATE-RELATION; the default value the WHEN and INVALID WHEN conditions read,
   §2023:13.18.17.4 GR1, BUILT, section 4a; PRESENT WHEN format 2 and with it the selection among REDEFINES views, §2002:13.16.42.3 GR3,
-  BUILT, section 2; the stages run whenever a condition activates a function, checking on or off, BUILT)** the VARYING validation leg, the
+  BUILT, section 2; the stages run whenever a condition activates a function, checking on or off, BUILT; the VARYING validation leg and
+  EC-VALIDATE-VARYING, BUILT, section 2)** the
   held ODO count and per-occurrence indicators (GR7 c), RECORD VARYING padding (GR8), the edited-picture format check.
 - **S5** VALIDATE-STATUS (stage 5 updates), the EC-VALIDATE family goldens, the decline code deletions
   (COBOL1708), the `docs/CONFORMANCE.md` flip of module A.4.14, rows closed by `record_verdicts`.

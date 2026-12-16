@@ -226,6 +226,13 @@ internal static class UsageCollectionPass
                 foreach (var m in e.FromDefault ?? []) Visit(m);
             }
             foreach (var p in n.Steps.SelectMany(s => s.PresentSubjects())) Cond(p.Present);   // each PRESENT WHEN clause's condition-2
+            // A default value that reads a VARYING counter, established at each occurrence (a counter's FROM and BY are numeric BoundExprs, which
+            // carry no group).
+            foreach (var d in n.Steps.SelectMany(s => s.Loops()).SelectMany(l => l.Refills))
+            {
+                if (d.FromClause is { } fromClause) Visit(fromClause);
+                if (d.Initialize is { } init) Visit(init);
+            }
             foreach (var d in n.Defaults)
             {
                 if (d.FromClause is { } fromClause) Visit(fromClause);   // the default value into its temporary, ahead of stage one

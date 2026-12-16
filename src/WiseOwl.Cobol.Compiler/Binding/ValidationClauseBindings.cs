@@ -52,4 +52,14 @@ internal sealed class ValidationClauseBindings(ClauseFacts written)
 
     /// <summary>Record the class test of <paramref name="item"/>'s CLASS clause (<c>ValidateBinder.ScreenClauses</c> only).</summary>
     internal void RecordClassTest(DataItem item, BoundCondition test) => _classTests.Add(item, test);
+
+    private readonly Dictionary<DataItem, IReadOnlyList<ValidateVaryingModel>> _counters = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The counters <paramref name="item"/>'s VARYING clause declares (§2002:13.16.62), declared once by the declaring element's screen
+    /// in clause order; each VALIDATE statement, in this element or a program it contains, establishes them for each occurrence of the item
+    /// (<c>ValidateBinder.ExpandMembers</c>), and a clause of the entry or of a subordinate entry names them (SR2). Empty when the entry wrote none.</summary>
+    internal IReadOnlyList<ValidateVaryingModel> CountersOf(DataItem item) => _counters.GetValueOrDefault(item) ?? [];
+
+    /// <summary>Record the counters of <paramref name="item"/>'s VARYING clause (<c>ValidateBinder.ScreenClauses</c> only).</summary>
+    internal void RecordCounters(DataItem item, IReadOnlyList<ValidateVaryingModel> counters) => _counters.Add(item, counters);
 }
