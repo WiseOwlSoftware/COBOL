@@ -5,7 +5,7 @@
 // contains statements that are to be executed" (§2023:14.1). The division header, the declaratives, the
 // sections, paragraphs and sentences, the statement dispatcher, the shared arithmetic rules and phrases, and
 // the nucleus statements; a facility's statements are in its own fragment (CobolIO.g4, CobolControlFlow.g4,
-// CobolOO.g4, CobolReportWriter.g4, CobolScreen.g4, CobolCommunication.g4, CobolDeclined.g4).
+// CobolOO.g4, CobolReportWriter.g4, CobolScreen.g4, CobolCommunication.g4, CobolValidation.g4).
 // Imported by CobolParserCore.g4. A rule lives in the fragment of the clause or statement whose general format
 // defines it (DESIGN-architecture-review §8.4; kb/Work PB2410), so the clause → rule address of the
 // spec-grammar-conformance audit is the clause → fragment layout of these files.
@@ -232,9 +232,8 @@ statement
     // ── Wave H: RECOGNIZE-AND-NAME the facilities WiseOwl COBOL does not implement. TWO LICENCES, one posture
     //    (kb/Work PB709): RECEIVE / SEND (Annex A.3 item 4) and COMMIT / ROLLBACK (A.3 items 6-7) are
     //    PROCESSOR-DEPENDENT, and ISO §2023:4.2.6 ¶3 makes the compile-time WARNING MECHANISM mandatory for them, so
-    //    a GENERIC parse error there is a live non-conformance; VALIDATE is Annex A.4.14 and is not in A.3 at
-    //    all, so §2023:4.2.7 mandates no warning — naming it is the documented choice docs/CONFORMANCE.md §4 item 3
-    //    records, and a generic parse error there is a wrong ANSWER to the user rather than a non-conformance.
+    //    a GENERIC parse error there is a live non-conformance. VALIDATE (Annex A.4.14) shares the arms' posture of
+    //    a keyword-led statement and is implemented (kb/Work PB5577).
     //    Each arm is KEYWORD-TOKEN-LED (an IDENTIFIER-led arm would poison the ALL(*) DFA, DEVLOG 903).
     //    ⛔ RECEIVE AND SEND ARE THE UNION GRAMMAR, GATED ON INTRODUCTION, NOT ON RESERVATION (kb/Work PB374).
     //    Both words are NON-MONOTONIC in §2023:8.9: reserved at COBOL-85 and 2002 (the communication facility's verbs), user
@@ -291,8 +290,8 @@ embeddedBlockStatement
 //    `statement` is reachable from `statementBlock`, so a `(~DOT)*` swallow would eat END-IF and break every
 //    enclosing block — and both MCS formats carry `imperative-statement`s of their own, which a swallow would
 //    also consume. Nothing obliges us to diagnose syntax errors WITHIN unsupported syntax — §2023:4.2.6 says so
-//    expressly for the A.3 arms, and for the A.4.14 VALIDATE arm the syntax is simply not ours (§2023:4.2.7 /
-//    A.4.1) — but nothing excuses us from leaving the surrounding program parseable either. ──
+//    expressly for the A.3 arms — but nothing excuses us from leaving the surrounding program parseable
+//    either. ──
 
 // ISO §2023:14.9.31.2 — RECEIVE FROM data-name-1 GIVING identifier-1 data-name-2
 //   [ CONTINUE AFTER { arithmetic-expression-1 SECONDS | MESSAGE RECEIVED } ]

@@ -50,6 +50,7 @@ internal static class LocalNames
         StatementLocalRole.HeldTableAllIndices => "__hold",
         StatementLocalRole.WholeTableIndices => "__whole",
         StatementLocalRole.ReportVaryingCounter => "__kv",
+        StatementLocalRole.ValidateVaryingCounter => "__vk",
         // Not the program arm's `__lnk` member stem: that carrier is a class member the binder names.
         StatementLocalRole.MethodFormalCarrier => "__mlnk",
         StatementLocalRole.IdentifiedOperand => "__idn",

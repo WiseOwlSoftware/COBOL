@@ -455,15 +455,19 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         Assert.Equal((NameClass.DebugRegister, "DEBUG-NAME"), (debugName.Class, debugName.Name));
     }
 
-    /// <summary>A VARYING counter's reference answers ITS word's entry, not another counter's of the same clause.</summary>
+    /// <summary>A VARYING counter's reference answers ITS word's entry, not another counter's of the same clause: each counter is made over
+    /// its own data-name-1, as the report section binder makes it.</summary>
     [Fact]
     public void ProgramVarying_ACounterReference_AnswersItsOwnWordsEntry()
     {
         var bind = BindLive(ProgramVarying, 2023);
         var declaring = At<Core.ReportGroupEntryContext>(bind, 14, "03");
-        List<ReportVaryingModel> counters =
-            [new() { Name = "J", Uid = 1, Entry = declaring }, new() { Name = "K", Uid = 2, Entry = declaring }];
-        var answer = bind.Table("RPTV").Identify(TokenWord(bind, 14, "K", after: "SOURCE "), NameClasses.ReportVarying, report: false,
+        var words = declaring.reportGroupBody().reportGroupClause().Select(c => c.reportVaryingClause()).OfType<Core.ReportVaryingClauseContext>()
+            .SelectMany(v => v.reportVaryingSpec()).Select(s => s.cobolWord()).ToList();
+        List<VaryingCounterModel> counters =
+            [new ReportVaryingModel { Name = "J", Word = words[0], Uid = 1, Entry = declaring },
+             new ReportVaryingModel { Name = "K", Word = words[1], Uid = 2, Entry = declaring }];
+        var answer = bind.Table("RPTV").Identify(TokenWord(bind, 14, "K", after: "SOURCE "), NameClasses.VaryingCounter, report: false,
             reportSite: new ReportSite(null, counters));
         Assert.NotNull(answer);
         AssertAnswers(bind, answer.Id, NameClass.ReportVarying, "K", 15, "K FROM");

@@ -24,7 +24,7 @@ options {
 tokens { ZERO_ARITH, EMBEDDED_BLOCK }
 
 import CobolIdentification, CobolEnvironment, CobolData, CobolProcedure, CobolExpressions, CobolReportWriter, CobolIO,
-       CobolControlFlow, CobolOO, CobolScreen, CobolDeclined, CobolCommunication, CobolWords;
+       CobolControlFlow, CobolOO, CobolScreen, CobolValidation, CobolCommunication, CobolWords;
 
 // ==========================================
 // CONTEXT-SENSITIVE KEYWORDS
