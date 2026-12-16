@@ -1811,16 +1811,16 @@ A difference in output is a `kind: defect` lead, never part of the change. Each 
    *As built:* the context, the folder and the namespace as above. `ReportPageGeometry` holds `RelativeFirstLineFloor`,
    `NominalPlacement(s)`, `PresentWhenClausesOf`, `DifferentPresentWhen` and `EachDifferentPresentWhen`. The vertical-limit chain
    (`MinimumLastLine`, `RelativeGroupLowerLimit`, `Cobol85FinalLineCounter`, which calls `MinimumLastLine`, and `GroupLimits`) is
-   still in the driver; step 13 moves it into `ReportPageGeometry`. A moved member widens its access where it must (a private
+   in `ReportPageGeometry` too. A moved member widens its access where it must (a private
    member of the driver is `internal` in a static part, `private protected` in the context).
 2. `ReportGroupRules`, `ReportItemReferences` and `SymbolTable.ReportEntriesInTier`, and the
    `SumCounterOperand85` row of `QualifiedNameClasses` follows its member. Outside the folder,
    the code (doc comments aside, which each step corrects with its members) that names `ReportSectionBinder` or a member of it is
    an explicit list, `DataBinder`, `QualifiedNameClasses` (its `ScreenRolledAddend` row, until step 12) and `ResolveReportsPass`
    (until step 13), and each later step deletes its entry.
-   The reporters `ReportItemOperandRefused`, `SumCounterOperand85` and `ReportEntryReferenceRefused` are still in the
-   driver; step 13 moves them to `ReportGroupRules`. Until then the list also carries their four askers:
-   `NameResolution`, `ConditionBinder`, `OdoResolvePass` and `FileControlBinder`.
+   The reporters `ReportItemOperandRefused`, `SumCounterOperand85` and `ReportEntryReferenceRefused` are
+   `ReportItemReferences` (`DataBinder.ReportReferences`), which their askers `DataBinder`, `NameResolution`, `ConditionBinder`,
+   `OdoResolvePass` and `FileControlBinder` ask.
 3. *built.* It added `SoleOperand.Unary`, the descent stopped at the unary tier, which the SET amount
    and the 1985 subscript's one-term arm ask. — the sole-operand descent: `BareReferenceOf` and `IsParenthesized` become `SoleOperand.DataRef` and
    `SoleOperand.Primary(…)?.LPAREN()`, with the two tier-by-tier copies in `SetIndexBinder` and `SearchAllFormat2Rules`. The
@@ -1863,9 +1863,10 @@ A difference in output is a `kind: defect` lead, never part of the change. Each 
     *As built:* `ReportSumResolver` holds the ten members kb/Work PB6702 names; it takes the driver's `_names`, and the driver builds it on first use as
     `Sums` (`RecordUponTriggers`, static, through the type).
 13. `ReportResolver`: `ResolveReports` leaves the driver, and `ResolveReportsPass` calls `DataBinder.ReportResolution`.
-    At the end state no bind-phase part names a resolve-phase part, nor the other way round;
-    outside the folder only `DataBinder` names `ReportSectionBinder`; the driver keeps its three members, its composition and
-    `Screens`.
+    *As built:* `ReportResolver` (`ReportSection/ReportResolver.cs`) holds `ResolveReports` and the nine members kb/Work PB6703
+    names, and composes `_names`, `Sums` and `_layout`, which left the driver with it; `ReportItemReferences` holds the
+    cross-phase reporters. No bind-phase part names a resolve-phase part, nor the other way round; outside the folder only
+    `DataBinder` names `ReportSectionBinder`; the driver keeps its three members, its composition and `Screens`.
 
 **(13) `WiseOwl.Cobol.Compiler.Oo.OoClassTable`** — the pass-1 class symbol table of a compilation group; a later review found it
 (1,149 lines, 59 members, 18 fields). **Every step is built.**

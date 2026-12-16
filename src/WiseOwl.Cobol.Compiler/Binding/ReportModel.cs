@@ -36,7 +36,7 @@ public sealed class ReportModel
     public string DisplayName => WrittenName ?? Name;
 
     /// <summary>The report description entry's own source position — the cursor every post-build rule about the report
-    /// (<c>ReportSectionBinder.ResolveReports</c>) is reported at when no finer position is known, so an RD diagnostic is never
+    /// (<c>ReportResolver.ResolveReports</c>) is reported at when no finer position is known, so an RD diagnostic is never
     /// printed without a file and line.</summary>
     public WiseOwl.Cobol.Editions.DiagnosticCursor At { get; init; }
 

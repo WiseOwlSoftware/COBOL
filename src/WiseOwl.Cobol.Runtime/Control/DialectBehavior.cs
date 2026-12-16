@@ -413,7 +413,7 @@ public enum DialectBehavior
     /// data-name-1 must identify a different data item". So at <c>--std 85</c> <c>CONTROLS WS-A WS-A OF WS-G</c> is refused
     /// and two spellings of one name are told apart only by the item; from 2002 the written references are compared. The
     /// consumers are <c>ReportDescriptionBinder.BindReportDescriptionClauses</c> (the 2002 arm) and
-    /// <c>ReportSectionBinder.ScreenControlItemsDistinct</c> (the 1985 arm).</summary>
+    /// <c>ReportResolver.ScreenControlItemsDistinct</c> (the 1985 arm).</summary>
     ReportControlOperandUniqueness = 36,
     /// <summary>§2002:13.16.37.2 SR5 — "Integer-1 shall not exceed 9999", and the LINE and NEXT GROUP integers by the page
     /// limit (§2002:13.16.35.2 SR1). COBOL-85 bounds each by its digits: the PAGE clause's integer-1 (§1985:XIII.3.8.3
@@ -433,7 +433,7 @@ public enum DialectBehavior
     /// report footing report groups, SOURCE clauses and associated USE statements must not reference any of the following":
     /// a group containing a control data item, an item subordinate to one, a redefinition or renaming of part of one, and
     /// in page heading and page footing groups the control data-names. The consumers are
-    /// <c>ReportSectionBinder.ScreenSourceControlData</c> (the SOURCE half) and
+    /// <c>ReportResolver.ScreenSourceControlData</c> (the SOURCE half) and
     /// <c>ReportWriterBinder.CheckControlDataReferences</c> (the USE half).</summary>
     ReportControlDataReferences = 39,
     /// <summary>§2002:13.16.52.2 SR7 — "If the current report group is a control footing, its level of control shall be a
