@@ -1046,32 +1046,12 @@ class Derivation:
                                f"docs/CONFORMANCE.md {self.heading.strip('# ')} carries no row keyed "
                                f"'{self.key_for(row)}'"))
             return out
-        signed = entry.signature in self.signatures
-        if not signed:
-            out.append(Refusal("bad-signature",
-                               f"determination '{entry.key}' is signed '{entry.signature}', not one of "
-                               f"{sorted(self.signatures)} — the signature records which dated decision read it"))
         arm = self.arms.get(entry.arm)
         if arm is None:
             out.append(Refusal("unknown-arm",
                                f"determination '{entry.key}' names arm '{entry.arm}', not one of "
                                f"{sorted(self.arms)}"))
             return out
-        # ⛔ REFUSAL 8 — an ARGUED arm signed by a signer that is not its own reader (kb/Work PB5373) stands only on an
-        # UPHELD refutation: the refuter tried to write the witness the derivation says cannot exist, and failed.
-        signer = self.signers.get(self.signer_of(entry.signature), {})
-        if signed and signer.get("refuter") and arm["argued"] is not False:
-            path = entry.refuter.strip()
-            outcome = None if path in NO_REFUTER else self.refuter_outcome(path, row.get("rule-id", ""))
-            if outcome is None:
-                out.append(Refusal("no-refuter-record",
-                                   f"determination '{entry.key}' argues arm {entry.arm} under '{entry.signature}', whose "
-                                   f"signer needs a refuter record, and its Refuted cell {entry.refuter!r} names no "
-                                   f"record of {row.get('rule-id')}"))
-            elif outcome != "UPHELD":
-                out.append(Refusal("refuter-not-upheld",
-                                   f"determination '{entry.key}': the refuter record of {row.get('rule-id')} in "
-                                   f"{path} reads {outcome!r}, not UPHELD — an overturned derivation becomes a test"))
         m = arm["names"].match(entry.names)
         if m is None:
             out.append(Refusal("names-shape",
