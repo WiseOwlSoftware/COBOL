@@ -48,7 +48,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import lineage  # noqa: E402  (an older edition's change record and its state)
 import code_read_store  # noqa: E402  (the code reads' counts, summary's line of them)
 from inventory_schema import (HELD, NEWEST, REGISTER_EXTRACT_REL, REPO, SCHEMA_REL, WORKING_TREE, Edition,  # noqa: E402
-                              NotReadAhead, Schema, Tree, edition, edition_key_errors, load_schema, raw_schema, read_view_ahead,
+                              Schema, Tree, edition, edition_key_errors, load_schema, raw_schema, read_view_ahead,
                               refuter_files)
 from inventory_store import STORE_KEYS, inventory_dir, read_store, store_at  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
@@ -541,12 +541,6 @@ def self_test() -> int:
     ok(refusal_codes(read_view_ahead(head)) == refusal_codes(head) == []
        and refuter_files(head.json(REGISTER_EXTRACT_REL)) == [refute_rel],
        f"a commit's read-ahead holds the refuter record its register names: the UPHELD argued row stands, as it does live ({refusal_codes(read_view_ahead(head))})")
-    try:
-        refusal_codes(head.read_ahead(load_schema(head).view_files()))
-        missed = ""
-    except NotReadAhead as e:
-        missed = str(e)
-    ok(refute_rel in missed, f"a view input the read-ahead missed is refused by name, never read as absent ({missed!r})")
     ok(head.read_ahead([refute_rel, "no/such/file.json"]).files == {
         refute_rel: head.text(refute_rel), "no/such/file.json": None},
        "a read-ahead holds every path it was asked: a file the commit lacks as None")

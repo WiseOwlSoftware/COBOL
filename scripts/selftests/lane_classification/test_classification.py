@@ -250,15 +250,15 @@ def case_25_a_path_a_self_test_reads_is_never_inert(expect):
                  [("tooling", True, True)])
     expect.equal("a change to only one file a self-test reads under an inert entry is the tooling lane, never the inert one: a "
                  "skill, an agent definition, a fuzz-triage brief, the PR template (under .github/, a CODE_READS tree, but the "
-                 "watch proves no compiler test opens it), a register page under docs/conformance/, the CI design the bounds cite",
+                 "watch proves no compiler test opens it) and a register page under docs/conformance/",
                  [real.classify([p]).name for p in (".claude/skills/gate/SKILL.md", ".claude/agents/cobol-clerk.md",
                                                     "scripts/fuzz_triage_briefs/common.md", ".github/PULL_REQUEST_TEMPLATE.md",
-                                                    "docs/conformance/3/1.md", "docs/rearchitecture/DESIGN-test-build-ci.md")],
-                 ["tooling"] * 6)
+                                                    "docs/conformance/3/1.md")],
+                 ["tooling"] * 5)
     expect.equal("... while a document no self-test reads, a note and a DEVLOG entry stay inert (the corpora: their audits run "
                  "in every lane)",
-                 [real.classify([p]).name for p in ("docs/DESIGN.md", "README.md", "kb/Work/PB1.md", "DEVLOG/a.md")],
-                 ["inert"] * 4)
+                 [real.classify([p]).name for p in ("docs/DESIGN.md", "docs/rearchitecture/DESIGN-test-build-ci.md", "README.md", "kb/Work/PB1.md", "DEVLOG/a.md")],
+                 ["inert"] * 5)
     expect.equal("a data file both a compiler test and a self-test read (the 1985 rule catalog, the 1985 text) is the full "
                  "lane that sets `reads_tooling`, so CI's Windows self-tests run",
                  [(real.classify([p]).name, real.classify([p]).reads_tooling) for p in
