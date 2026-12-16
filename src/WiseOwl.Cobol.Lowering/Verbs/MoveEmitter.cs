@@ -741,7 +741,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// dynamic-capacity member" and a FIXED group operand has none (that would be a misattribution).
     /// Both residues are the pre-existing current-extent boundary published as CONFORMANCE.md A.1 item 57, not
     /// something GR9 introduces.</summary>
-    private static string VarShapeReason(DataItem g, string role) =>
+    internal static string VarShapeReason(DataItem g, string role) =>
         VariableLengthCompatibility.IsVariableLength(g)
             ? $"{role}, '{g.CobolName ?? g.ClrName}', is a variable-length group whose current extent this "
               + "implementation cannot compose (an OCCURS DEPENDING table inside a dynamic-capacity table's element or "
