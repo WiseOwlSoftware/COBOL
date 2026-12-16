@@ -7,9 +7,7 @@ description: WiseOwl COBOL live state - where to read it when a session starts o
 
 Live state is computed, not remembered. It lives in three places:
 
-- **The probe:** `python scripts/session_probe.py` prints the branch and tree state, the mailbox status for this
-  session (`python scripts/orchestrator/mailbox.py list --inbox <lane>` reads the messages), the next free diagnostic
-  code, the suite and inventory counts, the work list, and the latest CI and nightly verdicts on main.
+- **The probe:** `python scripts/session_probe.py` prints the branch and tree state, the next free diagnostic code, the suite and inventory counts, the work list, and the latest CI and nightly verdicts on main.
 - **The work list:** `python scripts/spec/work.py next` ranks the open `kb/Work/` notes by what each does to a user's
   program (wrong answer, crash, legal source rejected, illegal source accepted, misleading diagnostic). `work.py
   check` says whether the register is well-formed; `blocked`, `unharmed`, `analyses`, `landed`, `upstream` and `stats`

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """session_probe.py — the live state a session reads before touching code (the `session-start` skill runs it).
 
-Prints the checkout's branch and cleanliness, the mailbox, the next free diagnostic code, the conformance-suite and
+Prints the checkout's branch and cleanliness, the next free diagnostic code, the conformance-suite and
 inventory counts, the work register's ranked list, and the verdicts of CI on main, the nightly and main's merge-queue
 ruleset. Read-only, apart from re-rendering the two derived conformance views; safe to run any time.
 
@@ -116,7 +116,7 @@ def gh_time(stamp: str | None) -> str:
         return str(stamp)
 
 
-# ── branch, HEAD and cleanliness, the mailbox and the memory index ──
+# ── branch, HEAD and cleanliness and the memory index ──
 def tree_state() -> list[str]:
     branch = git("rev-parse", "--abbrev-ref", "HEAD").text
     head = git("rev-parse", "--short", "HEAD").text
@@ -134,11 +134,6 @@ def restarts() -> list[str]:
     every agent at once and leaves no report, so the first session after it must read it here. The rule
     and the ⛔ live in host_restarts.py."""
     return py("scripts/host_restarts.py").lines
-
-
-def mailbox() -> list[str]:
-    """The two attended sessions' mailbox: this session's open messages and whether it has an inbox watcher armed."""
-    return py("scripts/orchestrator/mailbox.py", "status").lines
 
 
 def memory_index() -> list[str]:
@@ -282,26 +277,12 @@ def ci_main() -> list[str]:
         return [unread]
 
 
-def merge_queue() -> list[str]:
-    """Whether main's ruleset (the merge queue that a pull request set to auto-merge joins) matches the committed
-    scripts/orchestrator/ruleset-main.json. The rule lives on the server, outside this repository, so nothing else in
-    the tree notices it changing. `ruleset.py check` exits 0 ACTIVE, 1 DRIFT, 3 ABSENT, 4 UNREAD."""
-    q = py("scripts/orchestrator/ruleset.py", "check")
-    line = q.lines[0] if q.lines else f"ruleset.py check printed nothing (exit {q.rc})"
-    if q.rc == 0:
-        return [f"queue  : {line} — land with: gh pr create, then gh pr merge <n> --auto"]
-    if q.rc == 4:
-        return [f"queue  : merge queue state UNREAD ({line})"]
-    return [f"queue  : ⛔ {line} (python scripts/orchestrator/ruleset.py check)"]
-
-
 # THE ORDER THE LINES PRINT IN is this list's, the order the sequential probe printed them; the sections run at once.
 # (name for the UNREAD line, section). The inventory block is one group: its four reads start together.
 SECTIONS: list[tuple[str, Section]] = [
     ("nightly", nightly),
     ("tree", tree_state),
     ("restarts", restarts),
-    ("mailbox", mailbox),
     ("memory index", memory_index),
     ("diag", diag),
     ("VCR", vcr),
@@ -312,7 +293,6 @@ SECTIONS: list[tuple[str, Section]] = [
     ("rendered views", rendered_views),
     ("ci disabled", ci_disabled),
     ("ci main", ci_main),
-    ("merge queue", merge_queue),
 ]
 PROBE_BANNER = "=== the worklist is kb/Work (work.py next, above); plan §0 is live state ==="
 

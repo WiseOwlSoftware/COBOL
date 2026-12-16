@@ -10,11 +10,8 @@ So the check runs where the publication happens, on the push, over what the push
 on the remote adds or changes, read whole at that commit, those commits' messages, and the messages of the annotated
 tags the push sends, each read by the gate's own matcher (`verify_publishable.text_stamp_hits`, never a copy).
 
-TWO CALLERS, ONE SCAN (`scan`):
-  - `scripts/hooks/forbidden_commands.py` rule 2c, for a `git push` an agent runs through Claude Code: it refuses the
-    tool call before the command line runs, so it also refuses a push that follows a git call creating or moving
-    commits on the same line (that line's commits do not exist yet when it scans).
-  - git's own pre-push hook, for every other push from this repository: `.githooks/pre-push` runs this file with git's
+THE CALLER (`scan`):
+  - git's own pre-push hook, for every push from this repository: `.githooks/pre-push` runs this file with git's
     arguments (`<remote name> <remote url>`) and its stdin (`<local ref> <local sha> <remote ref> <remote sha>` lines),
     and exit 1 stops the push. It runs only where `git config --local core.hooksPath .githooks` is set; the
     session-start TOOLING check (`scripts/hooks/tooling_check.py`) sets it when it is not.
