@@ -18,7 +18,7 @@ import pathlib
 import re
 import sys
 from dataclasses import dataclass, field
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Iterable, Mapping
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -29,7 +29,7 @@ import inventory_schema  # noqa: E402
 import variants  # noqa: E402  (the register's reader)
 
 VERDICT = "=== VARIANTS: "
-SOURCE = re.compile(r"^(?:F\.[12]-\d+(?:-[a-z]+(?:-[a-z]+)*)?|VCR-7\.\d+|FLAG-85-[A-Z0-9]+(?:-[A-Z0-9]+)*)$")
+SOURCE = re.compile(r"^(?:F\.[12]-\d+(?:-[a-z]+(?:-[a-z]+)*)?|VCR-7\.\d+|FLAG-85-[A-Z0-9]+(?:-[A-Z0-9]+)*|RULE-\S+)$")
 
 
 # ── what the register is checked against ─────────────────────────────────────────────────────────────────────────────
@@ -40,6 +40,7 @@ class Context:
 
     rules_older: Mapping[str, Mapping[str, Any]]   # the older edition's catalog rules by id (kind, locator)
     rules_newer: Mapping[str, Mapping[str, Any]]
+    rules_latest: Mapping[str, Mapping[str, Any]]  # the newest held edition's catalog: a rule no older rule carries into
     check: Callable[[str, str], str | None]        # (citation, quotation) -> None when the citation checks, else why not
     real_words: Callable[[str], int]               # the real words of a quotation
     f1: int                                        # the items of Annex F.1 and of F.2 the held text prints
@@ -98,7 +99,8 @@ def repository_context(schema: inventory_schema.Schema, edge: str) -> Context:
     counts = seed_counts(text, schema.variants["seeds"])
     refutations = [json.loads(line) for line in (REPO / spec["refutations"]).read_text(encoding="utf-8").splitlines() if line.strip()]
     return Context(
-        rules_older=_catalog(by_spelling[older].catalog), rules_newer=_catalog(by_spelling[newer].catalog), check=check,
+        rules_older=_catalog(by_spelling[older].catalog), rules_newer=_catalog(by_spelling[newer].catalog),
+        rules_latest=_catalog(schema.newest.catalog), check=check,
         real_words=lambda q: len(cite.real_words(cite.norm(q))),
         f1=counts["F.1"], f2=counts["F.2"], flag_options=flag_options(text, spec["flag-heading"]),
         vcr_rows=vcr_rows((REPO / spec["vcr"]).read_text(encoding="utf-8"), spec["vcr-heading"]), refutations=refutations)
@@ -151,7 +153,9 @@ def problems(doc: Mapping[str, Any], rules: Mapping[str, Any], ctx: Context, edg
 
 
 def _quote_problems(iid: str, side: str, pairs: Any, ctx: Context, rows: Mapping[str, Mapping[str, Any]],
-                    named: Iterable[str], minimum: int) -> list[str]:
+                    named: Iterable[str], minimum: int, whole_unit: bool = False) -> list[str]:
+    """`whole_unit`: a quotation of fewer than `minimum` real words is left to the checker, which passes it exactly when the
+    designator names one unit (a list item or a table row whose whole text is that short, cite.py MIN_WORDS)."""
     out: list[str] = []
     if not isinstance(pairs, list):
         return [f"{iid}: {side} is not a list of [citation, quotation] pairs"]
@@ -166,7 +170,7 @@ def _quote_problems(iid: str, side: str, pairs: Any, ctx: Context, rows: Mapping
             if where not in diagrams:
                 out.append(f"{iid}: {side} {cite_text} has no quotation, and it names no printed format the item's rows hold")
             continue
-        if ctx.real_words(quote) < minimum:
+        if ctx.real_words(quote) < minimum and not whole_unit:
             out.append(f"{iid}: {side} {cite_text} quotes fewer than {minimum} real words")
         elif (why := ctx.check(cite_text, quote)) is not None:
             out.append(f"{iid}: {side} {cite_text}: {why}")
@@ -190,29 +194,50 @@ def _item_problems(iid: str, e: Mapping[str, Any], changes: Mapping[str, Any], c
     for r in rows_newer if isinstance(rows_newer, list) else []:
         if r not in ctx.rules_newer:
             out.append(f"{iid}: rows-newer names {r}, which the newer edition's rule catalog does not hold")
+    rows_latest = e.get("rows-latest", [])
+    for r in rows_latest if isinstance(rows_latest, list) else []:
+        if r not in ctx.rules_latest:
+            out.append(f"{iid}: rows-latest names {r}, which the newest edition's rule catalog does not hold")
+    out += _ruling_problems(iid, e, rows_older, rows_latest)
     if verdict == "variant":
         if e.get("change") not in changes:
             out.append(f"{iid}: change {e.get('change')!r} is none of {', '.join(changes)}")
         if "class" in e:
             out.append(f"{iid}: a variant has no class")
-        if not rows_older:
-            out.append(f"{iid}: a variant names the older edition's rows it changes (rows-older)")
+        if not rows_older and not rows_latest:
+            out.append(f"{iid}: a variant names the older edition's rows it changes (rows-older, or rows-latest for a rule no older rule carries into)")
         if not e.get("quotes-older") or not e.get("quotes-newer"):
             out.append(f"{iid}: a variant quotes both editions (quotes-older and quotes-newer)")
-        out += _quote_problems(iid, "quotes-older", e.get("quotes-older", []), ctx, ctx.rules_older, rows_older, minimum)
-        out += _quote_problems(iid, "quotes-newer", e.get("quotes-newer", []), ctx, ctx.rules_newer, rows_newer, minimum)
+        out += _quote_problems(iid, "quotes-older", e.get("quotes-older", []), ctx, ctx.rules_older, rows_older, minimum, _is_ruling(e))
+        out += _quote_problems(iid, "quotes-newer", e.get("quotes-newer", []), ctx, ctx.rules_newer, rows_newer, minimum, _is_ruling(e))
     elif verdict == "not-variant":
         if e.get("class") not in classes:
             out.append(f"{iid}: class {e.get('class')!r} is none of {', '.join(sorted(classes))}")
-        if "change" in e or rows_older or rows_newer:
-            out.append(f"{iid}: a not-variant has no change and names no rows")
+        ruled = _is_ruling(e)
+        if "change" in e or (not ruled and (rows_older or rows_newer or rows_latest)):
+            out.append(f"{iid}: a not-variant has no change and names no rows (only a RULE- item judges rules)")
         if not e.get("why"):
             out.append(f"{iid}: a not-variant says why")
-        out += _quote_problems(iid, "quotes-older", e.get("quotes-older", []), ctx, ctx.rules_older, (), minimum)
-        out += _quote_problems(iid, "quotes-newer", e.get("quotes-newer", []), ctx, ctx.rules_newer, (), minimum)
+        out += _quote_problems(iid, "quotes-older", e.get("quotes-older", []), ctx, ctx.rules_older, rows_older if ruled else (), minimum, ruled)
+        out += _quote_problems(iid, "quotes-newer", e.get("quotes-newer", []), ctx, ctx.rules_newer, rows_newer if ruled else (), minimum, ruled)
     else:
         out.append(f"{iid}: verdict {verdict!r} is variant or not-variant")
     return out
+
+
+def _is_ruling(e: Mapping[str, Any]) -> bool:
+    """Is the item the judgment of rules (`RULE-<rule id>` sources) rather than of a change list's entry?"""
+    sources = e.get("sources")
+    return isinstance(sources, list) and bool(sources) and all(isinstance(s, str) and s.startswith("RULE-") for s in sources)
+
+
+def _ruling_problems(iid: str, e: Mapping[str, Any], rows_older: Any, rows_latest: Any) -> list[str]:
+    """A `RULE-<rule>` item judges exactly the rules it names: each `RULE-` source is a rule of its rows."""
+    if not _is_ruling(e):
+        return [f"{iid}: rows-latest belongs to an item that judges rules (RULE- sources)"] if e.get("rows-latest") else []
+    named = {*(rows_older if isinstance(rows_older, list) else []), *(rows_latest if isinstance(rows_latest, list) else [])}
+    return [f"{iid}: source {s} names a rule the item's rows-older and rows-latest do not hold"
+            for s in e["sources"] if s[len("RULE-"):] not in named]
 
 
 def _accounting_problems(owner: Mapping[str, str], ctx: Context) -> list[str]:
@@ -255,7 +280,117 @@ def _refutation_problems(ids: set[str], rules: Mapping[str, Any], ctx: Context) 
     return out
 
 
+# ── what reaches each variant in a program ────────────────────────────────────────────────────────────────────────────
+
+REACH_KEYS = frozenset({"points", "tokens", "written", "reserved", "judged", "why"})
+
+
+def reach_problems(doc: Mapping[str, Any], reach_doc: Mapping[str, Any], judgment_doc: Mapping[str, Any],
+                   judgment_refutations: list[Mapping[str, Any]], rules: Mapping[str, Any], point_ids: frozenset[str] | None = None,
+                   edge: str = "85|2002") -> list[str]:
+    """Every way the reach file and the judgments are wrong against the register `doc`: a variant whose change is not a relaxation
+    has one entry naming a trigger and why; a relaxation has none; each point id is the catalog's; each token pattern compiles;
+    each judgment names a variant item that is judged, and has one record of the refuter."""
+    out: list[str] = []
+    if reach_doc.get("edge") != edge or judgment_doc.get("edge") != edge:
+        return [f"the reach and judgments files are for {reach_doc.get('edge')!r} and {judgment_doc.get('edge')!r}, not {edge!r}"]
+    changes = rules["changes"]
+    items = {e["id"]: e for e in doc["items"]}
+    entries = reach_doc.get("reach", {})
+    for iid, e in items.items():
+        if e.get("verdict") != "variant":
+            continue
+        relaxation = changes[e["change"]]["expression"] == "relaxation"
+        if relaxation and iid in entries:
+            out.append(f"{iid}: a relaxation is reached by no test the older edition accepts; it has no reach entry")
+        elif not relaxation and iid not in entries:
+            out.append(f"{iid}: a {e['change']} variant has no reach entry (what in a program reaches it)")
+    for iid, e in entries.items():
+        if iid not in items or items[iid].get("verdict") != "variant":
+            out.append(f"reach {iid}: not a variant item of the register")
+            continue
+        if not isinstance(e, dict) or set(e) - REACH_KEYS:
+            out.append(f"reach {iid}: keys {sorted(set(e) - REACH_KEYS) if isinstance(e, dict) else e!r} are none of {sorted(REACH_KEYS)}")
+            continue
+        if not e.get("why"):
+            out.append(f"reach {iid}: no why (the reason the trigger is the changed form)")
+        if not (e.get("points") or e.get("tokens") or e.get("written") or e.get("reserved") or e.get("judged")):
+            out.append(f"reach {iid}: names no trigger (points, tokens, written, reserved or judged)")
+        if e.get("judged") is not None and not (isinstance(e["judged"], str) and e["judged"]):
+            out.append(f"reach {iid}: judged is the question a judgment answers")
+        for t in e.get("tokens", ()):
+            try:
+                re.compile(t)
+            except re.error as err:
+                out.append(f"reach {iid}: token pattern {t!r} does not compile ({err})")
+        for pt in e.get("points", ()):
+            if point_ids is not None and pt not in point_ids:
+                out.append(f"reach {iid}: point {pt} is not in the format-point catalog")
+    judged = judgment_doc.get("judgments", {})
+    pairs: set[tuple[str, str]] = set()
+    for test, by_item in judged.items():
+        for iid, j in by_item.items():
+            pairs.add((test, iid))
+            item = items.get(iid)
+            if item is None or item.get("verdict") != "variant":
+                out.append(f"judgment {test} / {iid}: not a variant item of the register")
+            elif entries.get(iid, {}).get("judged") is None and changes[item["change"]]["expression"] != "relaxation":
+                out.append(f"judgment {test} / {iid}: the item's reach names no `judged` question")
+            if not isinstance(j, dict) or not isinstance(j.get("reached"), bool) or not j.get("why"):
+                out.append(f"judgment {test} / {iid}: a judgment is {{reached: true|false, why: the reason}}")
+    outcomes = set(rules["refutation"]["outcomes"])
+    seen: dict[tuple[str, str], int] = {}
+    for rec in judgment_refutations:
+        key = (rec.get("test"), rec.get("item"))
+        seen[key] = seen.get(key, 0) + 1
+        if rec.get("outcome") not in outcomes or not rec.get("reason"):
+            out.append(f"judgment refutation {key}: an outcome of {sorted(outcomes)} and a reason")
+    for key in sorted(pairs):
+        if seen.get(key, 0) != 1:
+            out.append(f"judgment {key[0]} / {key[1]}: {seen.get(key, 0)} refuter records (one pass records one)")
+    for key in sorted(k for k in seen if k not in pairs):
+        out.append(f"judgment refutation {key}: no such judgment")
+    return out
+
+
 # ── the command line ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+def dead_token_problems(reach_doc: Mapping[str, Any], programs: Iterable[tuple[str, str]]) -> list[str]:
+    """Every token of the reach file that matches no program of the suite: `programs` are each program's `stream` and `written` text
+    (`reach.stream`). A `tokens` pattern is read against the first, a `written` pattern against the second. A token nothing
+    matches reaches nothing; the usual cause is one that ends inside a literal's stand-in (`<A:n:text>`), which the word
+    boundary never closes."""
+    sys.path.insert(0, str(REPO / "conformance-suite" / "harness"))
+    import reach  # noqa: PLC0415  (the one reader of a token)
+    streams = list(programs)
+    out: list[str] = []
+    for iid, e in reach_doc.get("reach", {}).items():
+        for key, column in (("tokens", 0), ("written", 1)):
+            for token in e.get(key, ()):
+                try:
+                    pattern = reach.token_pattern(token)
+                except re.error:
+                    continue  # reported by reach_problems
+                if not any(pattern.search(texts[column]) for texts in streams):
+                    out.append(f"reach {iid}: {key} pattern {token!r} matches no program of the suite (a dead token: it reaches nothing)")
+    return out
+
+
+def suite_programs() -> list[tuple[str, str]]:
+    """The `stream` and `written` text of every test of the suite, read as `generate.py` reads it."""
+    sys.path.insert(0, str(REPO / "conformance-suite" / "harness"))
+    import generate  # noqa: PLC0415
+    inputs, _ = generate.repository_inputs()
+    reader = generate.Reader(generate.SUITE, inputs)
+    reader.read_tree()
+    return [(c.stream, c.written) for c in reader.cases]
+
+
+def point_ids() -> frozenset[str]:
+    """The ids of the 1985 format-point catalog (scripts/spec/data/format-points-1985.json)."""
+    data = json.loads((HERE / "data" / "format-points-1985.json").read_text(encoding="utf-8"))
+    return frozenset(p["id"] for fmts in data["rows"].values() for f in fmts for p in f["points"])
+
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -278,6 +413,13 @@ def main(argv: list[str]) -> int:
     path = variants.register_path(schema, args.edge)
     doc = json.loads(path.read_text(encoding="utf-8"))
     found = problems(doc, schema.variants, repository_context(schema, args.edge), args.edge)
+    spec = schema.variants["edges"][args.edge]
+    jr = REPO / spec["judgment-refutations"]
+    found += reach_problems(
+        doc, json.loads((REPO / spec["reach"]).read_text(encoding="utf-8")), json.loads((REPO / spec["judgments"]).read_text(encoding="utf-8")),
+        [json.loads(line) for line in jr.read_text(encoding="utf-8").splitlines() if line.strip()] if jr.is_file() else [],
+        schema.variants, point_ids(), args.edge)
+    found += dead_token_problems(json.loads((REPO / spec["reach"]).read_text(encoding="utf-8")), suite_programs())
     for p in found:
         print(f"  {p}")
     reg = variants.parse(doc)

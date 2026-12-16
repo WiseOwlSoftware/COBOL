@@ -1,0 +1,1311 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-23 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-23",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-8.10-T1.37",
+   "2002-SR-8.10-T1.38",
+   "2002-SR-8.10-T1.39",
+   "2002-SR-8.10-T1.4",
+   "2002-SR-8.10-T1.40",
+   "2002-SR-8.10-T1.41",
+   "2002-SR-8.10-T1.42",
+   "2002-SR-8.10-T1.43",
+   "2002-SR-8.10-T1.44",
+   "2002-SR-8.10-T1.45",
+   "2002-SR-8.10-T1.46",
+   "2002-SR-8.10-T1.47",
+   "2002-SR-8.10-T1.48",
+   "2002-SR-8.10-T1.49",
+   "2002-SR-8.10-T1.5",
+   "2002-SR-8.10-T1.50",
+   "2002-SR-8.10-T1.51",
+   "2002-SR-8.10-T1.52",
+   "2002-SR-8.10-T1.53",
+   "2002-SR-8.10-T1.54",
+   "2002-SR-8.10-T1.55",
+   "2002-SR-8.10-T1.56",
+   "2002-SR-8.10-T1.57",
+   "2002-SR-8.10-T1.58",
+   "2002-SR-8.10-T1.6"
+  ]
+ },
+ "read": {
+  "slice": "x-23",
+  "seed": null,
+  "probe-compiler": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (a build of the worktree, read only), run through scripts/orchestrator/run_probe.py, each run in a new directory",
+  "cases": [
+   {
+    "rule-id": "2002-SR-8.10-T1.37",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 37",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "NUMBERS is a keyword where the general format of the COLUMN clause and LINE clause permits it",
+     "NUMBERS is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the COLUMN clause and LINE clause": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwrw-002 (report writer DETAIL with LINE NUMBERS ARE PLUS 1, COLUMN NUMBERS ARE 1 6 VALUE \"XY\", COLUMN CENTER 20 PIC X(3), COLUMN 30 PIC X OCCURS 3 TIMES STEP 2 VALUE \"Q\": the report line printed 'XY   XY           ABC        Q Q Q', XY at 1 and 6, ABC centred on 20, Q at 30, 32, 34) for the report-writer formats; the screen formats print NUMBER, not NUMBERS",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwrw-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 37",
+      "quote": "NUMBERS | COLUMN clause and LINE clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints NUMBERS as a keyword ('<u>NUMBERS</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwrw.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 NUMBERS is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.38",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 38",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "ONLY is a keyword where the general format of the Object-view, SHARING clause, SHARING phrase, and USAGE clause permits it",
+     "ONLY is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the Object-view, SHARING clause, SHARING phrase, and USAGE clause": "object-view and USAGE clause covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwoo-001 (interface IGREET; class CGREET with FACTORY. IMPLEMENTS IGREET. and OBJECT. IMPLEMENTS IGREET.; program REPOSITORY with FUNCTION ALL INTRINSIC; USAGE OBJECT REFERENCE CGREET ONLY; INVOKE U AS CGREET ONLY; EXIT 0, printed OBJECT HELLO, OBJECT HELLO, FACTORY HELLO, LEN=4 for LENGTH(\"ABCD\") written without FUNCTION); SHARING clause by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwfile-002 (indexed F1 with LOCK MODE IS MANUAL WITH LOCK ON MULTIPLE RECORDS and SHARING WITH READ ONLY, sequential F2 with LOCK MODE IS AUTOMATIC; READ F1 PREVIOUS twice, READ ... IGNORING LOCK, READ ... RETRY 2 TIMES, RETRY FOR 1 SECONDS, RETRY FOREVER; EXIT 0, printed PREV1=3C PREV2=2B IGN=1A RT=3C RS=2B RF=1A); SHARING phrase by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwshr-001 (OPEN INPUT SHARING WITH READ ONLY F2 then READ: printed R2=LINE)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwoo-001; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwfile-002; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwshr-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 38",
+      "quote": "ONLY | Object-view, SHARING clause, SHARING phrase, and USAGE clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints ONLY as a keyword ('<u>ONLY</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwoo.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 ONLY is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.39",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 39",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "PARAGRAPH is a keyword where the general format of the EXIT statement permits it",
+     "PARAGRAPH is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the EXIT statement": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002 (EXIT PARAGRAPH: IN P1 printed, the following DISPLAY NOT SHOWN skipped)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 39",
+      "quote": "PARAGRAPH | EXIT statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints PARAGRAPH as a keyword ('<u>PARAGRAPH</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwa.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 PARAGRAPH is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.4",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 4",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "AUTOMATIC is a keyword where the general format of the LOCK MODE clause permits it",
+     "AUTOMATIC is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the LOCK MODE clause": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwfile-002 (indexed F1 with LOCK MODE IS MANUAL WITH LOCK ON MULTIPLE RECORDS and SHARING WITH READ ONLY, sequential F2 with LOCK MODE IS AUTOMATIC; READ F1 PREVIOUS twice, READ ... IGNORING LOCK, READ ... RETRY 2 TIMES, RETRY FOR 1 SECONDS, RETRY FOREVER; EXIT 0, printed PREV1=3C PREV2=2B IGN=1A RT=3C RS=2B RF=1A) (F2 LOCK MODE IS AUTOMATIC accepted, file written)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwfile-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 4",
+      "quote": "AUTOMATIC | LOCK MODE clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints AUTOMATIC as a keyword ('<u>AUTOMATIC</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwfile.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 AUTOMATIC is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.40",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 40",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "PREVIOUS is a keyword where the general format of the READ statement permits it",
+     "PREVIOUS is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the READ statement": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwfile-002 (indexed F1 with LOCK MODE IS MANUAL WITH LOCK ON MULTIPLE RECORDS and SHARING WITH READ ONLY, sequential F2 with LOCK MODE IS AUTOMATIC; READ F1 PREVIOUS twice, READ ... IGNORING LOCK, READ ... RETRY 2 TIMES, RETRY FOR 1 SECONDS, RETRY FOREVER; EXIT 0, printed PREV1=3C PREV2=2B IGN=1A RT=3C RS=2B RF=1A) (after START ... LESS THAN OR EQUAL, READ F1 PREVIOUS RECORD then READ F1 PREVIOUS: PREV1=3C PREV2=2B)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwfile-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 40",
+      "quote": "PREVIOUS | READ statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints PREVIOUS as a keyword ('<u>PREVIOUS</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwfile.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 PREVIOUS is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.41",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 41",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "RECURSIVE is a keyword where the general format of the PROGRAM-ID paragraph permits it",
+     "RECURSIVE is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the PROGRAM-ID paragraph": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002 (PROGRAM-ID. KWA IS RECURSIVE. accepted and run; recursion itself not exercised)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 41",
+      "quote": "RECURSIVE | PROGRAM-ID paragraph",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints RECURSIVE as a keyword ('<u>RECURSIVE</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwa.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 RECURSIVE is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.42",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 42",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "RELATION is a keyword where the general format of the VALIDATE-STATUS clause permits it",
+     "RELATION is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the VALIDATE-STATUS clause": "not shown: the clause is refused, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwval-001 (05 F1 PIC X VALIDATE-STATUS IS \"R\" WHEN ERROR ON RELATION FOR B: refused at --std 2002, COBOL1708 'the VALIDATE-STATUS clause ... The VALIDATE facility is an OPTIONAL element (Annex A.4.14) whose support WiseOwl COBOL does not claim')",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "wrong: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwval-001 refuses the VALIDATE-STATUS clause (COBOL1708) under a licence of the 2023 text (Annex A.4.14); 2002 makes only Annex A (communications) optional (§2002:3.1) and requires every other standard element (§2002:3.1.1). This is the known defect kb/Work PB5577 ('2002 requires VALIDATE, and the compiler declines it'), whose stages S1-S4 have landed in part; the VALIDATE-STATUS clause is not yet among them",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 42",
+      "quote": "RELATION | VALIDATE-STATUS clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1",
+      "quote": "An implementation may optionally provide the elements specified in Annex A, Communications facility.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.1",
+      "quote": "An implementation shall accept the syntax and provide the functionality for all standard language elements required by this International Standard",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.60",
+      "quote": "The VALIDATE-STATUS clause enables messages and flags to be generated automatically when a specific error condition arises or does not arise as a result of the execution of a VALIDATE statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints RELATION as a keyword ('<u>RELATION</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word. The keyword's construct, the VALIDATE-STATUS clause of the VALIDATE facility, is a required 2002 element; the compiler declines it at --std 2002. The user-defined half is accepted. The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwval.cob",
+    "widening": null,
+    "needs": "2002 requires the VALIDATE-STATUS clause (ON RELATION); the compiler declines it (kb/Work PB5577); then a 2002 witness for VALIDATE-STATUS ... WHEN ERROR ON RELATION",
+    "licence-2002": "none",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.43",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 43",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "REQUIRED is a keyword where the general format of the screen description entry permits it",
+     "REQUIRED is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the screen description entry": "declined: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/scr-002 (a screen section using ERASE EOS, ERASE EOL, ERASE END OF LINE, BLANK LINE, LINE/COLUMN NUMBER IS, FOREGROUND-COLOR, BACKGROUND-COLOR, HIGHLIGHT, BELL, BLINK, FULL, AUTO, REQUIRED, UNDERLINE, REVERSE-VIDEO, SECURE, LOWLIGHT: every clause refused by name at --std 2002, COBOL1560 'part of the OPTIONAL screen handling module ... for which WiseOwl COBOL claims no support ... The facility exists from COBOL-2002')",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct: the keyword's construct is declined by name under the 2002 licence; the user-defined half is accepted (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/scr-002; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 43",
+      "quote": "REQUIRED | screen description entry",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "The CURSOR and CRT STATUS clauses in the SPECIAL-NAMES paragraph, the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "An implementation shall provide a warning mechanism at compile time to indicate use of syntactically-detectable processor-dependent language elements not supported by that implementation.",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints REQUIRED as a keyword ('<u>REQUIRED</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word. The screen section is a processor-dependent element in 2002 (§2002:B.3 item 1) that the compiler declines with a diagnostic naming it. The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/scr.cob",
+    "widening": null,
+    "needs": "its own verdict: the user-defined half at --std 2002 (csuser-001); the keyword half is declined with the screen section under §2002:B.3 item 1 (scr-002)",
+    "licence-2002": "§2002:B.3 item 1 (the screen section is processor-dependent) with §2002:3.1.5 ('need not be implemented'; a compile-time warning mechanism is required, and the compiler refuses by name)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.44",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 44",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "REVERSE-VIDEO is a keyword where the general format of the screen description entry and SET attribute statement permits it",
+     "REVERSE-VIDEO is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the screen description entry and SET attribute statement": "declined: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/scr-002 (a screen section using ERASE EOS, ERASE EOL, ERASE END OF LINE, BLANK LINE, LINE/COLUMN NUMBER IS, FOREGROUND-COLOR, BACKGROUND-COLOR, HIGHLIGHT, BELL, BLINK, FULL, AUTO, REQUIRED, UNDERLINE, REVERSE-VIDEO, SECURE, LOWLIGHT: every clause refused by name at --std 2002, COBOL1560 'part of the OPTIONAL screen handling module ... for which WiseOwl COBOL claims no support ... The facility exists from COBOL-2002') and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwsetattr-001 (SET S1A ATTRIBUTE BELL ON HIGHLIGHT OFF LOWLIGHT ON REVERSE-VIDEO ON UNDERLINE OFF BLINK ON refused by name at --std 2002, COBOL1707 'the SET statement's screen attribute format 6 ... Annex A.4.2 item 24', after COBOL1560 on the screen section)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct: the keyword's construct is declined by name under the 2002 licence; the user-defined half is accepted (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/scr-002; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwsetattr-001; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 44",
+      "quote": "REVERSE-VIDEO | screen description entry and SET attribute statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "The CURSOR and CRT STATUS clauses in the SPECIAL-NAMES paragraph, the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "An implementation shall provide a warning mechanism at compile time to indicate use of syntactically-detectable processor-dependent language elements not supported by that implementation.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 2",
+      "quote": "The rendition of the monochromatic, polychromatic or other attributes specified by the following clauses is dependent upon a terminal device capable of supporting them",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints REVERSE-VIDEO as a keyword ('<u>REVERSE-VIDEO</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word. The screen section is a processor-dependent element in 2002 (§2002:B.3 item 1) that the compiler declines with a diagnostic naming it. The SET attribute statement names a screen-name-1, which only a screen section declares, so declining the screen section leaves no SET attribute statement a program could write; the compiler also refuses that statement by name. The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/scr.cob",
+    "widening": null,
+    "needs": "its own verdict: the user-defined half at --std 2002 (csuser-001); the keyword half is declined with the screen section under §2002:B.3 item 1 (scr-002)",
+    "licence-2002": "§2002:B.3 item 1 (the screen section is processor-dependent) with §2002:3.1.5 ('need not be implemented'; a compile-time warning mechanism is required, and the compiler refuses by name)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.45",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 45",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "SECONDS is a keyword where the general format of the RETRY phrase permits it",
+     "SECONDS is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the RETRY phrase": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwfile-002 (indexed F1 with LOCK MODE IS MANUAL WITH LOCK ON MULTIPLE RECORDS and SHARING WITH READ ONLY, sequential F2 with LOCK MODE IS AUTOMATIC; READ F1 PREVIOUS twice, READ ... IGNORING LOCK, READ ... RETRY 2 TIMES, RETRY FOR 1 SECONDS, RETRY FOREVER; EXIT 0, printed PREV1=3C PREV2=2B IGN=1A RT=3C RS=2B RF=1A) (READ F1 RETRY FOR 1 SECONDS KEY IS K1: RS=2B)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwfile-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 45",
+      "quote": "SECONDS | RETRY phrase",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints SECONDS as a keyword ('<u>SECONDS</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists it for 'RETRY phrase, CONTINUE statement' (wider), but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwfile.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 SECONDS is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.46",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 46",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "SECURE is a keyword where the general format of the screen description entry permits it",
+     "SECURE is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the screen description entry": "declined: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/scr-002 (a screen section using ERASE EOS, ERASE EOL, ERASE END OF LINE, BLANK LINE, LINE/COLUMN NUMBER IS, FOREGROUND-COLOR, BACKGROUND-COLOR, HIGHLIGHT, BELL, BLINK, FULL, AUTO, REQUIRED, UNDERLINE, REVERSE-VIDEO, SECURE, LOWLIGHT: every clause refused by name at --std 2002, COBOL1560 'part of the OPTIONAL screen handling module ... for which WiseOwl COBOL claims no support ... The facility exists from COBOL-2002')",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct: the keyword's construct is declined by name under the 2002 licence; the user-defined half is accepted (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/scr-002; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 46",
+      "quote": "SECURE | screen description entry",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "The CURSOR and CRT STATUS clauses in the SPECIAL-NAMES paragraph, the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "An implementation shall provide a warning mechanism at compile time to indicate use of syntactically-detectable processor-dependent language elements not supported by that implementation.",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints SECURE as a keyword ('<u>SECURE</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word. The screen section is a processor-dependent element in 2002 (§2002:B.3 item 1) that the compiler declines with a diagnostic naming it. The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/scr.cob",
+    "widening": null,
+    "needs": "its own verdict: the user-defined half at --std 2002 (csuser-001); the keyword half is declined with the screen section under §2002:B.3 item 1 (scr-002)",
+    "licence-2002": "§2002:B.3 item 1 (the screen section is processor-dependent) with §2002:3.1.5 ('need not be implemented'; a compile-time warning mechanism is required, and the compiler refuses by name)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.47",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 47",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "SIGNED is a keyword where the general format of the USAGE clause permits it",
+     "SIGNED is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the USAGE clause": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002 (01 BL USAGE BINARY-LONG SIGNED VALUE -5: BL=-0000000005)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 47",
+      "quote": "SIGNED | USAGE clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints SIGNED as a keyword ('<u>SIGNED</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists it for 'DYNAMIC LENGTH STRUCTURE clause and USAGE clause' (wider), but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwa.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 SIGNED is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.48",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 48",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "STATEMENT is a keyword where the general format of the RESUME statement permits it",
+     "STATEMENT is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the RESUME statement": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwres-001 (a USE AFTER EXCEPTION CONDITION EC-BOUND-REF-MOD declarative ending RESUME AT NEXT STATEMENT; T(N:1) out of range with checking on: printed HANDLED, AFTER)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwres-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 48",
+      "quote": "STATEMENT | RESUME statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints STATEMENT as a keyword ('<u>STATEMENT</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwres.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 STATEMENT is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.49",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 49",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "STEP is a keyword where the general format of the OCCURS clause permits it",
+     "STEP is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the OCCURS clause": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwrw-002 (report writer DETAIL with LINE NUMBERS ARE PLUS 1, COLUMN NUMBERS ARE 1 6 VALUE \"XY\", COLUMN CENTER 20 PIC X(3), COLUMN 30 PIC X OCCURS 3 TIMES STEP 2 VALUE \"Q\": the report line printed 'XY   XY           ABC        Q Q Q', XY at 1 and 6, ABC centred on 20, Q at 30, 32, 34) (OCCURS 3 TIMES STEP 2 in a report group: Q at columns 30, 32, 34)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwrw-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 49",
+      "quote": "STEP | OCCURS clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints STEP as a keyword ('<u>STEP</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwrw.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 STEP is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.5",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 5",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "BACKGROUND-COLOR is a keyword where the general format of the screen description entry permits it",
+     "BACKGROUND-COLOR is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the screen description entry": "declined: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/scr-002 (a screen section using ERASE EOS, ERASE EOL, ERASE END OF LINE, BLANK LINE, LINE/COLUMN NUMBER IS, FOREGROUND-COLOR, BACKGROUND-COLOR, HIGHLIGHT, BELL, BLINK, FULL, AUTO, REQUIRED, UNDERLINE, REVERSE-VIDEO, SECURE, LOWLIGHT: every clause refused by name at --std 2002, COBOL1560 'part of the OPTIONAL screen handling module ... for which WiseOwl COBOL claims no support ... The facility exists from COBOL-2002')",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct: the keyword's construct is declined by name under the 2002 licence; the user-defined half is accepted (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/scr-002; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 5",
+      "quote": "BACKGROUND-COLOR | screen description entry",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "The CURSOR and CRT STATUS clauses in the SPECIAL-NAMES paragraph, the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "An implementation shall provide a warning mechanism at compile time to indicate use of syntactically-detectable processor-dependent language elements not supported by that implementation.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 2",
+      "quote": "The rendition of the monochromatic, polychromatic or other attributes specified by the following clauses is dependent upon a terminal device capable of supporting them",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints BACKGROUND-COLOR as a keyword ('<u>BACKGROUND-COLOR</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word. The screen section is a processor-dependent element in 2002 (§2002:B.3 item 1) that the compiler declines with a diagnostic naming it. The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/scr.cob",
+    "widening": null,
+    "needs": "its own verdict: the user-defined half at --std 2002 (csuser-001); the keyword half is declined with the screen section under §2002:B.3 item 1 (scr-002)",
+    "licence-2002": "§2002:B.3 item 1 (the screen section is processor-dependent) with §2002:3.1.5 ('need not be implemented'; a compile-time warning mechanism is required, and the compiler refuses by name)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.50",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 50",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "STRONG is a keyword where the general format of the TYPEDEF clause permits it",
+     "STRONG is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the TYPEDEF clause": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002 (01 MONEY-T TYPEDEF STRONG with 01 M1 TYPE MONEY-T accepted and run)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 50",
+      "quote": "STRONG | TYPEDEF clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints STRONG as a keyword ('<u>STRONG</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwa.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 STRONG is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.51",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 51",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "SYMBOL is a keyword where the general format of the CURRENCY clause permits it",
+     "SYMBOL is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the CURRENCY clause": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002 (CURRENCY SIGN IS \"EUR\" WITH PICTURE SYMBOL \"U\"; PIC U9.99 edited 1.25 as PR=EUR1.25)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 51",
+      "quote": "SYMBOL | CURRENCY clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints SYMBOL as a keyword ('<u>SYMBOL</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwa.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 SYMBOL is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.52",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 52",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "UCS-4 is a keyword where the general format of the ALPHABET clause permits it",
+     "UCS-4 is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the ALPHABET clause": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwalpha-001 (SPECIAL-NAMES ALPHABET N16 FOR NATIONAL IS UTF-16, N4 ... IS UCS-4, N8 ... IS UTF-8: accepted and run at --std 2002, printed ALPHABETS) (acceptance; the coded set's effect is not measured)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwalpha-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 52",
+      "quote": "UCS-4 | ALPHABET clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints UCS-4 as a keyword ('<u>UCS-4</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwalpha.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 UCS-4 is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.53",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 53",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "UNDERLINE is a keyword where the general format of the screen description entry and SET attribute statement permits it",
+     "UNDERLINE is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the screen description entry and SET attribute statement": "declined: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/scr-002 (a screen section using ERASE EOS, ERASE EOL, ERASE END OF LINE, BLANK LINE, LINE/COLUMN NUMBER IS, FOREGROUND-COLOR, BACKGROUND-COLOR, HIGHLIGHT, BELL, BLINK, FULL, AUTO, REQUIRED, UNDERLINE, REVERSE-VIDEO, SECURE, LOWLIGHT: every clause refused by name at --std 2002, COBOL1560 'part of the OPTIONAL screen handling module ... for which WiseOwl COBOL claims no support ... The facility exists from COBOL-2002') and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwsetattr-001 (SET S1A ATTRIBUTE BELL ON HIGHLIGHT OFF LOWLIGHT ON REVERSE-VIDEO ON UNDERLINE OFF BLINK ON refused by name at --std 2002, COBOL1707 'the SET statement's screen attribute format 6 ... Annex A.4.2 item 24', after COBOL1560 on the screen section)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct: the keyword's construct is declined by name under the 2002 licence; the user-defined half is accepted (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/scr-002; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwsetattr-001; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 53",
+      "quote": "UNDERLINE | screen description entry and SET attribute statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "The CURSOR and CRT STATUS clauses in the SPECIAL-NAMES paragraph, the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "An implementation shall provide a warning mechanism at compile time to indicate use of syntactically-detectable processor-dependent language elements not supported by that implementation.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 2",
+      "quote": "The rendition of the monochromatic, polychromatic or other attributes specified by the following clauses is dependent upon a terminal device capable of supporting them",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints UNDERLINE as a keyword ('<u>UNDERLINE</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word. The screen section is a processor-dependent element in 2002 (§2002:B.3 item 1) that the compiler declines with a diagnostic naming it. The SET attribute statement names a screen-name-1, which only a screen section declares, so declining the screen section leaves no SET attribute statement a program could write; the compiler also refuses that statement by name. The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/scr.cob",
+    "widening": null,
+    "needs": "its own verdict: the user-defined half at --std 2002 (csuser-001); the keyword half is declined with the screen section under §2002:B.3 item 1 (scr-002)",
+    "licence-2002": "§2002:B.3 item 1 (the screen section is processor-dependent) with §2002:3.1.5 ('need not be implemented'; a compile-time warning mechanism is required, and the compiler refuses by name)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.54",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 54",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "UNSIGNED is a keyword where the general format of the USAGE clause permits it",
+     "UNSIGNED is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the USAGE clause": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002 (01 BS USAGE BINARY-SHORT UNSIGNED VALUE 7: BS=00007)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 54",
+      "quote": "UNSIGNED | USAGE clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints UNSIGNED as a keyword ('<u>UNSIGNED</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwa.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 UNSIGNED is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.55",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 55",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "UTF-8 is a keyword where the general format of the ALPHABET clause permits it",
+     "UTF-8 is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the ALPHABET clause": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwalpha-001 (SPECIAL-NAMES ALPHABET N16 FOR NATIONAL IS UTF-16, N4 ... IS UCS-4, N8 ... IS UTF-8: accepted and run at --std 2002, printed ALPHABETS) (acceptance; the coded set's effect is not measured)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwalpha-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 55",
+      "quote": "UTF-8 | ALPHABET clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints UTF-8 as a keyword ('<u>UTF-8</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwalpha.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 UTF-8 is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.56",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 56",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "UTF-16 is a keyword where the general format of the ALPHABET clause permits it",
+     "UTF-16 is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the ALPHABET clause": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwalpha-001 (SPECIAL-NAMES ALPHABET N16 FOR NATIONAL IS UTF-16, N4 ... IS UCS-4, N8 ... IS UTF-8: accepted and run at --std 2002, printed ALPHABETS) (acceptance; the coded set's effect is not measured)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwalpha-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 56",
+      "quote": "UTF-16 | ALPHABET clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints UTF-16 as a keyword ('<u>UTF-16</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwalpha.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 UTF-16 is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.57",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 57",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "YYYYDDD is a keyword where the general format of the ACCEPT statement permits it",
+     "YYYYDDD is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the ACCEPT statement": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002 (ACCEPT D7 FROM DAY YYYYDDD and ACCEPT D8 FROM DATE YYYYMMDD give the same four-digit year: YEARS AGREE)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 57",
+      "quote": "YYYYDDD | ACCEPT statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints YYYYDDD as a keyword ('<u>YYYYDDD</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwa.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 YYYYDDD is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.58",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 58",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "YYYYMMDD is a keyword where the general format of the ACCEPT statement permits it",
+     "YYYYMMDD is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the ACCEPT statement": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002 (ACCEPT D8 FROM DATE YYYYMMDD and ACCEPT D7 FROM DAY YYYYDDD give the same four-digit year: YEARS AGREE)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwa-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 58",
+      "quote": "YYYYMMDD | ACCEPT statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints YYYYMMDD as a keyword ('<u>YYYYMMDD</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word.  The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/kwa.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 YYYYMMDD is accepted as a user-defined word (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001) and the keyword use is as stated in evidence-2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.10-T1.6",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.10 Table 1 row 6",
+    "clause-2023": "8.10 (table not catalogued); SR-8.3.2.1-3",
+    "scope-2002": [
+     "BELL is a keyword where the general format of the screen description entry and SET attribute statement permits it",
+     "BELL is a user-defined word everywhere else"
+    ],
+    "evidence-2002": {
+     "keyword in the screen description entry and SET attribute statement": "declined: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/scr-002 (a screen section using ERASE EOS, ERASE EOL, ERASE END OF LINE, BLANK LINE, LINE/COLUMN NUMBER IS, FOREGROUND-COLOR, BACKGROUND-COLOR, HIGHLIGHT, BELL, BLINK, FULL, AUTO, REQUIRED, UNDERLINE, REVERSE-VIDEO, SECURE, LOWLIGHT: every clause refused by name at --std 2002, COBOL1560 'part of the OPTIONAL screen handling module ... for which WiseOwl COBOL claims no support ... The facility exists from COBOL-2002') and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwsetattr-001 (SET S1A ATTRIBUTE BELL ON HIGHLIGHT OFF LOWLIGHT ON REVERSE-VIDEO ON UNDERLINE OFF BLINK ON refused by name at --std 2002, COBOL1707 'the SET statement's screen attribute format 6 ... Annex A.4.2 item 24', after COBOL1560 on the screen section)",
+     "user-defined word elsewhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001 (all 58 words of the 2002 8.10 table declared as data-names and used in ADD/MOVE/DISPLAY at --std 2002; EXIT 0, printed USER-WORDS=1711 (the sum 1..58) and MULTIPLE=07); and the 2023 row SR-8.3.2.1-3's tests at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb655_context_sensitive_user_words-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/pb2721_context_word_user_word_slots-001 (the 2023 row SR-8.3.2.1-3's test; EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct: the keyword's construct is declined by name under the 2002 licence; the user-defined half is accepted (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/scr-002; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/kwsetattr-001; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/runs/csuser-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.10 Table 1 row 6",
+      "quote": "BELL | screen description entry and SET attribute statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.10",
+      "quote": "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "The CURSOR and CRT STATUS clauses in the SPECIAL-NAMES paragraph, the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "An implementation shall provide a warning mechanism at compile time to indicate use of syntactically-detectable processor-dependent language elements not supported by that implementation.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 2",
+      "quote": "The rendition of the monochromatic, polychromatic or other attributes specified by the following clauses is dependent upon a terminal device capable of supporting them",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states this: the 1985 text has no context-sensitive words ('context-sensitive' occurs 0 times in specs/ANSI_COBOL_1985.md) and no 1985 general format prints BELL as a keyword ('<u>BELL</u>' occurs 0 times); the word is not on the 1985 reserved list (§1985:IV.8; reserved-words.json r85 false), so in 1985 it is simply a user-defined word. The screen section is a processor-dependent element in 2002 (§2002:B.3 item 1) that the compiler declines with a diagnostic naming it. The SET attribute statement names a screen-name-1, which only a screen section declares, so declining the screen section leaves no SET attribute statement a program could write; the compiler also refuses that statement by name. The pointer SR-8.3.2.1-3 (2023: context-sensitive words may be user-defined words outside their construct) covers the user-defined half; the 2023 8.10 table lists the word with the same context, but the 2023 8.10 table has no catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-21/probes/scr.cob",
+    "widening": null,
+    "needs": "its own verdict: the user-defined half at --std 2002 (csuser-001); the keyword half is declined with the screen section under §2002:B.3 item 1 (scr-002)",
+    "licence-2002": "§2002:B.3 item 1 (the screen section is processor-dependent) with §2002:3.1.5 ('need not be implemented'; a compile-time warning mechanism is required, and the compiler refuses by name)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-23",
+  "note": "no SAME read in this slice. new-in-2002 DIFFERENT rows are 8.10 Table 1 context-sensitive word rows; each word checked against the 1985 text: none is a 1985 reserved word or keyword in the context listed (the facilities: screens, locales, OPTIONS, REPOSITORY, typedefs, file sharing/locking, RESUME, ALLOCATE, YYYYMMDD/YYYYDDD ACCEPT, EXIT PARAGRAPH/CYCLE, STOP NORMAL are all 2002); none disputed",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "6bb251eb5fd981e618cfbf8c3d9d6f426c7556c1a20f5fae530065ae82bfae63",
+  "read": "2ae4f7939028a79e4e05598a48a3256d5564dc6e92c2cc7d197f739daf6de0b7",
+  "refute": "521068e50912f6c97c1b66e1bfb0cd64ef04ec5bf12fd0ba5687659b3c40b2c2"
+ }
+}

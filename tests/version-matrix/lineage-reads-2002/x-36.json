@@ -1,0 +1,1222 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-36 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-36",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-14.5.5-p1",
+   "2002-GR-14.5.5-p2",
+   "2002-GR-14.5.6-1",
+   "2002-GR-14.5.6-4",
+   "2002-GR-14.5.6-p1",
+   "2002-GR-14.5.7-p1",
+   "2002-GR-14.5.8-1",
+   "2002-GR-14.5.8-2",
+   "2002-GR-14.5.8-3",
+   "2002-GR-14.5.8-4",
+   "2002-GR-14.5.8-5",
+   "2002-GR-14.5.8-6",
+   "2002-GR-14.5.9-p1",
+   "2002-GR-14.5.9-p2",
+   "2002-GR-14.5.10-1",
+   "2002-GR-14.5.10-2",
+   "2002-GR-14.5.10-4",
+   "2002-GR-14.5.11-p1",
+   "2002-GR-14.5.11-p2",
+   "2002-GR-14.5.12.1-p1",
+   "2002-GR-14.5.12.1-p2",
+   "2002-GR-14.5.12.1-p3",
+   "2002-GR-14.5.12.1-p4",
+   "2002-GR-14.5.12.1-p5",
+   "2002-GR-14.5.12.1-p6"
+  ]
+ },
+ "read": {
+  "slice": "x-36",
+  "seed": null,
+  "probe-compiler": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the brief's COMPILER section)",
+  "cases": [
+   {
+    "rule-id": "2002-GR-14.5.5-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.5",
+    "clause-2023": "14.6.5 (no catalog row)",
+    "scope-2002": [
+     "the result of a program, function or method whose procedure division header has a RETURNING phrase is the content of the RETURNING item"
+    ],
+    "evidence-2002": {
+     "program with RETURNING": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/retfn3-001 (FUNCTION TWICE(21) of a FUNCTION-ID with RETURNING printed FN=[042]; CALL \"SUBP\" RETURNING V of a program with PROCEDURE DIVISION RETURNING printed CALL=[4321])",
+     "function with RETURNING": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/retfn3-001 (FUNCTION TWICE(21) of a FUNCTION-ID with RETURNING printed FN=[042]; CALL \"SUBP\" RETURNING V of a program with PROCEDURE DIVISION RETURNING printed CALL=[4321])",
+     "method with RETURNING": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/invret-003 (INVOKE C \"TWICE\" USING 21 RETURNING V printed INVOKE=[042]; inline C :: \"TWICE\" (33) printed INLINE=[066]; a method's EC-SIZE declarative that executes EXIT METHOD returned 88 and the caller continued; N\"ABCD\" moved to PIC NNBNN printed NATED=[AB CD])"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/retfn3-001 (FUNCTION TWICE(21) of a FUNCTION-ID with RETURNING printed FN=[042]; CALL \"SUBP\" RETURNING V of a program with PROCEDURE DIVISION RETURNING printed CALL=[4321]); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/invret-003 (INVOKE C \"TWICE\" USING 21 RETURNING V printed INVOKE=[042]; inline C :: \"TWICE\" (33) printed INLINE=[066]; a method's EC-SIZE declarative that executes EXIT METHOD returned 88 and the caller continued; N\"ABCD\" moved to PIC NNBNN printed NATED=[AB CD]))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.5 p1",
+      "quote": "The result of the execution of a program, function, or method that specifies a RETURNING phrase in its procedure division header, is the content of the data item referenced by that RETURNING phrase.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.5 p1",
+      "quote": "is the content of the data item referenced by that RETURNING phrase",
+      "check": "OK"
+     }
+    ],
+    "reason": "The RETURNING phrase of the procedure division header, user-defined functions and methods are 2002 facilities: specs/ANSI_COBOL_1985.md has no occurrence of RETURNING (grep count 0). The identical 2023 paragraph has no catalog row, so there is no pointer; the probes show the program, function and method arms at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/retfn3.cob",
+    "widening": null,
+    "needs": "its own verdict: probes retfn3.cob and invret.cob as candidate 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.5-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.5",
+    "clause-2023": "14.6.5 (no catalog row)",
+    "scope-2002": [
+     "CALL ... RETURNING receives the activated program's result",
+     "INVOKE ... RETURNING receives the method's result",
+     "a function-identifier (user-defined function) yields the result in its temporary item",
+     "an inline method invocation yields the result in its temporary item"
+    ],
+    "evidence-2002": {
+     "CALL RETURNING": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/retfn3-001 (FUNCTION TWICE(21) of a FUNCTION-ID with RETURNING printed FN=[042]; CALL \"SUBP\" RETURNING V of a program with PROCEDURE DIVISION RETURNING printed CALL=[4321])",
+     "INVOKE RETURNING": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/invret-003 (INVOKE C \"TWICE\" USING 21 RETURNING V printed INVOKE=[042]; inline C :: \"TWICE\" (33) printed INLINE=[066]; a method's EC-SIZE declarative that executes EXIT METHOD returned 88 and the caller continued; N\"ABCD\" moved to PIC NNBNN printed NATED=[AB CD])",
+     "function-identifier": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/retfn3-001 (FUNCTION TWICE(21) of a FUNCTION-ID with RETURNING printed FN=[042]; CALL \"SUBP\" RETURNING V of a program with PROCEDURE DIVISION RETURNING printed CALL=[4321])",
+     "inline method invocation": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/invret-003 (INVOKE C \"TWICE\" USING 21 RETURNING V printed INVOKE=[042]; inline C :: \"TWICE\" (33) printed INLINE=[066]; a method's EC-SIZE declarative that executes EXIT METHOD returned 88 and the caller continued; N\"ABCD\" moved to PIC NNBNN printed NATED=[AB CD])"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/retfn3-001 (FUNCTION TWICE(21) of a FUNCTION-ID with RETURNING printed FN=[042]; CALL \"SUBP\" RETURNING V of a program with PROCEDURE DIVISION RETURNING printed CALL=[4321]); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/invret-003 (INVOKE C \"TWICE\" USING 21 RETURNING V printed INVOKE=[042]; inline C :: \"TWICE\" (33) printed INLINE=[066]; a method's EC-SIZE declarative that executes EXIT METHOD returned 88 and the caller continued; N\"ABCD\" moved to PIC NNBNN printed NATED=[AB CD]))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.5 p2",
+      "quote": "If the runtime element is activated by a CALL or INVOKE statement, the result is placed in the data item referenced by that RETURNING phrase of that activating statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.5 p2",
+      "quote": "If the runtime element is activated by a function-identifier or an inline method invocation, the result is placed in the temporary data item referenced by that identifier.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.5 p2",
+      "quote": "The result becomes available to the activating element after the activated element returns as follows:",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 counterpart: 1985 CALL has no RETURNING phrase and 1985 has no INVOKE, methods or user-defined functions (RETURNING occurs 0 times in specs/ANSI_COBOL_1985.md). The identical 2023 paragraph is uncatalogued, so no pointer; the four activation forms are each shown by a probe at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/invret.cob",
+    "widening": null,
+    "needs": "its own verdict: probes retfn3.cob and invret.cob as candidate 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.6-1",
+    "to": [
+     "GR-14.6.6-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.6 GR1",
+    "clause-2023": "14.6.6 GR1",
+    "scope-2002": [
+     "at run unit activation the user default locale is the current locale for every category",
+     "implementor: recognition of locales set by COBOL / non-COBOL modules (a NOTE in 2002)"
+    ],
+    "evidence-2002": {
+     "user default locale current at activation": "covered by the 2023 row's test pb64t1_set_locale_categories, which runs at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/free-pb64t1_set_locale_categories-2002-1 (accept [2002]; MATCH))",
+     "NOTE (implementor statements)": "not probed: an implementor statement, recorded in 2002 as a NOTE"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/free-pb64t1_set_locale_categories-2002-1 (accept [2002]; MATCH))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.6 GR1",
+      "quote": "At run unit activation, the user default locale becomes the current locale for the run unit for all locale categories.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.6 GR1",
+      "quote": "At run unit activation, the user default locale becomes the current locale for the run unit for all locale categories.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Locales are new in 2002 (1985 has no locale, LC_* category or SET LOCALE; nearest-1985 lead SR-XV.3.2.3-8 is an intrinsic-function rule about something else). The requirement is word for word the 2023 GR1; 2023 promotes the 2002 NOTE into the rule text, which adds nothing a 2002 program can show. The 2023 row's test is accepted at 2002 and matches there.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/free-pb64t1_set_locale_categories-2002-1 (accept [2002]; MATCH)",
+    "widening": null,
+    "needs": "a 2002 witness: pb64t1_set_locale_categories (accept [2002], matches at --std 2002) recorded for this row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.6-4",
+    "to": [
+     "GR-14.6.6-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.6 GR4",
+    "clause-2023": "14.6.6 GR4",
+    "scope-2002": [
+     "an alphabet-name in PROGRAM COLLATING SEQUENCE associated with a locale: LC_COLLATE of that locale governs comparisons and ordering"
+    ],
+    "evidence-2002": {
+     "PROGRAM COLLATING SEQUENCE with a locale alphabet": "covered by the 2023 row's test pb101_alphabet_locale_pcs, which runs at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/free-pb101_alphabet_locale_pcs-2002-1 (accept [2002]; output equals the .out but for trailing spaces, diff -Z))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/free-pb101_alphabet_locale_pcs-2002-1 (accept [2002]; output equals the .out but for trailing spaces, diff -Z))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.6 GR4",
+      "quote": "If an alphabet-name specified in the PROGRAM COLLATING SEQUENCE clause of the OBJECT-COMPUTER paragraph is associated with a locale, category LC_COLLATE in the associated locale is used for comparisons and ordering",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.6 GR4",
+      "quote": "category LC_COLLATE in the associated locale is used for comparisons and ordering as specified in 12.3.6, OBJECT-COMPUTER paragraph",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 alphabet-names name only STANDARD-1, STANDARD-2, NATIVE, an implementor-name or a literal list; association with a locale is new in 2002. Word for word the 2023 GR4 but for the clause number of OBJECT-COMPUTER (2002 12.2.5, 2023 12.3.6). The 2023 row's test is accepted at 2002 and its output matches (trailing spaces aside).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/free-pb101_alphabet_locale_pcs-2002-1 (accept [2002]; output equals the .out but for trailing spaces, diff -Z)",
+    "widening": null,
+    "needs": "a 2002 witness: pb101_alphabet_locale_pcs (accept [2002], matches at --std 2002) recorded for this row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.6-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.6",
+    "clause-2023": "14.6.6 (no catalog row)",
+    "scope-2002": [
+     "the definition of locale identification and the lead-in of the list of rules 1) to 9)"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:14.5.6 p1",
+      "quote": "Locale identification is the process of identifying a specific locale for use in locale-based processing. Locale identification occurs as follows:",
+      "check": "OK"
+     }
+    ],
+    "reason": "A definition and the lead-in to the enumerated rules, each of which is its own catalog row. No requirement of its own; no 1985 counterpart (no locales in 1985) and no 2023 row for the identical lead-in.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition and list lead-in",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.7-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.7",
+    "clause-2023": "14.6.7 (no catalog row)",
+    "scope-2002": [
+     "the definitions of sending operand and receiving operand"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:14.5.7 p1",
+      "quote": "An operand is a sending operand if its contents prior to the execution of a statement may be used by the execution of the statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.7 p1",
+      "quote": "An operand is a receiving operand if its contents may be changed by the execution of the statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Definitions that the statement rules use; the last sentence defers to those rules. 1985 uses 'sending item' and 'receiving item' (e.g. §1985:VI.6.4.5) without a defining paragraph, so there is no 1985 rule; the identical 2023 paragraph has no catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of terms",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.8-1",
+    "to": [
+     "GR-14.6.8.2-3",
+     "GR-14.6.8.2-4"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.6-1"
+    ],
+    "clause-2002": "14.5.8 GR1",
+    "clause-2023": "14.6.8.2 GR3, GR4",
+    "scope-2002": [
+     "a fixed-point numeric receiving item: decimal-point alignment with zero fill or truncation at either end",
+     "no explicit decimal point: assumed after the rightmost digit"
+    ],
+    "evidence-2002": {
+     "decimal-point alignment, zero fill and truncation": "covered by the 2023 row's test pb77_move_past_the_carrier at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/free-pb77_move_past_the_carrier-2002-1 (accept [2002, 2023]; MATCH)) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/align-001 (N1=[34.5] N2=[01234] FL=[1234.56] FE=[+1.234E+03] FE2=[+1.200E-03] NE=[234.56] X1=[AB   ] X1T=[ABCDE] XJ=[   AB] NA=[AB   ] NA2=[AB   ] NAJ=[   AB] B1=[101000] B2=[10] BJ=[000101]) (N1, N2)",
+     "assumed point after the rightmost digit": "covered by l1c01_move_implied_point at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/l1c01_move_implied_point-001 (accept [85, 2002]; EXPECT: MATCH))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/l1c01_move_implied_point-001 (accept [85, 2002]; EXPECT: MATCH); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/free-pb77_move_past_the_carrier-2002-1 (accept [2002, 2023]; MATCH); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/align-001 (N1=[34.5] N2=[01234] FL=[1234.56] FE=[+1.234E+03] FE2=[+1.200E-03] NE=[234.56] X1=[AB   ] X1T=[ABCDE] XJ=[   AB] NA=[AB   ] NA2=[AB   ] NAJ=[   AB] B1=[101000] B2=[10] BJ=[000101]))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.8 GR1",
+      "quote": "The data is aligned by decimal point and is moved to the receiving digit positions with zero fill or truncation on either end as required.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.6 GR1",
+      "quote": "The data is aligned by decimal point and is moved to the receiving digit positions with zero fill or truncation on either end as required.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.8.2 GR4",
+      "quote": "the data is aligned by decimal point and is transferred to the receiving digits with zero fill or truncation on either end as required",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word the 1985 rule (1985-GR-IV.4.3.6-1, KEPT to GR-14.6.8.2-3 and GR-14.6.8.2-4) except that 2002 says 'fixed-point numeric' where 1985 says 'numeric': every 1985 numeric item is fixed-point, and the floating-point receivers 2002 adds are governed by its separate GR2. Same requirement; the 2023 rows' tests run at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/l1c01_move_implied_point-001 (accept [85, 2002]; EXPECT: MATCH)",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.8-2",
+    "to": [
+     "GR-14.6.8.3-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.8 GR2",
+    "clause-2023": "14.6.8.3 GR1",
+    "scope-2002": [
+     "a floating-point numeric receiving item (USAGE FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED): alignment is implementor-specified"
+    ],
+    "evidence-2002": {
+     "floating-point receiver": "covered by the 2023 row's test pb1110_float_short_every_landing at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/pb1110_float_short_every_landing-001 (accept [2002]; EXPECT: MATCH)) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/align-001 (N1=[34.5] N2=[01234] FL=[1234.56] FE=[+1.234E+03] FE2=[+1.200E-03] NE=[234.56] X1=[AB   ] X1T=[ABCDE] XJ=[   AB] NA=[AB   ] NA2=[AB   ] NAJ=[   AB] B1=[101000] B2=[10] BJ=[000101]) (FL)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/pb1110_float_short_every_landing-001 (accept [2002]; EXPECT: MATCH); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/align-001 (N1=[34.5] N2=[01234] FL=[1234.56] FE=[+1.234E+03] FE2=[+1.200E-03] NE=[234.56] X1=[AB   ] X1T=[ABCDE] XJ=[   AB] NA=[AB   ] NA2=[AB   ] NAJ=[   AB] B1=[101000] B2=[10] BJ=[000101]))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.8 GR2",
+      "quote": "If the receiving data item is described as a floating-point numeric item, the alignment of the data is specified by the implementor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.8.3 GR1",
+      "quote": "the content of the receiving operand is set to the algebraic value of the sending operand",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no floating-point numeric item (its only 'floating' is floating insertion editing). The 2002 rule leaves alignment to the implementor; the pointer GR-14.6.8.3-1 states the value transferred (the algebraic value) and its test passes at --std 2002. The implementor statement itself is the A.1 documentation item, not a program behaviour.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/pb1110_float_short_every_landing-001 (accept [2002]; EXPECT: MATCH)",
+    "widening": null,
+    "needs": "a 2002 witness: pb1110_float_short_every_landing (accept [2002], matches at --std 2002), plus the implementor statement",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.8-3",
+    "to": [
+     "GR-14.6.8.2-5"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.6-2"
+    ],
+    "clause-2002": "14.5.8 GR3",
+    "clause-2023": "14.6.8.2 GR5",
+    "scope-2002": [
+     "a fixed-point numeric-edited receiver without the LOCALE phrase: decimal-point alignment with zero fill or truncation, except where editing replaces leading zeros",
+     "a numeric-edited receiver with the LOCALE phrase of PICTURE: alignment per 13.16.38.4 editing rules"
+    ],
+    "evidence-2002": {
+     "without LOCALE": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/align-001 (N1=[34.5] N2=[01234] FL=[1234.56] FE=[+1.234E+03] FE2=[+1.200E-03] NE=[234.56] X1=[AB   ] X1T=[ABCDE] XJ=[   AB] NA=[AB   ] NA2=[AB   ] NAJ=[   AB] B1=[101000] B2=[10] BJ=[000101]) (NE=[234.56]) and pb77_move_past_the_carrier at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/free-pb77_move_past_the_carrier-2002-1 (accept [2002, 2023]; MATCH))",
+     "with LOCALE": "partly: pb64t6_picture_locale_smoke (accept [2002]) lines 1-3 match at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/free-pb64t6_picture_locale_smoke-2002-1 (accept [2002]; lines 1-3 equal the .out; line 4 'CURRENT LOCALE BAD 000000037' differs, and differs the same way at --std 2023 (free-pb64t6_picture_locale_smoke-2023-1): it depends on this host's current locale))"
+    },
+    "compiler-at-2002": "correct for the arm without LOCALE (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/align-001 (N1=[34.5] N2=[01234] FL=[1234.56] FE=[+1.234E+03] FE2=[+1.200E-03] NE=[234.56] X1=[AB   ] X1T=[ABCDE] XJ=[   AB] NA=[AB   ] NA2=[AB   ] NAJ=[   AB] B1=[101000] B2=[10] BJ=[000101])); the LOCALE arm's smoke test agrees on its editing lines (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/free-pb64t6_picture_locale_smoke-2002-1 (accept [2002]; lines 1-3 equal the .out; line 4 'CURRENT LOCALE BAD 000000037' differs, and differs the same way at --std 2023 (free-pb64t6_picture_locale_smoke-2023-1): it depends on this host's current locale))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.8 GR3",
+      "quote": "If the receiving data item is a numeric-edited data item and the LOCALE phrase of the PICTURE clause is specified in its data description entry, alignment and zero fill or truncation take place as described in 13.16.38.4, Editing rules.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.6 GR2",
+      "quote": "If the receiving data item is a numeric edited data item, the data moved to the edited data item is aligned by decimal point with zero fill or truncation at either end as required within the receiving character positions of the data item, except where editing requirements cause replacement of the leading zeros.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The first sentence is the 1985 rule (KEPT to GR-14.6.8.2-5 and -4) restricted to items without the LOCALE phrase. The second sentence, a numeric-edited item whose PICTURE has the LOCALE phrase, is new in 2002 (1985 PICTURE has no LOCALE phrase), so the 2002 rule permits a receiver the 1985 rule does not know.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/align-001 (N1=[34.5] N2=[01234] FL=[1234.56] FE=[+1.234E+03] FE2=[+1.200E-03] NE=[234.56] X1=[AB   ] X1T=[ABCDE] XJ=[   AB] NA=[AB   ] NA2=[AB   ] NAJ=[   AB] B1=[101000] B2=[10] BJ=[000101])",
+    "widening": null,
+    "needs": "a 2002 witness for the LOCALE-phrase arm (pb64t6_picture_locale_smoke runs at 2002 but its line 4 depends on the host's current locale)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.8-4",
+    "to": [
+     "GR-14.6.8.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.8 GR4",
+    "clause-2023": "14.6.8.4 GR1",
+    "scope-2002": [
+     "a floating-point numeric-edited receiver and a non-zero value: aligned so the leftmost digit is not zero"
+    ],
+    "evidence-2002": {
+     "floating-point edited receiver": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/align-001 (N1=[34.5] N2=[01234] FL=[1234.56] FE=[+1.234E+03] FE2=[+1.200E-03] NE=[234.56] X1=[AB   ] X1T=[ABCDE] XJ=[   AB] NA=[AB   ] NA2=[AB   ] NAJ=[   AB] B1=[101000] B2=[10] BJ=[000101]) (FE=[+1.234E+03] from 1234.56; FE2=[+1.200E-03] from 0.0012)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/align-001 (N1=[34.5] N2=[01234] FL=[1234.56] FE=[+1.234E+03] FE2=[+1.200E-03] NE=[234.56] X1=[AB   ] X1T=[ABCDE] XJ=[   AB] NA=[AB   ] NA2=[AB   ] NAJ=[   AB] B1=[101000] B2=[10] BJ=[000101]))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.8 GR4",
+      "quote": "If the receiving data item is a floating-point numeric-edited data item and the value to be edited is not zero, the data moved to the edited data item is aligned so that the leftmost digit is not zero.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.8.4 GR1",
+      "quote": "the exponent and significand of the value are adjusted such that the most significant digit of the significand is not zero",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 PICTURE has no floating-point edited form (no E symbol). The 2023 row's tests for 14.6.8.4 are not accepted at 2002 (pb1606_float_sender_exact_value and pb66_float_edited_picture are {from: 2023}), so the probe is the 2002 evidence.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/align.cob",
+    "widening": null,
+    "needs": "its own verdict: probe align.cob (FE, FE2) as candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.8-5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.6-3"
+    ],
+    "clause-2002": "14.5.8 GR5",
+    "clause-2023": "14.6.8.5 (no catalog row)",
+    "scope-2002": [
+     "receivers of category alphabetic, alphanumeric, alphanumeric-edited: left alignment with space fill or truncation on the right",
+     "national and national-edited receivers, after any conversion",
+     "JUSTIFIED receivers per 13.16.30"
+    ],
+    "evidence-2002": {
+     "alphanumeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/align-001 (N1=[34.5] N2=[01234] FL=[1234.56] FE=[+1.234E+03] FE2=[+1.200E-03] NE=[234.56] X1=[AB   ] X1T=[ABCDE] XJ=[   AB] NA=[AB   ] NA2=[AB   ] NAJ=[   AB] B1=[101000] B2=[10] BJ=[000101]) (X1, X1T)",
+     "JUSTIFIED": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/align-001 (N1=[34.5] N2=[01234] FL=[1234.56] FE=[+1.234E+03] FE2=[+1.200E-03] NE=[234.56] X1=[AB   ] X1T=[ABCDE] XJ=[   AB] NA=[AB   ] NA2=[AB   ] NAJ=[   AB] B1=[101000] B2=[10] BJ=[000101]) (XJ, NAJ)",
+     "national, with conversion from alphanumeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/align-001 (N1=[34.5] N2=[01234] FL=[1234.56] FE=[+1.234E+03] FE2=[+1.200E-03] NE=[234.56] X1=[AB   ] X1T=[ABCDE] XJ=[   AB] NA=[AB   ] NA2=[AB   ] NAJ=[   AB] B1=[101000] B2=[10] BJ=[000101]) (NA, NA2)",
+     "national-edited": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/invret-003 (INVOKE C \"TWICE\" USING 21 RETURNING V printed INVOKE=[042]; inline C :: \"TWICE\" (33) printed INLINE=[066]; a method's EC-SIZE declarative that executes EXIT METHOD returned 88 and the caller continued; N\"ABCD\" moved to PIC NNBNN printed NATED=[AB CD]) (NATED=[AB CD])"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/align-001 (N1=[34.5] N2=[01234] FL=[1234.56] FE=[+1.234E+03] FE2=[+1.200E-03] NE=[234.56] X1=[AB   ] X1T=[ABCDE] XJ=[   AB] NA=[AB   ] NA2=[AB   ] NAJ=[   AB] B1=[101000] B2=[10] BJ=[000101]); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/invret-003 (INVOKE C \"TWICE\" USING 21 RETURNING V printed INVOKE=[042]; inline C :: \"TWICE\" (33) printed INLINE=[066]; a method's EC-SIZE declarative that executes EXIT METHOD returned 88 and the caller continued; N\"ABCD\" moved to PIC NNBNN printed NATED=[AB CD]))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.8 GR5",
+      "quote": "If the receiving data item is alphabetic, alphanumeric, alphanumeric-edited, national, or national-edited, the sending data shall be moved, after any specified conversion, to the receiving character positions",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.6 GR3",
+      "quote": "If the receiving data item is alphanumeric (other than a numeric edited data item), alphanumeric edited, or alphabetic, the sending data is moved to the receiving character positions and aligned at the leftmost character position in the data item with space fill or truncation to the right, as required.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same alignment as 1985 for alphabetic, alphanumeric and alphanumeric-edited receivers; 2002 adds national and national-edited receivers and 'after any specified conversion' (1985 has no national category). The 1985 record is its own CONFORMS, not KEPT, and the identical 2023 paragraph has no catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/align.cob",
+    "widening": null,
+    "needs": "its own verdict: probes align.cob and invret.cob (national-edited) as candidate 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.8-6",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.8 GR6",
+    "clause-2023": "14.6.8.6 (no catalog row)",
+    "scope-2002": [
+     "a boolean receiver: left alignment at the leftmost boolean position with zero fill or truncation on the right",
+     "a JUSTIFIED boolean receiver"
+    ],
+    "evidence-2002": {
+     "boolean receiver": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/align-001 (N1=[34.5] N2=[01234] FL=[1234.56] FE=[+1.234E+03] FE2=[+1.200E-03] NE=[234.56] X1=[AB   ] X1T=[ABCDE] XJ=[   AB] NA=[AB   ] NA2=[AB   ] NAJ=[   AB] B1=[101000] B2=[10] BJ=[000101]) (B1=[101000] zero fill; B2=[10] truncation)",
+     "JUSTIFIED boolean": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/align-001 (N1=[34.5] N2=[01234] FL=[1234.56] FE=[+1.234E+03] FE2=[+1.200E-03] NE=[234.56] X1=[AB   ] X1T=[ABCDE] XJ=[   AB] NA=[AB   ] NA2=[AB   ] NAJ=[   AB] B1=[101000] B2=[10] BJ=[000101]) (BJ=[000101])"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/align-001 (N1=[34.5] N2=[01234] FL=[1234.56] FE=[+1.234E+03] FE2=[+1.200E-03] NE=[234.56] X1=[AB   ] X1T=[ABCDE] XJ=[   AB] NA=[AB   ] NA2=[AB   ] NAJ=[   AB] B1=[101000] B2=[10] BJ=[000101]))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.8 GR6",
+      "quote": "If the receiving data item is boolean, the sending data is placed, after any conversion, in the receiving boolean positions and aligned at the leftmost boolean position in the data item with zero fill or truncation to the right, as required.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Boolean data is new in 2002 (1985 has no boolean category or USAGE BIT). The 2023 paragraph 14.6.8.6 has no catalog row, so no pointer; the probe shows both the default and the JUSTIFIED arm at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/align.cob",
+    "widening": null,
+    "needs": "its own verdict: probe align.cob (B1, B2, BJ) as candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.9-p1",
+    "to": [
+     "GR-14.6.10-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.6.4.5-p1"
+    ],
+    "clause-2002": "14.5.9",
+    "clause-2023": "14.6.10 GR1",
+    "scope-2002": [
+     "sending and receiving items sharing storage, described by different entries: result undefined",
+     "described by the same entry: defined or undefined per the statement's rules; with no such rule, undefined"
+    ],
+    "evidence-2002": {
+     "different entries": "undefined: no output can violate it; the compiler's defined results at 2002 shown by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/pb1907_overlap_move-001 (EXPECT: MATCH at --std 2002)",
+     "same entry": "undefined unless the statement says otherwise; the compiler gives the no-overlap result at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/l1c09_overlap_same_entry-001 (EXPECT: MATCH at --std 2002)), which 2002 permits"
+    },
+    "compiler-at-2002": "correct (any result conforms to an undefined result; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/pb1907_overlap_move-001 (EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/l1c09_overlap_same_entry-001 (EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.9 p1",
+      "quote": "If there are no specific rules addressing such overlapping operands, the results are undefined.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.5 p1",
+      "quote": "In addition, the results are undefined for some statements in which sending and receiving items are defined by the same data description entry. These cases are addressed in the general rules associated with those statements.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.10 GR1",
+      "quote": "When the data items are not described by the same data description entry, the result of the statement is undefined.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The first sentence is the 1985 rule. For items of the same entry 1985 makes the result undefined only for the statements whose rules say so (otherwise defined); 2002 reverses the default: undefined unless a statement's rules define it. 2002 thus permits undefined results where 1985 required a defined one. Nothing a program shows can violate an undefined result, so the compiler's behaviour conforms.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/pb1907_overlap_move-001 (EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a rule that makes results undefined: no output violates it (pb1907 and l1c09 show the compiler's defined results at --std 2002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.9-p2",
+    "to": [
+     "GR-14.6.10-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.9",
+    "clause-2023": "14.6.10 GR2 (its last paragraph)",
+    "scope-2002": [
+     "a reference-modified item is never the same data description entry as another: overlap involving it is undefined"
+    ],
+    "evidence-2002": {
+     "reference-modified overlap": "undefined: no output can violate it; the compiler's result at 2002 shown by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/pb1907_overlap_move-001 (EXPECT: MATCH at --std 2002) (SLICE-NUM)"
+    },
+    "compiler-at-2002": "correct (any result conforms to an undefined result; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/pb1907_overlap_move-001 (EXPECT: MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.9 p2",
+      "quote": "In the case of reference modification, the unique data item produced by reference modification is not considered to be the same data description entry as any other data description entry.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.10 GR2",
+      "quote": "In the case of reference modification, the unique data item produced by reference modification is not considered to be the same data description entry as any other data description entry.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has reference modification but its overlapping-operands rule (§1985:VI.6.4.5) says nothing about it; this classification is new in 2002. The identical 2023 sentence is carried in the catalog text of GR-14.6.10-2 (pointer). The rule's only consequence is an undefined result.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/pb1907_overlap_move-001 (EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a rule that makes results undefined",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.10-1",
+    "to": [
+     "GR-14.6.11-2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.24.4-2"
+    ],
+    "clause-2002": "14.5.10 GR1",
+    "clause-2023": "14.6.11 GR2",
+    "scope-2002": [
+     "at normal run unit termination an implicit CLOSE without phrases for every open file, even when one of them errs; no declaratives for those files"
+    ],
+    "evidence-2002": {
+     "implicit close of open files": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/term-002 (OPEN OUTPUT, two WRITEs, STOP RUN with no CLOSE: exit 0, term.dat holds both records REC-ONE and REC-TWO, and the file's USE AFTER ERROR declarative did not run)",
+     "declaratives not executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/term-002 (OPEN OUTPUT, two WRITEs, STOP RUN with no CLOSE: exit 0, term.dat holds both records REC-ONE and REC-TWO, and the file's USE AFTER ERROR declarative did not run) (the USE AFTER ERROR declarative did not run)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/term-002 (OPEN OUTPUT, two WRITEs, STOP RUN with no CLOSE: exit 0, term.dat holds both records REC-ONE and REC-TWO, and the file's USE AFTER ERROR declarative did not run))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.10 GR1",
+      "quote": "An implicit CLOSE statement without any phrases is executed for each file that is in the open mode.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.24.4 GR2",
+      "quote": "During the execution of a STOP RUN statement, an implicit CLOSE statement without any optional phrases is executed for each file that is in the open mode in the run unit. Any USE procedures associated with any of these files are not executed.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.11 GR2",
+      "quote": "These implicit close statements shall be executed for all open files in the run unit, even when an error occurs during the execution of one or more of the CLOSE statements.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 STOP RUN rule (KEPT to GR-14.9.42.4-1 and GR-14.6.11-2) restated as a normal-termination rule; 'even when an error occurs' restates 'for each file' (the 1985 KEPT reasoning). 2002 says 'declaratives', 1985 'USE procedures', 2023 'exception processing procedures': the same procedures. The 2023 row's witness is a host test, so a probe shows the 2002 case.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/term.cob",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.10-2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VI.6.24.4-3"
+    ],
+    "clause-2002": "14.5.10 GR2",
+    "clause-2023": "none (2023 has no communication facility)",
+    "scope-2002": [
+     "a run unit that used the MCS: partially received messages are removed from the queue at normal termination",
+     "message portions sent without EMI or EGI are purged"
+    ],
+    "evidence-2002": {
+     "purge of partial messages": "the 1985 twin's own witnesses are runtime unit tests (MessageControlTests.AMessagePartlyReceivedByARunUnitThatEnded_IsNotCounted, APortionSentAndNotEnded_IsPurgedWhenTheRunUnitEnds...) that do not depend on --std; a CD compiles at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/cdcomp2-001 (a COMMUNICATION SECTION with CD ... FOR INPUT compiles and runs at --std 2002, warning COBOL0903 obsolete))"
+    },
+    "compiler-at-2002": "not probed: the purge is seen only by a second run unit over the same MCS (the 1985 row's note); a CD program compiles at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/cdcomp2-001 (a COMMUNICATION SECTION with CD ... FOR INPUT compiles and runs at --std 2002, warning COBOL0903 obsolete))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.10 GR2",
+      "quote": "If the run unit has been accessing messages with the message control system (MCS), remaining portions of any partially-received messages are eliminated from the queue.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.24.4 GR3",
+      "quote": "If the run unit has been accessing messages, the STOP RUN statement causes the message control system (MCS) to eliminate from the queue any message partially received by that run unit.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated for normal termination by any means (1985 states it under STOP RUN). The 1985 record is its own CONFORMS (two-session unit tests), not KEPT, and 2023 has no communication facility, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/cdcomp2-001 (a COMMUNICATION SECTION with CD ... FOR INPUT compiles and runs at --std 2002, warning COBOL0903 obsolete)",
+    "widening": null,
+    "needs": "settled by a decision that the 1985 row's runtime unit tests (edition-independent: they drive MessageControlSession directly) may witness the 2002 row, since the communication facility compiles at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.10-4",
+    "to": [
+     "GR-14.6.11-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.10 GR4",
+    "clause-2023": "14.6.11 GR4",
+    "scope-2002": [
+     "all instance objects are destroyed at normal run unit termination (open files in an object closed first)"
+    ],
+    "evidence-2002": {
+     "objects destroyed": "not shown at 2002: after the run unit ends no COBOL statement can observe an object; the 2023 row's witness is the host test RunUnitScopeHostTests.ASecondRunUnitInOneProcess_InheritsNo..., which does not take an edition"
+    },
+    "compiler-at-2002": "not probed: no program of the run unit can observe its objects after termination",
+    "citations": [
+     {
+      "cite": "§2002:14.5.10 GR4",
+      "quote": "All instance objects are destroyed.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.11 GR4",
+      "quote": "All instance objects are destroyed.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Objects are new in 2002 (1985 has no object orientation). Word for word the 2023 GR4 (2023 NOTE: 'destroyed' for 'deleted'). The observable part lies outside the run unit.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: the host test of GR-14.6.11-4 run for a run unit compiled at --std 2002, or a signed derivation",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.11-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.11",
+    "clause-2023": "14.6.12 (no catalog row)",
+    "scope-2002": [
+     "at abnormal run unit termination the runtime performs every possible operation of normal termination (14.5.10)"
+    ],
+    "evidence-2002": {
+     "normal-termination operations at abnormal termination": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/abterm-002 (>>TURN EC-SIZE-ZERO-DIVIDE CHECKING ON; a record written to an open file, then DIVIDE 5 BY 0: exit code 1, stderr 'abnormal run-unit termination: EC-SIZE-ZERO-DIVIDE (fatal)', and abterm.dat holds the record ABREC, so the implicit close of normal termination was performed)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/abterm-002 (>>TURN EC-SIZE-ZERO-DIVIDE CHECKING ON; a record written to an open file, then DIVIDE 5 BY 0: exit code 1, stderr 'abnormal run-unit termination: EC-SIZE-ZERO-DIVIDE (fatal)', and abterm.dat holds the record ABREC, so the implicit close of normal termination was performed))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.11 p1",
+      "quote": "When abnormal run unit termination occurs, the runtime system attempts to perform the operations of normal termination as specified in 14.5.10, Normal run unit termination.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.12 p4",
+      "quote": "the runtime system attempts to perform the operations of normal termination as specified in 14.6.11, Normal run unit termination",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 defines no abnormal run unit termination ('abnormal' occurs in specs/ANSI_COBOL_1985.md only in an appendix sentence about implementor actions). The 2023 counterpart (14.6.12 p4) has no catalog row and adds exceptions (MERGE, SORT, I-O statements) and a rollback that 2002 does not have; the probe shows the 2002 rule at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/abterm.cob",
+    "widening": null,
+    "needs": "its own verdict: probe abterm.cob as candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.11-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.11",
+    "clause-2023": "14.6.12 (no catalog row)",
+    "scope-2002": [
+     "the operating system indicates abnormal termination where it can"
+    ],
+    "evidence-2002": {
+     "indication to the operating system": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/abterm-002 (>>TURN EC-SIZE-ZERO-DIVIDE CHECKING ON; a record written to an open file, then DIVIDE 5 BY 0: exit code 1, stderr 'abnormal run-unit termination: EC-SIZE-ZERO-DIVIDE (fatal)', and abterm.dat holds the record ABREC, so the implicit close of normal termination was performed) (process exit code 1 against 0 for normal termination, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/term-002 (OPEN OUTPUT, two WRITEs, STOP RUN with no CLOSE: exit 0, term.dat holds both records REC-ONE and REC-TWO, and the file's USE AFTER ERROR declarative did not run))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/abterm-002 (>>TURN EC-SIZE-ZERO-DIVIDE CHECKING ON; a record written to an open file, then DIVIDE 5 BY 0: exit code 1, stderr 'abnormal run-unit termination: EC-SIZE-ZERO-DIVIDE (fatal)', and abterm.dat holds the record ABREC, so the implicit close of normal termination was performed))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.11 p2",
+      "quote": "The operating system shall indicate an abnormal termination of the run unit if such a capability exists within the operating system.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.12 p5",
+      "quote": "The operating system shall indicate an abnormal termination of the run unit if such a capability exists within the operating system.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 with abnormal termination itself. The identical 2023 sentence is uncatalogued (the dossier's nearest, GR-14.9.42.4-2/-3, are STOP ... WITH ERROR STATUS rules, a 2023 form).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/abterm.cob",
+    "widening": null,
+    "needs": "its own verdict: probe abterm.cob (exit code 1) as candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1",
+    "clause-2023": "14.6.13.1.1 (no catalog row)",
+    "scope-2002": [
+     "exception conditions: exception status indicators per function, method or program, initially cleared",
+     "exception objects raised by RAISE or EXIT/GOBACK RAISING",
+     "exception-names and class/interface names enable checking, select declaratives, identify the condition"
+    ],
+    "evidence-2002": {
+     "initially cleared": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (>>TURN EC-ALL: START STATUS blank; STRING overflow ran the EC-OVERFLOW declarative (EXCEPTION-STATUS EC-OVERFLOW-STRING), NOT ON OVERFLOW not executed, execution continued; ON OVERFLOW phrase ran for the next overflow; RAISE EC-USER-MINE ran the EC-USER declarative and continued; DIVIDE by zero with ON SIZE ERROR ran the phrase and continued; LAST=[EC-SIZE-ZERO-DIVIDE]; after SET LAST EXCEPTION TO OFF the status is blank) (START STATUS blank)",
+     "names select a declarative": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (>>TURN EC-ALL: START STATUS blank; STRING overflow ran the EC-OVERFLOW declarative (EXCEPTION-STATUS EC-OVERFLOW-STRING), NOT ON OVERFLOW not executed, execution continued; ON OVERFLOW phrase ran for the next overflow; RAISE EC-USER-MINE ran the EC-USER declarative and continued; DIVIDE by zero with ON SIZE ERROR ran the phrase and continued; LAST=[EC-SIZE-ZERO-DIVIDE]; after SET LAST EXCEPTION TO OFF the status is blank); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "exception objects": "covered by the 2002 tests E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/free-oo_ec_raise_object-2002-1 (accept [2002]; MATCH: BASE-HANDLER EXCEPTION-OBJECT, REGISTER-SET, AFTER-RAISE) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/l1_exit_raising_object_sending-001 (accept [2002]; EXPECT: MATCH)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (>>TURN EC-ALL: START STATUS blank; STRING overflow ran the EC-OVERFLOW declarative (EXCEPTION-STATUS EC-OVERFLOW-STRING), NOT ON OVERFLOW not executed, execution continued; ON OVERFLOW phrase ran for the next overflow; RAISE EC-USER-MINE ran the EC-USER declarative and continued; DIVIDE by zero with ON SIZE ERROR ran the phrase and continued; LAST=[EC-SIZE-ZERO-DIVIDE]; after SET LAST EXCEPTION TO OFF the status is blank); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/free-oo_ec_raise_object-2002-1 (accept [2002]; MATCH: BASE-HANDLER EXCEPTION-OBJECT, REGISTER-SET, AFTER-RAISE))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1 p1",
+      "quote": "The initial state of all exception status indicators is cleared.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.13.1.1 p1",
+      "quote": "An exception condition is either a condition associated with a specific exception status indicator or an exception object.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-name, exception status indicator, TURN directive, RAISE statement or EXCEPTION-STATUS function: its 'exception condition' is only the I-O condition reported through the I-O status and USE AFTER EXCEPTION/ERROR (e.g. §1985:VII READ GR11b), which 2002 says is not an exception condition in this sense. The 2023 paragraph (uncatalogued) also covers STOP RAISING and PERFORM WHEN, forms 2002 lacks; the 2002 scope is shown by the probes and 2002 tests.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnf.cob",
+    "widening": null,
+    "needs": "its own verdict: probes ecnf.cob and ecnames.cob with oo_ec_raise_object and l1_exit_raising_object_sending (accept [2002])",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1",
+    "clause-2023": "14.6.13.1.1 (no catalog row)",
+    "scope-2002": [
+     "a run-unit last exception status: the last level-3 condition raised, an exception object, or none",
+     "SET LAST EXCEPTION TO OFF resets it",
+     "EXCEPTION-STATUS reads it; EXCEPTION-FILE(-N), -LOCATION(-N), -STATEMENT give details"
+    ],
+    "evidence-2002": {
+     "set by a raised condition": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (>>TURN EC-ALL: START STATUS blank; STRING overflow ran the EC-OVERFLOW declarative (EXCEPTION-STATUS EC-OVERFLOW-STRING), NOT ON OVERFLOW not executed, execution continued; ON OVERFLOW phrase ran for the next overflow; RAISE EC-USER-MINE ran the EC-USER declarative and continued; DIVIDE by zero with ON SIZE ERROR ran the phrase and continued; LAST=[EC-SIZE-ZERO-DIVIDE]; after SET LAST EXCEPTION TO OFF the status is blank) (LAST=[EC-SIZE-ZERO-DIVIDE])",
+     "set by an exception object": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/free-oo_ec_raise_object-2002-1 (accept [2002]; MATCH: BASE-HANDLER EXCEPTION-OBJECT, REGISTER-SET, AFTER-RAISE) (BASE-HANDLER EXCEPTION-OBJECT)",
+     "SET to no exception": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (>>TURN EC-ALL: START STATUS blank; STRING overflow ran the EC-OVERFLOW declarative (EXCEPTION-STATUS EC-OVERFLOW-STRING), NOT ON OVERFLOW not executed, execution continued; ON OVERFLOW phrase ran for the next overflow; RAISE EC-USER-MINE ran the EC-USER declarative and continued; DIVIDE by zero with ON SIZE ERROR ran the phrase and continued; LAST=[EC-SIZE-ZERO-DIVIDE]; after SET LAST EXCEPTION TO OFF the status is blank) (CLEARED blank)",
+     "EXCEPTION-FILE, -LOCATION, -STATEMENT": "not shown here: those functions' own rows"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (>>TURN EC-ALL: START STATUS blank; STRING overflow ran the EC-OVERFLOW declarative (EXCEPTION-STATUS EC-OVERFLOW-STRING), NOT ON OVERFLOW not executed, execution continued; ON OVERFLOW phrase ran for the next overflow; RAISE EC-USER-MINE ran the EC-USER declarative and continued; DIVIDE by zero with ON SIZE ERROR ran the phrase and continued; LAST=[EC-SIZE-ZERO-DIVIDE]; after SET LAST EXCEPTION TO OFF the status is blank); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/free-oo_ec_raise_object-2002-1 (accept [2002]; MATCH: BASE-HANDLER EXCEPTION-OBJECT, REGISTER-SET, AFTER-RAISE))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1 p2",
+      "quote": "In addition to exception status indicators, a last exception status exists for the entire run unit.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.13.1.1 p3",
+      "quote": "In addition to exception status indicators, a last exception status exists for the entire run unit.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-name, exception status indicator, TURN directive, RAISE statement or EXCEPTION-STATUS function: its 'exception condition' is only the I-O condition reported through the I-O status and USE AFTER EXCEPTION/ERROR (e.g. §1985:VII READ GR11b), which 2002 says is not an exception condition in this sense. The identical 2023 paragraph is uncatalogued (2023 says 'may be' for 'can be').",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnf.cob",
+    "widening": null,
+    "needs": "its own verdict: probe ecnf.cob and oo_ec_raise_object (accept [2002]) as candidate 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1",
+    "clause-2023": "14.6.13.1.1 (no catalog row)",
+    "scope-2002": [
+     "I-O status is not an exception condition",
+     "EC-I-O conditions are raised from the I-O status only when their checking is enabled"
+    ],
+    "evidence-2002": {
+     "enabled: raised from the I-O status": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ioec-001 (>>TURN EC-I-O-AT-END: READ past the end with AT END: the phrase ran, FS=[10], EXCEPTION-STATUS EC-I-O-AT-END; OPEN INPUT of a missing file with EC-I-O-PERMANENT-ERROR not enabled: GS=[35], EXCEPTION-STATUS blank, execution continued) (EC-I-O-AT-END with FS 10)",
+     "not enabled: no link": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ioec-001 (>>TURN EC-I-O-AT-END: READ past the end with AT END: the phrase ran, FS=[10], EXCEPTION-STATUS EC-I-O-AT-END; OPEN INPUT of a missing file with EC-I-O-PERMANENT-ERROR not enabled: GS=[35], EXCEPTION-STATUS blank, execution continued) (status 35, no exception condition)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ioec-001 (>>TURN EC-I-O-AT-END: READ past the end with AT END: the phrase ran, FS=[10], EXCEPTION-STATUS EC-I-O-AT-END; OPEN INPUT of a missing file with EC-I-O-PERMANENT-ERROR not enabled: GS=[35], EXCEPTION-STATUS blank, execution continued))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1 p3",
+      "quote": "I-O status is not an exception condition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.13.1.1 p4",
+      "quote": "Input-output statements have an I-O status associated with file connectors.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-name, exception status indicator, TURN directive, RAISE statement or EXCEPTION-STATUS function: its 'exception condition' is only the I-O condition reported through the I-O status and USE AFTER EXCEPTION/ERROR (e.g. §1985:VII READ GR11b), which 2002 says is not an exception condition in this sense. The 2002 TURN tests for EC-I-O in the suite are {from: 2023}, so the probe is the 2002 evidence.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ioec.cob",
+    "widening": null,
+    "needs": "its own verdict: probe ioec.cob as candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1",
+    "clause-2023": "14.6.13.1.1 (no catalog row)",
+    "scope-2002": [
+     "enabled and detected: the condition is raised, the last exception status set, EXCEPTION-OBJECT set to null",
+     "not enabled: no condition raised",
+     "EXCEPTION-STATUS in the declarative identifies the condition",
+     "all indicators cleared at the start of every statement",
+     "fatality per the table and implementor actions"
+    ],
+    "evidence-2002": {
+     "raised and status set": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (>>TURN EC-ALL: START STATUS blank; STRING overflow ran the EC-OVERFLOW declarative (EXCEPTION-STATUS EC-OVERFLOW-STRING), NOT ON OVERFLOW not executed, execution continued; ON OVERFLOW phrase ran for the next overflow; RAISE EC-USER-MINE ran the EC-USER declarative and continued; DIVIDE by zero with ON SIZE ERROR ran the phrase and continued; LAST=[EC-SIZE-ZERO-DIVIDE]; after SET LAST EXCEPTION TO OFF the status is blank); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecfatal-001 (>>TURN EC-SIZE; DIVIDE by zero with no phrase: the EC-SIZE declarative ran (DECL STATUS=[EC-SIZE-ZERO-DIVIDE]), then the run ended abnormally, exit 1; the statement after DIVIDE did not run)",
+     "not enabled": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/nfoff-001 (no TURN: STRING overflow without ON OVERFLOW continued, T=[ABC], NOT ON OVERFLOW not executed, EXCEPTION-STATUS blank); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecuser-001 (no TURN: RAISE EXCEPTION EC-USER-NOTURNED raised nothing, the EC-USER declarative did not run, EXCEPTION-STATUS blank, warning COBOL3803)",
+     "EXCEPTION-STATUS in the declarative": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (>>TURN EC-ALL: START STATUS blank; STRING overflow ran the EC-OVERFLOW declarative (EXCEPTION-STATUS EC-OVERFLOW-STRING), NOT ON OVERFLOW not executed, execution continued; ON OVERFLOW phrase ran for the next overflow; RAISE EC-USER-MINE ran the EC-USER declarative and continued; DIVIDE by zero with ON SIZE ERROR ran the phrase and continued; LAST=[EC-SIZE-ZERO-DIVIDE]; after SET LAST EXCEPTION TO OFF the status is blank); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecstor-002 (>>TURN EC-STORAGE EC-DATA-PTR-NULL: FREE of a pointer to a WORKING-STORAGE item ran the declarative with EC-STORAGE-NOT-ALLOC and continued; a reference to a BASED item whose address is NULL ran the declarative with EC-DATA-PTR-NULL, then exit 1, '(fatal)')",
+     "EXCEPTION-OBJECT null": "not shown"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (>>TURN EC-ALL: START STATUS blank; STRING overflow ran the EC-OVERFLOW declarative (EXCEPTION-STATUS EC-OVERFLOW-STRING), NOT ON OVERFLOW not executed, execution continued; ON OVERFLOW phrase ran for the next overflow; RAISE EC-USER-MINE ran the EC-USER declarative and continued; DIVIDE by zero with ON SIZE ERROR ran the phrase and continued; LAST=[EC-SIZE-ZERO-DIVIDE]; after SET LAST EXCEPTION TO OFF the status is blank); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecfatal-001 (>>TURN EC-SIZE; DIVIDE by zero with no phrase: the EC-SIZE declarative ran (DECL STATUS=[EC-SIZE-ZERO-DIVIDE]), then the run ended abnormally, exit 1; the statement after DIVIDE did not run); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/nfoff-001 (no TURN: STRING overflow without ON OVERFLOW continued, T=[ABC], NOT ON OVERFLOW not executed, EXCEPTION-STATUS blank))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1 p4",
+      "quote": "All exception status indicators are cleared at the beginning of the execution of any statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.13.1.1 p5",
+      "quote": "All exception status indicators are cleared at the beginning of the execution of any statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-name, exception status indicator, TURN directive, RAISE statement or EXCEPTION-STATUS function: its 'exception condition' is only the I-O condition reported through the I-O status and USE AFTER EXCEPTION/ERROR (e.g. §1985:VII READ GR11b), which 2002 says is not an exception condition in this sense. The 2023 paragraph (uncatalogued) adds the PERFORM WHEN phrase; 2002's scope is the declarative path, shown by the probes.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnf.cob",
+    "widening": null,
+    "needs": "its own verdict: probes ecnf.cob, ecfatal.cob, nfoff.cob as candidate 2002 witnesses; EXCEPTION-OBJECT set to null still needs a witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1-p5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1",
+    "clause-2023": "14.6.13.1.1 (no catalog row)",
+    "scope-2002": [
+     "the three-level hierarchy: EC-ALL; the twenty level-2 names; level-3 names; only level-3 names have indicators",
+     "a level-1 or level-2 name enables checking and selects declaratives for its level-3 names"
+    ],
+    "evidence-2002": {
+     "level-2 names in TURN and USE": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)')",
+     "EC-ALL enables everything": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (>>TURN EC-ALL: START STATUS blank; STRING overflow ran the EC-OVERFLOW declarative (EXCEPTION-STATUS EC-OVERFLOW-STRING), NOT ON OVERFLOW not executed, execution continued; ON OVERFLOW phrase ran for the next overflow; RAISE EC-USER-MINE ran the EC-USER declarative and continued; DIVIDE by zero with ON SIZE ERROR ran the phrase and continued; LAST=[EC-SIZE-ZERO-DIVIDE]; after SET LAST EXCEPTION TO OFF the status is blank)",
+     "level-3 raised selects a level-2 declarative": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (>>TURN EC-ALL: START STATUS blank; STRING overflow ran the EC-OVERFLOW declarative (EXCEPTION-STATUS EC-OVERFLOW-STRING), NOT ON OVERFLOW not executed, execution continued; ON OVERFLOW phrase ran for the next overflow; RAISE EC-USER-MINE ran the EC-USER declarative and continued; DIVIDE by zero with ON SIZE ERROR ran the phrase and continued; LAST=[EC-SIZE-ZERO-DIVIDE]; after SET LAST EXCEPTION TO OFF the status is blank); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecfatal-001 (>>TURN EC-SIZE; DIVIDE by zero with no phrase: the EC-SIZE declarative ran (DECL STATUS=[EC-SIZE-ZERO-DIVIDE]), then the run ended abnormally, exit 1; the statement after DIVIDE did not run)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnames-004 (every exception-name of Table 14 rows 1, 2, 10-19, 100-124 of the two slices, and EC-USER-ABC_9, accepted in >>TURN directives at --std 2002; USE AFTER EXCEPTION CONDITION accepted the level-2 names EC-ARGUMENT EC-DATA EC-FLOW EC-SIZE EC-SORT-MERGE EC-STORAGE EC-USER EC-VALIDATE; RAISE EC-USER-ABC_9 ran that declarative and execution continued; MOVE to E(5) of OCCURS 3 ran the EC-BOUND-SUBSCRIPT declarative, then exit 1, 'EC-BOUND-SUBSCRIPT (fatal)'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecnf-001 (>>TURN EC-ALL: START STATUS blank; STRING overflow ran the EC-OVERFLOW declarative (EXCEPTION-STATUS EC-OVERFLOW-STRING), NOT ON OVERFLOW not executed, execution continued; ON OVERFLOW phrase ran for the next overflow; RAISE EC-USER-MINE ran the EC-USER declarative and continued; DIVIDE by zero with ON SIZE ERROR ran the phrase and continued; LAST=[EC-SIZE-ZERO-DIVIDE]; after SET LAST EXCEPTION TO OFF the status is blank))",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1 p5",
+      "quote": "The highest level, level-1, is the exception-name EC-ALL.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.13.1.1 p6",
+      "quote": "Only the lowest level exception-names are associated with exception status indicators.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-name, exception status indicator, TURN directive, RAISE statement or EXCEPTION-STATUS function: its 'exception condition' is only the I-O condition reported through the I-O status and USE AFTER EXCEPTION/ERROR (e.g. §1985:VII READ GR11b), which 2002 says is not an exception condition in this sense. The 2002 level-2 list has twenty names; 2023 adds EC-EXTERNAL, EC-FUNCTION and EC-MCS, which a 2002 program cannot name (2002 NOTE 2: no names for MCS exceptions). No 2023 row and no word-overlap lead.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecnames.cob",
+    "widening": null,
+    "needs": "its own verdict: probes ecnames.cob, ecnf.cob as candidate 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.12.1-p6",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.5.12.1",
+    "clause-2023": "14.6.13.1.1 (no catalog row)",
+    "scope-2002": [
+     "implementor-defined level-3 names EC-IMP-suffix: the implementor defines them, their action, fatality and when raised"
+    ],
+    "evidence-2002": {
+     "EC-IMP-suffix": "the implementation defines none (docs/conformance/7/DOC-A.1-99.md); probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecimp-001 (>>TURN EC-IMP-FOO refused at --std 2002, COBOL0711 'this implementation defines no EC-IMP- name, DOC-A.1-99') shows the refusal at 2002"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/runs/ecimp-001 (>>TURN EC-IMP-FOO refused at --std 2002, COBOL0711 'this implementation defines no EC-IMP- name, DOC-A.1-99'); DOC-A.1-99 documents that no EC-IMP- name is provided)",
+    "citations": [
+     {
+      "cite": "§2002:14.5.12.1 p6",
+      "quote": "The implementor defines the action to be taken, the fatality, and when the exception is raised.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception-name, exception status indicator, TURN directive, RAISE statement or EXCEPTION-STATUS function: its 'exception condition' is only the I-O condition reported through the I-O status and USE AFTER EXCEPTION/ERROR (e.g. §1985:VII READ GR11b), which 2002 says is not an exception condition in this sense. An implementor permission: the implementation documents that it defines no EC-IMP-suffix name, and refuses one at --std 2002. 2023 adds a second kind (level-2-IMP names), which in 2002 are table rows of their own.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-36/probes/ecimp.cob",
+    "widening": null,
+    "needs": "its own verdict: DOC-A.1-99 (no EC-IMP- name provided) with probe ecimp.cob at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-36",
+  "note": "Two SAME, upheld. new-in-2002 rows checked: RETURNING result (14.5.5), locale (14.5.6), floating-point and boolean alignment (14.5.8-2/-4/-6), reference-modification overlap (14.5.9 p2: the 1985 overlap rule has no reference-modification sentence, grepped), instance objects destroyed (14.5.10-4), abnormal termination (14.5.11; 1985 has no such rule), exception conditions (14.5.12.1); none stated in 1985.",
+  "cases": [
+   {
+    "rule-id": "2002-GR-14.5.8-1",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-28/runs/fl2fix-001",
+    "reason": "1985 word for word with 'fixed-point' added. Attacked the new reach: in 2002 a FLOAT-SHORT/LONG/EXTENDED sending item to a fixed-point receiver falls under this rule (aligned by decimal point, truncation), where 2023 GR2 lets the implementor define the float-to-fixed conversion and GR4 then aligns and truncates; the 2002 requirement is met by 2023 conformance. Probe at --std 2002 (fl2fix.cob): FLOAT-LONG 1234.5678 to 99V99 gives 34.56, to 9(3) gives 234, and 0.3 to V9 gives .2 (truncation of the binary value, allowed by both readings). The 1985 cases (non-float senders) are unchanged.",
+    "citations": [
+     {
+      "cite": "§2002:14.5.8 GR1",
+      "quote": "The data is aligned by decimal point and is moved to the receiving digit positions with zero fill or truncation on either end as required.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.6 GR1",
+      "quote": "The data is aligned by decimal point and is moved to the receiving digit positions with zero fill or truncation on either end as required.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.8.2 GR2",
+      "quote": "If the sending operand is a data item described with a FLOAT-SHORT, FLOAT-LONG, or FLOAT-EXTENDED usage, the implementor defines the manner in which the value is converted to a fixed-point value.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.8.2 GR4",
+      "quote": "the data is aligned by decimal point and is transferred to the receiving digits with zero fill or truncation on either end as required",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.5.10-1",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "The 1985 STOP RUN rule stated for normal run unit termination, which 2002 STOP RUN performs (14.8.38.3 GR1); 2023 GR2 is word for word except 'exception processing procedures' for 'declaratives'. Attacked: (a) 2002 reaches more terminations than 1985 STOP RUN (GOBACK in a main program, the implicit GOBACK at the end of a main program where 1985 flow was undefined, and abnormal termination via 14.5.11 p1), but those reaches come from other 2002 rules judged separately; given normal termination the requirement is 1985's; (b) 2023 adds an implicit COMMIT before the closes (APPLY COMMIT, not in 2002), no effect on a 2002 program; (c) the MCS purge is the separate item 2 (GR-14.5.10-2).",
+    "citations": [
+     {
+      "cite": "§2002:14.5.10 GR1",
+      "quote": "These implicit close statements shall be executed for all open files in the run unit, even when an error occurs during the execution of one or more of the CLOSE statements. Any declaratives associated with these files are not executed.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.6.11 GR2",
+      "quote": "Any exception processing procedures associated with these files are not executed.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.24.4 GR2",
+      "quote": "During the execution of a STOP RUN statement, an implicit CLOSE statement without any optional phrases is executed for each file that is in the open mode in the run unit. Any USE procedures associated with any of these files are not executed.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.38.3 GR1",
+      "quote": "The operations described in 14.5.10, Normal run unit termination, are performed.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.11 p1",
+      "quote": "When abnormal run unit termination occurs, the runtime system attempts to perform the operations of normal termination as specified in 14.5.10, Normal run unit termination.",
+      "check": "OK"
+     }
+    ]
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "df089a9c5c353547dbd2981fc4b5e9d5881aa0701c19e6a32fe61c9be266c2bc",
+  "read": "beafec332b365002df266569934a6e7b914966a557bd882135069e8a55893bf9",
+  "refute": "74cb22ed462b8844e9be10b07feceee3d859fa26b4d057b4593858ce4ba222ba"
+ }
+}

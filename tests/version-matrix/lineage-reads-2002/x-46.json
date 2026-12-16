@@ -1,0 +1,1216 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-46 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-46",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-15-1",
+   "2002-GR-15-2",
+   "2002-GR-15-3",
+   "2002-GR-15-4",
+   "2002-GR-15-5",
+   "2002-GR-15.1-1",
+   "2002-GR-15.1-2",
+   "2002-GR-15.1-3",
+   "2002-AR-15.2-p1",
+   "2002-AR-15.2-p2",
+   "2002-AR-15.2-p4",
+   "2002-AR-15.2-p5",
+   "2002-AR-15.2-p6",
+   "2002-GR-15.2-p3",
+   "2002-GR-15.3.1-p1",
+   "2002-RV-15.3.1-1",
+   "2002-RV-15.3.1-2",
+   "2002-RV-15.3.1-p3",
+   "2002-RV-15.3.1-p4",
+   "2002-RV-15.3.1-p5",
+   "2002-RV-15.3.1-p7",
+   "2002-GR-15.4-p2",
+   "2002-GR-15.4-p3",
+   "2002-GR-15.4-p4",
+   "2002-RV-15.4-p1"
+  ]
+ },
+ "read": {
+  "slice": "x-46",
+  "seed": null,
+  "probe-compiler": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the worktree build named by the brief's COMPILER section; read only)",
+  "cases": [
+   {
+    "rule-id": "2002-GR-15-1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "15 item 1",
+    "clause-2023": "15",
+    "scope-2002": [
+     "the standard's layout of each function definition: its name and description"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a statement about the standard's presentation"
+    },
+    "compiler-at-2002": "not probed: a statement about the standard's presentation",
+    "citations": [
+     {
+      "cite": "§2002:15 GR1",
+      "quote": "the name and description of the function",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.1",
+      "quote": "For alphanumeric functions, the size of the returned value.",
+      "check": "OK"
+     }
+    ],
+    "reason": "An item of the list that says what each intrinsic function definition specifies: a statement about how the standard presents Clause 15, not a requirement on a program or an implementation. 1989's nearest text is A.2.1 ('The definition of a function identifies: (1) For alphanumeric functions, the size of the returned value...'), not a catalog row. The 2023 list is not catalogued either.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it describes the layout of the standard's function definitions",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-15-2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "15 item 2",
+    "clause-2023": "15",
+    "scope-2002": [
+     "the standard's layout of each function definition: its type"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a statement about the standard's presentation"
+    },
+    "compiler-at-2002": "not probed: a statement about the standard's presentation",
+    "citations": [
+     {
+      "cite": "§2002:15 GR2",
+      "quote": "the type of the function",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.1",
+      "quote": "For alphanumeric functions, the size of the returned value.",
+      "check": "OK"
+     }
+    ],
+    "reason": "An item of the list that says what each intrinsic function definition specifies: a statement about how the standard presents Clause 15, not a requirement on a program or an implementation. 1989's nearest text is A.2.1 ('The definition of a function identifies: (1) For alphanumeric functions, the size of the returned value...'), not a catalog row. The 2023 list is not catalogued either.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it describes the layout of the standard's function definitions",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-15-3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "15 item 3",
+    "clause-2023": "15",
+    "scope-2002": [
+     "the standard's layout of each function definition: its general format"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a statement about the standard's presentation"
+    },
+    "compiler-at-2002": "not probed: a statement about the standard's presentation",
+    "citations": [
+     {
+      "cite": "§2002:15 GR3",
+      "quote": "the general format of the function",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.1",
+      "quote": "For alphanumeric functions, the size of the returned value.",
+      "check": "OK"
+     }
+    ],
+    "reason": "An item of the list that says what each intrinsic function definition specifies: a statement about how the standard presents Clause 15, not a requirement on a program or an implementation. 1989's nearest text is A.2.1 ('The definition of a function identifies: (1) For alphanumeric functions, the size of the returned value...'), not a catalog row. The 2023 list is not catalogued either.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it describes the layout of the standard's function definitions",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-15-4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "15 item 4",
+    "clause-2023": "15",
+    "scope-2002": [
+     "the standard's layout of each function definition: its arguments"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a statement about the standard's presentation"
+    },
+    "compiler-at-2002": "not probed: a statement about the standard's presentation",
+    "citations": [
+     {
+      "cite": "§2002:15 GR4",
+      "quote": "the arguments, if any",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.1",
+      "quote": "For alphanumeric functions, the size of the returned value.",
+      "check": "OK"
+     }
+    ],
+    "reason": "An item of the list that says what each intrinsic function definition specifies: a statement about how the standard presents Clause 15, not a requirement on a program or an implementation. 1989's nearest text is A.2.1 ('The definition of a function identifies: (1) For alphanumeric functions, the size of the returned value...'), not a catalog row. The 2023 list is not catalogued either.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it describes the layout of the standard's function definitions",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-15-5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "15 item 5",
+    "clause-2023": "15",
+    "scope-2002": [
+     "the standard's layout of each function definition: its returned value"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a statement about the standard's presentation"
+    },
+    "compiler-at-2002": "not probed: a statement about the standard's presentation",
+    "citations": [
+     {
+      "cite": "§2002:15 GR5",
+      "quote": "the returned value.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.1",
+      "quote": "For alphanumeric functions, the size of the returned value.",
+      "check": "OK"
+     }
+    ],
+    "reason": "An item of the list that says what each intrinsic function definition specifies: a statement about how the standard presents Clause 15, not a requirement on a program or an implementation. 1989's nearest text is A.2.1 ('The definition of a function identifies: (1) For alphanumeric functions, the size of the returned value...'), not a catalog row. The 2023 list is not catalogued either.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it describes the layout of the standard's function definitions",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-15.1-1",
+    "to": [
+     "GR-15.2-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1989-GR-A.2.3-1"
+    ],
+    "clause-2002": "15.1 item 1",
+    "clause-2023": "15.2 item 1",
+    "scope-2002": [
+     "an alphanumeric function is of class and category alphanumeric, its size given by the function definition, implicit usage display, represented in the runtime alphanumeric coded character set"
+    ],
+    "evidence-2002": {
+     "class, category, usage and size of an alphanumeric function": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb73_table16_function_type_and_boolean_view-001 (the 2023 row's test, accept [2002, 2023], EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/ftypes-001 (UPPER-CASE('abc') moves as ABC, LENGTH 3, passes IS ALPHABETIC at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb73_table16_function_type_and_boolean_view-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/ftypes-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.1 GR1",
+      "quote": "Alphanumeric functions. These are of the class and category alphanumeric. The number of character positions in this data item is specified in the function definition. Alphanumeric functions have an implicit usage display.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.3 GR1",
+      "quote": "Alphanumeric functions. These are of the class and category alphanumeric. The number of character positions in this data item is specified in the function definition. Alphanumeric functions have an implicit usage of DISPLAY.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.2",
+      "quote": "Alphanumeric functions. These are of the class and category alphanumeric. Alphanumeric functions have an implicit usage display.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1989 rule restated. 2002 adds that the item is in the alphanumeric coded character set in effect at runtime; 1989 has one (native) character set, so no program can tell the difference, and the 1989 record is already KEPT to GR-15.2-1 on that reading. The 2002 functions of this type (DISPLAY-OF, LOCALE-DATE, EXCEPTION-STATUS and others) fall under the same rule in 2023. The 2023 row's test matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb73_table16_function_type_and_boolean_view-001",
+    "widening": "the rule now also governs the alphanumeric functions 2002 adds; 2023 states it alike",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-15.1-2",
+    "to": [
+     "GR-15.2-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.1 item 2",
+    "clause-2023": "15.2 item 2",
+    "scope-2002": [
+     "a boolean function is of class and category boolean, its boolean positions given by the function definition, implicit usage bit"
+    ],
+    "evidence-2002": {
+     "BOOLEAN-OF-INTEGER and INTEGER-OF-BOOLEAN": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/intrinsics_boolean_conv-001 (the 2023 row's test, accept [2002], EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/ftypes-001 (BOOLEAN-OF-INTEGER(5 4) moves as 0101, LENGTH 4)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/intrinsics_boolean_conv-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/ftypes-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.1 GR2",
+      "quote": "Boolean functions. These are of the class and category boolean. The number of boolean positions in this data item is specified in the function definition. Boolean functions have an implicit usage bit.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.2",
+      "quote": "Boolean functions. These are of the class and category boolean. Boolean functions have an implicit usage bit.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Boolean data and boolean functions are new in 2002: 1989 Table 1 has no boolean function and its 2.3 lists alphanumeric, numeric and integer only. The 2023 row says the same; its test intrinsics_boolean_conv matches at --std 2002 (its other test pb65_boolean_expression_argument is refused at 2002 with COBOL0900, a later-edition form).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/intrinsics_boolean_conv-001",
+    "widening": null,
+    "needs": "a 2002 verdict crediting intrinsics_boolean_conv (MATCH at --std 2002) and probe ftypes-001",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-15.1-3",
+    "to": [
+     "GR-15.2-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.1 item 3",
+    "clause-2023": "15.2 item 3",
+    "scope-2002": [
+     "a national function is of class and category national, its size given by the function definition, implicit usage national, in the runtime national coded character set"
+    ],
+    "evidence-2002": {
+     "national functions": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/national_intrinsics-001 (the 2023 row's test, accept [2002], EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/ftypes-001 (NATIONAL-OF('XYZ') moves as XYZ, LENGTH 3, BYTE-LENGTH 6)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/national_intrinsics-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/ftypes-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.1 GR3",
+      "quote": "National functions. These are of the class and category national. The number of character positions in this data item is specified in the function definition. National functions have an implicit usage national.",
+      "check": "OK"
+     }
+    ],
+    "reason": "National data and national functions are new in 2002 (1985 has no USAGE NATIONAL; 1989 Table 1 has no national function). The 2023 row's test matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/national_intrinsics-001",
+    "widening": null,
+    "needs": "a 2002 verdict crediting national_intrinsics (MATCH at --std 2002) and probe ftypes-001",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-AR-15.2-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-AR-A.2.2-p1"
+    ],
+    "clause-2002": "15.2 p1",
+    "clause-2023": "15.3",
+    "scope-2002": [
+     "arguments are specified in the function-identifier; their number is fixed by the function definition (zero, one or more, sometimes variable); their order determines their interpretation"
+    ],
+    "evidence-2002": {
+     "number and order of arguments": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/1989-AR-A_2_2-p1-001 (the 1989 twin's own test, accept [85], EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/1989-AR-A_2_2-p1-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.2 p1",
+      "quote": "The definition of a function specifies the number of arguments required, which may be zero, one, or more. For some functions, the number of arguments may be variable.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.2 p1",
+      "quote": "The definition of a function specifies the number of arguments required, which can be zero, one, or more.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1989 paragraph restated ('can' to 'may'). 2002 drops 1989's 'These arguments can be specified as identifiers, as arithmetic expressions, or as literals': 2002's list of argument types (15.2 p2) now says what each argument may be. No 2023 rule to point at (the 2023 sentence of 15.3 is not a catalog row), and the 1989 record is its own CONFORMS, not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/1989-AR-A_2_2-p1-001",
+    "widening": null,
+    "needs": "settled by crediting 1989-AR-A_2_2-p1 (MATCH at --std 2002) as the row's 2002 witness; the twin's record is CONFORMS, not KEPT",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-AR-15.2-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1989-AR-A.2.2-p2"
+    ],
+    "clause-2002": "15.2 p2",
+    "clause-2023": "15.3",
+    "scope-2002": [
+     "an argument may be required to have a class or subclass",
+     "or to be a keyword, a type declaration or a mnemonic-name (2002)",
+     "the list of argument types: 1989's four (alphabetic, alphanumeric, integer, numeric) and 2002's boolean, index, keyword, locale-name, national, object, ordering-name, pointer, type declaration"
+    ],
+    "evidence-2002": {
+     "type declaration argument": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/argkinds-001 (FUNCTION LENGTH(TD) of a TYPEDEF = 7 at --std 2002)",
+     "keyword argument": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/argkinds-001 (NUMVAL-C('usd1.50' 'USD' ANYCASE) = 1.50)",
+     "national, pointer and index arguments": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/argkinds-001 (LENGTH(N'AB')=2; BYTE-LENGTH of a pointer and an index item > 0)",
+     "mnemonic-name argument": "not shown: no 2002 function in Table 22 takes one"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/argkinds-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.2 p2",
+      "quote": "Arguments may be required to have a certain class or a subset of a certain class, to be a keyword, a type declaration, or a mnemonic-name.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.2 p2",
+      "quote": "Arguments may be required to have a certain class or a subset of a certain class. The types of argument are:",
+      "check": "OK"
+     }
+    ],
+    "reason": "2002 adds three kinds of argument that are not a class (keyword, type declaration, mnemonic-name) and nine argument types to 1989's four. No 2023 rule to point at (the 2023 lead-in of 15.3 is not a catalog row).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/argkinds-001",
+    "widening": null,
+    "needs": "its own verdict: probe argkinds-001 as the 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-AR-15.2-p4",
+    "to": [
+     "AR-15.3-14"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1989-AR-A.2.2-p4"
+    ],
+    "clause-2002": "15.2 p4",
+    "clause-2023": "15.3",
+    "scope-2002": [
+     "a table argument of a variable-occurrence argument position: data-name with subscripts, one or more of them ALL"
+    ],
+    "evidence-2002": {
+     "ALL subscripts in SUM, ORD-MAX, ORD-MIN": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnall-001 (SUM(E1(ALL))=12, ORD-MAX(E2(ALL ALL))=4 at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/1989-AR-A_2_2-p4-001 (the 1989 twin's own test, EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnall-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/1989-AR-A_2_2-p4-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.2 p4",
+      "quote": "When the definition of a function permits an argument to be repeated a variable number of times, a table may be referenced by specifying the data-name and any qualifiers that identify the table, followed immediately by subscripting where one or more of the subscripts is the word ALL.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.2 p4",
+      "quote": "When the definition of a function permits an argument to be repeated a variable number of times, a table may be referenced by specifying the data-name and any qualifiers that identify the table, followed immediately by subscripting where one or more of the subscripts is the word ALL.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.3",
+      "quote": "When the definition of a function permits an argument to be repeated a variable number of times, a table may be referenced by specifying the data-name and any qualifiers that identify the table, followed immediately by subscripting where one or more of the subscripts is the word ALL.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word in all three editions. The 2023 row AR-15.3-14 holds this paragraph (with 2023's added dynamic-capacity-table sentence, a 2023 facility). That row's ALL tests do not run at 2002 (pb62_all_subscript_runtime_ranges is refused with COBOL0900, a later-edition form), so the evidence at 2002 is the 1989 twin's own test and probe fnall-001.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnall-001",
+    "widening": "2023 adds the ALL range of a dynamic-capacity table (a 2023 facility)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-AR-15.2-p5",
+    "to": [
+     "AR-15.3-14"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1989-AR-A.2.2-p5"
+    ],
+    "clause-2002": "15.2 p5",
+    "clause-2023": "15.3",
+    "scope-2002": [
+     "ALL as a subscript stands for each element in left-to-right order, rightmost ALL varying fastest",
+     "an ALL subscript of an OCCURS DEPENDING ON item ranges to the DEPENDING ON object"
+    ],
+    "evidence-2002": {
+     "order of a two-ALL reference": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnall-001 (T2 = 1 2 3 / 9 5 6: ORD-MAX(E2(ALL ALL))=4, ORD-MIN=1, ORD-MAX(E2(2 ALL))=1 at --std 2002)",
+     "ALL over an OCCURS DEPENDING ON table": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnall-001 (DEPENDING ON N=2 of 4: SUM(E3(ALL))=10, two elements)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnall-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.2 p5",
+      "quote": "If the ALL subscript is associated with a data item described with an OCCURS DEPENDING ON clause, the range of values is determined by the object of the OCCURS DEPENDING ON clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.2 p5",
+      "quote": "When ALL is specified as a subscript, the effect is as if each table element associated with that subscript position were specified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.3",
+      "quote": "If the ALL subscript is associated with a data item described with an OCCURS DEPENDING ON clause, the range of values is determined by the object of the OCCURS DEPENDING ON clause.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1989 paragraph (A.2.2 p5) restated: 'associated with an OCCURS DEPENDING ON clause' becomes 'associated with a data item described with an OCCURS DEPENDING ON clause'; the last sentence of 1989 p5 is 2002's next paragraph. 2023 AR-15.3-14 holds the same text. The 2023 row's ALL tests do not run at 2002; probe fnall-001 shows the order and the DEPENDING ON range at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnall-001",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-AR-15.2-p6",
+    "to": [
+     "AR-15.3-14"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1989-AR-A.2.2-p5"
+    ],
+    "clause-2002": "15.2 p6",
+    "clause-2023": "15.3",
+    "scope-2002": [
+     "an ALL subscript that yields no argument makes the function reference's result undefined"
+    ],
+    "evidence-2002": {
+     "(undefined result)": "nothing a program can show: the rule leaves the result undefined, in 1989, 2002 and 2023 alike"
+    },
+    "compiler-at-2002": "not probed: the rule makes the result undefined",
+    "citations": [
+     {
+      "cite": "§2002:15.2 p6",
+      "quote": "The evaluation of an ALL subscript shall result in at least one argument, otherwise the result of the reference to the function-identifier is undefined.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.2 p5",
+      "quote": "The evaluation of an ALL subscript must result in at least one argument, otherwise the result of the reference to the function-identifier is undefined.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.3",
+      "quote": "The evaluation of an ALL subscript shall result in at least one argument, otherwise the result of the reference to the function-identifier is undefined.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same sentence in all three editions ('must' becomes 'shall'). 2002 does not bring it under EC-ARGUMENT-FUNCTION (that rule is about an incorrect argument value, not the absence of one), so it stays undefined as in 1989; 2023 AR-15.3-14 ends with the same sentence.",
+    "probe": null,
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-15.2-p3",
+    "to": [
+     "AR-15.3-14"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1989-AR-A.2.2-p3"
+    ],
+    "clause-2002": "15.2 p3",
+    "clause-2023": "15.3",
+    "scope-2002": [
+     "a function's rules may constrain its argument values",
+     "an incorrect argument value sets EC-ARGUMENT-FUNCTION unless another exception condition was raised during item identification or expression evaluation (2002)",
+     "with EC-ARGUMENT-FUNCTION checking not enabled, the implementor defines the result (2002)"
+    ],
+    "evidence-2002": {
+     "EC-ARGUMENT-FUNCTION raised and handled": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnec-001 (LOG(0) and MOD(7, 0) with checking on: the declarative shows CAUGHT=EC-ARGUMENT-FUNCTION, then RESUME AT NEXT STATEMENT at --std 2002)",
+     "the 1989 twin's test": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/1989-AR-A_2_2-p3-001 (EXPECT: MATCH at --std 2002)",
+     "another exception condition first": "not shown"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnec-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.2 p3",
+      "quote": "If the evaluation of an argument results in an incorrect value for that argument according to the rules specified in the function definition and no exception condition was raised during item identification or expression evaluation, the EC-ARGUMENT-FUNCTION exception condition is set to exist.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.2 p3",
+      "quote": "If, at the time a function is referenced, the arguments specified for that reference do not have values within the permissible range, then the result of such a reference is undefined.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1989 leaves an out-of-range argument's result undefined; 2002 sets EC-ARGUMENT-FUNCTION (exception conditions are new in 2002) and gives the result to the implementor when checking is off. 2023 AR-15.3-14 holds the 2002 text and widens it to an incorrect returned value.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/fnec-001",
+    "widening": "2023 also raises EC-ARGUMENT-FUNCTION for an incorrect returned value",
+    "needs": "its own verdict: probe fnec-001 as the 2002 witness (a witness of another exception condition taking precedence would complete it)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-15.3.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "15.3.1 p1",
+    "clause-2023": "15.4.1",
+    "scope-2002": [
+     "definition of an equivalent arithmetic expression and how the standard presents one for a variable number of arguments"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:15.3.1 p1",
+      "quote": "An equivalent arithmetic expression is a formal definition that defines the relationship among a function, its arguments, and its returned value.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Standard and native arithmetic and equivalent arithmetic expressions are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'equivalent arithmetic expression' and its one 'standard or native arithmetic' is a note on a future standard (Appendix, item 9 of the planned changes). The definition imposes nothing by itself; RV-15.3.1-1 and p5 carry the requirements.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.3.1-1",
+    "to": [
+     "RV-15.4.1-L2.1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.3.1 RV1",
+    "clause-2023": "15.4.1 RVL2.1",
+    "scope-2002": [
+     "under ARITHMETIC IS STANDARD, a function with an equivalent arithmetic expression returns exactly that expression's value"
+    ],
+    "evidence-2002": {
+     "MEAN and MIDRANGE against their equivalent expressions": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/eae-003 (ARITHMETIC IS STANDARD: 'MEAN EQ EAE' (MEAN(1 1 2) = (1 + 1 + 2) / 3) and 'MIDRANGE EQ EAE' at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/eae-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.3.1 RV1",
+      "quote": "the returned value shall equal the value of the equivalent arithmetic expression.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Standard and native arithmetic and equivalent arithmetic expressions are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'equivalent arithmetic expression' and its one 'standard or native arithmetic' is a note on a future standard (Appendix, item 9 of the planned changes). The 2023 row is about 2023's standard-decimal and standard-binary modes (its band is 2014 and 2023), so it is a pointer to the code, not evidence for 2002's ARITHMETIC IS STANDARD; probe eae-003 shows the 2002 mode.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/eae-003",
+    "widening": null,
+    "needs": "its own verdict: probe eae-003 as the 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.3.1-2",
+    "to": [
+     "RV-15.4.1-L2.2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.3.1 RV2",
+    "clause-2023": "15.4.1 RVL2.2",
+    "scope-2002": [
+     "under ARITHMETIC IS STANDARD, an equivalent expression's result is implementor-defined when an argument or a component expression is, or when the returned value is explicitly implementor-defined"
+    ],
+    "evidence-2002": {
+     "(implementor-defined result)": "not shown: the rule names when a result is implementor-defined; no output can contradict it"
+    },
+    "compiler-at-2002": "not probed: the rule makes results implementor-defined",
+    "citations": [
+     {
+      "cite": "§2002:15.3.1 RV2",
+      "quote": "the result of an equivalent arithmetic expression is implementor-defined if one or more of the following apply",
+      "check": "OK"
+     }
+    ],
+    "reason": "Standard and native arithmetic and equivalent arithmetic expressions are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'equivalent arithmetic expression' and its one 'standard or native arithmetic' is a note on a future standard (Appendix, item 9 of the planned changes). The 2023 row is its standard-mode twin for 2023's modes.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it makes results implementor-defined (the implementor's documentation of those results settles it)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.3.1-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.3.1 p3",
+    "clause-2023": "15.4.1",
+    "scope-2002": [
+     "under ARITHMETIC IS STANDARD a numeric or integer function's value is a temporary standard intermediate data item (32 significant digits)",
+     "the value is the same for every instance in one execution while arguments, collating sequence and locale are unchanged, except DATE-TO-YYYYMMDD, DAY-TO-YYYYDDD and YEAR-TO-YYYY without argument-3 and RANDOM without an argument"
+    ],
+    "evidence-2002": {
+     "32-digit standard intermediate": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/eae-003 ((MEAN(1 0 0) - .3333333333333333333333333333333) * 10 ** 31 = 0.30000: exactly one digit beyond 31, as 32 significant digits give; the same for 1 / 3)",
+     "same value per instance": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/eae-003 (two RANDOM(3) references equal)",
+     "the RANDOM exception": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/eae-003 (two RANDOM references without an argument differ)",
+     "the date-window exceptions": "not shown"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/eae-003)",
+    "citations": [
+     {
+      "cite": "§2002:15.3.1 p3",
+      "quote": "When standard arithmetic is in effect, the returned value for numeric and integer functions is contained in a temporary standard intermediate data item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Standard and native arithmetic and equivalent arithmetic expressions are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'equivalent arithmetic expression' and its one 'standard or native arithmetic' is a note on a future standard (Appendix, item 9 of the planned changes). No 2023 rule to point at (2023's modes are standard-decimal and standard-binary). The probe shows 32 significant digits at --std 2002, not 34.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/eae-003",
+    "widening": null,
+    "needs": "its own verdict: probe eae-003 as the 2002 witness (a witness of the date-window exceptions would complete it)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.3.1-p4",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.3-2",
+     "1989-GR-A.2.3-3"
+    ],
+    "clause-2002": "15.3.1 p4",
+    "clause-2023": "15.4.1",
+    "scope-2002": [
+     "under native arithmetic a numeric or integer function's characteristics and representation are implementor-defined"
+    ],
+    "evidence-2002": {
+     "(implementor-defined)": "not shown: no output can contradict an implementor-defined representation"
+    },
+    "compiler-at-2002": "not probed: implementor-defined",
+    "citations": [
+     {
+      "cite": "§2002:15.3.1 p4",
+      "quote": "When native arithmetic is in effect, the characteristics and representation of the returned value are defined by the implementor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.3 GR2",
+      "quote": "Those characteristics of the returned value not otherwise specified for a given function are defined by the implementor.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1989 leaves the characteristics not otherwise specified to the implementor (A.2.3 items 2 and 3; and Appendix item 81, the representation); 2002 says the same for native arithmetic, which is the 1985 arithmetic. No 2023 rule to point at (2023 has no native mode of this name), and the 1989 records are their own (CONFORMS, next CHANGED).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is implementor-defined; settled by deciding that 'native arithmetic' is the 1985 arithmetic so the 1989 rows carry it",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.3.1-p5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.3.1 p5",
+    "clause-2023": "15.4.1",
+    "scope-2002": [
+     "under native arithmetic a function with an equivalent arithmetic expression returns an implementor-defined approximation of it"
+    ],
+    "evidence-2002": {
+     "(implementor-defined approximation)": "not shown: no output can contradict an implementor-defined approximation"
+    },
+    "compiler-at-2002": "not probed: implementor-defined",
+    "citations": [
+     {
+      "cite": "§2002:15.3.1 p5",
+      "quote": "When native arithmetic is in effect and an equivalent arithmetic expression is specified, the value returned is an implementor-defined approximation of the value of that expression.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Standard and native arithmetic and equivalent arithmetic expressions are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'equivalent arithmetic expression' and its one 'standard or native arithmetic' is a note on a future standard (Appendix, item 9 of the planned changes). No 2023 rule to point at.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it makes the value an implementor-defined approximation",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.3.1-p7",
+    "to": [
+     "RV-15.4.1-L2.2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.3.1 p7",
+    "clause-2023": "15.4.1 RVL2.2",
+    "scope-2002": [
+     "in either mode, a numeric or integer function with no equivalent arithmetic expression returns an implementor-defined value unless its definition says otherwise"
+    ],
+    "evidence-2002": {
+     "NUMVAL (its definition says otherwise) under native arithmetic": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb251_numval_native_value_fixed-001 (the 2023 row's test, EXPECT: MATCH at --std 2002)",
+     "(implementor-defined values)": "not shown"
+    },
+    "compiler-at-2002": "correct for the 'unless otherwise specified' arm (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb251_numval_native_value_fixed-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.3.1 p7",
+      "quote": "When either standard or native arithmetic is in effect and a numeric or integer function does not have an equivalent arithmetic expression, its returned value is implementor-defined unless otherwise specified in the function definition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Standard and native arithmetic and equivalent arithmetic expressions are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of 'equivalent arithmetic expression' and its one 'standard or native arithmetic' is a note on a future standard (Appendix, item 9 of the planned changes). The 2023 row's last sentence says the same without the two modes; its native test matches at --std 2002, its standard-decimal tests are refused at 2002 (COBOL0900, a 2014 mode).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb251_numval_native_value_fixed-001",
+    "widening": null,
+    "needs": "a signed derivation for the implementor-defined arm, with pb251_numval_native_value_fixed (MATCH at --std 2002) for the exception arm",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-15.4-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [],
+    "clause-2002": "15.4 p2",
+    "clause-2023": "15.5",
+    "scope-2002": [
+     "the integer date form counts from Monday, January 1, 1601 as integer date 1"
+    ],
+    "evidence-2002": {
+     "integer date 1": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/dates-001 (DATE-OF-INTEGER(1)=16010101, DAY-OF-INTEGER(1)=1601001, INTEGER-OF-DATE(16010108)=8 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/dates-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.4 p2",
+      "quote": "The integer date form used by the date conversion functions is based on a starting date of Monday, January 1, 1601",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.1.1",
+      "quote": "The starting date of Monday, January 1, 1601, was chosen to establish a simple relationship between the Standard Date and DAY-OF-WEEK",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1989 statement (A.2.1.1, which has no catalog row) restated. No 2023 rule to point at (the 2023 sentence of 15.5 is not a catalog row), and no 1985 catalog row to carry it, so it is not SAME by the brief.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/dates-001",
+    "widening": null,
+    "needs": "settled by crediting probe dates-001 (or l1_date_of_integer_standard_form, accept [85, 2002, 2023], MATCH at --std 2002) as the row's 2002 witness; neither edition catalogues the sentence",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-15.4-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1989-RV-A.2.12.4-2"
+    ],
+    "clause-2002": "15.4 p3",
+    "clause-2023": "15.5",
+    "scope-2002": [
+     "definition of the standard date form YYYYMMDD"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition; DATE-OF-INTEGER's returned-value rule carries the form and is shown by l1_date_of_integer_standard_form (MATCH at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/l1_date_of_integer_standard_form-001)"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:15.4 p3",
+      "quote": "The standard date form is YYYYMMDD, where YYYY represents the year, MM represents the month of that year, and DD represents the day of that month.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.12.4 RV2",
+      "quote": "The returned value is in the form (YYYYMMDD) where YYYY represents a year in the Gregorian calendar; MM represents the month of that year; and DD represents the day of that month.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A definition of a term the date functions use. 1989 states the form inside DATE-OF-INTEGER's returned-value rule (KEPT to RV-15.22.4-2), where the requirement is; the 2023 definition sentence (15.5) is not a catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-15.4-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1989-RV-A.2.13.4-2"
+    ],
+    "clause-2002": "15.4 p4",
+    "clause-2023": "15.5",
+    "scope-2002": [
+     "definition of the Julian date form YYYYDDD"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition; DAY-OF-INTEGER's returned-value rule carries the form (probe dates-001: DAY-OF-INTEGER(1)=1601001 at --std 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/dates-001)"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:15.4 p4",
+      "quote": "The Julian date form is YYYYDDD, where YYYY represents the year and DDD represents the ordinal date within that year.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.13.4 RV2",
+      "quote": "The returned value is an integer of the form (YYYYDDD) where YYYY represents a year in the Gregorian calendar and DDD represents the day of that year.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A definition of a term the date functions use. 1989 states the form inside DAY-OF-INTEGER's returned-value rule (KEPT to RV-15.24.4-2); the 2023 definition sentence (15.5) is not a catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-RV-15.4-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [],
+    "clause-2002": "15.4 p1",
+    "clause-2023": "15.5",
+    "scope-2002": [
+     "the date conversion functions use the Gregorian calendar, leap years by ISO 8601:2000 4.3.2.1"
+    ],
+    "evidence-2002": {
+     "leap years": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/dates-001 (1900-02-28 + 1 day = 19000301 (not leap), 2000-02-28 + 1 = 20000229, 1996-02-28 + 1 = 19960229, 2000365 + 1 = 2000366, 20001231 is day 2000366 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/dates-001)",
+    "citations": [
+     {
+      "cite": "§2002:15.4 p1",
+      "quote": "The date conversion functions use the Gregorian calendar. The method for determining leap years is specified in ISO 8601:2000, 4.3.2.1, The Gregorian calendar.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.1.1",
+      "quote": "The Gregorian calendar is used in the date conversion functions.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1989 says the Gregorian calendar (A.2.1.1, no catalog row); 2002 adds the reference to ISO 8601 for the leap-year rule, which is the Gregorian rule, so nothing a program can show changes. No 2023 rule to point at and no 1985 catalog row to carry it.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/dates-001",
+    "widening": null,
+    "needs": "settled by crediting probe dates-001 as the row's 2002 witness; neither edition catalogues the sentence",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-46",
+  "note": "new-in-2002 DIFFERENT rows checked against the 1985 text (including Amendment 1, the 1989 intrinsic functions) by subject; none disputed: boolean and national function types (15.1 GR2, GR3), 15.3.1 equivalent arithmetic expressions and standard arithmetic: 1989 has no boolean or national data and no standard arithmetic.",
+  "cases": [
+   {
+    "rule-id": "2002-GR-15.1-1",
+    "verdict": "UPHELD",
+    "reason": "Class and category alphanumeric, implicit usage display, size from the function definition: 1989 A.2.3 (1). 2002's added sentence (represented in the alphanumeric coded character set in effect at runtime) names the one character set 1989 has, so no 1985-form program differs; the 2002 alphanumeric functions 1989 lacks are a widening 2023 GR-15.2-1 also covers.",
+    "citations": [
+     {
+      "cite": "§2002:15.1 GR1",
+      "quote": "Alphanumeric functions. These are of the class and category alphanumeric. The number of character positions in this data item is specified in the function definition. Alphanumeric functions have an implicit usage display.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.3 GR1",
+      "quote": "Alphanumeric functions. These are of the class and category alphanumeric. The number of character positions in this data item is specified in the function definition. Alphanumeric functions have an implicit usage of DISPLAY.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.2",
+      "quote": "Alphanumeric functions. These are of the class and category alphanumeric. Alphanumeric functions have an implicit usage display.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.1 GR1",
+      "quote": "Unless stated otherwise in the definition of a function, the data item is represented in the alphanumeric coded character set in effect when the function is referenced at runtime.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-AR-15.2-p4",
+    "verdict": "UPHELD",
+    "reason": "Word for word in 1989 and 2023. Attacked on the argument kinds: 2002 15.2 adds argument types (boolean, national, index, object...), but which functions permit a repeated argument is each function's format, and the ALL-subscript reference itself is unchanged.",
+    "citations": [
+     {
+      "cite": "§2002:15.2 p4",
+      "quote": "When the definition of a function permits an argument to be repeated a variable number of times, a table may be referenced by specifying the data-name and any qualifiers that identify the table, followed immediately by subscripting where one or more of the subscripts is the word ALL.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.2 p4",
+      "quote": "When the definition of a function permits an argument to be repeated a variable number of times, a table may be referenced by specifying the data-name and any qualifiers that identify the table, followed immediately by subscripting where one or more of the subscripts is the word ALL.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.3",
+      "quote": "When the definition of a function permits an argument to be repeated a variable number of times, a table may be referenced by specifying the data-name and any qualifiers that identify the table, followed immediately by subscripting where one or more of the subscripts is the word ALL.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-AR-15.2-p5",
+    "verdict": "UPHELD",
+    "reason": "The ODO sentence is in the 1989 paragraph (A.2.2 p5, 'If the ALL subscript is associated with an OCCURS DEPENDING ON clause, the range of values is determined by the object'); 2002 only adds 'a data item described with'. 2002's EC-BOUND-ODO for an out-of-range object is the OCCURS rule's, not this one.",
+    "citations": [
+     {
+      "cite": "§2002:15.2 p5",
+      "quote": "If the ALL subscript is associated with a data item described with an OCCURS DEPENDING ON clause, the range of values is determined by the object of the OCCURS DEPENDING ON clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.2 p5",
+      "quote": "When ALL is specified as a subscript, the effect is as if each table element associated with that subscript position were specified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.3",
+      "quote": "If the ALL subscript is associated with a data item described with an OCCURS DEPENDING ON clause, the range of values is determined by the object of the OCCURS DEPENDING ON clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.2 p5",
+      "quote": "the ALL subscript is associated with an OCCURS DEPENDING ON clause, the range of values is determined by the object of the OCCURS DEPENDING ON clause",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-AR-15.2-p6",
+    "verdict": "UPHELD",
+    "reason": "Attacked on 2002's EC-ARGUMENT-FUNCTION (15.2: an argument that evaluates to an incorrect value raises it): an ALL that yields no argument is not an argument with an incorrect value, and 2002 keeps the 1989 (Amendment 2) words 'the result of the reference ... is undefined'; 2023 the same.",
+    "citations": [
+     {
+      "cite": "§2002:15.2 p6",
+      "quote": "The evaluation of an ALL subscript shall result in at least one argument, otherwise the result of the reference to the function-identifier is undefined.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.2 p5",
+      "quote": "The evaluation of an ALL subscript must result in at least one argument, otherwise the result of the reference to the function-identifier is undefined.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.3",
+      "quote": "The evaluation of an ALL subscript shall result in at least one argument, otherwise the result of the reference to the function-identifier is undefined.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "487c044d9c0f7196cb332d58d9d7b742d18d263b042010bed699dfa8e396cc84",
+  "read": "d40e8429f843d5780a7fcbba55a156fddf700a1917f18fa9884e1423556361a2",
+  "refute": "6dfe15c56b587915fe69ea4682491ae47958e7f447b2f2db5ff3ff1f25bd02ca"
+ }
+}

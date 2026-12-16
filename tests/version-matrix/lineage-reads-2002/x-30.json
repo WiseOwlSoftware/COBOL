@@ -1,0 +1,1043 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-30 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-30",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-9.3.9-p5",
+   "2002-GR-9.3.10-p1",
+   "2002-GR-9.3.12-p1",
+   "2002-GR-9.3.12-p2",
+   "2002-GR-9.3.12-p3",
+   "2002-GR-9.3.12-p4",
+   "2002-GR-9.3.13-p1",
+   "2002-GR-9.3.13-p2",
+   "2002-GR-9.3.13-p4",
+   "2002-GR-9.3.14-p1",
+   "2002-GR-9.3.14.1-p1",
+   "2002-GR-9.3.14.1-p2",
+   "2002-GR-9.3.14.2-p2",
+   "2002-GR-9.4-p1",
+   "2002-GR-10-p1",
+   "2002-GR-10.1-p1",
+   "2002-GR-10.1-p2",
+   "2002-GR-10.1-p4",
+   "2002-SR-10.1-p3",
+   "2002-GR-10.2-p1",
+   "2002-GR-10.2-p3",
+   "2002-GR-10.2-p4",
+   "2002-SR-10.2-1",
+   "2002-SR-10.2-2",
+   "2002-SR-10.2-3"
+  ]
+ },
+ "read": {
+  "slice": "x-30",
+  "seed": null,
+  "compiler": "probes ran E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe through scripts/orchestrator/run_probe.py --tree <that worktree>; runs under E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs",
+  "cases": [
+   {
+    "rule-id": "2002-SR-9.3.9-p5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.9",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "user-defined words of an inherited class are not visible in a subclass",
+     "such a word may be reused as any kind of user-defined word in the subclass"
+    ],
+    "evidence-2002": {
+     "reuse of an inherited data-name and condition-name as data-names, and of an inherited data-name as a paragraph-name": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/inhwords-001 (IWB INHERITS IWA redefines W as PIC 9(2), declares QYES (IWA's 88) as a data item, names a paragraph Q (IWA's data-name); the inherited method still sees IWA's W: 'A AAA', 'B 42 QB')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/inhwords-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.3.9 p5",
+      "quote": "User-defined words in an inherited class are not visible in the subclass. Any such word may be used as any type of user-defined word in the subclass definition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Class inheritance is new in 2002: the 1985 text has no INHERITS, CLASS-ID, factory object or instance object (0 occurrences each). No 2023 catalog row holds the identical 2023 sentence, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/inhwords-001",
+    "widening": null,
+    "needs": "its own verdict: probe inhwords-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-9.3.10-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.10",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "an inheriting interface has every method specification of each inherited interface, transitively",
+     "it may add method specifications",
+     "it conforms to each inherited interface"
+    ],
+    "evidence-2002": {
+     "transitive multiple interface inheritance with an added method": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/l1p5_interface_inherits_multiple-001 (conformance-suite/cases/11.6-INTERFACE-ID/l1p5_interface_inherits_multiple, accept [2002]; output matches its .out at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/l1p5_interface_inherits_multiple-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.3.10 p1",
+      "quote": "Interface inheritance is a mechanism for using one or more interface definitions as the basis for another interface.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Interfaces are new in 2002 (INTERFACE-ID: 0 occurrences in the 1985 text). The identical 2023 sentence is not a catalog row; the 2023 test l1p5_interface_inherits_multiple runs at 2002 and matches.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/l1p5_interface_inherits_multiple-001",
+    "widening": null,
+    "needs": "its own verdict: the l1p5_interface_inherits_multiple run at --std 2002 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-9.3.12-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.12",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a parameterized class has formal parameters replaced by class-names or interface-names; its expansion functions as a non-parameterized class"
+    ],
+    "evidence-2002": {
+     "a parameterized class has formal parameters replaced by class-names or interface-names; its expansion functions as a non-parameterized class": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 (conformance-suite/cases/11.3-CLASS-ID/pb759_parameterized_class.cob, accept [2002], with a >>SOURCE FORMAT IS FREE line; its 12 expected lines match at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.3.12 p1",
+      "quote": "When it is expanded by substituting specific class-names or interface-names as actual parameters, a class is created that functions as a non-parameterized class.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Parameterized classes are new in 2002 ('parameterized': 0 occurrences in the 1985 text). The identical 2023 sentences of 9.3.12 are not catalog rows, so there is no pointer; the 2023 test pb759_parameterized_class is accept [2002] and passes at --std 2002. The 2023 sentence says object-class-names where 2002 says class-names: the same names in a program.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001",
+    "widening": null,
+    "needs": "its own verdict: probe pclass02-001 (pb759_parameterized_class at --std 2002) as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-9.3.12-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.12",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "an expansion of a parameterized class is treated in all respects as a non-parameterized class"
+    ],
+    "evidence-2002": {
+     "an expansion of a parameterized class is treated in all respects as a non-parameterized class": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 (conformance-suite/cases/11.3-CLASS-ID/pb759_parameterized_class.cob, accept [2002], with a >>SOURCE FORMAT IS FREE line; its 12 expected lines match at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.3.12 p2",
+      "quote": "An expansion of a parameterized class is treated in all respects the same as if it were a class that is not a parameterized class.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Parameterized classes are new in 2002 ('parameterized': 0 occurrences in the 1985 text). The identical 2023 sentences of 9.3.12 are not catalog rows, so there is no pointer; the 2023 test pb759_parameterized_class is accept [2002] and passes at --std 2002. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001",
+    "widening": null,
+    "needs": "its own verdict: probe pclass02-001 (pb759_parameterized_class at --std 2002) as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-9.3.12-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.12",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a parameterized class named in the REPOSITORY paragraph creates a new class with its own factory object, separate from every other instance"
+    ],
+    "evidence-2002": {
+     "a parameterized class named in the REPOSITORY paragraph creates a new class with its own factory object, separate from every other instance": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 (conformance-suite/cases/11.3-CLASS-ID/pb759_parameterized_class.cob, accept [2002], with a >>SOURCE FORMAT IS FREE line; its 12 expected lines match at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.3.12 p3",
+      "quote": "This class has its own factory object and is completely separate from any other instance of the same parameterized class.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Parameterized classes are new in 2002 ('parameterized': 0 occurrences in the 1985 text). The identical 2023 sentences of 9.3.12 are not catalog rows, so there is no pointer; the 2023 test pb759_parameterized_class is accept [2002] and passes at --std 2002. The probe's BUMP counts 1, 2 on PB759HOLD-BOX and starts again at 1 on PB759HOLD-TXT and PB759HOLD-LOUD.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001",
+    "widening": null,
+    "needs": "its own verdict: probe pclass02-001 (pb759_parameterized_class at --std 2002) as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-9.3.12-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.12",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "two expansions with the same externalized name and the same actual parameters are one class instance",
+     "expansions with different actual parameters are distinct and shall not share an externalized class-name"
+    ],
+    "evidence-2002": {
+     "two expansions with the same externalized name and the same actual parameters are one class instance": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 (conformance-suite/cases/11.3-CLASS-ID/pb759_parameterized_class.cob, accept [2002], with a >>SOURCE FORMAT IS FREE line; its 12 expected lines match at --std 2002)",
+     "expansions with different actual parameters are distinct and shall not share an externalized class-name": "partly: distinctness covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001; the 'shall not have the same externalized class-name' constraint not shown"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.3.12 p4",
+      "quote": "If two classes expand a parameterized class with different actual parameters, they are not the same class instance and shall not have the same externalized class-name.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Parameterized classes are new in 2002 ('parameterized': 0 occurrences in the 1985 text). The identical 2023 sentences of 9.3.12 are not catalog rows, so there is no pointer; the 2023 test pb759_parameterized_class is accept [2002] and passes at --std 2002. The probe shows distinct expansions are distinct classes (separate factory counters); the constraint on sharing one externalized name across different actual parameters is not shown.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001",
+    "widening": null,
+    "needs": "its own verdict: probe pclass02-001 (pb759_parameterized_class at --std 2002) as the 2002 witness; a refusal witness for two expansions with different actual parameters under one externalized name"
+   },
+   {
+    "rule-id": "2002-GR-9.3.13-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.13",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a parameterized interface's expansion functions as a non-parameterized interface"
+    ],
+    "evidence-2002": {
+     "a parameterized interface's expansion functions as a non-parameterized interface": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 (conformance-suite/cases/11.3-CLASS-ID/pb759_parameterized_class.cob, accept [2002], with a >>SOURCE FORMAT IS FREE line; its 12 expected lines match at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.3.13 p1",
+      "quote": "When it is expanded by substituting specific class-names or interface-names as actual parameters, an interface is created that functions as a non-parameterized interface.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Parameterized interfaces are new in 2002 (no INTERFACE-ID or parameterized definition in the 1985 text). The identical 2023 sentences are not catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001",
+    "widening": null,
+    "needs": "its own verdict: probe pclass02-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-9.3.13-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.13",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "an expansion of a parameterized interface is treated in all respects as a non-parameterized interface"
+    ],
+    "evidence-2002": {
+     "an expansion of a parameterized interface is treated in all respects as a non-parameterized interface": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 (conformance-suite/cases/11.3-CLASS-ID/pb759_parameterized_class.cob, accept [2002], with a >>SOURCE FORMAT IS FREE line; its 12 expected lines match at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.3.13 p2",
+      "quote": "An expansion of a parameterized interface is treated in all respects as if it were an interface that is not parameterized.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Parameterized interfaces are new in 2002 (no INTERFACE-ID or parameterized definition in the 1985 text). The identical 2023 sentences are not catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001",
+    "widening": null,
+    "needs": "its own verdict: probe pclass02-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-9.3.13-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.13",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "two expansions with the same externalized name and actual parameters are one interface instance",
+     "expansions with different actual parameters are distinct and shall not share an externalized interface-name"
+    ],
+    "evidence-2002": {
+     "two expansions with the same externalized name and actual parameters are one interface instance": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 (conformance-suite/cases/11.3-CLASS-ID/pb759_parameterized_class.cob, accept [2002], with a >>SOURCE FORMAT IS FREE line; its 12 expected lines match at --std 2002); PB759IPUT-BOX is expanded in two source elements (PB759PUTTER and PB759M) and the object implementing the one is a valid value of a reference typed by the other: 'PUTTER PUT' / 'BOX 042'",
+     "expansions with different actual parameters are distinct and shall not share an externalized interface-name": "not shown"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.3.13 p4",
+      "quote": "Within a run unit, two interfaces with the same externalized interface-name that are created by expanding the same parameterized interface with the same actual parameters are the same interface instance.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Parameterized interfaces are new in 2002 (no INTERFACE-ID or parameterized definition in the 1985 text). The identical 2023 sentences are not catalog rows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001",
+    "widening": null,
+    "needs": "its own verdict: probe pclass02-001 as the 2002 witness; a refusal witness for different actual parameters under one externalized interface-name"
+   },
+   {
+    "rule-id": "2002-GR-9.3.14-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.14",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "description of an object's life cycle (creation to destruction)"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description"
+    },
+    "compiler-at-2002": "not probed: a description",
+    "citations": [
+     {
+      "cite": "§2002:9.3.14 p1",
+      "quote": "The life cycle for an object begins when it is created and ends when it is destroyed.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A definition of the term; creation and destruction are specified by 9.3.14.1 and 9.3.14.2. Objects are new in 2002; no 1985 counterpart.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it defines the term life cycle"
+   },
+   {
+    "rule-id": "2002-GR-9.3.14.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.14.1",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a factory object exists before the run unit first references it"
+    ],
+    "evidence-2002": {
+     "factory method invoked on first reference, its factory data in its initial state": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 (conformance-suite/cases/11.3-CLASS-ID/pb759_parameterized_class.cob, accept [2002], with a >>SOURCE FORMAT IS FREE line; its 12 expected lines match at --std 2002) (the first INVOKE PB759HOLD-BOX \"BUMP\" finds CNT at its VALUE 0 and displays COUNT 1)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.3.14.1 p1",
+      "quote": "A factory object is created before it is first referenced by a run unit.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Factory objects are new in 2002 ('factory object': 0 occurrences in the 1985 text). A program can observe only that the factory is there, initialized, at its first reference.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001",
+    "widening": null,
+    "needs": "its own verdict: probe pclass02-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-9.3.14.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.14.1",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a factory object is destroyed after its last reference by the run unit"
+    ],
+    "evidence-2002": {
+     "destruction after the last reference": "not shown: no 2002 facility lets a program observe a factory object's destruction"
+    },
+    "compiler-at-2002": "not probed: the destruction of a factory object after its last reference is not observable by a program (2002 has no finalizer)",
+    "citations": [
+     {
+      "cite": "§2002:9.3.14.1 p2",
+      "quote": "A factory object is destroyed after it is last referenced by a run unit.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 with objects. The requirement only bounds when destruction may occur (after the last reference); no program behaviour depends on it.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because a program cannot observe a factory object's destruction"
+   },
+   {
+    "rule-id": "2002-GR-9.3.14.2-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.3.14.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "an instance object is destroyed when it can no longer take part in execution or at run unit end, whichever is first (timing implementor defined, 9.3.14.2 p3)"
+    ],
+    "evidence-2002": {
+     "destruction of unreachable instance objects": "not shown: unobservable by a program; the timing is implementor defined"
+    },
+    "compiler-at-2002": "not probed: destruction is not observable by a conforming program, and HOST SAFETY forbids an allocation-growth probe",
+    "citations": [
+     {
+      "cite": "§2002:9.3.14.2 p2",
+      "quote": "An instance object is destroyed either when it is determined that the object cannot take part in the continued execution of the run unit, or when the run unit terminates, whichever occurs first.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.3.14.2 p3",
+      "quote": "The timing and algorithm for the mechanism that determines whether or not an instance object can take part in the continued execution of the run unit is implementor defined.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 with objects (no instance objects in 1985). The managed runtime's garbage collection is the mechanism; no program can show the rule.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because destruction is unobservable and its timing implementor defined"
+   },
+   {
+    "rule-id": "2002-GR-9.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.4",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a FUNCTION-ID definition returns a value through its RETURNING phrase",
+     "arguments and returned values cannot use the subscript ALL",
+     "a user-defined function is always recursive and may call itself",
+     "it is invoked by a function-identifier (8.4.2.2)"
+    ],
+    "evidence-2002": {
+     "RETURNING value, invocation by function-identifier, recursion": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/udfrec-001 (FUNCTION FACT calls itself through FUNCTION FACT (M); FACT(6) displays 000000720)",
+     "subscript ALL refused in a user-defined function argument": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/udfall-001 (FUNCTION FIRSTOF (E (ALL)) refused, COBOL2363)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/udfrec-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/udfall-001; the COBOL2363 message cites the 2023 rule, the behaviour is 2002's)",
+    "citations": [
+     {
+      "cite": "§2002:9.4 p1",
+      "quote": "In addition, a user defined function always possesses the recursive attribute and may call itself.",
+      "check": "OK"
+     }
+    ],
+    "reason": "User-defined functions are new in 2002: the 1985 text (with the 1989 intrinsic function amendment) has function-identifiers for intrinsic functions only and no FUNCTION-ID paragraph. The identical 2023 paragraph is not a catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/udfrec-001",
+    "widening": null,
+    "needs": "its own verdict: probes udfrec-001 and udfall-001 as the 2002 witnesses"
+   },
+   {
+    "rule-id": "2002-GR-10-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "10",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "description of a structured compilation group (compilation units after text manipulation; directives logically represented)"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description of the standard's processing model"
+    },
+    "compiler-at-2002": "not probed: a description",
+    "citations": [
+     {
+      "cite": "§2002:10 p1",
+      "quote": "A structured compilation group consists of zero, one, or more compilation units that have been processed by text manipulation.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Describes the standard's model of compilation after text manipulation; what a compiler directive does is specified in clause 7. No 1985 text names a compilation group ('compilation group': 0 occurrences).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it describes the standard's model of compilation"
+   },
+   {
+    "rule-id": "2002-GR-10.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-III.2-p281"
+    ],
+    "clause-2002": "10.1",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the six kinds of compilation unit: program-prototype, function-prototype, outermost program, class, interface and function definitions"
+    ],
+    "evidence-2002": {
+     "each kind compiled as a compilation unit": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb1507_source_unit_shapes_legal-001 (conformance-suite/cases/11.10-PROGRAM-ID/pb1507_source_unit_shapes_legal, accept [2002], output matches at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/twoprogs-001 (programs, a class and a function in one compilation group)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb1507_source_unit_shapes_legal-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/twoprogs-001)",
+    "citations": [
+     {
+      "cite": "§2002:10.1 p1",
+      "quote": "A compilation unit is one of the following:",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p281",
+      "quote": "A program which, together with its contained programs, is compiled separately from all other programs.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's unit of compilation is the separately compiled program (with its contained programs), 2002's outermost program definition. 2002 adds five kinds: program and function prototypes, class, interface and function definitions.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb1507_source_unit_shapes_legal-001",
+    "widening": null,
+    "needs": "its own verdict: the pb1507 and twoprogs runs at --std 2002 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-10.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "10.1",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "description: compiling a program, function or class definition yields a runtime module"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description"
+    },
+    "compiler-at-2002": "not probed: a description",
+    "citations": [
+     {
+      "cite": "§2002:10.1 p2",
+      "quote": "Successful compilation of each compilation unit that is a program definition, a function definition, or a class definition results in executable code that, when included in a run unit, constitutes a runtime module.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Defines the term runtime module; the 1985 text has no such term ('runtime module': 0 occurrences).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it defines the term runtime module"
+   },
+   {
+    "rule-id": "2002-GR-10.1-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.2.4.4-2",
+     "1985-GR-X.2.5.4-4",
+     "1985-GR-VI.2.3.3-2"
+    ],
+    "clause-2002": "10.1",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the compilation units of one compilation group may form all or part of a run unit or be unrelated, for every kind of compilation unit"
+    ],
+    "evidence-2002": {
+     "several programs, a class and a function in one compilation group": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/twoprogs-001 (TWOA calls TWOB in the same group; the unrelated class TWOC and function TWOF compile beside them: 'A', 'B')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/twoprogs-001)",
+    "citations": [
+     {
+      "cite": "§2002:10.1 p4",
+      "quote": "The compilation units in a compilation group may be all or part of a run unit or may be unrelated compilation units.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.2.3.3 GR2",
+      "quote": "All separately compiled source programs in a sequence of programs must be terminated by an end program header except for the last program in the sequence.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 allows a sequence of separately compiled programs in one compilation (VI.2.3.3 GR2, VI.2.4.4 GR2, X.2.5.4 GR4); 2002 extends the group to class, interface, function and prototype definitions.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/twoprogs-001",
+    "widening": null,
+    "needs": "its own verdict: probe twoprogs-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-SR-10.1-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "10.1",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "description: a compilation unit holds one or more source units according to its kind"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description"
+    },
+    "compiler-at-2002": "not probed: a description",
+    "citations": [
+     {
+      "cite": "§2002:10.1 p3",
+      "quote": "A compilation unit may contain one or more source units, depending on the type of definition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "States no requirement of its own: which source units a definition contains is fixed by 10.2 and the general formats of 10.5. 'source unit' has 0 occurrences in the 1985 text.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because the general formats carry the containment rules"
+   },
+   {
+    "rule-id": "2002-GR-10.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.5.2-p2",
+     "1985-GR-X.1.3.1-p1"
+    ],
+    "clause-2002": "10.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a source unit begins with an identification division and ends with an end marker or the end of the compilation group",
+     "the ten kinds of source unit: outermost and contained programs, program and function prototypes, functions, classes, factory and instance definitions, methods, interfaces"
+    ],
+    "evidence-2002": {
+     "programs and contained programs": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/twoprogs-001 and the 1985 twins' tests",
+     "classes, factory and instance definitions, methods, interfaces": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001",
+     "functions and prototypes": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/udfrec-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb1507_source_unit_shapes_legal-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb1507_source_unit_shapes_legal-001)",
+    "citations": [
+     {
+      "cite": "§2002:10.2 p1",
+      "quote": "A source unit begins with an identification division and ends with an end marker or the end of the compilation group.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.5.2 p2",
+      "quote": "The end of a COBOL source program is indicated by either the end program header, if specified, or by the absence of additional source program lines.",
+      "check": "OK"
+     }
+    ],
+    "reason": "For programs this is 1985's (end program header or end of source). 2002 adds eight kinds of source unit, each ending at its own end marker (END CLASS, END FACTORY, END OBJECT, END METHOD, END FUNCTION, END INTERFACE), and its identification division may lack its header (10.2 p3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001",
+    "widening": null,
+    "needs": "its own verdict: the probes named as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-10.2-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.2.3.3-1",
+     "1985-GR-X.2.3.3-1",
+     "1985-GR-VI.3.1-p1"
+    ],
+    "clause-2002": "10.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a division begins at its header",
+     "an identification division whose header is omitted begins at its first paragraph header"
+    ],
+    "evidence-2002": {
+     "a program with no IDENTIFICATION DIVISION header, starting at PROGRAM-ID": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/noidhdr-001 (accepted and runs at --std 2002); the same program is refused at --std 85, COBOL0900 citing §1985:VI.3.1 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/noidhdr85-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/noidhdr-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/noidhdr85-001)",
+    "citations": [
+     {
+      "cite": "§2002:10.2 p3",
+      "quote": "The beginning of a division is indicated by its division header or, in the case of the identification division when its header is omitted, by one of the paragraph headers permitted in the identification division.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.2.3.3 GR1",
+      "quote": "The beginning of a division in a program is indicated by the appropriate division header.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 requires the division header for every division (and the Identification Division in every program, VI.3.1); 2002 lets the identification division header be omitted.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/noidhdr-001",
+    "widening": null,
+    "needs": "its own verdict: probe pair noidhdr-001/noidhdr85-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-10.2-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.2.3.3-1",
+     "1985-GR-X.2.3.3-1"
+    ],
+    "clause-2002": "10.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a division ends at the next division, at the end marker of its source unit, or at the end of the compilation group, for every kind of source unit"
+    ],
+    "evidence-2002": {
+     "program divisions": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/twoprogs-001",
+     "divisions of methods, factory and instance definitions ended by their end markers": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:10.2 p4",
+      "quote": "The end of a division is indicated by the beginning of the next division, an end marker for the source unit, or the end of the compilation group.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.2.3.3 GR1",
+      "quote": "The end of a division is indicated by one of the following:",
+      "check": "OK"
+     }
+    ],
+    "reason": "For programs, 1985's list (the next division header, the end program header, the physical end of the program). 2002 reaches the end markers of the new source units (END METHOD, END OBJECT, END FACTORY, END CLASS, END FUNCTION, END INTERFACE) and the end of the compilation group.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001",
+    "widening": null,
+    "needs": "its own verdict: probe pclass02-001 as the 2002 witness for the new end markers"
+   },
+   {
+    "rule-id": "2002-SR-10.2-1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.7.1-p3",
+     "1985-SR-IV.5.2-p1"
+    ],
+    "clause-2002": "10.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "item 1 of the division order of a source unit: 'identification division', in the order identification, environment, data, procedure, for every kind of source unit"
+    ],
+    "evidence-2002": {
+     "order in programs": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/divorder-001 (DATA DIVISION before ENVIRONMENT DIVISION refused at --std 2002, COBOL0001 at the ENVIRONMENT header)",
+     "order in classes, factory and instance definitions and methods": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/inhwords-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/divorder-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:10.2 SR1",
+      "quote": "identification division",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.1 p3",
+      "quote": "The divisions of a COBOL source program must be ordered as follows: the Identification Division, then the Environment Division, then the Data Division, then the Procedure Division.",
+      "check": "OK"
+     }
+    ],
+    "reason": "An item of 2002's 'A source unit may contain one or more divisions, specified in the following order'. For programs the order is 1985's (IV.7.1 p3; IV.5.2 p1). The 2002 list governs all ten kinds of source unit (methods, factory and instance definitions, functions, prototypes, classes, interfaces), and the 2002 identification division may lack its header (10.2 p3).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/divorder-001",
+    "widening": null,
+    "needs": "its own verdict: probes divorder-001 and pclass02-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-SR-10.2-2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.7.1-p3",
+     "1985-SR-IV.5.2-p1"
+    ],
+    "clause-2002": "10.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "item 2 of the division order of a source unit: 'environment division', in the order identification, environment, data, procedure, for every kind of source unit"
+    ],
+    "evidence-2002": {
+     "order in programs": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/divorder-001 (DATA DIVISION before ENVIRONMENT DIVISION refused at --std 2002, COBOL0001 at the ENVIRONMENT header)",
+     "order in classes, factory and instance definitions and methods": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/inhwords-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/divorder-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:10.2 SR2",
+      "quote": "environment division",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.1 p3",
+      "quote": "The divisions of a COBOL source program must be ordered as follows: the Identification Division, then the Environment Division, then the Data Division, then the Procedure Division.",
+      "check": "OK"
+     }
+    ],
+    "reason": "An item of 2002's 'A source unit may contain one or more divisions, specified in the following order'. For programs the order is 1985's (IV.7.1 p3; IV.5.2 p1). The 2002 list governs all ten kinds of source unit (methods, factory and instance definitions, functions, prototypes, classes, interfaces).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/divorder-001",
+    "widening": null,
+    "needs": "its own verdict: probes divorder-001 and pclass02-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-SR-10.2-3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.7.1-p3",
+     "1985-SR-IV.5.2-p1"
+    ],
+    "clause-2002": "10.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "item 3 of the division order of a source unit: 'data division', in the order identification, environment, data, procedure, for every kind of source unit"
+    ],
+    "evidence-2002": {
+     "order in programs": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/divorder-001 (DATA DIVISION before ENVIRONMENT DIVISION refused at --std 2002, COBOL0001 at the ENVIRONMENT header)",
+     "order in classes, factory and instance definitions and methods": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/inhwords-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/divorder-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:10.2 SR3",
+      "quote": "data division",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.1 p3",
+      "quote": "The divisions of a COBOL source program must be ordered as follows: the Identification Division, then the Environment Division, then the Data Division, then the Procedure Division.",
+      "check": "OK"
+     }
+    ],
+    "reason": "An item of 2002's 'A source unit may contain one or more divisions, specified in the following order'. For programs the order is 1985's (IV.7.1 p3; IV.5.2 p1). The 2002 list governs all ten kinds of source unit (methods, factory and instance definitions, functions, prototypes, classes, interfaces).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/divorder-001",
+    "widening": null,
+    "needs": "its own verdict: probes divorder-001 and pclass02-001 as the 2002 witness"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-30",
+  "note": "No SAME. new-in-2002 rows are OO (inheritance visibility, interface inheritance, parameterized classes and interfaces, factory and instance object lifetime) and user-defined functions (9.4, FUNCTION-ID); none in 1985. The 'changed' rows were not re-judged.",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "add4539fe36ff3632fbecfd632ae700877f8803810dae9b076cb042a65f9390c",
+  "read": "bfc336dddf8098ecb4b1ab1f5cc7c676af86500fc3c5289a2d210b72c4341a25",
+  "refute": "0432a6619e6ccafd3ccca845208cfb9d69ddac88690d8d59ddb81e229c85c86e"
+ }
+}

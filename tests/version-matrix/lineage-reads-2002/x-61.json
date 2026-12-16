@@ -1,0 +1,1199 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-61 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-61",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-DOC-B.3-26",
+   "2002-DOC-B.3-27",
+   "2002-DOC-B.3-28",
+   "2002-DOC-B.3-29",
+   "2002-DOC-B.3-3",
+   "2002-DOC-B.3-30",
+   "2002-DOC-B.3-31",
+   "2002-DOC-B.3-4",
+   "2002-DOC-B.3-5",
+   "2002-DOC-B.3-6",
+   "2002-DOC-B.3-9",
+   "2002-GR-B.3-7",
+   "2002-GR-B.3-8",
+   "2002-GR-B.3-p1",
+   "2002-GR-B.3-p2",
+   "2002-GR-C.1-p1",
+   "2002-GR-C.2.1-T1.1",
+   "2002-GR-C.2.1-T1.10",
+   "2002-GR-C.2.1-T1.11",
+   "2002-GR-C.2.1-T1.12",
+   "2002-GR-C.2.1-T1.13",
+   "2002-GR-C.2.1-T1.14",
+   "2002-GR-C.2.1-T1.15",
+   "2002-GR-C.2.1-T1.16",
+   "2002-GR-C.2.1-T1.17"
+  ]
+ },
+ "read": {
+  "slice": "x-61",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-DOC-B.3-26",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SOURCE phrase of the RECORD KEY clause (record-key-name-1 SOURCE IS data-name ...)"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdix-001 (RECORD KEY IS KK SOURCE IS KA KB: writes, START on KK, READ PREVIOUS and DELETE keyed on the concatenation, all 00)",
+     "documented": "covered by docs/conformance/2 row 40 (Claimed, 2002 and later)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 26",
+      "quote": "The capability of specifying the SOURCE phrase of the RECORD KEY clause is dependent on an operating environment that supports this capability.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 40",
+      "quote": "The capability of specifying the SOURCE phrase of the RECORD KEY clause and ALTERNATE RECORD KEY clause is dependent on the capabilities of the processor.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The SOURCE phrase of RECORD KEY is new in 2002 (1985 RECORD KEY names one data-name; 'SOURCE IS' in 1985 is the report writer's). 2002's item names RECORD KEY only; 2023's adds ALTERNATE RECORD KEY, which does not narrow the 2002 case. 2023 A.3 item 40 is the same element; the 2023 catalog has no A.3 row, so no pointer (disposition: docs/conformance/2 row 40).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdix-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: claimed and shown at --std 2002 (the probe)"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-27",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "COLLATING SEQUENCE OF a record key with an alphabet defined with LOCALE",
+     "the same with an alphabet defined by literals"
+    ],
+    "evidence-2002": {
+     "literal alphabet on an alternate key": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcol-002 (ALTERNATE RECORD KEY K2 under ALPHABET A2 IS \"A\" \"B\" \"C\" \"a\" \"b\" \"c\": START/READ NEXT order BB, aa, bb)",
+     "LOCALE alphabet on the primary key": "accepted by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcol-002 (COLLATING SEQUENCE OF K1 IS AL, ALPHABET AL IS LOCALE); the locale ordering itself not shown by this probe",
+     "documented": "covered by docs/conformance/2 rows 41-42 (Partial: alphanumeric keys under a declared alphabet, LOCALE per determination L8)"
+    },
+    "compiler-at-2002": "correct for the literal alphabet; the LOCALE ordering is accepted, its order not shown here",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 27",
+      "quote": "The capability of specifying a collating sequence for primary and alternate keys of an indexed file where the alphabet specified in the COLLATING SEQUENCE clause is defined in the SPECIAL-NAMES paragraph with the LOCALE phrase or with literals is dependent on a processor that supports such alphabets for use with indexes.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 41",
+      "quote": "The capability of specifying a collating sequence for primary and alternate keys of an indexed file where the alphabet specified in the COLLATING SEQUENCE clause is defined in the SPECIAL-NAMES paragraph with the LOCALE phrase",
+      "check": "OK"
+     }
+    ],
+    "reason": "Per-key collating sequences in the file control entry are new in 2002 (1985's COLLATING SEQUENCE is the program's and the SORT/MERGE statement's only; LOCALE is absent from 1985). 2023 A.3 item 41 is the same element; the 2023 catalog has no A.3 row, so no pointer (disposition: docs/conformance/2 row 41).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcol-002",
+    "widening": null,
+    "needs": "its own 2002 verdict: literal-alphabet keys shown at --std 2002 (probe); a 2002 witness of a LOCALE-alphabet key's order to show the partial claim whole"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-28",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "none",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "LOCK MODE clause of the file control entry",
+     "the record locking phrases of the input-output statements (READ ... WITH LOCK, UNLOCK and the others)"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdio-001 (LOCK MODE IS MANUAL, READ WITH LOCK, REWRITE, UNLOCK: 00)",
+     "contention between run units": "not shown (single run unit)"
+    },
+    "compiler-at-2002": "correct for the forms probed",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 28",
+      "quote": "The LOCK MODE clause in the file control entry and all of the record locking phrases on the input-output statements are dependent on the capability of the processor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     }
+    ],
+    "reason": "Record locking is new in 2002: 'LOCK MODE' has 0 occurrences in the 1985 text. 2023 A.3 has no item for it and the 2023 catalog no row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdio-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: claimed (accepted and executed at --std 2002); a two-run-unit witness to show the locking itself"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-29",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "culturally-dependent collating sequences for keys",
+     "alternate keys with collating sequences differing from each other and from the primary key"
+    ],
+    "evidence-2002": {
+     "alternate key collated differently from the primary": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcol-002 (K1 under AL, K2 under A2: K2 order BB, aa, bb follows A2)",
+     "culturally-dependent order": "not shown by this probe",
+     "documented": "covered by docs/conformance/2 rows 41-42 (Partial)"
+    },
+    "compiler-at-2002": "correct for the differing-alphabet case probed",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 29",
+      "quote": "The functionality of culturally-dependent collating sequences, multiple alternate record keys with different collating sequences, and collating sequences different from the primary record key is dependent on the capabilities of the processor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 42",
+      "quote": "The functionality of culturally-dependent collating sequences, multiple alternate record keys with different collating sequences, and collating sequences different from the primary record key is dependent on the capabilities of the processor.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (per-key collating is absent from 1985). 2023 A.3 item 42 is the same element; the 2023 catalog has no A.3 row, so no pointer (disposition: docs/conformance/2 row 42).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcol-002",
+    "widening": null,
+    "needs": "its own 2002 verdict: the differing-alphabet case shown at --std 2002 (probe); the partial claim recorded as at 2023"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "USAGE BINARY"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdus-002 (PIC S9(4) USAGE BINARY VALUE 12 displays +0012)",
+     "documented": "covered by docs/conformance/2 row 15 (Claimed)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 3",
+      "quote": "The USAGE BINARY clause is dependent upon the availability of a suitable computer architecture for the binary data format.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:C.3 item 2",
+      "quote": "The USAGE IS BINARY clause is dependent upon the availability of a suitable computer architecture for the binary data format.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 15",
+      "quote": "The USAGE BINARY clause is dependent on the capabilities of the processor.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A B.3 list item: it classifies the element as processor-dependent, which under §2002:3.1.5 lets an implementation decline it (documented absence, compile-time warning) or obliges it, when support is claimed, to provide all its syntax and functionality. The same words stand as item (2) of the 1985 hardware dependent language element list (Appendix C.3), which the 1985 catalog does not carry, so no 1985 counterpart id can be given. The same element is 2023 Annex A.3 item 15, which the 2023 catalog does not carry (it holds A.1 rows only), so there is no 2023 rule to point at; the compiler's disposition is docs/conformance/2 row 15. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdus-002",
+    "widening": null,
+    "needs": "its own 2002 verdict: the compiler claims support at --std 2002 (the probe), which discharges the item; a 2002 witness test is the probe program",
+    "other": "a B.3 processor-dependent list item whose 1985 twin (Appendix C.3) and 2023 twin (Annex A.3) are in neither catalog"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-30",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a zero-length record of a sequential file",
+     "a zero-length record of a relative file",
+     "writing and reading such records"
+    ],
+    "evidence-2002": {
+     "sequential": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pzl-001 (RECORD VARYING FROM 0: WRITE 00, READ 00 with DEPENDING ON item 00)",
+     "relative": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pzl-001 (the same on a relative file)",
+     "documented": "covered by docs/conformance/2 row 43 (Claimed from COBOL-2002 on)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 30",
+      "quote": "The capabilities of specifying a zero-length record for relative and sequential files, and of reading and writing such records, are dependent on the capabilities of the processor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 43",
+      "quote": "The capabilities of specifying a zero-length record for relative and sequential files, and of reading and writing such records, are dependent on the capabilities of the processor.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Zero-length records are new in 2002 (1985 has zero-length group items only through the Correction Amendment's OCCURS DEPENDING cases, no zero-length record). 2023 A.3 item 43 is the same element; the 2023 catalog has no A.3 row, so no pointer (disposition: docs/conformance/2 row 43).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pzl-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: claimed and shown at --std 2002 (the probe)"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-31",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "indicating abnormal termination of the run unit"
+    ],
+    "evidence-2002": {
+     "indicated": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pabn-002 (fatal EC-BOUND-SUBSCRIPT under >>TURN: process exit 1 and 'abnormal run-unit termination' on stderr)",
+     "documented": "covered by docs/conformance/2 row 44 (Claimed)"
+    },
+    "compiler-at-2002": "correct (the stderr text cites the 2023 clause 8.4.2.3.4 at --std 2002, a wording matter)",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 31",
+      "quote": "The capability of indicating abnormal termination of the run unit is dependent on the capabilities of the processor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 44",
+      "quote": "The capability of indicating abnormal termination of the run unit is dependent on the capabilities of the processor.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Abnormal termination of a run unit by a fatal exception condition is new in 2002 (1985 has no exception conditions; 'abnormal termination' appears once, in Appendix B prose). 2023 A.3 item 44 is the same element; the 2023 catalog has no A.3 row, so no pointer (disposition: docs/conformance/2 row 44).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pabn-002",
+    "widening": null,
+    "needs": "its own 2002 verdict: claimed and shown at --std 2002 (the probe)"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "BINARY-CHAR",
+     "BINARY-SHORT",
+     "BINARY-LONG",
+     "BINARY-DOUBLE"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdus-002 (values 5, 300, 70000, 9000000000 displayed)",
+     "documented": "covered by docs/conformance/2 row 16 (Claimed)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 4",
+      "quote": "The usages BINARY-CHAR, BINARY-SHORT, BINARY-LONG, and BINARY-DOUBLE are dependent upon the availability of a suitable computer architecture for binary data formats.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 16",
+      "quote": "The usages BINARY-CHAR, BINARY-SHORT, BINARY-LONG, and BINARY-DOUBLE are dependent on the capabilities of the processor.",
+      "check": "OK"
+     }
+    ],
+    "reason": "These usages are new in 2002 (0 occurrences in the 1985 text). 2023 A.3 item 16 is the same element; the 2023 catalog has no A.3 row, so no pointer (disposition: docs/conformance/2 row 16).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdus-002",
+    "widening": null,
+    "needs": "its own 2002 verdict: claimed and shown at --std 2002 (the probe)"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FLOAT-SHORT",
+     "FLOAT-LONG",
+     "FLOAT-EXTENDED"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pflt-001 (1.5 + 2.5 - 3.5 = 0.5; FLOAT-EXTENDED 3.5 moved and displayed)",
+     "documented": "covered by docs/conformance/2 row 22 (Claimed)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 5",
+      "quote": "The usages FLOAT-SHORT, FLOAT-LONG, and FLOAT-EXTENDED are dependent upon the availability of a suitable computer architecture for floating-point data formats.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 22",
+      "quote": "The usages FLOAT-SHORT, FLOAT-LONG, and FLOAT-EXTENDED are dependent upon the capabilities of the processor.",
+      "check": "OK"
+     }
+    ],
+    "reason": "These usages are new in 2002 (0 occurrences in the 1985 text). 2023 A.3 item 22 is the same element; the 2023 catalog has no A.3 row, so no pointer (disposition: docs/conformance/2 row 22).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pflt-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: claimed and shown at --std 2002 (the probe)"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-6",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "USAGE PACKED-DECIMAL"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdus-002 (PIC S9(5) PACKED-DECIMAL VALUE -42 displays -00042)",
+     "documented": "covered by docs/conformance/2 row 23 (Claimed)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 6",
+      "quote": "The USAGE PACKED-DECIMAL clause is dependent upon the availability of a suitable computer architecture for the packed decimal data format.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:C.3 item 3",
+      "quote": "The USAGE IS PACKED-DECIMAL clause is dependent upon the availability of a suitable computer architecture for the packed decimal data format.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 23",
+      "quote": "The USAGE PACKED-DECIMAL clause is dependent upon the capabilities of the processor.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A B.3 list item: it classifies the element as processor-dependent, which under §2002:3.1.5 lets an implementation decline it (documented absence, compile-time warning) or obliges it, when support is claimed, to provide all its syntax and functionality. The same words stand as item (3) of the 1985 hardware dependent language element list (Appendix C.3), which the 1985 catalog does not carry, so no 1985 counterpart id can be given. The same element is 2023 Annex A.3 item 23, which the 2023 catalog does not carry (it holds A.1 rows only), so there is no 2023 rule to point at; the compiler's disposition is docs/conformance/2 row 23. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdus-002",
+    "widening": null,
+    "needs": "its own 2002 verdict: the compiler claims support at --std 2002 (the probe), which discharges the item; a 2002 witness test is the probe program",
+    "other": "a B.3 processor-dependent list item whose 1985 twin (Appendix C.3) and 2023 twin (Annex A.3) are in neither catalog"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-9",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "none",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "PADDING CHARACTER clause of the file control entry"
+    ],
+    "evidence-2002": {
+     "accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdseq-002 (accepted with the obsolete-element warning COBOL0903; the file is written and read)",
+     "documented": "covered by docs/conformance/3.6 (a null facility in function: no blocking model, so no padding character is written or bypassed) and 9.2 row 5"
+    },
+    "compiler-at-2002": "correct: accepted, flagged obsolete, documented as not applicable to the device type (no blocks)",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 9",
+      "quote": "The PADDING CHARACTER clause is dependent upon whether padding characters are applicable to the device type to which the file is assigned.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:C.3 item 5",
+      "quote": "The PADDING CHARACTER clause is dependent upon whether padding characters are applicable to the device type to which the file is assigned.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A B.3 list item: it classifies the element as processor-dependent, which under §2002:3.1.5 lets an implementation decline it (documented absence, compile-time warning) or obliges it, when support is claimed, to provide all its syntax and functionality. The same words stand as item (5) of the 1985 hardware dependent language element list (Appendix C.3), which the 1985 catalog does not carry, so no 1985 counterpart id can be given. 2023 Annex A.3 has no item for this element, and the 2023 catalog has no row to point at. The clause is obsolete in 2002 (§2002:G.2) and absent from 2023, so 2023 A.3 has no item. The compiler's determination is that padding is not applicable to its device type, which the item itself contemplates.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdseq-002",
+    "widening": null,
+    "needs": "its own 2002 verdict: accepted at --std 2002 with COBOL0903 and documented in docs/conformance 3.6 as not applicable to the device type",
+    "other": "a B.3 processor-dependent list item whose 1985 twin (Appendix C.3) and 2023 twin (Annex A.3) are in neither catalog"
+   },
+   {
+    "rule-id": "2002-GR-B.3-7",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "positioning specified or implied by the device-format DISPLAY statement on a device where it is not applicable"
+    ],
+    "evidence-2002": {
+     "positioning on the console": "applicable (line advance, WITH NO ADVANCING) on this host's console, so the 'not applicable' case does not arise; device DISPLAY runs in every probe here, e.g. E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdus-002",
+     "documented": "covered by docs/conformance/2 row 24 (Claimed: a no-op where inapplicable)"
+    },
+    "compiler-at-2002": "not probed: no device of this host lacks positioning",
+    "citations": [
+     {
+      "cite": "§2002:B.3 GR7",
+      "quote": "If positioning is not applicable on the hardware device, the operating system will ignore the positioning specified or implied by the DISPLAY statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:C.3 item 4",
+      "quote": "If positioning is not applicable on the hardware device, the operating system will ignore the positioning specified or implied by the DISPLAY statement.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 24",
+      "quote": "If positioning is not applicable on the hardware device, the operating system will ignore the positioning specified or implied by the DISPLAY statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A B.3 list item: it classifies the element as processor-dependent, which under §2002:3.1.5 lets an implementation decline it (documented absence, compile-time warning) or obliges it, when support is claimed, to provide all its syntax and functionality. The same words stand as item (4) of the 1985 hardware dependent language element list (Appendix C.3), which the 1985 catalog does not carry, so no 1985 counterpart id can be given. The same element is 2023 Annex A.3 item 24, which the 2023 catalog does not carry (it holds A.1 rows only), so there is no 2023 rule to point at; the compiler's disposition is docs/conformance/2 row 24. Unlike its neighbours this item is worded as a behaviour (GR), but it describes the operating system's action, not a requirement a program can observe on a device that supports positioning.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation or the docs row 24 determination carried to 2002: the inapplicable-positioning case cannot arise on the supported devices",
+    "other": "a B.3 processor-dependent list item whose 1985 twin (Appendix C.3) and 2023 twin (Annex A.3) are in neither catalog"
+   },
+   {
+    "rule-id": "2002-GR-B.3-8",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "STANDARD-COMPARE intrinsic function",
+     "ORDER TABLE clause of SPECIAL-NAMES",
+     "EC-ORDER-NOT-SUPPORTED when support is not provided"
+    ],
+    "evidence-2002": {
+     "STANDARD-COMPARE and ORDER TABLE accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pord-001 (ORDER TABLE OT1 IS \"ISO14651_2002_TABLE1\"; STANDARD-COMPARE with and without OT1 returns '<' for abc vs ABD) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdus-002",
+     "EC-ORDER-NOT-SUPPORTED": "not applicable: support is provided (docs/conformance/2 row 25 Claimed)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 GR8",
+      "quote": "The STANDARD-COMPARE intrinsic function and the ORDER TABLE clause in SPECIAL-NAMES are dependent upon an implementation of ISO/IEC 14651:2001. The implementor is required to accept the syntax and set the EC-ORDER-NOT-SUPPORTED exception condition to exist when support is not provided.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 25",
+      "quote": "The STANDARD-COMPARE intrinsic function, the EC-ORDER-NOT-SUPPORTED exception condition, and the ORDER TABLE clause in the SPECIAL-NAMES paragraph are dependent upon an implementation of ISO/IEC 14651:2020.",
+      "check": "OK"
+     }
+    ],
+    "reason": "STANDARD-COMPARE and ORDER TABLE are new in 2002 (0 occurrences in 1985). 2002 cites ISO/IEC 14651:2001 and the default table ISO14651_2002_TABLE1; 2023 cites 14651:2020. Whether the compiler's table at --std 2002 is the 2001 table's order was not shown by a discriminating pair (abc vs ABD orders the same in both). 2023 A.3 item 25 is the same element; the 2023 catalog has no A.3 row, so no pointer (disposition: docs/conformance/2 row 25).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pord-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: claimed at --std 2002 (probe); a discriminating 14651:2001 pair to show the edition's table"
+   },
+   {
+    "rule-id": "2002-GR-B.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of 'processor' for the B.3 list"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:B.3 p1",
+      "quote": "A processor consists of the hardware and associated software used to translate a compilation group or to execute a run unit.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Defines a term; the requirement attached to processor-dependent elements is §2002:3.1.5.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it defines 'processor'"
+   },
+   {
+    "rule-id": "2002-GR-B.3-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "introduction of the processor-dependent list and what a processor-dependent element may relate to"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: an introduction"
+    },
+    "compiler-at-2002": "not probed: an introduction",
+    "citations": [
+     {
+      "cite": "§2002:B.3 p2",
+      "quote": "A processor-dependent element may relate to capability or functionality of hardware or of software, or both.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Introduces the list and explains its terms; 1985 Appendix C.3 opens with a narrower sentence ('specific types of hardware components'), not catalogued. No testable requirement of its own.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it introduces a list"
+   },
+   {
+    "rule-id": "2002-GR-C.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "C.1",
+    "clause-2023": "B (2023 characters annex)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the notation nnnn-mmmm for ranges of ISO/IEC 10646-1 code values in Annex C"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: notation"
+    },
+    "compiler-at-2002": "not probed: notation",
+    "citations": [
+     {
+      "cite": "§2002:C.1 p1",
+      "quote": "A range of characters is specified in the form nnnn-mmmm, where nnnn identifies the first character in the range and mmmm identifies the last character in the range.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A rule about the annex's own notation.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it states the annex's notation"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Latin characters of Table 1 row 1 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Latin letter (U+00C0) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XÀY declared and displayed, line 01)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 1",
+      "quote": "0041-005A, 0061-007A, 00AA, 00BA, 00C0-00D6",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.10",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Gujarati characters of Table 1 row 10 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Gujarati letter (U+0A95) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XકY declared and displayed, line 10)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 10",
+      "quote": "0A81-0A83, 0A85-0A8B, 0A8D, 0A8F-0A91",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.11",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Oriya characters of Table 1 row 11 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Oriya letter (U+0B15) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XକY declared and displayed, line 11)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 11",
+      "quote": "0B01-0B03, 0B05-0B0C, 0B0F-0B10, 0B13-0B28",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.12",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Tamil characters of Table 1 row 12 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Tamil letter (U+0B95) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XகY declared and displayed, line 12)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 12",
+      "quote": "0B82-0B83, 0B85-0B8A, 0B8E-0B90, 0B92-0B95",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.13",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Telugu characters of Table 1 row 13 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Telugu letter (U+0C15) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XకY declared and displayed, line 13)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 13",
+      "quote": "0C01-0C03, 0C05-0C0C, 0C0E-0C10, 0C12-0C28",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.14",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Kannada characters of Table 1 row 14 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Kannada letter (U+0C95) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XಕY declared and displayed, line 14)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 14",
+      "quote": "0C82-0C83, 0C85-0C8C, 0C8E-0C90, 0C92-0CA8",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.15",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Malayalam characters of Table 1 row 15 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Malayalam letter (U+0D15) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XകY declared and displayed, line 15)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 15",
+      "quote": "0D02-0D03, 0D05-0D0C, 0D0E-0D10, 0D12-0D28",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.16",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Thai characters of Table 1 row 16 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Thai letter (U+0E01) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XกY declared and displayed, line 16)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 16",
+      "quote": "0E01-0E3A, 0E40-0E4E, 0E50-0E59",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.17",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Lao characters of Table 1 row 17 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Lao letter (U+0E81) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XກY declared and displayed, line 17)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 17",
+      "quote": "0E81-0E82, 0E84, 0E87-0E88, 0E8A, 0E8D",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-61",
+  "cases": [],
+  "disputed-different": [],
+  "note": "No SAME. new-in-2002 checked against 1985: BINARY-CHAR, FLOAT-SHORT, LOCK MODE, LOCALE, 14651, extended letter 0 hits; 1985 SOURCE IS is report writer only; 1985 RECORD clause integer-2 may not be zero (III integer definition), so no zero-length record. Nothing disputed."
+ },
+ "imported": {
+  "asked": "d3ccf581bcfda4b251c385d0a442a9e1c7e6f2c07d67b54dc3d9c89d7cc45e36",
+  "read": "ed36f2f98d42e7a75b83925478a95c4015226df2f4aa1d7e367930511e7186c9",
+  "refute": "30f6995890e8ddcac22f73ad3509ee888db9936342144619c8366432bab4c6f8"
+ }
+}

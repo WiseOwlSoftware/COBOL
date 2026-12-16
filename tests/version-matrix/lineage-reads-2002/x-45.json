@@ -1,0 +1,1101 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-45 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-45",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-14.7.2-p1",
+   "2002-SR-14.7.2.1-p1",
+   "2002-SR-14.7.2.1-p2",
+   "2002-SR-14.7.2.1-p3",
+   "2002-SR-14.7.2.2-1",
+   "2002-SR-14.7.2.2-2",
+   "2002-SR-14.7.2.2-L2.1",
+   "2002-SR-14.7.2.2-L2.2",
+   "2002-SR-14.7.2.2-L2.3",
+   "2002-SR-14.7.2.2-L3.1",
+   "2002-SR-14.7.2.2-L3.2",
+   "2002-SR-14.7.2.2-L3.3",
+   "2002-SR-14.7.2.2-L3.4",
+   "2002-SR-14.7.2.2-L3.5",
+   "2002-SR-14.7.2.2-p1",
+   "2002-SR-14.7.2.2-p2",
+   "2002-GR-14.8.1-p2",
+   "2002-GR-14.8.7-p1",
+   "2002-GR-14.8.8-p1",
+   "2002-GR-14.8.10-p2",
+   "2002-SR-14.8.13.2-8",
+   "2002-SR-14.8.13.2-9",
+   "2002-GR-14.8.26.3-24",
+   "2002-GR-14.8.29-p1",
+   "2002-GR-14.8.33-p1"
+  ]
+ },
+ "read": {
+  "slice": "x-45",
+  "seed": null,
+  "probe-compiler": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the worktree build named by the brief's COMPILER section; read only)",
+  "cases": [
+   {
+    "rule-id": "2002-SR-14.7.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.2 p1",
+    "clause-2023": "14.8.3.1",
+    "scope-2002": [
+     "a returning item in the activating statement if and only if the activated element's procedure division header has one",
+     "a function or inline method invocation implicitly specifies one"
+    ],
+    "evidence-2002": {
+     "RETURNING specified, activated program has none": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/riff1-001 (CALL AS NESTED RETURNING to a program without RETURNING refused at --std 2002, COBOL1736 citing §2002:14.7.2)",
+     "activated program has RETURNING, CALL specifies none": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/riff2-001 (refused at --std 2002, COBOL1736)",
+     "both specified": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/riff3-001 (CALL AS NESTED RETURNING accepted and delivers X=ABCD)",
+     "implicit returning item of a function invocation": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/exitmf-001 (FUNCTION XF delivers its RETURNING item: F=7)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/riff1-001, riff2-001, riff3-001)",
+    "citations": [
+     {
+      "cite": "§2002:14.7.2 p1",
+      "quote": "A returning item shall be specified in the activating statement if and only if a returning item is specified in the procedure division header of the activated element.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Returning items and their conformance are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of RETURNING (the 1985 CALL has only USING), and 1985 has no user-defined functions, methods, object references, strong types, national or bit groups, LOCALE pictures or ANY LENGTH. The identical 2023 sentence (14.8.3.1) has no 2023 catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/riff1-001",
+    "widening": null,
+    "needs": "its own verdict: probes riff1-001, riff2-001 and riff3-001 as the 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.2.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.2.1 p1",
+    "clause-2023": "14.8.3.2",
+    "scope-2002": [
+     "an alphanumeric group sender or receiver (neither strongly typed): the other shall be an alphanumeric group or alphanumeric elementary item of the same length"
+    ],
+    "evidence-2002": {
+     "same length, group into group": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/riff3-001 (a 5-position group returned into a 5-position group: H=PQRST)",
+     "different length": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/grplen-001 (5 into 6 positions refused at --std 2002, COBOL1736)",
+     "numeric receiver": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/grpnum-001 (group into PIC 9(5) refused at --std 2002, COBOL1736)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/grplen-001, grpnum-001, riff3-001)",
+    "citations": [
+     {
+      "cite": "§2002:14.7.2.1 p1",
+      "quote": "the corresponding returning item shall be an alphanumeric group item or an elementary item of category alphanumeric, and the receiving operand shall be of the same length as the sending operand",
+      "check": "OK"
+     }
+    ],
+    "reason": "Returning items and their conformance are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of RETURNING (the 1985 CALL has only USING), and 1985 has no user-defined functions, methods, object references, strong types, national or bit groups, LOCALE pictures or ANY LENGTH. 2023 14.8.3.2 adds the variable-length-group exclusion (a 2023 facility); its sentence has no 2023 catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/grplen-001",
+    "widening": null,
+    "needs": "its own verdict: probes grplen-001, grpnum-001 and riff3-001 as the 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.2.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.2.1 p2",
+    "clause-2023": "14.8.3.2",
+    "scope-2002": [
+     "a strongly-typed group returning item: sender and receiver of the same type"
+    ],
+    "evidence-2002": {
+     "different strong types": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/strong-001 (T1 returned into T2 refused at --std 2002, COBOL1736 'are not of the same type')",
+     "same strong type": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/strongok-001 (accepted, W=ABC)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/strong-001, strongok-001)",
+    "citations": [
+     {
+      "cite": "§2002:14.7.2.1 p2",
+      "quote": "If either of the operands is a strongly-typed group item, both shall be of the same type.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Returning items and their conformance are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of RETURNING (the 1985 CALL has only USING), and 1985 has no user-defined functions, methods, object references, strong types, national or bit groups, LOCALE pictures or ANY LENGTH. The dossier's nearest-2023 SR-8.8.4.2.3-1 is a relation-condition rule, not this one; the 2023 sentence of 14.8.3.2 has no catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/strong-001",
+    "widening": null,
+    "needs": "its own verdict: probes strong-001 and strongok-001 as the 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.2.1-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.2.1 p3",
+    "clause-2023": "14.8.3.2",
+    "scope-2002": [
+     "a variable-occurrence returning operand: its maximum length is used for the length comparison"
+    ],
+    "evidence-2002": {
+     "receiver of the maximum length": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/riff3-001 (an OCCURS 1 TO 4 DEPENDING ON returning group into PIC X(4) accepted: V=WXY  (the fourth position travels))",
+     "receiver shorter than the maximum": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/vmax-001 (the same group into PIC X(3) refused at --std 2002, COBOL1736 'an alphanumeric group of 4 character positions')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/riff3-001, vmax-001)",
+    "citations": [
+     {
+      "cite": "§2002:14.7.2.1 p3",
+      "quote": "For an operand that is described as a variable-occurrence data item, the maximum length is used.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Returning items and their conformance are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of RETURNING (the 1985 CALL has only USING), and 1985 has no user-defined functions, methods, object references, strong types, national or bit groups, LOCALE pictures or ANY LENGTH. The 2023 sentence of 14.8.3.2 has no catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/vmax-001",
+    "widening": null,
+    "needs": "its own verdict: probes riff3-001 and vmax-001 as the 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.2.2-1",
+    "to": [
+     "GR-14.8.3.3-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.2.2 SR1",
+    "clause-2023": "14.8.3.3 GR1",
+    "scope-2002": [
+     "an object-reference returning item without ACTIVE-CLASS: conformance as for SET in the activated element, sender = returning item of the activated element"
+    ],
+    "evidence-2002": {
+     "subclass object into a class receiver, and into a universal receiver; function returning an object or NULL": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb1164_call_returning_set_rule-003 (the 2023 row's test, accept [2002], EXPECT: MATCH at --std 2002)",
+     "superclass into subclass refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb1164-call-returning-superclass-into-subclass-001 (the 2023 row's test, refused at --std 2002, COBOL1736)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb1164_call_returning_set_rule-003)",
+    "citations": [
+     {
+      "cite": "§2002:14.7.2.2 SR1",
+      "quote": "the conformance rules are the same as if a SET statement were performed in the activated runtime element with the returning item in the activated element as the sending operand",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.8.3.3 GR1",
+      "quote": "the conformance rules are the same as if a SET statement were performed in the activated runtime element with the returning item in the activated element as the sending operand",
+      "check": "OK"
+     }
+    ],
+    "reason": "Returning items and their conformance are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of RETURNING (the 1985 CALL has only USING), and 1985 has no user-defined functions, methods, object references, strong types, national or bit groups, LOCALE pictures or ANY LENGTH. Object references are a 2002 facility. Word for word the 2023 rule (the pointer); its tests run clean at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb1164_call_returning_set_rule-003",
+    "widening": null,
+    "needs": "a 2002 verdict crediting the 2023 row's tests, which match at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.2.2-2",
+    "to": [
+     "GR-14.8.3.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.2.2 SR2",
+    "clause-2023": "14.8.3.3 GR2",
+    "scope-2002": [
+     "an ACTIVE-CLASS returning item: conformance as for SET in the activating element with a sender described per the invocation (class-name with ONLY, SELF/SUPER as ACTIVE-CLASS, interface-name as universal, other object reference as itself; FACTORY as in the returning item)"
+    ],
+    "evidence-2002": {
+     "ACTIVE-CLASS returning through SELF and a class-name": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb1165_active_class_returning_subclass-001 (the 2023 row's test, accept [2002], EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb1112_active_class_invocation-001 (EXPECT: MATCH at --std 2002)",
+     "refusals": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b-pb1166-invoke-currency-dpc-001 (refused at --std 2002, COBOL0828) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb4107-invoke-returning-same-signature-001 (refused at --std 2002, COBOL0828)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb1165_active_class_returning_subclass-001)",
+    "citations": [
+     {
+      "cite": "§2002:14.7.2.2 SR2",
+      "quote": "If the activated method is invoked with an object reference described with an interface-name, the sending operand is a universal object reference.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.8.3.3 GR2",
+      "quote": "If the activated method is invoked with an object reference that is described with an interface-name, the sending object reference is a universal object reference.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Returning items and their conformance are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of RETURNING (the 1985 CALL has only USING), and 1985 has no user-defined functions, methods, object references, strong types, national or bit groups, LOCALE pictures or ANY LENGTH. 2002 d) 'this identifier is used as the sending operand, including the ONLY phrase if specified' and 2023 4. 'the sending operand has the same description as that object reference' say the same; 2002 e) is 2023's following sentence. The 2023 row's tests run clean at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb1165_active_class_returning_subclass-001",
+    "widening": null,
+    "needs": "a 2002 verdict crediting the 2023 row's tests, which match at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.2.2-L2.1",
+    "to": [
+     "GR-14.8.3.3-L2.1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.2.2 SRL2.1",
+    "clause-2023": "14.8.3.3 GRL2.1",
+    "scope-2002": [
+     "currency symbols of a non-object returning pair match iff their currency strings are the same"
+    ],
+    "evidence-2002": {
+     "different symbols, same string": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b_pb1166_picture_identity-001 (the 2023 row's test, accept [2002], EXPECT: MATCH at --std 2002)",
+     "different strings refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b-pb1166-invoke-currency-dpc-001 (refused at --std 2002, COBOL0828)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b_pb1166_picture_identity-001)",
+    "citations": [
+     {
+      "cite": "§2002:14.7.2.2 SRL2.1",
+      "quote": "Currency symbols match if and only if the corresponding currency strings are the same.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Returning items and their conformance are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of RETURNING (the 1985 CALL has only USING), and 1985 has no user-defined functions, methods, object references, strong types, national or bit groups, LOCALE pictures or ANY LENGTH. Several currency strings per program (CURRENCY SIGN ... WITH PICTURE SYMBOL) are 2002; the 1985 currency sign is one character. Word for word the 2023 rule; its tests run clean at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b_pb1166_picture_identity-001",
+    "widening": null,
+    "needs": "a 2002 verdict crediting the 2023 row's tests, which match at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.2.2-L2.2",
+    "to": [
+     "GR-14.8.3.3-L2.2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.2.2 SRL2.2",
+    "clause-2023": "14.8.3.3 GRL2.2",
+    "scope-2002": [
+     "period picture symbols of a non-object returning pair match iff DECIMAL-POINT IS COMMA is in effect in both elements or neither"
+    ],
+    "evidence-2002": {
+     "both DPC": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b_pb1166_picture_identity-001 (the 2023 row's test, EXPECT: MATCH at --std 2002)",
+     "one DPC refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b-pb1166-invoke-currency-dpc-001 (refused at --std 2002, COBOL0828)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b_pb1166_picture_identity-001)",
+    "citations": [
+     {
+      "cite": "§2002:14.7.2.2 SRL2.2",
+      "quote": "Period picture symbols match if and only if the DECIMAL-POINT IS COMMA clause is in effect for both the activating and the activated runtime elements or for neither of them.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Returning items and their conformance are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of RETURNING (the 1985 CALL has only USING), and 1985 has no user-defined functions, methods, object references, strong types, national or bit groups, LOCALE pictures or ANY LENGTH. Word for word the 2023 rule; its tests run clean at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b_pb1166_picture_identity-001",
+    "widening": null,
+    "needs": "a 2002 verdict crediting the 2023 row's tests, which match at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.2.2-L2.3",
+    "to": [
+     "GR-14.8.3.3-L2.3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.2.2 SRL2.3",
+    "clause-2023": "14.8.3.3 GRL2.3",
+    "scope-2002": [
+     "comma picture symbols of a non-object returning pair match iff DECIMAL-POINT IS COMMA is in effect in both elements or neither"
+    ],
+    "evidence-2002": {
+     "both DPC": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b_pb1166_picture_identity-001 (the 2023 row's test, EXPECT: MATCH at --std 2002)",
+     "one DPC refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b-pb1166-invoke-currency-dpc-001 (refused at --std 2002, COBOL0828)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b_pb1166_picture_identity-001)",
+    "citations": [
+     {
+      "cite": "§2002:14.7.2.2 SRL2.3",
+      "quote": "Comma picture symbols match if and only if the DECIMAL-POINT IS COMMA clause is in effect for both the activating and the activated runtime elements or for neither of them.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Returning items and their conformance are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of RETURNING (the 1985 CALL has only USING), and 1985 has no user-defined functions, methods, object references, strong types, national or bit groups, LOCALE pictures or ANY LENGTH. The 2023 row GR-14.8.3.3-L2.3 carries this sentence (with the 'Additionally' lead-in of the next list). Its tests run clean at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b_pb1166_picture_identity-001",
+    "widening": null,
+    "needs": "a 2002 verdict crediting the 2023 row's tests, which match at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.2.2-L3.1",
+    "to": [
+     "GR-14.8.3.3-L3.1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.2.2 SRL3.1",
+    "clause-2023": "14.8.3.3 GRL3.1",
+    "scope-2002": [
+     "LOCALE phrases of the two PICTURE clauses match iff same SIZE phrase and same (or no) external locale identification"
+    ],
+    "evidence-2002": {
+     "different locale identification refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b-pb1166-locale-identification-as-written-001 (the 2023 row's test, refused at --std 2002, COBOL0828)",
+     "matching locales accepted": "not shown"
+    },
+    "compiler-at-2002": "correct for the refusal (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b-pb1166-locale-identification-as-written-001); the accepting arm not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.7.2.2 SRL3.1",
+      "quote": "both specify the same SIZE phrase in the LOCALE phrase of the PICTURE clause",
+      "check": "OK"
+     }
+    ],
+    "reason": "Returning items and their conformance are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of RETURNING (the 1985 CALL has only USING), and 1985 has no user-defined functions, methods, object references, strong types, national or bit groups, LOCALE pictures or ANY LENGTH. The LOCALE phrase of PICTURE is 2002. Word for word the 2023 rule; its one test (the refusal) runs at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b-pb1166-locale-identification-as-written-001",
+    "widening": null,
+    "needs": "a 2002 verdict crediting the 2023 row's test, plus a 2002 witness of a matching LOCALE pair accepted",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.2.2-L3.2",
+    "to": [
+     "GR-14.8.3.3-L3.2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.2.2 SRL3.2",
+    "clause-2023": "14.8.3.3 GRL3.2",
+    "scope-2002": [
+     "a bit group item matches a USAGE BIT elementary item of the same number of boolean positions"
+    ],
+    "evidence-2002": {
+     "bit group receiving a PIC 1(4) BIT returning item": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/ngret-001 (BG=10|11 at --std 2002)",
+     "the 2023 row's tests": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b_pb1166_picture_identity-001 (EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b-pb1166-group-kind-pairing-001 (refused at --std 2002, COBOL1688)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/ngret-001)",
+    "citations": [
+     {
+      "cite": "§2002:14.7.2.2 SRL3.2",
+      "quote": "A bit group item matches an elementary boolean data item of usage bit described with the same number of boolean positions.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Returning items and their conformance are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of RETURNING (the 1985 CALL has only USING), and 1985 has no user-defined functions, methods, object references, strong types, national or bit groups, LOCALE pictures or ANY LENGTH. Boolean data and bit groups are 2002. Word for word the 2023 rule.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/ngret-001",
+    "widening": null,
+    "needs": "its own verdict: probe ngret-001 with the 2023 row's tests at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.2.2-L3.3",
+    "to": [
+     "GR-14.8.3.3-L3.3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.2.2 SRL3.3",
+    "clause-2023": "14.8.3.3 GRL3.3",
+    "scope-2002": [
+     "a national group item matches a USAGE NATIONAL elementary item of the same number of national character positions"
+    ],
+    "evidence-2002": {
+     "national group receiving a PIC N(3) returning item": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/ngret-001 (NG=XY|Z at --std 2002)",
+     "PIC N(3) into PIC N(4) refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/ngbad-001 (COBOL1736 at --std 2002)",
+     "the 2023 row's tests": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/w61b_pb1166_picture_identity-001 (EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/ngret-001, ngbad-001)",
+    "citations": [
+     {
+      "cite": "§2002:14.7.2.2 SRL3.3",
+      "quote": "A national group item matches an elementary data item of usage national described with the same number of national character positions.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Returning items and their conformance are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of RETURNING (the 1985 CALL has only USING), and 1985 has no user-defined functions, methods, object references, strong types, national or bit groups, LOCALE pictures or ANY LENGTH. National data is 2002. Word for word the 2023 rule.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/ngret-001",
+    "widening": null,
+    "needs": "its own verdict: probes ngret-001 and ngbad-001 with the 2023 row's tests at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.2.2-L3.4",
+    "to": [
+     "GR-14.8.3.3-L3.4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.2.2 SRL3.4",
+    "clause-2023": "14.8.3.3 GRL3.4",
+    "scope-2002": [
+     "an ANY LENGTH receiving operand requires an ANY LENGTH sending operand (a method's or contained program's returning item; 2002 CALL SR10 bars an ANY LENGTH identifier-3 on CALL)"
+    ],
+    "evidence-2002": {
+     "fixed sender into ANY LENGTH receiver": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb1167-returning-fixed-sender-any-length-receiver-003 (the 2023 row's test, refused at --std 2002, COBOL0828 citing §2002:14.7.2.2)",
+     "CALL ... RETURNING an ANY LENGTH item": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb1167_any_length_returning-001 (the 2023 row's test (accept [2014]) refused at --std 2002, COBOL5981 citing §2002:14.8.4.2 SR10, as 2002 requires)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb1167-returning-fixed-sender-any-length-receiver-003)",
+    "citations": [
+     {
+      "cite": "§2002:14.7.2.2 SRL3.4",
+      "quote": "If the receiving operand is described with the ANY LENGTH clause, the sending operand shall also be described with the ANY LENGTH clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.4.2 SR10",
+      "quote": "Identifier-2, identifier-3, and identifier-4 shall not be described with the ANY LENGTH clause.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Returning items and their conformance are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of RETURNING (the 1985 CALL has only USING), and 1985 has no user-defined functions, methods, object references, strong types, national or bit groups, LOCALE pictures or ANY LENGTH. Word for word the 2023 rule. The 2023 row's positive test uses CALL ... RETURNING an ANY LENGTH item, which 2002 CALL SR10 forbids; the compiler refuses it at 2002, so that test is not a 2002 witness. The refusal test runs at 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb1167-returning-fixed-sender-any-length-receiver-003",
+    "widening": null,
+    "needs": "a 2002 verdict crediting the refusal test at --std 2002 (an INVOKE witness of an ANY LENGTH pair accepted would complete it)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.2.2-L3.5",
+    "to": [
+     "GR-14.8.3.3-L3.5"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.2.2 SRL3.5",
+    "clause-2023": "14.8.3.3 GRL3.5",
+    "scope-2002": [
+     "an ANY LENGTH sending operand takes the receiving operand's length"
+    ],
+    "evidence-2002": {
+     "contained program's ANY LENGTH returning item into PIC X(5) and PIC X(2)": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/anysend-001 (LEN=5 then X=[ZYXWV]; LEN=2 then Y=[ZY] at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/anysend-001)",
+    "citations": [
+     {
+      "cite": "§2002:14.7.2.2 SRL3.5",
+      "quote": "If the sending operand is described with the ANY LENGTH clause, the length of the sending operand is considered to match the length of the receiving operand.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.2.2 SR2",
+      "quote": "the subject of the entry shall be referenced in its procedure division header as either",
+      "check": "OK"
+     }
+    ],
+    "reason": "Returning items and their conformance are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of RETURNING (the 1985 CALL has only USING), and 1985 has no user-defined functions, methods, object references, strong types, national or bit groups, LOCALE pictures or ANY LENGTH. Word for word the 2023 rule, but the 2023 row's tests (pb1167_any_length_returning, ..._zero_length) are accept [2014] and are refused at --std 2002 (they put ANY LENGTH on a CALL RETURNING identifier). Probe anysend-001 is a 2002 program (13.16.2 SR2 b): a contained program's returning item).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/anysend-001",
+    "widening": null,
+    "needs": "its own verdict: probe anysend-001 as the 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.2.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.2.2 p1",
+    "clause-2023": "14.8.3.3",
+    "scope-2002": [
+     "if either returning operand is an object reference, the other shall be one"
+    ],
+    "evidence-2002": {
+     "object reference into PIC X(8)": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/objnon-001 (refused at --std 2002, COBOL1736 'are not both object references')",
+     "object into object": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/pb1164_call_returning_set_rule-003 (EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/objnon-001)",
+    "citations": [
+     {
+      "cite": "§2002:14.7.2.2 p1",
+      "quote": "If either of the operands is an object reference, the corresponding item shall be an object reference, and the following rules apply:",
+      "check": "OK"
+     }
+    ],
+    "reason": "Returning items and their conformance are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of RETURNING (the 1985 CALL has only USING), and 1985 has no user-defined functions, methods, object references, strong types, national or bit groups, LOCALE pictures or ANY LENGTH. The 2023 lead-in of 14.8.3.3 is not a catalog row (GR-14.8.3.3-1 begins at rule 1), so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/objnon-001",
+    "widening": null,
+    "needs": "its own verdict: probe objnon-001 as the 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.7.2.2-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.7.2.2 p2",
+    "clause-2023": "14.8.3.3",
+    "scope-2002": [
+     "a non-object returning pair shall have the same BLANK WHEN ZERO, JUSTIFIED, PICTURE, USAGE and SIGN clauses, except as listed"
+    ],
+    "evidence-2002": {
+     "PIC 999 into PIC 9(4)": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/picdiff-001 (refused at --std 2002, COBOL1736)",
+     "PIC N(3) into PIC N(4)": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/ngbad-001 (refused at --std 2002, COBOL1736)",
+     "same clauses": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/riff3-001 (PIC X(4) into PIC X(4): X=ABCD)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/picdiff-001)",
+    "citations": [
+     {
+      "cite": "§2002:14.7.2.2 p2",
+      "quote": "the receiving operand shall have the same BLANK WHEN ZERO, JUSTIFIED, PICTURE, USAGE, and SIGN clauses",
+      "check": "OK"
+     }
+    ],
+    "reason": "Returning items and their conformance are new in 2002: specs/ANSI_COBOL_1985.md has 0 occurrences of RETURNING (the 1985 CALL has only USING), and 1985 has no user-defined functions, methods, object references, strong types, national or bit groups, LOCALE pictures or ANY LENGTH. 2023 adds ALIGN and DYNAMIC LENGTH (2023 clauses) to the list; the 2023 lead-in is not a catalog row (the dossier's GR-14.8.3.3-2 is the ACTIVE-CLASS rule), so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/picdiff-001",
+    "widening": null,
+    "needs": "its own verdict: probes picdiff-001 and ngbad-001 as the 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.8.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.8.1 p2",
+    "clause-2023": "14.9.1",
+    "scope-2002": [
+     "the sequence of events of an ACCEPT screen statement"
+    ],
+    "evidence-2002": {
+     "ACCEPT screen": "declined: the compiler refuses ACCEPT of a screen-name and the SCREEN SECTION at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/scracc-001: COBOL1560, COBOL1707)"
+    },
+    "compiler-at-2002": "correct (declines with a diagnostic, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/scracc-001, under the licence below)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.1 p2",
+      "quote": "The execution of an ACCEPT screen statement causes the following sequence of events",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The screen facility is new in 2002 (specs/ANSI_COBOL_1985.md has no SCREEN SECTION and no screen ACCEPT). 2002 makes the screen format of ACCEPT processor-dependent (B.3 item 1); 3.1.5 lets an implementation decline it, and the compiler does with a diagnostic (its message cites 2023's optional annex; the 2002 licence is B.3 with 3.1.5). The 2023 catalog has no row for this paragraph.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/scracc-001",
+    "widening": null,
+    "needs": "its own verdict: DOCUMENTED-NON-SUPPORT under §2002:B.3 item 1 and §2002:3.1.5, witnessed by scracc-001",
+    "licence-2002": "§2002:B.3 item 1 with §2002:3.1.5 (processor-dependent element; support not claimed, compile-time diagnostic given)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.8.7-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.6.8.1-p1"
+    ],
+    "clause-2002": "14.8.7 p1",
+    "clause-2023": "14.9.8",
+    "scope-2002": [
+     "COMPUTE assigns the value of an arithmetic expression to one or more data items",
+     "COMPUTE assigns the value of a boolean expression to one or more data items (2002)"
+    ],
+    "evidence-2002": {
+     "arithmetic expression, two receivers": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/compbool-001 (ARITH=043 043 at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/1985-GR-VI_6_8_4-1-001 (the 1985 twin's test, EXPECT: MATCH at --std 2002)",
+     "boolean expression": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/compbool-001 (COMPUTE R1 R2 = B1 B-AND B2 gives 0010 0010; B-OR 1110; B-NOT 0101 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/compbool-001)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.7 p1",
+      "quote": "The COMPUTE statement assigns to one or more data items the value of an arithmetic or boolean expression.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.8.1 p1",
+      "quote": "The COMPUTE statement assigns to one or more data items the value of an arithmetic expression.",
+      "check": "OK"
+     }
+    ],
+    "reason": "2002 adds 'or boolean expression': boolean data and boolean expressions are new in 2002 (1985 has neither). The 2023 sentence is not a catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/compbool-001",
+    "widening": null,
+    "needs": "its own verdict: probe compbool-001 as the 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.8.8-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VI.6.9.1-p1"
+    ],
+    "clause-2002": "14.8.8 p1",
+    "clause-2023": "14.9.9",
+    "scope-2002": [
+     "CONTINUE is a no-operation statement: as the only statement of an IF branch, as a sentence, as the only statement of a paragraph"
+    ],
+    "evidence-2002": {
+     "no-operation in an IF branch, as a sentence and as a paragraph": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/cont-001 (BEFORE / AFTER X=1 at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/1985-GR-VI_6_9_4-1-001 (the 1985 twin's test, EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/cont-001)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.8 p1",
+      "quote": "The CONTINUE statement is a no-operation statement. It indicates that no executable statement is present.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.9.1 p1",
+      "quote": "The CONTINUE statement is a no operation statement. It indicates that no executable statement is present.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 sentence word for word ('no operation' hyphenated). No 2023 rule to point at (the 2023 sentence of 14.9.9.1 is not a catalog row), and the 1985 twin's record is its own CONFORMS, not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/cont-001",
+    "widening": null,
+    "needs": "settled by crediting 1985-GR-VI_6_9_4-1 (MATCH at --std 2002) or probe cont-001 as the row's 2002 witness; the twin's record is CONFORMS, not KEPT",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.8.10-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.8.10 p2",
+    "clause-2023": "14.9.11",
+    "scope-2002": [
+     "the DISPLAY screen statement: data of screen items displayed with attributes at a position"
+    ],
+    "evidence-2002": {
+     "DISPLAY screen": "declined: the compiler refuses DISPLAY of a screen-name and the SCREEN SECTION at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/scracc-001: COBOL1560, COBOL1707)"
+    },
+    "compiler-at-2002": "correct (declines with a diagnostic, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/scracc-001, under the licence below)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.10 p2",
+      "quote": "The DISPLAY screen statement causes data associated with a literal or data item that is referenced in a screen item to be made available to the specified screen item",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The screen facility is new in 2002 (no screen DISPLAY in the 1985 text). 2002 makes the screen format of DISPLAY processor-dependent (B.3 item 1); the compiler declines it with a diagnostic, as 3.1.5 permits. The 2023 sentence is not a catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/scracc-001",
+    "widening": null,
+    "needs": "its own verdict: DOCUMENTED-NON-SUPPORT under §2002:B.3 item 1 and §2002:3.1.5, witnessed by scracc-001",
+    "licence-2002": "§2002:B.3 item 1 with §2002:3.1.5 (processor-dependent element; support not claimed, compile-time diagnostic given)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.8.13.2-8",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.8.13.2 SR8",
+    "clause-2023": "14.9.14.3",
+    "scope-2002": [
+     "EXIT METHOD only in a method procedure division"
+    ],
+    "evidence-2002": {
+     "EXIT METHOD in a method": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/exitmf-001 (accepted, ends the method: M=5)",
+     "EXIT METHOD in a program": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/exitbad-001 (refused at --std 2002, COBOL0827)",
+     "EXIT METHOD in a function": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/exitbad2-001 (refused at --std 2002, COBOL0827)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/exitbad-001, exitbad2-001, exitmf-001)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.13.2 SR8",
+      "quote": "An EXIT METHOD statement may be specified only in a method procedure division.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Methods are new in 2002 (1985 has no METHOD-ID and no EXIT METHOD; its EXIT has only the simple and PROGRAM forms). The 2023 EXIT format has no method form (14.9.14.1 lists simple, program, inline-perform and procedure), so there is no pointer; the dossier's SR-14.9.14.3-7 is the EXIT PROGRAM rule. The compiler's message cites 2023 for a form 2023 lacks (cosmetic).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/exitbad-001",
+    "widening": null,
+    "needs": "its own verdict: probes exitbad-001, exitbad2-001 and exitmf-001 as the 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "t-changed"
+   },
+   {
+    "rule-id": "2002-SR-14.8.13.2-9",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.8.13.2 SR9",
+    "clause-2023": "14.9.14.3",
+    "scope-2002": [
+     "EXIT FUNCTION only in a function procedure division"
+    ],
+    "evidence-2002": {
+     "EXIT FUNCTION in a function": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/exitmf-001 (accepted, ends the function: F=7)",
+     "EXIT FUNCTION in a program": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/exitbad-001 (refused at --std 2002, COBOL0827)",
+     "EXIT FUNCTION in a method": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/exitbad3-001 (refused at --std 2002, COBOL0827)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/exitbad-001, exitbad3-001, exitmf-001)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.13.2 SR9",
+      "quote": "An EXIT FUNCTION statement may be specified only in a function procedure division.",
+      "check": "OK"
+     }
+    ],
+    "reason": "User-defined functions are new in 2002 (1985 has no FUNCTION-ID and no EXIT FUNCTION). The 2023 EXIT format has no function form, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/exitbad-001",
+    "widening": null,
+    "needs": "its own verdict: probes exitbad-001, exitbad3-001 and exitmf-001 as the 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "t-changed"
+   },
+   {
+    "rule-id": "2002-GR-14.8.26.3-24",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VII.1.3.5-L2.3",
+     "1985-GR-VII.4.3.4-5",
+     "1985-GR-VIII.4.4.4-5",
+     "1985-GR-IX.4.4.4-5"
+    ],
+    "clause-2002": "14.8.26.3 GR24",
+    "clause-2023": null,
+    "scope-2002": [
+     "an OPEN of a file connector locked by an earlier CLOSE WITH LOCK fails with I-O status 38",
+     "the lock is on the file connector, so another file connector of the same physical file is not barred"
+    ],
+    "evidence-2002": {
+     "reopen of the locked connector": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/lock38b-002 (REOPEN-F1=38 at --std 2002)",
+     "another connector to the same physical file": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/lock38b-002 (OPEN-F2=00 and READ-F2=00 ABCD at --std 2002; the same program at --std 85 gives OPEN-F2=38, lock38b-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/lock38b-002, against E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/lock38b-001 at --std 85)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.26.3 GR24",
+      "quote": "If the file connector referenced by file-name-1 is locked by a previously-executed CLOSE statement with the LOCK phrase, the execution of the OPEN statement is unsuccessful and the I-O status associated with that file connector is set to '38'.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.6.3 GR3e",
+      "quote": "When the LOCK phrase is specified, the file connector referenced by file-name-1 shall not be opened again during the execution of this run unit.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.5 GRL2.3",
+      "quote": "A permanent error exists because an OPEN statement is attempted on a file previously closed with lock.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.3.4 GR5",
+      "quote": "each subsequent OPEN statement execution for that same file must be preceded by the execution of a CLOSE statement, without the REEL, UNIT, or LOCK phrase, for that file",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 bars reopening the FILE closed with lock (status 38; 'file' in 1985 is the physical file, and the compiler at --std 85 gives 38 to a second file-name of it). 2002 locks the FILE CONNECTOR: another connector to the same physical file opens. The probe pair shows both editions. 2023 has no CLOSE WITH LOCK and no status 38 (§2023:E.2), so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/lock38b-002",
+    "widening": null,
+    "needs": "its own verdict: probe pair lock38b-002 (2002) / lock38b-001 (85) as the 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "t-changed"
+   },
+   {
+    "rule-id": "2002-GR-14.8.29-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VII.4.4.1-p1"
+    ],
+    "clause-2002": "14.8.29 p1",
+    "clause-2023": "14.9.30",
+    "scope-2002": [
+     "sequential access: READ makes the next logical record available",
+     "random access: READ makes a specified record of a mass storage file available"
+    ],
+    "evidence-2002": {
+     "sequential READ": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/readrw-003 (SEQ1 AAAA 00, SEQ2 BBBB 00 at --std 2002)",
+     "random READ of a relative file": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/readrw-003 (RAND3 R003 00 at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/readrw-003)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.29 p1",
+      "quote": "For sequential access, the READ statement makes available the next logical record from a file. For random access, the READ statement makes available a specified record from a mass storage file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.4.1 p1",
+      "quote": "The READ statement makes available the next logical record from a file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.4.5.1",
+      "quote": "For sequential access, the READ statement makes available the next logical record from a file. For random access, the READ statement makes available a specified record from a mass storage file.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 sentence word for word (relative and indexed modules, VIII.4.5.1 and IX.4.5.1, which have no catalog row; the sequential module's row VII.4.4.1 p1 is the first half). No 2023 rule to point at (the 2023 sentence of 14.9.30.1 is not a catalog row), and the 1985 row is its own CONFORMS, whose test (1985-GR-VII_2_12-p1) cannot run at 2002: it uses RERUN, LABEL RECORDS, VALUE OF and DATA RECORDS, deleted in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/readrw-003",
+    "widening": null,
+    "needs": "settled by crediting probe readrw-003 as the row's 2002 witness; the twin's record is CONFORMS, not KEPT, and its test does not compile at 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.8.33-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VII.4.5.1-p1"
+    ],
+    "clause-2002": "14.8.33 p1",
+    "clause-2023": "14.9.35",
+    "scope-2002": [
+     "REWRITE logically replaces an existing record of a mass storage file (sequential and random access)"
+    ],
+    "evidence-2002": {
+     "sequential REWRITE": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/readrw-003 (SEQ-REWRITE 00, then SEQ1-AFTER CCCC at --std 2002)",
+     "random REWRITE of a relative file": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/readrw-003 (RAND-REWRITE2 00, then NEXT XXXX at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/readrw-003)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.33 p1",
+      "quote": "The REWRITE statement logically replaces a record existing in a mass storage file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.5.1 p1",
+      "quote": "The REWRITE statement logically replaces a record existing in a mass storage file.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word the 1985 sentence (VII.4.5.1, and VIII.4.6.1 and IX.4.6.1 without catalog rows). No 2023 rule to point at (the 2023 sentence of 14.9.35.1 is not a catalog row); the 1985 row is its own CONFORMS and its test (1985-GR-VII_2_12-p1) does not compile at 2002 (deleted RERUN, LABEL RECORDS, VALUE OF, DATA RECORDS).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-45/runs/readrw-003",
+    "widening": null,
+    "needs": "settled by crediting probe readrw-003 as the row's 2002 witness; the twin's record is CONFORMS, not KEPT, and its test does not compile at 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-45",
+  "note": "new-in-2002 DIFFERENT rows checked against the 1985 text (including Amendment 1, the 1989 intrinsic functions) by subject; none disputed: no SAME read. Returning-item conformance (14.7.2.x), screen ACCEPT/DISPLAY (14.8.1, 14.8.10) and EXIT METHOD/FUNCTION placement: 1985 has no RETURNING, SCREEN SECTION, methods or functions.",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "b770bf7e9a1f9c637cd28017b3716c7a62cf589e15b453941d9b4f21c1d8af28",
+  "read": "0855365d804dea980747a86f291b028b2c16017bbec4ae599315b10a1d1f60ca",
+  "refute": "cbe012762c3928b0fcbb83a8ef2f02c8cc109de4d0ce4b7a53d9b5c11ae9be5a"
+ }
+}

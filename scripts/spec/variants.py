@@ -8,7 +8,8 @@ says so", slice S12): the rules whose content differs on the two sides of an edi
 A band models existence only. A 1985 rule that exists at 2002 in other words (a restriction lifted, a restriction added, an
 effect changed) is a VARIANT of the `85|2002` edge: a test of it placed on both sides needs a per-edition expected output (a
 change that `alters` the effect) or is a flagged twin (a change that `restricts` what is legal); a change that `relaxes` it
-leaves a test of the older form standing on both sides and asks a twin of the newly legal form. The register of an
+leaves a test of the older form standing on both sides and asks a twin of the newly legal form; a facility the newer text no
+longer describes (`removed`) places a test of it at the older edition only. The register of an
 edge is one file, `tests/version-matrix/variants/<older>-<newer>.json`: one ITEM per entry of each change list the held 2002 text
 prints (Annex F.1, Annex F.2, the FLAG-85 options) and of docs/VERSION_CHANGE_REFERENCE.md Table 7, each either a variant (the
 1985 rows it changes, the 2002 rows when it has them, a quotation of each edition) or a not-variant with its class. An
@@ -45,6 +46,7 @@ class Item:
     klass: str | None
     rows_older: tuple[str, ...]
     rows_newer: tuple[str, ...]
+    rows_latest: tuple[str, ...]
     ev_older: tuple[tuple[str, str | None], ...]
     ev_newer: tuple[tuple[str, str | None], ...]
     why: str
@@ -62,12 +64,17 @@ class Register:
         return tuple(i for i in self.items if i.verdict == "variant")
 
     def by_rule(self) -> dict[str, tuple[Item, ...]]:
-        """Each older-edition rule id to the variants that name it, in the register's order."""
+        """Each rule id to the variants that name it (`rows-older`, and `rows-latest` for a rule of the newest text no older
+        rule carries into), in the register's order."""
         out: dict[str, list[Item]] = {}
         for item in self.variants():
-            for rule in item.rows_older:
+            for rule in (*item.rows_older, *item.rows_latest):
                 out.setdefault(rule, []).append(item)
         return {rule: tuple(items) for rule, items in out.items()}
+
+    def cleared(self) -> frozenset[str]:
+        """The rules a not-variant item judges unchanged across the edge (the `RULE-` items name the rules they judge)."""
+        return frozenset(rule for item in self.items if item.verdict == "not-variant" for rule in (*item.rows_older, *item.rows_latest))
 
 
 EMPTY = Register("", "", "", (), {})
@@ -85,6 +92,7 @@ def parse(doc: Mapping[str, Any]) -> Register:
     items = tuple(Item(
         id=e["id"], sources=tuple(e["sources"]), verdict=e["verdict"], title=e.get("title", ""), change=e.get("change"),
         klass=e.get("class"), rows_older=tuple(e.get("rows-older", ())), rows_newer=tuple(e.get("rows-newer", ())),
+        rows_latest=tuple(e.get("rows-latest", ())),
         ev_older=tuple(_pair(p) for p in e.get("quotes-older", ())), ev_newer=tuple(_pair(p) for p in e.get("quotes-newer", ())),
         why=e.get("why", "")) for e in doc["items"])
     return Register(edge, older, newer, items, dict(doc.get("flag-85", {})))

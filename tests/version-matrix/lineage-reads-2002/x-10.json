@@ -1,0 +1,1188 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-10 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-10",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-8.3.1.1.3-p3",
+   "2002-SR-8.3.1.1.3-1",
+   "2002-SR-8.3.1.1.3-2",
+   "2002-SR-8.3.1.1.3-3",
+   "2002-SR-8.3.1.1.3-4",
+   "2002-SR-8.3.1.1.3-p1",
+   "2002-SR-8.3.1.1.3-p2",
+   "2002-SR-8.3.1.1.3.1-2",
+   "2002-SR-8.3.1.1.3.1-p1",
+   "2002-SR-8.3.1.1.3.2-p1",
+   "2002-SR-8.3.1.1.4-p1",
+   "2002-GR-8.3.1.1.5-p1",
+   "2002-GR-8.3.1.1.6-p1",
+   "2002-GR-8.3.1.2-p1",
+   "2002-SR-8.3.1.2-p2",
+   "2002-SR-8.3.1.2-p3",
+   "2002-GR-8.3.1.2.2-p1",
+   "2002-GR-8.3.1.2.2.1-4",
+   "2002-SR-8.3.1.2.2.1-p1",
+   "2002-SR-8.3.1.2.2.1-p2",
+   "2002-SR-8.3.1.2.2.2-2",
+   "2002-SR-8.3.1.2.2.2-3",
+   "2002-GR-8.3.1.2.5-p1",
+   "2002-GR-8.3.1.3-p1",
+   "2002-SR-8.3.2-2"
+  ]
+ },
+ "read": {
+  "slice": "x-10",
+  "seed": null,
+  "compiler": "the brief's pinned tree E:/COBOL-wt/coderead85-tree-d is gone; every probe ran E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 07:48) through scripts/orchestrator/run_probe.py --exe, at --std 2002 unless the run says otherwise",
+  "cases": [
+   {
+    "rule-id": "2002-GR-8.3.1.1.3-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.4.2.2.1.3-L2.1",
+     "1985-GR-IV.4.2.2.1.3-L2.2",
+     "1985-GR-IV.4.2.2.1.3-L2.3"
+    ],
+    "clause-2002": "8.3.1.1.3",
+    "clause-2023": "8.3.2.4.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "classification of reserved words into required words and optional words"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a classification"
+    },
+    "compiler-at-2002": "not probed: a classification",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.3 p3",
+      "quote": "The types of reserved words are:",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.3 GRL2.3",
+      "quote": "special purpose words",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has three types, the third being special purpose words (special registers and figurative constants); 2002 lists two. Dropping the third type changes no program: special registers and figurative constants keep their own clauses in 2002, and whether a word may be a user-defined word is decided by 8.9 and 8.3.1.1.3 p1, not by this list. The identical 2023 sentence is not a catalog row, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it only names the classes of reserved word"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.3-1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.3",
+    "clause-2023": "8.3.2.4.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "formation of the standard's reserved words: no leading digit, X, Y or Z except ZERO, ZEROES, ZEROS"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a rule on the standard's own word list"
+    },
+    "compiler-at-2002": "not probed: a rule on the standard's own word list",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.3 SR1",
+      "quote": "Reserved words shall not begin with the digits 0 through 9 or the letters 'X', 'Y', or 'Z', except for the words ZERO, ZEROES, and ZEROS.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1.3 p2",
+      "quote": "the following rules apply to the formation of reserved words in this International Standard.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same condition as 1985's (1). These rules constrain how the standard forms its OWN reserved words ('in this International Standard'); the NOTE only recommends them to implementors for extensions. They state nothing a program or an implementation can be tested for. The 1985 conditions (IV.4.2.2.1.3 (1) to (4)) are not catalog rows, so there is no 1985 id; 2023 keeps them only as a NOTE (8.3.2.4.1).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it constrains the standard's own reserved-word list, not a program or an implementation"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.3-2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.3",
+    "clause-2023": "8.3.2.4.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "formation of the standard's reserved words: at least two basic letters, except special-character words"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a rule on the standard's own word list"
+    },
+    "compiler-at-2002": "not probed: a rule on the standard's own word list",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.3 SR2",
+      "quote": "Reserved words shall be composed of at least two basic letters, except for special-character words.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:p.IV-8 item 2",
+      "quote": "Reserved words do not contain only one alphabetic character.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's (2) says no reserved word contains only one alphabetic character; 2002 requires two basic letters and exempts special-character words (which 1985's list of reserved words does not count as words of letters). These rules constrain how the standard forms its OWN reserved words ('in this International Standard'); the NOTE only recommends them to implementors for extensions. They state nothing a program or an implementation can be tested for. The 1985 conditions (IV.4.2.2.1.3 (1) to (4)) are not catalog rows, so there is no 1985 id; 2023 keeps them only as a NOTE (8.3.2.4.1).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it constrains the standard's own reserved-word list, not a program or an implementation"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.3-3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.3",
+    "clause-2023": "8.3.2.4.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "formation of the standard's reserved words: no 1 or 2 letters then a hyphen, except I-O, I-O-CONTROL and B- words"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a rule on the standard's own word list"
+    },
+    "compiler-at-2002": "not probed: a rule on the standard's own word list",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.3 SR3",
+      "quote": "Reserved words shall not begin with 1 or 2 letters followed by a hyphen, except for the words I-O and I-O-CONTROL and words beginning with 'B-'.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:p.IV-8 item 3",
+      "quote": "Reserved words do not start with 1 or 2 characters followed by '-' except for the reserved words I-O, I-O-CONTROL, and reserved words which begin with 'B-' or 'DB-'.",
+      "check": "OK"
+     }
+    ],
+    "reason": "2002 drops 1985's 'DB-' exception. These rules constrain how the standard forms its OWN reserved words ('in this International Standard'); the NOTE only recommends them to implementors for extensions. They state nothing a program or an implementation can be tested for. The 1985 conditions (IV.4.2.2.1.3 (1) to (4)) are not catalog rows, so there is no 1985 id; 2023 keeps them only as a NOTE (8.3.2.4.1).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it constrains the standard's own reserved-word list, not a program or an implementation"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.3-4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.3",
+    "clause-2023": "8.3.2.4.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "formation of the standard's reserved words: no two consecutive hyphens"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a rule on the standard's own word list"
+    },
+    "compiler-at-2002": "not probed: a rule on the standard's own word list",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.3 SR4",
+      "quote": "Reserved words shall not be formed with two or more consecutive hyphens.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:p.IV-8 item 4",
+      "quote": "Reserved words do not contain two or more contiguous hyphens.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same condition as 1985's (4). These rules constrain how the standard forms its OWN reserved words ('in this International Standard'); the NOTE only recommends them to implementors for extensions. They state nothing a program or an implementation can be tested for. The 1985 conditions (IV.4.2.2.1.3 (1) to (4)) are not catalog rows, so there is no 1985 id; 2023 keeps them only as a NOTE (8.3.2.4.1).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it constrains the standard's own reserved-word list, not a program or an implementation"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.3-p1",
+    "to": [
+     "SR-8.3.2.1-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.1.3-p1"
+    ],
+    "clause-2002": "8.3.1.1.3",
+    "clause-2023": "8.3.2.4.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the words of the 2002 list in 8.9 are reserved",
+     "a reserved word shall not be a user-defined word or a system-name"
+    ],
+    "evidence-2002": {
+     "a word reserved in 2002 and not in 1985 is refused as a user word at 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/rw_goback-001 (01 GOBACK refused at 2002) beside E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/rw_goback85-001 (accepted at 85), and by the 85 test pb655_post85_words_user_words run at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/pb655_post85_words_user_words-001: RETURNING and OBJECT refused, COBOL0901)",
+     "a word reserved in 2002 and not in 2023 is refused at 2002": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/rw_2002only-001 (PADDING, COBOL0901) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/rw_terminal-001 (TERMINAL, COBOL0901); the same source runs at 2023 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/rw_2002only-002)",
+     "a word reserved only from 2014/2023 is a user word at 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/rw_later-001 (COMMIT, FINALLY, EDITING accepted as data-names at 2002)"
+    },
+    "compiler-at-2002": "correct (as shown by the runs named)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.3 p1",
+      "quote": "Reserved words shall not be used as system-names or user-defined words.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.3 p1",
+      "quote": "A reserved word is a COBOL word that is one of a specified list of words which may be used in COBOL source programs, but which must not appear in the programs as user-defined words or system-names.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The prohibition is 1985's, but the rule's content is the list it names, 8.9, and the 2002 list is not 1985's (IV.8): GOBACK, RETURNING, OBJECT and many more are reserved from 2002, so a program that is valid COBOL-85 is not valid COBOL-2002. The 2023 pointer's own list differs again (PADDING and TERMINAL reserved in 2002 only; COMMIT, FINALLY, EDITING reserved only later), so the 2023 row's witnesses do not carry the 2002 list; the probes show the compiler applies the 2002 list at --std 2002. Note: COBOL0901 cites '§2002:8.3.1.1' (the parent clause) where the rule is 8.3.1.1.3; the behaviour is right.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/rw_goback-001",
+    "widening": null,
+    "needs": "its own verdict: the probes named (pb301-screen-words-reserved-from-2002, whose refuse-at includes 2002, is free-format and was not run here) as the 2002 witnesses of the 2002 list"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.3-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.3",
+    "clause-2023": "8.3.2.4.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "lead-in to the formation rules for the standard's reserved words, with a NOTE recommending them to implementors"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a lead-in and a recommendation"
+    },
+    "compiler-at-2002": "not probed: a lead-in and a recommendation",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.3 p2",
+      "quote": "In order to reduce conflict between reserved words and user-defined words, the following rules apply to the formation of reserved words in this International Standard.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.1.3 p2",
+      "quote": "It is recommended that implementors follow these rules in defining extensions.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Introduces rules 1 to 4 and recommends (does not require) them for implementor extensions. 1985 states its conditions as facts about its list ('Reserved words satisfy the following conditions'), with no catalog row. The identical 2023 sentence is not a catalog row, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it constrains the standard's own reserved-word list, not a program or an implementation"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.3.1-2",
+    "to": [
+     "SR-8.3.2.4.2-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.1.3.1-2"
+    ],
+    "clause-2002": "8.3.1.1.3.1",
+    "clause-2023": "8.3.2.4.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the special character words + - * / ** & > < = == >= <= *> >> ::, each with its meaning"
+    ],
+    "evidence-2002": {
+     "arithmetic operators, >=, <=, & concatenation, *> inline comment": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/spch_words-001 (VALUE \"abc\" & \"def\", inline *> comment, ** + - * /, >= and <= all at 2002)",
+     "<> is not a 2002 special character word": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/spch_noteq-001 (IF N <> 2 refused at 2002, COBOL0900 'requires COBOL-2014'), the same behaviour as the 2023 row's test pb1459-not-equal-operator-below-2014 (refuse-at 85, 2002)",
+     "== pseudo-text delimiter": "covered by the COPY/REPLACE rows (not re-run here)",
+     ">> directive indicator, :: method invocation operator": "not shown"
+    },
+    "compiler-at-2002": "correct (as shown by the runs named)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.3.1 SR2",
+      "quote": "Special character words. The special character words are:",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.3.1 SR2",
+      "quote": "Special character words. These are the arithmetic operators and relation characters.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's special character words are the arithmetic operators and relation characters only; 2002 adds & (concatenation), == (pseudo-text delimiter), *> (comment indicator), >> (directive indicator), :: (method invocation) and names = also as COMPUTE's assignment operator. The 2023 pointer's list adds <> as well, which 2002 lacks; the compiler refuses <> at 2002. The 1985 record is CONFORMS with a CHANGED next for the same reason.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/spch_words-001",
+    "widening": null,
+    "needs": "its own verdict: probes spch_words-001 and spch_noteq-001 as 2002 witnesses, plus a 2002 witness for >> and ::"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.3.1-p1",
+    "to": [
+     "SR-8.3.2.4.2-1"
+    ],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.3.1",
+    "clause-2023": "8.3.2.4.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a required word (keyword or special character word) shall be present when its format is used"
+    ],
+    "evidence-2002": {
+     "omitting a required keyword is refused": "covered by the pointer's test pb2024-required-word-omitted run at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/pb2024-required-word-omitted-001: COBOL5506 'expected TO', its refuse-at includes 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/pb2024-required-word-omitted-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.3.1 p1",
+      "quote": "A required word is a word whose presence is required when the format in which the word appears is used.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.3.1 p1",
+      "quote": "A required word is a word whose presence is required when the format in which the word appears is used in a source program.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 sentence restated, but it is not a catalog row (1985's catalog carries only the two items, of which 1985-SR-IV.4.2.2.1.3.1-1, keywords, is KEPT to SR-8.3.2.4.2-1), and the identical 2023 sentence (8.3.2.4.2 p1) is not a catalog row either, so neither twin is a row. The pointer SR-8.3.2.4.2-1 (keywords) carries the tested behaviour, and that test refuses at 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/pb2024-required-word-omitted-001",
+    "widening": null,
+    "needs": "settled by a decision that 1985-SR-IV.4.2.2.1.3.1-1 and SR-8.3.2.4.2-1 (the keyword items) stand as the twins of the uncatalogued definition, or its own 2002 verdict on pb2024-required-word-omitted at --std 2002"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.3.2-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IV.4.2.2.1.3.2-p1"
+    ],
+    "clause-2002": "8.3.1.1.3.2",
+    "clause-2023": "8.3.2.4.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "optional words may be written or omitted with no effect on the format's semantics"
+    ],
+    "evidence-2002": {
+     "optional words written and omitted give the same result": "covered by the 1985 twin's test run at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/1985-GR-IV_4_2_2_1_3_2-p1-001, output equals its .out) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/optwords-001 (IS GREATER THAN / GREATER, IS NOT LESS THAN / NOT LESS)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/1985-GR-IV_4_2_2_1_3_2-p1-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/optwords-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.3.2 p1",
+      "quote": "Within each format, uppercase words that are not underlined are called optional words and may be specified at the user's option with no effect on the semantics of the format.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.3.2 p1",
+      "quote": "Within each format, uppercase words that are not underlined are called optional words and may be specified at the user's option with no effect on the semantics of the format.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word the 1985 rule. No 2023 rule to point at: the identical 2023 sentence (8.3.2.4.3) is not a catalog row. Its 1985 twin is CONFORMS by its own test, not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/optwords-001",
+    "widening": null,
+    "needs": "settled by crediting the 1985 twin's test 1985-GR-IV_4_2_2_1_3_2-p1 (passes at --std 2002) or probe optwords-001 as the row's own 2002 witness; the twin's record is CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.4-p1",
+    "to": [
+     "SR-8.3.2.1-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.4",
+    "clause-2023": "8.3.2.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the words of the 2002 list in 8.10 are reserved only in the formats that specify them",
+     "elsewhere they are user-defined words"
+    ],
+    "evidence-2002": {
+     "a 2002 context-sensitive word used as a user word and as its keyword": "covered by the 2023 row's test pb655_context_sensitive_user_words run at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/pb655_context_sensitive_user_words-001, output equals its .out) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/csw_user-001 (CYCLE as a data-name and in EXIT PERFORM CYCLE; ERASE as a data-name)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/pb655_context_sensitive_user_words-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/csw_user-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.4 p1",
+      "quote": "A context-sensitive word is a COBOL word that is reserved only in the general formats in which it is specified.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Context-sensitive words are new in 2002: 'context-sensitive' has 0 occurrences in the 1985 text (1985's only context rule is for the function-names LENGTH, RANDOM and SUM, IV.4.2.2.1). The rule's content is the 2002 list in 8.10, which is not 2023's (the repository's context-sensitive-words-2002.json records the 2002 list; 2023 adds words dated 2014 and 2023).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/csw_user-001",
+    "widening": null,
+    "needs": "a 2002 witness: pb655_context_sensitive_user_words placed to run at --std 2002 (it passes there), plus csw_user"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.5-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.1.4-p1"
+    ],
+    "clause-2002": "8.3.1.1.5",
+    "clause-2023": "8.3.2.6",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of intrinsic-function-name, naming the list in 8.11"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.5 p1",
+      "quote": "An intrinsic-function-name is a COBOL word that identifies a specific intrinsic function.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.4 p1",
+      "quote": "A function-name is a word that is one of a specified list of words which may be used in COBOL source programs.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 (Amendment 1) defines function-names the same way, but its row also carries the rule that a function-name other than LENGTH, RANDOM and SUM may be a user-defined word; 2002 states that in 8.3.1.1 (with SIGN added to the exceptions) and the functions themselves in clause 15, so this 2002 sentence is the definition only. The identical 2023 sentence is not a catalog row, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.6-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.6",
+    "clause-2023": "8.3.2.7",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of exception-name, naming the list in 14.5.12.1"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.6 p1",
+      "quote": "An exception-name is a COBOL word that identifies an exception condition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Exception-names are new in 2002: no EC- name occurs in the 1985 text. The 2023 sentence points at 14.6.13.1 rather than 14.5.12.1 and is not a catalog row, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.4.2.2.2-p1"
+    ],
+    "clause-2002": "8.3.1.2",
+    "clause-2023": "8.3.3.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of literal; the four classes alphanumeric, boolean, national, numeric"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2 p1",
+      "quote": "Each literal possesses a class and category: alphanumeric, boolean, national, or numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2 p1",
+      "quote": "Every literal belongs to one of two types: nonnumeric or numeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has two types of literal; 2002 has four classes (boolean and national literals are new). The class each literal has is stated by each literal clause's own rule (8.3.1.2.1.3 GR2, 8.3.1.2.2 p1, 8.3.1.2.3.3 GR2, 8.3.1.2.4.3 GR2), so this sentence is a definition and the change is carried by those rules. The identical 2023 sentence is not a catalog row, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.2-p2",
+    "to": [
+     "SR-8.3.5-5"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.1-5"
+    ],
+    "clause-2002": "8.3.1.2",
+    "clause-2023": "8.3.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the opening and closing quotation symbols of alphanumeric, boolean and national literals may be apostrophes or quotation marks",
+     "both forms in one source unit"
+    ],
+    "evidence-2002": {
+     "apostrophe and quotation-mark literals in one source unit (alphanumeric and national)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/quotes_mixed-001 ('AB\"C', \"DE'F\", 'G''H', 'X', \"Y\", N'Z' all in one program at 2002)",
+     "boolean literals": "not shown"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/quotes_mixed-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2 p2",
+      "quote": "The paired quotation symbols specified in the opening and closing delimiters of alphanumeric, boolean, and national literals may be either apostrophes or quotation marks. Both forms may be used within a single source unit.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.1 SR5",
+      "quote": "The punctuation character quotation mark is a separator.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 delimits a nonnumeric literal with the quotation mark only ('apostrophe' has 0 occurrences in the 1985 text); 2002 permits the apostrophe as well, and both in one source unit. A program valid in 2002 with apostrophe literals is not standard COBOL-85.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/quotes_mixed-001",
+    "widening": null,
+    "needs": "its own verdict: probe quotes_mixed-001 as the 2002 witness, plus a boolean-literal case"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.2-p3",
+    "to": [
+     "SR-8.3.3.2.3-5"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.2",
+    "clause-2023": "8.3.3.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "hexadecimal-alphanumeric, -boolean and -national literals take their value from hexadecimal digits 0-9 and A-F"
+    ],
+    "evidence-2002": {
+     "hexadecimal-alphanumeric value from hex digits": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/hexdig_ok-001 (X\"414243\" X\"4A4F\" display ABCJO)",
+     "a non-hexadecimal character refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/hexdig_bad-001 (X\"4G\" refused, COBOL2630; the message cites §2023:8.3.3.2.3 SR5, the behaviour is right at 2002)",
+     "BX and NX literals": "not shown"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/hexdig_ok-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/hexdig_bad-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2 p3",
+      "quote": "The hexadecimal digits are the basic digits '0' through '9' and the basic letters 'A' through 'F'.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Hexadecimal literals are new in 2002: 'hexadecimal' has 0 occurrences in the 1985 text.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/hexdig_ok-001",
+    "widening": null,
+    "needs": "a 2002 witness: probes hexdig_ok-001/hexdig_bad-001, plus BX and NX cases"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.2.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.4.2.2.2.2-4"
+    ],
+    "clause-2002": "8.3.1.2.2",
+    "clause-2023": "8.3.3.3.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "fixed-point and floating-point numeric literals are of class and category numeric"
+    ],
+    "evidence-2002": {
+     "fixed-point and floating-point literals act as numeric (numeric comparison, numeric MOVE)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/numlit_class-001 (N = 1.5E2 and N = 150.0 both true for N PIC 9(3) VALUE 150; MOVE 2.5E1 TO N gives 025; MOVE -12.5 TO S9(3)V9 gives -012.5)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/numlit_class-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.2 p1",
+      "quote": "Numeric literals are of the class and category numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.2 GR4",
+      "quote": "Every numeric literal is category numeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states category numeric for its only numeric literal, the fixed-point one; the 2002 sentence also governs floating-point numeric literals, which are new in 2002, and adds class numeric. The 1985 row's KEPT next (to GR-8.3.3.3.2-4) carries its value and size sentences, not this one. The identical 2023 sentence (8.3.3.3.1) is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/numlit_class-001",
+    "widening": null,
+    "needs": "its own verdict: probe numlit_class-001 as the 2002 witness (fixed-point and floating-point)"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.2.2.1-4",
+    "to": [
+     "GR-8.3.3.3.2-4"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-IV.4.2.2.2.2-4"
+    ],
+    "clause-2002": "8.3.1.2.2.1",
+    "clause-2023": "8.3.3.3.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the value of a fixed-point numeric literal is the algebraic quantity its characters represent",
+     "its size is its number of digits"
+    ],
+    "evidence-2002": {
+     "value and size": "covered by the pointer's test pb1446_comma_point_literal_value_and_size run at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/pb1446_comma_point_literal_value_and_size-001, output equals its .out)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/pb1446_comma_point_literal_value_and_size-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.2.1 GR4",
+      "quote": "The value of a fixed-point numeric literal is the algebraic quantity represented by the characters in the fixed-point numeric literal. The size of a fixed-point numeric literal is equal to the number of digits in the string of characters in the literal.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.2 GR4",
+      "quote": "The value of a numeric literal is the algebraic quantity represented by the characters in the numeric literal.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.3.3.3.2 GR4",
+      "quote": "The value of a fixed-point numeric literal is the algebraic quantity represented by the characters in the fixed-point numeric literal. The size of a fixed-point numeric literal is equal to the number of digits in the string of characters in the literal.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule's value and size sentences restated ('numeric literal' becomes 'fixed-point numeric literal', 1985's only kind; 'in standard data format characters' dropped with no effect on the digit count). The 2023 sentences are word for word the 2002 ones; the 1985 row is KEPT to the same 2023 rule. 1985's category sentence is carried by 2002-GR-8.3.1.2.2-p1.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/pb1446_comma_point_literal_value_and_size-001",
+    "widening": null
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.2.2.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.2.2-p1"
+    ],
+    "clause-2002": "8.3.1.2.2.1",
+    "clause-2023": "8.3.3.3.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a fixed-point numeric literal's characters: digits, sign, decimal point",
+     "the implementor shall allow 1 through 31 digits"
+    ],
+    "evidence-2002": {
+     "31-digit literals accepted with exact value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/lit31-001 (a 31-digit integer and a signed 31-digit literal with 11 decimals moved and displayed exactly at 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/lit31-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.2.1 p1",
+      "quote": "The implementor shall allow for fixed-point numeric literals of 1 through 31 digits in length.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.2 p1",
+      "quote": "The implementor must allow for numeric literals of 1 through 18 digits in length.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 requires 1 through 18 digits; 2002 requires 1 through 31, so a 19- to 31-digit literal is guaranteed in 2002 and not in 1985. The identical 2023 sentence (8.3.3.3.2 p1) is not a catalog row, so there is no pointer; the 1985 row is CONFORMS by its own test (pb5924-numeric-literal-18-digits-85).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/lit31-001",
+    "widening": null,
+    "needs": "its own verdict: probe lit31-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.2.2.1-p2",
+    "to": [
+     "GR-8.3.3.3.2-4"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.2.2-3"
+    ],
+    "clause-2002": "8.3.1.2.2.1",
+    "clause-2023": "8.3.3.3.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "an integer literal is a fixed-point numeric literal with no decimal point (where a format requires an integer literal, one with a decimal point is refused)"
+    ],
+    "evidence-2002": {
+     "a decimal-point literal is not an integer literal": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/int_lit-001 (OCCURS 3.0 TIMES refused at 2002: 'only an integer literal is expected at this position')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/int_lit-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.2.1 p2",
+      "quote": "An integer literal is a fixed-point numeric literal that contains no decimal point.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.2 SR3",
+      "quote": "If the literal contains no decimal point, the literal is an integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.3.3.3.2 GR4",
+      "quote": "An integer literal is a fixed-point numeric literal that contains no decimal point.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's sentence restated ('fixed-point' only excludes 2002's new floating-point literals, which have a decimal point in the significand anyway). The 2023 rule GR-8.3.3.3.2-4 carries the identical sentence, and the 1985 row's KEPT next names GR-8.3.3.3.2-4 for this sentence. The pointer's own tests are about value and size; the integer-literal case is shown at 2002 by the probe.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/int_lit-001",
+    "widening": null
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.2.2.2-2",
+    "to": [
+     "SR-8.3.3.3.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.2.2.2",
+    "clause-2023": "8.3.3.3.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the significand of a floating-point numeric literal: may be signed, shall include a decimal point, 1 through 31 digits; signed or positive"
+    ],
+    "evidence-2002": {
+     "31-digit significand accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/float_sig31-001",
+     "33-digit significand refused (2002 limit 31, where 2023 allows 36)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/float_sig33-001 (COBOL1661 'the significand shall be from 1 to 31 digits in length (ISO §2002:8.3.1.2.2.2, item 2)')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/float_sig31-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/float_sig33-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.2.2 SR2",
+      "quote": "The significand shall be 1 through 31 digits in length.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Floating-point numeric literals are new in 2002: 'floating-point' has 0 occurrences in the 1985 text. The pointer's rule allows 36 digits; the compiler applies 31 at --std 2002, so the 2023 row's witnesses do not show the 2002 limit.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/float_sig33-001",
+    "widening": null,
+    "needs": "a 2002 witness: probes float_sig31-001 and float_sig33-001"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.2.2.2-3",
+    "to": [
+     "SR-8.3.3.3.3-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.2.2.2",
+    "clause-2023": "8.3.3.3.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the exponent of a floating-point numeric literal: may be signed, at most three digits, no decimal point; range implementor-defined"
+    ],
+    "evidence-2002": {
+     "three-digit signed exponent accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/float_sig31-001 (-1.5E-123)",
+     "four-digit exponent refused (2002 limit 3, where 2023 allows 4)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/float_exp4-001 (COBOL1661 'the exponent shall have a maximum of three digits (ISO §2002:8.3.1.2.2.2, item 3)')",
+     "exponent range": "implementor-defined; not probed here"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/float_sig31-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/float_exp4-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.2.2 SR3",
+      "quote": "It may be signed and shall have a maximum of three digits and no decimal point.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Floating-point numeric literals are new in 2002: 'floating-point' has 0 occurrences in the 1985 text. The pointer's rule allows four exponent digits; the compiler applies three at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/float_exp4-001",
+    "widening": null,
+    "needs": "a 2002 witness: probes float_sig31-001 and float_exp4-001"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.2.5-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.2.3-p1"
+    ],
+    "clause-2002": "8.3.1.2.5",
+    "clause-2023": "8.3.3.6.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "lead-in: figurative constant values are compiler-generated and named by the reserved words of the formats that follow"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a lead-in"
+    },
+    "compiler-at-2002": "not probed: a lead-in",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.5 p1",
+      "quote": "Figurative constant values are generated by the compiler and referenced through the use of the reserved words given below.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.3 p1",
+      "quote": "Figurative constant values are generated by the compiler and referenced through the use of the reserved words given below.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The first sentence of the 1985 row word for word; the 1985 row also carries 'must not be bounded by quotation marks' and the singular/plural equivalence, which 2002 states through its formats, so the row is not a twin of this lead-in. The sentence names what follows and requires nothing by itself. The identical 2023 sentence is not a catalog row, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a lead-in to the figurative-constant formats"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.3-p1"
+    ],
+    "clause-2002": "8.3.1.3",
+    "clause-2023": "8.3.4",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "description of picture character-string, pointing at 13.16.38"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description"
+    },
+    "compiler-at-2002": "not probed: a description",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.3 p1",
+      "quote": "A picture character-string consists of certain symbols that are composed of the currency symbol and certain combinations of characters in the COBOL character repertoire.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.3 p1",
+      "quote": "A PICTURE character-string consists of certain symbols which are composed of the currency symbol and certain combinations of characters in the COBOL character set.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 sentence restated ('character set' becomes 'character repertoire'); the rules are those of the PICTURE clause (13.16.38), as in 1985 (VI-29). The identical 2023 sentence is not a catalog row, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it describes picture character-strings and defers to the PICTURE clause"
+   },
+   {
+    "rule-id": "2002-SR-8.3.2-2",
+    "to": [
+     "SR-8.3.5-2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.1-2"
+    ],
+    "clause-2002": "8.3.2",
+    "clause-2023": "8.3.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "comma or semicolon followed by a space is a separator wherever a space separator may be used (not inside a literal or picture character-string, per the clause's lead)"
+    ],
+    "evidence-2002": {
+     "comma and semicolon separators": "covered by the pointer's test w73a_separator_context_conforming run at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/w73a_separator_context_conforming-001, output equals its .out) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/sep_comma-002 (DISPLAY A, B; A , B and ADD A, B GIVING A; at 2002)",
+     "a comma inside a picture character-string is no separator": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/sep_comma-002 (PIC Z,ZZ9.99 edits 1234.5 to 1,234.50)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/w73a_separator_context_conforming-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/sep_comma-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.2 SR2",
+      "quote": "The COBOL characters comma and semicolon, immediately followed by a space, are separators that may be used anywhere the separator space is used.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.1 SR2",
+      "quote": "Except when the comma is used in a PICTURE character-string, the punctuation characters comma and semicolon, immediately followed by a space, are separators that may be used anywhere the separator space is used.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.3.5 SR2",
+      "quote": "The COBOL characters comma and semicolon, immediately followed by a space, are separators that may be used anywhere the separator space is used.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's rule restated: its PICTURE exception moves to 2002's clause lead ('except when appearing in a literal or picture character-string'). The 2023 lead names only literals, but a comma in a picture string is never followed by a space inside the string, so no program differs; the 1985 row is KEPT to SR-8.3.5-2 on the same reasoning.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/sep_comma-002",
+    "widening": null
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-10",
+  "note": "probes run with E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the brief's pinned compiler is gone); new-in-2002 DIFFERENT rows checked briefly against the 1985 text: none disputed",
+  "cases": [
+   {
+    "rule-id": "2002-GR-8.3.1.2.2.1-4",
+    "verdict": "UPHELD",
+    "reason": "Value and size sentences are the 1985 GR4 restated ('fixed-point' only separates 2002's new floating-point literals; 'in standard data format characters' does not change a digit count) and word for word the 2023 GR4. The 1985 category sentence is a separate 2002 row. The changed digit limit (18 to 31) sits in the clause lead, not in this rule. No COMMUNICATION or removed-facility reach.",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.2.1 GR4",
+      "quote": "The size of a fixed-point numeric literal is equal to the number of digits in the string of characters in the literal.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.2 GR4",
+      "quote": "The value of a numeric literal is the algebraic quantity represented by the characters in the numeric literal.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.2.2.1-p2",
+    "verdict": "UPHELD",
+    "reason": "1985 SR3's integer sentence restated; a floating-point literal (new in 2002) always has a decimal point in its significand, so 'fixed-point' adds no case. 2023 sentence identical.",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.2.2.1 p2",
+      "quote": "An integer literal is a fixed-point numeric literal that contains no decimal point.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.2 SR3",
+      "quote": "If the literal contains no decimal point, the literal is an integer.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.3.2-2",
+    "verdict": "UPHELD",
+    "reason": "Same separator rule. 1985's PICTURE exception becomes the 2002 clause lead ('literal or picture character-string'); 2023's lead names only literals, but a picture character-string contains no space, so a comma or semicolon followed by a space never lies inside one in any edition; the picture-termination outcome is the same.",
+    "citations": [
+     {
+      "cite": "§2002:8.3.2 SR2",
+      "quote": "The COBOL characters comma and semicolon, immediately followed by a space, are separators that may be used anywhere the separator space is used.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.3.5 SR2",
+      "quote": "The COBOL characters comma and semicolon, immediately followed by a space, are separators that may be used anywhere the separator space is used.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "02237b8b7e50625f49ba94bedd6363179c77b3e0dccb2f4cec2191bf3d5e5438",
+  "read": "ae86495fb2873aa3c4623f8441804b54743478f8a23c77112cc67b76d3eb7449",
+  "refute": "1d3716c4352cf49f62021e2193f8e8d0fa76eacbd40d4767a3e4b8d23a6dec19"
+ }
+}

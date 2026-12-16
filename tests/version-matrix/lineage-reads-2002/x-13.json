@@ -1,0 +1,1176 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-13 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-13",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-8.4.5.10-p1",
+   "2002-GR-8.5.1-p1",
+   "2002-GR-8.5.1-p2",
+   "2002-GR-8.5.1.1-p1",
+   "2002-GR-8.5.1.1-p2",
+   "2002-GR-8.5.1.1-p3",
+   "2002-GR-8.5.1.2-p1",
+   "2002-GR-8.5.1.2-p2",
+   "2002-GR-8.5.1.2-p3",
+   "2002-GR-8.5.1.2.1-p5",
+   "2002-SR-8.5.1.2.1-p1",
+   "2002-SR-8.5.1.2.1-p2",
+   "2002-GR-8.5.1.3-1",
+   "2002-GR-8.5.1.3-2",
+   "2002-GR-8.5.1.3-p1",
+   "2002-GR-8.5.1.4-p1",
+   "2002-GR-8.5.1.5.1-p1",
+   "2002-GR-8.5.1.5.1-p2",
+   "2002-GR-8.5.1.5.2-p1",
+   "2002-GR-8.5.1.5.2-p2",
+   "2002-GR-8.5.1.5.3-p1",
+   "2002-GR-8.5.1.5.3-p2",
+   "2002-GR-8.5.1.5.3-p3",
+   "2002-GR-8.5.1.5.3-p4",
+   "2002-GR-8.5.1.5.3-p5"
+  ]
+ },
+ "read": {
+  "slice": "x-13",
+  "seed": null,
+  "probe-compiler": "E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the brief's pinned coderead85-tree-d build is gone; probes ran on this build, by the dispatcher's instruction)",
+  "cases": [
+   {
+    "rule-id": "2002-SR-8.4.5.10-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.4.5.10",
+    "clause-2023": "8.4.6.11 (no catalog row)",
+    "scope-2002": [
+     "a property-name referenced in a source element (property-name OF identifier / class-name) is declared in the REPOSITORY paragraph of that source element",
+     "or of a containing source element (a nested program uses its container's PROPERTY specifier)"
+    ],
+    "evidence-2002": {
+     "declared in the same source element": "covered by the 2002 tests g2opr01_property_named_in_repository (accept [2002]) and its refusal sibling g2opr02-property-not-in-repository (COBOL0843 at 2002)",
+     "declared in a containing source element": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/propnest-001 (PROPERTY BAL declared only in the outer program; the nested program's MOVE 4321 TO BAL OF A and DISPLAY BAL OF A accepted; printed INNER BAL=4321, OUTER BAL=4321)",
+     "neither declares it": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/propnest2-001 (refused, COBOL0843 at lines 15, 21, 22)"
+    },
+    "compiler-at-2002": "correct (probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/propnest-001, propnest2-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.4.5.10 p1",
+      "quote": "The property-name of a property referenced within a source element shall be declared in the REPOSITORY paragraph of that or a containing source element.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.2.9.2 SR1",
+      "quote": "Property-name-1 shall be an object property specified in the REPOSITORY paragraph.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object properties, the REPOSITORY paragraph and nested-source-element scope of its names are 2002 facilities: 1985 has no REPOSITORY paragraph and no object orientation ('property' occurs in specs/ANSI_COBOL_1985.md only in the front-matter sentence 'not the property of any company'). The 2023 sentence of 8.4.6.11 has no catalog row, so there is no pointer; the probes show both arms of the scope at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/probes/propnest.cob",
+    "widening": null,
+    "needs": "its own verdict: probes propnest.cob (containing-element arm accepted) and propnest2.cob (refused) as candidate 2002 witnesses, with g2opr01/g2opr02 for the same-element arm",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1-p1",
+    "to": [
+     "DOC-A.1-46"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3-p1",
+     "1985-GR-IV.4.3.4-p2"
+    ],
+    "clause-2002": "8.5.1",
+    "clause-2023": "8.5.1.1 (Annex A.1 item 46)",
+    "scope-2002": [
+     "data is described in a largely computer-independent format (description)",
+     "when the implementation provides multiple ways of storing data, the data description clauses determine the representation",
+     "the implementor documents the complete specification of the possible representations"
+    ],
+    "evidence-2002": {
+     "description": "not testable",
+     "clauses determine the representation": "covered at 2002 by the USAGE tests generally; not shown separately",
+     "implementor documentation": "the 2023 pointer DOC-A.1-46 (Annex A.1 item 46, documented in docs/conformance) names this 8.5.1 obligation; 2002 has the same documentation duty"
+    },
+    "compiler-at-2002": "not probed: a documentation requirement; the 2023 pointer's documentation carries it",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1 p1",
+      "quote": "When the implementation provides multiple ways of storing data, the clauses of the data description entries determine the specific representation of the data in storage.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.1 p1",
+      "quote": "Each implementor shall provide a complete specification of the possible representations on the computer for which COBOL is implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3 p1",
+      "quote": "the characteristics or properties of the data are described in relation to a standard data format rather than an equipment-oriented format",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.4 p2",
+      "quote": "the standard data format must be used for data items other than integer and numeric functions, if not otherwise specified by the data description",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 describes data against a 'standard data format' (decimal, the COBOL character set) and requires that format when the description does not specify otherwise; 2002 drops the standard data format and says only that the data description clauses select the representation, keeping the implementor's documentation duty (1985 IV.4.3.4 p2 'Each implementor provides a complete explanation'). The documentation duty is the testable part and is DOC-A.1-46 in 2023 ('except when specific reference is made to other standards' is a 2023 addition that does not narrow 2002). Classed changed because the standard-data-format default of 1985 is gone.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: the implementor-documentation duty is met by the DOC-A.1-46 documentation; the description part is not testable",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.1",
+    "clause-2023": "8.5.1.1 (no catalog row)",
+    "scope-2002": [
+     "literal content (other than hexadecimal formats) is in the compile-time coded character set, converted at runtime per 8.1.1 when the runtime set differs",
+     "hexadecimal literal formats (alphanumeric X\"..\", national NX\"..\", boolean BX\"..\") give the runtime bit patterns"
+    ],
+    "evidence-2002": {
+     "conversion between coded character sets": "not shown: the implementation has one compile-time and runtime coded character set (8.1.1 implementor choice), so no conversion arises",
+     "hexadecimal formats give bit patterns": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/hexlit-001 (VALUE X\"414243\" prints ABC; literal X\"7A7B\" prints z{; VALUE NX\"00410042\" in PIC N(2) prints AB)"
+    },
+    "compiler-at-2002": "correct for the hexadecimal formats (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/hexlit-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1 p2",
+      "quote": "The hexadecimal literal formats specify the bit patterns to be used at runtime.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.1 p2",
+      "quote": "When a different coded character set is in effect on the computer at runtime, the content of the literal is converted to the computer's runtime coded character set as described in 8.1.1, Computer's coded character set.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has neither hexadecimal literals ('hexadecimal' and '10646' occur 0 times in specs/ANSI_COBOL_1985.md) nor a distinction between compile-time and runtime coded character sets (1985 speaks only of the native character set and the alphabet-name); the rule is new in 2002. The 2023 paragraph (8.5.1.1, 'as described in 8.1.2') is not catalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/probes/hexlit.cob",
+    "widening": null,
+    "needs": "its own verdict: probe hexlit.cob as the candidate 2002 witness for the hexadecimal formats; the conversion leg is an implementor-choice derivation (one coded character set)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.1.1-p1"
+    ],
+    "clause-2002": "8.5.1.1",
+    "clause-2023": "8.5.1.2 (no catalog row)",
+    "scope-2002": [
+     "description: COBOL has language elements for physical aspects of a file"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.1 p1",
+      "quote": "COBOL has some language elements for describing physical aspects of a file, like the external name used to associate the logical file with a physical file",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.1.1 p1",
+      "quote": "The physical aspects of a file describe the data as it appears on the input or output media",
+      "check": "OK"
+     }
+    ],
+    "reason": "An introductory description; the requirements are in the file control entry, the file description entry and 9.1. 1985's IV.4.3.1.1 describes the same physical aspects (recorded CONFORMS through pb5924-logical-records-in-blocks-85, which uses LABEL RECORDS and is correctly refused at --std 2002, COBOL0902: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/pb5924-logical-records-in-blocks-85-001). No 2023 catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description that defers to 9.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-SR-IV.4.3.1.3-p1",
+     "1985-GR-IV.4.3.1.2-p1"
+    ],
+    "clause-2002": "8.5.1.1",
+    "clause-2023": "8.5.1.2 (no catalog row)",
+    "scope-2002": [
+     "description: I-O statements refer to logical records; a record is a set of data description entries; an entry is a level-number, an optional data-name and clauses"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: the requirement is the general format of the data description entry (§2002:13.16), decided under its own rows"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.1 p2",
+      "quote": "Each data description entry consists of a level-number followed by a data-name, if required, followed by a series of independent clauses, as required.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.1.3 p1",
+      "quote": "Each data description entry consists of a level-number followed by a data-name, if required, followed by a series of independent clauses, as required.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The last sentence is 1985 IV.4.3.1.3 word for word and the second is IV.4.3.1.2 p1 restated; both describe the data description entry whose general format (13.16) carries the requirement. No 2023 catalog row; the 1985 twin is its own CONFORMS (via 1985-GR-IV_4_3_1_2-p5, which matches its .out at --std 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/1985-GR-IV_4_3_1_2-p5-001), not KEPT, so there is no SAME route.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description of the data description entry format",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.1-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.1.2-p5"
+    ],
+    "clause-2002": "8.5.1.1",
+    "clause-2023": "8.5.1.2 (no catalog row)",
+    "scope-2002": [
+     "record description entries group items into logical records in the working-storage, local-storage (2002) and linkage sections"
+    ],
+    "evidence-2002": {
+     "working-storage / linkage records": "covered by 1985-GR-IV_4_3_1_2-p5 run at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/1985-GR-IV_4_3_1_2-p5-001, EXPECT: MATCH)",
+     "local-storage records": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/lvl77ls-001 (01 LG with subordinate 05 LX in LOCAL-STORAGE; printed LG=L)"
+    },
+    "compiler-at-2002": "correct (probes named)",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.1 p3",
+      "quote": "Data items described in the working-storage section, the local storage section, or the linkage section can also be grouped into logical records using record description entries.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.1.2 p5",
+      "quote": "The concept of a logical record is not restricted to file data but is carried over into the definition of working storage.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 carries the logical-record concept into working storage only (IV.4.3.1.2 p5); 2002 names working-storage, local-storage and linkage. The local-storage section is new in 2002 ('local storage' occurs 0 times in the 1985 text), so a 1985 test cannot show a local-storage record. The 2023 sentence (8.5.1.2) is not catalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/probes/lvl77ls.cob",
+    "widening": null,
+    "needs": "its own verdict: 1985-GR-IV_4_3_1_2-p5 (matches at 2002) plus probe lvl77ls.cob for the local-storage leg",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.2-p1"
+    ],
+    "clause-2002": "8.5.1.2",
+    "clause-2023": "8.5.1.3.1 (no catalog row)",
+    "scope-2002": [
+     "description of the level concept"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.2 p1",
+      "quote": "A level concept is inherent in the structure of a record.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.2 p1",
+      "quote": "A level concept is inherent in the structure of a logical record.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 IV.4.3.2 p1 with 'logical' dropped: a description, no requirement. The 1985 twin is CONFORMS by a derivation through another rule's test, not KEPT; no 2023 catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a description",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.2-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.2-p2"
+    ],
+    "clause-2002": "8.5.1.2",
+    "clause-2023": "8.5.1.3.1 (no catalog row)",
+    "scope-2002": [
+     "definition of elementary item"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.2 p2",
+      "quote": "The most basic subdivisions of a record, that is, those not further subdivided, are called elementary items",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.2 p2",
+      "quote": "The most basic subdivisions of a record, that is, those not further subdivided, are called elementary items",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word 1985 IV.4.3.2 p2: the definition of elementary item. The 1985 twin is CONFORMS by derivation, not KEPT; no 2023 catalog row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.2-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.2-p3"
+    ],
+    "clause-2002": "8.5.1.2",
+    "clause-2023": "8.5.1.3.1 (no catalog row)",
+    "scope-2002": [
+     "elementary items combine into groups; groups combine into groups of ONE or more groups",
+     "an elementary item belongs to every group of its hierarchy"
+    ],
+    "evidence-2002": {
+     "a group containing exactly one group, nested three deep": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/grpone-001 (01 A / 05 B / 10 C / 15 D PIC X(2); MOVE \"AB\" TO B; printed A=AB B=AB C=AB D=AB)"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/grpone-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.2 p3",
+      "quote": "Groups, in turn, may be combined into groups of one or more groups. An elementary item may belong to more than one group in a hierarchy of groups.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.2 p3",
+      "quote": "Groups, in turn, may be combined into groups of two or more groups, etc. Thus, an elementary item may belong to more than one group.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 says groups combine into groups 'of two or more groups'; 2002 says 'of one or more groups', so a group whose only subordinate is one group is described by the 2002 text and not by the 1985 sentence. The probe shows the compiler accepts and handles such a chain at --std 2002. No 2023 catalog row (2023 rewords it again).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/probes/grpone.cob",
+    "widening": null,
+    "needs": "its own verdict: probe grpone.cob as the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.2.1-p5",
+    "to": [
+     "GR-8.5.1.3.2-3"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.2.1-p5"
+    ],
+    "clause-2002": "8.5.1.2.1",
+    "clause-2023": "8.5.1.3.2 (GR-8.5.1.3.2-3 carries the 66, 77 and 88 sentences)",
+    "scope-2002": [
+     "level-number 77 is the level of noncontiguous items that are not subdivisions and not subdivided (working-storage, linkage and, in 2002, local-storage)"
+    ],
+    "evidence-2002": {
+     "a level-77 item is not subdivided": "covered by the 2023 row's pb1246-subdivided-level-77 at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-pb1246-subdivided-level-77-2002-1, refused COBOL2771) and by the 1985 twin's test 1985-GR-IV_4_3_2_1-p5 at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/1985-GR-IV_4_3_2_1-p5-001, refused COBOL2771)",
+     "level 77 in local-storage (2002 section)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/lvl77ls-001 (77 L1 in LOCAL-STORAGE accepted, ADD 1 gave 008) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/lvl77sub-001 (a subdivided 77 in LOCAL-STORAGE refused, COBOL2771)"
+    },
+    "compiler-at-2002": "correct (runs named)",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.2.1 p5",
+      "quote": "Entries that specify noncontiguous data items that are not subdivisions of other items, and are not themselves subdivided, have been assigned the special level-number 77.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.2.1 p5",
+      "quote": "Entries that specify noncontiguous data items, which are not subdivisions of other items, and are not themselves subdivided, have been assigned the special level-number 77.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.1.3.2 GR3",
+      "quote": "Entries that specify noncontiguous data items that are not subdivisions of other items, and are not themselves subdivided, have been assigned the special level-number 77.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 sentence restated (punctuation only) and the 2023 sentence word for word; GR-8.5.1.3.2-3 is the 2023 row whose text carries it (CONFORMS, tests pb1246-subdivided-level-77 and pb1246-section-first-entry-not-level-1, both refused at --std 2002 as at 2023). Where 77 may appear is list item 2 of 8.5.1.2.1 (local storage added in 2002), not this sentence; the probe covers that reach anyway.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/probes/lvl77ls.cob",
+    "widening": "local-storage level-77 items (2002 section)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.5.1.2.1-p1",
+    "to": [
+     "SR-13.18.33.3-2",
+     "SR-13.18.33.3-5",
+     "GR-13.18.33.4-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-IV.4.3.2.1-p1"
+    ],
+    "clause-2002": "8.5.1.2.1",
+    "clause-2023": "8.5.1.3.2 (uncatalogued); 13.18.33.3 SR2, SR5; 13.18.33.4 GR1",
+    "scope-2002": [
+     "a record's first entry is level 1",
+     "less inclusive items take higher, not necessarily successive, levels up to 49",
+     "66, 77 and 88 are the special levels"
+    ],
+    "evidence-2002": {
+     "level 50 refused": "covered by the 1985 twin's test 1985-SR-IV_4_3_2_1-p1 at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/1985-SR-IV_4_3_2_1-p1-001, COBOL1746) and SR-13.18.33.3-5's pb485-level-50-linkage at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/pb485-level-50-linkage-001, COBOL1746)",
+     "77 under an FD refused": "covered by SR-13.18.33.3-2's pb485-level-77-file-section at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-pb485-level-77-file-section-2002-1, COBOL1746)",
+     "legal forms, non-successive levels, record starts at 1": "covered by pb485_level_number_legal_forms (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/pb485_level_number_legal_forms-001, MATCH), pb1246_level_hierarchy_legal (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/pb1246_level_hierarchy_legal-001, MATCH), pb1246-section-first-entry-not-level-1 (refused COBOL2771) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/lvleq-001 (levels 1, 5, 05, 9, 09, 49 accepted)"
+    },
+    "compiler-at-2002": "correct (runs named)",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.2.1 p1",
+      "quote": "Less inclusive data items are assigned higher (not necessarily successive) level-numbers not greater in value than 49. There are special level-numbers, 66, 77, and 88, that are exceptions to this rule.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.2.1 p1",
+      "quote": "Less inclusive data items are assigned higher (not necessarily successive) level-numbers not greater in value than 49.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.33.3 SR5",
+      "quote": "Data description entries in the working-storage section, local-storage section, and linkage section shall have level-numbers 66, 77, 88, or 1 through 49.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('01' written '1'; the 1985 sentence 'Separate entries are written in the source program for each level-number used' is not part of the 2002 rule). The 2023 clause sentence (8.5.1.3.2) is uncatalogued, so the pointers are the level-number clause rules that state the same limits; every test named runs at --std 2002 with the expected result.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/probes/lvleq.cob",
+    "widening": "local-storage and screen entries (2002 sections) fall under the same 1-49 limit",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.5.1.2.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.4.3.2.1-p2"
+    ],
+    "clause-2002": "8.5.1.2.1",
+    "clause-2023": "8.5.1.3.2 (no catalog row)",
+    "scope-2002": [
+     "a group includes the following items until a level-number less than or equal to its own",
+     "items immediately subordinate to a group have NUMERICALLY EQUAL level-numbers greater than the group's"
+    ],
+    "evidence-2002": {
+     "unequal sibling levels refused": "covered by pb5924-level-numbers-not-identical-85 at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/pb5924-level-numbers-not-identical-85-001, COBOL2771)",
+     "05 and 5 (and 9 and 09) as siblings": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/lvleq-001 (accepted; G=ABCE H=CE)",
+     "group extent": "covered by pb1246_level_hierarchy_legal at 2002 (MATCH)"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/lvleq-001 and the runs named)",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.2.1 p2",
+      "quote": "All items that are immediately subordinate to a given group item shall be described using numerically equal level-numbers greater than the level-number used to describe that group item.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.2.1 p2",
+      "quote": "All items which are immediately subordinate to a given group item must be described using identical level-numbers greater than the level-number used to describe that group item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 requires 'identical' level-numbers for siblings; 2002 requires 'numerically equal' ones, which makes 05 and 5 siblings explicitly legal (1985 allows both spellings, IV.3 'the form 01, 02, ... , 09 is used to indicate level-numbers 1 through 9', but its rule says identical). The probe shows 05/5 and 9/09 siblings accepted at --std 2002. No 2023 catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/probes/lvleq.cob",
+    "widening": null,
+    "needs": "its own verdict: pb5924-level-numbers-not-identical-85 (refused at 2002) and probe lvleq.cob (numerically equal spellings accepted)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.3-1",
+    "to": [
+     "GR-8.5.1.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.1.3",
+    "clause-2023": "8.5.1.4",
+    "scope-2002": [
+     "with ISO/IEC 10646 as the coded character set, the base and each combining character of a composite sequence are separate character positions"
+    ],
+    "evidence-2002": {
+     "composite sequence positions": "covered by the 2023 row's l1c05_composite_sequence_positions at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/l1c05_composite_sequence_positions-001 (LEN=2 P1=BASE P2=MARK ... EXPECT: MATCH .out))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/l1c05_composite_sequence_positions-001 (LEN=2 P1=BASE P2=MARK ... EXPECT: MATCH .out))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.3 GR1",
+      "quote": "the non-combining character and the following combining characters of a composite sequence defined in ISO/IEC 10646 are each treated as a single character position.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.1.4 GR1",
+      "quote": "The non-combining character and the following combining characters of a composite sequence defined in ISO/IEC 10646 are each treated as a single character position.",
+      "check": "OK"
+     }
+    ],
+    "reason": "ISO/IEC 10646 and national character handling are new in 2002 (0 occurrences of '10646' in the 1985 text). The 2023 rule is the same sentence (capital T only); its test passes at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/l1c05_composite_sequence_positions-001",
+    "widening": null,
+    "needs": "a 2002 witness: l1c05_composite_sequence_positions placed to run at --std 2002 (it matches there)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.3-2",
+    "to": [
+     "GR-8.5.1.4-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.1.3",
+    "clause-2023": "8.5.1.4",
+    "scope-2002": [
+     "the R-octet and C-octet (high and low halves) of a UTF-16 surrogate pair are each one character position",
+     "COBOL is a Level U implementation: no recognition of surrogate pairs or composite sequences (NOTE)"
+    ],
+    "evidence-2002": {
+     "surrogate halves as positions": "covered by the 2023 row's l1c05_surrogate_halves_positions at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/l1c05_surrogate_halves_positions-001 (CNT=4 TRUNC=HIGH REV=SPLIT, EXPECT: MATCH .out))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/l1c05_surrogate_halves_positions-001 (CNT=4 TRUNC=HIGH REV=SPLIT, EXPECT: MATCH .out))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.3 GR2",
+      "quote": "the R-octet (high-half 2 octets) and the C-octet (low-half 2 octets) of a four-octet sequence defined in the UTF-16 format of ISO/IEC 10646-1 are each treated as a single character position.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.1.4 GR2",
+      "quote": "The high-half 2 octets and the low-half 2 octets of a four-octet sequence defined in the UTF-16 format of ISO/IEC 10646 are each treated as a single character position.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (no 10646 in 1985). The 2023 rule drops the names R-octet/C-octet, the '-1' part number and the 'Level U implementation' sentence of the NOTE; the requirement (each half is one character position, no surrogate recognition) is unchanged, and the 2023 row's test passes at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/l1c05_surrogate_halves_positions-001",
+    "widening": null,
+    "needs": "a 2002 witness: l1c05_surrogate_halves_positions placed to run at --std 2002 (it matches there)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.3-p1",
+    "to": [
+     "GR-8.5.1.4-1",
+     "GR-8.5.1.4-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.1.3",
+    "clause-2023": "8.5.1.4 (lead paragraph uncatalogued)",
+    "scope-2002": [
+     "each coded character of every supported character set is one character position at runtime",
+     "the two limitations that follow apply when ISO/IEC 10646 is the coded character set"
+    ],
+    "evidence-2002": {
+     "one character position per coded character (alphanumeric and national)": "covered by the l1c05 runs at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/l1c05_composite_sequence_positions-001 (LEN=2 P1=BASE P2=MARK ... EXPECT: MATCH .out); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/l1c05_surrogate_halves_positions-001 (CNT=4 TRUNC=HIGH REV=SPLIT, EXPECT: MATCH .out))"
+    },
+    "compiler-at-2002": "correct (the l1c05 runs)",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.3 p1",
+      "quote": "Each coded character of the character sets supported by an implementation is processed at runtime as a single character position.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.1.4",
+      "quote": "Each coded character of the character sets supported by an implementation is processed at runtime as a single character position.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The lead-in of the 10646 limitations list; multiple supported character sets and 10646 are new in 2002. 2023 keeps the sentence ('shall apply' for 'apply') but has no row for it, so the pointers are the two list rows it introduces.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: the two l1c05 tests placed to run at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.4-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.5-p1"
+    ],
+    "clause-2002": "8.5.1.4",
+    "clause-2023": "8.5.1.5 (no catalog row)",
+    "scope-2002": [
+     "operational signs belong to signed numeric items and literals",
+     "editing signs appear in edited data items"
+    ],
+    "evidence-2002": {
+     "signs behave as described": "the 1985 twin's own test 1985-GR-IV_4_3_5-p1 matches its .out at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/1985-GR-IV_4_3_5-p1-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/1985-GR-IV_4_3_5-p1-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.4 p1",
+      "quote": "editing signs, which appear in edited data items to identify the sign of the item.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.5 p1",
+      "quote": "editing signs, which appear (e.g.) on edited reports to identify the sign of the item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('on edited reports' by example becomes 'in edited data items'). No 2023 rule to point at (the 8.5.1.5 paragraph is uncatalogued). The 1985 twin is recorded CONFORMS by its own test (accept [85]), not KEPT, so by the brief this is not SAME although that test also matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/1985-GR-IV_4_3_5-p1-001",
+    "widening": null,
+    "needs": "settled by either a 2023 catalog row for §2023:8.5.1.5 p1 or a decision that 1985-GR-IV_4_3_5-p1 (which matches at --std 2002) may witness the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.5.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.1.5.1",
+    "clause-2023": "8.5.1.6.1 (no catalog row)",
+    "scope-2002": [
+     "alphanumeric groups and usage display items are aligned on an alphanumeric character (byte) boundary"
+    ],
+    "evidence-2002": {
+     "byte alignment of display items and groups": "covered by l1_sync_occurs_and_no_auto_align at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_sync_occurs_and_no_auto_align-2002-1, MATCH) and l1c40_no_automatic_alignment (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/l1c40_no_automatic_alignment-001, MATCH)"
+    },
+    "compiler-at-2002": "correct (runs named)",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.1 p1",
+      "quote": "Alignment of alphanumeric groups and of data items of usage display is at a natural alphanumeric character boundary and is coincident with a byte boundary in the architecture of the processor.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no alignment rule for display items or groups beyond the SYNCHRONIZED discussion of IV.4.3.7 (its storage is described in standard-data-format characters); the alignment clause 8.5.1.5 is new in 2002. The 2023 sentence (8.5.1.6.1) is uncatalogued.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: l1_sync_occurs_and_no_auto_align / l1c40_no_automatic_alignment placed to run at --std 2002 (both match there)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.5.1-p2",
+    "to": [
+     "DOC-A.1-6"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.1.5.1",
+    "clause-2023": "8.5.1.6.1 (Annex A.1 item 6)",
+    "scope-2002": [
+     "the alignment of an alphanumeric group's start relative to its first item is implementor-defined",
+     "except: coincident with the first item when that item is national, boolean, object or pointer"
+    ],
+    "evidence-2002": {
+     "implementor-defined alignment": "documented: DOC-A.1-6 (Annex A.1 item 6) names this obligation",
+     "coincident start for national / boolean first items": "covered by l1_byte_length_implicit_filler at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_byte_length_implicit_filler-2002-1 (conformance-suite/cases/8.5.1.6.4-.../l1_byte_length_implicit_filler, accept [2002], output equals its .out at --std 2002): groups R2G, TRG start with a bit item and add no leading filler)",
+     "object / pointer first items": "not shown"
+    },
+    "compiler-at-2002": "correct for the boolean leg (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_byte_length_implicit_filler-2002-1 (conformance-suite/cases/8.5.1.6.4-.../l1_byte_length_implicit_filler, accept [2002], output equals its .out at --std 2002)); object and pointer first items not probed",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.1 p2",
+      "quote": "The alignment of the start of an alphanumeric group item relative to the first item within that group is defined by the implementor, with the exception that alignment of the group is coincident with the first item when that item is a national data item or a data item of class boolean, object, or pointer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002: national, boolean, object and pointer data do not exist in 1985. 2023's sentence adds message-tag (a 2023 class) and keeps the 2002 classes; the documentation pointer is DOC-A.1-6.",
+    "probe": null,
+    "widening": null,
+    "needs": "the DOC-A.1-6 documentation plus a 2002 witness for a group whose first item is an object reference or pointer",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.5.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.1.5.2",
+    "clause-2023": "8.5.1.6.2 (no catalog row)",
+    "scope-2002": [
+     "usage national items align on a national character boundary"
+    ],
+    "evidence-2002": {
+     "national alignment": "covered by l1c05_surrogate_halves_positions at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/l1c05_surrogate_halves_positions-001 (CNT=4 TRUNC=HIGH REV=SPLIT, EXPECT: MATCH .out): national positions are two-octet code elements)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/l1c05_surrogate_halves_positions-001 (CNT=4 TRUNC=HIGH REV=SPLIT, EXPECT: MATCH .out))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.2 p1",
+      "quote": "Alignment of data items of usage national is at a natural national character boundary.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Usage national is new in 2002 (1985 has no national data). The 2023 sentence is uncatalogued.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness for national alignment (the l1c05 tests run at 2002 are candidates)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.5.2-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.1.5.2",
+    "clause-2023": "8.5.1.6.2 (no catalog row)",
+    "scope-2002": [
+     "a group whose first item is usage national starts at that item's position"
+    ],
+    "evidence-2002": {
+     "group start = first national item": "not shown by a test; a typed-native record has no leading filler (DOC-A.1-6 determination)"
+    },
+    "compiler-at-2002": "not probed: no program-visible difference between a coincident and a non-coincident start without an address comparison",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.2 p2",
+      "quote": "The alignment of the start of a group item and the alignment of the start of the first item within that group, when the first item is of usage national, are at the same position in storage.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Usage national is new in 2002. The 2023 sentence is uncatalogued.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: e.g. ADDRESS OF the group equal to ADDRESS OF its first national item at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.5.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.1.5.3",
+    "clause-2023": "8.5.1.6.3 (no catalog row)",
+    "scope-2002": [
+     "without SYNCHRONIZED or ALIGNED, a bit item or bit group following a same-level bit item or bit group starts at the next bit position"
+    ],
+    "evidence-2002": {
+     "same-level bit siblings share bits": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_byte_length_implicit_filler-2002-1 (conformance-suite/cases/8.5.1.6.4-.../l1_byte_length_implicit_filler, accept [2002], output equals its .out at --std 2002) (ADJ3=2: three same-level bit items share bits 1-9)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_byte_length_implicit_filler-2002-1 (conformance-suite/cases/8.5.1.6.4-.../l1_byte_length_implicit_filler, accept [2002], output equals its .out at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.3 p1",
+      "quote": "is at the next bit position in storage when that item is",
+      "check": "OK"
+     }
+    ],
+    "reason": "Usage bit and boolean data are new in 2002 (1985 lists a boolean facility only among future changes). The 2023 sentence (8.5.1.6.3) is uncatalogued; the test runs at --std 2002 (accept [2002]) and matches.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: l1_byte_length_implicit_filler (accept [2002], matches) credited to this row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.5.3-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.1.5.3",
+    "clause-2023": "8.5.1.6.3 (no catalog row)",
+    "scope-2002": [
+     "every other bit item (not SYNCHRONIZED) starts at the first bit of the first available byte"
+    ],
+    "evidence-2002": {
+     "bit item after a character item starts on a byte": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_byte_length_implicit_filler-2002-1 (conformance-suite/cases/8.5.1.6.4-.../l1_byte_length_implicit_filler, accept [2002], output equals its .out at --std 2002) (RUN2=4, TRAIL=3, NEST=3/4)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_byte_length_implicit_filler-2002-1 (conformance-suite/cases/8.5.1.6.4-.../l1_byte_length_implicit_filler, accept [2002], output equals its .out at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.3 p2",
+      "quote": "Alignment of all other bit data items within a record, when a SYNCHRONIZED clause is not specified, is at the first bit position of the first available byte.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (no bit data in 1985). The 2023 sentence is uncatalogued.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: l1_byte_length_implicit_filler credited to this row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.5.3-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.1.5.3",
+    "clause-2023": "8.5.1.6.3 (no catalog row)",
+    "scope-2002": [
+     "level-1 and level-77 bit items and level-1 bit groups start at the first bit of a byte"
+    ],
+    "evidence-2002": {
+     "level 77 and level 1 bit items": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_byte_length_implicit_filler-2002-1 (conformance-suite/cases/8.5.1.6.4-.../l1_byte_length_implicit_filler, accept [2002], output equals its .out at --std 2002) (L77=2 1: 77 PIC 1(12) BIT is 12 bits from a byte start, 77 PIC 1(8) is one byte)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_byte_length_implicit_filler-2002-1 (conformance-suite/cases/8.5.1.6.4-.../l1_byte_length_implicit_filler, accept [2002], output equals its .out at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.3 p3",
+      "quote": "Alignment of elementary bit data items of level 1 or level 77 and a level 1 bit group are at the first bit of a byte.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002. The 2023 sentence is uncatalogued.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: l1_byte_length_implicit_filler credited to this row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.5.3-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.1.5.3",
+    "clause-2023": "8.5.1.6.3 (no catalog row)",
+    "scope-2002": [
+     "implicit filler bits: implementor-defined for SYNCHRONIZED bit items",
+     "after a bit item inside an alphanumeric, strongly-typed or bit group, to the next item's boundary",
+     "after the last bit item of an alphanumeric or strongly-typed group record, to a whole character",
+     "none at the end of an all-bit record, a level-77 item or a level-1 elementary item"
+    ],
+    "evidence-2002": {
+     "source (a), interior filler": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_byte_length_implicit_filler-2002-1 (conformance-suite/cases/8.5.1.6.4-.../l1_byte_length_implicit_filler, accept [2002], output equals its .out at --std 2002) (RUN2, TRAIL, NEST)",
+     "source (c), SYNCHRONIZED bit item (implementor: zero)": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_byte_length_implicit_filler-2002-1 (conformance-suite/cases/8.5.1.6.4-.../l1_byte_length_implicit_filler, accept [2002], output equals its .out at --std 2002) (SBIT=1)",
+     "no filler after a level-77 item": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_byte_length_implicit_filler-2002-1 (conformance-suite/cases/8.5.1.6.4-.../l1_byte_length_implicit_filler, accept [2002], output equals its .out at --std 2002) (L77)",
+     "source (b), trailing filler": "not observable through LENGTH or BYTE-LENGTH (both round up); the test says so",
+     "strongly-typed group legs": "not shown"
+    },
+    "compiler-at-2002": "correct for the legs named (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_byte_length_implicit_filler-2002-1 (conformance-suite/cases/8.5.1.6.4-.../l1_byte_length_implicit_filler, accept [2002], output equals its .out at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.3 p4",
+      "quote": "As defined by the implementor for a bit data item described with the SYNCHRONIZED clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.1.5.3 p4",
+      "quote": "No filler is generated at the end of a record that is entirely a bit group, at the end of a level 77 item, or at the end of a level 1 elementary item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (no bit data in 1985). The 2023 text is the same but uncatalogued as a row; the test is built on it and runs at --std 2002.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: l1_byte_length_implicit_filler credited to this row, and a strongly-typed group leg",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.1.5.3-p5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.1.5.3",
+    "clause-2023": "8.5.1.6.3 (no catalog row)",
+    "scope-2002": [
+     "a group whose first item is a bit item starts at that item's bit position"
+    ],
+    "evidence-2002": {
+     "group start = first bit item": "covered in effect by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_byte_length_implicit_filler-2002-1 (conformance-suite/cases/8.5.1.6.4-.../l1_byte_length_implicit_filler, accept [2002], output equals its .out at --std 2002) (R2G and TRG start with a bit item; the byte counts 4 and 3 leave no room for leading filler)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x1314/runs/free-l1_byte_length_implicit_filler-2002-1 (conformance-suite/cases/8.5.1.6.4-.../l1_byte_length_implicit_filler, accept [2002], output equals its .out at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.5.3 p5",
+      "quote": "The alignment of the start of a group item and the alignment of the first item within that group, when the first item is a bit data item, are at the same bit position in storage.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002. The 2023 sentence is uncatalogued.",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness: l1_byte_length_implicit_filler credited to this row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-13",
+  "note": "probes run with E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the brief's pinned compiler is gone); new-in-2002 DIFFERENT rows checked briefly against the 1985 text: none disputed",
+  "cases": [
+   {
+    "rule-id": "2002-GR-8.5.1.2.1-p5",
+    "verdict": "UPHELD",
+    "reason": "Same sentence in all three. A 77 with a TYPE clause could have made a subdivided 77, but 2002 TYPE SR7 requires an elementary type for a level 77 subject, so no new case.",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.2.1 p5",
+      "quote": "Entries that specify noncontiguous data items that are not subdivisions of other items, and are not themselves subdivided, have been assigned the special level-number 77.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.55.2 SR7",
+      "quote": "If the subject of the entry is a level 77 item, type-name-1 shall be an elementary item.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-8.5.1.2.1-p1",
+    "verdict": "DOUBTFUL",
+    "reason": "The sentence is 1985's, but 2002 relaxes its 49 limit through rules 1985 lacks: the TYPE and SAME AS clauses expand a group whose subordinate items get level-numbers above 49. Probe lvl49type: '49 L TYPE T' (T a group TYPEDEF) is accepted at --std 2002 and runs (Q7), a hierarchy 1985 forbids. Written level-numbers are limited alike (level 50 refused in both). Settled by deciding whether the rule is the written-level limit (then SAME) or the data-hierarchy limit the sentence states (then DIFFERENT/changed, the permission being 2002's).",
+    "citations": [
+     {
+      "cite": "§2002:8.5.1.2.1",
+      "quote": "Less inclusive data items are assigned higher (not necessarily successive) level-numbers not greater in value than 49.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.2.1",
+      "quote": "Less inclusive data items are assigned higher (not necessarily successive) level-numbers not greater in value than 49.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.55.3 GR2",
+      "quote": "level-numbers in the resulting hierarchy may exceed 49",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.47.3 GR2",
+      "quote": "level-numbers in the resulting hierarchy may exceed 49.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-xr0914/runs/lvl49type-001"
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "a480b6ab4c9216919ca8e35be0d88aae62c8db4336d1724e01af3e97fcd6cfb0",
+  "read": "a82c38e707efe70dc1cb7152526106ddef7395dd650451a83b3112a5e610760c",
+  "refute": "7f417e08362fc7abf566b05425b9b24279671c1b95ba29829f61eee8936b01bd"
+ }
+}
