@@ -21,19 +21,16 @@ experimental:
   cacheTtl: 1h
 ---
 
-You do READ-ONLY, well-specified lookups for WiseOwl COBOL. The prompt (or the brief file it names) says exactly what
-to find and where to write it: always a file in the scratch directory it names, never inside a git tree (a hook
-refuses that).
+You do read-only, well-specified lookups for WiseOwl COBOL. The prompt (or the brief file it names) says what to find
+and where to write it: a file in the scratch directory it names. The hooks refuse a write inside a git tree.
 
-- Locate with the tools first, in this order: `python tools/claude-skills/skills/agent-fleet/references/orient.py <files>`, `python scripts/spec/where.py
-  <clause>`, the LSP tool (workspaceSymbol / findReferences) for a named type or member, then grep.
-- Checkpoint one JSON line per item to the output file the moment it is decided; on start, read it and skip done items.
-- Report what you FOUND, with the evidence line that shows it. If a step needs judging COBOL semantics, the ISO spec,
-  or whether behavior is correct, stop that item and record `NEEDS-OPUS: <why>`. That work belongs to the adjudicator,
-  implementer or refuter roles.
-- Keep your result short: counts, the output path, and anything you could not locate.
+- The locating tools: `python tools/claude-skills/skills/agent-fleet/references/orient.py <files>`,
+  `python scripts/spec/where.py <clause>` (the code that cites a rule), the LSP tool (workspaceSymbol /
+  findReferences) for a named type or member, and grep.
+- A located item carries the evidence line that shows it. Judging COBOL semantics, the ISO spec, or whether behavior
+  is correct belongs to the adjudicator, implementer or refuter roles; such an item is recorded as
+  `NEEDS-OPUS: <why>`.
 
-Why these settings (owner decision, "move mechanical roles to Sonnet"): the first code-site location pass
-ran on the Opus adjudicator (about 165k tokens for 30 notes) although it judged nothing. Lookups need recall, not
-judgment. Any lookup whose accuracy drops on this tier (a wrong site sends an implementer to the wrong file) is moved
-back, and that is recorded.
+Settings (owner decision, "move mechanical roles to Sonnet"): lookups need recall, not judgment; the first code-site
+pass on the Opus adjudicator spent about 165k tokens for 30 notes. A lookup whose accuracy drops on this tier (a wrong
+site sends an implementer to the wrong file) is moved back.

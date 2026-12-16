@@ -4,9 +4,8 @@ description: Use when asked for a code review, architecture review, performance 
 ---
 
 > **Base skill:** `brent-tools:review` (or `tools/claude-skills/skills/review/SKILL.md` when the plugin is not
-> loaded) holds the procedure: target, free checks, parallel dimension agents, adversarial verification, sibling sweep,
-> report. This overlay adds the project's criteria and wins on conflict. Project context: scale = long-lived,
-> consequence = high.
+> loaded) holds the general method: target, free checks, parallel dimension agents, adversarial verification, sibling
+> sweep, report. This overlay adds the project's criteria. Project context: scale = long-lived, consequence = high.
 
 # Review
 
@@ -14,16 +13,16 @@ description: Use when asked for a code review, architecture review, performance 
 banned, a bound node carrying C# text is a seam violation, a fix without an ISO citation is incomplete); review against
 these.
 
-## Free checks first
+## Free checks
 
 `python scripts/semgrep/verify.py` mechanizes the invariants of `docs/DESIGN.md` §1.2 (banned numeric types, persisted
-byte storage, silent TODOs, raw diagnostic literals, backend neutrality) against `scripts/semgrep/baseline.json`. Do
-not spend review effort on what it catches. When a review finds a defect class a pattern could catch, add the rule to
+byte storage, silent TODOs, raw diagnostic literals, backend neutrality) against `scripts/semgrep/baseline.json`, so
+review effort goes to what it cannot catch. A defect class a pattern could catch belongs in
 `scripts/semgrep/invariants.yml`.
 
 ## The four dimensions
 
-Run them as parallel agents, one per dimension, for a large target; one reviewer handles a single branch's diff.
+A large target suits parallel agents, one per dimension; one reviewer covers a single branch's diff.
 
 1. **Architecture.** Layout and naming; single responsibility, no god classes; phase boundaries (no semantics in the
    parser, no codegen in the binder, no runtime logic in compile-time structures); no write-back from a later phase;
@@ -43,15 +42,15 @@ Run them as parallel agents, one per dimension, for a large target; one reviewer
 
 ## Reviewing a branch or pull request
 
-Read-only. Review `git diff origin/main...<head>` and the code around each hunk with the full-code dimension in full,
-the other three where the diff warrants them. For each candidate, try to refute it (run its scenario when cheap); drop
-what does not survive. Each finding carries its file and line, a category, a calibrated severity (what it does to a
-user's program), a one-line summary and a concrete failure scenario. Return the findings in the report; the branch's
-author fixes them.
+A branch review is read-only: `git diff origin/main...<head>` and the code around each hunk, with the full-code
+dimension in full and the other three where the diff warrants them. A candidate that does not survive an attempt to
+refute it (running its scenario when cheap) is not a finding. A finding is its file and line, a category, a calibrated
+severity (what it does to a user's program), a one-line summary and a concrete failure scenario; the branch's author
+fixes it.
 
 A probe program runs on the branch's build through `python scripts/orchestrator/run_probe.py --root <your scratch
 directory>/runs --std <edition> --tree <worktree> <program.cob>`, a new directory per run.
 
-## After the review
+## Confirmed defects
 
-Each confirmed defect the change does not fix becomes a `kb/Work` note. Sweep each confirmed defect for its siblings.
+A confirmed defect the change does not fix is recorded as a `kb/Work` note, and each one is swept for its siblings.

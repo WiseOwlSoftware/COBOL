@@ -113,9 +113,9 @@ def hook_payload() -> dict:
 
 
 #: The one line of context every start, resume and clear gets; a compaction keeps the skills already loaded.
-START_LINE = ("Invoke the `session-start` skill first: it runs `python scripts/session_probe.py`, reads "
+START_LINE = ("The `session-start` skill shows the live state: `python scripts/session_probe.py`, "
               "`python scripts/spec/work.py next` and the account's resume file.")
-COMPACT_LINE = "Context was compacted: the skills loaded before it stay in force; re-invoke one if its text is gone."
+COMPACT_LINE = "Context was compacted: a skill whose text is no longer in context can be invoked again."
 
 
 def context(source: str) -> str:
