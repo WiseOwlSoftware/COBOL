@@ -207,8 +207,8 @@ internal sealed class DispatchState
     //  for the dispatcher's `switch (__pc)` was CAPTURED by any such container the statement happened to sit in:
     //  the transfer was silently discarded and the paragraph's fall-through epilogue then overwrote the target
     //  (§2023:14.9.14.4 GR6/GR7 and §2023:14.9.19.4 GR4/GR6 all measured wrong that way). A `goto` cannot be captured, so
-    //  the NEXT container the emitter learns to lower is correct by construction rather than by review; the
-    //  DispatcherTransferIdiomDriftTests pin that. The same reasoning already governed EXIT PERFORM, which has
+    //  the NEXT container the emitter learns to lower is correct by construction rather than by review.
+    //  The same reasoning already governed EXIT PERFORM, which has
     //  used planted __pexit/__pcont labels since CA31/CA32 — this is that reasoning applied to the statements
     //  that leave the DISPATCHER instead of a PERFORM.
 

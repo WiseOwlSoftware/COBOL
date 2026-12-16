@@ -1,8 +1,0 @@
-[
- {
-  "line": 31,
-  "citation": "§2023:13.8.6.2.3",
-  "kind": "designator-not-canonical",
-  "reason": "a test's string literal: an expectation changes only with the message it quotes"
- }
-]

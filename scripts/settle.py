@@ -387,20 +387,14 @@ def run(wt: pathlib.Path, *, settlers: Sequence[Settler] = MERGED, say: Callable
 
 
 def table_findings(settlers: Sequence[Settler] = SETTLERS) -> list[str]:
-    """What the table may not hold: a settler that may write a source file or a classification (a pin the declaration
-    gives a kind in `pin_growth.CLASSIFICATIONS`: each of its entries is a decision), one run in a form allowed to grow,
+    """What the table may not hold: a settler that may write a source file, one run in a form allowed to grow,
     one that names no file, proof or identity, and a built settler whose files are not inputs of the target that builds
     what it reads (the gate runs it only when that target is tested, so a file another target reads would go
     unsettled)."""
-    import pin_growth  # noqa: PLC0415  (scripts/: the pin declaration's reader, which imports this module)
-    pins = json.loads((REPO / pin_growth.PINS).read_text(encoding="utf-8"))["pins"]
-    classified = {p: k for p, k in pins.items() if k in pin_growth.CLASSIFICATIONS}
     bad = []
     by_assembly = None
     for s in settlers:
         bad += [f"{s.name}: may write {w}, a source file" for w in s.writes if w.endswith(SOURCE_SUFFIXES)]
-        bad += [f"{s.name}: may write {p}, a classification ({k}): its entries are decisions, never a settler's"
-                for p, k in classified.items() if any(owned(p, [w]) or owned(w, [p]) for w in s.writes)]
         bad += [f"{s.name}: writes nothing it names (an empty `writes`)"] if not s.writes else []
         bad += [f"{s.name}: runs with --grow, which may add an entry"] if "--grow" in s.argv else []
         bad += [f"{s.name}: carries no proof that it only shrinks"] if not s.proof.strip() else []

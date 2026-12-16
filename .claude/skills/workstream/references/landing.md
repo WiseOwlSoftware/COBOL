@@ -9,8 +9,7 @@
   commits, clean merges and register-only commits (DEVLOG and kb/Work notes), is not gated again, and no gate runs on Linux:
   kb/Work PB3612, MANDATORY-PRACTICES L2), merges main in again when
   it moved meanwhile (no second gate: the merge group runs, on the current main, every target on Linux in Release and,
-  on Windows in Debug, each target with no pass at the merged tree's key on the store ref, kb/Work PB5235), stamps the
-  branch's `DEVLOG/pending-<slug>.md` (`devlog.py stamp`, the number from `alloc.py devlog`), runs the landing checks
+  on Windows in Debug, each target with no pass at the merged tree's key on the store ref, kb/Work PB5235), runs the landing checks
   (`landing_check.py` 3, the merged head's own `work.py check` 6; none depends on what else is queued) and hands
   the branch to GitHub's merge queue
   (`enqueue.py queue`: it pushes the branch, publishes this host's passes to origin's `refs/cobol-build-store/passes`
@@ -75,7 +74,7 @@
 - **No landing takes a lease: the merge queue orders main.** Main
   refuses a direct push (the ruleset binds administrators), so every waiting branch is enqueued at once and main moving
   under a gate is merged in by the script. The direct-push landing script, the landing lease that serialized it and its
-  `ci/` landing branches are deleted (kb/Work PB3024's closing change; `scripts/orchestrator/landing_rules.py --self-test` keeps them out).
+  `ci/` landing branches are deleted (kb/Work PB3024's closing change).
 - ⛔ **No branch is left undecided (MANDATORY-PRACTICES O10, owner decision).** After every landing,
   `python scripts/prune_worktrees.py` (the lifecycle survey) then `--apply`, which deletes the LANDED branches; a branch
   that will not land is ABANDONED by a line in its kb/Work note (the word ABANDONED directly after the branch's name, then the reason) and

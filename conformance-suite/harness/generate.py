@@ -84,6 +84,7 @@ RESERVED_WORDS_PATH = REPO / "tests" / "version-matrix" / "reserved-words.json"
 SPEC_PATH = REPO / "specs" / "ISO_COBOL_2023.md"
 IMPLEMENTOR_DEFINED_PATH = SUITE / "implementor-defined.json"
 IMPLEMENTOR_ONLY_PATH = SUITE / "implementor-only.json"
+CLOSED_DEPARTURES_PATH = SUITE / "closed-departures.json"
 #: WiseOwl's refusals and compile options, ONE FILE PER TEST (§4): a landing that adds a refusal adds a file no other
 #: landing touches, so no two branches edit one shared registry and no merge driver is needed (kb/Work PB4147).
 DIAGNOSTICS_DIR = SUITE / "wiseowl" / "diagnostics"
@@ -290,6 +291,9 @@ class Inputs:
     #: Is the row ruled implementor-only (implementor-only.json, `load_implementor_only`): every effect a program can show
     #: of it is the implementor's choice, so no portable test can witness it (obligations.py)?
     implementor_only: Callable[[dict[str, Any]], bool] = lambda row: False
+    #: Is the row a DOCUMENTED-NON-SUPPORT row whose departure a landed owner decision closes for good
+    #: (closed-departures.json, `load_closed_departures`)? Nothing will implement it, so no unit waits on it (obligations.py)
+    departure_closed: Callable[[dict[str, Any]], bool] = lambda row: False
     #: The content variants of the 85|2002 edge (scripts/spec/variants.py) and, for each newer rule, the older rules that carry into it:
     #: what `placement.standing` reads to class a test of the older edition's rules across the edge (section 3.5, slice S12).
     edge_register: Any = placement.variants.EMPTY
@@ -898,7 +902,8 @@ class Reader:
                                                              f"form the implementor's)")
             for issue in (cobol.usage_issues(expanded, case.accept) + cobol.storage_issues(expanded)
                           + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded)
-                          + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, case.accept)):
+                          + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, case.accept)
+                          + cobol.relation_of_literals_issues(expanded, case.accept)):
                 self.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
 
     @staticmethod
@@ -1423,8 +1428,11 @@ def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
     return entry
 
 
-def manifests(cases: list[Case], inputs: Inputs) -> dict[str, dict[str, Any]]:
-    """`{manifest name -> content}`: one per edition, and the wiseowl manifest (§4)."""
+def manifests(cases: list[Case], inputs: Inputs,
+              failures: dict[str, dict[str, dict[str, str]]] | None = None) -> dict[str, dict[str, Any]]:
+    """`{manifest name -> content}`: one per edition, and the wiseowl manifest (§4). `failures` is WiseOwl's recorded failures
+    (`measurements.recorded_failures`): the wiseowl manifest's entry of a recorded test carries its record as `recorded-failure`,
+    which the runner judges as an expected failure (§5)."""
     out: dict[str, dict[str, Any]] = {}
     ordered = sorted(cases, key=lambda c: c.test_id)
     for e in inputs.editions:
@@ -1442,7 +1450,8 @@ def manifests(cases: list[Case], inputs: Inputs) -> dict[str, dict[str, Any]]:
     for e in inputs.editions:
         wiseowl["editions"][e] = [
             {**entry_for(c, e, inputs), "tree": c.tree, "portable": c.portable, "in-suite": c.in_suite,
-             "options": dict(inputs.options.get(c.test_id, {})), **warned(c, e)}
+             "options": dict(inputs.options.get(c.test_id, {})), **warned(c, e),
+             **({"recorded-failure": rec} if (rec := (failures or {}).get(e, {}).get(c.test_id)) else {})}
             for c in ordered if e in c.accept or (c.flag is not None and e in c.flag.at)]
     by_id = {c.test_id: c for c in cases}
     for test_id in sorted(inputs.diagnostics):
@@ -1578,6 +1587,45 @@ def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], older: di
     return frozenset(ruled), problems
 
 
+CLOSED_DEPARTURE_FIELDS = ("decision", "document")
+NON_SUPPORT_VERDICT = "DOCUMENTED-NON-SUPPORT"
+#: A note id of the work register: the spelling of an entry's `decision`.
+_NOTE_ID = re.compile(r"PB[0-9]+")
+
+
+def load_closed_departures(path: Path, rows: dict[str, dict[str, Any]], root: Path = REPO) -> tuple[frozenset[str], list[Problem]]:
+    """closed-departures.json: the DOCUMENTED-NON-SUPPORT rows whose departure a landed owner decision closes for good
+    (kb/Work PB7229), and its problems. An entry names the row, the deciding note (`decision`, the id of a note of kb/Work)
+    and the conformance document (`document`, a file under docs/conformance/) that states the departure; an entry whose row is
+    not recorded DOCUMENTED-NON-SUPPORT, whose decision is no note id or whose document is missing, is refused: a departure that
+    waits on work is never closed by an entry. That the note is a landed `kind: decision` is the register's own check
+    (scripts/spec/work.py `closed_departure_problems`): the generator reads no kb/ file, which no generated target may read."""
+    problems: list[Problem] = []
+    raw = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"rows": {}}
+    closed: set[str] = set()
+    for rule_id, entry in raw.get("rows", {}).items():
+        if rule_id.startswith("$"):
+            continue
+        if rule_id not in rows:
+            problems.append((path.name, f"{rule_id} is no row of a held edition"))
+            continue
+        if rows[rule_id].get("verdict") != NON_SUPPORT_VERDICT:
+            problems.append((path.name, f"{rule_id} is not a {NON_SUPPORT_VERDICT} row, so no decision closes a departure of it"))
+            continue
+        if missing := [f for f in CLOSED_DEPARTURE_FIELDS if not str(entry.get(f, "")).strip()]:
+            problems.append((path.name, f"{rule_id} states no {', '.join(missing)}"))
+            continue
+        if not _NOTE_ID.fullmatch(str(entry["decision"])):
+            problems.append((path.name, f"{rule_id}: decision {entry['decision']!r} is no note id of kb/Work (PB<n>)"))
+            continue
+        doc = (root / entry["document"]).resolve()
+        if Path(entry["document"]).is_absolute() or not doc.is_relative_to((root / "docs" / "conformance").resolve()) or not doc.is_file():
+            problems.append((path.name, f"{rule_id}: document {entry['document']!r} is no file under docs/conformance/"))
+            continue
+        closed.add(rule_id)
+    return frozenset(closed), problems
+
+
 def reserved_words() -> dict[str, frozenset[str]]:
     """edition -> the words reserved-words.json records the standard reserving at that edition (its `r<edition>`)."""
     words = json.loads(RESERVED_WORDS_PATH.read_text(encoding="utf-8"))["words"]
@@ -1631,6 +1679,8 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
     a1, problems = load_implementor_defined(IMPLEMENTOR_DEFINED_PATH, rows)
     implementor_only, bad_implementor_only = load_implementor_only(IMPLEMENTOR_ONLY_PATH, rows, older)
     problems += bad_implementor_only
+    departure_closed, bad_closed = load_closed_departures(CLOSED_DEPARTURES_PATH, rows)
+    problems += bad_closed
     diagnostics, bad_diagnostics = config.load_sidecars(DIAGNOSTICS_DIR, SUITE)
     bad_diagnostics += expand_diagnostic_editions(diagnostics, schema)
     options, bad_options = config.load_sidecars(OPTIONS_DIR, SUITE)
@@ -1678,6 +1728,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
         implementor_only=lambda row: row.get("rule-id") in implementor_only,
+        departure_closed=lambda row: row.get("rule-id") in departure_closed,
         edge_register=placement.variants.load("85|2002", schema), successors=placement.successors(rows, older),
         variant_baseline=placement.load_baseline())
     return inputs, problems
@@ -1739,7 +1790,7 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         print(f"{VERDICT}RED — {len(reader.refusals)} refusal(s) over {len(reader.cases)} test(s) ===")
         return 1, reader
     if out is not None:
-        written = manifests(reader.cases, inputs)
+        written = manifests(reader.cases, inputs, measurements.recorded_failures(measured))
         unusable = generated_output.prepare(out, (set(written) | {COMPLETENESS_NAME}).__contains__)
         if unusable is not None:
             print(f"{VERDICT}RED — cannot write to {_posix(out)}: {unusable}; name a new directory, or one holding "
@@ -2140,6 +2191,17 @@ def self_test() -> int:
               "of another cause nor an uncleared test of that cause is",
               rc_np == 1 and np_paths == ["measurements/stub/85/accepted.json"],
               [str(r) for r in np_reader.refusals][:4])
+        shutil.rmtree(root / "measurements")
+        # WiseOwl's own recorded failure reaches the wiseowl manifest as `recorded-failure` on that test's entry at that edition, and
+        # on no other entry: the one place a runner reads it (§5).
+        recorded = {"verdict": "FAIL", "bucket": "refused-legal: x", "cause": "wiseowl-defect", "note": "PB7228"}
+        _plant(root, {"measurements/wiseowl/85/unverified.json": json.dumps(recorded)})
+        rc_rec, _ = generate(root, inputs, [], root / "suites", echo=False)
+        mw_rec = json.loads((root / "suites/wiseowl/manifest.json").read_text(encoding="utf-8")) if rc_rec == 0 else {"editions": {}}
+        carried = {(e, t["id"]): t["recorded-failure"] for e, tests in mw_rec["editions"].items() for t in tests
+                   if "recorded-failure" in t}
+        check("arm: a recorded WiseOwl failure is carried by that test's wiseowl-manifest entry at its edition and by no other",
+              rc_rec == 0 and carried == {("85", "unverified"): recorded}, (rc_rec, carried))
         shutil.rmtree(root / "measurements")
         # The same for a BASELINE: one naming a test the edition's suite no longer holds is a stale record (config.stale_records),
         # not a refusal, so `run.py --record-baseline` can still read the suites it brings the record up to date from (kb/Work
@@ -2747,6 +2809,33 @@ def self_test() -> int:
               (reasons.get("1985-GR-X.1-6"), reasons.get("1985-GR-X.1-7")))
         check("arm: ... an absent register rules no row", load_implementor_only(root / "absent.json", planted_rows,
                                                                             planted_older, root)
+              == (frozenset(), []))
+
+    # closed-departures.json: the entry that stands and each refusal (kb/Work PB7229). The note's kind and status are the
+    # register's check (scripts/spec/work.py `closed_departure_problems`), so the planted root holds no kb/ at all.
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        (root / "docs" / "conformance" / "3").mkdir(parents=True)
+        (root / "docs" / "conformance" / "3" / "D.md").write_text("d\n", encoding="utf-8", newline="\n")
+        deciding = {"decision": "PB1", "document": "docs/conformance/3/D.md"}
+        planted = {r: {"verdict": NON_SUPPORT_VERDICT} for r in ("R-ok", "R-badid", "R-nodoc", "R-field", "R-outside")}
+        planted["R-conforms"] = {"verdict": "CONFORMS"}
+        (root / "closed.json").write_text(json.dumps({"rows": {
+            "R-ok": deciding, "R-badid": deciding | {"decision": "kb/Work/PB1.md"},
+            "R-nodoc": deciding | {"document": "docs/conformance/3/none.md"}, "R-field": {"decision": "PB1"},
+            "R-outside": deciding | {"document": "kb/Work/PB1.md"}, "R-conforms": deciding, "R-absent": deciding}}),
+            encoding="utf-8", newline="\n")
+        closed, bad = load_closed_departures(root / "closed.json", planted, root)
+        said = {m.split(":")[0].split(" ")[0]: m for _, m in bad}
+        check("arm: a non-support row with a note id and its document stands, and no other entry does",
+              closed == frozenset({"R-ok"}) and len(bad) == 6, (closed, bad))
+        check("arm: ... refused: a decision that is no note id, a missing document or field, a document outside "
+              "docs/conformance/, a row that is not non-support, a row of no held edition",
+              "no note id" in said.get("R-badid", "")
+              and "no file under docs/conformance" in said.get("R-nodoc", "") and "no file under docs/conformance" in said.get("R-outside", "")
+              and "states no document" in said.get("R-field", "") and "no decision closes" in said.get("R-conforms", "")
+              and "no row of a held edition" in said.get("R-absent", ""), said)
+        check("arm: ... an absent register closes no departure", load_closed_departures(root / "absent.json", planted, root)
               == (frozenset(), []))
 
     # The program-text reader's own arms.

@@ -118,8 +118,8 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// <see cref="IntrinsicRenderer"/> (an intrinsic's working scale/mode derive from the SAME receiver).</summary>
     internal ReceiverContext Receiver => _rcv;
 
-    /// <summary>⛔ THE CONTEXT AN INTRINSIC FUNCTION ARGUMENT IS EVALUATED IN, AT EVERY POSITION (every <c>num.AsNum</c> of an argument in <c>IntrinsicRenderer</c> passes it, which
-    /// <c>IntrinsicArgumentIntakeContractDriftTests.EveryArgument_RendersInTheArgumentReceiver</c> holds): the statement's receiver
+    /// <summary>⛔ THE CONTEXT AN INTRINSIC FUNCTION ARGUMENT IS EVALUATED IN, AT EVERY POSITION (every <c>num.AsNum</c> of an argument in <c>IntrinsicRenderer</c> passes it):
+    /// the statement's receiver
     /// with none of its floating-point facts, at its scale. An argument is an arithmetic expression of its own, evaluated "individually"
     /// (§2023:8.4.3.2.4 GR2), whose value is the function's input and never the resultant's, so its evaluation technique is decided by
     /// its own operands (an argument that renders as floating-point takes binary64 by DOC-A.1-92b) and never by the receiver's usage. A
@@ -194,8 +194,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// A consumer that CAN use the exact form (a several-receiver COMPUTE's one initial evaluation and its root operation's operands,
     /// the operands of MULTIPLY / DIVIDE ... GIVING and of the in-place statements, a DIVIDE ... REMAINDER's senders and back-multiply,
     /// a relation, an intrinsic function's argument, the temporary DISPLAY shows, a MOVE's store) passes <c>keepWide</c> and settles
-    /// it itself — at the receiver's final transfer, or by the former that owns it; <c>ExactWideSettlementDriftTests</c> pins each
-    /// one to its settlement.</summary>
+    /// it itself — at the receiver's final transfer, or by the former that owns it.</summary>
     public NumX Settle(NumX x, in ReceiverContext rcv, bool outermost) =>
         !x.Wide && !x.Exact ? SidiAtTransfer(x, rcv, outermost)
         : outermost && rcv.RoundsAtItsScale ? TransferWide(x, rcv.Scale, rcv.Rounding, LandingTaken(rcv))

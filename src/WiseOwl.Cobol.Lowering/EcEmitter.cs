@@ -90,7 +90,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// <c>if (r != -2) throw</c> after it: were one to forget (the SET … ADDRESS OF PROGRAM / FUNCTION sites for the fatal
     /// EC-PROGRAM-NOT-FOUND, EC-FUNCTION-NOT-FOUND, EC-FUNCTION-PTR-INVALID), a failed SET with checking
     /// on and no declarative would CONTINUE the run unit while the CALL arm of the same condition terminated it.
-    /// <c>EcRaiseSelectionDriftTests</c> pins that no emitter outside this class renders the selector.</para>
+    /// No emitter outside this class renders the selector.</para>
     /// </summary>
     /// <param name="ecNameExpr">The C# expression naming the raised level-3 exception-name.</param>
     /// <returns>The name of the C# <c>int</c> local holding the selection's <c>DispatchResult</c>, for a site whose NOT phrase must

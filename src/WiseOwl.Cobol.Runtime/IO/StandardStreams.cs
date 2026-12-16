@@ -50,8 +50,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// console would find its own writers replaced by the fallback's. That is the console twin of the exit-code rule.
 /// ISO §2023:14.6.1 makes a run unit "an independent entity that may be executed without communicating
 /// with, or being coordinated with, any other run unit" (except through messages, files and switches), and a run unit
-/// that rewrote a process-wide cell would coordinate with its host through it. <c>ProcessStateOwnerDriftTests</c>
-/// holds the callers to the two process entries.
+/// that rewrote a process-wide cell would coordinate with its host through it.
 /// </para>
 /// <para>
 /// ⛔ WHY IT IS A SHARED HELPER AND NOT AN <c>if</c>. The rule was written down in exactly one of

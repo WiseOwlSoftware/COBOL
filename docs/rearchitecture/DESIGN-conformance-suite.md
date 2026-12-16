@@ -407,6 +407,16 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   words once (`_Entry.usage_words`; a name-slot word and the word a GROUP-USAGE clause names excluded). The sweeps restored
   `portable: unverified` on 3 tests and none for the later editions' usages (no accepted test wrote one
   below its edition).
+- **A relation or sign condition of literals only is no portable program** (`cobol_source.relation_of_literals_issues`, read over
+  the token stream, every statement, the unexecuted ones too). "The relation condition must contain at least one reference to a
+  variable." (§1985:VI.6.3.1.1) and, for a sign condition, "Arithmetic-expression-1 must contain at least one reference to a
+  variable" (§1985:VI.6.3.1.5); from 2002 "A relation condition shall contain at least one reference to an operand that is not a
+  literal" (§2002:8.8.4.1.1, §2014:8.8.4.1.1, §2023:8.8.4.2.1; the later editions have no sign-condition sentence, and an
+  arithmetic expression of literals is an operand that is not a literal). A figurative constant and a symbolic-character are
+  literals; a function-identifier is the data item its function represents (§1985:III.2, Function-Identifier). The lint cites the
+  oldest edition the test is accepted at and applies at 2002, 2014 and 2023 as well. WiseOwl accepts such a relation as its own
+  extension (docs/conformance/3/D-RELLITERAL.md), so a test that pins the extension lives in `wiseowl/cases/`, and every portable
+  test holds the value in a data item.
 - **A system-name is the implementor's, so a portable test writes none but the suite's computer-name placeholder**
   (`cobol_source.system_name_issues`; the placeholder `SUITE-COMPUTER`). "Computer-name is a system-name; thus the
   formation of a computer-name is defined by the implementor" (§1985:C.2 item 8; item 9 for OBJECT-COMPUTER), and "Rules
@@ -1160,6 +1170,18 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   is INCOMPLETE while any exists. A run of every test of `cases/` accepted or flagged at 85 (2,894 of them) is how the record starts;
   refusal-only tests (`wiseowl/diagnostics/`, no `accept`) are judged by the gate's WiseOwlRefusal test, not by `run.py`, and have no
   file here.
+  **The C# runner holds a recorded test to its recorded failure.** `measurements.py` is the ONE reader of the files: `generate.py`
+  folds each record into the wiseowl manifest as `recorded-failure` (`{verdict, bucket, cause[, note]}`) on the entry of the test it names at
+  that edition, and no other entry carries the key, so the Conformance target's key (the digest of the manifest entry) moves when a record is
+  written or removed. The tests read it from there, `SuiteTest.Failure` (`RecordedFailure`, `tests/_shared`), and nowhere else. A test with
+  a record is an EXPECTED FAILURE of its kind (`RecordedFailureJudgement`): `refused-legal` still refuses (a failure of the translation, a
+  refusal, a crash or a hang, so the test has no program a test that binds every accepted program could bind: `SuiteTest.Translates` is
+  false, and the round-trip corpus and the other drift tests that parse the accepted programs leave it out), `output-differs` still prints
+  other output, `accepted-must-reject` still accepts, `abend` and `hang` still do; `runaway` (output past the harness's limit) is observed in
+  process as a program that does not finish or as other output. A test that now passes FAILS the judgement as a stale record, naming the file
+  to delete, so a compiler fix forces the record's removal; one that fails differently names the kind it now fails as. Nothing is skipped.
+  `WiseOwlFailureRecordDriftTests` holds the C# reading and `measurements.py read --root` (which prints the record, its problems and the
+  bucket kinds `FAILURE_KINDS`) to the same files, the same kinds and the same schema.
 - **Results** are JUnit XML and JSON, one result per test naming its file, totalled per edition, clause and placement
   class, INTERFERENCE apart, with CHANGES against the compiler's baseline, so a second compiler is a regression net, not
   a permanently red leg. A run is RED when a verdict differs from its record and is FAIL or NO VERDICT or was a recorded
@@ -1785,11 +1807,19 @@ crosswalk self-test replays the defect (a unit citing the rules of WRITE maps wi
 table: the ENTER rows (`1985-SR-VI.6.12.3-1`, `-3`, `1985-GR-VI.6.12.4-1` to `-3`) are observable by a unit that uses ENTER, which fails on
 WiseOwl (the corpus holds none), `1985-GR-IV.4.3.7-p5` (special alignment) no unit's reference reaches, and IF107A F-WHENCOMP-02 never maps
 to `1989-RV-A.2.11.3-1` (it reads no position of the offset) while F-WHENCOMP-01 does: a row joins the table only by a reading of its text
-against the units that would name it. Measured: 1 unit is `awaiting`, IF107A F-WHENCOMP-01. The row's range for the offset hours is 00 through 13 ahead of
-GMT and 00 through 12 behind (§1989:A.2.11.3 RV1). The owner's determination (kb/Work PB191) reports the true offset
-beyond those bounds: +14:00 on a Line Islands host, and −13:00 or −14:00 only through the `WISEOWL_COBOL_CLOCK` pin, since
-no host zone is below −12:00. The unit's CON-OFFSET condition accepts 00 through 13 for either sign, so it fails only at
-+14:00.
+against the units that would name it. IF107A F-WHENCOMP-01 maps to `1989-RV-A.2.11.3-1`, whose departure the owner closed (kb/Work PB191, documented in
+`docs/conformance/3/D-UTC-OFFSET.md`): the row's range for the offset hours is 00 through 13 ahead of GMT and 00 through 12 behind
+(§1989:A.2.11.3 RV1), the true offset is reported beyond those bounds (+14:00 on a Line Islands host, and -13:00 or -14:00 only through
+the `WISEOWL_COBOL_CLOCK` pin, since no host zone is below -12:00), and the unit's CON-OFFSET condition accepts 00 through 13 for either
+sign, so it fails only at +14:00. No implementation will ever make it pass, so it does not wait: a non-support row that a landed
+owner decision closes is a **closed departure** (kb/Work PB7229). `conformance-suite/closed-departures.json` names each one with its
+deciding `kind: decision` note and the conformance document that states the departure; `generate.py` (`load_closed_departures`)
+refuses an entry whose row is not DOCUMENTED-NON-SUPPORT, whose decision is no note id or whose document is absent, and the
+register's `work.py check` (`closed_departure_problems`) refuses one whose note is not a landed decision (no generated target
+reads kb/); `obligations.py` gives the row the witness
+`closed-departure` (unobservable, like `non-support`); and the crosswalk's MET admits it as it admits a `determination`. A non-support
+row with no entry (the ENTER rows) stays `awaiting`: `awaiting` counts only the units that wait on work. Measured: 0 units are
+`awaiting` (IF107A F-WHENCOMP-01 was the one, and is met by the determination).
 
 **What remains after S17 is Stage 3 authoring work, not S17:** witnessing each owed `rows` unit's rows (a cleared 85 test per row, the
 authoring lane of section 6.1 and 6.2). The crosswalk's per-program adjudication is complete (every unit `rows` or `excluded`, 6 sites

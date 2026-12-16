@@ -29,8 +29,11 @@
            ALPHABET AL1 IS STANDARD-1
            ALPHABET AL2 IS STANDARD-1.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 LA PIC X VALUE "A".
+       01 LB PIC X VALUE "B".
        PROCEDURE DIVISION.
        P1.
            IF S1-ON OR NOT S1-ON DISPLAY "SWITCH-1 TESTED".
-           IF "A" < "B" DISPLAY "A BEFORE B".
+           IF LA < LB DISPLAY "A BEFORE B".
            STOP RUN.

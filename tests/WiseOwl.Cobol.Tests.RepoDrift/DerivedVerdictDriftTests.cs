@@ -652,16 +652,14 @@ public sealed class DerivedVerdictDriftTests
     /// blind here — every "Not provided." row is on an optional item, so dropping it changes nothing live —
     /// which is why the self-test below is not retired. <c>derive_verdict_batch.py --self-test</c> drives each
     /// axis against a fabricated catalog and
-    /// a fabricated register, one broken thing at a time; the runner (scripts/self_tests.py) runs it in every gate rather than when
-    /// a human remembers.
+    /// a fabricated register, one broken thing at a time (`python scripts/self_tests.py --only scripts/spec/derive_verdict_batch.py`).
     /// </remarks>
     [Fact]
     public void TheSelectorEngine_ProvesEveryAxisCanFail()
     {
         string script = TestRepo.Scripts("spec", "derive_verdict_batch.py");
         Assert.True(File.Exists(script), $"the derived-verdict batch generator is missing: {script}");
-        // Holding the CASE NAMES from the source: a shrinking self-test still exits 0, and the runner
-        // (scripts/self_tests.py) runs it in every gate and CI job (kb/Work PB3022).
+        // Holding the CASE NAMES from the source: a shrinking self-test still exits 0.
         SelfTestArmSource.AssertDeclares(script, new[]
                  {
                      "the REQUIREMENT axis discriminates",

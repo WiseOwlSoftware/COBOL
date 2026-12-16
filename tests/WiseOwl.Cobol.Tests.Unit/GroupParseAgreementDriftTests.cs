@@ -19,8 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// which tokens a round reports is its error recovery's, so the two readings agree only while they run the one whole-group pass
 /// (<see cref="CobolTokenStream.ParsePass"/>). Each case parses one free-form group through the front end and through
 /// <see cref="FragmentParse.ParseUnit"/> and asserts the same tree shape and the same token decisions; each case frees a word (a data-name, an
-/// index-name, a paragraph-name), so the gate loop's re-parse is exercised. The structural half of the rule, that no second
-/// copy of the pass exists, is <see cref="ReservationGateParseEntryDriftTests"/>.
+/// index-name, a paragraph-name), so the gate loop's re-parse is exercised.
 /// </summary>
 public sealed class GroupParseAgreementDriftTests
 {

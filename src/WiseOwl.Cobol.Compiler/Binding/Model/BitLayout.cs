@@ -218,8 +218,8 @@ internal static class BitLayout
         RecordLayout.ItemSize(run.Aggregate(0L, (bits, m) => RecordLayout.Plus(bits, RunBitsAt(m, PhaseOf(m)))));
 
     /// <summary>The stem of a stored implicit filler's CLR field name (<see cref="BitFiller.ClrName"/>): an
-    /// emitter-fixed stem and a serial, never a COBOL word, so no user word can meet it
-    /// (<c>SynthesizedNameFamilyDriftTests</c>). A synthesized CLR name, neutral as an allocated one is
+    /// emitter-fixed stem and a serial, never a COBOL word, so no user word can meet it.
+    /// A synthesized CLR name, neutral as an allocated one is
     /// (DESIGN-backend-abstraction §1.1).</summary>
     public const string FillerClrNameStem = "__bf";
 

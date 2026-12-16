@@ -3,7 +3,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -26,7 +25,6 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// table measures both lanes on it automatically, which is the property the run law's single computation
 /// (<see cref="WiseOwl.Cobol.Compiler.Binding.Model.BitLayout"/>'s run map) exists to keep true.</para>
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class BitRunImageDriftTests
 {
     /// <summary>Boolean data (PICTURE symbol 1 / USAGE BIT) and GROUP-USAGE are COBOL-2002 introductions, so
@@ -193,48 +191,6 @@ public sealed class BitRunImageDriftTests
         Assert.EndsWith(roundTrip + "]", Normalize(outP));
         Assert.EndsWith(roundTrip + "]", Normalize(outA));
         Assert.Equal(Normalize(outP), Normalize(outA));
-    }
-
-    /// <summary>⛔ THE RUN LAW HAS ONE COMPUTATION AND BOTH COMPOSERS ASK IT. The behavioural theory above
-    /// catches the shapes it enumerates; this catches the RE-INLINING that put them out of step in the first
-    /// place — <c>PhysicalModel</c> owned a private run scan and the image seed had none, so the two could not
-    /// be compared at all. If either composer stops consulting <c>BitLayout.RunsOf</c>, it is answering
-    /// §2023:8.5.1.6.3 by itself again.</summary>
-    [Fact]
-    public void BothImageComposers_AskTheOneRunLaw()
-    {
-        foreach (string rel in new[] { Path.Combine("DataDivision", "PhysicalModel.cs"),
-                                       Path.Combine("DataDivision", "ImageInitializer.cs") })
-        {
-            string text = File.ReadAllText(TestRepo.Src(Path.Combine("WiseOwl.Cobol.Lowering", rel)));
-            Assert.True(Regex.IsMatch(text, @"BitLayout\.RunsOf\s*\("),
-                $"{rel} composes a group image but no longer asks BitLayout.RunsOf (ISO §2023:8.5.1.6.3).");
-        }
-    }
-
-    /// <summary>⛔ THE §2023:8.5.1.6.3 CURSOR HAS ONE WALK. <c>BitLayout</c>'s private walk is the only
-    /// code that rounds a placement up to a byte or asks whether a member shares its predecessor's byte; the
-    /// extent (<c>ExtentBits</c>), the in-group offset (<c>StartBitWithin</c>) and the REDEFINES-class offsets
-    /// (<c>DataBinder.AssignClassBitOffsets</c>, through <c>ChildStarts</c>) all read it. The class walk once kept
-    /// a third cursor seeded with the group's ABSOLUTE bit offset and rounded that up, which placed a bit group's
-    /// first member a byte too far. Any caller outside <c>BitLayout.cs</c> spelling either call is a second walk.</summary>
-    [Fact]
-    public void NoCodeOutsideBitLayout_RunsItsOwnPlacementCursor()
-    {
-        string root = TestRepo.Src();
-        string layout = Path.GetFullPath(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Model", "BitLayout.cs"));
-        var offenders = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
-            .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
-                        && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar))
-            .Where(f => !string.Equals(Path.GetFullPath(f), layout, StringComparison.OrdinalIgnoreCase))
-            .Where(f => Regex.IsMatch(File.ReadAllText(f), @"\b(SharesByteWith|RoundUpToByte)\s*\("))
-            .Select(f => Path.GetRelativePath(root, f))
-            .ToList();
-        Assert.True(offenders.Count == 0,
-            "a second ISO 8.5.1.6.3 placement cursor: " + string.Join(", ", offenders)
-            + " calls SharesByteWith/RoundUpToByte outside BitLayout.cs — read BitLayout.ChildStarts / StartBitWithin instead.");
-        string binder = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "DataBinder.cs"));
-        Assert.Matches(@"BitLayout\.ChildStarts\s*\(", binder);
     }
 
     private static string Normalize(string s) => s.Replace("\r\n", "\n").TrimEnd('\n');

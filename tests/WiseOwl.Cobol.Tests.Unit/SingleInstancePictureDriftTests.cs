@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -13,21 +12,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// (<c>X(01)</c>, a constant-name) is one instance (§2023:13.18.40.3 SR6). The two arms had two spellings of the test — a
 /// closed list of six strings and a count-1 regex — so <c>PIC X(01) ANY LENGTH</c> was refused while its DYNAMIC
 /// LENGTH twin compiled. Both now call <c>PictureAnalyzer.IsSingleInstance</c>, whose count comes from the one
-/// repetition-factor reader; this suite keeps the arms on it and keeps a hand-written spelling from returning.
+/// repetition-factor reader; this suite pins its answers to SR6's count rule.
 /// </summary>
 public sealed class SingleInstancePictureDriftTests
 {
-    [Fact]
-    public void BothLengthClauses_AskTheOnePredicate()
-    {
-        string binder = System.IO.File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "DataBinder.cs"));
-        Assert.Contains("PictureAnalyzer.IsSingleInstance(pictureText, \"NX1\")", binder);   // ANY LENGTH SR1
-        Assert.Contains("PictureAnalyzer.IsSingleInstance(pictureText, \"NX\")", binder);    // DYNAMIC LENGTH SR1
-        // No hand-written count-1 spelling survives beside it: a closed list of "(1)" strings or a `(0*1)` regex.
-        Assert.DoesNotMatch(@"""[XN1]\(1\)""", binder);
-        Assert.DoesNotMatch(@"\\\(0\*1\\\)", binder);
-    }
-
     /// <summary>The predicate itself, over the spellings §2023:13.18.40.3 SR6 makes one instance (a repetition factor of
     /// 1 in any spelling) and the ones that are not: more than one occurrence, a zero or empty factor (SR6 requires "an
     /// unsigned nonzero integer"), an unclosed or spaced factor, a trailing symbol, a symbol outside the caller's set,

@@ -13,66 +13,40 @@ renumbers: a section that was retired leaves its number unused.
 
 ## 0. THE PIPELINE AS IT IS
 
-THE RULE in the `gate` skill is the rule; this section is the design it rests on, in the order a change meets it.
-Every later section describes one mechanism of it in detail.
+The goal is the compiler (CLAUDE.md): the gate and CI exist to build it and run the tests that prove its behavior, and
+nothing else runs in them. This section is the design in the order a change meets it; later sections describe single
+mechanisms in detail. A section below that still describes a retired check (an audit, the script self-test phase, the
+DEVLOG stamp) is history, superseded by this one.
 
 1. **The one gate, at the branch's head** (`pwsh scripts/build-local.ps1 -Priority BelowNormal`, `scripts/gate.py`;
-   §3.13, §3.14). THE POPULATION IS THE PLAN (owner decision 1): the gate decides a lane from
-   the diff's paths (`scripts/inert_lane.py classify`, §3.18). An INERT change runs the tree audits alone (about 40 s,
-   no slot). A TOOLING-LANE change (every non-inert path in `scripts/`, `.github/`, `tools/` or `.claude/` and none the
-   build or a compiler test reads, `CODE_READS`) runs the audits with the script self-tests whose
-   recorded inputs it touches, no slot and no build. Any other change builds the solution once and runs the WHOLE population
-   of every test target (`scripts/build_targets.json`) not up to date at its key on Windows, one host each at once under a gate slot (cap 2), the classes red last time first and then
-   longest first by `tests/_shared/test-weights.json` (`GateOrderer`), each population checked by name against its
-   listing (`scripts/test_population.py check`); the audits run beside the build and the hosts, and a change that touches
-   a SCRIPT (`scripts/`, `.github/`, `tools/`, `.claude/`, any `.py`/`.ps1`/`.sh`) adds the script self-tests whose
-   recorded inputs it touches; a compiler data file a self-test reads (`TOOLING_READS`) adds
-   none, its self-tests' first run being the merge group's (owner decision, kb/Work PB4409; §3.18). There is no impact map, no tier, no selected leg
-   and no Linux half per change; `bash scripts/linux-gate.sh` reproduces a Linux CI red by hand (§3.15).
-   A gate runs detached, records its head, its measured tree and its base, and a re-gate of an unchanged tree answers
-   `REUSED` from its GREEN record (§3.14.12).
-2. **The landing reads that record and gates nothing** (`python scripts/orchestrator/enqueue.py land <branch>`, §3.17.2
-   step 3; kb/Work PB3612). It refuses a tip no GREEN record covers (exit 14), a tip of a change that
-   touches a script that no GREEN Linux run covers (exit 14 too, §3.15) and, before it reads the record
-   and before every later write of the worktree, a gate of the worktree that runs or is starting (exit 12, whatever
-   record exists); it merges `origin/main` in with plain git (`git_merge.py`), stamps the DEVLOG entry, runs
-   the landing checks and queues one pull request in GitHub's merge queue. It never gates the merged head, a true
-   textual merge in a shared file included, and a lane MANDATORY-PRACTICES I10 does not review gates its own tip.
-3. **The pull request's own run is the cheap jobs** (`changes` and `ci-gate`, plus `toolchain-cache` on a push to main), and its caches are saved from main only.
-4. **The merge group is the whole-population net (on Windows, for each target with no local pass at the merged tree's
-   key) and the ONLY run of the merged tree, of
-   Linux and of Release** (`.github/workflows/build-and-test.yml`, §1.4, §3.14.14; kb/Work PB5235): eight Windows and twelve Linux
-   weighted shards (the runner-drift family on the Linux leg only, §1.4, kb/Work PB6591), each dealt test classes by their measured weight (`scripts/shard_weights.py`), their union checked
-   against one listing per OS and assembly in `ci-gate`; the audits (a matrix of four legs, `gate_audits.AUDIT_GROUPS`); every Linux self-test (two shards, `self_tests.py --shard`); the Windows self-tests (six shards)
-   when a tooling path changed, a `TOOLING_READS` data file included (§3.18); `timeout-minutes` on every job and a bounded, retried checkout.
-   Linux runs every target in Release. Windows runs Debug, and runs a target only when the store ref holds no pass for
-   it at the merged tree's key: the owner's machine's pass stands for that target there (owner decision; §3.14.14).
-5. **THE RULE** (owner decision): every case the merge group runs on
-   Windows already ran green at the pushed head, on this host, under the same `toolchain.env`. The merge group is the
-   FIRST run of (a) the merged tree, (b) Linux, (c) Release with a cold compile cache, (d) the Windows tooling
-   self-tests on a tooling change and the Windows self-tests a compiler change's data files reach, and (e) GitHub's
-   runners; a red there is one of those five, a flake or
-   infrastructure, never an untested case.
-6. **Every merge-queue red is classified before anyone is blamed** (`scripts/orchestrator/land_lane.py`, the queue
-   watch): the failed run's red cases (downloaded into the worktree's `TestResults/ci-bounce`,
-   which the finisher's gate runs first, and trusted only when `fetch_bounce_results` answers that they are the failed run's:
-   a failed download leaves an older bounce's results there, and the red is then UNCLASSIFIED), its trx red cases and
-   its red checks (each self-test file, gate audit or other check step that failed: §3.17.2 step 4), are compared with
-   the branch's GREEN record. INFRA (no test and no check failed: a job died in machinery or was stopped, the reason
-   naming the job and its step; or the run timed out, or every red case is the runner's host running out by the gate's own signature table:
-   §3.14.3; with a test red beside them those cases are set apart and the rest classified) and RUNNER (every red case ran GREEN in the record, or the record is the inert or the tooling lane's, and no red check is the branch's own) are re-queued once
-   with no agent and filed against the pipeline (`landing_measure.py`'s `reds`, the `infrastructure` cause); GENUINE (a
-   case the record listed but did not run, or a red check whose file the branch adds or changes), MERGE (a case it
-   lacks), UNCLASSIFIED and a second red of a re-queued
-   landing end the watch at a BOUNCE stop, the review lane's bounce finisher's, its brief the watch's record with each
-   red's class and why (`land_lane.bounce_stop`, `review_lane.bounce_brief`); a red HELD for its cause's fix is the
-   operator's alert. No flake is retried inside a run: a
-   flake is a kb/Work defect fixed at its root.
-7. **The nightly runs what no landing waits for** (`.github/workflows/nightly.yml`, §1.4a): the CLI
-   NIST guard (`scripts/guard-fast.sh`), every self-test on both operating systems, the GnuCOBOL differential, the
-   toolchain's latest-version check and the shard-weights report. It blocks nothing.
-8. **Per accumulated batch**, before a release: the comprehensive battery plus the GnuCOBOL differential in its own
-   worktree (plan section 9; the `gate` skill).
+   §3.13, §3.14). The gate decides a lane from the diff's paths (`scripts/lane_classification.py`, §3.18): a change no
+   compiler test or build reads runs the tree audits alone, no slot and no build. Any other change builds the solution
+   once and runs the WHOLE population of every test target (`scripts/build_targets.json`) not up to date at its key, one
+   host each at once under a gate slot (cap 2), the classes red last time first and then longest first by
+   `tests/_shared/test-weights.json`, each population checked by name against its listing (`scripts/test_population.py
+   check`). The tree audits (`scripts/gate_audits.py` `AUDITS`) run beside the build and the hosts, and are only the
+   checks that guard what the compiler emits or what its tests read: BUILD TARGETS, CONFORMANCE SUITE, EDITION GATES and
+   RULE CHAINS. The gate runs no script self-test. A gate runs detached, records its head, its measured tree and its
+   base, and a re-gate of an unchanged tree answers `REUSED` from its GREEN record (§3.14.12).
+2. **The landing reads that record and gates nothing** (`python scripts/orchestrator/enqueue.py land <branch>`, §3.17.2).
+   It refuses a tip no GREEN record covers, merges `origin/main` in with plain git (`git_merge.py`) and queues one pull
+   request, titled by the branch's newest commit, in GitHub's merge queue. No DEVLOG entry is written, stamped or
+   required.
+3. **The pull request's own run is `changes` and `ci-gate` only**; the merge group runs the matrix.
+4. **The merge group is the whole-population net and the ONLY run of the merged tree, of Linux and of Release**
+   (`.github/workflows/build-and-test.yml`, §1.4): sixteen Linux and eight Windows weighted shards build the solution and
+   run Unit, RepoDrift, BuildGraph, Characterization and Conformance, Linux re-running the NIST goldens at
+   `--std 2023 --permissive`; `ci-gate` checks their union against one listing per OS and assembly. Linux runs every
+   target in Release. Windows runs Debug, and runs a target only when the store ref holds no pass for it at the merged
+   tree's key: the local gate's pass stands for it there (§3.14.14).
+5. **A merge-queue red is classified before anyone is blamed** (`scripts/orchestrator/land_lane.py`): the failed run's
+   red cases are compared with the branch's GREEN record; a red that is infrastructure or a runner difference is
+   re-queued once, any other is a bounce for a finisher. No flake is retried inside a run: a flake is a kb/Work defect
+   fixed at its root.
+6. **The nightly runs the compiler tests too slow for every landing** (`.github/workflows/nightly.yml`, §1.4a): the CLI
+   NIST guard, the 1985 suite against its record, the GnuCOBOL differential, the runner-drift family on Windows and the
+   two oracle censuses. It blocks nothing.
+7. **Per accumulated batch**, before a release: the comprehensive battery (`scripts/battery.sh`) in its own worktree.
 
 ---
 
@@ -158,292 +132,42 @@ golden-less programs), and both derive their population AND expected verdict fro
 `CorpusManifestTests` asserts that structurally (guard population ⊇ every asserted program, ⊆ the manifest, surplus only
 `pending` rows, neither guard hard-coding a CLI path); `guard-nist-audit.sh` asserts it dynamically, per program.
 
-### 1.4 CI (`.github/workflows/build-and-test.yml`) — a gated matrix behind ONE required check
-Thirteen jobs. `changes` decides whether the matrix runs at all; `supersede` (merge group only) cancels the runs the queue replaced; `audits` (a matrix of four legs, one per group of `scripts/gate_audits.py` `AUDIT_GROUPS`: `views`, `citations`, `lineage`, `tree`, so no leg holds the merge group for the whole serial list; each CI step names its leg in its `if` and `ci_audit_group_findings` holds it to the leg owning its audit) and `linux-self-tests` (every Linux script self-test, the gate's `SELF-TESTS` audit as a job of its own, `gate_audits.CI_AUDIT_JOBS`, in two shards) run in every merge group and on no pull request or verified push; then, concurrently, `linux-generate` and `windows-generate` (each leg's generated targets, made once, §3.14.14), `linux-shard` (ubuntu, 16 weighted shards,
-Release, INV-1-strong a step of each) · `windows-shard` (windows, 8 weighted shards, Debug, each target skipped where the store ref holds the merged tree's pass, §3.14.14) ·
-`linux-built-self-tests` (`self_tests.py --built` after a build) · `windows-self-tests` (every script self-test
-on a Windows checkout, no build, in six shards); `toolchain-cache` and `package-cache` (push to main only, both OSes: save the
-manifest's tools, Python's directory, the NuGet packages and the GnuCOBOL tarball under main, below); and finally `ci-gate`,
-which also checks that the shards ran the discovered population exactly once (below). The NIST corpus through the `cobol`
-CLI (`guard`) runs in the nightly (owner decision), whose job is its one home (§1.4a). NuGet cached (restored by every matrix job, saved by `package-cache` alone); `Generated/` regenerated per checkout (java+pwsh prerequisites). A second workflow,
-`nightly.yml`, runs once a day and blocks nothing (§1.4a).
+### 1.4 CI (`.github/workflows/build-and-test.yml`) — build and the test populations, behind ONE required check
 
-**⛔ The script self-tests run in shards, one job per platform, one count each (`scripts/self_tests.py` `shard_of`,
-`ci_shard_findings`).** `linux-self-tests` deals the discovered population to two shards and `windows-self-tests` to
-six, with `self_tests.py --shard K/N`: shard K runs the self-tests whose index in discovery order (the sorted paths) is
-K-1 modulo N, so the N shards partition the population, each self-test exactly once, whatever it holds. The round robin
-needs no table of recorded durations, which every new self-test would make stale. A whole file is the unit of any deal,
-so a self-test longer than a shard's share sets the slowest shard whatever the deal; a self-test that runs for minutes is
-cut into case files the deal can spread (the lane replay's sweep runs as one case file per kind and point,
-DESIGN-landing-pipeline.md section 11), and the longest file left on the Windows runner is `orchestrator/enqueue.py`'s
-inline self-test, 5.1 minutes (both runs of its clock proof, §3.14.10). Each count is the smallest whose slowest shard,
-dealt from each self-test's measured seconds, ends before the last Linux test shard does, so neither job sets the merge
-group's wall: on Linux two, whose slowest shard runs 4.7 minutes of self-tests and ends about 7.7 minutes after the run's
-creation; on Windows six, whose slowest runs 5.6 and ends about 10.4 (five would run 6.4 and end at 11.2). A job's count
-is written once, its matrix list `shard: [1, …, N]`; its name
-(`… ${{ matrix.shard }}/N`) and its `--shard ${{ matrix.shard }}/N` say the same N, and the runner's own self-test
-(`ci_shard_findings`) is red when the three disagree or when a platform's self-tests run in one job.
+Triggers: `pull_request` and `merge_group` into main, `push` to main, and `workflow_dispatch`. A pull request's run is
+cancelled when its head moves; a push run never is.
 
-**⛔ CI and every local host run the tool versions ONE manifest names, and each is the tool's latest release (`scripts/toolchain_audit.py`).** The owner decision: "CI tooling should match local tooling versions -
-always", then "CI and local should always be using the latest version". `toolchain.env` (the repository root) names the
-exact version of every tool a CI job or a local gate runs (the .NET SDK, Python, the Oracle JDK, pwsh, each image's git,
-gh, jq, uv, semgrep) and the two runner images (`ubuntu-26.04`, `windows-2025-vs2026`); it is the only place a version
-is written. `scripts/toolchain.py`'s `TOOLS` is the one table of the tools: each row names a tool's manifest key, the
-command it reports its version with, how a host gets it (`install-tool.sh`, `actions/setup-python`, the runner image,
-`uv tool`) and whether it runs in CI. The manifest must name exactly its keys; `install-tool.sh`'s `TOOL_INSTALLABLE`
-must be exactly its install-tool rows (`toolchain.py check` refuses otherwise, in every CI job and every gate); the
-action installs what `toolchain.py ci-installs` prints and the host setups loop over `install-tool.sh --list`; and the
-drift tests read the rows from `toolchain.py`'s text, keeping no list of their own. So a new tool is one row, one
-manifest line and, for an install-tool row, one `tool_spec` arm. Every job of every workflow runs
-`.github/actions/setup-toolchain` as the step right after its checkout (and the checkout's one retry, below). The action installs Python with
-`actions/setup-python` at the manifest's version, and every `ci-installs` tool (the SDK, the JDK, pwsh, gh and jq) with
-`scripts/install-tool.sh`, all restored from one Actions cache entry keyed on the manifest's version lines, the OS and the
-architecture. The entry also holds Python's directory in the runner's tool cache (`$RUNNER_TOOL_CACHE/Python/<version>`), restored
-before `actions/setup-python`, which then finds it and downloads nothing. It puts them first on `PATH` (with `DOTNET_ROOT` and `JAVA_HOME`), then runs `python scripts/toolchain.py
-check --scope ci`, which fails the job unless every tool it installed reports the manifest's version. git is the one tool
-CI cannot install: `actions/checkout` runs the image's git before any repository file exists, and no publisher ships a
-Linux git of a chosen version (the Ubuntu image lacks the zlib and libcurl headers a source build needs). So the manifest
-names each image's git, `GIT_LINUX_VERSION` and `GIT_WINDOWS_VERSION` (git's own release, without Git for Windows'
-`.windows.N` suffix), one per image because GitHub rolls the two on different weeks, and each host installs that release.
-A job on an image whose git moved warns and runs: a failure there would stop every landing until a bump, and with the
-two images moving on different weeks no single value could clear it. The nightly's `images` job (§1.4a) holds each image
-to its newest release.
-On the hosts, `scripts/wsl/setup-wsl.sh` and `scripts/cloud/setup-env.sh` install from the manifest (WSL's Python and semgrep through
-uv; semgrep runs on its own uv-managed CPython, `SEMGREP_PYTHON_VERSION`, until upstream ships a cp315 wheel). The
-Windows dev box installs with winget. The gate holds every host to the manifest the change's MERGED tree carries
-(`toolchain.expected`): origin/main's `toolchain.env` unless the change moves the manifest's block
-against its merge base, when the change is a toolchain bump and carries its own. The merge group runs that tree, so
-that is the toolchain CI will run, and a worktree cut before a bump is measured under the bump's tools once it has
-landed, with no merge of main first. Before its audits, `gate.py` (`gate_host.Host.toolchain`) compares the host with
-it, stops `NOT RUN [toolchain]` (an ENVIRONMENT cause) on any mismatch, and names the manifest and the toolchain it ran
-under in its verdict line and its record. The refusal (`toolchain.bump_advice`) never tells a worker to install a tool
-or edit the manifest, since two workers doing so would flip a shared host back and forth: a host's tools move only in
-a toolchain bump, the operator's unit below. The probe keeps what happened: `toolchain._run`
-answers a `Probe` (answered, with its output and exit code; not on PATH; did not answer within `PROBE_LIMIT_S`, 60 s;
-could not start, with the OS error), and only "not on PATH" is ABSENT. A tool on PATH whose version could not be read
-(it did not answer, could not start, or answered no version) is UNREAD: it still fails the check (exit 3,
-`EXIT_UNREAD`; an unresolved version never passes), the line names what happened (`dotnet-sdk did not answer within
-60 s`, `dotnet-sdk could not start: <error>`, `dotnet-sdk answered no version: "<first 200 characters>", exit <code>`),
-and the gate stops `NOT RUN [toolchain-unread]`, its own ENVIRONMENT cause, which gives no install advice: the tool is
-not shown to be missing. `scripts/python-resolve.sh` and `.ps1` accept exactly
-`PYTHON_VERSION`. The SessionStart readiness check (`scripts/hooks/tooling_check.py`) prints the same comparison for
-every tool, ASK-OWNER on a mismatch or an absent tool, UNREAD on a tool whose version was unread. On a Windows box it
-prints a second line for the box's Linux host, the WSL distribution `scripts/linux-gate.sh` runs itself in
-(`toolchain.linux_host`: the gate scope, each version command run there through `wsl.exe` in a login shell, the
-interpreter by `python3`; `python scripts/toolchain.py linux-host` prints the same rows and a verdict). A WSL the last
-bump's host update did not reach stops that script NOT RUN, and this line is where a session hears of it before a
-landing needs the tool: ASK-OWNER names each tool off the manifest and what it stops. A host that does not answer is
-asked once and is UNREAD; a box with no WSL, a Linux host and a cloud session print N/A. Identical holds at every commit; LATEST holds within a day. `nightly.yml`'s `latest` job
-runs `python scripts/toolchain.py latest` every day. It asks each publisher for its newest stable release (the newest
-SDK of the .NET release index's GA channel of the manifest's major; for CPython the newest stable release EVERY
-installer of the manifest can supply, so the target is one each host can reach: actions/python-versions' stable list
-(setup-python, in CI) and the download list of uv's newest release for Linux x86-64 glibc (`toolchain.uv_pythons`:
-WSL and the cloud image install the manifest's CPython with uv), a newer release that only one of them carries being a
-warning that names the installer lacking it, as is a manifest that already names one; Oracle's current releases; GitHub's `releases/latest`; for each runner image's git,
-the image's newest release; PyPI for semgrep). The run is red, naming each tool, while the manifest is behind or a publisher cannot be read.
-A newer GA .NET major is a warning on the run, never red: moving to it also moves `global.json` and every
-TargetFramework, an owner's decision, and a standing red would hide the next release `bump` can take. An image's git
-has ONE source, `toolchain.image_release`: the newest release of actions/runner-images tagged for the
-image (`ubuntu26/20261111.196`, the `Image Release:` line a job's log prints), a prerelease included and a draft never,
-and the git its readme names at that tag. The readme on `main` is not a source: actions/runner-images publishes the
-release when GitHub starts rolling the image out and moves `main`'s readme only when the rollout completes, so the nightly can run on a newer image (git 2.56.1) while `main`'s readme still names an older one (git 2.56.0), and the `images` job would be red on a git `bump` cannot see. Its `images` job runs `toolchain.py check --scope image` on each
-runner image. The manifest's duty is to name the git of the image's newest release. An image whose git is the
-manifest's is OK and reads nothing. One whose git differs is red when the image's newest release carries that git too
-(the manifest is behind it), and red, naming the manifest's, the image's and the release's gits, when the job ran on
-another image and the manifest is off the release too, behind or ahead of it; `bump` clears both, because an image's
-git FOLLOWS the image's newest release either way: `latest` reports a manifest newer than that release `AHEAD` (no
-release carries it, a nonzero exit) and `bump` sets it to the release's git, while an installable tool never moves
-backward (a manifest ahead of its publisher fails loudly at install). One decision, `Newest.state`, serves both. Only when the
-manifest names the newest release's git and the job ran on another image (the rollout's old image, or one newer than
-any published release) is it a warning, `ROLLOUT`, and green: then no change of the manifest can follow it. A release
-that cannot be read is red.
-`python scripts/toolchain.py bump` moves the manifest and its cloud copy forward within the .NET major. It does so in a
-change of its own that carries the hosts' update and lands like any other, so CI and the hosts move together.
-**The bump is ONE operator unit, run while no train or finisher of the fix lane is in flight:**
-(1) `toolchain.py bump` on a branch of its own; (2) the hosts' update (winget on the Windows dev box,
-`scripts/wsl/setup-wsl.sh` in WSL, the cloud environment's setup script pasted again); (3) the branch's gate, which
-measures under its own manifest because it moves it, and, when semgrep moves, `python scripts/semgrep/verify.py`,
-which no gate runs (a new semgrep can read a control the rules depend on it not reading, or stop reading a product
-file); (4) its landing, alone or in a train (a train that carries it
-moves the manifest, so the train's gate measures under the new tools too). From step 2 until the landing reaches
-origin/main every other gate on that host stops `NOT RUN [toolchain]`, since it measures under origin/main's
-manifest; that window is the bump's own gate and landing, which is why the unit runs with the lane idle. After it,
-every worktree's gate measures under the new tools without merging main. Implementers run no whole-population gate, so the window holds trains and finishers only. The gate scope stays every tool CI runs: with the
-merged manifest the window does not outlive the bump, so narrowing the scope would buy nothing the unit needs. The drift test holds the rest. The manifest names each tool once, exactly; the
-cloud setup carries the manifest's block byte for byte; every job sets up the toolchain right after its checkout and runs
-on a manifest image. No workflow or action installs a tool any other way: no `actions/setup-*` but the action's own
-Python step, no package manager, no `dotnet tool install`. Every command a step runs is a manifest tool, a repository
-script, or the image's shell and utilities, so a new tool fails the test on the day it is added. The host setups write no
-version of their own.
+- **`changes`** decides whether the matrix runs: never on a pull request (the merge group tests it on top of main);
+  always in a merge group or a dispatch; on a push to main only when no green non-PR run of this workflow already tested
+  that commit (the merge queue advances main to the commit its group tested, so the matrix is not paid for twice). When
+  the matrix runs it plans each leg with `scripts/ci_plan.py plan` (§3.14.14): the leg's configuration, its test
+  assemblies and the generated targets they need. Only a merge group reads the build store's ref, and a Windows target
+  whose local-gate pass is recorded at the merged tree's key is not run again there; Linux runs every target.
+- **`linux-generate` / `windows-generate`** make the plan's generated targets (the conformance suite's manifests) once,
+  for every shard of the leg.
+- **`linux-shard` (16) and `windows-shard` (8)** each build the solution (TreatWarningsAsErrors) and run every test
+  assembly of the plan with `WISEOWL_COBOL_SHARD=k/N`; the test framework (tests/_shared/Gate/GateShard.cs) deals each
+  shard the classes `tests/_shared/test-weights.json` assigns it. Linux also re-runs the NIST goldens byte-exact at
+  `--std 2023 --permissive` (INV-1-strong, VERSION_TEST_MATRIX_DESIGN §8). Every `dotnet test` step writes a TRX, and the
+  job uploads it with the harness log through `./.github/actions/upload-results` (retried; an upload never decides a
+  verdict).
+- **`ci-gate`** is the check main's ruleset requires. It reports on every run (`if: always()`), passes only when every
+  job it needs is `success` or `skipped`, and checks that the shards together ran the discovered population exactly
+  once per OS and assembly (`scripts/test_population.py check`, INV-1-strong's cases included).
+- **`supersede`** cancels the merge-group runs the queue replaced (continue-on-error: it never decides a verdict).
+- **`toolchain-cache` / `package-cache`** save the toolchain, NuGet packages and the GnuCOBOL testsuite tarball under
+  main on a push; every other job only restores them.
 
-**⛔ The .NET SDK is installed one way, never through the aka.ms redirect (`scripts/toolchain_audit.py`).** `toolchain.env` pins the exact SDK version (one `global.json`'s `11.0.100` and
-`rollForward: latestMinor` accept; the audit checks it), and `scripts/install-tool.sh` lists the SDK's feeds,
-`builds.dotnet.microsoft.com` first and `ci.dot.net/public` second. Every tool the script installs is downloaded from the
-first feed that serves it and its checksum file (the SDK's `.sha512`, the JDK's and uv's `.sha256`, or the release's
-checksum list: PowerShell's UTF-16 `hashes.sha256`, gh's `checksums.txt`, jq's `sha256sum.txt`). The script checks the
-asset against it, unpacks it, and only then writes a completion marker that records where the executable is. A transfer
-that breaks off is retried on the same feed, while a refusal (an HTTP error, a 404 or a 409) moves on to the next feed.
-A merge group's run restores only what its own ref or main saved, and its ref is new every time, so `toolchain-cache`
-saves the tools (and Python's directory) under main on every push to main: a merge group then finds them even while every feed refuses. A warm-up
-that fails warns and passes, because the merge group's own install still tries the feeds. `scripts/wsl/setup-wsl.sh`
-calls the script. `scripts/cloud/setup-env.sh` runs before the repository is cloned, so it carries the script's install
-block byte for byte between the `tool-install` markers. An exact version never goes through aka.ms.
+Every job states `timeout-minutes` and begins with a checkout retried once (`scripts/ci_bounds.py --check`, by hand).
 
-**⛔ CI is bounded, and every cache is saved from main only (`scripts/ci_bounds.py`).** Every job states a `timeout-minutes`, and it is there to catch a HANG, so it sits at **least twice the job's longest run of the last 20 runs** (about twice the p90 would sit under the longest runs of a job whose runs vary, and a job cancelled at its limit makes the queue remove a green change). Measured (the longest run of the last 20 runs of each workflow, as `--durations` reads them; limit stated): `changes` 1.4 min, `supersede` 0.5, `ci-gate` 0.6 (limit 10 each); `audits` four matrix legs of **15** each (the longest leg 4.1 min); `linux-shard` 15.9 in one run, 9.3 in every other (**30**); `windows-shard` 11.7 (**30**); `linux-built-self-tests` 8.0 (**25**); `linux-self-tests` two shards of **15** (6.5); `windows-self-tests` six of **21** (10.2 in one run, on a runner that ran its shard's self-tests 1.29 times slower than the same shard of the same pull request's earlier merge group; 8.2 in every other); `linux-generate` 1.2 and `windows-generate` 2.1 (10); `toolchain-cache` 1.7 and `package-cache` 3.5 (20). In the nightly (§1.4a): `latest` 0.5 and `images` 1.1 (10), `shard-spread` 3.0 and `job-limits` 2.0 (15), `guard` 60 (18.7), `self-tests` 60 (30.4), `member-census` 60 (11.5), `cil-census` eight shards of 60 (9.3) and `differential` **90** (34.9, so `MAX_JOB_MINUTES` is 90: it blocks no landing, so its bound only stops a hang); `runner-drift-windows` four matrix legs of **45** (25.0 the longest, with the build). The slow audits inside `audits`: `Code citations` 66 s, `Rendered views` 25 s (150 s in the local gate), the rest 10 to 21 s each; making them cheaper is a separate piece of work. **The limit stays true by a nightly check, not a tree audit:** `python scripts/ci_bounds.py --durations` (the nightly's `job-limits` job, §1.4a) reads the last 20 runs of each workflow with `gh` and is red for a job whose longest run times two passes its limit, so a job is reported at half its limit, days before it bounces a landing. A run's job counts for the workflow job whose name it matches, a `${{ matrix.<key> }}` standing for exactly the values that job's matrix lists, so the runs of a leg the matrix does not list count against no limit. **A job that a change made faster states a reset**: the comment `# ci_bounds: durations since YYYY-MM-DD (<why>)` in the job drops its runs started before that day (UTC), because the window is runs, not days, and twenty nightly runs are twenty nights in which the only way to green would be a limit raised to fit a cost that is gone. The comment sits in the job body or in the comment block above its key. The reason is required; a malformed comment, a second one, an impossible day or a day after today is an error, never a reset silently ignored or one that switches the check off. It is a nightly job and not a recorded-durations file because the tree audits that every gate runs make no network call, and a committed file refreshed by a bot would be one more churning artifact; the self-test (`--self-test`) proves the check fires, and that the nightly runs it. Every `actions/checkout` step and every `setup-toolchain`
-step is killed after 5 minutes; a job's first step is a checkout with `id: checkout` and `continue-on-error: true`, and its
-second is the same checkout (the same `with:` block, which the audit compares) run `if: steps.checkout.outcome !=
-'success'`, so one transient failure or hang costs at most 10 minutes and the job, not the queue's verdict, absorbs it (the
-`supersede` job's retry is `checkout-retry` and is itself `continue-on-error`). Caches: the matrix jobs only
-RESTORE (`actions/cache/restore`; `actions/cache@` is refused, since it saves on every ref), and a merge group's ref is new
-every time, so a copy it saved was never read again and only filled the 10 GB budget. The saves are the `setup-toolchain` action's (when `github.ref` is main) and the `toolchain-cache` and
-`package-cache` jobs', which run on a push to main alone: main's push run skips the matrix, so these jobs are what keeps the
-caches a merge group restores. A save runs only after the step that produced what it stores succeeded: `package-cache`'s
-`dotnet restore` and GnuCOBOL fetch continue on error, so their saves require `steps.restore.outcome` and
-`steps.fetch.outcome` to be `success`, since a failed restore would store a partial package set under the exact key and a
-run that hits an exact key never saves it again. `scripts/ci_bounds.py` holds all of it: `--check` over every workflow and action, and a
-`--self-test` that fires each audit on the shape it forbids before it runs them over the real tree .
+### 1.4a The nightly (`.github/workflows/nightly.yml`) — the compiler tests too slow for every landing
 
-**⛔ A restore fails for what the package audit finds, never because the audit cannot reach its source
-(`Directory.Build.props`, `RestoreAuditDriftTests`).** NuGet audits every restore's packages against the vulnerability
-data of its sources, and the repository makes every warning an error but one: NU1900, the audit could not reach a
-source. That is the network's state, not the tree's, and as an error it would fail every fresh restore while nuget.org
-is unreachable: each CI job's (the package cache restores the packages, not the audit's data) and each staged build of
-the build-graph tests. What the audit finds stays an error (NU1901 to NU1904, a package with a known vulnerability), so
-a newly published advisory fails the first restore that sees it. `WarningsNotAsErrors` holds NU1900, which NuGet reads
-and MSBuild's own list (`MSBuildWarningsNotAsErrors`) defaults to. A restore that must download a package still needs
-nuget.org: a job whose package cache missed fails in an outage with NU1301, which names the source. The repository names
-no audit source (`auditSources`): an unreachable one would also raise NU1905 (it gave no vulnerability data), which a
-reachable source that serves none raises too, the tree's fault, so it stays an error (`RestoreAuditDriftTests` refuses
-an audit source in `nuget.config`).
-
-**⛔ The tests run as weighted shards, and `ci-gate` proves they ran the population (`GateLegDriftTests` `Shard_*`, `test_population.py --self-test`'s filtered-run audit).** Each shard job builds the solution and runs every
-test assembly (`scripts/build_targets.json`'s targets, and on Linux INV-1-strong's `FullyQualifiedName~NistProgram_MatchesGolden`
-under `--std 2023 --permissive`) with `WISEOWL_COBOL_SHARD=k/N` in its environment, N = 16 on Linux and 8 on Windows (§1.4). The
-test framework of each host (`tests/_shared/Gate/`: `GateShard`, `TestWeights`) runs the cases of the test classes
-the DEAL gives shard k: every class `tests/_shared/test-weights.json` names, of every assembly, heaviest first to the
-lightest shard so far (ties to the lowest), then the run's classes the file does not name, in ordinal order, at its
-`default_seconds`. A PARTITIONED FAMILY is dealt by count: a partition (`X_P<k>`, `TestWeights.PartitionStem`)
-goes to the lightest of the shards holding the fewest of its family so far, so every shard holds the floor or the ceiling
-of the family over N whatever the weights say, because a shard runs its partitions at once and a partition's wall, and
-so its measured weight, follows how many of its family share the shard (§1.4); the weights balance the shards only
-within that (`Shard_Deal_SpreadsEveryPartitionedFamilyByCount_WhateverItsWeights`,
-`Shard_TheCommittedWeights_DealEveryPartitionedFamilyByCount`). The deal is a function of the file (embedded in every test assembly by `tests/Directory.Build.props`,
-so a host deals by the weights it was built with), N and the classes present, and every shard of one run sees the same
-three, so the shards partition the population; discovery never sees the variable, so `--list-tests` stays the whole
-population. A malformed value, or a shard variable beside the local gate's leg handshake, refuses every case (an
-execution error, never a silent whole run). The weights are each class's median seconds in the merge group, per run and
-OS the sum over that run's trx (INV-1's re-run of a NIST class included, since it runs in its class's shard), written by
-`python scripts/shard_weights.py generate` from the newest three successful merge-group runs (1,163 classes, dealing 5 and 7 shards within 0.1 % of the mean). A stale weight costs the balance, never a case: `ci-gate`
-downloads every `test-results-<OS>-shard-<k>` artifact and runs `test_population.py check` per OS and assembly, the
-shards' trx against the one listing shard 1 made, and INV-1's five trx against the Conformance listing's
-`NistProgram_MatchesGolden` cases (`--method`), so a case dealt to no shard or two is a named NEVER RAN or RAN TWICE.
-**⛔ One leg for a declared family (kb/Work PB6591 decision).** `BothRunnersVerdictDriftTests_P*` (the in-process
-runner and `run.py` agree on every in-suite test's verdict: a compile process and a run process per test, 3-15 s
-each) was 71.4 % of the Windows Conformance assembly's test-seconds and 74.9 % of Linux's (12,858 of
-18,008 and 10,516 of 14,039), and 24 minutes of merge-group wall. It checks the harnesses' agreement, not the compiler on
-a user's program (`ConformanceSuiteTests` asserts the in-process verdicts on both legs), and the local gate runs it on
-Windows at every branch head, so the merge group runs it on the **Linux leg only**. The MERGED tree's Windows run is the nightly job
-`runner-drift-windows` (nightly.yml: the family in four matrix legs, Debug, each leg's population checked after its run), so a merge that
-breaks the runners' agreement on Windows alone is a red nightly within a day. The exemption
-is declared ONCE, in `tests/_shared/one-leg-families.json` (assembly key, the STEM of the partition classes, the leg;
-a partition added later matches with no edit), read by `tests/_shared/Gate/OneLegFamilies.cs` and by
-`scripts/one_leg_families.py`, and a malformed declaration is refused in both. (1) The DEALER: `TestWeights.Deal` takes
-the host's leg (`OneLegFamilies.HostLeg()`, the operating system, never a variable a step could forget) and, on the
-other leg, deals the family to no shard and leaves its weight out of the deal, so the other classes even out without
-it; without `WISEOWL_COBOL_SHARD` (the local gate) every class runs. (2) The POPULATION CHECK: `ci-gate` passes
-`--assembly A --leg OS` to `test_population.py check`; on the other leg the family's listed cases leave the expectation
-(not NEVER RAN), one that ran is RAN ON THE WRONG LEG (red), on the declared leg it is checked as every class (a case
-that did not run is NEVER RAN), a declared stem that matches no listed class is an error, and the verdict line counts the
-cases exempt on that leg; `shard_union_checks` keeps `--leg` in the workflow's check. (3) The WEIGHTS: `shard_weights.py
-generate` weighs the family on its own leg's observations only (the file is one, so the Linux deal sees the Linux
-seconds), and `report` leaves it out of the other leg's unweighted share; the spread was always per OS. Sizing (run
-46613831547's trx; a test host runs about 3.9 test-seconds a second): with the family gone Windows has 9,026 test-seconds
-over Unit, RepoDrift, Characterization and the rest of Conformance, and Linux 17,142; about 280 s of a Windows shard
-and 210 s of a Linux one is setup, build and INV-1-strong, and the Windows `generate` job and `changes` add 168 s before
-the shards start, so for a merge-group wall under 900 s a Windows shard's tests must stay near 310 s (8 shards, dealt
-within 1.06x) and a Linux shard's near 390 s (12 shards then): an estimated 13 to 14 minutes of wall, in place of 24, at about 16,700
-runner-seconds weighted by price against 21,600. **Measured after landing:** two merge groups
-took 13.4 and 14.5 minutes, Linux the critical path (shards 8.3 to 12.2 min; Conformance steps 198 to 416 s). The
-family's partitions are NOT a fixed floor: a partition took 195 s in a shard that ran two of them and 375
-to 383 s in a shard that ran three (each Linux runner's processors are shared by every partition and class its shard runs
-at once, and a partition's `cobol` compile and run processes compete for them), so a shard's Conformance wall follows how
-many partitions it holds. Linux therefore has **16 shards**, two partitions each (32 / 16; the deal spreads a partitioned
-family by count, never by its weights alone, which put three in one shard and one in another), for a Conformance step near 200 s
-and a shard near 8 minutes; more partitions would not help (64 dealt to 12 shards still leaves about 2.7 partitions' work a
-shard).
-
-`WISEOWL_COBOL_SHARD` is a scrubbed variable (`test_population.is_scrubbed`), so no local caller of `dotnet test` can run
-a part of an assembly through it, and `audit-callers` allows a workflow to set it only where the same workflow runs the
-check. The nightly's `shard-spread` job (§1.4a) is the regeneration trigger, and it has two arms because the weights go
-stale in two ways. A named class's cost drifts, which only the spread shows. And the population grows: every class
-added since the file was written is dealt blind at `default_seconds`, after every named class, so one heavy new class
-lands whole on whichever shard the ordinal order reaches (`CommunicationCcvsTests`, 92 s dealt as 0.1 s,
-was most of the 150 s of unweighted work shard 2 of Linux carried in every run, and the spread reached 1.54x). The report measures that blindness directly, from the class seconds `generate` reads, as the work of classes
-the file does not name over the mean shard's, and calls the file STALE above `UNWEIGHTED_LIMIT` (0.10). That share
-grows with every landing that adds a class, while the spread is the wall clock of shared runners (one deal measured
-1.10x to 1.54x across eight runs), so the STALE arm reddens on cause, days before the spread does on effect: a run
-three days after a regeneration, already measured 0.17 on Linux and 0.32 on Windows at a spread of 1.32x.
-The regeneration stays a change that lands by hand: the weights file is read by every test host, so it lands through
-the code lane's gate like any other change, which a scheduled job cannot produce.
-
-**⛔ An artifact never decides a verdict (`CiArtifactDriftTests`).** Every test job uploads its
-results (TRX, population listing, shard log, harness observation log) `if: ${{ always() }}`, so a red job's results
-can be read without a re-run. Every upload goes through ONE step, the composite action `.github/actions/upload-results`:
-it tries the upload three times (30 s, then 90 s apart; each retry `overwrite: true`), and when all three fail it warns
-and passes, because a job's verdict is its tests'. The one artifact a verdict does depend on, a test shard's
-trx and shard 1's listings, is checked by the job that reads it: `ci-gate` downloads through
-`.github/actions/download-results` (three attempts; only the third failure fails the step), and a shard whose upload
-was lost is absent from the union it checks, so the guard fails there and names the missing cases. No workflow names the raw upload or download action; the
-drift test holds every step, and both actions' retry shape, to this rule. (`actions/cache` needs no such step: a
-cache restore or save that fails only warns. The one network fetch a job makes itself, the GnuCOBOL testsuite on a
-cache miss, retries the same way inside `scripts/fetch-gnucobol-tests.ps1`: three attempts before it fails.)
-
-**⛔ `ci-gate` is a REQUIRED status check on `main`** (owner decision),
-with `enforce_admins: true` — an administrator exemption would be worthless when every push to this repository is
-made with the owner's credentials. It is the terminal job: `if: always()`, `needs:` every other job, and it PASSES
-only when each of them is `success` or `skipped` (a whitelist, so `cancelled` and any future result value fail).
-It is the only name in the file a protection rule can require — the conformance jobs are matrices whose check
-names carry the shard AND its filter text (`Greenfield conformance (Linux, sharded) (corpus-nist, FullyQualified…`,
-measured on `ed31486d`), so any shard edit renames the context, and every matrix job is skipped on a docs-only
-push, which a required check reads as "never reported".
-
-**Whether the matrix runs is the inert lane's decision (§3.18).** `changes` decides it by calling `scripts/inert_lane.py classify` over `base .. github.sha` (§3.18: the one
-classification, which the local gate and the Linux gate call too), and outputs `run_matrix`; every other job carries
-`needs: changes` + `if: needs.changes.outputs.run_matrix == 'true'`. A merge group's base is its
-`merge_group.base_sha`, so a group of inert pull requests skips the matrix; a pull request never
-runs it (its run is `changes` and `ci-gate`, §3.17.6); a push to main diffs from `before`, and with no resolvable `before` the
-matrix runs. `changes` also short-circuits a push whose sha already carries a green run of the workflow from an event
-other than `pull_request` — the merge group's, since the queue advances main to the very commit it tested — so main's
-push run does not pay for the matrix a second time, and it carries the drift check that asserts every job id is in
-`ci-gate`'s `needs` list.
-
-**The landing protocol is `enqueue.py land` into GitHub's merge queue (§3.17):** main takes only pull requests the queue
-tested (the ruleset binds administrators), so the push trigger is `branches: [ main ]` and the one push it sees is the
-merge-queue commit. `cancel-in-progress` is restricted to `pull_request`, because a cancelled push run leaves its sha
-permanently unlandable.
-
-### 1.4a The nightly (`.github/workflows/nightly.yml`) — what no landing waits for 
-
-One scheduled workflow (09:17 UTC, and `workflow_dispatch`) that no branch protection, ruleset or merge queue names, so a
-red job is a morning's reading and never a refused landing. Its jobs have no `needs` (one red never hides another's
-verdict) and each is bounded as §1.4 states (`timeout-minutes`, a checkout retried once, 5 minutes on each checkout and
-toolchain step), and only RESTORES its caches: main's push run saves them (`toolchain-cache`, `package-cache`), and main
-is the ref a scheduled run reads:
-
-| job | measures | red when |
-|---|---|---|
-| `guard` | the NIST corpus through the `cobol` CLI (`scripts/guard-fast.sh`, Linux, about 12 minutes at JOBS=4) | the guard is not ALL GREEN (a REGRESSION, DIFF, FAIL*, audit finding, build warning, or its own instrument self-tests) |
-| `self-tests` (both OSes) | every script self-test (`scripts/self_tests.py`, nothing reused), then the `--built` phase after a solution build | any self-test is red on either OS: the Windows ones whether or not the day's landings touched a tooling path |
-| `differential` (Windows) | the GnuCOBOL differential: `scripts/battery.sh` with `SKIP_TESTS=1 SKIP_GUARD=1`, so the citation audits, the corpus fetch, the solution build and phase 3, the battery's one definition and never a copy | a per-case verdict flip against the committed baseline, or a case with no compiler verdict. Windows, because the baseline was measured there and `gnucobol_differential.py` defaults to the `cobol.exe` apphost |
-| `cil-census` (Windows, 8 shards) | the CIL census (`scripts/arch/cil_census.py run --shard K/8`, kb/Work PB6861; `DESIGN-emit-tree.md` section 11): every case of the oracle population under csharp, cecil and srm, the tree columns, D4, D5, the twin and ILVerify, per family over E_F | the report is red: a census error, or an admitted program that fails the promotion bar (a census in which no program is admitted is green) |
-| `shard-spread` | `scripts/shard_weights.py report`: for each OS of the newest 8 successful merge-group runs of the last 24 hours that ran the matrix (one run's artifacts, about 200 MB, are downloaded and deleted before the next), the slowest `test-results-<OS>-shard-<k>` shard's wall (the sum of its trx `<Times>`) over the mean shard wall, measured only for an OS whose shards together ran every assembly the weights file deals: `TestWeights.Deal` balances the sum over all of them in one pass, so a Windows leg that ran only the targets with no published pass (kb/Work PB5235) runs a subset whose spread no regeneration changes, and is PARTIAL, left out and named in the line; beside it, the worst UNWEIGHTED work of those (run, OS), the seconds of the classes the weights file does not name over the mean shard's class seconds, with the heaviest such class named | the worst spread exceeds 1.5, or the unweighted work exceeds 0.10 (STALE) (exit 1 either way; the weights file wants regenerating, `shard_weights.py generate`), or a download, a trx or the weights file cannot be read, or the weights file deals an assembly no shard of the window ran, or shard runs were read and no (run, OS) was measured (every one partial or of one shard), or a run's shard artifacts hold no trx (exit 2, UNMEASURED). NOT MEASURED and green only on a day with no matrix run. Live while `tests/_shared/test-weights.json` exists and `build-and-test.yml` names `WISEOWL_COBOL_SHARD` (the weighted shards), since regenerating that file is its remedy |
-| `job-limits` | `ci_bounds.py --durations`: every job of every workflow against its `timeout-minutes`, over the last 20 runs of each workflow (§1.4) | a job's longest run times 2 passes its limit (raise the limit or make the job faster), or the newest run of a workflow has a job no job of the workflow names (the measurement would silently skip it) |
-| `latest` | `toolchain.py latest`: is `toolchain.env` at every publisher's newest release (§1.4) | the manifest is behind a tool, or a publisher cannot be read |
-| `images` (both OSes) | `toolchain.py check --scope image`: each runner image's own git against `toolchain.env` and the image's newest release (§1.4) | the image's git differs from the manifest's, unless the manifest names the newest release's git and the job ran on another image (a ROLLOUT warning); or that release cannot be read |
-
-`latest` and `images` were the `toolchain-freshness.yml` workflow; folding them in keeps one daily schedule. The Guard
-job's one home is the nightly: the weighted-shard step took it out of the merge group, whose shards run the same
-NIST programs in-process.
+A scheduled run of main (09:17 UTC) that blocks nothing; each job is independent. `guard`: the NIST corpus through the
+`cobol` CLI (`scripts/guard-fast.sh`). `suite-85`: WiseOwl's 1985-suite results against their per-test record
+(`conformance-suite/harness/measurements.py verify`), both OSes. `differential`: the GnuCOBOL differential, every
+accept/reject verdict compared per case with the committed baseline (Windows). `runner-drift-windows`: the runner-drift
+family the merge group runs on Linux only. `member-census` and `cil-census`: the whole oracle population's member
+references and its CIL writers.
 
 ### 1.5 Drift discipline (a genuine strength — preserve it)
 `ConstructRegistryDriftTests` binds `constructs/` ↔ in-code `ConstructRegistry` both directions;
@@ -616,11 +340,9 @@ substring and the harness decodes every capture as UTF-8. The witness is therefo
 stream, `CliDiagnosticEncodingTests`, which drives the CLI from a console forced to cp437 on Windows and FAILS if that code
 page was not actually in force (a child with no console inherits .NET's UTF-8 default and would pass on a broken build).
 
-### 3.9 DEVLOG discipline
-The migration roadmap and live state are `docs/REARCHITECTURE_PLAN.md` (section 0 is the live state, never a worklist). The
-only history is `DEVLOG/`, one file per entry (§3.17.4, kb/Work PB3025): at most one entry per landing on main (optional), checked
-by CI's merge group through `python scripts/devlog.py check`. `docs/DOC_INDEX.md` names the one
-canonical doc per subsystem.
+### 3.9 DEVLOG
+The live state is `docs/REARCHITECTURE_PLAN.md` section 0. `DEVLOG/` is history, one file per entry; no gate,
+landing or CI job writes, stamps or checks an entry. `docs/DOC_INDEX.md` names the one canonical doc per subsystem.
 
 ### 3.10 THE VERDICT-EVIDENCE INVARIANT (the instrument gate — plan §11 A12/A12b/A12c/A12d/A12e)
 
@@ -1414,6 +1136,10 @@ the cap bounds the concurrent solution builds as well as the test legs (an inert
 6 minutes on the shared host, which M6 and M7 are what can meet.
 
 #### 3.14.10 The self-test phase: a PASS reused for unchanged inputs, one machine-wide budget, no verdict from the clock
+> **Retired from the gate and CI.** No gate and no CI job runs the script self-tests any more (§0). The runner,
+> `scripts/self_tests.py`, stays as a tool to run by hand (`--only <file>`) when a script changes; what follows
+> describes its mechanisms.
+
 
 Every gate runs the ~70 script self-tests (§3.14.3), and a self-test is judged by what it does, never by how long it takes:
 a test that fails with no regression, which the owner forbids, must not sit inside the gate. Three rules follow.
@@ -2007,13 +1733,12 @@ one that climbs out of the repository is a finding by name in any target. A read
 is dropped only when it is provably no input: a build output (a `bin` or `obj` segment) or a path git ignores (`git
 check-ignore --no-index`, a cache, a scratch or a generated location); anything else in a narrow target is a finding, a typo,
 a stale path or a file not yet made, until it is corrected or judged (`<file>|<read>`) with its reason: Conformance's
-CompiledProgramCacheDriftTests names its own scratch directory's `src/prog.cob`, Unit's SharedReadCoherenceDriftTests asserts
-a deleted runtime file stays absent.
+CompiledProgramCacheDriftTests names its own scratch directory's `src/prog.cob`.
 
 *The one-home rule, extended*. A test source reaches the repository only through `TestRepo` (the one locator,
 held by RepoDrift's `TestRepoDriftTests`) and scratch space only through `ScratchDirectory` (`ScratchDirectoryDriftTests`).
 In a narrow target the audit refuses every statement that reaches the file system another way: a base-directory anchor of
-the one-home rule (read from `TestRepoDriftTests.Anchors` itself, `buildgraph.root_anchors`, so the rule keeps one list),
+the one-home rule (read from the targets file's `root_anchors` by `buildgraph.root_anchors`, so the rule keeps one list),
 `Environment.CurrentDirectory`, an assembly's location, an environment variable read on a line that forms a path, a string
 literal handed to a System.IO call as its path, or a rooted literal handed to `Path.Combine`/`Join`; unless that statement
 carries a hand judgment with its reason. It refused Unit 21 statements (15 its own, 6 shared), Conformance 8
@@ -3007,6 +2732,10 @@ weaken the CI must pass if local passes rule. I'm okay with that"). The merge qu
 one-file-per-entry DEVLOG stand.
 
 #### 3.17.2 The contract — what every change goes through, in order
+> **Current contract: §0.** The landing no longer stamps or requires a DEVLOG entry, waits on a predecessor by its
+> entry, or runs audits; CI no longer runs the `audits` job or the script self-test jobs. Where the steps below say
+> otherwise, §0 governs.
+
 
 1. **Implement**: an implementer in its worktree; its gate is the one whole-population gate (§0 item 1), its report `Status:
    DONE` with the O11 header; it writes its own **DEVLOG entry file** (§3.17.4) and flips its notes.
@@ -3047,8 +2776,7 @@ one-file-per-entry DEVLOG stand.
    record, the report's coverage and the branch survey: `prune_worktrees.mechanical` counts a commit as covered by the head
    before it when it is main's, a clean merge of main through the drivers, or REGISTER-ONLY: every path it changes is a DEVLOG
    entry or a `kb/Work/*.md` note (`prune_worktrees.register_path`). What can be wrong with such a commit is audited
-   mechanically at every landing and in CI (`devlog.py check` in the merge group, `work.py check` and, through it,
-   `work_inventory.py`).
+   mechanically at every landing (`work.py check` and, through it, `work_inventory.py`).
    After a FINDINGS stamp the rule is narrower: a register-only commit there is the finisher's answer
    whenever the branch's own work is a note, so the only register-only commit it covers is the landing's DEVLOG number
    stamp (`prune_worktrees.stamp_only`: numbered entries, with the pending entry each replaces). A note commit after
@@ -3101,17 +2829,13 @@ one-file-per-entry DEVLOG stand.
    group removes an entry that conflicts (`merge_conflict`) with no event any reader sees, so `git_merge.foresee_queue` replays
    that build with git's own merge on the queue's own order and heads, `prune_worktrees.foresee_queued` asks it on every survey,
    and a queued head that conflicts reads BOUNCED (a FORESEEN CONFLICT) while the entry ahead is still queued. The landing's last line, `=== ENQUEUE: <OUTCOME> (<branch>) ===`,
-   has ONE home, `scripts/verdict_line.py`, and `landing_rules.py --self-test` keeps every other script from spelling
-   the prefix.
-   Then `devlog.py stamp` numbers the entry when there is one (once: a stamped entry keeps its number; an entry is
-   optional) and the landing checks run (`enqueue.py checks`): `work.py check` (run by the
+   has ONE home, `scripts/verdict_line.py`.
+   Then the landing checks run (`enqueue.py checks`; the landing numbers no DEVLOG entry, kb/Work PB7234): `work.py check` (run by the
    merged head's own copy, so a note main gained after the branch's gate meets a rule the branch added there, never first in
    CI), `rename_diagnostic_prefix.py --check` (kb/Work PB3575), `rename_retired_names.py --check` (kb/Work PB3837),
    `coverage.py --edition 85 --check` and
    `landing_check.py` (a path no landing carries, `coord.NEVER_WORK`; a public-API symbol listed twice; two in-flight
-   branches editing the same member). One refusal is an exit that is not a red, retried by the lane: exit 15 when the branch merged a
-   predecessor whose pull request is still open and so adds that pull request's stamped DEVLOG entry beside its own
-   (`enqueue.open_predecessors`). Another open pull request that changes the same file never holds a branch
+   branches editing the same member). Another open pull request that changes the same file never holds a branch
    (owner): git merges the two, and a merge group that does conflict bounces the pull request, which a finisher
    fixes then. A branch whose tip is already inside origin/main ends exit 0 NOTHING TO LAND.
   A gate NOT RUN, which measured nothing, is judged by its cause's class: exit 2, no red, for an
@@ -3169,7 +2893,7 @@ one-file-per-entry DEVLOG stand.
    cache, the toolchain's setup, the results' upload and download) or its `Post` step, GitHub's own `Set up job` and
    `Complete job`, and the run steps `MACHINERY_STEPS` names per job (a package install, a pinned download, `ci-gate`'s
    Verdict, red because a job it needs is red); every other step is a check, a step or a job the workflow does not have
-   included, so an unknown failure is never machinery. `test_red_checks.py` holds the lists against the live workflow. A
+   included, so an unknown failure is never machinery. A
    job whose FIRST step that did not pass is machinery, or was STOPPED (`timed_out` or `cancelled`: its time ran out or
    it was cancelled while it ran; a verdict never comes from the clock), died there, and the steps that failed or
    stopped after it are its death's, no check; a step stopped after a check failed is no check either.
@@ -3230,10 +2954,8 @@ one-file-per-entry DEVLOG stand.
    describes the stacked tree; so does one that orders landings by a value fixed before the queue orders them. The two such
    checks were redesigned, never relaxed into a retry: (a) the arch oracle commits nothing: its baseline is the capture of a
    change's own base commit, made on demand by `compare_oracle.py` (a capture is a pure function of its commit,
-   DESIGN-architecture-review.md §4.1); (b) the DEVLOG number is STAMP order, not merge order: `devlog.py check` holds a new
-   entry above every entry of the tree it was STAMPED on (the first parent of the commit that added its file) and unique on
-   the landing's tree, never above the group's base. `devlog.py --self-test` builds the stacked trees in both orders, and
-   `landing_rules.py --self-test` keeps the oracle's record out of the tree. The witness-loss audit and the `changes` job's
+   DESIGN-architecture-review.md §4.1); (b) the DEVLOG is no longer numbered or checked at a landing (kb/Work PB7234), so a group's
+   order cannot fail on it. The witness-loss audit and the `changes` job's
    docs-only decision read base..head, and a group's `base_sha` is the head of the group ahead of it, so the range is this
    pull request's own change whatever is queued with it; `landing_check.py` reads the in-flight branches on purpose, and only
    locally.
@@ -3288,33 +3010,16 @@ Two queued pull requests that both insert at the top of one file collide, and th
 parallel as the files are disjoint. The rule: a landing adds or edits files that are ITS OWN; anything derived is rendered on
 demand and not committed.
 
-- **DEVLOG (kb/Work PB3025).** `DEVLOG/NNNN-<slug>.md`, one file per landing, header `## Entry NNNN — YYYY-MM-DD HH:MM TZ — Title`.
-  The implementer writes the entry WITHOUT a number, as `DEVLOG/pending-<slug>.md`; the number is stamped AT ENQUEUE
-  (`devlog.py stamp`, called by `enqueue.py`: `alloc.py devlog` allocates `NNNN`, the file is renamed and its header
-  completed, one commit on the branch before the pull request opens), so number order IS STAMP order (gaps are fine). It is
-  not merge order, and the check never asks it to be (§3.17.2 step 4). `python scripts/devlog.py render
-  [--since NNNN] [--out <file>]` prints the descending narrative (`DEVLOG/README.md` first, then the entries newest first;
-  `DEVLOG.rendered.md` is gitignored). `devlog.py check` is the merge group's rule: at most one new, stamped entry file in the pull
-  request (new meaning a header the base's history lacks), numbered above every number of the tree it was stamped on, header
-  well-formed; a `pending-` file, a stray file, an entry whose header disagrees with its name, two files with one number, a
-  deleted entry, or a new entry whose work the base's log already carries (`devlog.carrier_of`: the same body, or either
-  is one whole `### <title>` section the other folds, as a train's entry folds its members') is a red. It runs in the landing checks and in CI's `audits` job on every merge group, and its tree half
-  (`lint`) runs over the repository's own `DEVLOG/` in `devlog.py --self-test`, so every gate holds the whole log to it.
-  A branch that merged an unlanded predecessor lands it THROUGH itself, so `devlog.py stamp` folds every pending file the
-  branch carries into its one entry, oldest first, each body under its own title (MANDATORY-PRACTICES L8); a predecessor
-  reviewed CLEAN lands on its own instead, a branch is landed ONCE (the survey holds a WAITING TO LAND
-  successor behind its predecessor, `enqueue.py land` waits with exit 15 while an open pull request already adds the stamped
-  entry of a pending title the branch carries, and `stamp` drops a pending entry whose title is already a stamped entry).
-  A branch that already ADDS one stamped entry against origin/main (an earlier landing attempt stamped it and its pull
-  request is open) and carries a pending entry (a finisher that continued it in place) folds the pending entry into that
-  entry, its number and time kept, each body under its own title: one landing, one entry, never a second number. The
-  stamp is all or nothing: its git writes retry on `index.lock`, a failure restores the pending bytes and resets the
-  index (exit 3, which `land` maps to exit 2), and an interrupted stamp is completed by the next run.
+- **DEVLOG (kb/Work PB3025, PB7234).** History only: one file per entry, at most one per landing, optional. An entry
+  is written as `DEVLOG/pending-<slug>.md` (first line `## <Title>`); the landing does not number or stamp it and no
+  CI job checks it, so an unstamped pending entry on main is harmless. Older entries keep their `DEVLOG/NNNN-<slug>.md`
+  names. `python scripts/devlog.py render [--since NNNN] [--out <file>]` prints the descending narrative
+  (`DEVLOG/README.md` first, then the entries newest first; `DEVLOG.rendered.md` is gitignored).
 - **Line endings (kb/Work PB3029; owner decision: "standardize on a single line-ending format"): LF everywhere.** `.gitattributes`
   opens with `* text=auto eol=lf`, and a file that must keep its bytes is declared `-text` there with its reason.
   `scripts/line_endings.py --check` refuses a CR in a tracked text file's blob or checkout, a Python text-mode write that does
   not state `newline=`, and any file whose attributes, as `git check-attr text eol` resolves them, are neither `-text` nor
-  text (`auto` or set) with `eol=lf` (a narrower rule such as `*.cob -eol`). The gate's LINE ENDINGS audit
+  text (`auto` or set) with `eol=lf` (a narrower rule such as `*.cob -eol`). Its narrow form
   reads only what the change touches (`--base B --tree T`: the paths the measured tree changes, plus the checkout's modified
   and untracked files; kb/Work PB5225), unless the change edits a file the check classifies by (a `.gitattributes` at any
   level, `line_endings.py` or a module of its directory it imports: `classifiers`), which re-classifies files the change
@@ -3406,7 +3111,7 @@ demand and not committed.
   (the owner's credentials make every push), minimum group size 1, maximum 5, check timeout 60 min.
   `scripts/orchestrator/ruleset-main.json` is the committed ruleset and `ruleset.py check|apply` compares and applies it;
   `enqueue.py queue` refuses (exit 8) before any check, push or pull request unless `ruleset.py check` reports the queue
-  ACTIVE, and no other tracked file opens or queues a pull request (`landing_rules.py --self-test`, §3.17.8).
+  ACTIVE, and no other tracked file opens or queues a pull request.
 - **The concurrent-job budget and the queue's build width.** The organization is on GitHub Team: standard
   hosted runners run **60 jobs at once**. `max_entries_to_build` stays **5**, measured against 60 over the day's
   60 merge-group runs: a full group is 23 jobs with a peak of 18-19 running at once, an inert-lane group (§3.18) 13 jobs; five
@@ -3422,6 +3127,9 @@ demand and not committed.
 - `guard` (12.8 min) was the long pole of a merge-group run; it runs in the nightly (owner decision) and divided the merge group's tests into weighted shards (§1.4).
 
 #### 3.17.8 Drift tests that pin the design
+
+> **Status (kb/Work PB7234).** `landing_rules.py` and its self-test are deleted with the landing and CI machinery they
+> pinned; the paragraph that described them below is history.
 
 `scripts/orchestrator/landing_rules.py --self-test`: the workflow has a `merge_group` trigger, a `pull_request` arm that skips the matrix, and a
 short-circuit that never counts a pull request's run; no tracked file outside the narrative paths (docs, kb, history, tests)
@@ -3441,6 +3149,10 @@ imports, transitively (a function body's lazy import is followed), and each file
 literal path outside its own `self_test` (kb/Work PB5230), and sets `sparse-checkout-cone-mode: false`.
 
 ### 3.18 THE INERT LANE — a change no test reads runs the audits and nothing else
+> **Current use:** the classification (`scripts/lane_classification.py`) still decides the local gate's lane.
+> CI no longer classifies a change or runs the inotify watch on its test steps, and the INERT LANE audit is
+> retired: a merge group runs the matrix for every change.
+
 
 **Why.** The owner, on a one-change landing that edited a practices file and two briefs: "Should this require a full CI
 run? I would think not." Of 300 landings, 137 changed only paths CI's doc-only regex named, and each
@@ -3516,8 +3228,7 @@ expected tables from it, and a change to it is a spec reconciliation that runs t
 - **The register's cross-checks against the inventory** (every defective-verdict row claimed by a live note; every landed
   `kind: defect` note naming the rows it closed, or why none, and every row so named closed in the inventory) are
   `scripts/spec/work_inventory.py`, called by `work.py check`, so the register has ONE reader and the checks are audits: the
-  gate's `WORK REGISTER` audit runs them, and CI's `audits` job in every merge group. The tree sweeps of
-  `landing_rules.py --self-test`  set `kb/` aside whole, and
+  gate's `WORK REGISTER` audit runs them, and CI's `audits` job in every merge group.
   `rendered_views.py --check` (the gate's `RENDERED VIEWS` audit and a step of CI's `audits` job) replaced the Unit test that
   read the vault, so no test reads it.
 

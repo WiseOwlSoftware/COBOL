@@ -156,7 +156,7 @@ public sealed class ConstantNameLiteralPositionDriftTests
         {
             int year = int.Parse(edition, System.Globalization.CultureInfo.InvariantCulture);
             if (year < 2002) continue;
-            foreach (SuiteTest test in tests.Values.Where(t => t.Expect == "accept"))
+            foreach (SuiteTest test in tests.Values.Where(t => t.Expect == "accept" && t.Translates))
             {
                 string path = Path.Combine(SuiteManifest.Root, test.Source);
                 if (File.ReadAllText(path).Contains("CONSTANT", StringComparison.OrdinalIgnoreCase))

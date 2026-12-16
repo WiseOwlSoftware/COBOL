@@ -14,7 +14,7 @@
       *>   V7 packed VALUE ALL ZEROS          -> V7 ZERO
       *>   88 C4 VALUE ALL ZERO over V4 = 0   -> C4 TRUE
       *>   ADD ALL ZERO TO N (N = 5)          -> 5
-      *>   IF ALL ZEROS IS POSITIVE (0 > 0)   -> NOT POS
+      *>   IF ALL ZEROS > V6 (0 > 0, V6 = 0)    -> NOT GT
       *>   COMPUTE N = ALL ZERO (N = 5)       -> 0 (kb/Work PB3830 R2-1:
       *>     the COMPUTE re-route reads its operand through the same gate)
        IDENTIFICATION DIVISION.
@@ -45,10 +45,10 @@
            ADD ALL ZERO TO N
            MOVE N TO N-E
            DISPLAY N-E
-           IF ALL ZEROS IS POSITIVE
-               DISPLAY "POS"
+           IF ALL ZEROS > V6
+               DISPLAY "GT"
            ELSE
-               DISPLAY "NOT POS"
+               DISPLAY "NOT GT"
            END-IF
            COMPUTE N = ALL ZERO
            MOVE N TO N-E

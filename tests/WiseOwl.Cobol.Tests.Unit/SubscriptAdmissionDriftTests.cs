@@ -181,7 +181,7 @@ public sealed class SubscriptAdmissionDriftTests
         // The three entries share ONE reading of the written list (ReadSubscripts), so the omitted
         // arm is written once and each entry is pinned to calling it — an entry that stops calling it is red here.
         // Resolve and ResolveForAddressOf reach it together, through the ONE identification step
-        // (ReferenceResolver.Identify — ReferenceIdentificationDriftTests pins that both ask it), so the call sites
+        // (ReferenceResolver.Identify), so the call sites
         // are that step's and ResolveForItem's.
         Assert.Single(Regex.Matches(text, @"ScreenSubscriptArity\(dref, item, 0\)"));
         Assert.Equal(2, Regex.Matches(text, @"ReadSubscripts\(dref, item, [^,]+, out var \w+\)").Count);

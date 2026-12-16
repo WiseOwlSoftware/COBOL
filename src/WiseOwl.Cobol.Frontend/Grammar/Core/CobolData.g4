@@ -995,7 +995,7 @@ initializeOperandList
 // conforming source and InitializeBinder rejects it with COBOL1981. The rule keeps the optional subrule so the
 // REJECTION IS THE NAMED RULE rather than a COBOL0001 "extraneous input 'TO'" that never says which rule was
 // broken; with TO itself optional there is no token the parser could blame. ⛔ Do NOT read the `?` as a licence:
-// the binder's check is the enforcement, and InitializeLaneDriftTests pins that it fires.
+// the binder's check is the enforcement.
 initializeCategoryToValue
     : (ALL | initializeCategory)? TO? VALUE
     ;

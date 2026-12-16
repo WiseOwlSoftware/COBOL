@@ -105,7 +105,7 @@ internal static class CompileWorker
         return 0;
     }
 
-    /// <summary>The one place the worker sets the process's console writers (ProcessStateOwnerDriftTests' owner row for this file): <c>cobol serve</c>
+    /// <summary>The one place the worker sets the process's console writers: <c>cobol serve</c>
     /// IS its process, entered only through <see cref="Program.Parse"/> from the CLI's <c>Main</c>, so the console is its own to route.</summary>
     private static void RouteConsole(TextWriter output, TextWriter error)
     {

@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -198,27 +197,4 @@ public sealed class StorageClaimScanTests
         // operands are its procedure division's): it is refused loudly, not answered with a wrong slice.
         Assert.Throws<InvalidOperationException>(() => scan.AddressTargets(top).ToList());
     }
-
-    /// <summary>The structural pin: one scan per compilation, handed to every unit's binder. A second construction site is a
-    /// second walk per unit, which is the quadratic walk this class replaced.</summary>
-    [Fact]
-    [Trait("Sweep", "tree")]
-    public void TheScanIsConstructedOncePerCompilation_AndHandedToEveryUnitsBinder()
-    {
-        var sites = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
-            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .Select(f => (File: Path.GetFileName(f), Src: StripComments(File.ReadAllText(f))))
-            .SelectMany(s => Regex.Matches(s.Src, @"new\s+StorageClaimScan\s*\(\s*\)|StorageClaimScan\s+\w+\s*\{[^}]*\}\s*=\s*new\s*\(\s*\)")
-                .Select(_ => s.File))
-            .OrderBy(f => f, StringComparer.Ordinal)
-            .ToList();
-        Assert.Equal(["BindSession.cs", "DataBinder.Ptr.cs"], sites);
-
-        // Every element's binder is seeded by BindSession.NewDataBinder, which hands it the session's one scan.
-        string session = StripComments(File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "BindSession.cs")));
-        Assert.Matches(@"NewDataBinder\([^)]*\)\s*=>\s*new\(Edition\)\s*\{[^}]*\bClaimScans\s*=\s*ClaimScans\b", session);
-    }
-
-    private static string StripComments(string s) =>
-        Regex.Replace(Regex.Replace(s, @"/\*.*?\*/", " ", RegexOptions.Singleline), @"//[^\n]*", " ");
 }

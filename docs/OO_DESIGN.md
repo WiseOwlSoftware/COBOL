@@ -57,7 +57,7 @@ bind bodies: interface prototype data, class OBJECT/FACTORY halves + signatures,
 and sequenced by `BinderDriver.Bind`; the former emitter-hosted `IOoBindHost` seam is DELETED) +
 `NamingConvention` (the ONE home for `__GET_`/`__SET_`, `__FACTORY_`/`__Instance`, and EVERY synthesized C# name that embeds a user-defined word: each such family carries a NON-EMPTY
 tag (`__formal_` for a method formal's `ref` parameter, `__addr_`, `__fkey_`, `__cap_`, `__dbg_`, `__new_`,
-`__sum_`), listed once in `CobolWordDerivedPrefixes`; `SynthesizedNameFamilyDriftTests` proves no emitter-fixed
+`__sum_`), listed once in `CobolWordDerivedPrefixes`; no emitter-fixed
 `__X` member enters a family and no site derives an untagged `"__" + word` — the shape that turned a formal named
 N into the paragraph-count constant `__N`). The file-connector key bands (`::EXT::`, `::INST::`, `::FACT::`, `::SORT::`) are declared
 once, in the runtime (`Runtime.IO.FileRegistryKey`, which `FileRegistry` reads back), and one rule keys every owner's files
@@ -87,13 +87,10 @@ object constant-name, at reference time (`OoDataBinder.ActiveMethodDeclares`). T
 `DataNames`, `ConditionNames`, `TypeNames`, `CapacityRegisters` and `IndexNames`; listing step 6b moved each off the model
 scope, kb/Work PB5932), and the method's words that are not table entries
 (the method's constant entries, and the words its data description entries declare before they bind, `OtherWords`, a type declaration's
-members excepted, §2023:13.18.58.4 GR1; binder working state, kept per method by the class half's `SymbolTable` and never on the model scope); `GlobalNameClassDriftTests.MethodDeclares_AsksEveryMethodNameIndex` finds the method's tables by reflection and holds `Declares` to each (a method's `01 X CONSTANT AS 7` that the predicate missed let `IF X` test the object's level-88 `X`), so an
-index added to the scope is asked too (when a method's registers moved into the method's own scope, a hand-written list
-kept asking the class's register index and the method's register stopped hiding the symbolic). Every `SymbolTable` lookup with a
+members excepted, §2023:13.18.58.4 GR1; binder working state, kept per method by the class half's `SymbolTable` and never on the model scope). Every `SymbolTable` lookup with a
 method tier asks the same predicate after its own name class's method index: `TryResolve`, `TryResolveCondition`, `IndexCandidates`,
 `CapacityRegisterNamed` and `TypeDeclarationNamed` each answer from the method when it declares the spelling in their class, and report "not found here" when
-it declares it in another, so a method's word hides the object's declaration of it whatever either's class (§2023:11.7.4 GR5, §2023:8.4.6.1). `GlobalNameClassDriftTests.EverySymbolTableMethodTier_AsksTheMethodsWholeDeclaration` holds every
-method-tiered member of `SymbolTable`, in every file of it, to it; a method's own index-names, CAPACITY registers and type-names are
+it declares it in another, so a method's word hides the object's declaration of it whatever either's class (§2023:11.7.4 GR5, §2023:8.4.6.1). A method's own index-names, CAPACITY registers and type-names are
 `MethodTier`, whose `Declares` the predicate asks.
 A method's names join the METHOD's scope as they are declared, never the class's: each record or type
 declaration a method's entry opens is the method's from that moment (`OoDataBinder.RootOwner`, written in `BindEntries`), and
@@ -251,7 +248,7 @@ exactly three askers, each naming which side is interface-1 (and passing the nam
 b) the same class or a superclass with the same FACTORY presence, or an interface the factory/instance object
 implements (`ObjectReferenceFacts.ImplementsClosure`); c) the same interface or one it inherits. The override pass is not a
 second hand-written copy of rules 1–6 and 8, and rule 9 is in neither;
-`MethodConformanceRuleSetDriftTests` keeps every asker free of rule text of its own.
+no asker carries rule text of its own.
 
 **A GROUP formal or RETURNING item crosses as its CHARACTER IMAGE, through THE ONE CHANNEL.** §2023:14.2.3 GR8 makes
 a BY REFERENCE formal "occupy the same storage area as the argument" and §2023:14.9.23.4 GR8 delivers the RETURNING
@@ -295,8 +292,7 @@ run-time relations admit only an argument of the same type (§2023:8.5.2.1 categ
 loud (DESIGN §4.2) — it is never a backend compile error. That distinction is load-bearing: the bind
 side (`OoDataBinder`) applies no image screen, and the description of such a group (`ActivationDescriptions.Of`, none)
 is asked only when an INVOKE or an override/implements **pair** exists, so a method that is merely DECLARED must
-still emit compilable C#. Held by `tests/WiseOwl.Cobol.Tests.Unit/BoundaryImageChannelTests.cs` (a source-level drift
-test forbidding a self-spelled `.AsImage()`/`.FromImage(` outside the generator) and by the golden
+still emit compilable C#. No code outside the generator spells `.AsImage()`/`.FromImage(` itself. Held by the golden
 `pb177_method_group_boundary`, whose two never-invoked Tier-C methods are exactly this case.
 
 **Rationale.** §2023:9.3.6 match-rule 3c requires a BY REFERENCE argument and its formal parameter to be the same class/category — so a real typed `ref` parameter is fully conformant; this is precisely why the C#-native target can use typed parameters instead of the legacy ManagedPointer[] byte ABI. RETURNING-as-return is the idiomatic and §2023:14.9.23.4 GR8-faithful mapping.
@@ -390,10 +386,9 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    arms and the rest of the family do not exist (CLAUDE.md rule 4: no shim survives; §2023:8.5.3.1's structural
    walk, `StrongTypeModel.SameElementaryLayout`, is a different rule and stays — see the design correction below). The
    PARSE-TREE half of §2023:14.9.4.4 GR8 / §2023:14.9.23.4 GR4 (which node an argument's identifier or literal landed in) is one
-   reduction too, `ActivationArguments.Reduce`, asked by every CALL spelling and every INVOKE argument. Drift: `ActivationConformanceDriftTests` (every activation lane asks
-   `CheckArgument`), `ActivationDescriptionFieldDriftTests` (every description field is read by a relation) and
-   `OneRelationDriftTests` (a Roslyn walk: no member outside the builder reads two `DataItem`s' picture, usage, ANY
-   LENGTH or category against each other). Two relations would diverge: a reference-modified argument BY
+   reduction too, `ActivationArguments.Reduce`, asked by every CALL spelling and every INVOKE argument. Every activation lane asks
+   `CheckArgument`, every description field is read by a relation, and no member outside the builder reads two
+   `DataItem`s' picture, usage, ANY LENGTH or category against each other. Two relations would diverge: a reference-modified argument BY
    REFERENCE would run into a prototyped CALL's, a function's and a typed INVOKE's `PIC X(5)` formal, and a whole `PIC X(4)`
    would run into a typed INVOKE group formal, while the universal lane refuses each — one rule in two currencies.
    **Where it stands.** Built: the typed INVOKE BY REFERENCE step (item 6);
@@ -451,8 +446,8 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    `OoConformance.SignatureDifference` per formal and returning item (with BY VALUE and OPTIONAL) under plain identity
    equality, so there is no `DataItem` comparator family (`DescriptionMismatch`, `StrongTypeMismatch`,
    `AsIfElementaryGroupMismatch`, `CategoryArmMismatch`, `PictureClauseIdentity.Mismatch` / `MismatchAtAnyLength`,
-   `ObjectRefDescriptor.SameDescriptionAs` / `TurnsOnFormal` are deleted); `OneRelationDriftTests` keeps the conformance
-   layer (`Oo/`, the verb binders, the prototype signatures) from comparing two items' description facts again. Asking
+   `ObjectRefDescriptor.SameDescriptionAs` / `TurnsOnFormal` are deleted); the conformance
+   layer (`Oo/`, the verb binders, the prototype signatures) compares no two items' description facts. Asking
    the relation changed one prototype verdict: a
    bit / national group is the elementary `PIC 1(m)` / `N(m)` item §2023:13.18.29.4 GR1b / GR2 b) treat it as, so a
    prototype's bit group matches a definition's `PIC 1(m) USAGE BIT` (the comparator refused every group opposite an
@@ -768,8 +763,7 @@ formal's back over the argument's storage, keeping what the formal does not reac
 pair, `OoEmitter.VarGroupShapes`). A REFERENCE-MODIFIED argument is the §2023:8.4.3.3.4 GR6 unique data item — no PICTURE, so it matches
 only a group formal of its class. Drift protection: `PictureClauseIdentityDriftTests.ActivationMatch_AgreesWithThePairModeRelation_OverEveryElementaryPair`
 (the relation's match ⇔ the typed comparator's identity over analyzed elementary pictures, national / boolean /
-numeric-edited included) and `ActivationDescriptionFieldDriftTests` (every description field is read by a relation or
-the carrier and spelled by the renderer); the goldens `conformance:cases/9.3.6-Method-invocation/pb480_universal_match_relations`,
+numeric-edited included); the goldens `conformance:cases/9.3.6-Method-invocation/pb480_universal_match_relations`,
 `conformance:cases/9.3.6-Method-invocation/pb1112_active_class_universal`, `conformance:cases/14.9.23-INVOKE/pb480_universal_variable_length` and
 `conformance:cases/_unassigned/pb480_universal_variable_length_shapes` pin each arm, and
 `conformance:cases/9.3.6-Method-invocation/pb2076_universal_returning_move_match` rules 6 and 7, `conformance:cases/_unassigned/pb2463_universal_returning_set_match`
@@ -832,8 +826,8 @@ signature can compute keyed one declaration two ways, refusing a `TYPE TB` argum
 without the prototype. So the signature relation reaches a pointer by NAME whether it is a formal or a member: a
 strongly-typed group formal (§2023:9.3.8.2.3 GR7) whose member is `TO QA` and one whose member is `TO QB` are two
 signatures, as an elementary formal `TO QA` and one `TO QB` are.
-`PrototypePointerTypeDriftTests` pins that no profile projection leaves either restricted name in the record compare, and
-that no signature description reads what a pointer may contain.
+No profile projection leaves either restricted name in the record compare, and no signature description reads what a
+pointer may contain.
 
 ### D12. Parameterized classes and interfaces (§2023:9.3.12 / §2023:9.3.13) are EXPANDED, one ordinary class per expansion — never C# generics; the parameterized definition itself is a skeleton that emits nothing and binds only for its own rules.
 
@@ -1314,7 +1308,7 @@ The emitter's 'emit a data item reference' consults the bound item's owning scop
 
 ### DataBinder/DataItem/PicInfo currently model ONLY PICTURE items and silently ignore USAGE OBJECT REFERENCE (no PicCategory for it), so object-reference fields and INVOKE targets cannot be typed or resolved.
 
-The bound model carries an `ObjectRefDescriptor` (Binding/Model/ObjectRefDescriptor.cs) on `PicInfo.ObjectRef`: **Kind ∈ {Universal, Interface, ObjectClass, ActiveClass} × Name × Factory × Only** — the four axes §2023:13.18.60.2 prints. `OoDataBinder.BindObjectRefDescriptor` is the ONE adjudication of a written phrase (kind resolution against the pass-1 class table → 0813; the interface alternative's FACTORY/ONLY ban → 1925; §2023:13.18.60.3 SR16 placement → 1924), and every consumer ASKS the descriptor rather than re-deriving the kind. ⛔ It replaced a single `string? ObjectClassName`, whose one axis made ACTIVE-CLASS and ONLY unrepresentable (and therefore REJECTED as legal source), left FACTORY OF loud-staged, and spelled "universal" as "no class name recorded" — a test equally true of every other shape. INVOKE binding reads the descriptor to pick the roster: universal → the dynamic path, interface-name → `AllPrototypes()`, object-class-name/ACTIVE-CLASS → the named/containing class, and its FACTORY roster when FACTORY OF was written (§2023:9.3.6 — a class has two separate method interfaces). A class-name target (not a data item) means NEW/factory dispatch. ⛔ The method is then looked up on the roster in ONE place, `MethodRoster.Find` (Binding/Model/MethodRoster.cs), keyed by the externalized name on every arm (§2023:14.9.23.4 GR2a → §2023:8.3.2.2; §2023:11.7.4 GR1b): the invocation through a typed receiver, SELF and SUPER, a property's accessor, the statement funnel's probe, and the IMPLEMENTS and override walks all ask it, and `MethodRosterLookupDriftTests` refuses a second `factory ? FindFactoryMethod : FindMethod` or a name search of `AllPrototypes()` (the interface arm once compared method-name-1, so `INVOKE I "Y"` of `METHOD-ID. X AS "Y"` was refused). The DIAGNOSTIC-FREE reading of which methods an invocation activates, for a question asked before the statement binds, is `OoBinder.InvokedMethodsOf` (an inline invocation, segment by segment) and `InvokedMethodOf` (an INVOKE statement): they select the receiver's roster as `OoBindByReceiver` does — an object view's last AS phrase (`OoBinder.ViewRoster`, which the property-object probe reads too), SELF and SUPER through `OoPredefinedSearchRoot` with `report: false`, a function-identifier's RETURNING item, a data item's descriptor, a class-name's factory interface — and stop at the first segment they cannot select.
+The bound model carries an `ObjectRefDescriptor` (Binding/Model/ObjectRefDescriptor.cs) on `PicInfo.ObjectRef`: **Kind ∈ {Universal, Interface, ObjectClass, ActiveClass} × Name × Factory × Only** — the four axes §2023:13.18.60.2 prints. `OoDataBinder.BindObjectRefDescriptor` is the ONE adjudication of a written phrase (kind resolution against the pass-1 class table → 0813; the interface alternative's FACTORY/ONLY ban → 1925; §2023:13.18.60.3 SR16 placement → 1924), and every consumer ASKS the descriptor rather than re-deriving the kind. ⛔ It replaced a single `string? ObjectClassName`, whose one axis made ACTIVE-CLASS and ONLY unrepresentable (and therefore REJECTED as legal source), left FACTORY OF loud-staged, and spelled "universal" as "no class name recorded" — a test equally true of every other shape. INVOKE binding reads the descriptor to pick the roster: universal → the dynamic path, interface-name → `AllPrototypes()`, object-class-name/ACTIVE-CLASS → the named/containing class, and its FACTORY roster when FACTORY OF was written (§2023:9.3.6 — a class has two separate method interfaces). A class-name target (not a data item) means NEW/factory dispatch. ⛔ The method is then looked up on the roster in ONE place, `MethodRoster.Find` (Binding/Model/MethodRoster.cs), keyed by the externalized name on every arm (§2023:14.9.23.4 GR2a → §2023:8.3.2.2; §2023:11.7.4 GR1b): the invocation through a typed receiver, SELF and SUPER, a property's accessor, the statement funnel's probe, and the IMPLEMENTS and override walks all ask it, and no other site writes a `factory ? FindFactoryMethod : FindMethod` or a name search of `AllPrototypes()`. The DIAGNOSTIC-FREE reading of which methods an invocation activates, for a question asked before the statement binds, is `OoBinder.InvokedMethodsOf` (an inline invocation, segment by segment) and `InvokedMethodOf` (an INVOKE statement): they select the receiver's roster as `OoBindByReceiver` does — an object view's last AS phrase (`OoBinder.ViewRoster`, which the property-object probe reads too), SELF and SUPER through `OoPredefinedSearchRoot` with `report: false`, a function-identifier's RETURNING item, a data item's descriptor, a class-name's factory interface — and stop at the first segment they cannot select.
 
 **Conformance that depends on the INVOCATION.** An ACTIVE-CLASS formal or returning item means "the class of the object the method runs on", so ISO §2023:14.8.2.3.2 rule 4, §2023:14.8.2.3.3's ACTIVE-CLASS paragraph and §2023:14.8.3.3 rule 2 state its conformance in terms of how the method is invoked. The INVOKE binder describes that invocation ONCE, as an `ObjectRefDescriptor` (`invokedWith` — §2023:14.8.3.3 rule 2 b)'s four cases: a class-name is that object-class-name with ONLY, SELF and SUPER are ACTIVE-CLASS, an object reference is its own description), and hands it to the one entry: an ACTIVE-CLASS formal of an activation is asked `OoConformance.ActiveClassFormalMismatch` (by `OoBinder` and `OoConformance.ObjectReferenceContentMismatch`), and an ACTIVE-CLASS returning item is delivered as `OoConformance.ReturningSender(returning, invokedWith)`. The standard class BASE's New / FactoryObject results (`OoBindStandardInvoke`) read the same view. The run-time lane is the same rule with the one invocation a universal dispatch can be, a universal reference: for the returning item rule 2 b) 4., a universal sender (`ReturningConformance.ActiveClassReturningViolation`), and for an ACTIVE-CLASS formal rule 4 a) / b), which a universal invoking reference never meets, so a supplied argument cannot conform (`ArgumentConformance.ActiveClassFormalViolation`). Both are asked by `CobolObject.CheckActiveClassReturning` / `CheckActiveClassFormal` after §2023:9.3.6 bound the method (a method that does not match is EC-OO-METHOD) and proceed unchecked. The standard class BASE is a COBOL method here, its checking half always enabled (docs/CONFORMANCE.md DOC-A.1-101). The override / implements PAIR (§2023:9.3.8.2.3 GR2d) passes none and compares the two descriptions.
 
@@ -1426,8 +1420,8 @@ element on `SourceElementScopes.RepositoryScopeFor`. `Resolve` diagnoses through
 (0813, 0821, 0840, 0859 …); `Lookup` is the non-diagnosing half for the sites that PARTITION on "is this word
 a class-name here?" (INVOKE's receiver, the RAISING word, the property-reference qualifier). A site that called
 `Find`/`FindInterface` directly would compile `USE AFTER EXCEPTION OBJECT C` in a program with NO
-REPOSITORY clean; `OoNameResolutionDriftTests` pins the remaining direct callers (all of them
-re-lookups of an already-scope-checked declared name).
+REPOSITORY clean; the remaining direct callers are all
+re-lookups of an already-scope-checked declared name.
 ⛔ **A SPECIFIER'S `AS literal-n` MAKES THE WRITTEN WORD A LOCAL NAME**. §2023:12.3.8.2 prints `CLASS object-class-name-1 [ AS literal-1 ]` and `INTERFACE interface-name-2 [ AS literal-2 ]`, and §2023:12.3.8.4 GR2 makes the literal "the externalized name by which the class [or] interface ... is known to the operating environment". So the scope is a MAP, declared word → externalized name (null when no AS was written, and for the containing definition's own name): `RepositoryScope.ClassTarget` / `InterfaceTarget`, and `Lookup` finds the definition by `ObjectClassNames.FindByExternalizedName` when a literal was written, by the declared word otherwise (the DOC-A.1-163 determination). The literal is read by the pure `ExternalizedName.Peek`. The operand may be a constant-name (§2023:13.10.3 SR2): every AS phrase read before a DATA DIVISION binds (this scope, `OoClassTable`'s CLASS-ID / INTERFACE-ID / METHOD-ID names, `BinderDriver.MakeUnit`'s PROGRAM-ID / FUNCTION-ID name) reads it through `PreBindConstants.Identify` — the source element's own constant entries, and for a method its object or factory definition's too (§2023:11.7.4 GR5) — and the binder's AS screens read the same entry through `DataBinder.ReadConstant`; `DataBinder.BindSpecifierExternalizedName` is its one diagnosing screen (§2023:12.3.8.3 SR2, COBOL1761), and SR1 — a repeated name's specifications identical — is `DataBinder.CheckRepositorySpecification`, over the whole specification (kind, AS literal, EXPANDS phrase) and keyed on the name across every kind, so `CLASS H EXPANDS P USING A` beside `CLASS H EXPANDS P USING B`, or a name specified as both a CLASS and an INTERFACE, is COBOL1761. A USAGE OBJECT REFERENCE descriptor carries the RESOLVED definition's name, never the local word, so every re-lookup of a descriptor name stays a lookup in the group table. The property specifier's `AS literal-4` is the property's name in the declared classes (§2023:12.3.8.3 SR16a), read by `ObjectPropertyResolver.ResolveObjectProperty`.
 ⛔ **A CLASS THE GROUP DOES NOT DEFINE IS IMPORTED BY IDENTITY, AND IS THEN A CLASS LIKE ANY OTHER** (DESIGN-external-repository §8.4, §10.1; DOC-A.1-161). `Lookup` asks the group's definitions, then the standard class BASE, and only then `ObjectClassNames.ImportClass(identity)` (`identity = literal ?? word`), which asks the table's `IOoImporter` — the external repository's provider — once per identity and registers the answer BEFORE completing it (a method of the class may take the class itself). The symbol's `Origin` is `Imported` (`OoSymbolOrigin` replaced `IsStandard`), it has no definition in the source map, it is in no emission list (`Classes`, `ImportedClasses` is the separate one), its `Name` is the table key `class "<identity>"` (`ImportedKey`), its `ClrName` the full type name under `global::` and its methods are `OoMethodSymbol`s over the decoded forest, classified as the publisher classified them (`StorageFormPass.ClassifyImportedMethod`). Everything downstream — INVOKE, typed object references, INHERITS with an OVERRIDE and `INVOKE SUPER`, the activation descriptions — reads it as a source class. An object-reference description carries the resolved `Identity` and, for an imported class, its `ClrName`; the run-time description spells the externalized names, so the same class under two words in two groups is one class (§2023:14.8.2.3.2 rule 3).
 

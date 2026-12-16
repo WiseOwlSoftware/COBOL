@@ -814,8 +814,8 @@ internal static class PlaceRenderer
     /// <c>RefReceiving</c> grows-and-seeds, where <see cref="Read"/>'s <c>RefSending</c> hands back benign scratch
     /// and the store is silently discarded. No group writer spells its target as <c>Read(group)</c>: a
     /// variable-length group element (<see cref="WriteVarGroupImage"/>) and a bit / national group element
-    /// (<see cref="ElementaryWrite"/>) would never grow the table. <c>GroupStoreTargetDriftTests</c>
-    /// holds every group writer to this one target.</summary>
+    /// (<see cref="ElementaryWrite"/>) would never grow the table. Every group writer
+    /// uses this one target.</summary>
     private static string GroupTarget(Place group) =>
         group is DynTablePlace dyn ? RenderPath(dyn.Path, AccessDir.Receiving) : Read(group);
 

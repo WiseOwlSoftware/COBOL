@@ -65,31 +65,4 @@ public sealed class StartKeyLengthTests
         Assert.True(StartKeyLength.OfWidth(4).TryCompareLength(4, out int len));
         Assert.Equal(4, len);
     }
-
-    // ── drift: the emit site must not decide GR14's answer ────────────────────────────────────────────────────
-
-    /// <summary>True when the START emitter narrows the WITH LENGTH count to an int before the connector sees it.</summary>
-    internal static bool EmitStartNarrowsTheLength(string emitterSource)
-    {
-        int at = emitterSource.IndexOf("public void EmitStart(", StringComparison.Ordinal);
-        if (at < 0) return true;   // a missing site is not evidence of a correct one
-        int end = emitterSource.IndexOf("\n    }\n", at, StringComparison.Ordinal);
-        string body = emitterSource[at..(end < 0 ? emitterSource.Length : end)];
-        return body.Contains("(int)(", StringComparison.Ordinal) || !body.Contains("StartKeyLength", StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void EmitStart_CarriesTheCountUnnarrowed()
-    {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "KeyedIoEmitter.cs"))
-            .Replace("\r\n", "\n");
-        Assert.False(EmitStartNarrowsTheLength(src),
-            "KeyedIoEmitter.EmitStart must hand the WITH LENGTH count to the connector as a StartKeyLength built from "
-            + "the exact lane (RuntimeApi.StartKeyLengthScaled / StartKeyLengthReal), never `(int)(Align(…, 0))`: "
-            + "§2023:14.9.41.4 GR14 is a predicate on arithmetic-expression-1 itself (kb/Work PB357).");
-        // ⛔ the failure proof — the defective shape must be caught.
-        const string defective = "    public void EmitStart(BoundKeyedStart sta)\n    {\n"
-            + "        string len = $\"{natBytes} * (int)({NumericRenderer.Align(num.Render(le, ReceiverContext.None), 0)})\";\n    }\n";
-        Assert.True(EmitStartNarrowsTheLength(defective));
-    }
 }

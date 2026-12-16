@@ -67,7 +67,7 @@ public sealed class V59ImagePredicateDriftTests
     /// non-<c>RedefViewPlace</c> group routes to
     /// <c>PlaceRenderer.WriteFullGroupImage</c>, whose arm order carries the SAME predicate — the lockstep is
     /// a STRUCTURAL fact instead of a count this test has to police. So: the read half guards HERE,
-    /// the write half must DELEGATE, and <c>BoundaryImageChannelTests</c> holds the ONE writer's arms.</para></summary>
+    /// the write half must DELEGATE to the ONE writer.</para></summary>
     [Fact]
     public void CallEmitter_ReadAndWriteHalves_UseTheSamePredicate()
     {

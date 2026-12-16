@@ -54,7 +54,7 @@ keeps the spelling it was retired under (PROTECTED, as in rename_diagnostic_pref
 ⭐ AN AUDIT, NOT A TEST (`--check`; the gate driver's RETIRED NAMES audit, CI's `audits` job, the battery, and the
 landing check `enqueue.py checks` runs on the MERGED head with that head's own copy of this script, exit 6). A tracked
 path or a line of a tracked file outside EXCEPT that spells a retired name (RETIRED, one pattern, case-insensitive) is
-RED, naming each; it is an audit for the reason scripts/conflict_markers.py is: a test that reads
+RED, naming each; it is an audit because a test that reads
 every tracked file makes every path one a test reads. A broken enumeration (no git, too few tracked paths) is NOT RUN,
 exit 2 (a failure to every gate), never a clean tree.
 """

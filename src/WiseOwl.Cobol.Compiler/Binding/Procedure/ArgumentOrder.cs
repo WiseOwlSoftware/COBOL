@@ -156,8 +156,7 @@ internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps, O
         /// CHANGES NO TYPE: the call's §2023:15.2 type (<see cref="BoundIntrinsicCall.ResultType"/>) was decided from the
         /// arguments as written when the call was built, and the <c>with</c> keeps it — a frozen arithmetic expression is
         /// a scale-0 temporary (an integer data item) where the expression it replaced was not one, so a type re-read from
-        /// the swapped arguments would depend on whether a LATER argument activated a user-defined function
-        /// (<c>ArgumentOrderDriftTests</c> refuses a reader that re-resolves it).</summary>
+        /// the swapped arguments would depend on whether a LATER argument activated a user-defined function.</summary>
         internal BoundExpr Settle(BoundExpr result)
         {
             if (result is not BoundIntrinsicCall call) return result;
@@ -186,7 +185,7 @@ internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps, O
     /// decides, so it is held AS A VALUE - evaluated at its place, where its own argument-function exception belongs to GR2's
     /// order - and the held temporary carries the digits (<c>DataItem.FunctionDeviceDigits</c>); a call GnuCOBOL
     /// folds to a literal (<see cref="FunctionDeviceForm.Literal"/>) is no call to hold. <see cref="ReadsArgumentDescriptions"/> names
-    /// every form, and <c>ArgumentOrderDriftTests</c> asks it of each member, so the next form says which kind it is.</summary>
+    /// every form, so the next form says which kind it is.</summary>
     private static bool NeedsItsArguments(BoundOperand operand, out BoundComputedOperand computed, out BoundIntrinsicCall call)
     {
         if (operand is BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Numeric } numericCall } numeric
@@ -201,7 +200,7 @@ internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps, O
 
     /// <summary>Does a function of this device form return a temporary the ARGUMENTS' descriptions decide (a copy of an argument's item),
     /// rather than one the value alone (or a fixed number of digits) describes? Total over <see cref="FunctionDeviceForm"/>: a member
-    /// it does not name throws, and <c>ArgumentOrderDriftTests</c> fails on it.</summary>
+    /// it does not name throws.</summary>
     internal static bool ReadsArgumentDescriptions(FunctionDeviceForm form) => form switch
     {
         FunctionDeviceForm.Argument => true,

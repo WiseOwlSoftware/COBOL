@@ -735,7 +735,6 @@ public abstract class FileConnector
     // argument about OpenCore's current shape. So the guards below are PURE — they answer a status and change
     // nothing — and a READ or START entry never assigns Status itself: its failing exits return through
     // Unsuccessful, its successful ones through ReadSucceeded or the START epilogue.
-    // FilePositionInvalidationDriftTests keeps every READ and START entry free of a direct Status assignment.
 
     /// <summary>⛔ THE ONE TERMINAL OF AN UNSUCCESSFUL READ OR START — the twin of <see cref="ReadSucceeded"/>.
     /// ISO §2023:14.9.30.4 GR18 (READ) and §2023:14.9.41.4 GR7 (START) set the file position indicator to

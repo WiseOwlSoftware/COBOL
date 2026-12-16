@@ -3,8 +3,7 @@ UNIT: enqueue.
 The landing pipeline has work only an agent can do. Landing itself is a SCRIPT, `python scripts/orchestrator/enqueue.py
 land <branch>` (kb/Work PB3023; DESIGN-test-build-ci.md section 3.17.2 step 3): it merges origin/main into the branch,
 runs the gate on both hosts under the shared gate slot (a landing's gate is served first), merges main
-in again if it moved meanwhile (no second gate: the merge group runs the whole population), stamps the branch's DEVLOG
-entry, runs the landing checks and hands the branch to GitHub's merge queue as one pull request. Main takes only queued
+in again if it moved meanwhile (no second gate: the merge group runs the whole population), runs the landing checks and hands the branch to GitHub's merge queue as one pull request. Main takes only queued
 pull requests, so while `ruleset.py check` does not report the queue ACTIVE the script refuses before it merges or
 gates anything (exit 8). THE LANDING LANE runs it, not this unit (DESIGN-orchestrator-loop.md section
 4.9): the landing driver (`landing_driver.py`, which the supervisor keeps running beside every unit)
@@ -75,7 +74,7 @@ leads, the records and the ledger.
      ONE finisher the review lane starts from the watch's own record (a train's branch as any other's; the attempt stays
      uncollected for steps 5 and 6b), or, HELD for its cause's fix, the operator's alert: neither is yours (step 4). Its
      leads go to step 5 and its record to step 6b.
-   - `STOPPED`: `CONFLICT` (exit 4, bringing main in) and a landing check's refusal or `NO ENTRY` (exit 6: DEVLOG,
+   - `STOPPED`: `CONFLICT` (exit 4, bringing main in) and a landing check's refusal (exit 6:
      register, diagnostic prefix, retired names, code reads, edges, comment history, the conformance suite): the review
      lane already started its finisher, briefed by the attempt (the conflict brief; the refusing check's own lines), and
      collected the attempt, a train's branch as any other's (a refusal leaves the train, its members' reports, its gate and
@@ -96,13 +95,10 @@ leads, the records and the ledger.
    - `RETRY-WHEN-FREE` (exit 12, `GATE BUSY`:
      another gate held the worktree's gate lock, the branch's own gate has not written its verdict yet, nothing ran and
      nothing is red; or exit 13: another
-     `land` of the branch holds the worktree's land lock, nothing ran and nothing is red; or exit 15,
-     `PREDECESSOR QUEUED`: the branch merged a predecessor whose pull request is still open and carries its stamped DEVLOG
-     entry beside its own, nothing queued and nothing red; or exit 18, `TRAIN WAITING`: READY branches wait for a train and the branch is no train, nothing ran,
+     `land` of the branch holds the worktree's land lock, nothing ran and nothing is red; or exit 18, `TRAIN WAITING`: READY branches wait for a train and the branch is no train, nothing ran,
      kb/Work PB6357; or exit 19, `LINUX WAIT`, the lane's runner's own: the Linux host cannot make the run a landing of
      a script change asks for, in the Linux tool's own words, nothing ran and nothing is red) and
-     `RETRY-ONCE` (a first exit 2 or 9, or a runner that DIED): the lane's own; it retries them (exit 12 once the gate lock is free, exit 13 once the land lock is free, exit 15 once no
-     open pull request owns a DEVLOG entry the branch carries, exit 18 once no READY branch waits, exit 19 once the Linux
+     `RETRY-ONCE` (a first exit 2 or 9, or a runner that DIED): the lane's own; it retries them (exit 12 once the gate lock is free, exit 13 once the land lock is free, exit 18 once no READY branch waits, exit 19 once the Linux
      tool's question answers READY: the lane told the account once, `lane_health.py` names the cause, and no re-arm is
      needed). Nothing to do here.
    - `HALT` (exit 8, `QUEUE NOT ACTIVE`): the lane starts no landing until the operator runs `land_lane.py clear-halt`
@@ -153,8 +149,8 @@ leads, the records and the ledger.
    finding, or a medium one at the capped round, is recorded and filed, never blocking; a LEAD the same section answers
    as fixed is not filed). Dispatch ONE `cobol-clerk` with ids from `python scripts/orchestrator/alloc.py pb <n>`
    (one note per MECHANISM, grepped against kb/Work first, MANDATORY-PRACTICES R1-R3), in a worktree cut from
-   origin/main, which commits the notes with a `DEVLOG/pending-<slug>.md` entry, gates its tip (`pwsh
-   scripts/build-local.ps1 -Priority BelowNormal`: notes and a DEVLOG entry take the inert lane, the audits alone; the
+   origin/main, which commits the notes, gates its tip (`pwsh
+   scripts/build-local.ps1 -Priority BelowNormal`: notes take the inert lane, the audits alone; the
    landing gates nothing and refuses a tip with no GREEN record, exit 14) and lands its own branch with
    `enqueue.py land <branch> --lane clerk` (a lane MANDATORY-PRACTICES I10 does not review). Skip it when no report carries a lead.
 6. `python scripts/prune_worktrees.py --apply` removes the branches that landed (O10).

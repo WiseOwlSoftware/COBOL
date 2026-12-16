@@ -23,7 +23,7 @@
   `cob_intr_integer`'s binary field (`FUNCTION INTEGER(N)` with N = 7 gives `\a\0\0\0`), so the precedence stops at the
   standard. Implemented once: `IntrinsicSig.ImplicitUsageOf` (the §2023:15.2 usage by type) behind
   `IntrinsicArgumentRules.FunctionIsNotDisplayOrNational`, asked by `StringUnstringBinder.Sr1Offence` and
-  `StatementValidation.CheckInspectFunctionUsage`; pinned by `DisplayOrNationalUsagePredicateDriftTests`; witnessed by
+  `StatementValidation.CheckInspectFunctionUsage`; witnessed by
   `conformance:cases/14.9.43-STRING/pb3665_string_function_usage_controls` and
   `conformance:cases/14.9.22-INSPECT/pb3665_inspect_function_usage_controls` (the admitted functions) and the
   `pb3665-*` refusals.
@@ -50,6 +50,6 @@
   USAGE DISPLAY there is the implementor's representation (§2023:15.4.1: *"the characteristics and representation of the
   returned value are defined by the implementor"*) that gives the nominal item its digit capacity for IN-ARITHMETIC-RANGE
   (A.1 item 92; `FUNCTION LENGTH` measures the temporary DISPLAY shows); the question "described … as usage display or national" is asked of the operand as written, through
-  `IntrinsicSig.ImplicitUsageOf` (§2023:15.2), and `DisplayOrNationalUsagePredicateDriftTests` pins that `RelationComparability`
-  asks it and never reads a returned-value `PicInfo`. Witnessed by `conformance:cases/8.8.4.2-Simple-relation-conditions/pb3691_relation_function_operands`
+  `IntrinsicSig.ImplicitUsageOf` (§2023:15.2), which `RelationComparability`
+  asks; it never reads a returned-value `PicInfo`. Witnessed by `conformance:cases/8.8.4.2-Simple-relation-conditions/pb3691_relation_function_operands`
   (the admitted pairs) and the `pb3691-*` refusals.

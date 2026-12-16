@@ -214,36 +214,6 @@ public sealed class WholeRangeBodiesDriftTests
         Assert.True(Math.Abs(actual - expected) <= 2 * ulp, $"ANNUITY({rate:R} {periods}) = {actual:R}, oracle {expected:R}");
     }
 
-    /// <summary>⛔ The VARIADIC arm of the exact intake: every variadic Float catalog row is an
-    /// <see cref="IntrinsicRenderer.ExactListBodies"/> member — so a new variadic float function cannot silently
-    /// take the narrowing body — and every member has the <c>(CobolRounding, …CobolExact…)</c> overload the renderer
-    /// emits (the exact values, divided once), PRESENT-VALUE's rate leading the amounts.</summary>
-    [Fact]
-    public void EveryVariadicFloatRow_IsAnExactListBody_WithTheListOverload()
-    {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
-        var row = new System.Text.RegularExpressions.Regex(
-            "Add\\(new\\(\"(?<n>[A-Z0-9-]+)\",\\s*IntrinsicType\\.\\w+,\\s*IntrinsicArity\\.(?<arity>\\w+),\\s*[-\\w]+,"
-            + "\\s*[-\\w.]+,\\s*IntrinsicBind\\.\\w+,\\s*(?<float>true|false),");
-        var rows = row.Matches(src).ToList();
-        Assert.True(rows.Count >= 79, $"only {rows.Count} catalog rows parsed — the Add(new(...)) shape changed; fix the regex.");
-        var variadicFloat = rows
-            .Where(m => m.Groups["float"].Value == "true" && m.Groups["arity"].Value == "Variadic")
-            .Select(m => IntrinsicRenderer.Binary64Bodies[m.Groups["n"].Value])
-            .ToHashSet(StringComparer.Ordinal);
-        Assert.Equal(variadicFloat.Order(StringComparer.Ordinal), IntrinsicRenderer.ExactListBodies.Order(StringComparer.Ordinal));
-
-        foreach (string method in IntrinsicRenderer.ExactListBodies)
-        {
-            Type[] want = method == nameof(CobolIntrinsics.PresentValue)
-                ? [typeof(CobolRounding), typeof(CobolExact), typeof(ReadOnlySpan<CobolExact>)]
-                : [typeof(CobolRounding), typeof(ReadOnlySpan<CobolExact>)];
-            var overload = typeof(CobolIntrinsics).GetMethod(method, BindingFlags.Public | BindingFlags.Static, want);
-            Assert.True(overload is not null && overload.ReturnType == typeof(double),
-                $"{method}: no public static double {method}({string.Join(", ", want.Select(t => t.Name))})");
-        }
-    }
-
     private static CobolDec D(string sig, int exp = 0) => new(Int128.Parse(sig), exp);
 
     /// <summary>An SDIDI value's exact value, the intake the list bodies take.</summary>

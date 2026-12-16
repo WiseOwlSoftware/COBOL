@@ -54,8 +54,8 @@ public readonly record struct MoveStore(BoundOperand Sender, MoveKind Kind, Move
     /// RECEIVER before the ordinary store reads the sender (<see cref="OverlapStoreKind.LeadingSpaces"/>) or it IS the
     /// whole store, the runtime's in-place conversion (<see cref="OverlapStore.IsInPlace"/>).
     /// <see cref="OverlapStore.None"/> for every MOVE whose operands cannot be proven to overlap. An init-only
-    /// property, not a positional member, so the three-element deconstruction the emitter is pinned to
-    /// (<c>ZeroLengthSubstitutionDriftTests</c>) is unchanged.</summary>
+    /// property, not a positional member, so the three-element deconstruction the emitter
+    /// uses is unchanged.</summary>
     public OverlapStore Overlap { get; init; }
 }
 
@@ -311,7 +311,7 @@ public static class MoveClassifier
     /// never numeric, GR6 c)). So the slice takes EVERY elementary move's sender-category rules — §2023:14.9.25.4 GR6a
     /// "If the sending operand is described as being signed numeric, the operational sign is not moved" among
     /// them — and a group sender into it is still GR4's group move: the slice is only the PLACE the emitter's
-    /// receiving half writes. <c>RefModMoveClassificationDriftTests</c> pins that no arm here answers on the
+    /// receiving half writes. No arm here answers on the
     /// receiver's place shape before the sender is asked.</para></summary>
     public static MoveKind Kind(BoundOperand source, Place target)
     {
@@ -402,12 +402,21 @@ public static class MoveClassifier
 
     /// <summary>The character a store into <paramref name="receiver"/> repeats: <see cref="FillFor(BoundFigurative, PicCategory)"/> in the receiver's CLASS
     /// context (§2023:14.9.25.4 GR7 Table 17), as <see cref="FillDigit"/> reads it.</summary>
-    public static char FillFor(BoundFigurative f, DataItem receiver) =>
-        FillFor(f, IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(receiver)));
+    public static char FillFor(BoundFigurative f, DataItem receiver) => FillFor(f, CharacterContext(receiver));
 
     /// <summary>The same for a store into a place (a reference-modified slice reads its own class, never the inner item's raw picture).</summary>
-    public static char FillFor(BoundFigurative f, Place receiver) =>
-        FillFor(f, IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfPlace(receiver)));
+    public static char FillFor(BoundFigurative f, Place receiver) => FillFor(f, CharacterContext(receiver));
+
+    /// <summary>The character context a store into <paramref name="receiver"/> gives a figurative constant it is sent (§2023:8.3.3.6.4 GR1: "When a figurative
+    /// constant is used in a context requiring national characters, the figurative constant represents a national character value"; §2023:14.9.25.4 GR7 Table 17
+    /// names that context by the receiver): its CLASS projected through <see cref="IntrinsicArgumentRules.CharacterContext"/>, whatever the receiver's width, fixed,
+    /// dynamic or ANY LENGTH.</summary>
+    public static PicCategory CharacterContext(DataItem receiver) =>
+        IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfItem(receiver));
+
+    /// <summary>The same for a store into a place: a reference-modified slice reads its own class.</summary>
+    public static PicCategory CharacterContext(Place receiver) =>
+        IntrinsicArgumentRules.CharacterContext(IntrinsicArgumentRules.ClassOfPlace(receiver));
 
     /// <summary>The CATEGORY of the elementary item <paramref name="target"/> denotes as a MOVE receiver: a
     /// reference-modified slice's is its unique data item's (§2023:8.4.3.3.4 GR6, through THE ONE reader

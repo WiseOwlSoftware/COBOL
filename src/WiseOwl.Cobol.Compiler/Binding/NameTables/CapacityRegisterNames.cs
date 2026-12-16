@@ -94,8 +94,7 @@ internal sealed class CapacityRegisterNames(ElementEntries entries, MethodTiers 
 
     /// <summary>The declaring depth and line of the table whose named CAPACITY register of <paramref name="name"/>, minted so far, is
     /// declared in the nearest source element, or null when none is: the register arm of §1985:X.1.3.8.2's one resolver
-    /// (<see cref="NameSet.NearestInNameSet"/>), asked here because only this file reads a name in the register tables
-    /// (<c>CapacityRegisterReferenceDriftTests</c>).
+    /// (<see cref="NameSet.NearestInNameSet"/>), asked here because only this file reads a name in the register tables.
     /// A METHOD's own register is never in this table: it lives in the method's <c>MethodTier</c>.</summary>
     internal (int Depth, int Line)? NearestCapacityRegisterTable(string name)
     {
