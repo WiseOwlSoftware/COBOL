@@ -3,20 +3,21 @@ name: new-construct
 description: Use when adding or edition-gating a COBOL construct, grammar rule, or reserved word - covers grammar fragment placement, the version predicate, the construct catalogue row, the mandatory edition-gate test sweep, and goldens.
 ---
 
-> **Generic base:** [`engineering-standards`](https://github.com/BrentRector/claude-skills/blob/main/skills/engineering-standards/SKILL.md) + [`variant-analysis`](https://github.com/BrentRector/claude-skills/blob/main/skills/variant-analysis/SKILL.md) in [BrentRector/claude-skills](https://github.com/BrentRector/claude-skills) — the reusable discipline, with the owner's bar in its sibling `engineering-standards`. THIS skill is the WiseOwl COBOL application of it and wins on conflict.
+> **Generic base:** `brent-tools:engineering-standards` and `brent-tools:variant-analysis`. This skill is the WiseOwl
+> COBOL application and wins on conflict.
 
 # New construct
 
-All `.g4` changes are **pre-authorized** — implement directly, no approval round-trip. The protection is the gate
-discipline, not the approval step.
+Grammar (`.g4`) changes need no approval; the gate is the protection.
 
 ## 1. Grammar placement
 
-**Before you edit a file, ask which drift rules govern it:** `python scripts/spec/drift_rules.py <path> …` (derived from every `*DriftTests` summary; the full index is a rendered view, `python scripts/spec/drift_rules.py --out <path>`, never committed). Read the SPECIFIC rules it prints and honor them in the change — a drift test is a structural rule the gate will enforce anyway, and learning it from a red gate costs a cycle.
+Before you edit a file, `python scripts/spec/drift_rules.py <path> …` lists the drift tests that govern it. Read the
+rules it prints; the gate enforces them anyway.
 
 Post-85 features go in a dedicated `Core/*.g4` fragment imported by the core grammar, with a minimal
-`{isXXXX()}?`-gated hook alternative in the core rule they extend. **Never inline post-85 rules into the COBOL-85
-core** — the first OO attempt did that and caused deterministic LL regressions in COBOL-85 class-condition tests.
+`{isXXXX()}?`-gated hook alternative in the core rule they extend. Do not inline post-85 rules into the COBOL-85
+core: the first OO attempt did that and caused deterministic LL regressions in COBOL-85 class-condition tests.
 
 **ANTLR takes the first matching alternative.** Put the more specific alternative first; better, make the ambiguity
 impossible by splitting over-broad rules. A new `statement` alternative must lead with a DISTINCT token, never
@@ -38,8 +39,8 @@ failed regeneration FAILS the build by design. `java` and `pwsh` are build prere
 
 ## 2. Parser and emitter ship together
 
-Never land a parsed statement without its bound node, its emitter, and an end-to-end test asserting the OUTPUT
-VALUE. Parsing something and emitting a no-op is worse than a compile error — the program runs and silently
+A parsed statement ships with its bound node, its emitter, and an end-to-end test asserting the output
+value. Parsing something and emitting a no-op is worse than a compile error — the program runs and silently
 produces wrong results.
 
 ## 3. The construct catalogue row
@@ -50,9 +51,9 @@ embedded `source` that compiles clean at the introducing edition and produces th
 Every construct owes BOTH obligations: the per-edition behavior, and the correct diagnostic when the targeted
 edition lacks or removed it. Diagnosing is half the product.
 
-Claim the diagnostic code from `session_probe.py`, never by reading a list.
+`session_probe.py` prints the next free diagnostic code.
 
-## 4. ⛔ The edition-gate sweep — the step that gets missed
+## 4. The edition-gate sweep (the step that gets missed)
 
 Setting or raising `introducedIn` makes the compiler REJECT that construct below the new edition, breaking every
 existing test and golden that compiles it there. **`VersionMatrixTests` passing does NOT clear this** — it only
@@ -70,5 +71,5 @@ In the SAME change set:
 
 ## 5. Goldens and docs
 
-Every post-1985 feature ships with a conformance test in the same commit (NIST covers only COBOL-85). Register it
-in the right manifest — see the `land-a-fix` skill. Keep grammar docs in sync in the same commit.
+Every post-1985 feature ships with a conformance-suite test in the same commit (NIST covers only COBOL-85); the
+`land-a-fix` skill describes the test layout. Keep grammar docs in sync in the same commit.

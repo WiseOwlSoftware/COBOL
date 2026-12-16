@@ -1,205 +1,93 @@
 ---
 name: gate
-description: Use before every commit and before every merge to choose and run the correct test gate - the ONE gate (build-local - the whole population of every test target of scripts/build_targets.json not up to date at its key, inside a gate slot, previous reds first, the same for an implementer's commit and a re-gate after a fix, nothing run on Linux; a landing reads its record and gates nothing; CI's merge group is the first run of the merged tree, Linux and Release), and the comprehensive battery per accumulated batch - and to read the verdict without producing a false green.
+description: Use before committing or opening a pull request in WiseOwl COBOL - how to run the local gate (build-local), read its verdict line, publish its passes for CI, land through a pull request set to auto-merge, and what CI's merge group runs.
 ---
 
-> ⛔ **BASE SKILL FIRST.** Invoke `brent-tools:test-gate` (Skill tool) before reading on. If the plugin is not loaded
-> (a cloud session receives no project marketplace), Read `tools/claude-skills/skills/test-gate/SKILL.md` instead
-> (`git submodule update --init tools/claude-skills` if the path is missing). THEN apply this overlay: it carries only
-> what is specific to WiseOwl COBOL — commands, paths, CI and the merge queue, the owner's dated decisions — and wins on
-> conflict. Pinned: **brent-tools 1.22.0** (`tools/claude-skills`).
+> **Base skill:** `brent-tools:test-gate` (or `tools/claude-skills/skills/test-gate/SKILL.md` when the plugin is not
+> loaded). This overlay carries the WiseOwl COBOL commands and paths and wins on conflict.
 
 # Gate
 
-**Self-check first: is this a change's gate, or the batch's pre-merge?** A change's gate has ONE shape (owner decision, kb/Work PB3022): an implementer's commit and a re-gate after a fix run the same command
-below, and the landing runs none. No gate FILTERS: every gate runs the whole population, ORDERED so a likely red comes first (owner, kb/Work PB1708: "order, don't skip"; the population
-is the selection); CI's merge group is the first run of the merged tree, Linux, Release and GitHub's runners (THE RULE,
-below). What the owner corrected
-repeatedly was over-gating per fix with the whole-corpus suites (the battery, the NIST guard); the gate is not that —
-its populations take about four minutes on a quiet box, and a gate slot caps how many run at once.
-
-## Always first
+## Build the solution first
 
 ```
 dotnet build WiseOwl.Cobol.sln -c Debug
 ```
 
-Build the **solution**, not one project. Building only the compiler project and then running `dotnet test
---no-build` tests whatever compiler was copied into the test bin at its LAST full build — a stale compiler. Local
-goes green while CI fails.
+Build the solution, not one project: `dotnet test --no-build` after building only the compiler tests whatever compiler
+the test bin holds from its last full build.
 
-## Per change — the one gate (every implementer, every re-gate)
+## The local gate
 
 ```
 pwsh scripts/build-local.ps1 -Priority BelowNormal *> <log>
 ```
 
-The driver, `scripts/gate.py` (DESIGN-test-build-ci.md §0, §3.13, §3.14), holds the worktree's GATE LOCK (a
-second gate in the same worktree is refused), decides the change's LANE (`scripts/lane_classification.py`: a change
-no compiler test or build reads runs the tree audits alone, no slot, build or test host), starts the tree audits
-BESIDE everything after them (`scripts/gate_audits.py` `AUDITS`: BUILD TARGETS, CONFORMANCE SUITE, EDITION GATES,
-RULE CHAINS, the checks that guard what the compiler emits or what its tests read; FAIL-FAST: a red audit ends the
-gate and stops the hosts; `python scripts/gate.py --audits-only` runs them alone), runs no script self-test, and
-fetches the per-worktree GnuCOBOL corpus when absent, then takes a GATE SLOT (`scripts/gate_slot.py`: at most N gates
-build or test at once, repository-wide — `gate-slot: waiting, k ahead` is the cap working), builds the solution, runs
-the PREFLIGHT and then the WHOLE population of every test target (`scripts/build_targets.json`) not up to date at its key, one `dotnet test` host each, started on the built dll (no MSBuild evaluation), at once (Server GC), each population then checked by name against its `--list-tests` (`scripts/test_population.py check`).
+What it does (`scripts/gate.py`; `docs/rearchitecture/DESIGN-test-build-ci.md` §3.13-§3.14):
 
-- ⭐ **THE PREFLIGHT** (owner decision; DESIGN-test-build-ci.md §3.14.15): after the build, inside the
-  slot, the gate runs the test classes `scripts/build_targets.json` declares as a target's `preflight` (a red one means a
-  derived or pinned file is stale: the Characterization snapshots, the runtime ABI pin, the binder-member readers, the
-  documented facts, the architecture edges, the oracle's enrolment), one host per declaring assembly, at once. A red one
-  ends the gate `=== BUILD-LOCAL GATE: RED — PREFLIGHT RED: <assembly> <case> … the whole population did NOT run … ===`:
-  re-bless the file (or fix the code) and gate again. A green one prints `PREFLIGHT GREEN: n case(s) of k class(es) in s`
-  in the verdict line, and the population runs less its cases, the population check reading both trx files (a case in
-  both is RAN TWICE). What is declared is chosen by a measurement of the gate records, with the numbers in the file; the
-  BUILD TARGETS audit refuses a class no source declares, no weight measures or the budget does not hold. A re-gate of an
-  unchanged key after a preflight red carries its passes and retries only its red case. CI's merge group has no preflight:
-  it runs every target.
+- **Lane.** `scripts/lane_classification.py` decides from the diff whether any build or test reads the change. A docs,
+  notes or tooling-only change runs the audits alone.
+- **Audits** (`scripts/gate_audits.py`: BUILD TARGETS, CONFORMANCE SUITE, EDITION GATES, RULE CHAINS) run beside the
+  build; a red one ends the gate. `python scripts/gate.py --audits-only` runs them alone.
+- **Slot.** At most N gates build and test at once on the host (`python scripts/gate_slot.py status`; `set-cap N`,
+  `clear`). `gate-slot: waiting, k ahead` is the cap, not a fault.
+- **Preflight.** After the build, the test classes `scripts/build_targets.json` declares as `preflight` (the derived and
+  pinned files: Characterization snapshots, the runtime ABI pin, documented facts, architecture edges) run first. A red
+  one ends the gate with `PREFLIGHT RED`: re-bless the file or fix the code.
+- **Population.** Then every test target not up to date at its key runs whole, one host per assembly, ordered so the
+  classes red last time go first and the rest longest first (`tests/_shared/test-weights.json`). Each population is
+  checked by name against its `--list-tests`. There is no filter.
+- **Keys and reuse.** Each target has a key over its declared inputs; a pass is stored in
+  `<git common dir>/cobol-build-store/`, shared by every worktree. A target whose key holds a pass starts no host. A
+  re-gate of a tree already measured GREEN answers `GREEN — REUSED`. After a red, the next gate at the same key runs
+  only the cases that did not pass. The program differential (`scripts/gate_differential.py`) carries a suite case
+  whose compiled program is byte-identical to one that already passed at the same harness key.
+- **Printer lanes** (`printer_lanes` in `scripts/build_targets.json`, `scripts/printer_lanes.py`): a change to a back
+  end's own code adds that back end's lane, named on the verdict line.
+- **Detached.** The gate runs detached in `TestResults/build-local/<run>/` (`gate.log`, `verdict.json`, each host's
+  log and trx), so killing the caller does not kill it. `python scripts/gate.py --await <run>` reads its verdict.
 
-- ⭐ **THE PRINTER LANES** (kb/Work PB6855, PB6838 plan r2 F6; DESIGN-test-build-ci.md §3.14.17; `printer_lanes` of
-  `scripts/build_targets.json`, `scripts/printer_lanes.py`): a code-lane gate triggers a lane for each printer whose own code
-  the change touches: `cecil` for `src/WiseOwl.Cobol.Backend.Cil*` (explicit cecil over every program admitted at the
-  Converted floor), `csharp` for `src/WiseOwl.Cobol.Backend.CSharp/` (csharp over the programs auto prints by IL) and `auto`
-  for `src/WiseOwl.Cobol.Lowering/` (the population, which the gate's hosts run under auto). What each selected ends every
-  code-lane verdict line: `… · printer lanes: cecil lane: 0 admitted under cecil (no family is converted; …) ===` — zero
-  while no family is at the lane's floor, a static fact read from `tests/doc-facts/compiler-facts.json`
-  (`emitFamilyStatuses`). An `admitted` lane is also triggered by a change of the families at or above its floor (the
-  facts at the base against the tree's), so the branch that flips a status meets the lane itself. Once a family reaches a
-  floor, a gate that triggers that lane ends `RED — PRINTER LANE RED — …
-  PB6838 P3's …` before the slot until P3 builds the per-program run: never a silently empty lane. Regenerate the facts
-  after a status flip (`WISEOWL_COBOL_WRITE_DOC_FACTS=1 dotnet test --filter DocumentedFactsDriftTests`).
+## Read the verdict line, not the exit code
 
-- ⭐ **THE POPULATION IS THE SELECTION** (owner decision). There is no plan, no
-  tier, no impact map and no leg 2: the gate runs every case and is done on `=== BUILD-LOCAL GATE: GREEN — Conformance
-  n/n · Unit n/n · Characterization n/n cases ran … ===` (or `RED`). Ordering changes WHEN a case runs, never WHETHER:
-  the classes red at the worktree's previous gate, its newest hand-run Linux gate or the merge-group run that bounced its
-  pull request (fetched into `TestResults/ci-bounce/`) go first (`WISEOWL_COBOL_GATE_FIRST`, the test
-  framework's `GateOrderer`), then every collection longest first by the committed weights (`tests/_shared/test-weights.json`,
-  `scripts/shard_weights.py generate`). Measured for this step (quiet box, compile cache off): one gate's
-  three populations 247 s; three gates started together 503 s each; xunit's default thread count (the processor
-  count) beat 16 and 8 in both, so no `xunit.runner.json` caps it. A re-gate of an unchanged tree answers from its
-  GREEN record (`REUSED`). Each assembly is a TARGET with declared inputs (scripts/build_targets.json) and its
-  own key; a target whose key holds a pass in the ONE store every worktree shares (`<git common dir>/cobol-build-store/`) is
-  UP TO DATE and starts no host, and at a target's key a re-gate runs only the cases an earlier run of the worktree did not
-  pass (kb/Work PB5218, PB5099: `WISEOWL_COBOL_GATE_ONLY`). The conformance suite's manifests are a GENERATED target
-  (`conformance-suite`, kb/Work PB5231): the gate generates them first (traced), keys Conformance on their OUTPUT DIGEST and
-  hands the directory to its host (`WISEOWL_COBOL_GATE_SUITE`). So a records-only change re-runs Unit, and Conformance only
-  when the generated suite changed; a docs, kb or tooling-lane change re-runs none (`GREEN — EVERY TARGET
-  UP TO DATE …`). A pass is keyed to its TARGET'S inputs (`keys_end`): a commit to a path no target reads,
-  made while a gate runs, leaves every pass it measures standing. When Conformance runs, THE PROGRAM DIFFERENTIAL
-  (`scripts/gate_differential.py`, design section 3.14.13) carries each suite case whose program bytes,
-  diagnostics, entry and named files equal those of a case that passed on this host at the same harness key (the runtime,
-  the harness and every other `everything`-class input unchanged): the line says `Conformance N carried as byte-identical to
-  passed cases at harness key …`, and every other case runs. The landing (`python scripts/orchestrator/enqueue.py land <branch>`, kb/Work
-  PB3023, MANDATORY-PRACTICES L1, L2) reads this record; CI's merge group is the first run of the merged tree, of Linux
-  and of Release.
-- **The cap is ONE shared setting, 2 by default** (decision, kb/Work PB7002: N gates testing at once take at least N x 156 s of
-  the 32 processors, so only 2 fit the 360 s test-phase limit):
-  `python scripts/gate_slot.py set-cap N [--until ISO] [--why TEXT]` departs from it in the slot directory every
-  worktree shares; every gate re-reads it while it waits, so a change reaches the queue at once, and an expired setting
-  is the coded default again with no one acting. `gate_slot.py clear` returns it to its coded default at once, and
-  `gate_slot.py status` prints the cap, every held slot and the queue. No environment variable sets it. **An inert-lane
-  gate takes no slot at all**.
-- **The gate runs nothing on Linux** (owner decision; MANDATORY-PRACTICES I8): CI's merge group runs
-  the whole Linux population, so a Linux-only red is found in the queue. `bash
-  scripts/linux-gate.sh --nice` (CI's whole Linux legs, ~6 min; `--legs unit,conformance,characterization,guard` picks)
-  is the tool that reproduces a Linux CI red on this box, run by hand and not a step of any change's gate; its newest
-  run's red classes go first at the worktree's next gate. **A change that touches `scripts/**` owes one run of it before
-  it lands** (owner decision, kb/Work PB7154; MANDATORY-PRACTICES L10): `bash scripts/linux-gate.sh --legs repo-drift`,
-  GREEN at the committed head. The landing lane makes that run itself before its landing; before a landing by hand, run
-  it yourself after the Windows gate (`python scripts/linux_gate_record.py show` reads the record a landing reads).
+One line, `=== BUILD-LOCAL GATE: … ===`:
 
-## Per landing — the landing reads the record; it gates nothing (owner decision, kb/Work PB3612)
+- `GREEN` — every population ran and passed (or `REUSED`, `EVERY TARGET UP TO DATE`).
+- `RED` — names each red host and any population that is not exact. Fix and gate again.
+- `BUILD FAILED`.
+- `HUNG` — the watchdog killed a host that stopped progressing; `<run>/<host>.hang-stacks.txt` names the test.
+- `BUSY` (exit 3) — another gate holds this worktree's lock. Wait, then run again.
+- `NOT RUN [<cause>]` (exit 2) — nothing was measured. `[settings]`, `[interpreter]`, `[toolchain]`,
+  `[toolchain-unread]` and `[host-exhausted]` are the host; `[driver]` and `[population]` are your tree.
 
-A branch is gated locally ONCE, at its head, by its implementer or finisher: that run is the whole definition of "tested
-locally". `enqueue.py land` does not gate the merge with main and does not gate again when main moves: it READS the
-worktree's newest `TestResults/build-local/*/verdict.json` runs and refuses (exit 14, UNTESTED) a tip none of them covers
-GREEN (a finisher gates the tip). For a change that touches `scripts/**` it reads the Linux run's record too
-(`TestResults/linux-gate/record.json`) and refuses a tip no GREEN run covers (exit 14, UNTESTED ON LINUX). The merge queue's `ci-gate` runs, on the exact merge and before `main` moves, every
-target on Linux (Release) and, on Windows (Debug), each target with no pass at the merged tree's key on the store ref
-the landing publishes (kb/Work PB5235): it is the FIRST run of the merged tree, a true textual merge in
-a shared file included, and the landing lane classifies every red it bounces against this record
-(INFRA and RUNNER re-queued once, MERGE and GENUINE to a finisher). A gate of the worktree that
-runs when the landing would write it is exit 12, GATE BUSY, whatever record exists.
+Failure shapes: a stack trace is an emitter or runtime bug; `error CS####` is generated C#; a `COBOL####` diagnostic is
+a front-end refusal; a timeout is a loop.
 
-⛔ **THE RULE (owner decision; this skill states it, kb/Work PB6052): every case the merge group runs on Windows already ran green at the pushed head, on this host, under the
-same `toolchain.env`, or is byte-identical in every input to a case that ran green on this host** (the program
-differential, `scripts/gate_differential.py`). It asks that each case ran green at that tree, not that all
-ran in one run (kb/Work PB5099). The merge group runs the families `tests/_shared/one-leg-families.json` declares on ONE
-leg (today the runner-drift family, `BothRunnersVerdictDriftTests_P*`, on Linux: kb/Work PB6591), so Windows has
-those cases from the local gate at the branch's head alone, which is what the rule already asks of it. CI and every local host run the same tool versions, the latest releases, from the one
-manifest `toolchain.env`. The merge
-group is the FIRST run of (a) the merged tree, (b) Linux, (c) Release with a cold compile cache and (d) GitHub's
-runners; a red there is one of those four, a flake or infrastructure,
-never an untested case. A red of class (b), (c) or (d) is also a finding against the pipeline's record of that class,
-filed with its rate; a flake is a kb/Work defect fixed at its root, never retried inside the run.
+## Publish the passes, then land
 
-**Do NOT run per commit:** the battery or the NIST guard (`scripts/guard-fast.sh`).
+After a GREEN gate, `python scripts/buildgraph.py publish` sends this host's passes to origin's
+`refs/cobol-build-store/passes`. The merge group's plan (`scripts/ci_plan.py`) reads that ref and skips each Windows
+target whose pass is recorded at the merged tree's key; without a publish the merge group runs every Windows target.
 
-## Per accumulated batch / pre-merge — comprehensive
+Landing is a pull request: push the branch, `gh pr create --base main …`, then `gh pr merge <n> --auto`. Main takes
+only pull requests through GitHub's merge queue (the ruleset in `scripts/orchestrator/ruleset-main.json`; a direct push
+to main is refused by the server and by the guard hook).
 
-- Full greenfield Conformance + full characterization
-- The GnuCOBOL external differential, before AND after, diffing PER-CASE verdicts
-- `scripts/guard-fast.sh` (the NIST guard: the CLI-level NIST leg through `cobol`, every program in its own directory)
+## What CI runs
 
-- **CI's own Linux leg — comprehensive is not comprehensive without it.** Everything above runs on ONE host
-  (this Windows machine, Debug). The workflow's `ubuntu-26.04` jobs — `guard-fast.sh`'s NIST loop, the Linux
-  shards — and the Release build are verified by CI and by nothing else (`guard-fast.sh` is the nightly's), so a test keyed on host ACL or file-lock semantics can be green here and red there. Read the
-  verdict for the commit you pushed:
-  `gh run list --branch main --commit <sha> --json databaseId,status,conclusion,displayTitle`, then
-  `gh run view <id> --log-failed` on a red. `scripts/session_probe.py` prints the latest run's conclusion at
-  session start, so a red main is never inferred from silence.
-- ⛔ **READING IT IS NOT OPTIONAL: `ci-gate` IS A REQUIRED STATUS CHECK ON `main`.** `ci-gate` is the
-  workflow's terminal job — `if: always()`, `needs:` every other job, PASS only when each is `success` or
-  `skipped` — and it is the ONE stable check name the protection can require (every matrix job's check name
-  carries its shard AND its filter text, and every one of them is skipped on a docs-only push). It is required ON THE
-  MERGE GROUP by the ruleset on main (`scripts/orchestrator/ruleset-main.json`, applied on the owner's go, kb/Work
-  PB3024): main takes only pull requests GitHub's merge queue has tested, administrators included, so a bare
-  `git push origin HEAD:main` is refused by the server (owner decision, question 23). The
-  landing is therefore a SCRIPT, not a habit: **`python scripts/orchestrator/enqueue.py land <branch>`** (kb/Work
-  PB3023) merges main in and ends in one pull request into the queue, gating nothing: no CI wait; the
-  merge group runs the matrix and is the CI verdict, and a pull request's own run is the cheap jobs only. It refuses
-  (exit 8) before merging anything while `ruleset.py check` does not report the queue ACTIVE. Never run its
-  inner `queue` verb by hand: `land` is what merges main in. There is no other
-  landing path: main refuses a direct push (kb/Work PB3024).
-- ⚠ **A pull request's own run is `changes` + `ci-gate` and nothing else**; every merge group runs the whole
-  matrix, a docs-only change included.
-- **Read the verdict LINE, never a shell exit status.** A chain's status is its last command's, so nothing reads one
-  as a verdict: a landing reads the gate's record (`enqueue.py land` refuses a tip no GREEN record covers). Chaining
-  after a verdict command is therefore not refused (kb/Work PB5234: 1 true refusal of 127, and that one the landing
-  refuses itself).
-- `scripts/build-local.{ps1,sh}` prints ONE `=== BUILD-LOCAL GATE: ` verdict line — `GREEN`, `RED`, `BUILD
-  FAILED`, `HUNG` (exit 1: the hang watchdog killed a test host that made no progress over its weights' window and named
-  the test its stacks show, `<run>/<host>.hang-stacks.txt`; no green, and a member is blamed only when a gate holding
-  it hangs or reds again, whatever code the stacks name: DESIGN-test-build-ci.md §3.14.16), `BUSY` (exit 3: another gate holds
-  this worktree's gate lock; nothing ran and nothing is red: wait for it, then re-run) or `NOT RUN [<cause>]` (exit
-  2: it measured nothing; the cause's class is `gate_verdict.NOT_RUN_CAUSES`' — ENVIRONMENT `[settings]`
-  `[interpreter]` `[toolchain]` `[toolchain-unread]` is no defect of yours (`[toolchain-unread]`: a tool's version
-  command did not answer, could not start or answered no version; install nothing, and file a recurrence with its
-  record), BRANCH `[driver]` `[population]` is code your tree carries: fix it;
-  `[host-exhausted]`, ENVIRONMENT: every red was this host running out of commit or memory, the line
-  names the resource and the UNJUDGED cases (`<run>/unjudged.txt`): they are neither passed nor your defect, so do not
-  hunt them; check `python scripts/gate_slot.py status` (its `commit admission` line), then gate again, which runs only
-  what this gate did not pass. A `RED` line that also says `HOST EXHAUSTED` has a test red besides: fix that one, the
-  unjudged cases are not it) —
-  block on that line, never on the exit code. The run directory it names holds
-  every host's full log and trx (`Conformance.trx`, `Unit.trx`, `Characterization.trx`), each listing, the first-classes
-  file and `verdict.json` (timings, first red, slot, per-assembly wall and effective concurrency).
-- **The gate outlives its caller and is gated once per measured tree** (DESIGN-test-build-ci.md
-  §3.14.12). `build-local` starts the gate DETACHED in its run directory (`gate.log`, `gate.pid`, `verdict.json`) and
-  follows it, so killing the caller leaves the gate running to its verdict; `python scripts/gate.py --await
-  <run> [--worktree W] [--wait-s N]` reads that verdict (its line and exit code; a process that died with none is
-  `NOT RUN [verdict]` exit 2, a gate still running `PENDING` exit 4; a relative `<run>` is W's run). A re-gate of a
-  tree an earlier gate in the worktree measured GREEN (the harness's `.claude/settings.local.json` edit, STATUS.md and
-  TestResults/ are no part of a measured tree: coord.NEVER_WORK), against the same base and under a scope it covered, answers at
-  once `… GREEN — REUSED: … that gate: …`, naming the run that measured it; a RED is never reused,
-  but its passes are: a target whose host was green with its population exact is recorded in the store whatever the
-  verdict, and at another target's key the next gate runs only the cases that did not pass and says `N carried from run(s)
-  …` (kb/Work PB5099, PB5218; DESIGN-test-build-ci.md section 3.14.12 item 5). A change to a target's inputs, its toolchain
-  or its platform runs that target whole.
-  An agent at its TURN CAP with its gate running hands it to the wave (status `GATE-PENDING`, MANDATORY-PRACTICES P2).
+`.github/workflows/build-and-test.yml`. A pull request's own run is `changes` and `ci-gate` only. A merge group runs
+the build and the test matrix on the exact merge: Linux (Release, 16 shards, plus the NIST goldens) and Windows (Debug,
+8 shards, less the targets with a published pass). `ci-gate` is the required check. The merge group is the first run
+of the merged tree, of Linux, of Release and of GitHub's runners; a red there is one of those or a flake, and a flake
+is a `kb/Work` defect fixed at its root.
 
-## Read the failure before diagnosing it
+Read a run: `gh run list --branch main --limit 1`, `gh run view <id> --log-failed`. `session_probe.py` prints the latest
+verdict on main and the nightly's.
 
-Stack trace = emitter or runtime bug. `error CS####` = generated-code problem. A COBOL#### diagnostic = front-end
-reject. Timeout = infinite loop. These are different problems; check which one you have first.
+`bash scripts/linux-gate.sh --nice` reproduces CI's Linux legs on this host (WSL) by hand, for chasing a Linux-only
+red (`--legs unit,conformance,characterization,guard,repo-drift` picks legs).
+
+## Larger batches
+
+Not per change: the NIST guard (`scripts/guard-fast.sh`, also nightly) and the GnuCOBOL differential
+(`python scripts/gnucobol_differential.py`, compare per-case verdicts before and after). Run them when a change could
+move many programs at once.

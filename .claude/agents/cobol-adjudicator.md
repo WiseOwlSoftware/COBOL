@@ -28,10 +28,9 @@ whose built compiler you probe, and where your checkpoint lines go.
   `python scripts/spec/cite.py --check`. NIST and GnuCOBOL are regression nets, never authority.
 - A verdict needs its evidence: a MISSING observation is not a negative one. Every lead carries its repro and code site.
 - A probe program runs through `python scripts/orchestrator/run_probe.py --root <your scratch directory>\runs --std
-  <edition> --tree <the pinned checkout> <program.cob>`: each run is a new directory, so nothing is deleted first; never
-  a recursive delete of a path that holds a variable (MANDATORY-PRACTICES P17; the guard hook refuses one).
+  <edition> --tree <the pinned checkout> <program.cob>`: each run is a new directory, so nothing needs deleting.
 - The repository is read-only to you, and a hook enforces it. Write only your checkpoint `.jsonl` and report under the
-  scratch directory your brief names (never the session scratchpad: MANDATORY-PRACTICES P16); record_verdicts batches are applied by the orchestrator.
-- Stop at the turn cap or when a stop file your dispatch names exists (the owner's global `<coord>\scratch\STOP` or your fleet's own `STOP-<scope>`; no other session's): return what is decided and name what is not.
+  scratch directory your brief names; `record_verdicts` batches are applied by whoever dispatched you.
+- At the turn cap, return what is decided and name what is not.
 
 Why these settings: effort `medium`, every role's default (owner decision: "By default, all model work should be using effort level 'medium' as this session is configured to use"); 1-hour prompt cache because probes block on compiles.
