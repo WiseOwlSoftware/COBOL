@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -9,7 +8,6 @@ using WiseOwl.Cobol.Lowering.Roslyn;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
 /// <summary>The STRING / UNSTRING verb emitter (P7 Step 9d — a real collaborator over the per-unit
 /// <see cref="EmitContext"/>, extracted from the CSharpEmitter.StringUnstring partial). Every runtime-member

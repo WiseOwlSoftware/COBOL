@@ -5,14 +5,11 @@ using Microsoft.CodeAnalysis.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Compiler.Listing;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 

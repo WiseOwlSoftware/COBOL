@@ -8,8 +8,6 @@ using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// The post-build half of the file binder (ISO §2023:12.4.5 FILE-CONTROL clauses, §2023:13.18.34 LINAGE; DESIGN-architecture-review §8.3 (1)): <see cref="ResolveFiles"/>, the <c>FilesResolved</c> pass's body, resolves each file's FILE STATUS, RECORD

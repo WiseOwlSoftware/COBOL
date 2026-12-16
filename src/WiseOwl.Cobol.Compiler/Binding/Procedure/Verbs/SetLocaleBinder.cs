@@ -1,9 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
-using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Editions.Diagnostics;

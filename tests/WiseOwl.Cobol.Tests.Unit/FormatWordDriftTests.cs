@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.Json;
 using System.Text.RegularExpressions;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions;
@@ -9,7 +8,6 @@ using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Compiler.Validation;
 using Xunit;
-using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;

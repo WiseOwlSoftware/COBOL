@@ -3,8 +3,6 @@
 using System.Collections.Frozen;
 using System.Runtime.CompilerServices;   // RuntimeHelpers.GetUninitializedObject — a context type's rule index
 using Antlr4.Runtime;
-using Antlr4.Runtime.Atn;
-using Antlr4.Runtime.Misc;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;     // DiagnosticCatalog — the band's three codes
 

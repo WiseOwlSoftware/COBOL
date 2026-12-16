@@ -1,11 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Common;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
-using WiseOwl.Cobol.Lowering.Verbs;
 using OdoTail = WiseOwl.Cobol.Runtime.OdoTail;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;

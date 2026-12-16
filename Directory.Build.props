@@ -24,6 +24,15 @@
          RuntimeAbiPinDriftTests pins it beside the surface's hash in src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin, a file
          scripts/abi_pin.py writes (its bump command raises this number and measures; kb/Work PB3610). -->
     <Version>45.0.0</Version>
+    <!-- IDE0005 (an unnecessary using directive) is reported by every build (owner 2026-12-16), and so is an error under
+         TreatWarningsAsErrors. The compiler reports it only with the code-style analyzers on in the build and with the
+         documentation comments parsed (GenerateDocumentationFile). Parsing them also reports the documentation-comment
+         rules, which no build checked before: CS1591 (a public member with no comment) is not a rule of this codebase, and
+         the others (a cref that does not resolve or is ambiguous, a param or paramref that names no parameter, malformed
+         XML) are existing debt, kb/Work PB7247, silent until it is paid. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS0419;CS1570;CS1572;CS1573;CS1574;CS1584;CS1587;CS1658;CS1734;CS1735</NoWarn>
   </PropertyGroup>
   <!-- The solution's analyzer configuration (kb/Work PB6318): every project takes the rules WiseOwl.Cobol.globalconfig sets,
        each with the reason it is set. -->

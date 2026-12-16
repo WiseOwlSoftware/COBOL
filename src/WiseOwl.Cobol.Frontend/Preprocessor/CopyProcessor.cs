@@ -3,8 +3,6 @@
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Frontend.Pipeline;
 using DiagnosticSeverity = WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity;
 using static WiseOwl.Cobol.Frontend.Preprocessor.ReplacingMatcher;
 using static WiseOwl.Cobol.Frontend.Preprocessor.ReplacingOperandReader;

@@ -8,8 +8,6 @@ using WiseOwl.Cobol.Frontend.Parsing; // IntegerLiteralParts.Digits
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Compiler.Symbols;
 using Core = CobolParserCore;
 
 /// <summary>
