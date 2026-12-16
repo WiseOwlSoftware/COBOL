@@ -64,7 +64,7 @@ internal static class StorageSharing
         var records = file.StorageSharingFiles.SelectMany(f => f.Records).ToList();
         if (operand.DenotedItem is { IsCompilerTemp: false, Renames: null } item)
         {
-            var root = RootOf(item);
+            var root = item.Root;
             if (records.Contains(root)
                 && (ReferenceEquals(item, root)
                     || RecordLayout.OffsetOf(item) == 0 && RecordLayout.PhysicalWidth(item) == RecordLayout.PhysicalWidth(root)))
@@ -82,20 +82,13 @@ internal static class StorageSharing
     {
         var roots = new List<DataItem>(2);
         if (item.IsCompilerTemp) return roots;
-        roots.Add(RootOf(item));
+        roots.Add(item.Root);
         if (item.Renames is { } r)
         {
-            if (r.From is { } from) roots.Add(RootOf(from));
-            if (r.Thru is { } thru) roots.Add(RootOf(thru));
+            if (r.From is { } from) roots.Add(from.Root);
+            if (r.Thru is { } thru) roots.Add(thru.Root);
         }
         return roots;
-    }
-
-    private static DataItem RootOf(DataItem item)
-    {
-        var root = item;
-        while (root.Parent is { } p) root = p;
-        return root;
     }
 
     private static bool RecordsMayShare(DataItem x, DataItem y)
