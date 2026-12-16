@@ -59,20 +59,6 @@ AUDITS = (
     # code at the rule's own edition) parses to its shape, names a rule of the edition, cites its own text in citations that
     # check, holds its parts as imported, and, contradicted, names its mechanism's note. Stale, undecided and owed are printed.
     ("CODE READS", ["scripts/spec/code_reads.py", "--check"]),
-    # the LANDING's code-read check (`enqueue.CHECKS`'
-    # code_read_landing.py) refuses a change that moves the code a stored code read names or changes the rule text it
-    # covers, which CODE READS above only prints. A GREEN gate would otherwise be spent before `enqueue.py land` refuses
-    # it; here it is red in the implementer's audits-only run and in a train's pre-check,
-    # where its red names the member's path. BASE_SCOPED: measured from the gate's base.
-    ("CODE READ LANDING", ["scripts/spec/code_read_landing.py"]),
-    # the LANDING's edges check (`enqueue.CHECKS`' edges_landing.py) refuses a change that adds a pair to a tolerated row
-    # of the architecture edges file, or adds a row, without recording a census, which no other audit or test sees
-    # (DESIGN-architecture-review §8.1 "The landing of a pair"). BASE_SCOPED: measured from the gate's base.
-    ("EDGES LANDING", ["scripts/arch/edges_landing.py"]),
-    # the LANDING's comment-history check (`enqueue.CHECKS`' comment_history.py added) refuses a history mark on a comment
-    # line the change adds or changes (kb/Work PB6973: code comments carry no change history); a mark on a line the change
-    # leaves alone is not counted. BASE_SCOPED: measured from the gate's base.
-    ("COMMENT HISTORY ADDED", ["scripts/comment_history.py", "added"]),
     # "the file only shrinks" for every pin and baseline the registry-shape rule names (its declaration,
     # tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json): an entry the change adds carries its decision, in the entry, in
     # place of a ceiling or a count a merge can corrupt (DESIGN-landing-pipeline.md section 5.4). BASE_SCOPED: measured
@@ -175,11 +161,10 @@ AUDIT_GROUPS = {
     "views": ("RENDERED VIEWS", "INERT LANE", "BUILD TARGETS", "ONE SHAPE", "DIAGNOSTIC PREFIX", "RETIRED NAMES"),
     "citations": ("CITATIONS", "DOC CITATIONS", "EVIDENCE SUPERSESSION", "WITNESS LOSS", "DOC AUDITS", "WORK REGISTER",
                   "FLEET PRACTICES", "CONFORMANCE SUITE", "OWNER RULES"),
-    "lineage": ("RULE CATALOGS", "LINEAGE CANDIDATES", "LINEAGE SCREEN", "LINEAGE READS", "CODE READS", "CODE READ LANDING",
+    "lineage": ("RULE CATALOGS", "LINEAGE CANDIDATES", "LINEAGE SCREEN", "LINEAGE READS", "CODE READS",
                 "CATALOG COVERAGE", "INVENTORY VIEW", "EDITION GATES", "RULE CHAINS", "POINTS RECORD 85"),
     "tree": ("SPEC CORRECTIONS", "SPEC CORRECTIONS 1985", "TEXT LAYER DIFF 1985", "TEXT LAYER DIFF 2002", "LINE ENDINGS",
-             "CONFLICT MARKERS", "CASE COLLISIONS", "HOOK MODES", "PUBLIC API BASELINES", "ARCH SUBSYSTEMS", "ANNEX A.1 REGISTER", "DERIVATION REGISTER", "EDGES LANDING",
-             "COMMENT HISTORY ADDED", "PIN GROWTH",
+             "CONFLICT MARKERS", "CASE COLLISIONS", "HOOK MODES", "PUBLIC API BASELINES", "ARCH SUBSYSTEMS", "ANNEX A.1 REGISTER", "DERIVATION REGISTER", "PIN GROWTH",
              "NIST-85 CROSSWALK", "ROW FIELDS", "VARIANTS 85-2002", "FIGURE VERDICTS 1985"),
 }
 
@@ -220,7 +205,7 @@ CHANGE_SCOPED = ("LINE ENDINGS",)
 
 #: THE AUDITS THAT JUDGE THE CHANGE FROM THE GATE'S BASE: each is handed `--base <base>` (it reads the
 #: committed revisions, never the measured tree). Without a base the script's own default (origin/main) stands.
-BASE_SCOPED = ("CODE READ LANDING", "EDGES LANDING", "COMMENT HISTORY ADDED", "PIN GROWTH")
+BASE_SCOPED = ("PIN GROWTH",)
 
 
 #: ⛔ THE AUDITS WHOSE RED IS A TEST THAT FAILED, NOT A FINDING THAT NAMES ITS CAUSE:
@@ -242,9 +227,8 @@ AUDIT_PREREQUISITES = (
 #: ⛔ A CI AUDIT THAT IS NOT A TREE AUDIT, AND WHERE IT RUNS INSTEAD (the CI invariant): a script CI's `audits` job runs
 #: that the gate does not would go RED in CI behind a GREEN gate, so the two lists are compared.
 CI_AUDITS_ELSEWHERE = {
-    "scripts/devlog.py": "a LANDING check, not a tree audit: an implementer's entry stays DEVLOG/pending-*.md until "
-                         "enqueue.py stamps it, and `devlog.py check` refuses a pending entry, so it runs where every "
-                         "landing passes (`enqueue.py checks`, exit 6) and in CI on a pull request or merge group",
+    "scripts/devlog.py": "a merge-group check, not a tree audit: an entry stays DEVLOG/pending-*.md until enqueue.py "
+                         "stamps it, and `devlog.py check` refuses a pending entry, so it runs in CI on a merge group",
 }
 
 

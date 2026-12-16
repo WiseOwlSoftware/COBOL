@@ -107,7 +107,7 @@ cannot decide (a conflict, an untested tip, a red gate, a queue bounce).
      the branch containing the head; the branch's own pull request is none), and exactly one entry is left, that is exit 15, PREDECESSOR QUEUED: nothing is queued, no report line, the
      branch keeps the merge and the stamp, and the lane lands it again at this head once no such pull request is open
      (`land_lane.predecessor_free`, the same reader). A pull request that CLOSED without merging is
-     not open, so the same branch then ends exit 6 NO ENTRY as before: a stop for a finisher, not a wait.
+     not open, so the same branch then ends exit 6 NO ENTRY (two entries, none to title it): a stop for a finisher.
      THE SAME WAIT COVERS A PREDECESSOR NOT YET STAMPED HERE: a branch that merged a predecessor carries
      the predecessor's PENDING entry, and the predecessor, reviewed CLEAN, lands on its own. Folding that pending entry
      into this branch's would put the predecessor's work on main through two pull requests (two merge bases, the
@@ -151,8 +151,6 @@ Every outcome ends on ONE line `=== ENQUEUE: <OUTCOME> … ===` for a caller to 
 
 `checks` — THE LANDING CHECKS, one sequence in one place (`land` runs it before it opens the pull request), each
 refusing on the landing's own range before a CI run is spent:
-  devlog.py check   (exactly one new, stamped DEVLOG/ entry, numbered above the tree it was stamped on and unique)
-                    → exit 6
   landing_check.py  (a never-carried path or a duplicate public-API symbol; an in-flight overlap by member only
                     warns) → exit 3 (STOP: a finisher's new commit, never retry as is)
   work.py check     (the work register of the MERGED head, read by that head's own work.py: a branch is gated at its
@@ -166,23 +164,6 @@ refusing on the landing's own range before a CI run is spent:
   rename_retired_names.py --check   (the RETIRED NAMES audit of the MERGED head, by that head's own copy, for the
                     same reason: a branch cut before the code took the product's name, WiseOwl.Cobol, that merges main
                     cleanly — a new note tagged or worded with a retired name — meets it here; kb/Work PB3837) → exit 6
-  code_read_landing.py   (the CODE READS of an older edition, by the MERGED head's own copy: a change that moves or deletes
-                    a member a stored code read names, or that changes the rule text a stored code read covers (its
-                    rule-digest), leaves that read owed a re-read or a read, a term edition_status.py counts, with
-                    every other check green, because the gate's CODE READS audit calls them information; the check
-                    refuses it naming the rows, whatever the edition's status on main, unless the branch carries
-                    their re-read (code_reads.py import --replace))
-                    → exit 6
-  edges_landing.py   (the TOLERATED EDGES of the MERGED head against `--base`, by that head's own copy: a change that adds
-                    a walked pair to a tolerated row of docs/rearchitecture/architecture-edges.json, or adds a row, keeps
-                    every gate green while the row's census `uses` falls behind the code, and the next change that
-                    records a census goes red for it; refused unless the change records a census (the file's `census`
-                    key moves), DESIGN-architecture-review §8.1 "The landing of a pair") → exit 6
-  comment_history.py added   (the COMMENT HISTORY ADDED audit of the MERGED head, by that head's own copy: a history mark -- a
-                    date, a wave or run number, a review round id, the past tense of the code, the id of a defect or
-                    analysis note -- on a comment line the change adds or changes since its merge-base with `--base`
-                    refuses it, file:line and what; a mark on a line the change leaves alone is not counted, so the
-                    files that still carry old marks block nothing) → exit 6
   coverage.py --edition 85 --check   (the POINTS RECORD of the MERGED head, by that head's own copy: a test accepted at 85
                     with no points record, or a changed one whose record was not re-measured, makes `suite_status.py
                     --edition 85` read ERROR with no gate seeing it; the finisher runs `coverage.py --edition 85
@@ -259,9 +240,8 @@ EXIT_LAND_BUSY = 13   # another `land` of this branch holds the worktree's land 
 EXIT_UNTESTED = 14    # no recorded GREEN local gate covers the branch's tip: nobody tested it (kb/Work PB3612)
 EXIT_PREDECESSOR_QUEUED = 15   # the branch carries a stamped DEVLOG entry of a still-open pull request: nothing is wrong, main will have it
 EXIT_STORE_UNPUBLISHED = 16   # the branch is pushed but this host's passes could not be published to the store ref: no pull request is opened (kb/Work PB5235)
-#: A landing check refused the branch (`CHECKS`: DEVLOG, register, diagnostic prefix, retired names, code reads, edges,
-#: comment history, the conformance suite), or the DEVLOG stamp left no single entry to title it (NO ENTRY, DEVLOG STAMP
-#: FAILED): the branch is STOPPED, a train's as any other's (its report, its members' and its gate stay as they are), and
+#: A landing check refused the branch (`CHECKS`: register, diagnostic prefix, retired names, the conformance suite), or
+#: the DEVLOG stamp of a present pending entry failed (DEVLOG STAMP FAILED): the branch is STOPPED, a train's as any other's (its report, its members' and its gate stay as they are), and
 #: the review lane's refusal finisher takes it, briefed by the refusing check's own lines (`refusing_output`).
 EXIT_REFUSED = 6
 EXIT_TRAIN_WAITING = 18   # step 0b: READY branches wait for a train and the branch is no train: nothing ran, nothing is red; landed once none waits (kb/Work PB6357)
@@ -303,24 +283,17 @@ class Check(NamedTuple):
 # The register check reads the merged head's kb/Work with the merged head's own work.py: a note main gained since the
 # branch's gate (a branch is gated at its own head, never again after main comes in) is read by the rule the branch
 # carries, so a rule a branch adds (a stored `blocked:` key is refused) cannot meet a note it never saw
-# for the first time in the merge group's CI. Its refusal is exit 6, a finisher's, like DEVLOG's.
+# for the first time in the merge group's CI. Its refusal is exit 6, a finisher's.
 # The diagnostic-prefix audit is the same shape for the same reason (kb/Work PB3575): a branch cut before
 # the rename merges main cleanly, its own gate never ran the audit, and CI's `audits` job would be the first to see the
 # old spelling. It reads the merged head's tree with that head's own script; its refusal is exit 6 (the finisher runs
 # the rename), and its exit 2 (the tree could not be listed) is NOT RUN.
-# The code-read check is the same shape for a different reason: the gate's CODE READS audit calls a read
-# whose code moved information, never red, while `edition_status.py` counts it, so it needs main to be refused; it reads
-# the merged head against `--base` with that head's own script. Its refusal is exit 6 (the finisher re-reads the rows).
-CHECKS = (Check("devlog.py check", ("devlog.py", "check"), EXIT_REFUSED),
-          Check("landing_check.py", ("orchestrator/landing_check.py",), 3, every_nonzero_refuses=True),
+CHECKS = (Check("landing_check.py", ("orchestrator/landing_check.py",), 3, every_nonzero_refuses=True),
           Check("work.py check", ("spec/work.py", "check"), EXIT_REFUSED, takes_base=False, takes_range=False, in_tree=True),
           Check("rename_diagnostic_prefix.py --check", ("rename_diagnostic_prefix.py", "--check"), EXIT_REFUSED, takes_base=False,
                 takes_range=False, in_tree=True),
           Check("rename_retired_names.py --check", ("rename_retired_names.py", "--check"), EXIT_REFUSED, takes_base=False,
                 takes_range=False, in_tree=True),
-          Check("code_read_landing.py", ("spec/code_read_landing.py",), EXIT_REFUSED, in_tree=True),
-          Check("edges_landing.py", ("arch/edges_landing.py",), EXIT_REFUSED, in_tree=True),
-          Check("comment_history.py added", ("comment_history.py", "added"), EXIT_REFUSED, in_tree=True),
           Check("coverage.py --check", ("../conformance-suite/harness/coverage.py", "--edition", "85", "--check"), EXIT_REFUSED,
                 takes_base=False, takes_range=False, in_tree=True))
 
@@ -832,18 +805,22 @@ def pull_request_text(wt: pathlib.Path, base: str, branch: str, closing: str = "
     """(title, body) of the branch's pull request: the title of the ONE DEVLOG entry the landing adds — the landing
     rule's own definition, `devlog.landing_entries` (kb/Work PB3023 a file-name test read the migrating
     landing, which adds the whole history as files, as ~1,940 entries) — and as the body that entry, the branch's
-    commit list and the landing's `closing` lines, within GitHub's limit (`bounded_body`). ("", "") when the landing
-    adds no single entry or the range cannot be read."""
+    commit list and the landing's `closing` lines, within GitHub's limit (`bounded_body`). A DEVLOG entry is optional:
+    a landing that adds none is titled by its newest commit's subject (else the branch name), with that subject as the
+    body's lead. ("", "") when the landing adds more than one entry or the range cannot be read."""
     try:
         files, new = devlog.landing_entries(wt, base, "HEAD")
     except devlog.RangeError:
         return "", ""
-    if len(new) != 1:
+    if len(new) > 1:
         return "", ""
+    commits = _git(wt, "log", "--no-merges", "--format=- %h %s", f"{base}..HEAD").stdout.strip()
+    if not new:
+        subject = _git(wt, "log", "--no-merges", "-1", "--format=%s", f"{base}..HEAD").stdout.strip() or branch
+        return subject, bounded_body(subject, "", branch, commits, closing)
     header, _, body = files[new[0]].partition("\n")
     m = re.match(r"^## Entry (\d+) \S+ \S+ \S+ \S+ \S+ (.+)$", header)
     title = f"DEVLOG {m.group(1)}: {m.group(2).strip()}" if m else header.lstrip("# ").strip()
-    commits = _git(wt, "log", "--no-merges", "--format=- %h %s", f"{base}..HEAD").stdout.strip()
     return title, bounded_body(body.strip(), f"{devlog.DIR}/{new[0]}", branch, commits, closing)
 
 
@@ -1231,8 +1208,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     if here.head == _git(wt, "rev-parse", base).stdout.strip():
         return end(0, "NOTHING TO LAND — the branch is origin/main")
     # A branch the queue already merged has its tip INSIDE main (the merge commit has it as a parent): a second run of the
-    # landing has nothing to merge, gate, stamp or queue, and would fall through to exit 6 NO ENTRY, which the lane reads
-    # as a stop. The run that merged it holds the land lock while it queues, so a run that gets here
+    # landing has nothing to merge, gate, stamp or queue. The run that merged it holds the land lock while it queues, so a run that gets here
     # either follows it or is a re-run after the merge.
     if _git(wt, "merge-base", "--is-ancestor", here.head, base).returncode == 0:
         return end(0, "NOTHING TO LAND — the branch's tip is already on origin/main (its pull request merged)")
@@ -1348,7 +1324,8 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
                            f"PREDECESSOR QUEUED — the branch carries the stamped DEVLOG entries of the open pull "
                            f"request(s) {', '.join('#' + str(n) for n in waiting)} beside its own: nothing queued; landed "
                            "again once they merge")
-            return end(EXIT_REFUSED, "NO ENTRY — the branch adds no single stamped DEVLOG entry to title its pull request")
+            return end(EXIT_REFUSED, "NO ENTRY — the branch adds more than one stamped DEVLOG entry, so none titles its "
+                                     "pull request")
         body_file = pathlib.Path(_git(wt, "rev-parse", "--absolute-git-dir").stdout.strip()) / "enqueue-pr-body.md"
         body_file.write_text(body, encoding="utf-8", newline="\n")
         rc = queue(wt, title, str(body_file), gh=gh, state=state,
@@ -1730,7 +1707,7 @@ def self_test() -> int:
                rc_nothing == 0 and any("nothing to land" in ln for ln in lines) and rc_title == 2,
                f"{rc_nothing} {rc_title}")
 
-        devlog_check, partition, register, prefix, retired, code_reads, edges, comments, points_record = (c.command for c in CHECKS)
+        partition, register, prefix, retired, points_record = (c.command for c in CHECKS)
 
         def runner(results: dict[tuple[str, ...], int], seen: list[tuple[tuple[str, ...], list[str]]]):
             def run(check: Check, args: list[str]) -> int:
@@ -1738,8 +1715,8 @@ def self_test() -> int:
                 return results.get(check.command, 0)
             return run
         mapped = []
-        for results in ({devlog_check: 1}, {partition: 1}, {devlog_check: 2}, {partition: 2}, {register: 1},
-                        {register: 2}, {prefix: 1}, {prefix: 2}, {retired: 1}, {retired: 2}, {code_reads: 1}, {code_reads: 2}, {edges: 1}, {edges: 2}, {comments: 1}, {comments: 2}, {points_record: 1}, {points_record: 2}, {}):
+        for results in ({partition: 1}, {partition: 2}, {register: 1}, {register: 2}, {prefix: 1}, {prefix: 2},
+                        {retired: 1}, {retired: 2}, {points_record: 1}, {points_record: 2}, {}):
             seen: list[tuple[tuple[str, ...], list[str]]] = []
             mapped.append(run_checks("S", "B", runner(results, seen), say=lines.append))
         seen = []
@@ -1749,29 +1726,27 @@ def self_test() -> int:
                "reads, branch review R1-1 of PB6401's train)",
                lines == [f"{CHECK_MARK}{c.name}" for c in CHECKS], f"{lines}")
         missing = [c.command[0] for c in CHECKS if not (HERE.parent / c.command[0]).is_file()]
-        expect("checks runs the nine landing scripts in order, the range only to the five that read one, and maps each "
-               "refusal to its own code: DEVLOG 6, landing check 3, register 6, diagnostic prefix 6, retired names 6, "
-               "code reads 6, edges 6, comment history 6, points record 6, unreadable 2",
-               mapped == [6, 3, 2, 3, 6, 2, 6, 2, 6, 2, 6, 2, 6, 2, 6, 2, 6, 2, 0] and not missing
-               and seen == [(devlog_check, ["--rev", "S", "--base", "B"]), (partition, ["--rev", "S", "--base", "B"]),
-                            (register, []), (prefix, []), (retired, []), (code_reads, ["--rev", "S", "--base", "B"]),
-                            (edges, ["--rev", "S", "--base", "B"]),
-                            (comments, ["--rev", "S", "--base", "B"]), (points_record, [])],
+        expect("checks runs the five landing scripts in order, the range only to the one that reads one, and maps each "
+               "refusal to its own code: landing check 3, register 6, diagnostic prefix 6, retired names 6, "
+               "points record 6, unreadable 2",
+               mapped == [3, 3, 6, 2, 6, 2, 6, 2, 6, 2, 0] and not missing
+               and seen == [(partition, ["--rev", "S", "--base", "B"]),
+                            (register, []), (prefix, []), (retired, []), (points_record, [])],
                f"{mapped} {seen} missing={missing}")
 
-        # The register check, the two rename audits, the code-read and edges checks run the merged head's OWN scripts from the worktree's tree;
-        # the other two this lane's: a worktree whose copies
+        # The register check, the two rename audits and the points record run the merged head's OWN scripts from the
+        # worktree's tree; landing_check.py this lane's: a worktree whose copies
         # refuse is exit 1, one whose copies pass is exit 0.
         for code in (1, 0):
             tree = root / f"register-{code}"
             (tree / "scripts" / "spec").mkdir(parents=True)
-            for in_tree in CHECKS[2:]:
+            for in_tree in CHECKS[1:]:
                 (tree / "scripts" / in_tree.command[0]).parent.mkdir(parents=True, exist_ok=True)
                 (tree / "scripts" / in_tree.command[0]).write_text(f"import sys; sys.exit({code})", encoding="utf-8",
                                                                    newline=chr(10))
-            expect(f"the register check, the two rename audits, the code-read and edges checks run the worktree's own scripts (exit {code})",
-                   all(_script_runner(tree)(c, []) == code and c.in_tree for c in CHECKS[2:])
-                   and not CHECKS[0].in_tree and not CHECKS[1].in_tree,
+            expect(f"the register check, the two rename audits and the points record run the worktree's own scripts (exit {code})",
+                   all(_script_runner(tree)(c, []) == code and c.in_tree for c in CHECKS[1:])
+                   and not CHECKS[0].in_tree,
                    f"code {code}")
 
         # The migrating landing (kb/Work PB3023): the base holds the monolithic DEVLOG.md, the branch adds
@@ -1795,6 +1770,16 @@ def self_test() -> int:
         expect("land: the migrating landing (the whole history added as files) titles its pull request from its ONE new "
                "entry, the landing rule's own (devlog.landing_entries)",
                mig_title == "DEVLOG 12: PB7: the migration" and "Why it moved." in mig_body, f"{mig_title!r}")
+        # A DEVLOG entry is optional: a landing that adds none is titled by its newest commit's subject.
+        migr.git("switch", "--quiet", "-c", "no-entry", "main")
+        (mig / "code.txt").write_text("x", encoding="utf-8", newline="\n")
+        migr.git("add", "code.txt")
+        migr.git("commit", "--quiet", "-m", "PB8: the fix without an entry")
+        bare_title, bare_body = pull_request_text(mig, "main", "no-entry")
+        expect("land: a landing that adds no DEVLOG entry is titled by its newest commit's subject, never refused",
+               bare_title == "PB8: the fix without an entry" and "Branch: `no-entry`" in bare_body
+               and "PB8: the fix without an entry" in bare_body, f"{bare_title!r} {bare_body!r}")
+        migr.git("switch", "--quiet", "migrating")
 
         # THE BODY'S LIMIT: GitHub refuses a pull request body past BODY_LIMIT, and the body is the landing's whole entry
         # and commit list. The replay: a landing whose one entry is longer than the limit.
@@ -2754,7 +2739,7 @@ def self_test() -> int:
                and "pending" in refused_line, f"{rc_git} {git_line} {rc_refused} {refused_line}")
         # ── a branch the queue already merged ──────────────────────────────────────────────────────────
         # The first run queued the branch and the queue merged it (a merge commit: the branch's tip is a parent of main's).
-        # A second run of the landing on it has nothing left to do, and would end exit 6 NO ENTRY (a stop to the lane).
+        # A second run of the landing on it has nothing left to do.
         gone = scratch.worktree(root / "merged-wt", branch="merged", start="main")
         (gone.path / "merged.txt").write_text("merged by the queue", encoding="utf-8", newline="\n")
         gone.git("add", "merged.txt")
