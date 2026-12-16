@@ -220,6 +220,8 @@ public sealed class EmitDeclarationRulesTests
         { "B15c", "B15: two local functions of one block are named 'f'" },
         { "B15d", "B15: the local function 'f' uses the local 'x', which no enclosing block declares before it" },
         { "B15e", "B15: the local function 'g' is called where the local 'x' it reads is not definitely assigned" },
+        { "B16", "B16: a var pattern has no designation to capture its subject" },
+        { "B16b", "B16: a var pattern stands other than as the whole pattern of a designated pattern test" },
     };
 
     private static EmitModule Planted(string rule) => rule switch
@@ -439,6 +441,9 @@ public sealed class EmitDeclarationRulesTests
         "B14c" => Wrap(b => b.Block(b.Do(b.Store(b.ValueAt(K(b, 1)), K(b, 2))))),
         // B15 (kb/Work PB6907): a local function is in scope in the block that declares it; its callers owe the definite assignment of what it reads (CS0165), directly or
         // through the local functions it calls; it reads no local declared after it (CS0841)
+        // B16 (kb/Work PB7244): a var pattern captures its subject into the pattern test's designation, so it has one, and it is the test's whole pattern
+        "B16" => Wrap(b => b.Block(b.Return(b.IsPattern(K(b, 1), b.VarPattern()))), ret: Bool),
+        "B16b" => Wrap(b => b.Block(b.Return(b.IsPattern(K(b, 1), b.AndPattern(b.VarPattern(), b.RelationalPattern(BinaryOp.Greater, K(b, 0)))))), ret: Bool),
         "B15" => Wrap(b => b.Block(b.Do(b.CallLocal(b.NewLocalFunction("f", Int))))),
         "B15b" => Wrap(b =>
         {
