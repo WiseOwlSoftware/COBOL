@@ -2,6 +2,7 @@
 """A second compiler's measurement on planted results (DESIGN-conformance-suite.md section 5, kb/Work PB6054): the bucket of
 each failure kind, the record and its checks, the baseline it feeds and the counts the status line reads."""
 import json
+import subprocess
 import sys
 
 import selftest_cases
@@ -335,7 +336,8 @@ def case_12_a_malformed_failure_file_is_refused(expect):
                         ("a defect with no note", {**good, "cause": "wiseowl-defect"}),
                         ("a note on another cause", {**good, "note": "PB1"}),
                         ("a note that is no id", {**good, "cause": "wiseowl-defect", "note": "x"}),
-                        ("an empty bucket", {**good, "bucket": ""})):
+                        ("an empty bucket", {**good, "bucket": ""}),
+                        ("a bucket of no known kind", {**good, "bucket": "output: x"})):
         root = scratch_dir("measure-own-bad-")
         _plant_own(root, "t", entry)
         expect(f"{what} is refused", bool(T.load(root, OWN)[1]), str(T.load(root, OWN)))
@@ -392,6 +394,24 @@ def case_14_verify_names_each_test_a_run_and_the_files_disagree_on(expect):
     shifted = _results(root, _own("a", "FAIL", DIFFERS, "k"))
     disagree, _ = T.verify(root, OWN, "85", [shifted], ids)
     expect("a file whose bucket is not the run's is named", len(disagree) == 1 and "bucket" in disagree[0][1], str(disagree))
+
+
+def case_15_the_record_is_read_as_the_manifest_and_the_cli_carry_it(expect):
+    root = scratch_dir("measure-own-read-")
+    _plant_own(root, "a", {"verdict": "FAIL", "bucket": "refused-legal: x", "cause": "wiseowl-defect", "note": "PB1"})
+    _plant_own(root, "b", {"verdict": "NO VERDICT", "bucket": "hang: the program exceeded the hang guard", "cause": "unclassified"})
+    measured = T.load_all(root)
+    expect.equal("every file is one test's entry under its edition, its verdict beside the rest of it", T.recorded_failures(measured),
+                 {"85": {"a": {"verdict": "FAIL", "bucket": "refused-legal: x", "cause": "wiseowl-defect", "note": "PB1"},
+                         "b": {"verdict": "NO VERDICT", "bucket": "hang: the program exceeded the hang guard", "cause": "unclassified"}}})
+    expect("a record that is not loadable holds none, and a compiler with no record holds none",
+           T.recorded_failures({OWN: (None, [("p", "w")])}) == {} and T.recorded_failures({}) == {})
+    run = subprocess.run([sys.executable, str(T.HERE / "measurements.py"), "read", "--root", str(root)], capture_output=True, text=True,
+                         encoding="utf-8", check=False)
+    read = json.loads(run.stdout) if run.returncode == 0 else {}
+    expect("the `read` command prints the record, its problems and the kinds a bucket may open with",
+           read.get("failures") == T.recorded_failures(measured) and read.get("problems") == [] and read.get("kinds") == list(T.FAILURE_KINDS),
+           run.stdout + run.stderr)
 
 
 if __name__ == "__main__":

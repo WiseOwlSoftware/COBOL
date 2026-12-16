@@ -514,7 +514,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
         foreach (object[] row in SuiteManifest.Tests())
         {
             SuiteTest test = SuiteManifest.Manifest.Editions[(string)row[0]][(string)row[1]];
-            if (test.Expect != "accept") continue;
+            if (test.Expect != "accept" || !test.Translates) continue;
             string text = File.ReadAllText(Path.Combine(SuiteManifest.Root, test.Source));
             if (!Regex.IsMatch(text, "EXCEPTION-LOCATION|DEBUG-ITEM|DEBUG-LINE", RegexOptions.IgnoreCase)) continue;
             CompilerDriver.Options staged = ConformanceSuiteRunner.AcceptOptions(test, (string)row[0], Path.Combine(_dir, "suite", test.Id));
