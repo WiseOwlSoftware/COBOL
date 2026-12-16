@@ -1928,3 +1928,7 @@ WiseOwl.Cobol.Runtime.VaryingCounters
 static WiseOwl.Cobol.Runtime.VaryingCounters.Integer(System.Int128 unscaled, int scale, out bool integral) -> System.Int128
 static WiseOwl.Cobol.Runtime.VaryingCounters.Integer(WiseOwl.Cobol.Runtime.CobolDec value, out bool integral) -> System.Int128
 static WiseOwl.Cobol.Runtime.VaryingCounters.Integer(double value, out bool integral) -> System.Int128
+static WiseOwl.Cobol.Runtime.CobolEdit.ConformsToPicture(string! image, string! picture, char currency = '$', bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, string? currencyString = null, bool blankWhenZero = false) -> bool
+static WiseOwl.Cobol.Runtime.CobolEdit.FloatConformsToPicture(string! image, string! picture, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, bool blankWhenZero = false) -> bool
+static WiseOwl.Cobol.Runtime.CobolEdit.SimpleInsertionConforms(string! image, string! picture, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, WiseOwl.Cobol.Runtime.Globalization.LocaleFacts? classification = null) -> bool
+static WiseOwl.Cobol.Runtime.CobolLocaleEdit.ConformsToPicture(string! content, string! picture, string? localeTag, bool blankWhenZero = false) -> bool

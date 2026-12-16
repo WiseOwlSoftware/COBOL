@@ -1637,7 +1637,7 @@
       "from": "WiseOwl.Cobol.Lowering.Verbs",
       "to": "WiseOwl.Cobol.Compiler.Binding",
       "uses": 48,
-      "walkUses": 42,
+      "walkUses": 43,
       "removedBy": [
         "PB2399",
         "PB2405",
@@ -1868,6 +1868,13 @@
         {
           "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
           "to": "WiseOwl.Cobol.Compiler.Binding.ReportSumTerm",
+          "removedBy": [
+            "PB2420"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Lowering.Verbs.ReportWriterEmitter",
+          "to": "WiseOwl.Cobol.Compiler.Binding.VaryingCounterModel",
           "removedBy": [
             "PB2420"
           ]

@@ -4,11 +4,12 @@ order: 3
 3. **VALIDATE facility** (§2023:14.9.50, §2023:13.16–13.18, F.2 item 5 / **Annex A.4.14**), in full:
    * the `VALIDATE` **statement** (§2023:14.9.50; ISO/IEC 1989:2002 §14.8.46): **implemented in stages** (`docs/rearchitecture/DESIGN-validate-facility.md`). Built: the statement, its operands (one implicit VALIDATE per identifier-1,
      §2023:14.9.50.4 GR3), the elements of the operand with a table's occurrences looped (GR2, GR7 b), stage one's PICTURE/USAGE
-     format check of numeric, alphabetic and boolean items (GR6 a), the DEFAULT value (GR6 a, §2023:13.18.17), stage two's input
+     format check of numeric, alphabetic, boolean and edited items (GR6 a; an edited item's content is one its PICTURE admits,
+     §2023:13.18.40.4 GR15, a format-2 picture under the locale current at the check, GR19), the DEFAULT value (GR6 a, §2023:13.18.17), stage two's input
      distribution to each DESTINATION receiver (GR6 b, §2023:13.18.18) over the occurrence count stage one fixes (GR7 c), the overlap
      rules (GR9, GR10, **COBOL9098**), stage three's content validation (GR6 c), stage four's relation validation (GR6 d) and stage
      five's **EC-VALIDATE-FORMAT**, **EC-VALIDATE-CONTENT** and **EC-VALIDATE-RELATION** (GR6 e), each nonfatal.
-     Not built yet, each in its stage: the format check of an edited picture, the VALIDATE-STATUS
+     Not built yet, each in its stage: the VALIDATE-STATUS
      update, the RECORD VARYING padding (GR8), and a DEFAULT clause naming an element of the operand
      (GR10's exception, **COBOL7363**). Its OPERANDS are screened against §2023:14.9.50.3: every identifier-1 is resolved (an undefined name
      is the ordinary **COBOL1639**) and screened against SR1 (reference-modified, or not described in the file, linkage, local-storage or
@@ -58,7 +59,8 @@ order: 3
      occurrence at the format validation stage (§2023:13.18.41.4 GR5) and, where false, the subject and every item subordinate to it are
      processed at no stage (GR5 b), so a REDEFINES view written with it is selected per record (§2002:13.16.42.3 GR3). Condition-2 reads
      the default value stage one establishes for an element of the operand (§2023:13.18.17.4 GR1), as Annex D.22.8.2's `IN-TYPE` does. SR1
-     (a strongly-typed group item or an item subordinate to one, a type declaration's own entries included) is **COBOL9097**. GR6 (no
+     (a strongly-typed group item or an item subordinate to one, a type declaration's own entries included) is **COBOL9097**, and so is
+     the clause in a level-1 or level-77 entry (§2023:13.16.3 SR20; §2002:13.14.2 SR18). GR6 (no
      reference to a later DESTINATION operand) is a rule on the program the implementation needs no check for: condition-2 is evaluated
      before stage two moves anything. Pinned by `conformance:cases/13.18.41-PRESENT-WHEN/pb5577-validate-present-when` and its refusals.
    * the **`VARYING` clause's validation leg** (§2023:13.18.64), built with the statement's walk: each counter is a temporary integer

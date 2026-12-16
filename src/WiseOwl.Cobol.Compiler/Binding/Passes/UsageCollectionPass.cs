@@ -439,6 +439,7 @@ internal static class UsageCollectionPass
                 case BoundClassCondition x: Op(x.Operand); break;
                 case BoundUserClassCondition x: Op(x.Operand); break;
                 case BoundCodedSetClassCondition x: Op(x.Operand); break;   // §2023:8.8.4.4.4 GR3 a
+                case BoundPictureConformance x: Op(x.Operand); break;   // VALIDATE's format check of an edited item
                 default: break;   // sign/boolean/switch condition — numeric/boolean operand, no group
             }
         }

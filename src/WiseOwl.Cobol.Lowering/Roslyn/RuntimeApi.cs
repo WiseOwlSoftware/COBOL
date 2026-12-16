@@ -3636,6 +3636,24 @@ internal static class RuntimeApi
         $"{nameof(CobolEdit)}.{(floatEdited ? nameof(CobolEdit.DeEditFloat) : nameof(CobolEdit.DeEdit))}({read}, {maskLiteral}{editConfig}"
         + $"{(blankWhenZero ? ", blankWhenZero: true" : "")})";
 
+    /// <summary>Whether an edited item's content is one its PICTURE admits (ISO §2023:13.18.40.4 GR15, GR19), the VALIDATE statement's format check:
+    /// <c>CobolLocaleEdit.ConformsToPicture</c> for a format-2 picture, <c>CobolEdit.FloatConformsToPicture</c> for a floating-point edited one,
+    /// <c>CobolEdit.ConformsToPicture</c> for another numeric-edited one, and <c>CobolEdit.SimpleInsertionConforms</c> for an alphanumeric-edited
+    /// or national-edited one, whose 'A' positions are asked of the ALPHABETIC class test under <paramref name="classification"/> (a C# expression,
+    /// <c>null</c> for the coded character set's). <paramref name="editConfig"/> is <c>EmitContext.EditCfg</c>'s trailing arguments.</summary>
+    public static string PictureConforms(PicInfo pic, string read, string editConfig, bool blankWhenZero, string classification)
+    {
+        string bwz = blankWhenZero ? ", blankWhenZero: true" : "";
+        if (pic.LocaleEdit is { } le)
+            return $"{nameof(CobolLocaleEdit)}.{nameof(CobolLocaleEdit.ConformsToPicture)}({read}, {Emit.EmitText.CsLiteral(le.Picture)}, "
+                + $"{LocaleTagArg(le.Locale)}{bwz})";
+        if (pic.Category is PicCategory.NumericEdited)
+            return $"{nameof(CobolEdit)}.{(pic.IsFloatEdited ? nameof(CobolEdit.FloatConformsToPicture) : nameof(CobolEdit.ConformsToPicture))}("
+                + $"{read}, {Emit.EmitText.CsLiteral(pic.EditMask!)}{editConfig}{bwz})";
+        return $"{nameof(CobolEdit)}.{nameof(CobolEdit.SimpleInsertionConforms)}({read}, {Emit.EmitText.CsLiteral(pic.EditMask!)}"
+            + $"{EditsArg(pic.EditingRules)}, classification: {classification})";
+    }
+
     /// <summary>A simple boolean condition's truth (<c>CobolBool.IsTrue</c>; ISO §2023:8.8.4.3.4 GR1).</summary>
     public static string BoolIsTrue(string value) => $"{nameof(CobolBool)}.{nameof(CobolBool.IsTrue)}({value})";
 
