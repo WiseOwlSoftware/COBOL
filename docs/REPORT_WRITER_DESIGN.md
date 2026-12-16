@@ -12,7 +12,7 @@ The Report Writer Control System (RWCS): the REPORT SECTION (ISO §2023:13.8/§2
 clauses) and the INITIATE / GENERATE / TERMINATE / SUPPRESS verbs (§2023:14.9.21/§2023:14.9.16/§2023:14.9.46/§2023:14.9.45), with
 the per-report LINE-COUNTER / PAGE-COUNTER registers (§2023:8.4.3.15) and USE BEFORE REPORTING declaratives
 (§2023:14.9.49 Format 2).
-Validated by NIST RW101A–RW104A (byte-match) **plus a spec-pinned conformance net for the report-file CONTENT
+Validated by NIST RW101A–RW104A (byte-match) **plus a spec-derived conformance net for the report-file CONTENT
 the NIST goldens never compare** (`ReportWriterConformanceTests`) — load-bearing because the legacy engine's
 report-file content is demonstrably WRONG in two places (see §7); the spec, not the oracle, governs.
 
@@ -63,7 +63,7 @@ RD → ReportModel                 INITIATE/GENERATE/TERMINATE →        engine
   keeps every member the emitted code names (registration, INITIATE / GENERATE / TERMINATE, SUPPRESS, the counters, the
   SUM counter images, `NewLine` / `Place`) and writes each statement's order of events once; each step is a
   collaborator's. Only `PageAdvance` writes the report file (`CobolFile.WriteAdvancing` / `HoldLine`), and only
-  `SumCounters` holds a counter — `ReportEngineCollaboratorDriftTests` pins both. The behavior table below names each
+  `SumCounters` holds a counter. The behavior table below names each
   rule's method; the type is the collaborator the row's subject belongs to.
 
 - **Every report line is ONE generated compose method** (`Func<string>` over the program instance's typed
@@ -104,8 +104,7 @@ RD → ReportModel                 INITIATE/GENERATE/TERMINATE →        engine
   `03 COLUMN 1 PIC ZZ9.99 VALUE 10.` compiled clean at `--std 85` and PRINTED ` 10.00` while
   `01 X PIC ZZ9.99 VALUE 10.` was refused there. The bind now asks the ONE screen,
   `ValueLiteralScreen.ScreenNumericEditedNumericLiteral`, once per operand and once the printable item's picture is
-  settled (a multi-operand format-4 clause — SR35 — gates each of its literals). `NumericEditedValueEditionGateDriftTests`
-  carries the report spelling beside the three data-division ones, so the property is one property.
+  settled (a multi-operand format-4 clause — SR35 — gates each of its literals).
 - **Physical output** goes through the report file's ordinary connector (`CobolFile.WriteAdvancing` — the
   print-control stream). The engine tracks `_physLine` (physical position) separately from LINE-COUNTER,
   because a NEXT GROUP clause moves LINE-COUNTER without printing (§2023:8.4.3.15.4 GR4, §2023:13.18.37.4).
@@ -198,9 +197,8 @@ off-by-one through every later counter check.
   `NEXT GROUP PLUS KG`, every integer of the PAGE clause (LIMIT, the COLUMNS width, HEADING, FIRST DETAIL, LAST
   CONTROL HEADING, LAST DETAIL, FOOTING) and `OCCURS … STEP KS` are legal. The grammar spells each of them
   `integerOperand : integerLiteral | cobolWord` (`CobolExpressions.g4`, beside `integerLiteral`) — the rule the OCCURS
-  bounds wrote privately as `occursBound` before — and `IntegerOperandSlotDriftTests.EveryRuleWritingABareIntegerLiteral_IsAnArguedLiteralOnlySlot`
-  keeps a bare `integerLiteral` out of the report-writer grammar (and every other), so the clause added next admits a
-  constant without anyone remembering to. The binder reads every one through the ONE `IntegerOperandConstants.IntegerOperandValue` (the OCCURS reader,
+  bounds wrote privately as `occursBound` before — and no integer slot of the report-writer grammar (or any other)
+  spells a bare `integerLiteral`, so every such clause admits a constant. The binder reads every one through the ONE `IntegerOperandConstants.IntegerOperandValue` (the OCCURS reader,
   generalised): the integer as written, or the integer constant's value, which §2023:13.10.4 GR1 makes "as if the literal
   were written" and therefore meets what the written literal meets — §2023:5.5 SR1's unsigned/nonzero default with each
   clause's own zero permission (`IntegerOperandRules.Slots`, classified by the CLAUSE that owns the operand, not by
@@ -210,8 +208,7 @@ off-by-one through every later counter check.
 - **PLUS and + are ONE grammar fragment**: `reportRelativeSign : PLUSWORD | PLUS` is the only
   spelling of a relative operand in `CobolReportWriter.g4`, referenced by the LINE, COLUMN and NEXT GROUP
   productions (§2023:13.18.35.3 SR1 / §2023:13.18.14.3 SR2 / §2023:13.18.37.3 SR2 each print "PLUS and + are synonyms"), and
-  every binder reader asks `reportRelativeSign()`. `GrammarRelativeSignDriftTests` pins that every parser rule
-  naming the word also names the symbol, and that the report grammar spells the pair in that one rule.
+  every binder reader asks `reportRelativeSign()`.
 - **NEXT GROUP** (§2023:13.18.37) is captured on its level 1 entry's group during the walk and bound
   by `BindNextGroupClauses` once the RD's groups are complete (the TYPE clause may follow it in the entry, and
   SR6a/SR6c/SR7 read the group's lines). It screens §2023:13.15.3 SR6 over the flat entry array and §2023:13.18.37.3
@@ -376,7 +373,7 @@ off-by-one through every later counter check.
   identifier can take, so a subscript, a reference modification, a LINE-/PAGE-COUNTER of this or another report, a
   sum counter of the current report (`ReferenceResolver.EnclosingReport` narrows its candidates to the current report,
   §2023:13.18.53.3 SR4), a VARYING counter in scope and a constant-name need no arm of their own.
-  `ReportSumOperandCaptureDriftTests` allows no `KeyReference` caller for SOURCE; the RD CODE clause's
+  SOURCE has no `KeyReference` caller; the RD CODE clause's
   identifier-1 (§2023:13.18.12.2) keeps the whole written reference the same way and asks the key helper only for the
   BASE item its SR2 screen is about (`ResolveReportCode`).
 - **ONE OPERAND PRODUCTION FOR BOTH VALUE CLAUSES, AND THE BINDER DECIDES THE FORM**.
@@ -708,8 +705,7 @@ off-by-one through every later counter check.
   (`BoundReportCounterRef` / the sum counter's place / `BoundVaryingCounterRef` — one case each; both relation
   conditions and MOVE sources route through the renderer).
 - Compose-side 2002 decoration (`EmitFieldPlacements`; the plain '85 shape — one absolute operand,
-  unconditional, no VARYING, all-absolute line — keeps its exact single-statement emission, the
-  characterization-pinned text): a field's PRESENT WHEN chain and its OCCURS … DEPENDING tests (§2023:13.18.38.4
+  unconditional, no VARYING, all-absolute line — keeps its exact single-statement emission): a field's PRESENT WHEN chain and its OCCURS … DEPENDING tests (§2023:13.18.38.4
   GR13 / §2023:13.18.63.4 GR22 — §3's replay) wrap its placements in `if (__RPT_n.IsPresent(g, k))` — its slot of
   the group's presence snapshot (§2023:13.18.41.4 GR2b/GR3f: an absent item places nothing and never
   advances the horizontal counter); the line is a `ReportLineImage` (`__RPT_n.NewLine()`) and every item goes
@@ -940,7 +936,7 @@ deep-dive table points here.
 1. **The legacy report-file content is NOT a content reference.** Two proven bugs: RW102A's
    `PIC 9(3) SOURCE IS WS-COUNTER` (a `PIC 9(6)` holding 1) printed `000` — a raw left-justified byte copy
    truncated to 3 — where §2023:13.18.53.4 GR1's implicit MOVE yields `001`; and `SOURCE IS LINE-COUNTER` printed
-   blank. Only the CCVS print file is golden-compared; the conformance net pins the spec content.
+   blank. Only the CCVS print file is golden-compared; the conformance net checks the spec content.
 2. **Registration order** (§4): report FDs must register with the connectors, before any engine write.
 3. **GR6 ordering**: `PresentLine` is the single method that sets LINE-COUNTER before composing — do not
    per-group reorder.
@@ -955,12 +951,12 @@ deep-dive table points here.
 
 - NIST: RW101A, RW102A, RW103A, RW104A GREEN (byte-match, `--std 85 --nist`) — counters (INITIATE values,
   per-GENERATE LINE-COUNTER, page-advance PAGE-COUNTER/FIRST-DETAIL placement over 3-page runs).
-- `tests/WiseOwl.Cobol.Tests.Conformance/ReportWriterConformanceTests.cs` (15 spec-pinned tests): INITIATE GR1;
-  GR5b3 first-body placement; GR4c trial-sum overflow; the §2023:13.18.53.4 GR1 content pins (the two legacy
+- `tests/WiseOwl.Cobol.Tests.Conformance/ReportWriterConformanceTests.cs` (15 spec-derived tests): INITIATE GR1;
+  GR5b3 first-body placement; GR4c trial-sum overflow; the §2023:13.18.53.4 GR1 content checks (the two legacy
   bugs); PH composes its own line (GR6); RH-once/PH-per-page (GR4a/GR6f); PF at advance + final-page PF→RF
   (GR6a/GR6f/GR3c); TERMINATE-without-GENERATE (GR2); control-break prior/new values (GR4a); SUM
   accumulate/reset/UPON (GR2/GR7); USE BEFORE REPORTING (GR8); LINE-COUNTER receiving rejection (SR3);
-  the §2023:13.18.41.4 GR3g absent-SUM neither-prints-nor-resets pin.
+  the §2023:13.18.41.4 GR3g absent-SUM neither-prints-nor-resets case.
 - **⛔ EVERY corpus golden and unit fact below that observes report CONTENT lives at `--std 2023`, and the reason
   is not the Report Writer** (an 85 subsystem): the only way to read a report file back is a second SELECT with
   `ORGANIZATION LINE SEQUENTIAL`, a COBOL-2023 introduction (§2023:12.4.5.10.3 GR2), and a WiseOwl COBOL

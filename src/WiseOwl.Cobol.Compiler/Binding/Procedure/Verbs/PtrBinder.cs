@@ -13,7 +13,7 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// The data-pointer statement slice (Phase-4b increment 2 — ISO §2023:14.9.39 Formats 7/10, §2023:14.9.3 ALLOCATE,
-/// §2023:14.9.15 FREE; the PHASE4_RECONCILIATION "M2-DATA-5 / M2-PROC-5 — increment 2" design). All semantic
+/// §2023:14.9.15 FREE; INTERPROGRAM_DESIGN.md D1). All semantic
 /// resolution happens here once: receiver/sender category checks (the 0869 pointer band), the BASED-receiver
 /// rule (SR18), edition gates via the registry (binder-side — a grammar predicate would fall through to the
 /// OTHER SET alternatives and mis-diagnose), and the staged-loud residue (qualified/subscripted ADDRESS OF

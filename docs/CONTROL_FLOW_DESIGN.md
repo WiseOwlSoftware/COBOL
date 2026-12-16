@@ -114,10 +114,6 @@ own extent (an empty range is the gap `(s, s-1)`), `Through` takes the hull of b
 `SpannedPcs` read them, so SR3's ban, the MERGE/COMMIT/ROLLBACK arms and `ProcedureReach.Closure`'s seeds all see the
 whole text of the procedure in whichever order the two names stand.
 
-**Drift test.** `ProcedureRangeEmptinessDriftTests` pins all of it: the `(s, s-1)` collision, the eight `Through`
-compositions, the ten lexical spans of `Through` (inverted sections, empty operands), `DispatchCall`'s refusal, and two SOURCE scans — no second dispatch-call construction site, and no
-`.Start`-vs-`.End` comparison anywhere in the compiler. Both scans carry positive controls and were proved to fail.
-
 **Rejected alternatives.** A guard bolted onto the THRU branch (`if (start > end) return Nop`) — rejected: it is the
 same ambiguous test in a third place, and it keeps deleting the control phrase. An assert inside the GENERATED
 `__Dispatch` — rejected as the primary defence: it costs a branch in every user program and fails at run time; the

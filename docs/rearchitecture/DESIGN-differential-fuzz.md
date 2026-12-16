@@ -2,8 +2,7 @@
 
 Status: current design of `scripts/differential_fuzz.py`, `scripts/fuzz_ollama.py`, `scripts/fuzz_claude.py`,
 `scripts/fuzz_night.ps1`, `scripts/fuzz_pair.py`, `scripts/fuzz_triage.py` and `.claude/workflows/fuzz-triage.js`. Implemented FROM this document (CLAUDE.md rule 2); a change to the triage updates it in the same change set.
-The nightly experiment records (what each night found) are `docs/rearchitecture/evidence/fleet-optimization/*differential-fuzz*.md`
-and are frozen; this document describes the machinery only.
+This document describes the machinery only.
 
 ## 1. Purpose and the rules that bind it
 

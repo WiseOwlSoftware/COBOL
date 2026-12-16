@@ -523,7 +523,7 @@ names whose hashes collide share a directory, so a server's `HELLO` carries the 
 link whose name differs (§5.3).
 
 **The path budget.** Sockets stay out of the MCS directory because an AF_UNIX path is short: §6 gives each OS's limit,
-which S0 pins as `MaxPathBytes`. The longest entry adds 33 bytes to `<S>`: `p/` (2), `<N>/` (at most 15) and `<r>` (16). With §6's `<S>`:
+which `McsSocketDirectory.MaxPathBytes` holds (slice S0). The longest entry adds 33 bytes to `<S>`: `p/` (2), `<N>/` (at most 15) and `<r>` (16). With §6's `<S>`:
 
 | Host | `<S>` | Worst case | Reported limit |
 |---|---|---|---|
@@ -699,7 +699,7 @@ that polls its socket in 250 ms slices while its peer is silent, and posts a `Fr
 to the transport's event queue; each listener's accept loop has a thread of its own too, and `Connect` is a non-blocking connect that polls in 50 ms slices (no pool thread; a retry after a writable answer that finds the socket unconnected, Linux's answer to a full AF_UNIX backlog, waits out its slice, so no attempt spins), sees the transport's end between slices, and throws an `IOException` once 10 s pass with the listener not taking the connection (a stopped or hung listener leaves its backlog full).
 **No transport call waits on the thread pool:** a run unit's own blocking work can hold every pool thread, the pool adds one
 only about every half second, and the runtime completes an asynchronous socket operation on a pool thread, so a pool-based accept or pump made a
-SEND wait for as many injections as threads were blocked ahead of it (a gate's `MessagingPeerTests` SEND that did not return in 2 m 13 s;
+SEND wait for as many injections as threads were blocked ahead of it (a `MessagingPeerTests` SEND that did not return in 2 m 13 s;
 `MessagingPeerTests.ARequestAndItsReplyCrossTheSocketsWhileEveryThreadPoolThreadIsBlockedElsewhere` blocks the pool and runs the exchange).
 A link or listener costs one thread, never a pool thread, and the threads are background threads; the accept loops post `LinkAccepted` and `BellRung`; every post signals the peer's wake. Pumps
 touch no protocol state; only the run unit's thread runs the protocol and writes. `MessagingPeer` runs a statement by starting
@@ -774,7 +774,7 @@ The communication facility keeps the paged store and bell of `DESIGN-communicati
 their senders, and 2023 messages do not. The two share three things, in `src/WiseOwl.Cobol.Runtime/Mcs/`. This section
 defines them once; `DESIGN-communication-facility.md` §6 ("Shared with the 2023 facility") refers here and names only
 its own `bell/` entries. Its slice 2 built them, `McsFrame` with the kind `Ring`; slice S2a of §9 added the 2023 kinds
-to the enumeration. `MaxPathBytes` is pinned by S0.
+to the enumeration. `MaxPathBytes` came with S0.
 
 - **`McsDirectory.Resolve(configured)`** names the MCS directory: `configured`, else the environment variable
   `WISEOWL_COBOL_MCS`, else the current directory, made absolute with `Path.GetFullPath`. Files open at that path. Its

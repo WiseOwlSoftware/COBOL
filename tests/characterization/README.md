@@ -1,16 +1,16 @@
 # Characterization corpus (rearchitecture Phase 0)
 
-A **curated, one-per-family, tiny** COBOL corpus that anchors the behavior-neutrality gates. It is deliberately small
-and legible (NOT the NIST set) so a diff is human-readable and the run is fast. Snapshots seeded ONCE from the
-pre-refactor emitter; every later rearchitecture phase asserts against them to *prove* it changed no observable
-behavior.
+A **curated, one-per-family, tiny** COBOL corpus whose snapshots record the compiler's diagnostics and generated C#. It is
+deliberately small and legible (NOT the NIST set) so a diff is human-readable and the run is fast. The snapshots were
+seeded from the pre-refactor emitter; a change that alters no observable behavior leaves them unchanged.
 
 ## Layout
-- `positive/*.cob` — programs expected to COMPILE. Exercised by both gates:
-  - **gate 2** (`DiagnosticSnapshotTests`) — the WiseOwl COBOL diagnostic surface (a CheckOnly compile), snapshotted to
+- `positive/*.cob` — programs expected to COMPILE. Exercised by both snapshot tests:
+  - `DiagnosticSnapshotTests` — the WiseOwl COBOL diagnostic surface (a CheckOnly compile), snapshotted to
     `../WiseOwl.Cobol.Tests.Characterization/Snapshots/<name>.<edition>.diag.txt`.
-  - **gate 3** (`EmittedCSharpSnapshotTests`) — the generated C#, snapshotted to `<name>.<edition>.g.cs.txt`.
-- `negative/*.cob` — programs expected to FAIL with a diagnostic. Exercised by **gate 2 only** (they emit no C#).
+  - `EmittedCSharpSnapshotTests` — the generated C#, snapshotted to `<name>.<edition>.g.cs.txt`.
+- `negative/*.cob` — programs expected to FAIL with a diagnostic. Exercised by `DiagnosticSnapshotTests` only (they
+  emit no C#).
 - `<name>.std` sidecar (optional) — the ISO edition to compile at. **Default = 85** (the core edition). Feature
   programs that need a later edition carry a sidecar (e.g. `char_typedef.std` = `2002`).
 
@@ -25,11 +25,9 @@ tiny coverage of the emitter's shapes.
 `char_neg_undef` (undefined data-name), `char_neg_typedef85` (a 2002 construct at `--std 85` → an edition-gate
 diagnostic), `char_neg_pic` (`JUSTIFIED` on a numeric item — illegal per §2023:13.18.32.3 SR3).
 
-## Re-seeding / re-baselining (LOCAL ONLY — never in CI)
-When a phase INTENTIONALLY changes emission/diagnostics, re-baseline with review:
+## Re-seeding the snapshots
+When a change intentionally alters emission or diagnostics, this rewrites the snapshots from the current compiler:
 ```
 WISEOWL_COBOL_UPDATE_SNAPSHOTS=1 dotnet test tests/WiseOwl.Cobol.Tests.Characterization
 ```
-Then read the snapshot diff in the PR and commit it alongside the source change. CI never sets that variable; it only
-compares. Gate 3 (emitted C#) is advisory — a diff is a RED only if gate 1 (goldens) or gate 2 fails too, OR there is
-no corresponding source change in the PR.
+Without that variable (CI never sets it) the tests only compare.

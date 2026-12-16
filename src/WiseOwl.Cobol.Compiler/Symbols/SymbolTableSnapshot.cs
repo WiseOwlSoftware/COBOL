@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Symbols;
 /// declared, in declaration order, each with the attributes the binder decided for it. The binder makes it once, when the bind
 /// is finished (<c>SymbolTable.Finish</c>), and hands it to the listing's collector; the listing's symbol-table views (the data
 /// map, the file map, the program map's attributes, the text margin) read only it.
-/// <para>It is plain values in a layer of its own (<c>compiler.symbols</c> in docs/rearchitecture/architecture-edges.json): it
+/// <para>It is plain values in a layer of its own (<c>compiler.symbols</c> in the allowed edges of DESIGN-architecture-review §8.1): it
 /// names no binder, emitter or Roslyn type, so the listing that reads it cannot reach the binder. Positions are RESULTANT (the
 /// frame of the listed pass's line map), placed on listing lines by the listing's one index.</para>
 /// </summary>

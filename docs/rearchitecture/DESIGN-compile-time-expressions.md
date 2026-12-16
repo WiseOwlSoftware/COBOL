@@ -3,8 +3,8 @@
 > **Status: IMPLEMENTED (P13 Wave D, ledger C2).** Canonical deep-dive for the ONE shared compile-time
 > expression evaluator (frontend conditional-compilation stage + CONSTANT-entry binder), the ONE boolean
 > precedence resolver (compile-time + runtime), and the ANTLR grammar that parses every compiler-directive
-> expression. Design SSOT for review-ledger item **C2** (`PHASE-13-plan-vs-spec-review.md §24`). Keep CURRENT
-> (describes the compiler as built); do not narrate the doc's own revision history — that belongs in `DEVLOG/`.
+> expression. Keep CURRENT
+> (describes the compiler as built); do not narrate the doc's own revision history.
 
 ## 0. ⛔ THE MASTER CONSTRAINT — §2023:7.3.3 SR10 (a directive is NOT a CONSTANT data entry)
 
@@ -363,7 +363,7 @@ both in the directive fragment (`compileTimeOperand`) and, as a latent-gap fix, 
 
 * **`cceOr`/`cceXor`/`cceAnd`/`cceNot`** — logical combination (§2023:8.8.4.9, precedence NOT > AND > XOR > OR per
   §2023:8.8.4.11.3); every operand evaluated **unconditionally** (a formation error in any operand is always reportable
-  per §2023:7.3.8, regardless of branch truth). Test-pinned. §2023:7.3.8.2 SR1d makes the operand "A complex condition as
+  per §2023:7.3.8, regardless of branch truth). §2023:7.3.8.2 SR1d makes the operand "A complex condition as
   specified in 8.8.4.9", so these tiers are the runtime condition tiers' connectives over a compile-time leaf:
   ANTLR has no parameterized rules, so they are a second spelling, and each cce tier's connective shape
   (operand rule names masked) equals its runtime tier's. The copy had drifted —
@@ -445,7 +445,7 @@ compilation-variable name is a COBOL word, so §2023:8.3.2.1 decides its charact
 basic letters, basic digits, extended letters, and the basic special characters hyphen and underscore",
 and `CobolLexer.g4`'s `NAME_TAIL` admits the underscore.
 
-## 11. Test plan (ships in the change set)
+## 11. Tests
 
 * **Unit — `BooleanExpressionResolver`**: rule-7b groupings (`A B-AND B B-SHIFT-L 2`, `A B-OR B B-SHIFT-L 2`,
   `A B-SHIFT-L 2 B-AND C`, isolated shift, consecutive shifts) via both the BitString and BoundBoolExpr
@@ -459,8 +459,8 @@ and `CobolLexer.g4`'s `NAME_TAIL` admits the underscore.
   SR1, formation-error-in-short-circuited-branch).
 * **Unit — frontend directive** (extend `ConditionalCompilationDefineTests`): `>>DEFINE X AS 1 + 2` ⇒ 3;
   `>>EVALUATE 1 + 1` selects `WHEN 2`; `>>IF A + 1 = B`; boolean DEFINE + `>>IF`; `>>IF NAME = "ABC"`;
-  `A IS NOT = 1`; `((A = 1))`; category-mismatch reject; THRU-non-numeric reject; loud COBOL1619; existing
-  PARAMETER/OFF/OVERRIDE/SR2-1618 still green.
+  `A IS NOT = 1`; `((A = 1))`; category-mismatch reject; THRU-non-numeric reject; loud COBOL1619; the
+  PARAMETER/OFF/OVERRIDE/SR2-1618 cases.
 * **Runtime COMPUTE-F2** — the mixed shift-with-binary forms accepted and evaluated per rule 7b; goldens for the grouping.
 * **Conformance** — a 2002 `>>DEFINE`/`>>IF`/`>>EVALUATE` program (arithmetic + boolean literal operands), `.out` golden; the
   boolean-expression DEFINE operand is 2023 (`pb5601_define_boolean_expression`, refused below).
