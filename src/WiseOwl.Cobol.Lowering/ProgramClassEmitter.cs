@@ -1,10 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Roslyn;
@@ -14,7 +11,6 @@ using System.Collections.Immutable;
 
 namespace WiseOwl.Cobol.Lowering;
 
-using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// <summary>
 /// ⛔ ONE PROGRAM'S INSTANTIABLE CLASS (DESIGN-architecture-review §8.3, its ProgramEmitter row; design D3/D4): its
 /// <see cref="ICobolProgram"/> surface (the bridges and formal carriers, Activate, EndStorage, CloseFiles, the nonfatal

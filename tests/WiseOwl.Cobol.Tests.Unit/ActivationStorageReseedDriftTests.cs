@@ -5,9 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
-using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;

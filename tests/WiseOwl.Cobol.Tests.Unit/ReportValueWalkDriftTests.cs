@@ -3,8 +3,6 @@
 using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.Binding.Procedure;
-using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;

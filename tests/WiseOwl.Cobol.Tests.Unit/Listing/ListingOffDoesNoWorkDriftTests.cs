@@ -5,9 +5,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Listing;
-using WiseOwl.Cobol.Compiler.Listing;
 using Xunit;
-using WiseOwl.Cobol.Frontend.Pipeline;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Backend.CSharp;
 

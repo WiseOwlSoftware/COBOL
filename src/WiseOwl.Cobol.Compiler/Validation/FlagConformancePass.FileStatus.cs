@@ -9,7 +9,6 @@ using WiseOwl.Cobol.Compiler.Binding.Model;        // DataItem / Condition88
 using WiseOwl.Cobol.Frontend.Common;               // CobolLiteral / LiteralClass
 using WiseOwl.Cobol.Frontend.Parsing;   // CobolParserCore
 using WiseOwl.Cobol.Frontend.Preprocessor;// FlagOption
-using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 namespace WiseOwl.Cobol.Compiler.Validation;
 

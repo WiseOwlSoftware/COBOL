@@ -5,7 +5,6 @@ using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
-using WiseOwl.Cobol.Runtime;
 
 /// <summary>The READER of the SPECIAL-NAMES {mnemonic-name → implementor system-name} map (ISO §2023:12.3.7.2: <c>switch-name-1
 /// IS mnemonic-name-1</c> | <c>feature-name-1 IS mnemonic-name-2</c> | <c>device-name-1 IS mnemonic-name-3</c>), which is a

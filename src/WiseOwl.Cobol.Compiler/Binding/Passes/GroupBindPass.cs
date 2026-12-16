@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Parsing;
 
-using WiseOwl.Cobol.Compiler.Oo;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
