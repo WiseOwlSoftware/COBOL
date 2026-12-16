@@ -99,9 +99,9 @@ first:
 pwsh scripts/build-local.ps1      # or: bash scripts/build-local.sh
 ```
 
-Read the last line it prints, `=== BUILD-LOCAL GATE: … ===`. `GREEN` is the only pass. Locally the gate runs its
-first leg: your change's own tests, the previous run's failures, the host-only witnesses and the cheap tree-wide
-sweeps. The whole population runs in CI, on Windows and Linux, for every pull request in the merge queue.
+It builds the solution, runs the Unit and Conformance tests, the document audits and the work-register check, and
+prints `=== BUILD-LOCAL: GREEN ===` or names the red steps. The whole population runs in CI, on Windows and Linux,
+for every pull request in the merge queue.
 
 To run one test project yourself, build the solution first, then test with `--no-build`:
 
@@ -111,9 +111,7 @@ dotnet test tests/WiseOwl.Cobol.Tests.Unit --no-build
 dotnet test tests/WiseOwl.Cobol.Tests.Conformance --no-build --filter "FullyQualifiedName~NistDifferentialTests"
 ```
 
-On Windows, `bash scripts/linux-gate.sh` runs CI's Linux legs under WSL to reproduce a Linux red. It clones the committed
-HEAD into the Linux filesystem and builds and tests it there, the way CI's Ubuntu jobs do. The per-change gate
-(`build-local`) runs nothing on Linux (kb/Work PB4327): CI's merge group runs the whole Linux population.
+CI's merge group runs the whole Linux population; to chase a Linux-only red locally, build and test under WSL.
 
 The test populations:
 
