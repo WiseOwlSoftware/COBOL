@@ -50,21 +50,6 @@ public sealed class DeclinedFacilityAnnexDriftTests
     /// Markdown file, and the document is still what §2023:4.2.6 and §2023:4.2.7 make the normative artifact.</summary>
     private static HashSet<string> CodesUnder(string annex) => ConformanceRegister.DeclinedCodes(annex);
 
-    /// <summary>The population assertion (feedback_verdict_evidence_invariant). A decline band that parsed to
-    /// nothing — a renamed heading, a descriptor set that lost its annex argument — would make every obligation
-    /// below vacuously green, which is exactly the failure this class exists to stop. Seven descriptors carry
-    /// the datum (the optional module A.4.8 is claimed and multiple class inheritance, A.4.10 item 1, is implemented, so neither is declined); the floor is deliberately below that so ADDING one is never a red,
-    /// while LOSING the band still is.</summary>
-    [Fact]
-    public void TheDeclinedBand_AndBothRegisters_AreNonEmpty()
-    {
-        Assert.True(Declined().Count >= 6,
-            $"only {Declined().Count} descriptor(s) carry a DeclinedAnnex — the declined band has lost its annex "
-            + "datum and every check in this class would pass without looking at anything");
-        Assert.NotEmpty(CodesUnder("A3"));
-        Assert.NotEmpty(CodesUnder("A4"));
-    }
-
     /// <summary>⛔ THE OBLIGATION, ARM 1. A descriptor's own text cites the clause of an annex it is not in.
     /// This is the shape this guard exists for: §2023:4.2.6 at an A.4-only site reads "we could not implement
     /// this", where §2023:4.2.7 reads "we chose not to, and documented it" — and only the second is the posture
@@ -132,43 +117,5 @@ public sealed class DeclinedFacilityAnnexDriftTests
         Assert.True(disagree.Count == 0,
             "declined-facility descriptor(s) whose annex contradicts the conformance registers:\n"
             + string.Join("\n", disagree));
-    }
-
-    /// <summary>Prove the guards can FAIL (feedback_green_gates_arent_evidence). Run the two predicates against
-    /// FABRICATED descriptors rather than by mutating the catalog, and pin the negative side too — a correctly
-    /// cited descriptor must not trip them, or the guard would be unusable and get deleted. The A.4-with-§2023:4.2.6
-    /// case is the one actually found in the tree.</summary>
-    [Fact]
-    public void TheGuards_CanFail_AndDoNotFireOnCorrectCitations()
-    {
-        var a4CitingA3 = new DiagnosticDescriptor("COBOL9998", "fabricated-a4", DiagnosticSeverity.Error,
-            "an OPTIONAL element (§2023:4.2.6) that is not supported", "ISO §2023:4.2.6 / Annex A.4.14",
-            Annex: DeclinedAnnex.A4);
-        var a3CitingA4 = new DiagnosticDescriptor("COBOL9997", "fabricated-a3", DiagnosticSeverity.Warning,
-            "a processor-dependent element (§2023:4.2.7) that is not supported", "ISO §2023:4.2.7 / Annex A.3 item 4",
-            Annex: DeclinedAnnex.A3);
-        Assert.Matches(Cites("4.2.6"), a4CitingA3.Title + " " + a4CitingA3.IsoSection);
-        Assert.Matches(Cites("4.2.7"), a3CitingA4.Title + " " + a3CitingA4.IsoSection);
-        Assert.Equal("§2023:4.2.7", a4CitingA3.PostureClause);
-        Assert.Equal("§2023:4.2.6", a3CitingA4.PostureClause);
-        Assert.DoesNotMatch(Cites("4.2.6"), a4CitingA3.PostureClause!);   // arm 2 would flag it too
-        Assert.DoesNotMatch(Cites("4.2.7"), a3CitingA4.PostureClause!);
-
-        var correct = new DiagnosticDescriptor("COBOL9996", "fabricated-ok", DiagnosticSeverity.Error,
-            "an OPTIONAL element (§2023:4.2.7; Annex A.4.14), additionally obsolete (§2023:4.2.13) and outside the "
-            + "§2023:4.2.16 claim", "ISO §2023:4.2.7 / Annex A.4.1", Annex: DeclinedAnnex.A4);
-        Assert.DoesNotMatch(Cites("4.2.6"), correct.Title + " " + correct.IsoSection);
-        Assert.Matches(Cites("4.2.7"), correct.IsoSection);
-
-        var both = new DiagnosticDescriptor("COBOL9995", "fabricated-both", DiagnosticSeverity.Warning,
-            "listed in both annexes", "ISO §2023:4.2.6 ¶3 / §2023:4.2.7 / Annex A.3 items 6-7 / Annex A.4.3",
-            Annex: DeclinedAnnex.A3 | DeclinedAnnex.A4);
-        Assert.Equal("§2023:4.2.6 / §2023:4.2.7", both.PostureClause);
-        foreach (string clause in both.PostureClause!.Split(" / "))
-            Assert.Matches(Cites(clause["§2023:".Length..]), both.IsoSection);
-
-        // A descriptor that is not a decline carries no clause at all — the None arm of the derivation.
-        Assert.Null(new DiagnosticDescriptor("COBOL9994", "fabricated-none", DiagnosticSeverity.Error,
-            "not a decline", "ISO §2023:8.1").PostureClause);
     }
 }

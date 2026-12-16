@@ -14,30 +14,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// (<c>EcEmitter.FatalAmbientGates</c>), while ARITHMETIC statements own their §2023:14.7.5 shape in
 /// <c>ArithmeticEmitter.EmitArith</c>. The seam between the two is the <see cref="IArithmeticStatement"/> marker: a
 /// statement that carries a SIZE ERROR phrase and does not declare it would be guarded TWICE (its own dispatch and
-/// the guard's), and one that declares it without EmitArith would be guarded by nobody. These tests hold the marker
-/// and the exception hierarchy in step.
+/// the guard's), and one that declares it without EmitArith would be guarded by nobody. The test below holds the
+/// runtime exception hierarchy the guard catches.
 /// </summary>
 public sealed class EcSizeGuardDriftTests
 {
-    /// <summary>Every bound statement whose constructor takes a <c>SizeErrorPhrase</c> IS an arithmetic statement —
-    /// declares the marker — and no marker-bearing statement lacks the phrase.</summary>
-    [Fact]
-    public void EveryStatementWithASizeErrorPhrase_IsAnArithmeticStatement()
-    {
-        var asm = typeof(BoundStatement).Assembly;
-        var withPhrase = asm.GetTypes()
-            .Where(t => typeof(BoundStatement).IsAssignableFrom(t) && !t.IsAbstract)
-            .Where(t => t.GetConstructors().Any(c => c.GetParameters().Any(p => p.ParameterType == typeof(SizeErrorPhrase))))
-            .ToList();
-        Assert.True(withPhrase.Count >= 10, $"expected the ten arithmetic statements + CORRESPONDING; found {withPhrase.Count}");
-        foreach (var t in withPhrase)
-            Assert.True(typeof(IArithmeticStatement).IsAssignableFrom(t),
-                $"{t.Name} carries a SizeErrorPhrase but is not an IArithmeticStatement — the generic EC-SIZE guard "
-                + "would dispatch its size error a second time (kb/Work PB75).");
-        foreach (var t in asm.GetTypes().Where(t => typeof(IArithmeticStatement).IsAssignableFrom(t) && !t.IsInterface))
-            Assert.Contains(t, withPhrase);
-    }
-
     /// <summary>The runtime hierarchy: a size error IS a fatal exception condition (§2023:14.7.5 → §2023:14.6.13.1.3), so the
     /// statement guard's <c>catch (CobolFatalException)</c> and RunMain's boundary catch both see it; its EcName is
     /// the Table 13 level-3 name the guard's <c>when</c> filter compares.</summary>

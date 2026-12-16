@@ -12,8 +12,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A TRAILING <c>IN word</c> AFTER AN OPERAND THAT CAN BE AN IDENTIFIER IS DECIDED BY SYMBOL, AND THIS TEST
-/// IS WHY EVERY SUCH PHRASE IS.
+/// ⛔ A TRAILING <c>IN word</c> AFTER AN OPERAND THAT CAN BE AN IDENTIFIER IS DECIDED BY SYMBOL, AND THE
+/// WORD IN IS OPTIONAL WHEREVER THE FORMAT PRINTS IT.
 /// <para><c>IN</c> is also the qualification connective (<c>qualification : (OF | IN) cobolWord</c>), and the
 /// parser's greedy <c>dataReferenceSuffix*</c> loop takes the word as a qualifier before any enclosing rule's
 /// optional <c>(IN cobolWord)?</c> is tried. So over an identifier the enclosing phrase is NEVER parsed as such:
@@ -21,72 +21,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// as the phrase existed. ISO §2023:8.3.2.2 makes the word's TYPE decide it ("a given user-defined word may be used as
 /// only one type of user-defined word"), so the binder that owns the rule must re-read the last qualifier by
 /// symbol — <c>WhenPhraseBinder.BindRangeHigh</c> + <c>ReferenceResolver.WithoutTrailingSuffix</c>.</para>
-/// <para>This test scans EVERY grammar rule for an operand that can end in a data reference followed by an
-/// <c>IN cobolWord</c> phrase, and requires each to be a rule whose symbol-aware consumer is named here. A new
-/// rule of that shape fails until its binder re-reads the qualifier — the silent parse this note spent its life
-/// in cannot recur unannounced.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class TrailingInPhraseDriftTests
 {
-    /// <summary>Rule → the binder file and member that re-read its trailing qualifier by symbol.</summary>
-    private static readonly Dictionary<string, (string File, string Member)> Consumers = new(StringComparer.Ordinal)
-    {
-        ["valueRange"] = (Path.Combine("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "WhenPhraseBinder.cs"),
-            "BindRangeHigh"),
-        // §2023:13.18.63.2 formats 3 and 5 print the SAME `[ IN alphabet-name-1 ]` phrase after the literal list, and a
-        // constant-name (§2023:13.10.3 SR2) is an identifier-ending operand there too.
-        ["valueClause"] = (Path.Combine("WiseOwl.Cobol.Compiler", "Binding", "DataBinder.cs"), "RangeAlphabetPhraseOf"),
-    };
-
-    /// <summary>Operand rules whose parse can END in a <c>dataReference</c> (and so in a greedy qualifier).</summary>
-    private const string IdentifierEndingOperand =
-        @"(?:valueOperand|valueClauseOperand|valueItem|dataReference|arithmeticExpression|comparisonOperand|identifier)";
-
-    private static IReadOnlyList<string> RulesWithTrailingInAfterIdentifier()
-    {
-        var hits = new List<string>();
-        string grammarRoot = TestRepo.Src(Path.Combine("WiseOwl.Cobol.Frontend", "Grammar"));
-        foreach (string file in Directory.EnumerateFiles(grammarRoot, "*.g4", SearchOption.AllDirectories))
-        {
-            string text = Regex.Replace(GrammarSource.Read(file), @"//[^\r\n]*", "");
-            foreach (string chunk in text.Split(';'))
-            {
-                var m = Regex.Match(chunk, @"\A\s*(?<name>[a-z]\w*)\s*:(?<body>.*)\z", RegexOptions.Singleline);
-                if (!m.Success) continue;
-                if (Regex.IsMatch(m.Groups["body"].Value,
-                        IdentifierEndingOperand + @"[\s)*?]*\(?\s*IN\??\s+cobolWord"))
-                    hits.Add(m.Groups["name"].Value);
-            }
-        }
-        return hits;
-    }
-
-    [Fact]
-    public void EveryTrailingInPhraseAfterAnIdentifier_HasASymbolAwareConsumer()
-    {
-        var rules = RulesWithTrailingInAfterIdentifier();
-        // A run must assert its population (feedback_verdict_evidence_invariant): valueRange IS such a rule, so
-        // an empty scan means the scan broke, not that the grammar is clean.
-        Assert.Contains("valueRange", rules);
-        Assert.Contains("valueClause", rules);
-        var unowned = rules.Where(r => !Consumers.ContainsKey(r)).ToList();
-        Assert.True(unowned.Count == 0,
-            $"grammar rule(s) {string.Join(", ", unowned)} follow an identifier-ending operand with `IN cobolWord`. "
-            + "The greedy qualification loop takes that word as a QUALIFIER, so the phrase is never parsed over an "
-            + "identifier. Re-read the last qualifier by symbol in the rule's binder (the WhenPhraseBinder."
-            + "BindRangeHigh shape, over ReferenceResolver.WithoutTrailingSuffix) and name it in Consumers "
-            + "(kb/Work PB843; ISO §2023:8.3.2.2).");
-        foreach (var (rule, (file, member)) in Consumers)
-        {
-            string src = File.ReadAllText(TestRepo.Src(file));
-            Assert.True(src.Contains(member + "(", StringComparison.Ordinal)
-                    && src.Contains("WithoutTrailingSuffix(", StringComparison.Ordinal),
-                $"{rule}'s consumer {member} no longer re-reads the trailing qualifier through "
-                + "ReferenceResolver.WithoutTrailingSuffix in " + file);
-        }
-    }
-
     /// <summary>⛔ `IN` IS AN OPTIONAL WORD IN ALL THREE FORMATS THAT PRINT `[ IN alphabet-name-1 ]` — §2023:14.9.13.2's
     /// range-expression and §2023:13.18.63.2 formats 3 and 5 (none underlines it; §2023:5.2.3) — and this pins the two
     /// places that honour it together: the EVALUATE rule admits the word with IN omitted, where

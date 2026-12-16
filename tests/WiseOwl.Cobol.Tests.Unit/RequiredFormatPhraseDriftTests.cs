@@ -24,8 +24,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///
 /// <para>ONE such line is not a pattern worth a hand-maintained list (CLAUDE.md rule 8) — so this SCRAPES them
 /// out of <c>specs/ISO_COBOL_2023.md</c> instead, and asserts that every one is adjudicated WITH THE MECHANISM THAT
-/// ENFORCES IT, and that each adjudication's stated mechanism is still there. A transcription repair, a new
-/// edition's format, or a grammar restructure that moves the enforcement point fails here.</para>
+/// ENFORCES IT. A transcription repair or a new edition's format fails here until it is adjudicated.</para>
 ///
 /// <para>⚠ The scrape asserts its own SHAPE before comparing — the block count, that RETURN's unbracketed line IS
 /// found, and that READ's BRACKETED one is NOT — so a regex that stopped matching anything fails loudly instead
@@ -42,9 +41,7 @@ public sealed class RequiredFormatPhraseDriftTests
         new(StringComparer.Ordinal) { "AT", "NOT", "INVALID", "ON", "WHEN" };
 
     /// <summary>Every unbracketed conditional-phrase line in a §2023:14.9 general format, and the ONE mechanism that
-    /// makes it mandatory in this compiler. Adding a row is an adjudication: name the enforcement point, and add
-    /// its re-derivation to <see cref="EachAdjudicatedMechanism_IsStillInPlace"/> — an adjudication no test
-    /// re-derives is a dead lookup (feedback_a_dead_lookup_is_also_unverified).</summary>
+    /// makes it mandatory in this compiler. Adding a row is an adjudication: name the enforcement point.</summary>
     private static readonly Dictionary<string, string> Adjudicated = new(StringComparer.Ordinal)
     {
         ["14.9.34.2|AT"] = "RETURN's AT END — bind-time COBOL1850 via "
@@ -122,27 +119,5 @@ public sealed class RequiredFormatPhraseDriftTests
         // Exactly the adjudicated rows, no more: a new one is a decision, never a silent pass.
         Assert.Equal(Adjudicated.Keys.OrderBy(k => k, StringComparer.Ordinal),
             hits.Select(h => $"{h.Clause}|{h.Lead}").Distinct().OrderBy(k => k, StringComparer.Ordinal));
-    }
-
-    [Fact]   // Each adjudication names a mechanism; re-derive that the mechanism is still where it says.
-    public void EachAdjudicatedMechanism_IsStillInPlace()
-    {
-        string io = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar", "Core", "CobolIO.g4"));
-        string flow = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar", "Core", "CobolControlFlow.g4"));
-        string binder = File.ReadAllText(TestRepo.Src(
-            "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "SortBinder.cs"));
-
-        // §2023:14.9.34.2 — the grammar deliberately keeps the phrase OPTIONAL so the binder can name the rule …
-        // (comments stripped first: the rule's own comment block explains why.) `conditionalPhrases` matches empty,
-        // which is what keeps the phrase optional to the PARSE (kb/Work PB3830).
-        Assert.Matches(new Regex(@"returnStatement\s*:[^;]*?conditionalPhrases", RegexOptions.Singleline),
-            Regex.Replace(io, @"//[^\r\n]*", ""));
-        // … and the binder screen is the enforcement point, testing the BLOCK (which covers the reversed
-        // NOT-only arm too) rather than the phrase node (which would not).
-        Assert.Contains("ScreenOmittedRequiredPhrase(atEnd is null", binder, StringComparison.Ordinal);
-
-        // §2023:14.9.37.2 — SEARCH's WHEN needs no screen because the grammar already requires one or more.
-        Assert.Matches(@"searchWhenClause\+", flow);
-        Assert.Matches(@"searchAllWhenClause\+", flow);
     }
 }

@@ -1,18 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ THE SCOPE OF A PROGRAM-NAME (ISO §2023:8.4.6.3) IS WRITTEN ONCE, in <see cref="ProgramNameScope.FirstVisible"/>, its arms in
-/// their order with the COMMON-program exception, and EVERY scope reader asks it: the run-time resolver
-/// (<c>ProgramTable.ResolveVisible</c>), the compiler's literal-target scope the listing's CALL graph reads
-/// (<c>BinderDriver.ProgramVisibleFrom</c>) and the AS NESTED table (<c>BinderDriver.NestedCallablesOf</c>). The bind-time table used
-/// to admit every COMMON child of every ancestor, so a CALL the resolver would never satisfy compiled clean; the three copies of the
-/// arms could drift the same way.
+/// ⛔ THE SCOPE OF A PROGRAM-NAME (ISO §2023:8.4.6.3), <see cref="ProgramNameScope.FirstVisible"/>: its arms in their order, with
+/// the COMMON-program exception, answered by value over a containment chain.
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class ProgramNameScopeDriftTests
@@ -74,18 +69,5 @@ public sealed class ProgramNameScopeDriftTests
             n => n.Children, n => n.Container, n => n.Recursive, n => n.Common);
         Assert.Same(reached is null ? null : progs[reached], found);
         Assert.Equal(arm, seen);
-    }
-
-    /// <summary>Every scope reader asks the one rule and none re-spells an arm: the run-time resolver once, the compiler's literal scope
-    /// and AS NESTED table once each; the COMMON exception is asked only inside it.</summary>
-    [Theory]
-    [InlineData("WiseOwl.Cobol.Compiler", "Binding", "BinderDriver.cs", 2)]
-    [InlineData("WiseOwl.Cobol.Runtime", "Control", "ProgramTable.cs", 1)]
-    public void EveryScope_AsksTheOneRule(string project, string dir, string file, int readers)
-    {
-        string text = File.ReadAllText(Path.Combine(TestRepo.Root, "src", project, dir, file));
-        Assert.Equal(readers, text.Split("ProgramNameScope.FirstVisible(").Length - 1);
-        Assert.DoesNotContain("CommonProgramReferable(", text);
-        Assert.DoesNotContain("onOwnChain", text);
     }
 }

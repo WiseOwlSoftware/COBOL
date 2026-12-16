@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""compare_oracle.py — the behavior-neutrality comparison every restructuring wave runs
+"""compare_oracle.py — the behavior-neutrality comparison of two oracle captures
 (docs/rearchitecture/DESIGN-architecture-review.md §4).
 
 Compares two oracle captures CASE BY CASE, never by totals: every case whose emitted C# or diagnostic stream
 differs is printed with its id (which names the program, or construct, and the edition), and so is every case one
-capture has and the other lacks. Exit 0 only when the two are identical; a wave's DEVLOG entry either shows the
-IDENTICAL line or explains every difference (a renamed runtime helper is the only expected class).
+capture has and the other lacks. Exit 0 only when the two are identical (a renamed runtime helper is the only
+expected class of difference in a restructuring).
 
 THE BASELINE IS THE CHANGE'S OWN BASE COMMIT, CAPTURED. A capture is a pure function of its commit
 (DESIGN-architecture-review.md §4.1: two captures of one commit are identical), so nothing is committed: the baseline
@@ -17,8 +17,8 @@ request on a tree no branch ever recorded (its group is built on every group que
 landings queued together left two baselines, or one behind the other's inputs, and bounced.
 
 THE PARSE KIND (--parse; DESIGN-architecture-review.md §4.2, §4 item 3) compares the token streams
-and parse-tree shapes of the same population instead: the oracle of every grammar and lexer wave, which shows its
-IDENTICAL line (`=== PARSE-ORACLE: ...`) or explains every listed case. A base older than the parse kind has no
+and parse-tree shapes of the same population instead, the oracle of a grammar or lexer change (verdict line
+`=== PARSE-ORACLE: ...`). A base older than the parse kind has no
 `capture_oracle.py --parse`, and its capture fails (exit 2, never a verdict).
 
 THE PRESENTATION KIND (--presentation; kb/Work PB6856; the emit-tree plan's section 2): a capture also holds each case's TreeHash (the

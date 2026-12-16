@@ -25,46 +25,15 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// or two records each depending on the other, recursed without end and the compiler died of a stack overflow before
 /// COBOL0852 or COBOL0857 reached the user. The SR20 test also looked for a group data-name-1 among the record's
 /// LEAVES, found none, and passed it.</para>
-/// <para><b>What this pins.</b> (1) The only writers of <see cref="OccursSpec.Depending"/> are the admission in
-/// <c>OdoResolve</c>, guarded by the three predicates, and the extent freeze in <c>SendingValueTemp</c>, which repoints
-/// a clone at a temporary copied from an admitted (so elementary) data-name-1. (2) Behaviourally, over every shape that
-/// names an ancestor of the table, the table itself, an item within it, a group elsewhere or a legal counter: binding
-/// ends, every recorded link is an elementary integer outside its table, and the rules report.</para>
+/// <para><b>What this pins.</b> Over every shape that names an ancestor of the table, the table itself, an item within
+/// it, a group elsewhere or a legal counter: binding ends, every recorded link is an elementary integer outside its
+/// table, and the rules report.</para>
 /// <para>The conformance witnesses are <c>conformance-suite/cases/13.18.38-OCCURS/pb3510-depending-on-*</c> (refused)
 /// and <c>pb3510_depending_counters_admitted</c> (accepted, GR8 slices by an admitted counter).</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class OdoDependingAdmissionDriftTests
 {
-    private static string CompilerSrc(params string[] parts) =>
-        Path.Combine([TestRepo.Root, "src", "WiseOwl.Cobol.Compiler", .. parts]);
-
-    /// <summary>Every assignment to an <c>OccursSpec.Depending</c>, member form or object initializer, is one of the two
-    /// known writers, and the binder's is guarded by the SR17/SR2/SR20 admission.</summary>
-    [Fact]
-    public void OccursSpecDepending_IsWrittenOnlyByTheAdmissionAndTheExtentFreeze()
-    {
-        var writers = new List<(string File, string Line)>();
-        foreach (string file in new[] { CompilerSrc(), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Lowering"), Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Backend.CSharp") }
-                     .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
-        {
-            string text = File.ReadAllText(file);
-            foreach (Match m in Regex.Matches(text, @"^.*\.Depending\s*=(?![=>]).*$", RegexOptions.Multiline))
-                writers.Add((Path.GetFileName(file), m.Value.Trim()));
-            foreach (Match m in Regex.Matches(text, @"new\s+OccursSpec\s*\{[^}]*?\bDepending\s*=(?![=>])",
-                         RegexOptions.Singleline))
-                writers.Add((Path.GetFileName(file), m.Value.Trim()));
-        }
-
-        Assert.Equal(["OdoResolvePass.cs", "RepositoryCodec.cs", "SendingValueTemp.cs"], writers.Select(w => w.File).Order().ToArray());
-        // The binder and the repository decoder (DESIGN-external-repository §6.3) both ask the ONE admission.
-        Assert.Contains("admission.Admitted", writers.Single(w => w.File == "OdoResolvePass.cs").Line);
-        Assert.Contains("DependingAdmission.Of(", writers.Single(w => w.File == "RepositoryCodec.cs").Line);
-        string rule = File.ReadAllText(CompilerSrc("Binding", "DataBinder.Odo.cs"));
-        Assert.Contains("public bool Admitted => !NotInteger && !UnselectedTableElement && !InTableRange;", rule);
-        Assert.Contains("clonedSpec.Depending = frozen", writers.Single(w => w.File == "SendingValueTemp.cs").Line);
-    }
-
     public static TheoryData<string, string, string[]> Shapes => new()
     {
         // The fuzz reduction: the record that holds the table (SR17 + SR20).

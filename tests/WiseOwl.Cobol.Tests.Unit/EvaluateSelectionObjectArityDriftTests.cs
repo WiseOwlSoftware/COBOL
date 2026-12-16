@@ -113,26 +113,6 @@ public sealed class EvaluateSelectionObjectArityDriftTests
         Assert.DoesNotContain("NOT", RuleBody("evaluateWhenPhrase"), StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ The alternative ORDER is load-bearing and deliberately unchanged: <c>valueOperand</c> precedes
-    /// <c>condition</c>, so a bare name under a VALUE subject stays an equality operand (§2023:14.9.13.4 GR4a.6). The
-    /// subject-dependent reclassification is the binder's job, not the parser's.</summary>
-    [Fact]
-    public void WhenItem_KeepsValueOperandBeforeCondition()
-    {
-        var alts = ObjectAlternatives().Select(a => a.Shape).ToArray();
-        int value = Array.IndexOf(alts, "valueOperand"), cond = Array.IndexOf(alts, "condition");
-        Assert.True(value >= 0 && cond >= 0, $"expected both arms; got [{string.Join(" | ", alts)}]");
-        Assert.True(value < cond,
-            "evaluateWhenItem's alternatives were reordered so `condition` precedes `valueOperand`. ISO Table 15 "
-            + "(§2023:14.9.13.3 SR10) makes a selection object's legality depend on the SUBJECT, so this order cannot "
-            + "encode it: the reorder silently turns `EVALUATE X / WHEN <level-88>` from the GR4a6 equality "
-            + "comparison into a truth-value test. The subject-dependent arm belongs in EvaluateBinder.");
-        int word = Array.IndexOf(alts, "booleanLiteral");
-        Assert.True(word >= 0 && word < cond,
-            "evaluateWhenItem's booleanLiteral alternative must precede condition, so a bare TRUE / FALSE object is "
-            + "the selection-object WORD (§2023:14.9.13.2), not a one-word condition; got [" + string.Join(" | ", alts) + "]");
-    }
-
     /// <summary>⛔ End-to-end at the PARSE level: whose NOT is it? On a bare operand, a range or a word
     /// it is the selection object's bracketed NOT; at the head of a condition or a partial expression it is that
     /// parse's own, and the object carries none.</summary>

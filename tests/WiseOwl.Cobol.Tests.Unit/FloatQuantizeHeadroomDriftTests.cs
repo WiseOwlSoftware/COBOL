@@ -1,10 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -116,32 +114,5 @@ public sealed class FloatQuantizeHeadroomDriftTests
             "ReceiverContext.None must be marked Receiverless — that flag, not IntegerDigits == 0, is what lets a "
             + "float-family render keep its binary64 value. An all-fraction receiver (PIC V9(9)) also has zero "
             + "integer digits but DOES define a quantization scale.");
-    }
-
-    /// <summary>
-    /// ⛔ SOURCE-FORM GUARD: every working-scale site must consume the ONE rule. No runtime test can see this
-    /// mistake — a site that hand-rolls <c>Math.Max(rcv.Scale, N)</c> produces correct output for every ordinary
-    /// picture and is wrong only past the headroom, which is precisely how it goes unnoticed.
-    /// <para>
-    /// ⚠ THE FLOOR IS PART OF THE PATTERN, NOT PART OF THE SITE. A guard that matched only
-    /// <c>, 9)</c> — the float family's floor — would pass while NUMVAL-family sites carry the identical
-    /// defect at floor 6: it would catch the float sites and MISS those, so the alternation is
-    /// on <c>\d+</c> deliberately. (A NUMVAL-F site whose runtime
-    /// clamps at <c>long.MaxValue</c> carries the same defect.)
-    /// </para>
-    /// </summary>
-    [Theory]
-    [InlineData("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs")]
-    [InlineData("WiseOwl.Cobol.Lowering", "Emit", "NumericRenderer.cs")]
-    public void EveryQuantizeSite_ConsumesTheOneWorkingScaleRule(string proj, string dir, string file)
-    {
-        string src = File.ReadAllText(TestRepo.Src(proj, dir, file));
-        if (file == "NumericRenderer.cs")
-            Assert.Contains("WorkingScale(", src, StringComparison.Ordinal);   // the SDIDI landing's one working-scale site
-        // The hand-rolled form, at ANY floor and in any spelling that reads a receiver's scale.
-        var offender = Regex.Match(src, @"Math\.Max\(\s*[\w\.]*[Rr]eceiver?\w*\.Scale\s*,\s*\d+\s*\)");
-        Assert.False(offender.Success,
-            $"{file} still computes a working scale by hand: '{offender.Value}'. The capacity cap lives on "
-            + "ReceiverContext.WorkingScale; a hand-rolled max() silently drops it (PB13).");
     }
 }

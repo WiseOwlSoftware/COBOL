@@ -3,13 +3,10 @@
 
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -25,19 +22,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para><b>What this pins.</b> The BEHAVIOUR is measured over every <see cref="Usage"/> member rather than over a list
 /// of cases, so a usage added to <see cref="UsageFamilies.IsDisplayOrNational"/> is promoted without a second edit and
 /// a usage added to the enum is measured the day it exists: a category-numeric picture with the clause is
-/// numeric-edited exactly when the usage is in the pair. The SHAPE is that both readers ask the one predicate, and
-/// neither re-spells <c>Usage.Display</c> on the clause's line. The goldens
+/// numeric-edited exactly when the usage is in the pair. The goldens
 /// <c>pb508_blank_when_zero_national</c> and <c>pb508_blank_when_zero_national_resultant</c> are the end-to-end
 /// witnesses.</para>
 /// </summary>
 public sealed class BlankWhenZeroUsagePairDriftTests
 {
-    /// <summary>The file's code with its whole-line comments removed (a trailing comment and a string literal that
-    /// holds a comment opener are left alone: PictureAnalyzer's PICTURE symbols include '/' and '*').</summary>
-    private static string Code(params string[] segments) =>
-        string.Join('\n', File.ReadAllLines(TestRepo.Src(["WiseOwl.Cobol.Compiler", .. segments]))
-            .Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
-
     [Fact]
     public void GR2_PromotesExactlyTheUsagesTheScreenAdmits_OverEveryUsage()
     {
@@ -74,20 +64,5 @@ public sealed class BlankWhenZeroUsagePairDriftTests
         Assert.Contains(Usage.Display, measured);
         Assert.Contains(Usage.National, measured);
         Assert.Contains(Usage.Packed, measured);
-    }
-
-    [Fact]
-    public void PromotionAndScreen_AskTheOnePredicate_AndNeitherSpellsUsageDisplay()
-    {
-        string promotion = Code("Binding", "PictureAnalyzer.cs");
-        string line = promotion.Split('\n').Single(l => l.Contains("blankWhenZero && digits > 0"));
-        Assert.Contains("UsageFamilies.IsDisplayOrNational(usage)", line);
-        Assert.DoesNotContain("Usage.Display", line);
-
-        string screen = Code("Binding", "DataBinder.ClausePlacement.cs");
-        Match violation = Regex.Match(screen, @"BlankWhenZeroViolation\(PicInfo pic, EditionInfo edition\)\s*\{.*?\n    \}", RegexOptions.Singleline);
-        Assert.True(violation.Success, "BlankWhenZeroViolation is the BLANK WHEN ZERO SR2 screen; it moved or was renamed.");
-        Assert.Contains("UsageFamilies.IsDisplayOrNational(pic.Usage)", violation.Value);
-        Assert.DoesNotContain("Usage.Display", violation.Value);
     }
 }

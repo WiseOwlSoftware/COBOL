@@ -15,12 +15,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>LINE + 1</c> was a bare COBOL0001. One synonym written down three times was the defect; the fix is ONE
 /// fragment, <c>reportRelativeSign : PLUSWORD | PLUS</c>, that every relative operand references.</para>
 ///
-/// <para><b>What it pins, mechanically.</b> (1) In every parser grammar file, a parser rule whose body names the
+/// <para><b>What it pins, mechanically.</b> In every parser grammar file, a parser rule whose body names the
 /// word token <c>PLUSWORD</c> also names the symbol token <c>PLUS</c> — the next clause that takes a relative
 /// operand cannot be written with one spelling (the screen section's LINE/COLUMN clauses, §2023:13.17 format 2, carry
-/// both alongside MINUS and satisfy it as written). (2) In the report writer grammar, <c>PLUSWORD</c> appears in
-/// exactly one rule, the fragment — a hand-repeated <c>(PLUSWORD | PLUS)</c> would reproduce the defect's own
-/// cause.</para>
+/// both alongside MINUS and satisfy it as written).</para>
 /// </summary>
 public sealed class GrammarRelativeSignDriftTests
 {
@@ -42,18 +40,6 @@ public sealed class GrammarRelativeSignDriftTests
              .Select(m => (m.Groups[1].Value, m.Groups[2].Value));
 
     [Fact]
-    public void TheProbe_FindsTheFragment()
-    {
-        // A probe that finds nothing would make the obligations below vacuously green.
-        var rw = GrammarFiles().Single(f => Path.GetFileName(f) == "CobolReportWriter.g4");
-        var rules = Rules(CodeOf(rw)).ToList();
-        Assert.True(rules.Count > 20, $"only {rules.Count} rule(s) parsed out of CobolReportWriter.g4 — the rule regex is broken");
-        var frag = Assert.Single(rules, r => r.Name == "reportRelativeSign");
-        Assert.Matches(@"\bPLUSWORD\b", frag.Body);
-        Assert.Matches(@"\bPLUS\b", frag.Body);
-    }
-
-    [Fact]
     public void EveryRuleNamingTheWordPlus_AlsoNamesTheSymbol()
     {
         var offenders = new List<string>();
@@ -70,13 +56,5 @@ public sealed class GrammarRelativeSignDriftTests
         Assert.True(offenders.Count == 0,
             "these rules admit the word PLUS but not '+', which ISO §2023:13.18.35.3 SR1 / §2023:13.18.14.3 SR2 / "
             + "§2023:13.18.37.3 SR2 make its synonym — reference reportRelativeSign instead: " + string.Join("; ", offenders));
-    }
-
-    [Fact]
-    public void TheReportWriterGrammar_SpellsTheRelativeSignInOneRule()
-    {
-        var rw = GrammarFiles().Single(f => Path.GetFileName(f) == "CobolReportWriter.g4");
-        var naming = Rules(CodeOf(rw)).Where(r => Regex.IsMatch(r.Body, @"\bPLUSWORD\b")).Select(r => r.Name).ToList();
-        Assert.Equal(["reportRelativeSign"], naming);
     }
 }

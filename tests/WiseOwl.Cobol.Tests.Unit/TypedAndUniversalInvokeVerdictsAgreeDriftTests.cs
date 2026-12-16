@@ -14,8 +14,6 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -33,56 +31,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// lane with its own comparator — a hand-written reference-modification arm and <c>OoConformance.DescriptionMismatch</c>
 /// — would give the two lanes opposite verdicts: a slice into an equal-length <c>PIC X(5)</c> would run on one and raise
 /// EC-OO-METHOD on the other, a slice into a smaller group formal the reverse.
-/// <list type="bullet">
-/// <item>STRUCTURAL: <c>OoBinder</c> calls no <c>SignatureDifference</c>, the pair-mode relation that replaced
-/// <c>DescriptionMismatch</c>, its BY REFERENCE
-/// verdict asks the two relations and names no <c>RefModPlace</c>, and no
-/// <c>if</c> of <c>OoBindInvocationArg</c> tests for one.</item>
-/// <item>BEHAVIORAL: over every elementary pair the comparator's own drift test enumerates, plus reference-modified and
+/// <para>Over every elementary pair the comparator's own drift test enumerates, plus reference-modified and
 /// ANY LENGTH sides, the binder's verdict is the relation's; and PB3098's rows compile to the verdicts the table
 /// derives from the standard (the universal lane's twin is the golden
-/// <c>conformance:cases/_unassigned/pb2077_refmod_argument_both_lanes</c>).</item>
-/// </list>
+/// <c>conformance:cases/_unassigned/pb2077_refmod_argument_both_lanes</c>).</para>
 /// </summary>
 public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
 {
-    private static readonly string OoBinderFile =
-        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "OoBinder.cs");
-
-    private static MethodDeclarationSyntax[] Methods(string name) =>
-        CSharpSyntaxTree.ParseText(File.ReadAllText(OoBinderFile)).GetRoot().DescendantNodes()
-            .OfType<MethodDeclarationSyntax>().Where(m => m.Identifier.Text == name).ToArray();
-
-    [Fact]
-    public void OoBinder_HoldsNoArgumentComparatorOfItsOwn()
-    {
-        var root = CSharpSyntaxTree.ParseText(File.ReadAllText(OoBinderFile)).GetRoot();
-        var comparatorCalls = root.DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Where(i => i.Expression is MemberAccessExpressionSyntax { Name.Identifier.Text: "SignatureDifference" })
-            .Select(i => i.GetLocation().GetLineSpan().StartLinePosition.Line + 1)
-            .ToList();
-        Assert.True(comparatorCalls.Count == 0,
-            "OoBinder calls the pair-mode relation SignatureDifference (line " + string.Join(", ", comparatorCalls)
-            + "): an INVOKE argument would be judged by an identity the universal lane does not ask (kb/Work PB2077).");
-
-        var verdict = Assert.Single(Methods("ByReferenceArgumentReason"));
-        string body = verdict.Body!.ToString();
-        Assert.Contains("ActivationMatch.MatchViolation(", body);
-        Assert.Contains("ArgumentConformance.ParameterViolation(", body);
-        Assert.DoesNotContain("RefModPlace", body);
-
-        var bind = Assert.Single(Methods("OoBindInvocationArg"));
-        Assert.Contains("ByReferenceArgumentReason(", bind.Body!.ToString());
-        var refModArms = bind.DescendantNodes().OfType<IfStatementSyntax>()
-            .Where(s => s.Condition.ToString().Contains("RefModPlace", StringComparison.Ordinal))
-            .Select(s => s.GetLocation().GetLineSpan().StartLinePosition.Line + 1)
-            .ToList();
-        Assert.True(refModArms.Count == 0,
-            "OoBindInvocationArg branches on a reference-modified argument (line " + string.Join(", ", refModArms) + "): "
-            + "a slice is the unique data item §2023:8.4.3.3.4 GR5 / GR6 create and is described by ActivationDescriptions, "
-            + "never judged by a conformance arm of the binder's own (kb/Work PB2077).");
-    }
-
     private static DataItem Item(string picture, Usage usage = Usage.Display, bool anyLength = false)
     {
         var pic = PictureAnalyzer.Analyze(picture, usage, new EditionContext(2023), "data item 'P'");

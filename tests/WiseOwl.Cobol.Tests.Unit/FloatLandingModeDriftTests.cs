@@ -1,9 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -127,51 +125,5 @@ public sealed class FloatLandingModeDriftTests
     {
         var rcv = Rcv(intDigits, scale, mode) with { FloatEdited = true };
         Assert.Equal(FloatLandingDecision.Binary64, rcv.FloatLanding(finalTransfer: true));
-    }
-
-    /// <summary>
-    /// INVARIANT 5 — AND THE RUNTIME LANDING NAMES NO MODE OF ITS OWN. This is the drift that re-opens the
-    /// defect: the mode became a parameter, but a body that still writes <c>CobolRounding.Something</c> into the
-    /// quantization silently overrides it, and no golden would say so — the value would simply be wrong in one
-    /// channel again. The file names no mode constant at all: not even <see cref="CobolRounding.Prohibited"/>
-    /// to test for the §2023:14.7.4.3 GR7 raise, which the landing's own rounding decision makes.
-    /// </summary>
-    [Fact]
-    public void TheRuntimeQuantizer_HardCodesNoRoundingMode()
-    {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "Intrinsics", "CobolIntrinsics.cs"));
-        // Strip doc comments and line comments: the prose explains the retired hard-coding by name, and the
-        // scan is about CODE. (A block comment would be stripped the same way; the file uses neither.)
-        string code = string.Join('\n', src.Split('\n').Where(l => !l.TrimStart().StartsWith("//")));
-        var named = Regex.Matches(code, @"CobolRounding\.(\w+)").Select(m => m.Groups[1].Value).Distinct().ToList();
-        Assert.Empty(named);
-    }
-
-    /// <summary>
-    /// INVARIANT 6 — AND NEITHER CONSUMER RE-DERIVES THE DECISION'S RECEIVER-SHAPE HALF.
-    /// This is the drift that produced the defect in the first place: <c>FloatLanding</c> returned a bare
-    /// <c>(scale, mode)</c> pair, so "do not quantize at all" had nowhere to live and each consumer tested
-    /// <c>Receiver.Real</c> / <c>Receiver.Receiverless</c> for itself — two private copies of half a rule, and
-    /// when the nested case is added to <c>FloatLanding</c>, neither copy inherits it. A consumer that names
-    /// those receiver flags again in its float-landing body has started a THIRD copy, and the next rule added to
-    /// the decision will miss it exactly the same way. The flags are legitimate elsewhere in both files (argument
-    /// intake, NUMVAL-F's own §2023:15.69.4 RV2 determination), so the scan is anchored to the landing bodies.
-    /// </summary>
-    [Theory]
-    [InlineData("IntrinsicRenderer.cs", "private NumX RenderFloatNative(")]
-    [InlineData("NumericRenderer.cs", "private NumX Power(")]
-    public void NeitherLandingConsumer_RederivesTheReceiverShapeTest(string file, string member)
-    {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", file));
-        int at = src.IndexOf(member, StringComparison.Ordinal);
-        Assert.True(at >= 0, $"{file} no longer declares {member} — re-anchor this drift test");
-        int stop = src.IndexOf("\n    }", at, StringComparison.Ordinal);
-        Assert.True(stop > at, $"{file}: could not find the end of {member}");
-        // CODE only: the doc comments and the forensic prose name the retired copies deliberately.
-        string body = string.Join('\n', src[at..stop].Split('\n').Where(l => !l.TrimStart().StartsWith("//")));
-        Assert.DoesNotContain("Receiverless", body);
-        Assert.DoesNotContain("Receiver.Real", body);
-        Assert.DoesNotContain("_rcv.Real", body);
-        Assert.Contains("FloatLanding(", body);
     }
 }

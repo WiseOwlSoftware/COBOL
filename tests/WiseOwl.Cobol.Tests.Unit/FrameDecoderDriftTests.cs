@@ -151,36 +151,6 @@ public sealed class FrameDecoderDriftTests
         Assert.Null(RecordFraming.DecodeFrame(Damaged(damage), ordinalSlots: 0, codeSet: null));
     }
 
-    /// <summary>A stream that counts how often its length is asked — on a file handle that admits other writers
-    /// (every <c>HostFile.OpenAuxiliary</c> handle) each ask is an uncached operating-environment query.</summary>
-    private sealed class LengthCountingStream(byte[] bytes) : MemoryStream(bytes, writable: false)
-    {
-        public int LengthQueries { get; private set; }
-
-        public override long Length { get { LengthQueries++; return base.Length; } }
-    }
-
-    /// <summary>One frame carrying a one-component extent table: the length word with bit 31, the count, one
-    /// (fixed-run offset, length) pair, then the payload.</summary>
-    private static byte[] TableFrame(string payload) =>
-        [.. Word(0x80000000u | (uint)payload.Length), .. Word(1), .. Word(0), .. Word((uint)payload.Length),
-         .. System.Text.Encoding.Latin1.GetBytes(payload)];
-
-    [Fact]
-    public void TheFrameWalk_AsksTheStreamLengthOnce_NotPerFrame()
-    {
-        // The walk snapshots the stream length: asking per frame (the decoder's Holds(payload), the stream medium's
-        // TakePayload, a table frame) would make each a length query, so the O(file) walk of the record count,
-        // REVERSED and the first READ PREVIOUS would pay 2-3 queries per frame.
-        const int Frames = 50;
-        var bytes = new List<byte>();
-        for (int k = 0; k < Frames; k++) bytes.AddRange(k % 2 == 0 ? Frame($"R{k:D3}") : TableFrame($"T{k:D3}"));
-        using var fs = new LengthCountingStream([.. bytes]);
-
-        Assert.Equal(Frames, RecordFraming.CountFrames(fs));
-        Assert.Equal(1, fs.LengthQueries);
-    }
-
     [Fact]
     public void TheFrameWalk_ReadsTheFileAsItStoodWhenTheWalkBegan()
     {

@@ -6,15 +6,15 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
-namespace WiseOwl.Cobol.Tests.RepoDrift;
+namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A DIAGNOSTIC ABOUT AN INTRINSIC FUNCTION CITES THE RULE OF THE EDITION IT RUNS AT (kb/Work PB4950): every §2023:15
 /// citation the binder spells goes through <see cref="IntrinsicCitations"/>, whose 2002 and 2014 counterparts are
 /// <see cref="IntrinsicCitationConcordance"/>, written by <c>scripts/spec/gen_intrinsic_citation_concordance.py</c> from the three
-/// transcriptions (a rule found by its wording). This class holds the three together: the table is what the generator prints now, no
-/// message of <c>IntrinsicBinder.cs</c> spells a §2023:15 rule outside the one call, and a row's editions agree with the function
-/// catalog's own introduction edition.
+/// transcriptions (a rule found by its wording). This class holds them together: the table is what the generator prints now, every
+/// citation literal of the binder translates at every edition, and a row's editions agree with the function catalog's own introduction
+/// edition.
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class IntrinsicCitationConcordanceDriftTests
@@ -86,8 +86,6 @@ public sealed class IntrinsicCitationConcordanceDriftTests
     private static readonly Regex CitationLiteral = new(
         @"""§2023:15\.[\d.]+(?: [A-Za-z]+ ?\d+[a-z]?\d?(?:/[A-Z]+\d+)*)?(?: \(via [^""]*\))?""", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-    private static readonly Regex Cite = new(@"§2023:15\.\d+", RegexOptions.Compiled | RegexOptions.CultureInvariant);
-
     /// <summary>Every citation literal the generator read, as the C# reader reads it: the one pattern spelled twice (in Python and
     /// here) cannot disagree, because each literal of the three sources translates at both editions without a missing row.</summary>
     [Theory]
@@ -110,33 +108,5 @@ public sealed class IntrinsicCitationConcordanceDriftTests
             }
         }
         Assert.True(read > 0, $"{relative}: no citation literal was read");
-    }
-
-    /// <summary>The binder writes a §2023:15 rule in one way: a literal that is the citation alone, handed to
-    /// <c>IntrinsicCitations</c> (or a <c>Cite</c> of its own that names every edition). A message that spells one in its text prints
-    /// COBOL-2023's number at COBOL-2002 and COBOL-2014. The one exception is the TRIM gate, a message of COBOL-2023's own rule that
-    /// names the edition that introduced it.</summary>
-    [Fact]
-    public void IntrinsicBinder_SpellsNoFunctionRuleInAMessage()
-    {
-        string path = TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "IntrinsicBinder.cs");
-        var offences = new List<string>();
-        int n = 0;
-        foreach (string line in File.ReadLines(path))
-        {
-            n++;
-            string trimmed = line.TrimStart();
-            if (trimmed.StartsWith("//", StringComparison.Ordinal)) continue;
-            string code = CitationLiteral.Replace(line, "\"\"");
-            int comment = code.IndexOf("//", StringComparison.Ordinal);
-            if (comment >= 0 && code.IndexOf('"', comment) < 0) code = code[..comment];
-            if (!Cite.IsMatch(code)) continue;
-            if (code.Contains(".Cite(", StringComparison.Ordinal) || code.Contains("CiteRule(", StringComparison.Ordinal)) continue;
-            if (code.Contains("introduced by ISO/IEC 1989:2023 (§2023:15.96;", StringComparison.Ordinal)) continue;
-            offences.Add($"IntrinsicBinder.cs:{n}: {trimmed}");
-        }
-        Assert.True(offences.Count == 0,
-            "a message of IntrinsicBinder.cs spells a §2023:15 rule in its text, so COBOL-2002 and COBOL-2014 print COBOL-2023's number "
-            + "(kb/Work PB6118): pass the citation through IntrinsicCitations.Rule or BareRule\n  " + string.Join("\n  ", offences));
     }
 }

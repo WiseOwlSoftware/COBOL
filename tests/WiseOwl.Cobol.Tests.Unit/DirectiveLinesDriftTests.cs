@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -18,33 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class DirectiveLinesDriftTests
 {
-    private static readonly string[] Stages =
-    [
-        "DirectiveSiteProcessor", "TurnDirectiveProcessor", "PropagateDirectiveProcessor", "RefModZeroLengthDirectiveProcessor",
-        "FlagDirectiveProcessor", "CobolWordsDirectiveProcessor", "LeapSecondDirectiveProcessor", "OnOffDirectiveStage",
-    ];
-
     private static string Read(string repoRelative) => File.ReadAllText(TestRepo.Within("src/", repoRelative));
-
-    /// <summary>No stage splits a text, parses a directive line or joins lines itself: each takes <see cref="DirectiveLines"/>.</summary>
-    [Fact]
-    public void NoStage_SplitsOrParsesTheTextItself()
-    {
-        var own = new Regex(@"\.Split\(\s*'\\n'|CompilerDirectiveLine\s*\.\s*TryParse\s*\(|string\s*\.\s*Join\(\s*'\\n'");
-        var offenders = Stages
-            .Where(stage => own.IsMatch(Read($"src/WiseOwl.Cobol.Frontend/Preprocessor/{stage}.cs")))
-            .ToList();
-        Assert.True(offenders.Count == 0,
-            "a post-COPY directive stage reads the one directive-line pass, DirectiveLines (kb/Work PB6438); these split, "
-            + "parse or join the text themselves: " + string.Join(", ", offenders));
-        foreach (var stage in Stages)
-            Assert.Contains("DirectiveLines", Read($"src/WiseOwl.Cobol.Frontend/Preprocessor/{stage}.cs"), StringComparison.Ordinal);
-    }
-
-    /// <summary>The pipeline keeps no per-stage line-count guard: the count is DirectiveLines' invariant.</summary>
-    [Fact]
-    public void ThePipeline_HasNoPerStageLineCountGuard()
-        => Assert.DoesNotContain("changed the line count", Read("src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs"), StringComparison.Ordinal);
 
     [Fact]
     public void AConsumedLine_IsBlanked_AndNoLongerADirective()

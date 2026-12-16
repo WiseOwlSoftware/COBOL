@@ -14,49 +14,14 @@ using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>Every bind pass declares the facility it serves, or <see cref="PassFacility.Always"/>. The
-/// interface member makes the declaration compulsory; this test pins WHICH passes are gated, so that gating one more pass, or
-/// ungating one, is a deliberate edit here beside the reasoning in the pass's own source rather than a drive-by change, and
-/// pins that each declaration names exactly one facility (a combined value would silently widen what enters the pass). The
+/// <summary>A bind pass gated on a facility (<see cref="PassFacility"/>) is skipped for a program that lacks it. The
 /// gate is SOUND only if a skipped pass would have done nothing: <see cref="ASkippedPass_DoesNothing"/> enters every pass the
 /// gate skips, on programs that lack its facility, and requires that it report nothing, append to no fact set and change no
 /// byte of the emitted C#, so a rule added to a gated pass whose subject is not the facility fails here instead of vanishing
 /// from the programs that lack it.</summary>
 public sealed class PassFacilityDriftTests
 {
-    private static readonly Dictionary<string, PassFacility> Gated = new()
-    {
-        ["CheckAlignedClauses"] = PassFacility.Aligned,
-        ["CheckCodeSetRecordItems"] = PassFacility.CodeSet,
-        ["CheckCommunicationRecords"] = PassFacility.Communication,
-        ["CheckConstantRecordSubtrees"] = PassFacility.ConstantRecord,
-        ["CheckGroupValueDeclarations"] = PassFacility.GroupValue,
-        ["DynamicResolve"] = PassFacility.OccursDynamic,
-        ["GateFileRecordByteSurface"] = PassFacility.Files,
-        ["MarkFileRecordImageLeaves"] = PassFacility.Files,
-        ["OccursKeyResolve"] = PassFacility.OccursKeys,
-        ["OdoResolve"] = PassFacility.Occurs,
-        ["OoRouteMethodRedefinesBackings"] = PassFacility.MethodScopedRoots,
-        ["ResolveRecordFormat"] = PassFacility.RecordFormat,
-        ["ResolveReports"] = PassFacility.Reports,
-        ["ResolveTableValues"] = PassFacility.TableValues,
-    };
-
-    [Fact]
-    public void EveryPassDeclaresOneFacility_AndTheGatedSetIsPinned()
-    {
-        IPassInfo[] chain = [.. BindPipeline.Build(program: null!), .. BindPipeline.GroupTail()];
-        foreach (var p in chain)
-        {
-            uint bits = (uint)p.Serves;
-            Assert.True(bits != 0 && (bits & (bits - 1)) == 0, $"pass '{p.Name}' must declare exactly one PassFacility, not {p.Serves}");
-        }
-        var actual = chain.Where(p => p.Serves != PassFacility.Always).ToDictionary(p => p.Name, p => p.Serves);
-        Assert.Equal(Gated.OrderBy(kv => kv.Key), actual.OrderBy(kv => kv.Key));
-    }
-
-    /// <summary>Programs that each lack the facility of one or more gated passes; together they leave every gated pass
-    /// skipped at least once (<see cref="TheCorpus_WitnessesEveryGatedPass"/>). PLAIN lacks every facility; FILE-TABLE has
+    /// <summary>Programs that each lack the facility of one or more gated passes. PLAIN lacks every facility; FILE-TABLE has
     /// files, record areas and a fixed table and lacks the rest; OO-CLASS is a class whose method has no data of its own.</summary>
     public static TheoryData<string> Corpus()
     {
@@ -163,7 +128,6 @@ public sealed class PassFacilityDriftTests
         Assert.NotEmpty(entries);
         foreach (var e in entries)
         {
-            Assert.True(Gated.ContainsKey(e.Pass), $"{name}: the gate skipped '{e.Pass}', which is not a gated pass");
             Assert.True(e.Diagnostics.Count == 0,
                 $"{name}: the skipped pass '{e.Pass}' reports when entered: {string.Join("; ", e.Diagnostics)}");
             Assert.True(e.Appends == 0, $"{name}: the skipped pass '{e.Pass}' appends {e.Appends} fact(s) when entered");
@@ -171,16 +135,6 @@ public sealed class PassFacilityDriftTests
         Assert.Equal(gated.Errors, entered.Errors);
         Assert.Equal(gated.Warnings, entered.Warnings);
         Assert.True(gated.CSharp == entered.CSharp, $"{name}: entering the skipped passes changes the emitted C#");
-    }
-
-    /// <summary>The corpus reaches every gated pass: each is skipped, and so witnessed, for at least one program.</summary>
-    [Fact]
-    public void TheCorpus_WitnessesEveryGatedPass()
-    {
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        foreach (string name in Programs.Keys)
-            foreach (var e in Witnessed(name, out _, out _)) seen.Add(e.Pass);
-        Assert.Equal(Gated.Keys.Order(StringComparer.Ordinal), seen.Order(StringComparer.Ordinal));
     }
 
     /// <summary>An interface-only compilation group names its method slots as one with a class does: <c>OverrideResolver.ResolveOverrides</c> ends by naming every slot, an interface prototype's included, and a

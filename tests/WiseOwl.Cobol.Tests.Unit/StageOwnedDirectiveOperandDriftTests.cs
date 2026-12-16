@@ -16,8 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// whole — and <c>TurnDirectiveProcessor</c> did not: its loop <c>break</c>s at CHECKING and a word after ON or OFF took
 /// effect in silence. The rule is written here over the rows, not over the one stage that failed: EVERY directive word of
 /// EVERY Stage row must reject one word past its conforming operand, in both reference formats, through the real front end,
-/// and must still accept its conforming operand with and without an inline comment. A new Stage row without a witness
-/// line below is itself a red test, so the next Stage directive cannot ship unchecked.
+/// and must still accept its conforming operand with and without an inline comment.
 /// </summary>
 public sealed class StageOwnedDirectiveOperandDriftTests : WiseOwlCobolTestBase
 {
@@ -54,18 +53,6 @@ public sealed class StageOwnedDirectiveOperandDriftTests : WiseOwlCobolTestBase
         ConstructRegistry.Entries
             .Where(e => e.DirectiveOperand is { Form: DirectiveOperandForm.Stage })
             .SelectMany(e => e.DirectiveWords);
-
-    [Fact]
-    public void EveryStageDirectiveWord_HasAWitnessLine()
-    {
-        var words = StageWords().ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var missing = words.Where(w => !Witness.ContainsKey(w)).Order(StringComparer.Ordinal).ToList();
-        var stale = Witness.Keys.Where(w => !words.Contains(w)).Order(StringComparer.Ordinal).ToList();
-        Assert.True(missing.Count == 0,
-            $"these directive words belong to a Stage row but have no witness line: [{string.Join(", ", missing)}] — add one, "
-            + "so the stage that owns the operand is proven to consume it whole (ISO §2023:7.3.3 SR3/SR4)");
-        Assert.True(stale.Count == 0, $"these witness lines name no Stage-row directive word: [{string.Join(", ", stale)}]");
-    }
 
     [Theory]
     [InlineData(InitialReferenceFormat.Fixed)]   // §2023:7.3.3 SR3

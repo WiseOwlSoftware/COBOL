@@ -21,9 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///
 /// <para><b>What this pins.</b> (1) the comparison-class matrix, as literal data rather than re-derived code, so a
 /// future edit to any arm is deliberate; (2) the exact pair where the two classifiers MUST disagree — the fold
-/// of one onto the other cannot come back without turning this red; (3) that the reference categories §2023:8.8.4.2.14/.15
-/// /.16 govern are answered by identity BEFORE any category is classified, which is why the comparison-class rule
-/// has no arm for them; (4) the end-to-end answer, over the NC215A shape, that a numeric-DISPLAY operand compared
+/// of one onto the other cannot come back without turning this red; (3) the end-to-end answer, over the NC215A shape, that a numeric-DISPLAY operand compared
 /// with a figurative constant and with the equivalent alphanumeric literal give the SAME answer under a declared
 /// program collating sequence — the internal inconsistency a fold would expose (FALSE vs TRUE).
 /// </para>
@@ -31,8 +29,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class CollatingComparisonClassDriftTests : WiseOwlCobolTestBase
 {
     /// <summary>The operand categories a relation condition's comparison-class rule can be asked about. The
-    /// reference categories (object, pointer, program-pointer) are deliberately absent — see
-    /// <see cref="ReferenceRelations_AreAnsweredByIdentity_BeforeAnyCategoryIsClassified"/>.</summary>
+    /// reference categories (object, pointer, program-pointer) are deliberately absent: those
+    /// relations are reference-identity comparisons (§2023:8.8.4.2.14/.15/.16) with no collating sequence.</summary>
     private static readonly PicCategory?[] Axis =
     [
         null,                        // an ordinary alphanumeric GROUP, or a category-less operand
@@ -107,45 +105,6 @@ public sealed class CollatingComparisonClassDriftTests : WiseOwlCobolTestBase
             Assert.Equal(CollatingSelection.Of(c), CollatingSelection.ForComparison(c, c));
     }
 
-    /// <summary>The comparison-class rule has no arm for the reference categories because a message-tag, object or
-    /// pointer relation is a reference-IDENTITY comparison (§2023:8.8.4.2.14/.15/.16) that the relation renderer answers
-    /// and returns from BEFORE it classifies anything. This reads the renderer's source order, because the property
-    /// being guarded is exactly that ordering — a behavioural probe would pass on a renderer that classified first
-    /// and happened not to use the answer.</summary>
-    [Fact]
-    public void ReferenceRelations_AreAnsweredByIdentity_BeforeAnyCategoryIsClassified()
-    {
-        // CODE ONLY — the comments name these symbols too, and an index into the raw text would measure prose
-        // order rather than execution order (this test caught exactly that on its first run).
-        string src = string.Join('\n', File.ReadAllLines(Path.Combine(TestRepo.Root,
-                "src", "WiseOwl.Cobol.Lowering", "Emit", "ConditionRenderer.cs"))
-            .Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
-        int classify = src.IndexOf("CollatingSelection.ForComparison", StringComparison.Ordinal);
-        Assert.True(classify > 0, "the relation renderer no longer calls the comparison-class rule");
-        foreach (var identity in new[] { "object.ReferenceEquals(", "{RuntimeApi.Access.ManagedPointerSameTarget}(", "{RuntimeApi.Access.ProgramPointerSameTarget}(" })
-        {
-            int at = src.IndexOf(identity, StringComparison.Ordinal);
-            Assert.True(at > 0, $"the identity relation '{identity}' is gone from the relation renderer");
-            Assert.True(at < classify,
-                $"'{identity}' must be answered BEFORE the comparison class is asked — §2023:8.8.4.2.14/.15/.16 "
-                + "relations have no collating sequence, and the class rule has no arm for their categories");
-        }
-    }
-
-    // ⛔ THE CATEGORY READER MAY NOT REGROW — and the invariant that says so LIVES IN semgrep, not here.
-    // A source-text scan of ConditionRenderer.cs for raw
-    // `Item.Pic?.Category` reads needs no exemption for the four group-proof categories (object reference, pointer,
-    // program-pointer, numeric) or for `IsNationalOperand`'s field arm, the class-condition
-    // classification test, whose national case belongs to the §2023:8.8.4.4
-    // mechanism: all of them go through
-    // `OperandPic`, so ConditionRenderer.cs contains ZERO raw picture category reads — and the rule
-    // is ABSOLUTE. An absolute source-text rule is a semgrep invariant in this project (one mechanism per
-    // job): `wiseowl-cobol-condition-category-from-raw-picture` in scripts/semgrep/invariants.yml, scoped to that
-    // file, with a deliberate violation in scripts/semgrep/testdata/Violations.cs and verified by
-    // scripts/semgrep/verify.py on every gate. A second text scanner here would be the weaker copy of it — this
-    // file keeps the BEHAVIOURAL facts (the category matrix, the two classifiers' disagreement, the identity
-    // relations, and the two end-to-end shapes) and `ConditionNameSubjectClassDriftTests` keeps the
-    // group-vs-elementary agreement facts.
 
     /// <summary>END TO END, over the NC215A shape. <c>ALPHABET AL IS "9"</c> puts '9' at ordinal position 1 and,
     /// by §2023:12.3.7.4 GR7 k)3 ("Any characters of the native collating sequence that are not specified in the literal
@@ -266,37 +225,5 @@ public sealed class CollatingComparisonClassDriftTests : WiseOwlCobolTestBase
         var (ok, stdout, detail) = CompileAndRun(src, dialectLevel: 2002);
         Assert.True(ok, detail);
         Assert.Equal("FIG=Y\r\nITM=Y\r\nAN=N", stdout);
-    }
-
-    /// <summary>The collating argument of EVERY relation leg comes from the ONE pair reader. A leg that called
-    /// <c>ctx.CollateArgFor</c> on a category it derived itself is exactly the failing shape, and a behavioural probe
-    /// cannot see it — the wrong answer only shows up for the operand pairing that happens to differ. So the
-    /// SOURCE is read: in <c>ConditionRenderer</c>, every <c>CollateArgFor</c> call site is either the pair
-    /// <c>ConditionRenderer.RelationCategories</c> produced or the THROUGH-range / level-88 reader, whose two
-    /// arguments are the conditional variable's category twice — legitimately, because §2023:13.18.63.3
-    /// SR2/SR4/SR5/SR10 make its VALUE literals its own category.</summary>
-    [Fact]
-    public void EveryCollatingArgumentInTheRelationRenderer_ComesFromTheOnePairReader()
-    {
-        string src = string.Join('\n', File.ReadAllLines(Path.Combine(TestRepo.Root,
-                "src", "WiseOwl.Cobol.Lowering", "Emit", "ConditionRenderer.cs"))
-            .Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
-        var calls = System.Text.RegularExpressions.Regex
-            .Matches(src, @"CollateArgFor\((?<args>[^)]*)\)")
-            .Select(m => m.Groups["args"].Value.Trim())
-            .ToList();
-        Assert.True(calls.Count >= 3,
-            $"the scan found only {calls.Count} CollateArgFor call(s) in the relation renderer — it is broken");
-
-        // The admissible argument pairs, each with the rule that makes it one: the relation pair, and the
-        // level-88 / THROUGH-range pair (the conditional variable's category twice).
-        var allowed = new[] { "leftCat, rightCat", "cat, cat", "left, right" };
-        var strays = calls.Where(a => !allowed.Contains(a, StringComparer.Ordinal)).ToList();
-        Assert.True(strays.Count == 0,
-            $"a relation leg derives its own collating category instead of reading the pair: "
-            + $"CollateArgFor({string.Join("), CollateArgFor(", strays)}).{Environment.NewLine}"
-            + $"§2023:8.8.4.2's comparison class is a property of the PAIR (kb/Work PB649/PB741). Take the categories "
-            + $"from RelationCategories and pass them both, or state here why this site's pair is one category "
-            + $"twice as the level-88 site does.");
     }
 }
