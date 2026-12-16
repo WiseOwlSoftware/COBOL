@@ -5,7 +5,6 @@ using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using static WiseOwl.Cobol.Tests.Shared.FileHarness;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 

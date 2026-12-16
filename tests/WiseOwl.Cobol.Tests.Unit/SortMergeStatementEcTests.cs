@@ -6,7 +6,6 @@ using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Pipeline;
-using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Tests.Shared;

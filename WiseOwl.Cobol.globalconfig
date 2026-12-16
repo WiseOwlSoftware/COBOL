@@ -15,3 +15,8 @@ is_global = true
 # BindAllocate's RETURNING test, ConditionalCompilationProcessor.MatchWhen's SR12 object-3 category test. The rule's code
 # fix deletes each of those live branches, so it is not a rule this code can take mechanically.
 dotnet_diagnostic.CA1508.severity = none
+
+# IDE0005 (remove an unnecessary using directive) is a warning, and so an error under TreatWarningsAsErrors: a using no
+# name needs is noise and hides which namespaces a file really depends on (owner 2026-12-16). Directory.Build.props turns
+# on the two build properties the rule needs (EnforceCodeStyleInBuild, GenerateDocumentationFile).
+dotnet_diagnostic.IDE0005.severity = warning

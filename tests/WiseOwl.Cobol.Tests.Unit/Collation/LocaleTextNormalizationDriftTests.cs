@@ -3,7 +3,6 @@
 using System.Globalization;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Globalization;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Collation;

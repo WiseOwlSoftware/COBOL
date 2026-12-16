@@ -4,8 +4,6 @@ using System.Globalization;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Listing;
-using WiseOwl.Cobol.Listing.Text;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance.Listing;
