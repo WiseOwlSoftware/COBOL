@@ -30,7 +30,9 @@
       *> Run 5: CODE contains all spaces and reads as its DEFAULT "D",
       *>   so TAG2 is invalid on relation; a space is valid on format.
       *> The exceptions are raised in the order format, content,
-      *> relation (§2023:14.9.50.4 GR6e).
+      *> relation (§2023:14.9.50.4 GR6e), and the first one raised
+      *> alone selects a declarative (§2023:14.9.49.4 GR11), so the
+      *> output shows the first condition of each run.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5577D.
        DATA DIVISION.

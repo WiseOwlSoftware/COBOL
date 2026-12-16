@@ -28,8 +28,9 @@
       *> on format, E(3) on content; only E(1) is checked on relation.
       *> Run 4, the same content with EC-VALIDATE-CONTENT checking off:
       *> stage three still runs before stage four reads its answer, so
-      *> the checks and their order are run 3's, and no
-      *> EC-VALIDATE-CONTENT is raised.
+      *> the checks and their order are run 3's. In runs 3 and 4
+      *> EC-VALIDATE-FORMAT is the first condition raised, so its
+      *> declarative alone runs (§2023:14.9.49.4 GR11).
        IDENTIFICATION DIVISION.
        FUNCTION-ID. TRACE5.
        DATA DIVISION.
