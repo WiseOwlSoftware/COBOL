@@ -67,8 +67,7 @@ internal static class StatementRaiseDeclarations
     /// harmless; an ARITHMETIC statement's own §2023:14.7.5 shape (EmitArith) handles the family and the emitter's generic
     /// guard skips it (<c>IArithmeticStatement</c>). EC-SIZE-UNDERFLOW was once missing here: a §2023:8.8.1.5.2
     /// r2 too-small raise was caught by ON SIZE ERROR but never recorded.</summary>
-    internal static readonly string[] SizeNames =
-        ["EC-SIZE-TRUNCATION", "EC-SIZE-OVERFLOW", "EC-SIZE-UNDERFLOW", "EC-SIZE-ZERO-DIVIDE", "EC-SIZE-EXPONENTIATION"];
+    private static readonly string[] SizeNames = ExceptionCatalog.SizeErrorNames;
 
     /// <summary>The EC-I-O family a file connector can set to exist — §2023:9.1.13.1's status-derived names plus the
     /// ones a rule names outright (EC-I-O-LINAGE, §2023:13.18.34.4 GR6b.2) — in THE canonical mask order

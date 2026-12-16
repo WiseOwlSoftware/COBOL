@@ -33,7 +33,7 @@
     "WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EmitResume(BoundResume)",
     "WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EmitRunF3(CodeWriter, bool)",
     "WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EmitSelection(string, string, string)",
-    "WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EmitSizeHandling(string, string, List<string>, bool)",
+    "WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EmitSizeHandling(string, string, IReadOnlyList<string>, bool)",
     "WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.EnterCheckingBaseline()",
     "WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter.OpenGateFlags(IReadOnlyList<string>)",
     "WiseOwl.Cobol.Lowering/Emit/EmitCore.cs#EmitContext.SendOnce(string, int, string)",

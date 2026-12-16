@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Lowering.Roslyn;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
@@ -782,7 +783,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
         // last exception status is set to indicate that exception condition" (§2002:14.5.12.1; kb/Work PB5751's addendum). So a
         // statement with ON SIZE ERROR records every EC-SIZE name, with or without a >>TURN; the phrase still takes the
         // processing (EmitSizeHandling runs no selection and no fatal default for it).
-        IReadOnlyList<string> statusNames = sizeErr?.OnError is not null ? StatementRaiseDeclarations.SizeNames : ecSize;
+        IReadOnlyList<string> statusNames = sizeErr?.OnError is not null ? ExceptionCatalog.SizeErrorNames : ecSize;
         string? ecnVar = null;
         if (statusNames.Count > 0)
         {
