@@ -21,14 +21,14 @@ nothing went to four mechanisms, each with the remedy this design builds:
 | D2. Child produced no output, file in use, `git ls-files` hang (15 gates, 10.2 h) | The observer watched and killed one process of a tree; a grandchild held files and the pipe. One `git ls-files` per test process decided 51 files of tests | The observer owns the tree (a job object); the gate lists the tracked files once and hands the list to every host | 3.3 |
 | C. The same pin or census red on unrelated changes (30 gates, 10.4 h) | A change edited code without its hand-judged pin; a pin held a count or a hash that two correct branches merge into a wrong value | The drift layer runs as a stage before the population; derived counts are settled after every clean merge, and no pin holds a scalar summary | 5 |
 
-## 2. The rules
+## 2. What the gate holds to
 
 1. **A verdict needs an observation.** A case that was not observed (the harness says so, the host died, the case never
    ran) is UNJUDGED: never passed and never red. Nothing asks why before saying so.
 2. **The unit of re-observation is the case.** What was not judged is observed again exactly once, by a gate that runs
    only what the last one did not pass. Twice unjudged is a red that names the case or the host. An assertion that
-   failed is never observed again to turn it green, and a case judged only the second time is filed as a kb/Work
-   defect.
+   failed is never observed again to turn it green, and a case judged only the second time is named in the GREEN
+   gate's record.
 3. **One lease per worktree**, taken by everything that writes there and read by everything that would (section 9.1).
 
 ## 3. The gate: observation and verdict
@@ -73,7 +73,7 @@ record keeps one map per class: `unobserved` (by assembly, the cases), `unjudged
 again inside the gate.
 
 **The second observation.** A gate that ends `NOT RUN [unobserved|host-exhausted|host-died]` or `HUNG` is no
-verdict; the answer is to gate the same tree again, in the same worktree. What that gate runs is the pass carry's rule
+verdict; gating the same tree again, in the same worktree, observes it a second time. What that gate runs is the pass carry's rule
 (`gate_reuse.PassCarry.carry`): an assembly whose red its trx explains runs only the cases it did not pass, so
 UNOBSERVED cases run without their population; an assembly whose host died or was killed runs whole again, beside
 nothing else, because the other assemblies' passes are carried. `gate_reuse` hands the second gate what the first could
@@ -90,9 +90,9 @@ and counts when the next run is clean. A second run that is itself host-exhauste
 
 **A case observed only the second time is named.** A GREEN gate names in its record's `observed_again` each case and
 host its carried runs could not judge (a case by its name, a hang by the tests it named, a host by
-`gate_verdict.host_case`: `<assembly> host died`, `<assembly> host hung`). Each one is a flake to file as a kb/Work
-defect, naming the case in its `flaky_cases` frontmatter, and to fix at its root: the second observation keeps an
-unmeasured case from reading as a red, never lets it be forgotten. No failed assertion is observed again anywhere.
+`gate_verdict.host_case`: `<assembly> host died`, `<assembly> host hung`), and the verdict line names them. A
+kb/Work defect names such a case in its `flaky_cases` frontmatter, whose shape `work.py` checks
+(`flaky_cases_shape`). No failed assertion is observed again anywhere.
 
 **What this cannot hide.** A change that makes a child hang, a host hang or a host die fails both observations and is
 red. A change that only slows a child passes the second observation; no assertion measured its speed before either
@@ -360,12 +360,12 @@ into a wrong value (both lower 18 to 17; the tree holds 16), and the next gate i
   worktree on a branch of work with no merge in progress and nothing uncommitted (it refuses `main` and a detached
   HEAD; the paths that are never work, `coord.NEVER_WORK`, are no uncommitted path: the harness edits its tracked
   settings file in every agent's worktree), and commits the settlers' own writes, and nothing else, as one mechanical
-  commit (`settle: <names>`), which a reviewer may skip, and only it:
-  `settle.settled_commit` excuses a one-parent commit whose subject starts `settle:`, whose every path is a file a
-  settler owns, and whose every such file, read from the commit's own blobs, holds no entry its parent did not. A
-  baseline grown by hand (`--write-baseline --grow`), under any subject, is read by a reviewer. A conflict, in any file, is a finisher's: plain git does every merge and nothing picks a side (the owner's
-  decision, kb/Work PB5110). `RuntimeAbi.pin` has no settler: its counters are decisions (`abi_pin.py`'s own rule that
-  its merge "is never a line edit"), and a conflict in it stays the finisher's with `abi_pin.py settle`. A hand-judged
+  commit (`settle: <names>`). `settle.settled_commit` recognizes such a commit, and only it: a one-parent commit whose subject starts `settle:`, whose every path is a file a
+  settler owns, and whose every such file, read from the commit's own blobs, holds no entry its parent did not
+  (`settle.settled_over` reads it). A baseline grown by hand (`--write-baseline --grow`) is no settle commit. No tool
+  resolves a conflict, in any file: plain git does every merge and nothing picks a side (kb/Work PB5110).
+  `RuntimeAbi.pin` has no settler: its counters are decisions (`abi_pin.py`: its merge "is never a line edit"), and a
+  conflict in it is resolved with `abi_pin.py settle`. A hand-judged
   pin has no settler: its red is a member's and is located.
 - The settlers that read the tree alone (`settle.MERGED`) run after a merge git completed clean (`settle.run` in a
   branch's worktree after it merges `main`). A built settler runs in the gate (`Gate._settle`), after the build and before
@@ -440,7 +440,7 @@ two branches each raise `135` to `136`, git sees one identical edit, and the tru
   rest and refuses to add one; `--update-baseline --grow --reason <why>` lists each new finding with that reason (a
   rule that lands over findings that stand). verify.py writes the one text (`baseline_text`: the entries sorted by
   identity, two-space JSON), so two branches that drop entries apart merge clean to a file that lists neither, and two
-  that drop adjacent entries conflict, a finisher's (5.3). Within a group of equal findings the ordinal is a count: two
+  that drop adjacent entries conflict, resolved by hand (5.3). Within a group of equal findings the ordinal is a count: two
   branches that each fix one of a file's two `BigInteger` findings each drop the entry of ordinal 2, the merge keeps
   ordinal 1, check 3 reports it as matching no finding, and the settler (5.3) drops it; until it does, that entry
   accepts a new finding of that text in that file. `pin_growth.py` reads the entries as kind `findings`.
