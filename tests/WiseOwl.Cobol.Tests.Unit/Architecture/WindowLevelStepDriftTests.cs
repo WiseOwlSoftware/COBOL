@@ -17,7 +17,6 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// passed each term its subscript bound, the cursor none). A layout change made in one of two copies leaves the other walking the
 /// old layout, a silent wrong-offset store; the BIT unit went missing from three window builders at once that way.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class WindowLevelStepDriftTests
 {
     /// <summary>Behaviour: a fixed level adds the three terms with the bound it is given (none in a scope with no cell for the

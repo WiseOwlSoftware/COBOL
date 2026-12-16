@@ -14,7 +14,6 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// connector the day they differed. Every reader names <see cref="FileRegistryKey"/>; this test pins the one qualifier
 /// (<see cref="FileConnectorKey.Qualify"/>) for every owner.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class FileRegistryKeyDriftTests
 {
     [Theory]

@@ -13,7 +13,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// USE procedure; a site that ran its declarative and then carried on would let a fatal implicit OPEN of a GIVING
 /// file run the declarative again for every record's WRITE against the unopened file, and the SORT would "complete". These
 /// tests pin every cell of the table to the rule that decides it.</summary>
-[Trait("Sweep", "tree")]
 public sealed class SortTransferRuleDriftTests
 {
     /// <summary>Each cell, as four letters (C continue · T terminate · B bypass): (fatal, USE completed) · (fatal,

@@ -34,7 +34,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// once and no single place could be corrected. It is
 /// <see cref="DispatchState.RunUseCall(int, PcRange)"/>, which refuses an empty range too.</para>
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class ProcedureRangeEmptinessDriftTests
 {
     // ── The property the arithmetic cannot have ──────────────────────────────────────────────────────────────

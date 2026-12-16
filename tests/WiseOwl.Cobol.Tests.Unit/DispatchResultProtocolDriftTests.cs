@@ -15,7 +15,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// render <see cref="DispatchResult"/>'s names and predicates. These tests pin each predicate's answer for every value
 /// of the protocol.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class DispatchResultProtocolDriftTests
 {
     /// <summary>The documented semantics of the predicates, as values (they are emitted into every EC-model program,

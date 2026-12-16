@@ -16,7 +16,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// The one predicate serves the COPY / REPLACE, directive-operand and blank-line stages, not the other set. The test
 /// below pins the predicate's set.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class CobolSpaceDriftTests
 {
     [Fact] // The set itself is the lexer's WS rule: the space and the line feed, and nothing Unicode calls white space.

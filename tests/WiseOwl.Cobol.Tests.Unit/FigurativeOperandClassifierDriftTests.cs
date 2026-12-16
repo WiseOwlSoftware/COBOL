@@ -24,7 +24,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// TEST reading the SAME text differently made <c>SET c TO TRUE</c> leave <c>c</c> FALSE.
 /// <para>These tests pin that the classifier answers identically for every spelling of the same constant.</para>
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class FigurativeOperandClassifierDriftTests
 {
     /// <summary>The Formats 1–5 words, each in the three spellings the tree can produce: bare, ALL-glued and

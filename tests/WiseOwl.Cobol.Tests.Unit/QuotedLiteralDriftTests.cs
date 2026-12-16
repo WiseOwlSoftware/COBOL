@@ -18,7 +18,6 @@ using Core = CobolParserCore;
 /// <c>Parsing.QuotedLiteral</c>. These tests pin that only that rule lists the tokens and that a token's form is read
 /// from its prefix.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class QuotedLiteralDriftTests
 {
     private static readonly int[] QuotedTokens = [CobolLexer.STRINGLIT, CobolLexer.HEXLIT, CobolLexer.NATLIT, CobolLexer.BOOLLIT];

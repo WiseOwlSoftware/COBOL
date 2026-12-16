@@ -17,7 +17,6 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// <c>RecordLayout.ExactPhysicalAdvance</c>. It was written three times (the width sum and two offset walks), and the width's
 /// copy had lost the redefiner arm, so a redefiner outside a class widened the record without moving the offsets after it.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class PhysicalAdvanceDriftTests
 {
     /// <summary>Behaviour: a redefining child asked before <c>ClassifyRedefinesClassesPass</c> gives it a class (the type is

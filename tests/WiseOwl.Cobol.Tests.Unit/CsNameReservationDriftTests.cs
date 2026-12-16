@@ -23,7 +23,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// TOTAL: this class holds the members C# synthesizes for a record struct and the <c>ICobolProgram</c> surface a program
 /// class implements to the seeds, and pins the allocator's suffixes and its refusal of every C# reserved keyword.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class CsNameReservationDriftTests
 {
     [Fact]

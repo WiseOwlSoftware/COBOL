@@ -16,7 +16,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// (<see cref="BoundExceptionSelector.Tier"/>, one type for both operand lists) and the C# test is
 /// <c>ExceptionSelectionEmitter</c>'s alone. These tests pin the tier a name takes and the GR3 order of the tiers.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class ExceptionSelectionTierDriftTests
 {
     /// <summary>The tier of an unpaired exception-name follows its catalog level (§2023:14.6.13.1.1's three levels), and the

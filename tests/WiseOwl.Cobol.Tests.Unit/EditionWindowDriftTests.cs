@@ -15,7 +15,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// removed construct is a warning. <see cref="EditionWindow"/> is the only reader of the columns: this class holds its
 /// verdicts to <see cref="EditionSeverityPolicy"/>.</para>
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class EditionWindowDriftTests
 {
     private static readonly EditionGateCodes Codes = new("NEW", "GONE");

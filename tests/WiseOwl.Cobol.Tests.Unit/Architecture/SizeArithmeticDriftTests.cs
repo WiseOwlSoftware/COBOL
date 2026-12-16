@@ -24,7 +24,6 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// HYPOTHETICAL count (a search for the largest count a record length admits, a bound) is no item's size and never calls it: it
 /// stays in 64 bits (<c>BitLayout.TableBitsAtCount</c>) or goes through <c>RecordLayout.SaturatedBound</c>.</para>
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class SizeArithmeticDriftTests
 {
     /// <summary>The narrowing accepts every measure an item within the limit has and refuses the next value, a negative one and a

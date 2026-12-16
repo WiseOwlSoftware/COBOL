@@ -17,7 +17,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// (<c>atn.states[recognizer.State]</c>) is the parse's own and stays. These tests pin the facts themselves: the
 /// closure's edge rules and a fact read two ways.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class ParserGrammarFactsDriftTests : WiseOwlCobolTestBase
 {
     /// <summary>The one closure's edge rules: from the start of <c>statement</c> no token edge is reachable without

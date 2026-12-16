@@ -15,7 +15,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// assembly therefore asks neither <c>char.IsLetter</c> nor <c>char.IsLetterOrDigit</c> of a character it holds as
 /// COBOL source: the word-character question has its own answer (<see cref="CobolCharacterRepertoire.IsLetter"/>).
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class BasicLetterDriftTests
 {
     [Theory]

@@ -25,7 +25,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// keep it that way: the refusal type cannot be built around its report; and the measured members refuse, while a
 /// genuine deferral still compiles and still announces itself.</para>
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class BoundDeferralDriftTests
 {
     /// <summary>The refusal cannot be constructed around its diagnostic: no public or internal constructor, and

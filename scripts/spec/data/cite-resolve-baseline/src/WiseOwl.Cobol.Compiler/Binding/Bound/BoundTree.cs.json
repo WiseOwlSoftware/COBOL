@@ -15,13 +15,13 @@
   "line": 1607,
   "citation": "§2023:14.9.30.4 GR4",
   "kind": "designator-not-canonical",
-  "reason": "the same designator text stands in a message string this run does not rewrite"
+  "reason": "it has one canonical form: run --canonicalize over its file"
  },
  {
   "line": 1621,
   "citation": "§2023:14.9.34.4 GR5",
   "kind": "designator-not-canonical",
-  "reason": "the same designator text stands in a message string this run does not rewrite"
+  "reason": "it has one canonical form: run --canonicalize over its file"
  },
  {
   "line": 1688,
