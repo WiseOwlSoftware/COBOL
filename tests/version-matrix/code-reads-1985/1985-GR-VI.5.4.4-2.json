@@ -98,5 +98,12 @@
   "evidence": "Read at the branch head: ValueLiteralScreen.ScreenNumericEditedNumericLiteral is the stored method moved unchanged; its ConstructRegistry gate is the only edition consult. rf_refuse85.cob at --std 85: PIC 9V99 BLANK WHEN ZERO VALUE 1.5 and PIC ZZ9.99 VALUE 10 each draw COBOL0900 (numeric-literal VALUE for a numeric-edited item requires COBOL-2023); rf_accept85.cob: PIC 9(3)V9 BLANK WHEN ZERO VALUE \"0125\" printed BZ [0125] and PIC ZZ9.99 VALUE \" 12.50\" printed ED [ 12.50] (a nonnumeric literal, §1985:VI.5.15.4 GR1b). cite.py: OK §1985:VI.5.4.4 GR2.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#BlankWhenZeroViolation",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ClauseSubjectRules.cs#BlankWhenZeroViolation",
+   "digest": "c71a291785a52efc96c77dc0eb21771f7a1612673f052ec3bc09c16db3f8fde2"
+  }
+ ]
 }

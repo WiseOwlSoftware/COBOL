@@ -95,5 +95,12 @@
   "evidence": "rsy1 (run, --std 85): 77 S9(4) COMP SYNC VALUE -7, SYNC LEFT / SYNCHRONIZED RIGHT inside OCCURS 3, SYNC on a REDEFINES of PIC X(4), SYNC on PACKED-DECIMAL after a PIC X; printed '-0007 +23456 -00022 +00333 / 004 055 666 B / 1234 -987654321' (MOVE 123456 to S9(5) COMP SYNC truncates to 23456: the original PICTURE size governs, §1985:VI.5.13.4 GR5). rsy2: SYNC on a 66 RENAMES -> COBOL0001 syntax error (correct: format 2 has no SYNC). rsy3: SYNC on 88 -> COBOL1747; SYNC RIGHT on 01 group -> COBOL0900 (SR1); SYNC and SYNCHRONIZED LEFT on elementary items INHERITING group USAGE INDEX -> COBOL2405 citing §1985:VI.5.14.3 SR6 (the inherited half the reader did not probe). Both spellings behave identically everywhere. cite.py: OK §1985:VI.5.13.3 SR2; OK §1985:VI.5.13.3 SR1; OK §1985:VI.5.14.3 SR6; OK §1985:VI.5.13.4 GR5.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#SynchronizedViolation",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ClauseSubjectRules.cs#SynchronizedViolation",
+   "digest": "4222690a0e36e7148ed70fa5dd41d5ca978973bafcd69ad098d3852d79ec41c0"
+  }
+ ]
 }
