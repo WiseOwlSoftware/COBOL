@@ -9,8 +9,8 @@
 
 WHY A FILE AND A CHECK. Classic branch protection has no merge queue, so `main` needs a RULESET: require a pull
 request, require the merge queue (merge method MERGE: a merge commit, so the branch's commits stay ancestors of main),
-require `ci-gate` (evaluated on the merge group), no bypass (enforced for administrators, as the classic protection's
-enforce_admins was), no force push, no deletion; and three repository settings the queue needs (`allow_auto_merge`,
+require `ci-gate` (evaluated on the merge group), one bypass the owner added (the admin role, through a pull request
+only), no force push, no deletion; and three repository settings the queue needs (`allow_auto_merge`,
 so a pull request whose checks are still running can be queued by auto-merge; `allow_merge_commit`;
 `delete_branch_on_merge`).
 A setting clicked into GitHub's UI is invisible to the tree and drifts unseen; this file IS the setting, and `check`
@@ -414,8 +414,10 @@ def self_test() -> int:
            f"refused={refused} rc={rc_create} created={created} updated={updated}")
 
     rules = {r["type"]: r.get("parameters", {}) for r in want["ruleset"]["rules"]}
-    expect("the committed ruleset requires a pull request, the merge queue with a merge commit and ci-gate, with no bypass",
-           want["ruleset"]["enforcement"] == "active" and want["ruleset"]["bypass_actors"] == []
+    expect("the committed ruleset requires a pull request, the merge queue with a merge commit and ci-gate, and its one "
+           "bypass is through a pull request only",
+           want["ruleset"]["enforcement"] == "active"
+           and all(b.get("bypass_mode") == "pull_request" for b in want["ruleset"]["bypass_actors"])
            and want["ruleset"]["conditions"]["ref_name"]["include"] == ["refs/heads/main"]
            and "pull_request" in rules and rules.get("merge_queue", {}).get("merge_method") == "MERGE"
            and required_contexts(want) == ("ci-gate",)

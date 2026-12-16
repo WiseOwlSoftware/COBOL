@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Cases of lease_commit_guard.py (DESIGN-landing-pipeline.md section 9.1): a commit mid-gate (the TreeMoved red) and mid-landing is refused, through
+"""Cases of lease_commit_guard.py (DESIGN-landing-pipeline.md section 9.1): a commit mid-gate (the TreeMoved red) and mid-probe is refused, through
 git's own pre-commit hook too; the holder's own process commits; a job's lease, a gone gate and the main checkout refuse
-nothing; and a gone gate's layer over a landing's live lease leaves the landing refusing.
+nothing; and a gone gate's layer over a probe's live lease leaves the probe refusing.
 Run: python scripts/self_tests.py --only scripts/selftests/hooks/lease_commit_guard/test_guard.py"""
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ guard = selftest_cases.subject(__file__)   # scripts/hooks/lease_commit_guard.py
 HOOKS = pathlib.Path(__file__).resolve().parents[4] / ".githooks"
 
 
-def case_a_mid_gate_and_mid_landing_commits_refused(expect):
+def case_a_mid_gate_and_mid_probe_commits_refused(expect):
     isolate()
     tmp = scratch_dir("lease-commit-guard-")
     repo = ScratchRepo.init(tmp / "repo")
@@ -43,9 +43,9 @@ def case_a_mid_gate_and_mid_landing_commits_refused(expect):
     wl.release(wt, gate.id)
     expect("after the gate ends the worktree commits again", guard.refusal(wt, None) is None)
     wl.release(wt, job.id)
-    land = wl.take(wt, "land", "enqueue", "land", wl.process_heartbeat(), coord_dir=cdir)
-    expect("a commit mid-landing is refused", "land lease" in (guard.refusal(wt, None) or ""))
-    wl.release(wt, land.id)
+    probe = wl.take(wt, "probe", "probe", "probe run", wl.process_heartbeat(), coord_dir=cdir)
+    expect("a commit mid-probe is refused", "probe lease" in (guard.refusal(wt, None) or ""))
+    wl.release(wt, probe.id)
     expect("the main checkout is never refused", guard.refusal(tmp / "repo", None) is None)
 
 
@@ -64,7 +64,7 @@ def case_b_a_gone_gate_refuses_nothing(expect):
 
 def case_c_a_gone_gate_s_layer_leaves_the_holder_beneath(expect):
     """The guard reads the lock's live holder through its stale layers (worktree_lease.live_holder): a gate whose process
-    is gone, its layer left over a landing's live lease, leaves the landing holding the worktree, so a commit is still
+    is gone, its layer left over a probe's live lease, leaves the probe holding the worktree, so a commit is still
     refused; over a job's live lease it refuses nothing."""
     isolate()
     tmp = scratch_dir("lease-commit-guard-layers-")
@@ -73,13 +73,13 @@ def case_c_a_gone_gate_s_layer_leaves_the_holder_beneath(expect):
     wt = tmp / "wt"
     repo.worktree(wt, branch="topic")
     cdir = tmp / "coord"
-    land = wl.take(wt, "land", "enqueue", "land", wl.process_heartbeat(), coord_dir=cdir)
-    gone = {"pid": 2 ** 31 - 3, "started_at": land.taken}
-    gate = wl.take(wt, "gate", "gate", "gate run", gone, present=land.id, coord_dir=cdir)
+    probe = wl.take(wt, "probe", "probe", "probe run", wl.process_heartbeat(), coord_dir=cdir)
+    gone = {"pid": 2 ** 31 - 3, "started_at": probe.taken}
+    gate = wl.take(wt, "gate", "gate", "gate run", gone, present=probe.id, coord_dir=cdir)
     why = guard.refusal(wt, None) or ""
-    expect("a gone gate's layer over a live landing: the commit is refused, naming the landing",
-           "land lease" in why and land.id in why and wl.Lease.parse(wl.read_reason(wt)) == gate, why)
-    wl.surrender(wt, land.id)
+    expect("a gone gate's layer over a live probe: the commit is refused, naming the probe",
+           "probe lease" in why and probe.id in why and wl.Lease.parse(wl.read_reason(wt)) == gate, why)
+    wl.surrender(wt, probe.id)
     job = wl.take(wt, "job", "F1", "finisher", wl.heartbeat_file(wt, "F1"), coord_dir=cdir)
     wl.take(wt, "gate", "gate", "gate run", gone, present=job.id, coord_dir=cdir)
     expect("a gone gate's layer over a job's live lease refuses nothing", guard.refusal(wt, None) is None)

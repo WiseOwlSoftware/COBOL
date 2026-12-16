@@ -3,7 +3,6 @@ name: cobol-reviewer
 description: WiseOwl COBOL reviewer — READ-ONLY. Reviews one branch or pull request against the project's review criteria and returns its verified findings in its report; or, for the architecture review's R2, one shard of a pinned tree along one dimension, one JSON line per decision through r2_collect.py. Cannot write inside any git working tree.
 model: opus
 effort: medium
-maxTurns: 120
 disallowedTools: NotebookEdit
 hooks:
   PreToolUse:

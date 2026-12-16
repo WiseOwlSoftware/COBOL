@@ -11,11 +11,9 @@ and lessons learned — intended as source material for a series of articles.
 > prints this page and then every entry, **newest (highest number) first** — the descending log — and that file is
 > gitignored. Two landings never edit the same file (kb/Work PB3025).
 >
-> **Adding an entry:** write `pending-<slug>.md` here with the first line `## <Title>` (no number, no stamp) and the
-> narrative below it, and commit it with the work. The landing numbers and stamps it with
-> `python scripts/devlog.py stamp <branch>`, which takes the number from `scripts/orchestrator/alloc.py devlog` and
-> completes the header as `## Entry NNNN — YYYY-MM-DD HH:MM TZ — Title` (24-hour local time). `devlog.py check`
-> refuses a landing without exactly one new stamped entry numbered above main's.
+> **Adding an entry:** `python scripts/devlog.py new "<Title>"` writes `NNNN-<slug>.md` here with its header
+> `## Entry NNNN — YYYY-MM-DD HH:MM TZ — Title` (the number from `scripts/orchestrator/alloc.py devlog`, the time
+> 24-hour local); write the narrative below it and commit it with the work.
 >
 > **The history** (entries 001–1965, split from the single `DEVLOG.md` on 2026-10-11, byte for byte) keeps its
 > headers as written: entries 001–511 are undated or carry no time, 1191a–1191d carry a letter, and twenty numbers

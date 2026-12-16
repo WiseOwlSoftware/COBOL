@@ -64,7 +64,7 @@ UNJUDGED (host) or UNOBSERVED: `NOT RUN [host-exhausted]` or `NOT RUN [unobserve
 stage and that the whole population did not run. Its record holds them as the population's would (`unjudged` by host
 file stem, `preflight-<assembly>`; `unobserved` by assembly) with its tree and keys at the end, so the next gate of the
 tree carries the preflight's passes and runs the rest: the unjudged cases and the population. `Gate._lost` reads the red
-hosts as `Gate._verdict` does (`Gate._judged_reds`), so a red beside the loss (an exclusive stage's test red, a case
+hosts as `Gate._verdict` does (`Gate._judged_reds`), so a red beside the loss (a case
 lost twice, an audit's or the corpus's reason) ends it RED with the loss named apart. `scripts/preflight.py` prints the
 gate's verdict and words (`gate_verdict.unjudged_named`, `unobserved_named`), exit 2: no verdict, run it again. A gate
 with one FAILED case is RED and names the unjudged cases and lost hosts apart, as it does for host exhaustion. The
@@ -79,10 +79,9 @@ UNOBSERVED cases run without their population; an assembly whose host died or wa
 nothing else, because the other assemblies' passes are carried. `gate_reuse` hands the second gate what the first could
 not judge at every key both share, whether or not the first passed anything there (a hung host writes no trx, and a
 preflight that hung ran no population): `Carry.unobserved`, `Carry.hung` and `Carry.died`, the record's
-`unobserved_before`, `hung_before` and `died_before`. After a settle (section 5.3) the loss history is the settle
-commit's: the gate reads the three again from the carry at the settle commit's keys (`Gate._losses_carried`), so a
-loss counts only at the key it was observed at. The verdict rule has one arm for it, **`RED — UNJUDGED TWICE`**
-(`Gate._twice`, wherever a gate ends for a lost host: the exclusive stage, the preflight, the verdict): a case UNOBSERVED
+`unobserved_before`, `hung_before` and `died_before` (`Gate._losses_carried`); a loss counts only at the key it was
+observed at. The verdict rule has one arm for it, **`RED — UNJUDGED TWICE`**
+(`Gate._twice`, wherever a gate ends for a lost host: the preflight, the verdict): a case UNOBSERVED
 in the carried run and UNOBSERVED again; a host HUNG again in a name the first hang named (`gate_reuse.hang_names`: the
 tests its stacks name, or the host itself, `<assembly> host hung`, when they name none); a host that died again. Each
 counts only in a run whose host shows no resource signature, so a loss in a host-exhausted run is still handed forward
@@ -101,31 +100,10 @@ red. A change that only slows a child passes the second observation; no assertio
 `host_resources.judge` keeps its table: it still names the resource in the verdict. Whether a non-observation is a red
 is not its question.
 
-### 3.2 Build-spawning tests are a target of their own
+### 3.2 Build-spawning tests (deleted)
 
-`AnalyzerBuildsOnceDriftTests` copies the runtime and analyzer projects to a scratch directory and runs `dotnet build
--c Release` twice there, inside the RepoDrift host, while three other hosts run the population on every processor. Its
-build used 10 seconds of processor time in six minutes and outlived its kill: it waits on something this host does under
-load, and twelve recorded attempts have not named what. The test is sound in what it asserts and unsound in where it
-runs: the property (the analyzer compiles once in a build and not at all in a second) can only change when a project,
-props or targets file changes, and the test pays a nested Release build in the most loaded minutes of every gate.
-
-- A new test target `build-graph` in `scripts/build_targets.json` (assembly `WiseOwl.Cobol.Tests.BuildGraph`) holds every
-  test that starts a build (`dotnet build|publish|msbuild|pack`). Its `inputs` are the build files (`*.csproj`,
-  `*.props`, `*.targets`, `global.json`, the analyzer's sources), so the gate's own rule applies: a target up to date at
-  its key does not run. A change that touches no build file never runs it.
-- The gate runs the target in an **exclusive stage**: after the solution build and before the preflight, with no other
-  host of this gate started and no other gate running. `build_targets.json` declares the stage (`"stage":
-  "exclusive"`); `gate_legs` runs exclusive targets one at a time, and for the stage the gate takes every slot of
-  `gate_slot` (`GateSlots.widen`: it gives its own slot back and waits in the FIFO until no slot is held, so two gates that
-  both widen never each hold one slot and wait for the other's; then it holds every slot and gives the extras back with
-  `Slot.narrow`). The wait is paid only by a change that touches a build file.
-- The new assembly is added where every test assembly is named: the solution, `build_targets.json`, the weights file and
-  the CI workflow's shards.
-- The drift test `NoBuildInThePopulationDriftTests` scans every other test project for a child process whose file name
-  or first argument starts a build, and fails on one: the next such test is refused where it is written.
-- The wait itself is a defect of its own, still to be named. In the exclusive stage a wait is a clean observation (one process tree,
-  section 3.3, and a quiet gate), which is the evidence its twelve addenda lacked.
+The build-spawning test target and its exclusive stage went with the RepoDrift and BuildGraph projects (kb/Work
+PB7241); no test of the population starts a build.
 
 ### 3.3 The observer owns the tree; the tracked-file list is handed down
 
@@ -296,11 +274,6 @@ classes weighing 2,786 s by the measured weights (78 of them over 10 s).
   not run; a stage whose failed cases the table of section 3.1 leaves unjudged ends it there as no verdict,
   `NOT RUN [host-exhausted]` or `NOT RUN [unobserved]`; a green one leaves the population to run less the stage's cases
   (the population check reads both trx files, as it does for the preflight).
-- `buildgraph.DRIFT_STAGE_EXCLUDED` leaves two classes to the population, each with why: the build-spawning
-  `AnalyzerBuildsOnceDriftTests` (section 3.2) and `BothRunnersVerdictDriftTests`, the suite's in-process judgement,
-  which pins no file and weighs 1,107 s of the layer's measured class time.
-- An assembly of the exclusive stage (section 3.2) has no preflight host and no drift stage: that stage has already run
-  it whole, alone, its drift classes with it, so the gate hands the preflight only the rest of the population.
 - The set is computed from the built assemblies' listings by one function (`buildgraph.Graph.drift_stage`); the BUILD
   TARGETS audit holds the `drift_stage` additions to classes that exist.
 - **The stage's wall time.** The stage's hosts start together, so its wall time is the finish of the last of them: the
@@ -367,25 +340,8 @@ into a wrong value (both lower 18 to 17; the tree holds 16), and the next gate i
   `RuntimeAbi.pin` has no settler: its counters are decisions (`abi_pin.py`: its merge "is never a line edit"), and a
   conflict in it is resolved with `abi_pin.py settle`. A hand-judged
   pin has no settler: its red is a member's and is located.
-- The settlers that read the tree alone (`settle.MERGED`) run after a merge git completed clean (`settle.run` in a
-  branch's worktree after it merges `main`). A built settler runs in the gate (`Gate._settle`), after the build and before
-  everything that measures the head: the tracked-file list (3.3), the exclusive stage (3.2), the drift stage (5.1) and
-  the population. It runs when the gate tests the target whose build it reads (`settle.built_for`: the edges ratchet
-  when RepoDrift is not up to date at its key). Its own run is the one host not handed the list: the edges ratchet reads
-  the build and the census, not the list.
-- **The gate settles before it fixes the head it measures.** The settler runs in the gate's slot, from the environment a
-  test host starts from (`gate_host.product_clear_env`); `settle.run` drops every variable that narrows a `dotnet test`
-  run from whatever environment it is handed (`test_population.scrubbed_env`). When it changed something, the commit
-  waits for the audits begun at the head the gate began with; a RED one puts the writes back and the gate ends RED on
-  it, at the tree as merged. The audits outlast the build in most gates (58 of 80 recorded runs), so they are waited for
-  only when there is something to commit. After the commit the head, its trees and every target's key are fixed again at
-  the settle commit; a target whose key the commit moved is tested; the audits run again there; and the record names the
-  settle commit as its `head` and the head the gate began with as `settled_from`. A reader that finds a launch's record
-  by the head it launched at reads a record of that head, one whose `settled_from` is that head, or one of a commit that
-  head reaches through settle commits alone (`settle.settled_over`): a try that settled and ended without a verdict
-  leaves the worktree at its settle commit, and the next try, launched at the same head, measures that commit with
-  nothing left to settle. The pull request carries the settle commit. The gate never reports a
-  settled value for anyone to commit: what it measured is what lands.
+- The settlers read the tree alone (`settle.MERGED`) and run by hand after a merge git completed clean (`settle.run` in a
+  branch's worktree after it merges `main`). No settler reads a build, and the gate runs none.
 - A settler whose command is a filtered `dotnet test` runs only when the population guard (`filter_population.check`,
   which every filtered run under `scripts/` calls) finds a test its filter names in the project it runs: vstest answers a
   filter that matches nothing with a passing run of no test, which would read as nothing to settle. A dead filter fails
@@ -393,15 +349,13 @@ into a wrong value (both lower 18 to 17; the tree holds 16), and the next gate i
 - A settler that fails or adds an entry has its writes put back. A path outside the running settler's files that
   changes while it runs ends the settle (`settle.SettleError`): a stray write and a person's edit look alike, so that
   path is left as it is and only the settlers' own files are put back. A put-back that git refuses ends it too, so a
-  rejected write never rides a commit, and a worktree `settle.run` refuses runs no settler. The gate then judges the
-  tree as merged, its record and its verdict line say why (`unsettled`), and a `walkUses` both branches lowered is the
-  drift stage's red, located like any other.
+  rejected write never rides a commit, and a worktree `settle.run` refuses runs no settler.
 - The self-test runs planted settlers over planted clean merges, among them the design's case above replayed with a
   planted ratchet (both branches lower 18 to 17; the tree holds 16; the settle commit holds 16), and fails when a path
   outside a settler's files is put back or committed, when a put-back git refuses is not raised, when a second run
   changes anything, when its output differs from a fresh computation on the merged tree, or when the edges row's command
   is not the drift test's or the semgrep row's is not verify.py's own, a commit of it excused only where it drops
-  findings; the gate's self-test plants the settle step.
+  findings.
 
 ### 5.4 No scalar summary in a pin
 

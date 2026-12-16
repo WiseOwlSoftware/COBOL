@@ -28,15 +28,9 @@ columns: ["Rule", "Arm", "Names", "The derivation", "Signed", "Refuted"]
 > quotation to lie inside the row's own catalog text. A row Annex A.2 lists is refused this arm and keeps
 > `undefined-A.2`: one fact, one arm.
 > · **`unpopulatable-antecedent`** and **`indistinguishable-consequent`** are reviewed ARGUMENTS. Their shape is
-> checked — the closed set is STATED, the named rule EXISTS and is not this one — and the `Signed`
-> cell is the record that the argument was read. The cell is one of the
-> dated owner signatures `inventory-schema.json` lists under `derivation.signatures`, each mapped to the decision
-> that read the rows it signs: `owner: 2026-09-03` (kb/Work PB386, whose rows' own text names a later decision where there is one),
-> `owner: 2026-10-08` and `owner: 2026-10-23`. The session that decides the rows signs them, `claude: <date>` mapped to its
-> `kind: decision` note (kb/Work PB5373). The owner's signature was the independent read of an argued
-> arm; for a `claude:` row it is a `cobol-refuter` pass that tried to write the witness the derivation says cannot
-> exist: the `Refuted` cell names the refuter's record file, which holds a record of the row's rule-id reading
-> UPHELD. A mechanical arm, and every row the owner signed, carries `—` there.
+> checked — the closed set is STATED, the named rule EXISTS and is not this one. The `Signed` cell records
+> who read the argument and the `Refuted` cell the refuter's record where one ran; the audit requires
+> neither.
 > · **`definitional`** (owner decision `kb/Work/R43` item 4, extending `PB386` — answers `PB468`
 > Q9) is a reviewed argument too: the rule DEFINES a property of the USER'S program and imposes no obligation on
 > the implementation, so there is nothing an implementation can do that a program could observe as meeting or

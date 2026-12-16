@@ -62,8 +62,7 @@ NL = chr(10)
 _VERSION = re.compile(r"(<Version>)(\d+)(\.0\.0</Version>)")
 _CALL_ABI = re.compile(r"(public static int CallAbi \{ get; \} = )(\d+)(;)")
 #: THE TWO CLASSES OF A CLEAN MERGE THAT COULD NOT BE COMPLETED: the tags of the two `merge-*` rows of
-#: gate_verdict.NOT_RUN_CAUSES, the gate's ONE classification of a cause by who can fix it (enqueue.py reads the class
-#: from there). BLOCKED is a cause outside the merged tree, which no
+#: gate_verdict.NOT_RUN_CAUSES, the gate's ONE classification of a cause by who can fix it. BLOCKED is a cause outside the merged tree, which no
 #: finisher fixes and a retry may clear; FAILED is the merged tree's own. The settle's Failure carries them.
 MERGE_BLOCKED, MERGE_FAILED = "merge-blocked", "merge-failed"
 #: What a failed build or test run says when the cause is the host's, not the tree's, ON A LINE THAT REPORTS THE FAILURE

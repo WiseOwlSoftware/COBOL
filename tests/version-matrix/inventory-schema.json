@@ -1060,13 +1060,11 @@
       "3) a derivation on a row of a kind that obliges a register determination docs/CONFORMANCE.md does not",
       "   carry — the documentation obligation is not yet STATED, so there is nothing to derive about;",
       "4) an `undefined-A.2` arm naming an item that does not resolve to this row;",
-      "5) a missing signature, or one that is not a key of `signatures`;",
-      "6) a `derivation` value that is not the COMPUTED anchor, or one docs/CONFORMANCE.md §8 has no row for;",
-      "7) an `undefined-in-rule` arm whose quotation is not in the row's own catalog text, or on a row an Annex A.2",
+      "5) a `derivation` value that is not the COMPUTED anchor, or one docs/CONFORMANCE.md §8 has no row for;",
+      "6) an `undefined-in-rule` arm whose quotation is not in the row's own catalog text, or on a row an Annex A.2",
       "   item resolves to (one fact, one arm: that row keeps `undefined-A.2`);",
-      "8) an ARGUED arm signed by a signer whose `refuter` is true, with no UPHELD refuter record of the row;",
-      "9) an `unfalsifiable-under-determination` arm naming a key that is not a row of the conformance register (kb/Work PB5831);",
-      "10) an `informative` arm whose quotation is not in the row's own catalog text, or whose `explains` names a rule that is",
+      "7) an `unfalsifiable-under-determination` arm naming a key that is not a row of the conformance register (kb/Work PB5831);",
+      "8) an `informative` arm whose quotation is not in the row's own catalog text, or whose `explains` names a rule that is",
       "   not of the row's own edition's catalog, or the row itself (kb/Work PB6012)."
     ],
     "arms": {

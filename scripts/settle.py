@@ -12,12 +12,9 @@ with one text, so each drops the second's entry), and the next gate is red on a 
 nobody mis-edited, or the stale entry names the next such finding.
 
 THE TABLE (`SETTLERS`): a name, the command, the files it may write, the proof that its output is a function of the tree
-alone and can only shrink, the identity of the entries of a file it writes, and, for a settler whose command reads the
-BUILT tree, the gated assembly it reads. A MERGE settler (`MERGED`, `run`'s default) runs after a merge git completed
-clean: `train.build`'s merges, `enqueue.land`'s merge of main. A BUILT settler (`built_for`) runs in the gate, after its
-build and before the drift stage, when the assembly it reads is one the gate tests (gate.py `Gate._settle`). The table's
-self-test refuses a settler that may write a source file or a classification, is run in a form allowed to add an entry,
-or reads a build whose target does not read its files; `run` puts back any write that adds an entry (`shrinks`), so no
+alone and can only shrink, and the identity of the entries of a file it writes. Every settler reads the tree alone and runs by hand after a merge git completed clean (`MERGED`, `run`'s
+default). The table's self-test refuses a settler that may write a source file or a classification, or is run in a form
+allowed to add an entry; `run` puts back any write that adds an entry (`shrinks`), so no
 command can grow a file whatever it does.
 
 WHAT A SETTLER NEVER DOES. It never resolves a conflict and never touches a judged value: `run` refuses a worktree with a
@@ -76,8 +73,6 @@ class Settler:
     entries: Callable[[object], Iterable[Hashable]]   # the identities of the entries of a file it writes, from the file's
                                    # parsed JSON (None: the file is absent), as a multiset: a file holding an identity
                                    # its parent did not is growth (`shrinks`); a shape the settler never writes raises
-    built: str | None = None       # the gated assembly whose BUILT tree the command reads (the gate runs it after its
-                                   # build when it tests that assembly); None: a merge settler, which reads the tree alone
     env: tuple[tuple[str, str], ...] = ()   # the variables the command runs with, beside the caller's environment
 
 
@@ -108,14 +103,7 @@ SETTLERS: tuple[Settler, ...] = (
             semgrep_verify.baseline_identities),
 )
 #: The settlers that read the tree alone, run after a clean merge (`run`'s default).
-MERGED: tuple[Settler, ...] = tuple(s for s in SETTLERS if s.built is None)
-
-
-def built_for(assemblies: Iterable[str], settlers: Sequence[Settler] = SETTLERS) -> tuple[Settler, ...]:
-    """The settlers whose command reads the built tree of one of `assemblies` (the targets a gate tests)."""
-    wanted = set(assemblies)
-    return tuple(s for s in settlers if s.built is not None and s.built in wanted)
-
+MERGED: tuple[Settler, ...] = SETTLERS
 
 #: vstest's filter flag: a settler whose command carries it runs a filtered `dotnet test`.
 FILTER = "--filter"
@@ -339,26 +327,14 @@ def run(wt: pathlib.Path, *, settlers: Sequence[Settler] = MERGED, say: Callable
 
 def table_findings(settlers: Sequence[Settler] = SETTLERS) -> list[str]:
     """What the table may not hold: a settler that may write a source file, one run in a form allowed to grow,
-    one that names no file, proof or identity, and a built settler whose files are not inputs of the target that builds
-    what it reads (the gate runs it only when that target is tested, so a file another target reads would go
-    unsettled)."""
+    and one that names no file, proof or identity."""
     bad = []
-    by_assembly = None
     for s in settlers:
         bad += [f"{s.name}: may write {w}, a source file" for w in s.writes if w.endswith(SOURCE_SUFFIXES)]
         bad += [f"{s.name}: writes nothing it names (an empty `writes`)"] if not s.writes else []
         bad += [f"{s.name}: runs with --grow, which may add an entry"] if "--grow" in s.argv else []
         bad += [f"{s.name}: carries no proof that it only shrinks"] if not s.proof.strip() else []
         bad += [f"{s.name}: names no entry identity, so no commit of it can be proven a shrink"] if not callable(s.entries) else []
-        if s.built is not None:
-            if by_assembly is None:
-                import buildgraph  # noqa: PLC0415  (scripts/: the targets file, read only for a built settler)
-                by_assembly = buildgraph.load_targets().by_assembly()
-            target = by_assembly.get(s.built)
-            bad += ([f"{s.name}: reads the build of {s.built}, which no test target of scripts/build_targets.json is"]
-                    if target is None else
-                    [f"{s.name}: writes {w}, which {target.name} (the target of {s.built}) does not read"
-                     for w in s.writes if not target.matches(w)])
     return bad
 
 
@@ -369,8 +345,7 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     if a.list:
         for s in SETTLERS:
-            when = f"after the gate's build of {s.built}" if s.built else "after a clean merge"
-            print(f"{s.name} ({when}): {' '.join([*(f'{k}={v}' for k, v in s.env), *s.argv])} -> {', '.join(s.writes)}"
+            print(f"{s.name} (after a clean merge): {' '.join([*(f'{k}={v}' for k, v in s.env), *s.argv])} -> {', '.join(s.writes)}"
                   f"\n    {s.proof}")
         return 0
     try:

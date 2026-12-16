@@ -202,7 +202,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'status shows every held slot, one above the cap in force included',
         'the coded default, with no setting: cap 2 (two gates at once, a third queues), and no scope or light pool',
         'clear returns the cap to its coded default, and repairs a malformed file',
-        'gate classes in service order: landing, then fix, then implementer tickets, FIFO within each class',
+        'gate classes in service order: fix, then implementer tickets, FIFO within each class',
         "a hold far past the median of its kind's recorded holds is flagged by status, never killed",
         'a queued waiter whose abandon turns true withdraws its ticket at once and never takes the slot (kb/Work PB5322)',
         'a first ticket with a slot free waits for COMMIT while the admission refuses, then takes it (kb/Work PB5697)',

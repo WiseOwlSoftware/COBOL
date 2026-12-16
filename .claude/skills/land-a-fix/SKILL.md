@@ -63,7 +63,7 @@ Inventory changes go through a `record_verdicts` batch (`python scripts/spec/rec
 then apply); the JSON is not hand-edited. `python scripts/spec/work.py check` validates the register. A doc or design
 the change makes untrue is corrected in the same change.
 
-A `DEVLOG/pending-<slug>.md` entry (first line `## <Title>`) is optional, for a story worth keeping.
+A DEVLOG entry is optional, for a story worth keeping: `python scripts/devlog.py new "<Title>"` writes it.
 
 ## Landing
 
