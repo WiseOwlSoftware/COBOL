@@ -1792,7 +1792,7 @@ public static class DiagnosticCatalog
     // SR3/SR5/SR7/SR8 report through the LINE clause family code, COBOL2199 (ScreenReportLineClauses).
     // ⛔ `ReportNextGroupClause` (`report-next-group-clause`) LIVED HERE AND IS GONE, and this
     // comment stands where it did so it is not re-added. It refused the NEXT GROUP clause (§2023:13.18.37) by name at
-    // every edition; the clause is now LIVE — bound by ReportSectionBinder BindNextGroupClauses and applied by the
+    // every edition; the clause is now LIVE — bound by ReportNextGroupBinder.BindNextGroupClauses and applied by the
     // report engine's ApplyNextGroup after a group's last line (§2023:13.18.37.4 GR2–GR6). Its syntax rules report
     // through ReportNextGroupClauseRule (COBOL2284). The id is retired, never reallocated.
     // ⛔ `ReportOccursInGroup` (`report-occurs-in-group`) AND `ReportMultipleLine` (`report-multiple-line`) LIVED

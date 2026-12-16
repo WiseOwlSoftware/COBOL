@@ -1861,7 +1861,7 @@ internal sealed class VersionConformancePass
 
         /// <summary>The word IS of the RD CODE clause: §1985:XIII.3.6.2 prints <c>CODE literal-1</c>;
         /// ISO/IEC 1989:2002 13.16.12.1 prints <c>CODE IS {literal-1 | identifier-1}</c>. The identifier operand is its
-        /// own syntax rule's refusal at COBOL-85 (COBOL2713, ReportSectionBinder.BindCodeClause).</summary>
+        /// own syntax rule's refusal at COBOL-85 (COBOL2713, ReportDescriptionBinder.BindCodeClause).</summary>
         public override object? VisitReportCodeClause(CobolParserCore.ReportCodeClauseContext ctx)
         {
             if (ctx.IS() is { } word)

@@ -446,7 +446,7 @@ internal static class ReportKindsOfRuntime
 /// ancestors up to the 01 (GR2b: an absent ancestor makes every subordinate absent, so the line is present iff
 /// ALL chain conditions are true). Conditions are captured as parse contexts at data bind and bound through the
 /// ONE <c>ConditionBinder</c> when the procedure phase runs (<c>ReportWriterBinder.BindReportGroupClauses</c>).</summary>
-public sealed class ReportLineModel(ReportLineKindModel kind, int value)
+public sealed class ReportLineModel(ReportLineKindModel kind, int value) : IReportPresence
 {
     public ReportLineKindModel Kind { get; } = kind;
     public int Value { get; } = value;
@@ -681,7 +681,7 @@ public sealed record ReportVaryingUse(ReportVaryingModel Counter, int Ordinal, b
 /// <see cref="DataItem"/> carrying its PICTURE/JUSTIFIED/BLANK WHEN ZERO, its value-source OPERAND LIST, the
 /// GROUP INDICATE flag (§2023:13.18.28), its field-local PRESENT WHEN chain (the conditions BELOW the line entry —
 /// the line's own chain already gates the whole line), and the entry's VARYING counters (§2023:13.18.64).</summary>
-public sealed class ReportFieldModel
+public sealed class ReportFieldModel : IReportPresence
 {
     public required IReadOnlyList<ReportColumnSpec> Columns { get; init; }
     public required DataItem PrintItem { get; init; }
@@ -1025,7 +1025,7 @@ public sealed class ReportSourceFamily : ReportEntryFamily
 /// to be absent as a result of a PRESENT WHEN clause or an OCCURS clause with the DEPENDING phrase"): every condition
 /// from the 01 entry down to the entry, and this replay's DEPENDING tests.
 /// </summary>
-public sealed class ReportItemOccurrence
+public sealed class ReportItemOccurrence : IReportPresence
 {
     public required ReportEntryFamily Family { get; init; }
 
@@ -1141,7 +1141,7 @@ public sealed class ReportSumFamily : ReportEntryFamily
 /// rolled totals, which register with their addend's own group — <see cref="ReportSumAddend.RolledFrom"/>), each
 /// carrying its own UPON detail names (GR7c2), the RESET operand
 /// (GR2), and the presence tests that suppress its print and reset (GR10).</summary>
-public sealed class ReportSumModel
+public sealed class ReportSumModel : IReportPresence
 {
     /// <summary>⛔ THE COUNTER'S IDENTITY IS THE ENTRY'S OCCURRENCE, NEVER ITS SPELLING.
     /// ISO §2023:13.18.54.4 GR1: "Each entry containing a SUM clause establishes an independent sum counter and size

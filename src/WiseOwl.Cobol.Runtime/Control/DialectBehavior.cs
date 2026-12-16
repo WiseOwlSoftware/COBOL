@@ -412,7 +412,7 @@ public enum DialectBehavior
     /// items" (§2023:13.18.16.3 SR6 the same). §1985:XIII.3.7.3 SR2 asks the resolved items instead: "Each recurrence of
     /// data-name-1 must identify a different data item". So at <c>--std 85</c> <c>CONTROLS WS-A WS-A OF WS-G</c> is refused
     /// and two spellings of one name are told apart only by the item; from 2002 the written references are compared. The
-    /// consumers are <c>ReportSectionBinder.BindReportDescriptionClauses</c> (the 2002 arm) and
+    /// consumers are <c>ReportDescriptionBinder.BindReportDescriptionClauses</c> (the 2002 arm) and
     /// <c>ReportSectionBinder.ScreenControlItemsDistinct</c> (the 1985 arm).</summary>
     ReportControlOperandUniqueness = 36,
     /// <summary>§2002:13.16.37.2 SR5 — "Integer-1 shall not exceed 9999", and the LINE and NEXT GROUP integers by the page
@@ -426,7 +426,7 @@ public enum DialectBehavior
     /// prints <c>CODE literal-1</c> alone, and "Literal-1 must be a two-character nonnumeric literal" (§1985:XIII.3.6.3
     /// SR1). So at <c>--std 85</c> an identifier, or a literal of another length, is refused. The consumers are
     /// <c>ReportSectionBinder</c>'s CODE clause binding (the identifier arm) and
-    /// <c>ReportSectionBinder.Screen85CodeLiteral</c>.</summary>
+    /// <c>ReportDescriptionBinder.Screen85CodeLiteral</c>.</summary>
     ReportCodeClauseOperand = 38,
     /// <summary>§2002:13.16.51.2 SR4 — "Identifier-1 specifies a data item defined in any section of the data division",
     /// with no restriction on control data. §1985:XIII.3.20.3 SR5: "In control footing, page heading, page footing, and

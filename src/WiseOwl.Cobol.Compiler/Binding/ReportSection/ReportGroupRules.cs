@@ -99,7 +99,7 @@ internal static class ReportGroupRules
 
     /// <summary>True when the entry at <paramref name="self"/> is a report GROUP — the entry after it is subordinate to it
     /// (§2023:13.15.4 GR1: "The report group is defined by this entry and all its subordinate entries"); otherwise it is
-    /// ELEMENTARY. The ONE reader of that fact for the flat screens (<c>ReportSectionBinder.ScreenReportEntryClausePresence</c>,
+    /// ELEMENTARY. The ONE reader of that fact for the flat screens (<c>ReportEntryScreens.ScreenReportEntryClausePresence</c>,
     /// <see cref="DataBinder.ScreenReportSignClauses"/>), over one run of the flat entry array.</summary>
     internal static bool IsReportGroupEntry(Core.ReportGroupEntryContext[] entries, int self) =>
         entries[self].levelNumber().Value() is { } level
@@ -135,7 +135,7 @@ internal static class ReportGroupRules
 
     /// <summary>THE ONE TYPE READER: the report group type a TYPE clause names (ISO §2023:13.18.57 Format 2 + the SR9
     /// abbreviations). <c>ReportSectionBinder.BindGroupType</c> and the flat-entry screens that need the TYPE before the group is
-    /// built (<c>ReportSectionBinder.ScreenReportLineClauses</c>) both read it here.</summary>
+    /// built (<c>ReportEntryScreens.ScreenReportLineClauses</c>) both read it here.</summary>
     internal static ReportGroupKindModel GroupKindOf(Core.ReportGroupTypeContext t) => t.Start.Type switch
     {
         // Decided by the phrase's FIRST token (and the word after REPORT / PAGE / CONTROL): `PAGE` is also a
@@ -154,7 +154,7 @@ internal static class ReportGroupRules
     };
 
     /// <summary>The group type a level-01 entry's written TYPE clause names, for the flat-entry screens that run
-    /// before the group is built (<c>ReportSectionBinder.ScreenReportLineClauses</c>, <c>ReportSectionBinder.ScreenReportEntryClausePresence</c>):
+    /// before the group is built (<c>ReportEntryScreens.ScreenReportLineClauses</c>, <c>ReportEntryScreens.ScreenReportEntryClausePresence</c>):
     /// through <see cref="GroupKindOf"/>, and <see cref="ReportGroupKindModel.Detail"/> — the group model's own
     /// default — when the entry writes none.</summary>
     internal static ReportGroupKindModel WrittenGroupKind(Core.ReportGroupEntryContext ge) =>
