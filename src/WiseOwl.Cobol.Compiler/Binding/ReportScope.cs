@@ -73,7 +73,7 @@ public sealed class ReportScope
         _inherited[report] = depth;
     }
 
-    /// <summary>The §2023:13.15.3 SR16 scan (<c>ReportSectionBinder.CheckConditionOperands</c>) refused this PRESENT WHEN
+    /// <summary>The §2023:13.15.3 SR16 scan (<c>ReportResolver.CheckConditionOperands</c>) refused this PRESENT WHEN
     /// condition and named its rule; the procedure phase does not bind it (one verdict per refusal).</summary>
     internal bool PresentWhenRefused(Core.ConditionContext cond) => _refusedPresentWhen.Contains(cond);
     internal void RefusePresentWhen(Core.ConditionContext cond) => _refusedPresentWhen.Add(cond);

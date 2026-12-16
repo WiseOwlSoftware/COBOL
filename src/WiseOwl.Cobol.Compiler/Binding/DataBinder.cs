@@ -236,6 +236,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// procedure division ask (<see cref="ReportItemReferences"/>).</summary>
     internal ReportItemReferences ReportReferences => field ??= new(this, State.Reports);
 
+    /// <summary>The REPORT SECTION's resolve phase (<see cref="ReportResolver"/>), which <c>ResolveReportsPass</c> runs once the
+    /// data division is built.</summary>
+    internal ReportResolver ReportResolution => field ??= new(this, State.Reports);
+
     /// <summary>The communication section (ISO/IEC 1989:2002 Annex A.1).</summary>
     internal CommunicationSectionBinder Communication => field ??= new(this);
 

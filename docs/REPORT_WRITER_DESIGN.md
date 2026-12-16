@@ -173,15 +173,17 @@ LAST DETAIL 25 and one `PLUS 1` line); GR5b3 then ignores the first line's relat
 anyway. Encoded as Σ over all; the alternative reading prints one detail past LAST DETAIL and cascades
 off-by-one through every later counter check.
 
-## 3. Binding (`ReportSectionBinder.cs`)
+## 3. Binding (`ReportSectionBinder.cs`, `ReportSection/`)
 
-- **Three types, one concern.** `ReportSectionBinder` (`Binding/ReportSectionBinder.cs`, one per
-  `DataBinder`, `DataBinder.ReportSection`) binds and resolves the RD entries and answers the report-item refusal
-  (`ReportEntryReferenceRefused`, §2023:13.8.6.2.3). The facts it produces are `ReportScope` (`Binding/ReportScope.cs`,
+- **One concern, two phases and the parts they compose** (`Binding/ReportSection/`, DESIGN-architecture-review §8.3 (12)).
+  `ReportSectionBinder` (`Binding/ReportSectionBinder.cs`, `DataBinder.ReportSection`) binds the RD entries;
+  `ReportResolver` (`DataBinder.ReportResolution`) resolves them once the data division is built; `ReportItemReferences`
+  (`DataBinder.ReportReferences`) answers the report-item refusal other sections ask (`ReportEntryReferenceRefused`,
+  §2023:13.8.6.2.3). The facts it produces are `ReportScope` (`Binding/ReportScope.cs`,
   `DataBindState.Reports`): the reports a unit `Declared`, the `Visible` ones (its own, then its containers' GLOBAL ones),
   each report's `Depth`, the sum counters, the refused PRESENT WHEN conditions, and the name lookups over them
   (`EntriesNamed`, `NearestInScope`; the report entry arm of the one name-set resolver, `NameSet.NearestInNameSet`, reads `EntriesNamed`). The report model types (`ReportModel` and what it holds) are
-  `Binding/ReportModel.cs`. The binder is the only writer of the scope; every later phase reads the scope.
+  `Binding/ReportModel.cs`. The two phases are the only writers of the scope; every later phase reads it.
 - `BindReportSection` runs in `DataBinder.Bind` right after `BindFileSection`; `ResolveReports` runs
   post-build after `ResolveFiles` (the FILE STATUS capture-then-resolve pattern — ONE resolution point).
 - **Geometry defaults** per §2023:13.18.39.4 GR3 (HEADING→1; FIRST DETAIL→HEADING; LAST CH→LD else FOOTING else

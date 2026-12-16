@@ -15,7 +15,7 @@ using Core = CobolParserCore;
 /// report group by name — <c>GENERATE data-name-1</c> (ISO §2023:14.9.16.3 SR1), <c>USE BEFORE REPORTING
 /// identifier-1</c> (§2023:14.9.49.3 SR9) and the SUM clause's <c>UPON data-name-2</c>
 /// (§2023:13.18.54.3 SR7: "Data-name-2 shall be the name of a detail. It may be qualified only by a report-name" —
-/// the DATA-division site, resolved in <c>ReportSectionBinder.ResolveReports</c> once every group is described) — and
+/// the DATA-division site, resolved in <c>ReportResolver.ResolveReports</c> once every group is described) — and
 /// before this funnel the two statement sites were written as
 /// <c>foreach (report) if (report.Groups.FirstOrDefault(name-matches) is {} g) return g;</c>: a loop shape that
 /// encodes <i>find one</i> where §2023:8.4.2.2 requires <i>find exactly one</i>. With the same 01-level group name in

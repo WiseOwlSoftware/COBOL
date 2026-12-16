@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// The ResolveReports pass: row 25 of the per-unit resolve pipeline (FilesResolved to ReportsResolved), the REPORT SECTION
 /// resolution (report groups, SUM and rolled addends, column arrangement, CONTROL and PAGE limits).
 /// <para>The rule code lives with the concern it belongs to, not with the pass: the report rules are
-/// <see cref="ReportSectionBinder.ResolveReports"/> and its helpers (the <c>ReportSectionBinder</c> concern of
+/// <see cref="ReportSection.ReportResolver.ResolveReports"/> and its helpers (the <c>ReportSectionBinder</c> concern of
 /// docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1)), so this row only schedules it. The pass
 /// forces the print faces of the report groups to their character image, so it declares an append to
 /// <see cref="FactSetKind.ImageForcedItems"/>.</para>
@@ -29,5 +29,5 @@ internal sealed class ResolveReportsPass : IBindPass
     public PassFacility Serves => PassFacility.Reports;
 
     /// <inheritdoc/>
-    public void Run(DataBinder binder) => binder.ReportSection.ResolveReports();
+    public void Run(DataBinder binder) => binder.ReportResolution.ResolveReports();
 }

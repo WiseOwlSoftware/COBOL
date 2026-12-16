@@ -99,7 +99,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         ctx.Refs.VaryingScope = null;
         // The RD CODE clause's identifier-1 (§2023:13.18.12.2): the place the engine reads at each body group (GR3), through
         // the same ONE sending-operand resolution a SOURCE identifier takes. Asked only of a base item the data phase
-        // resolved (ReportSectionBinder.ResolveReportCode): an unresolved or ambiguous one was reported there, once.
+        // resolved (ReportResolver.ResolveReportCode): an unresolved or ambiguous one was reported there, once.
         if (r.Code is { Reference: { } codeRef, Item: not null } code)
         {
             using var at = ctx.Edition.At(codeRef);

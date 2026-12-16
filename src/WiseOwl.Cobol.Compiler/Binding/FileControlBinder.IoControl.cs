@@ -458,7 +458,7 @@ public sealed partial class FileControlBinder
     /// condition-name) declared no farther out than the GLOBAL file of the spelling (<see cref="DeclarationFact.Depth"/>):
     /// identifier-1 as written.</item>
     /// <item>A report entry nearer than any data item or file of the spelling (this element's own, against a container's
-    /// GLOBAL record): the report-item refusal, §2023:13.8.6.2.3 (<see cref="ReportItemReferences.ReportEntryReferenceRefused"/>).</item>
+    /// GLOBAL record): the report-item refusal, §2023:13.8.6.2.3 (<see cref="ReportSection.ReportItemReferences.ReportEntryReferenceRefused"/>).</item>
     /// <item>A container's GLOBAL file, bare and no farther than any data item of the spelling: SR11 — <i>"Where a file or
     /// record area is declared with the GLOBAL clause, it may only be specified in the APPLY COMMIT clause of the same
     /// source element"</i>; the file is outside this element's FILE-CONTROL paragraph too, so SR1 is broken with it, in
