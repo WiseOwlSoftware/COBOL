@@ -282,8 +282,8 @@
    "tokens": [
     "NEXT GROUP"
    ],
-   "judged": "Does TERMINATE produce control footings after a saved NEXT GROUP integer?",
-   "why": "a saved NEXT GROUP integer is written with the NEXT GROUP clause"
+   "judged": "Does a TERMINATE follow a saved NEXT GROUP integer, and does the program observe it: a control footing TERMINATE produces, or LINE-COUNTER read after the save (in a USE procedure of a group TERMINATE produces, or after TERMINATE)?",
+   "why": "a saved NEXT GROUP integer is written with the NEXT GROUP clause; from 2002 TERMINATE discards it and restores LINE-COUNTER, which any later reader of LINE-COUNTER observes"
   },
   "VCR-7.60": {
    "tokens": [

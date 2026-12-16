@@ -6623,8 +6623,8 @@
     "why": "The report has no CONTROLS clause, or no page heading or footing shows a control value, so no control footing page advance reaches a control-valued page group."
    },
    "VCR-7.59": {
-    "reached": false,
-    "why": "No control footing follows an absolute NEXT GROUP integer saved on a body group, so TERMINATE produces no footings affected by a saved integer."
+    "reached": true,
+    "why": "DEB (NEXT GROUP 5) prints at line 5 of page 3, so 5 is saved and LINE-COUNTER set to FOOTING 10; TERMINATE follows. At 2002 TERMINATE restores LINE-COUNTER to 5 (§2002:13.16.35.3 GR4a, \"no effect at all\"), and U-PFA displays LINE-COUNTER for RA's last page footing: LC 5 at 2002, LC 10 at 1985."
    },
    "VCR-7.82": {
     "reached": false,
