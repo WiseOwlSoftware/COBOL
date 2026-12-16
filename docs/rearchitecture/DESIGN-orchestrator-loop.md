@@ -877,7 +877,7 @@ survey (`land_lane.py tick`) before it ticks the review lane. The tick:
    runner, `jobs.py run <id>`, DETACHED (`jobs.start_registered`, `scripts/detached.py`), which runs `claude -p --agent
    cobol-reviewer|cobol-finisher` in the main checkout with the prompt on stdin (the role's own definition carries its
    model, hooks and turn cap) and `COBOL_LOOP_UNIT=review-lane` (`jobs.LANE_UNIT`), the loop-session mark a unit gets
-   from `orchestrate.ps1`: the agent answers no inbox, the inbox Stop hook never holds its turn end for a watcher, and
+   from `orchestrate.ps1`: the agent answers no inbox, and
    the SessionStart hook names it no skill. Unmarked, an agent reads as the attended operator, arms the operator's
    watcher and idles past its result, holding a slot to its deadline and re-woken by every message. The runner beats the
    job's heartbeat each poll, ends the agent at its deadline (its state's row of DESIGN-landing-pipeline.md section 7.4,
@@ -1246,7 +1246,7 @@ as `audit_witness_loss.py`, whose `rows_at` it reuses).
   excuse a future regression.
 - Exit 0 green, 1 with the offending row ids printed, 2 when the inventory does not exist at `base`.
 
-**Wiring:** it is not wired into `enqueue.py checks` (beside `devlog.py check`, before the pull request) or CI's `audits` job
+**Wiring:** it is not wired into `enqueue.py checks` (before the pull request) or CI's `audits` job
 (which would run it with the `changes` job's `BASE`, as it runs `audit_witness_loss.py`). The orchestrator decides when to
 turn it on (open decision D5), because it changes the landing contract.
 
@@ -1943,12 +1943,8 @@ backspace, and unescaped backslashes make invalid JSON).
   that names the command to arm. The line is printed by `session_probe.py`, which the SessionStart hook runs at every
   start, resume, clear and compaction; by `list`; and by `done` whenever no watcher is armed. A firing `watch` prints
   the re-arm command as it exits.
-- **A turn does not end without the watcher.** A watcher exits each time it fires, so a session that
-  does not re-arm it goes deaf mid-session, and nothing at session start sees that. The Stop hook
-  `scripts/hooks/inbox_guard.py` asks `status` at every attended turn's end and, when it reads false, refuses the stop
-  with the ⛔ line as the reason, so the session acts on the inbox and arms the watcher first. A loop unit, a review-lane agent
-  (both carry `COBOL_LOOP_UNIT`, section 4.9.1) and a host without the coordination directory pass silently. A turn already continued for a Stop hook (`stop_hook_active`) gets
-  the line as a warning instead, so the hook never loops. `watch` fires only on messages NEW TO ITS SESSION: it records the
+- **Re-arm the watcher when it fires.** A watcher exits each time it fires, so a session that
+  does not re-arm it goes deaf mid-session. `watch` fires only on messages NEW TO ITS SESSION: it records the
   ones it returned in `mailbox/delivered-<lane>-<session pid>.json`, keyed by the watching session's Claude Code process
   and pruned to the open messages. So a watcher stays armed beside a message the session has seen and cannot close yet,
   such as one waiting on the owner or a landing still running, and a second session watching the same inbox is still
@@ -2978,8 +2974,7 @@ template, the report template's Gate section). (3) `train.build` runs it on the 
 members are dropped with the audit, the path and the line through `train.mark_red` (their reports turn SPLIT under `## Train audits RED`, one of the turn-backs `reports.TURN_BACKS` names, as a red search's mark is under `## Train gate RED`, section 17.6: no plan retakes them, and the lane's turn-back finisher job answers each, DESIGN-landing-pipeline.md section 7.4), the train is reset to its base and rebuilt without
 them, and the audits run again. A red no member's path explains (main's own, a prerequisite) drops nobody and is the gate's and
 its bisection's, and so is a red of a `gate_audits.TEST_RUNS` audit (SELF-TESTS): a red self-test's lines name the test, the
-inputs changed since its newest PASS and its traceback, none of which says which member broke it. The landing's code-read check is a gate audit too (`CODE READ LANDING`, `gate_audits.BASE_SCOPED`: handed the
-gate's base), and so are the edges and comment-history checks (`EDGES LANDING`, `COMMENT HISTORY ADDED`), so READY and the pre-check see what `enqueue.py land` would refuse. The train's report carries the pre-check's verdict line. `train.release` writes the gated tip as the report's
+inputs changed since its newest PASS and its traceback, none of which says which member broke it. The train's report carries the pre-check's verdict line. `train.release` writes the gated tip as the report's
 HEAD (the build's head stays as `built`) and lists the commits made on the train after its build: a report whose HEAD is the
 build's while fixes sit on the train describes no commit of the tip, and the survey would hold such trains IN FLIGHT, unseen by the
 review lane.

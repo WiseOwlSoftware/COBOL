@@ -315,20 +315,6 @@ def check(payload: dict | None = None):
                ([] if ls else ["install the server: dotnet tool install --global csharp-ls"])
         add("ASK-OWNER", "C# LSP", "; ".join(need) + " — ask before installing; effective from the next session")
 
-    # The weekly review covers a SKILL SET, so a review under any account whose skill set contains this account's
-    # counts (account.skill_review): a freshly seeded account is not asked again for its source's review.
-    if CLOUD:
-        add("N/A", "/skill-doctor", "cloud session")
-    elif acct is None:
-        add("N/A", "/skill-doctor", "the account is unknown (the Claude account line above asks which it is)")
-    elif (review := account.skill_review(acct, rules)) is not None:
-        add("OK", "/skill-doctor", f"reviewed {review.age_days} day(s) ago"
-            + ("" if review.by == acct.name else f" under {review.by}, whose skill set contains this account's"))
-    else:
-        add("ASK-OWNER", "/skill-doctor", f"owner-only interactive command, due (weekly; no review in "
-            f"{account.SKILL_REVIEW_DAYS} days covers this account's skill set): ask the owner to open the Stats tab of `/plugin` "
-            f"(where `/skill-doctor` moved), prune what it flags, then touch {(acct.config_dir / account.SKILL_REVIEW_STAMP).as_posix()}")
-
     asks = sum(1 for l in out if "ASK-OWNER" in l)
     unread = sum(1 for l in out if l.lstrip().startswith("UNREAD"))
     head = ("TOOLING (kb/Work R49) — every line is checked, not assumed. "
