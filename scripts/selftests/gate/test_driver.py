@@ -5,7 +5,6 @@ import sys
 import time
 from detached import kill_tree, pid_alive, spawn_detached  # noqa: E402  — THE one launch that outlives its caller, THE one tree kill, THE one liveness probe
 from pathlib import Path
-from self_tests import HANG_EXIT as SELF_TESTS_HANG_EXIT, RED_FILE_OPTION, this_platform  # noqa: E402
 from test_population import (GATED_ASSEMBLIES, LINUX_GATE_RESULTS, Population, PopulationError,  # noqa: E402
                              UnreadableTrx, check as check_population, failed_results, list_population, not_passed, passed_cases,
                              parse_listing, red_classes, scrubbed_env, synthetic_listing, synthetic_trx)
@@ -17,7 +16,6 @@ from standard_streams import ensure_utf8
 from scratch_repo import scratch_dir
 
 gate_mod = selftest_cases.subject(__file__)   # scripts/gate.py
-from gate_audits import BASE_SCOPED, CHANGE_SCOPED, SELF_TESTS_REUSE
 Gate = gate_mod.Gate
 from gate_host import Host, _no_slot
 from gate_runs import KEEP_RUNS, VERDICT_FILE, run_dirs
@@ -32,69 +30,12 @@ def case_00_shared_gate_settings_turn_malformed_while_gate(expect):
         o.verdict == "NOT RUN [settings]" and o.exit_code == 2 and "while the gate queued" in o.line
         and not h.built and not read_verdict(o.line[len(VERDICT):]).branch_carried
         and h.events == ["fetch", "slot"], o.line)
-    class HungSelfTests(Host):  # the real Host.audits over planted exit codes: no audit runs
-        def __init__(self):
-            super().__init__(root)
-            self.commands: list[list[str]] = []
-
-        def audit_prerequisites(self):
-            return ()
-
-        def _captured(self, cmd, spawn, live=None):
-            self.commands.append(cmd)
-            return (SELF_TESTS_HANG_EXIT if cmd[0] == "scripts/self_tests.py" else 0), "", 0.0
-    class PrerequisiteFails(HungSelfTests):  # a real prerequisite process that fails: no audit may start
-        def audit_prerequisites(self):
-            return (("PLANTED PREREQUISITE", [sys.executable, "-c", "print('not ready'); raise SystemExit(3)"]),)
-    unready, heard_unready = PrerequisiteFails(), []
-    reasons = unready.audits(_no_slot, heard_unready.append, True, None)
-    expect("a failed audit prerequisite (CI's `git submodule update --init tools/claude-skills`) is its RED, with its "
-        "output, and no audit runs (kb/Work PB1957 row 44)",
-        reasons == ["PLANTED PREREQUISITE RED"] and unready.commands == [] and "not ready" in heard_unready,
-        f"{reasons} {unready.commands} {heard_unready}")
-    hung = HungSelfTests()
-    reasons = hung.audits(_no_slot, lambda _: None, True, ("base-1", "tree-1"))
-    said = [c for c in hung.commands if c[:2] == ["scripts/self_tests.py", SELF_TESTS_REUSE]]
-    expect("a hung self-test is `SELF-TESTS HANG` in the gate's reasons, never RED, and every gate's self-tests run "
-        "with --reuse and say each red self-test in a red file of the audit's own, gone once the audits end (kb/Work "
-        "PB2914, PB3022)",
-        reasons == ["SELF-TESTS HANG"] and [c[:3] for c in said] == [["scripts/self_tests.py", SELF_TESTS_REUSE,
-                                                                       RED_FILE_OPTION]]
-        and not Path(said[0][3]).parent.exists(), f"{reasons} {hung.commands}")
-    whole = HungSelfTests()
-    whole.audits(_no_slot, lambda _: None, False, None)
-    expect("a CHANGE_SCOPED audit (LINE ENDINGS) reads only the change the gate hands it, `--base <base> --tree "
-        "<measured tree>`, and the whole tree when the gate has no change; a BASE_SCOPED one (PIN GROWTH) is "
-        "handed the base alone; no other audit is told",
-        CHANGE_SCOPED == ("LINE ENDINGS",)
-        and BASE_SCOPED == ("PIN GROWTH",)
-        and ["scripts/line_endings.py", "--check", "--base", "base-1", "--tree", "tree-1"] in hung.commands
-        and ["scripts/line_endings.py", "--check"] in whole.commands
-        and ["scripts/pin_growth.py", "--base", "base-1"] in hung.commands and ["scripts/pin_growth.py"] in whole.commands
-        and sum("--base" in c for c in hung.commands) == 2 and not any("--base" in c for c in whole.commands),
-        f"{hung.commands} {whole.commands}")
-    recorded = HungSelfTests()
-    recorded.self_test_verdicts = root / "000001-run"
-    recorded.audits(_no_slot, lambda _: None, True, None)
-    recorded.built_self_tests(dict)
-    expect("a gate's self-test runs write their verdict files into its run directory, the audit and the post-build half "
-        "(self_tests.py --verdict-dir, THE VERDICT FILE); the gate hands the host that directory before the audits start; "
-        "a host with none passes no directory",
-        [c[:4] for c in recorded.commands if c[:2] == ["scripts/self_tests.py", SELF_TESTS_REUSE]]
-        == [["scripts/self_tests.py", SELF_TESTS_REUSE, "--verdict-dir", str(root / "000001-run")]]
-        and ["scripts/self_tests.py", "--built", "--verdict-dir", str(root / "000001-run")] in recorded.commands
-        and not any("--verdict-dir" in c for c in hung.commands)
-        and h.self_test_verdicts is not None and (h.self_test_verdicts / VERDICT_FILE).is_file(),
-        f"{recorded.commands} {h.self_test_verdicts}")
     class FirstRedStops(Host):  # the real Host.audits over REAL processes: a slow audit with a child, and a red one
         def __init__(self, mark: Path):
             super().__init__(root)
             self.mark = mark
 
-        def audit_prerequisites(self):
-            return ()
-
-        def audit_commands(self, tooling):
+        def audit_commands(self):
             # The pid is written atomically (a temp file beside the name, then os.replace onto it): QUICK-RED's wait on
             # the name and this arm's read after the audits stop both see the whole pid.
             slow = ("import pathlib, subprocess, sys; "
@@ -106,7 +47,7 @@ def case_00_shared_gate_settings_turn_malformed_while_gate(expect):
             return (("SLOW", ["-c", slow]), ("QUICK-RED", ["-c", red]))
     mark = scratch_dir("first-red-") / "grandchild.pid"
     heard: list[str] = []
-    reasons = FirstRedStops(mark).audits(_no_slot, heard.append, False, None)
+    reasons = FirstRedStops(mark).audits(_no_slot, heard.append)
     grandchild = int(mark.read_text(encoding="utf-8"))
     while pid_alive(grandchild):  # termination is asynchronous; a tree that never dies is the hang detector's
         time.sleep(0.05)
@@ -118,10 +59,12 @@ def case_00_shared_gate_settings_turn_malformed_while_gate(expect):
 
 def case_01_defect_work_beside_critical_path_named_red(expect):
     root, sink, gate, said = fixtures.world()
-    o, h = gate("post-build-crash", plant={"post-build-crash", "tooling"})
-    expect("a defect in work beside the critical path is a named RED with its traceback, and the hosts still ran",
-        o.verdict == "RED" and o.exit_code == 1 and "POST BUILD SELF TESTS FAILED (RuntimeError" in o.line
-        and fixtures.hosted_once(h) and said("planted: a defect in the post-build self-tests' runner"), o.line)
+    o, h = gate("audits-crash", plant={"audits-crash"})
+    expect("a defect in work beside the critical path (the audit phase) is a named RED with its traceback: the gate "
+        "ends RED on it",
+        o.verdict == "RED" and o.exit_code == 1 and "AUDITS FAILED" in o.line
+        and "AUDITS FAILED (RuntimeError: planted: a defect in the audits' runner)" in o.reasons
+        and said("planted: a defect in the audits' runner"), f"{o.line} {o.reasons}")
 
 
 def case_02_one_shape_kb_work_pb3022_every_gate(expect):
