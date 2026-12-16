@@ -1007,8 +1007,7 @@ internal sealed class StatementValidation(DataBinder data)
                 + $", so '{refText}' is not a logical record of a file description entry visible here. Rename one of the two declarations.");
             return false;
         }
-        DataItem root = record.Item;
-        while (root.Parent is { } up) root = up;
+        DataItem root = record.Item.Root;
         data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
             $"{verb} '{refText}' — {rule}"
             + (!ReferenceEquals(root, record.Item) && data.Symbols.Files.FileWhoseRecordIs(root) is { } containing
@@ -1827,8 +1826,7 @@ internal sealed class StatementValidation(DataBinder data)
         void Screen(Core.DataReferenceContext dref)
         {
             if (refs.Probe(dref) is not { } probe) return;   // an unresolved name is the resolver's to report
-            DataItem root = probe.Item;
-            while (root.Parent is { } up) root = up;
+            DataItem root = probe.Item.Root;
             if (data.Symbols.Files.FileWhoseRecordIs(root) is not { IsSortMerge: true } sd) return;
             using var _ = data.Edition.At(dref);
             data.Edition.Error(DiagnosticCatalog.SortMergeRecordInIoStatement,

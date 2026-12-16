@@ -25,8 +25,7 @@ internal sealed class RenamesWindowTiler
     public RenamesWindowTiler(DataItem owner)
     {
         _owner = owner;
-        var record = owner;
-        while (record.Parent is { } parent) record = parent;
+        var record = owner.Root;
         _offsets = RecordLayout.OffsetsInRootWithEveryIndexOne(record);
     }
 
