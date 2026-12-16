@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: Control field WS-GRP is not referenced in report", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.45.3 GR9"}

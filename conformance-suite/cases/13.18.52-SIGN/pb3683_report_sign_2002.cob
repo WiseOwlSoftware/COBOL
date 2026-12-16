@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB3683 - a SIGN clause in a REPORT GROUP description entry that COBOL-85 refused: one written WITHOUT
       *> the SEPARATE CHARACTER phrase, and one written on a report group entry that is a GROUP. ISO/IEC 1989:2002
       *> Annex F.2 item 123 introduces both: "SIGN clause in a report description entry. The SEPARATE phrase is no

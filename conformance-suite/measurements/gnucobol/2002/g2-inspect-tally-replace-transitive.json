@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: COMMUNICATION SECTION does not conform to COBOL #", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.21.2"}
+{"verdict": "FAIL", "bucket": "compile: COMMUNICATION SECTION does not conform to COBOL #", "cause": "non-portable-test"}

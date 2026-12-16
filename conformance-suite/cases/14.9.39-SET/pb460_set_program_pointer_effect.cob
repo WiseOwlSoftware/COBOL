@@ -5,24 +5,21 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> kb/Work PB460 - the WITNESS for docs/CONFORMANCE.md DOC-A.1-175, Annex A.1 item 175 "SET statement
-      *> (effect of SET on program whose address is being stored in a program-pointer). This item is
-      *> required. This item shall be documented in the implementor's user documentation."
-      *> (python scripts/spec/cite.py --check A.1 "SET statement (effect of SET on program whose address
-      *> is being stored in a program-pointer)" -> OK A.1 175)), over ISO 14.9.39.4 GR17: "The effect of the
-      *> SET statement on the program whose address is being stored in the program-pointer is
-      *> implementor-defined." (cite.py --check 14.9.39.4 -> OK 17)).
-      *> THE DETERMINATION BEING WITNESSED: NONE - storing a program's address neither activates, loads,
-      *> cancels nor re-initializes the program. The observation that distinguishes "none" from "places the
-      *> program in its initial state": PB460SUB counts its own activations in WORKING-STORAGE, which
-      *> 8.6.4 keeps in its last-used state ("the content of the data item ... is that of the last time
-      *> it was modified") between CALLs of a non-INITIAL program.
+*> NOT PORTABLE: the test witnesses an implementor-defined effect: "The effect of the SET statement on the program whose
+*>   address is being stored in the program-pointer is implementor-defined." (§2002:14.8.35.3 GR14; §2002:B.1 item 140).
+      *> The witness for the implementor's documented choice of §2002:14.8.35.3 GR14 (an implementor-defined element,
+      *> §2002:B.1 item 140 "SET statement (effect of SET on program whose address is being stored in a program-pointer)").
+      *> THE DETERMINATION BEING WITNESSED: NONE - storing a program's address neither activates, loads, cancels nor
+      *> re-initializes the program. Each address comes from a program-address-identifier, ADDRESS OF PROGRAM literal,
+      *> which "creates a unique data item of class pointer and category program-pointer that contains the address of a
+      *> program" (§2002:8.4.2.12.3 GR1). PB460SUB counts its own activations in WORKING-STORAGE, which keeps its
+      *> last-used state between CALLs of a program that is not INITIAL.
       *>  . CALL "PB460SUB" -> the first activation: COUNT=1.
-      *>  . SET PP-1 TO ENTRY "PB460SUB" / SET PP-2 TO PP-1 / SET PP-3 TO ENTRY "PB460SUB" - three SETs
-      *>    storing its address; none may touch it, so CALL PP-2 -> COUNT=2 (not 1, which a SET that
+      *>  . SET PP-1 TO ADDRESS OF PROGRAM "PB460SUB" / SET PP-2 TO PP-1 / SET PP-3 TO ADDRESS OF PROGRAM "PB460SUB" -
+      *>    three SETs storing its address; none touches it, so CALL PP-2 -> COUNT=2 (not 1, which a SET that
       *>    re-initialized the program would give).
-      *>  . SET PP-4 TO ENTRY "PB460NEVER" names a program never called; the SET does not activate it
-      *>    (it would DISPLAY "NEVER-RAN" if it did); PP-4 is not NULL - the program was located - so PP4-SET.
+      *>  . SET PP-4 TO ADDRESS OF PROGRAM "PB460NEVER" names a program never called; the SET does not activate it (it
+      *>    would DISPLAY "NEVER-RAN" if it did); PP-4 holds the program's address, so it is not NULL -> PP4-SET.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB460PPMAIN.
        DATA DIVISION.
@@ -34,10 +31,10 @@
        PROCEDURE DIVISION.
        MAIN-P.
            CALL "PB460SUB"
-           SET PP-1 TO ENTRY "PB460SUB"
+           SET PP-1 TO ADDRESS OF PROGRAM "PB460SUB"
            SET PP-2 TO PP-1
-           SET PP-3 TO ENTRY "PB460SUB"
-           SET PP-4 TO ENTRY "PB460NEVER"
+           SET PP-3 TO ADDRESS OF PROGRAM "PB460SUB"
+           SET PP-4 TO ADDRESS OF PROGRAM "PB460NEVER"
            IF PP-4 NOT = NULL DISPLAY "PP4-SET" END-IF
            CALL PP-2
            STOP RUN.

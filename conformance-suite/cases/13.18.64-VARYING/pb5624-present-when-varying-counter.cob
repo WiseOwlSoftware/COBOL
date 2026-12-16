@@ -6,6 +6,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB5624 - a report VARYING counter named in the PRESENT
       *> WHEN condition of its own entry or of a subordinate entry.
       *>

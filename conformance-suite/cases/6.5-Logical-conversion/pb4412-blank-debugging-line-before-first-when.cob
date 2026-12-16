@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it relies on the 2023 rule that a line of only
+      *>   the D indicator is blank; in 2002 it is a debugging line
+      *>   (§2002:6.2.5 p1).
       *> ISO/IEC 1989:2023 6.5 GR 2: "If the line is a comment line or a blank line, that line is logically
       *> discarded." A line whose only character is the debugging indicator D in position 7 holds nothing in
       *> its program-text area, so it is a blank line and is no text. 7.3.13.2 writes no text between the

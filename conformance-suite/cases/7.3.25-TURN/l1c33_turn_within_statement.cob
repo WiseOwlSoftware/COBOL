@@ -5,37 +5,36 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> ISO §2023:7.3.25.4 GR5 — TURN inside a statement: not its phrases
-      *> "If specified within a statement, the TURN directive does not
-      *> apply to any phrase of that statement. That TURN directive
-      *> applies to any succeeding statement in the sequence of source
-      *> lines, whether or not that succeeding statement is within the
-      *> scope of the statement in which the TURN directive is
-      *> specified."
-      *>   cite.py: OK  §2023:7.3.25.4 GR5  (General rules)
-      *> Supporting: §2023:14.7.5 4) "if the result of the arithmetic
-      *> statement is a value further from zero than permitted for the
-      *> associated resultant data item, the EC-SIZE-TRUNCATION
-      *> exception condition is set to exist" (cite.py: OK  §2023:14.7.5 4));
-      *> §2023:14.6.13.1.1 a raised (checked) exception sets the last
-      *> exception status (cite.py: OK  §2023:14.6.13.1.1); §2023:15.33.3 RV1
-      *> EXCEPTION-STATUS is spaces while no exception has been raised
-      *> (cite.py: OK  §2023:15.33.3 RV1).
-      *> DERIVATION. A and B are PIC 9 VALUE 9, so every ADD 1 is a size
-      *> error (ON SIZE ERROR runs whether or not checking is on).
-      *>   The outer ADD 1 TO A starts BEFORE the >>TURN, which sits
-      *>   within that ADD statement, so the TURN does not apply to it
-      *>   or to its ON SIZE ERROR phrase: no exception is raised,
-      *>   the last exception status is still "none"
-      *>   -> "P1 [<31 spaces>]".
-      *>   The nested ADD 1 TO B inside the phrase is a SUCCEEDING
-      *>   statement in source order, within the outer ADD's scope, so
-      *>   EC-SIZE checking applies: EC-SIZE-TRUNCATION is raised and
-      *>   its own ON SIZE ERROR shows it -> "P2 [EC-SIZE-TRUNCATION]".
-      *>   A and B are unchanged (size error) -> "A=9 B=9".
-      *> An implementation that applied the TURN to the enclosing ADD
-      *> would show EC-SIZE-TRUNCATION on P1; one that ignored it for
-      *> statements nested in that ADD would show spaces on P2.
+      *> TURN inside a statement, in an ADD whose own ON SIZE ERROR
+      *> phrase is specified. §2002:7.2.19.3 GR4: "If specified within
+      *> a statement, the TURN directive does not apply to that
+      *> statement." It applies to the procedure division statements
+      *> that follow, so the nested ADD 1 TO B is under EC-SIZE
+      *> checking.
+      *> §2002:14.6.4: checking of a size error condition is enabled by
+      *> "specifying the SIZE ERROR phrase of an arithmetic statement,
+      *> or by using a TURN directive"; "When the SIZE ERROR phrase is
+      *> specified for an arithmetic statement, checking for the size
+      *> error condition is enabled for the arithmetic operations" of
+      *> it. A result too large for its receiver sets
+      *> EC-SIZE-TRUNCATION (§2002:14.6.4), and with checking enabled
+      *> "the associated exception condition is raised, the last
+      *> exception status is set to indicate that exception condition"
+      *> (§2002:14.5.12.1); EXCEPTION-STATUS returns that name, 31
+      *> characters wide (§2002:15.28.2 RV1).
+      *> DERIVATION. A and B are PIC 9 VALUE 9, so every ADD 1 is a
+      *> size error.
+      *>   The outer ADD 1 TO A: the TURN within it does not apply to
+      *>   it, but its own ON SIZE ERROR phrase enables checking, so
+      *>   EC-SIZE-TRUNCATION is raised and its phrase shows it
+      *>   -> "P1 [EC-SIZE-TRUNCATION<13 spaces>]".
+      *>   The nested ADD 1 TO B follows the TURN in source order and
+      *>   has its own phrase: EC-SIZE-TRUNCATION again
+      *>   -> "P2 [EC-SIZE-TRUNCATION<13 spaces>]".
+      *>   A and B are unchanged (size error with the phrase specified)
+      *>   -> "A=9 B=9".
+      *> An implementation that raised no exception for the outer ADD
+      *> (reading the TURN rule alone) would show spaces on P1.
       *> EDITION: >>TURN and FUNCTION EXCEPTION-STATUS are COBOL-2002.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C33F.

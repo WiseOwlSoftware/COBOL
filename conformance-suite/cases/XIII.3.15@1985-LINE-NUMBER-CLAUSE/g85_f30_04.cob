@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f30_04
       *> rules: [1985-SR-XIII.3.15.3-6, 1985-GR-XIII.3.15.4-5]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.15.3 SR6 - one NEXT PAGE phrase, in the first

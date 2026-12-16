@@ -5,7 +5,7 @@
     python conformance-suite/harness/measurements.py record --compiler gnucobol --edition 85 RESULTS.json [RESULTS.json ...]
 
 `conformance-suite/measurements/<compiler>/` holds, per edition, the verdict of every test that edition's catalog rows
-name and the test accepts there (the POPULATION, `population()`), recorded from `run.py --compiler <c>` results
+name and the test accepts there (the POPULATION, `population()`; at an edition of `WHOLE_POPULATION` every test judged there), recorded from `run.py --compiler <c>` results
 (`results.json`: a whole run is the usual input, `select` takes the population's results out of it), and for every FAIL
 and NO VERDICT its BUCKET and CAUSE, one file per test (config.py, ONE FILE PER TEST):
 
@@ -114,9 +114,18 @@ def judged_at(case: Any, edition: str) -> bool:
     return edition in case.accept or (case.flag is not None and edition in case.flag.at)
 
 
+#: The editions whose population is every test judged there (`judged_at`), a catalog row or not: a test the 85 suite wrote and
+#: placed at the edition (`accept: [85, 2002]`) names the 85 rows only, and a second compiler's verdict at the edition is as owed
+#: for it as for a test that names an edition row. An edition not named keeps the tests that name a row of its catalog.
+WHOLE_POPULATION = frozenset({"2002"})
+
+
 def population(cases: Iterable[Any], edition: str, rows: set[str]) -> list[str]:
-    """The ids of the tests of `cases/` that accept `edition` and whose header names a row of that edition's catalog
-    (`rows`, its rule ids: at 85 the 1985 text's `1985-...` rows and its 1989 amendment's `1989-...` rows), sorted."""
+    """The ids of the tests of `cases/` the second compiler is measured on at `edition`, sorted: every test judged there at an
+    edition of `WHOLE_POPULATION`, and else the tests that accept it and whose header names a row of the edition's catalog
+    (`rows`, its rule ids: at 85 the 1985 text's `1985-...` rows and its 1989 amendment's `1989-...` rows)."""
+    if edition in WHOLE_POPULATION:
+        return sorted(failure_population(cases, edition))
     return sorted(c.test_id for c in cases
                   if c.tree == "cases" and edition in c.accept and any(r in rows for r in c.rules))
 
@@ -145,8 +154,8 @@ def bucket_of(result: dict[str, Any], own: bool = False) -> str:
     """The mechanical bucket of one failing result of `run.py` (the module docstring); raises on a verdict that has none.
     `own` is the bucket of a failures-only compiler (WiseOwl's own), which judges each test against ITS expectation: a
     positive test fails by `refused-legal: <first diagnostic>` (it did not translate), `output-differs: <clause>` or a crash,
-    a hang or a runaway; a negative (flagged) test fails by `accepted-must-reject: <clause>`, the compiler reporting no
-    diagnostic at the marked line that its control did not."""
+    a hang or a runaway. A negative (flagged) test of either compiler fails by `accepted-must-reject: <clause>`, the compiler
+    reporting no diagnostic at the marked line that its control did not."""
     reason, verdict = result.get("reason", ""), result["verdict"]
     if verdict == "NO VERDICT":
         if "hang guard" in reason:
@@ -158,7 +167,7 @@ def bucket_of(result: dict[str, Any], own: bool = False) -> str:
         raise ValueError(f"{result['id']}: a NO VERDICT of no known kind: {reason!r}")
     if verdict != "FAIL":
         raise ValueError(f"{result['id']}: {verdict} has no bucket")
-    if own and result.get("expect") == "flag":
+    if result.get("expect") == "flag":
         if reason.startswith("no diagnostic at the marked line"):
             return f"accepted-must-reject: {result['clause']}"
         raise ValueError(f"{result['id']}: a flagged FAIL of no known kind: {reason!r}")

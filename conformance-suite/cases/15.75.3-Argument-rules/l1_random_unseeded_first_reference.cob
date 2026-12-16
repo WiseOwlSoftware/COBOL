@@ -23,7 +23,12 @@
       *> is PIC 9V9(4): an UNSIGNED display receiver stores the ABSOLUTE
       *> value, so a negative return would read back in range and the
       *> RND-K-IN-RANGE leg would still pass. Every receiver here is
-      *> COMP-2, which carries the sign, so the range leg can fail.
+      *> PIC S9V9(9), which carries the sign, so the range leg can fail.
+      *> A signed DISPLAY receiver keeps the program standard in every
+      *> accepted edition; nine fraction digits make two distinct draws
+      *> coincide after truncation only by a vanishing chance.
+      *> The 2002 text has the same rules: §2002:15.62.2 AR3, AR4 and AR5,
+      *> §2002:15.62.3 RV1 and RV2.
       *>
       *> EVERY LINE DERIVED, r4 first:
       *>  R4-FIRST=IN-RANGE  r4 makes the unseeded first reference well
@@ -62,10 +67,10 @@
        PROGRAM-ID. L1RND01.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 V1 USAGE COMP-2.
-       01 V2 USAGE COMP-2.
-       01 W1 USAGE COMP-2.
-       01 W2 USAGE COMP-2.
+       01 V1 PIC S9V9(9).
+       01 V2 PIC S9V9(9).
+       01 W1 PIC S9V9(9).
+       01 W2 PIC S9V9(9).
        PROCEDURE DIVISION.
        MAIN.
       *> r4 — THE FIRST reference to RANDOM in this run unit, and it

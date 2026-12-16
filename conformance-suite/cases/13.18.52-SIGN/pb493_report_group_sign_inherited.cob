@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report
+*>   writer logical record structure of that file is defined by
+*>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB493 - a SIGN clause written on a REPORT GROUP description entry that is a group applies to each
       *> signed numeric printable item subordinate to it, exactly as a data division group's clause does.
       *> GR1: "The SIGN clause specifies the position and the mode of representation of the operational sign for the

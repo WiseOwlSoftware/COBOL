@@ -5,30 +5,35 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: every C and N line reads a pointer's storage image,
+      *>   whose size, representation and null value the implementor
+      *>   defines (§2002:13.16.58.3 GR15, GR16); only
+      *>   CALLER-POINTER-UNCHANGED follows from the standard alone.
       *> kb/Work PB970 arm 2 - a POINTER / PROGRAM-POINTER argument
       *> passed BY CONTENT to a same-length NON-POINTER formal of a
       *> program called with no program-specifier and no NESTED
       *> phrase arrives as the pointer's STORAGE IMAGE.
-      *> ISO 14.8.2.3.3 rule 1: "the formal parameter shall be of the
+      *> §2002:14.7.1.2.2 SRL2.1: "the formal parameter shall be of the
       *> same length as the corresponding argument" - the whole rule
       *> when the formal is not of class object or pointer, so a
       *> POINTER into PIC X(8) or BINARY-DOUBLE conforms.
-      *> ISO 14.2.3 GR9: "That argument is moved to this allocated
+      *> §2002:14.1.3 GR9: "That argument is moved to this allocated
       *> record without conversion" - the formal holds the pointer's
       *> 8 storage positions, in a record that does not occupy the
       *> argument's storage.
-      *> The 8 positions are docs/CONFORMANCE.md DOC-A.1-216: NULL
+      *> The 8 positions are WiseOwl's implementor choice, recorded as
+      *> docs/CONFORMANCE.md DOC-A.1-216: NULL
       *> (any category) is eight X"00"; a data-pointer is its storage
       *> area's base plus its displacement as a big-endian 64-bit
       *> integer; a program-pointer is a distinct nonzero token.
-      *> Derivation (no measured value is used):
+      *> Derivation (from DOC-A.1-216; no measured value is used):
       *>   NULL P            -> all LOW-VALUE           NULL-IMAGE DIFF
       *>   P = ADDRESS OF W  -> nonzero                 NONNULL DIFF
       *>   Q = P             -> equal pointers, equal images: SAME
       *>   the callee's MOVE ALL "Z" reaches only its record: P = Q
       *>   read as BINARY-DOUBLE: SET P UP BY 3 moves it +3, DOWN BY 3
       *>   moves it -3 (base + displacement)
-      *>   PP = ENTRY        -> nonzero, not the data token: DIFF
+      *>   PP = ADDRESS OF PROGRAM -> nonzero, not the data token: DIFF
       *>   PP NULL, then P NULL -> NULL-IMAGE DIFF, then SAME (every
       *>   category's NULL is the zero address)
        IDENTIFICATION DIVISION.
@@ -55,7 +60,7 @@
            CALL "PB970PTRN" USING BY CONTENT P
            SET P DOWN BY 3
            CALL "PB970PTRN" USING BY CONTENT P
-           SET PP TO ENTRY "PB970PTRC"
+           SET PP TO ADDRESS OF PROGRAM "PB970PTRC"
            CALL "PB970PTRC" USING BY CONTENT PP
            SET PP TO NULL
            CALL "PB970PTRC" USING BY CONTENT PP

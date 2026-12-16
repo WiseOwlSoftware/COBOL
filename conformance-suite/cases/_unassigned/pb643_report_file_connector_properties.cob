@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB643 sibling sweep - a REPORT file's connector gets
       *> the same file-control and file-description properties as any
       *> other file: its CODE-SET and its SHARING mode (and RESERVE).

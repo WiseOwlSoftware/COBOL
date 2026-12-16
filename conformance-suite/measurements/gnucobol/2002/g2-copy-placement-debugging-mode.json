@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: invalid partial replacing operand", "cause": "gnucobol-nonconformance", "citation": "§2002:7.1.2.2"}
+{"verdict": "FAIL", "bucket": "compile: invalid partial replacing operand", "cause": "gnucobol-nonconformance", "citation": "§2002:7.1.2.2 SR1"}

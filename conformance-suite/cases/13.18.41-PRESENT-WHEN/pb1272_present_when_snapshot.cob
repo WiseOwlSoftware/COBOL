@@ -6,6 +6,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1272 - PRESENT WHEN is ONE presence snapshot per
       *> report group presentation, taken before any LINE clause is
       *> processed, and a report group whose every LINE is absent is

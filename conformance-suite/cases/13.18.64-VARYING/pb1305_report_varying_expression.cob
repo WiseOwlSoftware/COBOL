@@ -6,38 +6,43 @@
       *> portable: unverified
       *>---
        >>TURN EC-REPORT-VARYING CHECKING ON
+      *> NOT PORTABLE: the expected lines are the report file read back
+      *>   byte by byte through a second file connector and split at a
+      *>   line terminator, but "The report writer logical record
+      *>   structure of the file associated with file-name-1 is defined
+      *>   by the implementor" (§2002:13.3.4.3 GR4); and with no
+      *>   ARITHMETIC clause native arithmetic is in effect, under which
+      *>   "the implementor shall define when an arithmetic expression is
+      *>   an integer" (§2002:5.4 GR3c), so whether FROM 7 / 2 raises
+      *>   EC-REPORT-VARYING is the implementor's too.
       *> kb/Work PB1305 - a report VARYING clause whose FROM / BY is an
-      *> arithmetic expression. The engine held each counter in a C#
-      *> `long` local, so any expression with an operator (which the
-      *> numeric renderer widens to Int128) or a nonzero-scale operand
-      *> failed the generated-C# build (CS0266) - a compiler crash on
-      *> conforming source - and a noninteger value never raised
+      *> arithmetic expression with an operator, a nonzero-scale operand
+      *> or a floating-point operand, and a noninteger value that raises
       *> EC-REPORT-VARYING.
       *>
       *> "VARYING { data-name-1 [ FROM arithmetic-expression-1 ]
-      *> [ BY arithmetic-expression-2 ] } ..."   (§2023:13.18.64.2)
+      *> [ BY arithmetic-expression-2 ] } ..."   (§2002:13.16.62.1)
       *> "Each entry containing a VARYING clause establishes an
       *> independent temporary integer data item that shall be large
       *> enough to contain the maximum expected value."
-      *>   cite.py: OK  §2023:13.18.64.4 GR1  (General rules)
+      *>   (§2002:13.16.62.3 GR1)
       *> "For the first occurrence, the value of arithmetic-expression-1
-      *> is moved to data-name-1."
-      *>   cite.py: OK  §2023:13.18.64.4 GR3  (General rules)
+      *> is moved to data-name-1."   (§2002:13.16.62.3 GR3a)
       *> "For the second and subsequent occurrences, the value of
       *> arithmetic-expression-2 is added to data-name-1."
-      *>   cite.py: OK  §2023:13.18.64.4 GR3  (General rules)
+      *>   (§2002:13.16.62.3 GR3b)
       *> "If the evaluation of arithmetic-expression-1 or
-      *> arithmetic-expression-2 produces a noninteger value and the
+      *> arithmetic-expression-2 produces a non-integer value and the
       *> VARYING clause was specified in a report description entry,
       *> the EC-REPORT-VARYING exception condition is set to exist"
-      *>   cite.py: OK  §2023:13.18.64.4 GR5  (General rules)
+      *>   (§2002:13.16.62.3 GR5)
       *>
       *> DERIVATION.
       *> DET-A  FROM 2 * 3 - 5 BY 4 - 2: 1, then 1 + 2 = 3, then 5 ->
       *>        "1 3 5".
       *> DET-B  FROM 1 BY WS-F (PIC 9V9 VALUE 2.0 - scale 1, an integer
       *>        value): 1 3 5 -> "1 3 5".
-      *> DET-C  FROM WS-D (COMP-2 VALUE 4, a float that is an integer)
+      *> DET-C  FROM WS-D (FLOAT-LONG VALUE 4, a float that is an integer)
       *>        BY 7 - 2 * 3: 4 5 6 -> "4 5 6".
       *> DET-D  FROM 7 / 2 = 3.5, a noninteger: EC-REPORT-VARYING is
       *>        raised (checking is ON), the declarative displays its
@@ -59,7 +64,7 @@
        01  CHK-REC PIC X.
        WORKING-STORAGE SECTION.
        01  WS-F    PIC 9V9 VALUE 2.0.
-       01  WS-D    USAGE COMP-2 VALUE 4.
+       01  WS-D    USAGE FLOAT-LONG VALUE 4.
        01  WS-EOF  PIC X     VALUE "N".
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LN   PIC 99    VALUE 0.

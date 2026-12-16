@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: pb1187_terminate_restore_last_85
       *> rules: [GR-13.18.16.4-5, GR-14.9.46.4-3]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> (The id keeps its _85 suffix. The page footing is COBOL-2002's: it starts on a relative line, which 1985:XIII.3.15.3 SR9
       *> forbids, and SOURCEs the control items, which 1985:XIII.3.20.3 SR5 forbids; kb/Work PB5079.)
       *> kb/Work PB1187 - TERMINATE restores the control data items

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: READ PREVIOUS not allowed for this file type", "cause": "non-portable-test"}

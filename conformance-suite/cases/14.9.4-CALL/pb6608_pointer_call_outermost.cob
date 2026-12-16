@@ -6,19 +6,20 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> ISO §2023:13.18.60.4 GR24: "For a COBOL program, the address is
-      *> for an outermost program." §2023:8.4.3.13.4 GR2: "For a COBOL
+      *> §2002:13.16.58.3 GR16: "For a COBOL program, the address is for
+      *> an outermost program." §2002:8.4.2.12.3 GR2: "For a COBOL
       *> program, the address is that of the outermost program identified
       *> by the externalized program-name in its PROGRAM-ID paragraph."
-      *> §2023:14.9.4.4 GR3: "If identifier-1 references a program-pointer
+      *> §2002:14.8.4.3 GR3: "If identifier-1 references a program-pointer
       *> data item, the data item referenced by identifier-1 contains the
       *> location of the program being called."
-      *> So SET P TO ENTRY "PB6608W" addresses the OUTERMOST PB6608W, and
-      *> CALL P runs it, although PB6608M also contains a program named
-      *> PB6608W (§2023:8.4.6.3 SR1 gives a contained program the name of
-      *> another outermost program, SR3). A CALL "PB6608W" by NAME from
-      *> PB6608M is located by its scope: SR1 makes the contained program
-      *> visible in its container, so that CALL runs the contained one.
+      *> So SET P TO ADDRESS OF PROGRAM "PB6608W" addresses the OUTERMOST
+      *> PB6608W, and CALL P runs it, although PB6608M also contains a
+      *> program named PB6608W (§2002:11.9.2 SR3 asks a contained name to
+      *> be unique only among the programs of its own outermost program).
+      *> A CALL "PB6608W" by NAME from PB6608M is located by its scope:
+      *> §2002:8.4.5.2 SR1 lets the containing program reference its
+      *> directly contained program, so that CALL runs the contained one.
       *> Fails if the pointer's held name is re-resolved through the
       *> caller's scope (the first line shows CONTAINED; kb/Work PB6608),
       *> or if the call by name skips the scope (the second shows
@@ -30,7 +31,7 @@
        WORKING-STORAGE SECTION.
        01 P USAGE PROGRAM-POINTER.
        PROCEDURE DIVISION.
-           SET P TO ENTRY "PB6608W".
+           SET P TO ADDRESS OF PROGRAM "PB6608W".
            CALL P.
            CALL "PB6608W".
            CALL P.

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: locale-format PICTURE is not implemented [-Wpending]", "cause": "non-portable-test"}

@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB3766, review finding R2-1. A contained program's report VARYING counter is not "defined
       *> elsewhere in the source element" because its container defines a GLOBAL data-name of the same spelling.
       *>

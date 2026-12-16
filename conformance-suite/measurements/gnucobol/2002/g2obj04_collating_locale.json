@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: LOCALE ALPHABET is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.5.3"}
+{"verdict": "FAIL", "bucket": "compile: LOCALE ALPHABET is not implemented [-Wpending]", "cause": "non-portable-test"}

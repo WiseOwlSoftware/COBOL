@@ -6,6 +6,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> ⛔ arithmetic-expression-1 IS A SUM ADDEND FORM, AND THE SUM CLAUSE HAS A ROUNDED PHRASE (kb/Work PB883).
       *> ISO 13.18.54.2's general format (PDF p487 rendered) writes
       *>     { SUM OF { data-name-1 | identifier-1 | arithmetic-expression-1 } … [ UPON { data-name-2 } … ] } …

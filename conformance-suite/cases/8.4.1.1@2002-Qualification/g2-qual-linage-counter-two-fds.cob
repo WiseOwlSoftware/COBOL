@@ -17,7 +17,8 @@
       *> (§2002:13.16.32.3 GR7a). OPEN OUTPUT sets each to one (GR7d);
       *> a WRITE without ADVANCING adds one (GR7c3), a WRITE AFTER
       *> ADVANCING 4 LINES adds four (GR7c2). The register's size is the
-      *> page size's (§2002:8.4.2.13.3 GR1): two digits for 10 and 20.
+      *> page size (§2002:8.4.2.13.3 GR1), so each read is moved to a
+      *> two-digit item and that is displayed.
       *>   F1: 1 + 1 + 1 = 3 -> "L1 03 03" (OF F1, IN F1)
       *>   F2: 1 + 4     = 5 -> "L2 05"
       *>   MOVE LINAGE-COUNTER OF F2 TO N; F2 ahead -> "L3 05 F2-AHEAD"
@@ -39,13 +40,18 @@
        01  R2 PIC X(10).
        WORKING-STORAGE SECTION.
        01  N PIC 99.
+       01  N1 PIC 99.
+       01  N2 PIC 99.
        PROCEDURE DIVISION.
            OPEN OUTPUT F1 F2.
            WRITE R1 FROM "A".
            WRITE R1 FROM "B".
            WRITE R2 FROM "C" AFTER ADVANCING 4 LINES.
-           DISPLAY "L1 " LINAGE-COUNTER OF F1 " " LINAGE-COUNTER IN F1.
-           DISPLAY "L2 " LINAGE-COUNTER IN F2.
+           MOVE LINAGE-COUNTER OF F1 TO N1.
+           MOVE LINAGE-COUNTER IN F1 TO N2.
+           DISPLAY "L1 " N1 " " N2.
+           MOVE LINAGE-COUNTER IN F2 TO N1.
+           DISPLAY "L2 " N1.
            MOVE LINAGE-COUNTER OF F2 TO N.
            IF LINAGE-COUNTER IN F2 > LINAGE-COUNTER OF F1
                DISPLAY "L3 " N " F2-AHEAD"

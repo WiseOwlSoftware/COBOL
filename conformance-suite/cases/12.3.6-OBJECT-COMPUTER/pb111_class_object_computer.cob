@@ -5,20 +5,23 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> ISO 11.3 / 12.3.6: a CLASS-ID's ENVIRONMENT DIVISION — its OBJECT-COMPUTER paragraph's PROGRAM COLLATING SEQUENCE
-      *> and CHARACTER CLASSIFICATION clauses — applies to the class's METHODS, each of which is a runtime element
-      *> (14.6.6 r2 "On activation of a runtime element"; 12.3.6.4 GR8 / GR11). kb/Work PB111: both clauses used to be a
-      *> Roslyn CS0103 on the emitted class (the program class alone declared __COLLATE / __CLASSIFY); the ONE
-      *> ObjectComputerEmit helper now serves the program, instance and factory classes, and a method resolves its
-      *> classification at ITS activation (an activation local — a method is re-entered on the same object).
+*> NOT PORTABLE: the CLS-UP line rests on the locale "tr-TR", whose allowable names and content the implementor specifies
+*>   (§2002:12.2.6.3 GR5), and on that locale's LC_CTYPE (§2002:12.2.5.3 GR8).
+      *> A CLASS-ID's OBJECT-COMPUTER paragraph - its PROGRAM COLLATING SEQUENCE and CHARACTER CLASSIFICATION clauses -
+      *> applies to the methods of the class: "All clauses of the OBJECT-COMPUTER paragraph apply to the source unit in
+      *> which they are explicitly or implicitly specified and to any source unit contained within that source unit"
+      *> (§2002:12.2.5.3 GR1). Each relation compares a data item with a literal, since "A relation condition shall
+      *> contain at least one reference to an operand that is not a literal" (§2002:8.8.4.1.1).
       *>
       *> What each line proves:
-      *>   CLS-UP  — a factory method of a class with CHARACTER CLASSIFICATION IS TR: UPPER-CASE("i") → U+0130 (ORD 305),
-      *>             the Turkish LC_CTYPE (15.97.4 r3), witnessed by FUNCTION ORD.
-      *>   CLS-REL — an object method of a class with PROGRAM COLLATING SEQUENCE IS REV ("Z" THRU "A"): "A" < "B" is FALSE
-      *>             under REV (12.3.6.4 GR11 — the class's sequence governs the method's comparisons) → "GT".
-      *>   PRG-REL — the invoking PROGRAM has no collating sequence: the same relation is TRUE natively → "LT".
-      *> Every DISPLAY is ASCII.
+      *>   CLS-UP  - a factory method of a class with CHARACTER CLASSIFICATION IS TR: UPPER-CASE("i") gives U+0130
+      *>             (ORD 305) under the Turkish LC_CTYPE (§2002:12.2.5.3 GR8), witnessed by FUNCTION ORD.
+      *>   CLS-REL - an object method of a class with PROGRAM COLLATING SEQUENCE IS REV ("Z" THRU "A"): W-A < "B", W-A
+      *>             holding "A", is FALSE under REV, the sequence that determines "the truth value of any alphanumeric
+      *>             comparisons" in the method (§2002:12.2.5.3 GR11) -> "GT".
+      *>   PRG-REL - the invoking program has no collating sequence, so its sequence is the native one (§2002:12.2.5.3
+      *>             GR10) and the same relation is TRUE -> "LT".
+      *> Every DISPLAY is of an alphanumeric or unsigned integer DISPLAY item.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB111MAIN.
        ENVIRONMENT DIVISION.
@@ -31,6 +34,7 @@
        01  S               PIC X(4).
        01  N               PIC 9(5).
        01  O               USAGE OBJECT REFERENCE PB111REV.
+       01  W-A             PIC X VALUE "A".
        PROCEDURE DIVISION.
            INVOKE PB111CLS "UPM" RETURNING S
            MOVE FUNCTION ORD(S(1:1)) TO N
@@ -38,7 +42,7 @@
            INVOKE PB111REV "NEW" RETURNING O
            INVOKE O "RELM" RETURNING S
            DISPLAY "CLS-REL=" S
-           IF "A" < "B" MOVE "LT" TO S ELSE MOVE "GT" TO S END-IF
+           IF W-A < "B" MOVE "LT" TO S ELSE MOVE "GT" TO S END-IF
            DISPLAY "PRG-REL=" S
            STOP RUN.
        END PROGRAM PB111MAIN.
@@ -47,7 +51,7 @@
        CLASS-ID. PB111CLS.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. X CHARACTER CLASSIFICATION IS TR.
+       OBJECT-COMPUTER. SUITE-COMPUTER CHARACTER CLASSIFICATION IS TR.
        SPECIAL-NAMES.
            LOCALE TR IS "tr-TR".
        IDENTIFICATION DIVISION.
@@ -68,7 +72,7 @@
        CLASS-ID. PB111REV INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS REV.
+       OBJECT-COMPUTER. SUITE-COMPUTER PROGRAM COLLATING SEQUENCE IS REV.
        SPECIAL-NAMES.
            ALPHABET REV IS "Z" THRU "A".
        REPOSITORY.
@@ -78,11 +82,13 @@
        PROCEDURE DIVISION.
        METHOD-ID. RELM.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  W-A             PIC X VALUE "A".
        LINKAGE SECTION.
        01  R               PIC X(4).
        PROCEDURE DIVISION RETURNING R.
        MAIN-P.
-           IF "A" < "B" MOVE "LT" TO R ELSE MOVE "GT" TO R END-IF.
+           IF W-A < "B" MOVE "LT" TO R ELSE MOVE "GT" TO R END-IF.
        END METHOD RELM.
        END OBJECT.
        END CLASS PB111REV.

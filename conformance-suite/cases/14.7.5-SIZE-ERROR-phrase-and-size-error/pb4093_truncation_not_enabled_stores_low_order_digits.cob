@@ -5,36 +5,43 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> PB4093 - a result further from zero than its resultant
-      *> identifier permits, while checking for EC-SIZE-TRUNCATION is
-      *> NOT enabled, is stored as its low-order digits, whatever other
-      *> EC-SIZE name is enabled.
+      *> NOT PORTABLE: in 2002 the oversized store is EC-SIZE-TRUNCATION,
+      *>   a fatal condition (§2002:14.5.12.1.5 Table 14 row 103); with its
+      *>   checking not enabled "the implementor defines whether or not
+      *>   execution will continue, how it will continue, and how any
+      *>   receiving operands are affected" (§2002:14.5.12.1.2 GR5). The
+      *>   lines of steps 1-10 and 16 are WiseOwl COBOL's documented choice
+      *>   (docs/CONFORMANCE.md DOC-A.1-70), and the binary64 value of
+      *>   WS-F1 rests on the implementor's FLOAT-LONG representation
+      *>   (§2002:13.16.58.3 GR13).
+      *> A result further from zero than its resultant identifier
+      *> permits, while checking for EC-SIZE-TRUNCATION is NOT enabled,
+      *> is stored as its low-order digits, whatever other EC-SIZE name
+      *> is enabled.
       *>
-      *> ISO 14.7.5 no-phrase rule 4: "if the result of the arithmetic
-      *> statement is a value further from zero than permitted for the
-      *> associated resultant data item, the EC-SIZE-TRUNCATION
-      *> exception condition is set to exist". 14.6.13.1.1 NOTE 3: "An
-      *> exception condition is set to exist only if checking for that
-      *> condition is enabled" - so with EC-SIZE-OVERFLOW (or
-      *> EC-SIZE-ZERO-DIVIDE) enabled alone the statement has no phrase
-      *> and no enabled condition to take, and 14.6.13.1.3 item 8's
-      *> not-enabled disposition applies, which CONFORMANCE.md
-      *> DOC-A.1-70 documents: execution continues and the resultant
-      *> identifier receives the LOW-ORDER digits of the result aligned
-      *> at its scale. With EC-SIZE-TRUNCATION enabled the condition is
-      *> raised, 14.6.13.1.3 processes it, and the statement does not
-      *> store (the control block).
+      *> §2002:14.6.4 GRL3.3: with no SIZE ERROR phrase, "if the absolute
+      *> value of the result of an arithmetic statement exceeds the
+      *> largest value that may be contained in the associated resultant
+      *> data item, the EC-SIZE-TRUNCATION exception condition is set to
+      *> exist". With EC-SIZE-OVERFLOW (or EC-SIZE-ZERO-DIVIDE) enabled
+      *> alone that condition is not checked, and the not-enabled
+      *> disposition DOC-A.1-70 documents applies: execution continues
+      *> and the resultant identifier receives the LOW-ORDER digits of
+      *> the result aligned at its scale. With EC-SIZE-TRUNCATION enabled
+      *> the condition is raised, the declarative runs, and the statement
+      *> does not store (the control block).
       *>
       *> EVERY EXPECTED VALUE IS COMPUTED FROM THAT RULE. WS-A = WS-B =
       *> 999, so WS-A x WS-B = 998001.
       *>   a  MULTIPLY GIVING PIC 999:  low three digits  001
       *>   b  ADD WS-A WS-A TO WS-C (007): 7 + 1998 = 2005 -> 005
-      *>   c  COMPUTE into PIC 99 COMP-3: low two digits  01
+      *>   c  COMPUTE into PIC 99 PACKED-DECIMAL: low two digits 01,
+      *>      shown through the unsigned DISPLAY item WS-PD
       *>   d  COMPUTE into PIC ZZ9: low three digits 001, edited "  1"
       *>   e  COMPUTE into PIC 999 and PIC 99 (two receivers): 001 and 01
       *>   f  DIVIDE WS-F1 BY WS-F2 GIVING WS-V REMAINDER WS-R, WS-F1 the
-      *>      binary64 value 2 ** 130 = 1361129467683753853853498429727
-      *>      072845824 (exact in binary64; a floating-point literal
+      *>      FLOAT-LONG (binary64) value 2 ** 130 =
+      *>      1361129467683753853853498429727072845824 (exact in binary64; a floating-point literal
       *>      carries at most 36 digits, so it is computed), WS-F2 1:
       *>      the quotient is
       *>      that integer, past PIC 999, so its low three digits 824
@@ -47,8 +54,8 @@
       *> raises it, the declarative resumes at the next statement, and
       *> every receiver keeps the 007 / 07 / "  7" it held.
       *> The leg fails if a receiver at steps 1-10 keeps its old value
-      *> (the family-wide Try store left it unchanged as if a SIZE
-      *> ERROR phrase had run) or if a raise appears at those steps.
+      *> (as if a SIZE ERROR phrase had run) or if a raise appears at
+      *> those steps.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4093LO.
        DATA DIVISION.
@@ -56,14 +63,15 @@
        01  WS-A      PIC 999        VALUE 999.
        01  WS-B      PIC 999        VALUE 999.
        01  WS-C      PIC 999        VALUE 7.
-       01  WS-P      PIC 99 COMP-3  VALUE 7.
+       01  WS-P      PIC 99 PACKED-DECIMAL VALUE 7.
+       01  WS-PD     PIC 99.
        01  WS-E      PIC ZZ9.
        01  WS-Q      PIC 99         VALUE 7.
        01  WS-V      PIC 999        VALUE 7.
        01  WS-R      PIC 999        VALUE 7.
-       01  WS-F1     COMP-2         VALUE 0.
-       01  WS-F2     COMP-2         VALUE 1.
-       01  WS-F3     COMP-2         VALUE 2.
+       01  WS-F1     USAGE FLOAT-LONG       VALUE 0.
+       01  WS-F2     USAGE FLOAT-LONG       VALUE 1.
+       01  WS-F3     USAGE FLOAT-LONG       VALUE 2.
        01  WS-STEP   PIC 99         VALUE 0.
        PROCEDURE DIVISION.
        DECLARATIVES.
@@ -89,7 +97,8 @@
            MOVE 3 TO WS-STEP.
            MOVE 7 TO WS-P.
            COMPUTE WS-P = WS-A * WS-B.
-           DISPLAY "P=" WS-P.
+           MOVE WS-P TO WS-PD.
+           DISPLAY "P=" WS-PD.
            MOVE 4 TO WS-STEP.
            MOVE 7 TO WS-E.
            COMPUTE WS-E = WS-A * WS-B.
@@ -116,7 +125,8 @@
            MOVE 8 TO WS-STEP.
            MOVE 7 TO WS-P.
            COMPUTE WS-P = WS-A * WS-B.
-           DISPLAY "P=" WS-P.
+           MOVE WS-P TO WS-PD.
+           DISPLAY "P=" WS-PD.
            MOVE 9 TO WS-STEP.
            MOVE 7 TO WS-E.
            COMPUTE WS-E = WS-A * WS-B.
@@ -139,7 +149,8 @@
            MOVE 13 TO WS-STEP.
            MOVE 7 TO WS-P.
            COMPUTE WS-P = WS-A * WS-B.
-           DISPLAY "P=" WS-P.
+           MOVE WS-P TO WS-PD.
+           DISPLAY "P=" WS-PD.
            MOVE 14 TO WS-STEP.
            MOVE 7 TO WS-E.
            COMPUTE WS-E = WS-A * WS-B.

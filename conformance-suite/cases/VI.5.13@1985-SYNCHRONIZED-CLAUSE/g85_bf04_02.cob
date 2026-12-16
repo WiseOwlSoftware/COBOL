@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf04_02
       *> rules: [1985-GR-VI.5.13.4-7, 1985-GR-VI.5.13.4-9]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.13.4 GR7 - SYNC in and under an OCCURS entry

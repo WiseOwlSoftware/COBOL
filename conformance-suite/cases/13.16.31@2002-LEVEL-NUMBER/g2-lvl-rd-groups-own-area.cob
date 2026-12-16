@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> §2002:13.16.31.3 GR3 - "Multiple level 1 entries subordinate to
       *> a report description entry do not represent implicit
       *> redefinitions of the same area." §2002:13.16.31.3 GR1 - "The

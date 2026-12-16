@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> ISO §2023:13.18.14.3 SR1 and §2023:13.18.14.4 GR3 - COLUMN / COL /
       *> COLUMNS / COLS are one clause; printable-size comes from the
       *> PICTURE, or with no PICTURE from the VALUE literal

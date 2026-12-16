@@ -589,10 +589,10 @@ def case_33_a_witness_is_source_text_set_in_the_shell_of_its_frame(expect):
     expect("a statement sits in a paragraph of the Procedure Division", "PROCEDURE DIVISION.\nP1.\nMOVE Q1 TO Q1\n.\n" in source, source)
     expect("an entry's head is set between its lead and its tail", "1 Q1 PIC X\n" in R.program(["dataDescriptionEntry"], [("", "id")], "1", "PIC X"), "")
     try:
-        R.program(["fileDescriptionEntry"], toks)
+        R.program(["usingClause"], toks)
         expect("a frame with no shell is named", False, "no error")
     except R.NoShell as e:
-        expect("a frame with no shell is named", "fileDescriptionEntry" in str(e), str(e))
+        expect("a frame with no shell is named", "usingClause" in str(e), str(e))
     try:
         R.render([("mystery", "ph")])
         expect("a placeholder with no source is named", False, "no error")

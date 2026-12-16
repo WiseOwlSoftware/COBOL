@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
 *> ⛔ A MULTIPLE LINE CLAUSE ON A LEVEL-01 REPORT GROUP ENTRY IS ONE REPORT GROUP WITH SEVERAL REPORT LINES
 *> (kb/Work PB4109). The compiler replayed the entry once per LINE operand, and at level 01 every replay opened
 *> another report group of the same name, so GENERATE of the group was refused with a false COBOL1920 ("report

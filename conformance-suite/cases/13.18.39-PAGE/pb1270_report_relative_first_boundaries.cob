@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: pb1270_report_relative_first_boundaries
       *> rules: [GR-13.18.39.4-1, GR-13.18.39.4-2, GR-13.18.39.4-4]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1270 (residue) - the LEGAL side of ISO 13.18.39.4 GR1/GR2: RELATIVE first lines on the boundary of the region
       *> their TYPE allows. conformance:negative/pb1270-*-relative-* are the refused side.
       *> PAGE LIMIT 12, HEADING 2, FIRST DETAIL 5, LAST DETAIL 9, FOOTING 9 (ascending; 13.18.39.3 SR6).

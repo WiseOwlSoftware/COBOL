@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: <command-line>: warning: 'N' redefined", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.36.2"}
+{"verdict": "FAIL", "bucket": "compile: <command-line>: warning: 'N' redefined", "cause": "non-portable-test"}

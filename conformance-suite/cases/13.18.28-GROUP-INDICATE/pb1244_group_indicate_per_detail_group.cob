@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> GROUP INDICATE IS A PRESENT WHEN ON THE ITEM, ARMED PER DETAIL GROUP (kb/Work PB1244).
       *> ISO/IEC 1989:2023 §2023:13.18.28.4 GR1: "The GROUP INDICATE clause has the same effect as a PRESENT
       *> WHEN clause where the associated condition is true only on the first occasion that a GENERATE is

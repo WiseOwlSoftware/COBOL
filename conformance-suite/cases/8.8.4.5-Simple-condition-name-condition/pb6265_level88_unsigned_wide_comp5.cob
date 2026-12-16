@@ -5,38 +5,38 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB6265 - a condition-name test over an unsigned
-      *> 16-byte COMP-5 conditional variable whose VALUE has 19 or
-      *> more digits is the SAME comparison as the relation of that
-      *> variable with the VALUE.
-      *> §2023:8.8.4.5.3 GR2: "The rules for comparing a conditional
+      *> A condition-name test over an unsigned wide USAGE BINARY
+      *> conditional variable whose VALUE has 19 or more digits is the
+      *> SAME comparison as the relation of that variable with the
+      *> VALUE.
+      *> §2002:8.8.4.1.4.2 GR2: "The rules for comparing a conditional
       *> variable with a condition-name value are the same as those
       *> specified for relation conditions."
-      *> §2023:8.8.4.2.4: "For operands whose class is numeric, a
-      *> comparison is made with respect to the algebraic value of
-      *> the operands regardless of the manner in which their usage
-      *> is described."
+      *> §2002:8.8.4.1.1.3 p1: "For operands whose class is numeric, a
+      *> comparison is made with respect to the algebraic value of the
+      *> operands regardless of the manner in which their usage is
+      *> described."
       *> The value 10 to the 21st has 22 digits, past the 18 that a
-      *> 64-bit carrier holds, so the variable is read as an
-      *> unsigned 128-bit value and the condition-name VALUE as a
-      *> signed one; the test must compare by algebraic value, not
-      *> by a raw operator between the two carriers.
-      *> §2023:8.8.4.5.3 GR1/GR2 with a THRU range: the values and
-      *> range ends are inclusive ("including the end values").
+      *> 64-bit carrier holds; the test compares by algebraic value,
+      *> whatever carrier holds the variable and the VALUE. Every VALUE
+      *> lies within its PICTURE, so BINARY's truncation to the picture
+      *> never applies.
+      *> §2002:8.8.4.1.4.2 GR1 with a THRU range: the range ends are
+      *> inclusive ("including the end values").
       *> Expected values: U = 10**21. U-EQ = U: TRUE. U-OTHER =
       *> 10**21 + 1: FALSE. U-RNG 5 THRU 2*10**21 holds U: TRUE.
       *> U-ABOVE (10**21 + 1) THRU 2*10**21 excludes U: FALSE.
       *> U-LIST 1 or 10**21: TRUE. U-ZERO (ZERO is the numeric
-      *> value 0, §2023:8.3.3.6.4 GR4): FALSE. SS = 12345678901234567890.25:
-      *> SS-A equal: TRUE. SS-B from .26 up: FALSE. SS-C .01 THRU
-      *> the value, inclusive: TRUE. SS-Z: FALSE.
-      *> After SET U-OTHER TO TRUE (§2023:14.9.39.4 GR6) U holds
+      *> value 0, §2002:8.3.1.2.5.3 GR3): FALSE. SS =
+      *> 12345678901234567890.25: SS-A equal: TRUE. SS-B from .26 up:
+      *> FALSE. SS-C .01 THRU the value, inclusive: TRUE. SS-Z: FALSE.
+      *> After SET U-OTHER TO TRUE (§2002:14.8.35.3 GR5) U holds
       *> 10**21 + 1: U-OTHER TRUE, U-EQ FALSE, U-ABOVE TRUE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6265LV88.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 U    PIC 9(25) COMP-5 VALUE 1000000000000000000000.
+       01 U    PIC 9(25) BINARY VALUE 1000000000000000000000.
           88 U-EQ    VALUE 1000000000000000000000.
           88 U-OTHER VALUE 1000000000000000000001.
           88 U-RNG   VALUE 5 THRU 2000000000000000000000.
@@ -44,7 +44,7 @@
                            2000000000000000000000.
           88 U-LIST  VALUE 1, 1000000000000000000000.
           88 U-ZERO  VALUE ZERO.
-       01 SS   PIC 9(20)V99 COMP-5 VALUE 12345678901234567890.25.
+       01 SS   PIC 9(20)V99 BINARY VALUE 12345678901234567890.25.
           88 SS-A    VALUE 12345678901234567890.25.
           88 SS-B    VALUE 12345678901234567890.26 THRU
                            99999999999999999999.99.

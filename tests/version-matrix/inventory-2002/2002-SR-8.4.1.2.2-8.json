@@ -1,7 +1,7 @@
 {
  "rule-id": "2002-SR-8.4.1.2.2-8",
  "rule-digest": "fa54e30d14ec",
- "test-ref": "conformance:cases/8.4.2.3-Subscripts/pb1474_report_subscripts_legal",
+ "notes": "retired-witness: conformance:cases/8.4.2.3-Subscripts/pb1474_report_subscripts_legal (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -7,77 +7,88 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> PB2 - a FLOATING-POINT argument to an exact-family intrinsic.
-      *> ISO 15.7.3 r1 and its siblings require class NUMERIC; a COMP-2 item IS class numeric (8.5.2.1
-      *> Table 2), so every call below is legal COBOL. Before this fix the emitter dispatched on the
-      *> FUNCTION's family rather than the ARGUMENT's type and handed a double to an Int128 parameter, so
-      *> ten of these produced a raw Roslyn CS1503 that escaped as a backend error on legal source.
+      *> PB2 - a FLOATING-POINT argument to an exact-family intrinsic. Each argument rule below requires
+      *> class numeric, and a FLOAT-LONG item is of class numeric, so every call is legal COBOL. MOD is the
+      *> exception: "Argument-1 and argument-2 shall be integers" (§2002:15.52.2 AR1, §2023:15.64.3 AR1), and a
+      *> floating-point item is not an integer data item, so MOD takes integer items here; REM's rule is
+      *> "shall be of class numeric" (§2002:15.64.2 AR1, §2023:15.77.3 AR1), so REM keeps the float pair.
       *>
-      *> ⛔ MOD LEFT THE FLOAT PAIR AT kb/Work PB248, and the correction is about WHICH RULE MOD CARRIES, not
-      *> about the class reading above. This header's "class numeric, therefore legal" reasoning holds for
-      *> every 'n'-family row here - REM included, whose 15.77.3 r1 says "shall be of class numeric" - but
-      *> MOD's own 15.64.3 r1 says "Argument-1 and argument-2 shall be INTEGERS", which is 15.3's argument
-      *> TYPE 6, not a class: "an arithmetic expression that will always result in an integer value or an
-      *> integer data item". A floating-point item is neither (14.6.8.3 sets its content to "the algebraic
-      *> value of the sending operand", so its declared value set contains non-integers) - the same reading
-      *> that has rejected a PIC 9V9 operand at an integer position since PB40. MOD therefore takes integer
-      *> operands here; the FLOAT-operand coercion it used to prove is now proved under --permissive by
-      *> FloatIntegerArgumentPermissiveTests, which is the lane that semantics moved to.
-      *>
-      *> Every expected value is DERIVED FROM THE SPEC, not observed: the sign-discriminating pairs are the
-      *> point of the fixture, because a wrong body agrees with a right one on positive operands.
-      *>   15.64.4 MOD          floored  - result takes the sign of argument-2 => MOD(-7,3)  =  2
-      *>   15.77.4 REM          truncated- result takes the sign of argument-1 => REM(-7,3)  = -1
-      *>   15.44   INTEGER      greatest integer NOT GREATER than the argument => INTEGER(-3.5)      = -4
-      *>   15.49   INTEGER-PART the integer part, truncated toward zero        => INTEGER-PART(-3.5) = -3
+      *> Each result is moved to the numeric-edited item OUT (PIC +99.999) before DISPLAY: the DISPLAY form of
+      *> a floating-point or signed scaled item is the implementor's conversion (§2002:14.8.10.3 GR1), while
+      *> the edited picture fixes the text. Every operand and result is exact in binary, so the values are
+      *> fixed. The sign-discriminating pairs are the point of the fixture, because a wrong body agrees with a
+      *> right one on positive operands:
+      *>   MOD          floored  - result takes the sign of argument-2 => MOD(-7,3)  =  2
+      *>   REM          truncated- result takes the sign of argument-1 => REM(-7,3)  = -1
+      *>   INTEGER      greatest integer NOT GREATER than the argument => INTEGER(-3.5)      = -4
+      *>   INTEGER-PART the integer part, truncated toward zero        => INTEGER-PART(-3.5) = -3
+      *>   then SIGN(-3.5) = -1, ABS(-3.5) = 3.5, FRACTION-PART(3.5) = 0.5, and over (3.5, 7.25): MAX 7.25,
+      *>   MIN 3.5, SUM 10.75, MEAN 5.375, RANGE 3.75, MEDIAN 5.375, MIDRANGE 5.375, ORD-MAX 2, ORD-MIN 1;
+      *>   last, ABS(-3.5) into the fixed-point FX gives 3.50.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB2FLOATARG.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 A    USAGE COMP-2 VALUE -7.0.
-       01 B    USAGE COMP-2 VALUE 3.0.
-      *> MOD's own rule (15.64.3 r1) says "Argument-1 and argument-2 shall be integers", so its operands are
-      *> INTEGER items here; REM's (15.77.3 r1) says "shall be of class numeric", so REM keeps the float pair.
+       01 A    USAGE FLOAT-LONG VALUE -7.0.
+       01 B    USAGE FLOAT-LONG VALUE 3.0.
        01 AI   PIC S9(4) VALUE -7.
        01 BI   PIC S9(4) VALUE 3.
-       01 C    USAGE COMP-2 VALUE -3.5.
-       01 D    USAGE COMP-2 VALUE 3.5.
-       01 E    USAGE COMP-2 VALUE 7.25.
-       01 R    USAGE COMP-2.
+       01 C    USAGE FLOAT-LONG VALUE -3.5.
+       01 D    USAGE FLOAT-LONG VALUE 3.5.
+       01 E    USAGE FLOAT-LONG VALUE 7.25.
+       01 R    USAGE FLOAT-LONG.
        01 FX   PIC S9(4)V99 VALUE 0.
+       01 OUT  PIC +99.999.
        PROCEDURE DIVISION.
            COMPUTE R = FUNCTION MOD(AI BI)
-           DISPLAY R
+           MOVE R TO OUT
+           DISPLAY OUT
            COMPUTE R = FUNCTION REM(A B)
-           DISPLAY R
+           MOVE R TO OUT
+           DISPLAY OUT
            COMPUTE R = FUNCTION INTEGER(C)
-           DISPLAY R
+           MOVE R TO OUT
+           DISPLAY OUT
            COMPUTE R = FUNCTION INTEGER-PART(C)
-           DISPLAY R
+           MOVE R TO OUT
+           DISPLAY OUT
            COMPUTE R = FUNCTION SIGN(C)
-           DISPLAY R
+           MOVE R TO OUT
+           DISPLAY OUT
            COMPUTE R = FUNCTION ABS(C)
-           DISPLAY R
+           MOVE R TO OUT
+           DISPLAY OUT
            COMPUTE R = FUNCTION FRACTION-PART(D)
-           DISPLAY R
+           MOVE R TO OUT
+           DISPLAY OUT
            COMPUTE R = FUNCTION MAX(D E)
-           DISPLAY R
+           MOVE R TO OUT
+           DISPLAY OUT
            COMPUTE R = FUNCTION MIN(D E)
-           DISPLAY R
+           MOVE R TO OUT
+           DISPLAY OUT
            COMPUTE R = FUNCTION SUM(D E)
-           DISPLAY R
+           MOVE R TO OUT
+           DISPLAY OUT
            COMPUTE R = FUNCTION MEAN(D E)
-           DISPLAY R
+           MOVE R TO OUT
+           DISPLAY OUT
            COMPUTE R = FUNCTION RANGE(D E)
-           DISPLAY R
+           MOVE R TO OUT
+           DISPLAY OUT
            COMPUTE R = FUNCTION MEDIAN(D E)
-           DISPLAY R
+           MOVE R TO OUT
+           DISPLAY OUT
            COMPUTE R = FUNCTION MIDRANGE(D E)
-           DISPLAY R
+           MOVE R TO OUT
+           DISPLAY OUT
            COMPUTE R = FUNCTION ORD-MAX(D E)
-           DISPLAY R
+           MOVE R TO OUT
+           DISPLAY OUT
            COMPUTE R = FUNCTION ORD-MIN(D E)
-           DISPLAY R
+           MOVE R TO OUT
+           DISPLAY OUT
            COMPUTE FX = FUNCTION ABS(C)
-           DISPLAY FX
+           MOVE FX TO OUT
+           DISPLAY OUT
            STOP RUN.

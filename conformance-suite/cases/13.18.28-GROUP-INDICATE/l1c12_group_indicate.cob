@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> ISO §2023:13.18.28.2 — GROUP INDICATE / GROUP (INDICATE optional):
       *>   printed only on the first detail
       *> General format: "GROUP INDICATE" with only GROUP underlined, so

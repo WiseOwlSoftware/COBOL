@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB6178: the WHOLE field of occurrence 1 is absent
       *> (G = 1 fails its PRESENT WHEN), so it places nothing and leaves
       *> the horizontal counter at 5 (§2023:13.18.41.4 GR2b). Occurrence 2

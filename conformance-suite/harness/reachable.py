@@ -50,12 +50,33 @@ OPERAND_RUNS: dict[str, tuple[Token, ...]] = {
 }
 
 
+#: The operands that are a whole entry, paragraph or section of a program (a format prints them as one metavariable): the token a
+#: witness holds for each, the key of `ENTRY_SOURCE` that gives its source.
+ENTRY_STEMS: dict[str, str] = {
+    "constant-entry": "constantEntry", "file-description-entry": "fileDescriptionEntry",
+    "sort-merge-file-description-entry": "sortMergeDescriptionEntry", "report-description-entry": "reportDescriptionEntry",
+    "report-group-description-entry": "reportGroupEntry", "screen-description-entry": "screenDescriptionEntry",
+    "communication-description-entry": "communicationDescriptionEntry", "file-control-entry": "fileControlClauseGroup",
+    "options-paragraph": "optionsParagraph", "special-names-paragraph": "specialNamesParagraph",
+    "source-computer-paragraph": "sourceComputerParagraph", "object-computer-paragraph": "objectComputerParagraph",
+    "repository-paragraph": "repositoryParagraph", "file-control-paragraph": "fileControlParagraph",
+    "i-o-control-paragraph": "ioControlParagraph", "configuration-section": "configurationSection",
+    "input-output-section": "inputOutputSection",
+    # the phrases a statement's format names by their own metavariable
+    "times-phrase": "timesPhrase", "until-phrase": "untilPhrase", "varying-phrase": "varyingPhrase",
+    "tallying-phrase": "tallyingPhrase", "replacing-phrase": "replacingPhrase", "retry-phrase": "retryPhrase",
+    "after-before-phrase": "afterBeforePhrase", "locale-phrase": "localePhrase",
+}
+
+
 def operand_token(stem: str) -> Token:
     """One token the matcher takes as the operand `stem`."""
     if stem in coverage.DIVISIONS:
         return (coverage.DIVISIONS[stem], "ph")
     if stem in coverage.STATEMENT_RUN:
         return (coverage.STATEMENT, "ph")
+    if stem in ENTRY_STEMS:
+        return (ENTRY_STEMS[stem], "ph")
     for tok in CANDIDATES:
         if coverage.operand_ok(stem, tok):
             return tok
@@ -259,11 +280,12 @@ CLAUSE_FRAMES: dict[str, str] = {
                      "blankWhenZeroClause", "externalClause", "globalClause", "redefinesClause", "renamesClause", "typedefClause",
                      "anyLengthClause", "basedClause", "alignedClause", "groupUsageClause", "propertyClause", "typeClause",
                      "sameAsClause", "selectWhenClause", "validateStatusClause", "validateDestinationClause",
-                     "validateInvalidClause"), "data"),
+                     "validateInvalidClause", "validateClassClause", "validateDefaultClause", "validatePresentWhenClause"), "data"),
     **dict.fromkeys(("blockContainsClause", "recordClause", "linageClause", "codeSetClause", "formatClause", "reportClause"), "file"),
     "reportPageClause": "report-description",
     **dict.fromkeys(("reportColumnClause", "reportLineClause", "reportSumClause", "reportControlClause", "reportNextGroupClause",
-                     "reportSourceClause", "reportVaryingClause", "reportCodeClause", "reportGroupIndicateClause"), "report-group"),
+                     "reportSourceClause", "reportVaryingClause", "reportCodeClause", "reportGroupIndicateClause",
+                     "reportPresentWhenClause"), "report-group"),
     **dict.fromkeys(("screenColumnClause", "screenLineClause", "screenEraseClause", "screenForegroundColorClause",
                      "screenBackgroundColorClause", "screenFromClause", "screenBlankClause", "screenFullClause",
                      "screenHighlightClause", "screenAutoClause", "screenLowlightClause", "screenRequiredClause",
@@ -273,21 +295,99 @@ CLAUSE_FRAMES: dict[str, str] = {
                      "accessModeClause", "organizationClause", "paddingCharacterClause", "fileReserveClause",
                      "recordDelimiterClause", "relativeKeyClause", "fileStatusClause"), "select"),
 }
+_PROG = "IDENTIFICATION DIVISION.\nPROGRAM-ID. WITNESS.\n"
+_CONFIG = _ENV + "CONFIGURATION SECTION.\n"
+_CLASS = "IDENTIFICATION DIVISION.\nCLASS-ID. Q1.\n"
+#: The frames whose node is a whole division, section, paragraph or entry: the shell holds the structure around the node, and a
+#: `{HEAD}` that names the paragraph's own header, written unless the witness already begins with that header's first word.
+STRUCTURE_SHELLS: dict[str, str] = {
+    "screenDescriptionEntry": _DATA + "SCREEN SECTION.\n{W}\n.\n",
+    "fileControlClauseGroup": _ENV + "INPUT-OUTPUT SECTION.\nFILE-CONTROL.\n{W}\n.\n",
+    "reportGroupEntry": _DATA + "REPORT SECTION.\nRD Q2.\n{W}\n.\n",
+    "sortMergeDescriptionEntry": _DATA + "FILE SECTION.\n{W}\n.\n",
+    "fileSection": _DATA + "{W}\n.\n",
+    "reportSection": _DATA + "{W}\n.\n",
+    "screenSection": _DATA + "{W}\n.\n",
+    "retryPhrase": PROCEDURE_SHELL.replace("{W}", "READ Q1 {W}"),
+    "levelNumber": _DATA + "WORKING-STORAGE SECTION.\n{W} Q1 PIC X\n.\n",
+    "predefinedNull": EXPRESSION_SHELL,
+    "fileDescriptionEntry": _DATA + "FILE SECTION.\n{W}\n.\n",
+    "communicationDescriptionEntry": _DATA + "COMMUNICATION SECTION.\n{W}\n.\n",
+    "reportDescriptionEntry": _DATA + "REPORT SECTION.\n{W}\n.\n",
+    "specialNamesParagraph": _CONFIG + "{HEAD}{W}\n.\n",
+    "objectComputerParagraph": _CONFIG + "{HEAD}{W}\n.\n",
+    "sourceComputerParagraph": _CONFIG + "{HEAD}{W}\n.\n",
+    "repositoryParagraph": _CONFIG + "{HEAD}{W}\n.\n",
+    "procedureDivision": _PROG + "{HEAD}{W}\n.\n",
+    "dataDivision": _PROG + "{W}\n.\n",
+    "environmentDivision": _PROG + "{W}\n.\n",
+    "configurationSection": _ENV + "{W}\n.\n",
+    "inputOutputSection": _ENV + "{W}\n.\n",
+    "fileControlParagraph": _ENV + "INPUT-OUTPUT SECTION.\n{W}\n.\n",
+    "ioControlParagraph": _ENV + "INPUT-OUTPUT SECTION.\n{W}\n.\n",
+    "sameClause": _ENV + "INPUT-OUTPUT SECTION.\nI-O-CONTROL.\n{W}\n.\n",
+    "workingStorageSection": _DATA + "{W}\n.\n",
+    "localStorageSection": _DATA + "{W}\n.\n",
+    "linkageSection": _DATA + "{W}\n.\n",
+    "programIdParagraph": "IDENTIFICATION DIVISION.\n{W}\n.\n",
+    "classIdParagraph": "IDENTIFICATION DIVISION.\n{W}\n.\nEND CLASS Q1.\n",
+    "functionIdParagraph": "IDENTIFICATION DIVISION.\n{W}\n.\nEND FUNCTION Q1.\n",
+    "factoryParagraph": _CLASS + "{W}\n.\nEND CLASS Q1.\n",
+    "objectParagraph": _CLASS + "{W}\n.\nEND CLASS Q1.\n",
+    "optionsParagraph": _PROG + "{W}\n.\n",
+    "arithmeticClause": _PROG + "{HEAD}{W}\n.\n",
+    "entryConventionClause": _PROG + "{HEAD}{W}\n.\n",
+    "identificationDivisionText": _PROG + "{W}\n",
+    "selfAndSuper": EXPRESSION_SHELL,
+    "concatenationExpression": EXPRESSION_SHELL,
+}
+#: The header a `{HEAD}` shell writes before a witness that does not begin with the header's first word.
+HEADS: dict[str, str] = {
+    "specialNamesParagraph": "SPECIAL-NAMES. ", "objectComputerParagraph": "OBJECT-COMPUTER. ",
+    "sourceComputerParagraph": "SOURCE-COMPUTER. ", "repositoryParagraph": "REPOSITORY. ",
+    "procedureDivision": "PROCEDURE DIVISION ", "arithmeticClause": "OPTIONS.\n", "entryConventionClause": "OPTIONS.\n",
+}
 SHELLS: dict[str, str] = {"dataDescriptionEntry": DATA_SHELL, "dataReference": EXPRESSION_SHELL, "functionCall": EXPRESSION_SHELL,
-                          "constantEntry": DATA_SHELL, **{f: CLAUSE_SHELLS[k] for f, k in CLAUSE_FRAMES.items()}}
+                          "constantEntry": DATA_SHELL, **{f: CLAUSE_SHELLS[k] for f, k in CLAUSE_FRAMES.items()},
+                          **STRUCTURE_SHELLS}
 
 
 class NoShell(Exception):
     """A witness that cannot be set in a program: a frame with no shell, a placeholder with no source."""
 
 
-def render(tokens: list[Token]) -> str:
+#: The words a structure witness ends with a separator period: the header of a division or section, and the first word of a
+#: paragraph or entry whose header ends with one.
+SEPARATED_WORDS = frozenset({"DIVISION", "SECTION"})
+HEADER_WORDS = frozenset({"SPECIAL-NAMES", "OBJECT-COMPUTER", "SOURCE-COMPUTER", "REPOSITORY", "PROGRAM-ID", "CLASS-ID", "FUNCTION-ID",
+                          "INTERFACE-ID", "METHOD-ID", "FILE-CONTROL", "I-O-CONTROL", "OPTIONS", "FACTORY", "OBJECT"})
+#: The source of an entry a division's or paragraph's format names, each a whole sentence.
+ENTRY_SOURCE = {"dataDescriptionEntry": "01 Q3 PIC X.", "fileControlClauseGroup": "SELECT Q3 ASSIGN TO Q4.",
+                "reportGroupEntry": "01 Q3 TYPE DETAIL.", "fileDescriptionClauses": "FD Q3.", "fileDescriptionEntry": "FD Q3.",
+                "sortMergeDescriptionClauses": "SD Q3.", "sortMergeDescriptionEntry": "SD Q3.", "reportDescriptionClause": "RD Q3.",
+                "reportDescriptionEntry": "RD Q3.", "cdClause": "CD Q3 INPUT.", "communicationDescriptionEntry": "CD Q3 INPUT.",
+                "constantEntry": "01 Q3 CONSTANT AS 1.", "screenDescriptionEntry": "01 Q3.", "optionsParagraph": "OPTIONS. ARITHMETIC NATIVE.",
+                "specialNamesParagraph": "SPECIAL-NAMES.", "sourceComputerParagraph": "SOURCE-COMPUTER.",
+                "objectComputerParagraph": "OBJECT-COMPUTER.", "repositoryParagraph": "REPOSITORY.",
+                "fileControlParagraph": "FILE-CONTROL.", "ioControlParagraph": "I-O-CONTROL.",
+                "configurationSection": "CONFIGURATION SECTION.", "inputOutputSection": "INPUT-OUTPUT SECTION.",
+                "environmentDivision": "ENVIRONMENT DIVISION.", "dataDivision": "DATA DIVISION.",
+                "procedureDivision": "PROCEDURE DIVISION.",
+                "timesPhrase": "1 TIMES", "untilPhrase": "UNTIL Q3 = 1", "varyingPhrase": "VARYING Q3 FROM 1 BY 1 UNTIL Q3 > 1",
+                "tallyingPhrase": "Q3 FOR CHARACTERS", "replacingPhrase": "CHARACTERS BY Q3",
+                "retryPhrase": "RETRY FOREVER", "afterBeforePhrase": "BEFORE INITIAL Q3", "localePhrase": "LOCALE Q3"}
+
+
+def render(tokens: list[Token], structure: bool = False) -> str:
     """The source text of a witness: a reserved word as itself, a user word `Q1`, an integer `1`, a literal `"S"`, a placeholder
-    its shortest source (`PLACEHOLDERS`)."""
+    its shortest source (`PLACEHOLDERS`). A `structure` witness (a division, section, paragraph or entry) also writes the
+    separator period a header and an entry end with (`SEPARATED_WORDS`, `HEADER_WORDS`, `ENTRY_SOURCE`)."""
     out = []
-    for text, kind in tokens:
+    for at, (text, kind) in enumerate(tokens):
         if kind == "kw":
             out.append(text)
+            if structure and (text in SEPARATED_WORDS or (at == 0 and text in HEADER_WORDS)):
+                out.append(".")
         elif kind == "id":
             out.append(text or "Q1")
         elif kind == "int":
@@ -296,6 +396,8 @@ def render(tokens: list[Token]) -> str:
             out.append("1.5")
         elif kind == "str":
             out.append('"S"')
+        elif text in ENTRY_SOURCE and (structure or text.endswith("Phrase")):
+            out.append(ENTRY_SOURCE[text])
         elif text in PLACEHOLDERS:
             out.append(PLACEHOLDERS[text])
         else:
@@ -308,7 +410,11 @@ def program(frames: list[str], tokens: list[Token], lead: str = "", tail: str = 
     for frame in frames:
         shell = SHELLS.get(frame) or (PROCEDURE_SHELL if frame.endswith("Statement") else None)
         if shell is not None:
-            return shell.replace("{W}", " ".join(part for part in (lead, render(tokens), tail) if part))
+            text = " ".join(part for part in (lead, render(tokens, frame in STRUCTURE_SHELLS), tail) if part).rstrip(".").rstrip()
+            head = HEADS.get(frame, "")
+            if head and text.split(" ", 1)[0] == head.split()[0].rstrip("."):
+                head = ""
+            return shell.replace("{HEAD}", head).replace("{W}", text)
     raise NoShell(f"no shell for the frame(s) {', '.join(frames)}: add one to reachable.SHELLS")
 
 
