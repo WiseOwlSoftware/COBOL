@@ -1,12 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Editions;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;

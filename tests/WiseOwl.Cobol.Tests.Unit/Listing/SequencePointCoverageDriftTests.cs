@@ -6,13 +6,11 @@ using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using WiseOwl.Cobol.Frontend.Pipeline;
 using WiseOwl.Cobol.Backend.CSharp;
 
 namespace WiseOwl.Cobol.Tests.Unit.Listing;

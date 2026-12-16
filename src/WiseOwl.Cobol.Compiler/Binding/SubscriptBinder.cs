@@ -5,7 +5,6 @@ using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -14,7 +13,6 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>The enclosing occurrence a SEARCH's WHEN phrase names: the subscripts of the tables enclosing the
 /// searched table, outermost first, and the pre-ops that must run before those positions can be read (see

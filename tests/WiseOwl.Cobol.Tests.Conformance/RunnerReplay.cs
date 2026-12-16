@@ -9,7 +9,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using WiseOwl.Cobol.Cli;
 using WiseOwl.Cobol.Compiler;
-using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 

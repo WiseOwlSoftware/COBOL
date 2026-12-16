@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;

@@ -9,7 +9,6 @@ using WiseOwl.Cobol.Lowering.Roslyn;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
-using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
 /// <summary>The INSPECT verb emitter (P7 Step 9d — a real collaborator over the per-unit
 /// <see cref="EmitContext"/>, extracted from the CSharpEmitter partial of the same name). Every

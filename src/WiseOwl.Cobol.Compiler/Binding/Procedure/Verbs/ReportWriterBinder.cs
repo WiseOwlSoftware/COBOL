@@ -12,7 +12,6 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Frontend.Cst;
 
 /// <summary>

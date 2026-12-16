@@ -21,8 +21,6 @@ using WiseOwl.Cobol.Compiler.Oo;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>
 /// THE Binder phase (rearch PHASE-06 Step 2): binds a whole compilation group to an immutable
