@@ -62,11 +62,11 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
     /// scale. An unsigned 16-byte binary item decodes onto its <c>UInt128</c> lane (<c>CobolNum.ParseImageU128</c>), every other onto the signed <c>Int128</c> one
     /// (<c>CobolNum.ParseImage</c>); where <paramref name="sending"/> is not exempt from §2023:14.6.13.2 GR2 ("the content of that sending operand would evaluate to false in
     /// a numeric class condition"), the decode is the checked one (<c>ParseImageSending</c>, <c>ParseImageU128Sending</c>). Null, and the caller keeps its text, for a
-    /// floating-point item (its IEEE window bytes), a place <see cref="PlaceTree"/> builds no read for (a window or a view, kb/Work PB6878) and a profile the unit's class
-    /// chain does not declare.</summary>
+    /// floating-point item (its IEEE window bytes, <see cref="RealOfImage"/>), a place no windowed reader decodes (<see cref="IsImagePlace"/>: a coded window, a byte view)
+    /// and a profile the unit's class chain does not declare.</summary>
     public static NumValue? OfImage(EmitBuilder b, PlaceTree places, Place p, SendingRef sending)
     {
-        if (p is not (MemberPlace or DynTablePlace)
+        if (!IsImagePlace(p)
             || p.Item is not { IsGroup: false, StoreAsImage: true, Pic: { Category: PicCategory.Numeric, IsFloat: false } pic }
             || !places.TryRead(p, out var image) || image.Type is not PrimitiveType { Kind: Primitive.String }
             || !places.TryProfile(p.Item, out var profile)) return null;
@@ -75,5 +75,25 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
             ? check ? RuntimeRefs.CobolNum.ParseImageU128Sending : RuntimeRefs.CobolNum.ParseImageU128
             : check ? RuntimeRefs.CobolNum.ParseImageSending : RuntimeRefs.CobolNum.ParseImage;
         return new NumValue(b.Call(decode, null, image, profile), pic.Scale);
+    }
+
+    /// <summary>The places of an item stored as its image that the windowed readers decode (<c>NumericRenderer.FieldNumCore</c>'s windowed arm reads each through
+    /// <c>PlaceRenderer.Read</c>): the item itself, a dynamic table's element, and an identity-coded window over a class's backing (a REDEFINES view, a cell window;
+    /// <see cref="PlaceRenderer.HoldsNumericImage"/>), whose read is the window's characters. A coded window and a byte view keep the text.</summary>
+    public static bool IsImagePlace(Place p) => p is MemberPlace or DynTablePlace or RedefViewPlace { Coding: null };
+
+    /// <summary>⛔ THE BINARY64 VALUE OF A FLOATING-POINT ITEM STORED AS ITS IMAGE, as nodes: <see cref="NumericRenderer.WindowedNum"/>'s floating-point lane of an arithmetic
+    /// read (<see cref="WindowedRead.Arithmetic"/>), the item's IEEE window bytes decoded through its own profile onto binary64 (<c>CobolNum.ParseImageFloat</c>), checked by
+    /// <c>CobolFloat.Sending</c> where <paramref name="sending"/>'s context checks a standard floating-point usage (§2023:14.6.13.2 GR3), and whether the item holds an
+    /// approximation. The twin of <see cref="NumericMove.FloatRead"/> for an item with no native carrier. Null for any other place and for a place
+    /// <see cref="PlaceTree"/> builds no read for.</summary>
+    public static (EmitExpr Value, bool Approximate)? RealOfImage(EmitBuilder b, PlaceTree places, Place p, SendingRef sending)
+    {
+        if (!IsImagePlace(p)
+            || p.Item is not { IsGroup: false, StoreAsImage: true, Pic: { Category: PicCategory.Numeric, IsFloat: true } pic } item
+            || !places.TryRead(p, out var image) || image.Type is not PrimitiveType { Kind: Primitive.String }
+            || !places.TryProfile(item, out var profile)) return null;
+        var real = b.Call(RuntimeRefs.CobolNum.ParseImageFloat, null, image, profile);
+        return (sending.FloatChecked(pic) ? b.Call(RuntimeRefs.CobolFloat.Sending_Double, null, real) : real, item.HoldsApproximation);
     }
 }
