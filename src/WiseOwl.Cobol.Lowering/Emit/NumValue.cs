@@ -70,6 +70,13 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
             || p.Item is not { IsGroup: false, StoreAsImage: true, Pic: { Category: PicCategory.Numeric, IsFloat: false } pic }
             || !places.TryRead(p, out var image) || image.Type is not PrimitiveType { Kind: Primitive.String }
             || !places.TryProfile(p.Item, out var profile)) return null;
+        return Decoded(b, image, pic, profile, sending);
+    }
+
+    /// <summary>The decode of <see cref="OfImage"/> over an image already read: <paramref name="image"/>, a string, decoded through <paramref name="profile"/> at
+    /// <paramref name="pic"/>'s scale. The 1985 and 2002 sign holder's store decodes its sender's captured image here (<c>NumericMove.SendersSignStored</c>).</summary>
+    public static NumValue Decoded(EmitBuilder b, EmitExpr image, PicInfo pic, EmitExpr profile, SendingRef sending)
+    {
         bool check = sending.FixedPointChecked();
         var decode = pic.IsUnsignedWideBinary
             ? check ? RuntimeRefs.CobolNum.ParseImageU128Sending : RuntimeRefs.CobolNum.ParseImageU128
