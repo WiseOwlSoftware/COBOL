@@ -16,9 +16,12 @@
       *>   0.1 -> 3602879701896397 x 2^-55 = 0.10000000000000000555111512312578270211815834045410156250
       *>          at scale 19 -> 1000000000000000055 truncated; at scale 9 -> 100000000
       *>   1000000000 is exact, and lands in the trailing-P receiver P1 PIC 9(9)PP as the digits 010000000.
-      *>          DISPLAY does not use P1's algebraic value, so "the digit positions specified with the symbol
-      *>          'P' are ignored and are not counted in the size of the operand" (§2002:13.16.38.3 GR13d):
-      *>          C2 shows the 9 digits 010000000.
+      *>          DISPLAY is none of the operations that use P1's algebraic value (§2002:13.16.38.3 GR13 a to d),
+      *>          and its conversion to the device is the implementor's (§2002:14.8.10.3 GR1: "Any conversion of
+      *>          data required between literal-1 or the data item referenced by identifier-1 and the hardware
+      *>          device is defined by the implementor"). WiseOwl's documented conversion writes the zeros a
+      *>          trailing P stands for (docs/conformance/7/DOC-A.1-56.md: `PIC 9(3)PP` holding 1200 shows
+      *>          01200), so C2 shows 01000000000, as in the 2014 twin.
       *> The scaled receivers R1 and R2 are shown through the numeric-edited D1 and D2, since the device
       *> form of a V item is the implementor's (§2002:14.8.10.3 GR1).
        IDENTIFICATION DIVISION.

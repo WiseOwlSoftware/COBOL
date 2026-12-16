@@ -22,14 +22,16 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// and a sender that is a numeric data item of the same kind or a fixed-point one stored as its character image (<see cref="NumValue.OfImage"/>), a fixed-point numeric literal, or a fill that sends a number (§2023:14.9.25.4 GR6d.3.b: a digit-only <c>ALL literal</c>
 /// or a figurative constant whose character is a digit; <c>ElementaryMoveConverter.FillNumber</c> decides it once for both paths), the figurative constant ZERO, or an alphanumeric or
 /// national literal or elementary item held in its own carrier, read as an unsigned integer (§2023:14.9.25.4 GR6d.3; kb/Work PB6886). Also GR6c's same-usage copy between two
-/// floating-point items held in their native carriers (<see cref="SameUsageFloat"/>), and a numeric-edited receiver edited by its fixed-point mask (<see cref="Edited"/>) from a
-/// fixed-point literal, ZERO or a fixed-point item, native or image-stored (kb/Work PB6886). A numeric-edited sender held in its own carrier is the value de-editing establishes
+/// floating-point items held in their native carriers (<see cref="SameUsageFloat"/>), and a numeric-edited receiver in each of its forms (<see cref="EditedImage"/>): edited by
+/// its fixed-point mask or its LOCALE picture (<see cref="Edited"/>) or as a floating-point edited item (<see cref="FloatEdited"/>), its PICTURE EDITING rules included
+/// (<see cref="EditRules"/>), from every sender below, an alphanumeric one read as an unsigned integer (GR5), and a fill that sends a number; a fill that sends none fills it
+/// unedited (<see cref="EditedFill"/>; kb/Work PB6886). A numeric-edited sender held in its own carrier is the value de-editing establishes
 /// (<see cref="DeEdited"/>), and a floating-point sender of another usage than the receiver's, held in its native carrier, is its binary64 value (<see cref="FloatSent"/>),
 /// landed at a fixed-point or edited receiver's scale (<see cref="Landed"/>) or stored into a floating-point one (<see cref="FloatStored"/>; kb/Work PB6886). A floating-point
 /// literal and a floating-point edited sender are their exact standard decimal value (<see cref="DecimalSent"/>), which each of the three receivers takes on its own decimal
-/// overload (kb/Work PB6886). Every other
-/// numeric MOVE keeps <see cref="MoveEmitter"/>'s text, and kb/Work PB6886
-/// states why for each shape: a refusal is the unconverted path and never another meaning.</para>
+/// overload (kb/Work PB6886). Every other numeric MOVE keeps <see cref="MoveEmitter"/>'s text, and kb/Work PB6886 states why for each shape (a computed sender is the
+/// arithmetic family's; a floating-point item stored as its image is reached only through a window or a view, kb/Work PB6878's): a refusal is the unconverted path and
+/// never another meaning.</para>
 /// <para><b>Order.</b> §2023:14.9.25.4 GR1 identifies the sending operand before the receiving one; when both identify at run time the stored value is evaluated into a
 /// local first, as <see cref="PlaceIdentification.SenderFirst"/> writes it, and otherwise the order is unobservable.</para>
 /// </summary>
@@ -49,23 +51,18 @@ internal static class NumericMove
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly MethodRef EditFormat = RuntimeRefs.CobolEdit.Format;
 
-    /// <summary>The positions of <c>CobolEdit.Format</c>'s <c>currency</c> and <c>edits</c> parameters (value, valueScale, picture, blankWhenZero, currency, commaMode, edits,
-    /// currencyString).</summary>
-    private const int EditCurrencyParameter = 4, EditRulesParameter = 6;
+    /// <summary>The position of <c>CobolEdit.Format</c>'s <c>currency</c> parameter (value, valueScale, picture, blankWhenZero, currency, commaMode, edits, currencyString).</summary>
+    private const int EditCurrencyParameter = 4;
 
     private static readonly PrimitiveType Double = new(Primitive.Double);
     private static readonly MethodRef DeEdit = RuntimeRefs.CobolEdit.DeEdit;
     private static readonly MethodRef LocaleDeEdit = RuntimeRefs.CobolLocaleEdit.DeEdit;
 
-    /// <summary>The positions of <c>CobolEdit.DeEdit</c>'s <c>currency</c> and <c>edits</c> parameters (image, picture, currency, commaMode, edits, currencyString,
-    /// blankWhenZero).</summary>
-    private const int DeEditCurrencyParameter = 2, DeEditRulesParameter = 4;
+    /// <summary>The position of <c>CobolEdit.DeEdit</c>'s <c>currency</c> parameter (image, picture, currency, commaMode, edits, currencyString, blankWhenZero).</summary>
+    private const int DeEditCurrencyParameter = 2;
 
     private static readonly MethodRef DeEditFloat = RuntimeRefs.CobolEdit.DeEditFloat;
     private static readonly MethodRef StoreDecimal = RuntimeRefs.CobolNum.Store_CobolDec_RefNumProfile_CobolRounding;
-
-    /// <summary>The position of <c>CobolEdit.DeEditFloat</c>'s <c>edits</c> parameter (image, picture, commaMode, edits, blankWhenZero).</summary>
-    private const int DeEditFloatRulesParameter = 3;
 
     /// <summary>The fill of an alphanumeric figurative constant or an <c>ALL literal</c> holding a non-digit into an elementary numeric receiver (<see cref="MoveKind.FigurativeToNumericImage"/>,
     /// the pre-2023 construct §2023:14.9.25.3 SR5 removed; <c>MoveEmitter.FigurativeToNumericImageStore</c>'s two stores as nodes): the fill characters repeated to the
@@ -122,23 +119,46 @@ internal static class NumericMove
                 v => tree.Places.TryWrite(target, v, out var store) ? store : null);
             return statement is not null;
         }
-        if (IsMaskEditedReceiver(target))
+        if (IsEditedReceiver(target))
         {
-            if ((FixedPointSender(ctx, b, tree.Places, sender, target.Item) ?? Landed(b, tree.Places, sender, target.Item)
-                ?? DecimalLanded(ctx, b, tree.Places, sender, target.Item)) is not { } edited) return false;
-            statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, Edited(b, edited, target.Item), Text,
+            if ((EditedFill(ctx, b, sender, target.Item) ?? EditedImage(ctx, b, tree.Places, sender, target.Item)) is not { } image) return false;
+            statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, image, Text,
                 v => tree.Places.TryWrite(target, v, out var store) ? store : null);
             return statement is not null;
         }
-        if (ReceiverCarrier(target) is not { } carrier || !tree.Places.TryProfile(target.Item, out var profile)) return false;
+        bool imageReceiver = ImageReceiverCarrier(ctx, target, sender) is not null;
+        if ((ReceiverCarrier(target) ?? ImageReceiverCarrier(ctx, target, sender)) is not { } carrier || !tree.Places.TryProfile(target.Item, out var profile)) return false;
         var stored = (Sent(ctx, b, tree.Places, sender, target.Item) ?? Landed(b, tree.Places, sender, target.Item)) is { } value ? Stored(b, value, profile, carrier)
             : DecimalSent(ctx, b, tree.Places, sender) is { } decimalValue ? DecimalStored(b, decimalValue, profile, carrier)
             : null;
         if (stored is null) return false;
-        statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, stored, carrier,
+        if (imageReceiver) stored = ImageOfCarrier(b, stored, profile);
+        statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, stored, imageReceiver ? Text : carrier,
             v => tree.Places.TryWrite(target, v, out var store) ? store : null);
         return statement is not null;
     }
+
+    /// <summary>The carrier a fixed-point receiver stored as its character image narrows its store to before encoding it (a leaf of a group the program uses as a
+    /// whole, kb/Work PB6890): <see cref="ArithmeticEmitter.NarrowingOf"/>'s, as for a native receiver (<see cref="NarrowingCarrier"/>). Null for any other receiver,
+    /// for a place that is a window or a view (kb/Work PB6878), and for the 1985 and 2002 sign holder that keeps the sender's sign (§1985:VI.6.19.4 GR4b.1,
+    /// <c>SendersSignStore.KeepsSendersSign</c>), whose store reads the sender once into a capture the text writes as a pattern variable.</summary>
+    private static PrimitiveType? ImageReceiverCarrier(EmitContext ctx, Place target, BoundOperand sender) =>
+        target is MemberPlace or DynTablePlace
+        && target.Item is { IsGroup: false, StoreAsImage: true, Pic: { Category: PicCategory.Numeric, IsFloat: false, LocaleEdit: null } pic }
+        && !SendersSignStore.KeepsSendersSign(ctx.Data.DialectLevel, sender, target.Item)
+            ? NarrowingCarrier(pic)
+            : null;
+
+    /// <summary>⛔ A NARROWED STORE ENCODED AS THE RECEIVER'S CHARACTER IMAGE, <c>NumericRenderer.ImageOfCarrier</c>'s fixed-point arm as nodes: <c>CobolNum.FormatImage(value,
+    /// profile)</c> of the overload C# chooses for the narrowed carrier, a <c>long</c> through <c>Int128</c>'s implicit widening (the overload the text's
+    /// <c>FormatImage((long)(…), profile)</c> binds), a <c>ulong</c> or <c>UInt128</c> its own.</summary>
+    private static EmitExpr ImageOfCarrier(EmitBuilder b, EmitExpr narrowed, EmitExpr profile) =>
+        narrowed.Type switch
+        {
+            PrimitiveType { Kind: Primitive.UInt64 } => b.Call(RuntimeRefs.CobolNum.FormatImage_UInt64_RefNumProfile, null, narrowed, profile),
+            PrimitiveType { Kind: Primitive.UInt128 } => b.Call(RuntimeRefs.CobolNum.FormatImage_UInt128_RefNumProfile, null, narrowed, profile),
+            _ => b.Call(FormatImageWide, null, NumValue.Widened(b, narrowed) ?? narrowed, profile),
+        };
 
     /// <summary>⛔ §2023:14.9.25.4 GR6c's SAME-USAGE COPY: "When the receiving data item is described with the same usage specification as the sending operand, the data in
     /// the sending operand is transferred to the receiving data item without change". Between two floating-point items of one usage held in their native carriers
@@ -201,19 +221,101 @@ internal static class NumericMove
     private static EmitExpr? ScaledArgument(EmitBuilder b, EmitExpr unscaled) =>
         NumValue.IsUnsignedWide(unscaled) ? b.Call(RuntimeRefs.CobolNum.Widen, null, unscaled) : NumValue.Widened(b, unscaled);
 
-    /// <summary>A numeric-edited receiver edited by its fixed-point mask (<c>RuntimeApi.EditFormatFor</c>'s <c>CobolEdit.Format</c> arm): an elementary item held in its own string
-    /// field, not floating-point edited (<c>FormatFloatStore</c>), not LOCALE edited (<c>CobolLocaleEdit</c>), and with no PICTURE EDITING rules (their
-    /// <c>EditRule[]</c> argument has no node form yet, kb/Work PB6886).</summary>
-    private static bool IsMaskEditedReceiver(Place target) =>
+    /// <summary>A numeric-edited receiver held in its own string field (<c>RuntimeApi.EditFormatFor</c>'s three forms: the fixed-point mask's <c>CobolEdit.Format</c>, the
+    /// floating-point mask's <c>CobolEdit.FormatFloatStore</c> and the LOCALE picture's <c>CobolLocaleEdit.Format</c>), PICTURE EDITING rules included.</summary>
+    private static bool IsEditedReceiver(Place target) =>
         target is MemberPlace or DynTablePlace
-        && target.Item is { IsGroup: false, StoreAsImage: false, IsDynamicLength: false, IsAnyLength: false,
-            Pic: { Category: PicCategory.NumericEdited, IsFloatEdited: false, LocaleEdit: null, EditMask: not null } pic }
-        && pic.EditingRules is null or { Count: 0 };
+        && target.Item is { IsGroup: false, StoreAsImage: false, IsDynamicLength: false, IsAnyLength: false, Pic: { Category: PicCategory.NumericEdited } pic }
+        && (pic.EditMask is not null || pic.LocaleEdit is not null);
+
+    /// <summary>⛔ A FILL THAT SENDS NO NUMBER INTO A NUMERIC-EDITED RECEIVER: a figurative constant other than ZERO, or an <c>ALL literal</c>, whose characters are no
+    /// number (<c>ElementaryMoveConverter.FillNumber</c> is null) fills the receiver's every character position with the string §2023:8.3.3.6.4 GR2 repeats to its size,
+    /// unedited, as <c>ElementaryMoveConverter.ConvertSource</c>'s whole-width fill writes it: <c>new string(fill, length)</c> of the figurative's character in the receiver's
+    /// context (§2023:14.9.25.4 GR7; <see cref="MoveClassifier.FillFor(BoundFigurative, DataItem)"/>), or the literal repeated to the length. Null for every other sender.</summary>
+    private static EmitExpr? EditedFill(EmitContext ctx, EmitBuilder b, BoundOperand sender, DataItem target)
+    {
+        if (ElementaryMoveConverter.FillNumber(ctx, sender, target) is not null) return null;
+        int length = target.Pic!.Length;
+        return sender switch
+        {
+            BoundFigurative { Kind: not 'Z' } f => b.New(StringOfFill, b.Constant(Char, MoveClassifier.FillFor(f, target)), b.Constant(Int, length)),
+            BoundAllLiteral all => b.Constant(Text, EmitText.RepeatToWidth(all.Literal, length)),
+            _ => null,
+        };
+    }
+
+    /// <summary>⛔ THE EDITED IMAGE A NUMERIC-EDITED RECEIVER TAKES (§2023:14.9.25.4 GR6, "along with any editing specified for … the receiving data item"), by the receiver's
+    /// form, <c>RuntimeApi.EditFormatFor</c>'s dispatch as nodes. A floating-point edited receiver (§2023:14.6.8.4) takes the sender's exact form whole
+    /// (<see cref="FloatEdited"/>); a fixed-point mask or a LOCALE picture takes the sender's value at the scale <see cref="Edited"/> describes: a fixed-point value at
+    /// its own scale, a floating-point, standard decimal or unsigned 16-byte value landed at the receiver's (§2023:14.6.8.2 GR4). Null, and the text kept, for a sender
+    /// of no class below (a computed value, the arithmetic family's) and a place with no tree.</summary>
+    private static EmitExpr? EditedImage(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target)
+    {
+        if (target.Pic!.IsFloatEdited)
+            return EditedSender(ctx, b, places, sender, target) is { } value ? FloatEdited(b, FloatEditedEntry.Of(b, value), target)
+                : FloatSent(b, places, sender, target) is var (real, approximate) ? FloatEdited(b, FloatEditedEntry.Of(b, real, approximate), target)
+                : DecimalSent(ctx, b, places, sender) is { } exact ? FloatEdited(b, new FloatEditedEntry(RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray, [exact]), target)
+                : null;
+        return (EditedSender(ctx, b, places, sender, target) ?? Landed(b, places, sender, target) ?? DecimalLanded(ctx, b, places, sender, target)) is { } landed
+            ? Edited(b, landed, target)
+            : null;
+    }
+
+    /// <summary>The fixed-point value an edited receiver edits: <see cref="FixedPointSender"/>'s, a fill that sends a number (<c>ElementaryMoveConverter.AllLiteralNumber</c>'s
+    /// digits, §2023:14.9.25.4 GR6d.3.b, which the text asks first), or an alphanumeric or national literal or item read as an unsigned integer (§2023:14.9.25.4 GR5: the
+    /// characters of an elementary alphanumeric sender "are treated as an unsigned integer" and edited; <c>ElementaryMoveConverter.CharacterStore</c>'s numeric-edited arm,
+    /// <c>CobolNum.FromAlphanumericSending</c> at scale 0). Null for every other sender.</summary>
+    private static NumValue? EditedSender(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target) =>
+        FixedPointSender(ctx, b, places, sender, target)
+        ?? (ElementaryMoveConverter.FillNumber(ctx, sender, target) is not null
+            || sender is BoundStringLiteral { Category: PicCategory.Alphanumeric or PicCategory.National }
+                or BoundFieldOperand { Place: MemberPlace or DynTablePlace, Place.Item: { IsGroup: false, StoreAsImage: false, Pic.Category: PicCategory.Alphanumeric or PicCategory.National } }
+                ? Sent(ctx, b, places, sender, target)
+                : null);
+
+    /// <summary>The overload of <c>CobolEdit.FormatFloatStore</c> a sender's carrier takes and its leading value arguments, <c>RuntimeApi.FloatEditEntry</c> as nodes: a
+    /// fixed-point value its unscaled <c>Int128</c> and scale (an unsigned 16-byte one its <c>UInt128</c> through <c>FormatFloatStoreU</c>), a binary64 value itself, an
+    /// approximation (a function's frozen value) its shortest round-trip decimal (<c>CobolDec.FromApproximation</c>), and a standard decimal value itself.</summary>
+    private readonly record struct FloatEditedEntry(MethodRef Store, EmitExpr[] Leading)
+    {
+        public static FloatEditedEntry Of(EmitBuilder b, NumValue value) =>
+            NumValue.IsUnsignedWide(value.Unscaled)
+                ? new(RuntimeRefs.CobolEdit.FormatFloatStoreU, [value.Unscaled, b.Constant(Int, value.Scale)])
+                : new(RuntimeRefs.CobolEdit.FormatFloatStore_Int128_Int32_String_CobolRounding_Boolean_Boolean_EditRuleArray,
+                    [NumValue.Widened(b, value.Unscaled) ?? value.Unscaled, b.Constant(Int, value.Scale)]);
+
+        public static FloatEditedEntry Of(EmitBuilder b, EmitExpr real, bool approximate) =>
+            approximate
+                ? new(RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray, [b.Call(RuntimeRefs.CobolDec.FromApproximation, null, real)])
+                : new(RuntimeRefs.CobolEdit.FormatFloatStore_Double_String_CobolRounding_Boolean_Boolean_EditRuleArray, [real]);
+    }
+
+    /// <summary>⛔ THE FLOATING-POINT EDIT OF A MOVE (§2023:14.6.8.4: the receiver takes the sender's value as a floating-point numeric-edited item, its significand's
+    /// dropped digits truncated, GR2): <c>CobolEdit.FormatFloatStore</c> of the sender's exact form (<see cref="FloatEditedEntry"/>) with the receiver's mask, TRUNCATION,
+    /// BLANK WHEN ZERO (§2023:13.18.8.4 GR1), DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14) and its PICTURE EDITING rules (<see cref="EditRules"/>), the arguments the text
+    /// writes as <c>ArithmeticEmitter.BwzFlag</c> and <c>EmitContext.EditCfg</c>. A floating-point edited picture holds no currency symbol (§2023:13.18.40.6 Table 10: no
+    /// currency column precedes E), so the form has no currency string.</summary>
+    private static EmitExpr FloatEdited(EmitBuilder b, FloatEditedEntry entry, DataItem target)
+    {
+        var pic = target.Pic!;
+        return b.Call(entry.Store, null, [.. entry.Leading, b.Constant(Text, pic.EditMask!), b.Constant(RuntimeRefs.Types.CobolRounding, (int)CobolRounding.Truncation),
+            b.Constant(Bool, target.BlankWhenZero), b.Constant(Bool, pic.DecimalPointIsComma), EditRules(b, pic)]);
+    }
+
+    /// <summary>⛔ THE PICTURE EDITING RULES OF AN EDITED ITEM AS NODES (§2023:13.18.40.2 Format 1's EDITING phrase; <c>RuntimeApi.EditsArg</c>'s <c>CobolEdit.EditRule[]</c>): an
+    /// array of one <c>CobolEdit.EditRule(character-1, negative, positive, simpleInsertion, floating)</c> per resolved rule, in the binder's order, or the parameter's null
+    /// for an item with none. Every edit and de-edit of a MOVE passes it, so no form can drop the rules.</summary>
+    internal static EmitExpr EditRules(EmitBuilder b, PicInfo pic) =>
+        pic.EditingRules is { Count: > 0 } rules
+            ? b.ArrayInit(RuntimeRefs.Types.CobolEdit_EditRule, [.. rules.Select(r => (EmitExpr)b.New(RuntimeRefs.CobolEdit_EditRule.New, b.Constant(Char, r.Char1),
+                b.Constant(Text, r.Neg), b.Constant(Text, r.Pos), b.Constant(Bool, r.SimpleInsertion), b.Constant(Bool, r.Floating)))])
+            : b.Constant(new ArrayType(RuntimeRefs.Types.CobolEdit_EditRule), null);
 
     /// <summary>The sending value a mask-edited receiver edits (§2023:14.9.25.4 GR6) and a floating-point receiver converts (GR6d.4), the scaled value
     /// <c>NumericRenderer.AsNum</c> gives <c>ElementaryMoveConverter.ConvertSource</c>'s numeric-edited and floating-point arms: <see cref="Sent"/>'s value of a fixed-point numeric literal
     /// (<see cref="LiteralText"/>), the figurative constant ZERO, a fixed-point numeric item held in its native carrier or stored as its image, or a numeric-edited item de-edited (<see cref="DeEdited"/>). Null for every other
-    /// sender: a fill that sends a number (the text's <c>ElementaryMoveConverter.AllLiteralNumber</c> digits), an alphanumeric sender (the text's character move or <c>AlnumNum</c>), a
+    /// sender: a fill that sends a number (a floating-point receiver's text does not read it as <c>ElementaryMoveConverter.AllLiteralNumber</c>'s digits; an edited receiver
+    /// asks <see cref="EditedSender"/>), an alphanumeric sender (the text's character move or <c>AlnumNum</c>), a
     /// computed or floating-point value (<see cref="Landed"/> and <see cref="FloatSent"/> take a floating-point item), and a place with no tree.</summary>
     private static NumValue? FixedPointSender(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target) =>
         (LiteralText(sender) is not null || sender is BoundFigurative { Kind: 'Z' }
@@ -226,16 +328,23 @@ internal static class NumericMove
     /// <c>CobolEdit.Format</c> of the sender's unscaled value at its own scale, whose "further alignment, zero fill or truncation, and transfer of digits take place as described
     /// in … 13.18.40" (§2023:14.6.8.2 GR5), with the receiver's editing configuration as the typed facts the text writes as <c>ArithmeticEmitter.BwzFlag</c> and
     /// <c>EmitContext.EditCfg</c>: BLANK WHEN ZERO (§2023:13.18.8.4 GR1), DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14) and the item's currency string (§2023:12.3.7.4 GR13).
-    /// The currency symbol takes the parameter's default, as the text leaves it to C#.</summary>
+    /// The currency symbol takes the parameter's default, as the text leaves it to C#; the item's PICTURE EDITING rules are <see cref="EditRules"/>.
+    /// A LOCALE picture (§2023:13.18.40.5 GR9 on) edits through <c>CobolLocaleEdit.Format(unscaled, scale, picture, locale, size, blankWhenZero)</c>: its locale is the
+    /// one current when it edits (GR11), named by its tag or null for the current locale (<c>RuntimeApi.LocaleTagArg</c>), and it takes no currency string and no
+    /// DECIMAL-POINT IS COMMA (GR9; §2023:12.3.7.4 GR14), as <c>EmitContext.EditCfg</c> gives it none.</summary>
     private static EmitExpr Edited(EmitBuilder b, NumValue value, DataItem target)
     {
         var pic = target.Pic!;
         if (NumValue.IsUnsignedWide(value.Unscaled)) value = UnsignedWideLanded(b, value, pic.ReceiverScale());
         var unscaled = NumValue.Widened(b, value.Unscaled) ?? value.Unscaled;
+        if (pic.LocaleEdit is { } locale)
+            return b.Call(LocaleFormat, null, unscaled, b.Constant(Int, value.Scale), b.Constant(Text, locale.Picture), b.Constant(Text, locale.Locale.Tag),
+                b.Constant(Int, locale.Size), b.Constant(Bool, target.BlankWhenZero));
         return b.Call(EditFormat, null, unscaled, b.Constant(Int, value.Scale), b.Constant(Text, pic.EditMask!), b.Constant(Bool, target.BlankWhenZero),
-            DefaultOf(b, EditFormat, EditCurrencyParameter), b.Constant(Bool, pic.DecimalPointIsComma), b.Constant(EditFormat.ParameterTypes[EditRulesParameter], null),
-            b.Constant(Text, pic.CurrencyString));
+            DefaultOf(b, EditFormat, EditCurrencyParameter), b.Constant(Bool, pic.DecimalPointIsComma), EditRules(b, pic), b.Constant(Text, pic.CurrencyString));
     }
+
+    private static readonly MethodRef LocaleFormat = RuntimeRefs.CobolLocaleEdit.Format;
 
     /// <summary>An unsigned 16-byte sender's <c>UInt128</c> landed at an edited receiver's scale, <c>NumericRenderer.EditedLanding</c>'s unsigned-wide arm of a MOVE as nodes:
     /// <c>CobolNum.RescaleStoreCapU(value, scale, receiverScale, Truncation)</c> at every scale, its own included, because the edit takes an <c>Int128</c>; truncation is the
@@ -254,21 +363,22 @@ internal static class NumericMove
     /// <summary>⛔ THE ONE membership rule of the class, for the receiver and the sender alike: the carrier of an elementary numeric item of a fixed-point picture
     /// whose value is its native carrier, or null. The carrier is <see cref="ArithmeticEmitter.NarrowingOf"/>'s (<c>long</c>, <c>Int128</c>, <c>ulong</c>, or <c>UInt128</c>
     /// for an unsigned 16-byte binary item, whose container's bits cross from the store's <c>Int128</c> as <see cref="Stored"/> says), the rule the store's text narrows by,
-    /// and it must be the binder's (<see cref="CarrierTypes"/>). A floating-point item, an item stored as its character image (a Tier-B window, a whole-group alias, a 1985 or
-    /// 2002 sign holder that keeps the sender's sign) and a LOCALE-edited item are not. <see cref="SetNodes"/> asks it of a SET statement's numeric receiver.</summary>
+    /// and it must be the binder's (<see cref="CarrierTypes"/>). A floating-point item, an item stored as its character image (<see cref="ImageReceiverCarrier"/>'s) and a LOCALE-edited item are not. <see cref="SetNodes"/> asks it of a SET statement's numeric receiver.</summary>
     internal static PrimitiveType? NativeCarrier(DataItem item)
     {
         if (item is not { IsGroup: false, StoreAsImage: false, Pic: { Category: PicCategory.Numeric, IsFloat: false, LocaleEdit: null } pic }) return null;
-        PrimitiveType? carrier = ArithmeticEmitter.NarrowingOf(pic) switch
-        {
-            StoreNarrowing.Long => Long,
-            StoreNarrowing.Wide => Wide,
-            StoreNarrowing.UnsignedLong => ULong,
-            StoreNarrowing.UnsignedWide => UWide,
-            _ => null,
-        };
-        return carrier is not null && CarrierTypes.Of(item.Carrier) is PrimitiveType { Kind: var kind } && kind == carrier.Kind ? carrier : null;
+        return NarrowingCarrier(pic) is { } carrier && CarrierTypes.Of(item.Carrier) is PrimitiveType { Kind: var kind } && kind == carrier.Kind ? carrier : null;
     }
+
+    /// <summary>The type <see cref="ArithmeticEmitter.NarrowingOf"/> narrows a fixed-point picture's store to, or null.</summary>
+    private static PrimitiveType? NarrowingCarrier(PicInfo pic) => ArithmeticEmitter.NarrowingOf(pic) switch
+    {
+        StoreNarrowing.Long => Long,
+        StoreNarrowing.Wide => Wide,
+        StoreNarrowing.UnsignedLong => ULong,
+        StoreNarrowing.UnsignedWide => UWide,
+        _ => null,
+    };
 
     /// <summary>The sending value, <c>NumericRenderer.AsNum</c>'s scaled value (or <c>ElementaryMoveConverter.FillNumber</c>'s, which the text asks first) as nodes; null for a sender of
     /// no other class or a place with no tree.</summary>
@@ -304,9 +414,9 @@ internal static class NumericMove
     /// <summary>⛔ THE DE-EDITING OF A NUMERIC-EDITED SENDER (§2023:14.9.25.4 GR6d.1: "If the category of the sending operand is numeric-edited, the content of the sending
     /// operand shall be as specified in 14.6.13.2, Incompatible data, and de-editing establishes the operand's numeric value, which may be signed"; the runtime holds the
     /// §2023:14.6.13.2 GR4 test), <c>NumericRenderer.FieldNum</c>'s de-editing arms as nodes:
-    /// a mask-edited item through <c>CobolEdit.DeEdit</c> with its BLANK WHEN ZERO, DECIMAL-POINT IS COMMA and currency string (the typed facts <see cref="Edited"/> writes), at
-    /// the mask's scale; a LOCALE-edited one through <c>CobolLocaleEdit.DeEdit</c> under its locale, at its picture's scale; both <see cref="PicInfo.ReceiverScale"/>. Null for an
-    /// item with PICTURE EDITING rules (<see cref="IsMaskEditedReceiver"/>'s reason) and for a read that is no string.</summary>
+    /// a mask-edited item through <c>CobolEdit.DeEdit</c> with its BLANK WHEN ZERO, DECIMAL-POINT IS COMMA, PICTURE EDITING rules and currency string (the typed facts
+    /// <see cref="Edited"/> writes), at the mask's scale; a LOCALE-edited one through <c>CobolLocaleEdit.DeEdit</c> under its locale, at its picture's scale; both
+    /// <see cref="PicInfo.ReceiverScale"/>. Null for a read that is no string.</summary>
     private static NumValue? DeEdited(EmitBuilder b, PlaceTree places, Place place)
     {
         var item = place.Item;
@@ -315,9 +425,9 @@ internal static class NumericMove
         if (pic.LocaleEdit is { } locale)
             return new NumValue(b.Call(LocaleDeEdit, null, image, b.Constant(Text, locale.Picture), b.Constant(Text, locale.Locale.Tag), b.Constant(Bool, item.BlankWhenZero)),
                 pic.ReceiverScale());
-        if (pic.EditMask is not { } mask || pic.EditingRules is { Count: > 0 }) return null;
+        if (pic.EditMask is not { } mask) return null;
         return new NumValue(b.Call(DeEdit, null, image, b.Constant(Text, mask), DefaultOf(b, DeEdit, DeEditCurrencyParameter), b.Constant(Bool, pic.DecimalPointIsComma),
-            b.Constant(DeEdit.ParameterTypes[DeEditRulesParameter], null), b.Constant(Text, pic.CurrencyString), b.Constant(Bool, item.BlankWhenZero)), pic.ReceiverScale());
+            EditRules(b, pic), b.Constant(Text, pic.CurrencyString), b.Constant(Bool, item.BlankWhenZero)), pic.ReceiverScale());
     }
 
     /// <summary>⛔ A FLOATING-POINT SENDER OF ANOTHER USAGE THAN THE RECEIVER'S (§2023:14.9.25.4 GR6d.2, a numeric sending operand; GR6c does not apply): its binary64
@@ -406,20 +516,17 @@ internal static class NumericMove
     /// <summary>⛔ A SENDER WHOSE VALUE IS A STANDARD DECIMAL ITEM (<c>CobolDec</c>, <c>NumericRenderer</c>'s SDIDI lane), as nodes: a floating-point literal is its exact
     /// value (§2023:8.3.3.3.3 GR5), <c>CobolDec.FromParsed(significand, exponent, mode)</c> under the decimal engine's mode
     /// (<see cref="NumericRenderer.IntermediateRoundingOf"/>), <c>NumericRenderer.LiteralNum</c>'s floating-point arm; a floating-point edited item held in its own string
-    /// is the exact value de-editing establishes (§2023:14.9.25.4 GR6d.1), <c>CobolEdit.DeEditFloat</c> with its DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14) and
-    /// BLANK WHEN ZERO as typed constants, <c>NumericRenderer.FieldNum</c>'s floating-point edited arm. Null for every other sender, for an edited item with PICTURE
-    /// EDITING rules (the <c>EditRule[]</c> argument has no node form) or a currency string (<c>DeEditFloat</c> declares no such parameter), and for a read that is no
-    /// string.</summary>
+    /// is the exact value de-editing establishes (§2023:14.9.25.4 GR6d.1), <c>CobolEdit.DeEditFloat</c> with its DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14),
+    /// PICTURE EDITING rules (<see cref="EditRules"/>) and BLANK WHEN ZERO as typed constants, <c>NumericRenderer.FieldNum</c>'s floating-point edited arm; its picture holds
+    /// no currency symbol (§2023:13.18.40.6 Table 10: no currency column precedes E), so it has no currency string. Null for every other sender and for a read that is
+    /// no string.</summary>
     private static EmitExpr? DecimalSent(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender)
     {
         if (LiteralText(sender) is { } literal) return FloatingLiteral(ctx, b, literal);
         if (sender is not BoundFieldOperand { Place: MemberPlace or DynTablePlace } field
-            || field.Place.Item is not { IsGroup: false, StoreAsImage: false,
-                Pic: { Category: PicCategory.NumericEdited, IsFloatEdited: true, EditMask: { } mask, CurrencyString: null } pic } item
-            || pic.EditingRules is { Count: > 0 }
+            || field.Place.Item is not { IsGroup: false, StoreAsImage: false, Pic: { Category: PicCategory.NumericEdited, IsFloatEdited: true, EditMask: { } mask } pic } item
             || !places.TryRead(field.Place, out var image) || image.Type is not PrimitiveType { Kind: Primitive.String }) return null;
-        return b.Call(DeEditFloat, null, image, b.Constant(Text, mask), b.Constant(Bool, pic.DecimalPointIsComma),
-            b.Constant(DeEditFloat.ParameterTypes[DeEditFloatRulesParameter], null), b.Constant(Bool, item.BlankWhenZero));
+        return b.Call(DeEditFloat, null, image, b.Constant(Text, mask), b.Constant(Bool, pic.DecimalPointIsComma), EditRules(b, pic), b.Constant(Bool, item.BlankWhenZero));
     }
 
     /// <summary>⛔ A FLOATING-POINT LITERAL'S EXACT VALUE AS A STANDARD DECIMAL ITEM (§2023:8.3.3.3.3 GR5), <c>NumericRenderer.LiteralNum</c>'s floating-point arm as nodes:

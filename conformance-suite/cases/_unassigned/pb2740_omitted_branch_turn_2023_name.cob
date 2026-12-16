@@ -11,9 +11,12 @@
       *> exception-name that exists in COBOL-2023 and not before (the EC-EXTERNAL family, the edition window of 14.6.13.1; its
       *> below-2023 refusal is pb2740-omitted-branch-turn-name-below-2023), so the omitted-branch check (kb/Work PB2740) must NOT
       *> reject it here.
-      *> DERIVATION. Omitted text is not part of the resultant text, so no checking is enabled: the ADD below overflows PIC 9
-      *> (9 + 1), its ON SIZE ERROR phrase runs (it runs whether or not checking is on, 14.7.5) and no exception is raised, so
-      *> FUNCTION EXCEPTION-STATUS (15.33.3 r1, cite.py OK) is 31 spaces -> "P1 [<31 spaces>]".
+      *> DERIVATION. Omitted text is not part of the resultant text, so the TURN enables nothing: the ADD below overflows PIC 9
+      *> (9 + 1) and its own ON SIZE ERROR phrase enables checking for it ("When the SIZE ERROR phrase is specified for an
+      *> arithmetic statement, checking for the size error condition is enabled for the arithmetic operations", §2023:14.7.5,
+      *> §2002:14.6.4 the same), so EC-SIZE-TRUNCATION is raised, the phrase runs, and FUNCTION EXCEPTION-STATUS names it
+      *> (§2023:14.6.13.1.1: "the last exception status is set to indicate that exception condition"; kb/Work PB5751's
+      *> addendum) -> "P1 [EC-SIZE-TRUNCATION<13 spaces>]". The test's point is the compile: the omitted TURN is not refused.
        >>IF 1 = 0
        >>TURN EC-EXTERNAL-FORMAT-CONFLICT CHECKING ON
        >>END-IF

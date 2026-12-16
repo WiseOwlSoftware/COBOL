@@ -47,7 +47,8 @@
       *>  8 R-FLAG "Q" with STRICT = 1: CONTENT; with STRICT = 0 the entry is
       *>    ignored, so no set is defined and nothing is raised.
       *>  9 R-DEF all spaces takes its default "OK": valid; "NO": CONTENT.
-      *> 10 R-QTY "7x" and R-CODE "X": FORMAT, then CONTENT (GR6 e order).
+      *> 10 R-QTY "7x" and R-CODE "X": FORMAT, then CONTENT (GR6 e
+      *>    order); only the first selects (§2023:14.9.49.4 GR11).
       *> 11 R-BAD names a condition, "used in the same way" as format 3
       *>    (§2023:13.16.4 GR4): IF R-BAD is true for "X".
       *> 12 checking off: the statement raises nothing.

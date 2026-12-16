@@ -30,6 +30,12 @@
       *> positionless all-ones and replicates to the receiver width
       *> (8.3.3.6.4 GR2); ZB - ZERO as ONE operand of a binary op is
       *> legal (8.8.2 rule 4 bars only BOTH being ALL literals).
+      *> AT 2002 NZ DIFFERS: there the boolean COMPUTE moves its value
+      *> "according to the rules of the MOVE statement" (14.8.7.3 GR3),
+      *> where 2014 and 2023 store it. The positionless value has one
+      *> position, and the move aligns it left "with zero fill or
+      *> truncation to the right" (14.5.8 GR6, by 14.8.24.3 GR4d), so
+      *> the .2002.out reads NZ=[100000]. kb/Work PB6374; VCR row 7.146.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 G GROUP-USAGE BIT.
