@@ -1138,7 +1138,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
 - **A second compiler's measurement** is not its baseline. A baseline names only tests the edition's suite
   holds (a record naming any other is STALE, `config.stale_records`: reported and the tree RED, but the generator still writes the suites, because `run.py --record-baseline` needs them to bring the record up to date), and Stage 2 has yet to clear most tests, so
   `measurements/<compiler>/<edition>/<test id>.json` records, one file per test (§4), the verdict of every test of `cases/`
-  that accepts the edition and whose header names a row of that edition's own text (GnuCOBOL at 85: 2,150 tests, cobc 3.2.0, PASS 1,592, FAIL 535,
+  that accepts the edition and whose header names a row of that edition's own text (at 2002, every test of `cases/` accepted or flagged there, `measurements.WHOLE_POPULATION`: GnuCOBOL at 2002 is 3,205 tests; GnuCOBOL at 85: 2,150 tests, cobc 3.2.0, PASS 1,592, FAIL 535,
   NOT APPLICABLE 9, NO VERDICT 14) and, for each FAIL and NO VERDICT, a bucket and a cause. The bucket is mechanical (a
   compile failure's first diagnostic, an output difference's clause folder, a hang, a crash); the cause is the adjudication,
   one of `gnucobol-nonconformance` (with its citation of the edition's own text: `§1985:` or `§1989:` at 85, `§2002:` at 2002), `non-portable-test`, `wiseowl-expectation-defect`, or
