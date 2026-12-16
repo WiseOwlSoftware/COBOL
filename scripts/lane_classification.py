@@ -360,8 +360,8 @@ CLASSIFICATION = Classification(inert={
     MARKDOWN_ENTRY: "every Markdown file: a note, a design, a brief, a skill, a README; read by people, the harness and the "
                "audits (scripts/, run in every lane), never by a compiler test (kb/Work PB4453; the one exception is the "
                "ISO text, a READ entry)",
-    "DEVLOG/": "the development log: read by scripts/devlog.py (CI's devlog step: `devlog.py check` "
-               "lints every entry; its self-test reads only planted trees since kb/Work PB5227) and by people",
+    "DEVLOG/": "the development log: read by scripts/devlog.py (render, next; its self-test reads only planted trees) "
+               "and by people",
     "docs/": "the documentation tree: read by people and by the doc audits (scripts/, run in every lane); no compiler "
              "test reads a Markdown file (kb/Work PB4453), and the data files a compiler test reads are READ entries",
     "kb/": "the knowledge base and THE work register (kb/Work): read by scripts/spec/work.py and work_inventory.py (the "
@@ -370,18 +370,14 @@ CLASSIFICATION = Classification(inert={
            "work_inventory.py; the retired-name sweep and the activation-boundary registry stopped reading it)",
 }, read={
     # Every held edition's rule catalog (inventory-schema.json editions.of `catalog`): a pattern, so an edition that gains
-    # a catalog is a READ path the day it lands (the older-edition drift tests read the 1985 one).
-    "docs/rearchitecture/spec-rule-catalog*.json": "RepoDrift's CatalogCoverageDriftTests and traceability-inventory drift "
-                                                   "tests (TraceabilityInventory.RowsOf and inventory_view.py --edition "
-                                                   "read every held edition's catalog), Unit's EcRaiseSiteDriftTests, "
-                                                   "and SuiteManifest's conformance-suite/harness/generate.py",
+    # a catalog is a READ path the day it lands.
+    "docs/rearchitecture/spec-rule-catalog*.json": "Unit's EcRaiseSiteDriftTests and SuiteManifest's "
+                                                   "conformance-suite/harness/generate.py",
     # The 2023 manifest of unharvested rule blocks: a citation's extent is read from the units the catalog's mint
     # segments (cite.rule_book -> extract_rule_catalog.units_by_locator -> manifest_of), so every
     # `cite.check` of a 2023 citation opens it. The 1985 and 2002 manifests are read the same way for their editions'
     # citations, which no compiler test checks (the watch holds that).
-    "docs/rearchitecture/spec-unharvested-rule-blocks.json": "RepoDrift's ArchReviewFleetDriftTests (r2_collect.py "
-                                                             "--self-test checks its records' 2023 spec_refs through "
-                                                             "cite.check)",
+    "docs/rearchitecture/spec-unharvested-rule-blocks.json": "every cite.check of a 2023 citation (scripts/spec/cite.py)",
     "specs/ANSI_COBOL_1985.md": "RecordClauseRuleDriftTests (the Since column's 1985 side, kb/Work PB5196)",  # spec_pdf: names-the-file
     "specs/ISO_COBOL_2002.md": "RecordClauseRuleDriftTests (the Since column's 2002 side, kb/Work PB5196) and "  # spec_pdf: names-the-file
                                "CompilerDirectiveWordsDriftTests (its 8.12 table, kb/Work PB5599) and EcRaiseSiteDriftTests (the "
@@ -391,8 +387,7 @@ CLASSIFICATION = Classification(inert={
     "specs/ISO_COBOL_2023.md": "the standard's text, the ORACLE (CLAUDE.md rule 1): ~45 Unit and Conformance classes derive their "  # spec_pdf: names-the-file
                           "expected tables from it",
     "src/WiseOwl.Cobol.Analyzers/AnalyzerReleases.Shipped.md": "the build's analyzers' release-tracking record, an AdditionalFile "
-        "of their build (RS2008, RS2000): every src project's build reads it, and BuildGraph's AnalyzerBuildsOnceDriftTests stages it "
-        "(kb/Work PB4950)",
+        "of their build (RS2008, RS2000): every src project's build reads it (kb/Work PB4950)",
     "src/WiseOwl.Cobol.Analyzers/AnalyzerReleases.Unshipped.md": "the same record's unshipped rows, read as the shipped ones are",
 }, tooling_under=("scripts/", ".github/", "tools/", ".claude/", ".gitattributes", "toolchain.env"),
    tooling_suffixes=(".py", ".ps1", ".sh"),
@@ -492,31 +487,20 @@ CLASSIFICATION = Classification(inert={
    # alone lives in that tooling's self-test, never here (item 1).
    code_reads={
        ".gitattributes": "every compiler test: the checkout's bytes (line endings) of every file it reads",
-       ".github/": "RepoDrift's CiArtifactDriftTests and ReadyToRunRuntimeDriftTests (every workflow and the results "
-                   "actions)",
-       "scripts/arch/": "RepoDrift's ArchCensusDriftTests (census.py) and ArchReviewFleetDriftTests (the R2 review workflow "
-                      "scripts)",
-       "scripts/build_targets.json": "scripts/test_population.py (GATED_ASSEMBLIES, the gated assemblies' one statement) "
-                                     "and RepoDrift's GateLegDriftTests (the gated projects and the weights' assemblies, "
-                                     "kb/Work PB5230)",
+       "scripts/build_targets.json": "scripts/test_population.py (GATED_ASSEMBLIES, the gated assemblies' one statement)",
        "scripts/ci_workflow.py": "imported by scripts/test_population.py",
-       "scripts/csharp_modifiers.json": "scripts/csharp_modifiers.py (imported by scripts/spec/drift_rules.py and "
-                                        "code_location.py, which RepoDrift runs) and scripts/gen-vault-reference.ps1 (the "
-                                        "build's Exec step and VaultReferenceGeneratorDriftTests): the C# modifier words",
-       "scripts/csharp_modifiers.py": "imported by scripts/spec/drift_rules.py and code_location.py (RepoDrift's "
-                                      "TrackedTreeScopeDriftTests, SpecTraceabilityInventoryDriftTests) "
-                                      "and scripts/arch/source_units.py",
+       "scripts/csharp_modifiers.json": "scripts/csharp_modifiers.py and scripts/gen-vault-reference.ps1 (the build's "
+                                        "Exec step): the C# modifier words",
+       "scripts/csharp_modifiers.py": "imported by scripts/spec/drift_rules.py and code_location.py",
        "scripts/detached.py": "imported by scripts/orchestrator/coord.py",
        "scripts/filter_population.py": "its self-test reads the built test assemblies",
        "scripts/gate_slot.py": "imported by conformance-suite/harness/run.py (the host-wide child budget its every process draws from, kb/Work PB6807: the runner both runner-drift tests start) and run by Conformance's ChildSlotCrossLanguageTests (`child-run`, the cross-language proof)",
        "scripts/gen-cobol-words.ps1": "a generator whose output a compiler drift test checks",
        "scripts/gen-constructs.ps1": "a generator whose output a compiler drift test checks",
        "scripts/gen-diagnostics-doc.ps1": "a generator whose output a compiler drift test checks",
-       "scripts/gen-grammar-diagrams.ps1": "the build (the Cli project's Exec step) and RepoDrift's "
-                                           "GrammarDiagramGeneratorDriftTests",
+       "scripts/gen-grammar-diagrams.ps1": "the build (the Cli project's Exec step)",
        "scripts/gen-reserved-words.ps1": "a generator whose output a compiler drift test checks",
-       "scripts/gen-vault-reference.ps1": "the build (the Cli project's Exec step) and RepoDrift's "
-                                          "VaultReferenceGeneratorDriftTests",
+       "scripts/gen-vault-reference.ps1": "the build (the Cli project's Exec step)",
        "scripts/git_batch.py": "imported by scripts/spec/inventory_schema.py and inventory_store.py (the inventory view "
                                "conformance-suite/harness/generate.py reads, SuiteManifest; a partial clone's batched "
                                "blob reads, kb/Work PB4992)",
@@ -526,38 +510,24 @@ CLASSIFICATION = Classification(inert={
        "scripts/live_tools.py": "imported by scripts/standard_streams.py, scratch_repo.py and test_population.py",
        "scripts/one_leg_families.py": "imported by scripts/test_population.py (the gate's population check reads the "
                                       "one-leg families, kb/Work PB6592)",
-       "scripts/orchestrator/account.py": "imported by scripts/orchestrator/budget.py",
-       "scripts/orchestrator/budget.py": "imported by scripts/arch/r2_cost.py (ArchReviewFleetDriftTests)",
-       "scripts/orchestrator/coord.py": "imported by scripts/arch/r2_inputs.py, r2_cost.py and scripts/spec/work.py "
-                                        "(ArchReviewFleetDriftTests)",
-       # Data the scripts above read, seen only by the watch (measured on Linux).
-       "scripts/orchestrator/model_rules.json": "scripts/orchestrator/coord.py (RULES_PATH) for scripts/arch/r2_cost.py's "
-                                                "self-test, which ArchReviewFleetDriftTests runs",
+       "scripts/orchestrator/coord.py": "imported by scripts/spec/work.py",
        "scripts/process_job.py": "imported by scripts/gate_slot.py, which conformance-suite/harness/run.py imports (kb/Work PB6807)",
-       "scripts/rendered_views.py": "imported by scripts/spec/work.py (scripts/arch/r2_inputs.py, ArchReviewFleetDriftTests)",
+       "scripts/rendered_views.py": "imported by scripts/spec/work.py",
        "scripts/scratch_repo.py": "imported by conformance-suite/harness/generate.py (SuiteManifest) and "
                                   "test_population.py",
        "scripts/selftest_layout.py": "imported by scripts/scratch_repo.py (its audit reads a file under a selftests/ tree as "
                                      "self-test code by the path rule, kb/Work PB5428)",
-       "scripts/semgrep/baseline.json": "RepoDrift's RegistryShapeDriftTests (EveryPinAndBaseline_HoldsEntriesOnly opens "
-                                        "each pin tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json declares, and it is one)",
-       "scripts/semgrep/verify.py": "imported by scripts/arch/r2_inputs.py (its semgrep step reads errors[] through verify's "
-                                    "helpers, kb/Work PB4462 review R1-1; ArchReviewFleetDriftTests runs the self-test)",
        "scripts/sharedfile.py": "imported by scripts/orchestrator/coord.py",
-       "scripts/spec/": "the spec extractors and audits a test runs or reads: RepoDrift's SpecTraceabilityInventoryDriftTests, "
-                      "AnnexA2UndefinedListDriftTests, DerivedVerdictDriftTests, TrackedTreeScopeDriftTests, "
-                      "and CatalogCoverageDriftTests; also the modules SuiteManifest's generate.py "
-                      "imports (Unit, Conformance)",
+       "scripts/spec/": "the modules SuiteManifest's generate.py imports (Unit, Conformance) and the spec extractors a "
+                      "compiler test runs",
        # The modules the scripts above IMPORT (`code_readers`' import closure).
        "scripts/standard_streams.py": "imported at startup by every script a compiler test runs: conformance-suite/"
                                       "harness/run.py and generate.py, scripts/spec/drift_rules.py, audit_annex_a1.py, "
                                       "extract_annex_a2.py, audit_derivations.py, derive_verdict_batch.py, "
-                                      "scripts/arch/census.py and r2_*.py, test_population.py",
-       "scripts/telemetry/otlp_sink.py": "imported by scripts/telemetry/usage_report.py",
-       "scripts/telemetry/usage_report.py": "imported by scripts/orchestrator/budget.py",
+                                      "test_population.py",
        "scripts/test_population.py": "every gate leg: it plans the population the compiler tests run",
        "toolchain.env": "every compiler test and the build: the SDK they run on (the toolchain manifest, kb/Work PB4007)",
-       "tools/rr/rr.war": "scripts/gen-grammar-diagrams.ps1 (the build's Exec and GrammarDiagramGeneratorDriftTests)",
+       "tools/rr/rr.war": "scripts/gen-grammar-diagrams.ps1 (the build's Exec step)",
    },
    # ⛔ CORPORA: THE ACCEPTED RESIDUE (b) (module docstring): the two INERT trees every
    # landing grows. A script self-test may read them without a TOOLING_READS entry, so a change to only them stays the inert

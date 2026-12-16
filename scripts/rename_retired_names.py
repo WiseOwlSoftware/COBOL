@@ -330,7 +330,7 @@ SHOWN = 40
 def check(root: Path, min_tracked: int = MIN_TRACKED) -> int:
     """The audit: 0 when no tracked path or file outside EXCEPT spells a retired name, 1 naming every one when one
     does, and 2 (NOT RUN, never a pass) when the tree cannot be enumerated or enumerates to fewer than `min_tracked`
-    paths: the landing check maps 1 to a refusal a finisher answers and 2 to NOT RUN (enqueue.py CHECKS)."""
+    paths."""
     try:
         paths = tracked(root)
     except (subprocess.CalledProcessError, OSError, SystemExit) as e:

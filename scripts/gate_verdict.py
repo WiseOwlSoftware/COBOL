@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """gate_verdict.py - THE GATE'S VERDICT VOCABULARY AND ITS ONE READER (docs/rearchitecture/DESIGN-orchestrator-loop.md
 section 16.5): GREEN, RED, BUSY, HUNG and NOT RUN with its causes, a `Reading`, and what a host's and an audit's verdict line says. The
-driver (`gate.py`) writes a verdict through these; `enqueue.py`, `land_lane.py` and the await read one through `read_verdict`."""
+driver (`gate.py`) writes a verdict through these; the await reads one through `read_verdict`."""
 from __future__ import annotations
 
 import concurrent.futures
@@ -149,8 +149,7 @@ class NotRunCause:
         return f"{NOT_RUN} [{self.tag}]"
 
 
-#: THE ONE CLASSIFICATION of every NOT RUN cause (above). enqueue.py reads it through read_verdict and
-#: never re-derives it.
+#: THE ONE CLASSIFICATION of every NOT RUN cause (above). A reader goes through read_verdict and never re-derives it.
 NOT_RUN_CAUSES: dict[str, NotRunCause] = {c.tag: c for c in (
     NotRunCause("settings", ENVIRONMENT, "the shared gate settings in the coordination directory are malformed (at the "
                                          "start, or while the gate queued)"),
