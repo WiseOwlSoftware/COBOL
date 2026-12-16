@@ -3,7 +3,7 @@
 **Fixed, each cite-checked (`scripts/spec/cite.py --check`) and pinned by `EditionCitationTests.Pb6010Refusal_At85_CitesThe1985Rule`
 and a `pb6010-*-85` conformance refusal:**
 - COBOL2404, GLOBAL outside its sections: §1985:X.4.6.3 SR1 (the GLOBAL clause's own rule, level and sections), not X.4.3.3 SR4
-  (`DataBinder.ClausePlacement.cs#ClausePlacementRules`, the GLOBAL residence row's `Rule1985`).
+  (`ClausePlacementRules.cs#ClausePlacementRules`, the GLOBAL residence row's `Rule1985`).
 - COBOL2377, a misplaced USE: the USE rule of the module of the named file's organization, §1985:VII.4.6.3 / VIII.4.8.3 /
   IX.4.8.3 SR1 through `EditionCite`, every module's for an open-mode USE, §1985:XIII.4.9.3 SR1 for BEFORE REPORTING and
   §1985:XV.3.2.3 SR1 for USE FOR DEBUGGING (`StatementBinder.UsePlacementRule`).

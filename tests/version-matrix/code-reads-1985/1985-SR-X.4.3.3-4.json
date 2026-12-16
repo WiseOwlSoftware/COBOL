@@ -17,7 +17,7 @@
   "rule-id": "1985-SR-X.4.3.3-4",
   "verdict": "CONFORMS",
   "requirement": "At 85 the GLOBAL clause may be written only in a data description entry whose level-number is 01 (spelled 01 or 1); the compiler must refuse GLOBAL on any 02-49 entry (in the File or Working-Storage Section), on a 77 entry, and on 66 and 88 entries, and must make a level-01 GLOBAL item and its subordinates visible to a contained program.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ScreenClausePlacement; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ClausePlacementRules; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ResidenceFault; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ScreenClausePlacement; src/WiseOwl.Cobol.Compiler/Binding/ClausePlacementRule.cs#ClausePlacementRules; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ResidenceFault; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitGlobalClause",
