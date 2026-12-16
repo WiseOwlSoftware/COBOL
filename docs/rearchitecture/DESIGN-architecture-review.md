@@ -1846,6 +1846,10 @@ stored 1985 code reads that name one with `code_reads.py resite` (a pure move, b
    four stored 1985 reads that name them (1985-FMT-XIII.3.7.2, 1985-GR-XIII.3.7.4-3, 1985-SR-XIII.3.7.3-3, 1985-SR-XIII.3.20.3-4) were taken, so `resite`
    refuses them and each is owed a re-read, which `code_reads.py plan` lists for the 1985 lane; the check stays green.
 5. `ReportDescriptionBinder`.
+   *As built:* `ReportDescriptionBinder` (`ReportSection/ReportDescriptionBinder.cs`) holds `BindReportDescriptionClauses`, the PAGE integers' screen and
+   `MaxPageLimit`, CODE's capture (`BindCodeClause`, `CodeFigurativeCharacters`, `Screen85CodeLiteral`, `CodeLiteralRule`) and the PAGE phrase words; it takes the
+   driver's `_controls`. A field initializer cannot read another field, so the driver builds it on first use (`Description => field ??= new(_d, _scope, _controls)`).
+   The 1985 reads that name the moved members saw text main has since changed, so `resite` refuses them and each is owed a re-read (`code_reads.py plan`).
 6. `ReportEntryScreens`, with `ReportEntryClauseTable.cs`.
 7. `ReportNextGroupBinder` and `ReportLayoutScreens` (the two readers of the geometry).
 8. the presence chain: `ReportGroupBuild` and `ReportRepetitionFrame` become top-level types, and
