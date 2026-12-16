@@ -1439,9 +1439,9 @@ def frontier_models() -> frozenset[str]:
 
 def frontier_model_shape(it: dict) -> list[str]:
     """`frontier_model:`, when present, names one frontier family (model_rules.json `routing.frontier`). It is the ONE
-    signal that a note's work runs on a frontier model under the owner's per-dispatch approval (MANDATORY-PRACTICES P1):
-    the planner holds such a note (plan_wave.py item 8). A regex over the body decided it before, and held every note
-    that recorded an approval the owner gave in the Mythos session."""
+    signal that a note's work runs on a frontier model under the owner's per-dispatch approval (CLAUDE.md,
+    Ownership). A regex over the body decided it before, and misread every note that recorded an approval the owner
+    gave in the Mythos session."""
     fm = it.get("frontier_model")
     # Any value but a string (a list, a number) is refused by name: a membership test on it would raise and stop
     # `work.py check` instead of naming the note.
@@ -1649,8 +1649,7 @@ def _mention_members(raw: str, block: str, end: int) -> tuple[tuple[str, ...], b
 #: cluster the owner RANKS AS A CAMPAIGN needs one whatever its id (campaign_leads): the campaign's notes are planned
 #: side by side, and two of them planned unsited would run in parallel on one function.
 SITES_REQUIRED_FROM = 3443
-#: The site-block form SITES_RULE asks for, quoted by MANDATORY-PRACTICES R3 and the registrar brief (a drift check in
-#: scripts/selftests/orchestrator/plan_wave/ holds them to it and to what note_sites reads from it).
+#: The site-block form SITES_RULE asks for.
 SITES_EXAMPLE = "**Sites:** `src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs:123` (`DataBinder.Bind`, `DataBinder.Sync`)"
 SITES_RULE = ("an open note that names a cluster declares its sites: a `**Sites:**` paragraph naming each file it "
               "changes AND the members it changes in it, the file's path (a `:line` suffix optional) followed by a "
@@ -1775,7 +1774,7 @@ def sites_problems(items: list[dict], repo: pathlib.Path = REPO) -> list[str]:
         # members, or saying why the whole file changes, is what R3 asks, so `check` asks it.
         bad += [f"{it['_file']}: its site block names the code file `{p}` without the members the fix changes in it: "
                 f"write `{p}` (`Member`, …), `{p}#Member` or `{p}` (whole: why the whole file changes) — a file named "
-                f"bare is claimed whole and holds every other group on it (kb/Work PB3797, PB3670; MANDATORY-PRACTICES R3)"
+                f"bare is claimed whole and holds every other group on it (kb/Work PB3797, PB3670)"
                 for p in sites.unnamed]
         bad += [f"{it['_file']}: its site block names {', '.join(f'`{n}`' for n in gone)} in `{p}`, which declares no such "
                 f"member, so the planner claims the whole file (kb/Work PB3797): name a member the file declares "

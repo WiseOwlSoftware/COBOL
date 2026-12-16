@@ -174,7 +174,7 @@ CASES = [
     ("grep -n 'wsl --export' docs/x.md", False),
     ("bash -c 'wsl --shutdown'", True),                                  # a -c payload's command is a command
     ("echo y | wsl --terminate Ubuntu", True),                           # so is a pipeline's later side
-    # 6. a `cd` inside a BACKGROUNDED list with another command after its `&` (MANDATORY-PRACTICES P14(b))
+    # 6. a `cd` inside a BACKGROUNDED list with another command after its `&`
     ("cd /e/x && git log -1 > a.txt & git status > b.txt &", True),     # b runs in the caller's dir
     ("cd /e/x && a & b", True),
     ("pushd /e/x && a & b", True),
@@ -286,7 +286,7 @@ CASES = [
     ("wsl -d Ubuntu -e bash -lc 'git stash'", True),
     ("bash -euc 'git stash'", True),                                       # `-c` among single-letter options
     ("bash -C run.sh", False),                                             # `-C` is noclobber, not a payload
-    # 7. a recursive delete whose target the shell expands(MANDATORY-PRACTICES P17): each spelling of
+    # 7. a recursive delete whose target the shell expands: each spelling of
     # the recursive flag, each kind of expansion, each place a command line comes from; and the forms that stay allowed
     ('rd=$R/$id; rm -rf "$rd"; mkdir -p "$rd"', True),                    # the shape the probing agents wrote
     ("rm -rf $B/$id", True),                                              # unquoted
@@ -471,7 +471,7 @@ PS_CASES = [
     ("Set-Location E:/w; [IO.File]::ReadAllText((Get-Location).Path + '/x.cs')", False),
     ("Set-Location E:/w; Get-ChildItem *.cs | ForEach-Object { [IO.File]::ReadAllText($_.FullName) }", False),
     ("Set-Location E:/w; $f = Get-Item x.cs; [IO.File]::ReadAllText($f.FullName)", False),
-    # 8. a kill by process name(MANDATORY-PRACTICES P18): the command that killed another gate's
+    # 8. a kill by process name: the command that killed another gate's
     # compiles, each spelling of a name selection, and the kills of an agent's own pid that stay allowed
     ('Get-Process dotnet-stack,cobol -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; "ok"',
      True),

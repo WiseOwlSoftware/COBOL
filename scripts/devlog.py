@@ -508,8 +508,8 @@ def stamp(wt: pathlib.Path, number: int, now: dt.datetime) -> tuple[str, str]:
     """Number the worktree's pending entry, complete its header and COMMIT it; returns (name, header). The caller
     allocates `number`.
 
-    A branch normally carries ONE pending entry. A branch that merged an unlanded predecessor (a continuation or successor,
-    a review finisher: MANDATORY-PRACTICES O2, I10) carries the predecessor's too, and lands it: the predecessor lands
+    A branch normally carries ONE pending entry. A branch that merged an unlanded predecessor (a continuation or
+    successor) carries the predecessor's too, and lands it: the predecessor lands
     THROUGH it (prune_worktrees.contained), so its landing is one landing on main and gets ONE entry.
     The entries are folded into that one, oldest first: the titles joined by `; `, each body under its own title.
     A pending entry whose title already has a stamped entry in the tree is the predecessor's that LANDED on its own and
