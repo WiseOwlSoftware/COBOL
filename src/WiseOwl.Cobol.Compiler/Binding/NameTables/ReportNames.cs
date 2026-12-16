@@ -286,7 +286,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// own report sections that carry a value (a SUM, SOURCE or VALUE clause, <see cref="ReportModel.EntryFamilies"/>) the written
     /// reference names, the qualifiers consumed against each entry's own hierarchy and the REPORT-name last (§2023:8.4.2.2.3 SR4,
     /// §2023:8.4.2.2.2 Format 1), exactly as a sum counter's reference is. Null when none; the SUM clause's binder
-    /// words several (<c>ReportSectionBinder.ScreenRolledAddend</c>).</summary>
+    /// words several (<c>ReportSumResolver.ScreenRolledAddend</c>).</summary>
     internal ReportCandidates<ReportEntryFamily>? RolledEntriesNamed(Core.DataReferenceContext dref)
     {
         if (dref.cobolWord()?.GetText() is not { } name) return null;
