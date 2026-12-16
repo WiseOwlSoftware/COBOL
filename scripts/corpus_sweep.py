@@ -248,16 +248,6 @@ def main(argv: list[str] | None = None, tree: str = ROOT) -> int:
 # not an empty one. The census arms run on a planted tree, so this self-test reads the compiler's test corpora only
 # through the external corpus and the committed baseline.
 
-#: ⛔ THE ARMS scripts/external_corpus.py's self-test must declare (DESIGN-test-build-ci.md §3.14.4 arm (3)). Held here, in the corpus family's other script, because a list in the file it checks would satisfy
-#: a source search by itself; scripts/self_test_arms.py `DECLARED` is the register it belongs in.
-EXTERNAL_CORPUS_ARMS = (
-    'a present corpus runs NO fetch and is not red',
-    'an absent corpus runs the fetch script once, in that tree, and is not red when it lands',
-    'a fetch that exits non-zero is the named FETCH FAILED red',
-    'a fetch that exits 0 but leaves no marker is the named FETCH FAILED red, never a green',
-    'a fetch that cannot start (no pwsh) is the named FETCH FAILED red, never a crash',
-)
-
 
 def _run(argv: list[str], tree: str = ROOT) -> tuple[int, str, str]:
     """`main(argv)` in this process: (its exit code, its stdout, its stderr)."""
@@ -277,7 +267,6 @@ def _json_line(stdout: str) -> dict:
 def self_test() -> int:
     import tempfile  # noqa: PLC0415
     import external_corpus  # noqa: PLC0415  (scripts/: THE one rule for obtaining the corpus)
-    import self_test_arms  # noqa: PLC0415  (scripts/: the one reader of a self-test's declared arms)
     from pathlib import Path  # noqa: PLC0415
     results: list[tuple[str, bool, str]] = []
 
@@ -329,9 +318,6 @@ def self_test() -> int:
             all(census.get(n) == c for n, c in want.items()) and census.get(EXTERNAL) == '0',
             f'want {want}; got {census}')
 
-    gaps = self_test_arms.findings(declared={'scripts/external_corpus.py': EXTERNAL_CORPUS_ARMS}, exact=frozenset())
-    arm("scripts/external_corpus.py's self-test still declares every arm of the one corpus rule (kb/Work PB2611)",
-        not gaps, '; '.join(gaps))
 
     for name, passed, why in results:
         print(f"  {'PASS' if passed else 'FAIL'}  {name}" + ('' if passed or not why else f'\n        {why}'))

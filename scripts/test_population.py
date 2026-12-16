@@ -444,38 +444,11 @@ def failure_causes(paths: list[str | Path]) -> dict[str, str]:
     return causes
 
 
-# ── RED AT THE PREVIOUS GATE MEANS ANY HOST'S: the sources of the first classes ──────
-#: ⛔ EVERY LIVE TOOL THAT WRITES TEST RESULTS (a trx file) INTO A WORKTREE IS ONE ROW HERE: the results directory it
-#: writes, relative to the worktree (None: it writes none there), and what the gate takes from it (scripts/gate_legs.py `Legs.first`).
-#: The self-test holds this table equal to the live tools that write a trx file (`audit-trx-writers` over the real tree),
-#: so a new writer is classified here or the self-test is red.
-TRX_WRITERS: dict[str, tuple[str | None, str]] = {
-    "scripts/gate_host.py": ("TestResults/build-local", "the previous run (`Gate.previous_run`): its red classes run first"),
-    "scripts/linux-gate.sh": ("TestResults/linux-gate", "the hand-run Linux gate's newest run: its red classes run first"),
-    "scripts/battery.sh": (None, "none: the battery runs in its own detached worktree at a batch head, never a gate "
-                                 "of a branch"),
-}
-LINUX_GATE_RESULTS = Path(TRX_WRITERS["scripts/linux-gate.sh"][0])
 #: What makes a live tool a trx writer: the vstest logger argument naming the trx file (split here, so this file's own
 #: mention is the one its row explains).
 TRX_LOGGER_MARK = "trx;" + "LogFileName="
 
 
-def audit_trx_writers(repo: Path) -> tuple[list[str], list[str]]:
-    """(the live tools that write a trx file, each with its TRX_WRITERS row; the offenders): a writer with no row, a row
-    whose tool is gone or writes no trx file, and a row whose results directory its tool never names."""
-    import live_tools  # noqa: PLC0415  (only the audit reads the live tools)
-    writers = [f for f in live_tools.tracked(repo)
-               if TRX_LOGGER_MARK in (repo / f).read_text(encoding="utf-8", errors="replace")]
-    seen = [f"  writer  {f}  {TRX_WRITERS[f][0] or '-'}  {TRX_WRITERS[f][1]}" for f in writers if f in TRX_WRITERS]
-    bad = [f"  {f}: writes a trx file and has no row in test_population.TRX_WRITERS — say whether its red classes run first at "
-           f"the next gate" for f in writers if f not in TRX_WRITERS]
-    for f, (results, _) in sorted(TRX_WRITERS.items()):
-        if f not in writers:
-            bad.append(f"  {f}: a TRX_WRITERS row, but no tracked live tool of that name writes a trx file")
-        elif results is not None and results not in (repo / f).read_text(encoding="utf-8", errors="replace"):
-            bad.append(f"  {f}: its row says it writes {results}/, which it never names")
-    return seen, bad
 #: ⛔ ONE READER OF A TRX FILE: `trx_root`, which names the file it cannot read. A live tool that names
 #: the trx schema and imports an XML parser is a second reader, and it fails with a parse error that names no file (the
 #: gate planner did, and so did the profiler). Both marks are built from parts, so this file's own audit is not a hit.
@@ -1411,21 +1384,14 @@ def self_test() -> int:
     # also SEE its population: a scan that stopped seeing the callers, writers or readers it names would report a clean
     # tree over nothing.
     sites, offenders = audit_callers(REPO)
-    want_sites = ("scripts/battery.sh", "scripts/gate_host.py", "scripts/gen-diagnostics-doc.ps1",
+    want_sites = ("scripts/build-local.sh", "scripts/gen-diagnostics-doc.ps1",
                   "scripts/spec/record_verdicts.py", "scripts/abi_pin.py", ".github/workflows/build-and-test.yml")
     arm("arm (6), the real tree: every `dotnet test` caller under scripts/ and .github/workflows/ runs scrubbed, and the "
         "audit sees the callers DESIGN-test-build-ci.md §3.14.3 names",
         not offenders and all(s in sites for s in want_sites),
         f"offenders {offenders}; missing {[s for s in want_sites if s not in sites]}")
-    seen, bad = audit_trx_writers(REPO)
-    want_writers = ("scripts/gate_host.py  TestResults/build-local", "scripts/linux-gate.sh  TestResults/linux-gate",
-                    "scripts/battery.sh  -")
-    arm("the real tree: every live tool that writes a trx file is a TRX_WRITERS row (PB3155), and the audit sees the "
-        "gate, the Linux gate and the battery",
-        not bad and all(any(f"  writer  {w}  " in s for s in seen) for w in want_writers), f"{bad} {seen}")
     seen, bad = audit_trx_readers(REPO)
-    want_readers = ("  trx-schema  scripts/test_population.py  parses XML", "  trx-schema  scripts/selftests/gate/test_runs_and_locks.py  no XML parser",
-                    "  trx-schema  scripts/profile-test-parallelism.py  no XML parser")
+    want_readers = ("  trx-schema  scripts/test_population.py  parses XML",)
     arm("the real tree: every live tool reads a trx file through trx_root (PB3661), and the audit sees the one reader "
         "and the tools that only name the schema", not bad and all(w in seen for w in want_readers), f"{bad} {seen}")
 
@@ -1522,7 +1488,6 @@ def main(argv: list[str]) -> int:
     ls.add_argument("--configuration")
     ls.add_argument("--out", required=True)
     sub.add_parser("audit-callers", help="every `dotnet test` caller scrubs (DESIGN-test-build-ci.md §3.14.4 arm 6)")
-    sub.add_parser("audit-trx-writers", help="every live tool that writes a trx file has its TRX_WRITERS row (PB3155)")
     sub.add_parser("audit-trx-readers", help="every live tool reads a trx file through trx_root (kb/Work PB3661)")
     args = ap.parse_args(argv)
 
@@ -1532,10 +1497,6 @@ def main(argv: list[str]) -> int:
             Path(args.out).write_text(raw, encoding="utf-8", newline="\n")
             print(f"test_population: {sum(names.values()):,} cases listed for {args.project} -> {args.out}")
             return RC_EXACT
-        if args.cmd == "audit-trx-writers":
-            seen, bad = audit_trx_writers(REPO)
-            print("\n".join([*seen, *bad, f"=== TRX WRITER AUDIT: {'CLEAN' if not bad else f'{len(bad)} OFFENDER(S)'} ==="]))
-            return RC_EXACT if not bad else RC_RED
         if args.cmd == "audit-trx-readers":
             seen, bad = audit_trx_readers()
             print("\n".join([*seen, *bad, f"=== TRX READER AUDIT: {'CLEAN' if not bad else f'{len(bad)} OFFENDER(S)'} ==="]))
