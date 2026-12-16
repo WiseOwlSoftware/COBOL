@@ -140,7 +140,7 @@ public sealed class ReportModel
 
     /// <summary>The SUM counters of this report (ISO §2023:13.18.54), one per OCCURRENCE, in counter-id order (the
     /// index of a counter in this list IS its <see cref="ReportSumModel.Id"/> once the description is bound —
-    /// <c>ReportSectionBinder.SealSumCounters</c>).</summary>
+    /// <c>ReportEntryBinder.SealSumCounters</c>).</summary>
     public List<ReportSumModel> Sums { get; } = [];
 
     /// <summary>The SUM ENTRIES of this report, one <see cref="ReportSumFamily"/> per entry containing a SUM clause
