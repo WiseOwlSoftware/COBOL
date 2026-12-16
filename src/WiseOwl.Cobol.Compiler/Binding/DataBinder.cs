@@ -301,7 +301,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     public bool OdoReferenceChecking => State.UnitChecking.OdoReferenceChecking;
 
     /// <summary><see cref="IPlaceFacts"/>: the place of the non-repeating sum counter whose register <paramref name="item"/>
-    /// is. A register is a level-49 item with no parent (<c>ReportSectionBinder.SumFamilyOf</c>), which no
+    /// is. A register is a level-49 item with no parent (<c>ReportOperandBinder.SumFamilyOf</c>), which no
     /// written entry is, so every other item is answered by that test alone.</summary>
     public ReportSumCounterPlace? SumCounterPlaceOf(DataItem item) =>
         SumCounterReportOf(item) is ({ } report, { } family)
