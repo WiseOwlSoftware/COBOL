@@ -17,7 +17,7 @@
   "rule-id": "1985-SR-X.4.3.3-5",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 the compiler must refuse a level-01 entry that writes GLOBAL or EXTERNAL with the FILLER format or with no entry-name, and must refuse an unnamed/FILLER record description subordinate to an FD that writes EXTERNAL or GLOBAL; named entries in those positions compile.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ClausePlacementRule.cs#ClausePlacementRules; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ScreenClausePlacement; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#ScreenFileRecordEntryNames",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ClausePlacementRules; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#ScreenClausePlacement; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#ScreenFileRecordEntryNames",
   "edition-consulted": [],
   "edition-search": "Read ScreenClausePlacement (the DataNameRequired row of ClausePlacementRules.Rules, isFiller = cobolName is null || FILLER at DataBinder.cs:3725) and ScreenFileRecordEntryNames: neither reads DialectLevel, CobolVersion, ConstructRegistry or ReservedWords; Edition.Error is only the diagnostic sink (EditionContext#Error records unconditionally). One arm at every edition.",
   "behaviour-differs-by-edition": "no",
