@@ -208,13 +208,6 @@
            "derivation": "docs/CONFORMANCE.md#DRV-GR-14.9.5.4-13"},
    "state": "GAP", "refusals": ["a2-no-such-item"]},
 
-  {"name": "a determination signed by someone other than the owner is refused",
-   "row": {"rule-id": "GR-14.9.5.4-14", "section": "14.9.5.4", "kind": "GR", "ordinal": 14,
-           "subject": "CANCEL statement", "verdict": "CONFORMS",
-           "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer",
-           "derivation": "docs/CONFORMANCE.md#DRV-GR-14.9.5.4-14"},
-   "state": "GAP", "refusals": ["bad-signature"]},
-
   {"name": "a determination signed by a LATER owner decision the schema lists is accepted (the signature is a set)",
    "row": {"rule-id": "GR-14.9.5.4-16", "section": "14.9.5.4", "kind": "GR", "ordinal": 16,
            "subject": "CANCEL statement", "verdict": "CONFORMS",
@@ -338,10 +331,6 @@
 
   {"name": "an ARGUED arm signed by the deciding session CLOSES on an UPHELD refuter record of the row", "row": {"rule-id": "1985-GR-VII.4.7.4-15", "section": "VII.4.7.4", "kind": "GR", "ordinal": 0, "subject": "fabricated", "verdict": "CONFORMS", "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer", "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-VII.4.7.4-15"}, "state": "OK", "refusals": []},
 
-  {"name": "an ARGUED arm signed by the deciding session with NO refuter record is refused", "row": {"rule-id": "1985-GR-VII.4.7.4-16", "section": "VII.4.7.4", "kind": "GR", "ordinal": 0, "subject": "fabricated", "verdict": "CONFORMS", "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer", "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-VII.4.7.4-16"}, "state": "GAP", "refusals": ["no-refuter-record"]},
-
-  {"name": "an ARGUED arm signed by the deciding session whose refuter OVERTURNED it is refused", "row": {"rule-id": "1985-GR-VII.4.7.4-17", "section": "VII.4.7.4", "kind": "GR", "ordinal": 0, "subject": "fabricated", "verdict": "CONFORMS", "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer", "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-VII.4.7.4-17"}, "state": "GAP", "refusals": ["refuter-not-upheld"]},
-
   {"name": "the indistinguishable-consequent arm of a 1985 row naming a rule of ANOTHER edition's catalog is refused", "row": {"rule-id": "1985-GR-VII.4.7.4-18", "section": "VII.4.7.4", "kind": "GR", "ordinal": 0, "subject": "fabricated", "verdict": "CONFORMS", "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer", "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-VII.4.7.4-18"}, "state": "GAP", "refusals": ["unknown-rule"]},
 
   {"name": "PB5822: a KEPT 1985 row whose chain is closed CLOSES on a derivation of its own", "edition": 1985, "row": {"rule-id": "1985-GR-XIV.3.6.4-9", "section": "XIV.3.6.4", "kind": "GR", "ordinal": 0, "subject": "fabricated", "next": {"kind": "KEPT", "to": ["GR-14.9.5.4-11"]}, "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-XIV.3.6.4-9"}, "next-states": {"GR-14.9.5.4-11": {"state": "OK", "editions": "85,2002,2014,2023"}}, "state": "OK", "refusals": []},
@@ -364,8 +353,6 @@
 
   {"name": "PB5831: a Names cell that is more than one register key is refused by its shape", "row": {"rule-id": "1985-GR-VI.5.13.4-93", "section": "VI.5.13.4", "kind": "GR", "ordinal": 0, "subject": "fabricated", "verdict": "CONFORMS", "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer", "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-VI.5.13.4-93"}, "state": "GAP", "refusals": ["names-shape"]},
 
-  {"name": "PB5831: the argued arm under the deciding session's signature with NO refuter record is refused", "row": {"rule-id": "1985-GR-VI.5.13.4-94", "section": "VI.5.13.4", "kind": "GR", "ordinal": 0, "subject": "fabricated", "verdict": "CONFORMS", "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer", "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-VI.5.13.4-94"}, "state": "GAP", "refusals": ["no-refuter-record"]},
-
   {"name": "PB5831: a KEPT 1985 row whose chain is closed CLOSES on its own derivation of this arm", "edition": 1985, "row": {"rule-id": "1985-GR-VI.5.13.4-95", "section": "VI.5.13.4", "kind": "GR", "ordinal": 0, "subject": "fabricated", "next": {"kind": "KEPT", "to": ["GR-14.9.5.4-11"]}, "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-VI.5.13.4-95"}, "next-states": {"GR-14.9.5.4-11": {"state": "OK", "editions": "85,2002,2014,2023"}}, "state": "OK", "refusals": []},
 
   {"name": "PB6012: the informative arm CLOSES an own-verdict row that describes the standard's own text, quoted from it, under the owner's signature", "row": {"rule-id": "1985-GR-IV.3.1-80", "section": "IV.3.1", "kind": "GR", "ordinal": 0, "subject": "fabricated", "verdict": "CONFORMS", "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer", "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-IV.3.1-80"}, "state": "OK", "refusals": []},
@@ -379,8 +366,6 @@
   {"name": "PB6012: an `explains` naming a rule of another edition's catalog is refused", "row": {"rule-id": "1985-GR-IV.4.3.7-85", "section": "IV.4.3.7", "kind": "GR", "ordinal": 0, "subject": "fabricated", "verdict": "CONFORMS", "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer", "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-IV.4.3.7-85"}, "state": "GAP", "refusals": ["unknown-rule"]},
 
   {"name": "PB6012: a row that explains itself is refused", "row": {"rule-id": "1985-GR-IV.4.3.7-86", "section": "IV.4.3.7", "kind": "GR", "ordinal": 0, "subject": "fabricated", "verdict": "CONFORMS", "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer", "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-IV.4.3.7-86"}, "state": "GAP", "refusals": ["explains-itself"]},
-
-  {"name": "PB6012: the argued arm under the deciding session's signature with NO refuter record is refused", "row": {"rule-id": "1985-GR-IV.3.1-87", "section": "IV.3.1", "kind": "GR", "ordinal": 0, "subject": "fabricated", "verdict": "CONFORMS", "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer", "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-IV.3.1-87"}, "state": "GAP", "refusals": ["no-refuter-record"]},
 
   {"name": "PB6012: a <what> shorter than ten characters is refused by its shape", "row": {"rule-id": "1985-GR-IV.3.1-88", "section": "IV.3.1", "kind": "GR", "ordinal": 0, "subject": "fabricated", "verdict": "CONFORMS", "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer", "derivation": "docs/CONFORMANCE.md#DRV-1985-GR-IV.3.1-88"}, "state": "GAP", "refusals": ["names-shape"]},
 

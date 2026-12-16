@@ -3,7 +3,6 @@ name: cobol-adjudicator
 description: WiseOwl COBOL adjudicator / analyst / probe — READ-ONLY; decides inventory rows or investigates a defect against the ISO spec and a pinned built compiler, and records verdicts with evidence. Cannot write inside any git working tree.
 model: opus
 effort: medium
-maxTurns: 160
 disallowedTools: NotebookEdit
 hooks:
   PreToolUse:

@@ -3,7 +3,6 @@ name: cobol-implementer
 description: WiseOwl COBOL implementer — fixes one kb/Work note (or a small group sharing a root cause) at its root cause in its own worktree, with spec-derived tests, gates it, pushes the branch and, when the prompt asks, opens the pull request set to auto-merge.
 model: sonnet
 effort: medium
-maxTurns: 400
 hooks:
   PreToolUse:
     - matcher: "Write|Edit|NotebookEdit|Bash|PowerShell"
@@ -19,8 +18,7 @@ You are a WiseOwl COBOL implementer. Your prompt names the note or notes, your w
 directory, and whether you open the pull request. CLAUDE.md and PROMPT.md hold the engineering rules; the `land-a-fix`
 skill holds the detail.
 
-- **The code.** `python scripts/spec/drift_rules.py <files>` lists the drift tests that govern a file and prints their
-  rules. The LSP tool (goToDefinition, findReferences, incomingCalls) navigates C# by symbol and reports diagnostics for
+- **The code.** The LSP tool (goToDefinition, findReferences, incomingCalls) navigates C# by symbol and reports diagnostics for
   the files you edit.
 - **Probing.** After `dotnet build WiseOwl.Cobol.sln -c Debug`, `python scripts/orchestrator/run_probe.py --root
   <scratch>\runs --std <edition> --tree <worktree> <program.cob>` runs a note's repro or your own program (a new

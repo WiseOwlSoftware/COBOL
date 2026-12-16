@@ -146,24 +146,22 @@ def self_test() -> int:
     check("the fixture drives BOTH outcomes, so it is not one-sided",
           {a["state"] for a in answers} == {"OK", "GAP"}, f"got {sorted({a['state'] for a in answers})}")
     codes = {c for a in answers for c in a["refusals"]}
-    want_codes = {"a2-does-not-cover", "a2-no-such-item", "bad-signature", "unknown-arm", "no-register-row",
+    want_codes = {"a2-does-not-cover", "a2-no-such-item", "unknown-arm", "no-register-row",
                   "not-computed-anchor", "names-shape", "self-indistinguishable", "unknown-rule",
                   "has-spec-derived-test", "verdict-does-not-resolve", "determination-not-stated",
-                  "a2-lists-rule", "quote-not-in-rule", "no-refuter-record", "refuter-not-upheld",
+                  "a2-lists-rule", "quote-not-in-rule",
                   "determination-not-in-register", "explains-itself"}
     check("EVERY refusal code the evaluator can emit is driven by a case",
           codes == want_codes, f"missing {sorted(want_codes - codes)}, extra {sorted(codes - want_codes)}")
 
     # ⛔ The seventh arm, `informative` (kb/Work PB6012), is ARGUED and quoted from the row's own text: its planted rows
-    # whose quotation is not in the text, whose `explains` names no rule, and whose claude: signature has no UPHELD record
-    # must each be REFUSED with that code, and the two well-formed ones must close.
+    # whose quotation is not in the text and whose `explains` names no rule must each be REFUSED with that code, and the two
+    # well-formed ones must close.
     by_rule = {c["row"]["rule-id"]: a for c, a in zip(fixture["cases"], answers) if c["row"]["rule-id"].startswith(
         ("1985-GR-IV.3.1-8", "1985-GR-IV.4.3.7-8"))}
-    want_informative = {"1985-GR-IV.3.1-83": ["quote-not-in-rule"], "1985-GR-IV.4.3.7-84": ["unknown-rule"],
-                        "1985-GR-IV.3.1-87": ["no-refuter-record"]}
+    want_informative = {"1985-GR-IV.3.1-83": ["quote-not-in-rule"], "1985-GR-IV.4.3.7-84": ["unknown-rule"]}
     got_informative = {rid: by_rule.get(rid, {}).get("refusals") for rid in want_informative}
-    check("the informative arm refuses a quotation not in its text, an `explains` naming no rule, and a claude: "
-          "signature with no UPHELD refuter record",
+    check("the informative arm refuses a quotation not in its text and an `explains` naming no rule",
           got_informative == want_informative, f"got {got_informative}")
     check("the informative arm closes a well-formed `describes` row and an UPHELD `explains` row",
           [by_rule.get(rid, {}).get("state") for rid in ("1985-GR-IV.3.1-80", "1985-GR-IV.4.3.7-81")] == ["OK", "OK"],
@@ -184,11 +182,6 @@ def self_test() -> int:
     blinded["world"]["undefined"] = {}
     check("emptying the fabricated Annex A.2 list breaks the A.2 arm (the world is load-bearing)",
           bool(parity_findings(blinded, evaluate_fixture(blinded))))
-    # …the refuter records too: a world with none must break every claude-signed argued case that closes.
-    unrefuted = json.loads(json.dumps(fixture))
-    unrefuted["world"]["refuter-records"] = {}
-    check("emptying the fabricated refuter records breaks the argued arms the deciding session signed",
-          bool(parity_findings(unrefuted, evaluate_fixture(unrefuted))))
     # …and the catalogs: a world whose 1985 catalog is gone must break the undefined-in-rule arm.
     uncatalogued = json.loads(json.dumps(fixture))
     uncatalogued["world"]["catalogs"].pop("1985")

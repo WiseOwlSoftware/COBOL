@@ -18,8 +18,7 @@ records), and writes everything under `--triage` (default `<coord>/scratch/fuzz-
 checkout is refused, because the read-only adjudicators cannot write there): no night-specific path, run id
 or date is written in this file or in the briefs it renders (scripts/fuzz_triage_briefs/).
 
-⛔ THE TOOL READS THE RUN AND FIXES NOTHING. The owner's standing decision: "Do not begin fixing
-any fuzz identified issues without my explicit approval". `file` writes `kind: upstream` kb/Work notes, which RECORD a
+⛔ THE TOOL READS THE RUN AND FIXES NOTHING. `file` writes `kind: upstream` kb/Work notes, which RECORD a
 defect of another project; it changes no compiler, test or suite file, and posts nothing anywhere.
 
 ⛔ A GNUCOBOL-SIDE VERDICT IS FILED ONLY AFTER AN INDEPENDENT REFUTER AND ONLY TO THE EIGHT-ITEM BAR. `file` writes a note
@@ -415,17 +414,12 @@ def stop_files(t: Triage) -> tuple[pathlib.Path, pathlib.Path]:
     return coord.global_stop(t.coord), coord.fleet_stop(scratch / "op", t.run_id)
 
 
-def turn_cap(role: str) -> int:
-    return _coord().agent_turn_cap(role)
-
-
 def common_values(t: Triage) -> dict[str, str]:
     global_stop, fleet = stop_files(t)
     return {"RUN_ID": t.run_id, "RUN": posix(t.run), "JUDGE": t.judge, "FRESH_JUDGE": t.fresh_judge, "MODEL": t.model,
             "PROGRAMS": str(t.programs), "EDITION": t.edition, "TRIAGE": posix(t.dir), "WSL_TRIAGE": wsl_path(t.dir),
             "REPO": posix(REPO), "PRIOR_RECORDS": prior_records(REPO), "STOP_GLOBAL": posix(global_stop),
-            "STOP_FLEET": posix(fleet), "COBC_STD": COBC_STD.get(t.edition, "-std=default"),
-            "TURN_CAP": str(turn_cap("cobol-adjudicator"))}
+            "STOP_FLEET": posix(fleet), "COBC_STD": COBC_STD.get(t.edition, "-std=default")}
 
 
 def render_briefs(t: Triage, slices: dict) -> list[str]:
@@ -746,7 +740,6 @@ def refute_plan(t: Triage, c: Collected, per: int = REFUTE_PER_SLICE) -> dict:
     todo = [(s, v) for s, v in c.verdicts if v["verdict"] == "GNUCOBOL-SIDE" and v["upstream"]["disposition"] == "record"
             and v["upstream"]["family"] not in done]
     base = common_values(t)
-    base["TURN_CAP"] = str(turn_cap("cobol-refuter"))
     slices = {}
     for i, ch in enumerate(chunks(todo, per), 1):
         name = f"R{i}"

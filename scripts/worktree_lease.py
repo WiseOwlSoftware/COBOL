@@ -16,14 +16,14 @@ implementers of one wave are subagents of one session and share its environment 
 
 EXCLUSION IS AT THE TAKE (`take`). An absent lock is created with an atomic exclusive create. A live lease of another
 holder refuses (`LeaseHeld`, naming the holder) unless the taker PRESENTS its id (`--lease`, or WISEOWL_COBOL_LEASE in
-the environment of a process tree the holder started); a presented lease, and any lock a gate, a landing or a probe
+the environment of a process tree the holder started); a presented lease, and any lock a gate or a probe
 finds that is not a lease (an agent harness's `(pid N)` lock, a `HELD` hold, a hand lock), is NESTED: the new lease
 records the old reason in `under` and `release` writes it back. A stale lease (`alive` false: its heartbeat is stale or
 it was taken under another boot) and a dead agent's harness lock are taken over: the old file is renamed aside first, an
 atomic step only one taker wins (the taker checks that what it moved is what it read), and a `lease-stolen` event is
-journaled, naming every stale layer it took over. Stale layers nested over a live lock (a gate killed under a train's
+journaled, naming every stale layer it took over. Stale layers nested over a live lock (a gate killed under a job's
 lease or an operator's hold) are no holder: they are set aside, the lock reverts to that live lock, and the take reads
-it. A starter of work (job, implementer, train, hand) never nests over a live lock that is not a lease: that is another
+it. A starter of work (job, implementer, hand) never nests over a live lock that is not a lease: that is another
 agent or an operator's hold, with one exception, the taker's OWN harness lock (`own_harness_lock`): an agent the harness
 gave a worktree of its own (Claude Code's `isolation: worktree`, which locks it `claude agent <agent id> (pid N)`) takes
 its lease over that lock, nested in `under` so `release` writes it back. The lock is the taker's own only when it names
@@ -38,21 +38,20 @@ first live one: a gate killed over an implementer's lease leaves a stale top lay
 worktree. The take, the survey's IN FLIGHT rule, the dispatch and commit guards, the close's lock reading
 (jobs.lock_holder), the stamp's reading of a refused take and `show` all read it there; no reader classifies the top
 layer alone. Every reading below the top walks the lock's one stack (`layers`): the live holder, a holder's own lease
-wherever it stands (`own`, `surrender`, `beat`, train.unlease_own) and an operator's hold at its bottom
+wherever it stands (`own`, `surrender`, `beat`) and an operator's hold at its bottom
 (jobs.operator_hold, prune_worktrees.hold_lines).
 
-A HOLDER THAT OUTLIVES ITS PROCESSES (the train lane: its state is its journal, DESIGN-landing-pipeline.md section 7.3;
-a job, whose runner the lane starts again after it died, jobs.take_lease) re-reads its lease after a crash by its kind
+A HOLDER THAT OUTLIVES ITS PROCESSES (a job, whose runner is started again after it died) re-reads its lease after a crash by its kind
 and holder (`own`): its own live lease is resumed wherever it stands in the lock (on top, or under the gate or probe it
 started, which presented it), anything else is taken as above. It gives its lease back wherever the lease stands
 (`surrender`): on top, or under stale layers, which are set aside; under a live nested holder (its own gate or probe
 still running) the lease is left for that holder to write back.
 
 ALIVE (`alive`). A lease taken under another boot is stale (a host restart frees every lease). Its heartbeat says the
-rest: `pid` (a gate's, a landing's or a probe's own process, coord.lock_held: a reused pid is not its writer),
+rest: `pid` (a gate's or a probe's own process, coord.lock_held: a reused pid is not its writer),
 `files` (a job's runner touches its file each poll; an implementer's worktree index and HEAD log move as it works)
-fresh within `quiet_s`, the take itself counting as their newest write, or `none` (a hand lease, and a train's: alive
-until released or the host restarts).
+fresh within `quiet_s`, the take itself counting as their newest write, or `none` (a hand lease: alive until released or
+the host restarts).
 
 A SELF-TEST WRITES ONLY SCRATCH LOCKS (`SCRATCH_ONLY_ENV`). A self-test's fixture may name a real worktree (a
 recorded incident's path), and the lane code it drives would take, replace or release that worktree's real lock. Every
@@ -61,7 +60,7 @@ case file's run (selftest_cases.run) sets SCRATCH_ONLY_ENV, and in a process tha
 the real lock untouched.
 
 The commit guard (scripts/hooks/lease_commit_guard.py, git's `pre-commit` and `pre-merge-commit` hooks) refuses a commit
-in a worktree whose live holder is a gate's, a landing's or a probe's lease unless the committer presents its id.
+in a worktree whose live holder is a gate's or a probe's lease unless the committer presents its id.
 """
 from __future__ import annotations
 
@@ -89,16 +88,16 @@ from standard_streams import ensure_utf8  # noqa: E402
 PREFIX = "lease "
 #: The characters a lease's field values keep unencoded (Lease.reason): none that git's porcelain quotes.
 REASON_SAFE = "-._~:/@,+()"
-#: The holders of a lease: a lane's or the decide unit's job, an implementer's dispatch, the train lane, a gate run, a
-#: landing, a probe run (scripts/probe.py), and an operator by hand.
-KINDS = ("job", "implementer", "train", "gate", "land", "probe", "hand")
+#: The holders of a lease: a job, an implementer's dispatch, a gate run, a probe run (scripts/probe.py), and an operator
+#: by hand.
+KINDS = ("job", "implementer", "gate", "probe", "hand")
 #: The holders that run INSIDE another holder's work: they nest over a presented lease or a lock that is not a lease.
-NESTING = ("gate", "land", "probe")
+NESTING = ("gate", "probe")
 #: The holders during whose run no other process commits in the worktree (the commit guard): a commit mid-gate moves
-#: the tree the gate measures (TreeMoved), one mid-landing races its merge, and one mid-probe moves the merge it builds.
-NO_COMMIT = ("gate", "land", "probe")
+#: the tree the gate measures (TreeMoved), and one mid-probe moves the merge it builds.
+NO_COMMIT = ("gate", "probe")
 #: The environment variable through which a holder's own process tree presents its lease's id (a gate under a job's
-#: lease, the landing's own merge commit under its land lease).
+#: lease).
 PRESENT_ENV = "WISEOWL_COBOL_LEASE"
 #: Set in a self-test's process (selftest_cases.run): every lock this module writes must lie in the temporary directory,
 #: where a self-test's scratch repositories live (module doc, A SELF-TEST WRITES ONLY SCRATCH LOCKS).

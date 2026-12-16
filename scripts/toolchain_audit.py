@@ -821,10 +821,10 @@ def self_test() -> int:
         "      - name: Setup .NET SDK\n        uses: ./.github/actions/setup-toolchain\n"))), (1, 1))
     expect("a `- uses:` toolchain step counts as the action (a step with no name)", counted(dotnet_offenders(
         "w.yml", d.replace("      - name: Setup .NET SDK\n        uses: ./", "      - uses: ./"))), (1, 0))
-    expect("a multi-line run block's dotnet command counts, and one behind a wrapper (the inert watch)",
+    expect("a multi-line run block's dotnet command counts, and one behind a wrapper (a runner script)",
            (counted(dotnet_offenders("w.yml", d.replace('run: echo "the dotnet word"', "run: |\n          dotnet build p.csproj"))),
             counted(dotnet_offenders("w.yml", d.replace('run: echo "the dotnet word"',
-                                                        "run: python3 scripts/inert_lane.py watch -- dotnet test p.csproj")))),
+                                                        "run: python3 scripts/runner.py -- dotnet test p.csproj")))),
            ((2, 1), (2, 1)))
     expect("a blank line between jobs swallows neither", ([j.id for j in ci_workflow.jobs(d)],
            counted(dotnet_offenders("w.yml", d + "    steps:\n      - run: dotnet test q.csproj\n"))),

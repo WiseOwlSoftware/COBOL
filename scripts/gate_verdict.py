@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """gate_verdict.py - THE GATE'S VERDICT VOCABULARY AND ITS ONE READER (docs/rearchitecture/DESIGN-orchestrator-loop.md
 section 16.5): GREEN, RED, BUSY, HUNG and NOT RUN with its causes, a `Reading`, and what a host's and an audit's verdict line says. The
-driver (`gate.py`) writes a verdict through these; `enqueue.py`, `land_lane.py` and the await read one through `read_verdict`."""
+driver (`gate.py`) writes a verdict through these; the await reads one through `read_verdict`."""
 from __future__ import annotations
 
 import concurrent.futures
@@ -149,8 +149,7 @@ class NotRunCause:
         return f"{NOT_RUN} [{self.tag}]"
 
 
-#: THE ONE CLASSIFICATION of every NOT RUN cause (above). enqueue.py reads it through read_verdict and
-#: never re-derives it.
+#: THE ONE CLASSIFICATION of every NOT RUN cause (above). A reader goes through read_verdict and never re-derives it.
 NOT_RUN_CAUSES: dict[str, NotRunCause] = {c.tag: c for c in (
     NotRunCause("settings", ENVIRONMENT, "the shared gate settings in the coordination directory are malformed (at the "
                                          "start, or while the gate queued)"),
@@ -333,15 +332,6 @@ class Outcome:
     #: empty while they run or when none is red.
     audit_reds: list[str] = field(default_factory=list)
     head_tree: str | None = None
-    #: THE HEAD THE GATE BEGAN WITH, when its built settlers committed over it (`Gate._settle`, DESIGN-landing-pipeline.md
-    #: section 5.3): `head` is then the settle commit, and the record's trees, keys and audits are that commit's. None when
-    #: nothing was settled.
-    settled_from: str | None = None
-    #: WHY A BUILT SETTLER DUE IN THIS GATE DID NOT SETTLE (`Gate._settle`): the settle refused or ended
-    #: (`settle.SettleError`), or each settler NOT SETTLED and why; None when every due settler ran clean or none was
-    #: due. The record and the verdict line carry it, so a drift red on a count the settler would have lowered names its
-    #: cause.
-    unsettled: str | None = None
     #: The toolchain the gate ran under: toolchain.env's versions of the tools it runs, which this
     #: host's tools reported before anything ran (`Host.toolchain`); None until then.
     toolchain: str | None = None

@@ -3,7 +3,7 @@
 (docs/rearchitecture/DESIGN-test-build-ci.md).
 
 `scripts/self_tests.py` calls `check_repo` first on every run: this module has no entry point of its own, and imports no
-runner (scratch_repo.py and inert_lane.py import it for the path rule, and a runner import would put the whole runner in
+runner (scratch_repo.py and source_reads.py import it for the path rule, and a runner import would put the whole runner in
 the build targets' import closure, scripts/build_targets.json).
 
 WHERE A TEST LIVES. The tests of a script `<root>/<path>/<name>.<ext>`, for each live-tools root (`live_tools.ROOTS`),
@@ -55,7 +55,6 @@ REMAINING: tuple[str, ...] = (
     "scripts/arch/source_units.py",
     "scripts/buildgraph.py",
     "scripts/carry_retired_registers.py",
-    "scripts/ci_bounds.py",
     "scripts/ci_plan.py",
     "scripts/ci_workflow.py",
     "scripts/corpus_sweep.py",
@@ -107,7 +106,6 @@ REMAINING: tuple[str, ...] = (
     "scripts/rename_retired_names.py",
     "scripts/rendered_views.py",
     "scripts/scratch_repo.py",
-    "scripts/script_layering.py",
     "scripts/self_test_arms.py",
     "scripts/self_test_clock.py",
     "scripts/self_test_inputs.py",

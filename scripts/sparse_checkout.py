@@ -37,7 +37,7 @@ THE LIST is read as `git sparse-checkout` reads it in non-cone mode (gitignore p
 directory and everything beneath it; `*`, `**` and `?` glob; a leading `/` anchors), so a job that does not set
 `sparse-checkout-cone-mode: false` is refused (the action defaults to cone mode, where the same lines name directories
 only), and a `!` pattern is refused as unmodelled. A job's checkout and the checkout's one retry each
-carry a list, and scripts/ci_bounds.py holds the two equal: the patterns are the first list's, and NO list is part of the
+carry a list: the patterns are the first list's, and NO list is part of the
 steps' text the scripts are read from.
 
 The jobs are read by scripts/ci_workflow.py, the one reader of a workflow's jobs (never an `on:` trigger: a reader

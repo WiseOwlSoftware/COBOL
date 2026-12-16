@@ -6,8 +6,7 @@
     p = run_bounded(["git", "fetch", ...], 120, cwd=repo)      # its opposite: below
     python scripts/detached.py --self-test
 
-Two callers need it: the loop's landing lane starts each `enqueue.py land` so that a supervisor tick that ends does not
-end a landing mid-gate, and the gate driver starts every gate so that the agent or session that asked
+The gate driver starts every gate through it so that the agent or session that asked
 for it can end without ending the gate (scripts/gate.py). A workflow
 agent's return KILLS the process tree of every background command it started, so a gate it started dies mid-audit
 with no verdict. The harness kills by walking the process TREE (the agent's shell is in no

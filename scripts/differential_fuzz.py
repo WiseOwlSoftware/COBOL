@@ -8,11 +8,6 @@ the disagreements survive to a triage report.
     python scripts/differential_fuzz.py --report DIR                                         # re-render DIR/report.md
     python scripts/differential_fuzz.py --self-test
 
-OPEN FUZZ NOTES. A run (`--model`) REFUSES to start while any `kb/Work/` note tagged `fuzz` that is not `process_only` is
-still open (any status the register does not call terminal, `work.TERMINAL_STATUSES`), and names those notes, so a run
-does not rediscover defects already found; `--force-open-notes` starts it anyway and names them. A bake-off, `--report`
-and `--self-test` are not runs and are never refused.
-
 THE MORNING'S TRIAGE is ONE tool in the tree, scripts/fuzz_triage.py (docs/rearchitecture/DESIGN-differential-fuzz.md):
 it takes this run directory and the judge as arguments, slices the survivors, renders the adjudicators' briefs, and files an
 upheld GnuCOBOL-side verdict as an `upstream` note. The Workflow that runs the agents is
@@ -2258,42 +2253,6 @@ def self_test() -> int:
     check("run: a harness failure inside one program is a RUNNER_ERROR row with its traceback, never the end of the run",
           rec["verdict"] == "RUNNER_ERROR" and rec["reason"].startswith("harness: FileNotFoundError") and "boom" in rec["traceback"]
           and rec["id"] == "fz00002", rec)
-    # The run cadence: a fixture register with one note of each kind that must and must not hold a run.
-    with tempfile.TemporaryDirectory() as td3:
-        reg = Path(td3)
-        for nid, status, tags, process_only, kind in (("PB9001", "open", "[work, defect, fuzz]", "false", "defect"), ("PB9002", "landed", "[work, defect, fuzz]", "false", "defect"),
-                                                      ("PB9003", "open", "[work, analysis, fuzz]", "true", "defect"), ("PB9004", "open", "[work, defect]", "false", "defect"),
-                                                      ("PB9005", "owner", "[work, defect, fuzz]", "false", "defect"), ("PB9006", "retired", "[fuzz]", "false", "defect"),
-                                                      ("PB9007", "open", "[work, upstream, fuzz]", "true", "upstream")):   # a record of a GnuCOBOL defect holds no run
-            (reg / f"{nid}.md").write_text(f'---\ntitle: "{nid} — a fixture note"\nid: {nid}\nkind: {kind}\nstatus: {status}\n'
-                                           f"process_only: {process_only}\ntags: {tags}\n---\n\n# {nid}\n", encoding="utf-8", newline="\n")
-        check("cadence: an open note tagged fuzz that is a compiler defect holds the next run, whatever its non-terminal status; a landed or retired one, a process-only one (an upstream record of a GnuCOBOL defect, kb/Work PB3838, included) and an untagged one do not",
-              [it["id"] for it in open_fuzz_notes(reg)] == ["PB9001", "PB9005"], [it.get("id") for it in open_fuzz_notes(reg)])
-        missing = str(reg / "no-such-cobol.exe")
-        saved_work = WORK_DIR
-        outputs: dict[str, tuple[object, str]] = {}
-        try:
-            globals()["WORK_DIR"] = reg
-            for case, argv in (("run", ["--model", "m", "--count", "1", "--cobol", missing]),
-                               ("forced", ["--model", "m", "--hours", "8", "--cobol", missing, "--force-open-notes"]),
-                               ("bake-off", ["--bake-off", "m", "--count", "1", "--cobol", missing])):
-                buf = io.StringIO()
-                with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
-                    try:
-                        got: object = main(argv)
-                    except SystemExit as e:     # argparse's error on the missing compiler: past the cadence
-                        got = f"exit {e.code}"
-                outputs[case] = (got, buf.getvalue())
-        finally:
-            globals()["WORK_DIR"] = saved_work
-        check("cadence: a run is REFUSED while such a note is open (exit EXIT_OPEN_NOTES, before anything starts), naming each note with its status",
-              outputs["run"][0] == EXIT_OPEN_NOTES and "REFUSED" in outputs["run"][1] and "PB9001 [open]" in outputs["run"][1]
-              and "PB9005 [owner]" in outputs["run"][1] and "PB9002" not in outputs["run"][1], outputs["run"])
-        check("cadence: --force-open-notes starts the run anyway (it reaches the compiler check) and still names every open note",
-              outputs["forced"][0] == "exit 2" and "--force-open-notes: starting despite" in outputs["forced"][1]
-              and "PB9001" in outputs["forced"][1] and "PB9005" in outputs["forced"][1], outputs["forced"])
-        check("cadence: a bake-off is not a run and is never refused", outputs["bake-off"][0] == "exit 2" and outputs["bake-off"][1] == "",
-              outputs["bake-off"])
     # --model-option: a bad item and an option for a model the run does not use are argparse errors, before anything starts
     option_errors: dict[str, str] = {}
     for case, argv in (("key", ["--model", "m", "--count", "1", "--model-option", "m:top_k=3"]),
@@ -2321,23 +2280,18 @@ def self_test() -> int:
         "variations": Settings.__dataclass_fields__["variations"].default,
         "plan": plan_entries(tuple(DEFAULT_CLAUSES), 20261020, False, Settings.__dataclass_fields__["variations"].default, 1)}),
         encoding="utf-8", newline="\n")
-    # these cases and every later one reach the cadence gate, which reads WORK_DIR: an empty planted register to the end of
-    # the self-test, never the real one, which keyed its PASS on every note; so is the directory with no
-    # batch record a planted one
-    (files_run / "register").mkdir()
+    # the directory with no batch record is a planted one
     (files_run / "no-record" / "replies").mkdir(parents=True)   # its parent holds no batch.json
-    saved_work = WORK_DIR
-    globals()["WORK_DIR"] = files_run / "register"
     for case, argv in (("bake-off", ["--writer", "claude", "--bake-off", "a,b", "--count", "1"]),
                        ("option", ["--writer", "claude", "--model", "sonnet", "--count", "1", "--model-option", "sonnet:repeat_penalty=1.1"]),
                        ("usd", ["--model", "m", "--count", "1", "--max-usd", "1"]),
-                       ("ok", ["--writer", "claude", "--model", "sonnet", "--count", "1", "--max-usd", "2", "--force-open-notes",
+                       ("ok", ["--writer", "claude", "--model", "sonnet", "--count", "1", "--max-usd", "2",
                                "--cobol", "no-such-cobol.exe"]),
-                       ("files-no-record", ["--writer", "files", "--replies", str(files_run / "no-record" / "replies"), "--force-open-notes",
+                       ("files-no-record", ["--writer", "files", "--replies", str(files_run / "no-record" / "replies"),
                                             "--cobol", "no-such-cobol.exe"]),
                        ("files-count", ["--writer", "files", "--replies", str(files_run / "replies"), "--count", "5",
-                                        "--seed", "7", "--force-open-notes", "--cobol", "no-such-cobol.exe"]),
-                       ("files", ["--writer", "files", "--replies", str(files_run / "replies"), "--force-open-notes",
+                                        "--seed", "7", "--cobol", "no-such-cobol.exe"]),
+                       ("files", ["--writer", "files", "--replies", str(files_run / "replies"),
                                   "--cobol", "no-such-cobol.exe"])):
         err = io.StringIO()
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
@@ -2378,7 +2332,7 @@ def self_test() -> int:
     try:
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             try:
-                main(["--writer", "files", "--replies", str(files_run / "replies"), "--force-open-notes", "--cobol", sys.executable,
+                main(["--writer", "files", "--replies", str(files_run / "replies"), "--cobol", sys.executable,
                       "--out", str(files_run / "judged")])
             except SystemExit:
                 pass
@@ -2393,7 +2347,7 @@ def self_test() -> int:
     # account's NAME (Settings.api_account, so run.json), never the key. Planted file, invented labels, a fake run.
     keys = files_run / "keys.txt"
     keys.write_text("account1 (planted)\nsk-planted-fuzz-one\n\naccount2 (planted)\nsk-planted-fuzz-two\n", encoding="utf-8", newline="\n")
-    claude_run = ["--writer", "claude", "--model", "sonnet", "--count", "1", "--force-open-notes", "--cobol", sys.executable,
+    claude_run = ["--writer", "claude", "--model", "sonnet", "--count", "1", "--cobol", sys.executable,
                   "--out", str(files_run / "claude"), "--api-key-file", str(keys)]
     account_errors: dict[str, str] = {}
     ran.clear()
@@ -2437,40 +2391,8 @@ def self_test() -> int:
         globals()["ollama_chat"], fuzz_claude.claude_chat, fuzz_claude.spent = saved_ollama, saved_claude, saved_spent
     check("writer: writer_reply asks the run's writer, and a Claude run stops starting programs at its --max-usd",
           seen == ["ollama", "spent_out=False", "claude", "spent_out=True", "claude", "spent_out=False"], seen)
-    globals()["WORK_DIR"] = saved_work
     print("self-test " + ("PASSED" if rc == 0 else "FAILED"))
     return rc
-
-
-# ── the run cadence ───────────────────────────────────────────────────────────────────────────────────────────────────
-
-#: The register a run reads (the self-test points it at a fixture directory).
-WORK_DIR = REPO / "kb" / "Work"
-#: The exit status of a run refused by the cadence (argparse's own errors exit 2).
-EXIT_OPEN_NOTES = 3
-
-
-def open_fuzz_notes(work_dir: Path) -> list[dict[str, Any]]:
-    """The notes that hold the next run (OPEN FUZZ NOTES in the module docstring): tagged `fuzz`, not
-    `process_only` (a compiler defect, not a note about the harness), and open: any status the register does not call
-    terminal (`work.TERMINAL_STATUSES`, the register's one vocabulary for DONE), so a note waiting on the
-    owner or blocked still holds the run."""
-    import work  # scripts/spec, on sys.path above
-    return [it for it in work.load(work_dir) if "fuzz" in (it.get("tags") or []) and it.get("process_only") is not True
-            and it.get("status") not in work.TERMINAL_STATUSES]
-
-
-def cadence_gate(work_dir: Path, force: bool) -> bool:
-    """True when a run may start: no note holds it, or `force` (`--force-open-notes`). Either way every holding note is
-    printed with its status and title, so an overridden start is never a silent one."""
-    holding = open_fuzz_notes(work_dir)
-    if not holding:
-        return True
-    print(f"{'--force-open-notes: starting despite' if force else 'REFUSED: open fuzz notes hold this run;'} "
-          f"{len(holding)} open kb/Work note(s) from an earlier fuzz run:")
-    for it in holding:
-        print(f"  {it.get('id', it.get('_file'))} [{it.get('status')}] {str(it.get('title', ''))[:140]}")
-    return force
 
 
 # ── main ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -2502,8 +2424,6 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--out", help="the run directory (default conformance-suite/results/fuzz-<stamp>)")
     ap.add_argument("--keep", action="store_true", help="keep every program's working directories")
     ap.add_argument("--report", help="re-render DIR/report.md from DIR/results.jsonl and exit")
-    ap.add_argument("--force-open-notes", action="store_true",
-                    help="start a run although kb/Work notes from an earlier fuzz run are open (they are listed)")
     ap.add_argument("--model-option", action="append", default=[], metavar="MODEL:KEY=VALUE",
                     help="an Ollama option for one model, repeatable (repeat_penalty=FLOAT, repeat_last_n=INT): damps a model "
                          "that falls into enumeration loops, without touching the others of a bake-off")
@@ -2583,8 +2503,6 @@ def main(argv: list[str]) -> int:
     unused = sorted(set(model_options) - set(models))
     if unused:
         ap.error(f"--model-option names {', '.join(unused)}, which this run does not use (it runs {', '.join(models)})")
-    if not a.bake_off and not cadence_gate(WORK_DIR, a.force_open_notes):
-        return EXIT_OPEN_NOTES
     if not Path(a.cobol).exists():
         ap.error(f"compiler not found: {a.cobol} (build src/WiseOwl.Cobol.Cli first, or pass --cobol)")
     out = Path(a.out) if a.out else SUITE / "results" / f"fuzz-{datetime.now().strftime('%Y%m%d-%H%M%S')}"

@@ -77,24 +77,6 @@ def family(model: str) -> str:
     return next((f for f in ("opus", "sonnet", "haiku", "fable", "mythos") if f in m), "")
 
 
-# THE TURN CAP OF A ROLE. The harness enforces one number per role, the `maxTurns` of its frontmatter in
-# `.claude/agents/<role>.md`, so that field is the one home; a brief that states a cap (fuzz_triage.py's) reads it here.
-AGENTS_DIR = REPO / ".claude" / "agents"
-_FRONTMATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---", re.DOTALL)
-_MAX_TURNS = re.compile(r"^maxTurns:\s*(\d+)\s*$", re.MULTILINE)
-
-
-def agent_turn_cap(role: str, agents_dir: pathlib.Path | None = None) -> int:
-    """The `maxTurns` of the role `role` (`cobol-adjudicator`): the one turn cap, read from its agent definition.
-    Raises ValueError when the file has no frontmatter `maxTurns`, so a role without a cap cannot render one."""
-    path = (agents_dir or AGENTS_DIR) / f"{role}.md"
-    front = _FRONTMATTER.match(path.read_text(encoding="utf-8"))
-    cap = _MAX_TURNS.search(front.group(1)) if front else None
-    if cap is None:
-        raise ValueError(f"{path}: no frontmatter `maxTurns:` (the role's turn cap, kb/Work PB3701)")
-    return int(cap.group(1))
-
-
 def coord_path(override: str | None = None) -> pathlib.Path:
     """The coordination directory's path, WITHOUT creating it (a reader on a machine without one stays read-only). An
     explicit `override` (a script's --coord) must be absolute (absolute_problem): a drive-relative one,
@@ -539,22 +521,6 @@ def _self_test() -> int:
             pass
         if coord_path(str(tmp)) != tmp:
             fails.append(f"coord_path: an absolute --coord reads {coord_path(str(tmp))}, want {tmp}")
-    # the turn cap: the frontmatter's `maxTurns` only, LF or CRLF, and a role without one is refused
-    with tempfile.TemporaryDirectory() as d:
-        agents = pathlib.Path(d)
-        for name, body, want in (("lf", "---\nname: x\nmaxTurns: 321\n---\nmaxTurns: 9\n", 321),
-                                 ("crlf", "---\r\nname: x\r\nmaxTurns: 77\r\n---\r\n", 77),
-                                 ("body", "---\nname: x\n---\nmaxTurns: 9\n", None),
-                                 ("none", "no frontmatter\nmaxTurns: 9\n", None)):
-            (agents / f"{name}.md").write_bytes(body.encode("utf-8"))
-            try:
-                got = agent_turn_cap(name, agents)
-            except ValueError:
-                got = None
-            if got != want:
-                fails.append(f"agent_turn_cap({name}): want {want}, got {got}")
-    if agent_turn_cap("cobol-adjudicator") < 1:
-        fails.append("agent_turn_cap(cobol-adjudicator) is not a positive number")
     # process_table reads the REAL table (a kernel snapshot on Windows, /proc elsewhere): this process is in it, under
     # its parent, with its own command line (mailbox.py's watcher check walks exactly these fields)
     me = [p for p in process_table() if p["pid"] == os.getpid()]

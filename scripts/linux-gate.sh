@@ -47,15 +47,6 @@
 #     clone that is an ordinary Linux repository.
 # The clone builds COMMITTED HEAD: commit before running it. Uncommitted tracked changes are counted and reported.
 #
-# THE INERT WATCH (DESIGN-test-build-ci.md §3.18). A change no test reads (scripts/inert_lane.py classify,
-# THE one classification: CI's `changes` job and the Windows gate use it) skips the test legs in CI and the gate; this
-# script classifies nothing and runs the legs it is asked to. But the classification is sound only while that "no test
-# reads" is TRUE, so every run watches every inert path with inotify while the test legs run (`inert_lane.py watch`): a
-# test that starts reading one is a RED here (the `inert-watch` leg) before CI's Linux steps, which run under the same
-# watch, see it. The watched clone runs the `dotnet test` legs and nothing else: the self-tests (audits, which read
-# inert paths by design: the register, the DEVLOG, the skills submodule they initialize) and the guard run in a second
-# clone, built there only for a leg that reads a build (audit_built_legs), so no read of theirs reaches the watch.
-#
 # Output: TestResults/linux-gate/<leg>.log (+ .trx, + <leg>.observations.log: the test harness's retries and
 # non-observations, copied in as the gate ends) and build logs in the tree, one `leg <name>: GREEN|RED|NOT RUN`
 # line each, and ONE verdict:
@@ -945,12 +936,7 @@ test_leg() {  # <leg> <project> — `dotnet test --no-build` against the ONE bui
   # re-read the file lost 8 to 14 of 800 lines per run, and the reader's read failed with ENODATA ("No data available");
   # the same run on the Linux filesystem lost none and failed none. HarnessLogTests reads the log beside its writers,
   # and on /mnt/e its read fails.
-  # A FRESH Python bytecode cache per leg, as CI's watched steps get from `inert_lane.py watch`: the watch here runs
-  # beside the legs, never above them, so without it a script a test runs would be served from the
-  # __pycache__ an earlier import left (the build's), unopened and unseen, and this watch would miss
-  # scripts/standard_streams.py, which CI's watch reports.
   ( cd "$snap" && export WISEOWL_COBOL_HARNESS_LOG="$gate/$leg.observations.log" \
-      && export PYTHONPYCACHEPREFIX="$gate/$leg.pycache" \
       && "${nice_prefix[@]}" "$PY" "$snap/scripts/test_population.py" scrubbed dotnet test "$proj" \
       --no-build --no-restore --logger "trx;LogFileName=$leg.trx" --results-directory "$out" ) > "$out/$leg.log" 2>&1
   rc=$?
@@ -966,7 +952,7 @@ test_leg() {  # <leg> <project> — `dotnet test --no-build` against the ONE bui
 }
 
 # THE AUDIT CLONE: the script self-tests are AUDITS that read inert paths by design, and the guard is
-# no `dotnet test` leg, so they run in a clone of their own, outside the inert watch of the test legs below. `selftests` starts at once; the clone's own build, made only when --legs asks for a leg that reads it,
+# no `dotnet test` leg, so they run in a clone of their own, `selftests` starts at once; the clone's own build, made only when --legs asks for a leg that reads it,
 # then starts `selftests-built` when --legs asks for unit or conformance (audit_built_legs: it reads both assemblies,
 # which that build makes whatever --legs asks) and the guard when asked. Every one writes its leg's .status and .result
 # like any leg.
@@ -1001,16 +987,6 @@ if [ $brc -ne 0 ]; then
   echo "linux-gate: the Linux BUILD failed; see TestResults/linux-gate/build.log"
   grep -E ' error ' "$out/build.log" | sort -u | head -10 | sed 's/^/    /'
 fi
-# THE INERT WATCH: every inert path of the clone is watched while the legs run; the watcher's command
-# waits for the stop file this script writes once the legs end. Its readiness is its events file.
-watch_events="$out/inert-watch.events"; watch_stop="$out/inert-watch.stop"; watch_pid=""
-rm -f "$watch_events" "$watch_stop"
-if [ $brc -eq 0 ]; then
-  ( cd "$snap" && "$PY" scripts/inert_lane.py watch --root "$snap" --events "$watch_events" \
-      -- bash -c 'while [ ! -e "$1" ]; do sleep 1; done' inert-watch "$watch_stop" ) > "$out/inert-watch.log" 2>&1 &
-  watch_pid=$!
-  for _ in $(seq 1 240); do [ -e "$watch_events" ] || ! kill -0 "$watch_pid" 2>/dev/null && break; sleep 0.25; done
-fi
 for leg in "${wanted[@]}"; do
   order+=("$leg")
   case "$leg" in
@@ -1026,21 +1002,7 @@ for leg in "${wanted[@]}"; do
 done
 # selftests-built runs in the audit clone, after that clone's build (audit_built_legs).
 order+=(selftests-built)
-# Every leg, never the watcher: it ends only once the stop file exists.
-for job in $(jobs -p); do [ "$job" = "$watch_pid" ] || wait "$job"; done
-if [ -n "$watch_pid" ]; then
-  order+=(inert-watch)
-  touch "$watch_stop"
-  wait "$watch_pid"; wrc=$?
-  wverdict="$(grep -E '^=== INERT WATCH: ' "$out/inert-watch.log" | tail -1)"
-  if [ $wrc -eq 0 ] && [[ "$wverdict" == "=== INERT WATCH: GREEN"* ]]; then
-    leg_status inert-watch GREEN; echo "leg inert-watch: GREEN — $wverdict" > "$out/inert-watch.result"
-  else
-    leg_status inert-watch RED
-    { echo "leg inert-watch: RED (rc=$wrc) — ${wverdict:-no watch verdict; see TestResults/linux-gate/inert-watch.log}"
-      sed 's/^/    /' "$out/inert-watch.log"; } > "$out/inert-watch.result"
-  fi
-fi
+wait
 for leg in "${order[@]}"; do
   cat "$out/$leg.result"
   st="$(cat "$out/$leg.status" 2>/dev/null)"

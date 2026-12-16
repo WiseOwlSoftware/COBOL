@@ -221,23 +221,16 @@ def _base_env() -> dict:
 def case_e_the_table(expect):
     expect("the real table holds no settler that writes a source file or may grow", st.table_findings() == [],
            str(st.table_findings()))
-    argv = (st.PYTHON, "scripts/planted_built_settler.py")
     bad = (st.Settler("src", (st.PYTHON, "x.py"), ("scripts/x.py",), "p", _tokens),
            st.Settler("grow", (st.PYTHON, "x.py", "--grow"), ("d/",), "p", _tokens),
-           st.Settler("none", (st.PYTHON, "x.py"), (), " ", _tokens), st.Settler("anon", (st.PYTHON, "x.py"), ("d/",), "p", None),
-           st.Settler("unread", argv, ("docs/unread.json",), "p", _tokens, built="Unit"),
-           st.Settler("nobody", argv, ("docs/unread.json",), "p", _tokens, built="NoSuchAssembly"))
+           st.Settler("none", (st.PYTHON, "x.py"), (), " ", _tokens), st.Settler("anon", (st.PYTHON, "x.py"), ("d/",), "p", None))
     found = st.table_findings(bad)
     expect("a settler that writes source, runs with --grow, names no file, carries no proof or names no entry identity "
-           "is refused; so is a built one whose file the target of its build does not read, or whose build is no "
-           "test target's", len(found) == 7 and any("source" in f for f in found) and any("--grow" in f for f in found)
-           and any("identity" in f for f in found) and any("docs/unread.json" in f and "unit" in f for f in found)
-           and any("NoSuchAssembly" in f for f in found), str(found))
+           "is refused", len(found) == 5 and any("source" in f for f in found) and any("--grow" in f for f in found)
+           and any("identity" in f for f in found), str(found))
     expect("RuntimeAbi.pin has no settler: its counters are decisions",
            not any("RuntimeAbi" in w for s in st.SETTLERS for w in s.writes))
-    expect("a merge runs only the settlers that read the tree alone, and no built settler for a target that reads no "
-           "settled file", all(s.built is None for s in st.MERGED) and st.MERGED
-           and st.built_for(["Unit", "Conformance"]) == ())
+    expect("a merge runs every settler of the table", st.MERGED == st.SETTLERS and st.MERGED)
 
 
 def case_g_review_excuses_only_a_settled_shrink(expect):
