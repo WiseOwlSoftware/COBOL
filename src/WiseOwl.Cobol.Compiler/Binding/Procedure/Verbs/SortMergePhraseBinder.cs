@@ -153,7 +153,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // A key that did not resolve carries the resolver's diagnostic, never a second "unresolvable" one.
             if (host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition) is not { } kp) return false;
             DataItem item = kp.Item;
-            DataItem root = SortRootOf(item);
+            DataItem root = item.Root;
             if (!file.HoldsRecord(root))
                 return Reject($"SORT/MERGE key '{WrittenSource.Of(dref)}' is not described in a record of '{file.DisplayName}' "
                     + $"({SortKeyAdmission.Clause(rules, ctx.Edition.Edition)} a))");
@@ -408,7 +408,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             for (int i = 0; i < prime.Segments.Count; i++)
             {
                 var s = prime.Segments[i];
-                if (Model.FileKeyMatching.KeyWindowOf(SortRootOf(s), s, s.ByteWidth, prime.OccurrenceOf(i)) is not { } w) return (false, null);
+                if (Model.FileKeyMatching.KeyWindowOf(s.Root, s, s.ByteWidth, prime.OccurrenceOf(i)) is not { } w) return (false, null);
                 contiguous &= run is not { } r || w.Offset == r.End;
                 run = (run?.Offset ?? w.Offset, w.Offset + w.Bytes);
             }
@@ -587,11 +587,4 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         return new SortVaryingInfo(dep, file.VaryMin, file.VaryMax);
     }
 
-    /// <summary>The record root (01) an item belongs to.</summary>
-    internal static DataItem SortRootOf(DataItem item)
-    {
-        DataItem root = item;
-        while (root.Parent is { } p) root = p;
-        return root;
-    }
 }

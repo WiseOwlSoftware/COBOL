@@ -1600,8 +1600,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// or a member a template's expansion copied in) — storage-less, and off the name index (§2023:13.18.58.4 GR1/GR2).</summary>
     internal static bool InTypeDeclaration(DataItem item)
     {
-        var root = item;
-        while (root.Parent is { } p) root = p;
+        var root = item.Root;
         return root.IsTypedef;
     }
 

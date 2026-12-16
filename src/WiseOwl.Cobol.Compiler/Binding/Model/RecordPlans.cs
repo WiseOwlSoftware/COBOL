@@ -98,7 +98,7 @@ internal static class RecordPlans
     /// record being translated).</summary>
     private static string? OutsideCountRefusal(DataItem table, DataItem count, FileModel file)
     {
-        var root = Root(count);
+        var root = count.Root;
         if (root.Section is not EntrySection.WorkingStorage || file.Records.Any(r => ReferenceEquals(r, root)))
             return $"holds the OCCURS DEPENDING ON table '{table.DisplayName}', whose DEPENDING ON data item '{count.DisplayName}' is outside the record "
                 + "description entry and not in the working-storage section, so a record translated at the file's registration has no way to read it";
@@ -109,12 +109,6 @@ internal static class RecordPlans
     {
         for (var d = item; d is not null; d = d.Parent) if (d.Occurs is not null) return true;
         return false;
-    }
-
-    private static DataItem Root(DataItem item)
-    {
-        while (item.Parent is { } parent) item = parent;
-        return item;
     }
 
     /// <summary>Whether <paramref name="item"/> is <paramref name="entry"/> or lies beneath it.</summary>
