@@ -12,10 +12,9 @@
 > type is NOT a projection of `Storage` (§2.1's `IsCharacterImage` member and §2.4's `Carrier` bullet): the one carrier
 > decision is `DataItem.IsStringCarrier` (`PicInfo.IsStringCarrier`, the category half, or `StoreAsImage`, the form's
 > projection) under `DataItem.Carrier` / `PicInfo.Carrier`, every "is this leaf string-carried" consumer reads it, and
-> `StorageForm` carries neither a type spelling nor an `IsCharacterImage` member (`StringCarrierDriftTests`,
-> `StorageFormEquivalenceTests`).
+> `StorageForm` carries neither a type spelling nor an `IsCharacterImage` member.
 >
-> **The carrier is a typed fact, not a type name (kb/Work PB6849).** `Carrier` (`Binding/Model/Carrier.cs`: a `CarrierKind` and, for an object reference, the class's emitted name) replaces the C# text `PicInfo.ClrType` and `DataItem.ElementType`/`FieldType`. `Carrier.KeyText` is the one frozen, printer-independent spelling table the type-identity key (`StrongTypeModel`), `HostSurface` and `OoConformance` read (`CarrierKeyTextDriftTests` holds it to a census captured from the former `ClrType`); the C# printer spells a carrier in the lowering's `CSharpTypes` (`EmitType`, `EmitElementType`, `EmitFieldType`), and `DataItem.ListedFieldType` is the listing's own text. The key keeps the label `ClrType` for its carrier member, so every key already carried is unchanged.
+> **The carrier is a typed fact, not a type name (kb/Work PB6849).** `Carrier` (`Binding/Model/Carrier.cs`: a `CarrierKind` and, for an object reference, the class's emitted name) replaces the C# text `PicInfo.ClrType` and `DataItem.ElementType`/`FieldType`. `Carrier.KeyText` is the one frozen, printer-independent spelling table the type-identity key (`StrongTypeModel`), `HostSurface` and `OoConformance` read; the C# printer spells a carrier in the lowering's `CSharpTypes` (`EmitType`, `EmitElementType`, `EmitFieldType`), and `DataItem.ListedFieldType` is the listing's own text. The key keeps the label `ClrType` for its carrier member, so every key already carried is unchanged.
 >
 > **Scope:** the typed-native storage model spanning `DataItem` / `PicInfo` / `Place` / `NumProfile`, from
 > bind → emit → runtime. Companion designs (pass-pipeline, emitter decomposition, diagnostics registry, editions)
@@ -281,14 +280,12 @@ consolidation:
    identically. **Every rule of the form "shall BE the data item …" asks `DenotedItem`** (§2023:14.9.41.3 SR5's RELATIVE
    KEY identity and SR6's record key are the measured ones), and so does every "is this a WHOLE item" test, which
    is the same question negated — twenty callers had written that out by hand as `p is not RefModPlace` beside a
-   `p.Item` test. `PlaceDenotedItemDriftTests` holds the roster of which kinds forward and which override, with the
-   reason, and forbids a twenty-first hand-written copy.
+   `p.Item` test. Which kinds forward and which override is stated with its reason beside the member.
    **A question about the operand's ATTRIBUTES that must not see through a reference modifier asks
    `Place.DescribedItem`** — `Item` for a whole declared item, `null` for a reference-modified view — never
    `DenotedItem`. The two differ exactly for the non-THROUGH alias: its identity is its own level-66
    entry, which has no members, while its description is the renamed item's (GR1). The code generator and the run-time
-   activation descriptions (`Oo/ActivationDescriptions.cs`) ask only the description, and
-   `PlaceDenotedItemDriftTests.TheBackendAsksTheDescriptionNotTheIdentity` refuses a `DenotedItem` read there; a CALL
+   activation descriptions (`Oo/ActivationDescriptions.cs`) ask only the description. A CALL
    argument `66 GT-ALIAS RENAMES GT` over a table group states a length, atoms and a description, so
    EC-PROGRAM-ARG-MISMATCH can compare it. The binder's attribute screens read it too (`MoveTable16.OperandItem` of
    an operand is the place's `DescribedItem`).
@@ -394,7 +391,7 @@ build; there was a predicate that stopped short.
   geometry is ALREADY byte-form end to end — `ElementaryImageWidth` returns `StorageWidth` for every pinned
   `NumericByteForm`, `AssignClassOffsets`/`RecordLayout` advance in those units, the backing seeds from
   `ImageInitOf` (byte images), and a promoted member reads/writes through `FormatImage`/`ParseImage` windows
-  (pinned by `RedefinesClassificationTests.TierB_BinaryLeafPun_StringCanonicalOverItsTrueBytes` and the
+  (covered by `RedefinesClassificationTests.TierB_BinaryLeafPun_StringCanonicalOverItsTrueBytes` and the
   `v59_byte_image` golden). The spec derivation is one-directional: §2023:13.18.44.4 GR1 associates storage AT THE
   BIT ("the number of bits required by the data item"), GR2 grants EVERY entry's name unconditioned reference
   to that storage, §2023:13.18.60.4 GR2 makes representation a function of THE USAGE CLAUSE alone, §2023:13.18.44 and
@@ -424,7 +421,7 @@ build; there was a predicate that stopped short.
      still classifies as `DynamicString`, and a class dissolved by the nested-anchor loop never reaches the tier
      loop at all. **What prevents the disjoint storage reaching a user's program is the fatal COBOL1698
      diagnostic.** The tier is a second, independent verdict at the modelling layer, kept as one; the measured
-     behaviour is pinned by `RedefinesClassificationTests` so the claim cannot out-run the code again.
+     behaviour is in `RedefinesClassificationTests`.
      Citations were repaired in the same change set, and the first repair was itself one-sided:
      COBOL1525 cited "SR5" for the dynamic-CAPACITY case on BOTH sides; the repair read SR5's FOURTH sentence
      ("Neither the original definition nor the redefinition shall include an occurs-depending table" —
@@ -460,8 +457,8 @@ build; there was a predicate that stopped short.
      leaves while the cell gate stayed narrow was the NINTH instance of the same shape on the same pair. The
      structural answer replaced both hand-written lists with ONE allow-list predicate,
      `DataBinder.ByteWindowResidueOf` (data-model design **D-BW1**), which each caller wraps in its own
-     surface phrasing; `ByteWindowResidueDriftTests` pins the four surfaces — REDEFINES, EXTERNAL,
-     BASED+ALLOCATE, ADDRESS OF — to one verdict per leaf. A future widening is one edit by construction,
+     surface phrasing: the four surfaces — REDEFINES, EXTERNAL,
+     BASED+ALLOCATE, ADDRESS OF — give one verdict per leaf. A future widening is one edit by construction,
      which is the point: prefer the shape that makes the NEXT case automatic.
   5. **NATIONAL stays rejected THIS wave, with the reason corrected**: the old premise ("no single-byte
      char-window overlay") dissolves under byte-form windows, but D-N1's 2-byte-per-position REDEFINES
@@ -489,8 +486,6 @@ build; there was a predicate that stopped short.
      same disclosure. Owner-documentable determinations to record: the SR8 splice/seed PAD character
      (space today) becoming window-visible data, and the Latin-1 char==byte backing vs the UTF-16
      alphanumeric repertoire (the backing is STORAGE, never text — state where the boundary lanes are).
-  The drift locks (`V59ImagePredicateDriftTests`' inventory asserts, `StorageFormEnum` parity) fire on this
-  edit BY DESIGN — update them deliberately with the wave, never silence them.
 
 ### 2.4 `DataItem` — slim core + init-only pass facts
 
@@ -716,16 +711,13 @@ ALIGNED (§2023:13.18.1), ANY LENGTH (§2023:13.18.2) and DYNAMIC LENGTH (§2023
    only — the name, OCCURS, REDEFINES, a nested TYPE/SAME AS reference, the declaration cursor) · `CopyWritten`
    (the copy derives it: `ValueCopiedFrom`, `ExternalFromType`) · `None` (excluded by a named rule, or owned by a
    post-build pass). Adding a field to `DataItem` is therefore a CHOICE made where the field is declared.
-3. **The classification is behaviourally true.** `DescriptionCopyCompletenessDriftTests` (Unit) fails when a
-   stored property has no classification, when a `Clause`/`Alignment` field is not transferred by the copy, when
-   a `None`/`MemberOnly` field is — once per `DescriptionCopyScope` — when any of `CloneItem`,
-   `CompilerTemps.Create` or `CompilerTemps.CloneNode` re-spells a clause of its own, and when ANY site in the compiler
-   outside the one copy hand-copies two or more clause fields from one source (`X = src.X`). It asserts it could
-   give every property a distinct value first (so the audit is evidence about all of them), and drives its own
-   failure branches over a copy that re-introduces the omission and over the earlier temp initializer.
+3. **The classification is behaviourally true.** A `Clause`/`Alignment` field is transferred by the copy and a
+   `None`/`MemberOnly` field is not, once per `DescriptionCopyScope`. `CloneItem`, `CompilerTemps.Create` and
+   `CompilerTemps.CloneNode` re-spell no clause of their own, and no site outside the one copy hand-copies two or more
+   clause fields from one source (`X = src.X`).
 
 `conformance:cases/8.5.2.5-Boolean-category/pb522_group_usage_travels_with_the_description` measures the clauses that exist today, each
-against a byte-identical inline control; the drift test is what makes the NEXT one automatic.
+against a byte-identical inline control.
 
 `conformance:cases/_unassigned/pb888_compiler_temp_takes_the_whole_description` pins the temporary's arm: a user-defined
 function returning a `GROUP-USAGE NATIONAL` group measures what its working-storage twin measures, and a
@@ -743,17 +735,17 @@ conflating them keeps SR6 b) 2.'s class/category/usage condition unwritable (it 
 READ) and lets SR11 accept a short item where the rule names the key itself.
 Delete the four independent copies: `DataItem.ImageWidth` recursion (`:283`),
 `OdoModel.PhysicalWidth` (`:155`), `Sort` geometry (`Sort.cs:483-540`), `KeyedIo` geometry (`KeyedIo.cs:335-375`).
-`FieldEmitter` and the codec consume `RecordLayout` so they cannot drift.
+`FieldEmitter` and the codec consume `RecordLayout`.
 An item's offset in its record is walked ONCE, by `RecordLayout`'s private `WalkEveryIndexOne` (a redefiner at its target,
 every other child after the `ExactPhysicalAdvance` of the children before it): `OffsetInRootWithEveryIndexOne(item)` asks it
 for one item, `OffsetsInRootWithEveryIndexOne(record)` for every item of a record at once, which is what the level-66
 RENAMES THROUGH window and its tiling read (`Binding/Passes/RenamesWindowTiler.cs`), and
 `OffsetsInGroupWithEveryIndexOne(group)` for every item of a group measured from the group's own first byte, which is what
 the 1985 standard-data-format layout reads (`ItemLength.StandardLayout`). No other source sums an item's
-earlier siblings into an offset, nor advances a running offset by `OccupiedBytes` (`RecordOffsetWalkDriftTests`).
+earlier siblings into an offset, nor advances a running offset by `OccupiedBytes`.
 Which of a group's subordinates occupy storage of their own is `DataItem.StorageChildren` (its `Children` without a REDEFINES
 entry, decided on the written clause, §2023:13.18.44.4 GR1): every walk over a group's storage reads it, `RecordLayout`'s group
-sum `OverStorageChildren` among them, and none re-filters `Children` by the clause (`StorageChildrenDriftTests`).
+sum `OverStorageChildren` among them, and none re-filters `Children` by the clause.
 
 ### 2.7 `PicInfo` / `PictureAnalyzer` / `NumProfile`
 
@@ -782,7 +774,7 @@ therefore states an equivalence, and the pass is built to make it true by constr
 ```
 
 — the same item, so the same verdict, the same diagnostic CODE and the same width, for **every** member of the
-`Usage` enum and every picture. `UsageInheritanceUsageDriftTests` (Conformance) enumerates the enum and asserts it.
+`Usage` enum and every picture. `UsageInheritanceUsageDriftTests` (Conformance) enumerates the enum and checks it.
 
 **ONE derivation, three consumers.** The pass is one pre-order walk (`UsageInheritanceWalk` →
 `UsageInheritanceGroup` / `UsageInheritanceElementary`) over one derivation of an elementary item's EFFECTIVE
@@ -858,15 +850,14 @@ TYPEDEF STRONG template is no typed item (§2023:8.5.3.1).
 ⛔ **The copies run BEFORE this pass, so they ask the ENTRY, not the completed form.** `DataItem.IsGroup` means "no PICTURE";
 entry bind answers a picture-less usage with a profile before the subordinates are parsed, so `01 G USAGE BINARY-LONG.
 05 A. 05 B.` is not an `IsGroup` until this pass sheds the profile. `ExpandTemplate`, `ExpandType` and `ExpandSameAsEntry`
-ask `DataItem.HasSubordinates` (pinned by `TheDescriptionCopies_AskTheEntry_NotTheCompletedForm`): asking `IsGroup` made a
+ask `DataItem.HasSubordinates`: asking `IsGroup` made a
 SAME AS subject of such a group ONE elementary item a quarter of its source's size (a silent wrong answer), and the same
 read of a template refused it. The same copies read the ANCESTORS of what they copy, and a picture-less leaf has none to
 rewrite: `01 G USAGE BINARY-LONG. 05 E. 01 S SAME AS E.` is legal (§2023:13.18.49.3 SR7: E is elementary, so SR7 asks
 `!HasSubordinates`, never `IsElementary`), and S takes G's usage by §2023:13.18.49.4 GR3 together with the profile entry bind
 synthesized for G and its deferred NATIONAL / BIT mark (`PictureAsWrittenOf`, as the usage walk hands E them). The group
 kind of that ancestor is asked of `ItemCategory.GroupKindsOf`, which answers from `DataItem.IsGroupEntry` (subordinates and
-no PICTURE the program wrote), the same answer as `IsGroup` once this pass has run
-(pinned by `TheGroupKindClassifier_AsksTheEntryForm_NotTheCompletedForm`). A copy of a template this pass already completed (a contained program's TYPE clause over its
+no PICTURE the program wrote), the same answer as `IsGroup` once this pass has run). A copy of a template this pass already completed (a contained program's TYPE clause over its
 container's GLOBAL declaration, whose bind finished first) arrives with the profile already on its picture-less leaves
 (`PicIsUsageSynthesized`), and the elementary arm leaves such an item alone.
 
@@ -928,7 +919,7 @@ through the canonical `ConstructRegistry.Check` funnel (COBOL0900). SR9's boolea
 a second time and independently by `boolean-data-2002` / `national-data-2002`, the literal forms themselves being
 2002 additions.
 
-**Drift.** `ImpliedPictureTests.Sr9_ImpliedPictureText_MatchesTheStandardsThreeArms` re-reads SR9 a/b/c out of
+**The class→symbol table.** `ImpliedPictureTests.Sr9_ImpliedPictureText_MatchesTheStandardsThreeArms` re-reads SR9 a/b/c out of
 `specs/ISO_COBOL_2023.md` on every run and asserts the class→symbol table, for the same reason
 `PicturelessUsageSetDriftTests` exists: a wrong symbol moves the synthesis and every behavioural expectation
 together, so the standard's own sentence is the only independent oracle.
@@ -940,8 +931,7 @@ together, so the standard's own sentence is the only independent oracle.
     struct (still forbidden in Binding — the profile is emitted as text) from NAMING a runtime ENUM. `PicInfo`
     already named one (`CobolEdit.EditRule` on `EditingRules`), and `PicInfo.ByteForm` / `PicInfo.Truncation`
     now return `NumericByteForm` / `NumericTruncation` rather than the initializer's former inline STRING
-    switch. Typing them is what lets `NumericByteFormDriftTests` compare the mapping against the enum instead
-    of against generated text, and what makes a renamed member a compile error in one file.
+    switch. Typing them makes a renamed member a compile error in one file.
 
 ### 2.8 Value-literal decoding (folds the apostrophe latent bug)
 
@@ -997,8 +987,7 @@ unit test asserting, over the whole conformance corpus, that the new pass's per-
 **Phase D1 — Own `WholeGroupReferenced`.**
 Add `UsageCollectionPass` computing `WholeGroupReferenced` from the bound tree. Assert it equals the set the
 `ReferenceResolver` mutation produced. Then delete the `ReferenceResolver.cs:280,303` writes and
-`CSharpEmitter.MarkStoreAsImage`, having `StorageFormPass` consume the pass's set. Green gate: full battery + legacy
-guard (this touches the whole-group path — NC247A/ODO and group-MOVE goldens are the sentinels).
+`CSharpEmitter.MarkStoreAsImage`, having `StorageFormPass` consume the pass's set. The Conformance tests and the legacy guard cover it (this touches the whole-group path — NC247A/ODO and group-MOVE goldens are the sentinels).
 
 **Phase D2 — Flip readers to `Storage`.**
 Migrate the ~119 `StoreAsImage`/`IsCharacterImage`/`ImageWidth`/`FieldType` sites to `Storage`/`RecordLayout`,
@@ -1022,7 +1011,7 @@ overload sets to the single form actually reachable per site (or keep them as a 
 open Q2). No behavior change; a pure simplification.
 
 **Rollback posture:** D0/D1 are additive with equivalence asserts, so any diff surfaces in the parallel-run test
-before a reader is flipped. Each later phase is a self-contained commit with the full battery as the gate.
+before a reader is flipped. Each later phase is a self-contained commit.
 
 ---
 
