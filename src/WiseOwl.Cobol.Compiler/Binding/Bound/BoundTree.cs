@@ -1487,6 +1487,13 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
     public static readonly ImplicitMovePhrase ValidateDestination =
         new("a DESTINATION clause", "§2002:13.16.17.2 SR1");
 
+    /// <summary>The VALIDATE-STATUS clause's implicit MOVE at the VALIDATE statement's stage five: §2002:13.16.60.2 SR1, "Literal-1 or the data item
+    /// referenced by identifier-1 shall be valid as a sending operand for a MOVE statement specifying the subject of the entry as the receiving operand",
+    /// and §2002:13.16.60.3 GR4, "an implicit MOVE statement in which literal-1 or the current content of the data item referenced by identifier-1 is the
+    /// sending operand". Screened once per entry, as <see cref="ValidateDefault"/>.</summary>
+    public static readonly ImplicitMovePhrase ValidateStatus =
+        new("a VALIDATE-STATUS clause", "§2002:13.16.60.2 SR1");
+
     /// <summary>ACCEPT format 2's transfer — ISO §2023:14.9.1.4 GR6, "The ACCEPT statement causes the information
     /// requested to be transferred to the data item specified by identifier-2 according to the rules for the MOVE
     /// statement", the sender being the GR7–GR12 conceptual unsigned integer item of usage display. The statement

@@ -2,16 +2,33 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>One receiver of a DESTINATION clause (§2002:13.16.17.1 identifier-1) as bound, and as written for a message.</summary>
 internal readonly record struct ClauseReceiver(Place Place, string Written);
 
-/// <summary>The operands of one entry's DEFAULT and DESTINATION clauses as bound in the scope of the source element that declares the
-/// entry: <paramref name="DefaultSender"/> the DEFAULT clause's literal-1 or identifier-1 (null for DEFAULT NONE or no DEFAULT clause),
-/// <paramref name="Receivers"/> each identifier-1 of the DESTINATION clause in the order written.</summary>
-internal sealed record ClauseOperands(BoundOperand? DefaultSender, IReadOnlyList<ClauseReceiver> Receivers);
+/// <summary>The operands of one entry's DEFAULT, DESTINATION and VALIDATE-STATUS clauses as bound in the scope of the source element that declares
+/// the entry: <paramref name="DefaultSender"/> the DEFAULT clause's literal-1 or identifier-1 (null for DEFAULT NONE or no DEFAULT clause),
+/// <paramref name="Receivers"/> each identifier-1 of the DESTINATION clause in the order written, <paramref name="StatusSenders"/> the literal-1 or
+/// identifier-1 of each VALIDATE-STATUS clause in the order written (§2002:13.16.60.3 GR4).</summary>
+internal sealed record ClauseOperands(BoundOperand? DefaultSender, IReadOnlyList<ClauseReceiver> Receivers, IReadOnlyList<BoundOperand> StatusSenders);
+
+/// <summary>One VALIDATE-STATUS clause of an entry as its screen read it (§2002:13.16.60; §2023:13.18.62): <paramref name="Error"/> true for the
+/// ERROR phrase, false for NO ERROR; <paramref name="On"/> the stages the ON phrase names; <paramref name="For"/> each identifier-2 in the order
+/// written.</summary>
+internal sealed record ValidateStatusFacts(bool Error, ValidateStatusStages On, IReadOnlyList<ValidateStatusFor> For);
+
+/// <summary>One identifier-2 of a VALIDATE-STATUS clause: the data item it names, and its literal subscripts (§2023:13.18.62.3 SR7 a) when the subject
+/// of the entry lies in no table and the item does; null when it is not subscripted (the item lies in no table, or in as many as the subject, SR7 b).</summary>
+internal sealed record ValidateStatusFor(DataItem Item, IReadOnlyList<long>? Literals);
+
+/// <summary>§2023:13.18.62.3 SR4 for one identifier-2, asked when the whole compilation group is bound: the item <paramref name="Target"/> "shall be
+/// the operand of a VALIDATE statement, or shall be subordinate to such an item", reported into <paramref name="Edition"/>, the sink of the element
+/// whose entry writes the clause, at <paramref name="At"/> with <paramref name="Message"/> when no VALIDATE statement of the group names it or an item
+/// above it.</summary>
+internal readonly record struct ValidateStatusOperandRule(DataItem Target, EditionContext Edition, DiagnosticCursor At, string Message);
 
 /// <summary>
 /// ⛔ A GLOBAL RECORD'S DEFAULT AND DESTINATION CLAUSES, BOUND ONCE WHERE THEY ARE WRITTEN. A data description
@@ -62,4 +79,35 @@ internal sealed class ValidationClauseBindings(ClauseFacts written)
 
     /// <summary>Record the counters of <paramref name="item"/>'s VARYING clause (<c>ValidateBinder.ScreenClauses</c> only).</summary>
     internal void RecordCounters(DataItem item, IReadOnlyList<ValidateVaryingModel> counters) => _counters.Add(item, counters);
+
+    /// <summary>Every entry of this source element that wrote a clause of the validation group, in data-division order: a contained program's VALIDATE
+    /// asks its containers' VALIDATE-STATUS entries too (§2002:14.8.46.3 GR6e: "in the order in which their data description entries are specified in
+    /// the data division").</summary>
+    internal IReadOnlyList<ValidationClauses> Entries => written.ValidationClauseEntries;
+
+    private readonly Dictionary<DataItem, IReadOnlyList<ValidateStatusFacts>> _status = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The VALIDATE-STATUS clauses of <paramref name="item"/>'s entry as the declaring element's screen read them, in the order written; empty
+    /// when the entry wrote none or the screen refused them.</summary>
+    internal IReadOnlyList<ValidateStatusFacts> StatusOf(DataItem item) => _status.GetValueOrDefault(item) ?? [];
+
+    /// <summary>Record the VALIDATE-STATUS clauses of <paramref name="item"/>'s entry (<c>ValidateBinder.ScreenClauses</c> only).</summary>
+    internal void RecordStatus(DataItem item, IReadOnlyList<ValidateStatusFacts> status) => _status.Add(item, status);
+
+    private readonly List<ValidateStatusOperandRule> _operandRules = [];
+
+    /// <summary>The identifier-2 of every VALIDATE-STATUS clause this element's screen read, for §2023:13.18.62.3 SR4, which only the whole group can
+    /// answer (<c>ValidateStatusOperandRule</c>).</summary>
+    internal IReadOnlyList<ValidateStatusOperandRule> OperandRules => _operandRules;
+
+    /// <summary>Record one identifier-2 for §2023:13.18.62.3 SR4 (<c>ValidateBinder.ScreenClauses</c> only).</summary>
+    internal void RecordOperandRule(ValidateStatusOperandRule rule) => _operandRules.Add(rule);
+
+    private readonly HashSet<DataItem> _validated = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The identifier-1 of every VALIDATE statement this element bound, as the item it references.</summary>
+    internal IReadOnlySet<DataItem> Validated => _validated;
+
+    /// <summary>Record the item one VALIDATE statement's identifier-1 references (<c>ValidateBinder.BindOperand</c> only).</summary>
+    internal void RecordValidated(DataItem item) => _validated.Add(item);
 }

@@ -222,6 +222,11 @@ internal sealed class BinderDriver
             foreach (var d in ctx.AllBinders()) d.State.MarkProduced(pass.Produces);
         }
 
+        // §2023:13.18.62.3 SR4 asks every VALIDATE statement of the group (a GLOBAL entry's VALIDATE-STATUS clause may name an item only a contained
+        // program validates), so it is asked once the procedure binding of every element has run.
+        global::WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ValidateBinder.ScreenStatusOperands(
+            [.. ctx.AllBinders().Select(b => b.State.ValidationBindings)]);
+
         // The migration-flagging pass (ISO §2023:7.3.14 FLAG-02 / §2023:7.3.15 FLAG-14) — a SIBLING to the terminal
         // VersionConformancePass, run right after it: it is an orthogonal axis (directive-state-driven, always a
         // Warning, fires regardless of --std), so it is NOT a GroupTail manifest pass. A no-op (no parse-tree walk)
@@ -234,14 +239,12 @@ internal sealed class BinderDriver
         // so neither existing pass's charter covers it. It walks the RAW parse tree once, never once per binding
         // site; the rule itself is the shared frontend ArithmeticFormationRules, which the compile-time
         // expression evaluator invokes on its own trees.
-        // ⛔ ONE FUSED WALK of every text for the three post-bind raw-tree screens (this one, DeclinedFacilityPass and ClosedFormatPass),
+        // ⛔ ONE FUSED WALK of every text for the two post-bind raw-tree screens (this one and ClosedFormatPass),
         // each reporting into a lane of its own: the screens between them (the literal and word-character token screens)
         // keep their positions, and each lane is replayed at its screen's original place below.
         var formation = global::WiseOwl.Cobol.Compiler.Validation.ExpressionFormationPass.For(edition);
-        var declinedScreen = global::WiseOwl.Cobol.Compiler.Validation.DeclinedFacilityPass.For(edition);
         var closedScreen = global::WiseOwl.Cobol.Compiler.Validation.ClosedFormatPass.For(edition);
-        var postBind = FusedRuleWalk.Run(edition, ctx.Texts,
-            declinedScreen is null ? [formation, closedScreen] : [formation, declinedScreen, closedScreen]);
+        var postBind = FusedRuleWalk.Run(edition, ctx.Texts, [formation, closedScreen]);
         edition.Replay(postBind[0]);   // ExpressionFormationPass
 
         // The literal-syntax pass (ISO §2023:8.3.3.2.3 SR1/SR6, §2023:8.3.3.4.3 SR1, §2023:8.3.3.5.3 SR1/SR5) — a sibling on the
@@ -263,22 +266,14 @@ internal sealed class BinderDriver
         foreach (var text in ctx.Texts)
             global::WiseOwl.Cobol.Frontend.Parsing.WordCharacterScreen.RunOnTree(text, edition.Edition, edition, edition.ClientWritten);
 
-        // The declined-optional-element pass (ISO Annex A.4.1) — a THIRD sibling on the same footing: it answers
-        // "does this implementation claim support for this optional module", which is orthogonal to both the
-        // edition axis (VersionConformancePass) and the directive axis (FlagConformancePass). It refuses the
-        // DATA DIVISION clauses of the A.4.14 VALIDATE facility that no stage builds yet, by name (COBOL1708); the
-        // statement itself binds (ValidateBinder), and a declined module's EXCEPTION-NAMES are refused in the one written-name
-        // funnel (EcNameResolution; EC-SCREEN). A no-op below COBOL-2002.
-        if (declinedScreen is not null) edition.Replay(postBind[1]);   // DeclinedFacilityPass
-
-        // The closed-general-format pass (ISO §2023:4.2.2) — a FOURTH sibling on the same footing, and the one that
+        // The closed-general-format pass (ISO §2023:4.2.2) — a THIRD sibling on the same footing, and the one that
         // ends the grammar's last total sink. `genericClause : IDENTIFIER (IDENTIFIER|literal)*` was reached from
         // six sites spanning eight closed general formats and swallowed any word run the format did not define,
         // at every edition and every strictness; it now spells the error production at every site (`unrecognizedClause`,
         // or `unrecognizedDataClause` in the data division) and this pass
         // refuses each instance by name, naming the format and its § from ClosedFormats.ByContext (COBOL1941
         // for §2023:13.16.2, 1970 for the clause-list formats, 1971 for the paragraph-list ones). Runs at EVERY
-        // edition — unlike the declined pass there is no edition below which the sink cannot fire.
+        // edition: there is no edition below which the sink cannot fire.
         edition.Replay(postBind[^1]);   // ClosedFormatPass
 
         // The data binding is done (DESIGN-architecture-review §8.3 (1), step 11): the group tail has run, so the

@@ -14,8 +14,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// Each stage's TEST is a bound condition the one condition renderer renders; the emitter owns only the internal indicator (GR5) and the order.
 /// <para>Stage two (input distribution) moves each DESTINATION clause's sending value, the item or the default stage one
 /// established in its temporary, and runs whether or not any exception checking is enabled: it changes the receivers.</para>
-/// <para>Stages one (format validation), three (content validation), four (relation validation, the INVALID clause) and five (error indication,
-/// EC-VALIDATE-FORMAT, EC-VALIDATE-CONTENT and EC-VALIDATE-RELATION) are built. The internal indicator of an element is one C# local assigned the initial valid value at the start of the statement; each stage that finds
+/// <para>Stages one (format validation), three (content validation), four (relation validation, the INVALID clause) and five (error indication:
+/// EC-VALIDATE-FORMAT, EC-VALIDATE-CONTENT and EC-VALIDATE-RELATION, then the VALIDATE-STATUS clauses) are built. The internal indicator of an element is one C# local assigned the initial valid value at the start of the statement; each stage that finds
 /// the element invalid adds its kind as a bit, so an element inside a table's loop keeps, in one local, which kinds any of its occurrences took, which
 /// is all stage five asks ("If any of these internal indicators is set to invalid on format…"). An occurrence takes one kind at most (GR5: "An
 /// indicator is set to indicate an error only if it is in its initial valid state"): stage three checks an elementary occurrence only when its
@@ -24,7 +24,12 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// undergo a relation check"): its indicator for an element outside every loop, stage three's answer recorded per occurrence for an element of a
 /// table, so a function a content check activates runs once. The statement changes no content of the operand (GR5: "the content of the invalid data item does not change"), so with
 /// the conditions' checking off, no condition that activates a function (§2023:8.4.3.2.4 GR1) and no DESTINATION clause among its elements it has no
-/// effect and emits nothing.</para></summary>
+/// effect and emits nothing.</para>
+/// <para>An element a VALIDATE-STATUS clause names (<see cref="ValidateStatusMark"/>) has an indicator per occurrence besides: an int when it lies in
+/// no table, else a dictionary keyed by its occurrence numbers, holding the kinds of every element at or below it at that occurrence (GR6 e: a group is
+/// invalid on a kind a subordinate is). Stage one reaching the occurrence makes it valid; an occurrence it does not reach keeps "a unique value
+/// signifying not processed" (GR5), and one outside the operand (identifier-1 pins another occurrence of a table above it) is not referenced by the
+/// statement at all (§2023:13.18.62.4 GR6).</para></summary>
 internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, NumericRenderer num, EcEmitter ec, MoveEmitter move, InitializeEmitter initialize,
     SequentialIoEmitter io, PlaceTable places)
 {
@@ -39,6 +44,14 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
 
     /// <summary>"invalid on relation" (§2023:14.9.50.4 GR5), the indicator's relation bit.</summary>
     private const int InvalidOnRelation = 4;
+
+    /// <summary>"a unique value signifying not processed" (§2023:14.9.50.4 GR5): an occurrence of an element a VALIDATE-STATUS clause names that the
+    /// statement did not process, "neither valid nor invalid" to the clause (§2023:13.18.62.4 GR7).</summary>
+    private const int NotProcessed = -1;
+
+    /// <summary>An occurrence of an element a VALIDATE-STATUS clause names that is no element of this statement's operand: identifier-1 is another
+    /// occurrence of a table above it, so the clause does not reference it (§2023:13.18.62.4 GR6).</summary>
+    private const int NotAnElement = -2;
 
     private const string FormatEc = "EC-VALIDATE-FORMAT";
 
@@ -55,6 +68,13 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     /// read it: stage five's declaratives, a raise of EC-VALIDATE-VARYING, the statement's end; null when the statement fills none.</summary>
     private Action? _restoreRecord;
 
+    /// <summary>The indicator of each element a VALIDATE-STATUS clause names (<see cref="ValidateStatusTarget"/>), by its local's name.</summary>
+    private readonly Dictionary<ValidateStatusTarget, string> _targets = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The indicators, at the occurrence being walked, of the marked elements that enclose the walk's position (<see cref="Mark"/>): each kind an
+    /// element below them takes is added to them too (<see cref="Flag"/>).</summary>
+    private readonly List<string> _marks = [];
+
     public void Emit(BoundValidate v)
     {
         var w = ctx.Writer;
@@ -70,14 +90,15 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         // an exception condition stage five sets, or a function or method a condition or a VARYING counter's expression activates
         // (§2023:8.4.3.2.4 GR1), which is an effect whatever the checking, or a noninteger VARYING value. With none, stages one, three and four
         // change nothing (GR5) and are left out.
-        bool checks = raisesFormat || raisesContent || raisesRelation || raisesVarying || v.Activates;
+        // A VALIDATE-STATUS clause naming an element is an effect of its own (§2023:13.18.62.4 GR4, GR6), whatever the checking.
+        bool checks = raisesFormat || raisesContent || raisesRelation || raisesVarying || v.Activates || v.Statuses.Count > 0;
         if (!checks && !distributes)
         {
             w.Line("// VALIDATE: no exception-name of the facility is enabled at this statement, no condition it evaluates activates a function and no element has a DESTINATION clause, so no stage has an effect (ISO §2023:14.9.50.4 GR5, GR6 e)");
             return;
         }
 
-        if (!v.Elements().Any() && !v.Activates)
+        if (!v.Elements().Any() && !v.Activates && v.Statuses.Count == 0)
         {
             w.Line("// VALIDATE: no element of the operand has a check, so no stage applies and none is raised (ISO §2023:14.9.50.4 GR4)");
             return;
@@ -93,6 +114,21 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
                 w.Line($"int {indicator} = {Valid};   // internal indicator, initially valid (ISO §2023:14.9.50.4 GR5)");
             }
         bool runsContent = checks && anyContent, runsRelation = checks && anyRelation;
+
+        // The indicators of the elements the VALIDATE-STATUS clauses name, per occurrence (GR5: "assigned independently to each occurrence"), each not
+        // processed until stage one reaches the occurrence.
+        _targets.Clear();
+        foreach (var target in v.Statuses.SelectMany(e => e.Clauses).SelectMany(c => c.For).Select(r => r.Target))
+        {
+            if (_targets.ContainsKey(target)) continue;
+            string indicator = $"__vt{id}_{_targets.Count}";
+            _targets[target] = indicator;
+            int dimensions = target.Item.Item.SubscriptArity;
+            w.Line(dimensions == 0
+                ? $"int {indicator} = {NotProcessed};   // the internal indicator of an element a VALIDATE-STATUS clause names (ISO §2023:14.9.50.4 GR5)"
+                : $"var {indicator} = new global::System.Collections.Generic.Dictionary<{KeyType(dimensions)}, int>();   // per occurrence processed: the internal "
+                    + "indicator of an element a VALIDATE-STATUS clause names (ISO §2023:14.9.50.4 GR5)");
+        }
 
         // §2023:14.9.50.4 GR5: "If any data description contains an OCCURS clause, internal indicators are assigned independently to each
         // occurrence of the data item". The one local above records which kinds any occurrence took, all stage five asks; stage four asks, per
@@ -167,7 +203,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         // raise site leaves it at this label (§2023:14.9.33.4 GR2a).
         string? unsuccessful = raisesVarying ? $"__vend{id}" : null;
         _unsuccessfulReached = false;
-        var plan = new StagePlan(counts, presence, (counters, occurrence) => EstablishCounters(counters, occurrence, unsuccessful), Refill);
+        var plan = new StagePlan(counts, presence, (counters, occurrence) => EstablishCounters(counters, occurrence, unsuccessful), Refill, Mark);
 
         // The default values the later stages read (§2002:13.16.16.3 GR2, GR3): one per element, whatever the occurrence, held in its temporary
         // ahead of stage one, which establishes it where GR1's circumstance holds (each reader asks that per occurrence).
@@ -197,7 +233,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
 
         // Stage one — format validation (GR6 a): every element with a PICTURE, SIGN or USAGE check, in definition order.
         w.Line("// VALIDATE — stage one, format validation (ISO §2023:14.9.50.4 GR6 a; §2002:14.8.46.3 GR6a)");
-        Walk(v.Steps, new FormatStage(ctx, cond, indicators), plan, first: true);
+        Walk(v.Steps, new FormatStage(ctx, cond, indicators, Flag), plan, first: true);
 
         if (distributes)
         {
@@ -225,12 +261,12 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
                     string answer = held.Record + "v";
                     w.Line($"bool {answer} = {valid};");
                     string failed = e.FormatValid is { } format1 ? $"!{answer} && ({cond.Render(format1)})" : $"!{answer}";
-                    w.Line($"if ({failed}) {indicator} |= {InvalidOnContent};   // invalid on content; the content is unchanged (GR5)");
+                    w.Line($"if ({failed}) {Flag(indicator, InvalidOnContent)}   // invalid on content; the content is unchanged (GR5)");
                     w.Line($"{held.Record}.Add({answer});");
                     return;
                 }
                 string invalid = e.FormatValid is { } format ? $"({cond.Render(format)}) && !({cond.Render(content)})" : $"!({cond.Render(content)})";
-                w.Line($"if ({invalid}) {indicator} |= {InvalidOnContent};   // invalid on content; the content is unchanged (GR5)");
+                w.Line($"if ({invalid}) {Flag(indicator, InvalidOnContent)}   // invalid on content; the content is unchanged (GR5)");
             }), plan, first: false);
         }
 
@@ -251,12 +287,13 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
                 else if (e.FormatValid is { } format)
                     invalid.Add($"({cond.Render(format)})");   // an occurrence with no content check: its format test, asked again of unchanged content
                 invalid.Add($"({cond.Render(relation)})");
-                w.Line($"if ({string.Join(" && ", invalid)}) {indicator} |= {InvalidOnRelation};   // invalid on relation; the content is unchanged (GR5)");
+                w.Line($"if ({string.Join(" && ", invalid)}) {Flag(indicator, InvalidOnRelation)}   // invalid on relation; the content is unchanged (GR5)");
             }), plan, first: false);
         }
 
         _restoreRecord?.Invoke();
         EmitStageFive(indicators, raisesFormat, raisesContent, raisesRelation);
+        EmitStatuses(v, id);
         if (_unsuccessfulReached) w.Line($"{unsuccessful}: ;   // the end of an unsuccessful VALIDATE (§2023:13.18.64.4 GR6)");
     }
 
@@ -281,6 +318,119 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             using (w.Block($"if ((({any}) & {InvalidOnRelation}) != 0)"))
                 ec.EmitConditionRaise(RelationEc, "VALIDATE: an element is invalid on relation (ISO §2023:14.9.50.4 GR6e)");
     }
+
+    /// <summary>Stage five's VALIDATE-STATUS clauses (§2023:14.9.50.4 GR6 e: the data items whose entries contain a clause "with a FOR phrase that
+    /// references an element of the operand are updated ... in the order in which their data description entries are specified in the data division"),
+    /// after the exception conditions the stage sets. For each occurrence of each entry's subject (§2023:13.18.62.4 GR8), its clauses in the order
+    /// written until one takes effect (GR5): ERROR where an identifier-2's indicator is set to a kind its ON phrase names, or to any kind without one
+    /// (GR2); NO ERROR where it is valid on those kinds (GR3); an occurrence not processed is neither (GR7). The clause that takes effect moves
+    /// literal-1 or identifier-1 to the subject (GR4). Where none does and a clause names an element of the operand at that occurrence, the subject is
+    /// initialized (GR6, GR7); otherwise it is unchanged.</summary>
+    private void EmitStatuses(BoundValidate v, int id)
+    {
+        if (v.Statuses.Count == 0) return;
+        var w = ctx.Writer;
+        w.Line("// VALIDATE — stage five, the VALIDATE-STATUS clauses that name an element of the operand, in data-division order (ISO §2023:14.9.50.4 GR6 e; §2023:13.18.62.4)");
+        int entryNumber = 0, read = 0;
+        foreach (var entry in v.Statuses)
+        {
+            string done = $"__vsd{id}_{entryNumber}", referenced = $"__vsr{id}_{entryNumber}";
+            entryNumber++;
+            void Occurrence(int dimension)
+            {
+                if (dimension < entry.Occurrences.Count)
+                {
+                    var d = entry.Occurrences[dimension];
+                    string o = LocalNames.Of(d.Var);
+                    using (w.Block($"for (long {o} = 1; {o} <= {d.Occurs}; {o}++)"))   // each occurrence of the subject (GR8)
+                        Occurrence(dimension + 1);
+                    return;
+                }
+                using (w.Block("// one occurrence of the subject of a VALIDATE-STATUS entry (§2023:13.18.62.4 GR8)"))
+                {
+                    w.Line($"bool {done} = false, {referenced} = false;");
+                    foreach (var clause in entry.Clauses)
+                    {
+                        if (clause.For.Count == 0) continue;   // it names no element of this operand
+                        using (w.Block($"if (!{done})"))   // the clauses in the order written, until one takes effect (GR5)
+                        {
+                            var effects = new List<string>(clause.For.Count);
+                            foreach (var r in clause.For)
+                            {
+                                string state = $"__vss{id}_{read++}";
+                                w.Line($"int {state} = {StateOf(r, state)};");
+                                w.Line($"if ({state} != {NotAnElement}) {referenced} = true;   // identifier-2 references an element of the operand (GR6)");
+                                int on = (int)clause.On;
+                                effects.Add((clause.Error, on) switch
+                                {
+                                    (true, 0) => $"{state} > {Valid}",                                  // GR2 a: not its initial valid value
+                                    (true, _) => $"{state} > {Valid} && ({state} & {on}) != 0",         // GR2 b: a kind the ON phrase names
+                                    (false, 0) => $"{state} == {Valid}",                                // GR3 a: still its initial valid value
+                                    (false, _) => $"{state} >= {Valid} && ({state} & {on}) == 0",       // GR3 b: none of the kinds the ON phrase names
+                                });
+                            }
+                            using (w.Block($"if ({string.Join(" || ", effects.Select(e => $"({e})"))})"))
+                            {
+                                move.Emit(clause.Move);   // the implicit MOVE into the subject (GR4)
+                                w.Line($"{done} = true;");
+                            }
+                        }
+                    }
+                    using (w.Block($"if (!{done} && {referenced})"))   // GR6, GR7: an implicit INITIALIZE without the VALUE or REPLACING phrases
+                        initialize.Emit(entry.Initialize);
+                }
+            }
+            Occurrence(0);
+        }
+    }
+
+    /// <summary>The indicator one VALIDATE-STATUS clause reads: the element's at the occurrence the read names, not processed where stage one did not
+    /// reach it, and <see cref="NotAnElement"/> where the occurrence lies outside the operand (identifier-1's subscripts pin another occurrence of a
+    /// table above it). <paramref name="local"/> names the read, for its out variable.</summary>
+    private string StateOf(ValidateStatusRead r, string local)
+    {
+        string indicator = _targets[r.Target];
+        if (r.Occurrence.Count == 0) return indicator;
+        var pinned = r.Target.Pinned;
+        string absent = pinned.Count == 0 ? $"{NotProcessed}"
+            : $"({string.Join(" && ", pinned.Select((p, d) => $"(long)({PositionRenderer.Render(r.Occurrence[d])}) == (long)({PositionRenderer.Render(p)})"))} ? {NotProcessed} : {NotAnElement})";
+        return $"{indicator}.TryGetValue({Key(r.Occurrence)}, out int {local}v) ? {local}v : {absent}";
+    }
+
+    /// <summary>A marked element at one occurrence (<see cref="ValidateStatusMark"/>): stage one (<paramref name="first"/>) records it processed, valid
+    /// so far (§2023:14.9.50.4 GR5), and every stage adds the kinds the elements of <paramref name="body"/> take to its indicator (<see cref="Flag"/>).</summary>
+    private void Mark(ValidateStatusMark m, bool first, Action body)
+    {
+        var w = ctx.Writer;
+        string indicator = _targets[m.Target];
+        using (w.Block("// an element a VALIDATE-STATUS clause names, at this occurrence (ISO §2023:14.9.50.4 GR5)"))
+        {
+            string slot = indicator;
+            if (m.Occurrence.Count > 0)
+            {
+                w.Line($"var {indicator}k = {Key(m.Occurrence)};");
+                slot = $"{indicator}[{indicator}k]";
+            }
+            if (first) w.Line($"{slot} = {Valid};   // processed: its indicator is assigned the initial valid value (GR5)");
+            _marks.Add(slot);
+            body();
+            _marks.RemoveAt(_marks.Count - 1);
+        }
+    }
+
+    /// <summary>The statement that adds <paramref name="kind"/> to an element's indicator and to the indicator of every marked element enclosing it
+    /// (<see cref="Mark"/>; GR6 e: a group "is considered invalid" on the kinds its subordinates are).</summary>
+    private string Flag(string indicator, int kind) =>
+        _marks.Count == 0 ? $"{indicator} |= {kind};" : $"{{ {indicator} |= {kind}; {string.Join(" ", _marks.Select(m => $"{m} |= {kind};"))} }}";
+
+    /// <summary>The key of an occurrence: its occurrence numbers, outermost first, one long or a tuple of them.</summary>
+    private static string Key(IReadOnlyList<Position> occurrence) =>
+        occurrence.Count == 1 ? $"(long)({PositionRenderer.Render(occurrence[0])})"
+            : $"({string.Join(", ", occurrence.Select(p => $"(long)({PositionRenderer.Render(p)})"))})";
+
+    /// <summary>The type of <see cref="Key"/> for <paramref name="dimensions"/> occurrence numbers.</summary>
+    private static string KeyType(int dimensions) =>
+        dimensions == 1 ? "long" : $"({string.Join(", ", Enumerable.Repeat("long", dimensions))})";
 
     /// <summary>The counters of one table's VARYING clause at the start of occurrence <paramref name="occurrence"/>, at every stage that processes
     /// it (§2023:13.18.64.4 GR3: "For the first occurrence, the value of arithmetic-expression-1 is moved to data-name-1 ... For the second and
@@ -398,7 +548,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     /// <summary>What every stage's walk shares: the occurrence counts stage one fixed (§2002:14.8.46.3 GR7c), and the record of each PRESENT WHEN
     /// clause's answer with its read cursor, null for a subject outside every loop.</summary>
     private sealed record StagePlan(Dictionary<ValidateLoop, (string Record, string? Cursor)> Counts, Dictionary<ValidatePresent, (string Record, string? Cursor)> Presence,
-        Action<IReadOnlyList<ValidateCounter>, string> EstablishCounters, Action<IReadOnlyList<ValidateDefault>> Refill);
+        Action<IReadOnlyList<ValidateCounter>, string> EstablishCounters, Action<IReadOnlyList<ValidateDefault>> Refill, Action<ValidateStatusMark, bool, Action> Mark);
 
     /// <summary>The present subjects (<see cref="ValidatePresent"/>) of a step, each with whether a loop encloses it, through the exhaustive visitor.</summary>
     private sealed class PresentSubjects(bool inLoop) : IValidateStepVisitor<IEnumerable<(ValidatePresent Present, bool InLoop)>>
@@ -410,6 +560,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         public IEnumerable<(ValidatePresent Present, bool InLoop)> Visit(ValidateGroup g) => g.Members.SelectMany(step => step.Accept(this));
         public IEnumerable<(ValidatePresent Present, bool InLoop)> Visit(ValidatePinned p) => p.Body.SelectMany(step => step.Accept(this));
         public IEnumerable<(ValidatePresent Present, bool InLoop)> Visit(ValidatePresent p) => [(p, inLoop), .. p.Body.SelectMany(step => step.Accept(this))];
+        public IEnumerable<(ValidatePresent Present, bool InLoop)> Visit(ValidateStatusMark m) => m.Body.SelectMany(step => step.Accept(this));
     }
 
     /// <summary>The loops of a step that no other loop encloses: the step itself when it is a loop, a group's members' own, else none. The generated
@@ -422,6 +573,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         public IEnumerable<ValidateLoop> Visit(ValidateGroup g) => g.Members.SelectMany(step => step.Accept(this));
         public IEnumerable<ValidateLoop> Visit(ValidatePresent p) => p.Body.SelectMany(step => step.Accept(this));
         public IEnumerable<ValidateLoop> Visit(ValidatePinned p) => p.Body.SelectMany(step => step.Accept(this));   // processed once: no repetition
+        public IEnumerable<ValidateLoop> Visit(ValidateStatusMark m) => m.Body.SelectMany(step => step.Accept(this));
     }
 
     /// <summary>What one stage renders for one element, and where it takes a group against its subordinates.</summary>
@@ -515,6 +667,13 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             return false;
         }
 
+        /// <summary>An element a VALIDATE-STATUS clause names, at this occurrence (<see cref="ValidateEmitter.Mark"/>).</summary>
+        public bool Visit(ValidateStatusMark m)
+        {
+            plan.Mark(m, first, () => { foreach (var step in m.Body) step.Accept(this); });
+            return false;
+        }
+
         /// <summary>A present subject: stage one evaluates condition-2 and records the answer (§2023:13.18.41.4 GR5); every stage processes the subject
         /// and its subordinates only where it is true (GR5 a, b).</summary>
         public bool Visit(ValidatePresent p)
@@ -543,14 +702,15 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     /// <summary>Stage one for one element: its format test, the first stage, so an occurrence that fails it was valid until now (GR5 NOTE: "An
     /// indicator is set to indicate an error only if it is in its initial valid state"). The default values it establishes (§2002:14.8.46.3 GR6 a,
     /// last paragraph) are held ahead of it (<see cref="BoundValidate.Defaults"/>).</summary>
-    private sealed class FormatStage(EmitContext ctx, ConditionRenderer cond, Dictionary<ValidateElement, string> indicators) : IValidateElementStage
+    private sealed class FormatStage(EmitContext ctx, ConditionRenderer cond, Dictionary<ValidateElement, string> indicators, Func<string, int, string> flag)
+        : IValidateElementStage
     {
         public GroupOrder Order => GroupOrder.BeforeSubordinates;
 
         public void Element(ValidateElement e)
         {
             if (e.FormatValid is { } format && indicators.TryGetValue(e, out var indicator))
-                ctx.Writer.Line($"if (!({cond.Render(format)})) {indicator} |= {InvalidOnFormat};   // invalid on format; the content is unchanged (GR5)");
+                ctx.Writer.Line($"if (!({cond.Render(format)})) {flag(indicator, InvalidOnFormat)}   // invalid on format; the content is unchanged (GR5)");
         }
     }
 

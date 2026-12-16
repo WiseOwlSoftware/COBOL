@@ -2287,8 +2287,8 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
     lenient clamping dialect is a later option.
 16. **Exception model default.** EC checking OFF by default (NIST-faithful, fast — §2023:7.3.25.4 GR1), enabled only by
     `>>TURN`/phrases; an unhandled **fatal** EC terminates the run unit with a diagnostic + nonzero exit.
-17. **VALIDATE.** Implemented in stages (docs/rearchitecture/DESIGN-validate-facility.md; docs/CONFORMANCE.md §4 item 3): the statement validates and raises
-    EC-VALIDATE-FORMAT; the clauses no stage builds yet are refused by name (COBOL1708); it is marked obsolete (2023 Table 13).
+17. **VALIDATE.** Implemented (docs/rearchitecture/DESIGN-validate-facility.md; docs/CONFORMANCE.md §4 item 3 and §5 A.4.14): the statement
+    runs its five stages and raises the EC-VALIDATE conditions; the cases still refused by name are COBOL7363; it is marked obsolete (2023 Table 13).
 18. **OO multiple inheritance.** Implemented by the copy model (`docs/OO_DESIGN.md`, Hard problems).
 19. **Intrinsic internals.** Never `decimal` — exact via unscaled `long`/`Int128`, float via `double` (extends the
     owner's decimal ban into intrinsic internals; the `BigInteger` ban has the one exception of invariant 2, the exact

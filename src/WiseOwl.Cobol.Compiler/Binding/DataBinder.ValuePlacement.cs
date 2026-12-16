@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// (SR24 imports SRs 10 and 17 into format 3, never SR12), so a level-88 under a REDEFINES entry is legal and is
 /// NOT screened here. SR25's format-4 leg is VACUOUS under today's grammar: a report group description entry admits
 /// no CONSTANT RECORD clause (<c>reportGroupClause</c> has no such alternative), so the shape it forbids cannot be
-/// written; its format-5 leg belongs to the VALIDATE facility, refused by name (COBOL1708, Annex A.4.14). The
+/// written; its format-5 leg is screened with format 3's, a content-validation entry being a level-88 entry too. The
 /// FORMAT-1 VALUEs of a CONSTANT RECORD's own entries are the record's content (the CONSTANT RECORD clause,
 /// §2023:13.18.15) and stay legal — §2023:13.18.63.3 SR25 names formats 3, 4 and 5 only.</para>
 ///
@@ -58,12 +58,15 @@ public sealed partial class DataBinder
             + $"'{redefining.RedefinesTargetDisplayName}' is the one that may carry an initial value");
     }
 
-    /// <summary>§2023:13.18.63.3 SR25 — screen a format 3 (condition-name) VALUE clause against its conditional
-    /// variable's CONSTANT RECORD ancestry.</summary>
-    private void ScreenConditionValuePlacement(string conditionName, DataItem conditionalVariable)
+    /// <summary>§2023:13.18.63.3 SR25 — screen a format 3 (condition-name) or format 5 (content-validation) VALUE clause
+    /// against its conditional variable's CONSTANT RECORD ancestry. <paramref name="conditionName"/> is null for a nameless
+    /// format-5 entry (§2023:13.16.2 format 4).</summary>
+    private void ScreenConditionValuePlacement(string? conditionName, DataItem conditionalVariable, bool format5)
     {
         if (EntryWithClause(conditionalVariable, static n => n.IsConstantRecord) is not { } constantRecord) return;
-        Edition.Error(DiagnosticCatalog.ValueClausePlacement, $"condition-name '{conditionName}': a format 3 VALUE "
+        string subject = conditionName is null ? $"the content-validation entry of '{conditionalVariable.DisplayName}'"
+            : $"condition-name '{conditionName}'";
+        Edition.Error(DiagnosticCatalog.ValueClausePlacement, $"{subject}: a format {(format5 ? 5 : 3)} VALUE "
             + $"clause shall not be specified in any data description entry subordinate to '"
             + $"{constantRecord.DisplayName}', which contains the CONSTANT RECORD clause (ISO §2023:13.18.63.3 SR25)");
     }

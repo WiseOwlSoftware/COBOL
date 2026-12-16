@@ -106,7 +106,7 @@ A **declined** row (`declined`) is a construct of an optional element WiseOwl CO
 it (`expectDiagnostic`, COBOL0900), and from `introducedIn` the decline does (the `declined` code). The grammar spells
 it at every edition (the union grammar), so the edition below its introduction is named rather than answered with a
 generic parse error. `VersionMatrixCatalogue.ExpectedRejection` is the one statement of which code a reject cell
-expects. `validation-clauses-2002` (the VALIDATE facility's data description clauses, COBOL1708) is the first.
+expects. `enter-removed-2002` (the ENTER statement, COBOL7240) is one.
 
 **Mapping reference-doc `gatingImplication` → matrix obligation:**
 

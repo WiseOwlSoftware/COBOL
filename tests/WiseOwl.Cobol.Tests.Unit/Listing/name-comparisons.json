@@ -377,7 +377,7 @@
       "reason": "the device classes DISK and PRINTER are implementor-names (ImplementorNameRegistry's source), a written word against a fixed word of the implementor"
     },
     {
-      "site": "CMP Validation/DeclinedFacilityPass.cs WiseOwl.Cobol.Compiler.Validation.DeclinedFacilityPass.Connectives Comparer",
+      "site": "CMP Validation/VersionConformancePass.cs WiseOwl.Cobol.Compiler.Validation.VersionConformancePass.ParseArm.Connectives Comparer",
       "class": "KEYWORD",
       "reason": "the optional words IS and ARE (§2023:5.2.3), fixed words of the standard dropped from a clause's name"
     },

@@ -18,9 +18,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// runtime"): the stages then run whether or not an exception-name of the facility is enabled, since the activation is an effect of its own.
 /// <see cref="VaryingRecordFile"/> is the file whose record identifier-1 references, in whole or in part, when that file's RECORD clause has the
 /// VARYING phrase with a DEPENDING phrase: identifier-1 is then "processed by the VALIDATE statement as though filled or extended on the right, as
-/// applicable, by spaces" (GR8) beyond the record length the DEPENDING item holds; null otherwise.</summary>
+/// applicable, by spaces" (GR8) beyond the record length the DEPENDING item holds; null otherwise. <see cref="Statuses"/> are stage five's updates
+/// (GR6 e): every data description entry whose VALIDATE-STATUS clause has a FOR phrase that references an element of the operand, "in the order in
+/// which their data description entries are specified in the data division" (<see cref="ValidateStatusEntry"/>).</summary>
 public sealed record BoundValidate(Place Written, IReadOnlyList<ValidateStep> Steps, IReadOnlyList<ValidateDefault> Defaults, bool Activates,
-    FileModel? VaryingRecordFile)
+    FileModel? VaryingRecordFile, IReadOnlyList<ValidateStatusEntry> Statuses)
     : BoundStatement, IBoundImplicitOperands
 {
     /// <summary>Every element of the operand, the loops' bodies included, in definition order (<see cref="ValidateStep.Elements"/>). A method,
@@ -38,6 +40,8 @@ public sealed record BoundValidate(Place Written, IReadOnlyList<ValidateStep> St
                 if (!ReferenceEquals(element.Place, Written)) yield return element.Place;
                 foreach (var move in element.FromActual ?? []) foreach (var receiver in move.Targets) yield return receiver;   // a DESTINATION clause's identifier-1 (stage two)
             }
+            foreach (var entry in Statuses)   // the subject of a VALIDATE-STATUS entry (stage five)
+                foreach (var clause in entry.Clauses) foreach (var receiver in clause.Move.Targets) yield return receiver;
         }
     }
 }
@@ -191,4 +195,73 @@ public sealed record ValidatePresent(BoundCondition Present, IReadOnlyList<Valid
 
     /// <inheritdoc/>
     public override IEnumerable<ValidateLoop> Loops() => Body.SelectMany(s => s.Loops());
+}
+
+/// <summary>An element of the operand that the FOR phrase of a VALIDATE-STATUS clause names (§2023:13.18.62; <see cref="Target"/>), with the steps of
+/// the element and its subordinates (<see cref="Body"/>), at the occurrence <see cref="Occurrence"/> names (one position per table the element lies in,
+/// outermost first). Stage one reaching it is what makes the occurrence processed: an element a false PRESENT WHEN condition or a DEPENDING count
+/// leaves out keeps "a unique value signifying not processed" (§2023:14.9.50.4 GR5), which the clause reads as neither valid nor invalid
+/// (§2023:13.18.62.4 GR7). Every element of <see cref="Body"/> that a stage finds invalid adds its kind to the target's indicator at this occurrence
+/// too: "A group data item is considered invalid on format if it has a subordinate item that is invalid on format", and invalid on content or relation
+/// "if it has a subordinate item that is invalid for that reason, or if the group item's own internal indicator shows that it was rejected at that
+/// stage" (GR6 e).</summary>
+public sealed record ValidateStatusMark(ValidateStatusTarget Target, IReadOnlyList<Position> Occurrence, IReadOnlyList<ValidateStep> Body) : ValidateStep
+{
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateElement> Elements() => Body.SelectMany(s => s.Elements());
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidatePresent> PresentSubjects() => Body.SelectMany(s => s.PresentSubjects());
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateLoop> Loops() => Body.SelectMany(s => s.Loops());
+}
+
+/// <summary>One data item a VALIDATE-STATUS clause's FOR phrase names within the operand (identifier-2, §2023:13.18.62.2), at <see cref="Item"/>'s
+/// first occurrence, for its description: the emitter keeps one internal indicator for each of its occurrences that the statement reaches
+/// (<see cref="ValidateStatusMark"/>). <see cref="Pinned"/> are the occurrence numbers identifier-1's own subscripts pin, for the tables above or at
+/// identifier-1 (empty when identifier-1 is no table element): an occurrence of the item whose numbers differ there is no element of the operand, so
+/// a clause naming it is not "referenced directly or indirectly as the operand" of this statement (GR6). One instance per item and statement: the
+/// clauses that name it read the one indicator.</summary>
+public sealed record ValidateStatusTarget(Place Item, IReadOnlyList<Position> Pinned);
+
+/// <summary>Stage five's update of one data description entry that contains VALIDATE-STATUS clauses (§2023:13.18.62.4): for each occurrence of the
+/// subject (GR8; one <see cref="ValidateStatusDimension"/> per table the subject lies in, outermost first, none when it lies in none), the
+/// <see cref="Clauses"/> in the order written until one takes effect (GR5), and where none does but a clause names an element of the operand at that
+/// occurrence, <see cref="Initialize"/>, "an implicit INITIALIZE statement without the VALUE or REPLACING phrases" (GR6, GR7). A clause whose
+/// identifier-2 names no element of the operand at that occurrence leaves the subject unchanged (GR6: "otherwise, the data item remains unchanged").</summary>
+public sealed record ValidateStatusEntry(IReadOnlyList<ValidateStatusDimension> Occurrences, IReadOnlyList<ValidateStatusClause> Clauses,
+    BoundInitialize Initialize);
+
+/// <summary>One table the subject of a VALIDATE-STATUS entry lies in: <see cref="Var"/> its occurrence number by its identity (the backend names it),
+/// from 1 through <see cref="Occurs"/>, the fixed number of occurrences its OCCURS clause specifies (§2023:13.18.62.3 SR3: no DEPENDING phrase).</summary>
+public sealed record ValidateStatusDimension(MethodLocal Var, int Occurs);
+
+/// <summary>One VALIDATE-STATUS clause as stage five applies it (§2023:13.18.62.4): <see cref="Error"/> true for the ERROR phrase, false for NO ERROR;
+/// <see cref="On"/> the stages its ON phrase names (<see cref="ValidateStatusStages.None"/> when the phrase is absent, GR2 a, GR3 a); <see cref="For"/>
+/// each identifier-2 that names an element of the operand, at the occurrence that corresponds to the subject's (GR8); <see cref="Move"/> literal-1 or
+/// identifier-1 moved to the subject at that occurrence when the clause takes effect (GR4).</summary>
+public sealed record ValidateStatusClause(bool Error, ValidateStatusStages On, IReadOnlyList<ValidateStatusRead> For, BoundMove Move);
+
+/// <summary>The indicator of <see cref="Target"/> one clause reads: at the occurrence <see cref="Occurrence"/> names, the literal subscripts of
+/// identifier-2 (§2023:13.18.62.3 SR7 a) or the subject's own occurrence numbers (SR7 b), outermost first; empty when the item lies in no table.</summary>
+public sealed record ValidateStatusRead(ValidateStatusTarget Target, IReadOnlyList<Position> Occurrence);
+
+/// <summary>The stages of validation the ON phrase of a VALIDATE-STATUS clause names (§2023:13.18.62.2: "one or more" of FORMAT, CONTENT and RELATION,
+/// each at most once). Each value is the bit of the internal indicator's kind of invalidity (§2023:14.9.50.4 GR5), so a clause asks its stages with
+/// one mask.</summary>
+[Flags]
+public enum ValidateStatusStages
+{
+    /// <summary>No ON phrase: the clause asks whether the indicator is still at its initial valid value.</summary>
+    None = 0,
+
+    /// <summary>"invalid on format".</summary>
+    Format = 1,
+
+    /// <summary>"invalid on content".</summary>
+    Content = 2,
+
+    /// <summary>"invalid on relation".</summary>
+    Relation = 4,
 }
