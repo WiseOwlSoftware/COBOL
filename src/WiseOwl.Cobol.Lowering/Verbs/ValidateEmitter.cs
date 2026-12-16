@@ -210,11 +210,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
 
         // The default values the later stages read (§2002:13.16.16.3 GR2, GR3): one per element, whatever the occurrence, held in its temporary
         // ahead of stage one, which establishes it where GR1's circumstance holds (each reader asks that per occurrence).
-        foreach (var d in v.Defaults)
-        {
-            if (d.FromClause is { } fromClause) move.Emit(fromClause);
-            if (d.Initialize is { } init) initialize.Emit(init);
-        }
+        Refill(v.Defaults);
 
         // §2023:14.9.50.4 GR8: identifier-1 in a record of a RECORD VARYING ... DEPENDING file is "processed by the VALIDATE statement as though filled
         // or extended on the right, as applicable, by spaces" beyond the record length the DEPENDING item holds. The statement changes no content
@@ -479,12 +475,14 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             foreach (var c in counters) SetCounter(c, first: false, unsuccessful);
     }
 
-    /// <summary>The default values that read a counter, established again once the counters hold the occurrence's values
-    /// (<see cref="ValidateLoop.Refills"/>, <see cref="ValidatePinned.Refills"/>).</summary>
-    private void Refill(IReadOnlyList<ValidateDefault> refills)
+    /// <summary>Fill the temporaries of <paramref name="defaults"/>: the statement's default values ahead of stage one
+    /// (<see cref="BoundValidate.Defaults"/>), or those that read a counter, established again once the counters hold the occurrence's values
+    /// (<see cref="ValidateLoop.Refills"/>, <see cref="ValidatePinned.Refills"/>). Each runs its selection steps first (<see cref="ValidateDefault.Reads"/>).</summary>
+    private void Refill(IReadOnlyList<ValidateDefault> defaults)
     {
-        foreach (var d in refills)
+        foreach (var d in defaults)
         {
+            if (d.Reads.Count > 0) ctx.Writer.Line(cond.StepsText(d.Reads).TrimEnd('\n'));
             if (d.FromClause is { } fromClause) move.Emit(fromClause);
             if (d.Initialize is { } init) initialize.Emit(init);
         }

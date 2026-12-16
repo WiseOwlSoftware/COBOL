@@ -201,9 +201,10 @@ OCCURS takes one status per occurrence (GR8).
   container (DEFAULT has no global-name rule, §2002:13.16.16.2) and a name the contained program re-declares (§2023:8.4.6.2.1 GR3a reads a
   reference in the element that writes it) are the container's items; their roots are bridged and placed in the contained program
   (`DataBinder.GlobalOperandRoots`). NOT in S2: a container's clause operand that evaluates a function or a method at each use (a staged
-  evaluation the screen cannot hand to another program; COBOL7363), a DEFAULT identifier that
-  is itself an element of the operand (GR10's exception: it reads that item's own default, S4; COBOL7363), a variable-length group with a
-  DESTINATION clause (COBOL7363). A later reference to a defaulted item by stages three and four is built in S3 (the content check) and S4
+  evaluation the screen cannot hand to another program; COBOL7363), a variable-length group with a DESTINATION clause (COBOL7363).
+  A DEFAULT identifier that is an earlier element of the operand (GR10's exception) is read as a condition reads it (`ValidateBinder.ReadOf`):
+  that element's own default where stage one establishes it, its content otherwise (§2023:13.18.17.4 GR1, GR2). The element's default is held
+  first, and the selection steps run ahead of the move into the temporary (`ValidateDefault.Reads`). A later reference to a defaulted item by stages three and four is built in S3 (the content check) and S4
   (the conditions, section 4a).
 - **S3 (BUILT)** CLASS and the level-88 VALID/INVALID entries (stage 3), EC-VALIDATE-CONTENT. The data phase captures the CLASS clause with
   its entry and each format-5 entry, named or nameless, as a `ContentValidationEntry` of its conditional variable
