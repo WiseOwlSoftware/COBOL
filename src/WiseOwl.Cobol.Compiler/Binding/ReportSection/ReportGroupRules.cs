@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
@@ -190,4 +191,65 @@ internal static class ReportGroupRules
         ReportGroupKindModel.ReportFooting => "REPORT FOOTING",
         _ => "DETAIL",
     };
+
+    /// <summary>⛔ THE ONE SHAPE SCREEN FOR A CONTROL OPERAND — the syntax rules over data-name-1, one arm per
+    /// rule. Returns the diagnostic to raise and the clause of the message naming the rule
+    /// violated, or null when the operand is legal. Each arm carries its OWN descriptor, so a rule from outside
+    /// §2023:13.18.16.3 keeps its own citation instead of being folded into a clause list it does not belong to.
+    /// <para>Every arm was MISSING and each was measured before it was written: SR3 and SR5 compiled and RAN
+    /// silently; SR7 and the INDEX shape compiled and then staged a RUNTIME loud — a syntax rule demands a
+    /// compile-time rejection, and the emitter's loud is a backstop, not the verdict. Note the SR5/SR7 pair is
+    /// exactly the trap <c>feedback_validate_the_premise_not_only_the_rule</c> names: an occurs-DEPENDING table
+    /// does NOT make a group "variable-length" (§2023:8.5.1.12.1 defines that term over dynamic-length elementary
+    /// items and dynamic-CAPACITY tables), so SR7 does not reach the ODO shape and SR5 exists precisely because
+    /// it does not — two rules, two arms, and a screen written for only one of them would leave the other
+    /// open.</para>
+    /// <para>⛔ THE SR3 ARM RECOGNISES A TABLE WITH <see cref="DataItem.IsTable"/>, NOT <c>Occurs is not null</c>.
+    /// <see cref="DataItem.Occurs"/> is the FIXED physical capacity and is NULL
+    /// for a Format-4 dynamic-capacity table, so the first spelling missed BOTH dynamic shapes — the operand that
+    /// IS the dynamic table and the operand subordinate to one — and SR7 structurally cannot cover the first of
+    /// them (§2023:8.5.1.12.1 defines "variable-length group" over items SUBORDINATE to the group, so the table entry
+    /// itself is never one). Measured: both compiled clean and reached ReportWriterEmitter's runtime loud. This is
+    /// a table-RECOGNITION site, which is exactly what <c>IsTable</c>'s own doc-comment says it is for.</para></summary>
+    internal static (DiagnosticDescriptor Code, string Clause)? ControlOperandShapeViolation(
+        DataItem item, EditionInfo edition, bool occursAdmitted, bool indexAdmitted)
+    {
+        // At COBOL-85 no rule names OCCURS here (the lineage records 2023's SR3 NEW, and §1985:XIII.3.7.3 SR1 is the report-section
+        // ban plus "Data-name-1 may be qualified"): 1985 refuses the operand because a data-name in a general format may not be
+        // subscripted unless the format permits it (§1985:III.2), and SR1 permits only qualification. So the 1985 arm is that
+        // composite, written by hand (SR1 alone says nothing of OCCURS).
+        // "Subject to an OCCURS clause" is §2023:8.4.2.3.3 SR2's question under another name, so it is asked through
+        // THE one walk (DataItem.SubscriptLevels, outermost first); the message names the
+        // INNERMOST level.
+        if (!occursAdmitted && item.SubscriptLevels() is [.., var innermost])
+            return (DiagnosticCatalog.ReportControlOperandShape,
+                $"is subject to the OCCURS clause on '{innermost.DisplayNameOrMember}': data-name-1 shall "
+                + $"not be {edition.Cite("subject to any OCCURS clauses", "subject to any OCCURS clauses", y2014: "subscripted")} "
+                + $"({edition.CiteRule("§1985:XIII.3.7.3 SR1: only qualification of data-name-1 is permitted, and a data-name in a general format \"must not be reference-modified, subscripted, or qualified unless specifically permitted\", §1985:III.2", "§2023:13.18.16.3 SR3", y2002: "§2002:13.16.15.2 SR3", y2014: "§2014:13.18.16.2 SR3")})");
+        if (DataItem.OdoTableBeneath(item) is { } odo)
+            return (DiagnosticCatalog.ReportControlOperandShape,
+                $"has the occurs-depending table '{odo.DisplayNameOrMember}' subordinate to it: the "
+                + "entry specified by data-name-1 shall not have an occurs-depending table subordinate to it "
+                + $"({edition.CiteRuleByChain("§2023:13.18.16.3 SR5", y2002: "§2002:13.16.15.2 SR5", y2014: "§2014:13.18.16.2 SR5")})");
+        if (item.IsGroup && DataItem.HasVariableLengthSubordinate(item))
+            return (DiagnosticCatalog.ReportControlOperandShape,
+                "is a variable-length group (ISO §2023:8.5.1.12.1 — a dynamic-length elementary item or a "
+                + "dynamic-capacity table is subordinate to it): data-name-1 shall not reference a "
+                + "variable-length group (ISO §2023:13.18.16.3 SR7)");
+        // §2023:13.18.60.3 SR10 closes the set of contexts in which an index data item may be referenced EXPLICITLY,
+        // and §2023:8.4.5 makes a data-division clause naming a data item exactly such an explicit reference: "a
+        // specification in the environment or data division may specify the name of a data item as an explicit
+        // reference in order to identify those data items that are to be referenced implicitly in procedure
+        // division statements related to such specifications." The CONTROL clause is not on SR10's list. COBOL-85 has neither
+        // rule and provides for the control instead (§1985:XIII.3.7.4 GR3b; <see cref="EditionInfo.ControlOperandMayBeIndexDataItem"/>),
+        // so <paramref name="indexAdmitted"/> skips the arm there.
+        if (!indexAdmitted && item.Pic is { Usage: Usage.Index })
+            return (DiagnosticCatalog.ReportControlOperandIndex,
+                "is an index data item: an index data item may be referenced explicitly only in a SEARCH or SET "
+                + "statement, a relation condition, an intrinsic function argument, an inline method invocation "
+                + "argument, the USING phrase of a procedure division header, or the USING phrase of a CALL or "
+                + "INVOKE statement (ISO §2023:13.18.60.3 SR10; a CONTROL clause naming it is an explicit reference, "
+                + "§2023:8.4.5)");
+        return null;
+    }
 }

@@ -20,11 +20,7 @@ using Core = CobolParserCore;
 using ReportEntryLocation = WiseOwl.Cobol.Compiler.Binding.DataBinder.ReportEntryLocation;
 using ReportNextGroup = WiseOwl.Cobol.Runtime.IO.ReportNextGroup;
 using ReportNextGroupKind = WiseOwl.Cobol.Runtime.IO.ReportNextGroupKind;
-using ReportLineKind = WiseOwl.Cobol.Runtime.IO.ReportLineKind;
-using ReportLinePlacement = WiseOwl.Cobol.Runtime.IO.ReportLinePlacement;
-using ReportPageRegions = WiseOwl.Cobol.Runtime.IO.ReportPageRegions;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>
 /// The REPORT SECTION's binder (ISO/IEC 1989:2023 §2023:13.8 report section / §2023:13.14 report description / §2023:13.15 report group
@@ -38,6 +34,9 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// </summary>
 internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : ReportSectionPart(host, scope)
 {
+    /// <summary>The one capture of an operand that names a control (<see cref="ReportControlOperands"/>).</summary>
+    private readonly ReportControlOperands _controls = new(host, scope);
+
     /// <summary>The syntax rule that CODE's literal-1 shall be an alphanumeric literal (§2023:13.18.12.3 SR1), in the edition in force; at
     /// COBOL-85 it is the rule that asks for a two-character nonnumeric literal (kb/Work PB4950).</summary>
     private string CodeLiteralRule => Edition.Edition.CiteByChain("§2023:13.18.12.3 SR1", y2002: "§2002:13.16.12.2 SR1", y2014: "§2014:13.18.12.2 SR1");
@@ -172,7 +171,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                         case Core.DataReferenceContext dref:
                             model.Controls.Add(new ReportControlModel
                             {
-                                Operand = ControlOperandRef(dref, DiagnosticCatalog.ReportControlOperandShape,
+                                Operand = _controls.ControlOperandRef(dref, DiagnosticCatalog.ReportControlOperandShape,
                                     $"RD '{model.DisplayName}': CONTROL operand", new("§1985:XIII.3.7.3 SR1", "§2023:13.18.16.3 SR4", "§2002:13.16.15.2 SR4", "§2014:13.18.16.2 SR4")),
                             });
                             break;
@@ -2767,7 +2766,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             {
                 if (name.FINAL() is not null) group.ControlFinal = true;
                 else if (name.dataReference() is { } dref)
-                    group.ControlOperand = ControlOperandRef(dref, DiagnosticCatalog.ReportControlTypeOperand,
+                    group.ControlOperand = _controls.ControlOperandRef(dref, DiagnosticCatalog.ReportControlTypeOperand,
                         $"RD '{model.DisplayName}': TYPE {(group.Kind == ReportGroupKindModel.ControlHeading ? "CH" : "CF")} operand",
                         new("§1985:XIII.3.20.3 SR4", "§2023:13.18.57.3 SR10", "§2002:13.16.55.2 SR10", "§2014:13.18.57.2 SR10"));
             }
@@ -3229,7 +3228,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             sum.ResetAt = reset;
             if (reset.FINAL() is not null) sum.ResetFinal = true;
             else if (reset.dataReference() is { } rref)
-                sum.ResetOperand = ControlOperandRef(rref, DiagnosticCatalog.ReportResetNotControlOperand,
+                sum.ResetOperand = _controls.ControlOperandRef(rref, DiagnosticCatalog.ReportResetNotControlOperand,
                     $"RD '{model.DisplayName}': SUM … RESET ON operand", new("§1985:XIII.3.19.3 SR4", "§2023:13.18.54.3 SR8", "§2002:13.16.52.2 SR7", "§2014:13.18.54.2 SR8"));
         }
         model.Sums.Add(sum);   // in binding order; SealSumCounters puts the list in id order
@@ -4426,138 +4425,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             + "defines none.",
         _ => throw new System.Diagnostics.UnreachableException("a report entry's declaration fact carries its format"),
     };
-
-    /// <summary>⛔ THE ONE CAPTURE OF A CONTROL-CLAUSE OPERAND REFERENCE, shared by the THREE clauses that write
-    /// one: the CONTROL clause itself (§2023:13.18.16.3), a TYPE CH/CF operand (§2023:13.18.57.3 SR10) and a
-    /// SUM … RESET ON operand (§2023:13.18.54.3 SR8). It keeps the WHOLE written reference — base word, IN/OF
-    /// qualifiers AND reference modification — because all three clauses expressly permit the ref-mod and all
-    /// three identify a control level BY the written form. Before this, all three kept only part of it
-    /// (<c>KeyReference</c> drops <c>refModPart</c>; TYPE and RESET kept the bare <c>cobolWord</c>) and compared
-    /// by NAME, so <c>CX(1:3)</c> and <c>CX(4:3)</c> were one operand.
-    /// <para>The rule the three clauses SHARE is screened here, once — "If [data-name-1] is reference-modified,
-    /// leftmost-position and length shall be integer literals" (§2023:13.18.16.3 SR4, and word-for-word in §2023:13.18.54.3 SR8
-    /// and §2023:13.18.57.3 SR10) — with the CALLING clause's own <paramref name="code"/> and <paramref name="rule"/> in the message,
-    /// so each site keeps its own citation. Two ref-mods are §2023:8.4.3.3.3 SR3 (the existing COBOL1630). A
-    /// SUBSCRIPT is rejected outright: §2023:13.18.16.3 SR3 bars an operand subject to an OCCURS clause and
-    /// §2023:8.4.2.3.3 SR2 bars a subscript on an item that has none, so no legal subscripted spelling exists — and it
-    /// was being dropped on the floor exactly as the ref-mod was.</para></summary>
-    private ReportControlRef ControlOperandRef(
-        Core.DataReferenceContext dref, DiagnosticDescriptor code, string where, EditionRule rule)
-    {
-        var operand = DataBinder.KeyReference(dref);
-        var sfx = RefModBinder.ReadOperandSuffixes(dref);
-        IReadOnlyList<int> subscripts = [];
-        bool subscriptRefused = false;
-        if (sfx.Subscripts > 0)
-        {
-            // ⛔ COBOL-2002 ADMITS THE SUBSCRIPT: §2002:13.16.15.2 SR3 says only "Data-name-1 may be
-            // qualified", and §2002:5.1.3 makes a data-name-n operand a user-defined word "including qualification and
-            // subscription if needed"; §2014:13.18.16.2 SR3 ("shall not be subscripted") and §2023:13.18.16.3 SR3 took it away.
-            // The same written reference names the level in a TYPE CH/CF operand and a RESET ON operand (§2002:13.16.55.2 SR10),
-            // so all three admit it here, once. The prior control is one data item (GR3), so each subscript is an integer literal.
-            if (SubscriptedClauseOperand.Control.AdmitsAt(Edition.Edition))
-            {
-                if (sfx.Subscript.NonLiteral)
-                {
-                    subscriptRefused = true;
-                    Edition.Error(DiagnosticCatalog.ClauseOperandSubscriptNotLiteral,
-                        $"{where} '{WrittenSource.Of(dref)}': the subscript is not an integer literal. The control operand "
-                        + "is one data item whose prior control is saved and compared at each GENERATE, so its occurrence is fixed "
-                        + "when the program is compiled (ISO §2002:13.16.15.3 GR3).");
-                }
-                else subscripts = sfx.Subscript.Values;
-            }
-            else
-                Edition.Error(code, $"{where} '{WrittenSource.Of(dref)}' is subscripted. A control operand may not be subject "
-                    + Edition.Edition.Cite(
-                        "to an OCCURS clause: data-name-1 \"may be qualified\" and its general format prints no subscript (§1985:XIII.3.7.3 SR1), "
-                        + "so a subscripted control operand is never legal.",
-                        "to an OCCURS clause (ISO §2023:13.18.16.3 SR3), and a subscript may be written only for an item that "
-                        + "has one (§2023:8.4.2.3.3 SR2), so a subscripted control operand is never legal.",
-                        y2002: "to an OCCURS clause: data-name-1 \"may be qualified\" (§2002:13.16.15.2 SR3), which this edition reads as "
-                        + "admitting a subscript",
-                        y2014: "to an OCCURS clause (ISO §2014:13.18.16.2 SR3, \"Data-name-1 shall not be subscripted\"), and a subscript "
-                        + "may be written only for an item that has one (§2014:8.4.1.2.2 SR2), so a subscripted control operand is never legal."));
-        }
-        if (sfx.RefMods > 1)
-            Edition.Error(DiagnosticCatalog.RefModOfRefMod, $"{where} '{WrittenSource.Of(dref)}' carries {sfx.RefMods} reference "
-                + "modifications; a reference-modified item cannot itself be reference-modified (ISO §2023:8.4.3.3.3 "
-                + "SR3). Compose the positions into one modifier instead.");
-        else if (sfx.NonLiteral)
-            Edition.Error(code, $"{where} '{WrittenSource.Of(dref)}' is reference-modified with a leftmost-position or "
-                + $"length that is not an integer literal. The operand may be reference-modified, but if it is, "
-                + $"leftmost-position and length shall be integer literals ({EditionInfo.Designated(rule.In(Edition.Edition))}) — the prior control has the "
-                + "same data description as the slice (§2023:13.18.16.4 GR3), so its extent is fixed at compile time.");
-        else if (sfx.BeyondHostLimit)
-            // The literals ARE integer literals (the rule above holds), but one lies beyond the host
-            // range, and the slice is laid out as the prior control's own description — the limit a written
-            // integer-n that sizes or positions something meets (COBOL2427), never a saturated bound allocated.
-            Edition.Error(DiagnosticCatalog.IntegerOperandBeyondLimit,
-                WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.BeyondLimitMessage(where,
-                    $"the reference-modification of '{WrittenSource.Of(dref)}', a leftmost-position or length that", Edition.DialectLevel));
-        return new ReportControlRef(operand, subscripts, sfx.Start, sfx.Length, subscriptRefused);
-    }
-
-    /// <summary>⛔ THE ONE SHAPE SCREEN FOR A CONTROL OPERAND — the syntax rules over data-name-1, one arm per
-    /// rule. Returns the diagnostic to raise and the clause of the message naming the rule
-    /// violated, or null when the operand is legal. Each arm carries its OWN descriptor, so a rule from outside
-    /// §2023:13.18.16.3 keeps its own citation instead of being folded into a clause list it does not belong to.
-    /// <para>Every arm was MISSING and each was measured before it was written: SR3 and SR5 compiled and RAN
-    /// silently; SR7 and the INDEX shape compiled and then staged a RUNTIME loud — a syntax rule demands a
-    /// compile-time rejection, and the emitter's loud is a backstop, not the verdict. Note the SR5/SR7 pair is
-    /// exactly the trap <c>feedback_validate_the_premise_not_only_the_rule</c> names: an occurs-DEPENDING table
-    /// does NOT make a group "variable-length" (§2023:8.5.1.12.1 defines that term over dynamic-length elementary
-    /// items and dynamic-CAPACITY tables), so SR7 does not reach the ODO shape and SR5 exists precisely because
-    /// it does not — two rules, two arms, and a screen written for only one of them would leave the other
-    /// open.</para>
-    /// <para>⛔ THE SR3 ARM RECOGNISES A TABLE WITH <see cref="DataItem.IsTable"/>, NOT <c>Occurs is not null</c>.
-    /// <see cref="DataItem.Occurs"/> is the FIXED physical capacity and is NULL
-    /// for a Format-4 dynamic-capacity table, so the first spelling missed BOTH dynamic shapes — the operand that
-    /// IS the dynamic table and the operand subordinate to one — and SR7 structurally cannot cover the first of
-    /// them (§2023:8.5.1.12.1 defines "variable-length group" over items SUBORDINATE to the group, so the table entry
-    /// itself is never one). Measured: both compiled clean and reached ReportWriterEmitter's runtime loud. This is
-    /// a table-RECOGNITION site, which is exactly what <c>IsTable</c>'s own doc-comment says it is for.</para></summary>
-    private static (DiagnosticDescriptor Code, string Clause)? ControlOperandShapeViolation(
-        DataItem item, EditionInfo edition, bool occursAdmitted, bool indexAdmitted)
-    {
-        // At COBOL-85 no rule names OCCURS here (the lineage records 2023's SR3 NEW, and §1985:XIII.3.7.3 SR1 is the report-section
-        // ban plus "Data-name-1 may be qualified"): 1985 refuses the operand because a data-name in a general format may not be
-        // subscripted unless the format permits it (§1985:III.2), and SR1 permits only qualification. So the 1985 arm is that
-        // composite, written by hand (SR1 alone says nothing of OCCURS).
-        // "Subject to an OCCURS clause" is §2023:8.4.2.3.3 SR2's question under another name, so it is asked through
-        // THE one walk (DataItem.SubscriptLevels, outermost first); the message names the
-        // INNERMOST level.
-        if (!occursAdmitted && item.SubscriptLevels() is [.., var innermost])
-            return (DiagnosticCatalog.ReportControlOperandShape,
-                $"is subject to the OCCURS clause on '{innermost.DisplayNameOrMember}': data-name-1 shall "
-                + $"not be {edition.Cite("subject to any OCCURS clauses", "subject to any OCCURS clauses", y2014: "subscripted")} "
-                + $"({edition.CiteRule("§1985:XIII.3.7.3 SR1: only qualification of data-name-1 is permitted, and a data-name in a general format \"must not be reference-modified, subscripted, or qualified unless specifically permitted\", §1985:III.2", "§2023:13.18.16.3 SR3", y2002: "§2002:13.16.15.2 SR3", y2014: "§2014:13.18.16.2 SR3")})");
-        if (DataItem.OdoTableBeneath(item) is { } odo)
-            return (DiagnosticCatalog.ReportControlOperandShape,
-                $"has the occurs-depending table '{odo.DisplayNameOrMember}' subordinate to it: the "
-                + "entry specified by data-name-1 shall not have an occurs-depending table subordinate to it "
-                + $"({edition.CiteRuleByChain("§2023:13.18.16.3 SR5", y2002: "§2002:13.16.15.2 SR5", y2014: "§2014:13.18.16.2 SR5")})");
-        if (item.IsGroup && DataItem.HasVariableLengthSubordinate(item))
-            return (DiagnosticCatalog.ReportControlOperandShape,
-                "is a variable-length group (ISO §2023:8.5.1.12.1 — a dynamic-length elementary item or a "
-                + "dynamic-capacity table is subordinate to it): data-name-1 shall not reference a "
-                + "variable-length group (ISO §2023:13.18.16.3 SR7)");
-        // §2023:13.18.60.3 SR10 closes the set of contexts in which an index data item may be referenced EXPLICITLY,
-        // and §2023:8.4.5 makes a data-division clause naming a data item exactly such an explicit reference: "a
-        // specification in the environment or data division may specify the name of a data item as an explicit
-        // reference in order to identify those data items that are to be referenced implicitly in procedure
-        // division statements related to such specifications." The CONTROL clause is not on SR10's list. COBOL-85 has neither
-        // rule and provides for the control instead (§1985:XIII.3.7.4 GR3b; <see cref="EditionInfo.ControlOperandMayBeIndexDataItem"/>),
-        // so <paramref name="indexAdmitted"/> skips the arm there.
-        if (!indexAdmitted && item.Pic is { Usage: Usage.Index })
-            return (DiagnosticCatalog.ReportControlOperandIndex,
-                "is an index data item: an index data item may be referenced explicitly only in a SEARCH or SET "
-                + "statement, a relation condition, an intrinsic function argument, an inline method invocation "
-                + "argument, the USING phrase of a procedure division header, or the USING phrase of a CALL or "
-                + "INVOKE statement (ISO §2023:13.18.60.3 SR10; a CONTROL clause naming it is an explicit reference, "
-                + "§2023:8.4.5)");
-        return null;
-    }
 
     /// <summary>Resolve a report clause's (possibly IN/OF-qualified) data-name — CONTROL, SOURCE, SUM — through the
     /// ONE §2023:8.4.2.2 resolver (<see cref="SymbolTable.IdentifyDataName(WrittenDataName, Model.Scope)"/>) and the ONE ambiguity verdict
