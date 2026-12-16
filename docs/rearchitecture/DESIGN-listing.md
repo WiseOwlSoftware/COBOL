@@ -1278,7 +1278,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       the name a report entry's, nearer than the data items, a sum counter, of which report), so `Declarations.ReportEntriesNamed`
       answers `DeclarationFact`s (`DeclarationKind.ReportEntry` and `ReportSumCounter`, with the report-name) and the one name-set resolver (`NameSet.NearestInNameSet`)
       a fact or a `bool`. The one exception answers a symbol: at COBOL-85 a sum counter IS such an operand (§1985:XIII.3.9.3 SR10d), so
-      `ReportNames.SumCounterOperand85` (worded by `ReportSectionBinder.SumCounterOperand85`) returns its register; it moved into the table with the counters it reads.
+      `ReportNames.SumCounterOperand85` (worded by `ReportItemReferences.SumCounterOperand85`) returns its register; it moved into the table with the counters it reads.
     - *A declaration agreement stays a comparison, in `Declarations` (correction, slice 5).* An FD's REPORT clause names a report
       (§2023:13.18.46.3 SR1), which is a reference, identified once where the clauses are screened (`NameReach.Own`; the written word
       is kept by `FileControlBinder`, as slice 4 kept a file's collating alphabets, so the model names no parse context). Which file
@@ -1571,8 +1571,8 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     - *What moved.* FILE STATUS, RELATIVE KEY, RECORD KEY and ALTERNATE RECORD KEY (data-name-1 and each SOURCE data-name-2), the
       key-level COLLATING SEQUENCE operands, ASSIGN USING, PADDING CHARACTER, each LINAGE operand, RECORD VARYING DEPENDING ON, APPLY
       COMMIT identifier-1, VALUE OF, and OCCURS DEPENDING ON (the data division's `OccursSpec` and the report section's
-      `ReportOccursSpec`) keep a `WrittenDataName`; `DataBinder.ResolveClauseOperand`, `ReportSectionBinder.ReportItemOperandRefused`
-      and `ReportNames.SumCounterOperand85` (worded by `ReportSectionBinder.SumCounterOperand85`) take it (each keeps the diagnostic's words as a string, no COBOL
+      `ReportOccursSpec`) keep a `WrittenDataName`; `DataBinder.ResolveClauseOperand`, `ReportItemReferences.ReportItemOperandRefused`
+      and `ReportNames.SumCounterOperand85` (worded by `ReportItemReferences.SumCounterOperand85`) take it (each keeps the diagnostic's words as a string, no COBOL
       name). The record-key-names (§2023:8.3.2.2.24, scoped by the file control entry,
       §2023:8.4.6.2.4) are read off the file that declares them: `FileNames.RecordKeyNamesOf(FileModel, WrittenDataName)` and
       `DeclaresUnresolvedKeyNamed(FileModel, WrittenDataName)` replace `FileModel.RecordKeyNameCandidates` and its four comparisons;
