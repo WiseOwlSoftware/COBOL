@@ -51,7 +51,7 @@
   "line": 1561,
   "citation": "§2023:13.18.2.4 GR1",
   "kind": "designator-not-canonical",
-  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+  "reason": "it has one canonical form: run --canonicalize over its file"
  },
  {
   "line": 1707,

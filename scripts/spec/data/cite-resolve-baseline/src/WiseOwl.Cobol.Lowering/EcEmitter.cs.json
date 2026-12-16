@@ -15,7 +15,7 @@
   "line": 226,
   "citation": "§2023:14.9.33.4 GR2",
   "kind": "designator-not-canonical",
-  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+  "reason": "the same designator text stands in a message string this run does not rewrite"
  },
  {
   "line": 751,

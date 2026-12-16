@@ -11,8 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// relation condition" — for numeric operands §2023:8.8.4.2.4's algebraic value. An UNSIGNED 16-byte binary key holds
 /// [0, 2^128), and the signed Int128 decode lane returns every value at or above 2^127 as a NEGATIVE number, so
 /// both SORT forms need the unsigned lane: the runtime key column (Format 1 and MERGE) and the emitted table
-/// comparer (Format 2), which now decodes through the ONE windowed reader instead of a private copy (the source
-/// half, that no other back-end site decodes an image, is <see cref="NumericImageDecodeSiteDriftTests"/>).</summary>
+/// comparer (Format 2), which now decodes through the ONE windowed reader instead of a private copy.</summary>
 public sealed class SortNumericKeyLaneTests
 {
     private static NumProfile Binary(int width, bool signed) => new()

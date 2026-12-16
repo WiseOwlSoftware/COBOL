@@ -34,7 +34,7 @@ public sealed class ProcedureNameUniquenessDriftTests
     /// (<c>ProcedureNames.cs</c> over <c>ProcedureDefinitions.cs</c>: the program's, each method's and each section's),
     /// filled by the procedure
     /// table as it collects the headers. A new one belongs in this list — the point is that adding a scope is a deliberate act, not
-    /// a silent one (and <c>NameTableOwnershipDriftTests</c> refuses a name table anywhere outside <c>SymbolTable</c>).</summary>
+    /// a silent one.</summary>
     private static readonly string[] ScopeSources =
     [
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "ProcedureNames.cs"),

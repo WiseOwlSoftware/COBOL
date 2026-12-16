@@ -159,7 +159,7 @@ public static class MoveTable16
     // DataItemRefusal, so the next MOVE rule added to the chain reaches every asker without an edit, and a hand
     // composition is a COMPILE error rather than a review finding. Table 16 itself is the runtime's
     // MoveValidity.Table16Refusal (§2023:9.3.6 match rule 7 asks it at run time too, so the ONE table lives where both phases reach it); it is public for the
-    // askers whose sender has no data item and no shape — MoveTable16AskerDriftTests names them.
+    // askers whose sender has no data item and no shape.
 
     /// <summary>The SENDER's position in the §2023:14.9.25.3 Table 16 category matrix (built in ONE
     /// place, and a FIELD builds through <c>Table16Operand.Of(Place)</c> so a ref-mod view takes §2023:8.4.3.3.4

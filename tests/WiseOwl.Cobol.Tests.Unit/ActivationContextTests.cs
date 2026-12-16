@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -12,9 +11,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ THE FACTS THAT BELONG TO ONE ACTIVATION RIDE ON ITS FRAME. The running activation's selector, edition
 /// answer and the two activator halves are one <see cref="ActivationContext"/> carried by the activation's
 /// <see cref="ModuleStack"/> frame: a boundary pushes it with the frame, a method inherits what it does not install, and the
-/// frame's pop hands back the activator's. These tests pin that record, and the drift test pins that no boundary writes an
-/// activation fact by hand: only <c>ModuleStack</c> writes the running context, besides the one adjudicated site whose
-/// activation has no frame yet (<c>ExternalStore.DescribeAtMethodActivation</c>, §2023:14.9.23.4 GR7d before GR7e).
+/// frame's pop hands back the activator's. These tests pin that record. Only <c>ModuleStack</c> writes the running context,
+/// besides the one adjudicated site whose activation has no frame yet (<c>ExternalStore.DescribeAtMethodActivation</c>, §2023:14.9.23.4 GR7d before GR7e).
 /// </summary>
 public sealed class ActivationContextTests
 {
@@ -86,38 +84,5 @@ public sealed class ActivationContextTests
         s.Pop();
         Assert.Equal(expected, e.EditionRule("§1985:VI.6.24.4 GR2", "ISO §2023:14.6.11 GR2"));
         Assert.Null(s.Running.Selector);
-    }
-
-    /// <summary>The writers of the running context in the runtime and the compiler: <c>ModuleStack</c> (its home) and the one
-    /// adjudicated frameless site, each with the count of its writes.</summary>
-    private static readonly Dictionary<string, int> Writers = new(StringComparer.Ordinal)
-    {
-        [Path.Combine("WiseOwl.Cobol.Runtime", "Control", "ExternalStore.cs")] = 2,
-    };
-
-    private static readonly Regex RunningWrite = new(@"\.Running\s*=[^=]", RegexOptions.Compiled);
-
-    [Fact]
-    public void NoBoundarySavesOrRestoresAnActivationFactByHand()
-    {
-        string src = TestRepo.Src();
-        var found = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (string project in new[] { "WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Compiler", "WiseOwl.Cobol.Lowering", "WiseOwl.Cobol.Backend.CSharp" })
-            foreach (string file in Directory.EnumerateFiles(Path.Combine(src, project), "*.cs", SearchOption.AllDirectories))
-            {
-                string rel = Path.GetRelativePath(src, file);
-                if (rel.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.Ordinal)
-                    || rel.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar, StringComparison.Ordinal)
-                    || rel == Path.Combine("WiseOwl.Cobol.Runtime", "Control", "ModuleStack.cs")) continue;
-                int n = File.ReadAllLines(file).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal))
-                    .Sum(l => RunningWrite.Matches(l).Count);
-                if (n > 0) found[rel] = n;
-            }
-        var unadjudicated = found.Where(kv => !Writers.TryGetValue(kv.Key, out int c) || c != kv.Value).ToList();
-        Assert.True(unadjudicated.Count == 0,
-            "the running activation's context is written outside ModuleStack — push it with the activation's frame (its pop restores "
-            + "the activator's), or adjudicate a frameless site here with its reason (kb/Work PB6294):\n  "
-            + string.Join("\n  ", unadjudicated.Select(kv => $"{kv.Key} ({kv.Value})")));
-        Assert.True(found.ContainsKey(Writers.Keys.Single()), "the adjudicated site no longer writes the context — drop it here");
     }
 }

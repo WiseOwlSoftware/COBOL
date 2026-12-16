@@ -328,8 +328,8 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// refused by construction instead of running NULL as LOW-VALUE.
     /// <para>Admission is not acceptance: each caller still decides NULL against its other operand or formal —
     /// the relation checkpoint's §2023:8.8.4.2.3 SR5 band (COBOL0869), the §2023:14.8.2 argument conformance
-    /// (<c>ParameterConformance</c>), INITIALIZE's §2023:14.9.20.3 SR4 category agreement. The callers are pinned by
-    /// <c>PredefinedNullContextDriftTests</c>: a new one must be an SR1 context.</para>
+    /// (<c>ParameterConformance</c>), INITIALIZE's §2023:14.9.20.3 SR4 category agreement. A new caller
+    /// must be an SR1 context.</para>
     /// <para>⛔ An SR1 context admits the predefined NULL only at an edition that HAS it: where §2023:8.9
     /// leaves NULL free (COBOL-85) the token names no declared item, and it is refused as every other slot refuses it
     /// there (<see cref="PredefinedNullRule.Report"/>'s undefined-reference arm).</para></summary>
@@ -572,7 +572,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// literal-2, the receiving and numeric-expression refusals), so the next literal position gets both kinds by
     /// calling one method. A CALL Format-2 BY CONTENT or BY
     /// VALUE argument and INVOKE take both halves through it, so conforming source is accepted.
-    /// <c>LiteralAliasResolutionDriftTests</c> fails when a procedure binder reads either table itself.</summary>
+    /// No procedure binder reads either table itself.</summary>
     internal LiteralAlias? LiteralAliasOf(Core.DataReferenceContext dref) =>
         ctx.Data.ConstantOfIdentifierPosition(dref) is { } k ? new(WrittenSource.Of(dref), k, null)
         // A symbolic-character a CONTAINING element declares yields to the referring element's own item of the same
@@ -902,7 +902,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// subject of the entry nor any data item subordinate to the subject of the entry shall be specified as a
     /// receiving data item" — a rule over the OPERAND ROLE, never over a statement). Two named entries make the
     /// role a decision written at every site — this one or <see cref="ResolveReceiving"/> — and
-    /// <c>ReceivingResolutionDriftTests</c> fails the build of a binder under <c>Verbs/</c> that bypasses both.</para></summary>
+    /// no binder under <c>Verbs/</c> bypasses both.</para></summary>
     /// <para>⛔ IT RETURNS THE RESOLVER'S CLOSED ANSWER, so a caller chooses its refusal node FROM
     /// it — <see cref="RefResolution.Refusal"/> and its operand/expression/condition twins — instead of guessing
     /// whether a null was reported or unbuilt, or reporting an "unresolvable" error of its own on top.</para>

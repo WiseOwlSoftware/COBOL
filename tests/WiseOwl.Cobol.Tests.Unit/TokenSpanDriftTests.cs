@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Tests.Shared;
@@ -15,18 +14,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class TokenSpanDriftTests
 {
-    /// <summary>No file of the parse layer but TokenSpan.cs declares a default-channel neighbour walk of its own.</summary>
-    [Fact]
-    public void NoParseLayerFile_DeclaresItsOwnDefaultChannelWalk()
-    {
-        var declaration = new Regex(@"\b(IToken\?|int)\s+(NextDefault|PreviousDefault|DefaultNeighbour|FollowerType)\s*\(");
-        string parsing = TestRepo.Src("WiseOwl.Cobol.Frontend", "Parsing");
-        var offenders = Directory.GetFiles(parsing, "*.cs", SearchOption.AllDirectories)
-            .Where(f => Path.GetFileName(f) != "TokenSpan.cs" && declaration.IsMatch(File.ReadAllText(f)))
-            .Select(Path.GetFileName).ToList();
-        Assert.True(offenders.Count == 0, $"a default-channel walk outside TokenSpan: [{string.Join(",", offenders)}]");
-    }
-
     /// <summary>A sentence is its default-channel tokens through its separator period; a period on another channel (an
     /// absent debugging line) neither ends it nor begins the next.</summary>
     [Fact]

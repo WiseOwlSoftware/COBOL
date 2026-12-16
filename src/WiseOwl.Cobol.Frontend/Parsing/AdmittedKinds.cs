@@ -208,7 +208,7 @@ internal static class AdmittedKinds
     }
 
     /// <summary>The token a parenthesized arithmetic expression opens with (<c>LPAREN</c>, never the subscript or function-argument twin;
-    /// GROUPING-PAREN-ONLY, ParenTokenTwinDriftTests).</summary>
+    /// GROUPING-PAREN-ONLY).</summary>
     private static readonly IntervalSet GroupingParen = IntervalSet.Of(CobolLexer.LPAREN);
 
     private static bool IsLiteral(int type) => ParserGrammarFacts.WholeLiterals.Contains(type);
@@ -311,7 +311,7 @@ internal static class AdmittedKinds
     /// token with none of these.</summary>
     private static string? Spelling(int type)
     {
-        // Each side's three paren twins are the one character (ParenTokenTwinDriftTests: decided here, both twins).
+        // Each side's three paren twins are the one character (decided here, both twins).
         if (type is CobolLexer.LPAREN or CobolLexer.FNARG_LPAREN or CobolLexer.REF_LPAREN) return "(";
         if (type is CobolLexer.RPAREN or CobolLexer.FNARG_RPAREN or CobolLexer.REF_RPAREN) return ")";
         if (type == CobolParserCore.ZERO_ARITH) return "ZERO";   // the parser's virtual twin of the ZERO token

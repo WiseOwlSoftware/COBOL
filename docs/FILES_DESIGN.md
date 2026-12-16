@@ -421,9 +421,8 @@ notPhrase, successCond, hook)`, and a lone NOT phrase (READ's NOT AT END, WRITE'
 `EmitNotPhrase(hook, body)`. Each takes the statement's `UseHookResult` WHOLE, never its `NotPhraseGate` string (no
 nullable parameter, no default), because §2023:14.6.13.1.4 2)/3) skips a NOT phrase once a WHEN phrase or USE declarative
 has handled the EC-I-O-WARNING a successful completion raised, and a caller with no hook to pass does not compile.
-DELETE FILE had its own copy of the pair dispatch with no gate. `NotPhraseGateDriftTests` closes what the type leaves
-open: a NOT-phrase read in the I-O emitters must reach a renderer, every renderer call must pass the `hook` variable,
-and a `UseHookResult` may be built (`new` or `default`) only inside `EmitUseHook`.
+A NOT-phrase read in the I-O emitters reaches a renderer, every renderer call passes the `hook` variable,
+and a `UseHookResult` is built (`new` or `default`) only inside `EmitUseHook`.
 
 **One code, six rules.** `COBOL1720` serves all six, on the `COBOL1694` precedent: the *shape* is one
 rule ("a phrase is written where this statement's syntax rules forbid it") and each site's message quotes its own
@@ -723,7 +722,7 @@ matters because the item can outlive the program: a GLOBAL item of its container
 The CANCEL's close is not a second, smaller close (`CobolFile.CloseIfOpen`, no status store), because the item
 would keep the last statement's '10' where '00' is due. The sequence is emit-tree nodes (kb/Work PB6975): `EmitCloseStatement`
 returns the scope's statements, a reach's USE hook a recorded run of its text inside the `try`, and `EmitImplicitClose` returns its
-guarded statement, which the program class's `CloseFiles` node holds. `CloseSequenceDriftTests` keeps one sequence: no code-generator
+guarded statement, which the program class's `CloseFiles` node holds. There is one sequence: no code-generator
 source but `EmitCloseStatement` names the runtime's CLOSE entries (`RuntimeRefs.CobolFile.Close` and its written forms) or
 `BeginClose`, and only `EmitImplicitClose` names `IsOpen`. The emitted store into a
 container's GLOBAL item needs the instance's parent chain whole, so `ProgramTable.InstanceForClose` builds a
@@ -1949,18 +1948,13 @@ the programmer actually wrote (`the implicit MOVE of RELEASE … FROM to SRT-REC
   float arm went missing; `StaleDeferralDriftTests.AcceptTemporal_RoutesThroughTheOneMoveSeam` forbids the
   MOVE-store primitives there. ACCEPT format 1 (§2023:14.9.1.4 GR1–GR4) is explicitly NOT a MOVE and keeps its own
   device conversion, documented in `CONFORMANCE.md` §7 DOC-A.1-1 / DOC-A.1-5.
-- **The drift test is on the SHAPE.** `ImplicitMoveConstructionDriftTests` asserts no `new BoundMove` survives in
-  the three phrase emitters, and that NO construction survives anywhere in `CodeGen` (it does not enumerate the
-  three non-phrase moves as "known", which would hold the hole open rather than close it). Adding a statement whose
-  implicit move is synthesized at emission fails there rather than silently in a program nobody has written yet.
 - **The validity question has ONE entry.** `MoveTable16.Validity` (a bound operand against a
   place, or against a Table-16 position for §2023:14.9.20.3 SR4's "item of the specified category") and
   `MoveTable16.DataItemRefusal` (§2023:14.7.6 GR2's two data items) run one chain in SR order — SR2, SR6/SR7/SR8,
   SR9, SR10 — and return the refusing RULE with its reason; the per-rule readers are private.
   `MoveBinder` frames each rule under its own code (COBOL1533 · COBOL1931 · COBOL0819 with SR10's
   `--permissive` re-reading); INITIALIZE (COBOL2031), INVOKE/CALL BY CONTENT (§2023:14.8.2.3.3 rule 2d,
-  COBOL0828) and CORRESPONDING (a silent non-pairing) take the reason. `MoveTable16AskerDriftTests` pins the
-  private readers and the three Table-16-alone askers whose sender has no data item.
+  COBOL0828) and CORRESPONDING (a silent non-pairing) take the reason.
 
 **Rejected alternatives.** *Fix the RELEASE call site* — the smallest diff and the wrong shape: eight call sites
 carry the same rule, and the next FROM phrase would re-derive it a ninth time. *Re-run the MOVE screens over the
@@ -2085,8 +2079,7 @@ citation `CitationAt(edition)` names, the 1985 rule below COBOL-2002 and the 202
 (`Since` above 85) has no `Of1985`, and `RecordClauseRuleDriftTests` re-derives every designation from `specs/ANSI_COBOL_1985.md`
 and refuses a row in force at 85 with none. A sum counter named by one of these clauses at COBOL-85 is the clause's data-name
 (§1985:XIII.3.9.3 SR10d), reaches the clause's own rules through `ReportSectionBinder.ReportItemOperandRefused` (the one ask the
-clause arms make, in place of the 2023 section rule §2023:13.8.6.2.3), and is refused under the 1985 rule it breaks;
-`ReportItemOperandDriftTests` pins the callers of the raw refusal.
+clause arms make, in place of the 2023 section rule §2023:13.8.6.2.3), and is refused under the 1985 rule it breaks.
 
 **The quantities are the standard's own, each is written down once, and every one is in BYTES.** GR3 sizes a
 record by *"the number of bytes required to store the logical record, regardless of the types of characters
@@ -2277,8 +2270,7 @@ since listing step 6b's remainder slice 3, kb/Work PB5932); the operand capture 
   own disposition). Every data-division operand reads it: FILE STATUS, RELATIVE KEY, RECORD … DEPENDING ON and LINAGE
   (through `ResolveClauseOperand`), RECORD KEY / ALTERNATE RECORD KEY (SR2 narrows to this file's records first,
   then counts), ASSIGN … USING, OCCURS … DEPENDING ON, SAME AS, RENAMES, and the report CONTROL / SOURCE / SUM
-  operands. `DataNameResolutionDriftTests` (Unit) pins the type's shape and forbids `[0]` off a raw candidate list
-  in the data binder.
+  operands.
 - **`ClauseDataName(dref, clauseFace, subscriptRule)`** — the capture, screened by `ScreenDataNameShape` (each caller passing its clause's own subscript rule, `OperandSubscriptRule`) against the three
   shapes a `data-name-n` position does not admit → **COBOL2024**: a SPECIAL REGISTER (LINAGE-COUNTER /
   LINE-COUNTER / PAGE-COUNTER are §2023:8.4.3.1 Format 10 / Format 11 identifiers, and §2023:8.4.3.14.3 SR1 / §2023:8.4.3.15.3
@@ -2336,9 +2328,8 @@ receiving operand"*, is the third arm of `ExpressionBinder.ResolveReceiving`'s r
 source was refused as a not-yet-implemented receiver shape.
 
 **Pinned by** `ClauseOperandQualificationSpecTests` (behaviour, all four editions: the qualified operand of each
-clause binds the qualified item, the ambiguous one is refused) and `ClauseOperandCaptureDriftTests` (shape: the
-first-word reduction and the §2023:8.4.2.2 matcher are each written down ONCE, and `ResolveFiles` holds no first-match
-lookup — every assertion was red on the pre-change tree).
+clause binds the qualified item, the ambiguous one is refused). The first-word reduction and the §2023:8.4.2.2 matcher are each written down once, and
+`ResolveFiles` holds no first-match lookup.
 
 **Rejected alternatives.** *A row in `FileControlKeyRules`* — that table's organizing axis is §2023:12.4.5.1's four
 FORMATS (its `FileKinds` set and its format-vs-disjoint invariant exist for §2023:12.4.5.2 SR8/SR9), and the LINAGE
@@ -2767,8 +2758,7 @@ A process-wide registry keyed by external name (with an Area discriminator for r
   include. The relative and sequential arms have no key of reference and pass no such argument. Goldens:
   `conformance:cases/14.9.41-START/pb356_start_first_last_indexed` (the inverted orderings, the four following prime-order
   READs, and GR18/GR19's empty-file '23') and `conformance:cases/14.9.41-START/pb356_start_first_last_suppressed` (the
-  SUPPRESS WHEN records FIRST/LAST must still see); the SHAPE is held by
-  `unit:StartKeyOfReferenceDriftTests`.
+  SUPPRESS WHEN records FIRST/LAST must still see).
 - **The START key operand is screened by TWO rules with one home each**.
   `FileKeyMatching.KeyIndexOfKeyItem` answers "this IS a record key of the file" — by reference identity, or by
   12.4.5.12.4 GR4's identical BYTE POSITIONS in another record description entry of the SAME file (hence
@@ -2805,7 +2795,7 @@ A process-wide registry keyed by external name (with an Area discriminator for r
   NATIONAL key the pad was not even a character — one 0x20 byte where 14.9.30.4 GR15's national space is the
   pair 0x00 0x20. Goldens: `conformance:cases/14.9.41-START/pb355_start_length_past_operand` (the alphanumeric arms, including
   the silent-wrong-record one and the complement arms that pin the short case) and
-  `conformance:cases/14.9.41-START/pb355_start_length_national_past_operand`; structure `unit:StartTemporaryKeyAreaDriftTests`.
+  `conformance:cases/14.9.41-START/pb355_start_length_national_past_operand`.
   Below COBOL-2002 there is no LENGTH phrase, so the temporary area can never be longer than data-name-1 and the
   two readings coincide — the 85 regression net is `conformance:cases/14.9.41-START/pb358_start_no_key_phrase`.
 - **The GR17 b) LENGTH travels to the connector UNNARROWED**. 14.9.41.4 GR14 is a predicate on
@@ -2930,8 +2920,8 @@ A process-wide registry keyed by external name (with an Area discriminator for r
   `Unsuccessful`, and every successful one through `ReadSucceeded` or the START epilogue `StartPositioned`. The
   shapes this replaced — the base flag set by hand (which skipped a keyed connector's validity bit),
   `return Status = notOpen;`, and `Status = X; return false;` with no invalidation — each kept GR18/GR7 only by an
-  argument about OPEN's current shape. The structural gate is `FilePositionInvalidationDriftTests` (no READ/START
-  entry of a connector assigns `Status`; the terminal invalidates first; the guards are pure); the witness is
+  argument about OPEN's current shape. No READ/START
+  entry of a connector assigns `Status`; the terminal invalidates first; the guards are pure. The witness is
   `conformance-suite/cases/14.9.30-READ/pb359_unsuccessful_read_start_position`.
 - SAME AREA buffer-only and SAME SORT-MERGE AREA are no-ops in a managed runtime (pure memory-layout optimizations with no observable behavior).
 

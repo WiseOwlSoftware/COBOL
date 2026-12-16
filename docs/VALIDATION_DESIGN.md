@@ -67,7 +67,7 @@ semantics).
   (`ExpressionBinder.RefExpr`, `FieldOperand`), the receiving chokepoint (`ResolveReceiving`, `RefuseNonReceivable`), the
   arithmetic resultant's category screen (`ScreenResultant`) and the literal screens each open `At(...)` on the operand,
   so COBOL1637, COBOL0844, COBOL1675 and the receiving bars of a continued statement name the operand's line and column
-  (`PostResolutionOperandPositionDriftTests` lists the members, `DiagnosticPositionTests` pins the position).
+  (`DiagnosticPositionTests` pins the position).
   A pass that runs AFTER the
   bind, over the BOUND tree (`VersionConformancePass`'s bound-tree arm: the SORT/MERGE/COMMIT/ROLLBACK placement
   rules, the SET and MOVE statement gates), has no parse tree to read, and a bound node carries no span: the

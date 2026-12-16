@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// per-evaluation pre-ops and an EC-checked region nest arbitrary statements, so the verb emitters and the renderers reach the statement
 /// dispatch (<see cref="StatementEmitter"/>) through this narrow interface, handed to each at construction by <see cref="UnitEmitters"/>.
 /// It is the only cycle of the per-unit emitter graph: every other collaborator is a constructor parameter built before its consumer, and
-/// <c>EmitterWiringDriftTests</c> refuses a settable back-reference.
+/// none holds a settable back-reference.
 /// </summary>
 internal interface IStatementSink
 {

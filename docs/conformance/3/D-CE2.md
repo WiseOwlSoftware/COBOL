@@ -32,7 +32,7 @@
   group's word map (§2023:7.3.10.4 GR2: a synonym "may be used in any syntax requiring the use of" the word it stands for;
   GR4: a substituted word is a user word): in an IDENTIFICATION DIVISION the header is written `AUTHOR. .` and the entry
   discarded (D-CE1), elsewhere the lines are converted as the ordinary lines they are, through the same walker and the
-  same reference-format diagnostics. `CommentEntryResolutionOrderDriftTests` keeps the order. Both directions are pinned:
+  same reference-format diagnostics. Both directions are pinned:
   a division word in a branch no condition selects moves nothing (`>>IF NEVER IS DEFINED / IDENTIFICATION DIVISION. /
   >>END-IF` in a PROCEDURE DIVISION), a division word in the SELECTED branch is not undone, and `AUTHOR. Pat O'Brien.`
   after a group whose compiled branch is the PROGRAM-ID paragraph is a comment-entry (refused with COBOL0902 from 2002
@@ -92,4 +92,4 @@
   when that COPY is processed its header is not yet a comment-entry paragraph.
   Pinned by `conformance:cases/XII.2@1985-COPY-STATEMENT/pb5732-copy-replacing-produces-comment-entry` and its twin
   `pb5732-copy-replacing-leaves-nested-copy-refused`.
-  `unit:DivisionCursorTests`, `unit:CommentEntryResolverTests` and `unit:CommentEntryResolutionOrderDriftTests`.
+  `unit:DivisionCursorTests` and `unit:CommentEntryResolverTests`.

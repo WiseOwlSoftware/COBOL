@@ -143,7 +143,7 @@ internal sealed class McsSocketDirectory
     /// <see cref="UnixDirectory"/> or <see cref="WindowsDirectory"/> and asks the budget of it; no setting reaches this, so a user still cannot name another directory.</summary>
     internal static McsSocketDirectory Under(string path) => new(path);
 
-    /// <summary>⛔ THE ONE PLACE AN AF_UNIX PATH BECOMES AN ENDPOINT (DESIGN-message-control.md §6 "The budget"; <c>AfUnixEndPointDriftTests</c> holds the runtime to it).
+    /// <summary>⛔ THE ONE PLACE AN AF_UNIX PATH BECOMES AN ENDPOINT (DESIGN-message-control.md §6 "The budget").
     /// .NET's constructor answers a path it cannot hold with an <see cref="ArgumentOutOfRangeException"/>; a path comes from the host's temp directory or from
     /// <c>WISEOWL_COBOL_MCS_NOTIFY</c>, so that is a failure of the run unit's environment, never of the program, and it is an <see cref="IOException"/> naming the path and the limit.
     /// Ask before making the socket, so a path refused leaves nothing to dispose. A NUL is refused too: a leading one names a Linux abstract socket, which is no file of the socket directory.</summary>

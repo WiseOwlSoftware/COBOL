@@ -143,8 +143,7 @@ public static class ActivationCategory
 /// could answer only "the two strings are equal": that is neither relation. Match rule 3 e) is an identity of a CLAUSE
 /// LIST (a group carries none of the clauses, so two groups match whatever their sizes and a group never matches a
 /// <c>PIC X(n)</c>), and conformance is not identity (§2023:14.8.2.2 SR1 admits a SMALLER formal group, §2023:8.5.1.12.3
-/// admits a dynamic-capacity table opposite a fixed one). Every field here is read by one of the two relations
-/// (<c>ActivationDescriptionFieldDriftTests</c>).</para>
+/// admits a dynamic-capacity table opposite a fixed one). Every field here is read by one of the two relations.</para>
 /// <para>The compiler builds every description in ONE place (<c>ActivationDescriptions</c>) from the data
 /// description entry; the generated code constructs it with an object initializer. It is a record so that a fact only
 /// the run time knows — a reference-modified argument's evaluated length (<see cref="CobolInvokeArg.ReferenceModified"/>)
