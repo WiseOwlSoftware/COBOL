@@ -320,6 +320,28 @@ public static partial class CobolEdit
     public static CobolDec DeEditFloat(string image, string picture, bool commaMode = false, EditRule[]? edits = null,
         bool blankWhenZero = false)
     {
+        CobolDec value = DeEditFloatCore(image, picture, commaMode, edits, blankWhenZero, verify: ExceptionState.DataIncompatibleChecking,
+            out string? incompatible);
+        if (incompatible is not null) ExceptionState.DataIncompatibleError(incompatible);
+        return value;
+    }
+
+    /// <summary>Whether a floating-point numeric-edited item's content is one its PICTURE admits (ISO §2023:13.18.40.4 GR15, the format validation
+    /// stage of a VALIDATE statement): a possible result of editing into the picture, the test <see cref="DeEditFloat"/> makes under
+    /// EC-DATA-INCOMPATIBLE checking (§2023:14.6.13.2 GR4), raising nothing.</summary>
+    [GeneratedCodeCallable]
+    public static bool FloatConformsToPicture(string image, string picture, bool commaMode = false, EditRule[]? edits = null, bool blankWhenZero = false)
+    {
+        DeEditFloatCore(image, picture, commaMode, edits, blankWhenZero, verify: true, out string? incompatible);
+        return incompatible is null;
+    }
+
+    /// <summary>The de-editing walk of <see cref="DeEditFloat"/>; with <paramref name="verify"/>, <paramref name="incompatible"/> names a content
+    /// that is not a possible editing result (null otherwise), and nothing is raised here.</summary>
+    private static CobolDec DeEditFloatCore(string image, string picture, bool commaMode, EditRule[]? edits, bool blankWhenZero, bool verify,
+        out string? incompatible)
+    {
+        incompatible = null;
         var m = FloatMask.Parse(picture, commaMode, edits);
         if (blankWhenZero && IsBlanked(image)) return new CobolDec(0, 0);   // §2023:13.18.8.4 GR3
         if (commaMode) image = SwapSeparators(image);
@@ -351,13 +373,12 @@ public static partial class CobolEdit
             if (char.IsAsciiDigit(ch)) e = e * 10 + (ch - '0');
         }
         if (expNeg) e = -e;
-        if (ExceptionState.DataIncompatibleChecking)
+        if (verify)
         {
             // The image's own digits fit the mask, so the round trip drops none and the mode is moot.
             string expected = FormatFloatCore(NormalizeFloat(negative ? -s : s, e - m.SigScale, m, CobolRounding.Truncation), m, blankWhenZero, out _);
             if (expected != image)
-                ExceptionState.DataIncompatibleError(
-                    $"the content '{image}' is not a possible result of editing into {picture} (a de-editing MOVE, ISO 14.6.13.2 rule 4)");
+                incompatible = $"the content '{image}' is not a possible result of editing into {picture} (a de-editing MOVE, ISO 14.6.13.2 rule 4)";
         }
         // The significand's digits fit Int128 (≤ 36 digits, SR15).
         Int128 sig = (Int128)s;

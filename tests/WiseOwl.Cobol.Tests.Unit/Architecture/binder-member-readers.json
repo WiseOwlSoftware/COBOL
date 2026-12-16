@@ -708,6 +708,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.KeyedIoBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ReportWriterBinder",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ValidateBinder",
       "WiseOwl.Cobol.Compiler.Binding.ProcedureHeaderBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReferenceResolver",
       "WiseOwl.Cobol.Compiler.Binding.ReportGroupResolution",
@@ -732,6 +733,7 @@
       "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
       "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
       "WiseOwl.Cobol.Compiler.Binding.Passes.DynamicResolvePass",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ValidateBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
       "WiseOwl.Cobol.Compiler.Binding.TypeExpansion"
     ],

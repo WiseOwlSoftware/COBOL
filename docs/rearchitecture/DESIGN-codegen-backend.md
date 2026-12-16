@@ -9,7 +9,7 @@ how `CSharpEmitter` stops being a god class.
 `EmitContext` + `ReceiverContext` parameter (save/restore re-entrant public render entries), the typed `RuntimeApi`
 façade, cached framework references, the `AssemblyPackager` split, the dissolved emitter god class (`CSharpEmitter`
 is deleted: `Lowerer.Lower` answers the `EmitModule`), the backend-neutral **structural `Place`** (§2.3 — rendered by
-`Lowering/Roslyn/PlaceRenderer`; the §6 R5 net is `BackendContractDriftTests`, DESIGN-backend-abstraction §6), and
+`Lowering/Roslyn/PlaceRenderer`; the §6 R5 neutrality contract is DESIGN-backend-abstraction §6), and
 the SINGLE-channel `IntrinsicRenderer` (§2.5 — the static evaluator is deleted; FUNCTION args parse as real expressions and render through the ONE
 expression renderer). OUTSTANDING: the `Emit/`→`Roslyn/` renderer consolidation + the `NumericRenderer`→
 `ExpressionRenderer` rename (ride P9), and the CIL back ends (DESIGN-backend-abstraction §3, not yet built). The C# back end's emitters live in `src/WiseOwl.Cobol.Lowering` (kb/Work PB6839) and its printer and Roslyn compile in `src/WiseOwl.Cobol.Backend.CSharp`.
@@ -61,7 +61,7 @@ The string-carrying `Place` (§1.2) that stood between this and a fully backend-
 The G4 invariant (SSOT §3.3): *"bound nodes carry no pre-rendered C#-specific fragments; the CIL backend lowers the
 same structure."* The pre-Step-11 reality this section recorded (now historical — every item below is fixed; the
 leaks that remain elsewhere on the bound tree are DESIGN-backend-abstraction §1.3's open rows, and
-`BackendContractDriftTests`, that design's §6, holds every text member of the backend input to the invariant):
+that design's §6 states the invariant):
 - `Place.Read()/Write(rhs)` return **C# strings** (`Place.cs:22-25`). Every subtype hard-codes runtime call text:
   `MemberPlace` → `"{Path} = {rhs};"`; `RedefViewPlace` → `"CobolString.SpliceInto(...)"` (`Place.cs:94-101`);
   `NumericImagePlace` → `"CobolNum.FormatDisplay(...)"` (`Place.cs:160-164`); `RefModPlace`, `RenamesPlace`,
@@ -523,9 +523,8 @@ smallest-blast-radius first; each step is behavior-neutral and independently com
   Mono.Cecil with private branch lowering; add a CIL back end; the differential harness cross-checks Roslyn vs CIL
   stdout. Only possible because M7 made the tree neutral.
 
-**Green-keeping tools:** the differential harness (Roslyn output vs the committed goldens vs `nist/valid/*.txt`) at every step;
-`guard-fast.sh` before every commit; the new "no bare `Cobol*.` in `Backend.CSharp/`" analyzer test after M3; the
-compile-error-on-missing-visitor-arm after M4.
+**What shows a step changed no behavior:** the differential harness (Roslyn output vs the committed goldens vs `nist/valid/*.txt`),
+the "no bare `Cobol*.` in `Backend.CSharp/`" analyzer after M3, and the compile error on a missing visitor arm after M4.
 
 ---
 
@@ -543,9 +542,8 @@ compile-error-on-missing-visitor-arm after M4.
    mis-sequenced merge could double-move `CallEmitRunUnit`. Mitigation: land M6 only after those dimensions publish the
    `BoundCompilation` type; treat it as a joint checkpoint.
 5. **CIL backend never actually built ⇒ neutrality bit-rots.** If M8 is indefinitely deferred, the G4 neutrality could
-   silently regress. Mitigation: `BackendContractDriftTests` (DESIGN-backend-abstraction §6), a reflection walk of the
-   backend input that refuses every unclassified text member of a bound or model node — keeps the invariant enforced
-   even without a live CIL backend.
+   silently regress. Mitigation: the neutrality contract (DESIGN-backend-abstraction §6) holds every text member of a bound or model node
+   to the invariant, with or without a live CIL backend.
 
 ---
 

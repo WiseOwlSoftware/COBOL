@@ -166,7 +166,7 @@ internal static partial class IntrinsicArgumentRules
                 return CollectOperands(pw.Base, operands) && CollectOperands(pw.Exp, operands);
             // An integer term: no operand, a term of the value's polynomial (ValueAt).
             case BoundIntrinsicCall { ResultType: IntrinsicType.Integer }:
-            case BoundIndexRef or BoundReportVaryingRef or BoundOdoExtent:
+            case BoundIndexRef or BoundVaryingCounterRef or BoundOdoExtent:
                 return true;
             case BoundLinageCounterRef or BoundReportCounterRef:
                 return AlgebraicRanges.IsCounterRegister(e);
@@ -206,7 +206,7 @@ internal static partial class IntrinsicArgumentRules
                     return bv.ConstantTerm.Sign != 0 || ev.Sign > 0 ? Polynomial.Constant(bv.ConstantTerm.Pow((int)ev.Numerator)) : null;
                 return ev.Sign >= 0 ? bv.Power((int)ev.Numerator) : null;
             case BoundIntrinsicCall { ResultType: IntrinsicType.Integer }:
-            case BoundIndexRef or BoundReportVaryingRef or BoundOdoExtent:
+            case BoundIndexRef or BoundVaryingCounterRef or BoundOdoExtent:
             case BoundLinageCounterRef or BoundReportCounterRef when AlgebraicRanges.IsCounterRegister(e):
                 return Polynomial.OfAtom(terms.AtomOf(e, integer: true, digits: null, scale: 0), ExactRational.One);
             case BoundBinary or BoundPower:
@@ -337,7 +337,7 @@ internal static partial class IntrinsicArgumentRules
                 return Polynomial.OfAtom(ctx.AtomOf(call, integer: false, digits: null, scale: 0), ExactRational.One);
             // An index-name's value is an occurrence number (§2023:13.18.38); a report VARYING counter and an OCCURS DEPENDING extent are
             // scale-0 integers by construction; a counter register is an unsigned integer data item (§2023:8.4.3.14.4 GR1).
-            case BoundIndexRef or BoundReportVaryingRef or BoundOdoExtent:
+            case BoundIndexRef or BoundVaryingCounterRef or BoundOdoExtent:
             case BoundLinageCounterRef or BoundReportCounterRef when AlgebraicRanges.IsCounterRegister(e):
                 return Polynomial.OfAtom(ctx.AtomOf(e, integer: true, digits: null, scale: 0), ExactRational.One);
             // The windows that carry a user function's activations hold the expression they evaluate.
@@ -418,7 +418,7 @@ internal static partial class IntrinsicArgumentRules
         (BoundIndexRef x, BoundIndexRef y) => x == y,
         (BoundLinageCounterRef x, BoundLinageCounterRef y) => x == y,
         (BoundReportCounterRef x, BoundReportCounterRef y) => x == y,
-        (BoundReportVaryingRef x, BoundReportVaryingRef y) => x == y,
+        (BoundVaryingCounterRef x, BoundVaryingCounterRef y) => x == y,
         (BoundOdoExtent x, BoundOdoExtent y) => SamePlace(x.Depending, y.Depending) && x with { Depending = y.Depending } == y,
         (BoundUdfEvaluatedExpr or BoundExprError, _) => false,
         _ => false,

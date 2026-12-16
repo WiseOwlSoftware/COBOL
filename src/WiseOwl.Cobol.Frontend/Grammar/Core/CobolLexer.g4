@@ -433,10 +433,10 @@ DELIMITED   : 'DELIMITED' ;
 DELIMITER   : 'DELIMITER' ;
 DEPENDING   : 'DEPENDING' ;
 DESCENDING  : 'DESCENDING' ;
-// DESTINATION clause (ISO §2023:13.18.18) — the declined A.4.14 VALIDATE facility's data-division surface. §2023:8.9
+// DESTINATION clause (ISO §2023:13.18.18) — the A.4.14 VALIDATE facility's data-division surface. §2023:8.9
 // reserves the word at EVERY edition, but it is still admitted to cobolWord: the token must reach a name slot
 // so `01 DESTINATION PIC X.` keeps drawing the NAMED COBOL0901 reserved-word diagnostic instead of the
-// generic parse error a keyword-only token would produce (the PB100 lesson — a declined facility must not
+// generic parse error a keyword-only token would produce (the PB100 lesson — a clause keyword must not
 // degrade a neighbouring diagnostic).
 DESTINATION : 'DESTINATION' ;
 DOWN        : 'DOWN' ;
@@ -703,7 +703,7 @@ UP          : 'UP' ;
 USAGE       : 'USAGE' ;
 USING       : 'USING' ;
 // VALIDATE-STATUS / VAL-STATUS (ISO §2023:13.18.62; §2023:13.18.62.3 SR9 makes the two words EQUIVALENT) and VALID (the
-// §2023:13.18.63 format-5 content-validation entry) — the declined A.4.14 surface. HYPHENATED, so VALIDATE_STATUS
+// §2023:13.18.63 format-5 content-validation entry) — the A.4.14 surface. HYPHENATED, so VALIDATE_STATUS
 // must precede IDENTIFIER (an equal-length match is broken by rule order); it also precedes VALIDATE here for
 // readability — ANTLR's maximal munch already prefers the longer literal. All three are §2023:8.9-reserved from
 // 2002 and USER WORDS at 85, so all three ride cobolWord and the §2023:8.9 funnel makes the ≥2002 rejection.

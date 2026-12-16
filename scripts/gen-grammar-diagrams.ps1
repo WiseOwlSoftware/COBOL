@@ -21,7 +21,7 @@ param(
     # -Fragments CobolData.
     [string[]]$Fragments = @(
         'CobolWords', 'CobolIdentification', 'CobolEnvironment', 'CobolData', 'CobolProcedure', 'CobolExpressions',
-        'CobolControlFlow', 'CobolIO', 'CobolReportWriter', 'CobolScreen', 'CobolOO', 'CobolDeclined', 'CobolCommunication'),
+        'CobolControlFlow', 'CobolIO', 'CobolReportWriter', 'CobolScreen', 'CobolOO', 'CobolValidation', 'CobolCommunication'),
     # Wrap threshold (px) handed to rr's -width: rules wider than this break into multiple stacked rows. The
     # threshold stays high to avoid needlessly fragmenting rules in a wide viewer. A few rules (e.g. performStatement,
     # ~1397px) have a single unbreakable row that rr won't wrap below their natural width regardless. Lower this
