@@ -212,7 +212,7 @@ internal static class GroupMove
     }
 
     /// <summary><c>StorageImage.GroupMoveSender</c> as nodes: the sending operand's storage image under GR4, or null for a sender whose image is still text (a reference-modified,
-    /// view or alias operand, a variable-length group in a storage cell, a floating-point item, a numeric function value and every other computed sender: kb/Work PB6894).</summary>
+    /// view or alias operand, a variable-length group in a storage cell, a numeric function value and every other computed sender: kb/Work PB6894).</summary>
     private static EmitExpr? SenderImage(TreeEmission tree, BoundOperand sender)
     {
         var b = tree.Builder;
@@ -269,8 +269,8 @@ internal static class GroupMove
             { Category: PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.Boolean } => Read(tree, place),
             // a numeric item stored as its image: its string already holds the storage bytes, whatever their byte form (its access path states the image, kb/Work PB6890)
             { Category: PicCategory.Numeric } when item.StoreAsImage => Read(tree, place),
-            { HasImageByteForm: true, IsFloat: false } => NativeImage(tree, place),
-            _ => null,   // a floating-point item's IEEE lane (kb/Work PB6886); a pointer or object item has no image (the Tier-C island)
+            { HasImageByteForm: true } => NativeImage(tree, place),
+            _ => null,   // a pointer or object item has no image (the Tier-C island)
         };
         return characters is not null && item.Pic is { Usage: Usage.National } ? b.Call(NationalBytes, null, characters) : characters;
     }
@@ -282,8 +282,10 @@ internal static class GroupMove
 
     private static EmitExpr? Read(TreeEmission tree, Place place) => tree.Places.TryRead(place, out var value) ? value : null;
 
-    /// <summary>The bytes a native fixed-point item occupies (<c>CobolNum.FormatImage</c> through its own profile): a <c>long</c> carrier widened to the
-    /// <c>Int128</c> overload C# binds (B2: an argument is no typed target), an <c>Int128</c> or <c>ulong</c> carrier its own.</summary>
+    /// <summary>The bytes a native numeric item occupies, <c>NumericRenderer.ImageOfCarrier</c> as nodes: a fixed-point item's <c>CobolNum.FormatImage</c> through its own
+    /// profile, a <c>long</c> carrier widened to the <c>Int128</c> overload C# binds (B2: an argument is no typed target), an <c>Int128</c>, <c>ulong</c> or <c>UInt128</c>
+    /// carrier its own; a floating-point item's IEEE interchange bytes (§2023:13.18.60.4 GR15; kb/Work PB6886), <c>CobolNum.FormatImageFloat</c> of a binary64 carrier or
+    /// <c>FormatImageSingle</c> of a binary32 one, under the explicit identity cast the text writes (<c>(float)(…)</c>, which C# keeps as a precision narrowing).</summary>
     private static EmitExpr? NativeImage(TreeEmission tree, Place place)
     {
         var b = tree.Builder;
@@ -294,6 +296,9 @@ internal static class GroupMove
                 b.Convert(value, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int64), profile),
             PrimitiveType { Kind: Primitive.Int128 } => b.Call(FormatImageWide, null, value, profile),
             PrimitiveType { Kind: Primitive.UInt64 } => b.Call(FormatImageULong, null, value, profile),
+            PrimitiveType { Kind: Primitive.UInt128 } => b.Call(RuntimeRefs.CobolNum.FormatImage_UInt128_RefNumProfile, null, value, profile),
+            PrimitiveType { Kind: Primitive.Double } => b.Call(RuntimeRefs.CobolNum.FormatImageFloat, null, value, profile),
+            PrimitiveType { Kind: Primitive.Single } carrier => b.Call(RuntimeRefs.CobolNum.FormatImageSingle, null, b.Convert(value, carrier, ConversionKind.Identity), profile),
             _ => null,
         };
     }
