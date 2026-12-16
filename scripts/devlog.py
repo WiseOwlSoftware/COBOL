@@ -381,7 +381,7 @@ def check(base: dict[str, str], base_extra_headers: list[str], rev: dict[str, st
         if k[0] <= floor:
             reasons.append(f"{DIR}/{n}: number {k[0]} is not above the newest entry {floor} of the tree it was stamped "
                            f"on (only `python scripts/devlog.py stamp <branch>` numbers an entry): make it "
-                           f"{DIR}/pending-<slug>.md again, first line `## <Title>`, and let `enqueue.py land` stamp it")
+                           f"{DIR}/pending-<slug>.md again, first line `## <Title>`, and stamp it with `devlog.py stamp`")
     gone = sorted(n for _, n in entries(base) if n not in rev)
     reasons += [f"{DIR}/{n} is on the base and the landing deletes it: the log is the only history" for n in gone]
     # The base's monolith is history too (kb/Work PB3025): every header it holds, as many times as it holds

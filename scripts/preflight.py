@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""preflight.py - THE GATE'S PREFLIGHT, RUN BEFORE `READY` (DESIGN-test-build-ci.md section 3.14.15).
+"""preflight.py - THE GATE'S PREFLIGHT, RUN BEFORE THE GATE (DESIGN-test-build-ci.md section 3.14.15).
 
     python scripts/preflight.py             # builds the gate's solution filter itself, then runs the classes
 
 The classes scripts/build_targets.json declares per test target as `preflight` (buildgraph `Graph.preflight`, the one
 source; there is no list here) are the cases whose red means a derived or pinned file is stale: an emitted-C# snapshot, the
 architecture-edges pin, the runtime ABI pin, the listing schema. The gate runs them first and ends RED in seconds when one
-is red; an implementer who reports READY without running them pays a whole gate and a fix round.
+is red; a change that skips them pays a whole gate and a fix round.
 This runs them the way the gate does, so the two cannot disagree:
   * it runs BelowNormal and holds a slot of the CHECK POOL for its life (`gate_slot.hold_check`, its main's first act;
-    DESIGN-test-build-ci.md section 3.14.6), whoever starts it, so N agents' READY proofs never build at once beside a gate;
+    DESIGN-test-build-ci.md section 3.14.6), whoever starts it, so N agents' preflights never build at once beside a gate;
   * it BUILDS first (`Host.build`, the gate's incremental build), so the verdict is of the tree as it is now, never of
     binaries an earlier edit left; run it LAST, on the committed head;
   * each declaring assembly's host is the gate's own (`Host.run_host`: `dotnet test <built dll>`, the classes handed as the
@@ -35,13 +35,13 @@ case's own file (`reaching_paths`: the compiler, the runtime its programs run on
 program differential's `case` class in build_targets.json), it also runs every Conformance class the
 built assembly LISTS, less the two suite theories (`gate_differential.CARRIED_THEORY`), whose cases the conversion
 oracle's digests cover. Those classes compile programs held in their own source (ExternalRepositoryResolutionTests, the
-NIST differential, the version matrix, ...), so no drift index names them for the code they reach: PB6912 step 4b went
-READY on the oracle, its targeted tests and this preflight, and its first whole gate was RED on REPO-11. The listing is
+NIST differential, the version matrix, ...), so no drift index names them for the code they reach: PB6912 step 4b passed
+the oracle, its targeted tests and this preflight, and its first whole gate was RED on REPO-11. The listing is
 the population's one authority (`Host.listing`, the gate's own), so a class the branch adds is in it.
 
 It ends with ONE verdict line, `=== PREFLIGHT: GREEN|RED|NOT RUN ... ===`, naming each red class: exit 0, 1 or 2. Before
 it, a red run prints each FAILED case as `preflight: red case <assembly>::<case>` and each red no case accounts for as
-`preflight: red, no case: <reason>` (RED_CASE, RED_CASELESS), the READY stamp's reading of its red. A run
+`preflight: red, no case: <reason>` (RED_CASE, RED_CASELESS). A run
 whose failed cases are all unjudged (`NOT RUN [host-exhausted]` or `NOT RUN [unobserved]`, the gate's own verdicts and
 words for them) is no verdict either way: run it again. It is a targeted-test helper, not a gate mode (gate.py's ONE SHAPE
 audit allows one gate shape): it records nothing and carries nothing into a gate. An empty declaration is exit 2, never
@@ -64,7 +64,6 @@ import gate_differential  # noqa: E402
 from gate_host import Host, host_env  # noqa: E402
 from gate_legs import TRUNCATION, host_judgement, listed_class, observed, read_preflight  # noqa: E402
 from gate_verdict import NOT_RUN_CAUSES, unjudged_named, unobserved_named  # noqa: E402
-from probe import check_of  # noqa: E402  (THE one spelling of a check: a red case's line)
 from test_population import PopulationError  # noqa: E402
 from gate_slot import hold_check  # noqa: E402  (THE entry of a standalone whole-population check: BelowNormal, a check slot)
 from standard_streams import ensure_utf8  # noqa: E402
@@ -74,10 +73,14 @@ from standard_streams import ensure_utf8  # noqa: E402
 Runner = Callable[[str, dict[str, str], Path], int]
 
 PREFIX = "preflight-"
-#: The lines a red run prints before its verdict: each FAILED case in the probe's spelling of a check (`check_of`), and
-#: each red reason no failed case accounts for (`PreflightReading.caseless`). The READY stamp's base control asks each red
-#: case at the branch's merge base and decides nothing on a caseless red (scripts/orchestrator/ready.py).
+#: The lines a red run prints before its verdict: each FAILED case as `<assembly>::<case>` (`red_case`), and each red
+#: reason no failed case accounts for (`PreflightReading.caseless`).
 RED_CASE, RED_CASELESS = "preflight: red case ", "preflight: red, no case: "
+
+
+def red_case(assembly: str, case: str) -> str:
+    """A failed case as a red run names it: `<assembly>::<case>`."""
+    return f"{assembly}::{case}"
 
 def diff_paths(base: str = "origin/main") -> list[str]:
     """The repo-relative paths the committed head changes against its merge base with `base`."""
@@ -228,7 +231,7 @@ def preflight(declared: dict[str, tuple[str, ...]], results: Path, runner: Runne
     apart = ([unjudged_named(judged, unjudged)] if unjudged else []) + ([unobserved_named(unobserved)] if unobserved else [])
     for a in declared:
         for case in reads[a].failed:
-            say(f"{RED_CASE}{check_of(a, case)}")
+            say(f"{RED_CASE}{red_case(a, case)}")
         for red in reads[a].caseless:
             say(f"{RED_CASELESS}{red}")
     if reds:

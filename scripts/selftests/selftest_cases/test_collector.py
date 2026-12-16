@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The collector and `subject` (DESIGN-orchestrator-loop.md section 16.2): `run` finds the `case_*`
+"""The collector and `subject` (DESIGN-test-build-ci.md section 3.14.10): `run` finds the `case_*`
 functions of a module and runs them in name order, FAILs an exception and a case that expects nothing, refuses a module
 with no case; `subject` finds a case file's subject by the layout rule; a case file run bare fails at its import."""
 import contextlib
@@ -66,10 +66,10 @@ def case_04_a_module_with_no_case_is_refused(expect):
 
 
 def case_05_subject_follows_the_layout_rule(expect):
-    found = selftest_cases.subject(REPO / "scripts" / "selftests" / "orchestrator" / "plan_wave" / "test_planner.py")
+    found = selftest_cases.subject(REPO / "scripts" / "selftests" / "orchestrator" / "run_probe" / "test_run_probe.py")
     expect("the subject of a case file is the script its directory names, imported once",
-           (found.__name__, Path(found.__file__).resolve() == REPO / "scripts" / "orchestrator" / "plan_wave.py"),
-           ("plan_wave", True))
+           (found.__name__, Path(found.__file__).resolve() == REPO / "scripts" / "orchestrator" / "run_probe.py"),
+           ("run_probe", True))
     expect("the subject's directory is first on sys.path, so its own sibling imports resolve",
            str(REPO / "scripts" / "orchestrator") in sys.path)
 

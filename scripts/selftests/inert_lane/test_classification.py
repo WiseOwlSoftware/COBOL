@@ -39,7 +39,7 @@ def case_00_classification_kb_work_pb4453_devlog_entry_note(expect):
                                               "kbx/a.cs", "specs/ISO_COBOL_2023.md", "docs/rearchitecture/spec-rule-catalog.json",  # spec_pdf: names-the-file
                                               "docs/rearchitecture/architecture-edges.json",
                                               "docs/rearchitecture/evidence/arch-census/a.json", ".claude/skills/x/SKILL.md",
-                                              ".claude/agents/cobol-implementer.md", "scripts/orchestrator/units/common.md")],
+                                              ".claude/agents/cobol-implementer.md", "scripts/fuzz_triage_briefs/common.md")],
                  [True] * 8 + [False] * 14)
 
 
@@ -213,11 +213,11 @@ def case_22_data_self_tests_known_read_tooling_reads(expect):
 def case_23_real_classification_build_s_compiler_tests_tooling(expect):
     expect.equal("the real classification: the build's and the compiler tests' tooling is CODE_READS (.gitattributes, "
                  "toolchain.env, the generators under scripts/), while a tool no compiler test names is the tooling lane "
-                 "(PB4395's acceptance: scripts/orchestrator/steer.ps1, which no CODE_READS entry may swallow again)",
+                 "(PB4395: a tool such as scripts/orchestrator/mailbox.py, which no CODE_READS entry may swallow)",
                  [real.classify([p]).name for p in (".gitattributes", "toolchain.env", "scripts/gen-reserved-words.ps1",
                                                     "scripts/gen-grammar-diagrams.ps1", "scripts/standard_streams.py",
                                                     "scripts/guard-a-new-guard.sh", "tools/a-new-tool.py",
-                                                    "scripts/orchestrator/steer.ps1")],
+                                                    "scripts/orchestrator/mailbox.py")],
                  ["full", "full", "full", "full", "full", "full", "tooling", "tooling"])
 
 
@@ -234,18 +234,18 @@ def case_24_every_category_is_kept_in_key_order(expect):
 
 
 def case_25_a_path_a_self_test_reads_is_never_inert(expect):
-    # a change to .claude/skills/workstream/SKILL.md and kb/ and DEVLOG/ files must not be called inert (the Markdown
-    # entry) while a self-test reads SKILL.md: plan_wave's test_planner.py holds it under check_practices' size cap.
+    # a change to a skill and kb/ and DEVLOG/ files must not be called inert (the Markdown
+    # entry) while a self-test reads a skill: test_work.py reads .claude/skills for restated harm weights.
     expect.equal("that change (a skill, a brief, a note, its finding, a DEVLOG entry) is the tooling lane: the self-tests run",
                  [(lane.name, lane.tooling, lane.reads_tooling) for lane in (real.classify(
-                     [".claude/skills/workstream/SKILL.md", ".claude/skills/workstream/templates/dispatch-lean-conversion.md",
+                     [".claude/skills/gate/SKILL.md", ".claude/skills/review/SKILL.md",
                       "DEVLOG/4496-x.md", "kb/Work/PB6885.md", "kb/Work/PB6885/2026-12-07-runs-4-5.md"]),)],
                  [("tooling", True, True)])
     expect.equal("a change to only one file a self-test reads under an inert entry is the tooling lane, never the inert one: a "
-                 "skill, an agent definition, a loop unit's brief, the PR template (under .github/, a CODE_READS tree, but the "
+                 "skill, an agent definition, a fuzz-triage brief, the PR template (under .github/, a CODE_READS tree, but the "
                  "watch proves no compiler test opens it), a register page under docs/conformance/, the CI design the bounds cite",
-                 [real.classify([p]).name for p in (".claude/skills/workstream/SKILL.md", ".claude/agents/cobol-clerk.md",
-                                                    "scripts/orchestrator/units/common.md", ".github/PULL_REQUEST_TEMPLATE.md",
+                 [real.classify([p]).name for p in (".claude/skills/gate/SKILL.md", ".claude/agents/cobol-clerk.md",
+                                                    "scripts/fuzz_triage_briefs/common.md", ".github/PULL_REQUEST_TEMPLATE.md",
                                                     "docs/conformance/3/1.md", "docs/rearchitecture/DESIGN-test-build-ci.md")],
                  ["tooling"] * 6)
     expect.equal("... while a document no self-test reads, a note and a DEVLOG entry stay inert (the corpora: their audits run "

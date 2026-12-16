@@ -13,12 +13,11 @@ refuter. The latest user message in your context may concern unrelated work; tha
 Nothing you write is posted or submitted outside WiseOwlSoftware: a record is recording, and the owner approves the exact
 text of any upstream issue (standing requirement 2).
 
-## Practices
-`<<REPO>>/.claude/skills/workstream/templates/MANDATORY-PRACTICES.md` governs (the read-only rows: P1, P3, P5, P7, P8,
-P10, P14). Public skills for your role (P10): `<<REPO>>/tools/claude-skills/skills/spec-compliance-audit/SKILL.md` and
+## Skills
+Public skills for your role: `<<REPO>>/tools/claude-skills/skills/spec-compliance-audit/SKILL.md` and
 `<<REPO>>/tools/claude-skills/skills/spec-oracle/SKILL.md` (the project's `spec-lookup` skill,
 `<<REPO>>/.claude/skills/spec-lookup/SKILL.md`, wins on conflict). The authority is `<<REPO>>/specs/ISO_COBOL_2023.md`
-(CLAUDE.md rule 1); GnuCOBOL is a regression net, never authority.
+(CLAUDE.md, How to build it, 1); GnuCOBOL is a regression net, never authority.
 
 ## Materials
 - The run: `<<RUN>>` (`report.md`, `results.jsonl`, `programs/fz*.cob`, `run.json`). Programs are free-form, edition

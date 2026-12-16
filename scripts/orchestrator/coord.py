@@ -37,7 +37,7 @@ RULES_PATH = pathlib.Path(__file__).resolve().with_name("model_rules.json")
 
 
 def rules(path: pathlib.Path | None = None) -> dict[str, Any]:
-    """model_rules.json: the routing, cost and quota constants budget.py and plan_wave.py share."""
+    """model_rules.json: the routing, cost and quota constants budget.py and the R2 review share."""
     return json.loads((path or RULES_PATH).read_text(encoding="utf-8"))
 
 
