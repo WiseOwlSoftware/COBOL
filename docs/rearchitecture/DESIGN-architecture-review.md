@@ -851,10 +851,8 @@ becomes a type: `IoControlBinder` (the I-O-CONTROL partial, made once as `DataBi
 and SD entries with the obsolete FD clauses, the PADDING reader and the written report-names the FD records),
 `FileCollatingResolver` (the key-level and file-level COLLATING SEQUENCE clauses and their resolution) and `FileResolver` (the
 post-build half, `ResolveFiles`, and the post-build screens it calls), which leaves `FileControlBinder` the SELECT entries with
-one reader per clause family. Each takes the data binder as the carved binders do. A step that renames a file and leaves its
-members untouched keeps the stored code reads that name them by a re-site (DESIGN-spec-conformance-review.md section 10.6.1); a
-step that edits or re-homes a named member carries their re-read. Each type is one step, in the order written, and the
-steps are notes of the register.
+one reader per clause family. Each takes the data binder as the carved binders do. Each type is one step, in the order
+written, and the steps are notes of the register.
 *`FileControlBinder` as built.* The same shape, `DataBinder.FileControl`, over four files: `FileControlBinder.cs` (the SELECT
 entries, `BindFileControl`; the RECORD KEY and ALTERNATE RECORD KEY source phrase; the key-level and file-level COLLATING SEQUENCE
 clauses and their post-build resolution, `ResolveFileCollating`; the ORGANIZATION, ACCESS MODE, SHARING and LOCK MODE mappers),
@@ -1643,8 +1641,8 @@ figurative and sign-condition sentence builders); the report's text, flattened i
 parsed back.
 *Target types, built:* `CobolErrorStrategy` keeps the overrides, the one report path (`Report`) and the per-fault verdict
 the recovery reads (`ReportedFault`, one record); `RecoveryLedger` (the statements the recovery left, what is due to each);
-`UnitTailDiscard`; `ResimulationWalk` (with `Admitted`, `ResidueProbe`); `OffendingPosition`; `ParseErrorDiagnoses` (still in
-`CobolErrorStrategy.cs`: stored 1985 code reads name its members at that file, so its file move carries their re-read, (21) step 1; the
+`UnitTailDiscard`; `ResimulationWalk` (with `Admitted`, `ResidueProbe`); `OffendingPosition`; `ParseErrorDiagnoses` (its own file,
+`ParseErrorDiagnoses.cs`, with `ErrorKind` and `HintRank`, since the 1985 code-read store was retired on 2026-12-16; the
 `DiagnosticHint` record ranked by `HintRank`, the ordered `Arms` table whose runner applies the structural-hint rule once,
 the sentence builders, `BuildMessage`); `StatementNames` and `ParseTreeTail` (the statement naming and tree-tail walks the
 others share); `ParseError` and `IParseErrorSink` (the typed report, `CobolParserCoreBase.NotifyParseError`), and
@@ -1714,13 +1712,10 @@ the facts the code generator reads, and a later Move takes them to compiler.mode
 `ReportValueWalk` stay where they are, read by the procedure phase. `ReportEntryClauseTable.cs`, read only by the flat screens,
 joins the folder with them (step 6).
 *Every instance part derives from one context, `ReportSectionPart`* (abstract, in the folder): the data binder `_d`, the report
-scope `_scope`, `Edition`, and the three edition words. This is a decision, and its reason is the stored 1985 code reads: 87 of
-them name this file in their `code-location`, every entry with its `#member` (the bare-file mentions are prose fields, which the
-landing check never reads). `code_read_landing.py` (run on demand) names a change after which a location a read
-names does not resolve (`code_reads.moved_by`: the member left its file, or its file only mentions it now), unless the read is
-redone or the move is pure (`code_reads.py resite`: the member's text unchanged); a member edited where it stands
-still resolves and owes nothing. So every step keeps one rule: **a member either moves with its text unchanged or is edited where
-it stands, never both in one step.** The context makes the first possible: a member moved into a part that has the same `_d`,
+scope `_scope`, `Edition`, and the three edition words. This is a decision. Its first reason was the stored 1985 code reads
+(retired 2026-12-16, DESIGN-spec-conformance-review.md section 10.6.1), which made every step keep one rule: **a member
+either moves with its text unchanged or is edited where it stands, never both in one step.** The rule no longer binds, and
+it still keeps each step small enough to review. The context makes the first possible: a member moved into a part that has the same `_d`,
 `_scope`, `Edition`, `Since2002`, `NotInCobol85` and `ExceedsThreeSignificantDigits85` keeps its text, where a composed context
 object would turn each use into `_ctx.X` and owe every read of the moved member a reader and a refuter. The static parts are
 imported with `using static`, so a call of a static member keeps its text. A call of an instance member another part took is

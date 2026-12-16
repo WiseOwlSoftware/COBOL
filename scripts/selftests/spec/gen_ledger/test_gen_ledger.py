@@ -21,7 +21,7 @@ def case_00_the_owners_order(expect):
 
 
 def case_01_each_verdict_is_edition_status_s(expect):
-    counts = {1985: (0, 0, 5, 840), 2002: (1173, 704, 3, None), 2023: (4, 0, 2, None), 2014: (None, None, 1, None)}
+    counts = {1985: (0, 5, 840), 2002: (1173, 3, None), 2023: (4, 2, None), 2014: (None, 1, None)}
     led = F.ledger(counts)
     page = C.render(led)
     want = [C.edition_status.verdict(y, C.edition_status.status(y, F.sources(*counts[y])))[1] for y in C.ORDER]
@@ -31,23 +31,23 @@ def case_01_each_verdict_is_edition_status_s(expect):
 
 
 def case_02_complete_only_when_every_part_is_measured_and_zero(expect):
-    for counts in itertools.product((0, 3, None), repeat=4):
-        page = C.render(F.ledger({1985: counts, **{y: (1, 0, 0, 0) for y in C.ORDER[1:]}}))   # only 1985 may be complete
+    for counts in itertools.product((0, 3, None), repeat=3):
+        page = C.render(F.ledger({1985: counts, **{y: (1, 0, 0) for y in C.ORDER[1:]}}))   # only 1985 may be complete
         lines = F.verdicts(page)
         complete = all(c == 0 for c in counts)
         expect.equal(f"{counts}: the line", lines[0] == "=== EDITION 1985: COMPLETE ===", complete)
         expect.equal(f"{counts}: the pill", '<span class="pill good">COMPLETE</span>' in page, complete)
         expect.equal(f"{counts}: its section agrees", lines[4], lines[0])
-    expect("an unmeasured part is named on the page", "not measured" in C.render(F.ledger({1985: (0, 0, 0, None)})))
+    expect("an unmeasured part is named on the page", "not measured" in C.render(F.ledger({1985: (0, 0, None)})))
 
 
 def case_02b_a_bounded_inventory_at_zero_gap_is_not_complete(expect):
     def bounded(year):
         return C.edition_status.inventory_count([{"state": "OK"}], {"clauses pending adjudication": 89})
-    ed = C.measure_edition(2002, (bounded, *F.sources(0, 0, 0, 0)[1:]))
+    ed = C.measure_edition(2002, (bounded, *F.sources(0, 0, 0)[1:]))
     expect.equal("edition_status's verdict", (ed.complete, ed.line),
                  (False, "=== EDITION 2002: NOT COMPLETE — 89 clauses pending adjudication have no rule row yet ==="))
-    led = F.ledger({y: (1, 0, 0, 0) for y in C.ORDER})
+    led = F.ledger({y: (1, 0, 0) for y in C.ORDER})
     page = C.render(C.Ledger(**{**led.__dict__, "editions": tuple(ed if e.year == 2002 else e for e in led.editions)}))
     expect("the page prints that line", ed.line in F.verdicts(page))
     expect("at zero GAP the page names no zero count of GAP", "0 inventory GAP" not in page)
@@ -90,7 +90,7 @@ def case_05_the_landings_filed_and_closed(expect):
 def case_06_the_stamp_reads_every_part_s_inputs(expect):
     transcription = C.spec_pdf.markdown(1985, C.REPO).relative_to(C.REPO).as_posix()
     for path in ("kb/Work", transcription, "tests/version-matrix/inventory-1985",
-                 "tests/version-matrix/code-reads-1985", "docs/rearchitecture/spec-rule-catalog-1985.json"):
+                 "docs/rearchitecture/spec-rule-catalog-1985.json"):
         expect(f"{path} stamps the page", path in C.STAMP_PATHS)
 
 
