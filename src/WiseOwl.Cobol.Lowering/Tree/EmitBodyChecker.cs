@@ -992,12 +992,13 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     EmitType IEmitExprVisitor<EmitType>.Visit(IsPattern n)
     {
         var subject = Value(n.Operand);
+        if (n.Pattern is VarPattern && n.Designation is null) Report(n, "B16: a var pattern has no designation to capture its subject");
         if (n.Pattern is PropertyPattern && (subject is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, subject) || n.Operand is Constant { Value: null }))
             Report(n, $"a property pattern tests a value of type {T(subject)}, which is no reference");
-        Pattern(n.Pattern, subject);
+        if (n.Pattern is not VarPattern) Pattern(n.Pattern, subject);
         if (n.Designation is { } designation)
         {
-            if (n.Pattern is not PropertyPattern) Report(n, "a designation follows a pattern other than a property pattern");
+            if (n.Pattern is not (PropertyPattern or VarPattern)) Report(n, "a designation follows a pattern other than a property pattern or a var pattern");
             if (!_declared.Add(designation.Id)) Report(n, $"local '{designation.Name}' is declared twice");
             _localScopes[^1].Add(designation.Id);
             Same(n, designation.Type, subject, $"the designation '{designation.Name}'");
@@ -1102,6 +1103,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
                     else ModuleMethod(sub, getter);
                     Pattern(sub.Pattern, property.Type);
                 }
+                break;
+            case VarPattern v:
+                Report(v, "B16: a var pattern stands other than as the whole pattern of a designated pattern test");
                 break;
             default:
                 Report(pattern, $"a pattern of kind {pattern.GetType().Name} the checker has no rule for");

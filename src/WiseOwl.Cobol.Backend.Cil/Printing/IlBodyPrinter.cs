@@ -900,6 +900,13 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
 
     public Unit Visit(Conditional n)
     {
+        // a var pattern's test always holds (B16): the subject is stored into its designation and the true arm follows, as Roslyn drops the branch of a constant condition
+        if (n.Condition is IsPattern { Pattern: VarPattern } capture)
+        {
+            Capture(capture);
+            Emit(n.WhenTrue);
+            return default;
+        }
         IlLabel otherwise = _il.DefineLabel(), end = _il.DefineLabel();
         Emit(n.Condition);
         _il.Branch(IlOp.Brfalse, otherwise);
@@ -987,7 +994,22 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         return default;
     }
 
-    public Unit Visit(IsPattern n) => throw Unprinted(n);
+    /// <summary>A var pattern's test (B16): the subject stored into its designation, then <c>true</c>. Every other pattern test is printed by the family package that first
+    /// admits one to an IL writer.</summary>
+    public Unit Visit(IsPattern n)
+    {
+        if (n.Pattern is not VarPattern) throw Unprinted(n);
+        Capture(n);
+        _il.Emit(IlOp.Ldc_I4, 1);
+        return default;
+    }
+
+    /// <summary>The store of a var pattern's subject into its designation.</summary>
+    private void Capture(IsPattern n)
+    {
+        Emit(n.Operand);
+        _il.Emit(IlOp.Stloc, LocalOf(n.Designation!));
+    }
 
     public Unit Visit(NullConditionalGet n) => throw Unprinted(n);
 

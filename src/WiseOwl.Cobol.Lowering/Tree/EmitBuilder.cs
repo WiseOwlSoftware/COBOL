@@ -127,6 +127,7 @@ public sealed class EmitBuilder
     public ArrayLength ArrayLength(EmitExpr array) => new(array) { Origin = Current };
     public IsPattern IsPattern(EmitExpr operand, EmitPattern pattern, Local? designation = null) => new(operand, pattern, designation) { Origin = Current };
     public PropertyPattern PropertyPattern(params ImmutableArray<PropertySubpattern> subpatterns) => new(subpatterns) { Origin = Current };
+    public VarPattern VarPattern() => new() { Origin = Current };
     public PropertySubpattern Subpattern(PropertyRef property, EmitPattern pattern) => new(property, pattern) { Origin = Current };
     public NullConditionalGet NullConditionalGet(EmitExpr receiver, MethodRef getter) => new(receiver, getter) { Origin = Current };
     public Coalesce Coalesce(EmitExpr left, EmitExpr right) => new(left, right) { Origin = Current };
