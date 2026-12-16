@@ -97,8 +97,8 @@ its whole context uncached after every one.
    read the accepted-versus-submitted counts and the GAP delta), never a hand edit to the JSON; a DOC-A.1 row closes only when `docs/conformance/7/DOC-A.1-<item>.md` carries its determination, a greenfield
    implementing site and a witness (`python scripts/spec/audit_annex_a1.py --check` reports no findings). Run `python scripts/spec/work.py check`. Open no list anywhere (CLAUDE.md rule 8).
 10. DEVLOG (kb/Work PB3025; CLAUDE.md rule 6): write your branch's entry UNNUMBERED as `DEVLOG/pending-<slug>.md` (first line `## <Title>`, no number, no stamp), then the narrative: each mechanism, what the re-probe showed,
-    the fix shape, the goldens, the rows re-verdicted, what the self-review found and the targeted tests' verdict lines; commit it with your work. The train's landing folds the members' entries into one and stamps it
-    (`python scripts/devlog.py stamp`); never you.
+    the fix shape, the goldens, the rows re-verdicted, what the self-review found and the targeted tests' verdict lines; commit it with your work. The landing leaves it unnumbered
+    (kb/Work PB7234); never number it yourself.
 11. SELF-REVIEW your diff as four lenses before the report: architecture (one mechanism per job; no C# text in a bound node; phase boundaries), full code (does the code implement the CITED rule or a paraphrase; do sibling arms agree),
     performance (allocations on hot paths), duplication (no second copy of a rule); fix what you find and list what you looked for. Apply the public review agents your diff warrants, each from `E:\claude-skills\agents\`:
     `pr-test-analyzer.md` when you added or changed tests, `silent-failure-hunter.md` when you touched error handling or the runtime, `comment-analyzer.md` when you wrote comments or citations,

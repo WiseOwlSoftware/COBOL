@@ -33,7 +33,7 @@ STATE, all under `<coord>/land-lane/` (the coordination directory, never a workt
                       (`<coord>/logs/land-lane-<id>.log`), runner pid (the runner is ALIVE only while that pid's
                       process is a Python whose command line names this record: `runner_alive`, so a pid the OS
                       reused for another program never reads RUNNING), and once it ends rc, the log's
-                      `=== ENQUEUE: ` verdict, end_head (the tip after it: the run merges main in and stamps the entry),
+                      `=== ENQUEUE: ` verdict, end_head (the tip after it: the run merges main in),
                       pr (the pull request it queued, from the log's `ENQUEUED pr=` line), `collected` (the enqueue
                       unit handled it) and, on an exit-0 attempt, `watch` (the queue watch's state and each stalled
                       read). Several processes write one record, each only ITS fields, through the ONE writer
@@ -104,10 +104,6 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
                 another branch's only warns)
        exit 13 — another `land` of the branch runs (            retried at this head once the worktree's land lock
                 nothing ran, nothing red)                  is free (`wait_free`); never the enqueue unit's
-       exit 15 — PREDECESSOR QUEUED: the branch carries the stamped DEVLOG entry of a branch it merged, whose pull
-                request is still open(nothing queued, nothing red)  retried at this head once no open
-                                                                   pull request into main owns an entry the branch
-                                                                   carries (`wait_free`); never the enqueue unit's
        exit 18 — TRAIN WAITING: READY branches wait for a train and the branch is no train (enqueue step 0b, kb/Work
                 PB6357; nothing ran, nothing red)           retried at this head once none waits (`wait_free`); never
                                                             the enqueue unit's
@@ -169,9 +165,7 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
      A TRAIN THAT IS OVER CLOSES ITS PULL REQUEST (`close_shelved_trains`, DESIGN-landing-pipeline.md section 7.4),
      right after the queue watch (step 4), on the facts the survey read: each open pull request into main whose head
      branch is a train whose report is shelved and that no live train report names (`train.shelved_branches`) is closed
-     (`gh pr close`) with a comment naming that report. While it is open it owns the DEVLOG entry it adds
-     (`enqueue.open_predecessors`), so a later landing that carries that entry waits on it (exit 15), and no lane will
-     land it. One in the merge queue is left and said; under HALT or a stop nothing is closed and each is said; a close
+     (`gh pr close`) with a comment naming that report: no lane will land it. One in the merge queue is left and said; under HALT or a stop nothing is closed and each is said; a close
      that fails is said on every tick, tried again on the next and recorded (`unclosed-prs.json`, above).
   4. THE QUEUE WATCH, on the facts the survey read (queue_facts.read, the one reader of GitHub's
      facts), before the stops are read: `ENQUEUED` means only that the pull request was HANDED to the queue (auto-merge
@@ -235,7 +229,7 @@ import landing_states  # noqa: E402  (the held loser and the rule of evidence: D
 import owner  # noqa: E402  (THE owning account of a branch: the lane lands only its own)
 import sharedfile  # noqa: E402  (scripts/: a text file written whole or not at all)
 from enqueue import (EXIT_CONFLICT, EXIT_GATE_BUSY, EXIT_GITHUB, EXIT_LAND_BUSY,
-                     EXIT_NOT_JUMPED, EXIT_PREDECESSOR_QUEUED, EXIT_QUEUE_NOT_ACTIVE, EXIT_STORE_UNPUBLISHED,
+                     EXIT_NOT_JUMPED, EXIT_QUEUE_NOT_ACTIVE, EXIT_STORE_UNPUBLISHED,
                      EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path, linux_tested,
                      one_line)  # noqa: E402  (the landing's contract)
 from gate_slot import CLASS_ENV, ExclusiveLock  # noqa: E402  (an OS lock: the tick lock frees itself when its holder dies)
@@ -270,7 +264,6 @@ EXIT_LINUX_WAIT = 19
 #: the branch, so neither is ever the enqueue unit's(a held gate lock was read as a red).
 WAITS = {EXIT_GATE_BUSY: "the worktree's gate lock (a running gate holds it until its verdict is written)",
          EXIT_LAND_BUSY: "the worktree's land lock",
-         EXIT_PREDECESSOR_QUEUED: "the open pull request of the predecessor whose DEVLOG entry it carries",
          EXIT_TRAIN_WAITING: "the READY branches waiting for a train (enqueue step 0b: none may wait, or the branch is a train)",
          EXIT_LINUX_WAIT: "the Linux host the landing's Linux run needs"}
 # How old survey-<lane>.json may be before next_unit.py treats the lane as not ticking (the landing driver ticks every 30 s
@@ -497,8 +490,7 @@ def conflict_brief(branch: str, worktree: str, files: list[str], *, git: Git, re
            "file, with its notes and reports (finisher-brief.md, CONFLICT). Never take one side wholesale."
            + ("" if against == MAIN else
               f" {label} is a pull request QUEUED ahead of this one: the queue will remove this one for a merge conflict "
-              "with it (kb/Work PB3723), and bringing its head in now keeps it from being removed; this branch then carries "
-              "that pull request's stamped DEVLOG entry and lands after it (`enqueue.py land` exit 15 until it is on main)."),
+              "with it (kb/Work PB3723), and bringing its head in now keeps it from being removed."),
            ""]
     mine = [r for r in reports if r.branch == branch]
     own_ids = list(dict.fromkeys(mine[-1].notes if mine else []))
@@ -810,23 +802,6 @@ def lock_free(locate: Callable[[], pathlib.Path], what: str) -> tuple[bool, str]
     return True, ""
 
 
-def predecessor_free(worktree: str, gh: Callable[[list[str]], tuple[int, str, str]]) -> tuple[bool, str]:
-    """Whether exit 15's wait is over: no open pull request into main owns a DEVLOG entry the branch
-    carries. enqueue.py's own reader (`open_predecessors`) answers, as it answered `land`, against the worktree's last
-    fetched origin/main; GitHub or the range unreadable is NOT free (with why), never a launch into the same wait."""
-    import enqueue  # noqa: PLC0415  (the one reader of which open pull requests own a carried entry)
-    wt = pathlib.Path(worktree)
-    here = enqueue.worktree_state(wt)
-    if here is None or not here.branch:
-        return False, f"{worktree} has no branch checked out"
-    queued, problem = enqueue.open_predecessors(wt, "refs/remotes/origin/main", here.branch, gh=gh)
-    if problem:
-        return False, problem
-    if queued:
-        return False, "open: " + ", ".join(f"#{n}" for n in sorted(queued))
-    return True, ""
-
-
 def train_wait_free(worktree: str) -> tuple[bool, str]:
     """Whether exit 18's wait is over (kb/Work PB6357): no READY branch the worktree's branch does not contain
     waits for a train, or the branch is itself a train (`train.waiting_for`, the reader step 0b of `land` asked). An
@@ -855,14 +830,9 @@ def linux_ready(worktree: str) -> tuple[bool, str]:
         return False, f"the tool's question could not be started ({one_line(str(exc), 200)})"
 
 
-def wait_free(rc: int | None, worktree: str, *,
-              gh: Callable[[list[str]], tuple[int, str, str]] | None = None) -> tuple[bool, str]:
+def wait_free(rc: int | None, worktree: str) -> tuple[bool, str]:
     """Whether what a retry-when-free exit (WAITS) waits on is free now: exit 12, the worktree's gate lock is free; exit 13, the worktree's land lock
-    is free; exit 18, no READY branch waits for a train (or the branch is one); exit 15, no open pull request owns a DEVLOG entry the branch carries (`gh`: GitHub's reader, the real one
-    unless a self-test plants it); exit 19, the Linux tool's question answers READY in the worktree (`linux_ready`)."""
-    if rc == EXIT_PREDECESSOR_QUEUED:
-        import ruleset  # noqa: PLC0415
-        return predecessor_free(worktree, gh or ruleset.real_gh)
+    is free; exit 18, no READY branch waits for a train (or the branch is one); exit 19, the Linux tool's question answers READY in the worktree (`linux_ready`)."""
     if rc == EXIT_GATE_BUSY:
         return gate_lock_free(worktree)
     if rc == EXIT_LAND_BUSY:
@@ -1064,44 +1034,31 @@ BOUNCE_FINISHER = "the review lane's bounce finisher"   # who answers a watch th
 # ci_workflow.py; a job is placed by its shown name, `shown`): it is MACHINERY when it sets the runner up or moves
 # files, an action of MACHINERY_ACTIONS (checkout, cache, the toolchain's setup, the results' upload and download) or
 # its `Post` step, GitHub's own GITHUB_STEPS, or a run step of MACHINERY_STEPS (a package install, a pinned download,
-# and ci-gate's Verdict, red because a job it needs is); every other step is a CHECK: a self-test run (probe.SELFTEST), a gate
-# audit (probe.AUDIT, named by scripts/gate_audits.py AUDITS), a `dotnet test` (TEST, whose red cases are the trx's) or a
-# check only CI runs (probe.STEP). A step the workflow does not have, or a job it cannot place, is a check that names itself, never machinery.
+# and ci-gate's Verdict, red because a job it needs is); every other step is a CHECK: a `dotnet test` (TEST, whose red
+# cases are the trx's) or a check only CI runs (probe.STEP). A step the workflow does not have, or a job it cannot place, is a check that names itself, never machinery.
 # A job whose FIRST step that did not pass is machinery, or was STOPPED (queue_facts.STOPPED: its time ran out or it was
 # cancelled while it ran; a verdict never comes from the clock), died there, and its later failures and stops are that
 # death's; a stopped step after a failed check is no check either. A failed job with no such step died outside its
-# steps. A failed self-test step's red files are its job's verdict file's (scripts/self_tests.py, THE VERDICT FILE),
-# found under the artifact the job's own upload step names, its `runner.os` the one its runner label gives (RUNNER_OS:
-# the Linux and the Windows self-test jobs upload the same name but for it). The drift test holds every MACHINERY_*
-# entry and every self-test and audit step of the workflow to these rules.
-#: The kinds of a failed step (`step_kind`) that are no check of their own. A red check's kind is its head:
-#: probe.SELFTEST, probe.AUDIT or probe.STEP.
+# steps.
+#: The kinds of a failed step (`step_kind`) that are no check of their own. A red check's kind is its head: probe.STEP.
 MACHINERY, TEST = "machinery", "test"
 WORKFLOW = pathlib.Path(".github/workflows/build-and-test.yml")
-SELF_TESTS_RUNNER = "scripts/self_tests.py"
-UPLOAD_ACTION = "./.github/actions/upload-results"
 MACHINERY_ACTIONS = ("actions/checkout", "actions/cache/restore", "actions/cache/save", "./.github/actions/setup-toolchain",
-                     UPLOAD_ACTION, "./.github/actions/download-results")
+                     "./.github/actions/upload-results", "./.github/actions/download-results")
 GITHUB_STEPS = ("Set up job", "Complete job")
 MACHINERY_STEPS = {
-    "linux-self-tests": ("Python packages for the script self-tests (pyyaml, numpy, pinned)",),
-    "windows-self-tests": ("Python packages for the script self-tests (tzdata, pyyaml, numpy, pinned)",),
     "linux-shard": ("Fetch GnuCOBOL testsuite (pinned 3.2, sha256-verified)",),
     "windows-shard": ("Fetch GnuCOBOL testsuite (pinned 3.2, sha256-verified)",),
     "ci-gate": ("Verdict",),
 }
 EXPRESSION = re.compile(r"\$\{\{\s*(.*?)\s*\}\}")
 DOTNET_TEST = re.compile(r"\bdotnet\s+test\b")   # a step's code that runs the .NET tests (TEST)
-#: `runner.os` on a GitHub-hosted runner, by the first word of its `runs-on` label (`ubuntu-26.04`, `windows-2025-vs2026`).
-RUNNER_OS = {"ubuntu": "Linux", "windows": "Windows", "macos": "macOS"}
 
 
 @dataclasses.dataclass(frozen=True)
 class StepKind:
-    """What a failed step is (`step_kind`): MACHINERY, or the kind of check it is; an audit's name and the script it runs."""
+    """What a failed step is (`step_kind`): MACHINERY, or the kind of check it is."""
     kind: str
-    audit: str = ""
-    script: str = ""
 
 
 def shown(template: str, name: str) -> dict[str, str] | None:
@@ -1145,35 +1102,14 @@ def _step_shows(step: Any) -> str:
     return f"Run {next((x for x in lines[at + 1:] if x), '') if script.startswith(('|', '>')) else script}"
 
 
-def _audit_of(code: str) -> tuple[str, str] | None:
-    """The gate audit a step runs, (its AUDITS name, its script): the entry whose script the step runs with every one of
-    its arguments, the longest when several fit (`verify_publishable.py --edition 1985` is SPEC CORRECTIONS 1985); None
-    when the step runs none, or more than one."""
-    import gate_audits  # noqa: PLC0415  (scripts/: the gate's one list of audits)
-    found: set[tuple[str, str]] = set()
-    for line in code.splitlines():
-        for m in gate_audits.CI_PYTHON_RE.finditer(line):
-            args = line[m.end():].split()
-            fits = [(n, c) for n, c in gate_audits.AUDITS if c[0] == m.group(1) and all(a in args for a in c[1:])]
-            if fits:
-                name, cmd = max(fits, key=lambda f: len(f[1]))
-                found.add((name, cmd[0]))
-    return found.pop() if len(found) == 1 else None
-
-
 def _kind_of(job_id: str, step: Any) -> StepKind:
     """What one step of the workflow's job `job_id` is (the block above)."""
     if uses := _unquoted(step.value("uses") or ""):
         return StepKind(MACHINERY if uses.split("@", 1)[0] in MACHINERY_ACTIONS else probe.STEP)
     if _step_shows(step) in MACHINERY_STEPS.get(job_id, ()):
         return StepKind(MACHINERY)
-    code = step.code.replace("\\\n", " ")
-    if SELF_TESTS_RUNNER in code:
-        return StepKind(probe.SELFTEST)
-    if DOTNET_TEST.search(code):
+    if DOTNET_TEST.search(step.code.replace("\\\n", " ")):
         return StepKind(TEST)
-    if audit := _audit_of(code):
-        return StepKind(probe.AUDIT, *audit)
     return StepKind(probe.STEP)
 
 
@@ -1197,51 +1133,22 @@ def step_kind(workflow: list[Any], job_name: str, step_name: str) -> StepKind:
     return kinds.pop() if len(kinds) == 1 else StepKind(probe.STEP)
 
 
-def job_verdicts(workflow: list[Any], job_name: str, dest: pathlib.Path) -> list[tuple[pathlib.Path, dict | str]]:
-    """The self-test verdict files the job GitHub shows as `job_name` uploaded into the run's results `dest`, each read
-    (self_tests.read_verdict) or why it does not read: those under an artifact the job's own upload of the verdict
-    directory names, the values of its `${{ … }}` expressions agreeing with the job's shown name (a matrix leg's
-    artifact is that leg's) and `runner.os` with its runner label (RUNNER_OS: a Linux job's artifact is never the
-    Windows job's of the same shard)."""
-    import self_tests  # noqa: PLC0415  (scripts/: THE verdict file and its one reader)
-    job = _placed(workflow, job_name)
-    if job is None or not dest.is_dir():
-        return []
-    values = _job_shows(job, job_name) or {}
-    if (os_name := RUNNER_OS.get(_unquoted(job.value("runs-on") or "").split("-", 1)[0])) is not None:
-        values = {**values, "runner.os": os_name}
-    names = [_unquoted(s.input("name") or "") for s in job.steps
-             if _unquoted(s.value("uses") or "").split("@", 1)[0] == UPLOAD_ACTION
-             and _unquoted(s.input("path") or "").rstrip("/") == self_tests.VERDICT_DIR.as_posix()]
-    found: list[tuple[pathlib.Path, dict | str]] = []
-    for artifact in sorted(p for p in dest.iterdir() if p.is_dir()):
-        if any((got := shown(n, artifact.name)) is not None and all(values.get(e, v) == v for e, v in got.items())
-               for n in names):
-            for path in sorted(artifact.rglob(self_tests.VERDICT_GLOB)):
-                try:
-                    found.append((path, self_tests.read_verdict(path)))
-                except ValueError as e:
-                    found.append((path, str(e)))
-    return found
-
-
 @dataclasses.dataclass(frozen=True)
 class RunChecks:
     """What a failed run's jobs say beside its trx (`red_checks`): its red checks, each with the file it runs ("": a
-    step of CI's own, or a self-test job whose files are unread), those whose detail could not be read with why, and
-    each job that died in machinery or was stopped, where."""
+    step of CI's own), those whose detail could not be read with why, and each job that died in machinery or was
+    stopped, where."""
     files: tuple[tuple[str, str], ...] = ()
     unread: tuple[tuple[str, str], ...] = ()
     died: tuple[str, ...] = ()
 
 
-def red_checks(jobs: tuple[Any, ...], workflow: str, dest: pathlib.Path, test_red: bool) -> RunChecks:
+def red_checks(jobs: tuple[Any, ...], workflow: str, test_red: bool) -> RunChecks:
     """THE RED CHECKS of a failed run (the block above): its failed `jobs` (queue_facts.bounce_jobs) told apart by
-    `workflow` (the text of the workflow they ran under), a failed self-test step read from its job's verdict files in
-    the run's results `dest`. `test_red`: the run's trx name a red case, which a failed test step's are."""
+    `workflow` (the text of the workflow they ran under). `test_red`: the run's trx name a red case, which a failed test
+    step's are."""
     import ci_workflow  # noqa: PLC0415  (scripts/: THE one reader of a workflow's shape)
     import queue_facts  # noqa: PLC0415
-    import self_tests  # noqa: PLC0415
     shape = ci_workflow.jobs(workflow) if jobs else []
     files: dict[str, str] = {}
     unread: dict[str, str] = {}
@@ -1258,51 +1165,17 @@ def red_checks(jobs: tuple[Any, ...], workflow: str, dest: pathlib.Path, test_re
         for step, kind in kinds:
             if kind.kind == MACHINERY or step.conclusion in queue_facts.STOPPED or (kind.kind == TEST and test_red):
                 continue
-            if kind.kind == probe.AUDIT:
-                files[probe.audit_check(kind.audit)] = kind.script
-            elif kind.kind == probe.SELFTEST:
-                found = job_verdicts(shape, job.name, dest)
-                reds = sorted({p for _, v in found if isinstance(v, dict) for p, s in v["files"].items()
-                               if s["state"] in (self_tests.RED, self_tests.HANG)})
-                files |= {probe.check_of(probe.SELFTEST, p): p for p in reds}
-                if not reds:
-                    files[probe.check_of(probe.SELFTEST, job.name)] = ""
-                    unread[probe.check_of(probe.SELFTEST, job.name)] = (
-                        "; ".join(v if isinstance(v, str) else f"its verdict file names no red self-test ({v['line']})"
-                                  for _, v in found)
-                        or f"its step {step.name!r} failed and the run's results hold no verdict file of the job")
-            else:
-                files[probe.check_of(probe.STEP, f"{job.name}: {step.name}")] = ""
-                if kind.kind == TEST:
-                    unread[probe.check_of(probe.STEP, f"{job.name}: {step.name}")] = "it ran tests and the run's results name no red case"
+            files[probe.check_of(probe.STEP, f"{job.name}: {step.name}")] = ""
+            if kind.kind == TEST:
+                unread[probe.check_of(probe.STEP, f"{job.name}: {step.name}")] = "it ran tests and the run's results name no red case"
     return RunChecks(tuple(sorted(files.items())), tuple(sorted(unread.items())), tuple(died))
 
 
-def record_checks(wt: pathlib.Path, rec: dict[str, Any], runs: list[pathlib.Path]) -> tuple[frozenset[str], frozenset[str], str]:
-    """The checks a GREEN gate record lists and the ones it ran and passed (`probe.check_of`), and why its self-tests cannot
-    be compared ("" when they can): each self-test file its `runs`' verdict files name (GREEN or REUSED: passed; NOT
-    RUN: listed), and each audit the gate runs at the record's tooling flag (gate_host.Host.audit_commands; a self-test
-    audit's reds are spelled by file, gate_audits.TEST_RUNS), every one passed, as the record is GREEN."""
-    import gate_audits  # noqa: PLC0415
+def record_checks(wt: pathlib.Path) -> frozenset[str]:
+    """The checks a GREEN gate record ran and passed (`probe.check_of`): each audit the gate runs
+    (gate_host.Host.audit_commands), every one passed, as the record is GREEN."""
     import gate_host  # noqa: PLC0415
-    import self_tests  # noqa: PLC0415
-    listed: set[str] = set()
-    passed: set[str] = set()
-    kept = False
-    for run in runs:
-        for path in sorted(run.glob(self_tests.VERDICT_GLOB)):
-            try:
-                v = self_tests.read_verdict(path)
-            except ValueError as e:
-                return frozenset(), frozenset(), f"a self-test verdict file of the gate run {run.name} does not read: {e}"
-            kept = True
-            listed |= {probe.check_of(probe.SELFTEST, p) for p in v["files"]}
-            passed |= {probe.check_of(probe.SELFTEST, p) for p, s in v["files"].items() if s["state"] in (self_tests.GREEN, self_tests.REUSED)}
-    audits = {probe.audit_check(n) for n, _ in gate_host.Host(wt).audit_commands(bool(rec.get("tooling")))
-              if n not in gate_audits.TEST_RUNS}
-    why = "" if kept or not rec.get("tooling") else \
-        f"the gate run {runs[0].name if runs else '?'} ran the self-tests and keeps no verdict file of them"
-    return frozenset(listed | audits), frozenset(passed | audits), why
+    return frozenset(probe.audit_check(n) for n, _ in gate_host.Host(wt).audit_commands())
 
 
 def cause_text(case: str) -> str:
@@ -1460,7 +1333,7 @@ def red_facts(att: dict[str, Any], pr: Any, fetch: Callable[[str, pathlib.Path],
     if jobs is None:   # whether a check failed is unknown: never INFRA on a guess
         return dataclasses.replace(facts, unobserved=f"the failed jobs of run {src.run} are not in {dest} ({got.line})")
     try:
-        run = red_checks(jobs, (wt / WORKFLOW).read_text(encoding="utf-8") if jobs else "", dest, bool(failed))
+        run = red_checks(jobs, (wt / WORKFLOW).read_text(encoding="utf-8") if jobs else "", bool(failed))
     except (OSError, ValueError) as e:
         return dataclasses.replace(facts, unobserved=f"the workflow {WORKFLOW.as_posix()} of {wt} does not read ({e})")
     files, unread = dict(run.files), dict(run.unread)
@@ -1485,12 +1358,9 @@ def red_facts(att: dict[str, Any], pr: Any, fetch: Callable[[str, pathlib.Path],
     # earlier runs of the same code state whose passes it counts (`gate_runs.measuring_runs`, the one resolution).
     measuring = gate_runs.measuring_runs(proof.run)
     measured = measuring[0] if measuring else proof.run
-    listed_checks, passed_checks, unrecorded = record_checks(wt, rec, measuring or [proof.run])
-    if unrecorded:   # a record that predates the verdict file: its self-tests cannot be compared, file by file
-        unread |= {c: unrecorded for c in files
-                   if c.startswith(probe.check_of(probe.SELFTEST, "")) and c not in own and c not in unread}
-    facts = dataclasses.replace(facts, unread=tuple(sorted(unread.items())), check_record=measured.name,
-                                check_listed=listed_checks, check_passed=passed_checks)
+    recorded_checks = record_checks(wt)
+    facts = dataclasses.replace(facts, check_record=measured.name, check_listed=recorded_checks,
+                                check_passed=recorded_checks)
     if rec.get("lane") in lane_classification.TEST_FREE_LANES:
         return dataclasses.replace(facts, record=measured.name, test_free=str(rec["lane"]))
     suite = rec.get("lane") == "suite"
@@ -1784,7 +1654,7 @@ def name_hold(cdir: pathlib.Path, case: str, note: str, say: Say = print) -> int
 
 
 def real_effects(cdir: pathlib.Path, say: Say, repo: pathlib.Path = coord.REPO) -> WatchEffects:
-    import enqueue  # noqa: PLC0415  (the only file that queues a pull request: landing_rules.py)
+    import enqueue  # noqa: PLC0415  (the only file that queues a pull request)
     import landing_measure  # noqa: PLC0415
     import ruleset  # noqa: PLC0415
 
@@ -2016,10 +1886,7 @@ def classify_bounce(att: dict[str, Any], w: dict[str, Any], pr: Any, branch: str
 
 # ── A TRAIN THAT IS OVER CLOSES ITS PULL REQUEST (DESIGN-landing-pipeline.md section 7.4) ──────────────────────────
 # A train whose report is shelved is over: no lane gates, reviews or lands it, and its members ride later trains on
-# their own branches. An open pull request into main owns the DEVLOG entry it adds: `enqueue.open_predecessors` reads
-# every one as a predecessor that will land, so a branch that carries that entry (or a pending entry of its title beside
-# another) ends `enqueue.py land` exit 15 and `predecessor_free` holds it while the pull request is open. A pull request
-# that outlives its train therefore holds every later landing of its members' work, so the tick closes it. GitHub's own
+# their own branches, so the tick closes a pull request that outlives its train. GitHub's own
 # state is the record: a closed pull request is not among the open ones the survey reads, so the close is an ensure.
 def close_pull_request(repo: str, number: int, comment: str, *,
                        gh: Callable[[list[str]], tuple[int, str, str]]) -> tuple[bool, str]:
@@ -2063,8 +1930,7 @@ def close_shelved_trains(cdir: pathlib.Path, prs: dict[str, Any] | None, effects
         ok, detail = effects.close(pr.repo, pr.number,
                                    f"The landing lane closes this pull request: its train is over. The train's report "
                                    f"is shelved ({report}), so no lane gates, reviews or lands `{branch}`, and its "
-                                   "members ride later trains on their own branches. An open pull request owns the "
-                                   "DEVLOG entry it adds, so it must not outlive its train (DESIGN-landing-pipeline.md "
+                                   "members ride later trains on their own branches (DESIGN-landing-pipeline.md "
                                    "section 7.4).")
         if ok:
             say(f"land lane: {branch}: pull request #{pr.number} closed: its train is over ({report})"
@@ -2120,7 +1986,7 @@ def reap(cdir: pathlib.Path, atts: list[dict[str, Any]], alive: Callable[[dict[s
             continue
         if alive(a):
             continue
-        # Its tip now is its end head: a runner that died after `enqueue.py land` committed (main merged in, the stamp)
+        # Its tip now is its end head: a runner that died after `enqueue.py land` committed (main merged in)
         # leaves the branch IN FLIGHT in the survey, and only this record lets the lane retry it. A runner that wrote
         # its rc and then exited is not DIED: the fresh record decides, under the record's lock.
         update(a, lambda fresh: {} if "rc" in fresh else {
@@ -2747,8 +2613,7 @@ ACTION = {STOPPED: "the enqueue unit's: step 4 finisher (a CONFLICT or REFUSAL o
           DONE: "the lane's queue watch follows its pull request into the merge queue; the enqueue unit's: file its "
                 "leads (step 5), complete its landing record (step 6b), then collect it",
           FREE: "the lane retries it at this head once what it waits on is free (exit 12: the worktree's gate lock is free; "
-                "exit 13: the worktree's land lock is free; exit 15: no open pull request owns a DEVLOG entry the branch "
-                "carries; exit 18: no READY branch waits for a train; exit 19, THE LINUX WAIT: the Linux tool's question "
+                "exit 13: the worktree's land lock is free; exit 18: no READY branch waits for a train; exit 19, THE LINUX WAIT: the Linux tool's question "
                 "answers READY, asked at most once a tick for every landing that waits on it)",
           ONCE: "the lane retries it once at this head",
           HALTED: "HALT: the operator clears it once the merge queue is ACTIVE",

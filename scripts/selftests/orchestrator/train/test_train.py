@@ -132,16 +132,16 @@ def case_025_select_and_build_over_a_real_repository(expect):
                      (["b-a", "b-b"], {"b-old": True}, {"b-clash": "b-a"}))
         expect.equal("select made no worktree and moved no ref",
                      (repo.git("rev-parse", "main") == base, repo.git("worktree", "list").count("\n")), (True, 0))
-        first = tr.build(list(sel.chosen), "T1", d / "wt", 1, 1, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base)
-        again = tr.build(list(sel.chosen), "T1", d / "wt", 1, 1, rdir, audits=lambda wt, b: 1 / 0, base=base)
+        first = tr.build(list(sel.chosen), "T1", d / "wt", 1, 1, rdir, audits=lambda wt: GREEN_AUDITS, base=base)
+        again = tr.build(list(sel.chosen), "T1", d / "wt", 1, 1, rdir, audits=lambda wt: 1 / 0, base=base)
         expect.equal("a train already built is adopted, not built again (no audit run, the same members)",
                      ([m.branch for m in again[1]], again[0], again[2]), ([m.branch for m in first[1]], "train-T1", {}))
         repo.git("worktree", "add", "-q", "-b", "train-T2", str(d / "wt2"), base)          # a build that died midway
-        tr.build([ms[0]], "T2", d / "wt2", 1, 2, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base)
+        tr.build([ms[0]], "T2", d / "wt2", 1, 2, rdir, audits=lambda wt: GREEN_AUDITS, base=base)
         expect.equal("a half-built train (its branch and worktree, no report) is removed and built again",
                      ((d / "wt2/src/A.cs").read_text(), tr.pending_report("T2", rdir).is_file()), ("a1\n", True))
         try:
-            tr.build([ms[0], ms[2]], "T3", d / "wt3", 1, 3, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base)
+            tr.build([ms[0], ms[2]], "T3", d / "wt3", 1, 3, rdir, audits=lambda wt: GREEN_AUDITS, base=base)
             kind = None
         except tr.TrainError as exc:
             kind = exc.kind
@@ -165,20 +165,20 @@ def case_026_a_train_s_worktree_is_born_leased_and_its_own_lease_is_given_back_b
     tr.REPO = repo.path
     try:
         born = wl.mint("train", "T1", "the train lane's build of T1")
-        tr.build(ms, "T1", d / "wt", 1, 1, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base, lock=born.reason())
+        tr.build(ms, "T1", d / "wt", 1, 1, rdir, audits=lambda wt: GREEN_AUDITS, base=base, lock=born.reason())
         expect.equal("the built worktree is born leased: its lock is the lease the lane minted",
                      wl.Lease.parse(wl.read_reason(d / "wt")), born)
         half = wl.mint("train", "T2", "the train lane's build of T2")
         repo.git("worktree", "add", "-q", "--lock", "--reason", half.reason(), "-b", "train-T2", str(d / "wt2"), base)
         again = wl.mint("train", "T2", "the train lane's build of T2, again")
-        tr.build(ms, "T2", d / "wt2", 1, 2, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base, lock=again.reason())
+        tr.build(ms, "T2", d / "wt2", 1, 2, rdir, audits=lambda wt: GREEN_AUDITS, base=base, lock=again.reason())
         expect.equal("a half-built worktree locked to its own train is given back, removed and built again, born leased",
                      ((d / "wt2/src/A.cs").read_text(), tr.pending_report("T2", rdir).is_file(),
                       wl.Lease.parse(wl.read_reason(d / "wt2"))), ("a1\n", True, again))
         other = wl.mint("hand", "operator", "looking at the half-built train")
         repo.git("worktree", "add", "-q", "--lock", "--reason", other.reason(), "-b", "train-T3", str(d / "wt3"), base)
         try:
-            tr.build(ms, "T3", d / "wt3", 1, 3, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base)
+            tr.build(ms, "T3", d / "wt3", 1, 3, rdir, audits=lambda wt: GREEN_AUDITS, base=base)
             kind = None
         except tr.TrainError as exc:
             kind = exc.kind
@@ -191,7 +191,7 @@ def case_026_a_train_s_worktree_is_born_leased_and_its_own_lease_is_given_back_b
                           {"pid": 2 ** 31 - 3, "started_at": under.taken}, under.reason())
         wl._replace(wl.lock_path(d / "wt4"), killed.reason())
         fourth = wl.mint("train", "T4", "the train lane's build of T4, again")
-        tr.build(ms, "T4", d / "wt4", 1, 4, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base, lock=fourth.reason())
+        tr.build(ms, "T4", d / "wt4", 1, 4, rdir, audits=lambda wt: GREEN_AUDITS, base=base, lock=fourth.reason())
         expect.equal("a half-built worktree whose own lease lies under a killed gate's layer is given back from under it, "
                      "removed and built again, born leased",
                      ((d / "wt4/src/A.cs").read_text(), wl.Lease.parse(wl.read_reason(d / "wt4"))), ("a1\n", fourth))
@@ -397,7 +397,7 @@ def case_060_build_merges_the_train_and_writes_its_report(expect):
     tr.REPO = repo.path
     settled: list[tuple[Path, str]] = []   # (worktree, its head) each time the build settles (DESIGN-landing-pipeline.md section 5.3)
     try:
-        branch_, merged, dropped = tr.build(ms, "T1", d / "wt", 1, 1, rdir, audits=lambda wt, b: GREEN_AUDITS,
+        branch_, merged, dropped = tr.build(ms, "T1", d / "wt", 1, 1, rdir, audits=lambda wt: GREEN_AUDITS,
                                             settle=lambda wt: settled.append((wt, repo.git("rev-parse", "HEAD", cwd=wt))))
     finally:
         tr.REPO = saved
@@ -475,8 +475,8 @@ def case_070_the_train_and_group_records_feed_the_measured_parameters(expect):
 
 def case_080_enqueue_refuses_a_solo_landing_before_it_merges_or_queues(expect):
     src = (SCRIPTS / "orchestrator" / "enqueue.py").read_text(encoding="utf-8")
-    land = src[src.index("\ndef land("):src.index("\ndef _stamp(")]
-    expect.equal("land asks train.solo_refusal after the land lock and before the queue guard, the review, the merge and the stamp",
+    land = src[src.index("\ndef land("):src.index("\ndef self_test(")]
+    expect.equal("land asks train.solo_refusal after the land lock and before the queue guard, the review and the merge",
                  [land.index(k) for k in ("train.solo_refusal", "st, detail = state()", "review(branch, wt, base)", "merge(wt, branch, base)")]
                  == sorted(land.index(k) for k in ("train.solo_refusal", "st, detail = state()", "review(branch, wt, base)", "merge(wt, branch, base)")),
                  True)
@@ -923,15 +923,13 @@ def case_130_the_audits_only_output_is_read_as_the_gate_prints_it(expect):
     from gate_host import Host  # noqa: PLC0415  (the real printer of the audit blocks)
 
     class Planted(Host):
-        def audit_commands(self, tooling):
+        def audit_commands(self):
             return (("RETIRED NAMES", ["-c", "print('    kb/Work/PB9.md:64: spells an old name'); raise SystemExit(1)"]),
                     ("SELF-TESTS", ["-c", "print('self-test scripts/x.py: GREEN in 1s')"]))
 
-        def audit_prerequisites(self):
-            return ()
     d = scratch_dir("train-audit-parse-")
     lines: list[str] = []
-    reds = Planted(d).audits(lambda **kw: kw, lines.append, True, None)
+    reds = Planted(d).audits(lambda **kw: kw, lines.append)
     run = tr.parse_audits("\n".join(lines + [f"{tr.AUDITS_VERDICT}RED — {'; '.join(reds)} — planted ==="]))
     expect.equal("the gate's own audit blocks (Host.audits, the real printer) parse to the red audit and its finding lines; "
                  "a passed self-test's line is no finding",
@@ -974,40 +972,12 @@ def case_132_a_path_is_named_in_a_ci_log_s_absolute_spelling_and_a_tool_s_relati
                      "b-file": ["pb6679-flag14-national-no-picture.cob"]})), ["b-case"])
 
 
-def case_135_a_red_self_test_names_no_culprit_so_it_blames_nobody(expect):
-    # A red self-test's line lists the inputs changed since its newest PASS and its
-    # output a traceback through the code; A changed one input harmlessly, B broke the test. Neither line says who.
-    from gate_host import Host  # noqa: PLC0415  (the real printer of the audit blocks)
-    red_line = ("self-test scripts/selftests/orchestrator/train/test_train.py: RED (exit 1) in 30.0s — re-run: 2 input(s) "
-                "changed since the newest PASS — scripts/orchestrator/reports.py, scripts/orchestrator/train.py")
-    trace = '      File "E:/COBOL/scripts/orchestrator/train.py", line 390, in audit_offenders'
-
-    class Planted(Host):
-        def audit_commands(self, tooling):
-            return (("SELF-TESTS", ["-c", f"print({red_line!r}); print({trace!r}); raise SystemExit(1)"]),)
-
-        def audit_prerequisites(self):
-            return ()
-    lines: list[str] = []
-    reds = Planted(scratch_dir("train-audit-selftest-")).audits(lambda **kw: kw, lines.append, True, None)
-    run = tr.parse_audits("\n".join(lines + [f"{tr.AUDITS_VERDICT}RED — {'; '.join(reds)} — planted ==="]))
-    members = {"b-a": ["scripts/orchestrator/reports.py"], "b-b": ["scripts/orchestrator/train.py"],
-               "b-t": ["scripts/selftests/orchestrator/train/test_train.py"]}
-    expect.equal("a red SELF-TESTS audit (gate_audits.TEST_RUNS) blames no member, whatever path its lines name: the test, "
-                 "its changed inputs and its traceback never say which change broke it, so the gate's bisection decides",
-                 (run.reds, tr.audit_offenders(run, members)), (("SELF-TESTS",), {}))
-    both = tr.AuditRun(run.verdict, ("SELF-TESTS", "RETIRED NAMES"),
-                       {**run.findings, "RETIRED NAMES": ("    scripts/orchestrator/reports.py:3: spells an old name",)})
-    expect.equal("... while a checker's red in the same run still names its member", sorted(tr.audit_offenders(both, members)),
-                 ["b-a"])
-
-
 def case_140_build_drops_the_member_an_audit_red_names_before_the_gate(expect):
     d = scratch_dir("train-audit-build-")
     repo, rdir, ms = _scratch_train(d, {"b-a": {"src/A.cs": "a1\n"}, "b-bad": {"src/B.cs": "b1\n", "kb/Work/PB9.md": "x\n"}})
     calls: list[str] = []
 
-    def audits(wt: Path, base: str) -> "tr.AuditRun":
+    def audits(wt: Path) -> "tr.AuditRun":
         bad = (wt / "kb/Work/PB9.md").is_file()
         calls.append("with-bad" if bad else "without-bad")
         if bad:
@@ -1050,7 +1020,7 @@ def case_140_build_drops_the_member_an_audit_red_names_before_the_gate(expect):
                               {"WORK REGISTER": ("    main's own red",)})
     tr.REPO = repo2.path
     try:
-        _, merged2, dropped2 = tr.build(ms2, "T3", d / "two/wt", 1, 1, rdir2, audits=lambda wt, b: unexplained)
+        _, merged2, dropped2 = tr.build(ms2, "T3", d / "two/wt", 1, 1, rdir2, audits=lambda wt: unexplained)
     finally:
         tr.REPO = saved
     expect("a red no member's path explains drops nobody: the train is built as merged and its report says the gate decides",
@@ -1064,7 +1034,7 @@ def case_150_release_writes_the_gated_tip_and_the_commits_after_the_build(expect
     saved = tr.REPO
     tr.REPO = repo.path
     try:
-        tr.build(ms, "T4", d / "wt", 1, 1, rdir, audits=lambda wt, b: GREEN_AUDITS)
+        tr.build(ms, "T4", d / "wt", 1, 1, rdir, audits=lambda wt: GREEN_AUDITS)
         wt = ScratchRepo(d / "wt")
         built = wt.git("rev-parse", "HEAD")
         wt.commit("Train T4: the audit fix", {"src/A.cs": "a2\n"})

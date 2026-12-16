@@ -4,8 +4,7 @@ docs/rearchitecture/DESIGN-test-build-ci.md §3.14.1, §3.14.3, §3.14.6, §3.17
 
     python scripts/gate.py [--base <sha>]          # the gate, DETACHED, its output followed to the verdict
     python scripts/gate.py --await <run> [--worktree W] [--wait-s N]  # a gate's verdict, from its run dir
-    python scripts/gate.py --audit-shape        # the ONE SHAPE audit: no live line names a gate mode (kb/Work PB3022)
-    python scripts/gate.py --audits-only [--base <sha>]  # the gate's audits alone (step 3's audit phase): READY's proof
+    python scripts/gate.py --audits-only [--audit NAME ...]  # the gate's audits alone (step 3's audit phase): READY's proof
     (python scripts/gate.py --run <run> [--base <sha>] is the detached gate itself; never run it by hand)
 
 Called by `scripts/build-local.ps1` and `scripts/build-local.sh`, which only set the process priority.
@@ -25,7 +24,7 @@ never WHETHER (owner rule: "order, don't skip"), and the population check proves
 PREFLIGHT's red, which ends the gate before the population starts (step 4a below). CI's merge group is the
 first run of the merged tree, of Linux, of Release and of GitHub's runners.
 
-ONE GATE, ONE SHAPE (kb/Work PB3022; DESIGN-test-build-ci.md §3.17.3), in this order:
+THE ONE GATE (kb/Work PB3022; DESIGN-test-build-ci.md §3.17.3), in this order:
   1. the worktree's GATE LOCK (`<worktree git dir>/cobol-gate.lock`): a second gate in the same worktree is REFUSED at
      once, naming the holder — its build would overwrite the binaries under this gate's test hosts — with the verdict
      BUSY (exit 3), never RED: it measured nothing;
@@ -33,13 +32,11 @@ ONE GATE, ONE SHAPE (kb/Work PB3022; DESIGN-test-build-ci.md §3.17.3), in this 
      `runs.lock`, so start order never depends on the clock) holding the listings, every trx and log, the first-classes
      file and the verdict file; five are kept;
   3. the toolchain (the versions of the toolchain.env the merged tree carries), then the change's LANE (scripts/lane_classification.py: inert;
-     tooling, a change no compiler test or build reads; or a code lane with or without TOOLING touched),
-     then the audits (the one list below, run CONCURRENTLY; when the change touches tooling one of them is every script
-     self-test, found by scripts/self_tests.py), started BESIDE everything after them: the inert
+     tooling, a change no compiler test or build reads; or a code lane),
+     then the audits (gate_audits.AUDITS, run CONCURRENTLY), started BESIDE everything after them: the inert
      and the tooling lanes join them at once (they are the whole gate: `_inert`, `_tooling`); a code lane runs
      them beside the corpus fetch, the slot wait, the build and the test hosts, and a red one STOPS the hosts
-     (`Host.stop_hosts`) and ends the gate RED; a red self-test does so the moment the runner says it, its line printed
-     at once, while the runner runs on to its end (`_red_at_once`). The GnuCOBOL corpus, by the ONE rule
+     (`Host.stop_hosts`) and ends the gate RED. The GnuCOBOL corpus, by the ONE rule
      scripts/external_corpus.py, is fetched BEFORE the slot;
   4. the gate slot, always after the lock, so no two gates can wait on each other in a cycle; then the solution build;
   4a. THE PREFLIGHT: the classes scripts/build_targets.json declares
@@ -54,9 +51,7 @@ ONE GATE, ONE SHAPE (kb/Work PB3022; DESIGN-test-build-ci.md §3.17.3), in this 
      the population less its cases, which the population check reads from the preflight's own trx, so no case runs
      twice. It needs the build, so it runs inside the slot, after the build (the slot rations the build);
   5. the gated assemblies' WHOLE populations CONCURRENTLY, each one `dotnet test` host started on the built dll in a scrubbed
-     environment, printed through scripts/test_leg_report.py; beside them each assembly's `--list-tests` (scrubbed), and,
-     only when the change touches tooling, the self-test that reads the built assemblies (`self_tests.py --built`; a red
-     one makes the gate RED);
+     environment, printed through scripts/test_leg_report.py; beside them each assembly's `--list-tests` (scrubbed);
   6. the POPULATION CHECK (scripts/test_population.py) per assembly, its trx against its listing, by name; then the
      verdict line: `=== BUILD-LOCAL GATE: GREEN — Conformance 30,112/30,112 · Unit … cases ran (skipped 0) · … ===`.
 It is GREEN only when every host is green and every population is exact.
@@ -76,8 +71,7 @@ It is GREEN only when every host is green and every population is exact.
     edit of them: `Host.measured_tree`) at its start and again at its end, the base its lane was decided against and its
     exit code. A gate whose tree and base equal those of an earlier GREEN run in this worktree whose tree did not change
     while it ran answers from that record WITHOUT running anything, and says so in its verdict line (`… GREEN — REUSED:
-    …`, naming the run that measured it) — the self-test reuse rule (kb/Work PB3022) extended to the gate. A RED
-    is never reused.
+    …`, naming the run that measured it). A RED is never reused.
   * TARGETS (kb/Work PB5207 stage 1, PB5218; scripts/buildgraph.py; DESIGN-test-build-ci.md section 3.14.12 item 5): each
     test assembly is a TARGET with declared inputs (scripts/build_targets.json) and its own KEY, a digest of those inputs'
     blob ids and the facets (platform, configuration, toolchain). A target is UP TO DATE exactly when the one store in the
@@ -85,7 +79,7 @@ It is GREEN only when every host is green and every population is exact.
     the run and worktree whose pass stands. The others run; a host that ends green with its population EXACT records its
     pass. At a target's key an earlier RED run of this worktree leaves only its unpassed cases to run (kb/Work PB5099:
     WISEOWL_COBOL_GATE_ONLY, the population check composing the rest). The audits are never carried. When every target is
-    up to date and the change touches no script, nothing is built (`GREEN — EVERY TARGET UP TO DATE …`).
+    up to date, nothing is built (`GREEN — EVERY TARGET UP TO DATE …`).
   * GENERATED TARGETS (kb/Work PB5207 stage 2, PB5231): before any key, every generated target (the conformance suite's
     manifests, `conformance-suite`) is brought up to date at the measured tree (`Generations.generate`): up to date when the
     store records its output digest at its key and its outputs on disk have it; else its generator runs, TRACED, into
@@ -126,9 +120,9 @@ import buildgraph  # noqa: E402  — THE targets, their keys and the one store o
 from gate_slot import ExclusiveLock, Heartbeat, QueueAbandoned, Slot, gate_class_from_env, hold_check  # noqa: E402
 from test_population import GATED_ASSEMBLIES, PopulationError  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
-from gate_audits import ABSENT_AUDIT, AUDITS_VERDICT, audit_shape_main  # noqa: E402
+from gate_audits import ABSENT_AUDIT, AUDITS_VERDICT  # noqa: E402
 from gate_verdict import BUSY, EXIT_BUSY, HUNG, NOT_RUN_CAUSES, PREFLIGHT, PREFLIGHT_PREFIX, UNOBSERVED_MARK, VERDICT, Outcome, classed, host_case, unjudged_named, unobserved_named  # noqa: E402
-from gate_host import BESIDE, CAPTURE_CPU, SUITE_ASSEMBLY, Host, RedAtOnce, Spawn, _no_slot  # noqa: E402
+from gate_host import BESIDE, CAPTURE_CPU, SUITE_ASSEMBLY, Host, Spawn, _no_slot  # noqa: E402
 from gate_runs import AWAIT_PENDING_EXIT, AWAIT_WAIT_S, KEEP_RUNS, RECORD_SCHEMA, RUNS_LOCK, RUNS_LOCK_WAIT_S, RUN_LABEL, RUN_ROOT, VERDICT_FILE, gate_running, launch_and_follow, read_record, resolve_run, run_dirs, run_order, watch, write_pid  # noqa: E402
 from gate_reuse import Carry, PassCarry, hang_names  # noqa: E402
 import host_resources  # noqa: E402  — THE host-resource signatures and their one judgement
@@ -398,33 +392,25 @@ class Gate:
         out.lane, out.tooling = lane.name, lane.tooling
         self.say(f"build-local: {lane.name} lane (scripts/lane_classification.py) — {lane.reason}")
         # ⛔ THE AUDITS START NOW AND RUN BESIDE EVERYTHING AFTER. They read only the
-        # tree and take about 40 s once the script self-tests are not among them (those run only when the change touches
-        # tooling, `TOOLING_ONLY`), so they do not stand ahead of the slot and the build as a serial valley: a red one
+        # tree, so they do not stand ahead of the slot and the build as a serial valley: a red one
         # STOPS the test hosts (`_audits`), and `_audit_red` ends the gate RED at each point it can be seen before they start
         # (fail fast: an audit-only red is found before the hosts start).
-        self.host.self_test_verdicts = run   # the self-tests' verdict files are this run's record (self_tests.py)
-        self._beside(out, "audits", lambda: self._audits(out, lane.tooling))
+        self._beside(out, "audits", lambda: self._audits(out))
         if lane.inert:
             # ⭐ THE INERT LANE (DESIGN-test-build-ci.md §3.18): every changed path is one NO TEST reads
-            # (the classification the CI `changes` job uses: no compiler test, proved by the inotify watch of every Linux
-            # test run, and no script self-test, proved by self_tests.py's proof of the tooling flag on every run, which
-            # the watch does not cover), so no slot, build, leg or self-test can measure anything about
-            # it; the audits, which read it, are the gate: joined here. A path a self-test reads is the tooling lane.
-            # CI's merge group runs
-            # the script self-tests on Linux for every landing, the inert ones included.
+            # (the classification the CI `changes` job uses), so no slot, build or test host can measure anything about
+            # it; the audits, which read the tree, are the gate: joined here.
             self._join_beside(out)
             if out.audit_reds:
                 return self._audit_red(out, run, "the inert lane runs nothing but the audits, and one is RED: NO TEST RAN")
             return self._inert(out, run, lane)
         if lane.name == "tooling":
             # ⭐ THE TOOLING LANE (PIPELINE-REVIEW.md §13, "Build the approved lane"):
-            # every changed path is tooling no compiler test and no build reads (CODE_READS, proved by the watch of every
-            # Linux test run and the INERT LANE audit), or inert. The audits, the script self-tests among them, are the
+            # every changed path is tooling no compiler test and no build reads (CODE_READS), or inert. The audits are the
             # gate: joined here, with no corpus fetch, slot, build or test host.
             self._join_beside(out)
             if out.audit_reds:
-                return self._audit_red(out, run, "the tooling lane runs the audits and the script self-tests, and one is "
-                                       "RED: NO TEST RAN")
+                return self._audit_red(out, run, "the tooling lane runs nothing but the audits, and one is RED: NO TEST RAN")
             return self._tooling(out, run, lane)
         if lane.name == "suite":
             # ⭐ THE SUITE LANE (lane_classification.suite_lane): the change only adds conformance cases and their records.
@@ -469,7 +455,7 @@ class Gate:
         for asm, u in out.up_to_date.items():
             self.say(f"build-local: {asm} is UP TO DATE: the store holds a pass at its key {u['key'][:12]} "
                      f"(run {u['run']} of {u['worktree']})")
-        if not todo and not out.tooling:
+        if not todo:
             self._join_beside(out)
             if out.audit_reds:
                 return self._audit_red(out, run, "the audits are the only work this gate has, and one is RED: NO TEST RAN")
@@ -500,19 +486,16 @@ class Gate:
         finally:
             slot.release()
 
-    def _audits(self, out: Outcome, tooling: bool) -> tuple[list[str], list[str]]:
+    def _audits(self, out: Outcome) -> tuple[list[str], list[str]]:
         """The audits as work BESIDE the critical path (`_beside`): returns (their RED reasons, their output
         lines), printed whole when joined. The reasons are recorded in `out.audit_reds` BEFORE the hosts are stopped, so
         the gate that finds the stop reads why. A RED audit stops the test hosts (`Host.stop_hosts`): the verdict is RED
-        whatever they would have found, and every second they ran on was waste. A red self-test the runner says while
-        the audits run does the same at once (`_red_at_once`). An audit phase that itself RAISES stops them too and is a
-        named RED (`_join_beside`)."""
+        whatever they would have found, and every second they ran on was waste. An audit phase that itself RAISES stops
+        them too and is a named RED (`_join_beside`)."""
         lines: list[str] = []
         t = time.monotonic()
         try:
-            # an unchanged self-test is REUSED; a CHANGE_SCOPED audit reads only the change (kb/Work PB5225)
-            reds = self.host.audits(_no_slot, lines.append, tooling, audit_change(out.base, out.tree),
-                                    at_once=lambda red: self._red_at_once(out, red))
+            reds = self.host.audits(_no_slot, lines.append)
         except Exception:
             out.audit_reds = ["AUDITS FAILED"]
             self._stop_hosts(lines.append)
@@ -522,16 +505,6 @@ class Gate:
         if reds:
             self._stop_hosts(lines.append)
         return reds, lines
-
-    def _red_at_once(self, out: Outcome, red: RedAtOnce) -> None:
-        """A RED SELF-TEST SAID AT ONCE (`Host.audits`' `at_once`, on its listener's thread): its line is printed now,
-        and the first one records its reason in `out.audit_reds` and stops the test hosts, as an audit phase that ends
-        RED does (`_audits`), while the runner runs on to its end and its block; the gate's verdict line is the one that
-        phase's end gives."""
-        self.say(red.line)
-        if not out.audit_reds:
-            out.audit_reds = [red.reason]
-            self._stop_hosts(self.say)
 
     def _stop_hosts(self, say: Callable[[str], None]) -> None:
         """`Host.stop_hosts`, for a gate that already has its verdict (a RED audit) or its exception: a host tree that
@@ -544,9 +517,8 @@ class Gate:
 
     @staticmethod
     def _audits_known_red(out: Outcome) -> bool:
-        """An audit is RED already (`_audits` sets `audit_reds` the moment the audit phase ends RED, and `_red_at_once`
-        the moment the runner says a red self-test, each before it stops the hosts): the gate looks at each point it can
-        still avoid the work after it, and never waits for the audits there."""
+        """An audit is RED already (`_audits` sets `audit_reds` the moment the audit phase ends RED, before it stops the
+        hosts): the gate looks at each point it can still avoid the work after it, and never waits for the audits there."""
         return bool(out.audit_reds)
 
     def _audit_red(self, out: Outcome, run: Path, how: str) -> Outcome:
@@ -565,11 +537,10 @@ class Gate:
 
     def _tooling(self, out: Outcome, run: Path, lane: lane_classification.Lane) -> Outcome:
         """THE TOOLING LANE's end: no build and no test host, because no compiler test reads the change;
-        the audits, the script self-tests among them, were joined, GREEN, before this."""
+        the audits were joined, GREEN, before this."""
         out.tree_end = self.host.measured_tree()
-        return self._finish(out, run, "GREEN", f"TOOLING LANE (kb/Work PB4395): {lane.reason}; the audits and the script "
-                            f"self-tests are GREEN, and no build or test host ran · toolchain {out.toolchain} "
-                            f"(run {run.name})", 0)
+        return self._finish(out, run, "GREEN", f"TOOLING LANE (kb/Work PB4395): {lane.reason}; the audits are GREEN, "
+                            f"and no build or test host ran · toolchain {out.toolchain} (run {run.name})", 0)
 
     def _suite(self, out: Outcome, run: Path, lane: lane_classification.Lane) -> Outcome:
         """THE SUITE LANE's end: the changed cases run by the Conformance target's suite rows (`Host.suite_cases`) over the
@@ -638,7 +609,7 @@ class Gate:
         out.head_tree, out.tree = self.host.head_tree(), self.host.measured_tree()
         self.say(f"build-local: the gate measures the settle commit {str(out.head)[:12]} over {str(began)[:12]}, whose "
                  "audits were GREEN: its keys are fixed again there, and the audits run again there")
-        self._beside(out, "audits", lambda: self._audits(out, bool(out.tooling)))
+        self._beside(out, "audits", lambda: self._audits(out))
         if (failed := self.generations.generate(out, self.passes.facets(str(out.toolchain)))) is not None:
             self._join_beside(out)
             return self._finish(out, run, "RED", f"GENERATED TARGET RED — {failed.kind}: {failed.text} — at the settle "
@@ -653,9 +624,8 @@ class Gate:
 
     def _tested(self, out: Outcome, run: Path, slot: Slot, started: float, carry: Carry | None,
                 todo: list[str]) -> Outcome:
-        """The build, the populations of the targets in `todo` (less what `carry` already passed), the post-build
-        self-tests when the change touches a script, the checks, and the store records of what was proven: the part of
-        the gate the slot rations."""
+        """The build, the populations of the targets in `todo` (less what `carry` already passed), the checks, and the
+        store records of what was proven: the part of the gate the slot rations."""
         spawn: Spawn = slot.spawn_kwargs
         if self._audits_known_red(out):   # one found in the instant between the queue's last look and the slot: build nothing
             return self._audit_red(out, run, "an audit was RED as the gate took the slot: NO TEST RAN")
@@ -686,8 +656,7 @@ class Gate:
         if out.hung:
             return self._lost(out, run, "in the EXCLUSIVE stage (DESIGN-landing-pipeline.md section 3.2)")
         population = [asm for asm in todo if asm not in exclusive]
-        # The listings (the population each host's trx is checked against) and, when the change touches tooling, the
-        # self-tests that read the BUILT assemblies run BESIDE the hosts: each only lists tests,
+        # The listings (the population each host's trx is checked against) run BESIDE the hosts: each only lists tests,
         # and the hosts are the gate's longest step.
         listed |= self.legs.pool_listings(spawn, population)
         # ⭐ THE PREFLIGHT (DESIGN-test-build-ci.md §3.14.15): the declared classes whose red
@@ -787,8 +756,6 @@ class Gate:
                     sel.carried.clear()   # `Legs.plan` dropped every carried pass of a host red in an earlier run
                 return one.get(asm_d, Legs.NO_HOST)
             plan[asm_d] = conformance_plan
-        if out.tooling:
-            self._beside(out, "post_build_self_tests", lambda: self.host.built_self_tests(spawn))
         first = self.legs.first(out, run, self.previous_run(run))
         hosts_started = time.monotonic()
         out.runs += self.legs.run_hosts(out, run, first, spawn, hosts_started, plan)
@@ -799,8 +766,7 @@ class Gate:
         self._join_beside(out)
         if self.host.hosts_live.stopped_any():
             # A RED audit stopped the hosts (`_audits`): what they wrote is a partial run, no population to measure. ⛔ A RED
-            # audit that came after every host had exited (a script self-test that hung past the last host)
-            # stopped none: their results are whole, so the populations are measured, each EXACT green one's pass
+            # audit that came after every host had exited stopped none: their results are whole, so the populations are measured, each EXACT green one's pass
             # is recorded in the store, and the verdict is RED for the audit alone.
             return self._audit_red(out, run, "an audit that ran beside the test hosts was RED and STOPPED them: their "
                                    "results are partial and NOT measured")
@@ -1064,37 +1030,19 @@ def print_flush(line: str) -> None:
     print(line, flush=True)
 
 
-def audit_change(base: str | None, tree: str | None) -> tuple[str, str] | None:
-    """What a CHANGE_SCOPED audit reads (kb/Work PB5225): the (base, measured tree) pair, or None (everything) when either
-    is unknown. The one derivation the gate's audit phase (`Gate._audits`) and the audits-only run (`audits_only`) share."""
-    return (base, tree) if base and tree else None
-
-
-def audits_only(host: Host, base: str | None, say: Callable[[str], None] = print_flush) -> int:
+def audits_only(host: Host, say: Callable[[str], None] = print_flush) -> int:
     """⛔ THE GATE'S AUDITS AND NOTHING ELSE (DESIGN-orchestrator-loop.md section 17.7): the audit phase of
-    the gate exactly as `Gate._gate` runs it — the same base (`--base`, else the merge base with origin/main), the same
-    measured tree and lane (`Host.lane`: SELF-TESTS only when the change touches tooling), the same change scope
-    (`audit_change`) and the same `Host.audits` (gate_audits.AUDITS through `Host.audit_commands`, its prerequisites, the
-    first red stopping the rest) — with no lock, run directory, gate slot, build or test host, and no record a landing reads
-    (its CLI holds a check slot and runs BelowNormal, `gate_slot.hold_check`):
-    it proves nothing a gate proves but the audits. An implementer runs it GREEN before READY (cobol-implementer.md step
-    8), and `train.py build` runs it on the merged train before the gate, so an audit red, which names its path, drops the
-    member that introduced the path instead of costing a gate and a bisection. Prints each red self-test's line the moment
-    the runner says it (`Host.audits`' `at_once`), then each audit's block and the gate's `=== <AUDIT>: RED` lines, then
-    one verdict line (AUDITS_VERDICT); exit 0 GREEN, 1 RED."""
-    tree = host.measured_tree()
-    try:
-        base = base or host.default_base()
-    except Exception:  # noqa: BLE001 — no base: the full lane, exactly as the gate decides it (`Gate.run`)
-        base = None
-    lane = host.lane(base, tree)
-    say(f"gate audits: {lane.name} lane (scripts/lane_classification.py) — {lane.reason}")
+    the gate exactly as `Gate._gate` runs it — the same `Host.audits` (gate_audits.AUDITS through `Host.audit_commands`,
+    the first red stopping the rest) — with no lock, run directory, gate slot, build or test host, and no record a landing
+    reads (its CLI holds a check slot and runs BelowNormal, `gate_slot.hold_check`): it proves nothing a gate proves but
+    the audits. Prints each audit's block and the gate's `=== <AUDIT>: RED` lines, then one verdict line
+    (AUDITS_VERDICT); exit 0 GREEN, 1 RED."""
     lines: list[str] = []
     t = time.monotonic()
-    reds = host.audits(_no_slot, lines.append, lane.tooling, audit_change(base, tree), at_once=lambda red: say(red.line))
+    reds = host.audits(_no_slot, lines.append)
     for line in lines:
         say(line)
-    scope = f"the gate's {len(host.audit_commands(lane.tooling))} audit(s) ({lane.name} lane, base {(base or 'none')[:12]})"
+    scope = f"the gate's {len(host.audit_commands())} audit(s)"
     secs = time.monotonic() - t
     if reds:
         say(f"{AUDITS_VERDICT}RED — {'; '.join(reds)} — {scope} in {secs:.1f}s; fix it before READY: the train's gate "
@@ -1104,32 +1052,25 @@ def audits_only(host: Host, base: str | None, say: Callable[[str], None] = print
     return 0
 
 
-def named_audits(host: Host, base: str | None, names: Sequence[str], say: Callable[[str], None] = print_flush) -> int:
+def named_audits(host: Host, names: Sequence[str], say: Callable[[str], None] = print_flush) -> int:
     """THE NAMED AUDITS, EACH ALONE (`--audits-only --audit NAME ...`; DESIGN-landing-pipeline.md section 5.2): the
-    audits-only run (`audits_only`: the same base, measured tree and change scope, the prerequisites first, each audit in
-    its gate form) of exactly the named audits of this tree's gate, a TOOLING_ONLY one included, and no audit stops
-    another (`Host.audits`' `only`): each judges the tree alone, so an audit a red stopped in a whole run is judged, and
-    the READY stamp's base control (probe.observe) asks one audit's answer at another commit. A name that is no audit of
-    this tree is said ABSENT (ABSENT_AUDIT). Prints each red self-test's line the moment the runner says it, then each
-    audit's block and the gate's `=== <AUDIT>: RED` lines, then one verdict line (AUDITS_VERDICT): RED when a named audit
-    is red (exit 1), NOT RUN when none is red and a name is absent (exit 2), else GREEN (exit 0)."""
-    known = {name for name, _ in host.audit_commands(True)}
+    audits-only run (`audits_only`) of exactly the named audits of this tree's gate, and no audit stops another
+    (`Host.audits`' `only`): each judges the tree alone, so an audit a red stopped in a whole run is judged, and the READY
+    stamp's base control (probe.observe) asks one audit's answer at another commit. A name that is no audit of this tree
+    is said ABSENT (ABSENT_AUDIT). Prints each audit's block and the gate's `=== <AUDIT>: RED` lines, then one verdict
+    line (AUDITS_VERDICT): RED when a named audit is red (exit 1), NOT RUN when none is red and a name is absent (exit 2),
+    else GREEN (exit 0)."""
+    known = {name for name, _ in host.audit_commands()}
     present = tuple(dict.fromkeys(n for n in names if n in known))
     absent = [n for n in dict.fromkeys(names) if n not in known]
-    tree = host.measured_tree()
-    try:
-        base = base or host.default_base()
-    except Exception:  # noqa: BLE001 — no base: the full lane's change scope, as `audits_only` decides it
-        base = None
     lines: list[str] = []
     t = time.monotonic()
-    reds = (host.audits(_no_slot, lines.append, True, audit_change(base, tree), only=present,
-                        at_once=lambda red: say(red.line)) if present else [])
+    reds = host.audits(_no_slot, lines.append, only=present) if present else []
     for line in lines:
         say(line)
     for name in absent:
         say(ABSENT_AUDIT.format(name=name))
-    scope = f"{len(present)} named audit(s), each alone (base {(base or 'none')[:12]}) in {time.monotonic() - t:.1f}s"
+    scope = f"{len(present)} named audit(s), each alone, in {time.monotonic() - t:.1f}s"
     if reds:
         say(f"{AUDITS_VERDICT}RED — {'; '.join(reds)} — {scope} ===")
         return 1
@@ -1214,12 +1155,9 @@ def main() -> int:
                     "and HEAD's reflog, and rewrite its record (the original kept beside it) when it is proved (kb/Work "
                     "PB5205); a relative RUN is --worktree's")
     ap.add_argument("--dry-run", action="store_true", help="--rederive: say what it proves and write nothing")
-    ap.add_argument("--audit-shape", action="store_true", help="the ONE SHAPE audit: no live line names a gate mode "
-                    "(kb/Work PB3022)")
     ap.add_argument("--audits-only", action="store_true", help="the gate's audits and nothing else, on this worktree "
-                    "(its audit phase, lane and change scope; BelowNormal in a check slot, with no gate slot, build, test host or "
-                    "record): GREEN before an "
-                    "implementer's READY, and the train's pre-check (kb/Work PB6401)")
+                    "(its audit phase; BelowNormal in a check slot, with no gate slot, build, test host or record): GREEN "
+                    "before an implementer's READY, and the train's pre-check (kb/Work PB6401)")
     ap.add_argument("--audit", action="append", metavar="NAME", help="--audits-only: run only this audit (repeatable), "
                     "each named one to its own verdict, none stopped by another's red: the READY stamp's base control")
     args = ap.parse_args()
@@ -1230,13 +1168,11 @@ def main() -> int:
         try:
             unthrottled()
             if args.audit:
-                return named_audits(Host(), args.base, args.audit)
-            return audits_only(Host(), args.base)
+                return named_audits(Host(), args.audit)
+            return audits_only(Host())
         finally:
             if slot is not None:
                 slot.release()
-    if args.audit_shape:
-        return audit_shape_main()
     if args.rederive:
         return rederive_main(resolve_run(args.rederive, args.worktree), args.dry_run)
     if args.await_run:
