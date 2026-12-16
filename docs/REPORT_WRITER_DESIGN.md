@@ -798,7 +798,7 @@ when the REPOSITORY declares it (§2002:12.2.7.3 GR13), refused from 2014 by §2
 
 **A report group item's USAGE is DISPLAY or NATIONAL, and a group entry's clause is inherited**.
 §2023:13.18.60.3 SR7 — "Only the DISPLAY or NATIONAL phrase may be specified in any USAGE
-clause associated with a report group item" — is ONE screen, `ReportSectionBinder.ScreenReportUsage`, asked
+clause associated with a report group item" — is ONE screen, `ReportEntryScreens.ScreenReportUsage`, asked
 at the two points a usage becomes known: of the USAGE CLAUSE as it is captured (the rule's own subject, and
 the only place a GROUP entry's clause is visible) and of the usage a printable item settles on when no
 clause stated one (§2023:13.18.60.4 GR7/GR8's implied usage). The entry scope stack carries the effective usage,

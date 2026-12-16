@@ -2,7 +2,7 @@
  "rule-id": "1985-SR-XIII.3.9.3-4",
  "rule-digest": "28edea88f1f5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportEntryFormats; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportEntryClausePresence",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryFormats; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryClausePresence",
  "test-ref": "conformance:cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-4; conformance:cases/13.15-Report-group-description/pb5426-four-hierarchic-levels; conformance:cases/13.15-Report-group-description/pb5426-four-hierarchic-levels-legal",
  "notes": "kb/Work PB5426 landed. §1985:XIII.3.9.3 SR4: \"A description of a report group may consist of one, two, or three hierarchic levels\": a. the first entry is format 1; b. \"Both format 2 and format 3 entries may be immediately subordinate to a format 1 entry\"; c. a format 2 entry has a format 3 entry immediately subordinate; d. format 3 entries are elementary. ReportSectionBinder#ScreenReportEntryFormats (85 only, COBOL2247) refuses a level-01 entry with format 3 clauses (a), a format 2 entry whose parent (the nearest earlier entry of a lower level) is not the level 01 entry (b: four levels, f1/f2/f2/f3), and a format 2 entry with no immediate format 3 child (c); #ScreenReportEntryClausePresence refuses PICTURE/COLUMN on a group (d). Witnesses: 1985-SR-XIII_3_9_3-4 and pb5426-four-hierarchic-levels (refused at 85); pb5426-four-hierarchic-levels-legal runs from 2002, which allows any depth (§2023:13.15.3 SR3).",
  "next": {
