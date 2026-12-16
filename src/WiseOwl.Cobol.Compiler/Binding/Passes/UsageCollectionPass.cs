@@ -225,6 +225,7 @@ internal static class UsageCollectionPass
                 foreach (var m in e.FromActual ?? []) Visit(m);
                 foreach (var m in e.FromDefault ?? []) Visit(m);
             }
+            foreach (var p in n.Steps.SelectMany(s => s.PresentSubjects())) Cond(p.Present);   // each PRESENT WHEN clause's condition-2
             foreach (var d in n.Defaults)
             {
                 if (d.FromClause is { } fromClause) Visit(fromClause);   // the default value into its temporary, ahead of stage one

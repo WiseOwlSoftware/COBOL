@@ -61,7 +61,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
             return;
         }
 
-        if (!v.Elements().Any())
+        if (!v.Elements().Any() && !v.Activates)
         {
             w.Line("// VALIDATE: no element of the operand has a check, so no stage applies and none is raised (ISO §2023:14.9.50.4 GR4)");
             return;
@@ -107,6 +107,29 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
                 w.Line($"long {count} = {PlaceRenderer.OccurrenceCount(loop.Count)};   // the occurrences every stage processes (§2002:14.8.46.3 GR7c)");
             }
 
+        // §2023:13.18.41.4 GR5: a PRESENT WHEN clause's condition-2 "is evaluated at the beginning of the execution of the format validation stage", and
+        // its answer holds "at this and all subsequent stages", so stage one records it, per occurrence, and every later stage reads the record: a
+        // bool outside every loop, else a list in walk order read back by a cursor each later stage resets (each stage walks the same loops over the
+        // same counts and enters the same present subjects).
+        var presence = new Dictionary<ValidatePresent, (string Record, string? Cursor)>(ReferenceEqualityComparer.Instance);
+        foreach (var (present, inLoop) in v.Steps.SelectMany(step => step.Accept(PresentSubjects.Outside)))
+        {
+            string record = $"__vp{id}_{presence.Count}";
+            if (inLoop)
+            {
+                string cursor = $"__vpc{id}_{presence.Count}";
+                presence[present] = (record, cursor);
+                w.Line($"var {record} = new global::System.Collections.Generic.List<bool>();   // per occurrence: condition-2 of a PRESENT WHEN clause (§2023:13.18.41.4 GR5)");
+                w.Line($"int {cursor} = 0;");
+            }
+            else
+            {
+                presence[present] = (record, null);
+                w.Line($"bool {record} = false;   // condition-2 of a PRESENT WHEN clause (§2023:13.18.41.4 GR5)");
+            }
+        }
+        var plan = new StagePlan(counts, presence);
+
         // The default values the later stages read (§2002:13.16.16.3 GR2, GR3): one per element, whatever the occurrence, held in its temporary
         // ahead of stage one, which establishes it where GR1's circumstance holds (each reader asks that per occurrence).
         foreach (var d in v.Defaults)
@@ -117,13 +140,13 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
 
         // Stage one — format validation (GR6 a): every element with a PICTURE, SIGN or USAGE check, in definition order.
         w.Line("// VALIDATE — stage one, format validation (ISO §2023:14.9.50.4 GR6 a; §2002:14.8.46.3 GR6a)");
-        Walk(v.Steps, new FormatStage(ctx, cond, indicators), counts);
+        Walk(v.Steps, new FormatStage(ctx, cond, indicators), plan, first: true);
 
         if (distributes)
         {
             // Stage two — input distribution (GR6 b): each DESTINATION clause's moves, in definition order (§2002:13.16.17.3 GR1-GR6).
             w.Line("// VALIDATE — stage two, input distribution (§2002:14.8.46.3 GR6b; §2002:13.16.17.3)");
-            Walk(v.Steps, new DistributionStage(ctx, cond, move), counts);
+            Walk(v.Steps, new DistributionStage(ctx, cond, move), plan, first: false);
         }
 
         // Stage three runs whenever the stages do and an element has a content check: its answer sets EC-VALIDATE-CONTENT, gates stage four (an
@@ -151,7 +174,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
                 }
                 string invalid = e.FormatValid is { } format ? $"({cond.Render(format)}) && !({cond.Render(content)})" : $"!({cond.Render(content)})";
                 w.Line($"if ({invalid}) {indicator} |= {InvalidOnContent};   // invalid on content; the content is unchanged (GR5)");
-            }), counts);
+            }), plan, first: false);
         }
 
         if (runsRelation)
@@ -172,7 +195,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
                     invalid.Add($"({cond.Render(format)})");   // an occurrence with no content check: its format test, asked again of unchanged content
                 invalid.Add($"({cond.Render(relation)})");
                 w.Line($"if ({string.Join(" && ", invalid)}) {indicator} |= {InvalidOnRelation};   // invalid on relation; the content is unchanged (GR5)");
-            }), counts);
+            }), plan, first: false);
         }
 
         if (indicators.Count == 0) return;
@@ -211,11 +234,30 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
     }
 
     /// <summary>One stage over the steps, through the generated exhaustive step visitor: a new kind of step is a compile error here,
-    /// never a step whose test is left out. A loop renders once for every stage, over the count stage one fixed when <paramref name="counts"/> holds it.</summary>
-    private void Walk(IReadOnlyList<ValidateStep> steps, IValidateElementStage stage, Dictionary<ValidateLoop, string> counts)
+    /// never a step whose test is left out. A loop renders once for every stage, over the count stage one fixed when the plan holds it; a present
+    /// subject is evaluated by the <paramref name="first"/> stage, stage one, and read back by every later one (<see cref="StagePlan.Presence"/>).</summary>
+    private void Walk(IReadOnlyList<ValidateStep> steps, IValidateElementStage stage, StagePlan plan, bool first)
     {
-        var walker = new StageWalker(ctx, stage, counts);
+        if (!first)
+            foreach (var (_, cursor) in plan.Presence.Values)
+                if (cursor is not null) ctx.Writer.Line($"{cursor} = 0;");
+        var walker = new StageWalker(ctx, cond, stage, plan, first);
         foreach (var step in steps) step.Accept(walker);
+    }
+
+    /// <summary>What every stage's walk shares: the occurrence counts stage one fixed (§2002:14.8.46.3 GR7c), and the record of each PRESENT WHEN
+    /// clause's answer with its read cursor, null for a subject outside every loop.</summary>
+    private sealed record StagePlan(Dictionary<ValidateLoop, string> Counts, Dictionary<ValidatePresent, (string Record, string? Cursor)> Presence);
+
+    /// <summary>The present subjects (<see cref="ValidatePresent"/>) of a step, each with whether a loop encloses it, through the exhaustive visitor.</summary>
+    private sealed class PresentSubjects(bool inLoop) : IValidateStepVisitor<IEnumerable<(ValidatePresent Present, bool InLoop)>>
+    {
+        public static readonly PresentSubjects Outside = new(false);
+        private static readonly PresentSubjects Inside = new(true);
+        public IEnumerable<(ValidatePresent Present, bool InLoop)> Visit(ValidateElement e) => [];
+        public IEnumerable<(ValidatePresent Present, bool InLoop)> Visit(ValidateLoop l) => l.Body.SelectMany(step => step.Accept(Inside));
+        public IEnumerable<(ValidatePresent Present, bool InLoop)> Visit(ValidateGroup g) => g.Members.SelectMany(step => step.Accept(this));
+        public IEnumerable<(ValidatePresent Present, bool InLoop)> Visit(ValidatePresent p) => [(p, inLoop), .. p.Body.SelectMany(step => step.Accept(this))];
     }
 
     /// <summary>The loops of a step that no other loop encloses: the step itself when it is a loop, a group's members' own, else none. The generated
@@ -226,6 +268,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
         public IEnumerable<ValidateLoop> Visit(ValidateElement e) => [];
         public IEnumerable<ValidateLoop> Visit(ValidateLoop l) => [l];
         public IEnumerable<ValidateLoop> Visit(ValidateGroup g) => g.Members.SelectMany(step => step.Accept(this));
+        public IEnumerable<ValidateLoop> Visit(ValidatePresent p) => p.Body.SelectMany(step => step.Accept(this));
     }
 
     /// <summary>What one stage renders for one element, and where it takes a group against its subordinates.</summary>
@@ -235,7 +278,8 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
         void Element(ValidateElement e);
     }
 
-    private sealed class StageWalker(EmitContext ctx, IValidateElementStage stage, Dictionary<ValidateLoop, string> counts) : IValidateStepVisitor<bool>
+    private sealed class StageWalker(EmitContext ctx, ConditionRenderer cond, IValidateElementStage stage, StagePlan plan, bool first)
+        : IValidateStepVisitor<bool>
     {
         public bool Visit(ValidateElement e)
         {
@@ -247,7 +291,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
         {
             var w = ctx.Writer;
             string i = LocalNames.Of(l.Var);
-            string count = counts.TryGetValue(l, out var held) ? held : PlaceRenderer.OccurrenceCount(l.Count);
+            string count = plan.Counts.TryGetValue(l, out var held) ? held : PlaceRenderer.OccurrenceCount(l.Count);
             using (w.Block($"for (long {i} = 1; {i} <= {count}; {i}++)"))
                 foreach (var step in l.Body) step.Accept(this);
             return false;
@@ -258,6 +302,30 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
             if (stage.Order is GroupOrder.BeforeSubordinates) stage.Element(g.Group);
             foreach (var step in g.Members) step.Accept(this);
             if (stage.Order is GroupOrder.AfterSubordinates) stage.Element(g.Group);
+            return false;
+        }
+
+        /// <summary>A present subject: stage one evaluates condition-2 and records the answer (§2023:13.18.41.4 GR5); every stage processes the subject
+        /// and its subordinates only where it is true (GR5 a, b).</summary>
+        public bool Visit(ValidatePresent p)
+        {
+            var w = ctx.Writer;
+            var (record, cursor) = plan.Presence[p];
+            string present;
+            if (!first) present = cursor is null ? record : $"{record}[{cursor}++]";
+            else if (cursor is null)
+            {
+                w.Line($"{record} = {cond.Render(p.Present)};   // PRESENT WHEN condition-2, evaluated at the beginning of format validation (§2023:13.18.41.4 GR5)");
+                present = record;
+            }
+            else
+            {
+                present = record + "t";
+                w.Line($"bool {present} = {cond.Render(p.Present)};   // PRESENT WHEN condition-2, evaluated at the beginning of format validation (§2023:13.18.41.4 GR5)");
+                w.Line($"{record}.Add({present});");
+            }
+            using (w.Block($"if ({present})"))
+                foreach (var step in p.Body) step.Accept(this);
             return false;
         }
     }

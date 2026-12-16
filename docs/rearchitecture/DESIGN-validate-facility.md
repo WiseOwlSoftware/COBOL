@@ -1,6 +1,6 @@
 # DESIGN - the VALIDATE facility (data validation, input distribution, error indication)
 
-> **Status: DESIGN, APPROVED BY THE CODEBASE OWNER (Claude, CLAUDE.md "Ownership"); S1, S2 and S3 BUILT, S4 IN PART (the INVALID clause), S5 NOT YET.**
+> **Status: DESIGN, APPROVED BY THE CODEBASE OWNER (Claude, CLAUDE.md "Ownership"); S1, S2 and S3 BUILT, S4 IN PART (the INVALID clause, the conditions' default reads, PRESENT WHEN), S5 NOT YET.**
 > The validation clauses still draw COBOL1708 until their stages land (`docs/conformance/5/A.4.14.md`, `docs/conformance/4/VALIDATE.md`);
 > the VALIDATE statement runs (`ValidateBinder`, `ValidateEmitter`), COBOL1580 and COBOL1710 are retired, and EC-VALIDATE-FORMAT is raised.
 > Work register: kb/Work (the 2002 rows) with the 2023 rows of the same clauses.
@@ -49,7 +49,12 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
   emitter holds each top-level loop's count in a statement-local before stage one and every stage loops over it; a nested table's count is
   read at each entry to its loop (an inner DEPENDING item changed by stage two is S4's, with the per-occurrence indicators). A VARYING counter (§2002:13.16.62) is set at loop entry and incremented per occurrence (S4: its counters are read by the INVALID WHEN and WHEN conditions S4 builds).
 - A REDEFINES entry is an element like any other (§2002:13.16.42.3 GR3: "each definition is used by the VALIDATE statement
-  independently of the others"); PRESENT WHEN (S4) selects among them. `MemberCursor.Child` is null for a non-canonical view of a Tier-B class
+  independently of the others"); PRESENT WHEN (S4, built) selects among them: an element whose entry writes the clause is a
+  `ValidatePresent` step holding its own steps and its subordinates', so condition-2 decides for the whole subtree (§2023:13.18.41.4 GR5 b).
+  Stage one evaluates condition-2, per occurrence, and records the answer (a `bool` outside every loop, a `List<bool>` read back by a cursor
+  inside one); every later stage reads the record, so a function condition-2 activates runs once and stage two's moves cannot change the
+  selection. Condition-2 is bound per statement through `BindWhen`, so it reads the default values of section 4a (Annex D.22.8.2's `IN-TYPE`
+  with `DEFAULT 1` selects its format by the default). `MemberCursor.Child` is null for a non-canonical view of a Tier-B class
   (INITIALIZE skips a redefinition), so `ValidateBinder.ChildCursor` builds that view's place as a reference to it is built,
   `PlaceBuilder.PlaceForItem` at the occurrence numbers of the tables above it.
 - An element or operand whose storage no cursor reaches is refused by name, COBOL7363, never validated in part.
@@ -183,7 +188,9 @@ already screened by `DeclinedFacilityBinder.ScreenValidateOperand`; that member 
   a group CLASS clause over a subordinate of a class other than alphabetic, alphanumeric or national. The VARYING validation leg moved to
   S4: its counters are read only by the WHEN and INVALID WHEN conditions.
 - **S4 (IN PART: INVALID WHEN BUILT, stage four and EC-VALIDATE-RELATION; the default value the WHEN and INVALID WHEN conditions read,
-  §2023:13.18.17.4 GR1, BUILT, section 4a)** the VARYING validation leg, PRESENT WHEN format 2 (and with it the selection among REDEFINES views, §2002:13.16.42.3 GR3), the held ODO count and per-occurrence indicators (GR7 c), RECORD VARYING padding (GR8), the edited-picture format check.
+  §2023:13.18.17.4 GR1, BUILT, section 4a; PRESENT WHEN format 2 and with it the selection among REDEFINES views, §2002:13.16.42.3 GR3,
+  BUILT, section 2; the stages run whenever a condition activates a function, checking on or off, BUILT)** the VARYING validation leg, the
+  held ODO count and per-occurrence indicators (GR7 c), RECORD VARYING padding (GR8), the edited-picture format check.
 - **S5** VALIDATE-STATUS (stage 5 updates), the EC-VALIDATE family goldens, the decline code deletions
   (COBOL1708), the `docs/CONFORMANCE.md` flip of module A.4.14, rows closed by `record_verdicts`.
 
