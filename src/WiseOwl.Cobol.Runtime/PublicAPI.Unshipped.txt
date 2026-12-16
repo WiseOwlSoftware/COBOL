@@ -377,6 +377,7 @@ WiseOwl.Cobol.Runtime.DialectBehavior.IoStatusValuesOutside1985Lists = 30 -> Wis
 WiseOwl.Cobol.Runtime.DialectBehavior.IoStatusValuesOutside2002List = 81 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.LinageViolatingOpenLeavesFileOpen = 28 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.LinageViolationLatchesUntilClose = 89 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.BooleanComputeReplicatesPositionlessValue = 90 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.LineSequentialFileRules = 32 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.MergeTerminatesOnUnhandledNonfatalTransfer = 83 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch = 78 -> WiseOwl.Cobol.Runtime.DialectBehavior
@@ -1933,3 +1934,4 @@ static WiseOwl.Cobol.Runtime.CobolEdit.FloatConformsToPicture(string! image, str
 static WiseOwl.Cobol.Runtime.CobolEdit.SimpleInsertionConforms(string! image, string! picture, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, WiseOwl.Cobol.Runtime.Globalization.LocaleFacts? classification = null) -> bool
 static WiseOwl.Cobol.Runtime.CobolLocaleEdit.ConformsToPicture(string! content, string! picture, string? localeTag, bool blankWhenZero = false) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolFile.FilledBeyond(string! image, long length, bool national) -> string!
+static readonly WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.SizeErrorNames -> string![]!

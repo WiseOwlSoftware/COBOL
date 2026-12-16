@@ -77,6 +77,11 @@ public static class ExceptionCatalog
     internal const string SizeTruncation = "EC-SIZE-TRUNCATION";
     internal const string SizeZeroDivide = "EC-SIZE-ZERO-DIVIDE";
     internal const string SizeExponentiation = "EC-SIZE-EXPONENTIATION";
+
+    /// <summary>The EC-SIZE conditions an arithmetic operation raises (§2023:14.7.5, §2002:14.6.4): the binder's ambient EC-SIZE
+    /// family and the names an arithmetic statement with a SIZE ERROR phrase checks for itself (the phrase enables checking for
+    /// "the arithmetic operations", so the statement records whichever of them its kernel raised).</summary>
+    public static readonly string[] SizeErrorNames = [SizeTruncation, SizeOverflow, SizeUnderflow, SizeZeroDivide, SizeExponentiation];
     internal const string DataIncompatible = "EC-DATA-INCOMPATIBLE";
 
     // ⛔ THE EC-MCS NAMES THE MESSAGE CONTROL PROTOCOL SPEAKS (docs/rearchitecture/DESIGN-message-control.md design 2.4). Spelled once, here, so

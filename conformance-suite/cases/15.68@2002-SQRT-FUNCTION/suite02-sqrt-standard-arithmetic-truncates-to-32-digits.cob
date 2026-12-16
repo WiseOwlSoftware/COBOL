@@ -12,10 +12,14 @@
       *> Derivation: the square root of 2 is
       *> 1.41421356237309504880168872420969807...; truncated to 32
       *> digits it is 1.4142135623730950488016887242096 (31 decimals).
-      *> COMPUTE with no ROUNDED truncates it again into the receiving
-      *> item, which holds 30 decimals: 1.414213562373095048801688724209.
-      *> The 31st and later decimals, 6 and then 9, never carry.
-      *>   ROOT=[1.414213562373095048801688724209]
+      *> The move to ROOT, a resultant with no ROUNDED phrase, first
+      *> rounds that 32-digit item to 31 digits (§2002:8.8.1.3.1.3 GR3:
+      *> "When a standard intermediate data item is being moved to a
+      *> resultant-identifier for which the ROUNDED phrase has not been
+      *> specified"), as for the ROUNDED phrase: the dropped digit is 6,
+      *> so 1.414213562373095048801688724210. ROOT holds 30 decimals, so
+      *> the store keeps them all.
+      *>   ROOT=[1.414213562373095048801688724210]
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TW2SQR.
        OPTIONS.

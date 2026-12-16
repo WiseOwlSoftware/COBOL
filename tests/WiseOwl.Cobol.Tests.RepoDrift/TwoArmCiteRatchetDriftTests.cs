@@ -25,7 +25,7 @@ public sealed class TwoArmCiteRatchetDriftTests
 
     /// <summary>The two-arm <c>EditionInfo</c> calls on the tree. Only ever lowered: a change that fills a site lowers it in
     /// the same change, and one that removes a call for another reason lowers it too.</summary>
-    private const int Baseline = 328;
+    private const int Baseline = 327;
 
     /// <summary>The arguments of the call whose opening parenthesis ends at <paramref name="open"/>, as written (a named
     /// argument keeps its name): split at the commas of its own depth, past string literals and nested brackets.</summary>
