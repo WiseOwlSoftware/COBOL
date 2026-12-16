@@ -18,8 +18,7 @@ records), and writes everything under `--triage` (default `<coord>/scratch/fuzz-
 checkout is refused, because the read-only adjudicators cannot write there): no night-specific path, run id
 or date is written in this file or in the briefs it renders (scripts/fuzz_triage_briefs/).
 
-⛔ THE TOOL READS THE RUN AND FIXES NOTHING. The owner's standing decision: "Do not begin fixing
-any fuzz identified issues without my explicit approval". `file` writes `kind: upstream` kb/Work notes, which RECORD a
+⛔ THE TOOL READS THE RUN AND FIXES NOTHING. `file` writes `kind: upstream` kb/Work notes, which RECORD a
 defect of another project; it changes no compiler, test or suite file, and posts nothing anywhere.
 
 ⛔ A GNUCOBOL-SIDE VERDICT IS FILED ONLY AFTER AN INDEPENDENT REFUTER AND ONLY TO THE EIGHT-ITEM BAR. `file` writes a note
