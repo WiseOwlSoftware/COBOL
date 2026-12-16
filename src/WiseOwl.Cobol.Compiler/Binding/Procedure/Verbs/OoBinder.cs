@@ -560,8 +560,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         foreach (var a in site.Args)
             if (!OoScreenNullReceiverArgument(a))
                 return BoundRejected.Reported(ctx.Edition);
-        if (site.ReturningRef is { } retRef
-            && (host.Expr.ResolveReceiving(retRef) is not { } rp || !OoScreenReturning(rp, retRef, methodName: null)))
+        if (site.ReturningRef is { } retRef && OoResolveReturning(retRef, methodName: null) is null)
             return BoundRejected.Reported(ctx.Edition);
         return new BoundInvokeNull();
     }
@@ -1131,13 +1130,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         }
         if (retRef is not null)
         {
-            if (host.Expr.ResolveReceiving(retRef) is not { } rp)
-            {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
-                    $"INVOKE \"{m.DisplayName}\" RETURNING '{WrittenSource.Of(retRef)}': the receiving identifier is not "
-                    + "resolvable to storage");
-            }
-            if (!OoScreenReturning(rp, retRef, m.DisplayName)) return BoundRejected.Reported(ctx.Edition);
+            if (OoResolveReturning(retRef, m.DisplayName) is not { } rp) return BoundRejected.Reported(ctx.Edition);
             // §2023:14.8.3.3 — the ONE returning-item half of §2023:14.8.3, shared with the Format-2 CALL
             // (ParameterConformance.ReturningConformanceReason): an object reference conforms "as if
             // a SET statement were performed" (rule 1; rule 2's ACTIVE-CLASS sender is described by the INVOCATION),
@@ -1158,6 +1151,13 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// force numbers it; COBOL-85 has no INVOKE statement, so COBOL-2002's number stands there.</summary>
     private string InvokeReturningRule =>
         ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.22.3 GR8", "§2023:14.9.23.4 GR8", "§2014:14.9.22.3 GR8");
+
+    /// <summary>⛔ THE ONE RESOLUTION OF AN INVOKE'S RETURNING OPERAND (identifier-4), which the typed, the universal and the NULL receiver share: the
+    /// receiving chokepoint (<see cref="ExpressionBinder.ResolveReceiving"/>) and then <see cref="OoScreenReturning"/>'s SR11 and SR12. Null having
+    /// reported: the chokepoint returns null only once it has reported (kb/Work PB1030), so a refused operand draws its one diagnostic and never a
+    /// second one that names no rule (kb/Work PB6340).</summary>
+    private Place? OoResolveReturning(Core.DataReferenceContext retRef, string? methodName) =>
+        host.Expr.ResolveReceiving(retRef) is { } rp && OoScreenReturning(rp, retRef, methodName) ? rp : null;
 
     /// <summary>ISO §2023:14.9.23.3 SR11 and SR12 over a RESOLVED RETURNING item (identifier-4) — through the typed and the
     /// universal receiver alike, which is why it is one helper: identifier-4 "shall reference a data
@@ -1834,13 +1834,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         WiseOwl.Cobol.Runtime.ActivationDescription? retDesc = null;
         if (site.ReturningRef is { } retRef)
         {
-            if (host.Expr.ResolveReceiving(retRef) is not { } rp)
-            {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
-                    $"INVOKE RETURNING '{WrittenSource.Of(retRef)}': the receiving identifier is not resolvable "
-                    + "to storage");
-            }
-            if (!OoScreenReturning(rp, retRef, methodName: null)) return BoundRejected.Reported(ctx.Edition);
+            if (OoResolveReturning(retRef, methodName: null) is not { } rp) return BoundRejected.Reported(ctx.Edition);
             retDesc = ActivationDescriptions.Of(rp.Item, host.OoClasses);
             if (retDesc is null)
             {
