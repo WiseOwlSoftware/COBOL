@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Is edition N complete: the verdict is COMPLETE only when all four parts are measured and zero, and
+"""Is edition N complete: the verdict is COMPLETE only when all three parts are measured and zero, and
 NOT COMPLETE when any one is nonzero or unmeasured; a reader's refusal is an unmeasured part and never a zero, for the
 real readers too (an unheld edition, an unreadable register); the work part reads the notes' declared `editions:` and
 nothing else, and an open note that declares none leaves it unmeasured; and the prose holes are measured on a planted 1985 transcription through the catalog's own walk:
@@ -16,13 +16,13 @@ from standard_streams import ensure_utf8
 
 C = selftest_cases.subject(__file__)   # scripts/spec/edition_status.py
 
-def case_00_complete_only_when_all_four_are_zero(expect):
-    expect.equal("four zeros", F.line(0, 0, 0, 0), (True, "=== EDITION 1985: COMPLETE ==="))
+def case_00_complete_only_when_all_three_are_zero(expect):
+    expect.equal("three zeros", F.line(0, 0, 0), (True, "=== EDITION 1985: COMPLETE ==="))
 
 
 def case_01_any_one_nonzero_is_not_complete_and_named(expect):
     for at, name in enumerate(F.NAMES):
-        counts = [0, 0, 0, 0]
+        counts = [0, 0, 0]
         counts[at] = 3
         done, text = F.line(*counts)
         expect.equal(f"{name} = 3 is not complete", done, False)
@@ -30,12 +30,12 @@ def case_01_any_one_nonzero_is_not_complete_and_named(expect):
 
 
 def case_02_an_unmeasured_part_is_never_a_zero(expect):
-    done, text = F.line(0, 0, 0, None)
+    done, text = F.line(0, 0, None)
     expect.equal("a refusing reader is not complete", done, False)
     expect.equal("and says which part", text, "=== EDITION 1985: NOT COMPLETE — catalog prose holes not measured ===")
-    parts = C.status(1985, F.planted(0, 0, 0, None))
-    expect.equal("the refusal's text is kept", parts[3].why, "catalog prose holes: planted refusal")
-    expect.equal("it has no count", parts[3].count, None)
+    parts = C.status(1985, F.planted(0, 0, None))
+    expect.equal("the refusal's text is kept", parts[2].why, "catalog prose holes: planted refusal")
+    expect.equal("it has no count", parts[2].count, None)
     expect.equal("the json says unmeasured", C.as_doc(1985, parts)["parts"]["catalog prose holes"]["measured"], False)
 
 
@@ -76,30 +76,26 @@ def case_03b_an_open_note_that_declares_none_is_unmeasured(expect):
     expect("the reason names each undeclared note", "2 open notes name no edition" in p.why
            and "PB2 PB3" in p.why, p.why)
     expect.equal("so the edition is not complete",
-                 C.verdict(1985, [*(C.Part(n, 0) for n in F.NAMES[:2]), p, C.Part(F.NAMES[3], 0)])[0], False)
+                 C.verdict(1985, [C.Part(F.NAMES[0], 0), p, C.Part(F.NAMES[2], 0)])[0], False)
 
 def case_04_an_unreadable_register_is_unmeasured(expect):
     d = scratch_dir("edition-status-unreadable-")
     (d / "PB1.md").write_text(F.note("PB1", title='"PB1 - 1985"'), encoding="utf-8", newline="\n")
     (d / "PB2").mkdir()   # addenda of a note that does not exist: work.load refuses the register
     (d / "PB2" / "2026-11-20-x.md").write_text("## x\n", encoding="utf-8", newline="\n")
-    parts = C.status(1985, (*F.planted(0, 0)[:2], lambda y: C.work_part(y, d), F.planted(0, 0, 0, 0)[3]))
-    expect.equal("the register's refusal is no count", parts[2].count, None)
-    expect("and says why", "unreadable" in parts[2].why)
+    parts = C.status(1985, (F.planted(0)[0], lambda y: C.work_part(y, d), F.planted(0, 0, 0)[2]))
+    expect.equal("the register's refusal is no count", parts[1].count, None)
+    expect("and says why", "unreadable" in parts[1].why)
     expect.equal("so the edition is not complete", C.verdict(1985, parts)[0], False)
 
 
 def case_05_the_real_readers_of_a_held_and_an_unheld_edition(expect):
     gap = C.inventory_part(1985)
     expect("1985's inventory is measured", gap.measured and gap.data["rows"] > 0)
-    expect.equal("2023 is the newest: no store, zero owed", (C.code_reads_part(2023).count,
-                                                             C.code_reads_part(2023).data["store"]), (0, False))
-    parts = C.status(2014, (C.inventory_part, C.code_reads_part, F.planted(0, 0, 0, 0)[2], C.holes_part))
+    parts = C.status(2014, (C.inventory_part, F.planted(0, 0, 0)[1], C.holes_part))
     expect.equal("2014's inventory is not measured", parts[0].measured, False)
-    expect.equal("2014's code reads are not measured", parts[1].measured, False)
     expect.equal("2014's verdict names each", C.verdict(2014, parts)[1],
-                 "=== EDITION 2014: NOT COMPLETE — inventory GAP not measured · code reads not measured · "
-                 "catalog prose holes not measured ===")
+                 "=== EDITION 2014: NOT COMPLETE — inventory GAP not measured · catalog prose holes not measured ===")
 
 
 def case_05b_a_bounded_inventory_is_never_zero(expect):
@@ -119,9 +115,8 @@ def case_05b_a_bounded_inventory_is_never_zero(expect):
 
 
 def case_05c_the_zero_cases_say_so_plainly(expect):
-    expect.equal("the newest edition owes nothing", C.code_reads_part(2023).lines, ("none owed: 2023's rows carry their own verdicts",))
     expect.equal("an edition no reader reads says what the check reads",
-                 C.status(2014)[3].why,
+                 C.status(2014)[2].why,
                  "this check reads only the 1985 and 2002 texts")
     expect.equal("no inventory rows for 2014", C.status(2014)[0].why.split(";")[0], "the inventory has no 2014 rows yet")
     none = C.inventory_count([{"state": "OK"}], {})
@@ -169,7 +164,7 @@ def case_07_a_catalog_row_the_walk_does_not_reach_refuses(expect):
     except SystemExit as e:
         expect("the refusal names the drift", "VI.9.9" in str(e.code))
     expect.equal("and the part reads it as not measured",
-                 C.status(1985, (*F.planted(0, 0, 0)[:3], lambda y: C.catalog_prose_holes.holes(y, root)))[3].measured,
+                 C.status(1985, (*F.planted(0, 0)[:2], lambda y: C.catalog_prose_holes.holes(y, root)))[2].measured,
                  False)
 
 

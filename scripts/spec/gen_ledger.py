@@ -48,11 +48,10 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "orchestrator"))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import code_read_store  # noqa: E402  (the code-read stores' paths: an input of edition_status's part 2)
 import coord  # noqa: E402  (names the coordination directory)
 import edition_status  # noqa: E402  (THE measure of an edition)
 import inventory_schema  # noqa: E402  (the held editions' stores and the view's files)
-import spec_pdf  # noqa: E402  (the 1985 transcription: an input of edition_status's part 4)
+import spec_pdf  # noqa: E402  (the 1985 transcription: an input of edition_status's part 3)
 import work  # noqa: E402  (THE reader of the register)
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -68,15 +67,13 @@ WINDOW_DAYS = 7
 
 #: The paths whose CONTENT the page reports: it is stamped with the last commit that touched one, not with HEAD, so an
 #: unrelated commit cannot make a correct page look stale. The inventory's stores
-#: and the files its view reads (part 1), the code-read stores (part 2), the register (part 3), the 1985 transcription
-#: and catalog (part 4: the catalog is one of the view's files). The view's files are the schema's (`view_files`) and the
+#: and the files its view reads (part 1), the register (part 2), the 1985 transcription
+#: and catalog (part 3: the catalog is one of the view's files). The view's files are the schema's (`view_files`) and the
 #: refuter records the register names (`refuter_files`), the list `inventory_schema.read_view_ahead` reads.
 STAMP_PATHS = tuple(dict.fromkeys([
     *(ed.store for ed in inventory_schema.EDITIONS if ed.held),
     *inventory_schema.load_schema().view_files(),
     *inventory_schema.refuter_files(inventory_schema.WORKING_TREE.json(inventory_schema.REGISTER_EXTRACT_REL)),
-    *(code_read_store.store_dir(ed.year, REPO).relative_to(REPO).as_posix()
-      for ed in inventory_schema.EDITIONS if ed.held and not ed.newest),
     "kb/Work",
     spec_pdf.markdown(1985, REPO).relative_to(REPO).as_posix(),
 ]))
@@ -239,10 +236,10 @@ def top_table(eds: tuple[Edition, ...]) -> str:
         # so the cell says what it counts whenever such items are in it, a zero GAP included
         bound = f' <span class="dim">({e(gap.shown)})</span>' if gap.measured and gap.shown else ""
         rows.append(f'<tr><td><a href="#e{ed.year}">{ed.year}</a></td><td>{verdict_pill(ed)}</td>'
-                    + count_cell(gap, bound) + count_cell(ed.part("code reads"))
+                    + count_cell(gap, bound)
                     + count_cell(notes, harm) + count_cell(ed.part("catalog prose holes")) + "</tr>")
     return ('<div class="tablecard"><table><thead><tr><th>Edition</th><th>Verdict</th><th class="r">Inventory GAP</th>'
-            '<th class="r">Code reads owed</th><th class="r">Open notes</th><th class="r">Text in no row</th></tr></thead>'
+            '<th class="r">Open notes</th><th class="r">Text in no row</th></tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table></div>')
 
 
@@ -368,7 +365,7 @@ TEMPLATE = """<title>{title}</title>
   <p class="eyebrow">Four editions · the owner's order {order} · kb/Work PB5994</p>
   <h1>{title}</h1>
   <p class="asof">As of <b>{head_date}</b> · measured tree <b class="mono">{head_sha}</b></p>
-  <p class="mission">An edition is COMPLETE only when <span class="mono">edition_status.py</span> measures all four of its parts at zero: the inventory GAP, the code reads owed, the open notes that touch it, and its normative text in no catalog row. A part it cannot measure keeps the edition NOT COMPLETE.</p>
+  <p class="mission">An edition is COMPLETE only when <span class="mono">edition_status.py</span> measures all three of its parts at zero: the inventory GAP, the open notes that touch it, and its normative text in no catalog row. A part it cannot measure keeps the edition NOT COMPLETE.</p>
 </header>
 
 <section aria-label="The editions">
@@ -385,7 +382,7 @@ TEMPLATE = """<title>{title}</title>
 </section>
 
 <footer>
-  <p><strong>Every number on this page is computed.</strong> Each edition's state is <span class="mono">scripts/spec/edition_status.py</span>'s (the inventory, the code-read stores, <span class="mono">kb/Work</span> through <span class="mono">work.py</span>, the 1985 transcription and catalog); the quota is <span class="mono">budget.py</span>'s; the landings are origin/main's merges. Rendered by <span class="mono">scripts/spec/gen_ledger.py</span>. The work register remains <span class="mono">kb/Work/</span>; this page is a derived view, never a tracker.</p>
+  <p><strong>Every number on this page is computed.</strong> Each edition's state is <span class="mono">scripts/spec/edition_status.py</span>'s (the inventory, <span class="mono">kb/Work</span> through <span class="mono">work.py</span>, the 1985 transcription and catalog); the quota is <span class="mono">budget.py</span>'s; the landings are origin/main's merges. Rendered by <span class="mono">scripts/spec/gen_ledger.py</span>. The work register remains <span class="mono">kb/Work/</span>; this page is a derived view, never a tracker.</p>
   <p class="mono">Snapshot: {head_date} · measured tree {head_sha}, the last commit that touched an input this page reports.</p>
 </footer>
 

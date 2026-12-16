@@ -851,10 +851,8 @@ becomes a type: `IoControlBinder` (the I-O-CONTROL partial, made once as `DataBi
 and SD entries with the obsolete FD clauses, the PADDING reader and the written report-names the FD records),
 `FileCollatingResolver` (the key-level and file-level COLLATING SEQUENCE clauses and their resolution) and `FileResolver` (the
 post-build half, `ResolveFiles`, and the post-build screens it calls), which leaves `FileControlBinder` the SELECT entries with
-one reader per clause family. Each takes the data binder as the carved binders do. A step that renames a file and leaves its
-members untouched keeps the stored code reads that name them by a re-site (DESIGN-spec-conformance-review.md section 10.6.1); a
-step that edits or re-homes a named member carries their re-read. Each type is one step, in the order written, and the
-steps are notes of the register.
+one reader per clause family. Each takes the data binder as the carved binders do. Each type is one step, in the order
+written, and the steps are notes of the register.
 *`FileControlBinder` as built.* The same shape, `DataBinder.FileControl`, over four files: `FileControlBinder.cs` (the SELECT
 entries, `BindFileControl`; the RECORD KEY and ALTERNATE RECORD KEY source phrase; the key-level and file-level COLLATING SEQUENCE
 clauses and their post-build resolution, `ResolveFileCollating`; the ORGANIZATION, ACCESS MODE, SHARING and LOCK MODE mappers),
@@ -1643,8 +1641,8 @@ figurative and sign-condition sentence builders); the report's text, flattened i
 parsed back.
 *Target types, built:* `CobolErrorStrategy` keeps the overrides, the one report path (`Report`) and the per-fault verdict
 the recovery reads (`ReportedFault`, one record); `RecoveryLedger` (the statements the recovery left, what is due to each);
-`UnitTailDiscard`; `ResimulationWalk` (with `Admitted`, `ResidueProbe`); `OffendingPosition`; `ParseErrorDiagnoses` (still in
-`CobolErrorStrategy.cs`: stored 1985 code reads name its members at that file, so its file move carries their re-read, (21) step 1; the
+`UnitTailDiscard`; `ResimulationWalk` (with `Admitted`, `ResidueProbe`); `OffendingPosition`; `ParseErrorDiagnoses` (its own file,
+`ParseErrorDiagnoses.cs`, with `ErrorKind` and `HintRank`, since the 1985 code-read store was retired on 2026-12-16; the
 `DiagnosticHint` record ranked by `HintRank`, the ordered `Arms` table whose runner applies the structural-hint rule once,
 the sentence builders, `BuildMessage`); `StatementNames` and `ParseTreeTail` (the statement naming and tree-tail walks the
 others share); `ParseError` and `IParseErrorSink` (the typed report, `CobolParserCoreBase.NotifyParseError`), and
@@ -1653,7 +1651,7 @@ others share); `ParseError` and `IParseErrorSink` (the typed report, `CobolParse
 `NoteLeft`/`TakesTheTerminatorAhead`/`EndsAStatementTheRecoveryLeft`; `ResimulationWalk.To`/`After`/`AdmittedAt`;
 `IParseErrorSink.ParseError`. The strategy nests no concern but its verdict, every arm is one row of the table, no arm
 asks the structural rule itself, and every rank is a `HintRank`. The decomposition was one change; the file move of `ParseErrorDiagnoses` (and `UnownedScopeTerminator`
-with it), which owes the 1985 re-read of the stored reads whose members changed since their pins, is step 1 of (21).
+with it) is step 1 of (21).
 
 **(12) `WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder`** — the binder step 7 of (1) carved whole out of
 `DataBinder`'s `Reports` partial; a later review found it.
@@ -1714,20 +1712,15 @@ the facts the code generator reads, and a later Move takes them to compiler.mode
 `ReportValueWalk` stay where they are, read by the procedure phase. `ReportEntryClauseTable.cs`, read only by the flat screens,
 joins the folder with them (step 6).
 *Every instance part derives from one context, `ReportSectionPart`* (abstract, in the folder): the data binder `_d`, the report
-scope `_scope`, `Edition`, and the three edition words. This is a decision, and its reason is the stored 1985 code reads: 87 of
-them name this file in their `code-location`, every entry with its `#member` (the bare-file mentions are prose fields, which the
-landing check never reads). `code_read_landing.py` (run on demand) names a change after which a location a read
-names does not resolve (`code_reads.moved_by`: the member left its file, or its file only mentions it now), unless the read is
-redone or the move is pure (`code_reads.py resite`: the member's text unchanged); a member edited where it stands
-still resolves and owes nothing. So every step keeps one rule: **a member either moves with its text unchanged or is edited where
-it stands, never both in one step.** The context makes the first possible: a member moved into a part that has the same `_d`,
+scope `_scope`, `Edition`, and the three edition words. This is a decision, and it serves one rule every step keeps: **a member
+either moves with its text unchanged or is edited where it stands, never both in one step**, which keeps each step small
+enough to review. The context makes the first possible: a member moved into a part that has the same `_d`,
 `_scope`, `Edition`, `Since2002`, `NotInCobol85` and `ExceedsThreeSignificantDigits85` keeps its text, where a composed context
-object would turn each use into `_ctx.X` and owe every read of the moved member a reader and a refuter. The static parts are
+object would turn each use into `_ctx.X`. The static parts are
 imported with `using static`, so a call of a static member keeps its text. A call of an instance member another part took is
 edited in its caller where the caller stands, in the step that moves the callee, through a field whose name is fixed once for the
 whole design (`_controls`, `_description`, `_screens`, `_nextGroup`, `_layout`, `_operands`, `_entries`, `_names`, `_sums`; each
-part takes the parts it calls as constructor arguments), so the caller's text is already final when a later step moves it. Kept,
-the rule leaves no re-read in the decomposition, so every step is a plain implementer's.
+part takes the parts it calls as constructor arguments), so the caller's text is already final when a later step moves it.
 *Two other records are keyed by this file's path, and each step that moves what they name keeps them* (rule 4: the move
 changes every reference in the same change): the CITATIONS audit's debt baseline (`scripts/spec/data/cite-resolve-baseline/`, one file per source,
 matched on file, citation and kind: 16 entries in members of steps 1, 6, 7, 12 and 13), whose entry is re-keyed to the new file
@@ -1810,30 +1803,23 @@ cross-phase reporter `ReportItemReferences`.
 leaf, then the bind-phase parts from the clause rules inward to the walk (the presence unification before the two parts it
 spans), then the resolve-phase parts from the name readers outward to the phase entry. Each step is one note and one
 change, proven by §4. Steps 1, 2, 4 to 7 and 9 to 13 move code; steps 3 and 8 change how an answer is found, never which.
-A difference in output is a `kind: defect` lead, never part of the change. Each step re-sites the inventory rows that cite a member it moves (`record_verdicts`, as (10) did) and keeps the
-stored 1985 code reads that name one with `code_reads.py resite` (a pure move, by the rule above). The fix-lane branches that touch the file land first, so each step is cut from the main of its day and its sites are re-read there.
+A difference in output is a `kind: defect` lead, never part of the change. Each step re-sites the inventory rows that cite a member it moves (`record_verdicts`, as (10) did). The fix-lane branches that touch the file land first, so each step is cut from the main of its day and its sites are re-read there.
 1. the unit, the context and the geometry: the folder and namespace (§8.1's list), `ReportSectionPart`
    with the driver deriving from it (its fields and three edition words move there, with their text), and `ReportPageGeometry`.
    Every type of the namespace is in a file of its name, `ReportPageGeometry` is static and names no `EditionContext`, and
    every later step lowers the count of the members `ReportSectionBinder` declares.
    *As built:* the context, the folder and the namespace as above. `ReportPageGeometry` holds `RelativeFirstLineFloor`,
    `NominalPlacement(s)`, `PresentWhenClausesOf`, `DifferentPresentWhen` and `EachDifferentPresentWhen`. The vertical-limit chain
-   (`MinimumLastLine`, `RelativeGroupLowerLimit`, `Cobol85FinalLineCounter`, which calls `MinimumLastLine`, and `GroupLimits`) stays
-   in the driver, unchanged: nine stored 1985 reads (1985-GR-XIII.3.8.4-2, 3.8.4-4, 3.10.6-1, 3.10.6-4, 3.10.7-2, 3.10.9-1, 3.10.9-2,
-   3.10.9-4, 3.10.10-2) name those members at pin d615406082, whose text main has since changed, so the move is no pure move and
-   each is owed a re-read (`code_read_landing.py` names them). The chain moves into `ReportPageGeometry` in the change that redoes those reads (the
-   1985 lane's), before step 7, which reads it. A move must also widen a member's access (a private member of the driver is
-   `internal` in a static part, `private protected` in the context), so a member's text digest leaves out its accessibility
-   (`code_location.member_digest`, DESIGN-spec-conformance-review.md 10.6.1); without that no step of this design could re-site.
+   (`MinimumLastLine`, `RelativeGroupLowerLimit`, `Cobol85FinalLineCounter`, which calls `MinimumLastLine`, and `GroupLimits`) is
+   still in the driver; step 13 moves it into `ReportPageGeometry`. A moved member widens its access where it must (a private
+   member of the driver is `internal` in a static part, `private protected` in the context).
 2. `ReportGroupRules`, `ReportItemReferences` and `SymbolTable.ReportEntriesInTier`, and the
    `SumCounterOperand85` row of `QualifiedNameClasses` follows its member. Outside the folder,
    the code (doc comments aside, which each step corrects with its members) that names `ReportSectionBinder` or a member of it is
    an explicit list, `DataBinder`, `QualifiedNameClasses` (its `ScreenRolledAddend` row, until step 12) and `ResolveReportsPass`
    (until step 13), and each later step deletes its entry.
-   *Built in two halves.* `ReportGroupRules` and `SymbolTable.ReportEntriesInTier` came first. Three stored
-   1985 reads name `ReportItemOperandRefused`, `SumCounterOperand85` and `ReportEntryReferenceRefused` at pins whose text main
-   has changed since (1985-GR-XIII.3.12.4-1, 1985-GR-XIII.3.19.4-5, 1985-SR-VII.2.5.3-2), so those reporters cannot be re-sited
-   and stay in the driver until the reads are redone. Until then the list also carries their four askers:
+   The reporters `ReportItemOperandRefused`, `SumCounterOperand85` and `ReportEntryReferenceRefused` are still in the
+   driver; step 13 moves them to `ReportGroupRules`. Until then the list also carries their four askers:
    `NameResolution`, `ConditionBinder`, `OdoResolvePass` and `FileControlBinder`.
 3. *built.* It added `SoleOperand.Unary`, the descent stopped at the unary tier, which the SET amount
    and the 1985 subscript's one-term arm ask. — the sole-operand descent: `BareReferenceOf` and `IsParenthesized` become `SoleOperand.DataRef` and
@@ -1842,22 +1828,18 @@ stored 1985 code reads that name one with `code_reads.py resite` (a pure move, b
    `unaryExpression` tier by tier.
 4. `ReportControlOperands`, and `ControlOperandShapeViolation` to `ReportGroupRules`.
    *As built:* `ReportControlOperands` (`ReportSection/ReportControlOperands.cs`) holds `ControlOperandRef`, and the driver holds it as `_controls`;
-   `ControlOperandShapeViolation` is a static member of `ReportGroupRules`, which the driver imports with `using static`. Main had changed both members since the
-   four stored 1985 reads that name them (1985-FMT-XIII.3.7.2, 1985-GR-XIII.3.7.4-3, 1985-SR-XIII.3.7.3-3, 1985-SR-XIII.3.20.3-4) were taken, so `resite`
-   refuses them and each is owed a re-read, which `code_reads.py plan` lists for the 1985 lane; the check stays green.
+   `ControlOperandShapeViolation` is a static member of `ReportGroupRules`, which the driver imports with `using static`.
 5. `ReportDescriptionBinder`.
    *As built:* `ReportDescriptionBinder` (`ReportSection/ReportDescriptionBinder.cs`) holds `BindReportDescriptionClauses`, the PAGE integers' screen and
    `MaxPageLimit`, CODE's capture (`BindCodeClause`, `CodeFigurativeCharacters`, `Screen85CodeLiteral`, `CodeLiteralRule`) and the PAGE phrase words; it takes the
    driver's `_controls`. A field initializer cannot read another field, so the driver builds it on first use (`Description => field ??= new(_d, _scope, _controls)`).
-   The 1985 reads that name the moved members saw text main has since changed, so `resite` refuses them and each is owed a re-read (`code_reads.py plan`).
 6. `ReportEntryScreens`, with `ReportEntryClauseTable.cs`.
    *As built:* `ReportEntryScreens` (`ReportSection/ReportEntryScreens.cs`) holds `ReportEntryRuns` (static), the ten per-run screens, `ScreenReportUsage`,
    `ScreenReportEntryPicture` and its `_reportPicturesScreened` set; `ReportEntryClauseTable.cs` joined the folder and its namespace. The driver exposes it as
-   `Screens` (internal: `DataBinder.DescribeReportItem` asks `ReportSection.Screens.ScreenReportUsage`); the refused 1985 reads are owed a re-read.
+   `Screens` (internal: `DataBinder.DescribeReportItem` asks `ReportSection.Screens.ScreenReportUsage`).
 7. `ReportNextGroupBinder` and `ReportLayoutScreens` (the two readers of the geometry).
    *As built:* `ReportNextGroupBinder` holds `BindNextGroupClauses` (the driver's `_nextGroup`); `ReportLayoutScreens` holds `ScreenReportGroupCensus`,
-   `ScreenReportGroupLines`, `ScreenReportColumnArrangement` and its rule words `ColumnPresentWhenRule` (the driver's `_layout`). The refused 1985 reads are
-   owed a re-read.
+   `ScreenReportGroupLines`, `ScreenReportColumnArrangement` and its rule words `ColumnPresentWhenRule` (the driver's `_layout`).
 8. the presence chain: `ReportGroupBuild` and `ReportRepetitionFrame` become top-level types, and
    `ReportGroupBuild.Present` writes the chain, the counters and the guards of a target the four model types expose through
    `IReportPresence` (public, `Binding/`, beside `ReportModel.cs`); `PresentCountersOf` and `VaryingUsesOf` move with it. No file
@@ -1870,16 +1852,16 @@ stored 1985 code reads that name one with `code_reads.py resite` (a pure move, b
    and the caller's argument carry; the oracle is IDENTICAL over 26217 cases.
 9. `ReportOperandBinder`.
    *As built:* `ReportOperandBinder` holds the seventeen members kb/Work PB6699 names; it takes the driver's `_controls` and `Screens`, and the driver builds it on
-   first use as `Operands` (static members are reached through the type). The refused 1985 reads are owed a re-read.
+   first use as `Operands` (static members are reached through the type).
 10. `ReportEntryBinder`.
     *As built:* `ReportEntryBinder` holds the sixteen members kb/Work PB6700 names, `BindReportSectionEntries` its one internal seam; it takes the driver's
-    `_controls`, `Screens` and `Operands`, and the driver builds it on first use as `Entries`. The refused 1985 reads are owed a re-read.
+    `_controls`, `Screens` and `Operands`, and the driver builds it on first use as `Entries`.
 11. `ReportOperandNames`.
     *As built:* `ReportOperandNames` holds the eight members kb/Work PB6701 names (`LookupQualified`, `IsReportSectionOnlyName`, `ReportSectionNameIn` and
-    `ScreenReportSubscripts` its internal seams); the driver holds it as `_names`. The refused 1985 reads are owed a re-read.
+    `ScreenReportSubscripts` its internal seams); the driver holds it as `_names`.
 12. `ReportSumResolver`; the `ScreenRolledAddend` row of `QualifiedNameClasses` follows it.
     *As built:* `ReportSumResolver` holds the ten members kb/Work PB6702 names; it takes the driver's `_names`, and the driver builds it on first use as
-    `Sums` (`RecordUponTriggers`, static, through the type). The refused 1985 reads are owed a re-read.
+    `Sums` (`RecordUponTriggers`, static, through the type).
 13. `ReportResolver`: `ResolveReports` leaves the driver, and `ResolveReportsPass` calls `DataBinder.ReportResolution`.
     At the end state no bind-phase part names a resolve-phase part, nor the other way round;
     outside the folder only `DataBinder` names `ReportSectionBinder`; the driver keeps its three members, its composition and
@@ -1957,10 +1939,7 @@ STOP, CONTINUE, GO TO, EXIT and IF.
 dispatch is `StatementBinder`'s, in `compiler.bound`, and a new collaborator there would add a pair to a tolerated row
 (§8.1). The third waits for `StatementBinder`'s move out of `Binding/Bound/`, as `MergeBinder` does: then
 `StatementBinder` composes `PerformBinder` and `TerminationStatusBinder`, its PERFORM arm calls the first, and `CallBinder` asks
-the second directly. Every moved member keeps its name. *The stored code reads:* a stored 1985 read that names a moved
-member is re-pointed without a re-read (`code_reads.py resite`) only where the member's text equals the text at the read's pin;
-the PERFORM members were edited after their pins and step 1 changes `BindPerformControl`'s call, so steps 1 and 3 owe the
-re-read of the rows that name them, on the wave's branch, and the inventory code-locations that name a moved member are
+the second directly. Every moved member keeps its name. The inventory code-locations that name a moved member are
 re-pointed with it. The termination-status members read only `ctx`, `host` and each other.
 
 **(15) `WiseOwl.Cobol.Listing.Html.HtmlListingRenderer`** (one file, a static class with two nested types).
@@ -2031,8 +2010,7 @@ dispatch.
 `DispatchEmitter` over both (the codegen seam below): the runner calls the dispatcher through `ProgramClassRefs`, never through
 `DispatchEmitter`. `EmitFamilies` names the moved members by file and changes with them.
 *Order:* `ProgramClassRefs` first, because the debug runner and the USE machinery both call `BoundedDispatch`; then the debug
-members, and the `CodeGen.EcEmitter` row's wave, in either order. A stored 1985 read that names a moved member is re-sited only where the member's
-text equals its pin, and is otherwise owed its re-read in the wave.
+members, and the `CodeGen.EcEmitter` row's wave, in either order.
 *In flight:* the emit-tree conversion of the dispatcher (kb/Work PB6906, PB6907). It closes doors and moves no responsibility
 named here; if it lands the debug members' statement-level half (`DebugTriggerEmitter`) and this half in one family, the
 target is that family's type and the note says so.
@@ -2105,10 +2083,7 @@ catalogue); `ParseErrorDiagnoses` keeps the catalogue, with
 OffendingPosition)`, unchanged.
 *The catalogue stays one type:* its arms are rows of one ordered table whose runner applies the structural-hint rule once,
 and a type per arm family would split the order the table exists to state.
-*Order:* the file move (11) left, then the report, the two readers and the shared helpers. Neither is free of the stored 1985
-code reads: `code_reads.py resite` re-points a read only where the member's text equals the text at its pin, and
-`UnownedScopeTerminator`, `GuessCobolIntent`, `FigurativeSpellingMessage` and `ClosedFormatResidue` were edited after theirs, so
-step 1 owes the re-read of the rows that name them and step 2 of the rows whose members' calls it changes. *Proof:* §4, the diagnostic stream of every negative fixture.
+*Order:* the file move (11) left, then the report, the two readers and the shared helpers. *Proof:* §4, the diagnostic stream of every negative fixture.
 
 **(22)–(24): types the review found.** A later review found three types of more than one responsibility that no entry
 above designs: `ArithmeticEmitter` and `KeyedConnector`, which the measurement lists by size, and `MetadataRepositoryProvider`,
@@ -2148,11 +2123,6 @@ that row.
 *Not cut further.* `EmitComputeBoolean` shares no member with the numeric bodies, but it is one format of COMPUTE, two
 members with no state; a second statement that stores a boolean expression would be the reason to give them a type.
 *Proof:* §4.
-*The stored code reads:* a member that stays changes its calls in place and its reads stand. Of the members that move,
-`StoreArith`, `EmitArith` (for most of its rows), `EmitDivideRemainder`, `CarriedSubsidiaryQuotient`,
-`NativeSubsidiaryQuotient` and `UnsignedSubsidiary` were edited after their 1985 reads' pins, so each step owes the re-read
-of the rows that name what it moves; `BwzFlag`, `GuardedStore`, `ReceiverStore` and `WriteSizeCatches` are re-sited, since
-each new type keeps the constructor parameter names its members read.
 *In flight:* the NumX re-model of §8.5 rewrites `Snapshot`'s carrier switch and the store's landings, and the emit-tree
 conversion of the numeric MOVE (kb/Work PB6886) reads `NarrowingOf`; each lands in the type its subject names.
 
@@ -2219,8 +2189,7 @@ and no argument's. The provider never names the importer.
 *Order:* the files, the target probe and the two homes first, then the import, which is then born beside its family and
 takes nothing of the provider's but the search. *Not cut further:* `ExpansionsNamed` and `ReferencersOf` are the search's
 own kind of question, answered over its locations and its cache.
-*Proof:* §4: every REPO finding's code, position and message, and what every program that imports a class does. *The stored code reads:* none names the file, since the external repository is no 1985 facility; the
-2002 and 2023 inventory code-locations that name a moved member are re-pointed with it.
+*Proof:* §4: every REPO finding's code, position and message, and what every program that imports a class does. The inventory code-locations that name a moved member are re-pointed with it.
 *The types the code has:* the three askers are three types in `Binding/Repository/`, one per file, with the
 same cut under other names. `RepositoryIndexCache` is the search and implements `IRepositoryProvider` alone.
 `ImportedOoSymbols` is the `IOoImporter`, built over the search; the search never names it. `ExpansionFileInspector`
@@ -2265,7 +2234,7 @@ carries its order and blockers):
 | `CodeGen.CallEmitter` | the one argument renderer (`ArgText`), call crossings, call sites | `CallArgumentRenderer`; `CallSiteEmitter` | CallArgumentRenderer.Render(argument, CallCrossing) (ArgText's successor; CallCrossing exists) |
 | `CodeGen.ProgramEmitter` | the run-unit module (preamble, usings, unit order, host entries, atom table), the program class and its ICobolProgram surface, the ACTIVATED half of the §2023:14.2.3 argument boundary, the module registrar and Main | ProgramEmitter keeps the orchestration (`Emit`, `BeginUnit`, `Current`); `ProgramClassEmitter` (EmitProgramClass, EmitRunGlobalUse, ChainHasGlobalUse); `ActivatedFormalEmitter` (FormalAdopt, FormalCarrierType, FormalTextCarrier, GroupFormalAtoms, UnboundFactory, EmitCallMethod, ReturningDelivery, FormalAtoms), the twin of CallArgumentRenderer, both halves reading ActivationCrossing; `ModuleRegistrarEmitter` (EmitEntryWrapper, EmitModuleRegistrar, EmitMain, MainUnit) | ProgramClassEmitter.EmitProgramClass(BoundUnit, CodeWriter); ActivatedFormalEmitter.EmitCallMethod(unit, formals, seeds, EmitContext, CodeWriter); ModuleRegistrarEmitter.EmitEntryWrapper(units, CodeWriter, anyFiles, ModuleNamespace, CallEmitter?) and MainUnit(units), the backend's output kind |
 | `Runtime.ActivationRelations` | four relations over a pair of `ActivationDescription`s: the §2023:9.3.6 MATCH, the §2023:9.3.8.2.3 pair-mode identity, the §2023:14.8.2 argument conformance and the §2023:14.8.3 returning conformance with the SET-class relation, all reaching one set of private helpers | `ActivationMatch` (Matches, MatchViolation, ReturningMatches); `ActivationSignature` (SignatureDifference, TurnsOnParameterName); `ArgumentConformance` (ParameterViolation, CallArgumentViolation, IsLengthRulePair, ActiveClassFormalViolation and the BY REFERENCE / BY CONTENT arms; named so beside the compiler's bind-time `ParameterConformance`, which asks it); `ReturningConformance` (CallReturningViolation, ReturningViolation, ActiveClassReturningViolation, PairViolation); the helpers more than one reads in the internal `ActivationClauses` (the clause and object-reference identities, SetClass / MaySet / MoveViolation, the §2023:8.5.1.12 walk) | ActivationMatch.Matches / MatchViolation / ReturningMatches; ActivationSignature.SignatureDifference; ArgumentConformance.ParameterViolation / CallArgumentViolation; ReturningConformance.ReturningViolation / CallReturningViolation — each one relation read at two times |
-| `Runtime.ProgramTable` | the program catalog and module registration; the sibling-module probe; the §2023:14.9.4.4 GR3 activation with GR3d's argument admission; the run-unit entries; CANCEL; the program and function pointer entries | `ProgramCatalog` (the registered units by path, the outermost ones by externalized name, the module-registration set; `Register`, `RegisterModule`, `Stage`, `Commit`, `Outermost`, `Find`, `ParentOf`, `OutermostName`), `ProgramNode` (the unit, its own file), `SiblingModuleProbe` (the memo, the one reader of `RuntimeFeatures.DynamicProbe`, the one reflection, `ProbeFaultReason`, `NotLocatedReason`, `AddressNotLocated`), `ActivationConformance` (GR3d's count, argument and RETURNING checks and GR9/GR10's landing), `CodeLoadFaults`. ProgramTable keeps the activation boundary (`Activate`, `Create`, `EndInitialActivation`), CANCEL (`Cancel`, `CancelNode`, `CancelContained`, `InstanceForClose`), the run-unit entries (`RunMain`, `RunModule`, `RunOnThisThread`, `ActivateMain`, `CallFromHost`) and `ResolveVisible`: stored 1985 code reads name those members in `ProgramTable.cs`, and moving one is refused at the landing until the read is redone (`code_read_landing.py`), so their extraction into ProgramActivation, RunUnitEntry and ProgramCancel waits for that re-read | `Register` and `RegisterModule` stay ProgramTable's public entries (shipped surface; the catalog is internal); `ProbeSiblingModule` answers the unit the probe registered; `ActivationConformance.Admit(node, args, returning, …)` → the arguments the activation passes |
+| `Runtime.ProgramTable` | the program catalog and module registration; the sibling-module probe; the §2023:14.9.4.4 GR3 activation with GR3d's argument admission; the run-unit entries; CANCEL; the program and function pointer entries | `ProgramCatalog` (the registered units by path, the outermost ones by externalized name, the module-registration set; `Register`, `RegisterModule`, `Stage`, `Commit`, `Outermost`, `Find`, `ParentOf`, `OutermostName`), `ProgramNode` (the unit, its own file), `SiblingModuleProbe` (the memo, the one reader of `RuntimeFeatures.DynamicProbe`, the one reflection, `ProbeFaultReason`, `NotLocatedReason`, `AddressNotLocated`), `ActivationConformance` (GR3d's count, argument and RETURNING checks and GR9/GR10's landing), `CodeLoadFaults`. ProgramTable keeps the activation boundary (`Activate`, `Create`, `EndInitialActivation`), CANCEL (`Cancel`, `CancelNode`, `CancelContained`, `InstanceForClose`), the run-unit entries (`RunMain`, `RunModule`, `RunOnThisThread`, `ActivateMain`, `CallFromHost`) and `ResolveVisible`: their extraction into ProgramActivation, RunUnitEntry and ProgramCancel is the next step | `Register` and `RegisterModule` stay ProgramTable's public entries (shipped surface; the catalog is internal); `ProbeSiblingModule` answers the unit the probe registered; `ActivationConformance.Admit(node, args, returning, …)` → the arguments the activation passes |
 | `Runtime.CobolVarGroup` | the §2023:8.5.1.12 activation-boundary carrier record; the conversion between two compatible layouts; the §2023:8.8.4.2.17 comparison; the cell-window run codec; national-unit padding; the layout kind constants | `CobolVarGroup` keeps the carrier record (`Fixed`, `Components`), its accessors, the component stores and the structural operations (`Slice`, `Concat`, `SplitTail`, `JoinTail`, `OfImage`, `Occurrences`); `VarComponent` is one component whole (its content, a nested table's occurrence carriers, a table of storage's element creation), so the carrier is ONE list and a structural operation moves each component once (where three parallel arrays were rebuilt in lockstep); `VarGroupConversion` (`Reshape`, `Overlay`, `FromImage`, `ToImage`, `OverlayImage`, `OverlaidImage` and their helpers, `TableReferences`); `VarGroupComparison` (`Compare`); `VarGroupRunCodec` (`RunOf`, `WindowOf`); the internal `VarGroupGeometry` (where an atom lies in a carrier, the pair-plan and geometry caches, `Correspondence`, `IsNested`, `ElementShape`), which the conversion and the comparison read; the layout kinds are `GroupLayoutKind` beside `GroupCompatibility`; `SpacesFor` and `TrimTrailingSpaces` are `NationalImage`'s. The dependency runs one way: conversion and comparison, then geometry, then `GroupCompatibility`, then `GroupAtom` | the emitted code calls `VarGroupConversion`, `VarGroupComparison.Compare` and `VarGroupRunCodec` through `RuntimeApi`, and composes a carrier as `new CobolVarGroup(fixed, [components])` |
 | `Runtime.IO.Store.PagedFile` | page I/O and the cache; creation and the OPEN's adoption rule; the coherent entry, promotion, retirement, COMMIT and the UNACKNOWLEDGED rollback; the mints; the reservation and the changing statement | `PageIo` (the medium, the cache, the counters, every refusal), `StoreMints` (the generation last seen and the three mints), `StorePromotion` (the entry and R5's restart rule, `PromoteAt`, `Retire`, CHECKPOINT, CLOSE, `Commit`, `RollBackUnacknowledged`: the one part that knows the transaction trees), `StoreOpening` (`Create` with its undo, `Open` with the adoption rule and the fence); `StoreStatus`, `WorkSlotClass`, `Adoption`, `IoCounters`, `BoundaryAt`, `PageOrigin`, `Reservation`, `StatementBound`, `PageStatement` and `RejectedDescendant` one file each. PagedFile keeps the state (meta, ledger, active statement), the changing statement (`Begin`, `Complete`, `WriteBookkeeping`) and the reservation (`Reserve`, `TakeLowest`; a stored 1985 code read names `PagedFile.cs#Reserve`) | PagedFile's public operations are the entries its callers use, unchanged; the engines reach the store's state through its internal `Pages`, `Mints`, `Promotion`, `Meta` and `SetState` |
 | `Binding.BinderDriver` | the unit forest and scopes, the ordered pass schedule (the `Validation.*Pass.Run` calls) | `CompilationGroupBinder`; ValidationSchedule in two phases in today's order: `ValidationSchedule.Screen` (the six pre-bind syntax screens over the raw tree, which exists in `compiler.validation`), called by the driver before `CompilationGroupBinder.Bind`, then `ValidationSchedule.Run` (the post-bind passes); the screens run first so the diagnostic stream is unchanged | ValidationSchedule.Screen(tree, edition, directive sites); CompilationGroupBinder.Bind(tree, edition, directives) → BoundCompilation; ValidationSchedule.Run(BoundCompilation) |

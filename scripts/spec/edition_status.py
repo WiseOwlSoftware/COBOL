@@ -3,20 +3,18 @@
 
     python scripts/spec/edition_status.py --edition {1985,2002,2014,2023} [--json]
 
-It measures four parts and prints a verdict line. An edition is COMPLETE only when ALL FOUR are zero:
+It measures three parts and prints a verdict line. An edition is COMPLETE only when ALL THREE are zero:
 
   1. INVENTORY GAP: the rows of the edition's traceability inventory in state GAP (`inventory_view.inventory`, `gaps`),
      plus every item that keeps its rule count a lower bound (`inventory_view.pending`: clauses awaiting adjudication,
      untyped rule-shaped headings), whose rules have no row yet; the verdict names them beside the GAP (`Part.shown`).
-  2. CODE READS: the rows owed a read, owed a re-read, contradicted or undecided (`code_reads`, `code_read_store`). The
-     newest held edition has no store (its rows carry their own verdicts): that is said, and it counts 0.
-  3. OPEN WORK NOTES that block the edition: every note of the register whose status is not terminal and whose
+  2. OPEN WORK NOTES that block the edition: every note of the register whose status is not terminal and whose
      declared `editions:` field names it (`work.declared_editions`, the field's one reader; what the field means and its
      check are `work_editions.py`), by `work.load`, the one reader of the register. Each is HARM (a harm
      flag set, not process_only), else QUESTION (kind analysis, adjudication or decision), else TOOLING (process_only),
      else OTHER; the first test that fits decides. A non-terminal note that declares no editions makes the part NOT
      MEASURED, naming it: a note the measure cannot place is never read as blocking nothing (a false COMPLETE).
-  4. CATALOG PROSE HOLES: the printed paragraphs of the transcription's normative region in no catalog row at or under
+  3. CATALOG PROSE HOLES: the printed paragraphs of the transcription's normative region in no catalog row at or under
      their locator and in no unit or block disposed on its UPHELD refuter record, with the deontic sentences among them
      as a labelled floor and, while any is counted, why each is (`catalog_prose_holes`; its
      per-edition table `READERS` reads 1985 and 2002).
@@ -37,8 +35,6 @@ from typing import Callable
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 import catalog_prose_holes  # noqa: E402  (the prose holes of a transcription)
-import code_read_store as store  # noqa: E402  (the outcome and the owed rows of a store)
-import code_reads  # noqa: E402  (the context of an edition's reads, the re-read predicate)
 import inventory_schema  # noqa: E402  (the held editions)
 import inventory_view  # noqa: E402  (each edition's rows and `gaps`)
 import work  # noqa: E402  (THE reader of the register)
@@ -83,7 +79,7 @@ def _loud(name: str, fn: Callable[[], Part]) -> Part:
         return unmeasured(name, str(e))
 
 
-# -- the four parts ---------------------------------------------------------------------------------------------------------
+# -- the three parts ---------------------------------------------------------------------------------------------------------
 
 def inventory_part(year: int) -> Part:
     """Part 1 of the edition's inventory as the working tree holds it: its rows, and the bound its catalog declares."""
@@ -104,29 +100,6 @@ def inventory_count(rows: list[dict], bound: dict[str, int]) -> Part:
     shown = (f"{gap} inventory GAP, and " if gap else "") + inventory_view.bound_text(bound) if bound else ""
     return Part("inventory GAP", gap + pending, lines=tuple(lines), shown=shown,
                 data={"rows": len(rows), "gap": gap, "bound": dict(bound)})
-
-
-def code_reads_part(year: int) -> Part:
-    schema = inventory_schema.load_schema()
-    edition = next((e for e in schema.all_editions if e.year == year), None)
-    if edition is None or not edition.held:
-        return unmeasured("code reads", f"the inventory has no {year} rows yet")
-    if edition.newest:
-        return Part("code reads", 0, lines=(f"none owed: {year}'s rows carry their own verdicts",), data={"store": False})
-    ctx = code_reads.Context.of(year, schema=schema)
-    records = code_reads.load(ctx)
-    owed = code_reads.owed(ctx, records)
-    again = code_reads.reread(ctx, records)
-    by = {o: sum(1 for r in records.values() if code_reads.outcome(r, ctx) == o) for o in store.OUTCOMES}
-    contradicted, undecided = by[store.CONTRADICTED], by[store.UNDECIDED]
-    owing = [(len(owed), "rows owed a read"), (len(again), "owed a re-read"), (contradicted, "contradicted"),
-             (undecided, "undecided")]
-    lines = [f"{len(records)} code reads stored" if records else "no code reads stored",
-             " · ".join(f"{n} {what}" for n, what in owing if n)
-             or "none owed: every row that needs a code read has a current one"]
-    return Part("code reads", len(owed) + len(again) + contradicted + undecided, lines=tuple(lines),
-                data={"store": bool(records), "records": len(records), "owed": len(owed), "re-read": len(again),
-                      "contradicted": contradicted, "undecided": undecided, "stale": by[store.STALE]})
 
 
 def categorize(it: dict) -> str:
@@ -181,13 +154,13 @@ def holes_part(year: int) -> Part:
                                         "discounted", "uncovered-by-why") if k in d})
 
 
-#: The four sources of `status`, as callables of the year: a self-test plants others.
-Sources = tuple[Callable[[int], Part], Callable[[int], Part], Callable[[int], Part], Callable[[int], Part]]
-SOURCES: Sources = (inventory_part, code_reads_part, work_part, holes_part)
+#: The three sources of `status`, as callables of the year: a self-test plants others.
+Sources = tuple[Callable[[int], Part], Callable[[int], Part], Callable[[int], Part]]
+SOURCES: Sources = (inventory_part, work_part, holes_part)
 
 
 def status(year: int, sources: Sources = SOURCES) -> list[Part]:
-    names = ("inventory GAP", "code reads", "open work notes", "catalog prose holes")
+    names = ("inventory GAP", "open work notes", "catalog prose holes")
     return [_loud(n, lambda s=s: s(year)) for n, s in zip(names, sources)]
 
 

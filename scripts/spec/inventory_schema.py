@@ -1594,7 +1594,7 @@ class Schema:
         return self.editions_sep.join(e for e in self.editions if e in given)
 
     # The band and the qualifier are read from the entry when asked, not when the schema is built: the history readers
-    # (code_read_landing.py and the WITNESS LOSS audit) load the schema of an older commit, which has no `band`, and ask it
+    # (the WITNESS LOSS audit) loads the schema of an older commit, which has no `band`, and ask it
     # none of the band's questions.
     @property
     def band_contiguous(self) -> bool:
