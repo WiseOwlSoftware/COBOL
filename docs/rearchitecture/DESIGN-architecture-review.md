@@ -1841,6 +1841,10 @@ stored 1985 code reads that name one with `code_reads.py resite` (a pure move, b
    classifier is `SoleOperand`'s, and no file of the compiler but `SoleOperand.cs` walks `additiveExpression` down to
    `unaryExpression` tier by tier.
 4. `ReportControlOperands`, and `ControlOperandShapeViolation` to `ReportGroupRules`.
+   *As built:* `ReportControlOperands` (`ReportSection/ReportControlOperands.cs`) holds `ControlOperandRef`, and the driver holds it as `_controls`;
+   `ControlOperandShapeViolation` is a static member of `ReportGroupRules`, which the driver imports with `using static`. Main had changed both members since the
+   four stored 1985 reads that name them (1985-FMT-XIII.3.7.2, 1985-GR-XIII.3.7.4-3, 1985-SR-XIII.3.7.3-3, 1985-SR-XIII.3.20.3-4) were taken, so `resite`
+   refuses them and each is owed a re-read, which `code_reads.py plan` lists for the 1985 lane; the check stays green.
 5. `ReportDescriptionBinder`.
 6. `ReportEntryScreens`, with `ReportEntryClauseTable.cs`.
 7. `ReportNextGroupBinder` and `ReportLayoutScreens` (the two readers of the geometry).

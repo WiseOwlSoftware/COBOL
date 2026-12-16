@@ -1092,7 +1092,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// KEY). A clause that EXPRESSLY permits a ref-mod — §2023:13.18.16.3 SR4's CONTROL operand and its §2023:13.18.57.3
     /// SR10 / §2023:13.18.54.3 SR8 twins — must NOT use this helper alone either: it binds as if the operand were
     /// unmodified, which is a silent wrong answer. Those three go through
-    /// <c>ReportSectionBinder.ControlOperandRef</c>, which keeps the whole written reference.</para></summary>
+    /// <c>ReportControlOperands.ControlOperandRef</c>, which keeps the whole written reference.</para></summary>
     internal static WrittenDataName KeyReference(Core.DataReferenceContext dref)
     {
         string baseWord = dref.cobolWord()?.GetText() ?? dref.GetText();
