@@ -140,6 +140,6 @@ public readonly struct NameCandidates<T> where T : class
         new(_items is null ? [] : _items.ConvertAll(i => map(i)), _reportEntries, _conditionNames, _dataItems);
 
     /// <summary>The first-declared survivor — read ONLY by <see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>'s
-    /// <c>--permissive</c> arm (<c>DataNameResolutionDriftTests</c> holds every other reader out).</summary>
+    /// <c>--permissive</c> arm.</summary>
     internal T FirstDeclaredForPermissive => _items![0];
 }

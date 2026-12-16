@@ -740,8 +740,7 @@ prefix (CS0234 on legal source), and an assembly named after a runtime type (`Co
 (CS0118). Two mechanisms root them, both in `ProgramEmitter.Emit`: the file's using directives sit INSIDE the
 module's namespace and name their namespaces from `global::` (`using global::WiseOwl.Cobol.Runtime;`), so a simple name is
 found in the runtime before C# searches the enclosing `Cobol` namespace; and every QUALIFIED name the code generator
-writes is `global::`-qualified (`global::System.Math.Max`, `global::WiseOwl.Cobol.Runtime.Exceptions.ExceptionState`),
-which `EmittedGlobalNameDriftTests` enforces over every string the compiler holds. The record precedes the namespace
+writes is `global::`-qualified (`global::System.Math.Max`, `global::WiseOwl.Cobol.Runtime.Exceptions.ExceptionState`). The record precedes the namespace
 (`[assembly: global::WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute(…)]`, C# requires it). `__CobolModule`'s one
 public member is `EnsureRegistered()`, which registers this assembly's programs into the current run unit once
 (§11.2); its `Register` body is private. A class-only or interface-only module emits a `__CobolModule` with nothing to
@@ -1931,8 +1930,8 @@ that meaning; a group compiled against a superseded meaning is a stale caller th
     later withdraws (an expansion compiled apart or imported) hide the same word in the written tree or in a placement-(b) text.
     The `>>FLAG` walk stays on the written tree (the directives bracket lines the user wrote, and `CompileState` does not carry them), and
     the pre-bind screens (level numbers, integer operands, procedure formats, end markers, areas, directive placement) run before any
-    expansion exists; they are error-only, and the published skeleton passed them under the same state. `GroupTextScreenDriftTests` keeps
-    every other walk on `Texts`. The frontend's two token screens (`LiteralScreen`, `WordCharacterScreen`) are screens of the text too:
+    expansion exists; they are error-only, and the published skeleton passed them under the same state. Every other walk
+    is on `Texts`. The frontend's two token screens (`LiteralScreen`, `WordCharacterScreen`) are screens of the text too:
    the binder driver runs each over every member of `Texts`, and they position a report by
     `ExpansionToken.CursorOf(token)`, the one token-to-cursor rule (in the frontend, beside the screens; `DiagnosticCursorAt.At` asks it
     too), so a repository text's report is printed at its entry naming the expansion and the group can withdraw it. The COBOL-2023
@@ -1940,8 +1939,7 @@ that meaning; a group compiled against a superseded meaning is a stale caller th
     expansion's own compilation and placement (b) printed nothing, because the screen walked the written tree alone. The word screen's
     once-per-word rule is per text, each member a walk of its own (`WordCharacterScreen.RunOnTree` builds its set per call). The literal
     screen's gates are introductions and its rules errors, which the published skeleton passed under the same state, so it reports nothing of
-    such a text today and asks it so that the next warning-severity gate needs no site. `GroupTextScreenDriftTests` holds both calls to
-    `text` and every `sink.At` of a token to `CursorOf`. Every screen of the text skips the tokens the client wrote into it, asked
+    such a text today and asks it so that the next warning-severity gate needs no site. Every screen of the text skips the tokens the client wrote into it, asked
     of ONE type, `ClientWrittenTokens.Contains` (the two frontend screens, and the word-length and reserved-word funnel of
     `VersionConformancePass.ParseArm.VisitCobolWord`). A token of a text the group parsed carries the answer
     (`ExpansionToken.ClientWritten`, set by `OoExpansion.SubstitutedTokens` on each actual, the renamed header and END header, and the
@@ -2165,7 +2163,7 @@ work edits the same member.
 | `CallEmitter.ArgText` | The one argument renderer is callable for "an argument of description D passed by CONTENT over a detached value" (`CallEmitter.Described`, `ArgumentLength`), so the host entry renders through it | `HostEntryEmitter` |
 | `PublishedRecordEmitter` | A group FORMAL has no internal record struct (the program reads it through windows over its area), so there is no member walk to share with `RecordStructEmitter`; the emitter renders the published record from the DESCRIPTION over the shared geometry (`BitLayout`) and the door rules (§4.3) | `HostEntryEmitter` |
 | `HostLanding` (runtime, `[EditorBrowsable(Never)]`) | The exact landing that refuses every loss (`ArgumentOutOfRangeException`), the alias grouping (`ArgumentException`), the validity decode (`CobolNum.IsNumericImage`; `FormatException`): one implementation of §4.3's door rules | `HostEntryEmitter`, `PublishedRecordEmitter` |
-| `BindSession.Repository : RepositoryResolver` | The resolver over `GroupRepositoryProvider` (its `Find` answers the provider interface; `ResolveProgram` / `ResolveFunction` hold D-R3 once; `FunctionResolution.Shadowed` is a `FunctionAnswer`) and the metadata provider (§8.0) | `BinderDriver.Bind`, `BuildGroupRepository`, `UserFunctionsOf`, `ProgramPrototypesOf`, `BindUnitProcedure`, `OoDriver`, `GroupRepositoryOrderDriftTests` |
+| `BindSession.Repository : RepositoryResolver` | The resolver over `GroupRepositoryProvider` (its `Find` answers the provider interface; `ResolveProgram` / `ResolveFunction` hold D-R3 once; `FunctionResolution.Shadowed` is a `FunctionAnswer`) and the metadata provider (§8.0) | `BinderDriver.Bind`, `BuildGroupRepository`, `UserFunctionsOf`, `ProgramPrototypesOf`, `BindUnitProcedure`, `OoDriver` |
 | `ProgramPrototypesOf(…, repository, position)`; `ProgramPrototype(…, CalleeSignature Signature)` | Resolver-driven: a specifier no provider answers is REPO-1 and registers no prototype; `ProgramPrototype.Details` and `Signature` are non-nullable; `PrototypeSignatures.Same` is `FirstDifference is null`, the one comparison; a name a binder's table does not hold raises no second fault (`PrototypeSignatures.Differ`). There is no `HasSignature` flag on `PrototypeRecord` or `CobolPrototypeAttribute`; an old module's "EXTERNAL TO" description text is refused by its runtime major first (§6.4; `scripts/abi_pin.py` raises the counters in `Directory.Build.props` and `RuntimeAbi.cs` and re-measures `RuntimeAbi.pin`) | `CallBinder`, `SetBinder`, `PtrBinder`, CANCEL arm, `CheckPrototypeSignaturePairs`, `ActivationClauses.MaySet` |
 | `BoundCallProgram.CalleeSignatureKnown`, `CalleeCompiledHere` | `CalleeSignatureKnown` says "checked at bind time"; `CalleeCompiledHere` says "cannot differ at run time"; a site whose callee is compiled elsewhere describes its operands for GR3 d) (§4.2) | `CallBinder`, `UdfBinder`, `CallEmitter` (`DescribesOperands` / `LandsAtRunTime`) |
 | `ObjectRefDescriptor`; `ActivationDescriptions.Of`'s `ObjectName` / `ObjectClasses` / `ObjectInterfaces` | `Target` on the descriptor; `ClrTypeName` over `Target`; the description's class facts are folded EXTERNALIZED names (§6.4) | `PictureAnalyzer`/`DataBinder` (sets `Target`), `ObjectReferenceFacts.SetOperand`, `OoEmitter.OoReturnClrType`, `OoConformance`, `SetBinder` Format 5 |
@@ -2737,7 +2735,7 @@ piece that finds this list incomplete makes the restructuring and corrects the l
    `RuntimeApi.ModuleRecordAttribute` / `RegisterModule`; `ModuleRegistrarEmitter.EmitModuleRegistrar`; `RuntimeAbi`
    (`Version`, `CallAbi`, `Skew`); `WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute`; `ProgramTable.RegisterModule`
    and the attribute-reading `ProbeSiblingModule` (over the locator), whose failure reasons the not-found messages carry;
-   the tests `EmittedGlobalNameDriftTests`, `ModuleRegistrationTests`, `ModuleRegistrationHostTests`,
+   the tests `ModuleRegistrationTests`, `ModuleRegistrationHostTests`,
    `RuntimeAbiPinDriftTests` (the major beside `PublicAPI.Shipped.txt` and the codec images; `CallAbi` beside the
    boundary-layout fixture). The shape: the one-segment `namespace Cobol.<S>` and `global::` on every emitted type;
    `[assembly: CobolRepository(schema, runtimeVersion, callAbi, Registrar)]`; `__CobolModule.EnsureRegistered()` as the

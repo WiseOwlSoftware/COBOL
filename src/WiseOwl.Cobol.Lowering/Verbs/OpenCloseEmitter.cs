@@ -95,8 +95,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
     /// <item><paramref name="useProcedures"/>: the reach's own exception-procedure hook, whose text is recorded here as one run inside the
     /// scope; or null where the rule that executes the CLOSE says that no USE procedure is executed (§2023:14.9.5.4 GR9; §1985:X.5.3.4 GR10).</item>
     /// </list>
-    /// The sequence is emit-tree nodes the caller places. A step added to the CLOSE is added here, so no reach can drift from the others
-    /// (CloseSequenceDriftTests).</summary>
+    /// The sequence is emit-tree nodes the caller places. A step added to the CLOSE is added here, so no reach can drift from the others.</summary>
     internal ImmutableArray<EmitStmt> EmitCloseStatement(FileModel file, BoundCloseKind kind, Action? useProcedures)
     {
         var (b, self) = Nodes();

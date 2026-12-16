@@ -190,8 +190,8 @@ internal sealed class BinderDriver
         // pointer types exist, as every signature comparison is.
         RepositoryCheck.Run(units, session);
         // §2023:11.6.3 SR5's presented prototype is a RESOLUTION fact: the IMPLEMENTS check, the class bodies'
-        // INVOKE binding and StorageFormPass below read it, so it resolves here, after the pointer types exist and before them all
-        // (InheritedPrototypeOrderDriftTests pins this order); the validation after it only reports what it could not choose.
+        // INVOKE binding and StorageFormPass below read it, so it resolves here, after the pointer types exist and before them all;
+        // the validation after it only reports what it could not choose.
         if (hasInterfaceDefinitions) table.ResolveInheritedPrototypes();
         if (hasInterfaceDefinitions) OoConformance.ValidateInterfaceInheritance(table, sources, edition);   // §2023:11.6.3 SR5 — an inheriting interface conforms to all it inherits
         if (hasClassDefinitions) OoConformance.ValidateOverrideSignatures(table, sources, edition);   // §2023:9.3.8.2 — after all formals resolve (slice 3a)

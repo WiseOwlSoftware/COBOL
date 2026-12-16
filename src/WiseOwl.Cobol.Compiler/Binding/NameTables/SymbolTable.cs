@@ -168,7 +168,7 @@ public sealed class SymbolTable
     /// <summary>The condition-name twin of <see cref="NearestDeclaringData"/>: the nearest declaring source element's
     /// condition-names, or none when a declaration of another class of the spelling is declared nearer
     /// (<see cref="NearestInNameSet"/>). The CAPACITY register is the one class not asked
-    /// here: it has ONE lookup, which judges the written reference (<c>CapacityRegisterReferenceDriftTests</c>), and
+    /// here: it has ONE lookup, which judges the written reference, and
     /// <c>ConditionBinder.ConditionOf</c> asks that one of a condition-name. The caller's own verdict then says what the name is
     /// declared as.</summary>
     private List<Condition88> NearestDeclaringConditions(List<Condition88> candidates, string name, IReadOnlyList<string> qualifiers)

@@ -1634,7 +1634,7 @@ public sealed record IntoPhraseRules(
 /// synthesized in the EMITTER, which is downstream of every bind-time MOVE screen AND of the storage facts codegen
 /// itself consumes — there <c>RELEASE R FROM WS-NUM</c> would escape the §2023:14.9.25.3 Table-16 refusal its explicit twin
 /// draws, and <c>RELEASE N FROM QUOTE</c> would abort the RUN because <c>DataBindState.ImageForcedItems</c> had never seen the
-/// receiver. <c>ImplicitMoveConstructionDriftTests</c> keeps the I-O and sort emitters free of
+/// receiver. The I-O and sort emitters never write
 /// <c>new BoundMove</c>.</para></summary>
 public sealed record BoundMove(BoundOperand Source, IReadOnlyList<Place> Targets) : BoundStatement, IBoundImplicitOperands
 {

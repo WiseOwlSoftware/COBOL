@@ -16,8 +16,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// synced, and the streams it hands out count their writes, syncs and truncations as operations
 /// (<see cref="FileStream.Flush(bool)"/> is the sync). The production medium is <see cref="HostMedium.Production"/>, which is
 /// <see cref="HostFile"/> and nothing else, so <c>SharedExtendOpenDriftTests</c>' ban on every other host-path open under
-/// <c>Runtime/IO</c> keeps the seam complete, and <c>SequentialJournalSeamDriftTests</c> keeps the sequential connector and
-/// the journal from reaching past it.</para>
+/// <c>Runtime/IO</c> keeps the seam complete, and the sequential connector and
+/// the journal never reach past it.</para>
 /// </summary>
 internal interface IHostMedium
 {

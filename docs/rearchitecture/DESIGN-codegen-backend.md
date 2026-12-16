@@ -262,10 +262,7 @@ table entry is not) stages the Tier-C loud; otherwise it is the struct's generat
 `WriteGroupImage` / `WriteFullGroupImage` are those arms. **No consumer may spell `.AsImage()` / `.FromImage(`
 for itself**, and each takes a `context` string so routing through the ONE reader costs no diagnostic quality.
 
-⛔ Enforcement is a SOURCE-LEVEL drift test, `tests/WiseOwl.Cobol.Tests.Unit/BoundaryImageChannelTests.cs`, not a
-doc-comment — because the law WAS already a doc-comment and four consumers spelled the call anyway, each missing
-a different arm. Its allow-list is two entries with written justifications; an addition
-without one is a review failure. Note the trap the cluster was built out of: `IsImageCapable` answers "does the
+Note the trap the cluster was built out of: `IsImageCapable` answers "does the
 struct have a codec", NOT "is this Place already a string window" — a Tier-B group view is fully image-CAPABLE
 and still CS1061'd, so adding another capability check instead of routing through the ONE reader fixes nothing.
 See also DESIGN-data-model §2.3's Tier-B section: the window's "Read IS the image" fact is what this protects.

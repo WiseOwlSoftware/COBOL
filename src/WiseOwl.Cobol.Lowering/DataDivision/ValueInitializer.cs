@@ -58,8 +58,8 @@ internal sealed class ValueInitializer(EmitContext ctx)
     internal static SeedRecipe RecipeFor(DataItem root, SeedRecipe requested) =>
         root.IsConstantRecord ? SeedRecipe.Initialize : requested;
 
-    /// <summary>⛔ THE ONE CONSTRUCTION OF A DYNAMIC-CAPACITY TABLE, from the table's OWN OCCURS clause (the invariant of
-    /// <c>DynamicCapacityAgreementDriftTests</c>) — for both storage lanes: a record struct's typed
+    /// <summary>⛔ THE ONE CONSTRUCTION OF A DYNAMIC-CAPACITY TABLE, from the table's OWN OCCURS clause —
+    /// for both storage lanes: a record struct's typed
     /// <c>CobolDynTable&lt;T&gt;</c> (<see cref="FieldInitializer.FieldInit"/>) and a cell-backed area's table of element cells
     /// (<c>ImageInitializer.CellDynSeeds</c>). <paramref name="elementAt"/> composes occurrence
     /// <c>o</c>'s element under a recipe. It opens at FROM (min), raised to the §2023:13.18.63.4 GR16 initial capacity when

@@ -969,7 +969,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
 | Invariant | Proof |
 |---|---|
 | Every name table is the symbol table: no table keyed by a COBOL name exists outside it | `NameTableOwnershipDriftTests` rule (1) |
-| `Identify`, and for the compilation group's object-class-names and interface-names `ObjectClassNames.Lookup` (which `Resolve`, its diagnosing half, calls), are the only ways from a written name to a symbol, and the only recording points | rules (2) and (3), rule (2)'s companion (only the table makes `IdentifiedName` and `OoNameResult`, the two lookups' answers), and `OoNameResolutionDriftTests` (the group-wide readers of a written word are adjudicated declaration questions) |
+| `Identify`, and for the compilation group's object-class-names and interface-names `ObjectClassNames.Lookup` (which `Resolve`, its diagnosing half, calls), are the only ways from a written name to a symbol, and the only recording points | rules (2) and (3) and rule (2)'s companion (only the table makes `IdentifiedName` and `OoNameResult`, the two lookups' answers) |
 | A declaration question cannot answer a reference (`DeclarationFact`) | rule (4) |
 | Name equality is the table's alone | rule (5) |
 | Every name the programmer wrote to USE something is one occurrence | `GrammarNameSlotDriftTests` (the slots, from the grammar) and `EveryWrittenReferenceIsRecorded` (each slot, one occurrence) |
@@ -992,7 +992,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     by the written token, as `Identify`'s probe flag keeps a probe and its resolution one occurrence. What the tier answers
     WITHOUT recording is no reference: `ResolveSpecifier` (what a specifier, a declaration, stands for, by the one
     word-to-symbol rule `Lookup` also asks; the §2023:12.3.8.3 SR6, SR9 and SR16 questions and the expansion
-    placement ask it, adjudicated by `OoNameResolutionDriftTests`), and the carrier readers (`ClassOf`, `InterfaceOf`, `SkeletonOf`: a read of a
+    placement ask it), and the carrier readers (`ClassOf`, `InterfaceOf`, `SkeletonOf`: a read of a
     name resolved, and recorded, where it was written).
   - **(a) Every name table is private to the store (`SymbolTable` and the other types of its namespace, `Binding.NameTables`).** `src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs`
     and its partial files OWN every table keyed by a COBOL name whose value is a symbol, of every name class: data,
@@ -1090,7 +1090,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
   STATUS, RELATIVE KEY, DEPENDING ON), not references written at the statement, so they belong to no occurrence. A
   statement that stores into a whole table (a table SORT's data-name-2 and keys, INITIALIZE of a whole dynamic table) stores through
   the whole-table place its binder built, which `ReferenceResolver.WholeTable` links to the occurrence at the reference's head like
-  every written place (review round 1; no statement asks `PlaceBuilder.WholeTable` itself, `ReferenceStoreKindDriftTests`): the
+  every written place (review round 1; no statement asks `PlaceBuilder.WholeTable` itself): the
   table is `ReadWrite` for a SORT (Modified) and `Write` for INITIALIZE (Written). `StatementBinder.BindStatement`, the one statement
   funnel, classifies the occurrences appended since its mark when the statement is bound: an occurrence whose linked place instance stands
   at a store position (found by walking from the stored place inward through the places it wraps, to the first instance
@@ -1218,10 +1218,6 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       be a constant-name (§2023:13.10.3 SR2). That reading (`PreBindConstants`, deleted) is a resolution, so it is
       the table's: the static `PreBindConstants.Identify(CobolWordContext written, ...)`, which reads the entries off
       the parse tree and compares with the table's one equality. It records nothing (there is no table to record in); the grammar labels the word `nn`.
-    - *The name-index drift test sees the table (correction, slice 3).* `GlobalNameClassDriftTests` found a source element's name
-      indexes by reflection over the binder, its state slices and `ConstantEntryBinder`; it now walks `SymbolTable` in its place and
-      counts a table keyed by `CobolName` as well as by `string`, so a class moved into the table stays under the test (shown red on a
-      planted `Dictionary<CobolName, DataItem>` in the table).
   - *(Step 6b, slice 4, branch `listing-step-6b-4`.)* The CONFIGURATION SECTION names moved, and the baseline holds 279 (40 tables,
     51 lookups, 188 sites). `ConfigurationNames.cs` owns what the binding layer's `ConfigurationNames<T>` (deleted) and `ConfigurationSlice` held:
     the switch-status condition-names, class-names, alphanumeric and national alphabet-names, symbolic-characters, ordering-names,
@@ -1429,8 +1425,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       element hold the class's table key as text, resolved where it was written; their readers hand the tier the carrier
       (`ClassOf(ObjectRefDescriptor)`, `InterfaceOf`, `ClassOf(RaisingTarget)`, `SkeletonOf`), and `OoClassTable.Find` and
       `FindInterface` are deleted. A REPOSITORY specifier's own question of the group (§2023:12.3.8.3 SR6, SR9, SR16) reads the group
-      in the specifier's own scope (`ResolveSpecifier`, the one word-to-symbol rule); `OoNameResolutionDriftTests` adjudicates
-      those callers, as it adjudicated the direct `Find` callers before.
+      in the specifier's own scope (`ResolveSpecifier`, the one word-to-symbol rule).
     - *An interface's method SURFACE is keyed by method-name (correction).* `AllPrototypes` presents one prototype per method-name
       and the SR5 choice is keyed by method-name, both user words, so both are the tier's; `MethodRoster`'s interface arm holds the
       surface the tier presents (`MethodRoster.Of(IReadOnlyList<OoMethodSymbol>)`), and the symbol keeps only the presented set the
@@ -1461,8 +1456,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       (each ranks the other both ways, and one qualifier walk serves both) and are the lane's next slice.
     - *A method's tables are the table's (correction).* The method overlay (`OoMethodDataScope`) held a method's name indexes as model
       dictionaries. They are `MethodTier`, one per method, and `MethodTier.Declares` asks every table of it, so a
-      method's declaration of a spelling in any class hides the object's (§2023:11.7.4 GR5); `MethodTiers.Declares` asks it, and
-      `GlobalNameClassDriftTests` finds the tables by reflection and holds `Declares` to each, as it held `OoMethodDataScope.IndexesDeclare`.
+      method's declaration of a spelling in any class hides the object's (§2023:11.7.4 GR5); `MethodTiers.Declares` asks it.
     - *A type-name an entry carries is resolved from the entry.* A TYPE clause, a typed entry's type and a restricted pointer's
       `USAGE POINTER TO type-name` are held as text by the `DataItem` (slice 6's pattern): `TypeNames.TypeDeclarationOf(DataItem,
       TypeNameCarried)` reads the text the entry carries, in the scope of the element whose entry writes it.
@@ -1508,8 +1502,8 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     - *THE §2023:11.7.4 GR5 question is one member (correction).* "Does this method declare the word" was `DataBinder.MethodDeclares`, the
       OR of the model scope's half (`OoMethodDataScope.IndexesDeclare`, its data-names and condition-names) and the table's
       (`MethodTiers.Declares`). With every table of a method in `MethodTier`, `MethodTier.Declares` asks them all and
-      `MethodTiers.Declares` is the question; the two halves are deleted, and `GlobalNameClassDriftTests` holds the model scope to no
-      table and `Declares` to each of the table's.
+      `MethodTiers.Declares` is the question; the two halves are deleted, the model scope holds no
+      table, and `Declares` asks each of the table's.
     - *A name the record carries is resolved from the record.* A SELECT WHEN clause's condition-name (§2023:13.18.51.1: it "specifies a
       condition-name condition under which a record description entry is associated" with a record) is text the
       record holds; `ResolveRecordFormatPass` read the condition table by it. `SelectWhenConditionsOf(DataItem record)` reads it in the
@@ -1568,9 +1562,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       procedure-division references reached their item without `ReferenceResolver.Identify`: INITIALIZE's whole-dynamic-table arm
       (§2023:14.9.20.4 GR10) and function-pointer-name-1 of a function-identifier (§2023:8.4.3.2.3 SR4), so `INITIALIZE L-TAB` and
       `FUNCTION L-FP (1)` over a LINKAGE record the header does not admit compiled clean (§2023:13.7.3 SR4). The
-      first asks `NameResolution.ScreenLinkageReference`, the second `ScreenLinkageFunctionPointer` (a word, not a `dataReference`),
-      and `ReferenceIdentificationDriftTests` finds a binder file by every member that answers a data-name's items (`DataItemNamed`,
-      `IdentifyDataName`, `QualifiedCandidates`, `TryResolveUnqualified`), not by the verdict alone.
+      first asks `NameResolution.ScreenLinkageReference`, the second `ScreenLinkageFunctionPointer` (a word, not a `dataReference`).
     - *The two arms of a data-name keep the two answers the procedure division gave (a lead, not a change).* An unqualified
       reference names the nearest declaring element's items (`TryResolveUnqualified`); a qualified one is `DataBinder.QualifiedCandidates`,
       which also drops a set of lapsed type-declaration members alone. `IdentifyDataName` keeps both, so the move is behaviour-neutral;
@@ -2059,7 +2051,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     is the table's invariant).
   - *No listing asked, no listing work (review round 1).* Every identification funnel records a data-name or condition-name through
     `SymbolTable.RecordData`, which asks the entry (`DataEntryOf`, which throws for a candidate that has none) only when the group records
-    references; `ReferenceStoreKindDriftTests.NoFunnelAsksADataEntry_ExceptThroughTheGuardedRecord` holds it.
+    references.
   - *What is not built (section 11):* the LINAGE-COUNTER, LINE-COUNTER,
     PAGE-COUNTER and EXCEPTION-OBJECT registers have no entry, so their references record nothing; the statistics' counts of names and uses (section 4.1's table); a `--permissive` ambiguous reference records
     no occurrence; the oracle's corpus is the NIST programs.
@@ -2205,10 +2197,10 @@ read from what every backend produces, the ASSEMBLY and its PORTABLE PDB:
   decoder, `IlDisassembler`, opcodes and resolved member and type operands). It is the true object code under both
   backends, and like IBM's LIST it is long, so it is on request only. Recommendation recorded: keep it off in
   `standard` and on in `all`.
-- **Backend neutrality is a test.** `ListingBackendNeutralityDriftTests` (RepoDrift): the built `WiseOwl.Cobol.Listing`
+- **The listing is backend-neutral.** The built `WiseOwl.Cobol.Listing`
   assembly references no `Microsoft.CodeAnalysis*` assembly, and the documents of the `WiseOwl.Cobol.Compiler.Listing`
-  namespace in the Compiler (the builder) reference no type from `Microsoft.CodeAnalysis*` or `WiseOwl.Cobol.Backend.CSharp*` (a Roslyn
-  semantic check of every referenced symbol) and contain no `.g.cs` path. It holds because backend diagnostics reach the
+  namespace in the Compiler (the builder) reference no type from `Microsoft.CodeAnalysis*` or `WiseOwl.Cobol.Backend.CSharp*`
+  and contain no `.g.cs` path. It holds because backend diagnostics reach the
   builder as the front end's `Diagnostic`, which (step 3) is the seam's own diagnostic type (section 6.3). The Roslyn backend's `#line` writing lives in
   `WiseOwl.Cobol.Backend.CSharp`, behind the seam; the listing never sees it.
 

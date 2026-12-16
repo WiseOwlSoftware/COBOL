@@ -160,8 +160,8 @@ internal sealed class Declarations
     /// element A and is declared in the source element containing source element A." Asked unqualified, by the inherited constants
     /// and symbolic-characters, file-names and report-names (<c>InheritStep.DropShadowed</c>) and a container's sum counter
     /// (<c>CounterResolver</c>). A METHOD's own names are the one tier nearer still, asked at reference time
-    /// (<see cref="OoDataBinder.ActiveMethodDeclares"/>). <c>GlobalNameClassDriftTests</c> holds the resolver's
-    /// arms to every inherited name index, so a name index added there is asked here too.</summary>
+    /// (<see cref="OoDataBinder.ActiveMethodDeclares"/>). The resolver's arms cover
+    /// every inherited name index; a name index added there is asked here too.</summary>
     public bool DeclaredNearerThan(string name, int depth) =>
         _table.NameSet.DeclaredNearerInNameSet(name, [], depth, NameSetClass.All);
 

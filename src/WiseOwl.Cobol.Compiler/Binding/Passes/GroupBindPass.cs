@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// an assembly of its own got them from its own compilation and one in the group's assembly got none. <see cref="Tree"/> stays for
 /// the one walk that is about the written SOURCE and not its text: the <c>&gt;&gt;FLAG</c> directives bracket lines the user wrote,
 /// and the recorded state of a skeleton does not carry them (<c>CompileState</c>), so its expansion's own compilation flags nothing
-/// either (<c>FlagConformancePass</c>). <c>GroupTextScreenDriftTests</c> holds every other pass to <see cref="Texts"/>.</para></summary>
+/// either (<c>FlagConformancePass</c>). Every other pass reads <see cref="Texts"/>.</para></summary>
 /// <param name="Tree">The written compilation unit.</param>
 /// <param name="Texts">Every text this compilation screens: <paramref name="Tree"/> first, then each expansion of a skeleton read from
 /// the repository whose recorded state binds as the group's (<c>BinderDriver.CollectUnits</c>).</param>

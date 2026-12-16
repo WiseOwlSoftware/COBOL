@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <para>A REFERENCE-MODIFIED dynamic-length item is §2023:8.5.1.10.4's other case — "treated as a fixed-length data
 /// item whose length is the dynamic-length elementary item's current length" — and never reaches here: every
 /// caller routes a <c>RefModPlace</c> through <c>PlaceRenderer.Write</c>'s splice first.</para>
-/// <para><c>ReceivingStoreDriftTests</c> fails if an emitter under <c>WiseOwl.Cobol.Lowering/Verbs</c> builds either store
+/// <para>No emitter under <c>WiseOwl.Cobol.Lowering/Verbs</c> builds either store
 /// itself, so the next MOVE-rules verb inherits the dynamic arm instead of re-deriving the fixed one.</para>
 /// </summary>
 internal static class ReceivingStore
@@ -44,8 +44,7 @@ internal static class ReceivingStore
     /// IS its characters — the pass-through arm of <see cref="DecodedStorage"/>, which decodes a NATIONAL item's UTF-16BE
     /// pairs and a USAGE BIT item's packed bits and takes every other string-backed item's bytes as they are. The ONE
     /// spelling of that test, asked by <see cref="SliceStorageArea"/>; <see cref="DecodedStorage"/>' decoding arms are
-    /// its complement, pinned by <c>ReceivingStoreDriftTests.EveryStoreIntoABooleanItem_ConvertsItsCharacters</c>
-    ///.</summary>
+    /// its complement.</summary>
     private static bool AreaHoldsCharacters(DataItem item) =>
         item.OperandPic is not { Usage: Usage.National or Usage.Bit };
 

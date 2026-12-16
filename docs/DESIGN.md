@@ -219,8 +219,7 @@ caller cannot carry a deferral, which reports it as recognized-not-implemented, 
 chokepoint `ResolveReceiving` consumes the answer itself and still returns `Place?`, null meaning reported. A data
 reference is IDENTIFIED in one place, `ReferenceResolver.Identify`: the registers and implicit names,
 the §2023:8.4.2.2 lookup with its one report, the §2023:13.7.3 SR4 LINKAGE screen and the written subscripts; `Resolve` builds the
-item's place after it and `ResolveForAddressOf` the ADDRESS OF operand, so a screen added to the step reaches both
-(`ReferenceIdentificationDriftTests` holds the entries to it). Every
+item's place after it and `ResolveForAddressOf` the ADDRESS OF operand, so a screen added to the step reaches both. Every
 receiving grammar slot is a `receivingIdentifier` (`setReceivingIdentifier` in SET, which lacks the data-address
 alternative so Format 7 keeps its own `ADDRESS OF data-name-1` receiver), and so is the BY REFERENCE argument of CALL and
 INVOKE (§2023:14.9.4.3 SR5, §2023:14.9.23.3 SR20; an address-identifier there is a sending operand and keeps its own arm; a
@@ -230,7 +229,7 @@ formats that are never a receiving operand (an object-view, SELF, SUPER, NULL, a
 data-reference screens (LINAGE-COUNTER, LINE-COUNTER, EXCEPTION-OBJECT, the view of a qualified item) report from
 (`ReceivingOperandFormDriftTests`). The computed formats (function-identifier, inline invocation) stay
 out of the purely receiving rules by construction.
-`RefResolutionDriftTests` pins the census, the ledger and the callers. `BoundDeferralDriftTests` fails on a
+`BoundDeferralDriftTests` fails on a
 deferral whose message states a violated rule; `RefusalNodeDriftTests` keeps the refusal
 constructors private and keeps report-then-`BoundNop` and failure-guarded `BoundNop` out of the binder (a genuine
 no-op on a guarded arm is marked `// no-op:`). (2) **Bind success ⇒ emit MUST
@@ -802,7 +801,7 @@ fixed-point numeric item is ISO §2023:14.9.11.4 GR1's implementor-defined conve
 BINARY-CAPACITY item's container digits — and `digits` is the image of this section. ONE composition
 (`CobolNum.DisplayDecimal`, `CobolNum.DeviceDecimal.cs`) serves the native carriers and the character image;
 `DisplayDeviceText.Of` is the one entry the DISPLAY emitter asks (every other character use of a numeric item,
-MOVE's included, keeps the digit image, §2023:14.9.25.4 GR6), and `NumericDisplayFormDriftTests` holds the reach. ACCEPT of a
+MOVE's included, keeps the digit image, §2023:14.9.25.4 GR6). ACCEPT of a
 numeric item reads the same form back (`CobolNum.ParseDeviceDecimal`, through `AcceptSource.DeviceNumeric`;
 docs/CONFORMANCE.md DOC-A.1-1): under `digits` it keeps the digit window of this section. The
 survey table and the divergences are `docs/CONFORMANCE.md` item 56.
@@ -895,8 +894,7 @@ banned substrate.)* See §14.8 for the `CobolString` vs `CobolStrings` roster sp
   `DataBinder.IsLiteralValueOperand` predicate, which does not count NULL a literal), a concatenation operand, an
   externalized name — refuse it with the same code and the same text, `PredefinedNullRule.Report`; §2023:13.16.3 SR10's
   class-pointer VALUE screen (COBOL2168) keys on the clause being WRITTEN, so `USAGE POINTER VALUE NULL` draws
-  both rules. `PredefinedNullContextDriftTests` pins the producer and its callers, the one reporter, and that every
-  literal decoder outside the PROCEDURE DIVISION binders decides the `predefinedNull` arm.
+  both rules.
 - **A typed `StringLvalue` IS a `Place`** (§14.1) — not a second abstraction.
 
 ### 7.4 Hard problems
@@ -1067,7 +1065,7 @@ value of the typed RECORD KEY / RELATIVE KEY field.
   releases every one: `SortWork` registers each file in ONE owner set before its first record is written and a merge
   closes its inputs only after its output is complete, so a failure at any point leaves every open file in the set. The incremental sequencing runs under the statement's own mark, so a condition it raises while
   a RELEASE or RETURN statement executes (an EC-LOCALE-* from a locale-collated key) is still the SORT's or MERGE's
-  (§2023:14.6.13.1.3 GR2). `SortWorkBoundDriftTests` refuses a record collection anywhere in the store but the bounded chunk.
+  (§2023:14.6.13.1.3 GR2). The bounded chunk is the store's only record collection.
 - **The SD/FD record codec IS the generated `AsImage()`/`FromImage()` pair (Phase 1E):** for every image-capable
   record — including mixed-usage records with fixed-point BINARY/PACKED leaves, which serialize each such leaf as
   its TRUE BYTES (§14.4: radix-2 two's complement or BCD, width = `PicInfo.StorageWidth`; ISO §2023:13.18.60.4 GR4/GR11
@@ -1100,7 +1098,7 @@ names → the standard `__outer` ref-bridges), `StatementValidation.ResolveRecor
 operand rule, shared by WRITE §2023:14.9.51.3 SR5, REWRITE §2023:14.9.35.3 SR1 and RELEASE §2023:14.9.32.3 SR1, and the
 successor to `SequentialIoBinder.FileOfRecord`, which tested CONTAINMENT where the rule says IDENTITY
 (`FILES_DESIGN.md` §"The `record-name-1` operand") — resolves a contained WRITE/REWRITE of the owner's
-record through the merge, and the I-O status routes to the owner's local status item (§2023:12.4.5.8.4 GR1 NOTE 1). The owner's FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD VARYING DEPENDING ON and LINAGE items are the FILE's operands, not names the contained program writes (§2023:8.4.5: an implicit reference resolves in the element that holds the clause; §2023:13.18.27.4 GR2 lets a contained program name only the global names): `FileModel.ClauseOperandItems` is the one list, and the roots on it (`DataBinder.GlobalOperandRoots`, which also takes the roots a GLOBAL entry's DEFAULT and DESTINATION operands reach) are bridged and placed in the contained unit like a global root and offered as no name (`InheritStep.ContainerBridgedRootsOf`; `FileClauseOperandDriftTests`). A file whose FD has no GLOBAL clause but one of whose records is a global name (its own GLOBAL clause, §2023:13.18.27.3 SR1b) is reached the same way below 2002, where `StatementValidation.ResolveRecordName` resolves the record to the container's file (§1985:X.4.6.4 GR2; no §2023:14.9.51.3 SR21 before 2002): `GlobalOperandRoots` lists such a file's clause operands and its non-global record roots too, so the contained unit's `PlaceTable` holds a Place for every item its WRITE, REWRITE or RELEASE reads or stores.
+record through the merge, and the I-O status routes to the owner's local status item (§2023:12.4.5.8.4 GR1 NOTE 1). The owner's FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD VARYING DEPENDING ON and LINAGE items are the FILE's operands, not names the contained program writes (§2023:8.4.5: an implicit reference resolves in the element that holds the clause; §2023:13.18.27.4 GR2 lets a contained program name only the global names): `FileModel.ClauseOperandItems` is the one list, and the roots on it (`DataBinder.GlobalOperandRoots`, which also takes the roots a GLOBAL entry's DEFAULT and DESTINATION operands reach) are bridged and placed in the contained unit like a global root and offered as no name (`InheritStep.ContainerBridgedRootsOf`). A file whose FD has no GLOBAL clause but one of whose records is a global name (its own GLOBAL clause, §2023:13.18.27.3 SR1b) is reached the same way below 2002, where `StatementValidation.ResolveRecordName` resolves the record to the container's file (§1985:X.4.6.4 GR2; no §2023:14.9.51.3 SR21 before 2002): `GlobalOperandRoots` lists such a file's clause operands and its non-global record roots too, so the contained unit's `PlaceTable` holds a Place for every item its WRITE, REWRITE or RELEASE reads or stores.
 A record may be GLOBAL when its FD is not (§2023:13.18.27.3 SR1b): the record-name is visible in a contained program
 and its FILE is not, so the container's non-global FileModels are kept in `InheritedGlobals.ContainerLocalFiles` for ONE
 question — `ResolveRecordName` refuses a contained WRITE / REWRITE of such a record by WRITE §2023:14.9.51.3 SR21 /
@@ -1375,7 +1373,7 @@ result does not feed it — decision 20.
   "all other cases not described in Syntax rules 8 and 9": a `BINARY-LONG` namesake paired with a `PIC X(5)` one
   and overwrote it while the written MOVE of the same two items was COBOL0819, and a variable-length-group
   namesake paired with an elementary one and reached the run time. SR4's SET half stays
-  `CheckInitializeReplacingSetCategoryAgrees`, and `InitializeLaneDriftTests` pins that every category-name is
+  `CheckInitializeReplacingSetCategoryAgrees`, and every category-name is
   screened by exactly one of SR4's two paragraphs. SR1 (identifier-1's class) is one predicate over the one
   §2023:8.5.2.1 Table-2 classifier — class INDEX is the single exclusion — written as its OWN screen because GR5a1's
   exclusion of an index item *contained in* identifier-1 is a different rule that must keep its silence. SR5's
@@ -1406,8 +1404,7 @@ result does not feed it — decision 20.
   phrase" and §2023:5.2.6.4's "only once" are ONE check over ONE accumulator, and the fourteenth word would be one enum
   member. The `{ALL | category-name}` before TO VALUE is a plain BRACE — mandatory (§2023:5.2.6.3), COBOL1981 when
   omitted; `TO` and `THEN` are optional words in both phrases (not underlined). The eight post-85 category names are
-  gated per word at the edition §2023:8.9 reserves the word (`initialize-category-2002/-2014/-2023`), and
-  `InitializeLaneDriftTests` pins the grammar rule, the enum and those bands against `reserved-words.json`.
+  gated per word at the edition §2023:8.9 reserves the word (`initialize-category-2002/-2014/-2023`).
 - **SET** = dispatch by target kind (index→long, pointer→`ManagedPointer`/NULL, switch→bool, cond-name TO TRUE→store
   the 88's first VALUE) — depends on the §3.5 88/INDEXED-BY binding.
   **Format 15 (numeric-content, §2023:14.9.39.2, 2014) is a STATEMENT SURFACE OVER AN EXISTING COMPUTATION, not a new

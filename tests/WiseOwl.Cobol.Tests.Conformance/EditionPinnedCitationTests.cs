@@ -5,8 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A DIAGNOSTIC CITES THE RULE OF THE EDITION IT IS COMPILED UNDER, NEVER A RULE ANOTHER EDITION NUMBERS (the kb/Work PB4950 rule). <c>CiteRuleArgumentDriftTests</c> reads the SOURCE (no citing call writes another edition's rule as an edition's
-/// text); these tests read the RENDERED message at each edition for the sites that pinned the 2023 text: the uniqueness-of-reference
+/// ⛔ A DIAGNOSTIC CITES THE RULE OF THE EDITION IT IS COMPILED UNDER, NEVER A RULE ANOTHER EDITION NUMBERS (the kb/Work PB4950 rule). These tests read the RENDERED message at each edition for the sites that pinned the 2023 text: the uniqueness-of-reference
 /// rule (§2002:8.4.1, §2014:8.4.1, §2023:8.4.2.1), the procedure division header's RAISING phrase, GOBACK RAISING's object and
 /// EC-USER rules, the REPOSITORY EXPANDS phrase's rules and the PERFORM VARYING FROM index-name rule that COBOL-85 numbers SR8.
 /// Each expected citation is the one <c>cite.py --check</c> placed in its edition's own text.

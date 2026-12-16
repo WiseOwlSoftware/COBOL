@@ -472,8 +472,8 @@ its `ParseToFixpoint` is THE gate loop, and EVERY whole-group parse calls it —
 Every round of the loop is the ONE whole-group pass, `CobolTokenStream.ParsePass`:
 which words a round frees depends on the offenders its error recovery reports, and when the skeleton's
 re-parse wrote its own pass under ANTLR's default strategy it could read the defining group's text another way.
-`ReservationGateParseEntryDriftTests` fails on any source file but `CobolTokenStream.cs` that calls `compilationUnit()`
-and on any caller of the pass but the loop; `GroupParseAgreementDriftTests` parses one group both ways. A parse pass that meets a gated word the compile edition leaves free
+No source file but `CobolTokenStream.cs` calls `compilationUnit()`,
+and nothing but the loop calls the pass; `GroupParseAgreementDriftTests` parses one group both ways. A parse pass that meets a gated word the compile edition leaves free
 (`userWordHere`) either in a `reservedGatedWord` user-word slot (or the computer-name system-name slot, which offers it only where the word is free), or as the offending token of a syntax error
 (the keyword reading failed, and the only other reading §2023:8.9 leaves is a user-defined word — this is how a name
 introduced in a slot that does not offer `reservedGatedWord`, an index-name or a SPECIAL-NAMES class-name,
@@ -1308,7 +1308,7 @@ reference formats, and the only place source comments are recognized. Its model:
   (header and entry) becomes an inert comment-like slot of the logical text (`CommentEntryCarrier`,
   `LogicalLineBuilder.AddCarrier`; the `TextCarrier.CommentEntry` kind of the one carrier catalogue, `TextCarrier`, beside `TextCarrier.DebugLine`) holding the physical line, and
   `CommentEntryResolver` — placed in `TextStages.Preprocess` after the merged driver and the COBOL-WORDS stage, before the
-  lexer; `CommentEntryResolutionOrderDriftTests` keeps the place — decides it on the finished text with a cursor that reads
+  lexer — decides it on the finished text with a cursor that reads
   the words through the group's `CobolWordsMap`, writing the identification case as `AUTHOR. .` and NAMING the
   program-text case: a candidate that is program text was hidden from the stages that must read it (its COPY and REPLACE
   statements, the replacing over its words, its directives), so `TextStages.Run` runs the normalizer and
@@ -1502,8 +1502,8 @@ reference formats, and the only place source comments are recognized. Its model:
   symbol as content, and the §2023:6.2.3.1 comment indicator `*>`. The text-word scanner and the directive-line parse ask the
   same reader, so the scan keeps only what is its own: the literal state carried ACROSS a line end (a quotation symbol
   that ends a line may be the first half of a doubled one), the floating continuation indicator and the directive after
-  program text. `LiteralScanDriftTests` refuses a text stage that spells the comment indicator, the quotation-symbol
-  pair or a doubled-quotation test again.
+  program text. No other text stage spells the comment indicator, the quotation-symbol
+  pair or a doubled-quotation test.
 - **Comments never leave this pass.** A comment line becomes an empty line and an inline comment is cut, in fixed
   AND free form, so no later stage (the lexer's picture mode, the COPY/REPLACE text-word scanner, the NIST
   substitutions) has a comment rule to get wrong. The lexer keeps `COMMENT_START` (and `PIC_COMMENT` /
@@ -2845,7 +2845,7 @@ lowercase with Annex C. Three pieces, each in one place:
   `ReportModel.WrittenName`, `CommunicationDescription.WrittenName`, a paragraph's or section's header and a constant's name token):
   the listing's data map and cross-reference print it (`SymbolEntry.Name`) and sort by the comparison spelling (`SymbolEntry.Fold`). A data
   item's own name inside a diagnostic about it is `DataItem.DisplayName` (`DisplayNameOrMember` where a FILLER is named by its CLR member), a file's is `FileModel.DisplayName`, and a REDEFINES target is
-  `DataItem.RedefinesTargetDisplayName` (from `RedefinesTargetWritten`); a message never interpolates `CobolName` (`DiagnosticItemNameDriftTests`).
+  `DataItem.RedefinesTargetDisplayName` (from `RedefinesTargetWritten`); a message never interpolates `CobolName`.
   A program-name or user-function-name is `BoundUnit.WrittenName` beside the comparison `BoundUnit.Name`: the program's symbol-table
   entry and every diagnostic that names the unit print it, the end-marker screen (`EndMarkerPass`) quotes its names through
   `WrittenSource`, and the listing's page heading and program map take each source unit's name written (`SourceUnitFacts`). A
@@ -3326,10 +3326,10 @@ regression bisects to one step.
   `ZERO_ARITH`, with no neighbour test of its own. ⚠ The
   `ZERO_ARITH` token's text stays "0" (several readers parse the text of an arithmetic operand), so a diagnostic that
   quotes an operand node spells it with `WrittenSource.Of`, never `GetText()`
-  (`PERFORM VARYING X FROM 1 BY ZERO + 1` would print `'0+1'`). ⛔ `RepoDrift`'s `MessageOperandTextDriftTests` holds
-  this for the whole compiler (`X OF Q` printed `XOFQ`, `KY OF IREC` printed `KYOFIREC`): a `GetText()` of a
-  multi-token parse context (a one-token word, read from the grammar, and a terminal node are exempt) is refused in an
-  interpolation hole, in a `+` that holds a string literal, or in a local that feeds either. ⚠ A `GetText()` of a qualified
+  (`PERFORM VARYING X FROM 1 BY ZERO + 1` would print `'0+1'`). ⛔ This holds
+  for the whole compiler: a `GetText()` of a
+  multi-token parse context (a one-token word, read from the grammar, and a terminal node are exempt) appears in no
+  interpolation hole, no `+` that holds a string literal, and no local that feeds either. ⚠ A `GetText()` of a qualified
   name that is a KEY or a compared VALUE stays (the glued text is the whitespace-insensitive identity two sites agree on: `StorageClaimScan`,
   the linkage-root and report-counter keys), so the rule has no "anywhere" form; a text handed to a message through a method parameter
   (`ExpressionBinder.ScreenIndexNameOperand`) is the caller's to spell with `WrittenSource.Of`.
@@ -3366,7 +3366,6 @@ regression bisects to one step.
 > (`PositionBinder.BindPosition`); a position it cannot read term by term binds that same node through the
 > expression binder into the §2023:15.4 temporary (`StatementBinder.BindPositionTemporary`); every offset and ordinal of the
 > place model is a `PositionOffset`; and only `CodeGen.PositionRenderer` turns a position into C#.
-> `PositionCarrierDriftTests` keeps it so.
 
 ### 9.1 Goal
 A subscript list, a ref-mod and a FUNCTION argument list parse as real grammar nodes (`arithmeticExpression`, the existing
