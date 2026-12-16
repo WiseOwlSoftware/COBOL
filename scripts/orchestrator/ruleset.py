@@ -18,10 +18,9 @@ says whether the live repository still matches it.
 
 `check` — one line, `ruleset: <STATE> — <detail>`, and the exit code (`--json` adds the state and the differences):
     0 ACTIVE   the committed ruleset is live on main, the merge queue exists, the repository settings match and the
-               classic protection is gone. The ONLY state in which a landing may open or queue a pull request
-               (scripts/orchestrator/enqueue.py refuses otherwise, exit 8 — a PR
-               opened before the queue exists runs only the cheap jobs, its `ci-gate` passes on them, and auto-merge
-               would land it with no whole-population run). ACTIVE also prints the queue's depth.
+               classic protection is gone. In any other state a pull request opened before the queue
+               exists runs only the cheap jobs, its `ci-gate` passes on them, and auto-merge would land it with no
+               whole-population run. ACTIVE also prints the queue's depth.
     1 DRIFT    a ruleset of this name exists but differs (each difference named), or the classic protection is still
                on main beside it, or a repository setting differs.
     3 ABSENT   no ruleset of this name on main: the queue is not applied. Landing is BLOCKED until the owner re-applies

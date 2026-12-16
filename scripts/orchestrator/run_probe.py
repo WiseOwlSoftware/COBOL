@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """run_probe.py — THE ONE WAY an agent runs a COBOL probe program: in a NEW directory, outside every git tree, deleting
-nothing (MANDATORY-PRACTICES P17).
+nothing.
 
     python scripts/orchestrator/run_probe.py --root <absolute run root> --std <85|2002|2014|2023>
         (--exe <cobol.exe> | --tree <checkout> [--configuration Debug|Release])
         [--with [<place>=]<file> ...] [--stdin <file>] [--expect <file.out>] [--compile-only] [--timeout 120] <program.cob> [-- <compiler args>]
 
 --root          an absolute directory OUTSIDE every git working tree (created when absent), written LITERALLY by the
-                caller (your own scratch directory, MANDATORY-PRACTICES P16). The run happens in
+                caller (a scratch directory of the caller's own). The run happens in
                 <root>/<program stem>-<nnn>/, the next free number; an earlier run's directory is never reused or removed.
 --std           the edition, passed to the compiler as `--std`. Required: no edition is assumed.
 --exe / --tree  the compiler: its path, or the checkout whose `src/WiseOwl.Cobol.Cli/bin/<configuration>/<tfm>/`
@@ -146,7 +146,7 @@ def refusals(a: argparse.Namespace) -> tuple[list[str], dict]:
         problems.append(f"--root must be an absolute path, not {a.root!r}")
     elif (tree := git_tree_of(root.resolve())) is not None:
         problems.append(f"--root {root} is inside the git working tree {tree}: the compiler and the program write beside "
-                        "the source, so run under your own scratch directory (MANDATORY-PRACTICES P16)")
+                        "the source, so --root must be a directory outside every git working tree")
     if a.configuration != "Debug" and a.tree is None:
         problems.append("--configuration names a checkout's build, so it needs --tree")
     exe = pathlib.Path(a.exe) if a.exe is not None else compiler_of(pathlib.Path(a.tree), a.configuration)

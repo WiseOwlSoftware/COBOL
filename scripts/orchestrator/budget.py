@@ -442,7 +442,7 @@ def current(account: str | None = None, now: dt.datetime | None = None, coord_di
 
 
 def line(out: dict[str, Any]) -> str:
-    """The estimate `out` (`current`) as budget.py prints it, and `landing_driver.py grant` after it records: the weekly
+    """The estimate `out` (`current`) as budget.py prints it, and `budget.py --grant` after it records: the weekly
     figure against the allowance in force, with its day and the owner's grant in force and the plan's line beside it (an
     expired newest grant or a grant file problem in brackets of its own); the session; the decision and when a hold
     ends; the anchor; and every input that could not be read."""
