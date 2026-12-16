@@ -6,12 +6,11 @@
 *>---
 *> THE FUNNEL GUARD, not a decline. VersionConformancePass.IsProvableUserWordPosition treats the data
 *> description ENTRY-NAME slot as provably a user-defined-word use, and its stated ground used to be "NO
-*> dataDescriptionClause alternative begins with a cobolWord-admitted token". The declined-A.4.14
+*> dataDescriptionClause alternative begins with a cobolWord-admitted token". The A.4.14
 *> validationClause arm makes that FALSE: DEFAULT, DESTINATION, PRESENT, VAL-STATUS and VALIDATE-STATUS all
 *> lead an alternative AND all ride cobolWord. This fixture proves the CONCLUSION survives - ANTLR's
 *> full-context prediction still lands the word in the NAME slot when the entry parses that way, so the
-*> program gets the named 8.9 reserved-word diagnostic and NOT the facility decline.
-*> Make it fail once: swap the expected code to COBOL1708 and it goes red.
+*> program gets the named 8.9 reserved-word diagnostic and NOT a clause's diagnostic.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DCLNAME.
        DATA DIVISION.

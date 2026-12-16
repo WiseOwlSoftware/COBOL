@@ -19,7 +19,7 @@ internal static class BackendContract
             "Bound.BoundAlterEntry.NewName", "Bound.BoundDebugSubject.SubjectName", "Bound.BoundDebugTarget.Name", "Bound.BoundDeclarative.SectionName",
             "Bound.BoundMethod.CobolName", "Bound.BoundNumLiteral.FoldedFunction", "Bound.BoundNumericLiteral.FoldedFunction",
             "Bound.BoundParagraph.CobolName", "Bound.BoundProgramAddress.Prototype", "Bound.BoundSendToServer.ServerName",
-            "Bound.BoundSetSwitches.Switches", "Bound.BoundSwitchCondition.ImplementorName",
+            "Bound.BoundSetSwitches.Switches", "Bound.BoundSwitchCondition.ImplementorName", "Bound.ValidateCounter.Name",
             // the EC-EXTERNAL exception-names (§2023:14.8.4), one table the binder, the checking fold and the emitter read
             "Model.ExternalConditions.All", "Model.ExternalConditions.Names",
             "Bound.InitializeCategories.Spelling()", "Bound.SetCapacityKinds.Text()",

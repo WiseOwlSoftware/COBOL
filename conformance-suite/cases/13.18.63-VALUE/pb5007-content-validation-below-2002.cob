@@ -10,7 +10,7 @@
       *> COBOL-2002 introduction: 8.9 reserves VALID from 2002, and
       *> COBOL-85 has no such phrase. At --std 85 the level-88 entry is
       *> therefore refused BY NAME, the edition diagnostic COBOL0900
-      *> naming its introduction, with no COBOL1708 decline beside it.
+      *> naming its introduction, and nothing beside it.
       *> It drew a generic COBOL1941 at IS ("'IS' is not a clause of
       *> the data description entry") when the phrase's grammar arm
       *> asked the edition. INVALID is reserved at every edition, so it

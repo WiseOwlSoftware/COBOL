@@ -2252,6 +2252,11 @@ internal static class RuntimeApi
     public static string FileUseModeOf(string name, int declaredModes) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.UseModeOf)}({name}, {declaredModes})";
 
+    /// <summary>A record image filled with spaces beyond a record length, as the VALIDATE statement processes a record of a RECORD VARYING ...
+    /// DEPENDING file (ISO §2023:14.9.50.4 GR8) — <c>CobolFile.FilledBeyond</c>.</summary>
+    public static string FileFilledBeyond(string image, string length, bool national) =>
+        $"{nameof(CobolFile)}.{nameof(CobolFile.FilledBeyond)}({image}, {length}, {(national ? "true" : "false")})";
+
     /// <summary>The just-read record's frame length — <c>CobolFile.LastReadLength</c>.</summary>
     public static string FileLastReadLength(string name) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.LastReadLength)}({name})";
@@ -2551,6 +2556,13 @@ internal static class RuntimeApi
     /// a float or a standard-decimal intermediate.</summary>
     public static string ReportVaryingInteger(string args) =>
         $"{nameof(CobolReport)}.{nameof(CobolReport.VaryingInteger)}({args})";
+
+    /// <summary>A data description entry's VARYING FROM or BY value as the counter's <see cref="Int128"/> integer and whether it was one
+    /// (ISO §2023:13.18.64.4 GR3, GR6), <c>VaryingCounters.Integer</c>: the VALIDATE statement raises EC-VALIDATE-VARYING at its own site. The
+    /// argument list is the value's own lane, then <c>out bool</c>: <c>(unscaled, scale, out ok)</c> for fixed point, <c>(value, out ok)</c> for
+    /// a float or a standard-decimal intermediate.</summary>
+    public static string VaryingCounterInteger(string args) =>
+        $"{nameof(VaryingCounters)}.{nameof(VaryingCounters.Integer)}({args})";
 
     /// <summary>Alter a SUM counter's content from the procedure division (ISO §2023:13.18.54.4 GR12) —
     /// <c>CobolReport.SetSumImage</c>: the character image the writing statement stored through the counter's GR1
@@ -3627,6 +3639,24 @@ internal static class RuntimeApi
     public static string EditDeEdit(bool floatEdited, string read, string maskLiteral, string editConfig, bool blankWhenZero) =>
         $"{nameof(CobolEdit)}.{(floatEdited ? nameof(CobolEdit.DeEditFloat) : nameof(CobolEdit.DeEdit))}({read}, {maskLiteral}{editConfig}"
         + $"{(blankWhenZero ? ", blankWhenZero: true" : "")})";
+
+    /// <summary>Whether an edited item's content is one its PICTURE admits (ISO §2023:13.18.40.4 GR15, GR19), the VALIDATE statement's format check:
+    /// <c>CobolLocaleEdit.ConformsToPicture</c> for a format-2 picture, <c>CobolEdit.FloatConformsToPicture</c> for a floating-point edited one,
+    /// <c>CobolEdit.ConformsToPicture</c> for another numeric-edited one, and <c>CobolEdit.SimpleInsertionConforms</c> for an alphanumeric-edited
+    /// or national-edited one, whose 'A' positions are asked of the ALPHABETIC class test under <paramref name="classification"/> (a C# expression,
+    /// <c>null</c> for the coded character set's). <paramref name="editConfig"/> is <c>EmitContext.EditCfg</c>'s trailing arguments.</summary>
+    public static string PictureConforms(PicInfo pic, string read, string editConfig, bool blankWhenZero, string classification)
+    {
+        string bwz = blankWhenZero ? ", blankWhenZero: true" : "";
+        if (pic.LocaleEdit is { } le)
+            return $"{nameof(CobolLocaleEdit)}.{nameof(CobolLocaleEdit.ConformsToPicture)}({read}, {Emit.EmitText.CsLiteral(le.Picture)}, "
+                + $"{LocaleTagArg(le.Locale)}{bwz})";
+        if (pic.Category is PicCategory.NumericEdited)
+            return $"{nameof(CobolEdit)}.{(pic.IsFloatEdited ? nameof(CobolEdit.FloatConformsToPicture) : nameof(CobolEdit.ConformsToPicture))}("
+                + $"{read}, {Emit.EmitText.CsLiteral(pic.EditMask!)}{editConfig}{bwz})";
+        return $"{nameof(CobolEdit)}.{nameof(CobolEdit.SimpleInsertionConforms)}({read}, {Emit.EmitText.CsLiteral(pic.EditMask!)}"
+            + $"{EditsArg(pic.EditingRules)}, classification: {classification})";
+    }
 
     /// <summary>A simple boolean condition's truth (<c>CobolBool.IsTrue</c>; ISO §2023:8.8.4.3.4 GR1).</summary>
     public static string BoolIsTrue(string value) => $"{nameof(CobolBool)}.{nameof(CobolBool.IsTrue)}({value})";

@@ -37,7 +37,7 @@ public sealed class IntrinsicTypeSixPowerShapesDriftTests : WiseOwlCobolTestBase
         ["BoundIndexRef"] = "Integer atom: an index-name's value is an occurrence number",
         ["BoundLinageCounterRef"] = "Integer atom: a counter register is an unsigned integer data item (AlgebraicRanges.IsCounterRegister)",
         ["BoundReportCounterRef"] = "Integer atom: a counter register is an unsigned integer data item (AlgebraicRanges.IsCounterRegister)",
-        ["BoundReportVaryingRef"] = "Integer atom: a report VARYING counter is a scale-0 integer",
+        ["BoundVaryingCounterRef"] = "Integer atom: a report VARYING counter is a scale-0 integer",
         ["BoundIntrinsicCall"] = "Integer atom for an INTEGER-type function; Real atom for every other (one atom only when its arguments fix its value)",
         ["BoundOdoExtent"] = "Integer atom: the run-time extent of a variable-length group is a scale-0 integer",
         ["BoundExprError"] = "Not refused again: the operand was refused where it was bound",

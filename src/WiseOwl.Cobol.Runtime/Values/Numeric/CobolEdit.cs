@@ -524,6 +524,30 @@ public static partial class CobolEdit
     public static Int128 DeEdit(string image, string picture, char currency = '$', bool commaMode = false,
         EditRule[]? edits = null, string? currencyString = null, bool blankWhenZero = false)
     {
+        Int128 value = DeEditCore(image, picture, currency, commaMode, edits, currencyString, blankWhenZero,
+            verify: ExceptionState.DataIncompatibleChecking, out string? incompatible);
+        if (incompatible is not null) ExceptionState.DataIncompatibleError(incompatible);
+        return value;
+    }
+
+    /// <summary>Whether a numeric-edited item's content is one its PICTURE admits (ISO §2023:13.18.40.4 GR15: at the format validation stage of a
+    /// VALIDATE statement each symbol's character position "will be checked to contain" what editing places there): the content is a possible
+    /// result of editing into the picture, the test <see cref="DeEdit"/> makes under EC-DATA-INCOMPATIBLE checking (§2023:14.6.13.2 GR4), raising
+    /// nothing.</summary>
+    [GeneratedCodeCallable]
+    public static bool ConformsToPicture(string image, string picture, char currency = '$', bool commaMode = false,
+        EditRule[]? edits = null, string? currencyString = null, bool blankWhenZero = false)
+    {
+        DeEditCore(image, picture, currency, commaMode, edits, currencyString, blankWhenZero, verify: true, out string? incompatible);
+        return incompatible is null;
+    }
+
+    /// <summary>The de-editing walk of <see cref="DeEdit"/>; with <paramref name="verify"/>, <paramref name="incompatible"/> names a content that is
+    /// not a possible editing result (null otherwise), and nothing is raised here.</summary>
+    private static Int128 DeEditCore(string image, string picture, char currency, bool commaMode, EditRule[]? edits, string? currencyString,
+        bool blankWhenZero, bool verify, out string? incompatible)
+    {
+        incompatible = null;
         string physical = image;
         string rawPicture = picture;
         if (commaMode) picture = SwapSeparators(picture);   // canonicalize (§2023:13.18.40.3 SR13) — digit POSITIONS are unchanged
@@ -651,7 +675,7 @@ public static partial class CobolEdit
         }
         if (signByAbsence && !positiveLanded) negative = true;
         Int128 result = negative ? -value : value;
-        if (ExceptionState.DataIncompatibleChecking)
+        if (verify)
         {
             // Re-edit through the PUBLIC entry with the ORIGINAL mask and flag: the comma swap belongs to the
             // logical image (a currency string or an editing literal may itself hold a separator), so it is
@@ -659,8 +683,7 @@ public static partial class CobolEdit
             string expected = Format(result, MaskScale(picture, edits, currency, commaMode: false), rawPicture,
                 blankWhenZero, currency, commaMode, edits, currencyString);
             if (expected != physical)
-                ExceptionState.DataIncompatibleError(
-                    $"the content '{physical}' is not a possible result of editing into {picture} (a de-editing MOVE, ISO 14.6.13.2 rule 4)");
+                incompatible = $"the content '{physical}' is not a possible result of editing into {picture} (a de-editing MOVE, ISO 14.6.13.2 rule 4)";
         }
         return result;
     }
@@ -887,6 +910,42 @@ public static partial class CobolEdit
             sb.Append(si < source.Length ? source[si++] : ' ');
         }
         return sb.ToString();
+    }
+
+    /// <summary>Whether an alphanumeric-edited or national-edited item's content is one its PICTURE admits (ISO §2023:13.18.40.4 GR15, the format
+    /// validation stage of a VALIDATE statement): each simple insertion position holds its insertion character ('B' a space, '0' a zero, '/' a
+    /// slant, a PICTURE EDITING character-1 its literal-1, at that literal's width, GR14 'es'), each 'A' position "an alphabetic character" by "the
+    /// rules for the ALPHABETIC class condition" (under <paramref name="classification"/>, the coded character set's when null), each '9'
+    /// position a digit, and the content is the picture's size; 'X' and 'N' positions admit any character. Neither category has suppression or
+    /// floating insertion (§2023:13.18.40.5 GR2, Table 7), so no position depends on another.</summary>
+    [GeneratedCodeCallable]
+    public static bool SimpleInsertionConforms(string image, string picture, EditRule[]? edits = null,
+        Globalization.LocaleFacts? classification = null)
+    {
+        int phys = 0;
+        foreach (char symbol in picture)
+        {
+            if (RuleFor(symbol, edits) is { SimpleInsertion: true } rule)
+            {
+                if (!Matches(image, phys, rule.Pos)) return false;
+                phys += rule.Pos.Length;
+                continue;
+            }
+            if (phys >= image.Length) return false;
+            char c = image[phys];
+            if (TrySimpleInsertion(symbol, edits, out char inserted))
+            {
+                if (c != inserted) return false;
+            }
+            else
+                switch (char.ToUpperInvariant(symbol))
+                {
+                    case 'A' when !CobolClass.IsAlphabetic(c.ToString(), classification): return false;
+                    case '9' when c is not (>= '0' and <= '9'): return false;
+                }
+            phys++;
+        }
+        return phys == image.Length;
     }
 
     /// <summary>The rightmost suppressed position within a floating symbol's string — its own occurrences plus the

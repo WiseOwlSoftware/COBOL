@@ -96,7 +96,7 @@ internal static class NameClasses
             written is Core.DataReferenceContext dref ? (t.Reports.SumCountersReached(dref, site.Report), default) : default);
 
     /// <summary>A VARYING counter in scope where the name is written.</summary>
-    public static readonly NameClassOf<ReportVaryingModel> ReportVarying = new(NameClass.ReportVarying,
+    public static readonly NameClassOf<VaryingCounterModel> VaryingCounter = new(NameClass.ReportVarying,
         NameReading.Context, static (t, written, _, _, site) =>
             NameKeys.WordOf(written!) is { } key && site.Varyings is { } varyings
                 && ReportNames.VaryingCounterNamed(key, varyings) is { } counter ? (counter, t.Reports.VaryingCounterEntry(counter)) : default);

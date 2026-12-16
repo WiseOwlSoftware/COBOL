@@ -639,21 +639,15 @@ public sealed record ReportRepetitionGuard(ReportOccursSpec Spec, int Ordinal);
 /// <para>The counter name, the FROM/BY expressions as captured parse contexts (bound to <see cref="From"/>/
 /// <see cref="By"/> in the procedure phase through the ONE expression binder, with <see cref="Enclosing"/> and
 /// <see cref="Group"/> in scope; null = the GR3 default 1).</para></summary>
-public sealed class ReportVaryingModel
+public sealed class ReportVaryingModel : VaryingCounterModel
 {
-    public required string Name { get; init; }
-    public CobolParserCore.ArithmeticExpressionContext? FromCtx { get; init; }
-    public CobolParserCore.ArithmeticExpressionContext? ByCtx { get; init; }
     public BoundExpr? From { get; set; }
     public BoundExpr? By { get; set; }
 
-    /// <summary>The compilation-unique identity of the counter, the ordinal of its compose-local <see cref="Local"/>.</summary>
-    public required int Uid { get; init; }
-
     /// <summary>The compose-local holding the counter, by its identity (<see cref="MethodLocal"/>): the
-    /// local a reference to this counter reads (<see cref="BoundReportVaryingRef.Counter"/>), named by the backend that
+    /// local a reference to this counter reads (<see cref="BoundVaryingCounterRef.Counter"/>), named by the backend that
     /// declares it.</summary>
-    public MethodLocal Local => new StatementLocal(StatementLocalRole.ReportVaryingCounter, Uid);
+    public override MethodLocal Local => new StatementLocal(StatementLocalRole.ReportVaryingCounter, Uid);
 
     /// <summary>The report group description entry whose VARYING clause declares the counter.</summary>
     public required CobolParserCore.ReportGroupEntryContext Entry { get; init; }
