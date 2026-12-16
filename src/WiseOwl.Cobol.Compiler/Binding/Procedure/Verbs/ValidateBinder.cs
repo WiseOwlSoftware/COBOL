@@ -1197,11 +1197,23 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 + "occurrence, which this stage reads only in the item's own stages two and three");
             return ReferenceRead.Refusal;
         }
-        if (operandItem.SubscriptArity > 0 || read is PlaceDecorator)
+        if (read is PlaceDecorator)
         {
-            Unbuilt(operand.Written, $"{phrase} reads '{name}', whose default value this stage reads only through a reference to the item itself "
-                + "in an operand that is not a table element");
+            Unbuilt(operand.Written, $"{phrase} reads '{name}', whose default value this stage reads only through a reference to the item itself");
             return ReferenceRead.Refusal;
+        }
+        if (operandItem.SubscriptArity > 0)
+        {
+            // The operand is one occurrence of a table: a reference names an element of the operand only when it names an occurrence inside
+            // it, and an occurrence outside it is no element of the operand, so no default is established for it and the reference reads its
+            // content (GR1: "any subsequent reference to that data item"). Decided here where both occurrences are literal.
+            if (StorageExtent.OfStore(read) is not { } named || StorageExtent.OfStore(operand.Place) is not { } validated)
+            {
+                Unbuilt(operand.Written, $"{phrase} reads '{name}', and whether the occurrence it names lies in the table element '{operand.Written}' "
+                    + "is known only at run time, which this stage does not decide");
+                return ReferenceRead.Refusal;
+            }
+            if (!named.Overlaps(validated)) return ReferenceRead.Content;
         }
         ClauseOperands? operands = null;
         if (fromClause && (operands = OperandsOf(declared!, container, operand)) is null) return ReferenceRead.Refusal;   // reported by ScreenClauses
