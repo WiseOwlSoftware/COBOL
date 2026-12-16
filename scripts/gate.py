@@ -96,8 +96,7 @@ code; the toolchain is not the merged tree's toolchain.env's, or a tool's versio
 classifies every cause once) · 3 BUSY (another
 gate holds this worktree's gate lock: nothing ran and nothing is red; wait for it and re-run, or `--await` its run) · 4
 PENDING (`--await`: no verdict within `--wait-s`). `read_verdict` is the ONE reader of a verdict line's text (GREEN,
-BUSY, HUNG, NOT RUN with its cause, or RED); enqueue.py's landing reads through it, and so does `--await` for a record's
-exit code. """
+BUSY, HUNG, NOT RUN with its cause, or RED); `--await` reads through it for a record's exit code. """
 
 import argparse
 import concurrent.futures
