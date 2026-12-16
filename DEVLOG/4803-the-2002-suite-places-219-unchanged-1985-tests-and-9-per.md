@@ -1,4 +1,4 @@
-## The 2002 suite places 219 unchanged 1985 tests and 9 per-edition-out tests, and writes eleven more flagged twins
+## Entry 4803 — 2026-12-15 13:37 PST — The 2002 suite places 219 unchanged 1985 tests and 9 per-edition-out tests, and writes eleven more flagged twins
 
 PB7226. The Opus refuter ran over the 61 class changes and 57 judgments PB7222 made (its first refuter ran on Sonnet): 35 class changes upheld, 25 overturned (23 to `unchanged`; two stay out of `unchanged` and are owed a flagged twin), one amended; 55 judgments upheld, two overturned. The 25 overturns became 26 judgments flipped to `reached: false` in `85-2002-judgments.json`, each with a replaced record in `85-2002-judgment-refutations.jsonl`, and the class counts moved from 627 flagged-twin, 73 per-edition-out to 605 and 54. The reach token `DEBUGGING MODE` of F.1-1-debug-module is gone: WITH DEBUGGING MODE and debugging lines survive at 2002, so 18 tests that wrote only those are `unchanged`.
 

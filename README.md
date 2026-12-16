@@ -179,8 +179,8 @@ COBOL source
 - **Every change ships with its tests and its documents.** A behavior change adds a test to `conformance-suite/cases/`
   with expected output derived from the standard, and a refused program for each earlier edition that must reject
   it. The documents that describe the behavior change in the same pull request.
-- **Every landing carries a DEVLOG entry.** Write `DEVLOG/pending-<slug>.md` with the change; the landing numbers
-  and stamps it.
+- **A DEVLOG entry is optional**, for a story worth keeping: `python scripts/devlog.py new "<Title>"` writes the
+  numbered, stamped file under `DEVLOG/`; commit it with the change.
 - **One pull request per branch, through the merge queue.** `main` is protected, and the `ci-gate` check must pass.
   Your first pull request asks you to sign the [Contributor License Agreement](CLA.md) once.
 

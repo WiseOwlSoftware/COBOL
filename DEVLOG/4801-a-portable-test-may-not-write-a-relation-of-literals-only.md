@@ -1,4 +1,4 @@
-## A portable test may not write a relation of literals only
+## Entry 4801 — 2026-12-15 12:20 PST — A portable test may not write a relation of literals only
 
 §1985:VI.6.3.1.1 "The relation condition must contain at least one reference to a variable." and §1985:VI.6.3.1.5 (sign condition) make a relation of literals only no 1985 program; WiseOwl accepts one as its own extension (D-RELLITERAL), so a portable test could write one and pass. The same rule stands at 2002, 2014 and 2023 (§2002:8.8.4.1.1, §2014:8.8.4.1.1, §2023:8.8.4.2.1), where an arithmetic expression of literals is allowed.
 

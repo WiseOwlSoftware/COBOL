@@ -1,4 +1,4 @@
-## The 2002 second-compiler term counts every judged test; the 507 GnuCOBOL causes are audited; 14 more rows are framed
+## Entry 4797 — 2026-12-15 08:23 PST — The 2002 second-compiler term counts every judged test; the 507 GnuCOBOL causes are audited; 14 more rows are framed
 
 **Population.** `measurements.population` took only the tests that name a row of the edition's catalog, so a 1985 test placed at
 2002 (`accept: [85, 2002]`) was invisible to the 2002 second-compiler term, and a flagged twin had no verdict. At the editions of

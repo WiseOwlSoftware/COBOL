@@ -1,4 +1,4 @@
-## The old system's machinery is deleted; a change lands through a pull request and the merge queue
+## Entry 4812 — 2026-12-15 23:31 PST — The old system's machinery is deleted; a change lands through a pull request and the merge queue
 
 Owner instruction, 2026-12-15: finish the switch to the new system, and make the proper change, not the smallest. Decision note: PB7242.
 

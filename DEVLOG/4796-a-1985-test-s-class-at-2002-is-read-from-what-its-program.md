@@ -1,4 +1,4 @@
-## A 1985 test's class at 2002 is read from what its program writes, not from the rules it names
+## Entry 4796 — 2026-12-15 07:53 PST — A 1985 test's class at 2002 is read from what its program writes, not from the rules it names
 
 `placement.standing` classed a test by the 1985 rules it cites. Three branches found the class wrong: a `relaxes` item classed a test a
 flagged twin though its source writes the form legal at both editions, and tests that used a removed clause or a word 2002 reserves stood

@@ -1,4 +1,4 @@
-## A non-support row an owner decision closes is met, so the 85 status line stops reading `awaiting 1`
+## Entry 4804 — 2026-12-15 14:17 PST — A non-support row an owner decision closes is met, so the 85 status line stops reading `awaiting 1`
 
 The 85 status line read `awaiting 1` and could never read COMPLETE: the one unit was NIST IF107A F-WHENCOMP-01 on
 `1989-RV-A.2.11.3-1`, a DOCUMENTED-NON-SUPPORT row whose departure (the true UTC offset, +14:00 on a Line Islands host) the owner
