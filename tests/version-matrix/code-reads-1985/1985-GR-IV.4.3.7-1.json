@@ -104,5 +104,12 @@
   "evidence": "Read §1985:IV.4.3.7 and VI.5.13 whole (SR1-2, GR1-10) and VI.5.14.3 SR6. Probes at --std 85 under refute-1985-087: s1run-002 (77-level COMP SYNC, PACKED-DECIMAL SYNC LEFT, BINARY SYNCHRONIZED, SYNC RIGHT in OCCURS 3, SYNC on a REDEFINES subordinate, JUSTIFIED RIGHT SYNC) printed W77=-0011 P1=+234 B1=+23456 (GR5 PICTURE-size truncation) R3=[  AB] R2Y=[XYZ] T1N2=05 LR1=0016 (contiguous: 1+2+4+3*3, no implicit FILLER, as DOC-A.1-195 determines under GR8); s1idx-001: SYNC on an item inheriting USAGE INDEX from its group refused COBOL2405 (SR6 reached through group usage); s1val-001: SYNC under a group VALUE refused COBOL1702 (sibling rule §1985:VI.5.15.6 GR4, cite.py OK after correction from SR4); s1ren-001: SYNC on a 66 RENAMES refused COBOL0001; s1grp2-001: SYNC on a level-05 group refused COBOL0900 (SR1, the 2023 form this edition must refuse). cite.py: OK §1985:VI.5.13.3 SR1 'This clause may only appear with an elementary item'; OK §1985:VI.5.14.3 SR6 'SYNCHRONIZED, and VALUE clauses must not be specified for data items whose usage is INDEX'; OK §1985:VI.5.13.4 GR5 'the original size of the item, as shown in the PICTURE clause'; OK §1985:VI.5.13.4 GR8 'the implementor must specify how elementary items associated with this clause are handled'. No arm found that the reader missed: DataBinder.SynchronizedClause.cs#GateSynchronizedGroup and DataBinder.ClausePlacement.cs#SynchronizedViolation are the two edition consults, both listed.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs#SynchronizedViolation",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ClauseSubjectRules.cs#SynchronizedViolation",
+   "digest": "4222690a0e36e7148ed70fa5dd41d5ca978973bafcd69ad098d3852d79ec41c0"
+  }
+ ]
 }
