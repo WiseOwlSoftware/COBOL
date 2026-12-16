@@ -18,7 +18,7 @@
 # which adjudication>"`, and writes it as the `# Last recorded:` line below.
 #
 # Tab-separated, sorted by id; a leading # is a comment. Columns: id<TAB>tier<TAB>verdict
-# Last recorded: nightly run 43734875156 at main 40362f08f1 (2026-11-15), no re-run; the one flip syn_file:108 (Duplicated FD) is landed PB5541's COBOL4250 refusal of a second FD, adjudicated correct in kb/Work/PB5541/2026-11-15-differential-flip-syn-file-108.md
+# Last recorded: nightly run 49884293467 at main 86c81625ed (2026-12-16), no re-run; the one flip syn_misc:7276 (VALIDATE parsing, the 2002 Annex D.22.7.1 example) WE_REJECT_THEY_ACCEPT -> AGREE_ACCEPT is the VALIDATE statement landed by #2825/#2831 (kb/Work PB5577, PB7243): legal 2002 source now accepted
 configuration:105	ISO_PINNED	AGREE_REJECT
 configuration:126	DEFAULT_DIALECT	AGREE_REJECT
 configuration:147	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
@@ -1190,7 +1190,7 @@ syn_misc:716	DEFAULT_DIALECT	AGREE_REJECT
 syn_misc:7168	ISO_PINNED	WE_REJECT_THEY_ACCEPT
 syn_misc:7197	DEFAULT_DIALECT	AGREE_REJECT
 syn_misc:7228	DEFAULT_DIALECT	AGREE_ACCEPT
-syn_misc:7276	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
+syn_misc:7276	DEFAULT_DIALECT	AGREE_ACCEPT
 syn_misc:7423	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
 syn_misc:7703	DEFAULT_DIALECT	WE_REJECT_THEY_ACCEPT
 syn_misc:773	DEFAULT_DIALECT	AGREE_REJECT
