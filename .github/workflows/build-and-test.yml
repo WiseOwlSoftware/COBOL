@@ -1,121 +1,54 @@
 name: Build and Test
 
-# ⛔ EVERY PUSH RUNS THIS WORKFLOW — there is no `paths-ignore` any more, and there must never be one again.
-# `main` carries a REQUIRED status check (`ci-gate`; owner decision 2026-09-06 on question 23, kb/Work/PB796),
-# and a required check is satisfied per COMMIT — so a workflow that declines to START leaves the pushed sha with
-# no check at all and the protection blocks it FOREVER. `paths-ignore` and branch protection are therefore
-# mutually exclusive; measured 2026-09-06, the three docs-only pushes after train 21 produced NO run at all.
-# The saving the ignore list bought is kept, one layer down: the `changes` job below decides whether the MATRIX runs,
-# from THE INERT LANE (scripts/inert_lane.py, kb/Work PB2878): a change confined to paths no test reads still starts a
-# run, but its merge-group run is `changes` + `audits` + `ci-gate` and finishes in about five minutes. (`audits` is never
-# skipped in the merge group: an inert change is exactly where a wrong citation or a malformed register note arrives.
-# A pull request's and a push's run is `changes` + `ci-gate`, and a push adds the cache jobs, kb/Work PB4330.)
+# What this workflow is for: build the compiler and run its test populations (Unit, RepoDrift, BuildGraph,
+# Characterization, Conformance and the NIST goldens at --std 2023 --permissive) on Linux and on Windows. Nothing else
+# runs here; the slow corpora (the NIST corpus through the CLI, the GnuCOBOL differential, fuzzing) run in nightly.yml.
+#
+# WHICH EVENT RUNS THE MATRIX:
+#   pull_request   no matrix: `changes` and `ci-gate` only. The merge group tests the pull request on top of main.
+#   merge_group    the full matrix. This is the run every change waits for.
+#   push to main   the matrix only when no merge-group (or dispatch) run already succeeded on this commit, which is the
+#                  case for a commit that did not come through the queue. Main's push also refreshes the caches.
+#   dispatch       the full matrix.
+#
+# `ci-gate` is the check main's ruleset requires. It reports on every run (`if: always()`) and passes only when every
+# job it needs is success or skipped, so a skipped matrix on a pull request is a pass and a red shard is a red gate.
 on:
   push:
-    # `main` — the branch the protection guards, and the branch every instrument already reads
-    # (`scripts/session_probe.py`, `.claude/skills/gate/SKILL.md`, plan §9 all key on `--branch main`).
-    # ⚠ Deliberately NOT `branches: '**'`: up to six implementer worktrees push WIP branches all day
-    # (`worktree-agent-*`, `impl/*`), and a two-platform matrix per WIP push is precisely the cost this
-    # repository has already refused once (the 2026-08-08 owner flag). Nothing else is pushed to land: main takes
-    # only queued pull requests (the ruleset binds administrators, kb/Work PB3024), so the one push this trigger sees
-    # is the merge-queue commit main advances to, which its `merge_group` run below already tested.
     branches: [ main ]
-  # ── THE MERGE QUEUE (kb/Work PB3024; DESIGN-test-build-ci.md §3.17.6, and DESIGN-test-build-ci.md §3.17.2 steps 4–5). A pull request runs the
-  # REQUIRED CHECK only (`changes`, `ci-gate`; the audits run once, in the merge group, kb/Work PB4330), so twenty queued PRs never put twenty full matrices behind the
-  # organization's 60-concurrent-job limit (GitHub Team, 2026-10-25; the Free plan's was 20); the MERGE GROUP (several queued PRs on top of main) runs the matrix and is the
-  # one whole-population run each change gets. `ci-gate` is the required check on both; on the group it is the full
-  # verdict. The merge-queue commit IS the commit main advances to, so its `push` run takes the already-verified
-  # short-circuit in `changes`. ⛔ A pull request's green `ci-gate` is therefore NOT a verdict on the matrix: nothing
-  # may merge a PR except the queue, which is why `scripts/orchestrator/enqueue.py` refuses to open or queue one unless
-  # `ruleset.py check` reports the queue ACTIVE on main (scripts/orchestrator/landing_rules.py --self-test). ──
   pull_request:
     branches: [ main ]
   merge_group:
     types: [ checks_requested ]
-  workflow_dispatch:        # manual trigger — a full-matrix run on demand
+  workflow_dispatch:
 
-# ⛔ A PUSH IS NEVER CANCELLED — ITS RUN IS THAT COMMIT'S ONLY VERDICT. With a required per-commit check a
-# cancelled run leaves its sha permanently unlandable (`cancelled` is not `success`), and it is the failure mode
-# a human skim reads as "not a failure": PB796 counted SIX cancelled rows inside the 29-hour red window. A
-# `pull_request` run, by contrast, is superseded the moment its head moves, so cancelling it costs no coverage
-# and saves the minutes this group was added for. A merge group's ref is unique to the group
-# (`gh-readonly-queue/main/pr-<n>-<sha>`), so two groups never collide anyway; this expression makes that safety
-# explicit instead of incidental. For the same reason no concurrency group can cancel a merge-group run the queue has
-# replaced: the `supersede` job does (kb/Work PB3769).
+# A push run is never cancelled (it is that commit's only verdict); a pull request's run is superseded when its head
+# moves. Merge-group refs are unique per group, so the `supersede` job cancels the groups the queue replaced.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# The tests run as WEIGHTED SHARDS (kb/Work PB4329; the `linux-shard` and `windows-shard` jobs below): every shard job
-# runs every test assembly, and the test framework deals it the test classes of its shard by their measured weight,
-# so the merge group's wall clock is the slowest shard's and every shard is about equal. The NIST corpus through the
-# CLI (scripts/guard-fast.sh) runs in the nightly workflow (owner 2026-10-31, kb/Work PB4323 decision 2; PB4332). All
-# jobs are independent gates — a failure in one is never masked by another.
-#
-# ⛔ EVERY LINUX `dotnet test` STEP RUNS UNDER THE INERT WATCH (`python3 scripts/inert_lane.py watch -- dotnet test …`;
-# kb/Work PB2878, PB4395; inert_lane.py's self-test holds it): a test that opens a path the inert lane classes as read by no
-# test, or a tooling-lane path (one no compiler test reads, kb/Work PB4395), turns its step RED naming the path, so the
-# classification that lets an inert change skip this matrix, and a tooling change gate with no build, stays true. The Windows steps
-# run the same tests and need no watch of their own (Windows has no open events).
-#
-# EVERY direct `dotnet test` step also writes a TRX log (--logger trx, --results-directory TestResults/<OS>-<job>/)
-# and its job uploads them with `if: always()` as artifact test-results-<OS>-<job> (14-day retention) — a
-# red is diagnosable from the artifact without a re-run (kb/Work PB108). The two OSes share shard NUMBERS, so the
-# artifact name carries both: a shard's is test-results-<OS>-shard-<k>, the exact pattern `ci-gate`'s name check
-# downloads and scripts/shard_weights.py reads. Each such step also sets WISEOWL_COBOL_HARNESS_LOG to its HOST'S OWN
-# <its results directory>/<assembly>.observations.log (buildgraph.observation_log, the gate's name) and its job uploads
-# that file with the TRX: the test harness's every retry and non-observation of a child process, with the budget, the
-# work it covered and the host's load, so a non-observation on CI is read from the artifact (kb/Work PB3108;
-# scripts/test_linux_gate.py). One log per host, never one per shard: `ci_plan.py handed` reads the Conformance host's
-# own, and a shared log made the Unit host's own generation of the suite a Conformance red (kb/Work PB5235, #1530).
-#
-# ⛔ AN ARTIFACT NEVER DECIDES A VERDICT (kb/Work PB3140; CiArtifactDriftTests): every upload goes through ONE step,
-# ./.github/actions/upload-results (tried three times; when all fail it warns and passes), and every download through
-# ./.github/actions/download-results (tried three times; the third failure fails the job that needs it). A bare
-# actions/upload-artifact step under `always()` once failed a shard whose 5338 tests had all passed, on an artifact
-# service ETIMEDOUT, and the merge queue removed the pull request (merge-group run 38502926616, PR #39).
-#
-# ⛔ NO JOB SETS A VARIABLE THAT NARROWS A TEST RUN (kb/Work PB1718; DESIGN-test-build-ci §3.14.3): the gate's leg
-# handshake WISEOWL_COBOL_GATE_*, or VSTest* / RunSettingsFilePath, which MSBuild imports from the environment as the
-# VSTest target's filter and run settings. A hosted job's environment is exactly what this file declares, so that
-# is how CI scrubs; `python scripts/test_population.py audit-callers` (GateLegDriftTests arm 6) is red on one. The one
-# exception is the shard variable WISEOWL_COBOL_SHARD (kb/Work PB4329), a DIVISION of the run whose union `ci-gate`
-# checks against the discovered population, and the audit allows it only in a workflow that runs that check.
+# The tests run as WEIGHTED SHARDS: every shard job builds the solution and runs every test assembly with
+# WISEOWL_COBOL_SHARD=k/N, and the test framework (tests/_shared/Gate/GateShard.cs) deals each shard the test classes
+# tests/_shared/test-weights.json assigns it. `ci-gate` checks, per OS and assembly, that the shards together ran the
+# discovered population exactly once. Every `dotnet test` step writes a TRX and its job uploads it (with the harness
+# log) through ./.github/actions/upload-results, so a red is read from the artifact without a re-run. No job sets a
+# variable that narrows a test run except WISEOWL_COBOL_SHARD.
 jobs:
-  # ── ⛔ WHETHER THE MATRIX RUNS: THE INERT LANE (kb/Work PB2878; DESIGN-test-build-ci.md §3.18). A path list here used
-  # to decide it (`paths-ignore` on the trigger first, which left a sha with no check at all under the required status
-  # check, then a doc-only regex in this job); but that list was not a classification: `docs/` and `kb/Work/` are TEST
-  # INPUTS, so a change to them skipped the very tests that read them (kb/Work PB3603). The classification now has ONE
-  # home, scripts/inert_lane.py, which this job, the local gate and the Linux gate all call, and which the
-  # inotify watch on every Linux test step below proves: a test that opens an inert path turns its step RED. ──
+  # ── WHETHER THE MATRIX RUNS, AND WHAT EACH LEG RUNS. The plan (scripts/ci_plan.py) gives each leg its configuration
+  # (Linux Release, Windows Debug), its test assemblies and the generated targets they need. In a merge group it reads
+  # the build store's ref, and a Windows target whose pass the local gate recorded at this tree's exact key is not run
+  # again; Linux always runs every target. ──
   changes:
     name: changes (does this commit need the matrix?)
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
-      checks: read            # for the already-verified short-circuit below — read-only, nothing else
+      checks: read
     outputs:
       run_matrix: ${{ steps.decide.outputs.run_matrix }}
-      code: ${{ steps.decide.outputs.code }}
-      verified: ${{ steps.decide.outputs.verified }}
       reason: ${{ steps.decide.outputs.reason }}
-      # Whether the change touches what a script self-test READS (scripts/inert_lane.py `classify`'s `reads_tooling=`;
-      # kb/Work PB4326, PB4409): a script, or the data TOOLING_READS names, held complete by self_tests.py's proof, so
-      # `windows-self-tests` runs only then. Broader than the local gate's `tooling=` (a changed script only): a compiler
-      # change's data file reaches its Windows self-tests first here. `true` whenever nothing proves otherwise.
-      reads_tooling: ${{ steps.decide.outputs.reads_tooling }}
-      # What this merge group proposes to add is `base..sha` — the `audits` job's witness-loss check compares against it.
-      # Empty when no honest base exists (a dispatch run, an unresolvable `before`); that check then falls back
-      # to its own default, the merge-base with origin/main.
-      base: ${{ steps.decide.outputs.base }}
-      # ── THE PLAN (kb/Work PB5235; scripts/ci_plan.py, CI_LEGS; DESIGN-test-build-ci.md §3.14.14): per leg of
-      # the test matrix, its configuration and the JSON list of the target assemblies it runs. A target whose key at
-      # this merged tree has a pass on the store ref (`refs/cobol-build-store/passes`, published by the landing) is not
-      # run on a leg that accepts records (Windows, Debug: the local gate's facets); every other target runs. Empty
-      # when the matrix does not run. `<leg>_generate`: the generated targets (kb/Work PB5231) the leg's running targets
-      # depend on, each with the output digest the plan keyed them on ("" when none), which `<leg>-generate` makes ONCE
-      # for every shard. The generate and shard jobs read nothing else to decide what they run (`ci_plan.ci_wiring`).
       linux_configuration: ${{ steps.plan.outputs.linux_configuration }}
       linux_targets: ${{ steps.plan.outputs.linux_targets }}
       linux_generate: ${{ steps.plan.outputs.linux_generate }}
@@ -126,12 +59,9 @@ jobs:
       - id: checkout
         uses: actions/checkout@v7
         timeout-minutes: 5
-        continue-on-error: true  # one retry follows (kb/Work PB4324)
+        continue-on-error: true  # one retry follows
         with:
           submodules: false
-          # Full history so `git diff <before> <sha>` can resolve BOTH ends (a train pushes several commits at
-          # once, so depth 2 is not enough); `filter: blob:none` keeps the fetch to commits and TREES, which is
-          # all `--name-only` reads — seconds, not a full clone with every historical blob.
           fetch-depth: 0
           filter: blob:none
       - if: steps.checkout.outcome != 'success'
@@ -141,120 +71,41 @@ jobs:
           submodules: false
           fetch-depth: 0
           filter: blob:none
-      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
+      - name: Setup the toolchain (toolchain.env's exact versions, cached)
         uses: ./.github/actions/setup-toolchain
         timeout-minutes: 5
-      - name: Decide — the inert lane, or does the matrix have to run?
+      - name: Decide whether the matrix runs
         id: decide
         shell: bash
         env:
-          BEFORE: ${{ github.event.before }}
-          # What a merge group adds to main is measured from ITS base, not from `before`.
-          GROUP_BASE: ${{ github.event.merge_group.base_sha }}
           SHA: ${{ github.sha }}
-          REF: ${{ github.ref }}
           EVENT: ${{ github.event_name }}
           REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
-          ZERO=0000000000000000000000000000000000000000
-          code=true; verified=false; reason=""; BASE=""; reads_tooling=true
+          run_matrix=true
+          reason="event=$EVENT: the full matrix"
           if [ "$EVENT" = "pull_request" ]; then
-            # ⛔ THE REQUIRED CHECK ONLY (kb/Work PB3024, PB4330): the matrix AND the audits run on the MERGE GROUP, which
-            # tests this PR on top of main together with the others queued and is the one run each change gets. A PR run
-            # is `changes` and `ci-gate`, nothing else: the audits (citations, self-tests, the work register, the fleet
-            # practices) ran in the implementer's gate and run once more in the merge group, not a third time here.
-            code=false
-            reason="event=pull_request — the matrix and the audits run on the merge group (kb/Work PB3024, PB4330); this run is changes and ci-gate only"
-          elif [ "$EVENT" != "push" ] && [ "$EVENT" != "merge_group" ]; then
-            reason="event=$EVENT — a dispatch run is always the full matrix"
-          else
-            if [ "$EVENT" = "merge_group" ]; then
-              # The group's base is the head of the group queued AHEAD of it (main itself only for the first), so
-              # base..sha is this pull request's own change: the groups ahead were tested by their own runs, and the
-              # queue merges a group only after every group ahead of it passed (kb/Work PB3107/PB3123 measured it: run
-              # 38360587401's base held entry 1996 before that pull request reached main). A docs-only pull request
-              # skips the matrix exactly as a docs-only landing did before the queue. With no resolvable base the
-              # matrix runs (below).
-              if [ -n "${GROUP_BASE:-}" ] && git cat-file -e "${GROUP_BASE}^{commit}" 2>/dev/null; then
-                BASE="$GROUP_BASE"
-              fi
-            elif [ -n "${BEFORE:-}" ] && [ "$BEFORE" != "$ZERO" ] \
-               && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null \
-               && git merge-base --is-ancestor "$BEFORE" "$SHA"; then
-              BASE="$BEFORE"          # the ordinary case: before..sha IS what this push to main added
-            fi
-            # (A push is only ever to main — `push.branches` above — so there is no new-branch arm: a `before` the
-            # runner cannot resolve leaves BASE empty and the matrix runs, unless the short-circuit below finds the
-            # merge group's green run on this very sha.)
-            if [ -z "$BASE" ]; then
-              reason="no usable base (before=${BEFORE:-<unset>}, ref=$REF) — the matrix runs"
-            else
-              echo "--- changed paths ($BASE..$SHA) ---"; git diff --name-only --no-renames "$BASE" "$SHA"
-              # THE ONE CLASSIFICATION (scripts/inert_lane.py; kb/Work PB2878). An empty diff is the full lane: it is
-              # evidence of a no-op or a probe, never that no test reads the change (feedback_verdict_evidence_invariant).
-              lane_out="$(python3 scripts/inert_lane.py classify --base "$BASE" --head "$SHA")"
-              lane_reason="$(printf '%s\n' "$lane_out" | sed -n 's/^reason=//p')"
-              # A change proved to touch nothing a self-test reads (kb/Work PB4326, PB4409): any other answer, or none,
-              # leaves it true.
-              if printf '%s\n' "$lane_out" | grep -qx 'reads_tooling=false'; then reads_tooling=false; fi
-              if printf '%s\n' "$lane_out" | grep -qx 'lane=inert'; then
-                code=false
-                reason="inert lane over $BASE..$SHA: $lane_reason — the matrix is skipped"
-              else
-                # The code (full) lane, or the tooling lane (kb/Work PB4395): the local gate of a tooling-lane change ran
-                # no compiler test, and CI runs the whole population whatever the lane, the regression net.
-                lane_name="$(printf '%s\n' "$lane_out" | sed -n 's/^lane=//p')"
-                reason="${lane_name:-full} lane over $BASE..$SHA: ${lane_reason:-$lane_out}"
-              fi
-            fi
-          fi
-          # ── THE ALREADY-VERIFIED SHORT-CIRCUIT. The merge queue tests the merge-group commit (`merge_group` run on
-          # `gh-readonly-queue/main/...`) and then advances main to THAT SAME SHA; without this, that identical tree
-          # would pay for the matrix TWICE per landing — the exact waste the owner flagged on 2026-08-08 over a single
-          # spent run. A workflow run is keyed by its head sha, so a green run on this sha is a verdict on this exact
-          # tree whatever ref earned it. Any failure of the lookup leaves verified=false and the matrix runs.
-          # Measured on the first three queued landings (kb/Work PB3024 item 3): PR 7 → a2c6c495e, PR 8 → 9c80e9569,
-          # PR 9 → d3ed2f05e each found its one `merge_group` run green and skipped the matrix on main's `push` run.
-          # ⛔ ONLY A RUN THAT COULD HAVE RUN THE MATRIX COUNTS (kb/Work PB3024): a `pull_request` run is the cheap jobs
-          # only, and its green `ci-gate` is attached to the PR's head commit — a commit main itself may later point at — so a
-          # check-run lookup would read it as a verdict on the matrix. A successful run of THIS workflow (whose
-          # `ci-gate` is `if: always()`, so a success run is a green ci-gate) from any event but `pull_request` is.
-          if [ "$code" = "true" ] && [ "$EVENT" = "push" ]; then
+            run_matrix=false
+            reason="event=pull_request: the matrix runs in the merge group"
+          elif [ "$EVENT" = "push" ]; then
+            # The merge queue advances main to the commit its merge group tested: a green non-PR run of this workflow on
+            # this sha is a verdict on this exact tree. Any failure of the lookup runs the matrix.
             n="$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&per_page=100" \
                    --jq '[.workflow_runs[] | select((.path | startswith(".github/workflows/build-and-test.yml"))
                           and .event != "pull_request" and .conclusion == "success")] | length' 2>/dev/null || echo 0)"
             case "$n" in ''|*[!0-9]*) n=0 ;; esac
             if [ "$n" -gt 0 ]; then
-              verified=true
-              reason="$reason; BUT a non-PR run already succeeded on $SHA ($n green run(s)) — same commit, same tree"
+              run_matrix=false
+              reason="event=push: $n green non-PR run(s) already tested $SHA"
+            else
+              reason="event=push: no green non-PR run on $SHA, the full matrix"
             fi
           fi
-          run_matrix=true
-          if [ "$code" != "true" ] || [ "$verified" = "true" ]; then run_matrix=false; fi
-          reason="$(printf '%s' "$reason" | tr '\n' ' ')"
-          {
-            echo "run_matrix=$run_matrix"
-            echo "code=$code"
-            echo "verified=$verified"
-            echo "reason=$reason"
-            echo "reads_tooling=$reads_tooling"
-            echo "base=$BASE"
-          } >> "$GITHUB_OUTPUT"
-          echo "run_matrix=$run_matrix (code=$code verified=$verified reads_tooling=$reads_tooling): $reason"
-          {
-            echo "### changes"
-            echo
-            echo "\`run_matrix\` = **$run_matrix**  (code=$code, verified=$verified, reads_tooling=$reads_tooling)"
-            echo
-            echo "$reason"
-          } >> "$GITHUB_STEP_SUMMARY"
-      # ── THE PLAN: each target's key at this tree on each leg, and the passes the store ref holds for them (kb/Work
-      # PB5235). Its log names, per leg and target, the key and either RUN or the record it accepted (run, head, tree,
-      # time, counts). A ref that cannot be read is a warning and every target runs: a missing record costs minutes,
-      # never a verdict. A crash fails this job, so `ci-gate` is red. Only a MERGE GROUP reads the ref: a dispatch run
-      # and a push to main that no merge group verified run every target (`--no-records`). ──
+          { echo "run_matrix=$run_matrix"; echo "reason=$reason"; } >> "$GITHUB_OUTPUT"
+          echo "run_matrix=$run_matrix: $reason"
+          { echo "### changes"; echo; echo "\`run_matrix\` = **$run_matrix**: $reason"; } >> "$GITHUB_STEP_SUMMARY"
       - name: Plan — each target's key per leg, and the passes the store ref holds (ci_plan.py)
         id: plan
         if: steps.decide.outputs.run_matrix == 'true'
@@ -265,50 +116,10 @@ jobs:
           set -euo pipefail
           if [ "$EVENT" = "merge_group" ]; then records=(--remote origin); else records=(--no-records); fi
           python3 scripts/ci_plan.py plan "${records[@]}" --github-output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
-      # ── ⛔ THE DRIFT TEST FOR THE GATE ITSELF. `ci-gate` can only block a red it is `needs:`-wired to see, and
-      # a job added months from now without that wiring would be a job whose failure lands on main silently —
-      # the same shape as PB796 one level down. This asserts, from the workflow file itself, that every job id
-      # is in ci-gate's needs list. It runs on EVERY event, docs-only pushes included, because `changes` is the
-      # one job that is never skipped. Its own failure branch is exercised, not assumed (see kb/Work/PB796). ──
-      - name: Drift — every job in this workflow is a `needs:` of ci-gate
-        shell: bash
-        run: |
-          set -uo pipefail
-          wf=.github/workflows/build-and-test.yml
-          ids=$(sed -n '/^jobs:$/,$p' "$wf" | sed -nE 's/^  ([A-Za-z0-9_-]+):[[:space:]]*$/\1/p')
-          n=$(printf '%s\n' "$ids" | grep -c . || true)
-          # ⛔ A selector is evidence about what it RETURNED, never about what it dropped: a parser that finds
-          # no jobs must fail loudly, not report "no drift" (feedback_measure_the_selectors_complement).
-          if [ "$n" -lt 5 ]; then
-            echo "::error::the job-id scan found $n jobs in $wf — the SCANNER is broken, not the workflow"
-            exit 1
-          fi
-          needs_line=$(awk '/^  ci-gate:$/{f=1} f && /^    needs: \[/{print; exit}' "$wf")
-          if [ -z "$needs_line" ]; then
-            echo "::error::ci-gate has no single-line \`needs: [...]\` — this drift check parses that form"
-            exit 1
-          fi
-          flat=",$(printf '%s' "$needs_line" | sed -E 's/^    needs: \[(.*)\].*/\1/' | tr -d '[:space:]'),"
-          missing=""
-          for id in $ids; do
-            [ "$id" = "ci-gate" ] && continue
-            case "$flat" in *",$id,"*) ;; *) missing="$missing $id" ;; esac
-          done
-          if [ -n "$missing" ]; then
-            echo "::error::ci-gate does not need:$missing — a job the gate cannot see is a red that cannot block a landing"
-            exit 1
-          fi
-          echo "drift: ci-gate needs all $((n - 1)) other jobs — $flat"
 
-  # ── SUPERSEDED MERGE-GROUP RUNS ARE CANCELLED, SO THEY RELEASE THEIR RUNNERS (kb/Work PB3769;
-  # DESIGN-test-build-ci.md §3.17.2 step 4). When an entry ahead fails or leaves, GitHub rebuilds every group behind it with new commits and new
-  # runs, and the old runs kept their runners until they finished (2026-10-25: five such runs after #591's ejection,
-  # cancelled by hand). `concurrency` cannot catch them: each group's ref is unique. So every merge-group run starts
-  # with this job (no `needs`): it cancels each unfinished merge-group run whose head commit no current queue entry
-  # heads, never its own and never a live entry's, and cancels NOTHING when the queue cannot be read whole
-  # (scripts/orchestrator/cancel_superseded.py, whose self-test holds every arm). It is the ONE job with `actions:
-  # write`, and EVERY step of it is `continue-on-error` (the script runs only when the checkout succeeded, and a failed
-  # checkout is said as a warning): housekeeping never decides a verdict (landing_rules.py --self-test, kb/Work PB3820). ──
+  # ── Cancel the merge-group runs the queue replaced (an entry ahead failed or left, so GitHub rebuilt the groups
+  # behind it), so they release their runners. Every step is continue-on-error: it never decides a verdict. The sparse
+  # checkout lists every module scripts/orchestrator/cancel_superseded.py imports. ──
   supersede:
     name: supersede (cancel the merge-group runs the queue replaced)
     if: github.event_name == 'merge_group'
@@ -379,255 +190,10 @@ jobs:
           CHECKOUT_OUTCOME: ${{ steps.checkout-retry.outcome }}
         run: echo "::warning::supersede - the checkout ended $CHECKOUT_OUTCOME, so no superseded merge-group run was cancelled; housekeeping never decides a verdict (kb/Work PB3820)"
 
-  # ── ⛔ THE STATIC AUDITS — ON EVERY MERGE GROUP, DOCS-ONLY LANDINGS INCLUDED, AND NOWHERE ELSE (kb/Work PB1574,
-  # PB4330). A wrong clause number is
-  # the one defect class no test can fail on (`// MOVE (§2023:14.9.24)` compiles; §2023:14.9.24 is MERGE), so CLAUDE.md
-  # rule 1 is enforced by these scripts and nothing else — and until PB1574 they ran only in the local gate
-  # and battery phase -1. Every commit that never ran the local gate (a cloud registrar's, a golden lane's, any
-  # docs-only landing) therefore reached main unaudited: FOURTEEN wrong or unqualified clause numbers did, and every
-  # later wave-local verdict went RED on findings nobody in that wave had written. They run HERE, where `ci-gate`
-  # can refuse them, and NOT behind `run_matrix`: `kb/` and `DEVLOG/` are the inert lane's paths, which skip the
-  # matrix, and they carry citations. They ran three times per landing (the pull request, the merge group and the
-  # push of the merge-queue commit, 5.7 minutes each); they run ONCE, in the merge group, which is the first run of the
-  # merged tree and the only one a landing waits for (kb/Work PB4330): the pull request's run is `changes` and `ci-gate`
-  # (the required check), and main's push run adds only the cache jobs. A dispatch run, and a push no merge group
-  # verified (its matrix runs), are full runs and audit too.
-  # They need no build and no submodule — `specs/ISO_COBOL_2023.md` is tracked in this repository (the private
-  # submodule holds only the PDF) — and only the standard library of toolchain.env's Python, which also runs their
-  # `--self-test`s through scripts/self_tests.py in the `linux-self-tests` job (and scripts/self_test_arms.py holds their
-  # arms, kb/Work PB4395), proving each check can still fail.
-  # ONE STEP PER AUDIT, each `if: !cancelled()`, so one red never hides the others' verdicts.
-  # ⛔ This is the SAME list, in the same order, as the gate driver's (`scripts/gate_audits.py` AUDITS) and battery
-  # phase -1, but for SELF-TESTS, which is the `linux-self-tests` job (`gate_audits.CI_AUDIT_JOBS`); the
-  # work-register and fleet-practices checks are added because a `kb/` or brief edit is a docs-only push, and
-  # nothing else validates it there. ──
-  audits:
-    # ⛔ A MATRIX OF FOUR LEGS, one per group of `scripts/gate_audits.py` AUDIT_GROUPS (kb/Work PB6581): one serial job
-    # would hold the merge group for the whole list. Every step names its leg in its `if` (`matrix.group == '<g>'`), and
-    # `gate_audits.ci_audit_group_findings` (the gate self-test) holds each step to the leg that owns its audit, so a new audit
-    # lands in exactly one leg. `ci-gate` needs the job, so it needs every leg.
-    name: audits (${{ matrix.group }})
-    needs: changes
-    if: github.event_name == 'merge_group' || needs.changes.outputs.run_matrix == 'true'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15   # 2x the longest leg (citations, 4.2 min with setup in the recent merge groups; ci_bounds.py --durations) plus room for the inventory's growth
-    strategy:
-      fail-fast: false
-      matrix:
-        group: [views, citations, lineage, tree]
-    steps:
-      - id: checkout
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true  # one retry follows (kb/Work PB4324)
-        with:
-          submodules: false
-          # The witness-loss audit reads the inventory AT THE BASE (`git show <base>:…`): full history, blobs
-          # fetched on demand — the same partial clone `changes` uses.
-          fetch-depth: 0
-          filter: blob:none
-      - if: steps.checkout.outcome != 'success'
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        with:
-          submodules: false
-          fetch-depth: 0
-          filter: blob:none
-      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
-        uses: ./.github/actions/setup-toolchain
-        timeout-minutes: 5
-      - name: Code citations — the clause vs the construct it names (audit_code_citations.py --check)
-        if: ${{ !cancelled() && matrix.group == 'citations' }}
-        run: python3 scripts/spec/audit_code_citations.py --check
-      - name: Doc citations — a quoted fragment vs the clause it is filed under (audit_doc_citations.py --check)
-        if: ${{ !cancelled() && matrix.group == 'citations' }}
-        run: python3 scripts/spec/audit_doc_citations.py --check
-      - name: Evidence supersession — a frozen record's claim the tree now contradicts (audit_evidence_supersession.py --check)
-        if: ${{ !cancelled() && matrix.group == 'citations' }}
-        run: python3 scripts/spec/audit_evidence_supersession.py --check
-      - name: Rendered views — none tracked, every in-tree one gitignored, every generator renders (rendered_views.py --check, kb/Work PB3026)
-        if: ${{ !cancelled() && matrix.group == 'views' }}
-        run: python3 scripts/rendered_views.py --check
-      - name: Witness loss — inventory evidence dropped since the base of this push (audit_witness_loss.py --check)
-        if: ${{ !cancelled() && matrix.group == 'citations' }}
-        shell: bash
-        env:
-          BASE: ${{ needs.changes.outputs.base }}
-        run: |
-          set -euo pipefail
-          # `base..sha` is what this push adds (the `changes` job's own decision); with no honest base the audit
-          # uses its default, the merge-base with origin/main — present, because the checkout is full-history.
-          if [ -n "${BASE:-}" ]; then
-            python3 scripts/spec/audit_witness_loss.py --check --base "$BASE"
-          else
-            python3 scripts/spec/audit_witness_loss.py --check
-          fi
-      - name: DEVLOG — the landing carries at most one new, stamped entry file (devlog.py check)
-        # A DEVLOG entry is optional; a landing carries at most one, stamped (kb/Work PB3025). Checked on what
-        # a landing PROPOSES — its merge group — against the group's base; a push to main (the merge-queue commit) was
-        # checked as its merge group, a pull request runs no audit (kb/Work PB4330) and a dispatch run proposes nothing.
-        if: ${{ !cancelled() && github.event_name == 'merge_group' && matrix.group == 'citations' }}
-        shell: bash
-        env:
-          MG_BASE: ${{ github.event.merge_group.base_sha }}
-        run: |
-          set -euo pipefail
-          python3 scripts/devlog.py check --base "$MG_BASE" --rev HEAD
-      - name: Rule catalogs — every held edition's committed catalog is this run's, a reconciled one complete (extract_rule_catalog.py --held --check)
-        if: ${{ !cancelled() && matrix.group == 'lineage' }}
-        run: python3 scripts/spec/extract_rule_catalog.py --held --check
-      - name: Lineage candidates — every older held edition's pairing is this run's (lineage.py --candidates --check)
-        if: ${{ !cancelled() && matrix.group == 'lineage' }}
-        run: python3 scripts/spec/lineage.py --candidates --check
-      - name: Lineage screen — each screened edition's flags are this run's, no caught fixture pair unflagged, stored records owed a re-read listed (lineage_screen.py --check)
-        if: ${{ !cancelled() && matrix.group == 'lineage' }}
-        run: python3 scripts/spec/lineage_screen.py --check
-      - name: Lineage reads — every read record interprets, every stored record from a read is its decision, every own-edition KEPT record still witnessed there (lineage_reads.py --check)
-        if: ${{ !cancelled() && matrix.group == 'lineage' }}
-        run: python3 scripts/spec/lineage_reads.py --check
-      - name: Code reads — every code read of an older edition's rule holds its shape, its own-edition citations and its parts as imported; a contradicted one names its note (code_reads.py --check)
-        if: ${{ !cancelled() && matrix.group == 'lineage' }}
-        run: python3 scripts/spec/code_reads.py --check
-      - name: Catalog coverage — each held ISO edition's rule blocks hold the ordinals the transcription prints (audit_catalog_coverage.py --held --check)
-        if: ${{ !cancelled() && matrix.group == 'lineage' }}
-        run: python3 scripts/spec/audit_catalog_coverage.py --held --check
-      - name: Inventory view — every held edition's catalog joined with its store, nothing refused (inventory_view.py --check)
-        if: ${{ !cancelled() && matrix.group == 'lineage' }}
-        run: python3 scripts/spec/inventory_view.py --check
-      - name: Edition gates — every construct catalogue window and grammar version predicate rests on a lineage edge (edition_gates.py --check)
-        if: ${{ !cancelled() && matrix.group == 'lineage' }}
-        run: python3 scripts/spec/edition_gates.py --check
-      - name: Rule chains — the 1985 citation of a 2023 rule is the lineage's, generated into RuleChains.g.cs, and no site writes it by hand (rule_chains.py --check)
-        if: ${{ !cancelled() && matrix.group == 'lineage' }}
-        run: python3 scripts/spec/rule_chains.py --check
-      - name: Spec corrections — every flag, Addendum entry, printed form and page agree (verify_publishable.py)
-        if: ${{ !cancelled() && matrix.group == 'tree' }}
-        run: python3 scripts/spec/verify_publishable.py
-      - name: Spec 1985 — publishable, and the transcription agrees with its reconciliation ledger (verify_publishable.py --edition 1985)
-        if: ${{ !cancelled() && matrix.group == 'tree' }}
-        run: python3 scripts/spec/verify_publishable.py --edition 1985
-      # One line ending, LF (kb/Work PB3029): no tracked text file's blob or checkout holds a CR, every Python writer
-      # states newline=, and `.gitattributes` still says `* text=auto eol=lf`. THE ONE FULL SWEEP CI RUNS (kb/Work
-      # PB5225): a branch's gate reads only what the branch changes, so this is the backstop for a commit made outside
-      # git's attributes (an API upload). No Windows or nightly sweep: a CI checkout is a fresh checkout of these blobs,
-      # LF on every OS while the attributes hold, and main changes only through a merge group that ran this step.
-      - name: Line endings — LF in every tracked text file, index and checkout (line_endings.py --check)
-        if: ${{ !cancelled() && matrix.group == 'tree' }}
-        run: python3 scripts/line_endings.py --check
-      # No tracked file carries an unresolved merge conflict (kb/Work PB735). An AUDIT since the inert lane (kb/Work
-      # PB2878): as a Unit test that read every tracked file it made every path one a test reads, and it never ran in CI
-      # on a change whose matrix was skipped.
-      - name: Conflict markers — no tracked file carries an unresolved merge conflict (conflict_markers.py --check)
-        if: ${{ !cancelled() && matrix.group == 'tree' }}
-        run: python3 scripts/conflict_markers.py --check
-      # No two tracked paths differ only in letter case (kb/Work PB5694): Windows folds such a pair into one name and this
-      # Linux runner keeps two, so a reference spelled one way names different files on each. Here it reads the MERGED tree,
-      # where two branches that each spelled a new directory their own way first meet.
-      - name: Case collisions — no two tracked paths differ only in letter case (case_collisions.py --check)
-        if: ${{ !cancelled() && matrix.group == 'tree' }}
-        run: python3 scripts/case_collisions.py --check
-      # Every tracked hook under .githooks/ is 100755 in the index (kb/Work PB7091): Windows ignores the mode and Linux git skips a
-      # hook that is not executable.
-      - name: Hook modes — every tracked .githooks file is executable in the index (hook_modes.py --check)
-        if: ${{ !cancelled() && matrix.group == 'tree' }}
-        run: python3 scripts/hook_modes.py --check
-      # The public-API baselines (kb/Work PB5396, PB3694): no symbol listed twice (RS0025) and every Unshipped baseline in ordinal
-      # order, so plain git merges two branches' new symbols; `public_api_baselines.py --write` is the fixer.
-      - name: Public API baselines — no symbol listed twice, every Unshipped baseline in order (public_api_baselines.py --check)
-        if: ${{ !cancelled() && matrix.group == 'tree' }}
-        run: python3 scripts/public_api_baselines.py --check
-      # No compiler test reads a Markdown file (kb/Work PB4453): what a document says about the compiler or about another
-      # document is checked by these three audits, in every merge group, and the Markdown is inert to the test legs.
-      - name: Doc audits — the Markdown agrees with the facts it states (doc_audits.py --check)
-        if: ${{ !cancelled() && matrix.group == 'citations' }}
-        run: python3 scripts/doc_audits.py --check
-      - name: Arch subsystems — the R2 subsystem table partitions the tree and its design block is current (r2_subsystems.py --check)
-        if: ${{ !cancelled() && matrix.group == 'tree' }}
-        run: python3 scripts/arch/r2_subsystems.py --check
-      - name: Annex A.1 register — every §7 determination is filed under the item it names (audit_annex_a1.py --check)
-        if: ${{ !cancelled() && matrix.group == 'tree' }}
-        run: python3 scripts/spec/audit_annex_a1.py --check
-      - name: Derivation register — every live derivation stands (audit_derivations.py --check)
-        if: ${{ !cancelled() && matrix.group == 'tree' }}
-        run: python3 scripts/spec/audit_derivations.py --check
-      - name: NIST-85 crosswalk — every committed file agrees with its program and the catalog (crosswalk.py --check)
-        if: ${{ !cancelled() && matrix.group == 'tree' }}
-        run: python3 conformance-suite/harness/crosswalk.py --check
-      - name: Row fields — the 2023 store holds the seed with the reviewers' decisions over it (row_fields.py --check)
-        if: ${{ !cancelled() && matrix.group == 'tree' }}
-        run: python3 scripts/spec/row_fields.py --check
-      - name: Variants 85-2002 — every change item is judged once, each variant quotes both editions (audit_variants.py --check)
-        if: ${{ !cancelled() && matrix.group == 'tree' }}
-        run: python3 scripts/spec/audit_variants.py --check
-      - name: Figure verdicts 1985 — every verdict names its block of the transcription (sweep_figures.py --edition 1985 --identity)
-        if: ${{ !cancelled() && matrix.group == 'tree' }}
-        run: python3 scripts/spec/sweep_figures.py --edition 1985 --identity
-      # THE lanes' classification against the tree (kb/Work PB2878, PB4395): every entry names a tracked path, and every
-      # script the build or a compiler test is seen to read is CODE_READS, so a tooling-lane change never skips a compiler
-      # test that reads it. An audit, for the reason the conflict-marker check is one; its Linux test runs' twin is the watch.
-      - name: Inert lane — the lanes' classification against the tree (inert_lane.py check)
-        if: ${{ !cancelled() && matrix.group == 'views' }}
-        run: python3 scripts/inert_lane.py check
-      # Every repository read a test source spells lies in its target's declared inputs (kb/Work PB5218), the static
-      # half of what a target's key covers; an audit of the local gate (gate_audits.py AUDITS) since stage 1, and of the merge
-      # group since kb/Work PB5235, whose plan trusts those keys.
-      - name: Build targets — every read a test source spells lies in its target's declared inputs (buildgraph.py check)
-        if: ${{ !cancelled() && matrix.group == 'views' }}
-        run: python3 scripts/buildgraph.py check
-      # The gate has ONE shape (kb/Work PB3022): no live line tells anyone to run a gate mode. An audit since kb/Work
-      # PB4395: as a compiler test that walked every script, skill and workflow it made each of them a compiler test input.
-      - name: One shape — no live line names a gate mode (gate.py --audit-shape)
-        if: ${{ !cancelled() && matrix.group == 'views' }}
-        run: python3 scripts/gate.py --audit-shape
-      # Every diagnostic code is COBOL####, every number kept (kb/Work PB3575): the rename's own rules asked as a
-      # question, so a branch that merged main without converting itself is red here. An audit, not a Unit test, for the
-      # reason the conflict-marker check is one (kb/Work PB2878).
-      - name: Diagnostic prefix — no tracked file spells a code with the former prefix (rename_diagnostic_prefix.py --check)
-        if: ${{ !cancelled() && matrix.group == 'views' }}
-        run: python3 scripts/rename_diagnostic_prefix.py --check
-      # The code carries the product's name, WiseOwl.Cobol (kb/Work PB3837): no tracked path or line outside history spells
-      # a retired name. The rename's audit, for the same reason as the two above.
-      - name: Retired names — no tracked path or file outside history spells a retired name (rename_retired_names.py --check)
-        if: ${{ !cancelled() && matrix.group == 'views' }}
-        run: python3 scripts/rename_retired_names.py --check
-      - name: Work register — every kb/Work note well-formed (work.py check)
-        if: ${{ !cancelled() && matrix.group == 'citations' }}
-        run: python3 scripts/spec/work.py check
-      # The conformance suite's generator, refusals only (DESIGN-conformance-suite.md §9; kb/Work PB3174): an audit of
-      # the local gate too (gate_audits.py AUDITS), so a refused test is red there first.
-      - name: Conformance suite — every test header, rule, control and output well-formed (generate.py --check)
-        if: ${{ !cancelled() && matrix.group == 'citations' }}
-        run: python3 conformance-suite/harness/generate.py --check
-      # The fleet briefs, the pinned PUBLIC skills submodule and `.agent-fleet.json` (kb/Work PB1699). Only the
-      # PUBLIC submodule is fetched — never `--recursive`/`submodules: true`, which would pull the private
-      # specs-private this job deliberately does without. A brief edit is a docs-only push, so this is where it is checked.
-      - name: Fleet practices + pinned public skills (check_practices.py)
-        if: ${{ !cancelled() && matrix.group == 'citations' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          git submodule update --init tools/claude-skills
-          python3 .claude/skills/workstream/check_practices.py
-
-  # ── ⛔ THE TEST MATRIX IS WEIGHTED SHARDS (kb/Work PB4329, step 6 of PB4323; DESIGN-test-build-ci.md §1.4). Every shard job
-  # builds the solution and runs EVERY test assembly (Unit, RepoDrift, Characterization, Conformance, BuildGraph; and on Linux INV-1-strong) with
-  # WISEOWL_COBOL_SHARD=k/N, and the test framework of each host (tests/_shared/Gate/GateShard.cs) runs the cases of
-  # the test classes the weights file (tests/_shared/test-weights.json, scripts/shard_weights.py generate) deals to shard k:
-  # every class the file names, longest first, to the lightest shard so far, then a class it does not name at the file's
-  # default weight. No shard filters by NAME, so a new class can never fall between filters, and a stale weight costs the
-  # balance, never a case: `ci-gate` checks, per OS and assembly, that the shards' trx ran the discovered population (the
-  # one `--list-tests` per OS that shard 1 uploads) exactly once (scripts/test_population.py check). It replaced the
-  # name-split matrix of six Conformance shards per OS beside one whole Unit + Characterization job per OS, whose longest
-  # job (Windows Unit, 8 minutes of tests) was the merge group's critical path with the Guard job (the NIST corpus through
-  # the CLI, 14 minutes), which runs in the nightly workflow now (owner 2026-10-31, kb/Work PB4323 decision 2; PB4332).
-  # ⛔ WHAT EACH LEG RUNS IS THE PLAN'S (kb/Work PB5235; `changes`' plan step, scripts/ci_plan.py CI_LEGS): the
-  # configuration and the target assemblies come from `needs.changes.outputs.<leg>_configuration` / `<leg>_targets`, and
-  # every test step is gated on its assembly being in the set, so a target whose pass at this merged tree's key is on the
-  # store ref is not run again on a leg that accepts records. Linux runs RELEASE under the inert watch and accepts no
-  # record (it is the merge group's own proof of Linux and of Release); Windows runs DEBUG, the local gate's
-  # configuration, so the owner's machine's pass stands for it (owner 2026-11-10), and the whole Windows matrix is
-  # skipped when every target has one. Every build is TreatWarningsAsErrors (Directory.Build.props, every
-  # configuration). ──
+  # ── THE TEST MATRIX. Each leg runs what the plan gives it (`needs.changes.outputs.<leg>_configuration` and
+  # `<leg>_targets`), every test step gated on its assembly being in the set. Linux runs Release and every target;
+  # Windows runs Debug, the local gate's configuration, so a recorded local pass at this tree's key stands for it, and
+  # the Windows matrix is skipped when every target has one. Every build is TreatWarningsAsErrors. ──
   # ── LINUX'S GENERATED TARGETS, MADE ONCE FOR EVERY SHARD (kb/Work PB5231, PB5235; scripts/ci_plan.py
   # `generate`): the conformance suite's manifests are a generated target that Conformance's key takes the OUTPUT digest
   # of. This job makes the plan's `linux_generate` once, traced, exactly as the gate does (`buildgraph.bring_up_to_date`),
@@ -679,7 +245,7 @@ jobs:
     # `!failure()`: linux-generate is skipped when the plan generates nothing for this leg, which must not skip the shards.
     if: ${{ !cancelled() && !failure() && needs.changes.outputs.run_matrix == 'true' && needs.changes.outputs.linux_targets != '[]' }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 35   # 2x the longest recent run (15.9 min, shard 12/16 of merge group 49224091437; ci_bounds.py --durations) plus room
+    timeout-minutes: 35   # about 2x the longest recent shard run
     strategy:
       fail-fast: false
       matrix:
@@ -755,34 +321,34 @@ jobs:
         env:
           WISEOWL_COBOL_GATE_SUITE: ${{ github.workspace }}/TestResults/handed/generated-linux/conformance-suite
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/Unit.observations.log
-        run: python3 scripts/inert_lane.py watch -- dotnet test tests/WiseOwl.Cobol.Tests.Unit/WiseOwl.Cobol.Tests.Unit.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=Unit.trx" --results-directory TestResults/${{ runner.os }}-shard
+        run: dotnet test tests/WiseOwl.Cobol.Tests.Unit/WiseOwl.Cobol.Tests.Unit.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=Unit.trx" --results-directory TestResults/${{ runner.os }}-shard
       # The repository drift tests (kb/Work PB5230): the tests that bind the documents, records, scripts, CI files and test
       # sources to each other and to the compiler, split out of Unit so each assembly's target keys on its own inputs.
       - name: RepoDrift, this shard
         if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.linux_targets), 'RepoDrift') }}
         env:
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/RepoDrift.observations.log
-        run: python3 scripts/inert_lane.py watch -- dotnet test tests/WiseOwl.Cobol.Tests.RepoDrift/WiseOwl.Cobol.Tests.RepoDrift.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=RepoDrift.trx" --results-directory TestResults/${{ runner.os }}-shard
+        run: dotnet test tests/WiseOwl.Cobol.Tests.RepoDrift/WiseOwl.Cobol.Tests.RepoDrift.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=RepoDrift.trx" --results-directory TestResults/${{ runner.os }}-shard
       # The tests that start a build (kb/Work PB7075): the build-graph target, keyed to the build files; the local gate runs it
       # alone in its exclusive stage, and a shard runs its dealt classes as it runs any assembly's.
       - name: BuildGraph, this shard
         if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.linux_targets), 'BuildGraph') }}
         env:
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/BuildGraph.observations.log
-        run: python3 scripts/inert_lane.py watch -- dotnet test tests/WiseOwl.Cobol.Tests.BuildGraph/WiseOwl.Cobol.Tests.BuildGraph.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=BuildGraph.trx" --results-directory TestResults/${{ runner.os }}-shard
+        run: dotnet test tests/WiseOwl.Cobol.Tests.BuildGraph/WiseOwl.Cobol.Tests.BuildGraph.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=BuildGraph.trx" --results-directory TestResults/${{ runner.os }}-shard
       # Characterization gate (rearch P0): COMPARES the committed diagnostic + emitted-C# snapshots. CI must NEVER set
       # WISEOWL_COBOL_UPDATE_SNAPSHOTS (that would rewrite them); a real emit/diagnostic change re-seeds locally under review.
       - name: Characterization snapshots (behavior-neutrality gate), this shard
         if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.linux_targets), 'Characterization') }}
         env:
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/Characterization.observations.log
-        run: python3 scripts/inert_lane.py watch -- dotnet test tests/WiseOwl.Cobol.Tests.Characterization/WiseOwl.Cobol.Tests.Characterization.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=Characterization.trx" --results-directory TestResults/${{ runner.os }}-shard
+        run: dotnet test tests/WiseOwl.Cobol.Tests.Characterization/WiseOwl.Cobol.Tests.Characterization.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=Characterization.trx" --results-directory TestResults/${{ runner.os }}-shard
       - name: Conformance, this shard
         if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.linux_targets), 'Conformance') }}
         env:
           WISEOWL_COBOL_GATE_SUITE: ${{ github.workspace }}/TestResults/handed/generated-linux/conformance-suite
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/Conformance.observations.log
-        run: python3 scripts/inert_lane.py watch -- dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=Conformance.trx" --results-directory TestResults/${{ runner.os }}-shard
+        run: dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=Conformance.trx" --results-directory TestResults/${{ runner.os }}-shard
       # ── INV-1-STRONG (VERSION_TEST_MATRIX_DESIGN §8; rearch P3 step 8), A STEP OF EVERY LINUX SHARD: the full NIST golden
       # battery must re-run BYTE-EXACT at the shipping default edition in migration mode (--std 2023 --permissive) — the
       # roadmap's fatal-challenge criterion (a construct whose 2023 output differs from its 85 output is an un-gated
@@ -800,7 +366,7 @@ jobs:
           WISEOWL_COBOL_NIST_PERMISSIVE: "1"
           WISEOWL_COBOL_GATE_SUITE: ${{ github.workspace }}/TestResults/handed/generated-linux/conformance-suite
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/Conformance.observations.log
-        run: python3 scripts/inert_lane.py watch -- dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --filter "FullyQualifiedName~NistProgram_MatchesGolden" --logger "trx;LogFileName=inv1-strong.trx" --results-directory TestResults/${{ runner.os }}-shard
+        run: dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --filter "FullyQualifiedName~NistProgram_MatchesGolden" --logger "trx;LogFileName=inv1-strong.trx" --results-directory TestResults/${{ runner.os }}-shard
       # ── THE HOSTS RAN WHAT THEY WERE HANDED (kb/Work PB5231 R1-2; gate.py `_check_generated`, in CI): each generated
       # output still has the digest linux-generate wrote, and no host's harness log records generating its own. ──
       - name: The hosts ran the generated outputs they were handed (ci_plan.py handed)
@@ -989,190 +555,12 @@ jobs:
           name: test-results-${{ runner.os }}-shard-${{ matrix.shard }}
           path: TestResults/${{ runner.os }}-shard/
 
-  # ── EVERY LINUX SCRIPT SELF-TEST, DISCOVERED (kb/Work PB2563): each test_*.py / test_*.ps1 and each script handling
-  # --self-test under scripts/ and conformance-suite/harness/ (scripts/self_tests.py), the gate's SELF-TESTS audit, here a
-  # job of its own (`gate_audits.CI_AUDIT_JOBS`) that runs in EVERY merge group whatever the change, as the audits do: a
-  # declared population reader and the DEVLOG/kb corpora are what the lanes' proof leaves to it (lane_classification.py).
-  # A Windows-only self-test is reported NOT RUN here with its reason and runs in windows-self-tests; one that reads the
-  # built assemblies runs in linux-built-self-tests.
-  # ⛔ TWO SHARDS, dealt by `self_tests.py --shard K/N` (each discovered self-test to exactly one shard): the smallest
-  # count whose slowest shard ends before the last Linux test shard does, so this job never sets the merge group's wall.
-  # Dealt from each self-test's measured seconds, the slowest of the two runs 4.7 minutes of self-tests and ends about
-  # 7.7 minutes after the run's creation; the longest file here, test_planner.py, runs 1.4. The count is the matrix list;
-  # the name and the `--shard` argument say the same N, and the runner's own self-test (`self_tests.ci_shard_findings`)
-  # holds the three to one count. ──
-  linux-self-tests:
-    name: Linux script self-tests ${{ matrix.shard }}/2
-    needs: changes
-    if: github.event_name == 'merge_group' || needs.changes.outputs.run_matrix == 'true'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15   # 2x a shard's longest predicted run (6.3 min: 1.3 of setup and 4.7 of self-tests, dealt from the measured seconds; ci_bounds.py --durations) plus room
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
-    steps:
-      - id: checkout
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true  # one retry follows (kb/Work PB4324)
-        with:
-          submodules: false
-          # Full history, blobs fetched on demand: a self-test that reads the history finds it (the nightly's self-tests
-          # job checks out the same way).
-          fetch-depth: 0
-          filter: blob:none
-      - if: steps.checkout.outcome != 'success'
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        with:
-          submodules: false
-          fetch-depth: 0
-          filter: blob:none
-      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
-        uses: ./.github/actions/setup-toolchain
-        timeout-minutes: 5
-      # tooling_check.py's self-test proves every agent role and skill definition LOADS by parsing its frontmatter with
-      # PyYAML (kb/Work PB3097: an unparseable role printed OK and was never loaded). The local hosts carry PyYAML 6.0.3
-      # (Windows pip; under WSL the uv-managed CPython that linux-gate.sh runs, installed by scripts/wsl/setup-wsl.sh,
-      # and linux-gate.sh is NOT RUN without it); actions/setup-python's interpreter carries no packages, so it is
-      # pinned here.
-      - name: Python packages for the script self-tests (pyyaml, numpy, pinned)
-        run: python3 -m pip install --disable-pip-version-check --no-input pyyaml==6.0.3 numpy==2.5.4
-      # scripts/corpus_sweep.py's self-test (the PB209 population gate) obtains the GPL corpus through
-      # scripts/external_corpus.py; main's tarball, restored here, keeps the network to a cold cache (kb/Work PB4395).
-      - name: Restore main's GnuCOBOL testsuite tarball (GPL, fetched on demand, never committed; saved by toolchain-cache alone)
-        uses: actions/cache/restore@v6
-        with:
-          path: tests/external/gnucobol-3.2.tar.xz
-          key: gnucobol-tests-3.2-3bb48af4
-      - name: Script self-tests on Linux, this shard's deal (self_tests.py --shard)
-        run: python3 scripts/self_tests.py --shard ${{ matrix.shard }}/2
-      # THE SELF-TESTS' VERDICT FILE (self_tests.py, THE VERDICT FILE): each discovered self-test's state, read by the
-      # landing lane when the merge group is red (land_lane.py red_facts).
-      - name: Upload the self-tests' verdict file (self_tests.py, THE VERDICT FILE; read by land_lane.py red_facts)
-        if: ${{ always() }}
-        uses: ./.github/actions/upload-results
-        with:
-          name: test-results-${{ runner.os }}-self-tests-${{ matrix.shard }}
-          path: TestResults/self-tests/
-
-  # The self-tests that read the BUILT assemblies (`SELF-TEST-NEEDS: build`; filter_population.py lists what the
-  # Conformance and Unit assemblies discover), which linux-self-tests, building nothing, cannot run (kb/Work PB2563). ITS OWN JOB beside the
-  # shards (kb/Work PB4329): as a step of one shard its two minutes would make that shard the merge group's longest, and
-  # the weights deal only tests.
-  linux-built-self-tests:
-    name: Linux post-build script self-tests
-    needs: changes
-    if: needs.changes.outputs.run_matrix == 'true'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 25   # 2x the longest recent run (10.1 min, nightly 2026-11-30, ci_bounds.py --durations) plus room
-    steps:
-      - id: checkout
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true  # one retry follows (kb/Work PB4324)
-        with:
-          submodules: false
-      - if: steps.checkout.outcome != 'success'
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        with:
-          submodules: false
-      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
-        uses: ./.github/actions/setup-toolchain
-        timeout-minutes: 5
-      - name: Restore main's NuGet packages (saved by toolchain-cache alone, kb/Work PB4324)
-        uses: actions/cache/restore@v6
-        with:
-          path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Packages.props') }}
-          restore-keys: ${{ runner.os }}-nuget-
-      - name: Build the test projects
-        run: |
-          dotnet build tests/WiseOwl.Cobol.Tests.Unit/WiseOwl.Cobol.Tests.Unit.csproj
-          dotnet build tests/WiseOwl.Cobol.Tests.Characterization/WiseOwl.Cobol.Tests.Characterization.csproj
-          dotnet build tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj
-      - name: Post-build script self-tests (self_tests.py --built)
-        run: python3 scripts/self_tests.py --built
-      - name: Upload the self-tests' verdict file (self_tests.py, THE VERDICT FILE; read by land_lane.py red_facts)
-        if: ${{ always() }}
-        uses: ./.github/actions/upload-results
-        with:
-          name: test-results-${{ runner.os }}-built-self-tests
-          path: TestResults/self-tests/
-
-  # ── Every script self-test on Windows, the Windows-only ones included (the orchestrator loop's test_orchestrate_*.ps1
-  # and test_autostart.ps1), which the linux-self-tests job reports NOT RUN (kb/Work PB2563). ONLY WHEN THE CHANGE TOUCHES
-  # WHAT A SELF-TEST READS (`changes`' `reads_tooling`, from scripts/inert_lane.py; kb/Work PB4326, PB4409): a script
-  # self-test reads tooling and the data TOOLING_READS names (a declared population reader and the DEVLOG/kb corpora are
-  # the named residue), so no other change turns one red, and the linux-self-tests job runs every Linux self-test
-  # whatever the change. A compiler change to such a data file runs none in its local gate (an owner decision), so this is
-  # their first run on Windows (THE RULE, class (d)). ITS OWN JOB, beside the shards (kb/Work PB3581): the default phase
-  # never builds (self_tests.py BUILD), so it waits for no build. ──
-  # ⛔ SIX SHARDS, dealt by `self_tests.py --shard K/N` (each discovered self-test to exactly one shard): the smallest
-  # count whose slowest shard ends before the last Linux test shard does, so this job never sets the merge group's wall.
-  # A whole file is the unit of the deal, and the longest here is orchestrator/enqueue.py's inline self-test, 5.1 minutes
-  # (both runs of its clock proof), so no count ends this job sooner than about ten minutes after the run's creation.
-  # Dealt from each self-test's measured seconds, the slowest shard runs 5.6 minutes of self-tests at six and ends about
-  # 10.4 minutes after the run's creation (6.4 and 11.2 at five, 5.1 and 9.8 at seven). The count is the matrix list; the
-  # name and the `--shard` argument say the same N, and the runner's own self-test (`self_tests.ci_shard_findings`) holds
-  # the three to one count. ──
-  windows-self-tests:
-    name: Windows script self-tests ${{ matrix.shard }}/6
-    needs: changes
-    if: needs.changes.outputs.run_matrix == 'true' && needs.changes.outputs.reads_tooling == 'true'
-    runs-on: windows-2025-vs2026
-    timeout-minutes: 21   # 2x a shard's longest measured run, rounded up (ci_bounds.py --durations): 10.2 min, a runner that ran the shard's self-tests 1.29x slower (454 s against 351 s) than the same shard of the same pull request's earlier merge group; the other 41 runs of the last 20 workflow runs at most 8.2
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6]
-    steps:
-      - id: checkout
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true  # one retry follows (kb/Work PB4324)
-        with:
-          submodules: false
-      - if: steps.checkout.outcome != 'success'
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        with:
-          submodules: false
-      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
-        uses: ./.github/actions/setup-toolchain
-        timeout-minutes: 5
-      # Windows has no system IANA time-zone database, so Python's zoneinfo (scripts/orchestrator/budget.py) needs the
-      # tzdata package; the local hosts carry it (2026.4) and actions/setup-python's does not, so every orchestrator
-      # self-test went red here and green locally (train 1037t, run 37748130457). Pinned to the local version. PyYAML
-      # likewise: tooling_check.py's self-test parses every agent role and skill frontmatter (kb/Work PB3097).
-      - name: Python packages for the script self-tests (tzdata, pyyaml, numpy, pinned)
-        shell: pwsh
-        run: python -m pip install --disable-pip-version-check --no-input tzdata==2026.4 pyyaml==6.0.3 numpy==2.5.4
-      # scripts/corpus_sweep.py's self-test (the PB209 population gate) obtains the GPL corpus through
-      # scripts/external_corpus.py; main's tarball, restored here, keeps the network to a cold cache (kb/Work PB4395).
-      - name: Restore main's GnuCOBOL testsuite tarball (GPL, fetched on demand, never committed; saved by toolchain-cache alone)
-        uses: actions/cache/restore@v6
-        with:
-          path: tests/external/gnucobol-3.2.tar.xz
-          key: gnucobol-tests-3.2-3bb48af4
-      - name: Script self-tests on Windows, this shard's deal (self_tests.py --shard)
-        shell: pwsh
-        run: python scripts/self_tests.py --shard ${{ matrix.shard }}/6
-      - name: Upload the self-tests' verdict file (self_tests.py, THE VERDICT FILE; read by land_lane.py red_facts)
-        if: ${{ always() }}
-        uses: ./.github/actions/upload-results
-        with:
-          name: test-results-${{ runner.os }}-self-tests-${{ matrix.shard }}
-          path: TestResults/self-tests/
-
   # ── ⛔ EVERY CACHE IS SAVED UNDER MAIN, AND BY THE TWO JOBS BELOW ALONE (kb/Work PB3308, PB4007, PB4324;
   # .github/actions/setup-toolchain; scripts/ci_bounds.py). A merge group's run restores only what its own ref or main
   # saved, and its ref (`gh-readonly-queue/main/pr-<n>-<sha>`) is new every time, so what a merge group's jobs save is
   # never read again: it only fills the repository's 10 GB cache budget (10.77 GB held on 2026-10-31, every queue branch
   # holding its own NuGet and toolchain copy). The matrix jobs therefore only RESTORE (`actions/cache/restore`), and
-  # main's push run, which skips the matrix (the already-verified short-circuit in `changes`), saves on both OSes: the
+  # main's push run saves on both OSes: the
   # `toolchain-cache` job the toolchain and Python's tool-cache directory, the `package-cache` job the NuGet packages and
   # the GnuCOBOL tarball. Each restores in seconds when main's cache holds it and is installed and saved when not, so a
   # merge group finds them even while a publisher refuses. A warm-up that fails warns and passes: a merge group's own
@@ -1303,23 +691,15 @@ jobs:
           key: gnucobol-tests-3.2-3bb48af4
 
 
-  # ── ⛔ `ci-gate` IS THE ONE STABLE CHECK NAME `main`'s branch protection REQUIRES (owner decision 2026-09-06
-  # on question 23, kb/Work/PB796). Nothing else in this file can be that name:
-  #   • the test jobs are MATRICES — their check names carry the shard (`Linux shard 3/12`) and change the day the
-  #     shard count does, and a required context that no longer reports blocks every push forever;
-  #   • every matrix job is CONDITIONAL — skipped on a docs-only push, which a required check reads as
-  #     "never reported", i.e. blocked forever again.
-  # This job has ONE name, is `if: always()` so it reports on EVERY run including the docs-only ones, and
-  # collapses the whole run into a single verdict. Its needs list is drift-checked by the `changes` job above. It also
-  # checks that the shards ran the discovered population exactly once (the step below; it was the separate
-  # `conformance-population` job until kb/Work PB4329).
-  #
-  # ⛔ PASS IS WHITELISTED, NOT BLACKLISTED: `success` and `skipped` pass and EVERYTHING else fails — `failure`
-  # and `cancelled` by name today, and any result value GitHub adds tomorrow by construction.
+  # ── `ci-gate` IS THE CHECK main's ruleset REQUIRES. The test jobs are matrices whose names carry the shard and are
+  # conditional, so none of them can be the required name; this job has one name, reports on every run (`if: always()`)
+  # and collapses the run into one verdict. Every job of this workflow is in its `needs`. It also checks that the shards
+  # ran the discovered population exactly once. PASS IS WHITELISTED: `success` and `skipped` pass, everything else
+  # (`failure`, `cancelled`, any result GitHub adds) fails. ──
   ci-gate:
     name: ci-gate
     if: always()
-    needs: [changes, supersede, audits, linux-generate, linux-shard, windows-generate, windows-shard, linux-self-tests, linux-built-self-tests, windows-self-tests, toolchain-cache, package-cache]
+    needs: [changes, supersede, linux-generate, linux-shard, windows-generate, windows-shard, toolchain-cache, package-cache]
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:

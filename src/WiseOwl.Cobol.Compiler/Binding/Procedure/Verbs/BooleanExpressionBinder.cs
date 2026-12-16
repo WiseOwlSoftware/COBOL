@@ -221,7 +221,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         // (§2023:8.8.2) — `(BW)` is the boolean item BW (ConditionBinder.ConditionOperandExpression).
         // A BOOLEAN constant-name is the boolean literal it substitutes (§2023:13.10.4 GR1): asked BEFORE
         // the probe, as the operand binder (ExpressionBinder.FieldOperand) asks its alias before the resolution.
-        // The alias question is the ONE literal-alias resolution (LiteralAliasResolutionDriftTests): it records at most
+        // The alias question is the ONE literal-alias resolution: it records at most
         // the §2023:8.3.2.2 use the bind of the same word records again, so asking it here stays diagnostic-free.
         if (SoleOperand.Unparenthesized(whole) is not { } sole) return false;
         if (SoleOperand.DataRef(sole) is { } kref && host.Expr.LiteralAliasOf(kref) is { } kalias)

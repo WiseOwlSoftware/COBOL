@@ -24,9 +24,8 @@ namespace WiseOwl.Cobol.Editions;
 /// <see cref="InlineCommentAt"/>).</item>
 /// </list>
 /// <para>This is written once: several types that each called themselves THE ONE would hold copies that
-/// differ (only one refusing a prefix letter glued to a preceding word). <c>LiteralScanDriftTests</c>
-/// fails the build when a text stage spells the comment indicator, the quotation-symbol pair or a doubled-quotation
-/// test outside this class.</para>
+/// differ (only one refusing a prefix letter glued to a preceding word). No text stage
+/// spells the comment indicator, the quotation-symbol pair or a doubled-quotation test outside this class.</para>
 /// <para>Every member reads a SPAN and looks no further than its end: a caller that carries a literal across a line end
 /// (the §2023:6.5 conversion's <c>LiteralState</c>) owns that state and hands each line in turn, and a caller that bounds a
 /// literal at its line's end (the text-word scanner) passes the line.</para>

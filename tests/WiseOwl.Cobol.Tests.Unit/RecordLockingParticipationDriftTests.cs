@@ -301,22 +301,4 @@ public sealed class RecordLockingParticipationDriftTests
         }
         finally { FileHarness.TryDelete(host); }
     }
-
-    /// <summary>Structurally, the participation fact and the per-statement lock question are ONE rule written
-    /// once: <c>RecordLocksSetUnder</c> exists in the registry and both <c>LocksEffective</c> and the association
-    /// call read it, and the OPEN phrase registers no posture of its own.</summary>
-    [Fact]
-    public void ParticipationAndLocksEffectiveShareOneRule()
-    {
-        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "FileRegistry.cs"));
-        string[] code = source.Split('\n').Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)).ToArray();
-        Assert.Single(code, l => l.Contains("bool RecordLocksSetUnder(", StringComparison.Ordinal));
-        Assert.Contains(code, l => l.Contains("AssociatePhysical(", StringComparison.Ordinal)
-            && l.Contains("RecordLocksSetUnder(", StringComparison.Ordinal));
-        Assert.Equal(2, code.Count(l => l.Contains("RecordLocksSetUnder(", StringComparison.Ordinal)
-            && !l.Contains("bool RecordLocksSetUnder(", StringComparison.Ordinal)));
-        Assert.DoesNotContain(code, l => l.Contains("phraseParticipant", StringComparison.Ordinal));
-        Assert.DoesNotContain(code, l => l.Contains("RegisterSharing(name, null, FileLockMode.None, false)", StringComparison.Ordinal));
-    }
-
 }

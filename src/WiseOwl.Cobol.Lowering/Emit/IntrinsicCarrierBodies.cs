@@ -168,7 +168,7 @@ internal static class IntrinsicCarrierBodies
     /// flip native float SQRT onto the SDIDI lane, a behavior change §2023:15.4.1's approximation licence does not ask for.</para>
     /// <para>ANNUITY's argument-2 rides the SDIDI (<see cref="SdidiIntake.ArithmeticDecPair"/>, <see cref="SdidiIntake.ModeExactThenDec"/>):
     /// §2023:15.9.3 AR3's "positive integer" is a sign rule, so the argument is total and never lands on a native integer
-    /// carrier. <c>IntrinsicCarrierAgreementDriftTests.IntegerArgumentsThatRideTheSdidi_TakeNoNativeIntake</c> pins it.</para>
+    /// carrier.</para>
     /// </remarks>
     internal static readonly FrozenDictionary<string, Row> Rows = new Dictionary<string, Row>(StringComparer.Ordinal)
     {

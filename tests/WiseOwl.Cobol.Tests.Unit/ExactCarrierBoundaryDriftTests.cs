@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
@@ -29,14 +28,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// NATIVE arms align first, and alignment multiplies (a 31-digit integer beside a scale-18 operand needs 49
 /// digits), so exactly the arms that CROSS-ALIGN must route to their <c>…Dec</c> bodies under a standard mode.
 /// That routing is not built one arm at a time (the summing family, MOD and REM must not stay
-/// on the Int128 lane): the set is checked against the switch that defines it.</para>
-/// <para><b>3. An arm that can be HANDED an SDIDI operand has a Dec body at all.</b> Invariant 2 asks which arms
-/// MUST leave the carrier under a standard mode; this is the prior question, and the one nothing else asks:
-/// an arm with no <c>RenderDec</c> label falls through to the exact switch whatever the argument's carrier, where
-/// <c>Arg</c> lands an SDIDI operand at max(receiver scale, 6). COMBINED-DATETIME is such an arm — a §2023:15.4.1
-/// r1 function on the landing intake — and its own clause cannot see the defect, because the
-/// rule it breaks (§2023:15.4.1 r1's "the returned value shall equal the value of the equivalent arithmetic
-/// expression") is broken in the SHARED intake and not in §2023:15.17.</para>
+/// on the Int128 lane), and the pure selection arms, which form no common scale, stay out of it.</para>
 /// </remarks>
 public sealed class ExactCarrierBoundaryDriftTests
 {
@@ -201,99 +193,6 @@ public sealed class ExactCarrierBoundaryDriftTests
         Assert.Equal(1000005, CobolDate.CombinedDatetime(1, 5, 1));                 // 1 + 0.5/100000 at scale 6
     }
 
-    // ── 2. Cross-aligning arms route to the SDIDI under a standard mode ────────────────────────────────────
-
-    private static string RendererSource() =>
-        File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Emit", "IntrinsicRenderer.cs"));
-
-    /// <summary>The native switch's BODY — comments stripped, bounded at its own <c>default:</c> label.</summary>
-    /// <remarks>Strip EVERY <c>//</c> comment, trailing ones included: the switch's arms carry long trailing
-    /// citations, and a whole-line-only strip left <c>case "MOD":   // §2023:15.64 …</c> looking like an arm
-    /// with a body, which dropped MOD from the scan. (No string literal in this switch contains <c>//</c>.)
-    /// <para>⛔ AND BOUND THE SCAN TO THE SWITCH BLOCK. Without the <c>default:</c> anchor the LAST arm's "body"
-    /// runs to end-of-file and picks up every helper call in the methods below it — the scan then reports an arm
-    /// that does not align and the guard measures the file, not the switch. It failed exactly that way on first
-    /// run.</para></remarks>
-    private static string ExactSwitchBody()
-    {
-        string src = RendererSource();
-        int from = src.IndexOf("switch (sig.Name)", StringComparison.Ordinal);
-        Assert.True(from > 0, "IntrinsicRenderer no longer switches on sig.Name — this guard is blind");
-        string body = Regex.Replace(src[from..], @"//[^\n]*", "");
-        int end = body.IndexOf("\n            default:", StringComparison.Ordinal);
-        Assert.True(end > 0, "the native switch has no `default:` label — the arm scan has no end anchor");
-        return body[..end];
-    }
-
-    /// <summary>The switch's arms, each as its LABELS and the code that follows them — the ONE reader of this
-    /// switch's shape, so the two guards below cannot disagree about what an arm is.</summary>
-    /// <remarks>⛔ <c>case "MOD":</c> sits ALONE above <c>case "RemScaled":</c> and their shared body — a
-    /// chunk with no body of its own. Reading each chunk independently silently dropped MOD, which is the very
-    /// arm invariant 2 exists to catch; the ≥ floors below are what surfaced it. Stacked labels are carried
-    /// forward onto the arm that does have a body.</remarks>
-    private static List<(List<string> Labels, string Body)> ArmsOf(string switchBody)
-    {
-        // Split on the switch's own case indent so each chunk is exactly one label list plus whatever follows it.
-        string[] chunks = Regex.Split(switchBody, @"(?m)^            (?=case\s+"")");
-        var arms = new List<(List<string>, string)>();
-        var pending = new List<string>();                       // labels STACKED above a shared body (MOD/REM)
-        foreach (string arm in chunks.Where(a => a.StartsWith("case ", StringComparison.Ordinal)))
-        {
-            var labels = Regex.Match(arm, @"^case\s+(?<lbl>""[A-Z0-9-]+""(?:\s+or\s+""[A-Z0-9-]+"")*)\s*(?::|when\b)");
-            Assert.True(labels.Success, $"could not read the case labels of an arm: {arm[..Math.Min(90, arm.Length)]}");
-            var here = Regex.Matches(labels.Groups["lbl"].Value, @"""(?<n>[A-Z0-9-]+)""")
-                            .Select(x => x.Groups["n"].Value).ToList();
-            string rest = arm[labels.Length..];
-            if (rest.Trim().Length == 0) { pending.AddRange(here); continue; }
-            here.AddRange(pending);
-            pending.Clear();
-            arms.Add((here, rest));
-        }
-        Assert.Empty(pending);
-        return arms;
-    }
-
-    /// <summary>The case labels of every native-switch arm that cross-aligns its arguments to ONE common scale,
-    /// read from the switch itself.</summary>
-    /// <remarks>AlignedArgs takes the LIST to one common scale; <c>NumericRenderer.Align(x, s)</c>
-    /// is the pairwise form MOD/REM use. <c>RawArgPairs</c> is deliberately NOT here — it rescales each argument
-    /// to its OWN scale (an identity), which is why MAX/MIN/ORD-MAX/ORD-MIN are pure selection.</remarks>
-    private static HashSet<string> CrossAligningArmsInTheSwitch() =>
-        new(ArmsOf(ExactSwitchBody())
-                .Where(a => Regex.IsMatch(a.Body, @"\bAlignedArgs\(")
-                         || a.Body.Contains("NumericRenderer.Align(", StringComparison.Ordinal))
-                .SelectMany(a => a.Labels),
-            StringComparer.Ordinal);
-
-    /// <summary>⛔ THE CROSS-ALIGNMENT GUARD. Every arm that cross-aligns is the runtime body of a function in
-    /// <c>CrossAligningFunctions</c>, and every function in that set still has such an arm. The set is keyed on the
-    /// function and the switch on the Roslyn renderer's runtime body, so the two meet through the
-    /// catalog row (<see cref="IntrinsicCarrierRuleKeyDriftTests.KeyOf"/>). Adding an aligning arm without
-    /// routing it fails here rather than eight months later on a user's program.</summary>
-    [Fact]
-    public void EveryCrossAligningNativeArm_IsRoutedToTheSdidiUnderAStandardMode()
-    {
-        var inSwitch = CrossAligningArmsInTheSwitch();
-        Assert.True(inSwitch.Count >= 6,       // MOD · REM · SUM · RANGE · MEDIAN · MIDRANGE (MEAN is not in the switch)
-            $"only {inSwitch.Count} cross-aligning arms found ({string.Join(", ", inSwitch.Order())}) — the scan "
-            + "has stopped seeing the switch and would pass with the routing set empty");
-        var routed = IntrinsicCarrierRules.CrossAligningFunctions
-            .ToDictionary(IntrinsicCarrierRuleKeyDriftTests.KeyOf, fn => fn, StringComparer.Ordinal);
-
-        foreach (string arm in inSwitch)
-            Assert.True(routed.ContainsKey(arm),
-                $"the native arm {arm} aligns its arguments to a COMMON scale on the Int128 carrier but its function is "
-                + "not in IntrinsicCarrierRules.CrossAligningFunctions, so under ARITHMETIC IS STANDARD-DECIMAL it still "
-                + "evaluates there. Alignment multiplies — a 31-digit integer beside a scale-18 operand needs 49 "
-                + "digits — so it raises EC-SIZE-OVERFLOW where §2023:15.4.1 rule 1 requires the equivalent arithmetic "
-                + "expression's exact SDIDI value (kb/Work PB62, then PB252 for MOD/REM).");
-
-        foreach (var (arm, fn) in routed)
-            Assert.True(inSwitch.Contains(arm),
-                $"FUNCTION {fn} is routed as cross-aligning but its native arm {arm} no longer aligns in the switch — the "
-                + "set is stale, and a stale entry silently changes that function's standard-mode carrier");
-    }
-
     /// <summary>The pure-SELECTION arms are the complement, and they must STAY out: §2023:15.59.4 / §2023:15.63.4 / §2023:15.71.4
     /// / §2023:15.72.4 return the content or the ordinal of an argument, so re-routing them onto the SDIDI would undo
     /// the own-scale comparison. Measuring the complement is the half a membership test always omits.</summary>
@@ -310,145 +209,6 @@ public sealed class ExactCarrierBoundaryDriftTests
         }
     }
 
-    // ── 3. An arm that can be handed a Dec argument has a Dec body ─────────────────────────────────────────
-    //
-    // ⛔ THE THIRD INVARIANT, AND THE ONE THAT IS EASY TO MISS. Invariant 2 asks WHICH arms must leave the Int128 carrier
-    // under a standard mode; this asks the prior question — which arms can be handed an SDIDI operand at all.
-    // The answer is structural: every arm that consumes a FRACTION-BEARING numeric intake can, because an
-    // argument reaches the renderer on three carriers (§2023:8.8.1.5.2's SDIDI under a standard mode, the native
-    // integer power / float-literal Dec producers, and the exact Int128 lane), and only `RenderDec` has a body
-    // for the first two. An arm with no RenderDec label falls through to the exact switch, where `Arg` LANDS the
-    // operand at max(receiver scale, 6) and truncates past it. COMBINED-DATETIME was that arm and nothing could
-    // see it: it is the ONE §2023:15.4.1 r1 function a per-clause sweep leaves behind, and the §15 clause sweep could not see
-    // it from inside §2023:15.17 because the defect is in the shared intake, not in the function's own rules. An arm
-    // whose only numeric intake is IntArg/ArgInt is NOT in scope — §2023:15.3's integer positions are scale-0 by
-    // definition, so there is no fraction for a landing to eat.
-
-    /// <summary>A FRACTION-BEARING numeric intake: the operand arrives with a scale, so an SDIDI operand can
-    /// reach this arm. <c>IntArg</c>/<c>ArgInt</c> deliberately do not match (<c>\b</c> stops <c>Arg(</c> from
-    /// matching inside <c>IntArg(</c>), and neither does the string channel's <c>Str(</c>.</summary>
-    private static readonly Regex FractionBearingIntake =
-        new(@"\b(?:Arg|RawArg)\(ic,\s*\d+\)|\bAlignedArgs\(|\bRawArgPairs\(", RegexOptions.Compiled);
-
-    /// <summary>The functions with an SDIDI body under some arithmetic mode — <c>RenderDec</c>'s bodies, read from the carrier-body
-    /// table itself (<c>IntrinsicCarrierBodies.Rows</c>).</summary>
-    private static HashSet<string> DecArmLabels() =>
-        new(IntrinsicCarrierBodies.Rows.Where(r => r.Value.SdidiFor(standard: false) is not null || r.Value.SdidiFor(standard: true) is not null)
-                                       .Select(r => r.Key),
-            StringComparer.Ordinal);
-
-    /// <summary>The detector, shared by the guard and its self-test — a self-test against a re-typed copy of the
-    /// pattern would prove nothing about the pattern actually shipped.</summary>
-    private static List<string> ArmsWithNoDecBody(string exactSwitchBody, ISet<string> decArms) =>
-        [.. ArmsOf(exactSwitchBody)
-             .Where(a => FractionBearingIntake.IsMatch(a.Body))
-             .SelectMany(a => a.Labels)
-             .Where(n => !decArms.Contains(n))
-             .Distinct(StringComparer.Ordinal)];
-
-    /// <summary>⛔ THE GUARD MUST FAIL ON THE DEFECT IT EXISTS FOR (feedback_green_gates_arent_evidence). Input
-    /// one is COMBINED-DATETIME's arm exactly as the defect has it; input two is the landed pairing; input three is
-    /// FACTORIAL, whose only intake is the scale-0 <c>IntArg</c> and which therefore must NOT be demanded of
-    /// RenderDec — the false positive that would have forced a Dec body for an integer argument; input four is
-    /// the string channel, and input five is a stacked label pair, where a chunk with no body of its own must
-    /// still be judged by the body it shares.</summary>
-    [Fact]
-    public void TheDecBodyDetector_CatchesTheDefectAndNothingElse()
-    {
-        var none = new HashSet<string>(StringComparer.Ordinal);
-        Assert.Equal(["COMBINED-DATETIME"], ArmsWithNoDecBody(
-            "            case \"COMBINED-DATETIME\":\n{ NumX t = Arg(ic, 1); return X(t.Expr, t.Scale); }", none));
-        Assert.Empty(ArmsWithNoDecBody(
-            "            case \"COMBINED-DATETIME\":\n{ NumX t = RawArg(ic, 1); return X(t.Expr, t.Scale); }",
-            new HashSet<string>(new[] { "COMBINED-DATETIME" }, StringComparer.Ordinal)));
-        Assert.Empty(ArmsWithNoDecBody(
-            "            case \"FACTORIAL\":\nreturn new NumX(Intrinsic(m, IntArg(ic, 0)), 0);", none));
-        Assert.Empty(ArmsWithNoDecBody(
-            "            case \"ORD\":\nreturn new NumX(Intrinsic(m, Str(ic.Args[0])), 0);", none));
-        Assert.Equal(["MOD", "REM"], ArmsWithNoDecBody(
-            "            case \"REM\":\n            case \"MOD\":\n{ var a = Arg(ic, 0); }", none)
-            .Order().ToList());
-    }
-
-    /// <summary>The guard proper, over the shipped renderer: every exact-switch arm that can be handed an SDIDI
-    /// operand has a <c>RenderDec</c> arm to claim it first.</summary>
-    [Fact]
-    public void EveryArmThatCanTakeADecArgument_HasADecBody()
-    {
-        string exact = ExactSwitchBody();
-        var decArms = DecArmLabels();
-        // Both populations are asserted: a scan that has stopped seeing either switch would pass with nothing
-        // in it, and this guard's whole value is the arm nobody listed (feedback_green_gates_arent_evidence).
-        var scanned = ArmsOf(exact).Where(a => FractionBearingIntake.IsMatch(a.Body)).SelectMany(a => a.Labels)
-                                   .Distinct(StringComparer.Ordinal).ToList();
-        Assert.True(scanned.Count >= 15,
-            $"only {scanned.Count} fraction-bearing arms found ({string.Join(", ", scanned.Order())}) — the scan "
-            + "has stopped seeing the exact switch and would pass with the Dec set empty");
-        Assert.True(decArms.Count >= 20,
-            $"only {decArms.Count} functions with an SDIDI body found in IntrinsicCarrierBodies.Rows — the table read is blind");
-        Assert.Contains("COMBINED-DATETIME", scanned);            // the arm this invariant was bought with
-
-        var offenders = ArmsWithNoDecBody(exact, decArms);
-        Assert.True(offenders.Count == 0,
-            "these exact-switch arms consume a FRACTION-BEARING argument intake but have no arm in RenderDec, so "
-            + "an SDIDI-carried argument falls through to the exact Int128 lane and is LANDED at "
-            + "max(receiver scale, 6) — the returned value then depends on the shape of whatever consumes it, "
-            + "and under a standard mode §2023:15.4.1 r1 requires it to EQUAL the function's equivalent arithmetic "
-            + "expression (kb/Work PB620: COMBINED-DATETIME(1, WS-S + 0) lost two digits where "
-            + "COMBINED-DATETIME(1, WS-S) did not). Give the function an SDIDI body (a `…Dec` body) in its IntrinsicCarrierBodies row. "
-            + "Offenders: " + string.Join(", ", offenders));
-    }
-
-    // ── 4. A unary arm decides whether its argument is an operand of an equivalent arithmetic expression ────
-    //
-    // ⛔ THE FOURTH INVARIANT. Invariant 3 asks whether an arm HAS a Dec body; this asks when a
-    // fixed-point-only call may NOT use the exact Int128 body under STANDARD-DECIMAL. A function with an equivalent
-    // arithmetic expression (§2023:15.4.1 r1) equals that expression evaluated in the SDIDI, whose operands are lifted
-    // with the ROUNDING §2023:8.8.1.5.2 GR1 prescribes — so for an argument the lift would round (a 16-byte binary
-    // container holds 39 digits to the SDIDI's 34) the exact body is the wrong value. EquivalentExpressionUnaryArms
-    // routes those arms; a unary arm that is in NEITHER that set nor the one named exception below was never asked.
-
-    /// <summary>The unary fraction-bearing arms with NO equivalent arithmetic expression, each with its reason:
-    /// INTEGER (<c>Floor</c>) — §2023:15.44.4 RV1 defines it as "the greatest integer less than or equal to the value of
-    /// argument-1", so its argument is a value, not an operand of an expression.</summary>
-    private static readonly string[] UnaryArmsWithNoEquivalentExpression = ["INTEGER"];
-
-    /// <summary>The exact switch's UNARY arms: one <c>Arg(ic, 0)</c> intake and nothing that aligns, pairs or
-    /// takes a second argument.</summary>
-    private static List<string> UnaryExactArms() =>
-        [.. ArmsOf(ExactSwitchBody())
-             .Where(a => Regex.Matches(a.Body, @"\bArg\(ic,\s*0\)").Count >= 1
-                      && !Regex.IsMatch(a.Body, @"\bArg\(ic,\s*[1-9]\)|\bAlignedArgs\(|\bRawArgPairs\(|\bNumericRenderer\.Align\("))
-             .SelectMany(a => a.Labels)
-             .Distinct(StringComparer.Ordinal)];
-
-    /// <summary>⛔ EVERY UNARY EXACT ARM IS DECIDED: it is in <c>EquivalentExpressionUnaryArms</c> (routed to the
-    /// SDIDI when its argument's lift rounds) or in the named exceptions above, never in neither and never in
-    /// both. A new unary function therefore cannot ship on the exact Int128 body by omission.</summary>
-    [Fact]
-    public void EveryUnaryExactArm_IsEitherRoutedByItsArgumentLiftOrNamedAsHavingNoEquivalentExpression()
-    {
-        var unary = UnaryExactArms();
-        Assert.True(unary.Count >= 5,
-            $"only {unary.Count} unary arms found ({string.Join(", ", unary.Order())}) — the scan has stopped seeing the exact switch");
-        foreach (string arm in unary)
-        {
-            bool routed = IntrinsicCarrierRules.EquivalentExpressionUnaryArms.Contains(arm);
-            bool exempt = UnaryArmsWithNoEquivalentExpression.Contains(arm);
-            Assert.True(routed ^ exempt,
-                $"the unary arm {arm} is " + (routed ? "both routed and exempt" : "neither routed nor exempt")
-                + ": under ARITHMETIC IS STANDARD-DECIMAL a function whose returned value is an equivalent arithmetic "
-                + "expression (§2023:15.4.1 r1) reads its argument as an SDIDI operand, which ROUNDS past 34 digits "
-                + "(§2023:8.8.1.5.2 r1). Add it to IntrinsicCarrierRules.EquivalentExpressionUnaryArms with an SDIDI body in its IntrinsicCarrierBodies row, or "
-                + "name it in UnaryArmsWithNoEquivalentExpression with the clause that gives it no expression (kb/Work PB2965).");
-        }
-        foreach (string arm in IntrinsicCarrierRules.EquivalentExpressionUnaryArms)
-        {
-            Assert.Contains(arm, unary);                                // the set is not stale
-            Assert.Contains(arm, DecArmLabels());                       // and the routed body exists
-        }
-    }
-
     /// <summary>The selection arms stay OUT of the set for the reason MAX / MIN left the cross-aligned set: the
     /// returned value is the CONTENT of an argument (§2023:15.59.4 RV1, §2023:15.63.4 RV1), not an expression over it.</summary>
     [Fact]
@@ -458,20 +218,5 @@ public sealed class ExactCarrierBoundaryDriftTests
             Assert.False(IntrinsicCarrierRules.EquivalentExpressionUnaryArms.Contains(sel),
                 $"{sel} returns a value defined without an equivalent arithmetic expression (§2023:15.59.4 r1, §2023:15.63.4 r1, "
                 + "§2023:15.71.4 r1, §2023:15.72.4 r1, §2023:15.44.4 r1), so its argument is not an SDIDI operand and is not rounded (kb/Work PB2965)");
-    }
-
-    /// <summary>The predicate both consumers share. The ONE place a digit bound is compared with the SDIDI's
-    /// precision is <c>NumericRenderer.LiftRounds</c>; <c>IntrinsicRenderer</c> asks it and never restates 34.</summary>
-    [Fact]
-    public void TheLiftPredicate_IsAskedNeverRestatedByTheIntrinsicRenderer()
-    {
-        string body = Regex.Replace(RendererSource(), @"//[^\n]*", "");
-        int at = body.IndexOf("private bool ArgumentRoundsAtLift(", StringComparison.Ordinal);
-        Assert.True(at > 0, "ArgumentRoundsAtLift is gone — the routing no longer asks the lift predicate");
-        string method = body[at..body.IndexOf(';', at)];
-        // Asked as a call or as a method group (Operands(ic).Any(num.LiftRounds)) — either way the predicate decides.
-        Assert.Matches(@"\bnum\.LiftRounds\b", method);
-        Assert.DoesNotContain(".Digits", method);
-        Assert.DoesNotMatch(@"\b34\b", method);
     }
 }

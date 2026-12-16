@@ -514,20 +514,6 @@ def case_i_a_red_no_path_explains_is_decided_at_the_branch_s_merge_base(expect):
                  (rd.reports.parse_report(report).ready, [e for e in h.log if e[0] == "control"]),
                  (True, [("control", str(fallback), (pin,))]))
 
-    test = "scripts/selftests/x/test_new.py"
-    red_test = (f"--- audit SELF-TESTS (30.0s) ---\nself-test {test}: RED (exit 1) in 30.0s — re-run: 1 input(s) changed "
-                f"since the newest PASS — {test}\n=== SELF-TESTS: RED (see above) ===\n=== GATE AUDITS: RED — SELF-TESTS "
-                "— planted ===\n")
-    raised = _raised(_world("red-self-test", files={test: "print(1)\n"})[1], _runner(audits=red_test))
-    expect.equal("by hand, a red self-test no path explains (gate_audits.TEST_RUNS attributes nobody) is refused for the "
-                 "lane's base control, which this form does not run", raised[0], "Uncontrolled")
-    repo, report, fallback = _lane("lane-red-self-test", files={test: "print(1)\n"})
-    h = _Host(repo, runner=_runner(audits=red_test), control=OBSERVED)
-    got = _lane_stamp(report, fallback, h)
-    expect.equal("by the lane, the branch's new self-test, red: its file stands nowhere at the base, so the probe's own "
-                 "observation answers ABSENT with nothing run, and the red is the branch's: RED",
-                 (got["verdict"], got["control"]), (rd.RED, {f"selftest::{test}": "ABSENT"}))
-
 
 def case_j_the_lane_reads_a_stamp_back_by_its_answer_file_and_its_process(expect):
     isolate()

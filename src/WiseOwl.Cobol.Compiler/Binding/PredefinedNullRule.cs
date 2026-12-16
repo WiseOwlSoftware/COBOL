@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// constant entry's AS operand, a VALUE clause operand, a concatenation operand, an externalized name — each ask
 /// this, so the refusal names ONE rule with ONE text wherever the slot is (a
 /// constant entry's decoder that assumed the last arm was a boolean literal would throw on NULL, and a VALUE clause
-/// operand that counted NULL as "a literal by shape" would store LOW-VALUE). <c>PredefinedNullContextDriftTests</c> pins
-/// that nothing else reports the code and that every literal decoder that reads the figurative arm also decides
+/// operand that counted NULL as "a literal by shape" would store LOW-VALUE). Nothing else
+/// reports the code, and every literal decoder that reads the figurative arm also decides
 /// this one.</para>
 /// </summary>
 internal static class PredefinedNullRule

@@ -125,10 +125,7 @@ class FakeHost(Host):
         self.slots_taken = 0
         self.suite_seen = None   # what the suite lane handed `suite_cases`: the generated outputs, by variable
         self.audited = self.built = self.toolchain_checked = False
-        self.tooling_seen: bool | None = None   # what `audits` was told about the change
-        self.change_seen: tuple[str, str] | None = None   # the (base, measured tree) `audits` was handed (kb/Work PB5225)
         self.only_seen: tuple[str, ...] | None = None   # the audits `audits` was handed by name (`only`), None for all
-        self.at_once_seen = False   # whether `audits` was handed a red self-test's callback (`at_once`)
         #: Set when the gate stops the hosts for a RED audit; and when a test host starts (the "audit-late" arm's order).
         self.stopped_by_audit, self.host_started = threading.Event(), threading.Event()
         #: Set when every population host the gate starts has returned (`population_hosts`): the "audit-after-hosts"
@@ -149,12 +146,12 @@ class FakeHost(Host):
         self.listing_handed: dict[str, dict[str, str]] = {}   # what each listing was handed (`listing`, kb/Work PB5231)
         self.planted_peak: int | None = 7 << 30   # the slot-held tree's peak commit the host reports
         #: THE PLANTED SETTLE (`settle`): the settlers each call was handed; set once its planted settler runs; HEAD's
-        #: commit (`head`), which its planted commit moves; the (base, measured tree) of every `audits` call; and HEAD's
-        #: commit at each tracked-file listing (`tracked_files`), so a case sees which head the list is of.
+        #: commit (`head`), which its planted commit moves; HEAD's commit at every `audits` call and at each tracked-file
+        #: listing (`tracked_files`), so a case sees which head each is of.
         self.settled_by: list[list[str]] = []
         self.settle_started = threading.Event()
         self.head_commit = "head-1"
-        self.audits_seen: list[tuple[str, str]] = []
+        self.audits_seen: list[str] = []
         self.listed_at: list[str] = []
         self.growth: list[tuple[str, float, int]] = []   # the growth samples taken: (run name, tests_s, Conformance cases)
         #: the differential samples taken: (run name, harness key, a set stood, carried, carriable)
@@ -363,10 +360,11 @@ class FakeHost(Host):
     def measured_tree(self) -> str | None:
         return self.trees.pop(0) if len(self.trees) > 1 else self.trees[0]
 
-    def audits(self, spawn, say, tooling, change, only=None, at_once=None) -> list[str]:
-        self.audited, self.tooling_seen, self.change_seen, self.only_seen = True, tooling, change, only
-        self.at_once_seen = at_once is not None
-        self.audits_seen.append(change)
+    def audits(self, spawn, say, only=None) -> list[str]:
+        self.audited, self.only_seen = True, only
+        self.audits_seen.append(self.head_commit)
+        if "audits-crash" in self.plant:
+            raise RuntimeError("planted: a defect in the audits' runner")
         say("PLANTED-AUDIT-OUTPUT")
         if "audit-settle" in self.plant and len(self.audits_seen) == 1:   # red once the settler runs: its commit waits
             return self._arm_red(self.settle_started, "audit-settle", "RENDERED VIEWS RED")
@@ -374,8 +372,8 @@ class FakeHost(Host):
             return self._arm_red(self.host_started, "audit-late", "RENDERED VIEWS RED")
         if "audit-slot" in self.plant:   # red only once the gate is queued for the slot: it must withdraw and build nothing
             return self._arm_red(self.slot_taken, "audit-slot", "RENDERED VIEWS RED")
-        if "audit-after-hosts" in self.plant:   # a self-test that hangs past the last host: no host to stop
-            return self._arm_red(self.hosts_done, "audit-after-hosts", "SELF-TESTS HANG")
+        if "audit-after-hosts" in self.plant:   # an audit that ends RED past the last host: no host to stop
+            return self._arm_red(self.hosts_done, "audit-after-hosts", "RULE CHAINS RED")
         return ["RENDERED VIEWS RED"] if "audit" in self.plant else []
 
     def _ordered(self, event: threading.Event, arm: str) -> bool:
@@ -395,14 +393,6 @@ class FakeHost(Host):
         n = super().stop_hosts()
         self.stopped_by_audit.set()
         return n
-
-    def built_self_tests(self, spawn):
-        self.events.append("post-build self-tests")
-        if "post-build-crash" in self.plant:
-            raise RuntimeError("planted: a defect in the post-build self-tests' runner")
-        if "post-build" in self.plant:
-            return ["POST-BUILD SELF-TESTS RED"], ["--- post-build self-tests (0.0s) ---", "PLANTED-POST-BUILD-RED"]
-        return [], ["--- post-build self-tests (0.0s) ---"]
 
     def fetch_corpus(self, spawn, say) -> list[str]:
         missed = []

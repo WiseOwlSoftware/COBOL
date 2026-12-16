@@ -951,8 +951,8 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     // ── Argument rendering (the ONE NumericRenderer for every numeric-kind argument) ────────────────────────
     //
     // ⛔ THERE IS ONE ENTRY — `num.AsNum(operand, receiver)` — AND SEVERAL INTAKES OVER IT, WITH DIFFERENT VALUE
-    // SEMANTICS. Every intake below therefore DECLARES its contract as `INTAKE(<class>)` in its doc comment, and
-    // `IntrinsicArgumentIntakeContractDriftTests` fails if a member that calls `num.AsNum(` does not declare one.
+    // SEMANTICS. Every intake below therefore DECLARES its contract as `INTAKE(<class>)` in its doc comment:
+    // every member that calls `num.AsNum(` declares one.
     // The classes are exhaustive and mean exactly this — what the intake does to the argument's VALUE:
     //
     //   EXACT        the operand on its own carrier at its own scale; nothing is rescaled or converted.
@@ -1112,7 +1112,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// through the type-6 intake. Under ARITHMETIC IS STANDARD a standard intermediate data item argument of a function with no
     /// equivalent arithmetic expression is first rounded to 31 digits, the rule's own value of the argument (<see cref="StandardArgument"/>,
     /// §2002:8.8.1.3.1.3 situation 2).</para>
-    /// <para>⛔ AN EXACT VALUE IT RETURNS IS OWED A SETTLEMENT (<c>ExactWideSettlementDriftTests</c>): its readers are
+    /// <para>⛔ AN EXACT VALUE IT RETURNS IS OWED A SETTLEMENT: its readers are
     /// <see cref="RawArg"/>, which lowers it, <see cref="RenderWide"/>, whose result is a <c>NumX.Wide</c> that
     /// <c>NumericRenderer</c> settles at its public entry like any nested product (and which declines a <c>NumX.Exact</c>), and
     /// <see cref="ExactValueArg"/>, which takes it as the <c>CobolExact</c> it is.</para>
@@ -1200,9 +1200,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// integer outside the window, however far) and FIND-STRING argument-3 (§2023:15.37.4 RV2/r3 — ignoring at least as many
     /// matches as exist answers 0, and a negative count ignores none). Both functions are TOTAL, so a raise there would be
     /// manufactured (§2023:15.3 has no incorrect argument to key on). A function whose value DEPENDS on the integer — MOD,
-    /// RANDOM's seed, ANNUITY's periods, BOOLEAN-OF-INTEGER's bit configuration — never takes it:
-    /// <c>IntrinsicCarrierAgreementDriftTests.OnlyAnArgumentWhoseAnswerIsConstantPastABound_Saturates</c> holds the arm
-    /// set closed.</para>
+    /// RANDOM's seed, ANNUITY's periods, BOOLEAN-OF-INTEGER's bit configuration — never takes it.</para>
     /// <para>INTAKE(INTEGRAL) — the operand as an integer on the <c>Int128</c> carrier: a fixed-point carrier through
     /// <see cref="AsIntWide"/>, a binary64 or an SDIDI one integrality-tested (DOC-A.1-124) and clamped past the
     /// carrier. The SDIDI needs the clamp as much as binary64 does: its integer reaches far past <c>Int128</c>, and
@@ -1524,7 +1522,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// image made <c>FUNCTION INTEGER (P + 0.0E0) - P</c> of a 39-digit P the image's residue (99001 for 0). Every other function
     /// with such an argument returns null here: a type-6 position took its integer already (<see cref="RawWideArg"/>), and the
     /// selection, MOD/REM and statistics bodies take it exact on the SDIDI lane (<see cref="RenderDec"/>'s native arms over
-    /// <see cref="ExactValueArg"/>). <c>ExactWideSettlementDriftTests.EveryWideBody_TakesTheExactValueToo</c> holds that closed.
+    /// <see cref="ExactValueArg"/>).
     /// </summary>
     private NumX? RenderExactUnary(string function, NumX x) => IntrinsicCarrierBodies.Of(function)?.Exact is not { } body ? null : body.Shape switch
     {
@@ -1564,8 +1562,8 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// the one bound). A call past that bound is formed exactly on the run-time-scaled exact form (<see cref="RenderPastWide"/>):
     /// the bound chooses between the two exact forms and never the carrier, so the bind-time prediction (<c>FunctionValueLane.Of</c>) reads
     /// the call as exact without it.</para>
-    /// <para>WHAT. Every exact-family arm of <see cref="RenderNum"/>'s switch that takes a numeric argument has a body here
-    /// (<c>ExactWideSettlementDriftTests</c> holds that closed): ABS, SIGN, INTEGER, INTEGER-PART and FRACTION-PART at the argument's
+    /// <para>WHAT. Every exact-family arm of <see cref="RenderNum"/>'s switch that takes a numeric argument has a body here:
+    /// ABS, SIGN, INTEGER, INTEGER-PART and FRACTION-PART at the argument's
     /// own scale; MOD and REM over their type-6 integers; MAX, MIN, ORD-MAX, ORD-MIN, SUM, RANGE, MEDIAN and MIDRANGE over the
     /// arguments aligned to the common scale, exactly as the <c>…Scaled</c> bodies take them. A selection needs no
     /// receiver-headroom arm: its value reaches the receiver whole, rounded once by the settlement.</para>
@@ -2138,14 +2136,10 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <item>ANNUITY argument-2 — §2023:15.9.3 AR3 constrains the SIGN only ("a positive integer"). It is
     /// TOTAL too, but its value rides the SDIDI, whose integer reaches past <c>Int128</c>, so the SDIDI arm does NOT
     /// take this intake: it keeps the position's unbounded SDIDI integer (<see cref="DecArg"/> over
-    /// <see cref="RawArg"/>), and the binary64 arm takes it as a binary64 (<see cref="Dbl"/>).
-    /// <c>IntrinsicCarrierAgreementDriftTests.IntegerArgumentsThatRideTheSdidi_TakeNoNativeIntake</c> holds that.</item>
+    /// <see cref="RawArg"/>), and the binary64 arm takes it as a binary64 (<see cref="Dbl"/>).</item>
     /// </list>
-    /// <para>⚠ THE SET IS NOT MAINTAINED HERE. The runtime body's declared parameter carrier IS the totality
-    /// claim — <c>Int128</c> for a total argument, <c>long</c> for one the argument rules bound — and
-    /// <c>IntrinsicCarrierAgreementDriftTests.EveryTotalIntegerArgument_TakesTheWideIntake</c> re-derives the
-    /// pairing from the runtime signatures and fails when an arm and its body disagree. Widening a body is
-    /// therefore enough; forgetting the arm is red, not silent.</para>
+    /// <para>⚠ The runtime body's declared parameter carrier IS the totality claim — <c>Int128</c> for a total
+    /// argument, <c>long</c> for one the argument rules bound — so an arm here and its body agree on it.</para>
     /// <para>Every legal fixed-point value rides Int128 exactly, so a scale-0 operand passes through RAW; the
     /// carrier arms mirror <see cref="AsInt"/> exactly (Dec BEFORE the scale test — a Dec NumX carries Scale 0
     /// by convention; the unsigned-wide lane narrows through the R10

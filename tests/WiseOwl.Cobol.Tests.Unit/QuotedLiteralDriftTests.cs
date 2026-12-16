@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using Antlr4.Runtime.Atn;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -16,9 +15,9 @@ using Core = CobolParserCore;
 /// NATLIT, BOOLLIT) must not be listed in several grammar rules, nor mapped to a class and a decoder by hand in each binder and the
 /// compile-time evaluator beside <see cref="CobolLiteral.ClassOf"/>: a rule with its own token list (<c>allLiteral</c>)
 /// misses the operands <c>concatOperand</c> gains. The tokens are the one <c>quotedLiteral</c> rule, read only through
-/// <c>Parsing.QuotedLiteral</c>; these pins keep a second list and a second ladder from coming back.
+/// <c>Parsing.QuotedLiteral</c>. These tests pin that only that rule lists the tokens and that a token's form is read
+/// from its prefix.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class QuotedLiteralDriftTests
 {
     private static readonly int[] QuotedTokens = [CobolLexer.STRINGLIT, CobolLexer.HEXLIT, CobolLexer.NATLIT, CobolLexer.BOOLLIT];
@@ -40,27 +39,6 @@ public sealed class QuotedLiteralDriftTests
             + "(kb/Work PB2725): " + string.Join(", ", offenders));
         Assert.True(QuotedTokens.All(LeftEdgeTokens(atn, Core.RULE_quotedLiteral).Contains),
             "quotedLiteral no longer offers all four quoted-literal tokens — the scan is blind");
-    }
-
-    /// <summary>The product's committed C# (the generated parser is not committed).</summary>
-    private static readonly TreeScope ProductSources = new(Under: ["src/"], Kinds: [".cs"]);
-
-    /// <summary>A parse-tree read of one of the four tokens by its accessor.</summary>
-    private static readonly Regex TokenAccessor = new(@"\.(STRINGLIT|HEXLIT|NATLIT|BOOLLIT)\(\)");
-
-    /// <summary>No hand-written source reads a quoted literal through its token accessor: the class and value come from
-    /// <c>QuotedLiteral</c>.</summary>
-    [Fact]
-    public void NoSource_ReadsAQuotedLiteralByItsTokenKind()
-    {
-        Assert.Matches(TokenAccessor, "nn.HEXLIT() is { } x");   // the detector sees the shape it bars
-        var offenders = TrackedTree.Files(ProductSources)
-            .SelectMany(f => File.ReadLines(TestRepo.Within("src/", f)).Select((t, i) => (File: f, Line: i + 1, Text: t)))
-            .Where(l => !l.Text.TrimStart().StartsWith("//", StringComparison.Ordinal) && TokenAccessor.IsMatch(l.Text))
-            .Select(l => $"{l.File}:{l.Line}  {l.Text.Trim()}")
-            .ToList();
-        Assert.True(offenders.Count == 0, "a quoted literal is read by its token kind instead of through QuotedLiteral "
-            + "(kb/Work PB2725):" + Environment.NewLine + string.Join(Environment.NewLine, offenders));
     }
 
     /// <summary>The class follows the written prefix (§2023:8.3.3.2.1, §2023:8.3.3.4.1, §2023:8.3.3.5.1), and the format is

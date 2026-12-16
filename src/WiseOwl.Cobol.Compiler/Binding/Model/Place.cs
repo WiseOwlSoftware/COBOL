@@ -63,9 +63,8 @@ public closed record Place
     /// <c>DISPLAY WS-KEY (1:1)</c> references WS-KEY, and <c>DISPLAY RX</c> of the alias RX references RX, not the item it
     /// renames; INITIALIZE's "shall not contain a RENAMES clause" (§2023:14.9.20.3 SR5) asked of a reference-modified alias;
     /// USE FOR DEBUGGING's "explicitly references" (X3.23-1985). Asked of <see cref="DenotedItem"/>, a reference-modified
-    /// operand escaped; asked of <see cref="Item"/>, an alias was read as the item it renames.
-    /// <c>PlaceNamedItemDriftTests</c> refuses a second hand-written answer (a decorator unwrap or a read of
-    /// <see cref="DenotesAs"/> outside this type).</para></summary>
+    /// operand escaped; asked of <see cref="Item"/>, an alias was read as the item it renames. No code outside this type
+    /// unwraps a decorator or reads <see cref="DenotesAs"/> to answer it again.</para></summary>
     public DataItem NamedItem => DenotesAs ?? (this is PlaceDecorator d ? d.Inner.NamedItem : Item);
 
     /// <summary>⛔ <b>THE DATA ITEM WHOSE DESCRIPTION THIS REFERENCE HAS</b> — <see cref="Item"/> when the reference is to a

@@ -15,8 +15,8 @@ using Core = CobolParserCore;
 /// <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/> for, with
 /// the type its identification answers and the lookup of its table. A class whose name is identified by a typed funnel of its
 /// own (a data-name, condition-name or index-name, a qualifiable name with a candidate set; a procedure-name, whose answer is the
-/// sum <see cref="ProcedureIdentification"/>; an object-class-name or interface-name, the group tier's) has no token here:
-/// <c>IdentificationAnswerDriftTests</c> holds every <see cref="NameClass"/> member to exactly one of the two.
+/// sum <see cref="ProcedureIdentification"/>; an object-class-name or interface-name, the group tier's) has no token here. Every
+/// <see cref="NameClass"/> member is identified by exactly one of the two.
 /// </summary>
 internal static class NameClasses
 {

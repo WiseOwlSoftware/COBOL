@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// showing that every lexer and parser input the suites use still lexes to the same tokens and parses to the same tree
 /// shape, so for one compile the observer hears the token stream each reading PREPARED (<see cref="CobolTokenStream.Prepare"/>:
 /// the last lex of the reading and the rewriters after it), the errors that lexer reported, and every tree each parser
-/// built. Every reading gets its lexer, its stream and its parser from <see cref="CobolTokenStream"/>
-/// (<c>TokenStreamPreparationDriftTests</c>), so the three calls there reach every reading a compile makes.
+/// built. Every reading gets its lexer, its stream and its parser from <see cref="CobolTokenStream"/>,
+/// so the three calls there reach every reading a compile makes.
 /// <para>The observer is an <see cref="AsyncLocal{T}"/> (<see cref="Current"/>), so only the observing compile reports to
 /// it: the oracle captures many cases in parallel, and a process-global hook would hear every other case's readings. A
 /// product compile has none, and pays one read of <see cref="Current"/> per lexer, stream and parser.</para>

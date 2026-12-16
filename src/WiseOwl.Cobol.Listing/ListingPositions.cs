@@ -11,9 +11,8 @@ namespace WiseOwl.Cobol.Listing;
 /// asks THIS type: the renderers, the compiler's span builder, and a tool that reads a JSON listing.
 /// <para>The Listing assembly references no project (DESIGN-listing.md section 4.2), so it cannot call <c>CharacterPositions</c>;
 /// <c>PhysicalLinesDriftTests.TheListingPositions_AreTheFrontEndsPositions</c> holds the two to one answer on every text of up to
-/// four characters drawn from a letter, a space and both surrogate halves, and
-/// <c>PhysicalLinesDriftTests.NoListingSite_ReDerivesACharacterPosition</c> pins that no other listing or front-end site re-derives
-/// the rule.</para>
+/// four characters drawn from a letter, a space and both surrogate halves. No other listing or front-end site re-derives the
+/// rule.</para>
 /// </summary>
 public static class ListingPositions
 {

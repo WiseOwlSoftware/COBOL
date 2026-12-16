@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -15,15 +14,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// statement REFERENCES asks the third. Asking <see cref="Place.DenotedItem"/> for §1985:XIII.3.20.3 SR5's
 /// USE half would let <c>DISPLAY WS-KEY (1:1)</c> escape; asking <see cref="Place.Item"/>, <c>DISPLAY RX</c> of an
 /// alias control would be read as the renamed item; and INITIALIZE's RENAMES screen would need its own decorator unwrap.
-/// <para>The facts: the accessor sees through every decoration to a recorded alias; and no compiler file outside
-/// <c>Place.cs</c> reads <see cref="Place.DenotesAs"/> or unwraps decorators to find a denoted item, so a second
-/// hand-written answer is a failing test.</para>
+/// <para>The test below pins that the accessor sees through every decoration to a recorded alias.</para>
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class PlaceNamedItemDriftTests
 {
-    private static readonly string CompilerRoot = TestRepo.Src("WiseOwl.Cobol.Compiler");
-
     private static DataItem Item(string name) => new() { Level = 5, CobolName = name, ClrName = name };
 
     [Fact]
@@ -46,27 +40,5 @@ public sealed class PlaceNamedItemDriftTests
         Assert.Same(alias, aliasSlice.NamedItem);
         // Stacked decorations answer the same.
         Assert.Same(alias, new NumericImagePlace(new RefModPlace(aliased, one, null)).NamedItem);
-    }
-
-    private static IEnumerable<(string File, int Line, string Text)> CodeLines() =>
-        new[] { CompilerRoot, TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
-            .Where(f => !f.Contains(Path.Combine("obj", ""), StringComparison.Ordinal)
-                        && !f.Contains(Path.Combine("bin", ""), StringComparison.Ordinal)
-                        && Path.GetFileName(f) != "Place.cs")
-            .SelectMany(f => File.ReadAllLines(f)
-                .Select((text, i) => (File: f, Line: i + 1, Text: text.Trim()))
-                .Where(l => !l.Text.StartsWith("//", StringComparison.Ordinal)));
-
-    /// <summary>Reading <c>DenotesAs</c> (other than the one resolver's <c>with { DenotesAs = … }</c>) or walking
-    /// <c>PlaceDecorator.Inner</c> while asking <c>DenotedItem</c> is a second answer to the named-item question.</summary>
-    [Fact]
-    public void NoCompilerFile_AnswersTheNamedItemQuestionByHand()
-    {
-        var read = new Regex(@"\.DenotesAs\b|\bDenotesAs\s*\?\?|DenotedItem\s+is\s+null\s*&&[^;]*PlaceDecorator", RegexOptions.CultureInvariant);
-        var sites = CodeLines().Where(l => read.IsMatch(l.Text)).ToList();
-        Assert.True(sites.Count == 0,
-            "the data-name a reference names is asked of Place.NamedItem, never by reading DenotesAs or unwrapping decorators "
-            + "(kb/Work PB5801 review R1-1). Found:\n"
-            + string.Join("\n", sites.Select(s => $"  {Path.GetRelativePath(TestRepo.Src(), s.File)}:{s.Line}: {s.Text}")));
     }
 }

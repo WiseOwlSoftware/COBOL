@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// extract, M6). A value slice of <see cref="DataBindState"/>: its one writer is the data binder's declaration walk
 /// (<c>BindEntries</c>, the roots and the declarations) and its inheritance of a container's GLOBAL subtree, plus the one late door
 /// <see cref="AddTemporaryRoot"/> that the procedure binders' compiler temporaries use; everyone else reads the
-/// read-only views below. <c>DataBindStateBoundaryDriftTests</c> pins the writers.
+/// read-only views below.
 /// <para>A model-layer value: it names no binder type, so <see cref="DataBindResult"/> hands it to a backend as it is. It has no gated read: the CAPACITY registers' <see cref="PassPhase.OccursResolved"/> watermark gate is the symbol
 /// table's (<c>CapacityRegisterNames.CapacityRegisterNamed</c>).</para>
 /// </summary>

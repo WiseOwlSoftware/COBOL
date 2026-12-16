@@ -10,8 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// reference in it reaches, invisible to its object and to its sibling methods. Every table of the method's
 /// data-name class lives here, and <see cref="Declares"/> asks each, so a method's declaration of a spelling in ANY of them
 /// hides the object's declaration of it (<see cref="MethodTiers.Declares(OoMethodDataScope, CobolName)"/>); the method's
-/// constant-names and the other words its data division defines are its <see cref="Constants"/>, asked too; <c>GlobalNameClassDriftTests</c> finds the tables
-/// by reflection and holds <see cref="Declares"/> to every one.</summary>
+/// constant-names and the other words its data division defines are its <see cref="Constants"/>, asked too.</summary>
 internal sealed class MethodTier
 {
     /// <summary>The method's own data-names → the items of each (a multimap, as the element's <c>_dataNames</c>): a

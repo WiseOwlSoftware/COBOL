@@ -23,9 +23,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>string.Join(' ', refs.Select(r =&gt; $"'{r.GetText()}'"))</c> while five siblings holding the same list
 /// wrote <c>…</c> instead; the naming now has ONE home, <c>SetFormatSelection.Written</c>, which is what a new
 /// arm reaches for. This file asserts that half: no SET binder may carry a second copy of the naming idiom. The
-/// other half — no message OPENS with an elided statement — is the same rule for every verb, and lives in
-/// <see cref="DiagnosticOpeningElisionDriftTests"/> (which generalized this file's former
-/// SET-only <c>ElidedEcho</c>). A form REFERENCE — "the receiving operand of <c>SET … TO ENTRY</c> shall be USAGE
+/// other half — no message OPENS with an elided statement — is the same rule for every verb, and the conformance suite
+/// asks it of every rendered negative golden. A form REFERENCE — "the receiving operand of <c>SET … TO ENTRY</c> shall be USAGE
 /// PROGRAM-POINTER" — is the general format's own ellipsis and is deliberately untouched.</para>
 /// <para>Proven to FAIL before it was trusted: <see cref="ThePatternThisTestKeysOn_FiresOnTheSecondCopy"/> feeds the
 /// matcher the exact idiom the tree carried and asserts it is caught, and feeds it the shared helper and asserts it

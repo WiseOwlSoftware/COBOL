@@ -215,7 +215,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// of the data-name that names the table" — every index-name, and every named OCCURS DYNAMIC
     /// CAPACITY register, which §2023:13.18.38.3 SR30 treats "as though implicitly defined at the same level as the entry
     /// containing the OCCURS clause" — subordinate to the global record, so a global name. ⛔ THESE
-    /// ARE EVERY NAME CLASS A DATA DESCRIPTION ENTRY DECLARES, and <c>GlobalNameClassDriftTests</c> keeps the list
+    /// ARE EVERY NAME CLASS A DATA DESCRIPTION ENTRY DECLARES, and the list is
     /// total: a name index this binder gains is inherited here or excluded there with its reason. Each item carries its depth, so
     /// a nearer declaration of the same spelling wins by §2023:8.4.6.2.1 GR3 at REFERENCE time
     /// (<see cref="DataNames.NearestDeclaring{T}"/>), not by being left out here. Called nearest container
@@ -2205,8 +2205,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// national comparisons, including when the associated VALUE clause is a numeric literal</i>" — and
     /// §2023:8.8.4.5.3 GR2 makes the condition-name test one of those comparisons. So the edited image IS the value,
     /// and it is composed by the ONE SR6 composer the VALUE initializer and the membership test already share
-    /// (<c>ValueClauseImage.EditedImageOfNumericValue</c>; <c>ConditionValueRecipeDriftTests</c> names its
-    /// readers). A null from it — a PICTURE format-2 (LOCALE) subject, whose image exists only at run time, or
+    /// (<c>ValueClauseImage.EditedImageOfNumericValue</c>).
+    /// A null from it — a PICTURE format-2 (LOCALE) subject, whose image exists only at run time, or
     /// a figurative ZERO below 2023 — falls back to the literal's own value rather than guessing.</para>
     /// </summary>
     private (decimal? Num, string? Str) ConditionValueOf(DataItem parent, string raw, int width)

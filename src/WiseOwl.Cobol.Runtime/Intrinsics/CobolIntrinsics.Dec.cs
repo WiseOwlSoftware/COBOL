@@ -31,8 +31,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// via strict <see cref="CobolDec.Compare"/> — value comparison needs no scale alignment on this carrier.
 /// MOD's zero divisor funnels through the ONE §2023:15.64.3 AR2 raise site (<see cref="ModZeroDivisor"/>) and REM's
 /// through the ONE §2023:15.77.3 AR2 site (<see cref="RemZeroDivisor"/>), the one-raise-site-per-rule discipline —
-/// the two rules are worded identically, so each body must name its OWN (
-/// <c>IntrinsicCarrierAgreementDriftTests.EveryModRemBody_RaisesItsOwnFunctionsZeroDivisorRule</c>).</para>
+/// the two rules are worded identically, so each body must name its OWN.</para>
 /// <para>⛔ UNDER NATIVE ARITHMETIC THE MOD, REM, SELECTION, STATISTICAL AND VARIANCE-FAMILY BODIES HERE ARE NOT REACHED (
 /// ANNUITY's and the unary bodies are): there the
 /// standard leaves the method of evaluation to the implementor (§2023:8.8.1.3), and the native SDIDI lane takes its arguments as their

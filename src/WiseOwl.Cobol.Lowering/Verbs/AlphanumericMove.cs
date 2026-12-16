@@ -100,11 +100,12 @@ internal static class AlphanumericMove
         if (item.IsDynamicLength)
         {
             // §2023:8.3.3.6.4 GR2 repeats a figurative constant only for a FIXED-length data item; for a dynamic-length one its length is GR3's: one character for a
-            // figurative other than ALL literal (GR3b), the literal's own length for ALL literal (GR3c). The fill character is the sending operand's, OperandText.AsString's.
+            // figurative other than ALL literal (GR3b), the literal's own length for ALL literal (GR3c). The fill character is the receiver's context's (GR1): a
+            // national receiver's HIGH-VALUE and LOW-VALUE are the national sequence's (GR6, GR7), as a fixed-length one's are.
             characters ??= sender switch
             {
                 BoundAllLiteral all => b.Constant(StringType, all.Literal),
-                BoundFigurative f => b.New(StringOfFill, b.Constant(CharType, MoveClassifier.FillFor(f, PicCategory.Alphanumeric)), b.Constant(IntType, 1)),
+                BoundFigurative f => b.New(StringOfFill, b.Constant(CharType, MoveClassifier.FillFor(f, item)), b.Constant(IntType, 1)),
                 _ => null,
             };
             if (characters is not null) value = ReceivingStore.DynamicCharacters(b, item, characters);

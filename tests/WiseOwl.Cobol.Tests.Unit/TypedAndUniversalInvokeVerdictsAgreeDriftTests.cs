@@ -35,8 +35,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// EC-OO-METHOD on the other, a slice into a smaller group formal the reverse.
 /// <list type="bullet">
 /// <item>STRUCTURAL: <c>OoBinder</c> calls no <c>SignatureDifference</c>, the pair-mode relation that replaced
-/// <c>DescriptionMismatch</c> (deleted everywhere;
-/// <c>ActivationConformanceDriftTests.PairMode_AsksTheDescriptionRelation_ThroughOneEntry</c>), its BY REFERENCE
+/// <c>DescriptionMismatch</c>, its BY REFERENCE
 /// verdict asks the two relations and names no <c>RefModPlace</c>, and no
 /// <c>if</c> of <c>OoBindInvocationArg</c> tests for one.</item>
 /// <item>BEHAVIORAL: over every elementary pair the comparator's own drift test enumerates, plus reference-modified and

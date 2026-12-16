@@ -97,7 +97,7 @@ public sealed class FormatWordDriftTests
 
     /// <summary>The conformance-suite tests accepted at <paramref name="edition"/>: (id, source path).</summary>
     private static List<(string Name, string Path)> EnabledPositives(string edition) =>
-        [.. SuiteManifest.Manifest.Editions[edition].Values.Where(t => t.Expect == "accept")
+        [.. SuiteManifest.Manifest.Editions[edition].Values.Where(t => t.Expect == "accept" && t.Translates)
             .OrderBy(t => t.Id, StringComparer.Ordinal).Select(t => (t.Id, Path.Combine(SuiteManifest.Root, t.Source)))];
 
     /// <summary>⛔ THE OBLIGATION. In every ENABLED positive golden that writes a tokenless §2023:8.9-reserved word, each

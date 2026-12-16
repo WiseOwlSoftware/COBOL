@@ -943,6 +943,7 @@ def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[s
         import work_inventory  # noqa: PLC0415  (this directory's)
 
         bad += work_inventory.live_problems(items, TERMINAL_STATUSES)
+        bad += closed_departure_problems(items, REPO / "conformance-suite" / "closed-departures.json")
         bad += r3_program_problems(items)
         bad += edges_remover_problems(items)
         sys.path.append(str(REPO / "scripts" / "orchestrator"))
@@ -950,6 +951,24 @@ def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[s
 
         bad += unobserved_since_fix(items, work_dir, REPO, coord.coord_path())
     return items, bad
+
+
+def closed_departure_problems(items: list[dict], register: pathlib.Path) -> list[str]:
+    """The entries of the closed-departure register (conformance-suite/closed-departures.json, kb/Work PB7229) whose
+    `decision` is no landed `kind: decision` note: a departure is closed for good only by a decision that has landed. The
+    generator checks the rest of each entry and reads no kb/ file (no generated target may), so this half is the register's."""
+    if not register.is_file():
+        return []
+    by_id = {it.get("id"): it for it in items}
+    out = []
+    for rule_id, entry in json.loads(register.read_text(encoding="utf-8")).get("rows", {}).items():
+        if rule_id.startswith("$") or not isinstance(entry, dict):
+            continue
+        note = by_id.get(entry.get("decision"))
+        if note is None or note.get("kind") != "decision" or note.get("status") != "landed":
+            out.append(f"{register.name}: {rule_id} names decision {entry.get('decision')!r}, which is no landed "
+                       f"`kind: decision` note of kb/Work (kb/Work PB7229)")
+    return out
 
 
 def check(work_dir: pathlib.Path = WORK) -> int:

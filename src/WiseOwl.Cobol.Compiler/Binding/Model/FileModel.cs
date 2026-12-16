@@ -856,8 +856,8 @@ public sealed class FileModel
     /// of the FILE, not a name a statement writes, so every input-output statement on the file reads it - including a
     /// statement of a program CONTAINED in the one that declares a GLOBAL file, which may not name the item
     /// (§2023:13.18.27.4 GR2: only a global name is referenced without being described again) and still reaches its storage
-    /// through the file. <c>DataBinder.GlobalOperandRoots</c> reads this list, and <c>FileClauseOperandDriftTests</c>
-    /// is red until a new data-item operand of this class is on it or is named there as a record-resident one.</summary>
+    /// through the file. <c>DataBinder.GlobalOperandRoots</c> reads this list; a new data-item operand of this
+    /// class belongs on it unless it is record-resident.</summary>
     public IEnumerable<DataItem> ClauseOperandItems
     {
         get

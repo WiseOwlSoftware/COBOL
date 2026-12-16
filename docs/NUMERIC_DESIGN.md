@@ -360,7 +360,7 @@ The compiler's `PictureComposition.MarkFloating` reads the same `IsSimpleInserti
 
 **The form.** `decimal` is GnuCOBOL 3.2.0's default configuration (the rule-1 precedent for an implementor latitude): the digit positions, the decimal point at the net scale `NumProfile.FractionDigits` (V fraction, leading P, trailing P) in the program's separator, and a signed item's sign as a leading `+`/`-` (trailing for SIGN TRAILING SEPARATE). A BINARY-CAPACITY item shows its container's digits (`CobolNum.DeviceDigits`: 3, 5, 10, 20, 39 for 1, 2, 4, 8, 16 bytes). `digits` is D5's image. The table of measured values and the divergences from GnuCOBOL are `docs/CONFORMANCE.md` item 56.
 
-**One composition, two carriers.** `CobolNum.DisplayDecimal(Int128|string, NumProfile, bool commaMode)` and `DisplayDecimalU(UInt128, …)` end in `CobolNum.Compose`: a native carrier supplies the magnitude digits and sign from the value, an item stored as its character image supplies them from the image (sign position read by `SignKind` and `SignEncoding`, every other position carried as stored). `DisplayDeviceText.Of` is the single entry; it passes the unit's DECIMAL-POINT mode into `FieldAsString`, whose four numeric arms ask `NumericText`/`ImageText` for the form, so a windowed item and its native twin print identically (§2023:13.18.44.4 GR1). `NumericDisplayFormDriftTests` holds the reach and that every non-default value is pinned by a `wiseowl/options/` test.
+**One composition, two carriers.** `CobolNum.DisplayDecimal(Int128|string, NumProfile, bool commaMode)` and `DisplayDecimalU(UInt128, …)` end in `CobolNum.Compose`: a native carrier supplies the magnitude digits and sign from the value, an item stored as its character image supplies them from the image (sign position read by `SignKind` and `SignEncoding`, every other position carried as stored). `DisplayDeviceText.Of` is the single entry; it passes the unit's DECIMAL-POINT mode into `FieldAsString`, whose four numeric arms ask `NumericText`/`ImageText` for the form, so a windowed item and its native twin print identically (§2023:13.18.44.4 GR1).
 
 ### D6. Harden `Store` → `TryStore`: returns bool (false = ON SIZE ERROR), leaves receiver unchanged on overflow, raises SIZE ERROR for ROUNDED MODE PROHIBITED when the result is inexact at the receiver scale; capacity check is discipline-specific (DigitCount / PackedDecimal 2n−1 / BinaryCapacity two's-complement-by-width).
 
@@ -921,7 +921,7 @@ binary64 quotient as itself for binary64 or truncated to binary32); the remainde
 expression (standard-decimal) or the binary64 one (native, DOC-A.1-123). A floating-point identifier-3 takes
 `CarriedSubsidiaryQuotient` in every mode, because the Int128 kernel truncates at a scale it does not have. ⛔ The stored
 quotient is `FinalQuotient`, the one former `DIVIDE ... GIVING` itself uses (§2023:14.9.12.4 5) b), 6) b)), and the subsidiary
-quotient is derived FROM it, never the other way round (`DivideQuotientOneFormerDriftTests` keeps both true).
+quotient is derived FROM it, never the other way round.
 
 ### Mixed float/fixed arithmetic and the COMP-1/COMP-2 capacity bypass.
 
@@ -1190,8 +1190,7 @@ family, §2023:13.18.60.4 GR12 / DOC-A.1-208) takes the CONTAINER's two's-comple
 modulo 2^128, which 2^bits divides — so that arm keeps `Rescale` and is exact as it stands. `StoreU` has had this
 split since R10 (its cap argument is the binary modulus or the decimal one); `Store` was the unfixed arm — the
 [[two_arm_dispatch]] shape again. The emitter names this landing too: `RuntimeApi.NumRescaleStore(…, bool
-checkedPath)` has NO default, the plain-rescale helper that carried the default is deleted, and
-`CarrierLandingFormTests.EveryReceiverBoundAlignment_NamesItsLandingForm` greps the sites. Goldens
+checkedPath)` has NO default, and no plain-rescale helper carries one. Goldens
 `pb639_store_landing_low_order_digits` at 2002 / 2014 / 2023 (eight rows; six are red on the pre-fix compiler and
 the two that are not are the COMP-5 pin and the in-capacity control).
 
@@ -1315,7 +1314,7 @@ clause text and fails if a new member is silently exempted.
    outermost quotient and the MAX/MIN selection ask the same predicate), else lowered to the SDIDI by
    ROUND-TO-ODD (`CobolWide.ToDec`; an inexact value keeps an odd last digit, so a later rounding in any mode equals
    rounding the exact value for a receiver of ≤ 32 digit positions). The consumers that take it EXACT through `keepWide`
-   are a closed list (`ExactWideSettlementDriftTests`): a several-receiver COMPUTE's one initial evaluation (snapshotted as a
+   are a closed list: a several-receiver COMPUTE's one initial evaluation (snapshotted as a
    `CobolWide`, settled per receiver), a relation (`CobolWide.Compare`), an intrinsic function's argument
    (`IntrinsicRenderer.RawWideArg`: the exact family evaluates on the wide form, `IntrinsicRenderer.RenderWide` over
    `CobolIntrinsics.*Wide`, and returns a wide value settled like a nested product, INTRINSICS_DESIGN), the
@@ -1335,7 +1334,7 @@ clause text and fails if a new member is silently exempted.
    `CobolIntrinsics.IntegerArgExact`; `RenderWide` declines it, so the call takes `RenderDec`'s exact intake) and the
    temporary DISPLAY shows (`FunctionValueField.OfExact`). ABS, SIGN, INTEGER, INTEGER-PART and FRACTION-PART of one return
    their value on the same carrier (`IntrinsicRenderer.RenderExactUnary`, `CobolIntrinsics.AbsExact` and its siblings; every
-   other function takes it through `RenderDec`'s exact intake, and `ExactWideSettlementDriftTests` holds the two lists equal to
+   other function takes it through `RenderDec`'s exact intake, and the two lists equal
    `RenderWide`'s), shown whole by DISPLAY and sent whole as text (`CobolNum.FormatExactFunctionText`). An exact BASE — a wide
    value or one of these — raised to an INTEGER exponent keeps every digit (`NumericRenderer.Power`: a literal exponent whose
    bound fits the wide form is `CobolWide.Pow`, any other `CobolExact.Pow`, exact on the wide form and on `CobolBig` past it), so `(P) ** N - P` is 0 (the base and the function argument
@@ -1462,7 +1461,7 @@ the other operations assume, and `COMPUTE R = S + 1` with S = −2^127 took ON S
 native `S + S * 0.5E0`, whose result no container holds, stored a wrapped value with NOT ON SIZE ERROR).
 The landing is the same rule's other half: `CobolDec.ToUnscaledCore` asks `CobolNum.WideningFits` (the carrier's own fit
 test, MinValue-safe), where counting digits (`> 38`) would refuse every 39-digit value Int128 holds.
-`SdidiOperandLiftDriftTests` pins that no emit site spells the exact lift outside `DecOperandExact`, and that
+No emit site spells the exact lift outside `DecOperandExact`, and
 `DecOperandExact` has only the two round-to-odd consumers; `CobolDecWideLiftTests` pins the lift per mode.
 **The unsigned-wide arm is the same rule on both ends.** The native Widen funnel `DeU` (loud above
 2^127 − 1, CONFORMANCE.md DOC-A.1-123) belongs to the native `Int128` lanes only. `CombineCore` and `Power` decide the SDIDI / Dec
@@ -1471,8 +1470,8 @@ other operand, and a unary minus lifts it under a standard mode; the funnel runs
 The result lands the same way: an unsigned 16-byte BinaryCapacity receiver's container is [0, 2^128) (DOC-A.1-208),
 which `ToUnscaled` / `ToUnscaledChecked` (an `Int128` each) cannot carry, so `CobolNum.Store` / `TryStore(CobolDec, …)` take
 `CobolDec.ToUnscaledMagnitude` for it (a `UInt128`, the container's bits in the `Int128` the emitted store reads back), and
-only a magnitude past 2^128 is the §2023:14.7.5 case 3 size error (the signed twin's disposition). `SdidiOperandLiftDriftTests`
-pins the order (the Dec lane returns before the funnel); `CobolDecWideLiftTests` pins the landing.
+only a magnitude past 2^128 is the §2023:14.7.5 case 3 size error (the signed twin's disposition). The Dec lane returns before the funnel;
+`CobolDecWideLiftTests` pins the landing.
 **Pinned by** `2023/pb2918_sdidi_lift_of_wide_binary_container`, `2023/pb2918_sdidi_lift_prohibited`,
 `2023/pb2918_native_dec_lane_wide_binary_operand`, `2023/pb2966_sdidi_unsigned_wide_operand_and_landing`.
 

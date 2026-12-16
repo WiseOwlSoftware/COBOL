@@ -79,10 +79,9 @@ git ignores (`git check-ignore --no-index`: a cache, a scratch or a generated lo
 key could cover, a typo, a stale path or a file not yet made, and in a narrow target is a finding.
 
 THE ONE-HOME RULE, EXTENDED. A test source reaches the repository only through TestRepo, the one locator
-(`TestRepoDriftTests`, whose `Anchors` are the base-directory anchors a hand-rolled locator starts from),
-and scratch space only through ScratchDirectory (`ScratchDirectoryDriftTests`). In a narrowly declared target the audit
-refuses every statement that reaches the file system another way (`bypasses_in`): one of those ANCHORS (read from the
-rule's own list, `root_anchors`, so an anchor added there is refused here too), `Environment.CurrentDirectory`, an
+(tests/_shared/TestRepo.cs), and scratch space only through ScratchDirectory (`ScratchDirectoryDriftTests`). In a
+narrowly declared target the audit refuses every statement that reaches the file system another way (`bypasses_in`): a
+base-directory ANCHOR a hand-rolled locator starts from (the targets file's `root_anchors`, read by `root_anchors`), `Environment.CurrentDirectory`, an
 assembly's location, an environment variable read on a line that forms a path, a string literal handed to a System.IO
 call as its path, or a rooted literal handed to `Path.Combine`/`Join`; unless the statement carries a hand judgment with
 its reason.
@@ -1480,18 +1479,14 @@ def root_aliases(sources: dict[str, str]) -> list[str]:
     return out
 
 
-#: THE ONE-HOME RULE of the repository's locator: its `Anchors` list names where a hand-rolled locator
-#: starts from, and `bypasses_in` refuses each of them (`root_anchors`), so the rule's list is the one list.
-ONE_HOME = "tests/WiseOwl.Cobol.Tests.RepoDrift/TestRepoDriftTests.cs"
-
-
 def root_anchors(repo: Path = REPO) -> tuple[str, ...]:
-    """The one-home rule's base-directory anchors (`TestRepoDriftTests.Anchors`), read from its source. A rule that no
-    longer declares the list is a failure naming it, never an empty list that would refuse nothing."""
-    m = re.search(r"\bAnchors\s*=\s*\[(.*?)\];", (repo / ONE_HOME).read_text(encoding="utf-8"), re.S)
-    anchors = tuple(re.findall(r'"([^"]*)"', m.group(1))) if m else ()
-    if not anchors:
-        raise GraphError(f"{ONE_HOME}: no `Anchors = [...]` list: the one-home rule moved; repoint buildgraph.ONE_HOME")
+    """THE ONE-HOME RULE's base-directory anchors: where a hand-rolled locator starts from, the targets file's
+    `root_anchors.anchors`; `bypasses_in` refuses each of them. A targets file that declares no list is a failure naming
+    it, never an empty list that would refuse nothing."""
+    data = json.loads((repo / "scripts" / "build_targets.json").read_text(encoding="utf-8"))
+    anchors = tuple((data.get("root_anchors") or {}).get("anchors") or ())
+    if not anchors or not all(isinstance(a, str) and a for a in anchors):
+        raise GraphError("scripts/build_targets.json: no `root_anchors.anchors` list of texts: the one-home rule has no anchors")
     return anchors
 
 
@@ -2393,12 +2388,12 @@ def self_test() -> int:
             and [f for f in rf if f.startswith("b: ")] == ["b: tests/R/A.cs:2: ../outside.txt (climbs out of the "
                                                            "repository: no target can declare it)"], "\n".join(rf))
         home = ScratchRepo.init(root / "onehome")
-        home.commit("planted", {ONE_HOME: 'class T { static readonly string[] Anchors =\n    ["A.Base", "B.Cwd("];\n}\n'})
+        home.commit("planted", {"scripts/build_targets.json": json.dumps({"root_anchors": {"anchors": ["A.Base", "B.Cwd("]}})})
         bare = ScratchRepo.init(root / "nohome")
-        bare.commit("planted", {ONE_HOME: "class T { }\n"})
-        arm("R2-2: the anchors are read from the one-home rule's own list (TestRepoDriftTests.Anchors); a rule with no "
+        bare.commit("planted", {"scripts/build_targets.json": "{}\n"})
+        arm("R2-2: the anchors are read from the targets file's one list (root_anchors.anchors); a file with no "
             "list is a failure naming it, never an empty list that refuses nothing",
-            root_anchors(home.path) == ("A.Base", "B.Cwd(") and "repoint buildgraph.ONE_HOME" in refused(
+            root_anchors(home.path) == ("A.Base", "B.Cwd(") and "root_anchors.anchors" in refused(
                 lambda: root_anchors(bare.path)), str(root_anchors(home.path)))
 
         # Review round 3 (kb/Work PB5230): a verbatim literal ending in an escaped quote (`@"x"""`) holds three quotes;

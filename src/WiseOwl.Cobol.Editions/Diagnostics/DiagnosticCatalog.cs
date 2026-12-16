@@ -3059,7 +3059,7 @@ public static class DiagnosticCatalog
     // The ONE §2023:8.4.3.10.3 SR1 context screen for the predefined NULL. It replaced the per-statement
     // NULL arms (STOP/GOBACK status 1704, DISPLAY 1694, MOVE 0809 …) that each re-stated the rule for one verb while
     // every verb nobody had written an arm for ran NULL as LOW-VALUE (STRING, INSPECT, UNSTRING, FUNCTION LENGTH).
-    // Reported only through WiseOwl.Cobol.Compiler.Binding.PredefinedNullRule (PredefinedNullContextDriftTests).
+    // Reported only through WiseOwl.Cobol.Compiler.Binding.PredefinedNullRule.
     public static readonly DiagnosticDescriptor PredefinedNullContext = new(
         "COBOL2576", "predefined-null-context", DiagnosticSeverity.Error,
         "NULL is written where ISO §2023:8.4.3.10.3 syntax rule 1 does not admit it. NULL is an identifier — the "

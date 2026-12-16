@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// sum (docs/rearchitecture/DESIGN-architecture-review.md sections 8.3 (10) and 8.5): a paragraph
 /// (<see cref="IdentifiedParagraph"/>), a section (<see cref="IdentifiedSection"/>), or the candidates of a name several
 /// procedures carry (<see cref="AmbiguousProcedure"/>), which the reference reports. Closed, so its one reader
-/// switches over the three cases with no default arm. Only the table makes one (<c>NameTableOwnershipDriftTests</c>).
+/// switches over the three cases with no default arm. Only the table makes one.
 /// </summary>
 internal closed record ProcedureIdentification
 {

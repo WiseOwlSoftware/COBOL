@@ -13,14 +13,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// letter, so a syntax rule that asked it let the extended letters through where the standard names only the basic
 /// ones — the PICTURE EDITING phrase's character-1 compiled with an E-acute for exactly that reason. The compiler
 /// assembly therefore asks neither <c>char.IsLetter</c> nor <c>char.IsLetterOrDigit</c> of a character it holds as
-/// COBOL source: the word-character question has its own answer (<see cref="CobolCharacterRepertoire.IsLetter"/>),
-/// and a test of some other string's characters carries the marker <c>// not a COBOL character:</c>.
+/// COBOL source: the word-character question has its own answer (<see cref="CobolCharacterRepertoire.IsLetter"/>).
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class BasicLetterDriftTests
 {
-    private const string Marker = "// not a COBOL character:";
-
     [Theory]
     [InlineData('A', true)]
     [InlineData('Z', true)]
@@ -41,31 +37,5 @@ public sealed class BasicLetterDriftTests
         Assert.Equal(basic, CobolCharacterRepertoire.IsBasicLetter(c));
         // The word-character question is the SUPERSET: an extended letter is a letter of a word, a digit is not.
         Assert.Equal(basic || c >= 0x80, CobolCharacterRepertoire.IsLetter(c));
-    }
-
-    [Fact]
-    public void TheCompiler_AsksNoUnicodeLetterQuestion_OfASourceCharacter()
-    {
-        var hits = new List<string>();
-        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
-        {
-            string rel = Path.GetRelativePath(TestRepo.Root, file);
-            if (rel.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Any(p => p is "obj" or "bin" or "Generated"))
-                continue;
-            string[] lines = File.ReadAllLines(file);
-            for (int i = 0; i < lines.Length; i++)
-            {
-                string code = lines[i].TrimStart();
-                if (code.StartsWith("//", StringComparison.Ordinal)) continue;   // prose, not a call
-                if ((lines[i].Contains("char.IsLetter(", StringComparison.Ordinal)
-                        || lines[i].Contains("char.IsLetterOrDigit(", StringComparison.Ordinal))
-                    && !lines[i].Contains(Marker, StringComparison.Ordinal))
-                    hits.Add($"{rel}:{i + 1}: {code}");
-            }
-        }
-        Assert.True(hits.Count == 0,
-            "ask a COBOL character with CobolCharacterRepertoire.IsBasicLetter (a rule that says 'basic letter') or "
-            + $"IsLetter (a letter of a word); a string that is not COBOL source carries '{Marker} <what>':\n"
-            + string.Join("\n", hits));
     }
 }

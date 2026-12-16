@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// before it is done: <see cref="PtrBindBasedAndAddressablesPass"/> (the BASED bridges, the ADDRESS-OF cell claims) and
 /// <see cref="RouteStaticUnitStoragePass"/> (the static channels, which read the claims so a claimed class is routed once).
 /// Its one LATE writer is <see cref="ClaimTemporaryCell"/>: the cell of a user-defined function's result temporary, minted by
-/// the PROCEDURE binders, so the slice is frozen only when they are done. <c>DataBindStateBoundaryDriftTests</c> pins each door.
+/// the PROCEDURE binders, so the slice is frozen only when they are done.
 /// </summary>
 public sealed class StorageTierSlice
 {

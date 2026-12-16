@@ -61,7 +61,7 @@ internal abstract class NameClassOf
 /// section 8.3 (10)): the class the position asks for fixes the answer's type, so the request carries it, an arm
 /// whose answer type changes does not compile, and a caller reads <see cref="IdentifiedName{T}.Symbol"/> with no cast. The
 /// resolver is the class's table lookup; only <see cref="SymbolTable"/> calls it, through the recording funnel (it takes the
-/// <c>CobolName</c> key, so <c>NameTableOwnershipDriftTests</c> rule (2) refuses a call of it outside the store).
+/// <c>CobolName</c> key, which only the store makes).
 /// </summary>
 internal sealed class NameClassOf<T> : NameClassOf where T : class
 {

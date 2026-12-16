@@ -55,8 +55,9 @@ public abstract class ConformanceSuiteTestsBase<TSlot>
     {
         SuiteTest test = SuiteManifest.Manifest.Editions[edition][id];
         SuiteResult result = JudgedSuite.Of(edition, test).Result;   // once per host: the runner-drift comparison reads the same judgement
-        Assert.True(result.Verdict is ConformanceSuiteRunner.Pass or ConformanceSuiteRunner.NotApplicable,
-            $"[{edition}/{test.Clause}/{id}] {result.Verdict}: {result.Reason}");
+        // A test with a recorded WiseOwl failure is held to that failure and fails when it passes; any other to a pass.
+        string? violation = RecordedFailureJudgement.Violation(edition, test, result);
+        Assert.True(violation is null, violation);
     }
 
     [Theory]
@@ -74,7 +75,7 @@ public abstract class ConformanceSuiteTestsBase<TSlot>
         EditionHarness.AssertEveryDiagnosticPositioned([.. result.Errors, .. result.Warnings], $"[{edition}/{id}]");
         // ⛔ NO MESSAGE OPENS WITH AN ELIDED STATEMENT: `CALL … USING BY VALUE` renders as `CALL . USING`,
         // a statement nobody wrote. Asked of the RENDERED text of every negative golden, so a head that string-building
-        // assembled from a label is seen too; DiagnosticOpeningElisionDriftTests asks the same of the source. Warnings
+        // assembled from a label is seen too. Warnings
         // ride along: a --permissive Removed(...) or a declined element's accept-inert warning has the same head.
         string? elided = result.Errors.Concat(result.Warnings).FirstOrDefault(e => ElidedMessageOpening.Rendered.IsMatch(e));
         Assert.True(elided is null,

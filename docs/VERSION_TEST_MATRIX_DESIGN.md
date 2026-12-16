@@ -354,8 +354,8 @@ the edition in force has no such rule, the message cites the edition where the r
   A construct COBOL-2014 removed (the PADDING CHARACTER clause, the communication facility) cites its own rule at 85 and 2002 and, at
   2014 and 2023 whose texts do not state it, the 2014 text that records the removal (`§2014:E.2 item 19`), through
   `EditionInfo.CiteRuleRemoved2014(y1985, y2002, removedIn2014)` (`CiteRemoved2014` for message text), never the 2002 rule as though it
-  still governed. `CiteRuleArgumentDriftTests` (RepoDrift) refuses a `CiteRule` call with an empty edition text, and
-  refuses any `Cite`, `CiteRule` or `CiteFrom*` / `CiteRule*` call whose constant citation for an edition begins with another edition's
+  still governed. No `CiteRule` call passes an empty edition text, and no `Cite`, `CiteRule` or `CiteFrom*` / `CiteRule*` call's
+  constant citation for an edition begins with another edition's
   prefix (a `§2023:` rule in the COBOL-85 argument, a `§2002:` rule in the `later` argument); an edition that has no
   rule of its own passes the introducing edition's through `CiteRuleFrom2002` / `CiteRuleFrom2014`. A rule family whose clause moved
   between editions carries each edition's clause (`EcRaiseSite`: RAISE, GOBACK and EXIT, whose 2002 and 2014 clauses number the

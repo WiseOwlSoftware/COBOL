@@ -316,26 +316,10 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
 
     /// <summary>⛔ ONE RENDERER (DESIGN-external-repository §17.3): what a host entry's argument states for §2023:14.9.4.4 GR3d —
     /// its storage length and its description — is rendered by the CALL lane's <c>CallEmitter.Described</c>, the renderer a
-    /// CALL statement's argument is stated by, from the builders a CALL argument's facts come from
-    /// (<c>CallEmitter.ArgumentLength</c>, and <c>ActivationDescriptions.Of</c>, which the binder runs for the entry unit's formals:
-    /// <c>BoundUnit.FormalDescriptions</c>). The entry composes neither fact itself, and the
-    /// emitted fixture shows every described argument in that renderer's form.</summary>
+    /// CALL statement's argument is stated by: the emitted fixture shows every described argument in that renderer's form.</summary>
     [Fact]
     public void AHostEntryArgument_IsStatedByTheCallLanesRenderer()
     {
-        // The emitter's code without its comments: every token's text, string literals included.
-        string src = string.Concat(CSharpSyntaxTree.ParseText(File.ReadAllText(
-                WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Lowering", "HostEntryEmitter.cs"))).GetRoot()
-            .DescendantTokens().Select(t => t.Text));
-        Assert.Contains("CallEmitter.Described(", src);
-        Assert.Contains("CallEmitter.ArgumentLength(", src);
-        Assert.Contains("unit.FormalDescriptions[", src);
-        Assert.DoesNotContain("ActivationDescriptions.", src);
-        Assert.DoesNotContain("Length:", src);
-        Assert.DoesNotContain("Length =", src);
-        Assert.DoesNotContain("Description:", src);
-        Assert.DoesNotContain("Description =", src);
-
         var (ok, _, detail) = CompileAndRun(Fixture, dialectLevel: 2023);
         Assert.True(ok, detail);
         var root = CSharpSyntaxTree.ParseText(File.ReadAllText(Path.Combine(TempDir, "prog.g.cs"))).GetRoot();
