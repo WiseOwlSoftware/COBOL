@@ -63,7 +63,7 @@ class World:
 
 def _world(expect, **kw):
     w = World(**kw)
-    w.tool("coverage", "def unmet(edition):\n    return 0\n\ndef argued_upheld(edition):\n    return 0\n\ndef unframed(edition):\n    return 0\n")
+    w.tool("coverage", "def unmet(edition):\n    return 0\n\ndef argued_upheld(edition):\n    return 0\n")
     w.tool("crosswalk", "def unmet(edition):\n    return 0\n\ndef awaiting(edition):\n    return 0\n")
     return w
 
@@ -116,7 +116,7 @@ def case_04_the_transcription_term_planted_red(expect):
 def case_05_the_points_and_nist_terms_planted_red(expect):
     w = _world(expect)
     try:
-        w.tool("coverage", "def unmet(edition):\n    return 5\n\ndef argued_upheld(edition):\n    return 0\n\ndef unframed(edition):\n    return 0\n")
+        w.tool("coverage", "def unmet(edition):\n    return 5\n\ndef argued_upheld(edition):\n    return 0\n")
         w.tool("crosswalk", "def unmet(edition):\n    return 2\n\ndef awaiting(edition):\n    return 3\n")
         t = w.terms()
         expect.equal("points red", t["points"], 5)
@@ -212,10 +212,10 @@ def case_08_the_wiseowl_failures_term_counts_each_failure_and_the_unclassified(e
 def case_09_an_argued_point_a_refuter_upheld_is_shown_beside_the_owed_count_and_not_in_it(expect):
     w = _world(expect)
     try:
-        w.tool("coverage", "def unmet(edition):\n    return 0\n\ndef argued_upheld(edition):\n    return 3\n\ndef unframed(edition):\n    return 0\n")
+        w.tool("coverage", "def unmet(edition):\n    return 0\n\ndef argued_upheld(edition):\n    return 3\n")
         expect.equal("the term is zero", w.terms()["points"], 0)
         expect.equal("the detail names the argued points", w.detail()["points"], "0 owed (3 argued, upheld)")
-        w.tool("coverage", "def unmet(edition):\n    return 2\n\ndef argued_upheld(edition):\n    return 0\n\ndef unframed(edition):\n    return 0\n")
+        w.tool("coverage", "def unmet(edition):\n    return 2\n\ndef argued_upheld(edition):\n    return 0\n")
         expect.equal("with none upheld the detail is the owed count alone", w.detail()["points"], "2 owed")
         w.tool("coverage", "def unmet(edition):\n    return 0\n")
         try:
@@ -239,16 +239,6 @@ def case_10_nist_is_not_applicable_where_ccvs85_does_not_test(expect):
         line = T.verdict_line("2002", {k: 0 for k in T.TERMS} | {"NIST": T.NOT_APPLICABLE, "awaiting": T.NOT_APPLICABLE, "rows": 3})
         expect("n/a prints as n/a beside a red term", "NIST n/a" in line and line.startswith("=== SUITE 2002: INCOMPLETE"), line)
         expect.equal("at 85 the same tool answers", w.terms()["NIST"], 2)
-    finally:
-        w.close()
-
-
-def case_11_the_points_detail_names_the_points_of_rows_no_frame_carries(expect):
-    w = _world(expect)
-    try:
-        w.tool("coverage", "def unmet(edition):\n    return 7\n\ndef argued_upheld(edition):\n    return 0\n\ndef unframed(edition):\n    return 4\n")
-        expect.equal("the owed count and its unframed share", w.detail()["points"],
-                     "7 owed (4 of them in rows no frame carries yet, coverage.UNFRAMED)")
     finally:
         w.close()
 

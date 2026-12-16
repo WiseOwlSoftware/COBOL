@@ -166,6 +166,11 @@ jobs:
         if: ${{ !cancelled() }}
         shell: bash
         run: python conformance-suite/harness/coverage.py --edition 85 --verify
+      # The 2002 record is the same measure of the same build, so a compiler change that moves a 2002 test's points is seen the same way.
+      - name: The 2002 points record re-measured (coverage.py --verify)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: python conformance-suite/harness/coverage.py --edition 2002 --verify
       # WiseOwl's own failures are recorded per test (kb/Work PB7195: `measurements.py record --compiler wiseowl`), and a test that
       # fails with no record, or a record on a test that passes, is a state no file of the tree can show: only a run sees it. The
       # run's own exit status is the baseline comparison's (WiseOwl keeps no baseline), so `verify` is the judge.
