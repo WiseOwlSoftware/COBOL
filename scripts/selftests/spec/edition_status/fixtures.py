@@ -6,11 +6,11 @@ import selftest_cases
 
 C = selftest_cases.subject(__file__)   # scripts/spec/edition_status.py
 
-NAMES = ("inventory GAP", "code reads", "open work notes", "catalog prose holes")
+NAMES = ("inventory GAP", "open work notes", "catalog prose holes")
 
 
 def planted(*counts):
-    """Four sources that answer `counts` (None: a source whose reader refuses)."""
+    """Three sources that answer `counts` (None: a source whose reader refuses)."""
     def source(name, n):
         def read(year):
             if n is None:
