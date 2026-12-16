@@ -1,7 +1,7 @@
 {
  "rule-id": "2002-GR-13.13.3-1",
  "rule-digest": "38e0dbf9bc8d",
- "test-ref": "conformance:cases/13.15-Report-group-description/l1c27_report_group_level1_extent",
+ "notes": "retired-witness: conformance:cases/13.15-Report-group-description/l1c27_report_group_level1_extent (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4))",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

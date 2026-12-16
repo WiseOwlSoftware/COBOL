@@ -1,0 +1,1289 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-43 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-43",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-14.6.4-3",
+   "2002-GR-14.6.4-4",
+   "2002-GR-14.6.4-5",
+   "2002-GR-14.6.4-L2.1",
+   "2002-GR-14.6.4-L2.2",
+   "2002-GR-14.6.4-L2.3",
+   "2002-GR-14.6.4-L3.1",
+   "2002-GR-14.6.4-L3.2",
+   "2002-GR-14.6.4-L3.3",
+   "2002-GR-14.6.4-L3.4",
+   "2002-GR-14.6.4-p1",
+   "2002-GR-14.6.4-p2",
+   "2002-GR-14.6.4-p6",
+   "2002-GR-14.6.5-4",
+   "2002-GR-14.6.5-6",
+   "2002-GR-14.6.5-p1",
+   "2002-GR-14.6.5-p3",
+   "2002-GR-14.6.5-p4",
+   "2002-GR-14.6.5-p5",
+   "2002-GR-14.6.5-p6",
+   "2002-GR-14.6.6-3",
+   "2002-GR-14.6.6-4",
+   "2002-GR-14.6.6-p1",
+   "2002-SR-14.6.6-2",
+   "2002-GR-14.6.7-p1"
+  ]
+ },
+ "read": {
+  "slice": "x-43",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-GR-14.6.4-3",
+    "to": [
+     "GR-14.7.5-3"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.4.2-3"
+    ],
+    "clause-2002": "14.6.4 GR3",
+    "clause-2023": "14.7.5 GR3",
+    "scope-2002": [
+     "a result of an arithmetic statement whose absolute value, after radix point alignment and ROUNDED, exceeds the largest value of its resultant"
+    ],
+    "evidence-2002": {
+     "overflow of a display resultant": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19')",
+     "rounding before the check": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19') (SE4, NSE5)",
+     "a binary resultant: largest value from its PICTURE": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz4-001 (>>TURN EC-SIZE EC-BOUND-SUBSCRIPT, a declarative with RESUME AT NEXT STATEMENT: IF (A / Z) > 1 with Z = 0 ran the declarative with 'EC-SIZE-ZERO-DIVIDE'; ADD E (IX) TO A ON SIZE ERROR ... NOT ON SIZE ERROR ... with IX = 5 of OCCURS 3 ran the declarative with 'EC-BOUND-SUBSCRIPT', neither phrase ran and A stayed 50; ADD 60 TO BN (PIC 99 COMP = 50) ON SIZE ERROR: 'SE BINARY BN=50'; ADD 60 TO A ON SIZE ERROR GO TO M2: 'M2 BY GO TO IN SIZE ERROR A=50')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz4-001 (>>TURN EC-SIZE EC-BOUND-SUBSCRIPT, a declarative with RESUME AT NEXT STATEMENT: IF (A / Z) > 1 with Z = 0 ran the declarative with 'EC-SIZE-ZERO-DIVIDE'; ADD E (IX) TO A ON SIZE ERROR ... NOT ON SIZE ERROR ... with IX = 5 of OCCURS 3 ran the declarative with 'EC-BOUND-SUBSCRIPT', neither phrase ran and A stayed 50; ADD 60 TO BN (PIC 99 COMP = 50) ON SIZE ERROR: 'SE BINARY BN=50'; ADD 60 TO A ON SIZE ERROR GO TO M2: 'M2 BY GO TO IN SIZE ERROR A=50'))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.4 GR3",
+      "quote": "if, after radix point alignment and any rounding specified by the ROUNDED phrase, the absolute value of the result of an arithmetic statement exceeds the largest value that may be contained in the associated resultant data item;",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.2 GR3",
+      "quote": "If, after radix point alignment, the absolute value of a result exceeds the largest value that can be contained in the associated resultant identifier, a size error condition exists.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 case 3 restated; 1985's 'rounding takes place before checking for size error' is folded into 'after ... any rounding'. 1985's sentence on USAGE BINARY (largest value from the decimal PICTURE) is not repeated here, and the probe shows the compiler keeps it at 2002 (a COMP PIC 99 resultant overflows past 99). 2023's GR3 says 'further from zero than permitted', the same for these resultants.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/sz1.cob",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.4-4",
+    "to": [
+     "GR-14.7.5-5",
+     "GR-14.7.5-7"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.6.4 GR4",
+    "clause-2023": "14.7.5 GR5, GR7",
+    "scope-2002": [
+     "standard arithmetic: an operation whose new value leaves the standard intermediate range",
+     "native arithmetic: the same when the implementor checks the intermediate range"
+    ],
+    "evidence-2002": {
+     "standard arithmetic overflow and underflow with SIZE ERROR": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz3-001 (OPTIONS ARITHMETIC IS STANDARD, >>TURN EC-SIZE: COMPUTE A = 10 ** 999 * 10 ON SIZE ERROR ran the phrase with A unchanged; COMPUTE A = 10 ** -999 / 10 ON SIZE ERROR the same; without the phrase the declarative ran with 'EC-SIZE-OVERFLOW' and 'EC-SIZE-UNDERFLOW'; COMPUTE D ROUNDED = 2 / 3 into 9V99 gave 0.67, without ROUNDED 0.66; DIVIDE 3 INTO B (7) GIVING D ROUNDED gave 2.33)",
+     "native intermediate check": "implementor-defined; not shown"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz3-001 (OPTIONS ARITHMETIC IS STANDARD, >>TURN EC-SIZE: COMPUTE A = 10 ** 999 * 10 ON SIZE ERROR ran the phrase with A unchanged; COMPUTE A = 10 ** -999 / 10 ON SIZE ERROR the same; without the phrase the declarative ran with 'EC-SIZE-OVERFLOW' and 'EC-SIZE-UNDERFLOW'; COMPUTE D ROUNDED = 2 / 3 into 9V99 gave 0.67, without ROUNDED 0.66; DIVIDE 3 INTO B (7) GIVING D ROUNDED gave 2.33))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.4 GR4",
+      "quote": "if standard arithmetic is specified for the source unit or the implementor defines that the range of values allowed for the intermediate data item is to be checked, when an arithmetic operation on the intermediate data item would cause the new value to be outside of the allowed range;",
+      "check": "OK"
+     }
+    ],
+    "reason": "Standard arithmetic (ARITHMETIC IS STANDARD, the 32-digit standard intermediate data item of §2002:8.8.1.3.1.1) is new in 2002; 1985 has no intermediate-range size error. The 2002 range is that of 8.8.1.3.1.1, the 32-digit model PB5575 corrected (landed); the probe's operands sit at the exponent limits, the same in both models.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/sz3.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by probe sz3.cob at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.4-5",
+    "to": [
+     "GR-14.7.5-8"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.6.4 GR5",
+    "clause-2023": "14.7.5 GR8",
+    "scope-2002": [
+     "any statement or expression whose rules set an EC-SIZE condition to exist (for example 8.8.1.3.1 rule 2, the SET pointer rule 14.8.35.3 GR16)"
+    ],
+    "evidence-2002": {
+     "standard-arithmetic overflow set by 8.8.1.3.1": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz3-001 (OPTIONS ARITHMETIC IS STANDARD, >>TURN EC-SIZE: COMPUTE A = 10 ** 999 * 10 ON SIZE ERROR ran the phrase with A unchanged; COMPUTE A = 10 ** -999 / 10 ON SIZE ERROR the same; without the phrase the declarative ran with 'EC-SIZE-OVERFLOW' and 'EC-SIZE-UNDERFLOW'; COMPUTE D ROUNDED = 2 / 3 into 9V99 gave 0.67, without ROUNDED 0.66; DIVIDE 3 INTO B (7) GIVING D ROUNDED gave 2.33)",
+     "EC-SIZE-ADDRESS set by the SET rules": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/ecaddr-001 (SET P UP BY 2.5: EC-SIZE-ADDRESS, the condition the SET rules specify, selected the EC-SIZE declarative, then exit 1 '(fatal)')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz3-001 (OPTIONS ARITHMETIC IS STANDARD, >>TURN EC-SIZE: COMPUTE A = 10 ** 999 * 10 ON SIZE ERROR ran the phrase with A unchanged; COMPUTE A = 10 ** -999 / 10 ON SIZE ERROR the same; without the phrase the declarative ran with 'EC-SIZE-OVERFLOW' and 'EC-SIZE-UNDERFLOW'; COMPUTE D ROUNDED = 2 / 3 into 9V99 gave 0.67, without ROUNDED 0.66; DIVIDE 3 INTO B (7) GIVING D ROUNDED gave 2.33); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/ecaddr-001 (SET P UP BY 2.5: EC-SIZE-ADDRESS, the condition the SET rules specify, selected the EC-SIZE declarative, then exit 1 '(fatal)'))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.4 GR5",
+      "quote": "if the rules for a statement or an expression explicitly specify that an EC-SIZE exception condition is set to exist.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Rests on the 2002 exception facility (EC-SIZE names); no 1985 counterpart.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/sz3.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by probes sz3.cob and ecaddr.cob at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.4-L2.1",
+    "to": [
+     "GR-14.7.5-L2.1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.4.2-1",
+     "1985-GR-VI.6.4.2-2"
+    ],
+    "clause-2002": "14.6.4 GRL2.1",
+    "clause-2023": "14.7.5 GRL2.1",
+    "scope-2002": [
+     "SIZE ERROR specified and the size error arises in the arithmetic operations (zero divisor, exponentiation): every resultant unchanged, then rule 3"
+    ],
+    "evidence-2002": {
+     "zero divisor, two resultants": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19') (SE2)",
+     "exponentiation": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19') (SE3)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19'))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.4 GRL2.1",
+      "quote": "the values of all of the resultant data items remain unchanged from the values they had at the start of the execution of the arithmetic statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.2 GR2",
+      "quote": "Division by zero always terminates the arithmetic operation and always causes a size error condition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.2 GR1",
+      "quote": "Violation of the rules for evaluation of exponentiation always terminates the arithmetic operation and always causes a size error condition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985: a zero divisor or an exponentiation violation 'always terminates the arithmetic operation', so no resultant is stored; those rows are KEPT to GR-14.7.5-L2.1, the same words as this 2002 rule.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/sz1.cob",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.4-L2.2",
+    "to": [
+     "GR-14.7.5-L2.2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.4.2-p2"
+    ],
+    "clause-2002": "14.6.4 GRL2.2",
+    "clause-2023": "14.7.5 GRL2.2",
+    "scope-2002": [
+     "SIZE ERROR specified: a resultant that would overflow is unchanged; the others are stored as if no size error occurred"
+    ],
+    "evidence-2002": {
+     "two resultants, one overflowing": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19') (SE1)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19'))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.4 GRL2.2",
+      "quote": "The values of resultant identifiers for which the size error condition did not occur are the same as they would have been if the size error condition had not existed for any of the resultant identifiers.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.2",
+      "quote": "the values of the affected resultant identifiers remain unchanged from the values they had before execution of the arithmetic statement",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph after the case list, restated for the resultant that overflows.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/sz1.cob",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.4-L2.3",
+    "to": [
+     "GR-14.7.5-L2.3"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.4.2-p2"
+    ],
+    "clause-2002": "14.6.4 GRL2.3",
+    "clause-2023": "14.7.5 GRL2.3",
+    "scope-2002": [
+     "after the operations and stores, control to the SIZE ERROR imperative-statement; an explicit transfer follows its own rules; otherwise to the end of the statement, NOT SIZE ERROR ignored"
+    ],
+    "evidence-2002": {
+     "imperative runs, NOT SIZE ERROR ignored": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19') (SE1, SE2)",
+     "GO TO in the SIZE ERROR phrase": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz4-001 (>>TURN EC-SIZE EC-BOUND-SUBSCRIPT, a declarative with RESUME AT NEXT STATEMENT: IF (A / Z) > 1 with Z = 0 ran the declarative with 'EC-SIZE-ZERO-DIVIDE'; ADD E (IX) TO A ON SIZE ERROR ... NOT ON SIZE ERROR ... with IX = 5 of OCCURS 3 ran the declarative with 'EC-BOUND-SUBSCRIPT', neither phrase ran and A stayed 50; ADD 60 TO BN (PIC 99 COMP = 50) ON SIZE ERROR: 'SE BINARY BN=50'; ADD 60 TO A ON SIZE ERROR GO TO M2: 'M2 BY GO TO IN SIZE ERROR A=50')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz4-001 (>>TURN EC-SIZE EC-BOUND-SUBSCRIPT, a declarative with RESUME AT NEXT STATEMENT: IF (A / Z) > 1 with Z = 0 ran the declarative with 'EC-SIZE-ZERO-DIVIDE'; ADD E (IX) TO A ON SIZE ERROR ... NOT ON SIZE ERROR ... with IX = 5 of OCCURS 3 ran the declarative with 'EC-BOUND-SUBSCRIPT', neither phrase ran and A stayed 50; ADD 60 TO BN (PIC 99 COMP = 50) ON SIZE ERROR: 'SE BINARY BN=50'; ADD 60 TO A ON SIZE ERROR GO TO M2: 'M2 BY GO TO IN SIZE ERROR A=50'))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.4 GRL2.3",
+      "quote": "control is transferred to the imperative-statement specified in the SIZE ERROR phrase and execution continues according to the rules for each statement specified in that imperative-statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.2",
+      "quote": "control is transferred to the end of the arithmetic statement and the NOT ON SIZE ERROR phrase, if specified, is ignored",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 control rule word for word (ON SIZE ERROR becomes SIZE ERROR). 2023 rewords it as 'If control is returned from the SIZE ERROR phrase', the same transfer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/sz1.cob",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.4-L3.1",
+    "to": [
+     "GR-14.7.5-L3.1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.6.4 GRL3.1",
+    "clause-2023": "14.7.5 GRL3.1",
+    "scope-2002": [
+     "no SIZE ERROR phrase: an exponentiation violation sets EC-SIZE-EXPONENTIATION; processing as a fatal condition"
+    ],
+    "evidence-2002": {
+     "raised": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz2-001 (>>TURN EC-SIZE, no SIZE ERROR phrase, a USE EC-SIZE declarative with RESUME AT NEXT STATEMENT: ADD 90 TO A B ran the declarative with 'EC-SIZE-TRUNCATION' and B=140 already stored, NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y: 'EC-SIZE-ZERO-DIVIDE', NOT ON SIZE ERROR ignored, Y unchanged 11; COMPUTE R = Q ** -1: 'EC-SIZE-EXPONENTIATION')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz2-001 (>>TURN EC-SIZE, no SIZE ERROR phrase, a USE EC-SIZE declarative with RESUME AT NEXT STATEMENT: ADD 90 TO A B ran the declarative with 'EC-SIZE-TRUNCATION' and B=140 already stored, NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y: 'EC-SIZE-ZERO-DIVIDE', NOT ON SIZE ERROR ignored, Y unchanged 11; COMPUTE R = Q ** -1: 'EC-SIZE-EXPONENTIATION'))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.4 GRL3.1",
+      "quote": "if the rules for evaluation of exponentiation are violated, the EC-SIZE-EXPONENTIATION exception condition is set to exist,",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception conditions: without ON SIZE ERROR the resultants are undefined and control passes to the end of the statement (§1985:VI.6.4.2 p3). Naming a level-3 EC-SIZE condition is the 2002 exception facility's.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/sz2.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by probe sz2.cob at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.4-L3.2",
+    "to": [
+     "GR-14.7.5-L3.2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.6.4 GRL3.2",
+    "clause-2023": "14.7.5 GRL3.2",
+    "scope-2002": [
+     "no SIZE ERROR phrase: a zero divisor sets EC-SIZE-ZERO-DIVIDE; processing as a fatal condition"
+    ],
+    "evidence-2002": {
+     "raised; fatal without RESUME": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz2-001 (>>TURN EC-SIZE, no SIZE ERROR phrase, a USE EC-SIZE declarative with RESUME AT NEXT STATEMENT: ADD 90 TO A B ran the declarative with 'EC-SIZE-TRUNCATION' and B=140 already stored, NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y: 'EC-SIZE-ZERO-DIVIDE', NOT ON SIZE ERROR ignored, Y unchanged 11; COMPUTE R = Q ** -1: 'EC-SIZE-EXPONENTIATION'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/ecsize-001 (exit 1 'EC-SIZE-ZERO-DIVIDE (fatal)')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz2-001 (>>TURN EC-SIZE, no SIZE ERROR phrase, a USE EC-SIZE declarative with RESUME AT NEXT STATEMENT: ADD 90 TO A B ran the declarative with 'EC-SIZE-TRUNCATION' and B=140 already stored, NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y: 'EC-SIZE-ZERO-DIVIDE', NOT ON SIZE ERROR ignored, Y unchanged 11; COMPUTE R = Q ** -1: 'EC-SIZE-EXPONENTIATION'))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.4 GRL3.2",
+      "quote": "if the divisor in a divide operation or the DIVIDE statement is zero, the EC-SIZE-ZERO-DIVIDE exception condition is set to exist,",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception conditions: without ON SIZE ERROR the resultants are undefined and control passes to the end of the statement (§1985:VI.6.4.2 p3). Naming a level-3 EC-SIZE condition is the 2002 exception facility's.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/sz2.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by probes sz2.cob and ecsize.cob at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.4-L3.3",
+    "to": [
+     "GR-14.7.5-L3.4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.6.4 GRL3.3",
+    "clause-2023": "14.7.5 GRL3.4",
+    "scope-2002": [
+     "no SIZE ERROR phrase: a result too large for its resultant sets EC-SIZE-TRUNCATION"
+    ],
+    "evidence-2002": {
+     "raised": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz2-001 (>>TURN EC-SIZE, no SIZE ERROR phrase, a USE EC-SIZE declarative with RESUME AT NEXT STATEMENT: ADD 90 TO A B ran the declarative with 'EC-SIZE-TRUNCATION' and B=140 already stored, NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y: 'EC-SIZE-ZERO-DIVIDE', NOT ON SIZE ERROR ignored, Y unchanged 11; COMPUTE R = Q ** -1: 'EC-SIZE-EXPONENTIATION')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz2-001 (>>TURN EC-SIZE, no SIZE ERROR phrase, a USE EC-SIZE declarative with RESUME AT NEXT STATEMENT: ADD 90 TO A B ran the declarative with 'EC-SIZE-TRUNCATION' and B=140 already stored, NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y: 'EC-SIZE-ZERO-DIVIDE', NOT ON SIZE ERROR ignored, Y unchanged 11; COMPUTE R = Q ** -1: 'EC-SIZE-EXPONENTIATION'))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.4 GRL3.3",
+      "quote": "the EC-SIZE-TRUNCATION exception condition is set to exist,",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception conditions: without ON SIZE ERROR the resultants are undefined and control passes to the end of the statement (§1985:VI.6.4.2 p3). Naming a level-3 EC-SIZE condition is the 2002 exception facility's. 2023's rule says 'further from zero than permitted', the same for these resultants.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/sz2.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by probe sz2.cob at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.4-L3.4",
+    "to": [
+     "GR-14.7.5-L3.3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.6.4 GRL3.4",
+    "clause-2023": "14.7.5 GRL3.3",
+    "scope-2002": [
+     "no SIZE ERROR phrase: a standard intermediate data item leaving its range sets EC-SIZE-OVERFLOW or EC-SIZE-UNDERFLOW"
+    ],
+    "evidence-2002": {
+     "overflow": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz3-001 (OPTIONS ARITHMETIC IS STANDARD, >>TURN EC-SIZE: COMPUTE A = 10 ** 999 * 10 ON SIZE ERROR ran the phrase with A unchanged; COMPUTE A = 10 ** -999 / 10 ON SIZE ERROR the same; without the phrase the declarative ran with 'EC-SIZE-OVERFLOW' and 'EC-SIZE-UNDERFLOW'; COMPUTE D ROUNDED = 2 / 3 into 9V99 gave 0.67, without ROUNDED 0.66; DIVIDE 3 INTO B (7) GIVING D ROUNDED gave 2.33)",
+     "underflow": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz3-001 (OPTIONS ARITHMETIC IS STANDARD, >>TURN EC-SIZE: COMPUTE A = 10 ** 999 * 10 ON SIZE ERROR ran the phrase with A unchanged; COMPUTE A = 10 ** -999 / 10 ON SIZE ERROR the same; without the phrase the declarative ran with 'EC-SIZE-OVERFLOW' and 'EC-SIZE-UNDERFLOW'; COMPUTE D ROUNDED = 2 / 3 into 9V99 gave 0.67, without ROUNDED 0.66; DIVIDE 3 INTO B (7) GIVING D ROUNDED gave 2.33)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz3-001 (OPTIONS ARITHMETIC IS STANDARD, >>TURN EC-SIZE: COMPUTE A = 10 ** 999 * 10 ON SIZE ERROR ran the phrase with A unchanged; COMPUTE A = 10 ** -999 / 10 ON SIZE ERROR the same; without the phrase the declarative ran with 'EC-SIZE-OVERFLOW' and 'EC-SIZE-UNDERFLOW'; COMPUTE D ROUNDED = 2 / 3 into 9V99 gave 0.67, without ROUNDED 0.66; DIVIDE 3 INTO B (7) GIVING D ROUNDED gave 2.33))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.4 GRL3.4",
+      "quote": "the applicable EC-SIZE exception condition, either EC-SIZE-OVERFLOW or EC-SIZE-UNDERFLOW, is set to exist,",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception conditions: without ON SIZE ERROR the resultants are undefined and control passes to the end of the statement (§1985:VI.6.4.2 p3). Naming a level-3 EC-SIZE condition is the 2002 exception facility's. Standard arithmetic is also new in 2002 (the 32-digit model, PB5575 landed).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/sz3.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by probe sz3.cob at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.6.4 p1",
+    "clause-2023": "14.7.5 p1 (no catalog row)",
+    "scope-2002": [
+     "a size error from ADD, COMPUTE, DIVIDE, MULTIPLY, SUBTRACT or from evaluating an arithmetic expression",
+     "checking enabled by the SIZE ERROR phrase or by a TURN directive for EC-SIZE"
+    ],
+    "evidence-2002": {
+     "SIZE ERROR phrase": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19')",
+     "TURN without the phrase": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz2-001 (>>TURN EC-SIZE, no SIZE ERROR phrase, a USE EC-SIZE declarative with RESUME AT NEXT STATEMENT: ADD 90 TO A B ran the declarative with 'EC-SIZE-TRUNCATION' and B=140 already stored, NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y: 'EC-SIZE-ZERO-DIVIDE', NOT ON SIZE ERROR ignored, Y unchanged 11; COMPUTE R = Q ** -1: 'EC-SIZE-EXPONENTIATION')",
+     "expression outside an arithmetic statement": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz4-001 (>>TURN EC-SIZE EC-BOUND-SUBSCRIPT, a declarative with RESUME AT NEXT STATEMENT: IF (A / Z) > 1 with Z = 0 ran the declarative with 'EC-SIZE-ZERO-DIVIDE'; ADD E (IX) TO A ON SIZE ERROR ... NOT ON SIZE ERROR ... with IX = 5 of OCCURS 3 ran the declarative with 'EC-BOUND-SUBSCRIPT', neither phrase ran and A stayed 50; ADD 60 TO BN (PIC 99 COMP = 50) ON SIZE ERROR: 'SE BINARY BN=50'; ADD 60 TO A ON SIZE ERROR GO TO M2: 'M2 BY GO TO IN SIZE ERROR A=50') (IF (A / Z) > 1)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz2-001 (>>TURN EC-SIZE, no SIZE ERROR phrase, a USE EC-SIZE declarative with RESUME AT NEXT STATEMENT: ADD 90 TO A B ran the declarative with 'EC-SIZE-TRUNCATION' and B=140 already stored, NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y: 'EC-SIZE-ZERO-DIVIDE', NOT ON SIZE ERROR ignored, Y unchanged 11; COMPUTE R = Q ** -1: 'EC-SIZE-EXPONENTIATION'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz4-001 (>>TURN EC-SIZE EC-BOUND-SUBSCRIPT, a declarative with RESUME AT NEXT STATEMENT: IF (A / Z) > 1 with Z = 0 ran the declarative with 'EC-SIZE-ZERO-DIVIDE'; ADD E (IX) TO A ON SIZE ERROR ... NOT ON SIZE ERROR ... with IX = 5 of OCCURS 3 ran the declarative with 'EC-BOUND-SUBSCRIPT', neither phrase ran and A stayed 50; ADD 60 TO BN (PIC 99 COMP = 50) ON SIZE ERROR: 'SE BINARY BN=50'; ADD 60 TO A ON SIZE ERROR GO TO M2: 'M2 BY GO TO IN SIZE ERROR A=50'))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.4 p1",
+      "quote": "The size error condition may occur as a result of the execution of an ADD, COMPUTE, DIVIDE, MULTIPLY, and SUBTRACT statement or of the evaluation of an arithmetic expression.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 ties the size error condition to the ON SIZE ERROR phrase of an arithmetic statement (§1985:VI.6.4.2); a size error in an expression of another statement and enabling by a TURN directive are new in 2002. The 2023 paragraph adds GENERATE and the PERFORM WHEN phrase, so it is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/sz4.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by probes sz1.cob, sz2.cob and sz4.cob at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.4-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.6.4 p2",
+    "clause-2023": "14.7.5 p2 (no catalog row)",
+    "scope-2002": [
+     "SIZE ERROR enables checking in developing and storing the result",
+     "an exception during item identification of an operand is processed as that exception and the statement ceases",
+     "an EC-SIZE condition with the phrase specified: SIZE ERROR processing, no EC-SIZE declarative"
+    ],
+    "evidence-2002": {
+     "no EC-SIZE declarative when the phrase is specified": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19')",
+     "item-identification exception ends the statement": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz4-001 (>>TURN EC-SIZE EC-BOUND-SUBSCRIPT, a declarative with RESUME AT NEXT STATEMENT: IF (A / Z) > 1 with Z = 0 ran the declarative with 'EC-SIZE-ZERO-DIVIDE'; ADD E (IX) TO A ON SIZE ERROR ... NOT ON SIZE ERROR ... with IX = 5 of OCCURS 3 ran the declarative with 'EC-BOUND-SUBSCRIPT', neither phrase ran and A stayed 50; ADD 60 TO BN (PIC 99 COMP = 50) ON SIZE ERROR: 'SE BINARY BN=50'; ADD 60 TO A ON SIZE ERROR GO TO M2: 'M2 BY GO TO IN SIZE ERROR A=50')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz4-001 (>>TURN EC-SIZE EC-BOUND-SUBSCRIPT, a declarative with RESUME AT NEXT STATEMENT: IF (A / Z) > 1 with Z = 0 ran the declarative with 'EC-SIZE-ZERO-DIVIDE'; ADD E (IX) TO A ON SIZE ERROR ... NOT ON SIZE ERROR ... with IX = 5 of OCCURS 3 ran the declarative with 'EC-BOUND-SUBSCRIPT', neither phrase ran and A stayed 50; ADD 60 TO BN (PIC 99 COMP = 50) ON SIZE ERROR: 'SE BINARY BN=50'; ADD 60 TO A ON SIZE ERROR GO TO M2: 'M2 BY GO TO IN SIZE ERROR A=50'))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.4 p2",
+      "quote": "processing of the size error condition occurs as described below for the SIZE ERROR phrase, and no EC-SIZE exception declaratives are performed.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The interplay of the SIZE ERROR phrase with exception declaratives and item identification is the 2002 exception facility's; no 1985 counterpart. The 2023 paragraph adds the PERFORM WHEN phrase.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/sz1.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by probes sz1.cob and sz4.cob at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.4-p6",
+    "to": [
+     "GR-14.7.5-L3.5"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.4.2-p4"
+    ],
+    "clause-2002": "14.6.4 p6",
+    "clause-2023": "14.7.5 GRL3.5 (its trailing sentences)",
+    "scope-2002": [
+     "no size error: SIZE ERROR ignored; control to the end of the statement or to the NOT SIZE ERROR imperative, which follows its own transfers"
+    ],
+    "evidence-2002": {
+     "NOT SIZE ERROR runs, SIZE ERROR ignored": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19') (NSE5, NSE7)",
+     "GO TO in NOT SIZE ERROR": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19') (M2 reached)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19'))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.4 p6",
+      "quote": "the SIZE ERROR phrase, if specified, is ignored and control is transferred to the end of the arithmetic statement or expression or to the imperative-statement specified in the NOT SIZE ERROR phrase if it is specified",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.2",
+      "quote": "the ON SIZE ERROR phrase, if specified, is ignored and control is transferred to the end of the arithmetic statement or to the imperative-statement specified in the NOT ON SIZE ERROR phrase if it is specified",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph; 2002's 'or expression' adds nothing a program can see (an expression has no SIZE ERROR phrase). The 2023 catalog row GR-14.7.5-L3.5 carries the same sentences.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/sz1.cob",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.5-4",
+    "to": [
+     "GR-14.7.6-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.6.4.3-4"
+    ],
+    "clause-2002": "14.6.5 GR4",
+    "clause-2023": "14.7.6 GR4",
+    "scope-2002": [
+     "a pair does not correspond when either item contains OCCURS, REDEFINES or RENAMES or is of class index, object or pointer"
+    ],
+    "evidence-2002": {
+     "OCCURS": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/corr1-002 (strongly-typed groups G1 TYPE T1 (C=1 A=1 B=9 P pointer T OCCURS 2) and G2 TYPE T2 (A=2 B=5 C=3 P T): ADD CORRESPONDING G1 TO G2 ON SIZE ERROR: 'SE A=3 B=5 C=4' (B overflowed and stayed 5, A and C added, the imperative once after all pairs), NOT ON SIZE ERROR ignored; T(1) OF G2 stayed 3 (OCCURS excluded); MOVE CORRESPONDING left P OF G2 NULL (pointer excluded) and moved A B C)",
+     "pointer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/corr1-002 (strongly-typed groups G1 TYPE T1 (C=1 A=1 B=9 P pointer T OCCURS 2) and G2 TYPE T2 (A=2 B=5 C=3 P T): ADD CORRESPONDING G1 TO G2 ON SIZE ERROR: 'SE A=3 B=5 C=4' (B overflowed and stayed 5, A and C added, the imperative once after all pairs), NOT ON SIZE ERROR ignored; T(1) OF G2 stayed 3 (OCCURS excluded); MOVE CORRESPONDING left P OF G2 NULL (pointer excluded) and moved A B C)",
+     "REDEFINES, RENAMES, index, object": "not shown"
+    },
+    "compiler-at-2002": "correct for OCCURS and pointer (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/corr1-002 (strongly-typed groups G1 TYPE T1 (C=1 A=1 B=9 P pointer T OCCURS 2) and G2 TYPE T2 (A=2 B=5 C=3 P T): ADD CORRESPONDING G1 TO G2 ON SIZE ERROR: 'SE A=3 B=5 C=4' (B overflowed and stayed 5, A and C added, the imperative once after all pairs), NOT ON SIZE ERROR ignored; T(1) OF G2 stayed 3 (OCCURS excluded); MOVE CORRESPONDING left P OF G2 NULL (pointer excluded) and moved A B C))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.5 GR4",
+      "quote": "Neither data item contains an OCCURS, REDEFINES, or RENAMES clause or is of class index, object, or pointer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.3",
+      "quote": "A data item that is subordinate to D1 or D2 and contains a REDEFINES, RENAMES, OCCURS, or USAGE IS INDEX clause is ignored",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 excludes REDEFINES, RENAMES, OCCURS and USAGE INDEX; 2002 also excludes items of class object and pointer, classes 1985 lacks (in 2002 they can stand in a group only under a strongly-typed group, §2002:13.16.58.2 SR13).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/corr1.cob",
+    "widening": null,
+    "needs": "a 2002 witness for the object-reference and index exclusions; the pointer and OCCURS cases are correct by probe corr1.cob",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.5-6",
+    "to": [
+     "GR-14.7.6-6"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.4.3-5"
+    ],
+    "clause-2002": "14.6.5 GR6",
+    "clause-2023": "14.7.6 GR6",
+    "scope-2002": [
+     "an item that meets conditions 1 to 5 corresponds only if its name is unique after implied qualification"
+    ],
+    "evidence-2002": {
+     "two such X items: neither corresponds": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/corr3-001 (G1 holding X under two FILLER groups and Y; MOVE CORRESPONDING G1 TO G2 moved Y only: G2 '03'; the X items, not unique after implied qualification, do not correspond)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/corr3-001 (G1 holding X under two FILLER groups and Y; MOVE CORRESPONDING G1 TO G2 moved Y only: G2 '03'; the X items, not unique after implied qualification, do not correspond))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.5 GR6",
+      "quote": "The name of each data item that satisfies the above conditions is unique after application of the implied qualifiers.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.3",
+      "quote": "The name of each data item which satisfies the above conditions must be unique after application of the implied qualifiers.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 condition 5 word for word ('must be' becomes 'is', inside the same 'correspond if' list); the 1985 row is KEPT to GR-14.7.6-6.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/corr3.cob",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.5-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [],
+    "clause-2002": "14.6.5 p1",
+    "clause-2023": "14.7.6 p1 (no catalog row)",
+    "scope-2002": [
+     "D1 and D2 may be alphanumeric, bit, national or strongly-typed group items; bit and national groups are processed as groups"
+    ],
+    "evidence-2002": {
+     "strongly-typed groups": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/corr1-002 (strongly-typed groups G1 TYPE T1 (C=1 A=1 B=9 P pointer T OCCURS 2) and G2 TYPE T2 (A=2 B=5 C=3 P T): ADD CORRESPONDING G1 TO G2 ON SIZE ERROR: 'SE A=3 B=5 C=4' (B overflowed and stayed 5, A and C added, the imperative once after all pairs), NOT ON SIZE ERROR ignored; T(1) OF G2 stayed 3 (OCCURS excluded); MOVE CORRESPONDING left P OF G2 NULL (pointer excluded) and moved A B C)",
+     "alphanumeric groups": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/corr2-001 (>>TURN EC-SIZE EC-DATA-INCOMPATIBLE, no SIZE ERROR phrase: ADD CORRESPONDING G1 (9 9 1) TO G2 (2 5 3): the declarative ran once with 'EC-SIZE-TRUNCATION' showing G2=254, all three implied additions done; ADD CORRESPONDING H1 TO H2 with A OF H1 holding 'X': the declarative ran with 'EC-DATA-INCOMPATIBLE' showing H2=12, the B pair already added)",
+     "bit and national groups": "not shown"
+    },
+    "compiler-at-2002": "correct for alphanumeric and strongly-typed groups (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/corr1-002 (strongly-typed groups G1 TYPE T1 (C=1 A=1 B=9 P pointer T OCCURS 2) and G2 TYPE T2 (A=2 B=5 C=3 P T): ADD CORRESPONDING G1 TO G2 ON SIZE ERROR: 'SE A=3 B=5 C=4' (B overflowed and stayed 5, A and C added, the imperative once after all pairs), NOT ON SIZE ERROR ignored; T(1) OF G2 stayed 3 (OCCURS excluded); MOVE CORRESPONDING left P OF G2 NULL (pointer excluded) and moved A B C))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.5 p1",
+      "quote": "For the purpose of this discussion, D1 and D2 are identifiers that refer to alphanumeric group items, bit group items, national group items, or strongly-typed group items.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.3",
+      "quote": "For the purpose of this discussion, D1 and D2 must each be identifiers that refer to group items.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's unnumbered opening sentence (not a catalog row, so no counterpart id) says 'group items'; 2002 adds bit, national and strongly-typed groups, kinds 1985 lacks. 2023 adds variable-length groups, so its sentence (no catalog row) is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/corr1.cob",
+    "widening": null,
+    "needs": "a 2002 witness for CORRESPONDING on bit groups and national groups",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.5-p3",
+    "to": [
+     "GR-14.7.6-6"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.6.5 p3",
+    "clause-2023": "14.7.6 GR6 (its following sentences)",
+    "scope-2002": [
+     "item identification for every pair at the start of the statement",
+     "implied statements in the order of the items of the group after CORRESPONDING"
+    ],
+    "evidence-2002": {
+     "identification at the start": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/corr4-001 (MOVE CORRESPONDING ENT (K OF G2) TO G2 with K OF G2 = 1 and ENT(1) = '3A': G2 K=3 V=A, the source ENT(1) identified once at the start, not ENT(3) after K changed)",
+     "order of the implied statements": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/corr4-001 (MOVE CORRESPONDING ENT (K OF G2) TO G2 with K OF G2 = 1 and ENT(1) = '3A': G2 K=3 V=A, the source ENT(1) identified once at the start, not ENT(3) after K changed) (K moved before V)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/corr4-001 (MOVE CORRESPONDING ENT (K OF G2) TO G2 with K OF G2 = 1 and ENT(1) = '3A': G2 K=3 V=A, the source ENT(1) identified once at the start, not ENT(3) after K changed))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.5 p3",
+      "quote": "Any item identification associated with a corresponding pair of operands is done at the start of the execution of the statement containing the CORRESPONDING phrase, not at the start of the implied statement used for the pair of operands.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states neither when the operands of the implied statements are identified nor their order. The 2023 catalog row GR-14.7.6-6 carries the same sentences.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/corr4.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by probe corr4.cob at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.5-p4",
+    "to": [
+     "GR-14.7.6-6"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.4.2-p5"
+    ],
+    "clause-2002": "14.6.5 p4",
+    "clause-2023": "14.7.6 GR6 (its following sentences)",
+    "scope-2002": [
+     "ADD or SUBTRACT CORRESPONDING with SIZE ERROR: the imperative runs after all implied statements; NOT SIZE ERROR ignored"
+    ],
+    "evidence-2002": {
+     "ADD CORRESPONDING, one pair overflowing": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/corr1-002 (strongly-typed groups G1 TYPE T1 (C=1 A=1 B=9 P pointer T OCCURS 2) and G2 TYPE T2 (A=2 B=5 C=3 P T): ADD CORRESPONDING G1 TO G2 ON SIZE ERROR: 'SE A=3 B=5 C=4' (B overflowed and stayed 5, A and C added, the imperative once after all pairs), NOT ON SIZE ERROR ignored; T(1) OF G2 stayed 3 (OCCURS excluded); MOVE CORRESPONDING left P OF G2 NULL (pointer excluded) and moved A B C)",
+     "SUBTRACT CORRESPONDING": "not shown (the same rule on the other arithmetic CORRESPONDING form)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/corr1-002 (strongly-typed groups G1 TYPE T1 (C=1 A=1 B=9 P pointer T OCCURS 2) and G2 TYPE T2 (A=2 B=5 C=3 P T): ADD CORRESPONDING G1 TO G2 ON SIZE ERROR: 'SE A=3 B=5 C=4' (B overflowed and stayed 5, A and C added, the imperative once after all pairs), NOT ON SIZE ERROR ignored; T(1) OF G2 stayed 3 (OCCURS excluded); MOVE CORRESPONDING left P OF G2 NULL (pointer excluded) and moved A B C))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.5 p4",
+      "quote": "the imperative-statement in the SIZE ERROR phrase is executed after all of the implied statements are completed and the NOT SIZE ERROR phrase, if specified, is ignored.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.2",
+      "quote": "imperative-statement-1 in the ON SIZE ERROR phrase is not executed until all of the individual additions or subtractions are completed",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 VI.6.4.2 p5 restated; 'NOT SIZE ERROR ignored' is 1985's general rule for a size error with the phrase (VI.6.4.2 p2).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/corr1.cob",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.5-p5",
+    "to": [
+     "GR-14.7.6-6"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.6.5 p5",
+    "clause-2023": "14.7.6 GR6 (its following sentences)",
+    "scope-2002": [
+     "ADD or SUBTRACT CORRESPONDING without SIZE ERROR: the level-3 EC-SIZE condition of the last failing implied statement is set after all of them"
+    ],
+    "evidence-2002": {
+     "set after all implied statements": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/corr2-001 (>>TURN EC-SIZE EC-DATA-INCOMPATIBLE, no SIZE ERROR phrase: ADD CORRESPONDING G1 (9 9 1) TO G2 (2 5 3): the declarative ran once with 'EC-SIZE-TRUNCATION' showing G2=254, all three implied additions done; ADD CORRESPONDING H1 TO H2 with A OF H1 holding 'X': the declarative ran with 'EC-DATA-INCOMPATIBLE' showing H2=12, the B pair already added)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/corr2-001 (>>TURN EC-SIZE EC-DATA-INCOMPATIBLE, no SIZE ERROR phrase: ADD CORRESPONDING G1 (9 9 1) TO G2 (2 5 3): the declarative ran once with 'EC-SIZE-TRUNCATION' showing G2=254, all three implied additions done; ADD CORRESPONDING H1 TO H2 with A OF H1 holding 'X': the declarative ran with 'EC-DATA-INCOMPATIBLE' showing H2=12, the B pair already added))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.5 p5",
+      "quote": "the level-3 EC-SIZE exception condition for the last of the implied statements that raised a size error condition is set to exist after all of the implied statements are completed.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception conditions: without ON SIZE ERROR the resultants are undefined and control passes to the end of the statement (§1985:VI.6.4.2 p3). Naming a level-3 EC-SIZE condition is the 2002 exception facility's.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/corr2.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by probe corr2.cob at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.5-p6",
+    "to": [
+     "GR-14.7.6-6"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.6.5 p6",
+    "clause-2023": "14.7.6 GR6 (its following sentences)",
+    "scope-2002": [
+     "any CORRESPONDING statement: EC-DATA-INCOMPATIBLE from an implied statement is set after all of them"
+    ],
+    "evidence-2002": {
+     "set after all implied statements": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/corr2-001 (>>TURN EC-SIZE EC-DATA-INCOMPATIBLE, no SIZE ERROR phrase: ADD CORRESPONDING G1 (9 9 1) TO G2 (2 5 3): the declarative ran once with 'EC-SIZE-TRUNCATION' showing G2=254, all three implied additions done; ADD CORRESPONDING H1 TO H2 with A OF H1 holding 'X': the declarative ran with 'EC-DATA-INCOMPATIBLE' showing H2=12, the B pair already added)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/corr2-001 (>>TURN EC-SIZE EC-DATA-INCOMPATIBLE, no SIZE ERROR phrase: ADD CORRESPONDING G1 (9 9 1) TO G2 (2 5 3): the declarative ran once with 'EC-SIZE-TRUNCATION' showing G2=254, all three implied additions done; ADD CORRESPONDING H1 TO H2 with A OF H1 holding 'X': the declarative ran with 'EC-DATA-INCOMPATIBLE' showing H2=12, the B pair already added))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.5 p6",
+      "quote": "the EC-DATA-INCOMPATIBLE exception condition is set to exist after all of the implied statements are completed.",
+      "check": "OK"
+     }
+    ],
+    "reason": "EC-DATA-INCOMPATIBLE is part of the 2002 exception facility (1985 VI.6.4.7 leaves the reference undefined).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/corr2.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by probe corr2.cob at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.6-3",
+    "to": [
+     "GR-14.7.7-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "14.6.6 GR3",
+    "clause-2023": "14.7.7 GR3",
+    "scope-2002": [
+     "standard arithmetic: each arithmetic statement defined by arithmetic expressions; the standard intermediate stored by MOVE rules; ROUNDED applies only to that store"
+    ],
+    "evidence-2002": {
+     "ROUNDED at the store under standard arithmetic": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz3-001 (OPTIONS ARITHMETIC IS STANDARD, >>TURN EC-SIZE: COMPUTE A = 10 ** 999 * 10 ON SIZE ERROR ran the phrase with A unchanged; COMPUTE A = 10 ** -999 / 10 ON SIZE ERROR the same; without the phrase the declarative ran with 'EC-SIZE-OVERFLOW' and 'EC-SIZE-UNDERFLOW'; COMPUTE D ROUNDED = 2 / 3 into 9V99 gave 0.67, without ROUNDED 0.66; DIVIDE 3 INTO B (7) GIVING D ROUNDED gave 2.33)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz3-001 (OPTIONS ARITHMETIC IS STANDARD, >>TURN EC-SIZE: COMPUTE A = 10 ** 999 * 10 ON SIZE ERROR ran the phrase with A unchanged; COMPUTE A = 10 ** -999 / 10 ON SIZE ERROR the same; without the phrase the declarative ran with 'EC-SIZE-OVERFLOW' and 'EC-SIZE-UNDERFLOW'; COMPUTE D ROUNDED = 2 / 3 into 9V99 gave 0.67, without ROUNDED 0.66; DIVIDE 3 INTO B (7) GIVING D ROUNDED gave 2.33))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.6 GR3",
+      "quote": "Storing of a standard intermediate data item in a resultant-identifier shall be according to the rules for the MOVE statement. The ROUNDED phrase applies only to this move.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Standard arithmetic is new in 2002. 2023 transfers 'according to 14.6.8' and adds INTERMEDIATE ROUNDING; the 2002 rule is its standard-decimal case without that clause.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/sz3.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by probe sz3.cob at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.6-4",
+    "to": [
+     "GR-14.7.7-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.6.4.6-1",
+     "1985-GR-VI.6.4.6-2"
+    ],
+    "clause-2002": "14.6.6 GR4",
+    "clause-2023": "14.7.7 GR4",
+    "scope-2002": [
+     "initial evaluation into an intermediate (a standard intermediate data item under standard arithmetic), operands identified at the start; a size error there changes no resultant",
+     "then each resultant left to right, identified when accessed; a resultant whose store fails is unchanged and the next is processed"
+    ],
+    "evidence-2002": {
+     "left-to-right stores, the overflowing one unchanged": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19') (SE1)",
+     "no resultant changed after an initial-evaluation error": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19') (SE2)",
+     "standard intermediate under standard arithmetic": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz3-001 (OPTIONS ARITHMETIC IS STANDARD, >>TURN EC-SIZE: COMPUTE A = 10 ** 999 * 10 ON SIZE ERROR ran the phrase with A unchanged; COMPUTE A = 10 ** -999 / 10 ON SIZE ERROR the same; without the phrase the declarative ran with 'EC-SIZE-OVERFLOW' and 'EC-SIZE-UNDERFLOW'; COMPUTE D ROUNDED = 2 / 3 into 9V99 gave 0.67, without ROUNDED 0.66; DIVIDE 3 INTO B (7) GIVING D ROUNDED gave 2.33)",
+     "receiving items identified as accessed": "not shown at 2002 (the 2023 case pb5386_arith_receiver_identified_at_store, accept from 85, holds it)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz3-001 (OPTIONS ARITHMETIC IS STANDARD, >>TURN EC-SIZE: COMPUTE A = 10 ** 999 * 10 ON SIZE ERROR ran the phrase with A unchanged; COMPUTE A = 10 ** -999 / 10 ON SIZE ERROR the same; without the phrase the declarative ran with 'EC-SIZE-OVERFLOW' and 'EC-SIZE-UNDERFLOW'; COMPUTE D ROUNDED = 2 / 3 into 9V99 gave 0.67, without ROUNDED 0.66; DIVIDE 3 INTO B (7) GIVING D ROUNDED gave 2.33))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.6 GR4",
+      "quote": "If standard arithmetic is in effect, a standard intermediate data item is used. Otherwise, an implementor-defined intermediate data item is used.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.6 GR1",
+      "quote": "A statement whose execution accesses all data items that are part of the initial evaluation of the statement, performs any necessary arithmetic or combining of these data items and stores the result of this operation in a temporary location.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 multiple-results rules (VI.6.4.6, KEPT to GR-14.7.7-4) restated, with two additions: the standard intermediate data item under standard arithmetic (new in 2002) and the size-error disposition per resultant.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/sz1.cob",
+    "widening": null,
+    "needs": "a 2002 witness for receiving items identified as each is accessed (run pb5386_arith_receiver_identified_at_store at --std 2002); the rest is correct by probes sz1.cob and sz3.cob",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.6-p1",
+    "to": [
+     "GR-14.7.7-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.4.4-p1"
+    ],
+    "clause-2002": "14.6.6 p1",
+    "clause-2023": "14.7.7 p1 (no catalog row) with GR1",
+    "scope-2002": [
+     "the arithmetic statements are ADD, COMPUTE, DIVIDE, MULTIPLY and SUBTRACT, with the common features that follow"
+    ],
+    "evidence-2002": {
+     "all five take SIZE ERROR and convert mixed descriptions": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/sz1-002 (>>TURN EC-SIZE with a USE EC-SIZE declarative that never ran: ADD 90 TO A B (A PIC 99 = 50, B PIC 999 = 50) ON SIZE ERROR: 'SE1 A=50 B=140', NOT ON SIZE ERROR ignored; DIVIDE 0 INTO X GIVING Y Z: 'SE2 Y=11 Z=12' (both unchanged); COMPUTE R = Q ** -1 with Q = 0: 'SE3 EXP R=01.0'; COMPUTE A ROUNDED = 99.5: 'SE4 ROUNDED A=50'; COMPUTE A ROUNDED = 98.4: NOT ON SIZE ERROR ran 'NSE5 A=98'; ADD 1 TO A with no error: SIZE ERROR ignored, A=99; MULTIPLY 2 BY X: 'NSE7 X=20'; SUBTRACT 1 FROM X NOT ON SIZE ERROR GO TO M2: 'M2 REACHED BY GO TO X=19'))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.6 p1",
+      "quote": "The arithmetic statements are the ADD, COMPUTE, DIVIDE, MULTIPLY, and SUBTRACT statements. They have several common features.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.4",
+      "quote": "The arithmetic statements are the ADD, COMPUTE, DIVIDE, MULTIPLY, and SUBTRACT statements. They have several common features.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word the 1985 sentence. The 2023 sentence of the same words has no catalog row; GR-14.7.7-1, the first common feature, is the pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/sz1.cob",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-14.6.6-2",
+    "to": [
+     "SR-14.7.7-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-VI.6.4.4-2"
+    ],
+    "clause-2002": "14.6.6 SR2",
+    "clause-2023": "14.7.7 SR2",
+    "scope-2002": [
+     "native arithmetic, ADD, DIVIDE, MULTIPLY, SUBTRACT: the composite of operands at most 31 digits, not counting intrinsic functions and binary-char ... float-extended operands"
+    ],
+    "evidence-2002": {
+     "32-digit composite refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/comp31-002 (ADD I20 F12 GIVING R, a 20-integer and 12-fraction composite: error COBOL0805 'the composite of operands spans 32 digits' citing §2002:14.6.6 SR2a)",
+     "31-digit composite with a BINARY-LONG operand accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/comp31b-001 (ADD I20 F11 K GIVING R with a 31-digit composite and K BINARY-LONG: accepted, R = 4.5; ADD of a 20-digit literal: accepted)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/comp31-002 (ADD I20 F12 GIVING R, a 20-integer and 12-fraction composite: error COBOL0805 'the composite of operands spans 32 digits' citing §2002:14.6.6 SR2a); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/runs/comp31b-001 (ADD I20 F11 K GIVING R with a 31-digit composite and K BINARY-LONG: accepted, R = 4.5; ADD of a 20-digit literal: accepted))",
+    "citations": [
+     {
+      "cite": "§2002:14.6.6 SR2",
+      "quote": "the composite of operands shall not contain more than 31 digits.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.4 SR2",
+      "quote": "The maximum size of each operand is 18 decimal digits.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 caps each operand and the composite at 18 digits; 2002 caps the composite at 31 and exempts intrinsic functions and the binary-char ... float-extended usages (new in 2002). 2023's SR2 also exempts standard floating-point usages and floating-point literals, which 2002 lacks.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/probes/comp31.cob",
+    "widening": null,
+    "needs": "its own verdict: correct, witnessed by probes comp31.cob and comp31b.cob at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-14.6.7-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "14.6.7 p1",
+    "clause-2023": "14.7.8 p1 (no catalog row)",
+    "scope-2002": [
+     "says that clause 14.6.7 governs THROUGH in the VALUE clause and the EVALUATE statement"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a statement of scope"
+    },
+    "compiler-at-2002": "not probed: a statement of the clause's scope",
+    "citations": [
+     {
+      "cite": "§2002:14.6.7 p1",
+      "quote": "This specification applies to THROUGH phrases specified in the VALUE clause and the EVALUATE statement.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Names where the following rules apply; the rules themselves are 14.6.7 p2 and its items. 1985 has no common THROUGH clause (each of VALUE and EVALUATE states its own range).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it states the clause's scope",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-43",
+  "note": "new-in-2002 DIFFERENT rows checked against the 1985 text (including Amendment 1, the 1989 intrinsic functions) by subject; none disputed: 14.6.4 cases 4/5 and the EC-SIZE-* level-3 rows, TURN-enabled checking (p1, p2), CORRESPONDING item identification and EC rules (p3, p5, p6), standard arithmetic (14.6.6 rule 3): 1985 VI.6.4.2-6.4.4 has none of them.",
+  "cases": [
+   {
+    "rule-id": "2002-GR-14.6.4-3",
+    "verdict": "DOUBTFUL",
+    "reason": "1985 case 3 carries a second sentence 2002 dropped: for a USAGE BINARY resultant 'the largest value that can be contained' IS the maximum implied by the decimal PICTURE. 2002 14.6.4 case 3 has no such sentence and no 2002 rule restores it (the only 'implied by the associated decimal picture' text left is 13.16.58.3 GR4's storage-allocation sentence, which sets a minimum allocation, not the capacity, and leaves representation to the implementor). Under the reading that a 2002 BINARY item's capacity is its implementor-defined storage, 2002 permits a size error threshold above the PICTURE maximum that 1985 forbids: not wording only. 2023 has the same text as 2002, and the compiler keeps the 1985 PICTURE limit at --std 2002 (reader's probe), so the compiler meets either reading; what is open is only whether this row is the 1985 requirement. Settles it: a 2002 rule that bounds a BINARY item's content by its PICTURE for the size-error test (none found by grep of 'maximum value implied', 'implied by the associated decimal', 'largest value that').",
+    "citations": [
+     {
+      "cite": "§2002:14.6.4 GR3",
+      "quote": "if, after radix point alignment and any rounding specified by the ROUNDED phrase, the absolute value of the result of an arithmetic statement exceeds the largest value that may be contained in the associated resultant data item;",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.2 GR3",
+      "quote": "If, after radix point alignment, the absolute value of a result exceeds the largest value that can be contained in the associated resultant identifier, a size error condition exists.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.2 GR3",
+      "quote": "In the case where the USAGE IS BINARY clause is specified for the resultant identifier, the largest value that can be contained in the resultant identifier is the maximum value implied by the associated decimal PICTURE character-string.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.58.3 GR4",
+      "quote": "Sufficient computer storage shall be allocated by the implementor to contain the maximum range of values implied by the associated decimal picture character-string.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.6.4-L2.1",
+    "verdict": "OVERTURNED",
+    "reason": "The rule's scope is 'the size error condition occurred during the arithmetic operations', i.e. every 2002 case except the store (case 3). 2002's list has cases 1985 lacks: case 4, an intermediate result out of range under standard arithmetic (8.8.1.3.1 GR2, EC-SIZE-OVERFLOW/UNDERFLOW) or under an implementor-defined native range check, and case 5, a statement's own rules setting EC-SIZE. The 1985 counterparts cover only exponentiation and zero divide ('always terminates the arithmetic operation'); 1985 has no size error for an intermediate result at all. So 2002 requires all resultants unchanged in situations no 1985 rule governs. The standard-arithmetic case is also outside the 2023 target: 2023 removed 2002's ARITHMETIC IS STANDARD (2023 cases 6 and 7 are standard-binary and standard-decimal, other intermediate forms). Needs a 2002 witness for case 4 (the probe is one).",
+    "citations": [
+     {
+      "cite": "§2002:14.6.4 GRL2.1",
+      "quote": "the values of all of the resultant data items remain unchanged from the values they had at the start of the execution of the arithmetic statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.2 GR2",
+      "quote": "Division by zero always terminates the arithmetic operation and always causes a size error condition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.2 GR1",
+      "quote": "Violation of the rules for evaluation of exponentiation always terminates the arithmetic operation and always causes a size error condition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.6.4 GR4",
+      "quote": "if standard arithmetic is specified for the source unit or the implementor defines that the range of values allowed for the intermediate data item is to be checked, when an arithmetic operation on the intermediate data item would cause the new value to be outside of the allowed range",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.6.4 GR5",
+      "quote": "if the rules for a statement or an expression explicitly specify that an EC-SIZE exception condition is set to exist",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.1 GR2",
+      "quote": "The size error condition is raised and the EC-SIZE-OVERFLOW or EC-SIZE-UNDERFLOW exception condition is set to exist if the value is too large or too small, respectively, to be contained in a standard intermediate data item.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.7.5 GR7",
+      "quote": "if standard-decimal arithmetic is in effect, when an arithmetic operation on the intermediate data item would cause the new value to be outside of the range allowed for a standard-decimal intermediate data item",
+      "check": "OK"
+     }
+    ],
+    "class": "changed",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/ref/runs/stdovf-001 (program E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/ref/stdovf.cob: OPTIONS ARITHMETIC IS STANDARD, COMPUTE X Y = (A ** 200) * (A ** 200) with A = 1000 at --std 2002: 'SIZE ERROR', X and Y unchanged 1111 2222; the compiler is correct for the 2002 case, but no 1985 or 2023 rule witnesses it)"
+   },
+   {
+    "rule-id": "2002-GR-14.6.4-L2.2",
+    "verdict": "UPHELD",
+    "reason": "The store case: the overflowing resultant unchanged, the others as if no size error. 1985's paragraph says the same for 'the affected resultant identifiers'; the case it governs (result too large for a resultant) is 1985 case 3 and 2002 case 3 alike. 2023 L2.2 is word for word.",
+    "citations": [
+     {
+      "cite": "§2002:14.6.4 GRL2.2",
+      "quote": "The values of resultant identifiers for which the size error condition did not occur are the same as they would have been if the size error condition had not existed for any of the resultant identifiers.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.2",
+      "quote": "the values of the affected resultant identifiers remain unchanged from the values they had before execution of the arithmetic statement",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.6.4-L2.3",
+    "verdict": "UPHELD",
+    "reason": "Control goes to the SIZE ERROR imperative after the arithmetic (and any rule 2 stores), then to the end of the statement, NOT SIZE ERROR ignored: 1985's sentence. The added 2002 cases (4, 5) change when a size error exists, not where control goes once it does (that addition is L2.1's and the case rows'). 2023's 'if control is returned' is the same transfer.",
+    "citations": [
+     {
+      "cite": "§2002:14.6.4 GRL2.3",
+      "quote": "control is transferred to the imperative-statement specified in the SIZE ERROR phrase and execution continues according to the rules for each statement specified in that imperative-statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.2",
+      "quote": "control is transferred to the end of the arithmetic statement and the NOT ON SIZE ERROR phrase, if specified, is ignored",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.6.4-p6",
+    "verdict": "UPHELD",
+    "reason": "Attacked on 2002's 'checking may be enabled by' the SIZE ERROR phrase or TURN: with only a NOT SIZE ERROR phrase and no TURN, a reading in which an unchecked overflow is 'no size error' would run the NOT phrase where 1985 ignores it. 2002's own paragraph for a size error without the SIZE ERROR phrase still ends 'If a NOT SIZE ERROR phrase is specified, it is ignored', and the compiler skips it at 2002 as at 85, so the 1985 reading holds. 'or expression' adds no program-visible case.",
+    "citations": [
+     {
+      "cite": "§2002:14.6.4 p6",
+      "quote": "the SIZE ERROR phrase, if specified, is ignored and control is transferred to the end of the arithmetic statement or expression or to the imperative-statement specified in the NOT SIZE ERROR phrase if it is specified",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.2",
+      "quote": "the ON SIZE ERROR phrase, if specified, is ignored and control is transferred to the end of the arithmetic statement or to the imperative-statement specified in the NOT ON SIZE ERROR phrase if it is specified",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.6.4 GRL3.4",
+      "quote": "If a NOT SIZE ERROR phrase is specified, it is ignored.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/ref/runs/notse-002 and notse-004 (program E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-42/ref/notse.cob: ADD 1 TO X, PIC 9 VALUE 9, NOT ON SIZE ERROR only: --std 2002 and --std 85 both skip the NOT phrase, X=9)"
+   },
+   {
+    "rule-id": "2002-GR-14.6.5-6",
+    "verdict": "UPHELD",
+    "reason": "Uniqueness after implied qualifiers, 1985 condition 5. The 'above conditions' changed in form (2002 condition 4 adds index, object and pointer classes and drops 1985's D1/D2 level-number restriction) but for every 1985-form item they select the same pairs (1985's ignored REDEFINES/OCCURS/RENAMES/INDEX items and their subordinates are 2002's conditions 4 and 5); the new classes are 2002 widenings 2023 GR-14.7.6-4 also has (plus message-tag).",
+    "citations": [
+     {
+      "cite": "§2002:14.6.5 GR6",
+      "quote": "The name of each data item that satisfies the above conditions is unique after application of the implied qualifiers.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.3",
+      "quote": "The name of each data item which satisfies the above conditions must be unique after application of the implied qualifiers.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.6.5-p4",
+    "verdict": "UPHELD",
+    "reason": "1985: the ON SIZE ERROR imperative of ADD/SUBTRACT CORRESPONDING waits until every individual operation completes; 2002 'arithmetic statements with the CORRESPONDING phrase' are still only ADD and SUBTRACT. The NOT SIZE ERROR clause 2002 spells out is 1985's general rule. GR-14.7.6-6 is the 2023 row that holds this sentence (the catalog joins the paragraphs).",
+    "citations": [
+     {
+      "cite": "§2002:14.6.5 p4",
+      "quote": "the imperative-statement in the SIZE ERROR phrase is executed after all of the implied statements are completed and the NOT SIZE ERROR phrase, if specified, is ignored.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.2",
+      "quote": "imperative-statement-1 in the ON SIZE ERROR phrase is not executed until all of the individual additions or subtractions are completed",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.6.6-p1",
+    "verdict": "UPHELD",
+    "reason": "The list of arithmetic statements, word for word in 1985 VI.6.4.4 (COMPUTE was a level-2 element there). No testable content beyond the list.",
+    "citations": [
+     {
+      "cite": "§2002:14.6.6 p1",
+      "quote": "The arithmetic statements are the ADD, COMPUTE, DIVIDE, MULTIPLY, and SUBTRACT statements. They have several common features.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.4.4",
+      "quote": "The arithmetic statements are the ADD, COMPUTE, DIVIDE, MULTIPLY, and SUBTRACT statements. They have several common features.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "c900cb752f5e3e7d65bdbc49d5e7fb9c69cfdb77d1268a65aea57ed18ce3f53d",
+  "read": "532f7612075420783fd717b9d8023b77d2e97269b142027faf3133fc56583371",
+  "refute": "4da53b68102939e2574e934124ddba7ffae9b970f1c6857c2bd0a95a50406050"
+ }
+}

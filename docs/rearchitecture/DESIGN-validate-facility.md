@@ -69,7 +69,7 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
   (INITIALIZE skips a redefinition), so `ValidateBinder.ChildCursor` builds that view's place as a reference to it is built,
   `PlaceBuilder.PlaceForItem` at the occurrence numbers of the tables above it.
 - An element or operand whose storage no cursor reaches is refused by name, COBOL7363, never validated in part.
-- No C# text in the bound node (BackendContractDriftTests). The emitter (`Lowering/Verbs/ValidateEmitter.cs`) renders the
+- No C# text in the bound node. The emitter (`Lowering/Verbs/ValidateEmitter.cs`) renders the
   plan; the five stage loops run over ALL elements before the next stage (GR4), so the emitter lays the stages out as five
   passes over the same element list, never one pass per element.
 
@@ -161,7 +161,7 @@ level-3 names, so a directive or declarative naming it covers whichever are rais
 ## 5. Syntax and the statement's rules
 
 The parse side is `Grammar/Core/CobolValidation.g4` (`validationClause`, `validateValidPhrase`, `validateStatusClause`), imported by the
-parser with the per-edition predicates kept; its printed keywords are drift-tested against the cited formats (`ValidationGrammarDriftTests`).
+parser with the per-edition predicates kept; its printed keywords are those of the cited formats.
 Each clause is captured with its entry in `DataBinder` (`ClauseFacts.RecordValidationClauses`, `ClauseFacts.RecordContentEntry`; the format-5
 entry's placement by `DataBinder.ValuePlacement`, §2023:13.18.63.3 SR25). The statement's syntax rules SR1 to SR5 (§2002:14.8.46.2) are
 screened by `ValidateBinder`; SR3 (a VALIDATE-STATUS clause in identifier-1 that references identifier-1 or an item within it) is COBOL4779.

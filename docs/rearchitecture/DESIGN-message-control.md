@@ -12,8 +12,7 @@ partner's death when its connection closes (§5). The communication facility of 
 the resolution of the MCS directory, the resolution of the socket directory and one framing layer, and nothing else (§6).
 This document owns the asynchronous messaging transport; `DESIGN-communication-facility.md` owns the store.
 
-Every quotation of ISO/IEC 1989:2023 in this document was run through `python scripts/spec/cite.py --check`; the log lands beside
-this document as `docs/rearchitecture/DESIGN-message-control.cites.txt` (every check OK). The next revision's committee draft
+Every quotation of ISO/IEC 1989:2023 in this document was run through `python scripts/spec/cite.py --check`. The next revision's committee draft
 (`COBOL_ISO_IEC_1989_202x-CD_1.3.pdf.txt`, "the CD" below) lies outside the tracked text, so it is cited by line, never
 as authority. The general formats of SEND (PDF page 756), RECEIVE (PDF page 732), SET Format 17 (PDF page 762), relation Format 3 (PDF page 218) and USAGE (PDF page 533) were rendered from the PDF
 and match the transcription.
@@ -275,7 +274,7 @@ after the operand. Two changes:
 
 - The rules are renamed `messagingReceiveStatement` and `messagingSendStatement` (they were `mcsReceiveStatement`
   and `mcsSendStatement`): both facilities have a message control system, so "MCS" does not tell the two statements
-  apart. Every visitor, binder arm, audit line and drift test followed in the same change.
+  apart. Every visitor, binder arm and audit line followed in the same change.
 - `CONTINUE AFTER MESSAGE RECEIVED` was parsed as `messageKeyword cobolWord`, so `CONTINUE AFTER MESSAGE FOO`
   compiled. The arm is `messageKeyword {wordAhead("RECEIVED")}? cobolWord` (a `FOO` is COBOL0001, "failed
   predicate"); RECEIVED stays a cobolWord because §2023:8.9 does not reserve it and §2023:8.10 does not list it as
@@ -296,8 +295,7 @@ no parse alternative reads.
 - **`CobolClass.MessageTag`** (`Binding/IntrinsicArgumentRules.cs`): §2023:8.5.2.1 Table 2's class, which `ClassOfItem`
   answers for the category, so every screen over the class lattice decides a message tag instead of failing open:
   `StatementValidation.ContainsNonOrderableLeaf` (§2023:8.8.4.2.3 SR4), `CallBinder`'s §2023:14.9.4.3 SR22 screen, and the
-  intrinsic argument screens. `IntrinsicArgumentClassDriftTests.EveryUsageMember_HasATable2ClassDisposition` records the
-  new disposition.
+  intrinsic argument screens. Every usage member has a Table 2 class disposition, and the message tag's is recorded with the others.
 - **The representation (DOC-A.1-212)** follows the slot rule that DOC-A.1-210, -214 and -217 already state for every
   slot-carried class (D-SLOT; DOC-A.1-210: "shared with POINTER / PROGRAM-POINTER / OBJECT REFERENCE / INDEX so the four
   cannot drift"): a managed native field, no alignment, eight
@@ -456,7 +454,7 @@ A statement's raisable names are one structure, `StatementRaiseDeclarations.Decl
 **Correction: one mechanism, the profile, for every EC-MCS name.** The fixed names were to follow `CheckingFlags`' five declarations (a field, the engine property, its forwarder, the
 `EcEmitter` gate row, a one-line raise helper). The message control system names the condition at run time for all of them, and a requestor's RECEIVE raises a name a server chose, so each statement carries its checking profile
 (`IProfiledStatement`, below) and `AsyncMessaging` asks `profile.Enabled(name)` for every name before `ExceptionState.Set(name, fatal)`; the site then runs the selection over the raised name (`EcEmitter.EmitSelection`, the shape of the GOBACK ... RAISING pickup), the
-ON EXCEPTION phrase taking the condition ahead of it (§2023:14.6.13.1.3 GR1). Forty lines of flags, forwarders and gate rows that would each read the same profile are not written, and `EcRaiseSiteRegistryDriftTests` counts a reference to an `ExceptionCatalog` constant outside the catalog as the raise site.
+ON EXCEPTION phrase taking the condition ahead of it (§2023:14.6.13.1.3 GR1). Forty lines of flags, forwarders and gate rows that would each read the same profile are not written.
 
 A forwarded name (Q6) is not fixed: the server chooses it, and the requestor learns it at run time, so no flag and no
 declaration can name it. All three nodes therefore carry the profile an activating statement carries
@@ -468,8 +466,7 @@ RAISING already makes for a propagated name. A level-1 or level-2 name sets noth
 
 Retired with the decline: the EC-MCS row of `EcNameResolution.DeclinedEcFamilies` (the names become ordinary 2023 names,
 still COBOL0878 below 2023), the EC-MCS family entry of `tests/doc-facts/declined-raise-sites.json`, EC-MCS-IMP from
-that file's DOC-A.1-100 entry (Q4), and the "accepted inert" wording of D-MCS-NR. `EcRaiseSiteRegistryDriftTests` then
-requires a raise site for each, so these retire in the slice that adds the raise sites (S4).
+that file's DOC-A.1-100 entry (Q4), and the "accepted inert" wording of D-MCS-NR. These retire in the slice that adds the raise sites (S4).
 
 ### 4.6 What retires
 
@@ -480,7 +477,7 @@ requires a raise site for each, so these retire in the slice that adds the raise
 | COBOL2205 `McsMessageTagSetUnsupported` | `SetPointerBinder.BindMessageTagSet` |
 | `PicInfo.MessageTagRecovery`, the written-usage arm of `ItemCategory.IsMessageTag` | Binding/Model |
 | `DeclinedFacilityBinder`'s SEND and RECEIVE members | Binding/Procedure/Verbs |
-| `derived-verdicts.mcs-only`, `DerivedVerdictDriftTests.NoAsynchronousMessagingConditionedRow_Diverges` and `TheMcsSelector_IsStillSharp` | `tests/version-matrix/inventory-schema.json`; each slice narrows the selector to the rows still declined, and S4 deletes it |
+| `derived-verdicts.mcs-only` | `tests/version-matrix/inventory-schema.json`; each slice narrows the selector to the rows still declined, and S4 deletes it |
 | the EC-MCS row of `EcNameResolution.DeclinedEcFamilies`; the EC-MCS entries of `declined-raise-sites.json` | §4.5 |
 | `DocumentedNonSupportWitnessTests.McsFacility_*`, `McsStatements_Below2023_*`, `McsExceptionNames_*` | replaced by the positive and negative witnesses of §7 (the below-2023 gate stays witnessed by `pb374-async-messaging-below-2023`) |
 | `constructs/`: `usage-message-tag-2023` stops being PENDING; `async-messaging-2023`'s description loses "accepted inert" | |
@@ -855,7 +852,7 @@ These are case files under the clause folders of the conformance suite (`DESIGN-
 | `cases/14.6.11-Normal-run-unit-termination/no-active-message.cob` | a run unit with no active message ends normally |
 
 Each runs with `WISEOWL_COBOL_MCS` pointing at a fresh empty directory, which the runner supplies to every test
-(S4 gave it through the WiseOwl adapter's `environment` (`WISEOWL_COBOL_MCS` = the test's `{work}` directory) and `CutRunner.RunExit`, both held equal by `ConformanceSuiteRunnerDriftTests`; `wiseowl/options` still sets no runtime environment, so the cases that need a served name, `receive-poll` and the poll legs, are `conformance-test:MessagingProcessTests` and not case files). The refusals are one test each in
+(S4 gave it through the WiseOwl adapter's `environment` (`WISEOWL_COBOL_MCS` = the test's `{work}` directory) and `CutRunner.RunExit`; `wiseowl/options` still sets no runtime environment, so the cases that need a served name, `receive-poll` and the poll legs, are `conformance-test:MessagingProcessTests` and not case files). The refusals are one test each in
 `wiseowl/diagnostics/`: SEND SR1, SR3, SR4 (both operands), RECEIVE SR1, SR2 (each clause, and CONSTANT RECORD for RECEIVE
 only), SR3; SET Format 17 with a non-tag operand; the relation with a tag and a pointer; an ordering relation over a
 strongly-typed group holding a tag (COBOL1535); a message tag as CALL BY VALUE argument (§2023:14.9.4.3 SR22) and as ACCEPT
@@ -912,7 +909,7 @@ never refused at its final name; a refused `s/` entry and a refused bell deleted
 a SEND (success, EC-MCS-NO-SERVER, EC-MCS-MESSAGE-LENGTH before publishing, EC-MCS-IMP, run-unit end); a zero-length
 SEND Format 2. A test `TimeProvider` supplies deadlines.
 
-**In-process** (`conformance-test:MessagingExchangeTests`, Windows and Linux): requestor and server run in their own
+**In-process** (Windows and Linux): requestor and server run in their own
 `RunUnit`s and threads with their own `MessagingSettings` against fresh directories, and the test asserts their DISPLAYs.
 The harness starts the requestor when the server's `WISEOWL_COBOL_MCS_NOTIFY` connection arrives; then the protocol
 orders the two, so nothing sleeps. `MessagingPeer.Abort()` is the kill. Cases: the D.6.6
@@ -938,8 +935,7 @@ spellings, the run id, `McsFrame`, `MessageTag.SameParty`. Under Q9 the in-proce
 ### 7.3 Existing goldens
 
 Every current SEND, RECEIVE and MESSAGE-TAG witness was written against the decline, and many compile only because no
-item could be a message tag. A hand list of them drifts, so the inventory is a query, re-run by each slice before it
-lands:
+item could be a message tag. The inventory is a query, re-run by each slice:
 
 ```
 git grep -l -E "COBOL1578|COBOL1943|COBOL2205|McsFacilityUnsupported|MessageTagUsageUnsupported|McsMessageTagSetUnsupported|mcs-only|MessageTagRecovery" -- conformance-suite tests src docs
@@ -947,9 +943,7 @@ git grep -l -E "COBOL1578|COBOL1943|COBOL2205|McsFacilityUnsupported|MessageTagU
 
 At origin/main 7ccb2822b it finds 130 files: 35 under `conformance-suite` (26 in `wiseowl/cases`, among them nine `pb4118-*` and six
 `pb4090-*`), 49 non-C# files under `tests` (45 inventory rows, `inventory-schema.json`, `constructs/`,
-`conformance-register.json`, `tests/doc-facts/compiler-facts.json`), 16 test classes (among them
-`DeclinedFacilityDriftTests`, `DerivedVerdictDriftTests`, `IntrinsicArgumentClassDriftTests`,
-`UsageClausePhraseDriftTests` and `ValueClauseUsageSetDriftTests`), 22 `src` files and 8 docs. A slice rewrites each hit
+`conformance-register.json`, `tests/doc-facts/compiler-facts.json`), 16 test classes, 22 `src` files and 8 docs. A slice rewrites each hit
 whose answer it changes, with message-tag operands or as a §7.1 test, and leaves no hit that describes a retired
 decline. `SendFormatClassificationTests` and `MessageTagIntroductionGateTests` stay, rebased on `MessagingBinder`.
 
