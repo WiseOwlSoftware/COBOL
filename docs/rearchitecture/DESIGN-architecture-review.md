@@ -1855,6 +1855,9 @@ stored 1985 code reads that name one with `code_reads.py resite` (a pure move, b
    `ScreenReportEntryPicture` and its `_reportPicturesScreened` set; `ReportEntryClauseTable.cs` joined the folder and its namespace. The driver exposes it as
    `Screens` (internal: `DataBinder.DescribeReportItem` asks `ReportSection.Screens.ScreenReportUsage`); the refused 1985 reads are owed a re-read.
 7. `ReportNextGroupBinder` and `ReportLayoutScreens` (the two readers of the geometry).
+   *As built:* `ReportNextGroupBinder` holds `BindNextGroupClauses` (the driver's `_nextGroup`); `ReportLayoutScreens` holds `ScreenReportGroupCensus`,
+   `ScreenReportGroupLines`, `ScreenReportColumnArrangement` and its rule words `ColumnPresentWhenRule` (the driver's `_layout`). The refused 1985 reads are
+   owed a re-read.
 8. the presence chain: `ReportGroupBuild` and `ReportRepetitionFrame` become top-level types, and
    `ReportGroupBuild.Present` writes the chain, the counters and the guards of a target the four model types expose through
    `IReportPresence` (public, `Binding/`, beside `ReportModel.cs`); `PresentCountersOf` and `VaryingUsesOf` move with it. No file
