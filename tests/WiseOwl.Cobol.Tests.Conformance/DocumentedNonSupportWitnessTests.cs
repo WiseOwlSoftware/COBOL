@@ -153,15 +153,15 @@ public sealed class DocumentedNonSupportWitnessTests
         Assert.Empty(warnings);
     }
 
-    /// <summary>EC-SCREEN is not PermissiveInert (an inert screen statement would move the wrong data), so <c>--permissive</c> still refuses its names: the
-    /// one declined module left in the exception-name funnel (<c>EcNameResolution.DeclinedEcFamilies</c>) keeps its posture. (The EC-VALIDATE family is not in
-    /// the table: VALIDATE is built, so its exception names are not PermissiveInert.)</summary>
+    /// <summary>An inert screen statement would move the wrong data, so <c>--permissive</c> still refuses EC-SCREEN's names: the one declined module
+    /// left in the exception-name funnel (<c>EcNameResolution.DeclinedEcFamilies</c>) keeps its posture. (The EC-VALIDATE family is not in the table:
+    /// VALIDATE is built.)</summary>
     [Fact]
     public void DeclinedModuleExceptionName_Permissive_ScreenStillRefused()
     {
         var (screenOk, screenErrors, _) = EditionHarness.CompileFull(Golden("a42-ec-screen-raise"), 2023, format: TestSourceFormat.OfSuiteCase(Golden("a42-ec-screen-raise")),
                                                                      permissive: true);
-        Assert.False(screenOk, "EC-SCREEN is not PermissiveInert; --permissive must not accept its names");
+        Assert.False(screenOk, "EC-SCREEN is refused; --permissive must not accept its names");
         Assert.Contains(screenErrors, e => e.Contains("COBOL1707", StringComparison.Ordinal));
     }
 

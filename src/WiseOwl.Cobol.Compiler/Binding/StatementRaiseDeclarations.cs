@@ -245,8 +245,9 @@ internal static class StatementRaiseDeclarations
         // name has no FileModel here, so its EC-I-O-PERMANENT-ERROR (the one condition a refusal raises, '30') is declared
         // with no file, and only a directive naming no file enables it.
         // VALIDATE. PRECISE: stage five's raise sites are ValidateEmitter's — EC-VALIDATE-FORMAT, EC-VALIDATE-CONTENT and EC-VALIDATE-RELATION when an
-        // element's internal indicator is invalid on format, on content or on relation (§2023:14.9.50.4 GR6e).
-        new(s => s is BoundValidate, ["EC-VALIDATE-FORMAT", "EC-VALIDATE-CONTENT", "EC-VALIDATE-RELATION"]),
+        // element's internal indicator is invalid on format, on content or on relation (§2023:14.9.50.4 GR6e), and EC-VALIDATE-VARYING where a
+        // VARYING counter's FROM or BY expression is evaluated to a noninteger value (§2023:13.18.64.4 GR6).
+        new(s => s is BoundValidate, ["EC-VALIDATE-FORMAT", "EC-VALIDATE-CONTENT", "EC-VALIDATE-RELATION", "EC-VALIDATE-VARYING"]),
         new(s => s is BoundCommitRollback { IsCommit: true }, ["EC-FLOW-COMMIT", "EC-I-O-PERMANENT-ERROR"]),
         new(s => s is BoundCommitRollback { IsCommit: false }, ["EC-FLOW-ROLLBACK", "EC-I-O-PERMANENT-ERROR"]),
         // §2023:14.6.13.1.3 GR8's ROLLBACK: a fatal status on a file under commit control executes "a

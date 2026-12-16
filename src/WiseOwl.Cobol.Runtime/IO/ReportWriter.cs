@@ -500,10 +500,9 @@ public sealed class CobolReport
     [GeneratedCodeCallable]
     public static Int128 VaryingInteger(Int128 unscaled, int scale, string detail)
     {
-        if (scale <= 0) return unscaled * Pow10.AsWide(-scale);
-        Int128 unit = Pow10.AsWide(scale);
-        if (unscaled % unit != 0) ExceptionState.ReportVaryingError(detail);
-        return unscaled / unit;   // C# integer division truncates toward zero
+        Int128 whole = VaryingCounters.Integer(unscaled, scale, out bool integral);
+        if (!integral) ExceptionState.ReportVaryingError(detail);
+        return whole;
     }
 
     /// <summary>The <see cref="VaryingInteger(Int128, int, string)"/> arm for a floating-point value (a VARYING
@@ -512,10 +511,9 @@ public sealed class CobolReport
     [GeneratedCodeCallable]
     public static Int128 VaryingInteger(double value, string detail)
     {
-        if (!double.IsFinite(value)) { ExceptionState.ReportVaryingError(detail); return 0; }
-        double whole = Math.Truncate(value);
-        if (whole != value) ExceptionState.ReportVaryingError(detail);
-        return (Int128)whole;
+        Int128 whole = VaryingCounters.Integer(value, out bool integral);
+        if (!integral) ExceptionState.ReportVaryingError(detail);
+        return whole;
     }
 
     /// <summary>The <see cref="VaryingInteger(Int128, int, string)"/> arm for a standard-decimal intermediate
@@ -524,8 +522,8 @@ public sealed class CobolReport
     [GeneratedCodeCallable]
     public static Int128 VaryingInteger(CobolDec value, string detail)
     {
-        Int128 whole = value.ToUnscaledIntermediate(0, CobolRounding.Truncation);
-        if (value.ToUnscaledIntermediate(0, CobolRounding.AwayFromZero) != whole) ExceptionState.ReportVaryingError(detail);
+        Int128 whole = VaryingCounters.Integer(value, out bool integral);
+        if (!integral) ExceptionState.ReportVaryingError(detail);
         return whole;
     }
 

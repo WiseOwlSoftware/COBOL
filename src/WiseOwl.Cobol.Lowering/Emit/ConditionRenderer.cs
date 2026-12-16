@@ -98,7 +98,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx, IS
         public bool Visit(BoundIndexRef n) => false;
         public bool Visit(BoundLinageCounterRef n) => false;
         public bool Visit(BoundReportCounterRef n) => false;
-        public bool Visit(BoundReportVaryingRef n) => false;
+        public bool Visit(BoundVaryingCounterRef n) => false;
         public bool Visit(BoundOdoExtent n) => false;
         public bool Visit(BoundExprError n) => false;
 
@@ -181,6 +181,16 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx, IS
     public string Visit(BoundCodedSetClassCondition n) => n.Negated
         ? $"!{RuntimeApi.ClassInCodedSet(OperandText.AsString(n.Operand, num, sending: SendingRef.ClassCondition), n.Kind)}"
         : RuntimeApi.ClassInCodedSet(OperandText.AsString(n.Operand, num, sending: SendingRef.ClassCondition), n.Kind);
+    // VALIDATE's format check of an edited item (§2023:13.18.40.4 GR15, GR19): the content is one its PICTURE admits. Read as a class
+    // condition reads its operand, so the check itself raises no EC-DATA-INCOMPATIBLE (§2023:14.6.13.2: the content is inspected to classify it).
+    public string Visit(BoundPictureConformance n)
+    {
+        var pic = n.Operand.Place.Item.Pic!;
+        string read = OperandText.AsString(n.Operand, num, sending: SendingRef.ClassCondition);
+        string classification = ctx.Data.Configuration.Classification is not null ? ObjectComputerEmit.ClassificationExpr(n.Operand) : "null";
+        return RuntimeApi.PictureConforms(pic, read, ctx.EditCfg(pic), n.Operand.Place.Item.BlankWhenZero, classification);
+    }
+
     public string Visit(BoundConditionError n) => EmitText.LoudValue("bool", n.Feature);
     // A per-evaluation user-function window (ISO §2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 GR2): the activations run each
     // time THIS condition text evaluates — an IIFE, so a while-header re-runs them per iteration and a

@@ -246,6 +246,7 @@ public sealed class EcRaiseSiteRegistryDriftTests
         ["BoundMerge"] = "File is the SD merge file, not a connector; the USING and GIVING files are",
         ["BoundRelease"] = "File is the SD sort file RELEASE writes to; its conditions are the sort-merge names (StatementRaiseDeclarations.NodeKindRaises)",
         ["BoundReturn"] = "File is the SD sort file RETURN reads from; its conditions are the sort-merge names (StatementRaiseDeclarations.NodeKindRaises)",
+        ["BoundValidate"] = "VaryingRecordFile names the file whose record VALIDATE processes as though filled with spaces (§2023:14.9.50.4 GR8); the statement reads the record in storage and makes no input-output operation on the file",
     };
 
     [Fact]

@@ -87,15 +87,10 @@ public sealed class ConstantNameLiteralPositionDriftTests
             + "literal",
         ["valueOfEntry"] = "the VALUE OF clause of the file description entry, " + Removed2002 + " and constant entries begin at 2002",
         ["screenFromClause"] = Screen,
-        ["validateStatusClause"] = Validate,
     };
 
     private const string Screen =
         "the SCREEN SECTION is a declined optional module (Annex A.4.2), refused whole by COBOL1560, so its clauses never bind";
-
-    private const string Validate =
-        "the VALIDATE facility is a declined optional element (Annex A.4.14), its data-division clauses refused by name "
-        + "(COBOL1708)";
 
     private static string GrammarDir() => TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar");
 
