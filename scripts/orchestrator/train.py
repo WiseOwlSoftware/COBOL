@@ -57,8 +57,7 @@ THE AUDITS FIRST (DESIGN-orchestrator-loop.md section 17.7). Before the report i
 gate's audits alone on the merged train (`gate_audits`: the train tree's own `scripts/gate.py --audits-only`). An audit red
 names its path, so it is attributed for free (`audit_offenders`): each member whose changed path a red audit's finding spells
 drops to the next train with the audit and the line (`mark_red`: its report turns SPLIT, so no plan retakes it), the train is rebuilt from its base without it, and the audits run
-again; a red no member's path explains, and a red self-test (gate_audits.TEST_RUNS: its lines name the test and its
-changed inputs, never the change that broke it), is left to the gate and its bisection. `release` writes the gated tip as the report's
+again; a red no member's path explains is left to the gate and its bisection. `release` writes the gated tip as the report's
 HEAD and lists the commits made on the train after its build (`**built:**` is the build's head).
 
 THE GATE RED. A red train is located by `locate` (DESIGN-landing-pipeline.md section 4; the train lane runs what it asks):
@@ -112,7 +111,7 @@ import owner as owner_mod  # noqa: E402  (THE owning account of a branch)
 import reports as reports_mod  # noqa: E402
 from reports import TRAIN_FIELD, Report, report_order, same_commit, train_members  # noqa: E402  (a train report's fields)
 from standard_streams import ensure_utf8  # noqa: E402
-from gate_audits import AUDITS_VERDICT, TEST_RUNS  # noqa: E402  (scripts/: the audits-only run's verdict line and the audits whose red names no cause)
+from gate_audits import AUDITS_VERDICT  # noqa: E402  (scripts/: the audits-only run's verdict line)
 from probe import ABSENT, FAIL, PASS, UNOBSERVED  # noqa: E402,F401  (scripts/: a probe's answers, the lane's too)
 
 REPO = coord.REPO
@@ -834,13 +833,13 @@ def parse_audits(text: str) -> AuditRun:
     return AuditRun(verdict, tuple(reds), {r: tuple(blocks.get(r, ())) for r in reds}, tuple(stopped), tuple(blocks))
 
 
-def gate_audits(worktree: pathlib.Path, base: str) -> AuditRun:
+def gate_audits(worktree: pathlib.Path) -> AuditRun:
     """THE TRAIN'S PRE-CHECK: the gate's audits alone on the merged train, from the train's OWN tree
-    (`<worktree>/scripts/gate.py --audits-only --base <base>`: the audit set the train's gate will run), its output to a file
+    (`<worktree>/scripts/gate.py --audits-only`: the audit set the train's gate will run), its output to a file
     and never a pipe (an orphaned grandchild holding a pipe blocks its reader)."""
     import tempfile  # noqa: PLC0415
     with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace", newline="\n") as fh:
-        subprocess.run([sys.executable, str(worktree / "scripts" / "gate.py"), "--audits-only", "--base", base],
+        subprocess.run([sys.executable, str(worktree / "scripts" / "gate.py"), "--audits-only"],
                        cwd=worktree, stdout=fh, stderr=subprocess.STDOUT)
         fh.seek(0)
         return parse_audits(fh.read())
@@ -851,14 +850,10 @@ def audit_offenders(run: AuditRun, paths: dict[str, Iterable[str]]) -> dict[str,
     is an offender when a finding line of a red audit names a path the member changes (`paths`: {member: every path it
     changes against the train's base, the register's included}). An audit red is a fact about a named path, so it is
     attributed for free, where a bisection would cost about log2(N) gates and drop a member at the end of it. A red no
-    member's path explains (main's own, a prerequisite) attributes nobody, and neither does a red of a TEST_RUNS audit (a
-    self-test that failed: its lines name the test, its changed inputs and its traceback, never the change that broke
-    it): the gate and its bisection decide it. The READY stamp attributes its own red by it too, its one member the
+    member's path explains (main's own, a prerequisite) attributes nobody: the gate and its bisection decide it. The READY stamp attributes its own red by it too, its one member the
     branch (ready.attribute)."""
     out: dict[str, str] = {}
     for audit in run.reds:
-        if audit in TEST_RUNS:
-            continue
         for member, (hit, line) in path_offenders(run.findings.get(audit, ()), paths).items():
             out.setdefault(member, f"AUDIT RED before the train's gate (kb/Work PB6401): {audit} names {hit}, which it "
                                    f"changes: `{line.strip()[:200]}`. Fix it on the branch (`python scripts/gate.py "
@@ -1272,7 +1267,7 @@ def unlease_own(worktree: pathlib.Path, train_id: str) -> None:
 
 
 def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: int, k: int,
-          reports_dir: pathlib.Path, audits: Callable[[pathlib.Path, str], AuditRun] = gate_audits,
+          reports_dir: pathlib.Path, audits: Callable[[pathlib.Path], AuditRun] = gate_audits,
           mark: Callable[[Ready, str], None] | None = None,
           base: str | None = None,
           settle: Callable[[pathlib.Path], object] | None = None,
@@ -1303,7 +1298,7 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     while True:
         merged = _merge_members(candidates, train_id, worktree)
         _settle(worktree, settle)
-        run = audits(worktree, base)
+        run = audits(worktree)
         offenders = {} if run.green else audit_offenders(run, {m.branch: _changed_since(base, m.tip) for m in merged})
         if not offenders:
             break

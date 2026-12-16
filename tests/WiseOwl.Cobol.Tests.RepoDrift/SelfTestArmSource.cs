@@ -7,9 +7,8 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
 /// ⛔ A SCRIPT SELF-TEST'S ARMS ARE HELD BY NAME FROM ITS SOURCE, AND ITS RUN IS LEFT TO THE RUNNER:
-/// <c>scripts/self_tests.py</c> discovers every script self-test and runs it in the lander's gate, the Linux gate and
-/// CI's jobs, where a red arm is a non-zero exit and a hang is bounded by the runner's machine-wide budget place
-/// (its own self-test holds the discovery and that every gate runs the runner). What the runner
+/// <c>scripts/self_tests.py</c> discovers every script self-test and runs it, where a red arm is a non-zero exit and a
+/// hang is bounded by the runner's machine-wide budget place. What the runner
 /// cannot see is an arm DELETED from a self-test, which still exits 0 — so a drift test names the arms it requires and
 /// this reader finds each one among the script's string literals.
 /// </summary>
