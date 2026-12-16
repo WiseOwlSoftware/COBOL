@@ -273,8 +273,8 @@ public sealed class NumericMoveTests
 
     /// <summary>⛔ A numeric-edited receiver edited by its fixed-point mask (§2023:14.9.25.4 GR6; §2023:14.6.8.2 GR5) is a Move statement node whose <c>CobolEdit.Format</c> call
     /// carries the receiver's editing configuration as typed constants: its currency string (§2023:12.3.7.4 GR13), DECIMAL-POINT IS COMMA (GR14) and BLANK WHEN ZERO
-    /// (§2023:13.18.8.4 GR1); the currency symbol is the parameter's default. A floating-point edited receiver (<c>CobolEdit.FormatFloatStore</c>) keeps its text (kb/Work
-    /// PB6886).</summary>
+    /// (§2023:13.18.8.4 GR1); the currency symbol is the parameter's default. A floating-point edited receiver takes <c>CobolEdit.FormatFloatStore</c> with the same
+    /// configuration (§2023:14.6.8.4; kb/Work PB6886).</summary>
     [Fact]
     public void AMaskEditedReceiver_IsAMoveStatementNode_WithItsEditingConfiguration()
     {
@@ -282,11 +282,140 @@ public sealed class NumericMoveTests
         var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
         string printed = CSharpPrinter.Print(module);
         var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
-        Assert.Equal(2, moves.Count);
+        Assert.Equal(3, moves.Count);
         Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         Assert.Contains("M = CobolEdit.Format((Int128)(A), 2, \"$.$$9,99\", false, '$', true, null, \"EUR \");", printed, StringComparison.Ordinal);
         Assert.Contains("Z = CobolEdit.Format((Int128)(0L), 0, \"ZZ9\", true);", printed, StringComparison.Ordinal);
-        Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("FE = CobolEdit.FormatFloatStore(", StringComparison.Ordinal));
+        Assert.Contains("FE = CobolEdit.FormatFloatStore((Int128)(A), 2, \"+9,99E+99\", CobolRounding.Truncation, false, true);", printed, StringComparison.Ordinal);
+    }
+
+    private const string EditedFormsSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NMFORMS.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 A PIC S9(4)V99 VALUE -12.34.
+               01 W PIC S9(20) VALUE 123.
+               01 UW PIC 9(25) COMP-5 VALUE 77.
+               01 F2 COMP-2 VALUE 2.5.
+               01 X3 PIC X(3) VALUE "123".
+               01 R PIC S9(5)V99.
+               01 PE PIC L999.99F EDITING L FOR NEGATIVE IS "("
+                                  EDITING F FOR NEGATIVE IS ")".
+               01 PG PIC 9G9G9 EDITING G IS ":".
+               01 FE PIC +9.999E+99.
+               01 FZ PIC +9.999E+99 BLANK WHEN ZERO.
+               01 FX PIC 9T99E+99 EDITING T IS ":".
+               01 L1 PIC +9(5).99 LOCALE SIZE IS 20.
+               01 L2 PIC +9(5).99 LOCALE SIZE IS 20.
+               01 ME PIC ZZZ9.99-.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE A TO PE.
+                   MOVE PE TO R.
+                   MOVE PE TO PG.
+                   MOVE A TO FX.
+                   MOVE FX TO R.
+                   MOVE A TO FE.
+                   MOVE 1.5E3 TO FE.
+                   MOVE F2 TO FE.
+                   MOVE W TO FE.
+                   MOVE UW TO FE.
+                   MOVE ZERO TO FZ.
+                   MOVE FE TO FZ.
+                   MOVE A TO L1.
+                   MOVE F2 TO L1.
+                   MOVE 1.5E1 TO L1.
+                   MOVE L1 TO L2.
+                   MOVE X3 TO ME.
+                   MOVE "42" TO FE.
+                   MOVE X3 TO L1.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ Every form of a numeric-edited receiver, and the PICTURE EDITING rules of an edited sender or receiver, are Move statement nodes (kb/Work PB6886): the rules
+    /// are an array of <c>CobolEdit.EditRule</c> (§2023:13.18.40.2 Format 1's EDITING phrase) passed to every edit and de-edit; a floating-point edited receiver takes the
+    /// sender's exact form through the <c>CobolEdit.FormatFloatStore</c> overload of its carrier with truncation (§2023:14.6.8.4), BLANK WHEN ZERO among its configuration;
+    /// a LOCALE receiver edits through <c>CobolLocaleEdit.Format</c> under its locale (§2023:13.18.40.5 GR9, GR11), a value of another carrier landed at its scale first
+    /// (§2023:14.6.8.2 GR4); and an alphanumeric sender is its characters read as an unsigned integer and edited (§2023:14.9.25.4 GR5).</summary>
+    [Fact]
+    public void TheEditedForms_AreMoveStatementNodes()
+    {
+        var module = EmitTreeLoweringTests.Lowered(EditedFormsSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        Assert.Equal(19, moves.Count);
+        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        const string Pe = """new CobolEdit.EditRule[] { new CobolEdit.EditRule('L', "(", " ", false, false), new CobolEdit.EditRule('F', ")", " ", false, false) }""";
+        const string Fx = """new CobolEdit.EditRule[] { new CobolEdit.EditRule('T', ":", ":", true, false) }""";
+        string[] expected =
+        [
+            $"""PE = CobolEdit.Format((Int128)(A), 2, "L999.99F", false, '$', false, {Pe});""",
+            $"""R = (long)(CobolNum.Store(CobolEdit.DeEdit(PE, "L999.99F", '$', false, {Pe}), 2, _P_""",
+            $$"""PG = CobolEdit.Format(CobolEdit.DeEdit(PE, "L999.99F", '$', false, {{Pe}}), 2, "9G9G9", false, '$', false, new CobolEdit.EditRule[] { new CobolEdit.EditRule('G', ":", ":", true, false) });""",
+            $"""FX = CobolEdit.FormatFloatStore((Int128)(A), 2, "9T99E+99", CobolRounding.Truncation, false, false, {Fx});""",
+            $"""R = (long)(CobolNum.Store(CobolEdit.DeEditFloat(FX, "9T99E+99", false, {Fx}), _P_""",
+            """FE = CobolEdit.FormatFloatStore((Int128)(A), 2, "+9.999E+99", CobolRounding.Truncation);""",
+            """FE = CobolEdit.FormatFloatStore(CobolDec.FromParsed((Int128)(15L), 2, CobolRounding.NearestAwayFromZero), "+9.999E+99", CobolRounding.Truncation);""",
+            """FE = CobolEdit.FormatFloatStore((double)(F2), "+9.999E+99", CobolRounding.Truncation);""",
+            """FE = CobolEdit.FormatFloatStore(W, 0, "+9.999E+99", CobolRounding.Truncation);""",
+            """FE = CobolEdit.FormatFloatStoreU(UW, 0, "+9.999E+99", CobolRounding.Truncation);""",
+            """FZ = CobolEdit.FormatFloatStore((Int128)(0L), 0, "+9.999E+99", CobolRounding.Truncation, true);""",
+            """FZ = CobolEdit.FormatFloatStore(CobolEdit.DeEditFloat(FE, "+9.999E+99"), "+9.999E+99", CobolRounding.Truncation, true);""",
+            """L1 = CobolLocaleEdit.Format((Int128)(A), 2, "+99999.99", null, 20);""",
+            """L1 = CobolLocaleEdit.Format(CobolFloat.ToScaledUnchecked((double)(F2), 2, CobolRounding.Truncation), 2, "+99999.99", null, 20);""",
+            """L1 = CobolLocaleEdit.Format(CobolDec.FromParsed((Int128)(15L), 0, CobolRounding.NearestAwayFromZero).ToUnscaled(2, CobolRounding.Truncation), 2, "+99999.99", null, 20);""",
+            """L2 = CobolLocaleEdit.Format(CobolLocaleEdit.DeEdit(L1, "+99999.99", null), 2, "+99999.99", null, 20);""",
+            """ME = CobolEdit.Format(CobolNum.FromAlphanumericSending(X3), 0, "ZZZ9.99-");""",
+            """FE = CobolEdit.FormatFloatStore(CobolNum.FromAlphanumericSending("42"), 0, "+9.999E+99", CobolRounding.Truncation);""",
+            """L1 = CobolLocaleEdit.Format(CobolNum.FromAlphanumericSending(X3), 0, "+99999.99", null, 20);""",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+    }
+
+    private const string EditedFillSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NMFILL.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 ME PIC ZZZ9.99-.
+               01 BIG PIC Z(20)9.
+               01 FE PIC +9.999E+99.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE ALL "5" TO ME.
+                   MOVE ALL "7" TO BIG.
+                   MOVE ALL "5" TO FE.
+                   MOVE HIGH-VALUE TO ME.
+                   MOVE ALL "X" TO FE.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ A fill into a numeric-edited receiver is a Move statement node (kb/Work PB6886): a fill whose characters are digits sends the number
+    /// <c>ElementaryMoveConverter.FillNumber</c> gives (§2023:14.9.25.4 GR6d.3.b), edited by the receiver's form, a <c>long</c> or past 18 digits
+    /// <c>CobolNum.DigitMagnitude</c>; any other figurative constant or <c>ALL literal</c> fills every character position unedited (§2023:8.3.3.6.4 GR2), the fill character read in the
+    /// receiver's context (§2023:14.9.25.4 GR7).</summary>
+    [Fact]
+    public void AFillIntoAnEditedReceiver_IsAMoveStatementNode()
+    {
+        var module = EmitTreeLoweringTests.Lowered(EditedFillSource, dialect: 2014);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        Assert.Equal(5, moves.Count);
+        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        string[] expected =
+        [
+            """ME = CobolEdit.Format((Int128)(555555L), 2, "ZZZ9.99-");""",
+            """BIG = CobolEdit.Format(CobolNum.DigitMagnitude("777777777777777777777"), 0, "ZZZZZZZZZZZZZZZZZZZZ9");""",
+            """FE = CobolEdit.FormatFloatStore((Int128)(5L), 6, "+9.999E+99", CobolRounding.Truncation);""",
+            "ME = new string('\\uffff', 8);",
+            """FE = "XXXXXXXXXX";""",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
     }
 
     private const string ImageSource = """
@@ -335,6 +464,52 @@ public sealed class NumericMoveTests
             "R3 = CobolEdit.Format(CobolNum.ParseImageSending(G.N2, _P_",
             "R4 = (double)(CobolFloat.ScaledToDouble(CobolNum.ParseImageSending(G.N2, _P_",
             "R5 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledToSingle(CobolNum.ParseImageSending(G.N1, _P_",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+    }
+
+    private const string ImageReceiverSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NMIMGRCV.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 G.
+                  05 N1 PIC 9(4).
+                  05 NU PIC 9(25) COMP-5.
+                  05 NW PIC S9(20).
+               01 H PIC X(40).
+               01 A PIC S9(6)V99 VALUE -1234.5.
+               01 U PIC 9(25) COMP-5 VALUE 77.
+               01 D PIC S9(30) VALUE 123456789012345678901.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE G TO H.
+                   MOVE A TO N1.
+                   MOVE U TO NU.
+                   MOVE D TO NW.
+                   MOVE 1.5 TO N1.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ A fixed-point receiver stored as its character image (a leaf under a group the program uses as a whole, §2023:14.9.25.4 GR4) takes the store a native receiver
+    /// of its picture takes (§2023:14.9.25.4 GR6b), narrowed to the same carrier and encoded through its own profile (<c>CobolNum.FormatImage</c>, a <c>long</c> through the
+    /// <c>Int128</c> overload, an <c>Int128</c> or <c>UInt128</c> its own), as a Move statement node with no hole (kb/Work PB6886).</summary>
+    [Fact]
+    public void AnImageStoredReceiver_IsItsEncodedStore_AsMoveStatementNodes()
+    {
+        var module = EmitTreeLoweringTests.Lowered(ImageReceiverSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        Assert.Equal(5, moves.Count);
+        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        string[] expected =
+        [
+            "G.N1 = CobolNum.FormatImage((Int128)((long)(CobolNum.Store((Int128)(A), 2, _P_",
+            "G.NU = CobolNum.FormatImage((UInt128)(CobolNum.StoreU(U, 0, _P_",
+            "G.NW = CobolNum.FormatImage(CobolNum.Store(D, 0, _P_",
+            "G.N1 = CobolNum.FormatImage((Int128)((long)(CobolNum.Store((Int128)(15L), 1, _P_",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
