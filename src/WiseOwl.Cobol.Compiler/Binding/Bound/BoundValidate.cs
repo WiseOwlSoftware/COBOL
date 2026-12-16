@@ -49,10 +49,12 @@ public sealed record BoundValidate(Place Written, IReadOnlyList<ValidateStep> St
 /// <summary>The default value of one element of the operand (§2002:13.16.16.3 GR2, GR3), held in a temporary of the element's description
 /// (<see cref="Held"/>): "The data item itself remains unchanged", so a later stage that reads the default reads the temporary. <see cref="FromClause"/>
 /// moves the DEFAULT clause's literal or identifier there, <see cref="Initialize"/> gives it the implicit INITIALIZE value (GR3, and DEFAULT NONE, GR4);
-/// exactly one is present. The value does not depend on the occurrence, so one temporary serves every occurrence of a table's element, and it is
+/// exactly one is present. <see cref="Reads"/> runs first: where the identifier is an earlier element of the operand (§2023:14.9.50.4 GR10's
+/// exception), the steps that select the value a reference to it reads, its own default where that is established and its content otherwise
+/// (§2023:13.18.17.4 GR1: "any subsequent reference to that data item ... uses the default value"); empty otherwise. The value does not depend on the occurrence, so one temporary serves every occurrence of a table's element, and it is
 /// filled once, ahead of stage one, where nothing of the statement has run yet: stage one establishes it where GR1's circumstance holds, which
 /// each reader asks per occurrence.</summary>
-public sealed record ValidateDefault(Place Held, BoundMove? FromClause, BoundInitialize? Initialize);
+public sealed record ValidateDefault(Place Held, IReadOnlyList<BoundStatement> Reads, BoundMove? FromClause, BoundInitialize? Initialize);
 
 /// <summary>One counter of a table's VARYING clause as one VALIDATE statement establishes it (§2023:13.18.64.4 GR3): <see cref="Counter"/> the local
 /// every reference to it reads (<see cref="BoundVaryingCounterRef"/>), named by the backend; <see cref="From"/> arithmetic-expression-1, moved to it for
