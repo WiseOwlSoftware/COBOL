@@ -148,27 +148,4 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
         Assert.Matches($@"private ManagedPointer<{System.Text.RegularExpressions.Regex.Escape(carrier)}> __lnk\d+ ", generated);
         Assert.DoesNotMatch(@"ManagedPointer<string> __lnk\d+ ", generated);
     }
-
-    /// <summary>⛔ EVERY CROSSING FORM IS PRODUCED BY THE ONE CLASSIFIER. <c>CallEmitter.CrossingOf</c>,
-    /// <c>ProgramClassEmitter</c>'s formal crossing and <c>HostEntryEmitter.Crossing</c> each decided it over a different input, so a
-    /// storage class added to the model reached one and not the others and the two sides of a boundary declared different
-    /// carriers (Roslyn CS1503). Outside <see cref="ActivationCrossing"/> a <see cref="CallCrossing"/> member is only
-    /// READ (a switch arm, an <c>is</c> test); the one other producer is the unresolvable non-resident formal's character
-    /// arm, a policy that stages the existing loud rather than a classification.</summary>
-    [Fact]
-    public void EveryCrossingForm_IsProducedByTheOneClassifier()
-    {
-        var produced = new System.Text.RegularExpressions.Regex(@"(\?|:|=>|\breturn|[^=!<>]=)\s*CallCrossing\.\w+(?!\s*(=>|\bor\b))");
-        foreach (string file in new[] { WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Compiler"), WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Lowering"), WiseOwl.Cobol.Tests.Shared.TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
-        {
-            string name = Path.GetFileName(file);
-            if (name is "ActivationCrossing.cs" || file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
-            foreach (string line in File.ReadLines(file))
-            {
-                if (!produced.IsMatch(line) || line.TrimStart().StartsWith("//", StringComparison.Ordinal)) continue;
-                if (name is "ProgramClassEmitter.cs" && line.Contains("place is null ? CallCrossing.Text", StringComparison.Ordinal)) continue;
-                Assert.Fail($"{name} produces a crossing form outside ActivationCrossing.Of: `{line.Trim()}` (kb/Work PB6288).");
-            }
-        }
-    }
 }

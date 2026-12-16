@@ -2096,9 +2096,7 @@ first loop's order, so SR4 still names a CONSTANT RECORD pointer before SR14 doe
 composed subtree and reports ONCE at the TYPE entry, naming the first item that carries a barred phrase: the type
 declaration may be legal, and the TYPE clause is what must change. Two first-loop arms have no TYPE twin there:
 §2023:13.18.60.3 SR15, whose TYPE twin is its own rule (§2023:13.18.57.3 SR8, COBOL2960), and SR14 arm A, whose subject is
-a group's own written USAGE clause. `UsageDeclarationPlacementDriftTests.EveryWrittenEntryScreenIsAskedOfTheTypeEntryToo`
-reads both loops from the source and fails on a new first-loop screen until the second loop asks it too or the test
-records why it need not.
+a group's own written USAGE clause. A new first-loop screen is asked by the second loop too, unless it is one of these.
 
 **Two determinations recorded here rather than left implicit.**
 1. **A level-77 entry SATISFIES SR14's "at level 1" arm.** §2023:8.5.1.3.2 places a 77 entry outside the level system

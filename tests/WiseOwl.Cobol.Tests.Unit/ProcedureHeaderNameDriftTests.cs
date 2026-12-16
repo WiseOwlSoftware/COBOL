@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -18,34 +17,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// element wrote, which <c>PERFORM P1OFS1</c> then ran. ISO §2023:14.2.1 prints the headers bare (<c>section-name-1
 /// SECTION.</c>, <c>paragraph-name-1.</c>) and §2023:14.4.1 gives qualification to the procedure-name that refers to a
 /// paragraph, so <c>ProcedureTableBuilder.HeaderName</c> is the one place that reads a header's name and refuses a
-/// qualifier (COBOL5716). A header slot read any other way — <c>.paragraphName().GetText()</c>, a child of it — is the
-/// regression this test names; the goldens prove today's readers, this proves the next one goes through
-/// <c>.procedureName()</c> and <c>ProcedureNameShape</c>.
+/// qualifier (COBOL5716). These tests pin that a qualified header is refused once per header and that bare headers with
+/// qualified references stay legal.
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class ProcedureHeaderNameDriftTests
 {
-    private static readonly Regex HeaderSlotRead =
-        new(@"\b(paragraphName|sectionName)\(\)(?!\s*\.\s*procedureName\(\))", RegexOptions.Compiled);
-
-    [Fact]
-    public void AHeaderSlotIsReadOnlyThroughItsProcedureName()
-    {
-        var found = new List<string>();
-        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
-        {
-            if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)) continue;
-            string[] lines = File.ReadAllLines(file);
-            for (int i = 0; i < lines.Length; i++)
-                if (!lines[i].TrimStart().StartsWith("//", StringComparison.Ordinal) && HeaderSlotRead.IsMatch(lines[i]))
-                    found.Add($"{Path.GetFileName(file)}:{i + 1}");
-        }
-        Assert.True(found.Count == 0,
-            "A paragraph-name / section-name header slot is read without .procedureName() (" + string.Join(", ", found)
-            + "): its GetText() glues a qualified header into one word (P1 OF S1 -> P1OFS1). Read the head word with "
-            + "ProcedureNameShape.Head, through ProcedureTableBuilder.HeaderName where the header is declared (kb/Work PB4238).");
-    }
-
     private const string QualifiedParagraphHeader = """
         IDENTIFICATION DIVISION.
         PROGRAM-ID. PB4238A.

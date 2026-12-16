@@ -10,8 +10,7 @@ using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 /// <summary>The data division's DECLARATION questions (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Declarations
 /// cannot answer a reference"): is the spelling declared, as what class, how near, does a nearer declaration of another
 /// class hide it. Every answer is a <see cref="DeclarationFact"/> or a <c>bool</c>, never a symbol, so no caller can turn
-/// it into an operand: a reference needs a symbol, and only <see cref="SymbolTable"/>'s lookup hands one out
-/// (<c>NameTableOwnershipDriftTests</c> rule (4)).</summary>
+/// it into an operand: a reference needs a symbol, and only <see cref="SymbolTable"/>'s lookup hands one out.</summary>
 internal sealed class Declarations
 {
     private readonly SymbolTable _table;

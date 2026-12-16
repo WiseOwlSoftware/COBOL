@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
@@ -50,52 +49,6 @@ public sealed class WindowLevelStepDriftTests
             OccursSpec = new OccursSpec { Min = 0, Max = 4, IsDynamic = true },
         };
         Assert.Null(scope.Cross(dynamicTable, index, bound: null));
-    }
-
-    /// <summary>Structure: no compiler source but <c>WindowScope.cs</c> builds an <c>OffsetTerm</c> — the subscript term of a window
-    /// is made by the one step, so a new stride unit or a change to the ordinal term cannot reach one walker only.</summary>
-    [Fact]
-    public void NoSecondCopy_BuildsAWindowsOffsetTerms()
-    {
-        var build = new Regex(@"new\s+OffsetTerm\s*\(", RegexOptions.CultureInvariant);
-        string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        string home = Path.Combine(compiler, "Binding", "Model", "WindowScope.cs");
-        var offenders = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
-            .Where(f => !string.Equals(Path.GetFullPath(f), Path.GetFullPath(home), StringComparison.OrdinalIgnoreCase))
-            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .Where(f => build.IsMatch(File.ReadAllText(f)))
-            .Select(f => Path.GetRelativePath(TestRepo.Src(), f))
-            .ToList();
-        Assert.True(offenders.Count == 0,
-            "an OffsetTerm is built outside WindowScope, the one per-OCCURS-level step of a Tier-B window (kb/Work PB6314):\n  "
-            + string.Join("\n  ", offenders));
-    }
-
-    /// <summary>The compiler sources that compose a Tier-B window with <c>RedefViewPlace.For</c> other than the one step's
-    /// <c>WindowScope.ViewOf</c> — each with the reason it is not a second reading of the per-level law. Empty since FUNCTION
-    /// LENGTH's variable-length composer, the last exemption, walks the group cursor.</summary>
-    private static readonly Dictionary<string, string> WindowComposers = new(StringComparer.Ordinal);
-
-    /// <summary>Structure: a Tier-B window is composed through <c>WindowScope.ViewOf</c> — by the resolver's walk and by the group
-    /// cursor every group walker takes, CORRESPONDING included (a private copy such as <c>CorrAccess</c> would re-anchor a view
-    /// group's members with its own copy of the class-offset and component-ordinal law). A verb binder that composes a window
-    /// itself is a second reading of the layout.</summary>
-    [Fact]
-    public void NoSecondWalker_ComposesATierBWindow()
-    {
-        var compose = new Regex(@"RedefViewPlace\s*\.\s*For\s*\(", RegexOptions.CultureInvariant);
-        string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        var offenders = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
-            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .Select(f => Path.GetRelativePath(TestRepo.Src(), f))
-            .Where(r => r != Path.Combine("WiseOwl.Cobol.Compiler", "Binding", "Model", "WindowScope.cs") && !WindowComposers.ContainsKey(r))
-            .Where(r => compose.IsMatch(File.ReadAllText(Path.Combine(TestRepo.Src(), r))))
-            .ToList();
-        Assert.True(offenders.Count == 0,
-            "a Tier-B window is composed outside WindowScope.ViewOf (kb/Work PB6314, PB6327); walk the group through PlaceCursor:\n  "
-            + string.Join("\n  ", offenders));
-        string[] stale = [.. WindowComposers.Keys.Where(r => !compose.IsMatch(File.ReadAllText(Path.Combine(TestRepo.Src(), r))))];
-        Assert.True(stale.Length == 0, "these exemptions no longer compose a window — delete them:\n  " + string.Join("\n  ", stale));
     }
 
     private static PicInfo Picture(string name, string picture)

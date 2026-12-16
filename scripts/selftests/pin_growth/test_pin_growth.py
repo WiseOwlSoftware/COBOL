@@ -19,21 +19,14 @@ from standard_streams import ensure_utf8
 pg = selftest_cases.subject(__file__)   # scripts/pin_growth.py
 
 EDGES = "docs/rearchitecture/architecture-edges.json"
-MEMBERS = "tests/WiseOwl.Cobol.Tests.Unit/Listing/string-parameter-members.json"
-SITES = "tests/WiseOwl.Cobol.Tests.Unit/Listing/name-comparisons.json"
 CITES = "scripts/spec/data/cite-resolve-baseline/"
 SUITE = "conformance-suite/baselines/"
 SEMGREP = "scripts/semgrep/baseline.json"
-DECLARED = {EDGES: "edges", MEMBERS: "members", SITES: "sites", CITES: "citations", SUITE: "verdicts",
-            SEMGREP: "findings"}
+DECLARED = {EDGES: "edges", CITES: "citations", SUITE: "verdicts", SEMGREP: "findings"}
 
 
 def _json(doc: object) -> str:
     return json.dumps(doc, indent=2) + "\n"
-
-
-def _member(name: str, reason: str | None = "its string is a diagnostic's words") -> dict:
-    return {"member": name, **({} if reason is None else {"reason": reason})}
 
 
 def _finding(match: str, ordinal: int = 1, reason: str | None = "a site that stands") -> dict:
@@ -63,8 +56,6 @@ def _world(name: str, declared: dict | None = None, files: dict | None = None) -
     repo.commit("base", {
         pg.PINS: _json({"about": "planted", "pins": DECLARED if declared is None else declared}),
         EDGES: _json(_edges([_row("A.Low", [_pair(1), _pair(2)])])),
-        MEMBERS: _json({"note": "planted", "members": [_member(f"M{i}") for i in range(3)]}),
-        SITES: _json({"note": "planted", "sites": [{"site": "s1", "class": "KEYWORD", "reason": "a word of the standard"}]}),
         CITES + "src/a.cs.json": _json([{"line": 3, "citation": "<c1>", "kind": "k", "reason": "the checker's message"}]),
         SUITE + "gnucobol/85/t1.json": _json({"verdict": "PASS"}),
         SEMGREP: _json({"note": "planted", "findings": [_finding("A")]}),
@@ -91,26 +82,20 @@ def _change(name: str, files: dict) -> tuple[int, list[str]]:
 
 def case_a_an_entry_added_with_its_decision_passes(expect):
     code, said = _change("decided", {
-        MEMBERS: _json({"note": "planted", "members": [*[_member(f"M{i}") for i in range(3)], _member("M9")]}),
         EDGES: _json(_edges([_row("A.Low", [_pair(1), _pair(2), _pair(3)]), _row("A.Low.Sub", [_pair(4)])])),
         CITES + "src/b.cs.json": _json([{"line": 1, "citation": "<c2>", "kind": "k", "reason": "the checker's message"}]),
         SUITE + "gnucobol/85/t2.json": _json({"verdict": "FAIL"}),
         SEMGREP: _json({"note": "planted", "findings": [_finding("A"), _finding("A", 2)]}),
     })
-    expect("a member with its reason, a tolerated row with its plan and pairs with their removers, a baseline file of a "
-           "new source with its reasons, a recorded verdict and a semgrep finding with its reason pass, and the verdict "
-           "line counts them",
-           code == 0 and any("PIN GROWTH: GREEN — 7 entr(ies) added in 5 pin file(s)" in s for s in said), str(said))
+    expect("a tolerated row with its plan and pairs with their removers, a baseline file of a new source with its "
+           "reasons, a recorded verdict and a semgrep finding with its reason pass, and the verdict line counts them",
+           code == 0 and any("PIN GROWTH: GREEN — 6 entr(ies) added in 4 pin file(s)" in s for s in said), str(said))
 
 
 def case_b_an_entry_added_without_its_decision_is_refused(expect):
     refusals = {
-        "a member with no reason": {MEMBERS: _json({"note": "p", "members": [*[_member(f"M{i}") for i in range(3)],
-                                                                            _member("M9", None)]})},
-        "a member with a blank reason": {MEMBERS: _json({"note": "p", "members": [*[_member(f"M{i}") for i in range(3)],
-                                                                               _member("M9", "  ")]})},
-        "a site in a new class with no reason": {SITES: _json({"note": "p", "sites": [
-            {"site": "s1", "class": "KEYWORD", "reason": "r"}, {"site": "s1", "class": "MESSAGE"}]})},
+        "a semgrep finding with a blank reason": {SEMGREP: _json({"note": "p", "findings": [_finding("A"),
+                                                                                          _finding("B", reason="  ")]})},
         "a tolerated row with no plan": {EDGES: _json(_edges([_row("A.Low", [_pair(1), _pair(2)]),
                                                               _row("A.Low.Sub", [_pair(4)], plan=None)]))},
         "a pair no note removes": {EDGES: _json(_edges([_row("A.Low", [_pair(1), _pair(2), _pair(3, [])])]))},
@@ -134,16 +119,17 @@ def case_b_an_entry_added_without_its_decision_is_refused(expect):
 
 
 def case_c_a_removed_kept_or_moved_entry_passes(expect):
-    code, said = _change("removed", {
-        MEMBERS: _json({"note": "planted", "members": [_member("M1"), _member("M2")]}),
+    repo = _world("removed", files={SEMGREP: _json({"note": "planted", "findings": [_finding("A"), _finding("B")]})})
+    repo.commit("the change", {
+        SEMGREP: _json({"note": "moved", "findings": [_finding("B", reason="reworded")]}),
         EDGES: _json(_edges([_row("A.Low", [_pair(2)])])),
         CITES + "src/a.cs.json": None,
-        SITES: _json({"note": "moved", "sites": [{"site": "s1", "class": "KEYWORD", "reason": "reworded"}]}),
     })
-    expect("an entry removed (a member, a pair, a whole baseline file), and one kept with its reason reworded, pass",
+    code, said = _judge(repo)
+    expect("an entry removed (a finding, a pair, a whole baseline file), and one kept with its reason reworded, pass",
            code == 0 and any("GREEN — 0 entr(ies) added" in s for s in said), str(said))
     repo = _world("lost-reason")
-    repo.commit("the change", {MEMBERS: _json({"note": "p", "members": [_member("M0", None), _member("M1"), _member("M2")]})})
+    repo.commit("the change", {SEMGREP: _json({"note": "p", "findings": [_finding("A", reason=None)]})})
     code, said = _judge(repo)
     expect("an entry the base already held is no growth, whatever the change does to its text (the drift tests "
            "require every entry's reason)", code == 0, str(said))
@@ -151,11 +137,11 @@ def case_c_a_removed_kept_or_moved_entry_passes(expect):
 
 def case_d_only_the_changes_own_entries_are_judged(expect):
     repo = _world("base-moved")
-    repo.commit("the change: a decided member", {MEMBERS: _json({"note": "p", "members": [
-        *[_member(f"M{i}") for i in range(3)], _member("M9")]})})
+    repo.commit("the change: a decided finding", {SEMGREP: _json({"note": "p", "findings": [
+        _finding("A"), _finding("M9")]})})
     repo.git("checkout", "-q", "main")
-    repo.commit("main gains an undecided member", {MEMBERS: _json({"note": "p", "members": [
-        *[_member(f"M{i}") for i in range(3)], _member("M8", None)]})})
+    repo.commit("main gains an undecided finding", {SEMGREP: _json({"note": "p", "findings": [
+        _finding("A"), _finding("M8", reason=None)]})})
     repo.git("checkout", "-q", "change")
     code, said = _judge(repo)
     expect("an entry only the base gained after the change's merge base is not the change's: it is judged from the merge "
@@ -164,44 +150,43 @@ def case_d_only_the_changes_own_entries_are_judged(expect):
 
 def case_e_a_pin_dropped_from_the_declaration_is_still_read(expect):
     repo = _world("undeclared")
-    repo.commit("the change", {pg.PINS: _json({"about": "p", "pins": {k: v for k, v in DECLARED.items() if k != MEMBERS}}),
-                               MEMBERS: _json({"note": "p", "members": [*[_member(f"M{i}") for i in range(3)],
-                                                                       _member("M9", None)]})})
+    repo.commit("the change", {pg.PINS: _json({"about": "p", "pins": {k: v for k, v in DECLARED.items() if k != SEMGREP}}),
+                               SEMGREP: _json({"note": "p", "findings": [_finding("A"), _finding("M9", reason=None)]})})
     code, said = _judge(repo)
     expect("a change that takes a pin out of the declaration and grows it is still refused: the declarations at both "
            "ends are read", code == 1, str(said))
 
 
-#: THE DESIGN'S MERGE (DESIGN-landing-pipeline.md section 5.4): two branches each classify one member, each raising the
+#: THE DESIGN'S MERGE (DESIGN-landing-pipeline.md section 5.4): two branches each record one finding, each raising the
 #: ceiling a test held from 135 to 136; git merges the two raises as one identical edit, and the true count is 137. With
 #: no ceiling, the merge holds 137 decided entries and the audit passes at the merge.
 def case_f_the_designs_merge_passes_with_no_ceiling(expect):
     repo = _world("merge")
-    members = [_member(f"M{i}") for i in range(135)]
-    repo.commit("135 classified members", {MEMBERS: _json({"note": "p", "members": members})})
+    findings = [_finding(f"M{i}") for i in range(135)]
+    repo.commit("135 recorded findings", {SEMGREP: _json({"note": "p", "findings": findings})})
     base = repo.git("rev-parse", "HEAD")
     for branch, name in (("one", "MA"), ("two", "MZ")):
         repo.git("checkout", "-q", "-b", branch, base)
-        repo.commit(f"classify {name}", {MEMBERS: _json({"note": "p", "members": [*members, _member(name)]
-                                                         if name == "MZ" else [_member(name), *members]})})
+        repo.commit(f"record {name}", {SEMGREP: _json({"note": "p", "findings": [*findings, _finding(name)]
+                                                       if name == "MZ" else [_finding(name), *findings]})})
     repo.git("checkout", "-q", "-b", "merged", "one")
     repo.git("merge", "-q", "--no-ff", "-m", "merge two", "two")
-    merged = json.loads((repo.path / MEMBERS).read_text(encoding="utf-8"))["members"]
+    merged = json.loads((repo.path / SEMGREP).read_text(encoding="utf-8"))["findings"]
     code, said = _judge(repo, base)
-    expect("the clean merge holds both members, 137 entries, and the audit passes there: nothing a merge can corrupt",
+    expect("the clean merge holds both findings, 137 entries, and the audit passes there: nothing a merge can corrupt",
            len(merged) == 137 and code == 0 and any("GREEN — 2 entr(ies) added" in s for s in said), str(said))
 
 
 def case_g_what_cannot_be_read_is_not_run(expect):
     repo = _world("unreadable")
-    repo.commit("the change", {MEMBERS: "{ not json\n"})
+    repo.commit("the change", {SEMGREP: "{ not json\n"})
     code, said = _judge(repo)
     expect("a pin that is not JSON at the head is NOT RUN", code == 2 and "not JSON" in said[0], str(said))
     repo = _world("shape")
-    repo.commit("the change", {MEMBERS: _json({"note": "p", "members": {"M0": "r"}})})
+    repo.commit("the change", {SEMGREP: _json({"note": "p", "findings": {"M0": "r"}})})
     code, said = _judge(repo)
-    expect("a pin not of its kind's shape is NOT RUN", code == 2 and "is not a members pin" in said[0], str(said))
-    repo = _world("kind", {**DECLARED, MEMBERS: "lists"})
+    expect("a pin not of its kind's shape is NOT RUN", code == 2 and "is not a findings pin" in said[0], str(said))
+    repo = _world("kind", {**DECLARED, SEMGREP: "lists"})
     code, said = _judge(repo)
     expect("a declared kind the audit has no reader for is NOT RUN", code == 2 and "lists" in said[0], str(said))
     repo = _world("base")
@@ -272,6 +257,28 @@ def case_k_a_file_the_change_deletes_is_read_at_neither_end(expect):
     expect("an entry recorded with no verdict beside the deleted file is still refused",
            code == 1 and any(f"{SUITE}gnucobol/85/t0.json: an entry the change adds carries no decision" in s
                              for s in said), str(said))
+
+
+def case_l_a_kind_the_change_retires_is_read_at_neither_end(expect):
+    """The base declares a pin of a kind the audit at the head has no reader for (the change retired the kind with its
+    reader): the base's pin is not read, and the change's own entries are still judged."""
+    retired = {**DECLARED, "tests/R/classified.json": "members"}
+    files = {"tests/R/classified.json": _json({"members": [{"member": "M0"}]})}
+    repo = _world("retired", retired, files)
+    repo.commit("the change", {pg.PINS: _json({"about": "planted", "pins": DECLARED}), "tests/R/classified.json": None,
+                               SEMGREP: _json({"note": "p", "findings": [_finding("A"), _finding("B")]})})
+    code, said = _judge(repo)
+    expect("a pin of a retired kind at the base is not read: the change passes and counts its own entry",
+           code == 0 and any("PIN GROWTH: GREEN — 1 entr(ies) added in 1 pin file(s)" in s for s in said), str(said))
+    repo = _world("retired-undecided", retired, files)
+    repo.commit("the change", {pg.PINS: _json({"about": "planted", "pins": DECLARED}), "tests/R/classified.json": None,
+                               SEMGREP: _json({"note": "p", "findings": [_finding("A"), _finding("B", reason=None)]})})
+    code, said = _judge(repo)
+    expect("an undecided entry beside the retired kind is still refused", code == 1, str(said))
+    repo = _world("retired-at-head")
+    repo.commit("the change", {pg.PINS: _json({"about": "planted", "pins": retired})})
+    code, said = _judge(repo)
+    expect("the control: the same kind declared at the head is NOT RUN", code == 2 and "members" in said[0], str(said))
 
 
 if __name__ == "__main__":

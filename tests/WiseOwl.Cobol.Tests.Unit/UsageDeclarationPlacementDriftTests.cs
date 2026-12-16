@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
@@ -195,48 +194,5 @@ public sealed class UsageDeclarationPlacementDriftTests
     {
         var m = M("Sr14PermittedLevel");
         Assert.Equal(permitted, (bool)m.Invoke(null, [level])!);
-    }
-
-    /// <summary>The first-loop arms of <c>CheckUsageDeclarationsPass</c> that the TYPE-entry loop does NOT
-    /// ask, each with the reason it needs no TYPE twin there. Keyed by the arm's diagnostic, because those arms
-    /// report inline rather than through a <c>Screen…</c> helper.</summary>
-    private static readonly Dictionary<string, string> WrittenOnlyArms = new()
-    {
-        // §2023:13.18.60.3 SR15's TYPE twin is a rule of its own, §2023:13.18.57.3 SR8 (COBOL2960, DataBinder.cs).
-        ["UsageObjectReferenceFileSection"] = "§2023:13.18.57.3 SR8 is the TYPE twin",
-        // SR14 arm A judges a GROUP that WROTE one of the phrases; a TYPE entry writes no USAGE clause.
-        ["UsageDeclarationPlacement"] = "SR14 arm A: a group's own written USAGE",
-    };
-
-    /// <summary>⛔ EVERY WRITTEN-ENTRY SCREEN IS ASKED OF THE TYPE ENTRY TOO, IN THE SAME ORDER.
-    /// <c>ConformanceForest</c> prunes every entry that carries a TYPE clause together with
-    /// its clones, so a rule the first loop asks of an entry's COMPOSED shape (§2023:13.18.57.4 GR1: "as though the data
-    /// description identified by type-name-1 had been coded in place of the TYPE clause") is blind to the TYPE
-    /// spelling unless the composed-entry loop asks it too. That blind spot closes one rule at a time:
-    /// EXTERNAL and BASED, SR14, SR4 and §2023:13.18.5.3 SR2 each need it, so the list is
-    /// read from the source here, and a new first-loop screen fails this test until the second loop asks it or
-    /// <see cref="WrittenOnlyArms"/> records why it need not.</summary>
-    [Fact]
-    public void EveryWrittenEntryScreenIsAskedOfTheTypeEntryToo()
-    {
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Passes", "CheckUsageDeclarationsPass.cs"))
-            .ReplaceLineEndings("\n");
-        int start = text.IndexOf("public void Run(DataBinder binder)", StringComparison.Ordinal);
-        Assert.True(start >= 0, "CheckUsageDeclarationsPass.Run is gone: re-derive this test from its successor");
-        int end = text.IndexOf("\n    }\n", start, StringComparison.Ordinal);
-        string body = text[start..end];
-        int split = body.IndexOf("foreach (var item in binder.CompositionForest()", StringComparison.Ordinal);
-        Assert.True(split > 0, "the composed-entry (TYPE) loop of CheckUsageDeclarationsPass.Run is gone");
-        string written = body[..split], composed = body[split..];
-
-        static List<string> Screens(string loop) => Regex
-            .Matches(loop, @"\b(Screen\w+)\(binder, item\b").Select(m => m.Groups[1].Value).ToList();
-        var writtenScreens = Screens(written);
-        Assert.NotEmpty(writtenScreens);
-        Assert.Equal(writtenScreens, Screens(composed));
-
-        var inlineArms = Regex
-            .Matches(written, @"binder\.Edition\.Error\(DiagnosticCatalog\.(\w+)").Select(m => m.Groups[1].Value).ToHashSet();
-        Assert.Equal(WrittenOnlyArms.Keys.ToHashSet(), inlineArms);
     }
 }

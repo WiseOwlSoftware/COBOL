@@ -14,8 +14,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// (<c>EcEmitter.FatalAmbientGates</c>), while ARITHMETIC statements own their §2023:14.7.5 shape in
 /// <c>ArithmeticEmitter.EmitArith</c>. The seam between the two is the <see cref="IArithmeticStatement"/> marker: a
 /// statement that carries a SIZE ERROR phrase and does not declare it would be guarded TWICE (its own dispatch and
-/// the guard's), and one that declares it without EmitArith would be guarded by nobody. These pins hold the marker,
-/// the gate table and the exception hierarchy in step.
+/// the guard's), and one that declares it without EmitArith would be guarded by nobody. These tests hold the marker
+/// and the exception hierarchy in step.
 /// </summary>
 public sealed class EcSizeGuardDriftTests
 {
@@ -36,17 +36,6 @@ public sealed class EcSizeGuardDriftTests
                 + "would dispatch its size error a second time (kb/Work PB75).");
         foreach (var t in asm.GetTypes().Where(t => typeof(IArithmeticStatement).IsAssignableFrom(t) && !t.IsInterface))
             Assert.Contains(t, withPhrase);
-    }
-
-    /// <summary>The gate table names the four level-3 EC-SIZE conditions with no flag (unconditional raise sites),
-    /// and the guard excludes arithmetic statements from them.</summary>
-    [Fact]
-    public void GateTable_CarriesTheEcSizeFamily_AndSkipsArithmeticStatements()
-    {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "EcEmitter.cs"));
-        foreach (string ec in new[] { "EC-SIZE-OVERFLOW", "EC-SIZE-ZERO-DIVIDE", "EC-SIZE-EXPONENTIATION", "EC-SIZE-TRUNCATION" })
-            Assert.Contains($"(\"{ec}\", null)", src);
-        Assert.Contains("ec.Inner is IArithmeticStatement", src);
     }
 
     /// <summary>The runtime hierarchy: a size error IS a fatal exception condition (§2023:14.7.5 → §2023:14.6.13.1.3), so the

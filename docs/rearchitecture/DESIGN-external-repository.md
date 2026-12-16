@@ -1367,7 +1367,7 @@ is split once, by what each half needs:
   entry, located and counted for a collision, whose reader reports it unusable (REPO-7), never a silent miss.
 - **Compiler:** `RepositoryReader`, which reads through the same prefetched `RepositoryIndex` and decodes the unit, description, type-declaration, structure, prototype, class, method,
   property and skeleton attributes into a `RepositoryRecord`, and the codec that binds a record into the throw-away
-  `DataItem` forest (§6.3). §17.3's "read only through" test names both halves (`RepositorySchemaDriftTests`). **The located build is the read build:** the
+  `DataItem` forest (§6.3). Repository metadata is read only through those two halves (§17.3). **The located build is the read build:** the
   locator lets the file go after its header (§7.5, no lingering handle), so `RepositoryIndexCache.Load` opens it again to
   decode the signatures; a reopened index of another module version id is another build the locator never judged, so the file is
   located again and that entry is judged and loaded, and the hit's origin names the build that answered. The re-locate passes the

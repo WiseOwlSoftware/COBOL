@@ -1206,8 +1206,8 @@ reference formats, and the only place source comments are recognized. Its model:
   `IsFixedForm` and the per-segment re-join are deleted. The free-form 255-position limit (§2023:6.1 SR3a; COBOL2653) is
   asked in the free-form arm (`FreeFormConverter.Convert`) on the expanded line — never on a fixed-form line, which may run past
   margin R (§2023:6.1 GR2b). Nothing after the stage has a tab or CR rule: the lexer's `WS` set is `[ \n]`, `TextWordScanner`
-  and `SeparatorRule` agree, and `PhysicalLinesDriftTests` fails if a pipeline stage (the `WiseOwl.Cobol.Editions` assembly's `CompilerDirectiveLine` among them: a lone trailing CR on a directive line is an ordinary character as on a source line, owner decision) spells `\t` or `\r`, if a
-  reference-format walker splits text itself, or if `PhysicalLines.Read` gains a second production caller.
+  and `SeparatorRule` agree. No pipeline stage (the `WiseOwl.Cobol.Editions` assembly's `CompilerDirectiveLine` among them: a lone trailing CR on a directive line is an ordinary character as on a source line, owner decision) spells `\t` or `\r`, no
+  reference-format walker splits text itself, and `PhysicalLines.Read` has one production caller.
   ⚠ The stage's scope estimate ("five consumers, one slot") held; what the estimate missed is that the lexer and the
   text-word scanner each carried a private copy of the tab and CR rules (nine lexer sites, `TextWord`, `SeparatorRule`,
   three `TrimEnd('\r')` in later stages) — deleted in the same change.
@@ -1490,8 +1490,7 @@ reference formats, and the only place source comments are recognized. Its model:
   supplementary-plane character is two UTF-16 units and one position. `CharacterPositions` (count, index of a position,
   position of an index) is the one definition, `FixedFormLine` the one reader of a fixed-form line's columns (sequence
   area, indicator, program-text area, margin R), `PhysicalLines` expands tabs by position, and the builder's diagnostic
-  columns are positions; `PhysicalLinesDriftTests.NoPipelineStage_ReadsAColumnAsAStringIndex` refuses a column read as
-  `line[6]`, `line[7..72]` or `line.Length > 72`.
+  columns are positions; no stage reads a column as `line[6]`, `line[7..72]` or `line.Length > 72`.
 - **ONE literal-aware scan** (`ScanProgramText`) serves every line kind, with the literal state CARRIED IN — so §2023:6.5
   3) removes an inline comment on a continuation line too, a quotation symbol ends a literal only when it is the one
   that opened it, and it stops at the floating literal continuation indicator and at a directive after program text.

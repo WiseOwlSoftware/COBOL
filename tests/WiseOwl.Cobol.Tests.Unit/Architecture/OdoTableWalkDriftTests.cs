@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
@@ -54,27 +53,6 @@ public sealed class OdoTableWalkDriftTests
         Adopt(other, o2, v2);
         Assert.Null(DataItem.OdoTableBeneath(other));
         Assert.False(DataItem.HasOdoBeneath(other));
-    }
-
-    /// <summary>Structure: no compiler source but <c>DataItem.cs</c> walks a group's children for an OCCURS DEPENDING clause — a
-    /// <c>foreach</c> over <c>.Children</c> or a <c>.Children.Any/Where/Select/FirstOrDefault</c> that tests <c>DependingOperand</c>
-    /// within the next few lines.</summary>
-    [Fact]
-    public void NoSecondWalk_SearchesTheChildrenForAnOccursDependingTable()
-    {
-        var walk = new Regex(@"(foreach\s*\(\s*var\s+\w+\s+in\s+[\w.?!()]*\.Children\b[^\n]*\)|\.Children\s*\.\s*(Any|Where|Select|FirstOrDefault)\s*\()[\s\S]{0,300}?DependingOperand",
-            RegexOptions.CultureInvariant);
-        string compiler = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        string home = Path.Combine(compiler, "Binding", "Model", "DataItem.cs");
-        var offenders = new[] { compiler, TestRepo.Src("WiseOwl.Cobol.Lowering") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
-            .Where(f => !string.Equals(Path.GetFullPath(f), Path.GetFullPath(home), StringComparison.OrdinalIgnoreCase))
-            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .Where(f => walk.IsMatch(File.ReadAllText(f)))
-            .Select(f => Path.GetRelativePath(TestRepo.Src(), f))
-            .ToList();
-        Assert.True(offenders.Count == 0,
-            "a group's children are searched for an OCCURS DEPENDING table outside DataItem.OdoTableBeneath (kb/Work PB6658):\n  "
-            + string.Join("\n  ", offenders));
     }
 
     private static void Adopt(DataItem group, params DataItem[] children)

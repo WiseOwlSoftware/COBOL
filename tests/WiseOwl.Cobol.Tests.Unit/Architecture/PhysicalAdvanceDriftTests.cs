@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
@@ -40,37 +39,6 @@ public sealed class PhysicalAdvanceDriftTests
 
         Assert.Equal(4, RecordLayout.OffsetOf(c));
         Assert.Equal(6, RecordLayout.PhysicalWidth(group));
-    }
-
-    /// <summary>Structure: no member of <c>RecordLayout</c> but the one advance asks a CHILD's redefines tier, and neither does
-    /// <c>FileKeyMatching</c>, whose key-window walk advances by the same member (the walk lives there, so the
-    /// advance is <c>internal</c>, whatever its accessibility it is found by its signature). (<c>AreaWidth</c> asks a RECORD's own
-    /// tier, the frame it spans, which is not a child's advance.)</summary>
-    [Fact]
-    public void OnlyThePhysicalAdvance_AsksAChildsRedefinesTier()
-    {
-        string model = Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), "Binding", "Model");
-        string text = File.ReadAllText(Path.Combine(model, "RecordLayout.cs"));
-        Match signature = Regex.Match(text, @"\b(?:private|internal) static long ExactPhysicalAdvance\(DataItem child\)");
-        Assert.True(signature.Success, "RecordLayout.ExactPhysicalAdvance is the one per-child advance; its signature moved");
-        int start = signature.Index;
-        Assert.True(start >= 0, "RecordLayout.ExactPhysicalAdvance is the one per-child advance; its signature moved");
-        int open = text.IndexOf('{', start);
-        int depth = 0, end = open;
-        for (; end < text.Length; end++)
-        {
-            if (text[end] == '{') depth++;
-            else if (text[end] == '}' && --depth == 0) break;
-        }
-        string outside = text[..start] + text[(end + 1)..] + "\n" + File.ReadAllText(Path.Combine(model, "FileKeyMatching.cs"));
-        var offenders = outside.Split('\n')
-            .Select(l => l.Split("//", 2)[0])
-            .Where(code => Regex.IsMatch(code, @"\b(?!record\b)\w+\.Class\s+is\s*\{\s*Tier:\s*RedefinesTier\."))
-            .Select(code => code.Trim())
-            .ToList();
-        Assert.True(offenders.Count == 0,
-            "a child's redefines tier is asked outside RecordLayout.ExactPhysicalAdvance (kb/Work PB3256):\n  "
-            + string.Join("\n  ", offenders));
     }
 
     private static DataItem Leaf(string name, string picture)

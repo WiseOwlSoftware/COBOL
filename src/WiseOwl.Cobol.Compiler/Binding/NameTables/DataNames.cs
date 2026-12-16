@@ -9,8 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 using Core = CobolParserCore;
 
 /// <summary>Where one data description entry stands, a place in the source and never a symbol: the section run it belongs to (the
-/// same entry list the section's walk binds), its index there, and the section. <c>NameTableOwnershipDriftTests</c> treats it as
-/// carrying no symbol (the shape's opaque types).</summary>
+/// same entry list the section's walk binds), its index there, and the section. It carries no symbol.</summary>
 internal readonly record struct DataEntryPlace(IReadOnlyList<Core.DataDescriptionEntryContext> Run, int Index, EntrySection Section)
 {
     /// <summary>The entry itself.</summary>

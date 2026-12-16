@@ -1896,7 +1896,7 @@ engine reads through `IActivationIdentity.Running`. `ProgramTable.RunMain` and `
 frame inherits it and its prologue installs its own selector (`ModuleStack.InstallSelector`), and the frame's pop restores
 the activator's, so no boundary saves or restores a fact by hand. The one frameless writer is
 `ExternalStore.DescribeAtMethodActivation` (§2023:14.9.23.4 GR7d precedes GR7e: the check runs before the method's frame
-exists); `ActivationContextTests` adjudicates it and refuses any other writer. This split leaves the context where it is.
+exists), and no other code writes the context. This split leaves the context where it is.
 *The values layer's raise contract (decided in kb/Work's adjudication).* Deleting the facade leaves the value
 kernels with no route to the engine: 16 files of `Values/` (54 uses) raise through `ExceptionState.…`, and
 `LocaleCollation` reads `RunUnit.Current.Locale`, a value kernel three frames below any emitted call reaching up through
@@ -1998,9 +1998,9 @@ does not own them.
   report questions beside it, which record the occurrence and make the `IdentifiedName`.
 - **The declaration facts**: `Declarations` (its own type since step 13, the instance `SymbolTable.Declared`), which answers only `DeclarationFact`.
 
-*The ownership unit is the namespace, and its name is `NameTables`.* `NameTableOwnershipDriftTests` rules (1), (2) and (5) define
-"inside the one store" as lexically inside the type, so a table, a `CobolName` or a name comparison can only be a member or a
-nested type of `SymbolTable`: the rule that keeps names in one place is also what makes the type grow. The unit becomes the
+*The ownership unit is the namespace, and its name is `NameTables`.* Were "inside the one store" of ownership rules (1), (2)
+and (5) (`DESIGN-listing.md` section 6.7.1) lexically inside the type, a table, a `CobolName` or a name comparison could only be
+a member or a nested type of `SymbolTable`: the rule that keeps names in one place would also make the type grow. The unit is the
 namespace `WiseOwl.Cobol.Compiler.Binding.NameTables`, folder `Binding/NameTables/` (§8.2 rule 1): a type of that namespace may
 hold a name table, make a `CobolName` and compare names, and nothing outside it may. A type cannot be the unit, because every
 sibling table would then need a second rule to admit it; a folder path cannot, because §8.2 rule 1 already makes the folder and
@@ -2010,24 +2010,21 @@ caller and design document uses for the element's table; the folder takes the na
 used: `WiseOwl.Cobol.Compiler.Symbols` is the snapshot's layer (`compiler.symbols`), and a second `Symbols` segment under
 `Binding` would hide it from every partially qualified name there. The namespace joins `compiler.binding` (§8.1 row 9; the table
 reads the binder and the binder reads the table, which one layer permits).
-C# has no namespace-private access, so what the compiler enforced through `private` the drift rule enforces by symbol. Rule (1)
-refuses a name-keyed table outside the namespace and rule (5) classifies a name comparison there. Rule (2) has two halves, and
-the second cannot stay as it is written:
+C# has no namespace-private access, so the ownership rules state by symbol what `private` states inside a type. Rule (1)
+admits no name-keyed table outside the namespace and rule (5) no name comparison there. Rule (2) has two halves:
 - *The key half.* Outside the namespace, no `CobolName` is constructed and no call takes a `string` and gives a `CobolName`
   (`NameKeys.Key`, below).
-- *The lookup half is a CALL-SITE rule (built in step 1: `NameTableOwnership.LookupCalls`).* Before it, `NameTableOwnership.Lookups`
-  read only DECLARATIONS: it refused every member that is not effectively private, takes a `CobolName` and gives a binder type. A nested table's lookups are effectively private
-  because the nested type is; lifted to an `internal` top-level type, each one turns the rule red (`ConfigurationNames<T>`'s and
+- *The lookup half is a CALL-SITE rule.* A rule on DECLARATIONS alone (no member that is not effectively private takes a
+  `CobolName` and gives a binder type) holds only while the tables are nested: a nested table's lookups are effectively private
+  because the nested type is, and lifted to an `internal` top-level type, each one breaks it (`ConfigurationNames<T>`'s and
   `ProcedureNames<T>`'s lookups, `IndexNameTable.Candidates`, `TieredNames<T>`, the resolvers `NameClasses` calls). Exempting the
   declarations of the namespace and stopping there would be unsafe: code outside it can already hold a `CobolName`
   (`NameKeys.WordOf` answers one to `VersionConformancePass`), so it could call a table's `internal` lookup directly, skip the
-  recording funnel, and the cross-reference listing would silently lose that reference. So the half reads CALLS: outside the
-  namespace, every invocation, indexer access or method-group conversion of a member that takes a `CobolName` and gives a
-  binder type (returned or `out`) is refused, wherever the member is declared; a DECLARATION of such a member is admitted inside
-  the namespace and, when not effectively private, refused outside it (a private one outside is refused at its first use). The recording funnel is then the only door, whatever accessibility C# lets the
-  tables have. Step 1 made this change and plants both cases (an `internal` lookup and indexer of a sibling type of the
-  namespace, admitted; their invocation, indexer access and method-group conversion from another namespace with a key from
-  `WordOf`, refused).
+  recording funnel, and the cross-reference listing would silently lose that reference. So the half governs CALLS: outside the
+  namespace, no code invokes, indexes or converts to a method group a member that takes a `CobolName` and gives a binder type
+  (returned or `out`), wherever the member is declared; a DECLARATION of such a member belongs inside the namespace or is
+  effectively private, and a private one outside is never used. The recording funnel is then the only door, whatever
+  accessibility C# lets the tables have.
 
 *Target types,* every one a top-level type of `Binding.NameTables` in a file of its own name (§8.2 rules 2 to 5; the `…Names`
 suffix is the house form the nested tables already use, and each name is the name class the standard gives):
@@ -2119,32 +2116,20 @@ note and one wave, proven by `python scripts/arch/compare_oracle.py` IDENTICAL a
 found or reported, and the oracle's diagnostic stream, in order, is the proof that they did not change which. A difference is a
 `kind: defect` lead, never part of the wave. Fix-lane branches that touch these files land first (two of the files they change are `DeclarationFact.cs` and
 `SymbolTable.UserWordCensus.cs`), so each step is cut from the main of its day and its sites are re-read there.
-1. the ownership unit (move and rename): the folder and the namespace, `NameTableShape` and the inside test read the
-   namespace, rule (2)'s lookup half becomes the call-site rule above, the keys of the two classification files
-   (`string-parameter-members.json`, `name-comparisons.json`) follow the namespace, `architecture-edges.json` gains the namespace
-   in `compiler.binding`. Pinned by `NameTableOwnershipDriftTests`: its planted compilation gains a sibling type
-   with a name table and an `internal` lookup (admitted), the same table in another namespace (refused) and a call to the lookup
-   from another namespace (refused); and it gains an assertion that EVERY type name of `NameTableShape` resolves in the
-   compilation (the store's namespace, `CobolName`, `DeclarationFact`, `CobolNames`, each `Opaque` and each `MadeOnlyByTable`
-   name), because the made-only-by-the-table check drops a name that does not resolve and a moved type would lose its check
-   with the test still green. And `ArchitectureEdgesDriftTests`.
-2. `ObjectClassNames`, `RepositoryScope` and `NameKeys`. Pinned by rule (2)'s key half (a planted `NameKeys.Key` call
-   outside the namespace). Built: the ratchet, the count of `SymbolTable`'s nested types, name-keyed fields (a dictionary,
-   lookup or set keyed by `CobolName` or `string`) and static members, stands at 20, 36 and 30 at this step; every later step
-   lowers it and none raises it. The key half's call arm is
-   `NameTableOwnership.LookupCalls`' KEY finding (a use outside the namespace of a member that takes a `string` and gives a
-   `CobolName`). `RepositoryScope` reads `SymbolTable.IdentifyConstantBeforeBind` (an `internal static` member until step 6
+1. the ownership unit (move and rename): the folder and the namespace, rule (2)'s lookup half becomes the call-site rule
+   above, `architecture-edges.json` gains the namespace in `compiler.binding`. Pinned by `ArchitectureEdgesDriftTests`.
+2. `ObjectClassNames`, `RepositoryScope` and `NameKeys`, under rule (2)'s key half. The ratchet, the count of `SymbolTable`'s
+   nested types, name-keyed fields (a dictionary, lookup or set keyed by `CobolName` or `string`) and static members, stands at
+   20, 36 and 30 at this step; every later step lowers it and none raises it. `RepositoryScope` reads `SymbolTable.IdentifyConstantBeforeBind` (an `internal static` member until step 6
    moves it to `PreBindConstants`).
-3. typed identification. Pinned by the new `IdentificationAnswerDriftTests`: every `NameClass` member is the class of
-   exactly one token or is listed with the typed funnel that answers it, and no member of the namespace answers an `object`
-   symbol. Built: `NameClassOf` (the untyped base a list of classes of several answer types holds, with
+3. typed identification. Every `NameClass` member is the class of exactly one token or is answered by a typed funnel, and no
+   member of the namespace answers an `object` symbol. Built: `NameClassOf` (the untyped base a list of classes of several answer types holds, with
    `Declares` for the configuration-section question) and `NameClassOf<T>`, 23 tokens in `NameClasses`, `NameReading` (one word,
    a configuration-section word that records its §2023:8.3.2.2 use, a function word, a REPORT SECTION context), `IdentifiedName<T>`
    and `IdentifiedEntry.Require` (the one no-entry refusal), `IdentifyProcedure` with `ProcedureIdentification`. Each class's
    lookup is the same expression it was, behind its token, and the callers' 49 type tests and casts are reads; none tested a type
    its class never answers, so no defect lead came of it. The configuration tables do not carry a `UserWordKind`: the token
-   does. Two members of the namespace answer an `object` and are no identification, named with their reason in the test and
-   owed to step 5: the entry store's `Entry.Symbol` (a declaration's identity) and `EntryStore.LinkedSince`.
+   does. Two members of the namespace answer an `object` and are no identification, owed to step 5: the entry store's `Entry.Symbol` (a declaration's identity) and `EntryStore.LinkedSince`.
 4. `MethodTier`, `MethodTiers` and `TieredNames<T>`. `Declares` asks every table the tier holds, the constant tier among them;
    `MethodTiers.Declares` is the only member that answers whether a method declares a word, and
    no type of the namespace but `TieredNames<T>` reads or writes a table of a `MethodTier`. Built: `MethodTier` (was the nested
@@ -2166,8 +2151,7 @@ found or reported, and the oracle's diagnostic stream, in order, is the proof th
    statement and reads the sites linked since its mark inside the store (`EntryStore.VerifyPairing`). `NameEntry.Symbol` stays
    `object` *by decision*: it is the identity key of a heterogeneous store (a `FileModel`, a `DataItem`, a `NameDeclaration<T>`, a
    fresh object for a program outside the group), no reference reads it as a symbol, and typing it would need a base type over every
-   declaration class of the model, which no reader would switch over; `IdentificationAnswerDriftTests.Unanswering` names it with that
-   reason. The ratchet: nested types 18 to 10, name-keyed fields 36 to 34.
+   declaration class of the model, which no reader would switch over. The ratchet: nested types 18 to 10, name-keyed fields 36 to 34.
 6. the comparisons (`CorrespondingMembers<T>`, `NamesakeCounts`, `LinkageNames`, `EndMarkerNames`, `PreBindConstants`).
    Built: `CorrespondingMembers.cs`, `NamesakeCounts.cs`, `LinkageNames.cs` (static `AddressedBy`, `RedefinedAmong`,
    `IsRedefinedAmong`, `NeedsQualificationAmong`, with `AddressedNames` beside it), `EndMarkerNames.cs` (static `Agrees`, `NamesAny`)
@@ -2176,8 +2160,8 @@ found or reported, and the oracle's diagnostic stream, in order, is the proof th
    citing `PreBindConstants.cs#ValueOf` are re-spelled, not re-sited. `SymbolTable.IdentifyHeaderOperand` stays in
    `SymbolTable.Linkage.cs` until step 12. The ratchet: nested types 10 to 7, static members 28 to 16.
 7. every report leaves the namespace: `RepositoryPrototypeBinder`, `OoNameResolution.Resolve`, the sum-counter
-   ambiguity and the constant cycle. Pinned by the new `NameTablesReportNothingDriftTests`: no member of a type of the namespace
-   calls a diagnostic sink or hands an `EditionContext` to a callee, with no classification file. Built:
+   ambiguity and the constant cycle. No member of a type of the namespace calls a diagnostic sink or hands an `EditionContext`
+   to a callee. Built:
    `RepositoryPrototypeBinder` (`Binding/`) with TWO entries, `ResolvePrograms` and `ResolveFunctions`, not the one `Resolve` of the
    seam: every caller interleaves the two with other work (`BinderDriver.BindUnitProcedure` resolves the functions, makes the
    statement binder, then the programs), so one entry would reorder the stream. The table's half is `ProgramSpecifiersInScope`,
@@ -2284,7 +2268,7 @@ found or reported, and the oracle's diagnostic stream, in order, is the proof th
     recording funnel (`Identify<T>`, the typed funnels and the candidate sets they count), and the sweeps over several tables
     (`InheritGlobalItem`, `InheritConfigurationNames`, `DuplicatesCapacityRegister`, `ReportSectionOnlyNames`); the records the
     funnel answers (`IdentifiedName<T>`, `IdentifiedEntry`, `WrittenWord`, `WrittenQualifiedName`) are `IdentifiedName.cs`'s.
-    *As built:* `NameTableOwnership` rule (4) reads `Declarations` as a type of the namespace; the ratchet's counts are 0, 0 and 0,
+    *As built:* `Declarations` is a type of the namespace, under rule (4); the ratchet's counts are 0, 0 and 0,
     and `SymbolTable` is one file, not partial. Every file
     of the partials changed, so the rows citing them (6 at 2023, 5 at 2002, 13 at 1985, and the two that cite the bare file) were
     re-sited with `record_verdicts`.
@@ -2389,15 +2373,14 @@ edited in its caller where the caller stands, in the step that moves the callee,
 whole design (`_controls`, `_description`, `_screens`, `_nextGroup`, `_layout`, `_operands`, `_entries`, `_names`, `_sums`; each
 part takes the parts it calls as constructor arguments), so the caller's text is already final when a later step moves it. Kept,
 the rule leaves no re-read in the decomposition, so every step is a plain implementer's.
-*Three other records are keyed by this file's path, and each step that moves what they name keeps them* (rule 4: the move
+*Two other records are keyed by this file's path, and each step that moves what they name keeps them* (rule 4: the move
 changes every reference in the same change): the CITATIONS audit's debt baseline (`scripts/spec/data/cite-resolve-baseline/`, one file per source,
 matched on file, citation and kind: 16 entries in members of steps 1, 6, 7, 12 and 13), whose entry is re-keyed to the new file
 by hand, the count unchanged, because repairing the citation would change the moved member's text (that repair is a fix-lane
-change of its own) and `--write-baseline` refuses to add an entry; semgrep's list of files its parser cannot read
+change of its own) and `--write-baseline` refuses to add an entry; and semgrep's list of files its parser cannot read
 (`scripts/semgrep/verify.py`, `WHOLE_FILE_UNREADABLE`, today naming this file at `MultipleLineOperands`), which
 `python scripts/semgrep/verify.py` holds exact, so a part that inherits the unreadable construct gains the entry and the driver's
-goes when it reads clean; and the classification files `name-comparisons.json` (keyed by file and member) and
-`string-parameter-members.json` (keyed by member). Each is named in the sites of the step that moves its subject.
+goes when it reads clean. Each is named in the sites of the step that moves its subject.
 
 *Target types,* each a top-level type of `Binding.ReportSection` in a file of its own name (§8.2 rules 2 to 5):
 - *Static and pure.* `ReportPageGeometry` (the geometry above; `NominalPlacement` becomes its nested record); `ReportGroupRules`
@@ -2497,8 +2480,8 @@ stored 1985 code reads that name one with `code_reads.py resite` (a pure move, b
    `SumCounterOperand85` row of `QualifiedNameClasses` follows its member. Outside the folder,
    the code (doc comments aside, which each step corrects with its members) that names `ReportSectionBinder` or a member of it is
    an explicit list, `DataBinder`, `QualifiedNameClasses` (its `ScreenRolledAddend` row, until step 12) and `ResolveReportsPass`
-   (until step 13), and each later step deletes its entry;  `BinderMemberReadersDriftTests` (its owners gain the new types), `ReportItemReferenceTests` (the one reporter is
-   `ReportItemReferences.cs`) and `NameTableOwnershipDriftTests` (the classification keys follow the members).
+   (until step 13), and each later step deletes its entry;  `BinderMemberReadersDriftTests` (its owners gain the new types) and `ReportItemReferenceTests` (the one reporter is
+   `ReportItemReferences.cs`).
    *Built in two halves.* `ReportGroupRules` and `SymbolTable.ReportEntriesInTier` came first. Three stored
    1985 reads name `ReportItemOperandRefused`, `SumCounterOperand85` and `ReportEntryReferenceRefused` at pins whose text main
    has changed since (1985-GR-XIII.3.12.4-1, 1985-GR-XIII.3.19.4-5, 1985-SR-VII.2.5.3-2), so those reporters cannot be re-sited
@@ -2554,7 +2537,7 @@ tier is the one type made BEFORE the table: `BinderDriver.CollectUnits` makes `B
 table answers it the one OO question it has, which method symbol a method definition declares (`OoClassTable.MethodDefinedBy`,
 registered once by the table's constructor through `SourceElementScopes.LocateMethodsBy`). The tier lives in `Binding/`, beside
 `BindSession`, not in `Binding/NameTables/` as first designed: it reports §2023:8.3.2.2's conflict at a reference (COBOL2692,
-`RecordReferenceUse`), and `NameTablesReportNothingDriftTests` keeps every reporting member out of that namespace. The bind session carries the tier
+`RecordReferenceUse`), and no reporting member lives in that namespace. The bind session carries the tier
 (`BindSession.Elements`) and seeds it into every binder (`DataBinder.Elements`), so `SymbolTable`'s entries and
 `UserWordDeclarations.RecordConfigurationNameUse` reach it without the OO table. `RepositorySpecifierAnswers` is constructed over
 the table and the tier, one per bind session (`BindSession.RepositoryAnswers`, seeded as `DataBinder.RepositoryAnswers`); its state

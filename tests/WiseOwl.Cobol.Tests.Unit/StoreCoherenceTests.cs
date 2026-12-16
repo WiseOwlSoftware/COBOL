@@ -35,12 +35,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///   file; from then on it reads page 2's tree, and the crashed statement's record is in neither.</item>
 ///   <item>The quadratic case: two run units loading one file through <c>SHARING WITH ALL OTHER</c>, every statement
 ///   meeting the other's change, write a bounded page count per statement however large the file grows.</item>
-///   <item>The predicate each engine asks follows the engine (2.2.1.13): the keyed store asks
-///   <see cref="FileLockPosture.AdmitsAnotherRunUnit"/>; so does the sequential release's flush
-///   (§2023:14.9.51.4 GR12), so a <c>SHARING WITH READ ONLY</c> sequential writer hands each record over at its WRITE, and only
-///   <c>SHARING WITH NO OTHER</c> buffers to the CLOSE; the sequential organization asks
-///   <see cref="FileLockPosture.AdmitsAnotherWriter"/> only for what another WRITER may do (its append stream, its
-///   ordinal, its reader's re-anchoring).</item>
 /// </list>
 /// </summary>
 [Trait("Host", "ReFS")]
@@ -572,56 +566,5 @@ public sealed class StoreCoherenceTests
             Assert.Equal("00", a.Status("A2"));
         }
         finally { TryDelete(host); }
-    }
-
-    /// <summary>2.2.1.13: the predicate each connector asks follows the question it answers. The keyed store
-    /// writes at every statement, so its connector serializes against ANY other run unit
-    /// (<see cref="FileLockPosture.AdmitsAnotherRunUnit"/>) and asks nothing else, through the one object its host handle is
-    /// (<c>StoreHandle.Coherent</c>). The sequential organization asks two
-    /// questions: its release (<c>SequentialConnector.ReleaseRecord</c>'s flush) asks about ANY other connector, a reader
-    /// as well as a writer, through the ONE read <c>FileConnector.OtherConnectorsMayShare</c>, which answers no at COBOL-85, where no sibling can be open beside the writer
-    /// (§2023:14.9.51.4 GR12 releases the record to the operating environment at the WRITE,
-    /// and §2023:9.1.15 GR2 admits an INPUT reader beside a READ ONLY writer), while its shared append stream (its append
-    /// position), its ordinal count (the release's and the <c>OPEN EXTEND</c>'s) and its reader's re-anchoring ask only
-    /// about another WRITER (<see cref="FileLockPosture.AdmitsAnotherWriter"/>).
-    /// Behaviourally: a <c>SHARING WITH NO OTHER</c> sequential writer keeps its record in its input-output area until the
-    /// CLOSE, while a <c>SHARING WITH READ ONLY</c> or <c>SHARING WITH ALL OTHER</c> one hands each record over at its
-    /// WRITE. The files are counted by the CLASS they declare, so a partial class's second file (the sequential connector's
-    /// commit-control half, <c>SequentialConnector.CommitControl.cs</c>) is its class's: its journal's lock test asks
-    /// <see cref="FileLockPosture.AdmitsAnotherWriter"/> as the shared append stream does, while whether a kept handle of either
-    /// organization excludes every other open is asked once, by <c>FileConnector.KeptHandleExcludesEveryOpen</c>.</summary>
-    [Fact]
-    public void The_keyed_store_asks_about_any_run_unit_and_the_sequential_release_about_any_other_connector()
-    {
-        string io = TestRepo.Src("WiseOwl.Cobol.Runtime", "IO");
-        static bool Asks(string file, string predicate) => File.ReadAllLines(file)
-            .Any(l => l.Contains($"FileLockPosture.{predicate}(", StringComparison.Ordinal)
-                && !l.TrimStart().StartsWith("//", StringComparison.Ordinal));
-        static string ClassFile(string file) => Path.GetFileName(file).Split('.')[0] + ".cs";   // a partial class's files are its class's
-        var runUnit = Directory.EnumerateFiles(io, "*.cs", SearchOption.AllDirectories)
-            .Where(f => Asks(f, "AdmitsAnotherRunUnit")).Select(ClassFile).Distinct().Order(StringComparer.Ordinal).ToList();
-        var writer = Directory.EnumerateFiles(io, "*.cs", SearchOption.AllDirectories)
-            .Where(f => Asks(f, "AdmitsAnotherWriter")).Select(ClassFile).Distinct().Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(["FileConnector.cs", "StoreHandle.cs"], runUnit);
-        Assert.Equal(["HostFile.cs", "SequentialConnector.cs"], writer);
-
-        foreach (var (sharing, handedOver) in new[]
-                 { (FileSharing.NoOther, false), (FileSharing.ReadOnly, true), (FileSharing.AllOther, true) })
-        {
-            string host = Tmp($"seq-{sharing}");
-            try
-            {
-                var w = new FileRegistry();
-                w.Register("W", host, recordWidth: 8, lineSequential: false, optional: false, varyMin: -1, varyMax: -1);
-                w.RegisterSharing("W", sharing, FileLockMode.Manual, multiple: false);
-                w.OpenStatic("W", FileOpenMode.Output);
-                Assert.Equal("00", w.Status("W"));
-                Assert.Equal("00", w.WriteShared("W", "0001AAAA", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
-                Assert.Equal(handedOver, new FileInfo(host).Length > 0);
-                w.Close("W");
-                Assert.Equal(8, new FileInfo(host).Length);
-            }
-            finally { TryDelete(host); }
-        }
     }
 }

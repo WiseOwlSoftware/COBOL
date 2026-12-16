@@ -2007,13 +2007,12 @@ one that climbs out of the repository is a finding by name in any target. A read
 is dropped only when it is provably no input: a build output (a `bin` or `obj` segment) or a path git ignores (`git
 check-ignore --no-index`, a cache, a scratch or a generated location); anything else in a narrow target is a finding, a typo,
 a stale path or a file not yet made, until it is corrected or judged (`<file>|<read>`) with its reason: Conformance's
-CompiledProgramCacheDriftTests names its own scratch directory's `src/prog.cob`, Unit's SharedReadCoherenceDriftTests asserts
-a deleted runtime file stays absent.
+CompiledProgramCacheDriftTests names its own scratch directory's `src/prog.cob`.
 
 *The one-home rule, extended*. A test source reaches the repository only through `TestRepo` (the one locator,
 held by RepoDrift's `TestRepoDriftTests`) and scratch space only through `ScratchDirectory` (`ScratchDirectoryDriftTests`).
 In a narrow target the audit refuses every statement that reaches the file system another way: a base-directory anchor of
-the one-home rule (read from `TestRepoDriftTests.Anchors` itself, `buildgraph.root_anchors`, so the rule keeps one list),
+the one-home rule (read from the targets file's `root_anchors` by `buildgraph.root_anchors`, so the rule keeps one list),
 `Environment.CurrentDirectory`, an assembly's location, an environment variable read on a line that forms a path, a string
 literal handed to a System.IO call as its path, or a rooted literal handed to `Path.Combine`/`Join`; unless that statement
 carries a hand judgment with its reason. It refused Unit 21 statements (15 its own, 6 shared), Conformance 8

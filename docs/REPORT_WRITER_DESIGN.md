@@ -94,8 +94,7 @@ RD → ReportModel                 INITIATE/GENERATE/TERMINATE →        engine
   or national-edited data item do not cause editing of the initial value"). Routing a VALUE through the MOVE
   applied exactly those three excluded transforms: `PIC XXBXX VALUE "AB CD"` printed `AB  C`,
   `PIC X(5) JUSTIFIED VALUE "AB"` printed `   AB`, `PIC ZZZ9 BLANK WHEN ZERO VALUE "0000"` printed spaces —
-  each while the IDENTICAL working-storage entry was right. `ReportOperandListDriftTests` keeps the MOVE out of
-  the VALUE lane.
+  each while the IDENTICAL working-storage entry was right. The VALUE lane takes no MOVE.
 - ⛔ **BUT THE FORMAT-4 LITERAL IS STILL GOVERNED BY §2023:13.18.63.3, AND ITS EDITION SCREEN IS THE DATA
   DIVISION'S**. SR6 — "literals in formats 1, 2, and **4** of the VALUE clause may be numeric" —
   NAMES this format, and Annex E.3.3 item 43 dates that permission as a COBOL-2023 addition, so a numeric

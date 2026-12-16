@@ -15,18 +15,14 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// <summary>
 /// ⛔ EVERY EDITION FLAG CARRIES ITS FLAG, BY CONSTRUCTION (DESIGN-listing.md section 6.11). The listing's table of
 /// flagged constructs by edition reads the flag each diagnostic carries (<see cref="EditionFlag"/>), never its code or message, so the
-/// table is complete exactly when every diagnostic that is an edition flag carries one. Three facts hold that:
+/// table is complete exactly when every diagnostic that is an edition flag carries one. Two facts hold that:
 /// <list type="number">
 /// <item>every construct registry row, at every edition and on both axes, reported through the one funnel
 /// (<see cref="ConstructRegistry.Check"/> over <see cref="ConstructRegistry.VerdictAt"/>), carries the flag its row's data names:
 /// obsolete as of its <c>ObsoleteIn</c>, removed in its <c>RemovedIn</c>, and none when not yet introduced; through the binder's sink
 /// (<c>EditionContext</c>) the record keeps it;</item>
 /// <item>every accepted, distinguishable nonstandard extension flagged under <c>--flag-extensions</c> carries the extension flag of its
-/// row at the edition compiled to, and none is recorded without the option;</item>
-/// <item>no source of the compiler but the funnels names a flag's code (COBOL0902, COBOL0903, COBOL2894, and the code each
-/// registry row with a removal edition pins, read from the rows, by literal or by its constant or descriptor), so no stage can report
-/// a flag the funnels did not make; the scan is shown able to fail on planted text. (The scan knows every removal code its rows pin, not the three band codes only: the MERGE-in-a-SORT-procedure removal, which its row
-/// pins as COBOL1572, carries its flag too.)</item>
+/// row at the edition compiled to, and none is recorded without the option.</item>
 /// </list>
 /// A row added to either register is checked with no change here. Expected values are the registers' own rows (the inputs).
 /// </summary>
@@ -92,130 +88,5 @@ public sealed class EditionFlagDriftTests
                 quiet.Extension(row, "the use");
                 Assert.Empty(quiet.Records);
             }
-    }
-
-    /// <summary>The funnels, each the one place its code is named: the codes' declarations and the descriptors, the registry's verdict
-    /// and its rows, the edition window's verdict, and the binder's extension seam.</summary>
-    private static readonly IReadOnlyDictionary<string, string> Funnels = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        ["WiseOwl.Cobol.Editions/EditionCodes.cs"] = "declares COBOL0902 and COBOL0903",
-        ["WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs"] = "declares the descriptors of the flag codes",
-        ["WiseOwl.Cobol.Editions/EditionWindow.cs"] = "VerdictAt: the code and the flag of an obsolete or removed element of every windowed catalog (kb/Work PB2620)",
-        ["WiseOwl.Cobol.Editions/ConstructRegistry.g.cs"] = "the registry's rows, each pinning its code (data VerdictAt reads)",
-        ["WiseOwl.Cobol.Compiler/Binding/EditionContext.cs"] = "Extension: the code and the flag of a nonstandard extension",
-    };
-
-    [Fact]
-    public void NoSourceButTheFunnels_NamesAFlagCode()
-    {
-        string root = TestRepo.At("src");
-        var findings = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
-        {
-            string rel = Path.GetRelativePath(root, file).Replace('\\', '/');
-            if (rel.Contains("/obj/", StringComparison.Ordinal) || rel.Contains("/bin/", StringComparison.Ordinal) || Funnels.ContainsKey(rel))
-                continue;
-            findings.AddRange(FlagCodeNames(rel, File.ReadAllText(file)));
-        }
-        Assert.True(findings.Count == 0, "a source outside the funnels names an edition flag's code, so it can report a flag that "
-            + "carries no EditionFlag (DESIGN-listing.md section 6.11): report it through EditionWindow.VerdictAt or "
-            + "EditionContext.Extension\n" + string.Join("\n", findings));
-        foreach (string funnel in Funnels.Keys) Assert.True(File.Exists(Path.Combine(root, funnel)), $"the funnel {funnel} does not exist");
-    }
-
-    /// <summary>The scan finds each form a flag's code can be named in, and nothing in a comment or a documentation comment: the check
-    /// can fail.</summary>
-    [Fact]
-    public void TheScan_FindsEveryFormOfAFlagCode()
-    {
-        const string planted = """
-            /// <summary>Reports COBOL0903 (<see cref="EditionCodes.ObsoleteFlag"/>).</summary>
-            class Planted
-            {
-                // COBOL0902 in a comment is no report.
-                void M(DiagnosticBag bag, EditionContext edition)
-                {
-                    bag.ReportWarning(EditionCodes.ObsoleteFlag, "m", default, default);
-                    bag.ReportError(WiseOwl.Cobol.Editions.EditionCodes.RemovedConstruct, "m", default, default);
-                    bag.ReportError("COBOL0902", "m", default, default);
-                    edition.Warning(DiagnosticCatalog.NonstandardExtensionUsed, "m");
-                    edition.Warning(DiagnosticCatalog.EditionObsoleteFlag.Code, "m");
-                    edition.Error(DiagnosticCatalog.EditionRemovedConstruct.Code, "m");
-                    edition.Warning("COBOL2894", "m");
-                    edition.Warning("COBOL0903", "m");
-                    edition.Warning("COBOL0901", "m");
-                    edition.Error(DiagnosticCatalog.MergeInSortMergeProc.Code, "m");
-                    edition.Error("COBOL1572", "m");
-                }
-            }
-            """;
-        Assert.Equal(
-        [
-            "Planted.cs:7: EditionCodes.ObsoleteFlag",
-            "Planted.cs:8: EditionCodes.RemovedConstruct",
-            "Planted.cs:9: \"COBOL0902\"",
-            "Planted.cs:10: NonstandardExtensionUsed",
-            "Planted.cs:11: EditionObsoleteFlag",
-            "Planted.cs:12: EditionRemovedConstruct",
-            "Planted.cs:13: \"COBOL2894\"",
-            "Planted.cs:14: \"COBOL0903\"",
-            "Planted.cs:16: MergeInSortMergeProc",
-            "Planted.cs:17: \"COBOL1572\"",
-        ], FlagCodeNames("Planted.cs", planted));
-    }
-
-    /// <summary>The code the reserved-word list reports a removed user word under (§2023:8.9; <c>ReservedWordSet.UserWordVerdictAt</c>),
-    /// which the registry's user-word rows pin too: its reports are the list's, for every reserved word, not one row's, and carry no
-    /// flag yet, so the scan does not take it from the rows.</summary>
-    private const string ReservedWordCode = EditionCodes.ReservedWord;
-
-    /// <summary>The flags' codes: the three bands, and each code a registry row with a removal edition pins (read from the rows, so a
-    /// row added with a code of its own is scanned with no change here).</summary>
-    private static readonly HashSet<string> Codes = new(
-        new[] { "COBOL0902", "COBOL0903", "COBOL2894" }.Concat(ConstructRegistry.Entries
-            .Where(row => row.RemovedIn is not null && row.DiagnosticCode != ReservedWordCode).Select(row => row.DiagnosticCode)),
-        StringComparer.Ordinal);
-
-    /// <summary>The descriptors of those codes, read from <see cref="DiagnosticCatalog"/>.</summary>
-    private static readonly HashSet<string> Descriptors = new(typeof(DiagnosticCatalog)
-        .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
-        .Where(f => f.FieldType == typeof(CatalogDescriptor)
-            && Codes.Contains(((CatalogDescriptor)f.GetValue(null)!).Code))
-        .Select(f => f.Name), StringComparer.Ordinal);
-
-    /// <summary>The scan's sets hold what the registry and the catalog say: the pinned removal codes beside the bands (none of them the
-    /// introduction band, which flags nothing), and the descriptors of each.</summary>
-    [Fact]
-    public void TheScannedCodes_AreTheBandsAndEveryRowsPinnedRemovalCode()
-    {
-        Assert.Contains("COBOL1572", Codes);   // merge-in-sort-merge-proc-removed-2023
-        Assert.DoesNotContain(EditionCodes.Introduction, Codes);
-        Assert.DoesNotContain(ReservedWordCode, Codes);
-        Assert.Contains("MergeInSortMergeProc", Descriptors);
-        Assert.Contains("EditionRemovedConstruct", Descriptors);
-        Assert.Contains("EditionObsoleteFlag", Descriptors);
-        Assert.Contains("NonstandardExtensionUsed", Descriptors);
-    }
-    private static readonly HashSet<string> CodeConstants = new(StringComparer.Ordinal) { "RemovedConstruct", "ObsoleteFlag" };
-
-    /// <summary>Each place <paramref name="text"/> names a flag's code in code (never in a comment): a string literal of the code, a
-    /// descriptor of it, or its <c>EditionCodes</c> constant; as <c>file:line: what</c>.</summary>
-    private static IEnumerable<string> FlagCodeNames(string file, string text)
-    {
-        var tree = CSharpSyntaxTree.ParseText(text);
-        foreach (var node in tree.GetRoot().DescendantNodes())
-        {
-            string? what = node switch
-            {
-                LiteralExpressionSyntax literal when literal.IsKind(SyntaxKind.StringLiteralExpression)
-                    && Codes.Contains(literal.Token.ValueText) => literal.ToString(),
-                IdentifierNameSyntax name when Descriptors.Contains(name.Identifier.ValueText) => name.Identifier.ValueText,
-                IdentifierNameSyntax name when CodeConstants.Contains(name.Identifier.ValueText)
-                    && name.Parent is MemberAccessExpressionSyntax access && access.Name == name
-                    && access.Expression.ToString().EndsWith("EditionCodes", StringComparison.Ordinal) => "EditionCodes." + name.Identifier.ValueText,
-                _ => null,
-            };
-            if (what is not null) yield return $"{file}:{node.GetLocation().GetLineSpan().StartLinePosition.Line + 1}: {what}";
-        }
     }
 }

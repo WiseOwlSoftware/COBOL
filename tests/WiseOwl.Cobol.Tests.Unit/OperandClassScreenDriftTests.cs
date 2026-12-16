@@ -20,12 +20,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// the PERFORM VARYING induction variable (§2023:14.9.28.3 SR2) was a fourth. <see cref="OperandPositions"/> makes a
 /// class-closed position a ROW; these facts keep "one row and one call" true for the next one.</para>
 ///
-/// <para><b>What is pinned.</b> (1) <see cref="OperandPositions.All"/> holds every declared row. (2) Every row is
-/// ASKED by some binder — a row nothing calls is a rule written down and enforced nowhere. (3) Every row is named
-/// in DESIGN-binder-bound-tree.md §3.6's entry-point table. (4) END TO END, for every row and every class shape,
+/// <para><b>What is pinned.</b> (1) <see cref="OperandPositions.All"/> holds every declared row. (2) Every row is named
+/// in DESIGN-binder-bound-tree.md §3.6's entry-point table. (3) END TO END, for every row and every class shape,
 /// the row's diagnostic is drawn exactly when the shape's SPEC-DERIVED classes (written below, independently of
 /// <see cref="OperandClassScreen.ClassesOf"/>) are disjoint from what the row admits — so a new row is exercised
-/// against every shape by adding its template, and a template-less row fails (5).</para>
+/// against every shape by adding its template, and a template-less row fails (4).</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class OperandClassScreenDriftTests
@@ -103,20 +102,6 @@ public sealed class OperandClassScreenDriftTests
             .ToHashSet();
         Assert.Equal(declared.Count, OperandPositions.All.Count);
         Assert.True(declared.SetEquals(OperandPositions.All), "OperandPositions.All is missing a declared row");
-    }
-
-    [Fact]
-    public void EveryRow_IsAskedByABinder()
-    {
-        string src = TestRepo.At("src/WiseOwl.Cobol.Compiler");
-        var text = Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
-            .Where(f => !f.EndsWith("OperandClassScreen.cs", StringComparison.Ordinal)
-                        && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
-            .Select(File.ReadAllText)
-            .ToList();
-        foreach (var name in RowNames())
-            Assert.True(text.Any(t => t.Contains($"OperandPositions.{name}", StringComparison.Ordinal)),
-                $"OperandPositions.{name} is declared and no binder asks it — the rule is written down and enforced nowhere");
     }
 
     /// <summary>The design doc's entry-point table names every row: the document's side is

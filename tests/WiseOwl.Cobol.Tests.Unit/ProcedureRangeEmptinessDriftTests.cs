@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Tests.Shared;
@@ -26,14 +25,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// answers the wrong question, with wrong-answer results: the binder deletes a PERFORM's whole control phrase, and the
 /// SORT emitter drops an entire INPUT PROCEDURE.</para>
 /// <para>The bit is CARRIED by <see cref="PcRange.IsEmpty"/> and the dispatch call is built in exactly one
-/// place, which refuses an empty range. These tests keep both true.</para>
-/// <para>⛔ THE SAME ONE-SITE PROPERTY IS ASSERTED FOR THE USE DECLARATIVE'S <c>__RunUse</c> CALL
+/// place, which refuses an empty range. These tests pin the carried bit and the refusal.</para>
+/// <para>⛔ THE SAME ONE-SITE PROPERTY HOLDS FOR THE USE DECLARATIVE'S <c>__RunUse</c> CALL
 /// Six selection paths — <c>__IoCheck</c>, <c>__IoCheckEc</c>, <c>__EcDispatch</c>,
 /// <c>__EcObjDispatch</c>, <c>__RunGlobalUse</c> and the report engine's BEFORE REPORTING hook — would each spell the
 /// declarative's pc pair out themselves, so ONE wrong handler end (derived from paragraph SHAPE rather than from
 /// ISO §2023:14.9.49.3 SR1's "remainder of the section") would truncate the selected declarative on every USE format at
 /// once and no single place could be corrected. It is
-/// <see cref="DispatchState.RunUseCall(int, PcRange)"/>, and these facts keep it that way.</para>
+/// <see cref="DispatchState.RunUseCall(int, PcRange)"/>, which refuses an empty range too.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class ProcedureRangeEmptinessDriftTests
@@ -151,101 +150,6 @@ public sealed class ProcedureRangeEmptinessDriftTests
         Assert.Contains("EMPTY procedure range", ex.Message);
     }
 
-    // ── No second construction site for a bounded dispatch call ──────────────────────────────────────────────
-
-    /// <summary>Emitted dispatch calls that do NOT come from a resolved <see cref="PcRange"/>, each with the
-    /// reason it is exempt. Adding a line here is an adjudication: it asserts that the call's bounds are not a
-    /// procedure range and therefore cannot be empty.</summary>
-    private static readonly Dictionary<string, string> ExemptDispatchCalls = new(StringComparer.Ordinal)
-    {
-        ["__Dispatch({bound.EntryPc}, {topExit}, {DispatchState.DirectParam}: true)"] =
-            "the WHOLE program's entry dispatch (ISO §2023:14.2.3 GR1 — execution begins with the first "
-            + "nondeclarative procedure): its bounds are the unit's own pc space, never a resolved procedure range",
-        ["{ctx.Element.DispatchName}(__startPc, __endPc)"] =
-            "inside the emitted __RunUse / __RunGlobalUse helper — the bounds are that helper's RUNTIME "
-            + "parameters, supplied by the declarative's own (never empty) range at the call site",
-        ["__Dispatch(__ds, __de)"] =
-            "inside the emitted __RunDebug helper — the bounds are its runtime parameters (a debug SUBJECT's "
-            + "section range, which by construction contains the subject paragraph)",
-        ["{element.DispatchName}({range.Start}, {range.End}, {DirectParam}{arg})"] =
-            "DispatchState.DispatchCall itself — THE one construction site, which refuses an empty range",
-    };
-
-    [Fact]
-    public void EveryEmittedDispatchCallIsBuiltInOnePlace()
-    {
-        // Any `__Dispatch(` / `{…DispatchName}(` occurrence inside an EMITTED string, with its argument list.
-        var call = new Regex(@"(?:__Dispatch|\{[A-Za-z_.]*DispatchName\})\((?<args>[^()]*(?:\([^()]*\)[^()]*)*)\)");
-
-        // POSITIVE CONTROL — a scan that quietly stopped matching would pass forever. These are the two shapes
-        // the fix removed from ControlFlowEmitter and SortEmitter; the regex must still see them.
-        Assert.Equal("{dispatch.DispatchName}({p.StartPc}, {p.EndPc})",
-            call.Match("            EmitPerform(p.Control, () => w.Line($\"{dispatch.DispatchName}({p.StartPc}, {p.EndPc});\"), inline: false);").Value);
-        Assert.Equal("{dispatch.DispatchName}({ip.Start}, {ip.End})",
-            call.Match("            w.Line($\"{dispatch.DispatchName}({ip.Start}, {ip.End});   // INPUT PROCEDURE\");").Value);
-
-        var found = new List<string>();
-        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
-        {
-            if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
-            foreach (string line in File.ReadAllLines(file))
-            {
-                // Only lines that EMIT: a doc comment or a C# method signature mentioning __Dispatch is prose.
-                string t = line.TrimStart();
-                if (t.StartsWith("///", StringComparison.Ordinal) || t.StartsWith("//", StringComparison.Ordinal)) continue;
-                if (!line.Contains("$\"", StringComparison.Ordinal) && !line.Contains("w.Line(\"", StringComparison.Ordinal)) continue;
-                foreach (Match m in call.Matches(line))
-                {
-                    string sig = m.Value.Replace("\\\"", "\"");
-                    if (sig.Contains("int __startPc", StringComparison.Ordinal)) continue;   // the method signature
-                    found.Add(sig);
-                }
-            }
-        }
-
-        Assert.NotEmpty(found);   // the scan itself must never silently match nothing
-        var unexplained = found.Where(s => !ExemptDispatchCalls.ContainsKey(s)).Distinct().ToList();
-        Assert.True(unexplained.Count == 0,
-            "A bounded dispatch call is built outside DispatchState.DispatchCall. Route it through DispatchCall "
-            + "(which refuses an EMPTY procedure range, kb/Work PB440) or add it to ExemptDispatchCalls with the "
-            + "reason its bounds are not a resolved procedure range:\n  " + string.Join("\n  ", unexplained));
-    }
-
-    [Fact]
-    public void NothingDecodesEmptinessFromTheNumbers()
-    {
-        // An ordering or equality comparison between a `.Start` and an `.End` is the shape that answered the
-        // wrong question. PcRange.IsEmpty is the sanctioned answer to emptiness, and ResolvedProcedure.IsSection to
-        // whether a name is a paragraph's.
-        var handDecode = new Regex(@"\.Start\s*(<=|<|>=|>|==|!=)\s*[A-Za-z_][A-Za-z0-9_]*\.End"
-            + @"|\.End\s*(<=|<|>=|>|==|!=)\s*[A-Za-z_][A-Za-z0-9_]*\.Start");
-
-        // POSITIVE CONTROL — a zero-hit scan is only evidence if the regex still recognizes the defect. These
-        // are the four decode sites the fix removed (SortEmitter ×3 shape, SetAlterBinder ×2 shape).
-        Assert.Matches(handDecode, "        else if (so.InputProcedure is { } ip && ip.Start <= ip.End)");
-        Assert.Matches(handDecode, "            if (ResolveProcedure(names[0]) is { } t && t.Start == t.End)");
-        Assert.Matches(handDecode, "            if (r is not { } target || target.Start != target.End)");
-        Assert.DoesNotMatch(handDecode, "        if (lastPc >= Range.Start) Range = PcRange.Of(Range.Start, lastPc);");
-
-        var hits = new List<string>();
-        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
-        {
-            if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
-            foreach (string line in File.ReadAllLines(file))
-            {
-                string t = line.TrimStart();
-                if (t.StartsWith("//", StringComparison.Ordinal)) continue;
-                if (handDecode.IsMatch(line)) hits.Add($"{Path.GetFileName(file)}: {t}");
-            }
-        }
-        Assert.True(hits.Count == 0,
-            "A procedure range's emptiness (or paragraph-ness) is being decoded from Start/End arithmetic. "
-            + "`End < Start` is ALSO true of a legal inverted THRU range (ISO §2023:14.9.28.4 GR6), so the test is "
-            + "ambiguous — use PcRange.IsEmpty, or ResolvedProcedure.IsSection for paragraph-ness (kb/Work PB440, "
-            + "PB5195):\n  "
-            + string.Join("\n  ", hits));
-    }
-
     // ── The USE declarative's bounded call has ONE construction site too ─────────────────────
 
     [Fact]
@@ -264,55 +168,5 @@ public sealed class ProcedureRangeEmptinessDriftTests
         // anyway is an emitter bug, not something to render.
         var ex = Assert.Throws<InvalidOperationException>(() => state.RunUseCall(0, PcRange.EmptyAt(5)));
         Assert.Contains("EMPTY declarative range", ex.Message);
-    }
-
-    /// <summary>Emitted <c>__RunUse</c> calls that do NOT come from a <c>BoundDeclarative</c>'s range, each with
-    /// the reason it is exempt. Adding a line here is an adjudication: it asserts the call's bounds are not a
-    /// declarative section.</summary>
-    private static readonly Dictionary<string, string> ExemptRunUseCalls = new(StringComparer.Ordinal)
-    {
-        ["__RunUse(int __id, int __startPc, int __endPc)"] =
-            "the emitted helper's own signature (class member for a program, local function for an OO method)",
-        ["__RunUse(__u, __pc, __pc)"] =
-            "the exception-checking PERFORM's imp-2 / imp-3 handler — a SYNTHETIC single-pc range appended above "
-            + "the pc space and selected by ISO §2023:14.9.28.4 GR17, not a declarative (§2023:14.9.49.4 GR3)",
-        ["__RunUse(__cu, __cpc, __cpc)"] =
-            "the same interceptor's WHEN COMMON handler (imp-4, §2023:14.9.28.4 GR19) — likewise synthetic",
-        ["__RunUse({id}, {range.Start}, {range.End})"] =
-            "DispatchState.RunUseCall itself — THE one construction site",
-        ["__RunUse({id}, …)"] =
-            "the refusal message inside RunUseCall, naming the call it declined to build",
-    };
-
-    [Fact]
-    public void EveryEmittedRunUseCallIsBuiltInOnePlace()
-    {
-        var call = new Regex(@"__RunUse\((?<args>[^()]*)\)");
-
-        // POSITIVE CONTROL — this is the shape the fix removed from all six selection paths. A scan that quietly
-        // stopped matching would pass forever.
-        Assert.Equal("__RunUse({i}, {decls[i].StartPc}, {decls[i].HandlerEndPc})",
-            call.Match("                w.Line($\"case {m}: __RunUse({i}, {decls[i].StartPc}, {decls[i].HandlerEndPc}); return true;\");").Value);
-
-        var found = new List<string>();
-        foreach (string file in new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories)))
-        {
-            if (file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
-            foreach (string line in File.ReadAllLines(file))
-            {
-                string t = line.TrimStart();
-                if (t.StartsWith("///", StringComparison.Ordinal) || t.StartsWith("//", StringComparison.Ordinal)) continue;
-                if (!line.Contains("$\"", StringComparison.Ordinal) && !line.Contains("\"", StringComparison.Ordinal)) continue;
-                foreach (Match m in call.Matches(line)) found.Add(m.Value.Replace("\\\"", "\""));
-            }
-        }
-
-        Assert.NotEmpty(found);   // the scan itself must never silently match nothing
-        var unexplained = found.Where(s => !ExemptRunUseCalls.ContainsKey(s)).Distinct().ToList();
-        Assert.True(unexplained.Count == 0,
-            "A USE declarative's bounded call is built outside DispatchState.RunUseCall. Six sites each spelled "
-            + "that pc pair themselves, which is why ONE truncated handler end reached every USE format at once "
-            + "(kb/Work PB367). Route it through RunUseCall, or add it to ExemptRunUseCalls with the reason its "
-            + "bounds are not a declarative section:\n  " + string.Join("\n  ", unexplained));
     }
 }

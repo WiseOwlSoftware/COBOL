@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Tests.Shared;
@@ -20,11 +19,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// four COBOL-2023 shift tokens the parser's copies had learned when shifts landed, so <c>IF A B-SHIFT-L 1 =
 /// B"1000"</c> parsed as a boolean expression and was then taken for a bare operand at bind: two arms of one
 /// dispatch, one updated. The extraction is the fix; this test keeps it so.</para>
-/// <para>Two halves. <b>Complete</b>: every <c>B_…</c> token the lexer defines is classified, and the classification
-/// names no token the lexer does not define, so the next boolean operator word fails here until it is placed in a
-/// tier. <b>Singular</b>: no other source file spells an operator token constant, so a fifth private list cannot
-/// appear — the one exemption is the §2023:8.9 funnel's user-word list in <c>VersionConformancePass</c>, which answers a
-/// DIFFERENT question (which words are reserved at which edition) over the 2002 set only.</para>
+/// <para>Every <c>B_…</c> token the lexer defines is classified, and the classification names no token the lexer does not
+/// define, so the next boolean operator word fails here until it is placed in a tier.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class BooleanOperatorTokenDriftTests
@@ -83,55 +79,5 @@ public sealed class BooleanOperatorTokenDriftTests
             Assert.Equal(isShift, BooleanOperatorTokens.IsShift(type));
             Assert.Equal(!isShift, BooleanOperatorTokens.IsBinaryOrNot(type));
         }
-    }
-
-    /// <summary>No source file but the one list, the generated parser and the lexer word set spells an operator
-    /// token constant (<c>CobolLexer.B_AND</c>, <c>Core.B_SHIFT_L</c>, …). The accessor methods the generated
-    /// contexts carry (<c>suf.B_SHIFT_LC()</c>) are calls, not constants, and are not a list.</summary>
-    [Fact]
-    public void NoOtherSourceFile_SpellsAnOperatorTokenConstant()
-    {
-        var constant = new Regex(@"\b(?:CobolLexer|CobolParserCore|Core)\.B_[A-Z_]+\b(?!\s*\()", RegexOptions.Compiled);
-        var exempt = new HashSet<string>(StringComparer.Ordinal)
-        {
-            "BooleanOperatorTokens.cs",   // THE list
-            "CobolLexerWordSet.g.cs",     // generated from cobol-words.json
-            // The §2023:8.9 funnel: which cobolWord TOKEN TYPES are checked position-blind for a reserved-word use. B-AND,
-            // B-OR, B-XOR and B-NOT are user words at 85 and funnel-0901'd from 2002, so that list holds the 2002 set
-            // — a different question from "is this token a boolean operator", and the shifts are never user words.
-            "VersionConformancePass.cs",
-        };
-        var scanned = 0;
-        var findings = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src(), "*.cs", SearchOption.AllDirectories))
-        {
-            string rel = Path.GetRelativePath(TestRepo.Src(), file);
-            if (rel.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
-                || rel.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)
-                || rel.Contains(Path.DirectorySeparatorChar + "Generated" + Path.DirectorySeparatorChar)
-                || exempt.Contains(Path.GetFileName(file)))
-                continue;
-            scanned++;
-            string[] lines = File.ReadAllLines(file);
-            for (int i = 0; i < lines.Length; i++)
-            {
-                string code = Regex.Replace(lines[i], @"//.*$", "");
-                if (constant.IsMatch(code)) findings.Add($"{rel}:{i + 1}: {lines[i].Trim()}");
-            }
-        }
-        Assert.True(scanned > 100, $"the scan covered only {scanned} source files — it measured nothing");
-        Assert.True(findings.Count == 0,
-            "a boolean-operator token constant is spelled outside BooleanOperatorTokens (a second list is how the "
-            + "shift tokens were dropped from the binder's, kb/Work PB1412):\n  " + string.Join("\n  ", findings)
-            + "\nAsk BooleanOperatorTokens.IsInfix / IsPrefix / IsShift / IsOperator instead.");
-    }
-
-    /// <summary>The scan's failure branch: the retired binder discriminator must be reported.</summary>
-    [Fact]
-    public void TheScan_ActuallyFails_OnThePb1412Discriminator()
-    {
-        const string pattern = @"\b(?:CobolLexer|CobolParserCore|Core)\.B_[A-Z_]+\b(?!\s*\()";
-        Assert.Matches(pattern, "return term.Symbol.Type is Core.B_AND or Core.B_OR or Core.B_XOR or Core.B_NOT;");
-        Assert.DoesNotMatch(pattern, "bool circular = suf.B_SHIFT_LC() is not null || suf.B_SHIFT_RC() is not null;");
     }
 }

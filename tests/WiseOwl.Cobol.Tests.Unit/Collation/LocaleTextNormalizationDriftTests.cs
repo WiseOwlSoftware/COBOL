@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
-using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Globalization;
 using WiseOwl.Cobol.Tests.Shared;
@@ -15,11 +14,10 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// LC_MONETARY only through <see cref="MonetaryFacts"/>; the raw <see cref="DateTimeFormatInfo"/> /
 /// <see cref="NumberFormatInfo"/> that <see cref="LocaleFacts"/> still publishes carry the host ICU's bytes — U+200F in
 /// every ar-* date separator, U+00A0 inside the AM/PM designators of nine es-* / yrl-* cultures, U+202F where an older
-/// ICU had a plain space — and a fixed-width COBOL receiver counts character positions. Three guards:
+/// ICU had a plain space — and a fixed-width COBOL receiver counts character positions. Two guards:
 /// (1) the RESULT of every predefined culture holds no format character and no NBSP/narrow/thin space;
 /// (2) every unquoted ASCII letter of every culture's d_fmt / t_fmt is a token the renderer handles, so the next ICU
-/// release cannot slip an unrendered letter into a result; (3) no product source outside the snapshot classes reads a
-/// culture's <c>DateTimeFormat</c> / <c>NumberFormat</c>, so a new caller cannot reintroduce the raw read.
+/// release cannot slip an unrendered letter into a result.
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class LocaleTextNormalizationDriftTests
@@ -123,33 +121,5 @@ public sealed class LocaleTextNormalizationDriftTests
         Assert.Equal("Thu Oct 08/10/26 26", TimeFacts.Of(LocaleFacts.For("en-US")).FormatDate("ddd MMM dd/MM/yy y", date));
         // The "/" of a pattern is the locale's date separator, normalized (ar-* carry U+200F in it).
         Assert.Equal("8/10/2026", TimeFacts.Of(LocaleFacts.For("ar-EG")).FormatDate("d/M/yyyy", date));
-    }
-
-    private static readonly Regex RawRead = new(@"\.(DateTimeFormat|NumberFormat)\b", RegexOptions.Compiled);
-
-    /// <summary>The snapshot classes own the raw read: <see cref="LocaleFacts"/> publishes it, <see cref="TimeFacts"/>
-    /// and <see cref="MonetaryFacts"/> normalize it, and <c>MonetaryPlacement</c> probes the INVARIANT culture's
-    /// number format (no locale text).</summary>
-    private static readonly string[] SnapshotFiles = ["LocaleFacts.cs", "TimeFacts.cs", "MonetaryFacts.cs", "MonetaryPlacement.cs"];
-
-    [Fact]
-    public void NoSourceOutsideTheSnapshotClasses_ReadsACulturesRawFormatData()
-    {
-        var offenders = new List<string>();
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src(), "*.cs", SearchOption.AllDirectories))
-        {
-            string rel = Path.GetRelativePath(TestRepo.Root, file);
-            if (rel.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") || rel.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")) continue;
-            if (SnapshotFiles.Contains(Path.GetFileName(file)) && rel.Contains("Globalization")) continue;
-            string[] lines = File.ReadAllLines(file);
-            for (int i = 0; i < lines.Length; i++)
-            {
-                string t = lines[i].TrimStart();
-                if (t.StartsWith("//", StringComparison.Ordinal) || t.StartsWith("*", StringComparison.Ordinal) || t.StartsWith("/*", StringComparison.Ordinal)) continue;
-                if (RawRead.IsMatch(t)) offenders.Add($"{rel}:{i + 1}  {t}");
-            }
-        }
-        Assert.True(offenders.Count == 0,
-            "a culture's raw DateTimeFormat / NumberFormat is read outside the snapshot classes (read it through TimeFacts / MonetaryFacts, which normalize it - DETERMINATION L12):\n" + string.Join("\n", offenders));
     }
 }

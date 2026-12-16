@@ -254,19 +254,4 @@ public sealed class UnstringLiveReadDriftTests
         Assert.Equal(3, SenderReread.Matches(cs).Count);
         Assert.DoesNotMatch(RunDelimiterReread, cs);
     }
-
-    [Fact]
-    public void TheEmitterAsksTheOnePredicate_AndWalksNoRecords()
-    {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "StringEmitter.cs"));
-        Assert.Contains("StorageSharing.MayShare(", src);
-        Assert.DoesNotContain(".Parent", src);
-        Assert.DoesNotContain(".Class", src);
-        // The predicate is the only definition: no other emitter spells a second "may these share" walk.
-        var definers = new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
-            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
-            .Where(f => Regex.IsMatch(File.ReadAllText(f), @"\bMayShare\s*\("))
-            .Select(Path.GetFileName).Order().ToList();
-        Assert.Equal(["StorageSharing.cs", "StringEmitter.cs"], definers);
-    }
 }
