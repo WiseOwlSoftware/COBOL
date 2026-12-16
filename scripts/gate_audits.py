@@ -4,8 +4,8 @@ compiler tests read or what the compiler emits. The gate (scripts/gate.py) runs 
 test hosts; a red one stops the test hosts and ends the gate RED. Each needs no build."""
 from __future__ import annotations
 
-#: ⛔ THE AUDITS, in order: THE list for the gate (build-local.ps1 and .sh carry no copy). Each guards compiler behavior
-#: or the data the compiler tests read; nothing here checks process, prose or history.
+#: The audits, in order: the gate's one list (build-local.ps1 and .sh carry no copy). Each guards compiler behavior or
+#: the data the compiler tests read; none checks process, prose or history.
 AUDITS = (
     # every repository read a test assembly's sources spell lies in its target's declared inputs
     # (scripts/build_targets.json), so a target the gate finds up to date at its key cannot have read a path its key left
@@ -26,9 +26,7 @@ AUDITS = (
 )
 
 
-#: The audits-only run's verdict line (scripts/gate.py `audits_only`): what an implementer quotes before
-#: READY and what the train's pre-check reads (scripts/orchestrator/train.py `parse_audits`), one spelling for both.
+#: The audits-only run's verdict line (scripts/gate.py `audits_only`).
 AUDITS_VERDICT = "=== GATE AUDITS: "
-#: The named audits' line for a name the tree's gate has no audit of (scripts/gate.py `named_audits`), which the probe
-#: reads as ABSENT (scripts/probe.py `audit_outcomes`): one spelling for both.
+#: The named audits' line for a name the tree's gate has no audit of (scripts/gate.py `named_audits`).
 ABSENT_AUDIT = "=== {name}: ABSENT (no audit of this tree's gate is named so) ==="

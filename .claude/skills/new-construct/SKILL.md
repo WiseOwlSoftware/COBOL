@@ -1,74 +1,70 @@
 ---
 name: new-construct
-description: Use when adding or edition-gating a COBOL construct, grammar rule, or reserved word - covers grammar fragment placement, the version predicate, the construct catalogue row, the mandatory edition-gate test sweep, and goldens.
+description: Adding or edition-gating a COBOL construct, grammar rule, or reserved word in WiseOwl COBOL - grammar fragment placement, the version predicate, the construct catalogue row, the edition-gate test sweep, and goldens.
 ---
 
-> **Generic base:** [`engineering-standards`](https://github.com/BrentRector/claude-skills/blob/main/skills/engineering-standards/SKILL.md) + [`variant-analysis`](https://github.com/BrentRector/claude-skills/blob/main/skills/variant-analysis/SKILL.md) in [BrentRector/claude-skills](https://github.com/BrentRector/claude-skills) — the reusable discipline, with the owner's bar in its sibling `engineering-standards`. THIS skill is the WiseOwl COBOL application of it and wins on conflict.
+> **Generic base:** `brent-tools:engineering-standards` and `brent-tools:variant-analysis`. This skill is the WiseOwl
+> COBOL application.
 
 # New construct
 
-All `.g4` changes are **pre-authorized** — implement directly, no approval round-trip. The protection is the gate
-discipline, not the approval step.
+Grammar (`.g4`) changes need no owner approval; the gate's tests are the protection.
 
-## 1. Grammar placement
+## Grammar placement
 
-**Before you edit a file, ask which drift rules govern it:** `python scripts/spec/drift_rules.py <path> …` (derived from every `*DriftTests` summary; the full index is a rendered view, `python scripts/spec/drift_rules.py --out <path>`, never committed). Read the SPECIFIC rules it prints and honor them in the change — a drift test is a structural rule the gate will enforce anyway, and learning it from a red gate costs a cycle.
+`python scripts/spec/drift_rules.py <path> …` lists the drift tests that govern a file and prints their rules.
 
 Post-85 features go in a dedicated `Core/*.g4` fragment imported by the core grammar, with a minimal
-`{isXXXX()}?`-gated hook alternative in the core rule they extend. **Never inline post-85 rules into the COBOL-85
-core** — the first OO attempt did that and caused deterministic LL regressions in COBOL-85 class-condition tests.
+`{isXXXX()}?`-gated hook alternative in the core rule they extend. Inlining post-85 rules into the COBOL-85 core caused
+deterministic LL regressions in COBOL-85 class-condition tests in the first OO attempt.
 
-**ANTLR takes the first matching alternative.** Put the more specific alternative first; better, make the ambiguity
-impossible by splitting over-broad rules. A new `statement` alternative must lead with a DISTINCT token, never
-`IDENTIFIER` — when a verb-word doubles as a user-word, use token + `cobolWord` name slot.
+**ANTLR takes the first matching alternative.** The more specific alternative goes first; better, splitting an
+over-broad rule makes the ambiguity impossible. A `statement` alternative leads with a distinct token, not
+`IDENTIFIER`: a verb-word that doubles as a user-word is a token plus a `cobolWord` name slot.
 
 **Every name slot carries a classifying label** (`refDataReference1=dataReference`, `defProcedureName1=procedureName`,
 `nnBoolean1=BOOLEAN`: a prefix `ref`/`qual`/`def`/`nn`/`name`, a name and an ordinal unique in the rule;
 DESIGN-frontend-grammar.md section 3.17). `GrammarNameSlotDriftTests` computes the slots from the ATN and names any rule
 whose slots and labels are not one for one; a test that reads the grammar's text reads it through `GrammarSource.Read`.
 
-Add rules INCREMENTALLY with a gate run after each; the shared parser regresses easily.
+The shared parser regresses easily; small grammar increments make a regression easy to place.
 
-Direction of travel: the target architecture is a SUPERSET grammar where the edition predicates are REMOVED and
-edition conformance becomes one pass over the bound tree. Read
-`docs/rearchitecture/DESIGN-version-conformance-pipeline.md` before adding new gates.
+Direction of travel: the target architecture is a superset grammar with the edition predicates removed, and edition
+conformance one pass over the bound tree (`docs/rearchitecture/DESIGN-version-conformance-pipeline.md`).
 
-`src/WiseOwl.Cobol.Frontend/Generated/` is a build output — gitignored, never committed. Edit the `.g4` and build; a
-failed regeneration FAILS the build by design. `java` and `pwsh` are build prerequisites.
+`src/WiseOwl.Cobol.Frontend/Generated/` is a build output, gitignored. The build regenerates it from the `.g4`, and a
+failed regeneration fails the build. `java` and `pwsh` are build prerequisites.
 
-## 2. Parser and emitter ship together
+## Parser and emitter together
 
-Never land a parsed statement without its bound node, its emitter, and an end-to-end test asserting the OUTPUT
-VALUE. Parsing something and emitting a no-op is worse than a compile error — the program runs and silently
-produces wrong results.
+A parsed statement comes with its bound node, its emitter, and an end-to-end test of the output value. A construct that
+parses and emits a no-op is worse than a compile error: the program runs and silently produces wrong results.
 
-## 3. The construct catalogue row
+## The construct catalogue row
 
-Add the row as the file `tests/version-matrix/constructs/<construct-id>.json` (one file per construct, `scripts/spec/construct_store.py`; then `pwsh scripts/gen-constructs.ps1`) with `introducedIn` / `removedIn` / behavior variants and an
-embedded `source` that compiles clean at the introducing edition and produces the gating diagnostic below it.
+The row is the file `tests/version-matrix/constructs/<construct-id>.json` (one file per construct,
+`scripts/spec/construct_store.py`; `pwsh scripts/gen-constructs.ps1` regenerates the views) with `introducedIn` /
+`removedIn` / behavior variants and an embedded `source` that compiles clean at the introducing edition and produces
+the gating diagnostic below it.
 
-Every construct owes BOTH obligations: the per-edition behavior, and the correct diagnostic when the targeted
-edition lacks or removed it. Diagnosing is half the product.
+Every construct has two obligations: the per-edition behavior, and the correct diagnostic when the targeted edition
+lacks or removed it. Diagnosing is half the product. `session_probe.py` prints the next free diagnostic code.
 
-Claim the diagnostic code from `session_probe.py`, never by reading a list.
+## The edition-gate sweep
 
-## 4. ⛔ The edition-gate sweep — the step that gets missed
+Setting or raising `introducedIn` makes the compiler reject that construct below the new edition, which breaks every
+existing test and golden that compiles it there. `VersionMatrixTests` passing does not show this: it checks only the
+construct's own rows. The differential tests compile their source at edition 85 by default, so a differential test
+using a 2002+ construct stops compiling.
 
-Setting or raising `introducedIn` makes the compiler REJECT that construct below the new edition, breaking every
-existing test and golden that compiles it there. **`VersionMatrixTests` passing does NOT clear this** — it only
-checks the construct's own rows.
+The sweep, in the same change:
+- `grep -rl "<CONSTRUCT SYNTAX>" tests/ conformance-suite/` finds both `tests/**/*.cs` and the suite's tests (their
+  `accept` editions).
+- Each hit compiling below the new edition moves to an edition at or above `introducedIn`.
+- Its golden is re-baked; identical output shows the change preserved behavior.
+- The orphaned old-edition golden is deleted; folder-level orphan detection does not catch a single stale file.
 
-The sharpest trap: the differential tests compile their source at **edition 85 by default**, so a differential test
-using a 2002+ construct suddenly fails to compile.
+## Goldens and docs
 
-In the SAME change set:
-1. `grep -rl "<CONSTRUCT SYNTAX>" tests/ conformance-suite/` — both `tests/**/*.cs` AND the suite's tests (their
-   `accept` editions)
-2. For each hit compiling below the new edition, bump it to compile at >= `introducedIn`
-3. Re-bake its golden (identical output proves the change was behavior-preserving)
-4. Delete the orphaned old-edition golden — folder-level orphan detection will not catch a single stale file
-
-## 5. Goldens and docs
-
-Every post-1985 feature ships with a conformance test in the same commit (NIST covers only COBOL-85). Register it
-in the right manifest — see the `land-a-fix` skill. Keep grammar docs in sync in the same commit.
+NIST covers only COBOL-85, so a post-1985 feature's coverage is its conformance-suite test (layout in the `land-a-fix`
+skill). Grammar docs describe the grammar as it is.

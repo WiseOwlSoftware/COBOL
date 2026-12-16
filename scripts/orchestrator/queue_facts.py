@@ -6,10 +6,8 @@
     python scripts/orchestrator/queue_facts.py --self-test
 
 Nothing else asks GitHub about a pull request's place in the queue. This docstring names no count of callers (a count
-rots): `grep -rn "queue_facts.<operation>" scripts` finds the callers of an operation. `read` answers the
-branch survey (prune_worktrees.live_survey: ENQUEUED, NOT QUEUED, BOUNCED), the landing lane's queue watch (land_lane.py
-tick), which takes the facts the survey read on the same tick. No landing is held on a file another
-open pull request shares (the owner's rule).
+rots): `grep -rn "queue_facts.<operation>" scripts` finds the callers of an operation. `read` answers this
+script's own listing of the open pull requests.
 
 WHAT ONE READ RETURNS ({head branch: PullRequest}, or None when GitHub could not be asked):
   - ONE GraphQL query: the merge queue's own entries on main (`mergeQueue(branch: "main")`, the queue's record of who
@@ -31,15 +29,14 @@ WHAT ONE READ RETURNS ({head branch: PullRequest}, or None when GitHub could not
 `fetch_bounce_results` asks for the REDS of a bounce: it downloads the test results of the
 newest failed merge-group run of a branch's open pull request into the worktree (`gate_host.CI_BOUNCE_RESULTS`), where the
 gate runs their classes first (`gate_host.Host.fetch_bounce_results`, called before every gate's order is drawn), and
-keeps the run's failed and stopped jobs and steps beside them (the REST jobs API of the run), which the landing lane's
-classification reads (`bounce_jobs`; land_lane.py `red_facts`).
+keeps the run's failed and stopped jobs and steps beside them (the REST jobs API of the run; `bounce_jobs` reads
+them).
 `live_heads` asks which commits the queue is TESTING: it returns the head commit of each of the
 queue's current entries (`mergeQueue(branch: "main").entries.headCommit`: the merge-group commit its workflow run tests)
 for CI's `supersede` job (scripts/orchestrator/cancel_superseded.py), which cancels every unfinished merge-group run whose
 head commit no entry heads any more; an unreadable, absent or incomplete queue is None there too.
 A pull request is IN THE QUEUE when the queue's entries name it or GitHub says `isInMergeQueue`; one an entry names carries
-its place in the queue (`position`: the entries' own order), which the survey simulates the queue's builds in
-(git_merge.foresee_queue). Auto-merge on is NOT
+its place in the queue (`position`: the entries' own order). Auto-merge on is NOT
 in the queue: it is GitHub's promise to queue the pull request once its required checks pass, and that promise is what
 PR #385 broke. Offline, unauthenticated, with no gh, or on any malformed answer the read is None: a non-observation,
 never a claim that nothing is open or queued (a job that cannot be read leaves that check-run's `job_status` empty, so
@@ -140,8 +137,7 @@ class PullRequest:
     @property
     def conflicts(self) -> bool:
         """GitHub cannot create its merge commit (mergeStateStatus DIRTY): the branch conflicts with main, so neither
-        auto-merge nor a re-run nor a reopen can queue it; only the branch can, by bringing main in (MANDATORY-PRACTICES
-        L12: a finisher). Read before the queue takes it."""
+        auto-merge nor a re-run nor a reopen can queue it; only the branch can, by bringing main in. Read before the queue takes it."""
         return not self.in_queue and self.merge_state == 'DIRTY'
 
     @property
@@ -225,7 +221,7 @@ def read(gh: Gh | None = None, required: tuple[str, ...] | None = None) -> dict[
         nodes = data['pullRequests']['nodes']
         entries = ((data.get('mergeQueue') or {}).get('entries') or {}).get('nodes') or []
         # The entries in the queue's own order (`position`, else the order GitHub listed them): a pull request's place in
-        # it is what a conflict between two queued heads is read against (git_merge.foresee_queue).
+        # it is what a conflict between two queued heads is read against.
         listed = [e for e in entries if isinstance(e, dict)]
         queued = {int((e.get('pullRequest') or {}).get('number') or 0): int(e.get('position') or i + 1)
                   for i, e in enumerate(listed)}

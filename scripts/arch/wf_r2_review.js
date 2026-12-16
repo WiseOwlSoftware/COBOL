@@ -51,12 +51,12 @@ const LENSES = {
   scenario: 'SCENARIO: does the concrete scenario actually occur — follow the code path, count the callers, and for a performance claim check the measurement on the pin; for a defect, is it really a defect per the ISO spec (its spec_refs pass cite.py --check, and the clause says what the finding claims) rather than a design preference?',
 }
 
-// ⛔ GRACEFUL STOP (MANDATORY-PRACTICES P3): the fleet's own STOP-r2 and the owner's global STOP; an agent obeys either, no other session's.
+// ⛔ GRACEFUL STOP: the fleet's own STOP-r2 and the owner's global STOP; an agent obeys either, no other session's.
 const COMMON = `You are an R2 reviewer of WiseOwl COBOL (docs/rearchitecture/DESIGN-architecture-review.md §3 R2). Your role file states the bar
 and the checkpoint rule; this prompt adds the batch. Authority: the owner approved R1 (§8, PB2118) on 2026-10-07 17:42 PDT ("Yes,
 approve and land"), and §3 R2 runs after that approval; the Workflow opt-in is standing (kb/Work R49); the owner approved this
 fleet's rebuild on 2026-10-07 20:40 PDT (w1034).
-⛔ PUBLIC SKILLS (MANDATORY-PRACTICES P10): the review lens is tools/claude-skills/skills/review/SKILL.md with its
+⛔ PUBLIC SKILLS: the review lens is tools/claude-skills/skills/review/SKILL.md with its
 references/dimensions.md and references/verification-and-siblings.md, under the project overlay .claude/skills/review/SKILL.md;
 whole-codebase mode is tools/claude-skills/skills/architecture-audit/SKILL.md Phase 2. Read the parts your task needs; the
 overlay and this prompt win on conflict.

@@ -2,7 +2,7 @@
 
 > **This file is DOCTRINE — the standing "how we build" that does not change session to session.**
 > It deliberately does not restate what other files own:
-> **process → `CLAUDE.md`** · **the work register → `kb/Work/`** · **live state → plan §0** · **anti-pattern catalog → `CONSTRAINTS.md`** ·
+> **process → `CLAUDE.md`** · **the work register → `kb/Work/`** · **live state → plan §0** ·
 > **design → `docs/DESIGN.md` + the deep-dives** · **history → `DEVLOG/`**.
 > Where this file and one of those disagree, the owning file wins and this one gets fixed.
 
@@ -29,6 +29,15 @@ A change is finished when all of the following are true. If one is not, the chan
 - **Cited.** Each implemented rule carries its exact ISO §/GR in the code.
 - **Proven.** Its spec-derived golden exists, is registered in the same commit, and the gate is green.
 - **Documented.** Design docs current in the same change set; committed and pushed.
+- **Edition-gated both ways.** A rule introduced in an edition has a test accepted at that edition and one refused
+  below it; parser, emitter and test land together.
+- **Exception paths tested.** SORT, MERGE and file I/O tests cover the abnormal and exception paths (each I-O status,
+  EC-I-O with and without a USE declarative, AT END and INVALID KEY with and without the phrase, lock contention,
+  work-file and medium failures) as fully as the success path.
+- **Re-probed.** A defect note is reproduced on the current build before it is fixed; one that no longer reproduces
+  is closed with that evidence.
+- **Found, fixed.** A defect seen in code you already read is fixed in the same change unless it needs a redesign;
+  then it becomes a `kb/Work` note with its repro and code site.
 
 ## 3. Architectural commitments
 
@@ -49,6 +58,11 @@ These are settled. Design *within* them; do not relitigate them.
    generated visitor where a missing arm is a compile error, beat a comment asking the next reader to remember.
 7. **Four editions, one executable.** Every construct owes both its per-edition behavior and the correct diagnostic
    when the targeted edition lacks or removed it. Diagnosing is half the product.
+8. **No anti-patterns, every instance.** Hunt and fix, everywhere they occur: god classes, layer violations, hidden
+   global or static mutable state, scattered edition checks (edition gating lives in `VersionConformancePass`), deep
+   nesting, duplicated logic, primitive obsession, magic values, weak null-safety, exceptions as control flow or
+   swallowed, compiler logic bound to I/O or the environment, hot-path allocations, data structures that misfit their
+   access pattern, and unbounded caches.
 
 ## 4. The four required reviews
 
@@ -76,4 +90,4 @@ Findings become tracked work in `kb/Work/`, never prose that evaporates.
   if it could have failed.
 - **Frugal.** Money, tokens and waiting are costs of the change. Do not redo work whose inputs did not change; a long
   job checkpoints to disk (WIP commits, `STATUS.md`) so a killed session costs one step. Whether and how to use
-  subagents is a judgment made per task; the `workstream` skill holds the machinery for a fleet.
+  subagents is a judgment made per task.
