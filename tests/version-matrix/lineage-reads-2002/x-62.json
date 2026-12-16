@@ -1,0 +1,1088 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-62 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-62",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-C.2.1-T1.18",
+   "2002-GR-C.2.1-T1.19",
+   "2002-GR-C.2.1-T1.2",
+   "2002-GR-C.2.1-T1.20",
+   "2002-GR-C.2.1-T1.21",
+   "2002-GR-C.2.1-T1.22",
+   "2002-GR-C.2.1-T1.23",
+   "2002-GR-C.2.1-T1.24",
+   "2002-GR-C.2.1-T1.25",
+   "2002-GR-C.2.1-T1.26",
+   "2002-GR-C.2.1-T1.3",
+   "2002-GR-C.2.1-T1.4",
+   "2002-GR-C.2.1-T1.5",
+   "2002-GR-C.2.1-T1.6",
+   "2002-GR-C.2.1-T1.7",
+   "2002-GR-C.2.1-T1.8",
+   "2002-GR-C.2.1-T1.9",
+   "2002-GR-C.2.1-p1",
+   "2002-GR-C.2.2-p1",
+   "2002-GR-D-p1",
+   "2002-GR-D.1-1",
+   "2002-GR-D.1-2",
+   "2002-GR-D.2.1-1",
+   "2002-GR-D.2.1-2",
+   "2002-GR-D.2.1-3"
+  ]
+ },
+ "read": {
+  "slice": "x-62",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-GR-C.2.1-T1.18",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Tibetan characters of Table 1 row 18 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Tibetan letter (U+0F40) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XཀY declared and displayed, line 18)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 18",
+      "quote": "Tibetan: | 0F00, 0F18-0F19, 0F35, 0F37",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.19",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Georgian characters of Table 1 row 19 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Georgian letter (U+10D0) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XაY declared and displayed, line 19)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 19",
+      "quote": "Georgian: | 10A0-10C5, 10D0-10F6",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Greek characters of Table 1 row 2 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Greek letter (U+03B1) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XαY declared and displayed, line 02)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 2",
+      "quote": "Greek: | 0386, 0388-038A, 038C, 038E-03A1",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.20",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Hiragana characters of Table 1 row 20 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Hiragana letter (U+3042) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XあY declared and displayed, line 20)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 20",
+      "quote": "Hiragana: | 3041-3093",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.21",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Katakana characters of Table 1 row 21 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Katakana letter (U+30A2) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XアY declared and displayed, line 21)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 21",
+      "quote": "Katakana: | 30A1-30F6, 30FB-30FC",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.22",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Bopomofo characters of Table 1 row 22 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Bopomofo letter (U+3105) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XㄅY declared and displayed, line 22)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 22",
+      "quote": "Bopomofo: | 3105-312C",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.23",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the CJK unified ideograph characters of Table 1 row 23 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a CJK unified ideograph letter (U+4E2D) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name X中Y declared and displayed, line 23)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 23",
+      "quote": "CJK Unified<br>Ideographs: | 4E00-9FA5",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.24",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Hangul characters of Table 1 row 24 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Hangul letter (U+AC00) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name X가Y declared and displayed, line 24)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 24",
+      "quote": "Hangul: | AC00-D7A3",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.25",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the non-basic digit (Arabic-Indic) characters of Table 1 row 25 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a non-basic digit (Arabic-Indic) letter (U+0661) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name X١Y declared and displayed, line 25)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 25",
+      "quote": "Digits: | 0030-0039, 0660-0669, 06F0-06F9, 0966-096F",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). Digits other than 0030-0039 are extended letters by GR4; they are not 'special characters', so GR4b does not bar them from the last place (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg2-001: X followed by U+0661 drew no diagnostic).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.26",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the special character (micro sign) characters of Table 1 row 26 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a special character (micro sign) letter (U+00B5) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XµY declared and displayed, line 26)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)",
+     "not first or last (GR4b)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001 (XYµ: COBOL2773, 'may be neither the first nor the last character of a word')"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 26",
+      "quote": "Special characters: | 00B5, 02B0-02B8, 02BB, 02BD-02C1",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). The row's characters are 'special characters' that §2002:8.1.2.1 GR4b keeps from the first and last place: the compiler's medial class (C2002Special).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Cyrillic characters of Table 1 row 3 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Cyrillic letter (U+0434) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XдY declared and displayed, line 03)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 3",
+      "quote": "Cyrillic: | 0401-040C, 040E-044F, 0451-045C, 045E-0481",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Armenian characters of Table 1 row 4 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Armenian letter (U+0561) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XաY declared and displayed, line 04)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 4",
+      "quote": "Armenian: | 0531-0556, 0561-0587",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Hebrew characters of Table 1 row 5 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Hebrew letter (U+05D0) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XאY declared and displayed, line 05)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 5",
+      "quote": "Hebrew: | 05B0-05B9, 05BB-05BD, 05BF, 05C1-05C2, 05D0-05EA, 05F0-05F2",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.6",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Arabic characters of Table 1 row 6 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Arabic letter (U+0628) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XبY declared and displayed, line 06)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 6",
+      "quote": "Arabic: | 0621-063A, 0640-0652, 0670-06B7, 06BA-06BE",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.7",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Devanagari characters of Table 1 row 7 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Devanagari letter (U+0915) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XकY declared and displayed, line 07)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 7",
+      "quote": "Devanagari: | 0901-0903, 0905-0939, 093E-094D, 0950-0952, 0958-0963",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.8",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Bengali characters of Table 1 row 8 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Bengali letter (U+0995) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XকY declared and displayed, line 08)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 8",
+      "quote": "Bengali: | 0981-0983, 0985-098C, 098F-0990, 0993-09A8",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-T1.9",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "B (2023 characters annex, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Gurmukhi characters of Table 1 row 9 as extended letters of user-defined words (with §2002:8.1.2.1 GR4)"
+    ],
+    "evidence-2002": {
+     "a Gurmukhi letter (U+0A15) in a user-defined word at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (data-name XਕY declared and displayed, line 09)",
+     "every range of the row": "covered by unit:AnnexBCDriftTests.Edition2002Repertoire_IsAnnexC_WithSpecialAndCombiningMedial (the whole 2002 table, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 Table 1 row 9",
+      "quote": "Gurmukhi: | 0A02, 0A05-0A0A, 0A0F-0A10, 0A13-0A28",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "A row of the 2002 repertoire of characters permitted in user-defined words (TR 10176:2001). 1985 has no extended letters (its words are letters, digits and the hyphen: 'extended letter' 0 occurrences), so the row is new in 2002. 2023's characters annex follows TR 10176:2003 and is not catalogued, so no pointer; the compiler keeps a separate 2002 table (CobolCharacterRepertoire.Edition2002), and a character outside this edition's Annex C is refused at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-001: U+0710 Syriac and U+01F6, the latter accepted at --std 2014, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg-002). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS, witnessed by the probe and the AnnexBCDriftTests 2002 table test"
+   },
+   {
+    "rule-id": "2002-GR-C.2.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.1",
+    "clause-2023": "none",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "introduction of Table 1 and its note on level-2 combining marks"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: an introduction; the table rows carry the content"
+    },
+    "compiler-at-2002": "not probed: an introduction",
+    "citations": [
+     {
+      "cite": "§2002:C.2.1 p1",
+      "quote": "The following list presents the characters identified in Annex A of TR 10176:2001 as recommended for use in programming language identifiers",
+      "check": "OK"
+     }
+    ],
+    "reason": "Introduces the table and says (in a note) which combining marks it contains; each row is its own case.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it introduces a table"
+   },
+   {
+    "rule-id": "2002-GR-C.2.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "C.2.2",
+    "clause-2023": "none",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "hyphen-minus 002D in user-defined words",
+     "the underscore (printed '003F (underscore, low line)')",
+     "middle dot 00B7 in user-defined words, not first or last (GR4b)"
+    ],
+    "evidence-2002": {
+     "middle dot inside a word": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001 (X·Y declared and displayed, line 27)",
+     "middle dot last refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg2-001 (XY·: COBOL2773 under §2002:8.1.2.1 GR4b)",
+     "hyphen and underscore inside a word": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg2-001 (A-B_C drew no diagnostic)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:C.2.2 p1",
+      "quote": "Special characters: 002D (hyphen-minus)\\ 003F (underscore, low line)\\ 00B7 (middle dot)",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:C p3",
+      "quote": "The repertoire includes the basic letters, basic digits, and basic hyphen and underscore; these are the basic characters of the COBOL character repertoire that are permitted in user-defined words.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "The set of extended letters consists of characters from the repertoire specified in Annex C, Characters permitted in user-defined words",
+      "check": "OK"
+     }
+    ],
+    "reason": "The list is new in 2002: the underscore enters COBOL words in 2002 and the middle dot is 2002's addition to TR 10176 (C p2); the hyphen is the 1985 word character but not as an entry of this repertoire. The code value printed for the underscore is 003F (the question mark); the name and C p3 ('basic hyphen and underscore') identify the underscore 005F, a basic special character, which GR4 excludes from the extended letters, and the compiler reads it so: '?' is no word character (CobolCharacterRepertoire.C2002Additional holds only 00B7).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcneg2-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS by the probes; the 003F misprint read as the underscore (a signed reading)"
+   },
+   {
+    "rule-id": "2002-GR-D-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "D",
+    "clause-2023": "none",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "introduction of Annex D"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: an introduction"
+    },
+    "compiler-at-2002": "not probed: an introduction",
+    "citations": [
+     {
+      "cite": "§2002:D p1",
+      "quote": "This annex shows the mapping of uppercase letters to lowercase letters in the COBOL character repertoire.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Introduces the case mapping lists; the fold they drive is required by §2002:8.1.2.1 GR3 and GR4c.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it introduces an annex"
+   },
+   {
+    "rule-id": "2002-GR-D.1-1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "D.1",
+    "clause-2023": "none",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the notation Ummmm for a code value"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: notation"
+    },
+    "compiler-at-2002": "not probed: notation",
+    "citations": [
+     {
+      "cite": "§2002:D.1 GR1",
+      "quote": "represents a code value that identifies a letter specified in ISO/IEC 10646-1.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A rule about the annex's notation.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it states the annex's notation"
+   },
+   {
+    "rule-id": "2002-GR-D.1-2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "D.1",
+    "clause-2023": "none",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the notation (<Uxxxx>,<Uyyyy>) for one mapping"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: notation"
+    },
+    "compiler-at-2002": "not probed: notation",
+    "citations": [
+     {
+      "cite": "§2002:D.1 GR2",
+      "quote": "denotes a mapping of an uppercase letter Uxxxx to a lowercase letter Uyyyy.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A rule about the annex's notation.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it states the annex's notation"
+   },
+   {
+    "rule-id": "2002-GR-D.2.1-1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "D.2.1",
+    "clause-2023": "none (2023 Annex C, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Latin uppercase-to-lowercase pairs of D.2.1 item 1, applied as the fold of user-defined words (§2002:8.1.2.1 GR3, GR4c)"
+    ],
+    "evidence-2002": {
+     "a pair applied at --std 2002": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pfold2-001 (XÄY referenced as XäY: 1) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcross-001 (xiz is XIZ: B)",
+     "every pair of the item": "covered by unit:AnnexBCDriftTests.D2002Mappings_EqualAnnexD_LessTheCrossingPairs (CobolNames.D2002Mappings against the whole annex, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct (with the documented crossing-pair determination)",
+    "citations": [
+     {
+      "cite": "§2002:D.2.1 GR1",
+      "quote": "(&lt;U0041&gt;,&lt;U0061&gt;);(&lt;U0042&gt;,&lt;U0062&gt;);(&lt;U0043&gt;,&lt;U0063&gt;);(&lt;U0044&gt;,&lt;U0064&gt;);",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "An uppercase extended letter is treated as though it were folded to its corresponding lowercase extended letter in accordance with the case mapping described in Annex D, if any.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A list of 2002 case mappings for extended letters; 1985 has no extended letters, so the list is new in 2002. 2023's case-mapping annex differs (2014/2023 Annex E records added and deleted pairs) and is not catalogued, so no pointer; the compiler keeps the 2002 table separately (CobolNames.D2002Mappings). The item also lists (0130,0069), LATIN CAPITAL LETTER I WITH DOT ABOVE to the basic i: the compiler does NOT apply it (XİZ and XIZ are two names, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pcross-001), on GR4c's words 'to its corresponding lowercase extended letter' (0069 is a basic letter), the determination documented in docs/conformance/7/DOC-A.1-20 (owner decision kb/Work PB4420, as GnuCOBOL). The item's basic-letter pairs are GR3a's fold.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pfold2-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS by the probe and the D2002Mappings drift test"
+   },
+   {
+    "rule-id": "2002-GR-D.2.1-2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "D.2.1",
+    "clause-2023": "none (2023 Annex C, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Greek uppercase-to-lowercase pairs of D.2.1 item 2, applied as the fold of user-defined words (§2002:8.1.2.1 GR3, GR4c)"
+    ],
+    "evidence-2002": {
+     "a pair applied at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pfold2-001 (XΣY referenced as XσY: 2)",
+     "every pair of the item": "covered by unit:AnnexBCDriftTests.D2002Mappings_EqualAnnexD_LessTheCrossingPairs (CobolNames.D2002Mappings against the whole annex, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:D.2.1 GR2",
+      "quote": "(&lt;U0386&gt;,&lt;U03AC&gt;);(&lt;U0388&gt;,&lt;U03AD&gt;);(&lt;U0389&gt;,&lt;U03AE&gt;);(&lt;U038A&gt;,&lt;U03AF&gt;);",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "An uppercase extended letter is treated as though it were folded to its corresponding lowercase extended letter in accordance with the case mapping described in Annex D, if any.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A list of 2002 case mappings for extended letters; 1985 has no extended letters, so the list is new in 2002. 2023's case-mapping annex differs (2014/2023 Annex E records added and deleted pairs) and is not catalogued, so no pointer; the compiler keeps the 2002 table separately (CobolNames.D2002Mappings). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pfold2-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS by the probe and the D2002Mappings drift test"
+   },
+   {
+    "rule-id": "2002-GR-D.2.1-3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "D.2.1",
+    "clause-2023": "none (2023 Annex C, not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the Cyrillic uppercase-to-lowercase pairs of D.2.1 item 3, applied as the fold of user-defined words (§2002:8.1.2.1 GR3, GR4c)"
+    ],
+    "evidence-2002": {
+     "a pair applied at --std 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pfold2-001 (XДY referenced as XдY: 3)",
+     "every pair of the item": "covered by unit:AnnexBCDriftTests.D2002Mappings_EqualAnnexD_LessTheCrossingPairs (CobolNames.D2002Mappings against the whole annex, via inventory-2002/2002-GR-8.1.2.1-4, CONFORMS)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:D.2.1 GR3",
+      "quote": "(&lt;U0401&gt;,&lt;U0451&gt;);(&lt;U0402&gt;,&lt;U0452&gt;);(&lt;U0403&gt;,&lt;U0453&gt;);(&lt;U0404&gt;,&lt;U0454&gt;);",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.1.2.1 GR4",
+      "quote": "An uppercase extended letter is treated as though it were folded to its corresponding lowercase extended letter in accordance with the case mapping described in Annex D, if any.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A list of 2002 case mappings for extended letters; 1985 has no extended letters, so the list is new in 2002. 2023's case-mapping annex differs (2014/2023 Annex E records added and deleted pairs) and is not catalogued, so no pointer; the compiler keeps the 2002 table separately (CobolNames.D2002Mappings). ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pfold2-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: CONFORMS by the probe and the D2002Mappings drift test"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-62",
+  "cases": [],
+  "disputed-different": [],
+  "note": "No SAME. new-in-2002 rows are C.2.1 repertoire rows, C.2.2 (underscore: 0 hits in 1985) and D.2.1 case mappings of extended letters (0 hits in 1985). Nothing disputed."
+ },
+ "imported": {
+  "asked": "c9121bfdf88881338f89b64c299a7c436ac81ef3b9e8b5f01b91e43d0c1b3f53",
+  "read": "b3997d6998cba70f89da19ac919a5c419d9732aefd681573e3f03e536d1d78e4",
+  "refute": "4d6f0bafd84b45f2f2ba0b459b2ad157d80acde2869f22a395f062fe44092794"
+ }
+}

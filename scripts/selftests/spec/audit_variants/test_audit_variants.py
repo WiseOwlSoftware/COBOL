@@ -11,13 +11,14 @@ T = selftest_cases.subject(__file__)   # scripts/spec/audit_variants.py
 
 RULES = {
     "changes": {"alters": {"expression": "per-edition-out"}, "restricts": {"expression": "flagged-twin"},
-                "relaxes": {"expression": "newer-form-twin"}},
-    "not-variant-classes": ["new-facility", "same-rule"],
+                "relaxes": {"expression": "relaxation"}, "removed": {"expression": "not-placed"}},
+    "not-variant-classes": ["new-facility", "same-rule", "undefined-in-85"],
     "evidence": {"min-words": 3},
     "refutation": {"outcomes": ["UPHELD", "AMENDED", "OVERTURNED"]},
 }
 OLD = {"O-1": {"kind": "GR", "locator": "VI.1"}, "O-FMT": {"kind": "FMT", "locator": "VI.6.25.2"}}
 NEW = {"N-1": {"kind": "GR", "section": "14.1"}}
+LATEST = {"L-1": {"kind": "GR", "section": "14.1"}}
 
 
 def _check(cited, quote):
@@ -25,7 +26,7 @@ def _check(cited, quote):
 
 
 def _context(**over):
-    base = dict(rules_older=OLD, rules_newer=NEW, check=_check, real_words=lambda q: len([w for w in q.split() if len(w) > 1]),
+    base = dict(rules_older=OLD, rules_newer=NEW, rules_latest=LATEST, check=_check, real_words=lambda q: len([w for w in q.split() if len(w) > 1]),
                 f1=2, f2=3, flag_options=frozenset({"MOVE"}), vcr_rows=frozenset({"7.1"}),
                 refutations=[{"item": i, "outcome": "UPHELD", "reason": "x"} for i in ("A", "B", "C", "D")])
     base.update(over)
@@ -60,6 +61,14 @@ def _has(problems, text):
     return any(text in p for p in problems)
 
 
+def _ruling(item_id, **over):
+    item = {"id": item_id, "sources": ["RULE-O-1"], "verdict": "not-variant", "class": "same-rule", "title": "t", "why": "w",
+            "rows-older": ["O-1"], "rows-newer": ["N-1"], "quotes-older": [["§1985:VI.1", "good words here"]],
+            "quotes-newer": [["§2002:14.1", "good words there"]]}
+    item.update(over)
+    return item
+
+
 def case_00_a_well_formed_register_has_no_problem(expect):
     expect.equal("the planted register", _found(_register()), [])
 
@@ -83,6 +92,10 @@ def case_02_every_quotation_checks_and_is_long_enough(expect):
     expect("a quotation the checker refuses is named", _has(_found(doc), "the quotation is not in the text"), str(_found(doc)))
     doc["items"][0] = _variant("A", **{"quotes-older": [["§1985:VI.1", "good a"]]})
     expect("a quotation under the minimum", _has(_found(doc), "fewer than 3 real words"), str(_found(doc)))
+    doc = _register()
+    doc["items"].append(_ruling("E", **{"quotes-older": [["§1985:VI.1", "good a"]]}))
+    refs = [{"item": i, "outcome": "UPHELD", "reason": "x"} for i in ("A", "B", "C", "D", "E")]
+    expect.equal("an item that judges a rule leaves a short quotation to the checker", _found(doc, _context(refutations=refs)), [])
 
 
 def case_03_a_diagram_has_no_quotation_only_where_the_item_holds_the_format(expect):
@@ -159,6 +172,81 @@ def case_09_the_seed_texts_are_counted(expect):
     text = "#### F.1 A\n1) one\n2) two\n#### F.2 B\n1) x\n2) y\n3) z\n### Annex G"
     seeds = {"F.1": {"start": "#### F.1 A", "end": "#### F.2 "}, "F.2": {"start": "#### F.2 B", "end": "### Annex G"}}
     expect.equal("items by list", T.seed_counts(text.replace(") ", "\\) "), seeds), {"F.1": 2, "F.2": 3})
+
+
+def case_10_an_item_that_judges_a_rule_is_a_variant_or_a_not_variant_that_names_it(expect):
+    doc = _register()
+    doc["items"].append(_ruling("E"))
+    refs = [{"item": i, "outcome": "UPHELD", "reason": "x"} for i in ("A", "B", "C", "D", "E")]
+    expect.equal("a not-variant that judges a rule names its rows", _found(doc, _context(refutations=refs)), [])
+    doc["items"][-1]["sources"] = ["RULE-O-9"]
+    expect("a RULE- source names a rule of the item", _has(_found(doc, _context(refutations=refs)), "RULE-O-9"), str(_found(doc)))
+    doc["items"][-1] = _ruling("E", **{"rows-older": [], "rows-latest": ["L-1"], "sources": ["RULE-L-1"], "quotes-older": []})
+    expect.equal("a rule of the newest text no older rule carries into", _found(doc, _context(refutations=refs)), [])
+    doc["items"][-1]["rows-latest"] = ["L-9"]
+    expect("a rows-latest rule the newest catalog lacks", _has(_found(doc, _context(refutations=refs)), "rows-latest names L-9"), "")
+    doc = _register()
+    doc["items"][1]["rows-latest"] = ["L-1"]
+    expect("a change list's not-variant names no rows", _has(_found(doc), "only a RULE- item judges rules"), str(_found(doc)))
+    doc = _register()
+    doc["items"][0]["change"] = "removed"
+    expect.equal("a removal is a change a variant may carry", _found(doc), [])
+
+
+def case_11_the_register_reads_back_the_rules_it_clears(expect):
+    doc = _register()
+    doc["items"].append(_ruling("E"))
+    doc["items"].append(_ruling("G", **{"sources": ["RULE-L-1"], "rows-older": [], "rows-latest": ["L-1"], "verdict": "variant",
+                                        "change": "alters", "quotes-older": [["§1985:VI.1", "good words here"]]}))
+    del doc["items"][-1]["class"]
+    reg = T.variants.parse(doc)
+    expect.equal("a not-variant clears the rules it judges", sorted(reg.cleared()), ["O-1"])
+    expect.equal("a variant of a rule no older rule carries into is found by that rule", [i.id for i in reg.by_rule()["L-1"]], ["G"])
+
+
+def _reach(doc, reach, judgments=None, refutations=(), points=None):
+    return T.reach_problems(doc, {"edge": "85|2002", "reach": reach}, {"edge": "85|2002", "judgments": judgments or {}}, list(refutations), RULES,
+                            points)
+
+
+def case_12_each_variant_but_a_relaxation_has_one_reach_entry(expect):
+    doc = _register()
+    doc["items"].append(_variant("R", change="relaxes", sources=["F.2-4"]))
+    ok = {"A": {"tokens": ["LABEL RECORDS?"], "why": "the clause"}}
+    expect.equal("an entry for each non-relaxation variant is well formed", _reach(doc, ok), [])
+    expect("a variant with no entry is named", _has(_reach(doc, {}), "A: a alters variant has no reach entry"), str(_reach(doc, {})))
+    expect("a relaxation with an entry is refused", _has(_reach(doc, {**ok, "R": {"judged": "q?", "why": "w"}}), "R: a relaxation is reached by no test"), "")
+    expect("an entry for no item is refused", _has(_reach(doc, {**ok, "Z": {"tokens": ["X"], "why": "w"}}), "Z: not a variant item"), "")
+    expect("an entry with no why is refused", _has(_reach(doc, {"A": {"tokens": ["X"]}}), "no why"), "")
+    expect("an entry that names no trigger is refused", _has(_reach(doc, {"A": {"why": "w"}}), "names no trigger"), "")
+    expect("a token that does not compile is refused", _has(_reach(doc, {"A": {"tokens": ["("], "why": "w"}}), "does not compile"), "")
+    expect("a point the catalog lacks is refused", _has(_reach(doc, {"A": {"points": ["p-9"], "why": "w"}}, points=frozenset({"p-1"})), "p-9"), "")
+    expect.equal("a point the catalog holds passes", _reach(doc, {"A": {"points": ["p-1"], "why": "w"}}, points=frozenset({"p-1"})), [])
+
+
+def case_13_each_judgment_has_one_refuter_record(expect):
+    doc = _register()
+    reach = {"A": {"tokens": ["X"], "judged": "q?", "why": "w"}}
+    judged = {"t-1": {"A": {"reached": True, "why": "the line"}}}
+    rec = {"test": "t-1", "item": "A", "outcome": "UPHELD", "reason": "r"}
+    expect.equal("a judgment with one record is well formed", _reach(doc, reach, judged, [rec]), [])
+    expect("a judgment with no record is named", _has(_reach(doc, reach, judged, []), "0 refuter records"), "")
+    expect("a record with no judgment is named", _has(_reach(doc, reach, {}, [rec]), "no such judgment"), "")
+    expect("a judgment with no reason is refused", _has(_reach(doc, reach, {"t-1": {"A": {"reached": True, "why": ""}}}, [rec]), "a judgment is"), "")
+    expect("a judgment of an item whose reach asks no question is refused",
+           _has(_reach(doc, {"A": {"tokens": ["X"], "why": "w"}}, judged, [rec]), "names no `judged` question"), "")
+
+
+def case_14_a_token_no_program_matches_is_dead(expect):
+    entries = {"reach": {"A": {"tokens": ["ALL <A:[2-9]:[^>]*>"], "written": ["REPLACE"], "why": "w"}}}
+    programs = [("MOVE ALL <A:2:AB> TO X", "REPLACE ==A== BY ==B== ."), ("STOP RUN", "STOP RUN")]
+    expect.equal("tokens and written patterns that match a program are alive", T.dead_token_problems(entries, programs), [])
+    dead = {"reach": {"A": {"tokens": ["ALL <A:[2-9]:"], "why": "w"}, "B": {"written": ["REPLACE"], "tokens": ["STOP"], "why": "w"}}}
+    got = T.dead_token_problems(dead, [("MOVE ALL <A:2:AB> TO X", "MOVE ALL <A:2:AB> TO X")])
+    expect("a token that ends inside a stand-in is named", len(got) == 3 and "reach A: tokens pattern 'ALL <A:[2-9]:'" in got[0], str(got))
+    expect("a written pattern is read against the written text, a tokens pattern against the stream", "reach B: tokens pattern 'STOP'" in got[1] and "reach B: written pattern 'REPLACE'" in got[2], str(got))
+    expect("a written pattern is not read against the stream", T.dead_token_problems({"reach": {"A": {"written": ["REPLACE"], "why": "w"}}},
+           [("REPLACE X", "X")]) != [], "")
 
 
 if __name__ == "__main__":

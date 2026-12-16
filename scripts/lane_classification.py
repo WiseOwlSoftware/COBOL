@@ -423,6 +423,8 @@ CLASSIFICATION = Classification(inert={
        "conformance-suite/harness/": "scripts/line_endings.py, live_tools.py, temp_names.py, orchestrator/run_probe.py (it imports "
                                      "run.py and config.py) and the harness self-tests (the "
                                      "names of the harness files)",
+       "conformance-suite/measurements/wiseowl/": "conformance-suite/harness/selftests/coverage/test_coverage.py (a test WiseOwl "
+                                                  "cannot parse credits no points only beside its failure record)",
        "conformance-suite/profiles/wiseowl.json": "scripts/selftests/fuzz_pair/test_pair.py (the WiseOwl profile fuzz_pair loads with the adapter)",
        # The data under docs/ the script self-tests read (measured from the PASS store): each is out of the
        # inert lane, and a change to only it is the tooling lane (no compiler test reads it: the watch), so its readers run.

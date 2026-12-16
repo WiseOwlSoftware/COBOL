@@ -1,0 +1,1236 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-17 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-17",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-8.6.5-p4",
+   "2002-GR-8.6.5-p5",
+   "2002-GR-8.6.5-p6",
+   "2002-GR-8.7.1-T1.1",
+   "2002-GR-8.7.1-T1.2",
+   "2002-GR-8.7.1-T1.3",
+   "2002-GR-8.7.1-T1.4",
+   "2002-GR-8.7.1-T1.5",
+   "2002-GR-8.7.1-T2.1",
+   "2002-GR-8.7.1-T2.2",
+   "2002-SR-8.7.1-p1",
+   "2002-GR-8.7.2-T1.1",
+   "2002-GR-8.7.2-T1.2",
+   "2002-GR-8.7.2-T1.3",
+   "2002-GR-8.7.2-T2.1",
+   "2002-GR-8.7.2-p1",
+   "2002-SR-8.7.3-p1",
+   "2002-SR-8.7.4-p1",
+   "2002-GR-8.7.5-p1",
+   "2002-GR-8.7.6-p1",
+   "2002-SR-8.8.1-p1",
+   "2002-GR-8.8.1.1-3",
+   "2002-SR-8.8.1.1-4",
+   "2002-SR-8.8.1.1-5",
+   "2002-SR-8.8.1.1-7"
+  ]
+ },
+ "read": {
+  "slice": "x-17",
+  "seed": null,
+  "probe-compiler": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the worktree's build, per the brief's COMPILER section)",
+  "cases": [
+   {
+    "rule-id": "2002-GR-8.6.5-p4",
+    "to": [
+     "GR-11.10.4-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.5.2.4-15"
+    ],
+    "clause-2002": "8.6.5",
+    "clause-2023": "8.6.6 p4 (no catalog row; GR-11.10.4-4)",
+    "scope-2002": [
+     "a program with the RECURSIVE clause may call itself directly or indirectly",
+     "its internal data is initialized as 14.5.2 says (local-storage per activation, working-storage static)"
+    ],
+    "evidence-2002": {
+     "recursive call": "covered by the 2023 row's tests at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb133_recursive_containee-2002-1 (the 2023 row GR-11.10.4-4's test, MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-l1_call_activating_instance_per_activation-2002-1 (the 2023 row GR-11.10.4-4's test, MATCH at --std 2002)) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-recurs-2002-1 (RECURSIVE program, three activations: LOCAL-STORAGE LSVAL=5 on every entry and its own value on leaving (8, 7, 6); WORKING-STORAGE WSCOUNT 1, 2, 3)",
+     "data initialization": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-recurs-2002-1 (RECURSIVE program, three activations: LOCAL-STORAGE LSVAL=5 on every entry and its own value on leaving (8, 7, 6); WORKING-STORAGE WSCOUNT 1, 2, 3) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-recursive_ws-2002-1 (the 2023 row GR-13.5.4-1's test, MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb133_recursive_containee-2002-1 (the 2023 row GR-11.10.4-4's test, MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-recurs-2002-1 (RECURSIVE program, three activations: LOCAL-STORAGE LSVAL=5 on every entry and its own value on leaving (8, 7, 6); WORKING-STORAGE WSCOUNT 1, 2, 3))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.5 p4",
+      "quote": "A recursive program may call itself directly or indirectly.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.2.4 GR15",
+      "quote": "However, a called program must not execute a CALL statement that directly or indirectly calls the calling program.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 forbids any program to call an active program; 2002 permits it for a program with the RECURSIVE clause (new in 2002). The 2023 paragraph (adding contained programs' data) is uncatalogued; GR-11.10.4-4's tests match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/recurs.cob",
+    "widening": null,
+    "needs": "a 2002 witness: pb133_recursive_containee, l1_call_activating_instance_per_activation and probe recurs.cob credited to this row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.5-p5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.6.5",
+    "clause-2023": "8.6.6 p5 (no catalog row)",
+    "scope-2002": [
+     "functions (user-defined) are always recursive",
+     "methods are always recursive",
+     "their data is initialized as for recursive programs"
+    ],
+    "evidence-2002": {
+     "function invoking itself": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-fnrec-2002-1 (a user-defined function without any RECURSIVE clause invoking itself: FACT5=00000120)",
+     "method invoking itself": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-methrec-2002-1 (a factory method invoking itself through SELF: MFACT5=00000120)",
+     "local-storage per activation": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-fnrec-2002-1 (a user-defined function without any RECURSIVE clause invoking itself: FACT5=00000120) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-methrec-2002-1 (a factory method invoking itself through SELF: MFACT5=00000120) (LOCAL-STORAGE M/S per activation give the right products)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-fnrec-2002-1 (a user-defined function without any RECURSIVE clause invoking itself: FACT5=00000120); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-methrec-2002-1 (a factory method invoking itself through SELF: MFACT5=00000120))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.5 p5",
+      "quote": "Functions and methods are always recursive.",
+      "check": "OK"
+     }
+    ],
+    "reason": "User-defined functions and methods are new in 2002 (1985 has neither). The 2023 sentence is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/fnrec.cob",
+    "widening": null,
+    "needs": "its own verdict: probes fnrec.cob and methrec.cob as candidate 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.6.5-p6",
+    "to": [
+     "GR-11.10.4-4",
+     "GR-14.6.2.3.2-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-X.5.2.4-5",
+     "1985-GR-X.5.2.4-15"
+    ],
+    "clause-2002": "8.6.5",
+    "clause-2023": "8.6.6 p6 (no catalog row; GR-11.10.4-4, GR-14.6.2.3.2-1)",
+    "scope-2002": [
+     "a program with neither INITIAL nor RECURSIVE is in last-used state on every activation after the first",
+     "it cannot be activated while it is active"
+    ],
+    "evidence-2002": {
+     "last-used state": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-statc-2002-1 (a non-initial program CNT called from two programs: CNT=1, 2, 3, then after CANCEL CNT=1), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_bf06_02-001 (CANCEL then CALL: initial state, file not open; EXPECT: MATCH at --std 2002) and the 2023 row's E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb154_cancel_cascade-2002-1 (the 2023 rows GR-13.5.4-2 / GR-14.6.2.3.2-3's test, MATCH at --std 2002)",
+     "not activated while active": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-nonrec-2002-1 (a program without RECURSIVE calling itself: the CALL takes ON EXCEPTION, the program is not activated: DEPTH=1, CALL-EXCEPTION, BACK DEPTH=1) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb1133_recursive_attribute_scope-2002-1 (accept [2002]; output equals its .out but for the final newline; line 7 NR2 RECURSIVE CALL REFUSED) (NR2 RECURSIVE CALL REFUSED)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-statc-2002-1 (a non-initial program CNT called from two programs: CNT=1, 2, 3, then after CANCEL CNT=1); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-nonrec-2002-1 (a program without RECURSIVE calling itself: the CALL takes ON EXCEPTION, the program is not activated: DEPTH=1, CALL-EXCEPTION, BACK DEPTH=1); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb1133_recursive_attribute_scope-2002-1 (accept [2002]; output equals its .out but for the final newline; line 7 NR2 RECURSIVE CALL REFUSED))",
+    "citations": [
+     {
+      "cite": "§2002:8.6.5 p6",
+      "quote": "The program cannot be activated while it is active unless RECURSIVE is specified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.2.4 GR5",
+      "quote": "On all other entries into the called program, the state of the program",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.2.4 GR15",
+      "quote": "However, a called program must not execute a CALL statement that directly or indirectly calls the calling program.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:11.10.4 GR4",
+      "quote": "If the RECURSIVE clause is not specified in a program or implied for a program, the program shall not be called while it is active.",
+      "check": "OK"
+     }
+    ],
+    "reason": "For a program with neither clause (every 1985 program) the two requirements are 1985's: last-used state on later calls (X.5.2.4 GR5, KEPT to GR-14.6.2.3.2-1 and siblings) and no activation of an active program (X.5.2.4 GR15, whose CHANGED record is about RECURSIVE programs, outside this rule's scope). 2023 GR-11.10.4-4 states the second; its test pb1133 (accept [2002]) and the probes hold at --std 2002 (EC-PROGRAM-RECURSIVE-CALL taken as ON EXCEPTION).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/nonrec.cob",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.7.1-T1.1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VI.6.2.2-T1.1"
+    ],
+    "clause-2002": "8.7.1 Table 1 row 1",
+    "clause-2023": "8.7.1 table (no catalog row)",
+    "scope-2002": [
+     "binary + is addition"
+    ],
+    "evidence-2002": {
+     "binary + is addition": "covered by the 1985 twin's own test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-VI_6_2_2-T1_1-001 (the 1985 twins' own test for every operator row, EXPECT: MATCH at --std 2002)) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-2002-1 (-(M) + 9 = +007, (- M) * 3 = -006, 7 + (+ M) = +009, 2 ** 3 - 10 / 2 * 3 = -007)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-VI_6_2_2-T1_1-001 (the 1985 twins' own test for every operator row, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-2002-1 (-(M) + 9 = +007, (- M) * 3 = -006, 7 + (+ M) = +009, 2 ** 3 - 10 / 2 * 3 = -007))",
+    "citations": [
+     {
+      "cite": "§2002:8.7.1 Table 1 row 1",
+      "quote": "+ | Addition",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.2 Table 1 row 1",
+      "quote": "+ | Addition",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 table row word for word. The 2023 table rows (8.7.1) are not catalogued, so there is no pointer; the 1985 twin is its own CONFORMS (1985-GR-VI_6_2_2-T1_1), not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/unary.cob",
+    "widening": null,
+    "needs": "settled by crediting 1985-GR-VI_6_2_2-T1_1 (matches at --std 2002) or probe unary.cob as the row's 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.7.1-T1.2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VI.6.2.2-T1.2"
+    ],
+    "clause-2002": "8.7.1 Table 1 row 2",
+    "clause-2023": "8.7.1 table (no catalog row)",
+    "scope-2002": [
+     "binary - is subtraction"
+    ],
+    "evidence-2002": {
+     "binary - is subtraction": "covered by the 1985 twin's own test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-VI_6_2_2-T1_1-001 (the 1985 twins' own test for every operator row, EXPECT: MATCH at --std 2002)) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-2002-1 (-(M) + 9 = +007, (- M) * 3 = -006, 7 + (+ M) = +009, 2 ** 3 - 10 / 2 * 3 = -007)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-VI_6_2_2-T1_1-001 (the 1985 twins' own test for every operator row, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-2002-1 (-(M) + 9 = +007, (- M) * 3 = -006, 7 + (+ M) = +009, 2 ** 3 - 10 / 2 * 3 = -007))",
+    "citations": [
+     {
+      "cite": "§2002:8.7.1 Table 1 row 2",
+      "quote": "– | Subtraction",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.2 Table 1 row 2",
+      "quote": "- | Subtraction",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 table row word for word. The 2023 table rows (8.7.1) are not catalogued, so there is no pointer; the 1985 twin is its own CONFORMS (1985-GR-VI_6_2_2-T1_1), not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/unary.cob",
+    "widening": null,
+    "needs": "settled by crediting 1985-GR-VI_6_2_2-T1_1 (matches at --std 2002) or probe unary.cob as the row's 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.7.1-T1.3",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VI.6.2.2-T1.3"
+    ],
+    "clause-2002": "8.7.1 Table 1 row 3",
+    "clause-2023": "8.7.1 table (no catalog row)",
+    "scope-2002": [
+     "binary * is multiplication"
+    ],
+    "evidence-2002": {
+     "binary * is multiplication": "covered by the 1985 twin's own test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-VI_6_2_2-T1_1-001 (the 1985 twins' own test for every operator row, EXPECT: MATCH at --std 2002)) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-2002-1 (-(M) + 9 = +007, (- M) * 3 = -006, 7 + (+ M) = +009, 2 ** 3 - 10 / 2 * 3 = -007)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-VI_6_2_2-T1_1-001 (the 1985 twins' own test for every operator row, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-2002-1 (-(M) + 9 = +007, (- M) * 3 = -006, 7 + (+ M) = +009, 2 ** 3 - 10 / 2 * 3 = -007))",
+    "citations": [
+     {
+      "cite": "§2002:8.7.1 Table 1 row 3",
+      "quote": "\\* | Multiplication",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.2 Table 1 row 3",
+      "quote": "\\* | Multiplication",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 table row word for word. The 2023 table rows (8.7.1) are not catalogued, so there is no pointer; the 1985 twin is its own CONFORMS (1985-GR-VI_6_2_2-T1_1), not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/unary.cob",
+    "widening": null,
+    "needs": "settled by crediting 1985-GR-VI_6_2_2-T1_1 (matches at --std 2002) or probe unary.cob as the row's 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.7.1-T1.4",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VI.6.2.2-T1.4"
+    ],
+    "clause-2002": "8.7.1 Table 1 row 4",
+    "clause-2023": "8.7.1 table (no catalog row)",
+    "scope-2002": [
+     "binary / is division"
+    ],
+    "evidence-2002": {
+     "binary / is division": "covered by the 1985 twin's own test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-VI_6_2_2-T1_1-001 (the 1985 twins' own test for every operator row, EXPECT: MATCH at --std 2002)) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-2002-1 (-(M) + 9 = +007, (- M) * 3 = -006, 7 + (+ M) = +009, 2 ** 3 - 10 / 2 * 3 = -007)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-VI_6_2_2-T1_1-001 (the 1985 twins' own test for every operator row, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-2002-1 (-(M) + 9 = +007, (- M) * 3 = -006, 7 + (+ M) = +009, 2 ** 3 - 10 / 2 * 3 = -007))",
+    "citations": [
+     {
+      "cite": "§2002:8.7.1 Table 1 row 4",
+      "quote": "/ | Division",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.2 Table 1 row 4",
+      "quote": "/ | Division",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 table row word for word. The 2023 table rows (8.7.1) are not catalogued, so there is no pointer; the 1985 twin is its own CONFORMS (1985-GR-VI_6_2_2-T1_1), not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/unary.cob",
+    "widening": null,
+    "needs": "settled by crediting 1985-GR-VI_6_2_2-T1_1 (matches at --std 2002) or probe unary.cob as the row's 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.7.1-T1.5",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VI.6.2.2-T1.5"
+    ],
+    "clause-2002": "8.7.1 Table 1 row 5",
+    "clause-2023": "8.7.1 table (no catalog row)",
+    "scope-2002": [
+     "binary ** is exponentiation"
+    ],
+    "evidence-2002": {
+     "binary ** is exponentiation": "covered by the 1985 twin's own test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-VI_6_2_2-T1_1-001 (the 1985 twins' own test for every operator row, EXPECT: MATCH at --std 2002)) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-2002-1 (-(M) + 9 = +007, (- M) * 3 = -006, 7 + (+ M) = +009, 2 ** 3 - 10 / 2 * 3 = -007)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-VI_6_2_2-T1_1-001 (the 1985 twins' own test for every operator row, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-2002-1 (-(M) + 9 = +007, (- M) * 3 = -006, 7 + (+ M) = +009, 2 ** 3 - 10 / 2 * 3 = -007))",
+    "citations": [
+     {
+      "cite": "§2002:8.7.1 Table 1 row 5",
+      "quote": "\\*\\* | Exponentiation",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.2 Table 1 row 5",
+      "quote": "** | Exponentiation",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 table row word for word. The 2023 table rows (8.7.1) are not catalogued, so there is no pointer; the 1985 twin is its own CONFORMS (1985-GR-VI_6_2_2-T1_1), not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/unary.cob",
+    "widening": null,
+    "needs": "settled by crediting 1985-GR-VI_6_2_2-T1_1 (matches at --std 2002) or probe unary.cob as the row's 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.7.1-T2.1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VI.6.2.2-T2.1"
+    ],
+    "clause-2002": "8.7.1 Table 2 row 1",
+    "clause-2023": "8.7.1 table (no catalog row)",
+    "scope-2002": [
+     "unary + multiplies by +1"
+    ],
+    "evidence-2002": {
+     "unary + multiplies by +1": "covered by the 1985 twin's own test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-VI_6_2_2-T1_1-001 (the 1985 twins' own test for every operator row, EXPECT: MATCH at --std 2002)) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-2002-1 (-(M) + 9 = +007, (- M) * 3 = -006, 7 + (+ M) = +009, 2 ** 3 - 10 / 2 * 3 = -007)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-VI_6_2_2-T1_1-001 (the 1985 twins' own test for every operator row, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-2002-1 (-(M) + 9 = +007, (- M) * 3 = -006, 7 + (+ M) = +009, 2 ** 3 - 10 / 2 * 3 = -007))",
+    "citations": [
+     {
+      "cite": "§2002:8.7.1 Table 2 row 1",
+      "quote": "+ | The effect of multiplication by the numeric literal +1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.2 Table 2 row 1",
+      "quote": "+ | The effect of multiplication by the numeric literal +1",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 table row word for word. The 2023 table rows (8.7.1) are not catalogued, so there is no pointer; the 1985 twin is its own CONFORMS (1985-GR-VI_6_2_2-T1_1), not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/unary.cob",
+    "widening": null,
+    "needs": "settled by crediting 1985-GR-VI_6_2_2-T1_1 (matches at --std 2002) or probe unary.cob as the row's 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.7.1-T2.2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VI.6.2.2-T2.2"
+    ],
+    "clause-2002": "8.7.1 Table 2 row 2",
+    "clause-2023": "8.7.1 table (no catalog row)",
+    "scope-2002": [
+     "unary - multiplies by -1"
+    ],
+    "evidence-2002": {
+     "unary - multiplies by -1": "covered by the 1985 twin's own test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-VI_6_2_2-T1_1-001 (the 1985 twins' own test for every operator row, EXPECT: MATCH at --std 2002)) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-2002-1 (-(M) + 9 = +007, (- M) * 3 = -006, 7 + (+ M) = +009, 2 ** 3 - 10 / 2 * 3 = -007)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-VI_6_2_2-T1_1-001 (the 1985 twins' own test for every operator row, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-2002-1 (-(M) + 9 = +007, (- M) * 3 = -006, 7 + (+ M) = +009, 2 ** 3 - 10 / 2 * 3 = -007))",
+    "citations": [
+     {
+      "cite": "§2002:8.7.1 Table 2 row 2",
+      "quote": "– | The effect of multiplication by the numeric literal –1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.2 Table 2 row 2",
+      "quote": "- | The effect of multiplication by the numeric literal -1",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 table row word for word. The 2023 table rows (8.7.1) are not catalogued, so there is no pointer; the 1985 twin is its own CONFORMS (1985-GR-VI_6_2_2-T1_1), not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/unary.cob",
+    "widening": null,
+    "needs": "settled by crediting 1985-GR-VI_6_2_2-T1_1 (matches at --std 2002) or probe unary.cob as the row's 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.7.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-VI.6.2.2-p1"
+    ],
+    "clause-2002": "8.7.1",
+    "clause-2023": "8.7.1 p1 (no catalog row)",
+    "scope-2002": [
+     "five binary and two unary arithmetic operators",
+     "each preceded and followed by a space",
+     "except that no space is required between a left parenthesis and a unary operator, or between a unary operator and a left parenthesis"
+    ],
+    "evidence-2002": {
+     "spaces required around binary operators": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unarybad-2002-1 (M+1 refused, COBOL2993 binary '+' not preceded and followed by a space)",
+     "no space needed between '(' and a unary operator or a unary operator and '('": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-2002-1 (-(M) + 9 = +007, (- M) * 3 = -006, 7 + (+ M) = +009, 2 ** 3 - 10 / 2 * 3 = -007) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/pb5924-arith-unary-paren-85-001 (COMPUTE N = -(M) + 9, refused at 85 by design, compiles and runs at --std 2002, exit 0)",
+     "a space still required between a unary operator and its operand": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unaryneg-2002-1 ((-M) and (+M) refused at --std 2002, COBOL2993: no space between the unary operator and M)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-2002-1 (-(M) + 9 = +007, (- M) * 3 = -006, 7 + (+ M) = +009, 2 ** 3 - 10 / 2 * 3 = -007); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unaryneg-2002-1 ((-M) and (+M) refused at --std 2002, COBOL2993: no space between the unary operator and M); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unarybad-2002-1 (M+1 refused, COBOL2993 binary '+' not preceded and followed by a space))",
+    "citations": [
+     {
+      "cite": "§2002:8.7.1 p1",
+      "quote": "except that no space is required between a left parenthesis and a unary operator or between a unary operator and a left parenthesis",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.2 p1",
+      "quote": "They are represented by specific characters that must be preceded by a space and followed by a space.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.7.1 p1",
+      "quote": "except that no space is required between a left parenthesis and a unary operator or between a unary operator and a left parenthesis",
+      "check": "OK"
+     }
+    ],
+    "reason": "2002 adds the parenthesis exception to 1985's rule: '-(M)' and '(- M)' are legal at 2002 and '-(M)' is refused at 85 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-85-1 (the same program at --std 85: -(M) refused, COBOL2993 citing §1985:VI.6.2.2)). The 2023 sentence is the same as 2002's and uncatalogued, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/unary.cob",
+    "widening": null,
+    "needs": "its own verdict: probes unary.cob, unaryneg.cob and unarybad.cob as candidate 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.7.2-T1.1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.7.2 Table 1 row 1",
+    "clause-2023": "8.7.2 table (no catalog row)",
+    "scope-2002": [
+     "binary B-AND is boolean conjunction"
+    ],
+    "evidence-2002": {
+     "binary B-AND is boolean conjunction": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-boolop-2002-1 (PIC 1(4) items B\"1100\", B\"1010\": AND=1000 OR=1110 XOR=0110 NOT=0011, B-NOT A B-AND B = 0010, a parenthesized boolean expression in a relation)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-boolop-2002-1 (PIC 1(4) items B\"1100\", B\"1010\": AND=1000 OR=1110 XOR=0110 NOT=0011, B-NOT A B-AND B = 0010, a parenthesized boolean expression in a relation))",
+    "citations": [
+     {
+      "cite": "§2002:8.7.2 Table 1 row 1",
+      "quote": "B-AND | AND operation (boolean conjunction)",
+      "check": "OK"
+     }
+    ],
+    "reason": "Boolean data and boolean operators are new in 2002 ('B-AND' and the other operators occur 0 times in specs/ANSI_COBOL_1985.md). The 2023 table (which adds four shift operators; its transcription prints the unary operator as '-NOT') is not catalogued, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/boolop.cob",
+    "widening": null,
+    "needs": "its own verdict: probe boolop.cob as the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.7.2-T1.2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.7.2 Table 1 row 2",
+    "clause-2023": "8.7.2 table (no catalog row)",
+    "scope-2002": [
+     "binary B-OR is inclusive disjunction"
+    ],
+    "evidence-2002": {
+     "binary B-OR is inclusive disjunction": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-boolop-2002-1 (PIC 1(4) items B\"1100\", B\"1010\": AND=1000 OR=1110 XOR=0110 NOT=0011, B-NOT A B-AND B = 0010, a parenthesized boolean expression in a relation)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-boolop-2002-1 (PIC 1(4) items B\"1100\", B\"1010\": AND=1000 OR=1110 XOR=0110 NOT=0011, B-NOT A B-AND B = 0010, a parenthesized boolean expression in a relation))",
+    "citations": [
+     {
+      "cite": "§2002:8.7.2 Table 1 row 2",
+      "quote": "B-OR | Inclusive OR operation (boolean inclusive disjunction)",
+      "check": "OK"
+     }
+    ],
+    "reason": "Boolean data and boolean operators are new in 2002 ('B-AND' and the other operators occur 0 times in specs/ANSI_COBOL_1985.md). The 2023 table (which adds four shift operators; its transcription prints the unary operator as '-NOT') is not catalogued, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/boolop.cob",
+    "widening": null,
+    "needs": "its own verdict: probe boolop.cob as the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.7.2-T1.3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.7.2 Table 1 row 3",
+    "clause-2023": "8.7.2 table (no catalog row)",
+    "scope-2002": [
+     "binary B-XOR is exclusive disjunction"
+    ],
+    "evidence-2002": {
+     "binary B-XOR is exclusive disjunction": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-boolop-2002-1 (PIC 1(4) items B\"1100\", B\"1010\": AND=1000 OR=1110 XOR=0110 NOT=0011, B-NOT A B-AND B = 0010, a parenthesized boolean expression in a relation)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-boolop-2002-1 (PIC 1(4) items B\"1100\", B\"1010\": AND=1000 OR=1110 XOR=0110 NOT=0011, B-NOT A B-AND B = 0010, a parenthesized boolean expression in a relation))",
+    "citations": [
+     {
+      "cite": "§2002:8.7.2 Table 1 row 3",
+      "quote": "B-XOR | Exclusive OR operation (boolean exclusive disjunction)",
+      "check": "OK"
+     }
+    ],
+    "reason": "Boolean data and boolean operators are new in 2002 ('B-AND' and the other operators occur 0 times in specs/ANSI_COBOL_1985.md). The 2023 table (which adds four shift operators; its transcription prints the unary operator as '-NOT') is not catalogued, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/boolop.cob",
+    "widening": null,
+    "needs": "its own verdict: probe boolop.cob as the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.7.2-T2.1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.7.2 Table 2 row 1",
+    "clause-2023": "8.7.2 table (no catalog row)",
+    "scope-2002": [
+     "unary B-NOT is negation"
+    ],
+    "evidence-2002": {
+     "unary B-NOT is negation": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-boolop-2002-1 (PIC 1(4) items B\"1100\", B\"1010\": AND=1000 OR=1110 XOR=0110 NOT=0011, B-NOT A B-AND B = 0010, a parenthesized boolean expression in a relation)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-boolop-2002-1 (PIC 1(4) items B\"1100\", B\"1010\": AND=1000 OR=1110 XOR=0110 NOT=0011, B-NOT A B-AND B = 0010, a parenthesized boolean expression in a relation))",
+    "citations": [
+     {
+      "cite": "§2002:8.7.2 Table 2 row 1",
+      "quote": "B-NOT | Negation operation",
+      "check": "OK"
+     }
+    ],
+    "reason": "Boolean data and boolean operators are new in 2002 ('B-AND' and the other operators occur 0 times in specs/ANSI_COBOL_1985.md). The 2023 table (which adds four shift operators; its transcription prints the unary operator as '-NOT') is not catalogued, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/boolop.cob",
+    "widening": null,
+    "needs": "its own verdict: probe boolop.cob as the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.7.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.7.2",
+    "clause-2023": "8.7.2 p1 (no catalog row)",
+    "scope-2002": [
+     "lead-in: a boolean operator names a unary or binary boolean operation"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:8.7.2 p1",
+      "quote": "A boolean operator specifies the type of boolean operation to be performed on one or two operands, for a unary operator or binary operator, respectively.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The lead-in of the table, new in 2002 with boolean data; the table rows carry the operations.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it only introduces the table whose rows state the operations",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.7.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.7.3",
+    "clause-2023": "8.7.3 p1 (no catalog row)",
+    "scope-2002": [
+     "the concatenation operator is '&'",
+     "it shall be immediately preceded and followed by a separator space"
+    ],
+    "evidence-2002": {
+     "'&' concatenates literals": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-concat-2002-1 (VALUE \"AB\" & \"CD\" & \"EF\" gives ABCDEF; MOVE \"12\" & \"34\" gives 1234)",
+     "'&' without separator spaces refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-concatbad-2002-1 (\"12\"&\"34\" refused, COBOL2993 concatenation operator without separator spaces)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-concat-2002-1 (VALUE \"AB\" & \"CD\" & \"EF\" gives ABCDEF; MOVE \"12\" & \"34\" gives 1234); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-concatbad-2002-1 (\"12\"&\"34\" refused, COBOL2993 concatenation operator without separator spaces))",
+    "citations": [
+     {
+      "cite": "§2002:8.7.3 p1",
+      "quote": "The concatenation operator is the COBOL character '&', which shall be immediately preceded and followed by a separator space.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.7.3 p1",
+      "quote": "The concatenation operator is the COBOL character '&', which shall be immediately preceded and followed by a separator space.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Concatenation expressions are new in 2002 (1985 has no '&' operator; '&' is not a 1985 COBOL character). Word for word in 2023, uncatalogued, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/concat.cob",
+    "widening": null,
+    "needs": "its own verdict: probes concat.cob and concatbad.cob as candidate 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.7.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.7.4",
+    "clause-2023": "8.7.4 p1 (no catalog row)",
+    "scope-2002": [
+     "the invocation operator is '::'",
+     "it shall be immediately preceded and followed by a separator space",
+     "its use is in inline method invocation (8.4.2.4)"
+    ],
+    "evidence-2002": {
+     "'::' inline invocation": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-invop-2002-1 (IVC :: \"TWICE\" (21) as an inline method invocation: R=0042)",
+     "'::' without separator spaces refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-invopbad-2002-1 (IVC::\"TWICE\" refused, COBOL2993 invocation operator without separator spaces)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-invop-2002-1 (IVC :: \"TWICE\" (21) as an inline method invocation: R=0042); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-invopbad-2002-1 (IVC::\"TWICE\" refused, COBOL2993 invocation operator without separator spaces))",
+    "citations": [
+     {
+      "cite": "§2002:8.7.4 p1",
+      "quote": "The invocation operator is the two contiguous COBOL characters '::', which shall be immediately preceded and followed by a separator space.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.7.4 p1",
+      "quote": "The invocation operator is the two contiguous COBOL characters '::', which shall be immediately preceded and followed by a separator space.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Inline method invocation is new in 2002 (no object orientation in 1985). The 2023 sentence (pointing at 8.4.3.4) is uncatalogued, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/invop.cob",
+    "widening": null,
+    "needs": "its own verdict: probes invop.cob and invopbad.cob as candidate 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.7.5-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.7.5",
+    "clause-2023": "8.7.5 p1 (no catalog row)",
+    "scope-2002": [
+     "description: relational operators specify the comparison of a relation condition"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:8.7.5 p1",
+      "quote": "The relational operators specify the type of comparison to be made in a relation condition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A description; the formats and syntax rules of 8.7.5 (SR-8.7.5.2-* in 2023) state the operators. No 2023 row for this sentence.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it only describes what the following formats specify",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.7.6-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-III.2-p163"
+    ],
+    "clause-2002": "8.7.6",
+    "clause-2023": "8.7.6 p1 (no catalog row)",
+    "scope-2002": [
+     "definition: the logical operators are AND, NOT and OR, used as 8.8.4.2 says"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.7.6 p1",
+      "quote": "The logical operators are the words AND, NOT, and OR.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p163",
+      "quote": "One of the reserved words AND, OR, or NOT.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 glossary definition restated with a pointer to complex conditions, where the requirements are. No 2023 row.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.1-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-VI.6.2.1-p1"
+    ],
+    "clause-2002": "8.8.1",
+    "clause-2023": "8.8.1.1 p1 (no catalog row)",
+    "scope-2002": [
+     "an arithmetic expression is an identifier of a numeric data item, a numeric literal, ZERO, these joined by arithmetic operators, two expressions joined by an operator, or a parenthesized expression, optionally preceded by a unary operator"
+    ],
+    "evidence-2002": {
+     "forms of arithmetic expressions": "covered by the 1985 twin's own test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-VI_6_2_2-T1_1-001 (the 1985 twins' own test for every operator row, EXPECT: MATCH at --std 2002)), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/pb158_arith_precedence_spine-001 (the 2023 row's and the 1985 KEPT twin's test, EXPECT: MATCH at --std 2002) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-2002-1 (-(M) + 9 = +007, (- M) * 3 = -006, 7 + (+ M) = +009, 2 ** 3 - 10 / 2 * 3 = -007)",
+     "2002 numeric data items (binary-char .. float-extended, numeric functions)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-numcat-2002-1 (binary-char .. float-extended items and numeric/integer functions as arithmetic-expression operands)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-VI_6_2_2-T1_1-001 (the 1985 twins' own test for every operator row, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-numcat-2002-1 (binary-char .. float-extended items and numeric/integer functions as arithmetic-expression operands))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.1 p1",
+      "quote": "An arithmetic expression may be an identifier referencing a numeric data item, a numeric literal, the figurative constant ZERO (ZEROS, ZEROES)",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.1 p1",
+      "quote": "An arithmetic expression can be an identifier of a numeric elementary item, a numeric literal, the figurative constant ZERO (ZEROS, ZEROES)",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated, 'numeric elementary item' becoming 'numeric data item' (which in 2002 also names numeric functions and the binary and float usages, 8.5.2.9), plus a pointer to Table 4. The 2023 sentence (8.8.1.1 p1) is uncatalogued; the 1985 twin is its own CONFORMS, not KEPT.",
+    "probe": null,
+    "widening": null,
+    "needs": "settled by crediting 1985-GR-VI_6_2_2-T1_1 (matches at --std 2002) with probe numcat.cob as the row's 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.1.1-3",
+    "to": [
+     "GR-8.8.1.2-3"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.2.3-2"
+    ],
+    "clause-2002": "8.8.1.1 GR3",
+    "clause-2023": "8.8.1.2 GR3",
+    "scope-2002": [
+     "consecutive operations of one hierarchical level without parentheses run left to right"
+    ],
+    "evidence-2002": {
+     "left to right": "covered by the 2023 row's tests at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/func_expr_arg-001 (the 2023 row's and the 1985 KEPT twin's test, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-arith_standard-2002-1 (the 2023 row's test, accept [2002], MATCH)) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-unary-2002-1 (-(M) + 9 = +007, (- M) * 3 = -006, 7 + (+ M) = +009, 2 ** 3 - 10 / 2 * 3 = -007) (10 / 2 * 3 = 15)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/func_expr_arg-001 (the 2023 row's and the 1985 KEPT twin's test, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-arith_standard-2002-1 (the 2023 row's test, accept [2002], MATCH))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.1.1 GR3",
+      "quote": "When the sequence of execution is not specified by parentheses, the order of execution of consecutive operations of the same hierarchical level is from left to right.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.3 GR2",
+      "quote": "When the sequence of execution is not specified by parentheses, the order of execution of consecutive operations of the same hierarchical level is from left to right.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.8.1.2 GR3",
+      "quote": "When the sequence of execution is not specified by parentheses, the order of execution of consecutive operations of the same hierarchical level is from left to right.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word in all three editions; the 1985 twin is KEPT to GR-8.8.1.2-3. The NOTE adds 'to emphasize the normal sequence for the sake of clarity', explanatory only. The rule holds under native and standard arithmetic (8.8.1.1 lead-in); both tests match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/func_expr_arg-001 (the 2023 row's and the 1985 KEPT twin's test, EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.1.1-4",
+    "to": [
+     "GR-8.8.1.2-4"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-VI.6.2.3-3"
+    ],
+    "clause-2002": "8.8.1.1 GR4 (Table 4)",
+    "clause-2023": "8.8.1.2 GR4 (Table 3)",
+    "scope-2002": [
+     "the permissible pairs of symbols in an arithmetic expression (Table 4)"
+    ],
+    "evidence-2002": {
+     "permitted pairs": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/pb158_arith_precedence_spine-001 (the 2023 row's and the 1985 KEPT twin's test, EXPECT: MATCH at --std 2002)",
+     "invalid pair unary/unary refused": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/pb158-stacked-unary-identifier-001 (refused at --std 2002, COBOL1719 invalid pair unary/unary) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/pb158-stacked-unary-literal-001 (refused at --std 2002, COBOL1719)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/pb158_arith_precedence_spine-001 (the 2023 row's and the 1985 KEPT twin's test, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/pb158-stacked-unary-identifier-001 (refused at --std 2002, COBOL1719 invalid pair unary/unary))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.1.1 SR4",
+      "quote": "The ways in which identifiers, literals, operators, and parentheses may be combined in arithmetic expressions are summarized in Table 4, Combinations of symbols in arithmetic expressions.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.3 SR3",
+      "quote": "The ways in which identifiers, literals, operators, and parentheses may be combined in an arithmetic expression are summarized in table 1, where:",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.8.1.2 GR4",
+      "quote": "The ways in which identifiers, literals, operators, and parentheses may be combined in arithmetic expressions are summarized in Table 3, Combinations of symbols in arithmetic expressions.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same table in all three editions (cell for cell: identifier/literal, binary operator, unary operator, '(' and ')'); the 1985 twin is KEPT to GR-8.8.1.2-4. The 2023 row's tests behave the same at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/pb158_arith_precedence_spine-001 (the 2023 row's and the 1985 KEPT twin's test, EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.1.1-5",
+    "to": [
+     "GR-8.8.1.2-5"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-VI.6.2.3-4"
+    ],
+    "clause-2002": "8.8.1.1 GR5",
+    "clause-2023": "8.8.1.2 GR5",
+    "scope-2002": [
+     "an expression begins only with '(', '+', '-', an identifier or a literal and ends only with ')', an identifier or a literal",
+     "parentheses correspond one to one",
+     "a leading unary operator after an identifier or expression is parenthesized"
+    ],
+    "evidence-2002": {
+     "begin, end, parentheses, unary after an identifier": "covered by the 1985 KEPT twin's test E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_bf15_01-001 (the 2023 row's and the 1985 KEPT twin's test, EXPECT: MATCH at --std 2002) and the 2023 row's tests E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/pb5781_argument_after_non_table_name-001 (the 2023 row's test, EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb136_subscript_expressions-2002-1 (the 2023 row's test, MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_bf15_01-001 (the 2023 row's and the 1985 KEPT twin's test, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/pb5781_argument_after_non_table_name-001 (the 2023 row's test, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb136_subscript_expressions-2002-1 (the 2023 row's test, MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.1.1 SR5",
+      "quote": "An arithmetic expression may begin only with the symbol '(', '+', '–', an identifier, or a literal and may end only with a ')', an identifier, or a literal.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.3 SR4",
+      "quote": "An arithmetic expression may only begin with the symbol '(', '+', '-', an identifier, or a literal and may only end with a ')', an identifier, or a literal.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.8.1.2 GR5",
+      "quote": "An arithmetic expression may begin only with the symbol '(', '+', '-', an identifier, or a literal and may end only with a ')', an identifier, or a literal.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('may only begin' becomes 'may begin only'); the 1985 twin is KEPT to GR-8.8.1.2-5. Word for word in 2023, with the same subscript NOTE. The tests named match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_bf15_01-001 (the 2023 row's and the 1985 KEPT twin's test, EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.1.1-7",
+    "to": [
+     "GR-8.8.1.2-7"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.2.3-6"
+    ],
+    "clause-2002": "8.8.1.1 GR7",
+    "clause-2023": "8.8.1.2 GR7",
+    "scope-2002": [
+     "arithmetic expressions are free of the composite-of-operands and receiving-item restrictions of the arithmetic statements"
+    ],
+    "evidence-2002": {
+     "an expression past the composite limit is accepted": "covered by the 2023 row's test E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-l1_compute_composite_exempt-2002-1 (the 2023 row's test, MATCH at --std 2002)",
+     "the statement's composite limit (the restriction the rule exempts from) at 2002's 31 digits": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-l1-add-composite-over-31-2002-1 (the 2023 row's refusal test: ADD with a 35-digit composite refused at --std 2002, COBOL0805 citing §2002:14.6.6 SR2a)",
+     "1985 twin's test": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-VI_6_2_3-6-001 (EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-l1_compute_composite_exempt-2002-1 (the 2023 row's test, MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-l1-add-composite-over-31-2002-1 (the 2023 row's refusal test: ADD with a 35-digit composite refused at --std 2002, COBOL0805 citing §2002:14.6.6 SR2a))",
+    "citations": [
+     {
+      "cite": "§2002:8.8.1.1 SR7",
+      "quote": "Arithmetic expressions allow the user to combine arithmetic operations without the restrictions on composite of operands and receiving data items.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.3 GR6",
+      "quote": "Arithmetic expressions allow the user to combine arithmetic operations without the restrictions on composite of operands and/or receiving data items.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.8.1.2 GR7",
+      "quote": "Arithmetic expressions allow the user to combine arithmetic operations without the restrictions on composite of operands and receiving data items.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The first sentence of the 1985 rule; its second sentence (implementor techniques), the reason the 1985 record is CHANGED to 2023, is 2002's 8.8.1.2 native arithmetic, not part of this rule. The composite limit the rule exempts from is 31 digits in 2002 and 2023 (18 in 1985), and the refusal test at --std 2002 cites the 2002 limit.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-l1_compute_composite_exempt-2002-1 (the 2023 row's test, MATCH at --std 2002)",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-17",
+  "note": "new-in-2002 DIFFERENT rows (functions and methods, boolean operators, concatenation, inline method invocation) checked against the 1985 text: none has a 1985 rule; none disputed",
+  "cases": [
+   {
+    "rule-id": "2002-GR-8.6.5-p6",
+    "verdict": "OVERTURNED",
+    "class": "changed",
+    "probe": null,
+    "reason": "The rule's second sentence is not limited by the first sentence's 'If neither the INITIAL nor RECURSIVE clause is specified': it states, for any program, that it 'cannot be activated while it is active unless RECURSIVE is specified', i.e. a program with RECURSIVE may be activated while active (8.6.5 p4: 'A recursive program may call itself directly or indirectly'). The 1985 counterpart X.5.2.4 GR15 forbids, without exception, a called program calling 'directly or indirectly ... the calling program'. That is exactly the difference for which the 1985 twin's own inventory record (1985-GR-X.5.2.4-15) is CHANGED, not KEPT, to GR-11.10.4-4. Besides, 1985 states a source requirement ('must not execute') where 2002 states a runtime outcome that 14.8.4.3 GR3e makes detectable (EC-PROGRAM-RECURSIVE-CALL, the program is not called). The last-used half also defers to 14.5.2, which 2002 extended (local-storage is automatic). Not a restatement of 1985; the 2023 pointer GR-11.10.4-4 stands as the `to` of a changed row.",
+    "citations": [
+     {
+      "cite": "§2002:8.6.5 p6",
+      "quote": "The program cannot be activated while it is active unless RECURSIVE is specified.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.6.5 p4",
+      "quote": "A recursive program may call itself directly or indirectly.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.2.4 GR15",
+      "quote": "However, a called program must not execute a CALL statement that directly or indirectly calls the calling program.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.4.3 GR3e",
+      "quote": "If the program being called is in the active state and that program does not have the recursive attribute, the EC-PROGRAM-RECURSIVE-CALL exception condition is set to exist",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.1.1-3",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "Word for word in 1985 VI.6.2.3 GR2, 2002 and 2023; the hierarchy it orders (unary, **, * /, + -) is the same table in all three, and the arithmetic mode (native or standard, 2002 8.8.1.2/8.8.1.3) governs the intermediate results, not the order of operations.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.1.1 GR3",
+      "quote": "When the sequence of execution is not specified by parentheses, the order of execution of consecutive operations of the same hierarchical level is from left to right.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.3 GR2",
+      "quote": "When the sequence of execution is not specified by parentheses, the order of execution of consecutive operations of the same hierarchical level is from left to right.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.1.1-4",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "Compared 2002 Table 4 with 1985 Table 1 cell by cell (five rows by five columns): identical P/invalid pattern. 2023 Table 3 is the same.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.1.1 SR4",
+      "quote": "summarized in Table 4, Combinations of symbols in arithmetic expressions",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.3 SR3",
+      "quote": "may be combined in an arithmetic expression are summarized in table 1",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.1.1-5",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "All three sentences (first and last symbols, parenthesis correspondence, unary operator after an identifier) are 1985's with 'must' made 'shall'; 2023 identical.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.1.1 SR5",
+      "quote": "If the first operator in an arithmetic expression is a unary operator, it shall be immediately preceded by a left parenthesis",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.3 SR4",
+      "quote": "If the first operator in an arithmetic expression is a unary operator, it must be immediately preceded by a left parenthesis",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.1.1-7",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "The exemption sentence is 1985's first sentence ('and/or' made 'and'); the 1985 second sentence (implementor techniques) is 2002 8.8.1.2, a separate rule. The size of the composite limit exempted from (31 vs 18 digits) belongs to the arithmetic-statement rule, not to this exemption.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.1.1 SR7",
+      "quote": "Arithmetic expressions allow the user to combine arithmetic operations without the restrictions on composite of operands and receiving data items.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.2.3 GR6",
+      "quote": "Arithmetic expressions allow the user to combine arithmetic operations without the restrictions on composite of operands and/or receiving data items.",
+      "check": "OK"
+     }
+    ]
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "ca791279678ef83c5a801490b07342197fc6406746d7fb5bba41d02de8ffdf66",
+  "read": "31817e0b5e04be0ae08f61802fb2ba23b7da896b2afb93fe77cdce920fff2444",
+  "refute": "bef3fc4c0ebdf5f8f6d63084f8a13ecb820ca79dce5148d1b0fd72b120186c8d"
+ }
+}

@@ -1,0 +1,1318 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-60 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-60",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-DOC-B.1-46",
+   "2002-DOC-B.1-60",
+   "2002-DOC-B.1-76",
+   "2002-GR-B.1-p1",
+   "2002-GR-B.1-p2",
+   "2002-GR-B.2-20",
+   "2002-GR-B.2-p1",
+   "2002-DOC-B.3-1",
+   "2002-DOC-B.3-10",
+   "2002-DOC-B.3-11",
+   "2002-DOC-B.3-12",
+   "2002-DOC-B.3-13",
+   "2002-DOC-B.3-14",
+   "2002-DOC-B.3-15",
+   "2002-DOC-B.3-16",
+   "2002-DOC-B.3-17",
+   "2002-DOC-B.3-18",
+   "2002-DOC-B.3-19",
+   "2002-DOC-B.3-2",
+   "2002-DOC-B.3-20",
+   "2002-DOC-B.3-21",
+   "2002-DOC-B.3-22",
+   "2002-DOC-B.3-23",
+   "2002-DOC-B.3-24",
+   "2002-DOC-B.3-25"
+  ]
+ },
+ "read": {
+  "slice": "x-60",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-DOC-B.1-46",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "B.1 (8.8.1.3.6)",
+    "clause-2023": "none",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "documentation of the implementor-defined value of operand-1 ** operand-2 under 2002 standard arithmetic when operand-2 > 0 is not an integer 1..4 (§2002:8.8.1.3.6 GR2e)"
+    ],
+    "evidence-2002": {
+     "value computed under ARITHMETIC IS STANDARD": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pexp-001 (2 ** 0.5 = 1.41421356, 3 ** 5 = 243)",
+     "documentation in the implementor's user documentation": "not shown: no docs/conformance entry names §2002:8.8.1.3.6 or 2002 B.1 item 46 (grep of docs/conformance for 8.8.1.3.6 and for exponentiation with 2002: none)"
+    },
+    "compiler-at-2002": "not shown: the program runs (probe), but the documentation the item requires was not found",
+    "citations": [
+     {
+      "cite": "§2002:B.1 item 46",
+      "quote": "Exponentiation (results for certain operand values). This item is required. This item shall be documented in the implementor's user documentation.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.6 GR2",
+      "quote": "Otherwise, the value of the result shall be an implementor-defined value that is normalized and stored in a standard intermediate data item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The item makes the GR2e value a required, documented implementor-defined element. GR2e belongs to 2002's standard arithmetic (8.8.1.3), which 1985 does not have: the 1985 Appendix C.2 implementor-defined list has no exponentiation item (searched 'expon'). 2023 Annex A.1 has no exponentiation item (2023's standard-decimal exponentiation is specified otherwise), so no 2023 DOC row is a pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pexp-001",
+    "widening": null,
+    "needs": "a conformance-statement row documenting the 2002 standard-arithmetic GR2e value (B.1 item 46) and a 2002 witness (the probe)",
+    "supersedes": "u-38"
+   },
+   {
+    "rule-id": "2002-DOC-B.1-60",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "B.1 (7.2.11)",
+    "clause-2023": "none",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "documentation of the FLAG-85 warning mechanism (§2002:7.2.11.3 GR1)"
+    ],
+    "evidence-2002": {
+     "warning mechanism": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pflag-001 (>>FLAG-85 ALL ON, FUNCTION NUMVAL: warning COBOL7390 '... flagged by >>FLAG-85 NUMVAL')",
+     "documentation": "covered by docs/conformance/3/D-IGNORED-DIRECTIVES.md (names 2002 A.1 item 60 and the COBOL7390 mechanism per option)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.1 item 60",
+      "quote": "FLAG-85 directive (warning mechanism). This item is required.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.11.3 GR1",
+      "quote": "The implementor shall provide a warning mechanism that flags the incompatibilities potentially affecting existing programs for the selected option",
+      "check": "OK"
+     }
+    ],
+    "reason": "FLAG-85 is a 2002 directive (directives are new in 2002; 1985 has none). 2023 has no FLAG-85 directive (its FLAG-02 and FLAG-14 are other directives: DOC-A.1-79/80 are not this item), so no 2023 pointer. Documentation and mechanism exist at --std 2002 (FlagConformancePass.Flag85.cs).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pflag-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: documented (D-IGNORED-DIRECTIVES) and the mechanism warns at --std 2002 (probe)",
+    "supersedes": "u-39"
+   },
+   {
+    "rule-id": "2002-DOC-B.1-76",
+    "to": [
+     "DOC-A.1-100",
+     "DOC-A.1-99"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "B.1 (14.5.12.1, Table 14)",
+    "clause-2023": "A.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the EC-xxx-IMP exception names of Table 14 (EC-level-2-IMP)",
+     "implementor-defined level-3 names EC-IMP-suffix (§2002:14.5.12.1)"
+    ],
+    "evidence-2002": {
+     "EC-level-2-IMP names": "covered by the DOC-A.1-100 row (editions 2002,2014,2023; golden l1_dns_a1_99_ec_imp_level2_valid and FatalRaiseSelectionTests)",
+     "EC-IMP-suffix names": "covered by the DOC-A.1-99 row (DOCUMENTED-NON-SUPPORT, editions 2002,2014,2023; none provided, COBOL0711)"
+    },
+    "compiler-at-2002": "correct: by the two 2023 rows whose editions include 2002 (not re-probed here)",
+    "citations": [
+     {
+      "cite": "§2002:B.1 item 76",
+      "quote": "Implementor-defined exception conditions, EC-xxx-IMP (specification of xxx, meaning). This item is optional.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.5.12.1",
+      "quote": "The level-3 exception-names for implementor-defined exceptions are defined by the implementor by creating an exception-name starting with the characters 'EC-IMP-'",
+      "check": "OK"
+     }
+    ],
+    "reason": "Exception conditions are new in 2002 (1985 has none). The 2002 item's header 'EC-xxx-IMP (specification of xxx, meaning)' reaches both the Table 14 EC-level-2-IMP names and the EC-IMP-suffix names of 14.5.12.1; 2023 splits these into A.1 items 99 and 100, so both are pointers.",
+    "probe": null,
+    "widening": null,
+    "needs": "KEPT to both pointers once a refuter confirms both rows' 2002 witnesses run at --std 2002",
+    "supersedes": "u-40"
+   },
+   {
+    "rule-id": "2002-GR-B.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "B.1",
+    "clause-2023": "A.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the meaning of 'required', 'optional', 'conditionally required' and 'documentation required' for the B.1 items"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition of the list's terms; each B.1 item carries its own requirement"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:B.1 p1",
+      "quote": "Optional: The element may be provided at the implementor's option.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Defines the vocabulary of the B.1 items; the testable requirements are the items themselves and the body rules they cite. The 2023 catalog has no row for A.1's preamble.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it defines the terms the B.1 items use"
+   },
+   {
+    "rule-id": "2002-GR-B.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "B.1",
+    "clause-2023": "A.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the form of a B.1 item (header, parenthetical paraphrase, cross-reference)"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a rule about the annex's notation"
+    },
+    "compiler-at-2002": "not probed: notation",
+    "citations": [
+     {
+      "cite": "§2002:B.1 p2",
+      "quote": "A short header and informative optional parenthetical text provide a paraphrase of the normative detailed specification located in the body of this International Standard and direct the reader to that detail.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Describes how the list is written; no requirement on a program or implementation.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it describes the annex's notation"
+   },
+   {
+    "rule-id": "2002-GR-B.2-20",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "B.2 (13.16.61)",
+    "clause-2023": "A.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "paraphrase of §2002:13.16.61 GR4: the initial value of a working-storage, local-storage or communication-section item without VALUE (not object reference or pointer), an index, a based item and an EXTERNAL item is undefined"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: an undefined value is not observable as a requirement; the normative rule is 2002-GR-13.16.61-4"
+    },
+    "compiler-at-2002": "not probed: an undefined element",
+    "citations": [
+     {
+      "cite": "§2002:B.2 GR20",
+      "quote": "the initial value of the data item is undefined. Also, the initial value of the following are undefined: an index, a based item, and an item described with the EXTERNAL clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:C.4 item 5",
+      "quote": "If the VALUE clause is not associated with a data item in the Working-Storage Section or Communication Section, the initial value of that data item is undefined.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A B.2 entry lists an element the standard leaves undefined and points to the body rule (13.16.61 GR4); it places no testable requirement of its own. 1985's Appendix C.4 items (2) and (5) say the like but are not catalogued, and the 2002 entry is wider (local-storage, based items, EXTERNAL, the object-reference and pointer exceptions). 2023 A.2 is not catalogued.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it lists an undefined element and restates 13.16.61 GR4"
+   },
+   {
+    "rule-id": "2002-GR-B.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "B.2",
+    "clause-2023": "A.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "introduction of the undefined language element list"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: an introductory sentence"
+    },
+    "compiler-at-2002": "not probed: an introduction",
+    "citations": [
+     {
+      "cite": "§2002:B.2 p1",
+      "quote": "The following is a list of the COBOL language elements within this International Standard that are explicitly undefined.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Introduces the list; 1985 Appendix C.4 opens with the like sentence (not catalogued).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it introduces a list"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "none (2023: A.4.2, optional)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "CURSOR clause",
+     "CRT STATUS clause",
+     "screen section",
+     "ACCEPT screen format",
+     "DISPLAY screen format"
+    ],
+    "evidence-2002": {
+     "declined with a compile-time diagnostic": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdscr-002 (COBOL1560 on CURSOR, CRT STATUS, SCREEN SECTION and each screen clause) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdus-001 (COBOL1707 on DISPLAY ... AT LINE COLUMN)",
+     "documented absence": "covered by docs/conformance section 5 (screen handling not claimed)"
+    },
+    "compiler-at-2002": "correct in effect: declined at --std 2002 with ERROR diagnostics and no executable code (§2002:3.1.5 permits both); the diagnostics' text cites the 2023 optional-module licence (§2023:4.2.7, A.4.2), not §2002:3.1.5 with B.3 item 1 (a wording matter the inventory-2002 row 2002-DOC-B.1-11 already notes)",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 1",
+      "quote": "The CURSOR and CRT STATUS clauses in the SPECIAL-NAMES paragraph, the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "An implementation shall provide a warning mechanism at compile time to indicate use of syntactically-detectable processor-dependent language elements not supported by that implementation.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "The implementor is not required to produce executable code when unsupported processor-dependent language elements are used.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no screen section, CURSOR or CRT STATUS clause (0 occurrences in the 1985 text). In 2023 the screen facility is an optional module (A.4.2), not an A.3 item, so no 2023 pointer. 2002 makes it processor-dependent: the compiler declines it with diagnostics.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdscr-002",
+    "widening": null,
+    "needs": "its own 2002 verdict (DOCUMENTED-NON-SUPPORT on §2002:3.1.5 and B.3 item 1): COBOL1560/COBOL1707 at --std 2002 (probes); the diagnostics' 2023 citations are a wording matter"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-10",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "STANDARD-1 phrase of the RECORD DELIMITER clause"
+    ],
+    "evidence-2002": {
+     "declined with a compile-time warning": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdrd-003 (COBOL1778 warning, accepted inert)",
+     "documented absence": "covered by docs/conformance/2 row 26 (STANDARD-1 not claimed)"
+    },
+    "compiler-at-2002": "correct: not claimed, warned (COBOL1778) and documented, as §2002:3.1.5 asks",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 10",
+      "quote": "The STANDARD-1 phrase of the RECORD DELIMITER clause is dependent upon a reel type of device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:C.3 item 6",
+      "quote": "The STANDARD-1 phrase of the RECORD DELIMITER clause is dependent upon a reel type of device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 26",
+      "quote": "The STANDARD-1 phrase of the RECORD DELIMITER clause is dependent upon a reel type of device.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A B.3 list item: it classifies the element as processor-dependent, which under §2002:3.1.5 lets an implementation decline it (documented absence, compile-time warning) or obliges it, when support is claimed, to provide all its syntax and functionality. The same words stand as item (6) of the 1985 hardware dependent language element list (Appendix C.3), which the 1985 catalog does not carry, so no 1985 counterpart id can be given. The same element is 2023 Annex A.3 item 26, which the 2023 catalog does not carry (it holds A.1 rows only), so there is no 2023 rule to point at; the compiler's disposition is docs/conformance/2 row 26. Here support is NOT claimed: the warning and the documentation are the 2002 obligation, and both exist at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdrd-003",
+    "widening": null,
+    "needs": "its own 2002 verdict: DOCUMENTED-NON-SUPPORT on §2002:3.1.5; COBOL1778 at --std 2002 (probe) and docs/conformance/2 row 26",
+    "other": "a B.3 processor-dependent list item whose 1985 twin (Appendix C.3) and 2023 twin (Annex A.3) are in neither catalog"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-11",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "CODE-SET clause of the file description entry"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/PCS-001 (FD CODE-SET IS STANDARD-1 alphabet: write, I-O open, read, rewrite all 00)",
+     "documented": "covered by docs/conformance/2 row 27 (Partial: identity-correspondence sets claimed)"
+    },
+    "compiler-at-2002": "correct for the identity sets probed; docs row 27 records the partial claim",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 11",
+      "quote": "The CODE-SET clause is dependent upon a device capable of supporting the specified code.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:C.3 item 8",
+      "quote": "The CODE-SET clause is dependent upon a device capable of supporting the specified code.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 27",
+      "quote": "The CODE-SET clause is dependent upon a device capable of supporting the specified code.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A B.3 list item: it classifies the element as processor-dependent, which under §2002:3.1.5 lets an implementation decline it (documented absence, compile-time warning) or obliges it, when support is claimed, to provide all its syntax and functionality. The same words stand as item (8) of the 1985 hardware dependent language element list (Appendix C.3), which the 1985 catalog does not carry, so no 1985 counterpart id can be given. The same element is 2023 Annex A.3 item 27, which the 2023 catalog does not carry (it holds A.1 rows only), so there is no 2023 rule to point at; the compiler's disposition is docs/conformance/2 row 27. The 2023 docs row is Partial: the identity sets are claimed; whether the unclaimed rest draws the 2002 warning was not probed.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/PCS-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: the compiler claims support at --std 2002 (the probe), which discharges the item; a 2002 witness test is the probe program",
+    "other": "a B.3 processor-dependent list item whose 1985 twin (Appendix C.3) and 2023 twin (Annex A.3) are in neither catalog"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-12",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "REEL/UNIT phrase of the CLOSE statement"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdseq-002 (CLOSE F1 REEL FOR REMOVAL: status 07, file stays open)",
+     "documented": "covered by docs/conformance/2 rows 28-30"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 12",
+      "quote": "The REEL/UNIT phrase of the CLOSE statement is dependent upon a reel or mass storage type of device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:C.3 item 9",
+      "quote": "The REEL/UNIT phrase of the CLOSE statement is dependent upon a reel or mass storage type of device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 28",
+      "quote": "The REEL/UNIT phrase of the CLOSE statement is dependent upon a reel or mass storage type of device.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A B.3 list item: it classifies the element as processor-dependent, which under §2002:3.1.5 lets an implementation decline it (documented absence, compile-time warning) or obliges it, when support is claimed, to provide all its syntax and functionality. The same words stand as item (9) of the 1985 hardware dependent language element list (Appendix C.3), which the 1985 catalog does not carry, so no 1985 counterpart id can be given. The same element is 2023 Annex A.3 item 28, which the 2023 catalog does not carry (it holds A.1 rows only), so there is no 2023 rule to point at; the compiler's disposition is docs/conformance/2 row 28. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdseq-002",
+    "widening": null,
+    "needs": "its own 2002 verdict: the compiler claims support at --std 2002 (the probe), which discharges the item; a 2002 witness test is the probe program",
+    "other": "a B.3 processor-dependent list item whose 1985 twin (Appendix C.3) and 2023 twin (Annex A.3) are in neither catalog"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-13",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FOR REMOVAL phrase of the CLOSE statement"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdseq-002 (CLOSE REEL FOR REMOVAL: 07)",
+     "documented": "covered by docs/conformance/2 rows 28-30"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 13",
+      "quote": "The FOR REMOVAL phrase of the CLOSE statement is dependent upon a reel or mass storage type of device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:C.3 item 10",
+      "quote": "The FOR REMOVAL phrase of the CLOSE statement is dependent upon a reel or mass storage type of device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 29",
+      "quote": "The FOR REMOVAL phrase of the CLOSE statement is dependent upon a reel or mass storage type of device.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A B.3 list item: it classifies the element as processor-dependent, which under §2002:3.1.5 lets an implementation decline it (documented absence, compile-time warning) or obliges it, when support is claimed, to provide all its syntax and functionality. The same words stand as item (10) of the 1985 hardware dependent language element list (Appendix C.3), which the 1985 catalog does not carry, so no 1985 counterpart id can be given. The same element is 2023 Annex A.3 item 29, which the 2023 catalog does not carry (it holds A.1 rows only), so there is no 2023 rule to point at; the compiler's disposition is docs/conformance/2 row 29. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdseq-002",
+    "widening": null,
+    "needs": "its own 2002 verdict: the compiler claims support at --std 2002 (the probe), which discharges the item; a 2002 witness test is the probe program",
+    "other": "a B.3 processor-dependent list item whose 1985 twin (Appendix C.3) and 2023 twin (Annex A.3) are in neither catalog"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-14",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "WITH NO REWIND phrase of the CLOSE statement"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdseq-002 (CLOSE F1 WITH NO REWIND: 07)",
+     "documented": "covered by docs/conformance/2 rows 28-30"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 14",
+      "quote": "The WITH NO REWIND phrase of the CLOSE statement is dependent upon a reel or mass storage type of device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:C.3 item 11",
+      "quote": "The WITH NO REWIND phrase of the CLOSE statement is dependent upon a reel or mass storage type of device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 30",
+      "quote": "The WITH NO REWIND phrase of the CLOSE statement is dependent upon a reel or mass storage type of device.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A B.3 list item: it classifies the element as processor-dependent, which under §2002:3.1.5 lets an implementation decline it (documented absence, compile-time warning) or obliges it, when support is claimed, to provide all its syntax and functionality. The same words stand as item (11) of the 1985 hardware dependent language element list (Appendix C.3), which the 1985 catalog does not carry, so no 1985 counterpart id can be given. The same element is 2023 Annex A.3 item 30, which the 2023 catalog does not carry (it holds A.1 rows only), so there is no 2023 rule to point at; the compiler's disposition is docs/conformance/2 row 30. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdseq-002",
+    "widening": null,
+    "needs": "its own 2002 verdict: the compiler claims support at --std 2002 (the probe), which discharges the item; a 2002 witness test is the probe program",
+    "other": "a B.3 processor-dependent list item whose 1985 twin (Appendix C.3) and 2023 twin (Annex A.3) are in neither catalog"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-15",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "DELETE statement"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdix-001 (DELETE on an indexed file: 00)",
+     "documented": "covered by docs/conformance/2 row 31"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 15",
+      "quote": "The DELETE statement is dependent upon a mass storage device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:C.3 item 12",
+      "quote": "The DELETE statement is dependent upon a mass storage device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 31",
+      "quote": "The DELETE statement is dependent upon a mass storage device.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A B.3 list item: it classifies the element as processor-dependent, which under §2002:3.1.5 lets an implementation decline it (documented absence, compile-time warning) or obliges it, when support is claimed, to provide all its syntax and functionality. The same words stand as item (12) of the 1985 hardware dependent language element list (Appendix C.3), which the 1985 catalog does not carry, so no 1985 counterpart id can be given. The same element is 2023 Annex A.3 item 31, which the 2023 catalog does not carry (it holds A.1 rows only), so there is no 2023 rule to point at; the compiler's disposition is docs/conformance/2 row 31. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdix-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: the compiler claims support at --std 2002 (the probe), which discharges the item; a 2002 witness test is the probe program",
+    "other": "a B.3 processor-dependent list item whose 1985 twin (Appendix C.3) and 2023 twin (Annex A.3) are in neither catalog"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-16",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "I-O phrase of the OPEN statement"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdio-001 (sequential OPEN I-O: 00) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdix-001 (indexed)",
+     "documented": "covered by docs/conformance/2 row 32"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 16",
+      "quote": "The I-O phrase of the OPEN statement is dependent upon a mass storage type of device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:C.3 item 13",
+      "quote": "The I-O phrase of the OPEN statement is dependent upon a mass storage type of device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 32",
+      "quote": "The I-O phrase of the OPEN statement is dependent upon a mass storage device.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A B.3 list item: it classifies the element as processor-dependent, which under §2002:3.1.5 lets an implementation decline it (documented absence, compile-time warning) or obliges it, when support is claimed, to provide all its syntax and functionality. The same words stand as item (13) of the 1985 hardware dependent language element list (Appendix C.3), which the 1985 catalog does not carry, so no 1985 counterpart id can be given. The same element is 2023 Annex A.3 item 32, which the 2023 catalog does not carry (it holds A.1 rows only), so there is no 2023 rule to point at; the compiler's disposition is docs/conformance/2 row 32. Side observation: a sequential file the program writes WITH ADVANCING refuses a later OPEN I-O with status 37 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/PADV-001), the compiler's documented print-file determination (A.1 item 146, SequentialConnector.IsRecordSequentialPrintFile); 2002 has no print-file notion, so that determination's 2002 ground is worth a separate look.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdio-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: the compiler claims support at --std 2002 (the probe), which discharges the item; a 2002 witness test is the probe program",
+    "other": "a B.3 processor-dependent list item whose 1985 twin (Appendix C.3) and 2023 twin (Annex A.3) are in neither catalog"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-17",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "WITH NO REWIND phrase of the OPEN statement"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdseq-002 (OPEN OUTPUT F1 WITH NO REWIND: 07)",
+     "documented": "covered by docs/conformance/2 rows 33-34"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 17",
+      "quote": "The WITH NO REWIND phrase of the OPEN statement is dependent upon a reel or mass storage type of device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:C.3 item 15",
+      "quote": "The WITH NO REWIND phrase of the OPEN statement is dependent upon a reel or mass storage type of device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 33",
+      "quote": "The WITH NO REWIND phrase of the OPEN statement is dependent upon a reel or mass storage type of device.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A B.3 list item: it classifies the element as processor-dependent, which under §2002:3.1.5 lets an implementation decline it (documented absence, compile-time warning) or obliges it, when support is claimed, to provide all its syntax and functionality. The same words stand as item (15) of the 1985 hardware dependent language element list (Appendix C.3), which the 1985 catalog does not carry, so no 1985 counterpart id can be given. The same element is 2023 Annex A.3 item 33, which the 2023 catalog does not carry (it holds A.1 rows only), so there is no 2023 rule to point at; the compiler's disposition is docs/conformance/2 row 33. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdseq-002",
+    "widening": null,
+    "needs": "its own 2002 verdict: the compiler claims support at --std 2002 (the probe), which discharges the item; a 2002 witness test is the probe program",
+    "other": "a B.3 processor-dependent list item whose 1985 twin (Appendix C.3) and 2023 twin (Annex A.3) are in neither catalog"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-18",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "EXTEND phrase of the OPEN statement"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdseq-002 (OPEN EXTEND: 00)",
+     "documented": "covered by docs/conformance/2 rows 33-34"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 18",
+      "quote": "The EXTEND phrase of the OPEN statement is dependent upon a reel or mass storage type of device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:C.3 item 16",
+      "quote": "The EXTEND phrase of the OPEN statement is dependent upon a reel or mass storage type of device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 34",
+      "quote": "The EXTEND phrase of the OPEN statement is dependent upon a reel or mass storage type of device.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A B.3 list item: it classifies the element as processor-dependent, which under §2002:3.1.5 lets an implementation decline it (documented absence, compile-time warning) or obliges it, when support is claimed, to provide all its syntax and functionality. The same words stand as item (16) of the 1985 hardware dependent language element list (Appendix C.3), which the 1985 catalog does not carry, so no 1985 counterpart id can be given. The same element is 2023 Annex A.3 item 34, which the 2023 catalog does not carry (it holds A.1 rows only), so there is no 2023 rule to point at; the compiler's disposition is docs/conformance/2 row 34. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdseq-002",
+    "widening": null,
+    "needs": "its own 2002 verdict: the compiler claims support at --std 2002 (the probe), which discharges the item; a 2002 witness test is the probe program",
+    "other": "a B.3 processor-dependent list item whose 1985 twin (Appendix C.3) and 2023 twin (Annex A.3) are in neither catalog"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-19",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "REWRITE statement"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdio-001 (sequential REWRITE after READ: 00, the file then reads XYZ)",
+     "documented": "covered by docs/conformance/2 row 35"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 19",
+      "quote": "The REWRITE statement is dependent upon a mass storage type of device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:C.3 item 17",
+      "quote": "The REWRITE statement is dependent upon a mass storage type of device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 35",
+      "quote": "The REWRITE statement is dependent upon a mass storage device.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A B.3 list item: it classifies the element as processor-dependent, which under §2002:3.1.5 lets an implementation decline it (documented absence, compile-time warning) or obliges it, when support is claimed, to provide all its syntax and functionality. The same words stand as item (17) of the 1985 hardware dependent language element list (Appendix C.3), which the 1985 catalog does not carry, so no 1985 counterpart id can be given. The same element is 2023 Annex A.3 item 35, which the 2023 catalog does not carry (it holds A.1 rows only), so there is no 2023 rule to point at; the compiler's disposition is docs/conformance/2 row 35. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdio-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: the compiler claims support at --std 2002 (the probe), which discharges the item; a 2002 witness test is the probe program",
+    "other": "a B.3 processor-dependent list item whose 1985 twin (Appendix C.3) and 2023 twin (Annex A.3) are in neither catalog"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "none (2023: A.4.2, optional)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "rendition of BACKGROUND-COLOR, BELL, BLINK, FOREGROUND-COLOR, HIGHLIGHT, LOWLIGHT, REVERSE-VIDEO, UNDERLINE"
+    ],
+    "evidence-2002": {
+     "declined with a compile-time diagnostic": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdscr-002 (COBOL1560 on each of the eight clauses)",
+     "documented absence": "covered by docs/conformance section 5 (screen handling not claimed)"
+    },
+    "compiler-at-2002": "correct in effect: declined with ERROR COBOL1560 at --std 2002 (the 2023 optional-module wording, as for B.3 item 1)",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 2",
+      "quote": "The rendition of the monochromatic, polychromatic or other attributes specified by the following clauses is dependent upon a terminal device capable of supporting them:",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "An implementation shall provide a warning mechanism at compile time to indicate use of syntactically-detectable processor-dependent language elements not supported by that implementation.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The eight clauses are screen description clauses, new in 2002 (none in the 1985 text). 2023 has no A.3 item for them (they belong to the optional screen module A.4.2). The compiler declines the whole screen section at --std 2002, so the rendition question does not arise.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdscr-002",
+    "widening": null,
+    "needs": "its own 2002 verdict (DOCUMENTED-NON-SUPPORT with B.3 item 1): COBOL1560 at --std 2002 (probe)"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-20",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "I-O phrase of the USE statement"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdseq-002 (USE AFTER STANDARD ERROR PROCEDURE ON I-O ran on a failed OPEN I-O: 'DECL 37')",
+     "documented": "covered by docs/conformance/2 row 36"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 20",
+      "quote": "The I-O phrase of the USE statement is dependent upon a mass storage type of device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:C.3 item 18",
+      "quote": "The I-O phrase of the USE statement is dependent upon a mass storage type of device.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 36",
+      "quote": "The I-O phrase of the USE statement is dependent upon a mass storage device.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A B.3 list item: it classifies the element as processor-dependent, which under §2002:3.1.5 lets an implementation decline it (documented absence, compile-time warning) or obliges it, when support is claimed, to provide all its syntax and functionality. The same words stand as item (18) of the 1985 hardware dependent language element list (Appendix C.3), which the 1985 catalog does not carry, so no 1985 counterpart id can be given. The same element is 2023 Annex A.3 item 36, which the 2023 catalog does not carry (it holds A.1 rows only), so there is no 2023 rule to point at; the compiler's disposition is docs/conformance/2 row 36. ",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdseq-002",
+    "widening": null,
+    "needs": "its own 2002 verdict: the compiler claims support at --std 2002 (the probe), which discharges the item; a 2002 witness test is the probe program",
+    "other": "a B.3 processor-dependent list item whose 1985 twin (Appendix C.3) and 2023 twin (Annex A.3) are in neither catalog"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-21",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "BEFORE ADVANCING and AFTER ADVANCING phrases of the WRITE statement"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdseq-002 (WRITE AFTER ADVANCING 1 LINE and BEFORE ADVANCING 1 LINE: 00)",
+     "documented": "covered by docs/conformance/2 row 37"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 21",
+      "quote": "The BEFORE/AFTER ADVANCING phrase of the WRITE statement is dependent upon a device capable of vertical positioning or of an action based on mnemonic-name.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:C.3 item 19",
+      "quote": "The BEFORE/AFTER ADVANCING phrase of the WRITE statement is dependent upon a device capable of vertical positioning or of an action based on mnemonic-name.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 37",
+      "quote": "The BEFORE and AFTER ADVANCING phrases of the WRITE statement are each separately dependent upon a device capable of vertical positioning or of an action based on mnemonic-name.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A B.3 list item: it classifies the element as processor-dependent, which under §2002:3.1.5 lets an implementation decline it (documented absence, compile-time warning) or obliges it, when support is claimed, to provide all its syntax and functionality. The same words stand as item (19) of the 1985 hardware dependent language element list (Appendix C.3), which the 1985 catalog does not carry, so no 1985 counterpart id can be given. The same element is 2023 Annex A.3 item 37, which the 2023 catalog does not carry (it holds A.1 rows only), so there is no 2023 rule to point at; the compiler's disposition is docs/conformance/2 row 37. 2023 words it 'each separately'; 2002 names the phrase as one element. The compiler claims both, so nothing a program shows differs. A file written WITH ADVANCING later refuses OPEN I-O with 37 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/PADV-001): the documented print-file determination, noted under B.3 item 16.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdseq-002",
+    "widening": null,
+    "needs": "its own 2002 verdict: the compiler claims support at --std 2002 (the probe), which discharges the item; a 2002 witness test is the probe program",
+    "other": "a B.3 processor-dependent list item whose 1985 twin (Appendix C.3) and 2023 twin (Annex A.3) are in neither catalog"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-22",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "other",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "none",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "BEFORE/AFTER ADVANCING phrase of the SEND statement (2002 Annex A communication facility)"
+    ],
+    "evidence-2002": {
+     "accepted": "covered by conformance-suite/cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2002_feature_mnemonic_send_and_write.cob (accept [2002]: SEND ... BEFORE ADVANCING TOP-PAGE on an output CD compiles)",
+     "what the ADVANCING does on the device": "not shown here (not probed: needs the MCS emulation's device file)"
+    },
+    "compiler-at-2002": "not probed by this read; compile acceptance is shown by the cited 2002 case",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 22",
+      "quote": "The BEFORE/AFTER ADVANCING phrase of the SEND statement is dependent upon a device capable of vertical positioning or of an action based on mnemonic-name.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "Language elements that pertain to specific processor-dependent elements for which support is not claimed need not be implemented.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:C.3 item 20",
+      "quote": "The BEFORE/AFTER ADVANCING phrase of the SEND statement is dependent upon a device capable of vertical positioning or of an action based on mnemonic-name.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A B.3 list item: it classifies the element as processor-dependent, which under §2002:3.1.5 lets an implementation decline it (documented absence, compile-time warning) or obliges it, when support is claimed, to provide all its syntax and functionality. The same words stand as item (20) of the 1985 hardware dependent language element list (Appendix C.3), which the 1985 catalog does not carry, so no 1985 counterpart id can be given. 2023 Annex A.3 has no item for this element, and the 2023 catalog has no row to point at. The SEND statement here is the 2002 communication facility (Annex A), which 2023 does not have (2023 SEND is the asynchronous messaging statement, with no ADVANCING phrase).",
+    "probe": null,
+    "widening": null,
+    "needs": "a 2002 witness for SEND ... ADVANCING on a device (the MCS emulation's terminal output), or its own verdict from g2002_feature_mnemonic_send_and_write",
+    "other": "a B.3 processor-dependent list item whose 1985 twin (Appendix C.3) and 2023 twin (Annex A.3) are in neither catalog"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-23",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "source code written with extended letters",
+     "national literals",
+     "printing or displaying national data"
+    ],
+    "evidence-2002": {
+     "extended letters in source": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pext-001 (data-name GRÖSSE accepted and displayed) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pchars-001",
+     "national literal and display": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pext-001 (N\"ÄÖ\" displayed ÄÖ) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdus-002",
+     "documented": "covered by docs/conformance/2 row 38 (Claimed)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 23",
+      "quote": "The capability of creating, printing, and displaying source code written with extended letters and national literals and the capability of printing or displaying data containing national characters is dependent on devices capable of processing the coded character sets supported by the implementation.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 38",
+      "quote": "The capability of creating, printing, and displaying source code written with extended letters and national literals and the capability of printing or displaying data containing national characters is dependent on devices",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     }
+    ],
+    "reason": "Extended letters and national data are new in 2002 (1985 has neither: 'extended letter' 0 occurrences; 'national' appears only as American National Standard). 2023 A.3 item 38 has the same words but the 2023 catalog has no A.3 row, so no pointer. Support is claimed and shown at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pext-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: claimed and shown at --std 2002 (probes)"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-24",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "none",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SHARING clause of the file control entry",
+     "SHARING phrase of the OPEN statement"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdio-001 (SHARING WITH ALL OTHER in the SELECT, OPEN I-O SHARING WITH NO OTHER: 00)",
+     "documented": "not shown in docs/conformance/2 (2023 A.3 has no SHARING item); file sharing defaults are 2002 B.1 item 58/104 matters"
+    },
+    "compiler-at-2002": "correct for the forms probed (single run unit: no contention shown)",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 24",
+      "quote": "The SHARING clause in the file control entry and the SHARING phrase on the OPEN statement are dependent on the capabilities of the processor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     }
+    ],
+    "reason": "File sharing is new in 2002: 1985's 'sharing' words concern the SAME clause and data shared between programs, not a SHARING clause (searched). 2023 A.3 has no item for SHARING (2023 makes it no longer processor-dependent), so no pointer. The compiler accepts both forms at --std 2002; contention between run units was not probed.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdio-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: claimed (accepted and executed at --std 2002); a witness of sharing between two run units if the claim is to be shown whole"
+   },
+   {
+    "rule-id": "2002-DOC-B.3-25",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "B.3",
+    "clause-2023": "A.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "PREVIOUS phrase of the READ statement",
+     "START with LESS, NOT GREATER, LESS OR EQUAL"
+    ],
+    "evidence-2002": {
+     "accepted and executed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdix-001 (START KEY IS LESS THAN: 00, READ NEXT then READ PREVIOUS returned the earlier record AA111101)",
+     "documented": "covered by docs/conformance/2 row 39 (Claimed)"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:B.3 item 25",
+      "quote": "The PREVIOUS phrase of the READ statement and the relational operators LESS, NOT GREATER, or LESS OR EQUAL in the START statement are dependent on the capability of the operating environment to access records in a reverse order.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:A.3 item 39",
+      "quote": "The PREVIOUS phrase of the READ statement and the relational operators LESS, NOT GREATER, or LESS OR EQUAL in the START statement are dependent on the capabilities of the processor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.5",
+      "quote": "When standard-conforming support is claimed for a specific processor-dependent language element, all associated syntax and functionality required for that language element shall be implemented",
+      "check": "OK"
+     }
+    ],
+    "reason": "READ PREVIOUS and START with LESS operators are new in 2002 (1985 START admits only EQUAL, GREATER, NOT LESS and GREATER OR EQUAL; 1985's REVERSED is an OPEN phrase, its own C.3 item 14). 2023 A.3 item 39 is the same element, not catalogued. Claimed and shown at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-60/runs/pdix-001",
+    "widening": null,
+    "needs": "its own 2002 verdict: claimed and shown at --std 2002 (probe)"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-60",
+  "cases": [],
+  "disputed-different": [],
+  "note": "No SAME. new-in-2002 checked against 1985: FLAG-85, SCREEN SECTION, extended letter, LOCK MODE 0 hits; 1985 SHARING hits are SAME clause/inter-program sharing only; 1985 START (VII 4.7) has no LESS forms and no READ PREVIOUS; exception conditions and standard arithmetic absent. Nothing disputed."
+ },
+ "imported": {
+  "asked": "69b26788829f98facf0df16b403180dd7087db74c5d14ee6e93298ffb431aeb2",
+  "read": "fd82c8d0d5be14a82dd8c084e247771f18326bf957550ce71d5985ac85f31249",
+  "refute": "061d3552dccfe0f531d490c8017a7dedba888446719ee5a38147fd9426a84c8e"
+ }
+}

@@ -1,0 +1,1193 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-54 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-54",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-RV-15.62-p1",
+   "2002-RV-15.62-p2",
+   "2002-RV-15.63-T1.1",
+   "2002-RV-15.63-T1.2",
+   "2002-RV-15.64-p2",
+   "2002-RV-15.65-T1.1",
+   "2002-RV-15.65-T1.2",
+   "2002-RV-15.65-T1.3",
+   "2002-RV-15.66-p2",
+   "2002-RV-15.67-p1",
+   "2002-RV-15.67-p2",
+   "2002-RV-15.68-p2",
+   "2002-RV-15.69-p2",
+   "2002-RV-15.70-p2",
+   "2002-RV-15.71-T1.1",
+   "2002-RV-15.71-T1.2",
+   "2002-RV-15.72-p1",
+   "2002-RV-15.72-p2",
+   "2002-RV-15.73-p2",
+   "2002-RV-15.74-p2",
+   "2002-RV-15.75-p2",
+   "2002-RV-15.76-p2",
+   "2002-RV-15.77-p2",
+   "2002-RV-15.78-T1.1",
+   "2002-RV-15.78-T1.2"
+  ]
+ },
+ "read": {
+  "slice": "x-54",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-RV-15.62-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.35.1-p1"
+    ],
+    "clause-2002": "15.62 RANDOM function",
+    "clause-2023": "15.75.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "FUNCTION RANDOM with and without argument-1 returns a pseudo-random numeric value (range and sequences are the returned-value rules of 15.62.3)"
+    ],
+    "evidence-2002": {
+     "value numeric, non-integer, in [0,1)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): RND 0000.383220 for RANDOM(7)",
+     "the 1985 twin's own test 1989-GR-A_2_35_1-p1": "accept [85] only: not run at 2002",
+     "returned-value rules": "the g85_* RANDOM tests of A.2.35@1985 run at [85, 2002] (2002 manifest: 4 tests) for 15.62.3"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.62 p1",
+      "quote": "The RANDOM function returns a numeric value that is a pseudo-random number from a rectangular distribution.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.35.1 p1",
+      "quote": "The RANDOM function returns a numeric value that is a pseudo-random number from a rectangular distribution.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 (Amendment 1) sentence word for word. 2002 adds nothing to the description: the format, argument and returned-value rules carry the behaviour. The 2023 clause prints the same sentence in its 15.x.1 General paragraph, which is not a 2023 catalog rule, so there is no pointer (to: []). Its 1985 twin 1989-GR-A.2.35.1-p1 is recorded CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "settled by crediting E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob as the row's own 2002 witness (the 1985 twin's record is CONFORMS, not KEPT; no 2023 catalog row)"
+   },
+   {
+    "rule-id": "2002-RV-15.62-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-GR-A.2.35.1-p1"
+    ],
+    "clause-2002": "15.62 RANDOM function",
+    "clause-2023": "15.75.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "RANDOM is a numeric (not integer) function: usable as a numeric operand, barred where an integer is required (§2002:8.4.2.2.2 SR9)"
+    ],
+    "evidence-2002": {
+     "numeric operand": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0) (COMPUTE R = FUNCTION RANDOM (7))",
+     "not integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/neg-001, --std 2002, exit 65: 15 refusals): FACTORIAL(FUNCTION RANDOM) refused COBOL1627 citing §2002:8.4.2.2.2 SR9"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.62 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.35.1 p1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.2.2.2 SR9",
+      "quote": "A numeric function shall not be specified where an integer operand is required, even though a particular reference of the numeric function might yield an integer value.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 type sentence (second sentence of the 1989 description paragraph) word for word. The 2023 clause prints the same sentence in its 15.x.1 General paragraph, which is not a 2023 catalog rule, so there is no pointer (to: []). Its 1985 twin 1989-GR-A.2.35.1-p1 is recorded CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "settled by crediting E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob as the row's own 2002 witness (the 1985 twin's record is CONFORMS, not KEPT; no 2023 catalog row)"
+   },
+   {
+    "rule-id": "2002-RV-15.63-T1.1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-RV-A.2.36.1-T1.1"
+    ],
+    "clause-2002": "15.63 RANGE function",
+    "clause-2023": "15.76.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "RANGE with all arguments integer is an integer function (usable where an integer is required)"
+    ],
+    "evidence-2002": {
+     "integer type": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): MOD(FUNCTION RANGE(3 9 1) 5) accepted, RGI 3"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.63 Table 1 row 1",
+      "quote": "All arguments integer | Integer",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.36.1 Table 1 row 1",
+      "quote": "All arguments integer | Integer",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 table row word for word; the argument class (numeric) is unchanged. Unlike SUM, the 1989 RANGE returned-value rules state no type, so no KEPT 1985 rule carries this row. The 2023 clause prints the same sentence in its 15.x.1 General paragraph, which is not a 2023 catalog rule, so there is no pointer (to: []). Its 1985 twin 1989-RV-A.2.36.1-T1.1 is recorded CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "settled by crediting E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob as the row's own 2002 witness (the 1985 twin's record is CONFORMS, not KEPT; no 2023 catalog row)"
+   },
+   {
+    "rule-id": "2002-RV-15.63-T1.2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-RV-A.2.36.1-T1.2"
+    ],
+    "clause-2002": "15.63 RANGE function",
+    "clause-2023": "15.76.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "RANGE with a non-integer argument is a numeric function"
+    ],
+    "evidence-2002": {
+     "numeric value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): RANGE(1.5 4) = 2.5 (RGN)",
+     "not integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/neg-001, --std 2002, exit 65: 15 refusals): FACTORIAL(FUNCTION RANGE(1.5 2)) refused COBOL1627"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.63 Table 1 row 2",
+      "quote": "Numeric (some arguments may be integer) | Numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.36.1 Table 1 row 2",
+      "quote": "Numeric (some arguments may be integer) | Numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.2.2.2 SR9",
+      "quote": "A numeric function shall not be specified where an integer operand is required, even though a particular reference of the numeric function might yield an integer value.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 table row word for word. The 2023 clause prints the same sentence in its 15.x.1 General paragraph, which is not a 2023 catalog rule, so there is no pointer (to: []). Its 1985 twin 1989-RV-A.2.36.1-T1.2 is recorded CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "settled by crediting E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob as the row's own 2002 witness (the 1985 twin's record is CONFORMS, not KEPT; no 2023 catalog row)"
+   },
+   {
+    "rule-id": "2002-RV-15.64-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-RV-A.2.37.1-p1"
+    ],
+    "clause-2002": "15.64 REM function",
+    "clause-2023": "15.77.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "REM is a numeric function, even for integer arguments"
+    ],
+    "evidence-2002": {
+     "numeric value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): REM(7.5 2) = 1.5",
+     "not integer even when the value is": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/neg-001, --std 2002, exit 65: 15 refusals): FACTORIAL(FUNCTION REM(7 2)) refused COBOL1627"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.64 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.37.1 p1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.2.2.2 SR9",
+      "quote": "A numeric function shall not be specified where an integer operand is required, even though a particular reference of the numeric function might yield an integer value.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 type sentence word for word. The 2023 clause prints the same sentence in its 15.x.1 General paragraph, which is not a 2023 catalog rule, so there is no pointer (to: []). Its 1985 twin 1989-RV-A.2.37.1-p1 is recorded CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "settled by crediting E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob as the row's own 2002 witness (the 1985 twin's record is CONFORMS, not KEPT; no 2023 catalog row)"
+   },
+   {
+    "rule-id": "2002-RV-15.65-T1.1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-RV-A.2.38.1-p1",
+     "1989-GR-A.2.4-p6"
+    ],
+    "clause-2002": "15.65 REVERSE function",
+    "clause-2023": "15.78.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "REVERSE: an alphabetic argument (PIC A) gives an alphanumeric result"
+    ],
+    "evidence-2002": {
+     "alphanumeric result": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): REVERSE(PIC A 'dog') moved to PIC X = 'god' (RVA)",
+     "not numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/neg-001, --std 2002, exit 65: 15 refusals): FUNCTION REVERSE(...) + 1 refused COBOL0844 (an alphanumeric function)"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.65 Table 1 row 1",
+      "quote": "Alphabetic | Alphanumeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.38.1 p1",
+      "quote": "The type of this function is alphanumeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 p6",
+      "quote": "A function that has only alphabetic arguments is type alphanumeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1989 states one type, alphanumeric, for REVERSE (argument alphabetic or alphanumeric, §1989:A.2.38.3 AR1), and A.2.4 p6 gives alphanumeric for alphabetic arguments; 2002 restates it as a table row. The same requirement for this row; 2002's third row (national) is decided under 2002-RV-15.65-T1.3. The 2023 clause prints the same sentence in its 15.x.1 General paragraph, which is not a 2023 catalog rule, so there is no pointer (to: []). Its 1985 twin 1989-RV-A.2.38.1-p1, 1989-GR-A.2.4-p6 is recorded CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "settled by crediting E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob as the row's own 2002 witness (the 1985 twin's record is CONFORMS, not KEPT; no 2023 catalog row)"
+   },
+   {
+    "rule-id": "2002-RV-15.65-T1.2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-RV-A.2.38.1-p1"
+    ],
+    "clause-2002": "15.65 REVERSE function",
+    "clause-2023": "15.78.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "REVERSE: an alphanumeric argument gives an alphanumeric result"
+    ],
+    "evidence-2002": {
+     "alphanumeric result": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): REVERSE('ab1') = '1ba' (RVX)",
+     "not numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/neg-001, --std 2002, exit 65: 15 refusals): FUNCTION REVERSE(...) + 1 refused COBOL0844 (an alphanumeric function)"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.65 Table 1 row 2",
+      "quote": "Alphanumeric | Alphanumeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.38.1 p1",
+      "quote": "The type of this function is alphanumeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 p6",
+      "quote": "A function that has only alphabetic arguments is type alphanumeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1989 states one type, alphanumeric, for REVERSE (argument alphabetic or alphanumeric, §1989:A.2.38.3 AR1), and A.2.4 p6 gives alphanumeric for alphabetic arguments; 2002 restates it as a table row. The same requirement for this row; 2002's third row (national) is decided under 2002-RV-15.65-T1.3. The 2023 clause prints the same sentence in its 15.x.1 General paragraph, which is not a 2023 catalog rule, so there is no pointer (to: []). Its 1985 twin 1989-RV-A.2.38.1-p1 is recorded CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "settled by crediting E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob as the row's own 2002 witness (the 1985 twin's record is CONFORMS, not KEPT; no 2023 catalog row)"
+   },
+   {
+    "rule-id": "2002-RV-15.65-T1.3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.65 REVERSE function",
+    "clause-2023": "15.78.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "REVERSE of a national argument is a national function of the same length in characters"
+    ],
+    "evidence-2002": {
+     "national argument, national result": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): REVERSE(PIC N 'abc') moved to PIC N(3) equals N'cba' (RVN OK); LENGTH(REVERSE(N1)) = 3 (RVL)"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.65 Table 1 row 3",
+      "quote": "National | National",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.38.3 AR1",
+      "quote": "Argument-1 must be class alphabetic or alphanumeric and must be at least one character in length.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no national class; the 1989 REVERSE argument is alphabetic or alphanumeric only. Searched the 1985 text for NATIONAL (only the titles of the American National Standards). New in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 does it (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob), the candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.66-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.66 SIGN function",
+    "clause-2023": "15.81.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SIGN is an integer function (usable where an integer is required)"
+    ],
+    "evidence-2002": {
+     "integer type": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): MOD(FUNCTION SIGN(-5) 3) accepted, = 2 (SGN)"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.66 p2",
+      "quote": "The type of the function is integer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 (with Amendment 1) has no SIGN function: the 1989 list A.2.5 to A.2.46 runs ACOS to WHEN-COMPILED without SIGN, and grep 'FUNCTION SIGN' finds nothing. New in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 does it (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob), the candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.67-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-RV-A.2.39.1-p1"
+    ],
+    "clause-2002": "15.67 SIN function",
+    "clause-2023": "15.82.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SIN(argument-1) approximates the sine of argument-1 radians"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): SIN(1) = 0.841470"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.67 p1",
+      "quote": "The SIN function returns a numeric value that approximates the sine of an angle or arc, expressed in radians, that is specified by argument-1.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.39.1 p1",
+      "quote": "The SIN function returns a numeric value that approximates the sine of an angle or arc, expressed in radians, that is specified by argument-1.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 sentence word for word. The 2023 clause prints the same sentence in its 15.x.1 General paragraph, which is not a 2023 catalog rule, so there is no pointer (to: []). Its 1985 twin 1989-RV-A.2.39.1-p1 is recorded CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "settled by crediting E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob as the row's own 2002 witness (the 1985 twin's record is CONFORMS, not KEPT; no 2023 catalog row)"
+   },
+   {
+    "rule-id": "2002-RV-15.67-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-RV-A.2.39.1-p1"
+    ],
+    "clause-2002": "15.67 SIN function",
+    "clause-2023": "15.82.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SIN is a numeric function"
+    ],
+    "evidence-2002": {
+     "numeric value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): SIN(1) = 0.841470",
+     "not integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/neg-001, --std 2002, exit 65: 15 refusals): FACTORIAL(FUNCTION SIN(1)) refused COBOL1627"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.67 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.39.1 p1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.2.2.2 SR9",
+      "quote": "A numeric function shall not be specified where an integer operand is required, even though a particular reference of the numeric function might yield an integer value.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 type sentence word for word. The 2023 clause prints the same sentence in its 15.x.1 General paragraph, which is not a 2023 catalog rule, so there is no pointer (to: []). Its 1985 twin 1989-RV-A.2.39.1-p1 is recorded CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "settled by crediting E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob as the row's own 2002 witness (the 1985 twin's record is CONFORMS, not KEPT; no 2023 catalog row)"
+   },
+   {
+    "rule-id": "2002-RV-15.68-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-RV-A.2.40.1-p1"
+    ],
+    "clause-2002": "15.68 SQRT function",
+    "clause-2023": "15.84.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SQRT is a numeric function, under standard and native arithmetic alike (the type sentence does not depend on the arithmetic in effect)"
+    ],
+    "evidence-2002": {
+     "numeric value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): SQRT(2) = 1.414213",
+     "not integer even for a perfect square": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/neg-001, --std 2002, exit 65: 15 refusals): FACTORIAL(FUNCTION SQRT(4)) refused COBOL1627"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.68 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.40.1 p1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.2.2.2 SR9",
+      "quote": "A numeric function shall not be specified where an integer operand is required, even though a particular reference of the numeric function might yield an integer value.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 type sentence word for word. 2002's returned-value rules for SQRT changed (standard arithmetic, 15.68.3 RV1 to RV3), but they do not touch the type. The 2023 clause prints the same sentence in its 15.x.1 General paragraph, which is not a 2023 catalog rule, so there is no pointer (to: []). Its 1985 twin 1989-RV-A.2.40.1-p1 is recorded CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "settled by crediting E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob as the row's own 2002 witness (the 1985 twin's record is CONFORMS, not KEPT; no 2023 catalog row)"
+   },
+   {
+    "rule-id": "2002-RV-15.69-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.69 STANDARD-COMPARE function",
+    "clause-2023": "15.85.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "STANDARD-COMPARE returns an alphanumeric value (of length 1, RV7)"
+    ],
+    "evidence-2002": {
+     "alphanumeric result": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): STANDARD-COMPARE('A' 'B') moved to PIC X = '<' (STC)",
+     "not numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/neg-001, --std 2002, exit 65: 15 refusals): FUNCTION STANDARD-COMPARE(...) + 1 refused COBOL0844"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.69 p2",
+      "quote": "The function type is alphanumeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no STANDARD-COMPARE function (no ISO/IEC 14651 ordering in 1985; grep finds nothing). New in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 does it (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob), the candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.70-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-RV-A.2.41.1-p1"
+    ],
+    "clause-2002": "15.70 STANDARD-DEVIATION function",
+    "clause-2023": "15.86.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "STANDARD-DEVIATION is a numeric function"
+    ],
+    "evidence-2002": {
+     "numeric value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): STANDARD-DEVIATION(1 2) = 0.5",
+     "not integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/neg-001, --std 2002, exit 65: 15 refusals): FACTORIAL(FUNCTION STANDARD-DEVIATION(1 2)) refused COBOL1627"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.70 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.41.1 p1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.2.2.2 SR9",
+      "quote": "A numeric function shall not be specified where an integer operand is required, even though a particular reference of the numeric function might yield an integer value.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 type sentence word for word. The 2023 clause prints the same sentence in its 15.x.1 General paragraph, which is not a 2023 catalog rule, so there is no pointer (to: []). Its 1985 twin 1989-RV-A.2.41.1-p1 is recorded CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "settled by crediting E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob as the row's own 2002 witness (the 1985 twin's record is CONFORMS, not KEPT; no 2023 catalog row)"
+   },
+   {
+    "rule-id": "2002-RV-15.71-T1.1",
+    "to": [
+     "RV-15.88.4-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1989-RV-A.2.42.4-2"
+    ],
+    "clause-2002": "15.71 SUM function",
+    "clause-2023": "15.88 SUM function (15.88.1 table not catalogued; 15.88.4 RV1 the catalog carrier)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SUM: all-integer arguments give an integer function"
+    ],
+    "evidence-2002": {
+     "type per the row": "covered by conformance:cases/A.2.42@1985-SUM-FUNCTION/g85_bf40_08 (accept [85, 2002]; run now at --std 2002: EXPECT MATCH, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/g85_bf40_08-001): g85_bf40_08 SUM2: MOD(FUNCTION SUM(7 3) 4) accepted, = 2"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:15.71 Table 1 row 1",
+      "quote": "All arguments integer | Integer",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.42.4 RV2",
+      "quote": "If the argument-1 series are all integers, the value returned is an integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.88.4 RV1",
+      "quote": "The equivalent arithmetic expression is as follows",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 (Amendment 1) prints the same table in A.2.42.1 (no catalog row) and states the same requirement as returned-value rule RV2, whose record is KEPT to RV-15.88.4-1 (the 2023 table 15.88.1 is the same and uncatalogued, kb/Work PB479). The KEPT twin's test g85_bf40_08 runs at [85, 2002] and passes at --std 2002 now. Argument class (numeric) and format are unchanged in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/g85_bf40_08-001",
+    "widening": null
+   },
+   {
+    "rule-id": "2002-RV-15.71-T1.2",
+    "to": [
+     "RV-15.88.4-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1989-RV-A.2.42.4-3"
+    ],
+    "clause-2002": "15.71 SUM function",
+    "clause-2023": "15.88 SUM function (15.88.1 table not catalogued; 15.88.4 RV1 the catalog carrier)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SUM: any non-integer argument gives a numeric function"
+    ],
+    "evidence-2002": {
+     "type per the row": "covered by conformance:cases/A.2.42@1985-SUM-FUNCTION/g85_bf40_08 (accept [85, 2002]; run now at --std 2002: EXPECT MATCH, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/g85_bf40_08-001): g85_bf40_08 SUM3: SUM(1.5 2.25) = 3.75",
+     "not integer": "covered by FACTORIAL(FUNCTION SUM(1.5 2)) refused COBOL1627 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/neg-001, --std 2002, exit 65: 15 refusals))"
+    },
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:15.71 Table 1 row 2",
+      "quote": "Numeric (some arguments may be integer) | Numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.42.4 RV3",
+      "quote": "If the argument-1 series are not all integers, a numeric value is returned.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.88.4 RV1",
+      "quote": "The equivalent arithmetic expression is as follows",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 (Amendment 1) prints the same table in A.2.42.1 (no catalog row) and states the same requirement as returned-value rule RV3, whose record is KEPT to RV-15.88.4-1 (the 2023 table 15.88.1 is the same and uncatalogued, kb/Work PB479). The KEPT twin's test g85_bf40_08 runs at [85, 2002] and passes at --std 2002 now. Argument class (numeric) and format are unchanged in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/g85_bf40_08-001; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null
+   },
+   {
+    "rule-id": "2002-RV-15.72-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-RV-A.2.43.1-p1"
+    ],
+    "clause-2002": "15.72 TAN function",
+    "clause-2023": "15.89.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "TAN(argument-1) approximates the tangent of argument-1 radians"
+    ],
+    "evidence-2002": {
+     "value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): TAN(1) = 1.557407"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.72 p1",
+      "quote": "The TAN function returns a numeric value that approximates the tangent of an angle or arc, expressed in radians, that is specified by argument-1.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.43.1 p1",
+      "quote": "The TAN function returns a numeric value that approximates the tangent of an angle or arc, expressed in radians, that is specified by argument-1.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 sentence word for word. The 2023 clause prints the same sentence in its 15.x.1 General paragraph, which is not a 2023 catalog rule, so there is no pointer (to: []). Its 1985 twin 1989-RV-A.2.43.1-p1 is recorded CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "settled by crediting E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob as the row's own 2002 witness (the 1985 twin's record is CONFORMS, not KEPT; no 2023 catalog row)"
+   },
+   {
+    "rule-id": "2002-RV-15.72-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-RV-A.2.43.1-p1"
+    ],
+    "clause-2002": "15.72 TAN function",
+    "clause-2023": "15.89.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "TAN is a numeric function"
+    ],
+    "evidence-2002": {
+     "numeric value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): TAN(1) = 1.557407",
+     "not integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/neg-001, --std 2002, exit 65: 15 refusals): FACTORIAL(FUNCTION TAN(1)) refused COBOL1627"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.72 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.43.1 p1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.2.2.2 SR9",
+      "quote": "A numeric function shall not be specified where an integer operand is required, even though a particular reference of the numeric function might yield an integer value.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 type sentence word for word. The 2023 clause prints the same sentence in its 15.x.1 General paragraph, which is not a 2023 catalog rule, so there is no pointer (to: []). Its 1985 twin 1989-RV-A.2.43.1-p1 is recorded CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "settled by crediting E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob as the row's own 2002 witness (the 1985 twin's record is CONFORMS, not KEPT; no 2023 catalog row)"
+   },
+   {
+    "rule-id": "2002-RV-15.73-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.73 TEST-DATE-YYYYMMDD function",
+    "clause-2023": "15.90.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "TEST-DATE-YYYYMMDD is an integer function (usable where an integer is required)"
+    ],
+    "evidence-2002": {
+     "integer type": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): MOD(FUNCTION TEST-DATE-YYYYMMDD(20020230) 10) accepted, = 3 (TDT; day 30 invalid in February)"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.73 p2",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 (with Amendment 1) has no TEST-DATE-YYYYMMDD function: the 1989 function list A.2.5 to A.2.46 lacks it and grep finds no occurrence in the 1985 text. New in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 does it (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob), the candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.74-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.74 TEST-DAY-YYYYDDD function",
+    "clause-2023": "15.91.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "TEST-DAY-YYYYDDD is an integer function (usable where an integer is required)"
+    ],
+    "evidence-2002": {
+     "integer type": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): MOD(FUNCTION TEST-DAY-YYYYDDD(2002366) 10) accepted, = 2 (TDY; day 366 invalid in 2002)"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.74 p2",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 (with Amendment 1) has no TEST-DAY-YYYYDDD function: the 1989 function list A.2.5 to A.2.46 lacks it and grep finds no occurrence in the 1985 text. New in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 does it (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob), the candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.75-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.75 TEST-NUMVAL function",
+    "clause-2023": "15.93.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "TEST-NUMVAL is an integer function (usable where an integer is required)"
+    ],
+    "evidence-2002": {
+     "integer type": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): MOD(FUNCTION TEST-NUMVAL('12x') 10) accepted, = 3 (TNV)"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.75 p2",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 (with Amendment 1) has no TEST-NUMVAL function: the 1989 function list A.2.5 to A.2.46 lacks it and grep finds no occurrence in the 1985 text. New in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 does it (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob), the candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.76-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.76 TEST-NUMVAL-C function",
+    "clause-2023": "15.94.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "TEST-NUMVAL-C is an integer function (usable where an integer is required)"
+    ],
+    "evidence-2002": {
+     "integer type": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): MOD(FUNCTION TEST-NUMVAL-C('$1.0x') 10) accepted, = 5 (TNC)"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.76 p2",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 (with Amendment 1) has no TEST-NUMVAL-C function: the 1989 function list A.2.5 to A.2.46 lacks it and grep finds no occurrence in the 1985 text. New in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 does it (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob), the candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.77-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.77 TEST-NUMVAL-F function",
+    "clause-2023": "15.95.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "TEST-NUMVAL-F is an integer function (usable where an integer is required)"
+    ],
+    "evidence-2002": {
+     "integer type": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): MOD(FUNCTION TEST-NUMVAL-F('1.5E+2x') 10) accepted, = 7 (TNF)"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.77 p2",
+      "quote": "The type of this function is integer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 (with Amendment 1) has no TEST-NUMVAL-F function: the 1989 function list A.2.5 to A.2.46 lacks it and grep finds no occurrence in the 1985 text. New in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 does it (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob), the candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.78-T1.1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-RV-A.2.44.1-p1",
+     "1989-GR-A.2.4-p6"
+    ],
+    "clause-2002": "15.78 UPPER-CASE function",
+    "clause-2023": "15.97.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "UPPER-CASE: an alphabetic argument gives an alphanumeric result"
+    ],
+    "evidence-2002": {
+     "alphanumeric result": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): UPPER-CASE(PIC A 'dog') moved to PIC X = 'DOG' (UCA)",
+     "not numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/neg-001, --std 2002, exit 65: 15 refusals): FUNCTION UPPER-CASE(...) + 1 refused COBOL0844"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.78 Table 1 row 1",
+      "quote": "Alphabetic | Alphanumeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.44.1 p1",
+      "quote": "The type of this function is alphanumeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 p6",
+      "quote": "A function that has only alphabetic arguments is type alphanumeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1989 gives UPPER-CASE the one type alphanumeric (argument alphabetic or alphanumeric, §1989:A.2.44.3 AR1; A.2.4 p6 for alphabetic arguments); 2002 restates it as a table row. 2002's national row is decided under 2002-RV-15.78-T1.3. The 2023 clause prints the same sentence in its 15.x.1 General paragraph, which is not a 2023 catalog rule, so there is no pointer (to: []). Its 1985 twin 1989-RV-A.2.44.1-p1, 1989-GR-A.2.4-p6 is recorded CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "settled by crediting E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob as the row's own 2002 witness (the 1985 twin's record is CONFORMS, not KEPT; no 2023 catalog row)"
+   },
+   {
+    "rule-id": "2002-RV-15.78-T1.2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-RV-A.2.44.1-p1"
+    ],
+    "clause-2002": "15.78 UPPER-CASE function",
+    "clause-2023": "15.97.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "UPPER-CASE: an alphanumeric argument gives an alphanumeric result"
+    ],
+    "evidence-2002": {
+     "alphanumeric result": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): UPPER-CASE('ab1') = 'AB1' (UCX)",
+     "not numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/neg-001, --std 2002, exit 65: 15 refusals): FUNCTION UPPER-CASE(...) + 1 refused COBOL0844"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.78 Table 1 row 2",
+      "quote": "Alphanumeric | Alphanumeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.44.1 p1",
+      "quote": "The type of this function is alphanumeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.4 p6",
+      "quote": "A function that has only alphabetic arguments is type alphanumeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1989 gives UPPER-CASE the one type alphanumeric (argument alphabetic or alphanumeric, §1989:A.2.44.3 AR1; A.2.4 p6 for alphabetic arguments); 2002 restates it as a table row. 2002's national row is decided under 2002-RV-15.78-T1.3. The 2023 clause prints the same sentence in its 15.x.1 General paragraph, which is not a 2023 catalog rule, so there is no pointer (to: []). Its 1985 twin 1989-RV-A.2.44.1-p1 is recorded CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "settled by crediting E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob as the row's own 2002 witness (the 1985 twin's record is CONFORMS, not KEPT; no 2023 catalog row)"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-54",
+  "note": "new-in-2002 DIFFERENT rows checked against the 1985 text (including Amendment 1, the 1989 intrinsic functions) by subject; none disputed: REVERSE national row, SIGN, STANDARD-COMPARE, TEST-* types: absent from 1989.",
+  "cases": [
+   {
+    "rule-id": "2002-RV-15.71-T1.1",
+    "verdict": "UPHELD",
+    "reason": "SUM: all-integer arguments give an integer function, 1989 RV2 (KEPT). Attacked on 2002's new argument forms: 15.71's arguments are still class numeric, so no national or index row exists for SUM (unlike MAX/MIN).",
+    "citations": [
+     {
+      "cite": "§2002:15.71 Table 1 row 1",
+      "quote": "All arguments integer | Integer",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.42.4 RV2",
+      "quote": "If the argument-1 series are all integers, the value returned is an integer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.88.4 RV1",
+      "quote": "The equivalent arithmetic expression is as follows",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-RV-15.71-T1.2",
+    "verdict": "UPHELD",
+    "reason": "SUM: any non-integer argument gives a numeric function, 1989 RV3 (KEPT). Same argument classes as 1989.",
+    "citations": [
+     {
+      "cite": "§2002:15.71 Table 1 row 2",
+      "quote": "Numeric (some arguments may be integer) | Numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.42.4 RV3",
+      "quote": "If the argument-1 series are not all integers, a numeric value is returned.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.88.4 RV1",
+      "quote": "The equivalent arithmetic expression is as follows",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "7064a0416ba2f4288e670b7fe86991b733613ca006b8b3f960e79d4357a61d62",
+  "read": "8ff297cd6292c8306236b3203ad4271220b5fc3b731a14528bf0f46dd72998c3",
+  "refute": "d9a1136475b626ec686ae64769029d54af6b80f1908e149c7fdead48b35b18dd"
+ }
+}

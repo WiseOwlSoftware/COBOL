@@ -1,7 +1,8 @@
 {
  "rule-id": "2002-GR-13.16.39.3-2",
  "rule-digest": "58bdcbf352e2",
- "test-ref": "conformance:cases/13.18.41-PRESENT-WHEN/pb1272_present_when_snapshot; conformance:cases/13.18.53-SOURCE/pb4031_report_overflow_checking",
+ "test-ref": "conformance:cases/13.18.41-PRESENT-WHEN/pb1272_present_when_snapshot",
+ "notes": "retired-witness: conformance:cases/13.18.53-SOURCE/pb4031_report_overflow_checking (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

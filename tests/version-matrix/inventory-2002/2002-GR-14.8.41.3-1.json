@@ -1,7 +1,7 @@
 {
  "rule-id": "2002-GR-14.8.41.3-1",
  "rule-digest": "48146abb243f",
- "test-ref": "conformance:cases/14.9.45-SUPPRESS/pb1186_suppress_named_group_85",
+ "notes": "retired-witness: conformance:cases/14.9.45-SUPPRESS/pb1186_suppress_named_group_85 (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4))",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

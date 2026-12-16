@@ -1,0 +1,1667 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice w-11 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "w-11",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-AR-15.8.2-2",
+   "2002-AR-15.9.2-1",
+   "2002-AR-15.10.2-1",
+   "2002-AR-15.13.2-1",
+   "2002-AR-15.15.2-1",
+   "2002-RV-15.17.3-1",
+   "2002-RV-15.19.3-1",
+   "2002-AR-15.43.2-1",
+   "2002-AR-15.43.2-2",
+   "2002-AR-15.44.2-1",
+   "2002-AR-15.44.2-2",
+   "2002-RV-15.45.3-4",
+   "2002-AR-15.47.2-2",
+   "2002-RV-15.47.3-2",
+   "2002-RV-15.47.3-3",
+   "2002-AR-15.48.2-1",
+   "2002-AR-15.49.2-1",
+   "2002-AR-15.51.2-2",
+   "2002-RV-15.51.3-2",
+   "2002-AR-15.52.2-2",
+   "2002-AR-15.55.2-4",
+   "2002-AR-15.55.2-5",
+   "2002-AR-15.58.2-2",
+   "2002-RV-15.58.3-1",
+   "2002-RV-15.58.3-3"
+  ]
+ },
+ "read": {
+  "slice": "w-11",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-AR-15.8.2-2",
+    "to": [
+     "AR-15.9.3-2"
+    ],
+    "counterpart-1985": [
+     "1989-AR-A.2.6.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "15.8 ANNUITY function; 15.2 Arguments; 8.8.1.3 Standard arithmetic",
+    "clause-1985": "1989 amendment A.2.6 ANNUITY function; A.1.2.2",
+    "clause-2023": "15.9 ANNUITY function",
+    "scope-2002": [
+     "the value of the ANNUITY argument named by the rule, evaluated in native arithmetic or under ARITHMETIC IS STANDARD (new in 2002); an incorrect value sets EC-ARGUMENT-FUNCTION (new in 2002, fatal)"
+    ],
+    "evidence-2002": [
+     "standard arithmetic (ARITHMETIC IS STANDARD, 32-digit truncation): probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/stdarg.cob (ANNUITY(A * 100 + 5 - A * 100 - 1, 2): argument -1 in 2002 standard arithmetic, 4 natively; \"CAUGHT=EC-ARGUMENT-FUNCTION\"; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/stdarg-001); the same program in native arithmetic (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/natarg.cob, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/natarg-001) raises nothing because the argument is valid there"
+    ],
+    "compiler-at-2002": "correct (EC-ARGUMENT-FUNCTION raised for the value 2002 standard arithmetic gives; not raised natively)",
+    "citations": [
+     {
+      "cite": "§2002:15.8.2 AR2",
+      "quote": "The value of argument-1 shall be greater than or equal to zero",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.6.3 AR2",
+      "quote": "The value of argument-1 must be greater than or equal to zero",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.2",
+      "quote": "the EC-ARGUMENT-FUNCTION exception condition is set to exist",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.1.2.2",
+      "quote": "do not have values that comply with the specified constraints, then the result of such a reference is undefined",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.2",
+      "quote": "The result shall be the exact sum truncated to 32 significant digits",
+      "check": "OK"
+     }
+    ],
+    "reason": "The words are the 1989 rule's, but two 2002 additions change what the rule requires. (1) In 1989 an argument that breaks the rule makes the result undefined (A.1.2.2). In 2002 it sets EC-ARGUMENT-FUNCTION, a fatal exception condition that checking, declaratives and RESUME act on (15.2). (2) Under ARITHMETIC IS STANDARD, new in 2002, an argument expression is evaluated by standard arithmetic, truncated to 32 significant digits per operation, so a value can be valid natively and invalid in 2002 standard arithmetic, or the reverse. Neither can be shown by a 1985 program.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/stdarg.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/natarg.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 the ANNUITY value check raises EC-ARGUMENT-FUNCTION, in native and in standard arithmetic (probe stdarg is a candidate 2002 witness)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-36"
+   },
+   {
+    "rule-id": "2002-AR-15.9.2-1",
+    "to": [
+     "AR-15.10.3-1"
+    ],
+    "counterpart-1985": [
+     "1989-AR-A.2.7.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "15.9 ASIN function",
+    "clause-1985": "1989 amendment A.2.7 ASIN function",
+    "clause-2023": "15.10 ASIN function",
+    "scope-2002": [
+     "every argument of ASIN: class numeric (an arithmetic expression or a numeric data item of any 2002 numeric usage, or a numeric literal including floating-point); the classes alphanumeric, national and boolean refused"
+    ],
+    "evidence-2002": [
+     "refusal of alphanumeric, national, boolean or numeric-edited arguments at 2002: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnneg.cob (ASIN of a national item refused; COBOL1627 citing the 2002 rule, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnneg-001)",
+     "acceptance of the 2002 numeric kinds (USAGE NATIONAL numeric, FLOAT-LONG, BINARY-SHORT/CHAR, floating-point literal): probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnpos.cob (ASIN(FLOAT-LONG 0.5) = 0.523598, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnpos-001); kb/Work PB5625 B decides a PIC 9 USAGE NATIONAL item is class numeric in 2002",
+     "pb1-numeric-arg-trig-family (no band: every edition)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:15.9.2 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.7.3 AR1",
+      "quote": "Argument-1 must be class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.10.3 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.2 AR9",
+      "quote": "An arithmetic expression or a numeric data item shall be specified",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same class rule (\"must be\" became \"shall be of\"). 2002 adds numeric kinds (numeric items of usage national, float and binary usages, floating-point literals) and non-numeric classes (national, boolean). They widen both sides of the test without changing it, and the probes show both sides at 2002. Standard arithmetic does not change an argument's class (§2002:8.8.1.3.1: a standard intermediate data item is class numeric). A communication-section item as an argument is possible in 1985 too, so it is not a 2002 change.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnpos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnneg.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": "2002 numeric usages and the national and boolean classes; probes fnpos and fnneg",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-36"
+   },
+   {
+    "rule-id": "2002-AR-15.10.2-1",
+    "to": [
+     "AR-15.11.3-1"
+    ],
+    "counterpart-1985": [
+     "1989-AR-A.2.8.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "15.10 ATAN function",
+    "clause-1985": "1989 amendment A.2.8 ATAN function",
+    "clause-2023": "15.11 ATAN function",
+    "scope-2002": [
+     "every argument of ATAN: class numeric (an arithmetic expression or a numeric data item of any 2002 numeric usage, or a numeric literal including floating-point); the classes alphanumeric, national and boolean refused"
+    ],
+    "evidence-2002": [
+     "refusal of alphanumeric, national, boolean or numeric-edited arguments at 2002: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnneg.cob (ATAN of an alphanumeric item refused; COBOL1627 citing the 2002 rule, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnneg-001)",
+     "acceptance of the 2002 numeric kinds (USAGE NATIONAL numeric, FLOAT-LONG, BINARY-SHORT/CHAR, floating-point literal): probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnpos.cob (ATAN(BINARY-SHORT 66) = 1.555645, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnpos-001); kb/Work PB5625 B decides a PIC 9 USAGE NATIONAL item is class numeric in 2002",
+     "pb1-numeric-arg-trig-family (no band: every edition)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:15.10.2 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.8.3 AR1",
+      "quote": "Argument-1 must be class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.11.3 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.2 AR9",
+      "quote": "An arithmetic expression or a numeric data item shall be specified",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same class rule (\"must be\" became \"shall be of\"). 2002 adds numeric kinds (numeric items of usage national, float and binary usages, floating-point literals) and non-numeric classes (national, boolean). They widen both sides of the test without changing it, and the probes show both sides at 2002. Standard arithmetic does not change an argument's class (§2002:8.8.1.3.1: a standard intermediate data item is class numeric). A communication-section item as an argument is possible in 1985 too, so it is not a 2002 change.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnpos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnneg.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": "2002 numeric usages and the national and boolean classes; probes fnpos and fnneg",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-37"
+   },
+   {
+    "rule-id": "2002-AR-15.13.2-1",
+    "to": [
+     "AR-15.15.3-1"
+    ],
+    "counterpart-1985": [
+     "1989-AR-A.2.9.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "15.13 CHAR function",
+    "clause-1985": "1989 amendment A.2.9 CHAR function",
+    "clause-2023": "15.15 CHAR function",
+    "scope-2002": [
+     "argument-1 of CHAR: an integer (integer data item of any 2002 usage, integer literal, or an arithmetic expression that is always an integer)"
+    ],
+    "evidence-2002": [
+     "refused: CHAR(1.5) in probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnneg.cob (COBOL1627 citing §2002:15.2 AR5, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnneg-001)",
+     "accepted: CHAR of PIC 9(3) USAGE NATIONAL (65 gives \"@\") and of BINARY-SHORT (66 gives \"A\") in probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnpos.cob (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnpos-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:15.13.2 AR1",
+      "quote": "Argument-1 shall be an integer",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.9.3 AR1",
+      "quote": "Argument-1 must be an integer",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.15.3 AR1",
+      "quote": "Argument-1 shall be an integer",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same rule. The 2002 integer usages (numeric items of usage national, binary usages) widen the accepting side, and the probe shows them at 2002 together with the refusal of a non-integer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnpos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnneg.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": "2002 integer usages; probe fnpos",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-37"
+   },
+   {
+    "rule-id": "2002-AR-15.15.2-1",
+    "to": [
+     "AR-15.20.3-1"
+    ],
+    "counterpart-1985": [
+     "1989-AR-A.2.10.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "15.15 COS function",
+    "clause-1985": "1989 amendment A.2.10 COS function",
+    "clause-2023": "15.20 COS function",
+    "scope-2002": [
+     "every argument of COS: class numeric (an arithmetic expression or a numeric data item of any 2002 numeric usage, or a numeric literal including floating-point); the classes alphanumeric, national and boolean refused"
+    ],
+    "evidence-2002": [
+     "refusal of alphanumeric, national, boolean or numeric-edited arguments at 2002: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnneg.cob (COS of a numeric-edited item refused (class alphanumeric); COBOL1627 citing the 2002 rule, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnneg-001)",
+     "acceptance of the 2002 numeric kinds (USAGE NATIONAL numeric, FLOAT-LONG, BINARY-SHORT/CHAR, floating-point literal): probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnpos.cob (COS(1.0E0) = 0.540302 with a floating-point literal, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnpos-001); kb/Work PB5625 B decides a PIC 9 USAGE NATIONAL item is class numeric in 2002"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:15.15.2 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.10.3 AR1",
+      "quote": "Argument-1 must be class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.20.3 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.2 AR9",
+      "quote": "An arithmetic expression or a numeric data item shall be specified",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same class rule (\"must be\" became \"shall be of\"). 2002 adds numeric kinds (numeric items of usage national, float and binary usages, floating-point literals) and non-numeric classes (national, boolean). They widen both sides of the test without changing it, and the probes show both sides at 2002. Standard arithmetic does not change an argument's class (§2002:8.8.1.3.1: a standard intermediate data item is class numeric). A communication-section item as an argument is possible in 1985 too, so it is not a 2002 change.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnpos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnneg.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": "2002 numeric usages and the national and boolean classes; probes fnpos and fnneg",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-37"
+   },
+   {
+    "rule-id": "2002-RV-15.17.3-1",
+    "to": [
+     "RV-15.22.4-1"
+    ],
+    "counterpart-1985": [
+     "1989-RV-A.2.12.4-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "15.17 DATE-OF-INTEGER function",
+    "clause-1985": "1989 amendment A.2.12 DATE-OF-INTEGER function",
+    "clause-2023": "15.22 DATE-OF-INTEGER function",
+    "scope-2002": [
+     "the returned YYYYMMDD date for an integer date 1 to 3,067,671, whether the argument is a literal, a data item of any 2002 integer usage, or an expression, in native or standard arithmetic"
+    ],
+    "evidence-2002": [
+     "l1_date_of_integer_standard_form (accept [85, 2002, 2023])",
+     "probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/dates.cob under ARITHMETIC IS STANDARD and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/datesn.cob natively: DOI(1)=16010101, DOI(146097 in a USAGE NATIONAL item)=20001231, DOI(3067671)=99991231 in both (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/dates-001, datesn-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:15.17.3 RV1",
+      "quote": "The returned value represents the standard date equivalent of the integer specified in argument-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.12.4 RV1",
+      "quote": "The returned value represents the ISO Standard date equivalent of the integer specified in argument-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.22.4 RV1",
+      "quote": "The returned value represents the standard date equivalent of the integer specified in argument-1",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same rule. \"ISO Standard date\" became \"standard date\", and both are YYYYMMDD on the Gregorian calendar from 1601-01-01. The rule maps an argument value to a date. The 2002 argument usages and standard arithmetic change how the value is obtained, not the mapping, and an 8-digit integer argument is exact in 32-digit standard arithmetic. The probe shows both modes agree at 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/dates.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/datesn.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": "USAGE NATIONAL integer arguments and standard arithmetic (2002); probe dates",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-37"
+   },
+   {
+    "rule-id": "2002-RV-15.19.3-1",
+    "to": [
+     "RV-15.24.4-1"
+    ],
+    "counterpart-1985": [
+     "1989-RV-A.2.13.4-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "15.19 DAY-OF-INTEGER function",
+    "clause-1985": "1989 amendment A.2.13 DAY-OF-INTEGER function",
+    "clause-2023": "15.24 DAY-OF-INTEGER function",
+    "scope-2002": [
+     "the returned YYYYDDD Julian date for an integer date, any argument form, native or standard arithmetic"
+    ],
+    "evidence-2002": [
+     "probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/dates.cob (standard) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/datesn.cob (native): DAYOI(1)=1601001, DAYOI(146462)=2001365, DAYOI(60)=1601060 in both (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/dates-001, datesn-001); unit IntrinsicFunctionDifferentialTests"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:15.19.3 RV1",
+      "quote": "The returned value represents the Julian equivalent of the integer specified in argument-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.13.4 RV1",
+      "quote": "The returned value represents the Julian equivalent of the integer specified in argument-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.24.4 RV1",
+      "quote": "The returned value represents the Julian equivalent of the integer specified in argument-1",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word-identical. The value mapping does not depend on any changed rule, and the probe shows native and standard arithmetic agreeing at 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/dates.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/datesn.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": "USAGE NATIONAL and expression arguments in standard arithmetic; probe dates",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-38"
+   },
+   {
+    "rule-id": "2002-AR-15.43.2-1",
+    "to": [
+     "AR-15.55.3-1"
+    ],
+    "counterpart-1985": [
+     "1989-AR-A.2.20.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "15.43 LOG function",
+    "clause-1985": "1989 amendment A.2.20 LOG function",
+    "clause-2023": "15.55 LOG function",
+    "scope-2002": [
+     "every argument of LOG: class numeric (an arithmetic expression or a numeric data item of any 2002 numeric usage, or a numeric literal including floating-point); the classes alphanumeric, national and boolean refused"
+    ],
+    "evidence-2002": [
+     "refusal of alphanumeric, national, boolean or numeric-edited arguments at 2002: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnneg.cob (LOG of a boolean item refused; COBOL1627 citing the 2002 rule, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnneg-001)",
+     "acceptance of the 2002 numeric kinds (USAGE NATIONAL numeric, FLOAT-LONG, BINARY-SHORT/CHAR, floating-point literal): probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnpos.cob (LOG(BINARY-CHAR 4) = 1.386294, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnpos-001); kb/Work PB5625 B decides a PIC 9 USAGE NATIONAL item is class numeric in 2002"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:15.43.2 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.20.3 AR1",
+      "quote": "Argument-1 must be class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.55.3 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.2 AR9",
+      "quote": "An arithmetic expression or a numeric data item shall be specified",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same class rule (\"must be\" became \"shall be of\"). 2002 adds numeric kinds (numeric items of usage national, float and binary usages, floating-point literals) and non-numeric classes (national, boolean). They widen both sides of the test without changing it, and the probes show both sides at 2002. Standard arithmetic does not change an argument's class (§2002:8.8.1.3.1: a standard intermediate data item is class numeric). A communication-section item as an argument is possible in 1985 too, so it is not a 2002 change.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnpos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnneg.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": "2002 numeric usages and the national and boolean classes; probes fnpos and fnneg",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-40"
+   },
+   {
+    "rule-id": "2002-AR-15.43.2-2",
+    "to": [
+     "AR-15.55.3-2"
+    ],
+    "counterpart-1985": [
+     "1989-AR-A.2.20.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "15.43 LOG function; 15.2 Arguments; 8.8.1.3 Standard arithmetic",
+    "clause-1985": "1989 amendment A.2.20 LOG function; A.1.2.2",
+    "clause-2023": "15.55 LOG function",
+    "scope-2002": [
+     "the value of the LOG argument named by the rule, evaluated in native arithmetic or under ARITHMETIC IS STANDARD (new in 2002); an incorrect value sets EC-ARGUMENT-FUNCTION (new in 2002, fatal)"
+    ],
+    "evidence-2002": [
+     "standard arithmetic (ARITHMETIC IS STANDARD, 32-digit truncation): probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/stdarg.cob (LOG(A * 100 + 5 - A * 100): argument 0 in 2002 standard arithmetic, 5 natively; \"CAUGHT=EC-ARGUMENT-FUNCTION\"; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/stdarg-001); the same program in native arithmetic (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/natarg.cob, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/natarg-001) raises nothing because the argument is valid there",
+     "native zero: LOG(0) raises EC-ARGUMENT-FUNCTION in probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnpos.cob (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnpos-001)"
+    ],
+    "compiler-at-2002": "correct (EC-ARGUMENT-FUNCTION raised for the value 2002 standard arithmetic gives; not raised natively)",
+    "citations": [
+     {
+      "cite": "§2002:15.43.2 AR2",
+      "quote": "The value of argument-1 shall be greater than zero",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.20.3 AR2",
+      "quote": "The value of argument-1 must be greater than zero",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.2",
+      "quote": "the EC-ARGUMENT-FUNCTION exception condition is set to exist",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.1.2.2",
+      "quote": "do not have values that comply with the specified constraints, then the result of such a reference is undefined",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.2",
+      "quote": "The result shall be the exact sum truncated to 32 significant digits",
+      "check": "OK"
+     }
+    ],
+    "reason": "The words are the 1989 rule's, but two 2002 additions change what the rule requires. (1) In 1989 an argument that breaks the rule makes the result undefined (A.1.2.2). In 2002 it sets EC-ARGUMENT-FUNCTION, a fatal exception condition that checking, declaratives and RESUME act on (15.2). (2) Under ARITHMETIC IS STANDARD, new in 2002, an argument expression is evaluated by standard arithmetic, truncated to 32 significant digits per operation, so a value can be valid natively and invalid in 2002 standard arithmetic, or the reverse. Neither can be shown by a 1985 program.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/stdarg.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/natarg.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 the LOG value check raises EC-ARGUMENT-FUNCTION, in native and in standard arithmetic (probe stdarg is a candidate 2002 witness)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-40"
+   },
+   {
+    "rule-id": "2002-AR-15.44.2-1",
+    "to": [
+     "AR-15.56.3-1"
+    ],
+    "counterpart-1985": [
+     "1989-AR-A.2.21.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "15.44 LOG10 function",
+    "clause-1985": "1989 amendment A.2.21 LOG10 function",
+    "clause-2023": "15.56 LOG10 function",
+    "scope-2002": [
+     "every argument of LOG10: class numeric (an arithmetic expression or a numeric data item of any 2002 numeric usage, or a numeric literal including floating-point); the classes alphanumeric, national and boolean refused"
+    ],
+    "evidence-2002": [
+     "refusal of alphanumeric, national, boolean or numeric-edited arguments at 2002: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnneg.cob (LOG10 of a national item refused; COBOL1627 citing the 2002 rule, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnneg-001)",
+     "acceptance of the 2002 numeric kinds (USAGE NATIONAL numeric, FLOAT-LONG, BINARY-SHORT/CHAR, floating-point literal): probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnpos.cob (LOG10(PIC 9(3) USAGE NATIONAL 65) = 1.812913, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnpos-001); kb/Work PB5625 B decides a PIC 9 USAGE NATIONAL item is class numeric in 2002",
+     "pb19_argument_class_batch5 (accept [2002, 2023])"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:15.44.2 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.21.3 AR1",
+      "quote": "Argument-1 must be class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.56.3 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.2 AR9",
+      "quote": "An arithmetic expression or a numeric data item shall be specified",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same class rule (\"must be\" became \"shall be of\"). 2002 adds numeric kinds (numeric items of usage national, float and binary usages, floating-point literals) and non-numeric classes (national, boolean). They widen both sides of the test without changing it, and the probes show both sides at 2002. Standard arithmetic does not change an argument's class (§2002:8.8.1.3.1: a standard intermediate data item is class numeric). A communication-section item as an argument is possible in 1985 too, so it is not a 2002 change.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnpos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnneg.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": "2002 numeric usages and the national and boolean classes; probes fnpos and fnneg",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-40"
+   },
+   {
+    "rule-id": "2002-AR-15.44.2-2",
+    "to": [
+     "AR-15.56.3-2"
+    ],
+    "counterpart-1985": [
+     "1989-AR-A.2.21.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "15.44 LOG10 function; 15.2 Arguments; 8.8.1.3 Standard arithmetic",
+    "clause-1985": "1989 amendment A.2.21 LOG10 function; A.1.2.2",
+    "clause-2023": "15.56 LOG10 function",
+    "scope-2002": [
+     "the value of the LOG10 argument named by the rule, evaluated in native arithmetic or under ARITHMETIC IS STANDARD (new in 2002); an incorrect value sets EC-ARGUMENT-FUNCTION (new in 2002, fatal)"
+    ],
+    "evidence-2002": [
+     "standard arithmetic (ARITHMETIC IS STANDARD, 32-digit truncation): probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/stdarg.cob (LOG10(A * 100 + 5 - A * 100): argument 0 in 2002 standard arithmetic; \"CAUGHT=EC-ARGUMENT-FUNCTION\"; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/stdarg-001); the same program in native arithmetic (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/natarg.cob, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/natarg-001) raises nothing because the argument is valid there"
+    ],
+    "compiler-at-2002": "correct (EC-ARGUMENT-FUNCTION raised for the value 2002 standard arithmetic gives; not raised natively)",
+    "citations": [
+     {
+      "cite": "§2002:15.44.2 AR2",
+      "quote": "The value of argument-1 shall be greater than zero",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.21.3 AR2",
+      "quote": "The value of argument-1 must be greater than zero",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.2",
+      "quote": "the EC-ARGUMENT-FUNCTION exception condition is set to exist",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.1.2.2",
+      "quote": "do not have values that comply with the specified constraints, then the result of such a reference is undefined",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.2",
+      "quote": "The result shall be the exact sum truncated to 32 significant digits",
+      "check": "OK"
+     }
+    ],
+    "reason": "The words are the 1989 rule's, but two 2002 additions change what the rule requires. (1) In 1989 an argument that breaks the rule makes the result undefined (A.1.2.2). In 2002 it sets EC-ARGUMENT-FUNCTION, a fatal exception condition that checking, declaratives and RESUME act on (15.2). (2) Under ARITHMETIC IS STANDARD, new in 2002, an argument expression is evaluated by standard arithmetic, truncated to 32 significant digits per operation, so a value can be valid natively and invalid in 2002 standard arithmetic, or the reverse. Neither can be shown by a 1985 program.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/stdarg.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/natarg.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 the LOG10 value check raises EC-ARGUMENT-FUNCTION, in native and in standard arithmetic (probe stdarg is a candidate 2002 witness)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-40"
+   },
+   {
+    "rule-id": "2002-RV-15.45.3-4",
+    "to": [
+     "RV-15.57.4-6"
+    ],
+    "counterpart-1985": [
+     "1989-RV-A.2.22.4-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "15.45 LOWER-CASE function",
+    "clause-1985": "1989 amendment A.2.22 LOWER-CASE function",
+    "clause-2023": "15.57 LOWER-CASE function",
+    "scope-2002": [
+     "an uppercase letter with no lowercase counterpart is unchanged; with a locale in effect for character classification (2002 LOCALE / CHARACTER CLASSIFICATION), letters the locale gives no lowercase for are unchanged; alphanumeric and national arguments"
+    ],
+    "evidence-2002": [
+     "the locale arm: pb64t5_character_classification (accept [2002]); unit CobolLocaleTests.CaseMapping_FollowsTheLocalesLcCtype"
+    ],
+    "compiler-at-2002": "correct per pb64t5_character_classification (accept [2002]); not probed here",
+    "citations": [
+     {
+      "cite": "§2002:15.45.3 RV4",
+      "quote": "when a locale is in effect for character classification and there is no lowercase correspondence specified in the locale, the letter or letters are unchanged in the returned value",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.22.4 RV3",
+      "quote": "If the computer character set does not include lowercase letters, no changes take place in the character string",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.57.4 RV6",
+      "quote": "when a locale is in effect for character classification",
+      "check": "OK"
+     }
+    ],
+    "reason": "1989 RV3 covers one case: a character set with no lowercase letters at all, where nothing changes. 2002 RV4 is about each letter that has no lowercase counterpart, and adds locales: with a locale in effect for character classification, a letter the locale gives no lowercase for stays unchanged. Locales and the CHARACTER CLASSIFICATION clause are new in 2002, so the rule requires behaviour no 1985 program can show.",
+    "probe": null,
+    "widening": null,
+    "needs": "its own verdict: the per-letter and locale arms at --std 2002 (pb64t5_character_classification is a candidate 2002 witness)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-40"
+   },
+   {
+    "rule-id": "2002-AR-15.47.2-2",
+    "to": [
+     "AR-15.59.3-2"
+    ],
+    "counterpart-1985": [
+     "1989-AR-A.2.23.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "15.47 MAX function",
+    "clause-1985": "1989 amendment A.2.23 MAX function",
+    "clause-2023": "15.59 MAX function",
+    "scope-2002": [
+     "the arguments of MAX share one class, alphabetic mixing with alphanumeric allowed; the 2002 classes national and index take part (a national or index argument may not be mixed with another class)"
+    ],
+    "evidence-2002": [
+     "refused at 2002: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnmaxneg.cob (MAX(national, alphanumeric) refused; COBOL1627 citing the 2002 rule, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnmaxneg-001)",
+     "accepted at 2002: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnmaxpos.cob (MAX(PIC N, PIC N) = \"AD\"; MAX(PIC A, PIC X) = \"ABD\"; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnmaxpos-003)",
+     "pb5833-all-refmod-alphanumeric-max-min ({from: 2002}) for the alphanumeric arm"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:15.47.2 AR2",
+      "quote": "All arguments shall be of the same class with the exception that mixing of arguments of alphabetic and alphanumeric classes is allowed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.23.3 AR1",
+      "quote": "all arguments must be of the same class with the exception that mixing of arguments of alphabetic and alphanumeric classes is allowed",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.59.3 AR2",
+      "quote": "All arguments shall be of the same class with the exception that mixing of arguments of alphabetic and alphanumeric classes is allowed",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same rule. 1989's lead-in \"If more than one argument-1 is specified\" is dropped, which changes nothing: one argument cannot break a same-class rule. 2002 admits national and index arguments (15.2 argument types). They widen the set of classes the test ranges over without changing the test, and the probes show at 2002 that mixing either with another class is refused and that one class alone is accepted.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnmaxneg.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnmaxpos.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": "2002 national and index argument classes; probes fnmaxneg and fnmaxpos",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-40"
+   },
+   {
+    "rule-id": "2002-RV-15.47.3-2",
+    "to": [
+     "RV-15.59.4-2"
+    ],
+    "counterpart-1985": [
+     "1989-RV-A.2.23.4-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "15.47 MAX function; 8.8.1.3.1.3 Rounding rules",
+    "clause-1985": "1989 amendment A.2.23 MAX function",
+    "clause-2023": "15.59 MAX function",
+    "scope-2002": [
+     "which argument of MAX holds the greatest/least value, and whether two are equal, under native arithmetic and under ARITHMETIC IS STANDARD (new in 2002), where arguments are standard intermediates compared on all 32 digits"
+    ],
+    "evidence-2002": [
+     "native ties: max_min_leftmost_tie (accept [2002, 2023])",
+     "standard arithmetic: the tie detection MAX and ORD-MAX share is shown by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/stdarg.cob (ORD-MAX of two arguments equal at 32 digits returns 1, natively 2); with equal standard intermediates the content returned is the same, so MAX content alone cannot show the tie"
+    ],
+    "compiler-at-2002": "correct as far as observable (the shared 32-digit tie detection is shown on ORD-MAX)",
+    "citations": [
+     {
+      "cite": "§2002:15.47.3 RV2",
+      "quote": "If the value of more than one argument-1 is equal to the greatest value, the content of the argument-1 returned is the leftmost argument-1 having that value",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.23.4 RV2",
+      "quote": "If more than one argument-1 has the same greatest value, the content of the argument-1 returned is the leftmost argument-1 having that value",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.59.4 RV2",
+      "quote": "the content of the argument-1 returned is the leftmost argument-1 having that value",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.1.3",
+      "quote": "the comparison is among the arguments of an intrinsic function, in which case it shall not be rounded and all 32 digits shall be used",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.2",
+      "quote": "The result shall be the exact sum truncated to 32 significant digits",
+      "check": "OK"
+     }
+    ],
+    "reason": "The words are 1989's, but which value is greatest or least, and whether two arguments are equal, now depends on a 2002 mode. Under ARITHMETIC IS STANDARD each argument expression is a standard intermediate truncated to 32 significant digits per operation (8.8.1.3.2), and arguments are compared on all 32 digits, unrounded (8.8.1.3.1.3 rule 1). So arguments that differ natively can be equal in 2002, and the leftmost then wins. A 1985 program cannot select that mode, so a 1985 test cannot show this arm.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/stdarg.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/natarg.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 under ARITHMETIC IS STANDARD the MAX comparison uses 32-digit standard intermediates (probe stdarg is a candidate 2002 witness)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-40"
+   },
+   {
+    "rule-id": "2002-RV-15.47.3-3",
+    "to": [
+     "RV-15.59.4-3"
+    ],
+    "counterpart-1985": [
+     "1989-RV-A.2.23.4-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "15.47 MAX function",
+    "clause-1985": "1989 amendment A.2.23 MAX function",
+    "clause-2023": "15.59 MAX function",
+    "scope-2002": [
+     "size of the returned value of an alphanumeric MAX (as 1989) and of a national MAX (2002): the size of the selected argument"
+    ],
+    "evidence-2002": [
+     "national: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnmaxpos.cob (MAX(PIC N(3) \"ABC\", PIC N(2) \"AD\") = \"AD\", FUNCTION LENGTH = 2; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnmaxpos-003)",
+     "alphanumeric: pb58_argument_predicates_legal ({from: 2023}, not at 2002); the 1985 KEPT record for the alphanumeric arm"
+    ],
+    "compiler-at-2002": "correct (probe fnmaxpos)",
+    "citations": [
+     {
+      "cite": "§2002:15.47.3 RV3",
+      "quote": "If the type of the function is alphanumeric or national, the size of the returned value is the same as the size of the selected argument-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.23.4 RV3",
+      "quote": "If the type of the function is alphanumeric, the size of the returned value is the same as the size of the selected argument-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.59.4 RV3",
+      "quote": "If the type of the function is alphanumeric or national",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 rule adds \"or national\": a national MAX, whose type and arguments are new in 2002, returns the size of the selected argument. 1989 states the rule for the alphanumeric type only.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnmaxpos.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": null,
+    "needs": "its own verdict: the national arm at --std 2002 (probe fnmaxpos is a candidate 2002 witness)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-40"
+   },
+   {
+    "rule-id": "2002-AR-15.48.2-1",
+    "to": [
+     "AR-15.60.3-1"
+    ],
+    "counterpart-1985": [
+     "1989-AR-A.2.24.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "15.48 MEAN function",
+    "clause-1985": "1989 amendment A.2.24 MEAN function",
+    "clause-2023": "15.60 MEAN function",
+    "scope-2002": [
+     "every argument of MEAN: class numeric (an arithmetic expression or a numeric data item of any 2002 numeric usage, or a numeric literal including floating-point); the classes alphanumeric, national and boolean refused"
+    ],
+    "evidence-2002": [
+     "refusal of alphanumeric, national, boolean or numeric-edited arguments at 2002: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnneg.cob (MEAN with an alphanumeric argument-2 refused; COBOL1627 citing the 2002 rule, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnneg-001)",
+     "acceptance of the 2002 numeric kinds (USAGE NATIONAL numeric, FLOAT-LONG, BINARY-SHORT/CHAR, floating-point literal): probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnpos.cob (MEAN(national, FLOAT-LONG, BINARY-CHAR) = 1.666666, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnpos-001); kb/Work PB5625 B decides a PIC 9 USAGE NATIONAL item is class numeric in 2002"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:15.48.2 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.24.3 AR1",
+      "quote": "Argument-1 must be class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.60.3 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.2 AR9",
+      "quote": "An arithmetic expression or a numeric data item shall be specified",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same class rule (\"must be\" became \"shall be of\"). 2002 adds numeric kinds (numeric items of usage national, float and binary usages, floating-point literals) and non-numeric classes (national, boolean). They widen both sides of the test without changing it, and the probes show both sides at 2002. Standard arithmetic does not change an argument's class (§2002:8.8.1.3.1: a standard intermediate data item is class numeric). A communication-section item as an argument is possible in 1985 too, so it is not a 2002 change.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnpos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnneg.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": "2002 numeric usages and the national and boolean classes; probes fnpos and fnneg",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-40"
+   },
+   {
+    "rule-id": "2002-AR-15.49.2-1",
+    "to": [
+     "AR-15.61.3-1"
+    ],
+    "counterpart-1985": [
+     "1989-AR-A.2.25.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "15.49 MEDIAN function",
+    "clause-1985": "1989 amendment A.2.25 MEDIAN function",
+    "clause-2023": "15.61 MEDIAN function",
+    "scope-2002": [
+     "every argument of MEDIAN: class numeric (an arithmetic expression or a numeric data item of any 2002 numeric usage, or a numeric literal including floating-point); the classes alphanumeric, national and boolean refused"
+    ],
+    "evidence-2002": [
+     "refusal of alphanumeric, national, boolean or numeric-edited arguments at 2002: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnneg.cob (MEDIAN with a boolean argument-2 refused; COBOL1627 citing the 2002 rule, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnneg-001)",
+     "acceptance of the 2002 numeric kinds (USAGE NATIONAL numeric, FLOAT-LONG, BINARY-SHORT/CHAR, floating-point literal): probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnpos.cob (MEDIAN(national, FLOAT-LONG, BINARY-CHAR) = 0.5, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnpos-001); kb/Work PB5625 B decides a PIC 9 USAGE NATIONAL item is class numeric in 2002"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:15.49.2 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.25.3 AR1",
+      "quote": "Argument-1 must be class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.61.3 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.2 AR9",
+      "quote": "An arithmetic expression or a numeric data item shall be specified",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same class rule (\"must be\" became \"shall be of\"). 2002 adds numeric kinds (numeric items of usage national, float and binary usages, floating-point literals) and non-numeric classes (national, boolean). They widen both sides of the test without changing it, and the probes show both sides at 2002. Standard arithmetic does not change an argument's class (§2002:8.8.1.3.1: a standard intermediate data item is class numeric). A communication-section item as an argument is possible in 1985 too, so it is not a 2002 change.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnpos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnneg.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": "2002 numeric usages and the national and boolean classes; probes fnpos and fnneg",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-40"
+   },
+   {
+    "rule-id": "2002-AR-15.51.2-2",
+    "to": [
+     "AR-15.63.3-2"
+    ],
+    "counterpart-1985": [
+     "1989-AR-A.2.27.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "15.51 MIN function",
+    "clause-1985": "1989 amendment A.2.27 MIN function",
+    "clause-2023": "15.63 MIN function",
+    "scope-2002": [
+     "the arguments of MIN share one class, alphabetic mixing with alphanumeric allowed; the 2002 classes national and index take part (a national or index argument may not be mixed with another class)"
+    ],
+    "evidence-2002": [
+     "refused at 2002: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnmaxneg.cob (MIN(index, numeric) refused; COBOL1627 citing the 2002 rule, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnmaxneg-001)",
+     "accepted at 2002: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnmaxpos.cob (MIN(PIC N, PIC N) = \"ABC\"; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnmaxpos-003)",
+     "pb5833-all-refmod-alphanumeric-max-min ({from: 2002}) for the alphanumeric arm"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:15.51.2 AR2",
+      "quote": "All arguments shall be of the same class with the exception that mixing of arguments of alphabetic and alphanumeric classes is allowed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.27.3 AR1",
+      "quote": "all arguments must be of the same class with the exception that mixing of arguments of alphabetic and alphanumeric classes is allowed",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.63.3 AR2",
+      "quote": "All arguments shall be of the same class with the exception that mixing of arguments of alphabetic and alphanumeric classes is allowed",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same rule. 1989's lead-in \"If more than one argument-1 is specified\" is dropped, which changes nothing: one argument cannot break a same-class rule. 2002 admits national and index arguments (15.2 argument types). They widen the set of classes the test ranges over without changing the test, and the probes show at 2002 that mixing either with another class is refused and that one class alone is accepted.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnmaxneg.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnmaxpos.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": "2002 national and index argument classes; probes fnmaxneg and fnmaxpos",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-41"
+   },
+   {
+    "rule-id": "2002-RV-15.51.3-2",
+    "to": [
+     "RV-15.63.4-2"
+    ],
+    "counterpart-1985": [
+     "1989-RV-A.2.27.4-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "15.51 MIN function; 8.8.1.3.1.3 Rounding rules",
+    "clause-1985": "1989 amendment A.2.27 MIN function",
+    "clause-2023": "15.63 MIN function",
+    "scope-2002": [
+     "which argument of MIN holds the greatest/least value, and whether two are equal, under native arithmetic and under ARITHMETIC IS STANDARD (new in 2002), where arguments are standard intermediates compared on all 32 digits"
+    ],
+    "evidence-2002": [
+     "standard arithmetic: the shared tie detection is shown by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/stdarg.cob (ORD-MIN(A * 100 + 7  A * 100 + 5) returns 1 under standard arithmetic, 2 natively); MIN content is the same for tied standard intermediates",
+     "native: pb65_selection_alignment ({from: 2023}) does not run at 2002; unit CobolNumCompareScaledTests"
+    ],
+    "compiler-at-2002": "correct as far as observable (the shared 32-digit tie detection is shown on ORD-MIN)",
+    "citations": [
+     {
+      "cite": "§2002:15.51.3 RV2",
+      "quote": "If the value of more than one argument-1 is equal to the least value, the content of the argument-1 returned is the leftmost argument-1 having that value",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.27.4 RV2",
+      "quote": "If more than one argument-1 has the same least value, the content of the argument-1 returned is the leftmost argument-1 having that value",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.63.4 RV2",
+      "quote": "the content of the argument-1 returned is the leftmost argument-1 having that value",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.1.3",
+      "quote": "the comparison is among the arguments of an intrinsic function, in which case it shall not be rounded and all 32 digits shall be used",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.2",
+      "quote": "The result shall be the exact sum truncated to 32 significant digits",
+      "check": "OK"
+     }
+    ],
+    "reason": "The words are 1989's, but which value is greatest or least, and whether two arguments are equal, now depends on a 2002 mode. Under ARITHMETIC IS STANDARD each argument expression is a standard intermediate truncated to 32 significant digits per operation (8.8.1.3.2), and arguments are compared on all 32 digits, unrounded (8.8.1.3.1.3 rule 1). So arguments that differ natively can be equal in 2002, and the leftmost then wins. A 1985 program cannot select that mode, so a 1985 test cannot show this arm.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/stdarg.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/natarg.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 under ARITHMETIC IS STANDARD the MIN comparison uses 32-digit standard intermediates (probe stdarg is a candidate 2002 witness)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-41"
+   },
+   {
+    "rule-id": "2002-AR-15.52.2-2",
+    "to": [
+     "AR-15.64.3-2"
+    ],
+    "counterpart-1985": [
+     "1989-AR-A.2.28.3-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "15.52 MOD function; 15.2 Arguments; 8.8.1.3 Standard arithmetic",
+    "clause-1985": "1989 amendment A.2.28 MOD function; A.1.2.2",
+    "clause-2023": "15.64 MOD function",
+    "scope-2002": [
+     "the value of the MOD argument named by the rule, evaluated in native arithmetic or under ARITHMETIC IS STANDARD (new in 2002); an incorrect value sets EC-ARGUMENT-FUNCTION (new in 2002, fatal)"
+    ],
+    "evidence-2002": [
+     "standard arithmetic (ARITHMETIC IS STANDARD, 32-digit truncation): probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/stdarg.cob (MOD(7, A * 100 + 5 - A * 100): argument-2 is 0 in 2002 standard arithmetic; \"CAUGHT=EC-ARGUMENT-FUNCTION\"; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/stdarg-001); the same program in native arithmetic (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/natarg.cob, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/natarg-001) raises nothing because the argument is valid there",
+     "native zero: MOD(7 0) raises EC-ARGUMENT-FUNCTION in probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnpos.cob"
+    ],
+    "compiler-at-2002": "correct (EC-ARGUMENT-FUNCTION raised for the value 2002 standard arithmetic gives; not raised natively)",
+    "citations": [
+     {
+      "cite": "§2002:15.52.2 AR2",
+      "quote": "The value of argument-2 shall not be zero",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.28.3 AR2",
+      "quote": "The value of argument-2 must not be zero",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.2",
+      "quote": "the EC-ARGUMENT-FUNCTION exception condition is set to exist",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.1.2.2",
+      "quote": "do not have values that comply with the specified constraints, then the result of such a reference is undefined",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.2",
+      "quote": "The result shall be the exact sum truncated to 32 significant digits",
+      "check": "OK"
+     }
+    ],
+    "reason": "The words are the 1989 rule's, but two 2002 additions change what the rule requires. (1) In 1989 an argument that breaks the rule makes the result undefined (A.1.2.2). In 2002 it sets EC-ARGUMENT-FUNCTION, a fatal exception condition that checking, declaratives and RESUME act on (15.2). (2) Under ARITHMETIC IS STANDARD, new in 2002, an argument expression is evaluated by standard arithmetic, truncated to 32 significant digits per operation, so a value can be valid natively and invalid in 2002 standard arithmetic, or the reverse. Neither can be shown by a 1985 program.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/stdarg.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/natarg.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 the MOD value check raises EC-ARGUMENT-FUNCTION, in native and in standard arithmetic (probe stdarg is a candidate 2002 witness)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-41"
+   },
+   {
+    "rule-id": "2002-AR-15.55.2-4",
+    "to": [
+     "AR-15.68.3-3"
+    ],
+    "counterpart-1985": [
+     "1989-AR-A.2.30.3-5"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "15.55 NUMVAL-C function; 12.2.6 SPECIAL-NAMES (CURRENCY SIGN)",
+    "clause-1985": "1989 amendment A.2.30 NUMVAL-C function",
+    "clause-2023": "15.68 NUMVAL-C function",
+    "scope-2002": [
+     "NUMVAL-C with neither argument-2 nor LOCALE: the compilation unit shall have one currency string (the default or one from SPECIAL-NAMES); several CURRENCY SIGN clauses and multi-character currency strings are 2002"
+    ],
+    "evidence-2002": [
+     "one multi-character currency string (\"EUR\") and no argument-2: accepted and evaluated, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/numvc1.cob (\"NVC1=-01234.50\", \"NVC2=-00012.50\"; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/numvc1-002)",
+     "two currency strings and no argument-2: refused with COBOL1644 citing §2002:15.55.2 AR4, probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/numvc2.cob (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/numvc2-002)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:15.55.2 AR4",
+      "quote": "If neither argument-2 nor the LOCALE keyword is specified, there shall be only one currency string for the compilation unit",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.30.3 AR5",
+      "quote": "If argument-2 is not specified, the character used for cs is the currency symbol specified for the program",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.68.3 AR3",
+      "quote": "there shall be only one currency string for the compilation unit",
+      "check": "OK"
+     }
+    ],
+    "reason": "1989 AR5 is a default: without argument-2, cs is the program's one currency symbol, a single character. 2002 AR4 is a constraint built on 2002 facilities: the LOCALE keyword, several CURRENCY SIGN clauses in one SPECIAL-NAMES, and multi-character currency strings. When neither argument-2 nor LOCALE is given, exactly one currency string may exist. A program with two CURRENCY SIGN clauses, which 1985 cannot write, is legal in 2002 only with argument-2 or LOCALE.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/numvc1.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/numvc2.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": null,
+    "needs": "its own verdict at --std 2002 (probes numvc1 and numvc2 are candidate 2002 witnesses; the 2023 witnesses pb60_currency_sign_* are {from: 2023})",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-41"
+   },
+   {
+    "rule-id": "2002-AR-15.55.2-5",
+    "to": [
+     "AR-15.68.3-4"
+    ],
+    "counterpart-1985": [
+     "1989-AR-A.2.30.3-2",
+     "1989-AR-A.2.30.3-5"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "15.55 NUMVAL-C function",
+    "clause-1985": "1989 amendment A.2.30 NUMVAL-C function",
+    "clause-2023": "15.68 NUMVAL-C function",
+    "scope-2002": [
+     "the format of argument-1 when LOCALE is not specified: sign, CR/DB, spaces, digits with commas, decimal point, and a currency element that is argument-2 or the compilation unit's currency string (possibly several characters)"
+    ],
+    "evidence-2002": [
+     "probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/numvc1.cob: \" EUR 1,234.50 CR\" gives -1234.50, \"-EUR12.5 \" gives -12.50, and NUMVAL-C(\"$7.25\", \"$\") gives 7.25 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/numvc1-002); pb60_numval_one_scan (accept [2002, 2023])"
+    ],
+    "compiler-at-2002": "correct (probe numvc1)",
+    "citations": [
+     {
+      "cite": "§2002:15.55.2 AR5",
+      "quote": "If the LOCALE keyword is not specified, the following rules apply",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.30.3 AR5",
+      "quote": "If argument-2 is not specified, the character used for cs is the currency symbol specified for the program",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.30.3 AR2",
+      "quote": "If the DECIMAL-POINT IS COMMA clause is specified in the SPECIAL-NAMES paragraph, the functions of the comma and decimal point in argument-1 are reversed",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 rule exists because of the LOCALE keyword, new in 2002: it gives the non-locale format of argument-1. Its currency element is a currency string, which may be several characters in 2002 (CURRENCY SIGN IS literal), where the 1989 cs is one character. The format's placement of the sign, spaces and currency follows the 1989 format, but the currency element and the LOCALE condition are 2002 requirements no 1985 program can show.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/numvc1.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": null,
+    "needs": "its own verdict: the multi-character currency arm at --std 2002 (probe numvc1)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "u-32"
+   },
+   {
+    "rule-id": "2002-AR-15.58.2-2",
+    "to": [
+     "AR-15.71.3-3"
+    ],
+    "counterpart-1985": [
+     "1989-AR-A.2.32.3-1"
+    ],
+    "verdict": "SAME",
+    "clause-2002": "15.58 ORD-MAX function",
+    "clause-1985": "1989 amendment A.2.32 ORD-MAX function",
+    "clause-2023": "15.71 ORD-MAX function",
+    "scope-2002": [
+     "the arguments of ORD-MAX share one class, alphabetic mixing with alphanumeric allowed; the 2002 classes national and index take part (a national or index argument may not be mixed with another class)"
+    ],
+    "evidence-2002": [
+     "refused at 2002: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnmaxneg.cob (ORD-MAX(national, alphanumeric) and ORD-MAX(alphanumeric, numeric) refused; COBOL1627 citing the 2002 rule, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnmaxneg-001)",
+     "accepted at 2002: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnmaxpos.cob (ORD-MAX(PIC N, PIC N) = 02; ORD-MAX(index, index) = 02; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/fnmaxpos-003)",
+     "pb5833-all-refmod-alphanumeric-max-min ({from: 2002}) for the alphanumeric arm"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:15.58.2 AR2",
+      "quote": "All arguments shall be of the same class with the exception that mixing of arguments of alphabetic and alphanumeric classes is allowed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.32.3 AR1",
+      "quote": "all arguments must be of the same class with the exception that mixing of arguments of alphabetic and alphanumeric classes is allowed",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.71.3 AR3",
+      "quote": "All arguments shall be of the same class with the exception that mixing of arguments of alphabetic and alphanumeric classes is allowed",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same rule. 1989's lead-in \"If more than one argument-1 is specified\" is dropped, which changes nothing: one argument cannot break a same-class rule. 2002 admits national and index arguments (15.2 argument types). They widen the set of classes the test ranges over without changing the test, and the probes show at 2002 that mixing either with another class is refused and that one class alone is accepted.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnmaxneg.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/fnmaxpos.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": "2002 national and index argument classes; probes fnmaxneg and fnmaxpos",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-42"
+   },
+   {
+    "rule-id": "2002-RV-15.58.3-1",
+    "to": [
+     "RV-15.71.4-1"
+    ],
+    "counterpart-1985": [
+     "1989-RV-A.2.32.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "15.58 ORD-MAX function; 8.8.1.3.1.3 Rounding rules",
+    "clause-1985": "1989 amendment A.2.32 ORD-MAX function",
+    "clause-2023": "15.71 ORD-MAX function",
+    "scope-2002": [
+     "which argument of ORD-MAX holds the greatest/least value, and whether two are equal, under native arithmetic and under ARITHMETIC IS STANDARD (new in 2002), where arguments are standard intermediates compared on all 32 digits"
+    ],
+    "evidence-2002": [
+     "standard arithmetic: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/stdarg.cob, ORD-MAX(A * 100 + 5  A * 100 + 7) with A of 31 digits gives \"ORD-MAX=+001\" (both truncate to A * 100 and tie, so the leftmost wins; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/stdarg-001); native control E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/natarg.cob gives \"ORD-MAX=+002\"",
+     "native: pb2_float_argument_exact_family (accept [2002, 2023])"
+    ],
+    "compiler-at-2002": "correct (probe stdarg: 1 under standard arithmetic, 2 natively)",
+    "citations": [
+     {
+      "cite": "§2002:15.58.3 RV1",
+      "quote": "The returned value is the ordinal number that corresponds to the position of the argument-1 having the greatest value in the argument-1 series",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.32.4 RV1",
+      "quote": "The returned value is the ordinal number that corresponds to the position of the argument-1 having the greatest value in the argument-1 series",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.71.4 RV1",
+      "quote": "The returned value is the ordinal number that corresponds to the position of the argument-1 having the greatest value",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.1.3",
+      "quote": "the comparison is among the arguments of an intrinsic function, in which case it shall not be rounded and all 32 digits shall be used",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.2",
+      "quote": "The result shall be the exact sum truncated to 32 significant digits",
+      "check": "OK"
+     }
+    ],
+    "reason": "The words are 1989's, but which value is greatest or least, and whether two arguments are equal, now depends on a 2002 mode. Under ARITHMETIC IS STANDARD each argument expression is a standard intermediate truncated to 32 significant digits per operation (8.8.1.3.2), and arguments are compared on all 32 digits, unrounded (8.8.1.3.1.3 rule 1). So arguments that differ natively can be equal in 2002, and the leftmost then wins. A 1985 program cannot select that mode, so a 1985 test cannot show this arm.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/stdarg.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/natarg.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 under ARITHMETIC IS STANDARD the ORD-MAX comparison uses 32-digit standard intermediates (probe stdarg is a candidate 2002 witness)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-42"
+   },
+   {
+    "rule-id": "2002-RV-15.58.3-3",
+    "to": [
+     "RV-15.71.4-3"
+    ],
+    "counterpart-1985": [
+     "1989-RV-A.2.32.4-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "clause-2002": "15.58 ORD-MAX function; 8.8.1.3.1.3 Rounding rules",
+    "clause-1985": "1989 amendment A.2.32 ORD-MAX function",
+    "clause-2023": "15.71 ORD-MAX function",
+    "scope-2002": [
+     "which argument of ORD-MAX holds the greatest/least value, and whether two are equal, under native arithmetic and under ARITHMETIC IS STANDARD (new in 2002), where arguments are standard intermediates compared on all 32 digits"
+    ],
+    "evidence-2002": [
+     "standard arithmetic: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/stdarg.cob, ORD-MAX(A * 100 + 5  A * 100 + 7) with A of 31 digits gives \"ORD-MAX=+001\" (both truncate to A * 100 and tie, so the leftmost wins; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/runs/stdarg-001); native control E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/natarg.cob gives \"ORD-MAX=+002\"",
+     "native: pb2_float_argument_exact_family (accept [2002, 2023])"
+    ],
+    "compiler-at-2002": "correct (probe stdarg)",
+    "citations": [
+     {
+      "cite": "§2002:15.58.3 RV3",
+      "quote": "If the value of more than one argument-1 is equal to the greatest value, the number returned corresponds to the position of the leftmost argument-1 having that value",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.32.4 RV3",
+      "quote": "If more than one argument-1 has the same greatest value, the number returned corresponds to the position of the leftmost argument-1 having that value",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:15.71.4 RV3",
+      "quote": "the number returned corresponds to the position of the leftmost argument-1 having that value",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.1.3",
+      "quote": "the comparison is among the arguments of an intrinsic function, in which case it shall not be rounded and all 32 digits shall be used",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.1.3.2",
+      "quote": "The result shall be the exact sum truncated to 32 significant digits",
+      "check": "OK"
+     }
+    ],
+    "reason": "The words are 1989's, but which value is greatest or least, and whether two arguments are equal, now depends on a 2002 mode. Under ARITHMETIC IS STANDARD each argument expression is a standard intermediate truncated to 32 significant digits per operation (8.8.1.3.2), and arguments are compared on all 32 digits, unrounded (8.8.1.3.1.3 rule 1). So arguments that differ natively can be equal in 2002, and the leftmost then wins. A 1985 program cannot select that mode, so a 1985 test cannot show this arm.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/stdarg.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w10/p/natarg.cob [run at --std 2002 with E:/COBOL-wt/suite85-points-last/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe; the brief's pinned coderead85-tree-d build no longer exists]",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 under ARITHMETIC IS STANDARD the ORD-MAX comparison uses 32-digit standard intermediates (probe stdarg is a candidate 2002 witness)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "supersedes": "q-42"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "w-11",
+  "probe-compiler": "no probe run by the refuter for w-11 (texts decisive); the brief's pinned coderead85-tree-d compiler is gone, the substitute is E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002",
+  "cases": [
+   {
+    "rule-id": "2002-AR-15.9.2-1",
+    "verdict": "UPHELD",
+    "reason": "Same class rule as the 1989 intrinsic-function amendment ('must be class numeric' to 'shall be of class numeric'). Attacked: (a) 2002's new classes (national, boolean, index, object, pointer) are not numeric, so they fall on the refusal side 1989 already had for non-numeric; (b) 2002's new numeric kinds (float, binary, numeric national, floating-point literals) only widen the accepting side; (c) standard arithmetic does not change the class of an argument; (d) the earlier 2002-vs-2023 overturns (q-37/q-40, communication-reach: implicit CD data-names as arguments) do not reach this 1985 comparison: the 1985 Communication module has the same CD entries and the 1989 functions take the same identifiers, so the reach is common to the 1985 counterpart and is no 2002 change. No phrase, default or referenced rule of this sentence changed.",
+    "citations": [
+     {
+      "cite": "§2002:15.9.2 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-AR-15.10.2-1",
+    "verdict": "UPHELD",
+    "reason": "Same class rule as the 1989 intrinsic-function amendment ('must be class numeric' to 'shall be of class numeric'). Attacked: (a) 2002's new classes (national, boolean, index, object, pointer) are not numeric, so they fall on the refusal side 1989 already had for non-numeric; (b) 2002's new numeric kinds (float, binary, numeric national, floating-point literals) only widen the accepting side; (c) standard arithmetic does not change the class of an argument; (d) the earlier 2002-vs-2023 overturns (q-37/q-40, communication-reach: implicit CD data-names as arguments) do not reach this 1985 comparison: the 1985 Communication module has the same CD entries and the 1989 functions take the same identifiers, so the reach is common to the 1985 counterpart and is no 2002 change. No phrase, default or referenced rule of this sentence changed.",
+    "citations": [
+     {
+      "cite": "§2002:15.10.2 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-AR-15.13.2-1",
+    "verdict": "UPHELD",
+    "reason": "Same rule ('must be an integer' to 'shall be an integer'). The range rule (AR2) and the collating-sequence wording ('alphanumeric program collating sequence') changed elsewhere in the clause, not in this sentence. 2002 integer usages widen the accepting side.",
+    "citations": [
+     {
+      "cite": "§2002:15.13.2 AR1",
+      "quote": "Argument-1 shall be an integer",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.13.2 AR2",
+      "quote": "The value of argument-1 shall be greater than zero and less than or equal to the number of positions in the alphanumeric program collating sequence",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-AR-15.15.2-1",
+    "verdict": "UPHELD",
+    "reason": "Same class rule as the 1989 intrinsic-function amendment ('must be class numeric' to 'shall be of class numeric'). Attacked: (a) 2002's new classes (national, boolean, index, object, pointer) are not numeric, so they fall on the refusal side 1989 already had for non-numeric; (b) 2002's new numeric kinds (float, binary, numeric national, floating-point literals) only widen the accepting side; (c) standard arithmetic does not change the class of an argument; (d) the earlier 2002-vs-2023 overturns (q-37/q-40, communication-reach: implicit CD data-names as arguments) do not reach this 1985 comparison: the 1985 Communication module has the same CD entries and the 1989 functions take the same identifiers, so the reach is common to the 1985 counterpart and is no 2002 change. No phrase, default or referenced rule of this sentence changed.",
+    "citations": [
+     {
+      "cite": "§2002:15.15.2 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-RV-15.17.3-1",
+    "verdict": "UPHELD",
+    "reason": "'ISO Standard date' to 'standard date'; the 2002 clause defines standard date form as YYYYMMDD in its lead-in and RV2, the 1989 form. The argument domain (1 to 3,067,671) is AR1, unchanged in value. The mapping does not depend on arithmetic mode for an exact integer argument. The earlier overturn (q-37: a 33-34 digit argument expression under ARITHMETIC IS STANDARD evaluated with 34 digits instead of 2002's 32) is the argument-evaluation rule of 8.8.1.3, not this mapping, and its defect PB5575 is status landed.",
+    "citations": [
+     {
+      "cite": "§2002:15.17.3 RV1",
+      "quote": "The returned value represents the standard date equivalent of the integer specified in argument-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.17.3 RV2",
+      "quote": "The returned value is in the form (YYYYMMDD) where YYYY represents a year in the Gregorian calendar",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-RV-15.19.3-1",
+    "verdict": "UPHELD",
+    "reason": "Word-identical to 1989; RV2 keeps the YYYYDDD form. The earlier overturn (q-38, 2002 32-digit argument truncation) belongs to 8.8.1.3 argument evaluation, and PB5575 is status landed.",
+    "citations": [
+     {
+      "cite": "§2002:15.19.3 RV1",
+      "quote": "The returned value represents the Julian equivalent of the integer specified in argument-1",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-AR-15.43.2-1",
+    "verdict": "UPHELD",
+    "reason": "Same class rule as the 1989 intrinsic-function amendment ('must be class numeric' to 'shall be of class numeric'). Attacked: (a) 2002's new classes (national, boolean, index, object, pointer) are not numeric, so they fall on the refusal side 1989 already had for non-numeric; (b) 2002's new numeric kinds (float, binary, numeric national, floating-point literals) only widen the accepting side; (c) standard arithmetic does not change the class of an argument; (d) the earlier 2002-vs-2023 overturns (q-37/q-40, communication-reach: implicit CD data-names as arguments) do not reach this 1985 comparison: the 1985 Communication module has the same CD entries and the 1989 functions take the same identifiers, so the reach is common to the 1985 counterpart and is no 2002 change. No phrase, default or referenced rule of this sentence changed.",
+    "citations": [
+     {
+      "cite": "§2002:15.43.2 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-AR-15.44.2-1",
+    "verdict": "UPHELD",
+    "reason": "Same class rule as the 1989 intrinsic-function amendment ('must be class numeric' to 'shall be of class numeric'). Attacked: (a) 2002's new classes (national, boolean, index, object, pointer) are not numeric, so they fall on the refusal side 1989 already had for non-numeric; (b) 2002's new numeric kinds (float, binary, numeric national, floating-point literals) only widen the accepting side; (c) standard arithmetic does not change the class of an argument; (d) the earlier 2002-vs-2023 overturns (q-37/q-40, communication-reach: implicit CD data-names as arguments) do not reach this 1985 comparison: the 1985 Communication module has the same CD entries and the 1989 functions take the same identifiers, so the reach is common to the 1985 counterpart and is no 2002 change. No phrase, default or referenced rule of this sentence changed.",
+    "citations": [
+     {
+      "cite": "§2002:15.44.2 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-AR-15.47.2-2",
+    "verdict": "UPHELD",
+    "reason": "Same rule; the 1989 lead-in 'If more than one argument-1 is specified' cannot change the outcome (one argument cannot break a same-class rule). The 2002 classes it newly ranges over (national, index) are admitted by a separate argument rule (2002 AR1, which also excludes boolean, object, pointer); this rule's test (one class, alphabetic/alphanumeric mix allowed) is unchanged, and 2023 states it identically. The earlier q-41 doubt (2002 8.5.2.7 lists 'usage national' elementary items as category national, so PIC 9 USAGE NATIONAL might be class national) is decided by kb/Work PB5625 B (class numeric in 2002), which the reader cites; the CD-reach overturn (q-40) is common to the 1985 counterpart.",
+    "citations": [
+     {
+      "cite": "§2002:15.47.2 AR2",
+      "quote": "All arguments shall be of the same class with the exception that mixing of arguments of alphabetic and alphanumeric classes is allowed",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:15.47.2 AR1",
+      "quote": "Argument-1 shall not be of class boolean, object, or pointer, nor shall it be a strongly-typed group item",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-AR-15.48.2-1",
+    "verdict": "UPHELD",
+    "reason": "Same class rule as the 1989 intrinsic-function amendment ('must be class numeric' to 'shall be of class numeric'). Attacked: (a) 2002's new classes (national, boolean, index, object, pointer) are not numeric, so they fall on the refusal side 1989 already had for non-numeric; (b) 2002's new numeric kinds (float, binary, numeric national, floating-point literals) only widen the accepting side; (c) standard arithmetic does not change the class of an argument; (d) the earlier 2002-vs-2023 overturns (q-37/q-40, communication-reach: implicit CD data-names as arguments) do not reach this 1985 comparison: the 1985 Communication module has the same CD entries and the 1989 functions take the same identifiers, so the reach is common to the 1985 counterpart and is no 2002 change. No phrase, default or referenced rule of this sentence changed.",
+    "citations": [
+     {
+      "cite": "§2002:15.48.2 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-AR-15.49.2-1",
+    "verdict": "UPHELD",
+    "reason": "Same class rule as the 1989 intrinsic-function amendment ('must be class numeric' to 'shall be of class numeric'). Attacked: (a) 2002's new classes (national, boolean, index, object, pointer) are not numeric, so they fall on the refusal side 1989 already had for non-numeric; (b) 2002's new numeric kinds (float, binary, numeric national, floating-point literals) only widen the accepting side; (c) standard arithmetic does not change the class of an argument; (d) the earlier 2002-vs-2023 overturns (q-37/q-40, communication-reach: implicit CD data-names as arguments) do not reach this 1985 comparison: the 1985 Communication module has the same CD entries and the 1989 functions take the same identifiers, so the reach is common to the 1985 counterpart and is no 2002 change. No phrase, default or referenced rule of this sentence changed.",
+    "citations": [
+     {
+      "cite": "§2002:15.49.2 AR1",
+      "quote": "Argument-1 shall be of class numeric",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-AR-15.51.2-2",
+    "verdict": "UPHELD",
+    "reason": "Same rule; the 1989 lead-in 'If more than one argument-1 is specified' cannot change the outcome (one argument cannot break a same-class rule). The 2002 classes it newly ranges over (national, index) are admitted by a separate argument rule (2002 AR1, which also excludes boolean, object, pointer); this rule's test (one class, alphabetic/alphanumeric mix allowed) is unchanged, and 2023 states it identically. The earlier q-41 doubt (2002 8.5.2.7 lists 'usage national' elementary items as category national, so PIC 9 USAGE NATIONAL might be class national) is decided by kb/Work PB5625 B (class numeric in 2002), which the reader cites; the CD-reach overturn (q-40) is common to the 1985 counterpart.",
+    "citations": [
+     {
+      "cite": "§2002:15.51.2 AR2",
+      "quote": "All arguments shall be of the same class with the exception that mixing of arguments of alphabetic and alphanumeric classes is allowed",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-AR-15.58.2-2",
+    "verdict": "UPHELD",
+    "reason": "Same rule; the 1989 lead-in 'If more than one argument-1 is specified' cannot change the outcome (one argument cannot break a same-class rule). The 2002 classes it newly ranges over (national, index) are admitted by a separate argument rule (2002 AR1, which also excludes boolean, object, pointer); this rule's test (one class, alphabetic/alphanumeric mix allowed) is unchanged, and 2023 states it identically. The earlier q-41 doubt (2002 8.5.2.7 lists 'usage national' elementary items as category national, so PIC 9 USAGE NATIONAL might be class national) is decided by kb/Work PB5625 B (class numeric in 2002), which the reader cites; the CD-reach overturn (q-40) is common to the 1985 counterpart.",
+    "citations": [
+     {
+      "cite": "§2002:15.58.2 AR2",
+      "quote": "All arguments shall be of the same class with the exception that mixing of arguments of alphabetic and alphanumeric classes is allowed",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "d5274948c3056cf2b97d44a21057de1b616474e548fa72535f5b5c375a27d6e9",
+  "read": "e8a2fcdafbbc06c9dfa80847ec181b5e1fce47a691cfa66f31eea55e5cf3381a",
+  "refute": "95fd0ac2502170808b67115a831f5a1472f5b5e95380dcb916ac001b841e6b6f"
+ }
+}
