@@ -2,7 +2,7 @@
       *> id: pb5844_rd_implementor_names
       *> rules: [FMT-12.4.5.11.2, SR-12.4.5.11.3-2, GR-12.4.5.11.4-4,
       *>    GR-12.4.5.11.4-6, DOC-A.1-150]
-      *> accept: [85, 2023]
+      *> accept: [85, 2002, 2023]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -46,6 +46,15 @@
       *> (pb5844_rd_implementor_names.85.out). That the 85 reader splits
       *> a file at its line delimiters is the witness
       *> VII.1.3@1985-LANGUAGE-CONCEPTS/pb5882_io_status_1985_values.
+      *> At 2002 the method is no more reflected in the record:
+      *> §2002:12.3.4.11.3 GR1 "The RECORD DELIMITER clause indicates
+      *> the method of determining the length of a variable-length
+      *> record on the external medium. Any method used shall not be
+      *> reflected in the record area or the record size used within
+      *> the function, method, or program." (cite.py --check OK), and
+      *> the 2002 text states no line sequential file, so the 2002
+      *> output is the 85 output
+      *> (pb5844_rd_implementor_names.2002.out).
       *> At 2023 the B and L lines differ only because the names select
       *> two methods; a name that selected nothing would print B's
       *> lengths on both. The LINE-SEQUENTIAL writer's ORGANIZATION clause

@@ -5,6 +5,12 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> Not placed at 2002: there a breached argument sets
+      *> EC-ARGUMENT-FUNCTION and, with checking not enabled, "the
+      *> implementor defines the result of the function reference"
+      *> (§2002:15.2 p3), so the run goes on and this output, which
+      *> ends at the breach, is no 2002 result (the variant
+      *> R:1989-AR-A.2.2-p3 of version-matrix/variants/85-2002).
       *> kb/Work PB6019 - at COBOL-85 an intrinsic argument whose
       *> value breaks its function's argument rules terminates the
       *> run unit, the same path an integer argument that is not an

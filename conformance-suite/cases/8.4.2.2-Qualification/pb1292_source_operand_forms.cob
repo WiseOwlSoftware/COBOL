@@ -6,6 +6,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1292 + PB1306 + PB1316 - the SOURCE clause's operand forms that need a 2002 construct (ISO
       *> 13.18.53), at their INTRODUCING edition: a VARYING counter as a SUBSCRIPT of a source item (the VARYING
       *> clause is 2002) and a numeric CONSTANT-NAME as an operand (the constant entry is 2002). The '85 forms - a

@@ -6,70 +6,30 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> PB77 - a value past the Int128 carrier lands its LOW-ORDER digits in a truncating store, never the
-      *> saturation sentinel's. ISO 14.6.8.2 r1/r2/r4: a MOVE aligns the sending value by decimal point and
-      *> transfers it "with zero fill or truncation on either end" - there is no size error in a MOVE. Before this
-      *> landing MOVE FUNCTION NUMVAL-F("5E+30") TO PIC V9(9) stored 884105727 and TO PIC 9(5) stored 03715: the
-      *> low digits of Int128.MaxValue (170141183460469231731687303715884105727), because the sender's rescale
-      *> to the receiver's working scale SATURATED (the PB13 discipline for a CHECKED store, whose capacity check
-      *> then raises) and the MOVE store kept v mod 10^digits of the sentinel. Every carrier now has two landing
-      *> forms, chosen by the LANDING: checked (ON SIZE ERROR / EC-SIZE) saturates so the size error fires;
-      *> unchecked (MOVE, the no-phrase store, INVOKE BY CONTENT) keeps the low-order digits - the SDIDI carrier's
-      *> ToUnscaledChecked / ToUnscaled pair (PB74) applied to the native exact family and the float family.
-      *>
-      *> The float family's value IS a binary64 (CONFORMANCE.md item 92): 1.0E+40 as a double is exactly
-      *> 10000000000000000303786028427003666890752, so its low-order digits are those - the same digits an
-      *> in-carrier value has always landed (1.0E+25's 69664), continued past the carrier. Every expected value
-      *> below is derived by exact arithmetic on the sending value, never observed.
+      *> PB77 - a value wider than the receiver lands its LOW-ORDER digits in a MOVE, and a checked store leaves
+      *> the receiver alone. §2002:14.5.8 GR1a: the data "is moved to the receiving digit positions with zero fill or
+      *> truncation on either end as required" - there is no size error in a MOVE. NUMVAL returns "the numeric value
+      *> represented by argument-1" (§2002:15.54.3 RV1), so its 31-digit value lands its low five digits in PIC 9(5).
+      *> With ON SIZE ERROR, a result too large for the receiver leaves it unchanged: "the content of that resultant
+      *> identifier is not changed" (§2002:14.6.4 GRL2.2), whatever approximation NUMVAL-F or a FLOAT-LONG item
+      *> carries, since every approximation of 5E+30, 1.0E+40 or 2.5E+40 exceeds 99999.
+      *> Not shown: the low-order digits of NUMVAL-F, which under native arithmetic returns "an approximation of the
+      *> numeric value represented by argument-1" (§2002:15.56.3 RV2), or of a FLOAT-LONG item, held in the
+      *> implementor's floating-point format (§2002:13.16.58.3 GR12); and a COMPUTE without SIZE ERROR whose result
+      *> exceeds the receiver, which sets the fatal EC-SIZE-TRUNCATION (§2002:14.6.4 GRL3.3), the receiver then
+      *> being the implementor's (§2002:14.5.12.1.2 GR5).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB77MOVE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 V9   PIC V9(9).
        01 X5   PIC 9(5).
-       01 S5   PIC S9(5) SIGN LEADING SEPARATE.
-       01 W31  PIC 9(31).
-       01 ED   PIC ZZZZ9.
-       01 D40  USAGE COMP-2 VALUE 1.0E+40.
-       01 DN   USAGE COMP-2 VALUE -2.5E+40.
+       01 D40  USAGE FLOAT-LONG VALUE 1.0E+40.
+       01 DN   USAGE FLOAT-LONG VALUE -2.5E+40.
        PROCEDURE DIVISION.
-      *> --- the exact family (NUMVAL-F) as a MOVE sender: 5E+30 has all-zero low digits ---
-           MOVE FUNCTION NUMVAL-F("5E+30") TO V9
-           DISPLAY "NVF-V9=" V9
-           MOVE FUNCTION NUMVAL-F("5E+30") TO X5
-           DISPLAY "NVF-X5=" X5
-      *> a 31-digit significand times 10^3: -1234567890123456789012345678901000, low five digits 01000
-           MOVE FUNCTION NUMVAL-F("-1234567890123456789012345678901E+3") TO S5
-           DISPLAY "NVF-S5=" S5
-      *> NUMVAL's 31-digit significand at the receiver's working scale is 40 digits: low five are 78901
+      *> NUMVAL's 31-digit value moved to PIC 9(5): the low five digits are 78901
            MOVE FUNCTION NUMVAL("1234567890123456789012345678901") TO X5
            DISPLAY "NV-X5=" X5
-      *> --- the float family / a COMP-2 item as a MOVE sender, past the carrier ---
-           MOVE D40 TO X5
-           DISPLAY "D40-X5=" X5
-           MOVE D40 TO V9
-           DISPLAY "D40-V9=" V9
-           MOVE D40 TO W31
-           DISPLAY "D40-W31=" W31
-           MOVE D40 TO ED
-           DISPLAY "D40-ED=" ED
-           MOVE DN TO S5
-           DISPLAY "DN-S5=" S5
-      *> --- the no-phrase arithmetic store is the same truncating landing (14.6.13.1.3 item 8) ---
-           COMPUTE X5 = FUNCTION NUMVAL-F("5E+30")
-           DISPLAY "CMP-NVF-X5=" X5
-           COMPUTE X5 = D40
-           DISPLAY "CMP-D40-X5=" X5
-      *> FUNCTION ABS of a COMP-2 item returns that item's own binary64 value, negated (15.7.4 1) b)), so it lands as the
-      *> item does (kb/Work PB4622; docs/CONFORMANCE.md, a value a function derives from a float ITEM's content): by the
-      *> item's binary expansion, 25000000000000000155002161260194579873792, whose low five digits are 73792 - what the
-      *> MOVE of DN itself (DN-S5 above) lands. Its 17-digit shortest decimal (00000) is an engine approximation's
-      *> landing, which a function of a float ITEM is not.
-           COMPUTE X5 = FUNCTION ABS(DN)
-           DISPLAY "CMP-ABS-X5=" X5
-           COMPUTE ED = D40
-           DISPLAY "CMP-D40-ED=" ED
-      *> --- the CHECKED landing is unchanged: the size error fires and the receiver is left alone ---
+      *> --- the CHECKED landing: the size error fires and the receiver is left alone ---
            MOVE 1 TO X5
            COMPUTE X5 = FUNCTION NUMVAL-F("5E+30")
                ON SIZE ERROR DISPLAY "SIZE-NVF=YES X5=" X5

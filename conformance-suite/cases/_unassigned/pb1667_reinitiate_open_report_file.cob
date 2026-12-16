@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report
+*>   writer logical record structure of that file is defined by
+*>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1667 arm 2 + decision R54 -- a report file that stays
       *> open after a TERMINATE stands on that run's last line, and the
       *> first line of the NEXT run (a re-INITIATE of the report)

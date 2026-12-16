@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5240_source_function_identifier
       *> rules: [FMT-13.18.53.2, GR-13.18.53.4-1]
-      *> accept: {from: 85}
+      *> accept: [85, 2014, 2023]
       *> source-format: fixed
       *>---
       *> kb/Work PB5240 - a function-identifier written as the whole

@@ -1,0 +1,1188 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-19 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-19",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-8.8.2-2",
+   "2002-SR-8.8.2-5",
+   "2002-SR-8.8.2-p1",
+   "2002-SR-8.8.3-p1",
+   "2002-GR-8.8.4-p1",
+   "2002-GR-8.8.4.1-p1",
+   "2002-GR-8.8.4.1.1-p1",
+   "2002-GR-8.8.4.1.1-p2",
+   "2002-GR-8.8.4.1.1-p4",
+   "2002-SR-8.8.4.1.1-1",
+   "2002-SR-8.8.4.1.1-10",
+   "2002-SR-8.8.4.1.1-11",
+   "2002-SR-8.8.4.1.1-2",
+   "2002-SR-8.8.4.1.1-3",
+   "2002-SR-8.8.4.1.1-4",
+   "2002-SR-8.8.4.1.1-5",
+   "2002-SR-8.8.4.1.1-6",
+   "2002-SR-8.8.4.1.1-7",
+   "2002-SR-8.8.4.1.1-8",
+   "2002-SR-8.8.4.1.1-9",
+   "2002-SR-8.8.4.1.1-p5",
+   "2002-GR-8.8.4.1.1.3-p1",
+   "2002-GR-8.8.4.1.1.4-p2",
+   "2002-SR-8.8.4.1.1.4-p1",
+   "2002-GR-8.8.4.1.1.5-p1"
+  ]
+ },
+ "read": {
+  "slice": "x-19",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-SR-8.8.2-2",
+    "to": [
+     "SR-8.8.2-2"
+    ],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.2",
+    "clause-2023": "8.8.2",
+    "scope-2002": [
+     "a boolean expression ends with ')', an identifier of a boolean item, or a boolean literal"
+    ],
+    "evidence-2002": {
+     "ending with an operator refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/bxe1-001 (B1 B-AND B-NOT: refused, COBOL0001)",
+     "legal endings": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/bx3-001 (identifier, literal, parenthesis endings run)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/bxe1-001)",
+    "reason": "1985 has no boolean data or boolean expressions: specs/ANSI_COBOL_1985.md has B-AND only in XVII 'History of COBOL' (facilities planned for the next standard); no rule. The 2023 rule SR-8.8.2-2 keeps this list as its 'Otherwise' arm and adds the shift-operator ending; its row's tests cover the shift arm only.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/bxe1-001",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.2 SR2",
+      "quote": "A boolean expression shall end with one of the following: — the symbol ')'",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.2-5",
+    "to": [
+     "SR-8.8.2-6"
+    ],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.2",
+    "clause-2023": "8.8.2",
+    "scope-2002": [
+     "the permissible pairs of symbols in a boolean expression (table 5)"
+    ],
+    "evidence-2002": {
+     "identifier followed by B-NOT refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/bxe2-001 (COBOL2269)",
+     "B-AND followed by B-OR refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/bxe3-001 (refused; the message calls B-OR a misused reserved word, but the program is rejected)",
+     "B-NOT B-NOT refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/bxe5-001 (COBOL1719)",
+     "permitted pairs": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/bx3-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs/bx1-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/bxe2-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/bxe3-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/bxe5-001)",
+    "reason": "1985 has no boolean data or boolean expressions: specs/ANSI_COBOL_1985.md has B-AND only in XVII 'History of COBOL' (facilities planned for the next standard); no rule. The 2023 rule SR-8.8.2-6 (Table 4) adds rows and columns for the shift operators (a 2023 widening).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/bxe2-001",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.2 SR5",
+      "quote": "The permissible combinations of operands, operators, and parentheses in a boolean expression are specified in table 5",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.2",
+    "clause-2023": "8.8.2",
+    "scope-2002": [
+     "forms of a boolean expression: boolean identifier, boolean literal, ZERO, ALL boolean literal, unary B-NOT, binary operator, parentheses"
+    ],
+    "evidence-2002": {
+     "each form": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/bx3-001 (ZERO, ALL B\"1\", B-NOT, parentheses, literal) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs/bx1-001 (identifiers, binary operators)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/bx3-001)",
+    "reason": "1985 has no boolean data or boolean expressions: specs/ANSI_COBOL_1985.md has B-AND only in XVII 'History of COBOL' (facilities planned for the next standard); no rule. The identical 2023 list adds the shift-operation form and is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/bx3-001",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.2 p1",
+      "quote": "the figurative constant ALL literal, where literal is a boolean literal",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.3",
+    "clause-2023": "8.8.3",
+    "scope-2002": [
+     "a concatenation expression: two operands separated by the concatenation operator &"
+    ],
+    "evidence-2002": {
+     "concatenation of alphanumeric, national and boolean literals and a figurative constant": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/cc1-001 (ABCDEF, ABCD, 101, AB\", XYZ)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/cc1-001)",
+    "reason": "1985 has no concatenation expression: specs/ANSI_COBOL_1985.md has no concatenation operator '&' in any format; a long literal is continued only by a continuation line. The identical 2023 sentence is not a catalog row (its 8.8.3.2 and 8.8.3.3 rules are), so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/cc1-001",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.3 p1",
+      "quote": "A concatenation expression consists of two operands separated by the concatenation operator.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3-p1"
+    ],
+    "clause-2002": "8.8.4",
+    "clause-2023": "8.8.4.1",
+    "scope-2002": [
+     "conditional expressions have truth values true/false; two categories, simple and complex; any number of paired parentheses leave the category unchanged"
+    ],
+    "evidence-2002": {
+     "truth values, categories, parentheses": "covered by the 1985 twin's own test conformance-suite/cases/VI.6@1985-PROCEDURE-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_6_3-p1, which MATCHes its expected output at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs85/1985-GR-VI_6_3-p1-001), and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/sc2-001 (((A9 > 3)))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs85/1985-GR-VI_6_3-p1-001)",
+    "reason": "The 1985 paragraph restated. 2002 drops the 1985 sentence naming the statements (EVALUATE, IF, PERFORM, SEARCH) and 'the object program'; no requirement changes for a program both editions accept. No 2023 rule to point at: the identical 2023 paragraph (8.8.4.1) is not a catalog row. The 1985 twin is CONFORMS by its own test, not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs85/1985-GR-VI_6_3-p1-001",
+    "widening": null,
+    "needs": "settled by crediting the 1985 twin's test 1985-GR-VI_6_3-p1 (MATCH at --std 2002) as the row's 2002 witness; the twin's record is CONFORMS, not KEPT",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4 p1",
+      "quote": "There are two categories of conditions associated with conditional expressions: simple conditions and complex conditions.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3 p1",
+      "quote": "Conditional expressions are specified in the EVALUATE, IF, PERFORM, and SEARCH statements.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.1-p1"
+    ],
+    "clause-2002": "8.8.4.1",
+    "clause-2023": "8.8.4.2.1",
+    "scope-2002": [
+     "the simple conditions: relation, boolean, class, condition-name, switch-status, sign, omitted-argument; truth value true/false; parentheses do not change it"
+    ],
+    "evidence-2002": {
+     "relation, class, condition-name, switch-status, sign, parentheses": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/sc2-001 and the 1985 twin test (MATCH at 2002: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs85/1985-GR-VI_6_3-p1-001)",
+     "boolean condition (new)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/sc2-001 (IF B1, IF NOT B0, IF B1 B-AND B0)",
+     "omitted-argument condition (new)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/sc2-001 (OMIT T for OMITTED, OMIT F for a present argument)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/sc2-001)",
+    "reason": "The 2002 enumeration gains the boolean condition and the omitted-argument condition, both new in 2002; a 1985 test cannot show them. The identical 2023 sentence (in 8.8.4.2.1) is not a catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/sc2-001",
+    "widening": null,
+    "class": "changed",
+    "needs": "a 2002 witness for the boolean and omitted-argument conditions as simple conditions: probe sc2-001 is the candidate",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1 p1",
+      "quote": "The simple conditions are the relation, boolean, class, condition-name, switch-status, sign, and omitted-argument conditions.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1 p1",
+      "quote": "The simple conditions are the relation, class, condition-name, switch-status, and sign conditions.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-VI.6.3.1.1-p1"
+    ],
+    "clause-2002": "8.8.4.1.1",
+    "clause-2023": "8.8.4.2.1",
+    "scope-2002": [
+     "a relation condition compares two operands; true if the relation exists, false otherwise"
+    ],
+    "evidence-2002": {
+     "truth value of a relation": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (true and false outcomes over every operand pair) and the 1985 twin's test 1985-GR-VI_6_3_1_1_1-p1, MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs85/1985-GR-VI_6_3_1_1_1-p1-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001)",
+    "reason": "The 1985 sentence restated (2002 adds the explicit 'false' arm, which 1985 implies). The rest of the 1985 paragraph (operand kinds, 'the operands must have the same usage', group items) is restated elsewhere in 2002 (p4, SR1-SR11) and is not part of this rule. No 2023 rule to point at (the identical 2023 sentence in 8.8.4.2.1 is not a catalog row); the 1985 twin is CONFORMS, not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001",
+    "widening": null,
+    "needs": "settled by crediting probe rel2-001 or the 1985 twin's test (MATCH at --std 2002) as the row's 2002 witness; the twin's record is CONFORMS, not KEPT",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 p1",
+      "quote": "A relation condition shall have a truth value of 'true' if the specified relation exists between the two operands",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1 p1",
+      "quote": "A relation condition has a truth value of true if the relation exists between the operands.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1",
+    "clause-2023": "8.8.4.2.1",
+    "scope-2002": [
+     "classification: boolean relation condition (class boolean operands, format 2), pointer-or-object-reference relation condition (class pointer or object, format 3), otherwise general-relation (format 1)"
+    ],
+    "evidence-2002": {
+     "boolean relation: only EQUAL / NOT EQUAL": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/relbool-001 (B1 > B10 refused, COBOL5995) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (BOOL-UNEQ, BOOL-NE)",
+     "pointer relation: only EQUAL / NOT EQUAL": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/relptr-001 (P1 < P2 refused, COBOL0869) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (PTR T)",
+     "object reference relation": "not shown here (x-20 read of 8.8.4.1.1.11 carries its probe)",
+     "general relation otherwise": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/relbool-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/relptr-001)",
+    "reason": "1985 has one relation format and no boolean, pointer or object classes (specs/ANSI_COBOL_1985.md VI.6.3.1.1). The 2023 sentence renames the second kind 'message-tag-object-or-pointer-reference' and adds message-tag; it is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/relbool-001",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 p2",
+      "quote": "A relation condition involving operands of class boolean is a boolean relation condition;",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1-p4",
+    "to": [
+     "GR-8.8.4.2.1-13"
+    ],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [
+     "1985-SR-VI.6.3.1.1-p1"
+    ],
+    "clause-2002": "8.8.4.1.1",
+    "clause-2023": "8.8.4.2.1",
+    "scope-2002": [
+     "for comparison an alphanumeric group is an elementary alphanumeric item; alphabetic is treated as alphanumeric; a national group / bit group is an elementary national / bit item"
+    ],
+    "evidence-2002": {
+     "alphanumeric group": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (GRP-AN T)",
+     "alphabetic as alphanumeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (AL-AN T, AL-NAT T)",
+     "national group (new)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (GRP-NAT T: GROUP-USAGE NATIONAL against N\"AB\")",
+     "bit group (new)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (GRP-BIT T: GROUP-USAGE BIT against B\"10\")"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001)",
+    "reason": "1985's group rule ('the nonnumeric comparison rules apply') is the first sentence restated. 2002 adds national group items and bit group items (GROUP-USAGE, new in 2002), which compare as national or bit items, not alphanumerically; a 1985 program cannot have either. The 2023 row GR-8.8.4.2.1-13 carries the identical sentence (merged with the variable-length group item) and is the pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001",
+    "widening": null,
+    "class": "changed",
+    "needs": "a 2002 witness for national and bit group comparisons: probe rel2-001 is the candidate",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 p4",
+      "quote": "A national group item or a bit group item shall be treated as an elementary national data item or an elementary bit data item, respectively.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1 p1",
+      "quote": "If either of the operands is a group item, the nonnumeric comparison rules apply.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.1.1-1",
+    "to": [
+     "GR-8.8.4.2.1-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.1.1.1-p2"
+    ],
+    "clause-2002": "8.8.4.1.1",
+    "clause-2023": "8.8.4.2.1",
+    "scope-2002": [
+     "two numeric operands may be compared, whatever their usages"
+    ],
+    "evidence-2002": {
+     "numeric pairs at 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (NUM-MIXED T: binary-long, display and float-long compared; ZERO-SIGN T; LEN-NS T) and the 1985 twin test 1985-GR-VI_6_3_1_1_1-p1, MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs85/1985-GR-VI_6_3_1_1_1-p1-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001)",
+    "reason": "The 1985 permission (numeric operands compare whatever their usage) is this list item. 2002's new numeric usages (binary-*, float-*, national numeric) widen the class without changing the rule; the probe shows them compared at 2002. How the comparison is evaluated (standard arithmetic) is 8.8.4.1.1.3, read separately. The 2023 twin GR-8.8.4.2.1-1 is word-identical; its test float_compare is free-format and was not run here, so the 2002 evidence is the probe and the 1985 twin test.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001",
+    "widening": "2002 numeric class includes the binary, float and national-numeric usages (absent in 1985)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 SR1",
+      "quote": "Two operands of class numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.1 p2",
+      "quote": "Comparison of these operands is permitted regardless of the manner in which their usage is described.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.1.1-2",
+    "to": [
+     "GR-8.8.4.2.1-2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.1.1.2-L2.1"
+    ],
+    "clause-2002": "8.8.4.1.1",
+    "clause-2023": "8.8.4.2.1",
+    "scope-2002": [
+     "two alphabetic operands may be compared"
+    ],
+    "evidence-2002": {
+     "alphabetic pair": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (ALPHA T) and the 2023 twin test l1c32_relation_alphabetic_alphanumeric, MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/l1c32_relation_alphabetic_alphanumeric-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/l1c32_relation_alphabetic_alphanumeric-001)",
+    "reason": "Alphabetic items are nonnumeric in 1985 and compare by the nonnumeric rules (1985 VI.6.3.1.1.2, whose equal-size rule is KEPT to GR-8.8.4.2.7-1); 2002 item 2 is the same permission. The 2023 twin is word-identical and its test runs and matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/l1c32_relation_alphabetic_alphanumeric-001",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 SR2",
+      "quote": "Two operands of class alphabetic.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.2 GRL2.1",
+      "quote": "comparison effectively proceeds by comparing characters in corresponding character positions",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.1.1-3",
+    "to": [
+     "GR-8.8.4.2.1-3"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.1.1.2-L2.1"
+    ],
+    "clause-2002": "8.8.4.1.1",
+    "clause-2023": "8.8.4.2.1",
+    "scope-2002": [
+     "two alphanumeric operands may be compared"
+    ],
+    "evidence-2002": {
+     "alphanumeric pair": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (ALNUM-PAD T) and the 2023 twin test l1c32_relation_alphabetic_alphanumeric, MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/l1c32_relation_alphabetic_alphanumeric-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/l1c32_relation_alphabetic_alphanumeric-001)",
+    "reason": "The 1985 nonnumeric comparison of two alphanumeric operands; 2002 item 3 is the same permission. The locale-based arm of the comparison (new in 2002) is 8.8.4.1.1.6.2, read separately; it does not change which pairs are comparable. The 2023 twin is word-identical and its test matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/l1c32_relation_alphabetic_alphanumeric-001",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 SR3",
+      "quote": "Two operands of class alphanumeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.2 GRL2.1",
+      "quote": "comparison effectively proceeds by comparing characters in corresponding character positions",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.1.1-4",
+    "to": [
+     "GR-8.8.4.2.1-4"
+    ],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1",
+    "clause-2023": "8.8.4.2.1",
+    "scope-2002": [
+     "two boolean operands may be compared"
+    ],
+    "evidence-2002": {
+     "boolean pair": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (BOOL-UNEQ T, BOOL-NE F, GRP-BIT T)",
+     "boolean against alphanumeric refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/relboolan-001 (COBOL5995)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001)",
+    "reason": "1985 has no boolean data or boolean expressions: specs/ANSI_COBOL_1985.md has B-AND only in XVII 'History of COBOL' (facilities planned for the next standard); no rule. The 2023 twin GR-8.8.4.2.1-4 is word-identical and is the pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 SR4",
+      "quote": "Two operands of class boolean.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.1.1-5",
+    "to": [
+     "GR-8.8.4.2.1-5"
+    ],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1",
+    "clause-2023": "8.8.4.2.1",
+    "scope-2002": [
+     "two national operands may be compared"
+    ],
+    "evidence-2002": {
+     "national pair": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (NAT T: N\"AB\" < N\"ABC\")"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001)",
+    "reason": "1985 has no national class: 'national' and 'locale' occur in specs/ANSI_COBOL_1985.md only in front matter; no rule. The 2023 twin GR-8.8.4.2.1-5 is word-identical and is the pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 SR5",
+      "quote": "Two operands of class national.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.1.1-6",
+    "to": [
+     "GR-8.8.4.2.1-6"
+    ],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.1.1.2-1"
+    ],
+    "clause-2002": "8.8.4.1.1",
+    "clause-2023": "8.8.4.2.1",
+    "scope-2002": [
+     "a numeric integer compared with an alphanumeric or a national operand"
+    ],
+    "evidence-2002": {
+     "integer against alphanumeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (INT-AN T, LIT-AN T) and the 2023 twin test pb1468_relation_defined_pairs, MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/pb1468_relation_defined_pairs-001)",
+     "integer against national (new)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (INT-NAT T)",
+     "national-usage integer (new)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (NATINT-AN T)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001)",
+    "reason": "1985 compares an integer with a nonnumeric (alphanumeric) operand; 2002 adds the national comparand, which a 1985 program cannot have, and the comparison's temporary changes (8.8.4.1.1.4 p2, read separately: the probe of the 1985 PIC 99PP test gives a different result at 2002). The 2023 twin GR-8.8.4.2.1-6 is word-identical and is the pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001",
+    "widening": null,
+    "class": "changed",
+    "needs": "a 2002 witness for the national comparand: probe rel2-001 (INT-NAT, NATINT-AN) is the candidate",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 SR6",
+      "quote": "Two operands where one is a numeric integer and the other is class alphanumeric or national.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.2 GR1",
+      "quote": "the numeric operand is treated as though it were moved to an elementary alphanumeric data item of the same size as the numeric data item",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.1.1-7",
+    "to": [
+     "GR-8.8.4.2.1-7"
+    ],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.1.1.2-L2.1"
+    ],
+    "clause-2002": "8.8.4.1.1",
+    "clause-2023": "8.8.4.2.1",
+    "scope-2002": [
+     "two operands of different classes from alphanumeric, alphabetic, national"
+    ],
+    "evidence-2002": {
+     "alphabetic against alphanumeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (AL-AN T) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/l1c32_relation_alphabetic_alphanumeric-001 (MATCH at 2002)",
+     "alphanumeric / alphabetic against national (new)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (AN-NAT T, AL-NAT T)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001)",
+    "reason": "In 1985 an alphabetic and an alphanumeric operand are both nonnumeric and compare by the nonnumeric rules; 2002 adds national to the set (new in 2002), a pair no 1985 program can write. The 2023 twin GR-8.8.4.2.1-7 is word-identical and is the pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001",
+    "widening": null,
+    "class": "changed",
+    "needs": "a 2002 witness for the national member of the set: probe rel2-001 is the candidate",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 SR7",
+      "quote": "Two operands of different classes where each operand is from the set of classes alphanumeric, alphabetic, or national.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.1.1-8",
+    "to": [
+     "GR-8.8.4.2.1-8"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-VI.6.3.1.1.3-p1"
+    ],
+    "clause-2002": "8.8.4.1.1",
+    "clause-2023": "8.8.4.2.1",
+    "scope-2002": [
+     "comparisons involving index-names or index data items (the pairs of 8.8.4.1.1.10)"
+    ],
+    "evidence-2002": {
+     "index comparisons and the refusal of an unlisted pair": "covered by the 2023 twin test pb1468_relation_defined_pairs, MATCH at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/pb1468_relation_defined_pairs-001), and the 1985 twin's refusal test 1985-SR-VI_6_3_1_1_3-p1, refused at --std 2002 with COBOL2533 citing §2002:8.8.4.1.1.10 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs85/1985-SR-VI_6_3_1_1_3-p1-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs85/1985-SR-VI_6_3_1_1_3-p1-001)",
+    "reason": "The 1985 index comparison (only the listed pairs) is this item; 2002 lists the same three pairs (8.8.4.1.1.10 GR1-GR3, read in x-20). The 2023 twin is word-identical (2023 also adds class index to SR2 of its format, which widens nothing a 2002 program writes). Both tests run at --std 2002 with the expected result.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs23/pb1468_relation_defined_pairs-001",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 SR8",
+      "quote": "Comparisons involving indexes or index data items.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.3 p1",
+      "quote": "Relation tests may be made only between:",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.1.1-9",
+    "to": [
+     "GR-8.8.4.2.1-10"
+    ],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1",
+    "clause-2023": "8.8.4.2.1",
+    "scope-2002": [
+     "two object references may be compared"
+    ],
+    "evidence-2002": {
+     "object comparison": "not shown here (the x-20 read of 8.8.4.1.1.11 carries an object-reference probe)"
+    },
+    "compiler-at-2002": "not probed here",
+    "reason": "1985 has no object orientation (no class object, no object reference in specs/ANSI_COBOL_1985.md). The 2023 twin of the same words is GR-8.8.4.2.1-10 (2023 inserts message-tag as item 9).",
+    "probe": null,
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "a 2002 witness: an object-reference relation at --std 2002 (see the x-20 read of 2002-GR-8.8.4.1.1.11-p2)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 SR9",
+      "quote": "Two operands of class object.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.1.1-10",
+    "to": [
+     "GR-8.8.4.2.1-11"
+    ],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1",
+    "clause-2023": "8.8.4.2.1",
+    "scope-2002": [
+     "two pointer operands of the same category may be compared"
+    ],
+    "evidence-2002": {
+     "pointer pair": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (PTR T)",
+     "pointer against numeric refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/relptrnum-001 (COBOL0869)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001)",
+    "reason": "1985 has no pointer class (no USAGE POINTER in specs/ANSI_COBOL_1985.md). The 2023 twin is GR-8.8.4.2.1-11.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 SR10",
+      "quote": "Two operands of class pointer where each operand is of the same category.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.1.1-11",
+    "to": [
+     "GR-8.8.4.2.1-12"
+    ],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1",
+    "clause-2023": "8.8.4.2.1",
+    "scope-2002": [
+     "two strongly-typed operands of the same type may be compared"
+    ],
+    "evidence-2002": {
+     "strongly-typed group comparison": "not shown here (the x-20 read of 8.8.4.1.1.9 carries a typedef probe)"
+    },
+    "compiler-at-2002": "not probed here",
+    "reason": "1985 has no TYPEDEF or strong typing (none in specs/ANSI_COBOL_1985.md). The 2023 twin is GR-8.8.4.2.1-12.",
+    "probe": null,
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "a 2002 witness: see the x-20 read of 2002-GR-8.8.4.1.1.9-p1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 SR11",
+      "quote": "Two strongly-typed operands of the same type.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.1.1-p5",
+    "to": [
+     "GR-8.8.4.2.1-13"
+    ],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [
+     "1985-SR-VI.6.3.1.1-p3"
+    ],
+    "clause-2002": "8.8.4.1.1",
+    "clause-2023": "8.8.4.2.1",
+    "scope-2002": [
+     "subject and object named; a relation shall contain at least one reference to an operand that is not a literal"
+    ],
+    "evidence-2002": {
+     "two literals flagged": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rellit-001 (IF 1 = 1: warning COBOL3146 citing §2002:8.8.4.1.1, evaluated as written; severity per docs/conformance/3/D-RELLITERAL.md)",
+     "an arithmetic expression of literals is not a literal (not flagged at 2002)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (IF 2 * 2 = 4: no diagnostic, true)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rellit-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001)",
+    "reason": "1985 requires a reference to a VARIABLE; 2002 requires an operand that is NOT A LITERAL. An arithmetic expression of literals (IF 2 * 2 = 4) or a function-identifier references no variable, so 1985 forbids it and 2002 permits it. The compiler follows each text: COBOL7609 at 85 (pb5826_condition_without_variable_runs), nothing at 2002, as D-RELLITERAL records. The 2023 sentence is identical and stamped into GR-8.8.4.2.1-13.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rellit-001",
+    "widening": null,
+    "class": "changed",
+    "needs": "a 2002 witness for the not-a-literal reading (an arithmetic expression of literals accepted without diagnostic; two literals warned): probes rel2-001 and rellit-001",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 p5",
+      "quote": "A relation condition shall contain at least one reference to an operand that is not a literal.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1 p3",
+      "quote": "The relation condition must contain at least one reference to a variable.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.1.1.1-p1"
+    ],
+    "clause-2002": "8.8.4.1.1.3",
+    "clause-2023": "8.8.4.2.4",
+    "scope-2002": [
+     "numeric operands compare by algebraic value regardless of usage; literal or expression length not significant; zero equals zero whatever the sign",
+     "a native-arithmetic operand makes the comparison native whatever the mode",
+     "under standard arithmetic, the digits and rounding of 8.8.1.3.1.3 apply"
+    ],
+    "evidence-2002": {
+     "algebraic value, usage, zero": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (NUM-MIXED, ZERO-SIGN, LEN-NS) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/ncmp-001 (ZERO EQ)",
+     "native operand under STANDARD (new)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/ncmp-001 (A2 / BL3 against .666...67: NOT-EQUAL, native)",
+     "standard arithmetic rounding to 31 digits (new)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/ncmp-001 (A2 / A3 against .666...67: EQUAL)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/ncmp-001)",
+    "reason": "The first three sentences restate 1985 VI.6.3.1.1.1 p1 and p2. 2002 adds two requirements a 1985 program cannot reach: the native-operand rule and the standard-arithmetic rounding (ARITHMETIC IS STANDARD is new in 2002). The 2023 paragraph (8.8.4.2.4) replaces both with STANDARD-BINARY / STANDARD-DECIMAL sentences and is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/ncmp-001",
+    "widening": null,
+    "class": "changed",
+    "needs": "a 2002 witness for comparison under ARITHMETIC IS STANDARD (31-digit rounding, native operand): probe ncmp-001 is the candidate",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.3 p1",
+      "quote": "When one or both of the operands is an operand for which native arithmetic applies, the comparison proceeds by the rules of native arithmetic regardless of the mode of arithmetic in effect.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.1 p1",
+      "quote": "For operands whose class is numeric, a comparison is made with respect to the algebraic value of the operands.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.1.1.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [
+     "1985-SR-VI.6.3.1.1.2-3",
+     "1985-GR-VI.6.3.1.1.2-p2"
+    ],
+    "clause-2002": "8.8.4.1.1.4",
+    "clause-2023": "8.8.4.2.5",
+    "scope-2002": [
+     "the numeric operand compared with an alphanumeric/national operand shall be an integer literal or an integer data item of usage display or national; the other a literal or item of class alphanumeric or national"
+    ],
+    "evidence-2002": {
+     "non-integer refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/relnonint-001 (PIC S99V9 against X(3): COBOL2532 citing §2002:8.8.4.1.1.4)",
+     "usage other than display/national refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/relbinan-001 (BINARY-LONG against XX: COBOL2532)",
+     "national usage integer accepted (new)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (NATINT-AN T)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/relnonint-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/relbinan-001)",
+    "reason": "1985 forbids a non-integer and requires the same usage (in practice DISPLAY); 2002 states the integer requirement and names the usages display OR NATIONAL, and admits a national comparand: national is new in 2002. The identical 2023 paragraph (8.8.4.2.5) is not a catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/relnonint-001",
+    "widening": null,
+    "class": "changed",
+    "needs": "a 2002 witness for the national arm: probes rel2-001 (accepted) and relbinan-001 (refused) are candidates",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.4 p1",
+      "quote": "The numeric integer operand shall be an integer literal or an integer numeric data item of usage display or national.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.2 SR3",
+      "quote": "A noninteger numeric operand cannot be compared to a nonnumeric operand.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.2 p2",
+      "quote": "Numeric and nonnumeric operands may be compared only when their usage is the same.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.4-p2",
+    "to": [
+     "GR-8.8.4.2.1-6"
+    ],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [
+     "1985-GR-VI.6.3.1.1.2-1",
+     "1985-GR-VI.6.3.1.1.2-2"
+    ],
+    "clause-2002": "8.8.4.1.1.4",
+    "clause-2023": "8.8.4.2.5",
+    "scope-2002": [
+     "the integer is treated as moved (MOVE rules) to an elementary item whose length is the number of digits in the integer, of the class and usage of the comparand; then compared by the rules of the comparand class"
+    ],
+    "evidence-2002": {
+     "length = number of digits (not the 1985 size in standard data format characters)": "covered by the 1985 twin's tests run at --std 2002, which print the 2002 result, not their 1985 one: E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs85/1985-GR-VI_6_3_1_1_2-1-scaled-001 (PIC 99PP holding 1200: NOT EQUAL 12, EQUAL 1200; at 85 the reverse) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs85/1985-GR-VI_6_3_1_1_2-2-001 (S99 SIGN LEADING SEPARATE against a group: compared on its 2 digits, SIGNED NOT EQUAL then SIGNED EQUAL; at 85 the reverse)",
+     "class and usage of a national comparand (new)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (INT-NAT T)",
+     "alphanumeric comparand": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (INT-AN T, LIT-AN T)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs85/1985-GR-VI_6_3_1_1_2-1-scaled-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs85/1985-GR-VI_6_3_1_1_2-2-001)",
+    "reason": "1985 sizes the temporary as the numeric ITEM's size in standard data format characters (a separate sign counted, P positions not), and against a group comparand uses a group move; 2002 sizes it as the number of DIGITS of the integer, of the comparand's class and usage (alphanumeric or national), a group being treated as an elementary alphanumeric item (p4). A PIC 99PP item and a SIGN SEPARATE item compare differently, and the compiler gives the 2002 result at --std 2002. The 2023 paragraph (8.8.4.2.5) states the same in other words and is not a row; GR-8.8.4.2.1-6 (the 1985 rule's CHANGED target) is the pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/runs85/1985-GR-VI_6_3_1_1_2-1-scaled-001",
+    "widening": null,
+    "class": "changed",
+    "needs": "a 2002 witness: the two 1985 tests above run at --std 2002 with 2002 expected outputs (NOT EQUAL 12 / EQUAL 1200; SIGNED NOT EQUAL / SIGNED EQUAL), or an equivalent new program",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.4 p2",
+      "quote": "The integer is treated as though it were moved to an elementary data item of a length the same as the number of digits in the integer and of the same class and usage as the comparand",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.2 GR1",
+      "quote": "the numeric operand is treated as though it were moved to an elementary alphanumeric data item of the same size as the numeric data item",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.2 GR2",
+      "quote": "If the nonnumeric operand is a group item, the numeric operand is treated as though it were moved to a group item of the same size as the numeric data item",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.8.4.1.1.5-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "counterpart-1985": [],
+    "clause-2002": "8.8.4.1.1.5",
+    "clause-2023": "8.8.4.2.6",
+    "scope-2002": [
+     "an alphanumeric and a national operand compare after the alphanumeric operand is converted (MOVE) to a national item of the same character length"
+    ],
+    "evidence-2002": {
+     "alphanumeric against national": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001 (AN-NAT T, AL-NAT T)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001)",
+    "reason": "1985 has no national class: 'national' and 'locale' occur in specs/ANSI_COBOL_1985.md only in front matter; no rule. The 2023 paragraph (8.8.4.2.6, reworded) is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-18/p19/runs/rel2-001",
+    "widening": null,
+    "class": "new-in-2002",
+    "needs": "its own 2002 verdict: new in 2002; the probe named in evidence-2002 is the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1.5 p1",
+      "quote": "Two operands, one class alphanumeric and one class national, may be compared.",
+      "check": "OK"
+     }
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-19",
+  "note": "new-in-2002 DIFFERENT rows (boolean expressions, concatenation, relation-condition kinds, boolean/national/object/pointer/strongly-typed comparisons) checked against the 1985 text: none has a 1985 rule; none disputed",
+  "cases": [
+   {
+    "rule-id": "2002-SR-8.8.4.1.1-1",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "1985 permits comparing any two numeric operands 'regardless of the manner in which their usage is described'; 2002 item 1 states the same permission for class numeric. The 2002 additions to class numeric (binary-*, float-*, national numeric usages) are new usages entering an unrestricted permission, not a change to it; how the comparison is evaluated (standard arithmetic) is a separate rule. 2023 item 1 identical.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 SR1",
+      "quote": "Two operands of class numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.1 p2",
+      "quote": "Comparison of these operands is permitted regardless of the manner in which their usage is described.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.1.1-2",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "1985 compares alphabetic items as nonnumeric operands; 2002 permits the pair and, in the paragraph after the list, treats a class alphabetic operand as class alphanumeric, which is 1985's treatment. 2023 identical.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 SR2",
+      "quote": "Two operands of class alphabetic.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.4.1.1 p4",
+      "quote": "A class alphabetic operand shall be treated as though it were an operand of class alphanumeric",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.1.1-3",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "Class alphanumeric in 2002 (categories alphanumeric, alphanumeric-edited, numeric-edited, and alphanumeric groups treated as elementary alphanumeric) is the set 1985 compares as nonnumeric operands. A numeric operand against an alphanumeric one is item 6, not this item. 2023 identical.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 SR3",
+      "quote": "Two operands of class alphanumeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.2 p1",
+      "quote": "For nonnumeric operands, or one numeric and one nonnumeric operand, a comparison is made with respect to a specified collating sequence of characters.",
+      "check": "OK"
+     }
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.8.4.1.1-8",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "The three permitted index pairs of 2002 8.8.4.1.1.10 are 1985 VI.6.3.1.1.3's word for word, including 1985's 1993 amendment ('An index-name and a numeric data item or numeric literal'). 2023 identical.",
+    "citations": [
+     {
+      "cite": "§2002:8.8.4.1.1 SR8",
+      "quote": "Comparisons involving indexes or index data items.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.4.1.1.10 GR2",
+      "quote": "an index-name and a numeric data item or numeric literal",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.1.3 GR2",
+      "quote": "An index-name and a numeric data item or numeric literal.",
+      "check": "OK"
+     }
+    ]
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "cb01585c2d7967517dcb63d50a3d6995535b6ddd049b480d68d7efa3ab7c2cee",
+  "read": "d813b009ae53dd8b76ec0c1aa544df4c29fb07dac2ac928a6b33f274bf176da6",
+  "refute": "fe32e97b7524e9bd0941cfdd6f76efa57659447771a42df527de04031367b113"
+ }
+}

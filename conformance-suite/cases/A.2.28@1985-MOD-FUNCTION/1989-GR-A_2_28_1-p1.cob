@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1989-GR-A_2_28_1-p1
       *> rules: [1989-GR-A.2.28.1-p1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1989:A.2.28.1 p1 (THE MOD FUNCTION). An output test: the

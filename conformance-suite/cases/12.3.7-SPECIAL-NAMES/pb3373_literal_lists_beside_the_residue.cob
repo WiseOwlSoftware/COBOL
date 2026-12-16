@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3373_literal_lists_beside_the_residue
       *> rules: [FMT-12.3.5.2, FMT-12.3.6.2, FMT-12.3.7.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

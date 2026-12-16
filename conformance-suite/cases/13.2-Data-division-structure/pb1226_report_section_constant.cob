@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1226 - ISO 13.8.2: the REPORT SECTION is
       *>   REPORT SECTION. [ report-description-entry
       *>     { constant-entry | report-group-description-entry } ... ] ...

@@ -1,0 +1,1403 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice w-09 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "w-09",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-14.8.26.3-19",
+   "2002-GR-14.8.26.3-8",
+   "2002-SR-14.8.27.2-12",
+   "2002-SR-14.8.27.2-3",
+   "2002-SR-14.8.27.2-4",
+   "2002-GR-14.8.27.3-2",
+   "2002-GR-14.8.27.3-5",
+   "2002-GR-14.8.30.3-5",
+   "2002-SR-14.8.33.2-2",
+   "2002-GR-14.8.33.3-1",
+   "2002-GR-14.8.33.3-17",
+   "2002-GR-14.8.33.3-18",
+   "2002-GR-14.8.33.3-3",
+   "2002-GR-14.8.33.3-6",
+   "2002-GR-14.8.34.3-1",
+   "2002-SR-14.8.35.2-4",
+   "2002-SR-14.8.35.2-5",
+   "2002-SR-14.8.35.2-6",
+   "2002-SR-14.8.36.2-11",
+   "2002-SR-14.8.36.2-7",
+   "2002-SR-14.8.36.2-9",
+   "2002-GR-14.8.36.3-1",
+   "2002-FMT-14.8.37.1",
+   "2002-SR-14.8.37.2-5",
+   "2002-SR-14.8.37.2-6"
+  ]
+ },
+ "read": {
+  "slice": "w-09",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-GR-14.8.26.3-19",
+    "to": [
+     "GR-14.9.27.4-20"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VII.4.3.4-24",
+     "1985-GR-VIII.4.4.4-17",
+     "1985-GR-IX.4.4.4-17",
+     "1985-GR-XIII.4.5.4-17"
+    ],
+    "clause-2002": "14.8.26.3 OPEN GR19",
+    "clause-2023": "14.9.27.4 GR20",
+    "scope-2002": [
+     "a multi-file OPEN behaves as one OPEN per file-name in order",
+     "each implicit OPEN carries the statement's sharing-phrase and retry-phrase (2002 phrases)",
+     "a declarative that executes RESUME NEXT STATEMENT resumes at the next implicit OPEN (2002)",
+     "FORMAT-clause files among the operands (2002)"
+    ],
+    "evidence-2002": [
+     "the 1985 sentence: covered by g85_f19_01, g85_f19_03, g85_f19_04, g85_f19_05",
+     "sharing-phrase on a multi-file OPEN: probe w09_open_share.cob at --std 2002 (OPEN SA=00 SB=00, READ AAAA BBBB, correct)",
+     "RESUME: the earlier reader's probe probes-q-28/open-41-resume.cob",
+     "FORMAT file: probe w08_open_format_41.cob (A=00 B=00)",
+     "retry-phrase: not shown"
+    ],
+    "compiler-at-2002": "correct for sharing and FORMAT (probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_open_share.cob, w08_open_format_41.cob); retry-phrase not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.8.26.3 GR19",
+      "quote": "These separate OPEN statements would each have the same open mode specification, the sharing-phrase, retry-phrase, and REWIND phrase as specified in the OPEN statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.3.4 GR24",
+      "quote": "the result of executing this OPEN statement is the same as if a separate OPEN statement had been written for each file-name in the same order as specified in the OPEN statement",
+      "check": "OK"
+     }
+    ],
+    "reason": "The first sentence is 1985's; the second and third govern 2002 forms 1985 lacks: the sharing-phrase and retry-phrase carried to each implicit OPEN, and RESUME NEXT STATEMENT from a declarative resuming at the next implicit OPEN (1985 has no RESUME). A 1985 test cannot show either.",
+    "needs": "a 2002 witness for a multi-file OPEN with sharing and retry phrases (w09_open_share.cob covers sharing) and for RESUME NEXT STATEMENT between implicit OPENs",
+    "widening": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_open_share.cob",
+    "supersedes": "q-28"
+   },
+   {
+    "rule-id": "2002-GR-14.8.26.3-8",
+    "to": [
+     "GR-14.9.27.4-10"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-GR-VII.4.3.4-8",
+     "1985-GR-VIII.4.4.4-8",
+     "1985-GR-IX.4.4.4-8",
+     "1985-GR-XIII.4.5.4-6"
+    ],
+    "clause-2002": "14.8.26.3 OPEN GR8 (deferring to 9.1.6)",
+    "clause-2023": "14.9.27.4 GR10",
+    "scope-2002": [
+     "file attribute conflict on OPEN: unsuccessful, status 39; the implementor chooses the attributes validated",
+     "the 9.1.6 attributes, the padding character included (as in 1985), and sharing if the implementor makes it fixed (2002)"
+    ],
+    "evidence-2002": [
+     "covered by open_fixed_attribute_conflict (1985 counterpart and 2023 row)",
+     "padding character: the earlier probe refute-u-25/pad-open.cob at --std 2002 shows OPEN not validating it, the documented implementor choice (docs/conformance/3.6)"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.26.3 GR8",
+      "quote": "a file attribute conflict condition occurs, the execution of the OPEN statement is unsuccessful, and the I-O status associated with file-name-1 is set to '39'",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.3.4 GR8",
+      "quote": "The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:p.VII-4",
+      "quote": "The OPEN statement is unsuccessful because a conflict has been detected between the fixed file attributes and the attributes specified for that file in the program",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.1.6",
+      "quote": "The implementor shall specify whether the ability to share a physical file is a fixed file attribute",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 GR8 with its status 39 (1985 I-O status 39, page VII-4). The 1985 fixed-attribute list (III-10, corrected by Amendment 2) is the 2002 list, padding character included, so the earlier overturn's padding-character reach (2002 vs 2023) is shared with 1985. 2002 adds only that sharing may be a fixed attribute at the implementor's choice, which the 2023 text keeps.",
+    "widening": "sharing as an implementor-chosen fixed attribute",
+    "probe": null,
+    "supersedes": "u-25"
+   },
+   {
+    "rule-id": "2002-SR-14.8.27.2-12",
+    "to": [
+     "SR-14.9.28.3-13"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-GR-VI.6.21.4-13"
+    ],
+    "clause-2002": "14.8.27.2 PERFORM SR12",
+    "clause-2023": "14.9.28.3 SR13",
+    "scope-2002": [
+     "procedure-name-2 names a paragraph or section of the PERFORM's own source element (program, function or method)"
+    ],
+    "evidence-2002": [
+     "covered by pb390_procedure_and_condition_operands (1985 counterpart)"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.27.2 SR12",
+      "quote": "Procedure-name-2 shall be the name of either a paragraph or a section in the same source element as that in which the PERFORM statement is specified",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.21.4 GR13",
+      "quote": "Procedure-name-1 and procedure-name-2 must not name sections or paragraphs in any other program in the run unit",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same requirement: 1985 forbids naming a procedure in another program, 2002 requires the same source element. Functions and methods are 2002 source elements the 2023 rule names alike.",
+    "widening": "functions and methods as source elements",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.27.2-3",
+    "to": [
+     "SR-14.9.28.3-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-VI.6.21.3-5"
+    ],
+    "clause-2002": "14.8.27.2 PERFORM SR3",
+    "clause-2023": "14.9.28.3 SR3",
+    "scope-2002": [
+     "literals of the TIMES and VARYING phrases are numeric: fixed-point to 31 digits and floating-point (2002 bounds)"
+    ],
+    "evidence-2002": [
+     "fixed-point: covered by pb432_varying_brace_group",
+     "floating-point FROM/BY/UNTIL literals: probe w09_perf_float.cob at --std 2002 prints N=004 I=+003.0 (correct)",
+     "2002 bounds: the earlier refuter's perf-fl-exp4.cob, re-run as w_perf-fl-exp4.cob, is now refused at --std 2002 (COBOL1661, correct)"
+    ],
+    "compiler-at-2002": "correct (probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_perf_float.cob, w_perf-fl-exp4.cob)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.27.2 SR3",
+      "quote": "Each literal shall be numeric",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.21.3 SR5",
+      "quote": "Each literal represents a numeric literal",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.3.1.2.2.2 SR2",
+      "quote": "The significand shall be 1 through 31 digits in length",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.2.2 p1",
+      "quote": "The implementor must allow for numeric literals of 1 through 18 digits in length",
+      "check": "OK"
+     }
+    ],
+    "reason": "As ADD SR3 and MULTIPLY SR3: 2002 numeric literals include floating-point literals (none in 1985) and fixed-point literals of up to 31 digits (18 in 1985), so PERFORM VARYING I FROM 1.0E0 BY 5.0E-1 is a 2002 program the 1985 rule does not reach.",
+    "needs": "a 2002 witness for floating-point literals in the VARYING phrase (w09_perf_float.cob is a candidate)",
+    "widening": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_perf_float.cob",
+    "supersedes": "p-15"
+   },
+   {
+    "rule-id": "2002-SR-14.8.27.2-4",
+    "to": [
+     "SR-14.9.28.3-10"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-SR-VI.6.21.3-6"
+    ],
+    "clause-2002": "14.8.27.2 PERFORM SR4",
+    "clause-2023": "14.9.28.3 SR10",
+    "scope-2002": [
+     "THROUGH and THRU are the same word in PERFORM"
+    ],
+    "evidence-2002": [
+     "covered by l1_perform_thru_through_equivalent"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.27.2 SR4",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.21.3 SR6",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word-identical in all three editions.",
+    "widening": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.27.3-2",
+    "to": [
+     "GR-14.9.28.4-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.6.21.4-4",
+     "1985-GR-VI.6.21.4-6"
+    ],
+    "clause-2002": "14.8.27.3 PERFORM GR2 ('according to the following rules')",
+    "clause-2023": "14.9.28.4 GR4",
+    "scope-2002": [
+     "inline and out-of-line PERFORM function identically under GR3 onward",
+     "including GR10's range, which ends at a transfer by EXIT FUNCTION or EXIT METHOD (2002 statements)"
+    ],
+    "evidence-2002": [
+     "the 1985 cases: covered by pb440_perform_empty_range_85, pb432_varying_brace_group",
+     "a range left by EXIT FUNCTION: probe w09_pfx.cob (the p-05 refuter's pfx.cob) at --std 2002 prints I1=002 I2=002 O1=020 O2=020 (correct)",
+     "EXIT METHOD: not shown"
+    ],
+    "compiler-at-2002": "correct for EXIT FUNCTION (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_pfx.cob); EXIT METHOD not probed",
+    "citations": [
+     {
+      "cite": "§2002:14.8.27.3 GR2",
+      "quote": "An inline PERFORM statement and an out-of-line PERFORM statement function identically according to the following rules",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.27.3 GR10",
+      "quote": "except for statements executed as the result of a transfer of control by an EXIT FUNCTION, EXIT METHOD, EXIT PROGRAM, or GOBACK statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.21.4 GR6",
+      "quote": "all the general rules which apply to the out-of-line PERFORM statement also apply to the in-line PERFORM statement",
+      "check": "OK"
+     }
+    ],
+    "reason": "The set-of-statements definition is 1985 GR4 and GR6, but the rule binds both PERFORM kinds to 'the following rules', and the 2002 range rule among them (GR10) covers exits by EXIT FUNCTION and EXIT METHOD, statements 1985 does not have (and 2023 removed). A 1985 test cannot show a PERFORM range left that way.",
+    "needs": "a 2002 witness for inline and out-of-line PERFORM ranges left by EXIT FUNCTION (w09_pfx.cob is a candidate) and by EXIT METHOD",
+    "widening": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_pfx.cob",
+    "supersedes": "p-05"
+   },
+   {
+    "rule-id": "2002-GR-14.8.27.3-5",
+    "to": [
+     "GR-14.9.28.4-7"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-GR-VI.6.21.4-9"
+    ],
+    "clause-2002": "14.8.27.3 PERFORM GR5",
+    "clause-2023": "14.9.28.4 GR7",
+    "scope-2002": [
+     "control reaching the set other than by PERFORM falls through its last statement"
+    ],
+    "evidence-2002": [
+     "covered by g85_bf17_03"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.27.3 GR5",
+      "quote": "control will pass through the last statement of the set to the next executable statement as if no PERFORM statement referenced the set",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.21.4 GR9",
+      "quote": "control will pass through the last statement of the set to the next executable statement as if no PERFORM statement referenced the set",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word-identical in all three editions; it concerns entry by means other than PERFORM, which 2002 does not extend.",
+    "widening": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.30.3-5",
+    "to": [
+     "GR-14.9.32.4-5"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-GR-XI.4.2.4-4"
+    ],
+    "clause-2002": "14.8.30.3 RELEASE GR5",
+    "clause-2023": "14.9.32.4 GR5",
+    "scope-2002": [
+     "after RELEASE ... FROM identifier-1, identifier-1 stays available; record-name-1's area only through SAME RECORD AREA"
+    ],
+    "evidence-2002": [
+     "covered by l1_release_from_sender_available"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.30.3 GR5",
+      "quote": "the information in the area referenced by identifier-1 is available, even though the information in the area referenced by record-name-1 is not available",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.4.2.4 GR4",
+      "quote": "the information in the area referenced by identifier-1 is available, even though the information in the area referenced by record-name-1 is not available",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word-identical in all three editions.",
+    "widening": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.33.2-2",
+    "to": [
+     "SR-14.9.35.3-1"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-SR-VII.4.5.3-2",
+     "1985-SR-VIII.4.6.3-2",
+     "1985-SR-IX.4.6.3-2"
+    ],
+    "clause-2002": "14.8.33.2 REWRITE SR2",
+    "clause-2023": "14.9.35.3 SR1",
+    "scope-2002": [
+     "record-name-1 names a file-section logical record, may be qualified"
+    ],
+    "evidence-2002": [
+     "covered by pb347_record_name_identity"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.33.2 SR2",
+      "quote": "Record-name-1 is the name of a logical record in the file section of the data division and may be qualified",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.5.3 SR2",
+      "quote": "Record-name-1 is the name of a logical record in the File Section of the Data Division and may be qualified",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word-identical in all three editions. A record-name is a level-01 entry, which an OCCURS cannot govern, so the 2002 default subscripting of data-names does not reach it.",
+    "widening": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.33.3-1",
+    "to": [
+     "GR-14.9.35.4-2"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-GR-VII.4.5.4-7",
+     "1985-GR-VIII.4.6.4-8",
+     "1985-GR-IX.4.6.4-8"
+    ],
+    "clause-2002": "14.8.33.3 REWRITE GR1",
+    "clause-2023": "14.9.35.4 GR2",
+    "scope-2002": [
+     "the rewrite file connector is that of record-name-1's file or of REWRITE FILE file-name-1 (2002 form)"
+    ],
+    "evidence-2002": [
+     "record-name-1: covered by g85_bf26_01, g85_bf26_03, g85_bf26_07",
+     "REWRITE FILE: covered by the 2023 row's words (same format)"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.33.3 GR1",
+      "quote": "The rewrite file connector is the file connector referenced by file-name-1 or the file-name associated with record-name-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.5.4 GR7",
+      "quote": "causes the value of the I-O status of the file-name associated with record-name-1 to be updated",
+      "check": "OK"
+     }
+    ],
+    "reason": "A definition: in 1985 every REWRITE rule acts on 'the file-name associated with record-name-1'. The FILE file-name-1 form is a 2002 addition the 2023 format and rule keep.",
+    "widening": "REWRITE FILE file-name-1",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.33.3-17",
+    "to": [
+     "GR-14.9.35.4-18"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-GR-VIII.4.6.4-3",
+     "1985-GR-IX.4.6.4-3"
+    ],
+    "clause-2002": "14.8.33.3 REWRITE GR17 (relative and indexed files)",
+    "clause-2023": "14.9.35.4 GR18",
+    "scope-2002": [
+     "for relative and indexed files the rewritten record may differ in length from the replaced one",
+     "with REWRITE FROM literal-1 and REWRITE FILE (2002 forms)"
+    ],
+    "evidence-2002": [
+     "record-name-1: covered by l1c25_rewrite_length_differs",
+     "FROM literal and FILE forms: covered by the 2023 row's words"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.33.3 GR17",
+      "quote": "may differ from the number of bytes in the record being replaced",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IX.4.6.4 GR3",
+      "quote": "the number of character positions in the record referenced by record-name-1 may or may not be equal to the number of character positions in the record being replaced",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's level 2 rule for relative and indexed files (the sequential case stays 'equal' in both: 2002 GR16 and 1985 VII.4.5.4 GR10). 2002 adds the FROM literal and FILE forms, which 2023 states alike.",
+    "widening": "FROM literal-1; REWRITE FILE",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.33.3-18",
+    "to": [
+     "GR-14.9.35.4-19"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VIII.4.6.4-10",
+     "1985-GR-IX.4.6.4-10"
+    ],
+    "clause-2002": "14.8.33.3 REWRITE GR18 (deferring to 9.1.13)",
+    "clause-2023": "14.9.35.4 GR19",
+    "scope-2002": [
+     "REWRITE with INVALID KEY: imperative runs, no file USE or EC-I-O-INVALID-KEY procedure",
+     "without INVALID KEY, with a USE procedure: it runs",
+     "without INVALID KEY and without any USE procedure: control to the end of the statement (legal in 2002)"
+    ],
+    "evidence-2002": [
+     "INVALID KEY: covered by l1c26_rewrite_relative_invalid_key",
+     "no phrase, no USE: probe w09_rewrite_nouse.cob at --std 2002 prints AFTER REWRITE FS=23 (correct)",
+     "EC-I-O-INVALID-KEY declarative with INVALID KEY: the u-27 refuter's rewrite_ik_ecdecl.cob (correct at 2002)"
+    ],
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_rewrite_nouse.cob; E:/COBOL-coord/scratch/op-20261114/read-2002/out/refute-u-27/rewrite_ik_ecdecl.cob)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.13 GR4",
+      "quote": "there is no USE AFTER EXCEPTION procedure associated with the file connector associated with the input-output statement, control is transferred to the end of the input-output statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.5 GR3",
+      "quote": "a USE AFTER EXCEPTION procedure must be associated with the file connector and that procedure is executed",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.1.13 GR2",
+      "quote": "any USE EXCEPTION EC-I-O-INVALID-KEY procedure, if that exception condition was raised, is not executed",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same cause as DELETE GR11: the words are 1985's, but the invalid key condition they defer to changed in 2002 (no USE procedure is now allowed, with control to the end of the statement; and the EC-I-O-INVALID-KEY exception-name procedure). The 1985 rule requires a USE procedure when INVALID KEY is absent, so the no-USE program is outside every 1985 test.",
+    "needs": "a 2002 witness for REWRITE without INVALID KEY and without a USE procedure (w09_rewrite_nouse.cob is a candidate)",
+    "widening": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_rewrite_nouse.cob",
+    "supersedes": "u-27"
+   },
+   {
+    "rule-id": "2002-GR-14.8.33.3-3",
+    "to": [
+     "GR-14.9.35.4-4"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-GR-VII.4.5.4-8",
+     "1985-GR-VIII.4.6.4-9",
+     "1985-GR-IX.4.6.4-9"
+    ],
+    "clause-2002": "14.8.33.3 REWRITE GR3",
+    "clause-2023": "14.9.35.4 GR4",
+    "scope-2002": [
+     "a successful REWRITE releases a logical record to the operating environment"
+    ],
+    "evidence-2002": [
+     "covered by g85_bf27_01, g85_bf27_02, g85_bf27_03"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.33.3 GR3",
+      "quote": "The successful execution of the REWRITE statement releases a logical record to the operating environment",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.5.4 GR8",
+      "quote": "The execution of the REWRITE statement releases a logical record to the operating system",
+      "check": "OK"
+     }
+    ],
+    "reason": "Restatement ('operating system' becomes 'operating environment'; 'successful' makes explicit what 1985's unsuccessful-REWRITE rules imply).",
+    "widening": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.33.3-6",
+    "to": [
+     "GR-14.9.35.4-7"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VII.4.5.4-4"
+    ],
+    "clause-2002": "14.8.33.3 REWRITE GR6",
+    "clause-2023": "14.9.35.4 GR7",
+    "scope-2002": [
+     "REWRITE record-name-1 FROM identifier-1: MOVE then REWRITE",
+     "FROM literal-1 (2002)",
+     "FROM a user-defined function (2002 SR9 limits only intrinsic functions)"
+    ],
+    "evidence-2002": [
+     "FROM identifier: covered by the 1985 counterpart's tests",
+     "FROM a user-defined numeric function: probe w09_r01_rewrite_from_userfn.cob (the earlier refuter's r01) at --std 2002 prints RW=00 R1=[042] (correct; the earlier COBOL1914 refusal is gone)",
+     "FROM literal: covered by the 2023 row's words"
+    ],
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_r01_rewrite_from_userfn.cob)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.33.3 GR6",
+      "quote": "MOVE literal-1 TO record-name-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.5.4 GR4",
+      "quote": "The result of the execution of a REWRITE statement with the FROM phrase is equivalent to the execution of the following statements in the order specified",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.33.2 SR9",
+      "quote": "If identifier-1 references an intrinsic function and the FILE phrase is not specified, identifier-1 shall reference an alphanumeric, boolean, or national function",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 GR4 has only FROM identifier-1. 2002 adds FROM literal-1 and admits function senders, user-defined functions without restriction (2002 SR9 restricts only intrinsic ones); a user-defined function exists in neither 1985 nor (as a REWRITE sender) 2023. The dossier's 1985 counterpart (VI.5.14.4-8, index data in a MOVE) is not this rule's twin; the twin is VII.4.5.4 GR4 and its relative and indexed copies.",
+    "needs": "a 2002 witness for REWRITE FROM a user-defined function (w09_r01_rewrite_from_userfn.cob is a candidate) and FROM literal-1",
+    "widening": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_r01_rewrite_from_userfn.cob",
+    "supersedes": "t-distant"
+   },
+   {
+    "rule-id": "2002-GR-14.8.34.3-1",
+    "to": [
+     "GR-14.9.37.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.6.22.4-5",
+     "1985-GR-VI.6.22.4-8"
+    ],
+    "clause-2002": "14.8.34.3 SEARCH GR1",
+    "clause-2023": "14.9.37.4 GR1",
+    "scope-2002": [
+     "SEARCH varies the first index, evaluates WHEN subscripts each time; nested tables use user subscripts",
+     "success: WHEN imperative or NEXT SENTENCE",
+     "failure: AT END; or, without AT END, an EC-RANGE-SEARCH-INDEX or EC-RANGE-SEARCH-NO-MATCH declarative when checking is on (2002); else the end of the SEARCH"
+    ],
+    "evidence-2002": [
+     "the 1985 cases: covered by g85_bf15_05, g85_bf15_06, g85_bf15_07",
+     "nested table, unsubscripted identifier-1: the u-27 refuter's search_nested_f1.cob (correct at 2002)",
+     "EC-RANGE-SEARCH-NO-MATCH declarative: probe w09_search_ec.cob at --std 2002 prints DECL then AFTER-SEARCH (correct)"
+    ],
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_search_ec.cob; E:/COBOL-coord/scratch/op-20261114/read-2002/out/refute-u-27/search_nested_f1.cob)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.34.3 GR1",
+      "quote": "either the EC-RANGE-SEARCH-INDEX or EC-RANGE-SEARCH-NO-MATCH exception condition was raised during the execution of the SEARCH statement and an applicable declarative exists",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.22.4 GR5",
+      "quote": "After execution of imperative-statement-1 or imperative-statement-2, that does not terminate with a GO TO statement, control passes to the end of the SEARCH statement",
+      "check": "OK"
+     }
+    ],
+    "reason": "The search mechanics are 1985's (1985 SR1 also leaves identifier-1 unsubscripted, so the nested-table case the earlier overturn found against 2023 is shared with 1985). But item b) 2 routes an unsuccessful SEARCH without AT END to an EC-RANGE-SEARCH-INDEX or EC-RANGE-SEARCH-NO-MATCH declarative; 1985 has no exception conditions, so that path is outside every 1985 test.",
+    "needs": "a 2002 witness for the exception-condition path of an unsuccessful SEARCH (w09_search_ec.cob is a candidate) and for a nested table (search_nested_f1.cob)",
+    "widening": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_search_ec.cob",
+    "supersedes": "u-27"
+   },
+   {
+    "rule-id": "2002-SR-14.8.35.2-4",
+    "to": [
+     "SR-14.9.39.3-4"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-GR-VI.6.23.4-3"
+    ],
+    "clause-2002": "14.8.35.2 SET SR4 (format 1)",
+    "clause-2023": "14.9.39.3 SR4",
+    "scope-2002": [
+     "SET numeric identifier-1 TO index-name-2 only"
+    ],
+    "evidence-2002": [
+     "covered by pb5386_set_receiver_identified_at_store, pb212_operand_class_screens"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.35.2 SR4",
+      "quote": "If identifier-1 references a numeric data item, index-name-2 shall be specified",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.23.4 GR3",
+      "quote": "If identifier-1 does not reference an index data item, it may be set only to an occurrence number that corresponds to the value of index-name-2",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 GR3c as a syntax rule: a non-index (numeric) identifier-1 may be set only from index-name-2.",
+    "widening": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.35.2-5",
+    "to": [
+     "SR-14.9.39.3-5"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-SR-VI.6.23.3-5"
+    ],
+    "clause-2002": "14.8.35.2 SET SR5",
+    "clause-2023": "14.9.39.3 SR5",
+    "scope-2002": [
+     "SET mnemonic-name TO ON/OFF names an alterable external switch; the implementor names them"
+    ],
+    "evidence-2002": [
+     "covered by nested_special_names_inheritance"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.35.2 SR5",
+      "quote": "The implementor defines which external switches may be referenced by the SET statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.23.3 SR5",
+      "quote": "The implementor defines which external switches can be referenced by the SET statement",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word-identical with 1985 ('can' becomes 'may').",
+    "widening": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.35.2-6",
+    "to": [
+     "SR-14.9.39.3-6"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-SR-VI.6.23.3-6"
+    ],
+    "clause-2002": "14.8.35.2 SET SR6",
+    "clause-2023": "14.9.39.3 SR6",
+    "scope-2002": [
+     "SET condition-name TO TRUE: the condition-name has a conditional variable"
+    ],
+    "evidence-2002": [
+     "covered by pb390_procedure_and_condition_operands"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.35.2 SR6",
+      "quote": "Condition-name-1 shall be associated with a conditional variable",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.23.3 SR6",
+      "quote": "Condition-name-1 must be associated with a conditional variable",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word-identical with 1985.",
+    "widening": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.36.2-11",
+    "to": [
+     "SR-14.9.40.3-11"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-SR-XI.4.4.3-10"
+    ],
+    "clause-2002": "14.8.36.2 SORT SR11",
+    "clause-2023": "14.9.40.3 SR11",
+    "scope-2002": [
+     "GIVING file record sizes against the sort file's (variable: within range; fixed: not larger)"
+    ],
+    "evidence-2002": [
+     "covered by pb995_sort_merge_record_size_ranges"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.36.2 SR11",
+      "quote": "shall describe neither records smaller than the smallest record nor larger than the largest record described for file-name-3",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.4.4.3 SR10",
+      "quote": "must not be less than the smallest record nor larger than the largest record described for file-name-3",
+      "check": "OK"
+     }
+    ],
+    "reason": "Restatement of 1985 SR10 (records the file contains become records the FD describes).",
+    "widening": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.36.2-7",
+    "to": [
+     "SR-14.9.40.3-7"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-SR-XI.4.4.3-5"
+    ],
+    "clause-2002": "14.8.36.2 SORT SR7",
+    "clause-2023": "14.9.40.3 SR7",
+    "scope-2002": [
+     "THROUGH and THRU are the same word in SORT"
+    ],
+    "evidence-2002": [
+     "covered by l1c29_sort_through_thru_equivalent"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.36.2 SR7",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.4.4.3 SR5",
+      "quote": "The words THRU and THROUGH are equivalent",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word-identical in substance.",
+    "widening": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.36.2-9",
+    "to": [
+     "SR-14.9.40.3-9"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-XI.4.4.3-8"
+    ],
+    "clause-2002": "14.8.36.2 SORT SR9 (deferring to the prime record key)",
+    "clause-2023": "14.9.40.3 SR9",
+    "scope-2002": [
+     "GIVING an indexed file: first key ASCENDING, at the prime record key's byte location and length",
+     "a prime record key that is a subscripted table element (legal in 2002)"
+    ],
+    "evidence-2002": [
+     "the unsubscripted key: covered by pb994_sort_merge_keyed_using_giving",
+     "subscripted prime key: probe w09_sort9_occkey.cob (the p-17 refuter's sort9-occkey.cob) at --std 2002 prints yyyAAAaa zzzBBBbb xxxCCCcc (correct; the earlier COBOL2024 refusal is gone)"
+    ],
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_sort9_occkey.cob)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.36.2 SR9",
+      "quote": "shall begin at the same byte location within its record and occupy the same number of bytes as the prime record key for that file",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.4.4.3 SR8",
+      "quote": "must occupy the same character positions in its record as the data item associated with the prime record key for that file",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:12.3.4.12.2 SR1",
+      "quote": "Data-name-1 and data-name-2 may be qualified",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:p.III-7",
+      "quote": "'data-name' represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     }
+    ],
+    "reason": "As MERGE SR10: the prime record key the rule leans on may be a subscripted table element in 2002 (data-names are subscriptable by default; 2014 Annex E.2 item 25 records that this was a 2002 change and later restricted) and cannot in 1985. The earlier refuter's DOUBTFUL waited on that ruling, which the p-01 overturn of 12.3.4.12 GR3/GR4 made.",
+    "needs": "a 2002 witness for SORT GIVING an indexed file with a subscripted RECORD KEY (w09_sort9_occkey.cob is a candidate)",
+    "widening": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_sort9_occkey.cob",
+    "supersedes": "p-17"
+   },
+   {
+    "rule-id": "2002-GR-14.8.36.3-1",
+    "to": [
+     "GR-14.9.40.4-1"
+    ],
+    "verdict": "SAME",
+    "class": null,
+    "counterpart-1985": [
+     "1985-GR-XI.4.4.4-2"
+    ],
+    "clause-2002": "14.8.36.3 SORT GR1",
+    "clause-2023": "14.9.40.4 GR1",
+    "scope-2002": [
+     "ASCENDING/DESCENDING applies to every following key data-name until the next ASCENDING/DESCENDING (file SORT and the 2002 table SORT)"
+    ],
+    "evidence-2002": [
+     "file SORT: covered by g85_f27_04",
+     "table SORT: covered by the 2023 row's words"
+    ],
+    "compiler-at-2002": "not probed: SAME rests on the 1985 counterpart test named in evidence-2002 (PB7218 credits it only where the harness accepts that test at --std 2002)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.36.3 GR1",
+      "quote": "The words ASCENDING and DESCENDING are transitive across all occurrences of data-name-1 until another word ASCENDING or DESCENDING is encountered",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.4.4.4 GR2",
+      "quote": "The data-names following the word KEY are listed from left to right in the SORT statement in order of decreasing significance without regard to how they are divided into KEY phrases",
+      "check": "OK"
+     }
+    ],
+    "reason": "In 1985 each KEY phrase's data-names take that phrase's ASCENDING or DESCENDING (the format repeats data-name-1 under one direction word, and GR2a/b give the direction to the key data-names of the phrase), which is the transitivity 2002 states. The table SORT is a 2002 form 2023 states alike.",
+    "widening": "table SORT",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-FMT-14.8.37.1",
+    "to": [
+     "FMT-14.9.41.2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VIII.4.7.4-9",
+     "1985-GR-IX.4.7.4-9"
+    ],
+    "clause-2002": "14.8.37.1 START general format",
+    "clause-2023": "14.9.41.2",
+    "scope-2002": [
+     "START file-name-1 [FIRST | KEY relational-operator {data-name-1 | record-key-name-1} [WITH LENGTH arithmetic-expression-1] | LAST] [INVALID KEY ...] [NOT INVALID KEY ...] [END-START]",
+     "data-name-1 that is a subscripted table element (2002 default)"
+    ],
+    "evidence-2002": [
+     "the 1985 form: covered by pb333_start_general_relation_operators",
+     "FIRST, LAST, LENGTH, record-key-name: covered by the 2023 format's words",
+     "subscripted data-name-1: probe w09_start_subkey.cob (the u-50 refuter's start_subkey.cob) at --std 2002 prints GOT BB02 second (correct)"
+    ],
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_start_subkey.cob)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.37.2 SR2",
+      "quote": "If the organization of the file referenced by file-name-1 is sequential, either the FIRST or the LAST phrase shall be specified",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.37.2 SR4",
+      "quote": "Data-name-1 or record-key-name-1 may be qualified",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:p.III-7",
+      "quote": "'data-name' represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 format adds to 1985's START [KEY relational data-name-1] the FIRST and LAST phrases (also for sequential files), WITH LENGTH and record-key-name-1, and its data-name-1 may be subscripted (2002 data-name default; 1985 data-names are not subscripted unless permitted). The added phrases are 2023's too; the subscripted operand is 2002's alone (the earlier overturn). A 1985 test covers only the 1985 subset.",
+    "needs": "a 2002 witness for a subscripted START KEY data-name-1 (w09_start_subkey.cob is a candidate), plus the 2023 row's witnesses for FIRST/LAST/LENGTH accepted at 2002",
+    "widening": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_start_subkey.cob",
+    "supersedes": "u-50"
+   },
+   {
+    "rule-id": "2002-SR-14.8.37.2-5",
+    "to": [
+     "SR-14.9.41.3-5"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-VIII.4.7.3-4"
+    ],
+    "clause-2002": "14.8.37.2 START SR5",
+    "clause-2023": "14.9.41.3 SR5",
+    "scope-2002": [
+     "for relative files data-name-1 is the RELATIVE KEY data item",
+     "a RELATIVE KEY that is a subscripted table element (2002 RELATIVE KEY SR1 adds only qualification to the 2002 data-name default)"
+    ],
+    "evidence-2002": [
+     "the unsubscripted key: covered by pb602_start_key_identity",
+     "subscripted relative key: probe w09_start_relkey_sub.cob at --std 2002 prints GOT THREE FS=00 (correct)"
+    ],
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_start_relkey_sub.cob)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.37.2 SR5",
+      "quote": "data-name-1, if specified, shall be the data item specified in the RELATIVE KEY clause in the associated file control entry",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.4.7.3 SR4",
+      "quote": "Data-name-1, if specified, must be the data item specified in the RELATIVE KEY phrase in the ACCESS MODE clause of the associated file control entry",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:12.3.4.13.2 SR1",
+      "quote": "Data-name-1 may be qualified",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:p.III-7",
+      "quote": "'data-name' represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     }
+    ],
+    "reason": "The words are 1985's, but both data-names involved (START data-name-1 and the RELATIVE KEY data-name) may be subscripted in 2002 and not in 1985, so RELATIVE KEY IS RK(2) with START ... KEY NOT LESS THAN RK(2) is a 2002 program the 1985 rule does not reach.",
+    "needs": "a 2002 witness for START on a subscripted RELATIVE KEY (w09_start_relkey_sub.cob is a candidate)",
+    "widening": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_start_relkey_sub.cob"
+   },
+   {
+    "rule-id": "2002-SR-14.8.37.2-6",
+    "to": [
+     "SR-14.9.41.3-6"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IX.4.7.3-4"
+    ],
+    "clause-2002": "14.8.37.2 START SR6",
+    "clause-2023": "14.9.41.3 SR6",
+    "scope-2002": [
+     "indexed data-name-1: a record key, or an item at a key's leftmost position (key without SOURCE) of the same class, category and usage and not longer",
+     "national record keys and their partial keys (2002)",
+     "a subscripted data-name-1 (2002 default)"
+    ],
+    "evidence-2002": [
+     "alphanumeric keys: covered by the pb354-start-operand-* tests (1985 counterpart)",
+     "subscripted partial key: probe w09_start_subkey.cob at --std 2002 (correct)",
+     "national keys: covered by the 2023 row's words",
+     "PIC 9 USAGE NATIONAL as a national key: decided by PB5625 (class numeric, so not admitted; the compiler's refusal follows it)"
+    ],
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_start_subkey.cob)",
+    "citations": [
+     {
+      "cite": "§2002:14.8.37.2 SR6",
+      "quote": "It has the same class, category, and usage as that record key",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IX.4.7.3 SR4",
+      "quote": "Any data item of category alphanumeric whose leftmost character position within a record of the file corresponds to the leftmost character position of a record key",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:p.III-7",
+      "quote": "'data-name' represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 b) admits only a category-alphanumeric partial key; 2002 b) requires the key's own class, category and usage (2002 record keys may be national), excludes keys defined with SOURCE (a 2002 phrase), and its data-name-1 may be subscripted. The 2002 rule therefore permits national partial keys and subscripted operands, neither of which a 1985 test reaches. The earlier refuter's doubt about PIC 9 USAGE NATIONAL is settled by PB5625.",
+    "needs": "a 2002 witness for a national partial key and for a subscripted data-name-1 (w09_start_subkey.cob covers the latter)",
+    "widening": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work/probes/w09_start_subkey.cob",
+    "supersedes": "q-32"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "w-09",
+  "cases": [
+   {
+    "rule-id": "2002-GR-14.8.26.3-8",
+    "verdict": "UPHELD",
+    "reason": "1985 GR8 plus 1985 status 39 (VII.1.3.5) is the 2002 rule. Compared the fixed-attribute lists: 1985 III (organization, code set, min/max logical record size, record type, blocking factor, padding character, record delimiter; for indexed the keys and their collating sequence) against 2002 9.1.6 (the same, the blocking factor stated as min/max physical record size, plus sharing at the implementor's choice). Which attributes are validated is implementor-defined in both, so no program shows a difference.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.26.3 GR8",
+      "quote": "During the execution of the OPEN statement when the file connector is matched with",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.3.4 GR8",
+      "quote": "If during the execution of an OPEN statement a file attribute conflict condition occurs",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.1.6",
+      "quote": "the minimum and maximum logical record size in bytes, the record type (fixed or variable)",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.27.2-12",
+    "verdict": "UPHELD",
+    "reason": "Same prohibition: 1985 bars naming a section or paragraph of any other program, contained or containing; a nested program is a separate source element in 2002. Functions and methods are 2002 source elements 2023 names alike.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.27.2 SR12",
+      "quote": "Procedure-name-2 shall be the name of either a paragraph or a section in the",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.21.4 GR13",
+      "quote": "Procedure-name-1 and procedure-name-2 must not name sections or paragraphs in any other program in",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.27.2-4",
+    "verdict": "UPHELD",
+    "reason": "Word-identical in all three editions.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.27.2 SR4",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.21.3 SR6",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.27.3-5",
+    "verdict": "UPHELD",
+    "reason": "Word-identical. The 2002 additions that leave a range (EXIT PARAGRAPH/SECTION, EXIT PERFORM, EXIT FUNCTION/METHOD) are governed by other rules (the reader's GR2 overturn covers them); for control reaching the range other than by PERFORM, fall-through is the same.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.27.3 GR5",
+      "quote": "If control passes to the specified set of statements by means other than a",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.21.4 GR9",
+      "quote": "If control passes to the specified set of statements by means other than a",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.30.3-5",
+    "verdict": "UPHELD",
+    "reason": "Word-identical; the 2002 FROM literal form is outside the rule's words (it speaks only of identifier-1).",
+    "citations": [
+     {
+      "cite": "§2002:14.8.30.3 GR5",
+      "quote": "After the execution of the RELEASE statement is complete, the information in the area",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.4.2.4 GR4",
+      "quote": "After the execution of the RELEASE statement is complete, the information in the area",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.33.2-2",
+    "verdict": "UPHELD",
+    "reason": "Word-identical; a record-name is a level-01 entry and cannot carry or sit under an OCCURS, so the 2002 subscriptable data-name does not reach it.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.33.2 SR2",
+      "quote": "Record-name-1 is the name of a logical record in the file section of the",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.5.3 SR2",
+      "quote": "Record-name-1 is the name of a logical record in the File Section of the",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.33.3-1",
+    "verdict": "OVERTURNED",
+    "reason": "The 2002 rule is a definition (which file connector a REWRITE acts on); the 1985 rules named as its counterpart (VII.4.5.4 GR7 and the relative/indexed copies) state a different requirement, the I-O status update, which 2002 states as its own GR13 ('causes the I-O status value in the rewrite file connector to be updated'). No 1985 rule states the definition (1985 leaves it implicit in 'the file-name associated with record-name-1', and the FILE file-name-1 form is new in 2002). A SAME would credit a 1985 I-O-status test to a definition; the pairing is wrong, and the definition alone carries no testable requirement beyond the rules that use it.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.33.3 GR1",
+      "quote": "The rewrite file connector is the file connector referenced by file-name-1 or the file-name",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.5.4 GR7",
+      "quote": "The execution of the REWRITE statement causes the value of the I-O status of",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.33.3 GR13",
+      "quote": "The execution of the REWRITE statement causes the I-O status value in the rewrite file connector to be updated",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.5.4 GR7",
+      "quote": "The execution of the REWRITE statement causes the value of the I-O status of the file-name associated with record-name-1 to be updated",
+      "check": "OK"
+     }
+    ],
+    "class": "not-a-rule",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.33.3-17",
+    "verdict": "UPHELD",
+    "reason": "1985 level 2 for relative and indexed files ('may or may not be equal'); 2002 has no levels and states the level 2 rule; the sequential case keeps 'equal' (2002 GR16, status 44). Bytes for character positions changes nothing for the 1985 alphanumeric records; the FROM literal form is a 2002 widening 2023 states alike.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.33.3 GR17",
+      "quote": "The number of bytes in the record referenced by identifier-1, the runtime representation of",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.4.6.4 GR3",
+      "quote": "In level 1, the number of character positions in the record referenced by record-name-1",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.33.3 GR16",
+      "quote": "is not equal to the number of bytes in the record being replaced, the execution of the REWRITE statement is unsuccessful",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.33.3-3",
+    "verdict": "UPHELD",
+    "reason": "Restatement; 'successful' only makes explicit what 1985's unsuccessful-REWRITE rules (no updating) imply.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.33.3 GR3",
+      "quote": "The successful execution of the REWRITE statement releases a logical record to the operating",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.5.4 GR8",
+      "quote": "The execution of the REWRITE statement releases a logical record to the operating system",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.35.2-4",
+    "verdict": "UPHELD",
+    "reason": "1985 GR3c restated as a syntax rule; in 1985 a format 1 identifier-1 that is not an index data item must be a numeric integer item, which is the 2002 'numeric data item' case.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.35.2 SR4",
+      "quote": "If identifier-1 references a numeric data item, index-name-2 shall be specified",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.23.4 GR3",
+      "quote": "In format 1, the following action occurs",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.35.2-5",
+    "verdict": "UPHELD",
+    "reason": "Word-identical with 1985 SR5.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.35.2 SR5",
+      "quote": "Mnemonic-name-1 shall be associated with an external switch, the status of which may be",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.23.3 SR5",
+      "quote": "Mnemonic-name-1 must be associated with an external switch, the status of which can be",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.35.2-6",
+    "verdict": "UPHELD",
+    "reason": "Word-identical with 1985 SR6; SET ... TO FALSE is a 2002 form outside this rule's words.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.35.2 SR6",
+      "quote": "Condition-name-1 shall be associated with a conditional variable",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.23.3 SR6",
+      "quote": "Condition-name-1 must be associated with a conditional variable",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.36.2-11",
+    "verdict": "UPHELD",
+    "reason": "Restatement over the same format (GIVING {file-name-3}... in both).",
+    "citations": [
+     {
+      "cite": "§2002:14.8.36.2 SR11",
+      "quote": "If the GIVING phrase is specified and the file description entry for file-name-3 describes",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.4.4.3 SR10",
+      "quote": "If the GIVING phrase is specified and the file referenced by file-name-3 contains variable",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-14.8.36.2-7",
+    "verdict": "UPHELD",
+    "reason": "Word-identical in substance.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.36.2 SR7",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.4.4.3 SR5",
+      "quote": "The words THRU and THROUGH are equivalent",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.8.36.3-1",
+    "verdict": "UPHELD",
+    "reason": "In the 1985 format each ASCENDING/DESCENDING governs the data-names that follow it up to the next direction word, which is the 2002 transitivity. File-SORT key data items cannot be subscripted in 2002 either (SR6f), and the table SORT is a 2002 form 2023 states alike.",
+    "citations": [
+     {
+      "cite": "§2002:14.8.36.3 GR1",
+      "quote": "The words ASCENDING and DESCENDING are transitive across all occurrences of data-name-1 until another",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XI.4.4.4 GR2",
+      "quote": "The data-names following the word KEY are listed from left to right in the",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.36.2 SR6",
+      "quote": "None of the data items identified by key data-names may be described by an entry that either contains an OCCURS clause",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": [],
+  "note": "Probes run with E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the brief pinned compiler is gone). No new-in-2002 DIFFERENT row in this slice; no DIFFERENT row is plainly wrong."
+ },
+ "imported": {
+  "asked": "239b3d0347ca684b6190117066bf2fbbbe22bd0f80b6b8eb83d2fdc685ba8eb7",
+  "read": "2adfe7c94696d75424ec060f7625b0fc59c7ff366798a62e7906f4f7fd681150",
+  "refute": "87233b568abf8cca5ed74921f18522d5de54a31145c70919f208e83b4eacea8b"
+ }
+}

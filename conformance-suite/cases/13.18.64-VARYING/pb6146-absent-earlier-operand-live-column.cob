@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB6146: operand 1 of a multiple COLUMN clause is absent
       *> in occurrence 1 (J = 1 fails PRESENT WHEN), operand 2 is present.
       *> An absent item leaves the horizontal counter where it was

@@ -1,0 +1,1333 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-25 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-25",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-9.1.7.1-p1",
+   "2002-GR-9.1.7.1-p2",
+   "2002-GR-9.1.7.2-p1",
+   "2002-GR-9.1.7.2-p2",
+   "2002-GR-9.1.7.2-p3",
+   "2002-GR-9.1.7.3-p1",
+   "2002-GR-9.1.7.3-p2",
+   "2002-GR-9.1.7.3-p3",
+   "2002-GR-9.1.7.3-p4",
+   "2002-GR-9.1.8-p2",
+   "2002-GR-9.1.9-p1",
+   "2002-GR-9.1.10-p1",
+   "2002-GR-9.1.11-2",
+   "2002-GR-9.1.11-p1",
+   "2002-GR-9.1.11-p2",
+   "2002-GR-9.1.12-1",
+   "2002-GR-9.1.12-2",
+   "2002-GR-9.1.12-3",
+   "2002-GR-9.1.12-4",
+   "2002-GR-9.1.12-5",
+   "2002-GR-9.1.12-6",
+   "2002-GR-9.1.12-7",
+   "2002-GR-9.1.12-8",
+   "2002-GR-9.1.12-9",
+   "2002-GR-9.1.12-T1.1"
+  ]
+ },
+ "read": {
+  "slice": "x-25",
+  "seed": null,
+  "probe-compiler": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the worktree build named by the brief's COMPILER section; every run through scripts/orchestrator/run_probe.py)",
+  "cases": [
+   {
+    "rule-id": "2002-GR-9.1.7.1-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VII.1.3.1-p1"
+    ],
+    "clause-2002": "9.1.7.1 p1",
+    "clause-2023": "9.1.7.2 p1 (no catalog row)",
+    "scope-2002": [
+     "each record of a sequential file has a unique successor and predecessor",
+     "successor order is the order of WRITE when the physical file is created",
+     "the order changes only by adding records at the end"
+    ],
+    "evidence-2002": {
+     "successor order": "covered by the 1985 twin's own test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/1985-GR-VII_1_3_1-p1-001 (EXPECT: MATCH at --std 2002))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/1985-GR-VII_1_3_1-p1-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.7.1 p1",
+      "quote": "The successor relationships are established by the order of execution of WRITE statements when the physical file is created.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.1 p1",
+      "quote": "The successor relationships are established by the order of execution of WRITE statements when the file is created.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph with 'file' made 'physical file'. The 1985 twin is CONFORMS on its own test (not KEPT) and 9.1.7.2 p1 of 2023 is uncatalogued, so not SAME by the brief, although the 1985 test matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/1985-GR-VII_1_3_1-p1-001",
+    "widening": null,
+    "settle": "a 2023 catalog row for §2023:9.1.7.2 p1 or a decision that the 1985 twin's test (matches at --std 2002) may witness the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.7.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VII.1.3.1-p2"
+    ],
+    "clause-2002": "9.1.7.1 p2",
+    "clause-2023": "9.1.7.2 p2 (no catalog row)",
+    "scope-2002": [
+     "a sequential physical file on a mass storage device may be updated in place",
+     "the replacing physical record shall be the same size as the original"
+    ],
+    "evidence-2002": {
+     "update in place, same size": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb1168_rs_rewrite_size_gr16-001 (EXPECT: MATCH at --std 2002) (REWRITE of another size is 44)",
+     "records may also be added to a file updated in place": "not shown"
+    },
+    "compiler-at-2002": "correct for the same-size leg (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb1168_rs_rewrite_size_gr16-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.7.1 p2",
+      "quote": "When this technique is used, the replacing physical record shall have the same size as the original physical record.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.1 p2",
+      "quote": "When this technique is used, new records cannot be added to the file and each replaced record must be the same size as the original record.",
+      "check": "OK"
+     }
+    ],
+    "reason": "2002 drops the 1985 restriction 'new records cannot be added to the file' when a sequential mass storage file is updated in place; the same-size requirement stays. The 1985 twin's test does not compile at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb5924-seq-update-in-place-85-001: LABEL RECORDS).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb1168_rs_rewrite_size_gr16-001",
+    "widening": null,
+    "needs": "a 2002 witness that a sequential mass storage file updated in place can also be extended (OPEN EXTEND after REWRITE in the same run)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.7.2-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.1-p1"
+    ],
+    "clause-2002": "9.1.7.2 p1",
+    "clause-2023": "9.1.7.3 p1 (no catalog row)",
+    "scope-2002": [
+     "each record of a relative file is stored or retrieved by its relative record number",
+     "a relative file is on a mass storage device"
+    ],
+    "evidence-2002": {
+     "store and retrieve by relative record number": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/relp-002 (relative file written in sequential access (R001, R002), then random: WRITE RRN 10 00, READ RRN 5 23 INVALID KEY, READ RRN 10 00 R010; dynamic: READ RRN 2 00 R002, READ NEXT 00 R010 K=0010)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/relp-002)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.7.2 p1",
+      "quote": "Relative files are organized so that each record may be stored or retrieved by providing the value of the record's relative record number.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.1 p1",
+      "quote": "A file with relative organization is a mass storage file from which any record may be stored or retrieved by providing the value of its relative record number.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated. The 1985 twin is CONFORMS, not KEPT, and its test does not compile at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/1985-GR-VIII_1_3_1-p1-001); no 2023 catalog row. The probe shows the behaviour at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/probes/relp.cob",
+    "widening": null,
+    "settle": "a 2023 catalog row for §2023:9.1.7.3 p1 or a decision that relp may witness the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.7.2-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.1-p2"
+    ],
+    "clause-2002": "9.1.7.2 p2",
+    "clause-2023": "9.1.7.3 p2 (no catalog row)",
+    "scope-2002": [
+     "a relative file is a serial string of record areas, each identified by its relative record number",
+     "the tenth record is the one with relative record number 10 whether or not areas 1 to 9 hold records"
+    ],
+    "evidence-2002": {
+     "record area by number": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/relp-002 (relative file written in sequential access (R001, R002), then random: WRITE RRN 10 00, READ RRN 5 23 INVALID KEY, READ RRN 10 00 R010; dynamic: READ RRN 2 00 R002, READ NEXT 00 R010 K=0010) (RRN 10 written with 3 to 9 empty, read back by number; RRN 5 is 23)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/relp-002)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.7.2 p2",
+      "quote": "Each logical record in a relative file is identified by the relative record number of its storage area.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.1 p2",
+      "quote": "Each logical record in a relative file is identified by the relative record number of its storage area.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph word for word (its example is a NOTE in 2002). The 1985 twin is CONFORMS, not KEPT; no 2023 catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/probes/relp.cob",
+    "widening": null,
+    "settle": "a 2023 catalog row for §2023:9.1.7.3 p2 or a decision that relp may witness the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.7.2-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.1-p3"
+    ],
+    "clause-2002": "9.1.7.2 p3",
+    "clause-2023": "9.1.7.3 p3 (no catalog row)",
+    "scope-2002": [
+     "permission: the bytes reserved for a record on the device may differ from its description"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:9.1.7.2 p3",
+      "quote": "the number of bytes reserved in a physical record on the mass storage device to store a particular logical record may be different from the number of bytes in the description of that record in the data division",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.1 p3",
+      "quote": "the number of character positions reserved on the medium to store a particular logical record may be different from the number of character positions in the description of that record in the program",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 permission with 'character positions' made 'bytes'; it constrains nothing a program can observe.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a permission on the physical layout",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.7.3-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IX.1.3.1-p1"
+    ],
+    "clause-2002": "9.1.7.3 p1",
+    "clause-2023": "9.1.7.4 p1 (no catalog row)",
+    "scope-2002": [
+     "each record of an indexed file is stored, retrieved or deleted by the value of a key",
+     "an index per key data item"
+    ],
+    "evidence-2002": {
+     "store, retrieve, delete by key": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/idxp-001 (indexed, dynamic access: duplicate alternate key WRITE 02, duplicate prime key WRITE 22, READ by key 00, DELETE by key 00, READ again 23)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/idxp-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.7.3 p1",
+      "quote": "Indexed files are organized so that each record may be stored, retrieved, or deleted by providing the value of a specified key in that record.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IX.1.3.1 p1",
+      "quote": "A file with indexed organization is a mass storage file from which any record may be accessed by giving the value of a specified key in that record.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated ('accessed' spelled out as stored, retrieved, or deleted). The 1985 twin is CONFORMS, not KEPT; no 2023 catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/probes/idxp.cob",
+    "widening": null,
+    "settle": "a 2023 catalog row for §2023:9.1.7.4 p1 or a decision that idxp may witness the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.7.3-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IX.1.3.1-p2"
+    ],
+    "clause-2002": "9.1.7.3 p2",
+    "clause-2023": "9.1.7.4 p2 (no catalog row)",
+    "scope-2002": [
+     "records inserted, changed and deleted by the prime record key",
+     "the prime key is unique",
+     "the prime key is not changed when a record is updated",
+     "the prime key is declared in RECORD KEY"
+    ],
+    "evidence-2002": {
+     "unique prime key": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/idxp-001 (indexed, dynamic access: duplicate alternate key WRITE 02, duplicate prime key WRITE 22, READ by key 00, DELETE by key 00, READ again 23) (duplicate prime WRITE 22)",
+     "prime key unchanged on update": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/idxseq21-001 (sequential access: READ, change the prime key, REWRITE gives 21)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/idxp-001; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/idxseq21-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.7.3 p2",
+      "quote": "The prime record key of each record in the file shall be unique, and it shall not be changed when updating a record.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IX.1.3.1 p2",
+      "quote": "The prime record key of each record in the file must be unique, and it must not be changed when updating a record.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph with 'must' made 'shall'. The 1985 twin is CONFORMS, not KEPT, and its test does not compile at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb5924-idx-prime-key-unique-unchanged-85-001); no 2023 catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/probes/idxp.cob",
+    "widening": null,
+    "settle": "a 2023 catalog row for §2023:9.1.7.4 p2 or a decision that idxp and idxseq21 may witness the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.7.3-p3",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IX.2.5.4-3"
+    ],
+    "clause-2002": "9.1.7.3 p3",
+    "clause-2023": "9.1.7.4 p3 (no catalog row)",
+    "scope-2002": [
+     "alternate record keys are named in ALTERNATE RECORD KEY",
+     "with DUPLICATES an alternate key value need not be unique"
+    ],
+    "evidence-2002": {
+     "duplicates allowed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/idxp-001 (indexed, dynamic access: duplicate alternate key WRITE 02, duplicate prime key WRITE 22, READ by key 00, DELETE by key 00, READ again 23) (duplicate alternate key WRITE 02) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/l1_read_alt_dup_walk-001 (EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/idxp-001; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/l1_read_alt_dup_walk-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.7.3 p3",
+      "quote": "When the DUPLICATES phrase is specified in the ALTERNATE RECORD KEY clause, the value of a particular alternate record key need not be unique within the file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IX.2.5.4 GR3",
+      "quote": "The DUPLICATES phrase specifies that the value of the associated alternate record key may be duplicated within any of the records in the file.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 ALTERNATE RECORD KEY rule restated as a concept. The 1985 rule's record is CHANGED (its next edition differs), not KEPT, and there is no 2023 catalog row for the concept paragraph.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/probes/idxp.cob",
+    "widening": null,
+    "settle": "a 2023 catalog row for §2023:9.1.7.4 p3, or reading why 1985-GR-IX.2.5.4-3 is CHANGED and whether that change reaches 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.7.3-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.1.7.3 p4",
+    "clause-2023": "9.1.7.4 p4 (no catalog row)",
+    "scope-2002": [
+     "a prime or alternate key is made up of one or more portions of the record area (split keys, the SOURCE phrase)",
+     "the number, length and positions of the components are fixed file attributes"
+    ],
+    "evidence-2002": {
+     "key of several components": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb1099_record_key_source-001 (RECORD KEY ... SOURCE IS, EXPECT: MATCH at --std 2002)",
+     "components fixed after creation": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/open_fixed_attribute_conflict_ix-001 (EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb1099_record_key_source-001; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/open_fixed_attribute_conflict_ix-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.7.3 p4",
+      "quote": "Both the prime record and any alternate record keys are made up from one or more portions of the record area associated with the file.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Keys of more than one portion (record-key-name SOURCE IS data-name ...) are new in 2002: 1985 keys are one data item each (1985 RECORD KEY clause, data-name-1 only); searched the 1985 text for 'portions' and 'components' of a key: none.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb1099_record_key_source-001",
+    "widening": null,
+    "needs": "a 2002 witness: the two runs recorded as the row's tests",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.8-p2",
+    "to": [
+     "SR-12.4.5.5.2-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.1.8 p2",
+    "clause-2023": "9.1.8.1 p2 (no catalog row; SR-12.4.5.5.2-2 is the format rule)",
+    "scope-2002": [
+     "relative and indexed files may be accessed in any of the three modes, whatever mode created the physical file",
+     "a sequential file may be accessed only in sequential mode"
+    ],
+    "evidence-2002": {
+     "any mode regardless of creation mode": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/relp-002 (relative file written in sequential access (R001, R002), then random: WRITE RRN 10 00, READ RRN 5 23 INVALID KEY, READ RRN 10 00 R010; dynamic: READ RRN 2 00 R002, READ NEXT 00 R010 K=0010)",
+     "sequential organization: sequential mode only": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/accseq-001 (ORGANIZATION SEQUENTIAL ACCESS MODE IS RANDOM refused: COBOL1858)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/relp-002; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/accseq-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.8 p2",
+      "quote": "For files that are organized as relative or indexed, any of the three access modes may be used to access the file regardless of the access mode used to create the physical file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:12.4.5.5.2 SR2",
+      "quote": "The DYNAMIC and RANDOM phrases shall not be specified for a sequential file.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states the access modes per module (the sequential I-O module has no RANDOM or DYNAMIC) but never states independence from the mode that created the file; searched the 1985 text for 'regardless' with access mode: none. The refusal leg points at SR-12.4.5.5.2-2.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/probes/relp.cob",
+    "widening": null,
+    "needs": "a 2002 witness: relp and accseq recorded as the row's tests",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.9-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-VII.4.2.4-p1"
+    ],
+    "clause-2002": "9.1.9 p1",
+    "clause-2023": "9.1.9 p1 (no catalog row)",
+    "scope-2002": [
+     "terminology: reel and unit are synonyms, for sequential files on several devices"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:9.1.9 p1",
+      "quote": "The terms 'reel' and 'unit' are synonymous.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.4.2.4 p1",
+      "quote": "the terms 'reel' and 'unit' are synonymous and completely interchangeable in the CLOSE statement",
+      "check": "OK"
+     }
+    ],
+    "reason": "A statement of terminology (1985 says it within the CLOSE statement); the behaviour belongs to the CLOSE and OPEN rules.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.10-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-VII.1.3.3-p1"
+    ],
+    "clause-2002": "9.1.10 p1",
+    "clause-2023": "9.1.10 p1 (no catalog row)",
+    "scope-2002": [
+     "definition of the current volume pointer"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:9.1.10 p1",
+      "quote": "The current volume pointer is a conceptual entity used in this document to facilitate exact specification of the current physical volume of a sequential file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.3 p1",
+      "quote": "The current volume pointer is a conceptual entity used in this document to facilitate exact specification of the current physical volume of a sequential file.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word the 1985 paragraph (CONFORMS with no test: a derivation).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.11-2",
+    "to": [
+     "GR-9.1.11-2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-III.2-p108"
+    ],
+    "clause-2002": "9.1.11 GR2",
+    "clause-2023": "9.1.11 GR2",
+    "scope-2002": [
+     "the file position indicator records that an optional file is not present"
+    ],
+    "evidence-2002": {
+     "optional file absent": "covered by the 2023 row's test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb336_optional_absent_read_46-001 (EXPECT: MATCH at --std 2002))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb336_optional_absent_read_46-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.11 GR2",
+      "quote": "An optional file is not present.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p108",
+      "quote": "or that an optional input file is not present",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.11 GR2",
+      "quote": "An optional input file is not present.",
+      "check": "OK"
+     }
+    ],
+    "reason": "2002 drops 'input', but the file position indicator exists only for a connector open in input or I-O mode (9.1.11 p1), and an optional file opened I-O is created (9.1.12.1 GR4), so the condition reaches only the input case: the same requirement as the 1985 definition's clause and the 2023 item. The 2023 row's test matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb336_optional_absent_read_46-001",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.11-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.3-p1",
+     "1985-GR-IX.1.3.3-p1",
+     "1985-GR-VII.1.3.4-p1"
+    ],
+    "clause-2002": "9.1.11 p1",
+    "clause-2023": "9.1.11 p1 (no catalog row)",
+    "scope-2002": [
+     "a file position indicator exists for each connector open in input or I-O mode",
+     "it is set only by CLOSE, OPEN, READ and START"
+    ],
+    "evidence-2002": {
+     "position set by OPEN, READ, START": "covered by the 1985 twin's own test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/1985-GR-VII_1_3_4-p1-001 (EXPECT: MATCH at --std 2002)) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb336_optional_absent_read_46-001 (EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/1985-GR-VII_1_3_4-p1-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.11 p1",
+      "quote": "The setting of the file position indicator is affected only by the CLOSE, OPEN, READ, and START statements.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.3 p1",
+      "quote": "The setting of the file position indicator is affected only by the CLOSE, OPEN, READ, and START statements.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 relative and indexed paragraphs restated per file connector ('no meaning for a file opened in the output or extend mode' becomes 'exists for each file connector open in input or I-O mode'). The 1985 twins are CONFORMS, not KEPT; no 2023 catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/1985-GR-VII_1_3_4-p1-001",
+    "widening": null,
+    "settle": "a 2023 catalog row for §2023:9.1.11 p1 or a decision that the 1985 twin's test (matches at --std 2002) may witness the 2002 row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.11-p2",
+    "to": [
+     "GR-9.1.11-1",
+     "GR-9.1.11-2",
+     "GR-9.1.11-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-III.2-p108"
+    ],
+    "clause-2002": "9.1.11 p2",
+    "clause-2023": "9.1.11 p2 (its items GR1-GR3 are catalogued)",
+    "scope-2002": [
+     "the indicator holds the current key (indexed), record number (sequential) or relative record number (relative)",
+     "or one of: no valid record position, an optional file not present, no next or previous record"
+    ],
+    "evidence-2002": {
+     "the three conditions": "covered by the 2023 rows' test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb336_optional_absent_read_46-001 (EXPECT: MATCH at --std 2002))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb336_optional_absent_read_46-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.11 p2",
+      "quote": "The file position indicator contains the value of the current key within the key of reference for an indexed file",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p108",
+      "quote": "or that the number of significant digits in the relative record number is larger than the size of the relative key data item",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's definition lists other states (relative record number too large, at end already exists, no valid next record); 2002 has three conditions, and 'no next or previous' (PREVIOUS is new in 2002). 2023 adds 'and primary key' for an indexed file (wider). The three 2023 items are CONFORMS on a test that matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb336_optional_absent_read_46-001 (EXPECT: MATCH at --std 2002)",
+    "widening": null,
+    "needs": "KEPT to GR-9.1.11-1, GR-9.1.11-2 and GR-9.1.11-3 for the conditions; the content leg is the 2002 definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.12-1",
+    "to": [
+     "GR-9.1.13.2-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VII.1.3.5-1",
+     "1985-GR-VIII.1.3.4-1",
+     "1985-GR-IX.1.3.4-1"
+    ],
+    "clause-2002": "9.1.12 GR1",
+    "clause-2023": "9.1.13.1 (list item; no catalog row) and 9.1.13.2 GR1",
+    "scope-2002": [
+     "the successful-completion class of I-O status"
+    ],
+    "evidence-2002": {
+     "successful completion": "covered by the 1985 KEPT twins' tests at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/g85_bf18_01-001 (EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/g85_bf18_04-001 (EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/g85_bf18_06-001 (EXPECT: MATCH at --std 2002)) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/l1_table20_seq_relative-001 (EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/g85_bf18_01-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12 GR1",
+      "quote": "Successful completion. The input-output statement was successfully executed.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.5 GR1",
+      "quote": "Successful Completion. The input-output statement was successfully executed.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.13.1 p6",
+      "quote": "Successful completion. The input-output statement was successfully executed.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word in all three editions; the 1985 twins are KEPT to GR-9.1.13.2-1 (and the other 0x rows) and their tests match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/g85_bf18_01-001",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.12-2",
+    "to": [
+     "GR-9.1.13.3-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.1.12 GR2",
+    "clause-2023": "9.1.13.1 (list item) and 9.1.13.3 GR1",
+    "scope-2002": [
+     "the implementor-defined successful-completion class (0x)"
+    ],
+    "evidence-2002": {
+     "0x values": "not shown: the implementation defines no 0x value (GR-9.1.13.3-1 is CONFORMS with no test, code FileStatusCode)"
+    },
+    "compiler-at-2002": "not probed: no 0x value is defined, so no program can produce one",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12 GR2",
+      "quote": "Implementor-defined successful completion. A condition specified by the implementor occurred and the input-output statement was successfully executed.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no implementor-defined successful class (its successful values are 00, 02, 04, 05, 07 only); new in 2002.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: the implementation defines no 0x value, as for GR-9.1.13.3-1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.12-3",
+    "to": [
+     "GR-9.1.13.4-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VII.1.3.5-2",
+     "1985-GR-VIII.1.3.4-2",
+     "1985-GR-IX.1.3.4-2"
+    ],
+    "clause-2002": "9.1.12 GR3",
+    "clause-2023": "9.1.13.1 (list item) and 9.1.13.4 GR1",
+    "scope-2002": [
+     "the at end class of I-O status"
+    ],
+    "evidence-2002": {
+     "at end": "covered by the 1985 KEPT twins' tests at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/g85_bf29_01-001 (EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/g85_bf29_03-001 (EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb336_optional_absent_read_46_85-001 (EXPECT: MATCH at --std 2002))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/g85_bf29_01-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12 GR3",
+      "quote": "At end. A sequential READ statement was unsuccessfully executed as a result of an at end condition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.5 GR2",
+      "quote": "At End. A sequential READ statement was unsuccessfully executed as a result of an at end condition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.13.1 p6",
+      "quote": "At end. A sequential READ statement was unsuccessfully executed as a result of an at end condition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word in all three editions; the 1985 twins are KEPT to GR-9.1.13.4-1 and their tests match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/g85_bf29_01-001",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.12-4",
+    "to": [
+     "GR-9.1.14-1",
+     "GR-9.1.13.5-2",
+     "GR-9.1.13.5-3"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VIII.1.3.4-3",
+     "1985-GR-IX.1.3.4-3"
+    ],
+    "clause-2002": "9.1.12 GR4",
+    "clause-2023": "9.1.13.1 (list item), 9.1.13.5 and 9.1.14",
+    "scope-2002": [
+     "the invalid key class of I-O status"
+    ],
+    "evidence-2002": {
+     "invalid key": "covered by the 1985 KEPT twins' tests at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/g85_bf26_02-001 (EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/g85_bf26_06-001 (EXPECT: MATCH at --std 2002)) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/l1c11_invalid_key_no_phrase_no_use-001 (EXPECT: MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/g85_bf26_02-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12 GR4",
+      "quote": "Invalid key. The input-output statement was unsuccessfully executed as a result of an invalid key condition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.4 GR3",
+      "quote": "Invalid Key. The input-output statement was unsuccessfully executed as a result of an invalid key condition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.13.1 p6",
+      "quote": "Invalid key. The input-output statement was unsuccessfully executed as a result of an invalid key condition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word; the 1985 twins are KEPT to GR-9.1.14-1 and the 2x rows, and their tests match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/g85_bf26_02-001",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.12-5",
+    "to": [
+     "GR-9.1.13.6-1",
+     "GR-9.1.13.6-6",
+     "GR-9.1.13.6-7"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VII.1.3.5-3",
+     "1985-GR-VIII.1.3.4-4",
+     "1985-GR-IX.1.3.4-4"
+    ],
+    "clause-2002": "9.1.12 GR5",
+    "clause-2023": "9.1.13.1 (list item) and 9.1.13.6",
+    "scope-2002": [
+     "the permanent error class",
+     "any specified exception procedures are executed",
+     "the condition remains for later operations unless an implementor technique corrects it"
+    ],
+    "evidence-2002": {
+     "permanent error, procedures executed": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/ecio3-001 (as ecio, with the 42 step removed: OPEN INPUT of an absent non-optional file 35 / EC-I-O-PERMANENT-ERROR, USE executed, then the run unit ended (fatal)), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb5815_print_file_open_use_declarative-001 (EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/open_fixed_attribute_conflict-001 (EXPECT: MATCH at --std 2002)",
+     "remains in effect": "covered by the 2023 row's unit test FileBoundaryTests.SequentialRead_HostFailure_Is30_AndRemainsInEffect (runtime, edition-neutral)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/ecio3-001; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb5815_print_file_open_use_declarative-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12 GR5",
+      "quote": "Permanent error. The input-output statement was unsuccessfully executed as the result of an error that precluded further processing of the file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.5 GR3",
+      "quote": "Permanent Error. The input-output statement was unsuccessfully executed as the result of an error that precluded further processing of the file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.13.1 p6",
+      "quote": "Any specified exception procedures are executed.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word in all three editions. The 1985 twins are KEPT to the 3x rows; their NIST tests do not compile at 2002 (LABEL RECORDS, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/g85_f15_01-002), so the 2002 evidence is the 2023 rows' tests that match at --std 2002 and the probe.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/ecio3-001",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.12-6",
+    "to": [
+     "GR-9.1.13.7-1",
+     "GR-9.1.13.7-2",
+     "GR-9.1.13.7-3",
+     "GR-9.1.13.7-4"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VII.1.3.5-4",
+     "1985-GR-VIII.1.3.4-5",
+     "1985-GR-IX.1.3.4-5"
+    ],
+    "clause-2002": "9.1.12 GR6",
+    "clause-2023": "9.1.13.1 (list item) and 9.1.13.7",
+    "scope-2002": [
+     "the logic error class: an improper sequence of operations or a user-defined limit violated"
+    ],
+    "evidence-2002": {
+     "logic error": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb140_read_gate-003 (EXPECT: MATCH at --std 2002), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/l1_table20_seq_relative-001 (EXPECT: MATCH at --std 2002), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb1168_rs_rewrite_size_gr16-001 (EXPECT: MATCH at --std 2002), E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb1190_varying_advancing_bounds-001 (EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/ecio-001 (>>TURN EC-I-O CHECKING ON with a file USE declarative: READ past end 10 / EC-I-O-AT-END; random READ of a missing RRN 23 / EC-I-O-INVALID-KEY; READ of a record locked by another connector 51 / EC-I-O-RECORD-OPERATION; OPEN against a SHARING WITH NO OTHER connector 61 / EC-I-O-FILE-SHARING; CLOSE of a closed file 42 / EC-I-O-LOGIC-ERROR, then the run unit ended (fatal); OPEN of an absent OPTIONAL file 05 ran no USE)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb140_read_gate-003; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb1190_varying_advancing_bounds-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12 GR6",
+      "quote": "Logic error. The input-output statement was unsuccessfully executed as a result of an improper sequence of input-output operations that were performed on the file or as a result of violating a limit defined by the user.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.5 GR4",
+      "quote": "Logic Error. The input-output statement was unsuccessfully executed as a result of an improper sequence of input-output operations that were performed on the file or as a result of violating a limit defined by the user.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.13.1 p6",
+      "quote": "Logic error. The input-output statement was unsuccessfully executed as a result of an improper sequence of input-output operations",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word. The 1985 twins are KEPT to the 4x rows; their NIST tests do not compile at 2002 (LABEL RECORDS, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/g85_f16_01-002), so the 2002 evidence is the 2023 rows' tests that match at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb140_read_gate-003",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.12-7",
+    "to": [
+     "GR-9.1.13.8-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.1.12 GR7",
+    "clause-2023": "9.1.13.1 (list item) and 9.1.13.8",
+    "scope-2002": [
+     "the record operation conflict class: the record is locked by another file connector"
+    ],
+    "evidence-2002": {
+     "record locked by another connector": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/file_sharing_mutate-001 (EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/ecio-001 (>>TURN EC-I-O CHECKING ON with a file USE declarative: READ past end 10 / EC-I-O-AT-END; random READ of a missing RRN 23 / EC-I-O-INVALID-KEY; READ of a record locked by another connector 51 / EC-I-O-RECORD-OPERATION; OPEN against a SHARING WITH NO OTHER connector 61 / EC-I-O-FILE-SHARING; CLOSE of a closed file 42 / EC-I-O-LOGIC-ERROR, then the run unit ended (fatal); OPEN of an absent OPTIONAL file 05 ran no USE)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/file_sharing_mutate-001; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/ecio-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12 GR7",
+      "quote": "Record operation conflict. The input-output statement was unsuccessfully executed as a result of the record being locked by another file connector.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.13.1 p6",
+      "quote": "Record operation conflict. The input-output statement was unsuccessfully executed as a result of the record being locked by another file connector.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Record locking is new in 2002 (1985 has no LOCK MODE, no 5x status). Word for word in 2023; the 2023 row's test matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/file_sharing_mutate-001",
+    "widening": null,
+    "needs": "KEPT to GR-9.1.13.8-1 (its test matches at --std 2002); no 1985 counterpart",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.12-8",
+    "to": [
+     "GR-9.1.13.9-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.1.12 GR8",
+    "clause-2023": "9.1.13.1 (list item) and 9.1.13.9",
+    "scope-2002": [
+     "the file sharing conflict class: the file is locked by another file connector"
+    ],
+    "evidence-2002": {
+     "file locked by another connector": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/file_sharing-001 (EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/ecio-001 (>>TURN EC-I-O CHECKING ON with a file USE declarative: READ past end 10 / EC-I-O-AT-END; random READ of a missing RRN 23 / EC-I-O-INVALID-KEY; READ of a record locked by another connector 51 / EC-I-O-RECORD-OPERATION; OPEN against a SHARING WITH NO OTHER connector 61 / EC-I-O-FILE-SHARING; CLOSE of a closed file 42 / EC-I-O-LOGIC-ERROR, then the run unit ended (fatal); OPEN of an absent OPTIONAL file 05 ran no USE)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/file_sharing-001; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/ecio-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12 GR8",
+      "quote": "File sharing conflict. The input-output statement was unsuccessfully executed as a result of the file being locked by another file connector.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.13.1 p6",
+      "quote": "File sharing conflict. The input-output statement was unsuccessfully executed as a result of the file being locked by another file connector.",
+      "check": "OK"
+     }
+    ],
+    "reason": "File sharing is new in 2002 (1985 has no SHARING, no 6x status). Word for word in 2023; the 2023 row's test matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/file_sharing-001",
+    "widening": null,
+    "needs": "KEPT to GR-9.1.13.9-1 (its test matches at --std 2002); no 1985 counterpart",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.12-9",
+    "to": [
+     "GR-9.1.13.11-1"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VII.1.3.5-5",
+     "1985-GR-VIII.1.3.4-6",
+     "1985-GR-IX.1.3.4-6"
+    ],
+    "clause-2002": "9.1.12 GR9",
+    "clause-2023": "9.1.13.1 (list item) and 9.1.13.11",
+    "scope-2002": [
+     "the implementor-defined unsuccessful class (9x)"
+    ],
+    "evidence-2002": {
+     "9x": "covered by the 2023 row's test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb526_linage_ec_condition-001 (EXPECT: MATCH at --std 2002)) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/ec91-001 (WRITE of a character with no image in CODE-SET STANDARD-1: 91; USE AFTER EXCEPTION CONDITION EC-I-O-IMP executed, EC=EC-I-O-IMP)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb526_linage_ec_condition-001; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/ec91-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12 GR9",
+      "quote": "Implementor-defined unsuccessful completion. The input-output statement was unsuccessfully executed as a result of a condition that is specified by the implementor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.5 GR5",
+      "quote": "Implementor Defined. The input-output statement was unsuccessfully executed as a result of a condition that is specified by the implementor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:9.1.13.1 p6",
+      "quote": "Implementor-defined unsuccessful completion. The input-output statement was unsuccessfully executed as a result of a condition that is specified by the implementor.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 class restated (title 'Implementor Defined' made 'Implementor-defined unsuccessful completion'); the 2023 item word for word; GR-9.1.13.11-1 is CONFORMS (DOC-A.1-110: 90 and 91) and its test matches at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/pb526_linage_ec_condition-001",
+    "widening": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-9.1.12-T1.1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "9.1.12 Table 1 row 1",
+    "clause-2023": "9.1.13.1 (the exception-name list; no catalog row)",
+    "scope-2002": [
+     "an I-O status beginning with '1' sets EC-I-O-AT-END to exist (raised when checking is enabled)"
+    ],
+    "evidence-2002": {
+     "status 1x sets EC-I-O-AT-END": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/ecio-001 (>>TURN EC-I-O CHECKING ON with a file USE declarative: READ past end 10 / EC-I-O-AT-END; random READ of a missing RRN 23 / EC-I-O-INVALID-KEY; READ of a record locked by another connector 51 / EC-I-O-RECORD-OPERATION; OPEN against a SHARING WITH NO OTHER connector 61 / EC-I-O-FILE-SHARING; CLOSE of a closed file 42 / EC-I-O-LOGIC-ERROR, then the run unit ended (fatal); OPEN of an absent OPTIONAL file 05 ran no USE) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/l1_read_at_end_ec-001 (EXPECT: MATCH at --std 2002)",
+     "not raised with checking off": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/ecoff-001 (no >>TURN: READ past end 10, FUNCTION EXCEPTION-STATUS blank)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/ecio-001; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/runs/ecoff-001)",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12 Table 1 row 1",
+      "quote": "EC-I-O-AT-END | '1'",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.1.12 p5",
+      "quote": "If the first character of the resulting I-O status value is one of the above values, the associated exception condition is set to exist.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Exception conditions are new in 2002 (1985 has no exception-names). The 2023 list has the same row but is uncatalogued.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x24/probes/ecio.cob",
+    "widening": null,
+    "needs": "a 2002 witness: the probes recorded as the row's test",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-25",
+  "note": "citations re-checked with cite.py (all OK). new-in-2002 DIFFERENT rows (multi-portion keys, access-mode independence, implementor-defined successful class, record locking 5x, sharing 6x, exception-name table) checked against the 1985 text: no 1985 rule; none disputed",
+  "cases": [
+   {
+    "rule-id": "2002-GR-9.1.11-2",
+    "verdict": "UPHELD",
+    "reason": "2002 drops 'input', which looked like a widening; it is not. The file position indicator exists only for a connector open in input or i-o mode (9.1.11 p1), OPEN sets this condition only when 'the INPUT phrase is specified' (14.8.26.3 GR11), and an absent optional file opened I-O or EXTEND is created (GR15). So the condition is reached only by 1985's optional input file, and 2023 restores the word.",
+    "citations": [
+     {
+      "cite": "§2002:9.1.11 GR2",
+      "quote": "An optional file is not present.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p108",
+      "quote": "or that an optional input file is not present",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:9.1.11 p1",
+      "quote": "exists for each file connector that is open in the i-o mode or input mode",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:14.8.26.3 GR11",
+      "quote": "the file position indicator in the file connector referenced by file-name-1 is set to indicate that an optional input file is not present",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12-1",
+    "verdict": "UPHELD",
+    "reason": "Class 0 definition word for word in 1985 (sequential, relative, indexed) and 2023. 2002's implementor-defined successful values are a separate rule (GR2, new-in-2002).",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12 GR1",
+      "quote": "Successful completion. The input-output statement was successfully executed.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.5 GR1",
+      "quote": "Successful Completion. The input-output statement was successfully executed.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12-3",
+    "verdict": "UPHELD",
+    "reason": "Class 1 definition word for word. 2002's new READ PREVIOUS reaches 'a sequential READ statement' as a new form, without changing what class 1 means; the 1985 at end causes (no next record, relative number too large, optional file absent) are all in 2002's at end condition.",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12 GR3",
+      "quote": "At end. A sequential READ statement was unsuccessfully executed as a result of an at end condition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.5 GR2",
+      "quote": "At End. A sequential READ statement was unsuccessfully executed as a result of an at end condition.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12-4",
+    "verdict": "UPHELD",
+    "reason": "Class 2 definition word for word with 1985's relative and indexed modules.",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12 GR4",
+      "quote": "Invalid key. The input-output statement was unsuccessfully executed as a result of an invalid key condition.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VIII.1.3.4 GR3",
+      "quote": "Invalid Key. The input-output statement was unsuccessfully executed as a result of an invalid key condition.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12-5",
+    "verdict": "UPHELD",
+    "reason": "Class 3 definition word for word. 2002's added text that 3x and 4x are fatal exception conditions with an implementor choice to continue or terminate is in 9.1.12's lead paragraphs and the exception-condition table, separate rows; this class definition is unchanged.",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12 GR5",
+      "quote": "Permanent error. The input-output statement was unsuccessfully executed as the result of an error that precluded further processing of the file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.5 GR3",
+      "quote": "Permanent Error. The input-output statement was unsuccessfully executed as the result of an error that precluded further processing of the file.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12-6",
+    "verdict": "UPHELD",
+    "reason": "Class 4 definition word for word, including 'violating a limit defined by the user'. Same remark on the fatal-condition paragraph as GR5.",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12 GR6",
+      "quote": "Logic error. The input-output statement was unsuccessfully executed as a result of an improper sequence of input-output operations that were performed on the file or as a result of violating a limit defined by the user.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.5 GR4",
+      "quote": "Logic Error. The input-output statement was unsuccessfully executed as a result of an improper sequence of input-output operations that were performed on the file or as a result of violating a limit defined by the user.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-9.1.12-9",
+    "verdict": "UPHELD",
+    "reason": "Class 9 definition: 1985 'Implementor Defined' retitled 'Implementor-defined unsuccessful completion', same sentence; 2023 identical.",
+    "citations": [
+     {
+      "cite": "§2002:9.1.12 GR9",
+      "quote": "Implementor-defined unsuccessful completion. The input-output statement was unsuccessfully executed as a result of a condition that is specified by the implementor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.1.3.5 GR5",
+      "quote": "Implementor Defined. The input-output statement was unsuccessfully executed as a result of a condition that is specified by the implementor.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "9c3775d89dbd9430c201cee577fa6066bd9459a0efa077cb5ff7031bb4126260",
+  "read": "46d04adb1ddd3832979c747d8e11dc7ec832de1bd235baf4734791b0860966c9",
+  "refute": "6b6ff754f9d59339f8102384bdc4aa84ba008e5d42900aa4e493cb1aac9d1086"
+ }
+}

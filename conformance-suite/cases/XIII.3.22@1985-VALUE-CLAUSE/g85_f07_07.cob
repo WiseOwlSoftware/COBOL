@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f07_07
       *> rules: [1985-GR-XIII.3.22.4-2]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.22.4 GR2 - "if the elementary report entry

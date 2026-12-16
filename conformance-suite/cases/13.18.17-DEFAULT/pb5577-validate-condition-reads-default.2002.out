@@ -1,0 +1,9 @@
+1 valid
+2 QTY not numeric, KIND B
+  EC-VALIDATE-FORMAT
+3 LIM not numeric
+  EC-VALIDATE-FORMAT
+4 QTY not numeric, LIM 05
+  EC-VALIDATE-FORMAT
+5 CODE-1 spaces
+  EC-VALIDATE-RELATION

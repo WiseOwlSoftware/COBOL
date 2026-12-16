@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c26_rewrite_indexed_prime_key
       *> rules: [GR-14.9.35.4-22, GR-14.9.35.4-23, 1985-GR-IX.4.6.4-14]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.35.4 GR22 GR23 — indexed REWRITE by prime key

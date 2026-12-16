@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c24_replace_free_form_result
       *> rules: [GR-7.2.4.4-10]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:7.2.4.4 GR10 — REPLACE result is free-form text; spaces

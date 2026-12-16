@@ -1,0 +1,1107 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-55 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-55",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-RV-15.78-T1.3",
+   "2002-RV-15.79-p2",
+   "2002-RV-15.80-p1",
+   "2002-RV-15.80-p2",
+   "2002-RV-15.81-p1",
+   "2002-RV-15.81-p2",
+   "2002-GR-16-p1",
+   "2002-GR-16.1-p1",
+   "2002-GR-16.1.1-p1",
+   "2002-GR-16.1.2-p1",
+   "2002-GR-A-p1",
+   "2002-GR-A-p2",
+   "2002-GR-A-p4",
+   "2002-SR-A-p3",
+   "2002-GR-A.1.1-p1",
+   "2002-GR-A.1.1.1-p1",
+   "2002-GR-A.1.1.2-p2",
+   "2002-SR-A.1.1.2-p1",
+   "2002-FMT-A.1.2.1",
+   "2002-SR-A.1.2.2-1",
+   "2002-SR-A.1.2.2-10",
+   "2002-SR-A.1.2.2-11",
+   "2002-SR-A.1.2.2-12",
+   "2002-SR-A.1.2.2-13",
+   "2002-SR-A.1.2.2-14"
+  ]
+ },
+ "read": {
+  "slice": "x-55",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-RV-15.78-T1.3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.78 UPPER-CASE function",
+    "clause-2023": "15.97.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "UPPER-CASE of a national argument is a national function"
+    ],
+    "evidence-2002": {
+     "national argument, national result": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): UPPER-CASE(PIC N 'abc') moved to PIC N(3) equals N'ABC' (UCN OK)"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.78 Table 1 row 3",
+      "quote": "National | National",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.44.3 AR1",
+      "quote": "Argument-1 must be class alphabetic or alphanumeric and must be at least one character in length.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no national class; the 1989 UPPER-CASE argument is alphabetic or alphanumeric only (searched the 1985 text for NATIONAL: only the titles of the American National Standards). New in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 does it (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob), the candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.79-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-RV-A.2.45.1-p1"
+    ],
+    "clause-2002": "15.79 VARIANCE function",
+    "clause-2023": "15.98.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "VARIANCE is a numeric function"
+    ],
+    "evidence-2002": {
+     "numeric value": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): VARIANCE(1 2) = 0.25",
+     "not integer": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/neg-001, --std 2002, exit 65): FACTORIAL(FUNCTION VARIANCE(1 2)) refused COBOL1627"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.79 p2",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.45.1 p1",
+      "quote": "The type of this function is numeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.4.2.2.2 SR9",
+      "quote": "A numeric function shall not be specified where an integer operand is required, even though a particular reference of the numeric function might yield an integer value.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 type sentence word for word. The 2023 clause prints it in 15.98.1, not a catalog rule, so there is no pointer. Its 1985 twin 1989-RV-A.2.45.1-p1 is recorded CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "settled by crediting E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob as the row's own 2002 witness (the 1985 twin's record is CONFORMS, not KEPT; no 2023 catalog row)"
+   },
+   {
+    "rule-id": "2002-RV-15.80-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1989-RV-A.2.46.1-p1"
+    ],
+    "clause-2002": "15.80 WHEN-COMPILED function",
+    "clause-2023": "15.99.1 (not catalogued; the same words as 2002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "WHEN-COMPILED in a program definition",
+     "WHEN-COMPILED in the other 2002 compilation units: a function definition, a class definition (factory and instance methods), an interface definition has no procedures"
+    ],
+    "evidence-2002": {
+     "program definition": "covered by the 1985 twin's tests (A.2.46@1985) and by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/wcfn.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/wcfn-001, --std 2002, exit 0) (main program)",
+     "function definition": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/wcfn.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/wcfn-001, --std 2002, exit 0): FUNCTION WCF (a function definition compiled as its own compilation unit) returns 16 digits and a sign character, the same minute as the program's (FN-WC OK, SAME-MINUTE OK)",
+     "class definition": "not shown (the 2023 test pb120_when_compiled_contained covers contained programs, 15.80.2 RV2)"
+    },
+    "compiler-at-2002": "correct for the program and function-definition cases (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/wcfn.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/wcfn-001, --std 2002, exit 0)); class definition not probed",
+    "citations": [
+     {
+      "cite": "§2002:15.80 p1",
+      "quote": "The WHEN-COMPILED function returns the date and time the compilation unit was compiled as provided by the system on which the compilation unit was compiled.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.46.1 p1",
+      "quote": "The WHEN-COMPILED function returns the date and time the program was compiled as provided by the system on which the program was compiled.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1989 says \"the program was compiled\"; 2002 says \"the compilation unit was compiled\". A 2002 compilation unit may be a program, function, class or interface definition (new in 2002), so the 2002 description reaches function and class definitions that 1985 cannot have. The program case is the same.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/wcfn.cob",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 for a function definition is correct (probe wcfn); a 2002 witness for a method of a class definition"
+   },
+   {
+    "rule-id": "2002-RV-15.80-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1989-RV-A.2.46.1-p1"
+    ],
+    "clause-2002": "15.80 WHEN-COMPILED function",
+    "clause-2023": "15.99.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "WHEN-COMPILED is an alphanumeric function"
+    ],
+    "evidence-2002": {
+     "alphanumeric result": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): moved to PIC X, the first six positions are digits (WHC OK)",
+     "not numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/neg-001, --std 2002, exit 65): FUNCTION WHEN-COMPILED + 1 refused COBOL0844 (an alphanumeric function)"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.80 p2",
+      "quote": "The type of this function is alphanumeric.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1989:A.2.46.1 p1",
+      "quote": "The type of this function is alphanumeric.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 type sentence word for word. The 2023 clause prints it in 15.99.1, not a catalog rule, so there is no pointer. Its 1985 twin 1989-RV-A.2.46.1-p1 is recorded CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob",
+    "widening": null,
+    "needs": "settled by crediting E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/neg.cob as the row's own 2002 witness (the 1985 twin's record is CONFORMS, not KEPT; no 2023 catalog row)"
+   },
+   {
+    "rule-id": "2002-RV-15.81-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.81 YEAR-TO-YYYY function",
+    "clause-2023": "15.100.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "YEAR-TO-YYYY converts a two-digit year into a four-digit year within the 100-year window ending at argument-2 plus argument-3 (argument-3 defaults to the current year)"
+    ],
+    "evidence-2002": {
+     "fixed window": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): YEAR-TO-YYYY(4 23 1995) = 2004 (YTY), the value of the 15.81.3 NOTE 1",
+     "sliding window (argument-2, argument-3 omitted)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): YEAR-TO-YYYY(98) ends in 98 (YT2)"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.81 p1",
+      "quote": "The YEAR-TO-YYYY function converts argument-1, the two low-order digits of a year, to a four-digit year.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 (with Amendment 1) has no YEAR-TO-YYYY function: the 1989 function list A.2.5 to A.2.46 lacks it and grep finds no occurrence in the 1985 text. New in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 does it (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob), the candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-RV-15.81-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "15.81 YEAR-TO-YYYY function",
+    "clause-2023": "15.100.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "YEAR-TO-YYYY is an integer function"
+    ],
+    "evidence-2002": {
+     "integer type": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pos-001, --std 2002, exit 0): MOD(FUNCTION YEAR-TO-YYYY(4 23 1995) 10000) accepted, = 2004"
+    },
+    "compiler-at-2002": "correct (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob)",
+    "citations": [
+     {
+      "cite": "§2002:15.81 p2",
+      "quote": "The type of the function is integer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 (with Amendment 1) has no YEAR-TO-YYYY function: the 1989 function list A.2.5 to A.2.46 lacks it and grep finds no occurrence in the 1985 text. New in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 does it (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p/pos.cob), the candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-16-p1",
+    "to": [
+     "GR-16.2.1.2-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "16 Standard classes",
+    "clause-2023": "16.1 (not catalogued); pointer GR-16.2.1.2-1 for the code and tests",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the implementation provides a class BASE that a REPOSITORY paragraph may name and a class may inherit from",
+     "its use as the root is optional (other root classes permitted)"
+    ],
+    "evidence-2002": {
+     "BASE provided, inheritable": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/pb1548.cob (the 2023 witness conformance:cases/16.2.1-New-method/pb1548_standard_class_base, accept [2002], its header stripped; run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pb1548-001 at --std 2002: EXPECT MATCH): CLASS BASE in REPOSITORY, INHERITS FROM BASE, New and FactoryObject run (SHOW A ... D-FACTORY)",
+     "BASE optional as a root": "covered by conformance:cases/14.9.23-INVOKE/pb1548-new-without-base (a class without BASE), not run now"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/pb1548.cob (the 2023 witness conformance:cases/16.2.1-New-method/pb1548_standard_class_base, accept [2002], its header stripped; run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pb1548-001 at --std 2002: EXPECT MATCH))",
+    "citations": [
+     {
+      "cite": "§2002:16 p1",
+      "quote": "A standard class BASE shall be provided by the implementation.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no object orientation: no class, no class definition, no standard class (the 1985 text has no CLASS-ID or INHERITS). New in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/pb1548.cob",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 provides BASE (pb1548 matches at 2002), the candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-16.1-p1",
+    "to": [
+     "GR-16.2.1.2-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "16.1 BASE class",
+    "clause-2023": "16.2 (not catalogued; 2023 prints 'Interface-id. Interface.' for BaseInterface)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "BASE's factory interface is BaseFactoryInterface (method New, returning an object reference active-class)",
+     "BASE's object interface is BaseInterface (method FactoryObject, returning an object reference factory of active-class)",
+     "BASE is described as implementing those interfaces and provides the semantics of 16.1.1 and 16.1.2"
+    ],
+    "evidence-2002": {
+     "New with its returned class": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/pb1548.cob (the 2023 witness conformance:cases/16.2.1-New-method/pb1548_standard_class_base, accept [2002], its header stripped; run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pb1548-001 at --std 2002: EXPECT MATCH)",
+     "FactoryObject with its returned factory": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/pb1548.cob (the 2023 witness conformance:cases/16.2.1-New-method/pb1548_standard_class_base, accept [2002], its header stripped; run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pb1548-001 at --std 2002: EXPECT MATCH)",
+     "the interfaces as nameable interfaces": "not shown: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/baseif2.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/baseif2-001, --std 2002, exit 65) names BaseInterface and BaseFactoryInterface in REPOSITORY and as USAGE OBJECT REFERENCE: refused COBOL5962 'names no interface ... no information exists for it in the external repository' and COBOL0813"
+    },
+    "compiler-at-2002": "partly: the methods correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/pb1548.cob (the 2023 witness conformance:cases/16.2.1-New-method/pb1548_standard_class_base, accept [2002], its header stripped; run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pb1548-001 at --std 2002: EXPECT MATCH)); the interface names refused (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/baseif2.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/baseif2-001, --std 2002, exit 65))",
+    "citations": [
+     {
+      "cite": "§2002:16.1 p1",
+      "quote": "The interface BaseFactoryInterface specifies the factory interface of the BASE class, and the interface BaseInterface specifies the object interface of the BASE class.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:16.1 p1",
+      "quote": "The implementation of the BASE class shall be described with an IMPLEMENTS clause that references the interface defined here, and shall provide the semantics specified below.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no object orientation. New in 2002. The 2002 text defines two interfaces with names and says BASE is described with an IMPLEMENTS clause referencing them; the compiler provides BASE's two methods (OoStandardClasses) but not the interfaces as entities a program can name. Whether 2002 requires BaseInterface and BaseFactoryInterface to be available to a REPOSITORY paragraph is not settled by this read: the clause specifies 'the formal interfaces that are supported', which leans toward yes.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/pb1548.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/baseif2.cob",
+    "widening": null,
+    "needs": "its own verdict: decide whether §2002:16.1 requires BaseInterface and BaseFactoryInterface to be nameable interfaces (REPOSITORY INTERFACE, USAGE OBJECT REFERENCE); if yes, a defect (probe baseif2 refuses them); the method semantics are witnessed by pb1548 at 2002"
+   },
+   {
+    "rule-id": "2002-GR-16.1.1-p1",
+    "to": [
+     "GR-16.2.1.2-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "16.1.1 New method",
+    "clause-2023": "16.2.1 New method.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "16.1.1 New method of the standard class BASE, available in every class that inherits BASE"
+    ],
+    "evidence-2002": {
+     "behaviour": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/pb1548.cob (the 2023 witness conformance:cases/16.2.1-New-method/pb1548_standard_class_base, accept [2002], its header stripped; run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pb1548-001 at --std 2002: EXPECT MATCH): INVOKE classname \"New\" (and through a FACTORY OF reference or a universal reference) creates an instance of the class: SHOW A, SHOW D"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/pb1548.cob (the 2023 witness conformance:cases/16.2.1-New-method/pb1548_standard_class_base, accept [2002], its header stripped; run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pb1548-001 at --std 2002: EXPECT MATCH))",
+    "citations": [
+     {
+      "cite": "§2002:16.1.1 p1",
+      "quote": "The New method is a factory method that provides a standard mechanism for creating instance objects of a class.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no object orientation. New in 2002. The sentence describes the method; its behaviour is the general rules (2002 16.1.1.1 / 16.1.2.1, pointer GR-16.2.1.2-1 whose test pb1548 runs at 2002).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/pb1548.cob",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 does it (pb1548 matches at 2002), the candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-16.1.2-p1",
+    "to": [
+     "GR-16.2.2.2-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "16.1.2 FactoryObject method",
+    "clause-2023": "16.2.2 FactoryObject method.1 (not catalogued)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "16.1.2 FactoryObject method of the standard class BASE, available in every class that inherits BASE"
+    ],
+    "evidence-2002": {
+     "behaviour": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/pb1548.cob (the 2023 witness conformance:cases/16.2.1-New-method/pb1548_standard_class_base, accept [2002], its header stripped; run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pb1548-001 at --std 2002: EXPECT MATCH): INVOKE obj \"FactoryObject\" returns the factory of the object's runtime class: D-FACTORY"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/pb1548.cob (the 2023 witness conformance:cases/16.2.1-New-method/pb1548_standard_class_base, accept [2002], its header stripped; run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/pb1548-001 at --std 2002: EXPECT MATCH))",
+    "citations": [
+     {
+      "cite": "§2002:16.1.2 p1",
+      "quote": "The FactoryObject method is an instance method that provides a standard mechanism for acquiring access to the factory object associated with the class of a given instance.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no object orientation. New in 2002. The sentence describes the method; its behaviour is the general rules (2002 16.1.1.1 / 16.1.2.1, pointer GR-16.2.2.2-1 whose test pb1548 runs at 2002).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/pb1548.cob",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 does it (pb1548 matches at 2002), the candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-A-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-XIV.1.1-p1"
+    ],
+    "clause-2002": "Annex A Communications facility",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the communications facility (CD entries, RECEIVE, SEND, ACCEPT MESSAGE COUNT, ENABLE, DISABLE, PURGE) exchanges messages with an MCS"
+    ],
+    "evidence-2002": {
+     "messages through the MCS": "covered by the 1985 twin's test conformance:cases/XIV.1@1985-INTRODUCTION-TO-THE-COMMUNICATION-MODULE/1985-GR-XIV_1_1-p1 (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_1_1-p1-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.1@1985-INTRODUCTION-TO-THE-COMMUNICATION-MODULE/1985-GR-XIV_1_1-p1)",
+    "citations": [
+     {
+      "cite": "§2002:A p1",
+      "quote": "The communications facility provides the ability to access, process, and create messages or portions thereof. It provides the ability to communicate through a message control system (MCS) with communication devices.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.1.1 p1",
+      "quote": "The Communication module provides the ability to access, process, and create messages or portions thereof. It provides the ability to communicate through a message control system (MCS) with communication devices.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 sentence with 'Communication module' renamed 'communications facility' (2002 has no modules). No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.1@1985-INTRODUCTION-TO-THE-COMMUNICATION-MODULE/1985-GR-XIV_1_1-p1",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.1@1985-INTRODUCTION-TO-THE-COMMUNICATION-MODULE/1985-GR-XIV_1_1-p1 (passing at --std 2002 now) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-A-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "Annex A Communications facility",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the status of the facility: optional (an implementation may decline it, 3.1) and obsolete (3.1.11 then requires a warning mechanism)"
+    ],
+    "evidence-2002": {
+     "facility supported (the licence not used)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/cdprog.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/cdprog-001, --std 2002, exit 0)",
+     "obsolete warning": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/cdprog.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/cdprog-001, --std 2002, exit 0): warning COBOL0903 'the communication facility is obsolete as of COBOL-2002' at the COMMUNICATION SECTION (the requirement itself is §2002:3.1.11's, not this paragraph's)"
+    },
+    "compiler-at-2002": "not probed as a rule; observed: the facility is supported and warned obsolete at --std 2002 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/cdprog.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/cdprog-001, --std 2002, exit 0))",
+    "citations": [
+     {
+      "cite": "§2002:A p2",
+      "quote": "The communications facility is an optional element in this International Standard; it is an obsolete element and is to be deleted from the next revision of standard COBOL.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.11",
+      "quote": "An implementation shall provide a warning mechanism that optionally can be invoked by the user at compile time to indicate use of an obsolete element",
+      "check": "OK"
+     }
+    ],
+    "reason": "A statement of the facility's status. It places no requirement of its own on a program: the optional status is a licence the compiler does not use, and the consequence of the obsolete status is stated by §2002:3.1.11. In 1985 the Communication module was an optional module but not obsolete; the obsolete classification is new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/cdprog.cob",
+    "widening": null,
+    "needs": "a signed derivation: not testable because it states the facility's status; the warning it triggers is §2002:3.1.11's requirement"
+   },
+   {
+    "rule-id": "2002-GR-A-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "Annex A Communications facility",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a list of clauses elsewhere in the standard that refer to the facility"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a cross-reference list"
+    },
+    "compiler-at-2002": "not probed: a cross-reference list",
+    "citations": [
+     {
+      "cite": "§2002:A p4",
+      "quote": "Communications facility entities that are contained elsewhere in the standard are as follows",
+      "check": "OK"
+     }
+    ],
+    "reason": "A list of cross-references; each listed clause carries its own rules.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a list of cross-references"
+   },
+   {
+    "rule-id": "2002-SR-A-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "Annex A Communications facility",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a communication section, CD entry or communication statement only in a program definition",
+     "refused in a function definition, a class definition (factory or object), a method definition"
+    ],
+    "evidence-2002": {
+     "program definition accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/cdprog.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/cdprog-001, --std 2002, exit 0)",
+     "function definition refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/cdfn2.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/cdfn2-001): COBOL6169 citing 2002 Annex A",
+     "class instance definition refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/cdcls.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/cdcls-001): COBOL1519 'an instance definition shall not contain a COMMUNICATION SECTION'",
+     "method definition refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/cdmeth.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/cdmeth-001): COBOL1519",
+     "communication statements outside a program definition": "not shown (no cd-name can be declared there, so the section refusal covers it)"
+    },
+    "compiler-at-2002": "correct (probes cdprog, cdfn2, cdcls, cdmeth)",
+    "citations": [
+     {
+      "cite": "§2002:A p3",
+      "quote": "The communications facility may be used only in a program definition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has only programs, so it has no such restriction (searched XIV.1 and XIV.2 for 'only in'); the function, class and method definitions it excludes are new in 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/cdprog.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/cdfn2.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/cdcls.cob; E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/cdmeth.cob",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 does it (probes cdfn2, cdcls, cdmeth refuse; cdprog accepts), the candidate 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-A.1.1-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IV.6.3.2.1-p5"
+    ],
+    "clause-2002": "A.1.1 Communication section",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the communication section in the data division holds CD entries, each followed by none, one or more record description entries, as the MCS interface"
+    ],
+    "evidence-2002": {
+     "section placement and CD with and without records": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-1.cob (accept [85]) run now at --std 2002: a CD outside the communication section refused COBOL0001 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-SR-XIV_2_2_3-1-001); covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7035_cd_entry_legal_forms.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/w85_pb7035_cd_entry_legal_forms-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-1; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7035_cd_entry_legal_forms)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.1 p1",
+      "quote": "The communication section is located in the data division of a source program.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.1 p1",
+      "quote": "The Communication Section is located in the Data Division of a source program. The Communication Section describes the data item in the source program that will serve as the interface between the message control system (MCS) and the program.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.3.2.1 p5",
+      "quote": "The Communication Section describes the data item in the source program that will serve as the interface between the message control system (MCS) and the program.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The four sentences are word for word 1985 XIV.2.1 p1, which is not a 1985 catalog row; the catalog carries only the second sentence (IV.6.3.2.1 p5), so counterpart-1985 names that row. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-1; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7035_cd_entry_legal_forms",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-1; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7035_cd_entry_legal_forms (passing at --std 2002 now) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-A.1.1.1-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.2.1.1-p1"
+    ],
+    "clause-2002": "A.1.1.1 Communication description entry",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the CD entry is the highest level of organization of the communication section"
+    ],
+    "evidence-2002": {
+     "CD first, records under it": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-1.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-1-001); the twin's own test 1985-GR-XIV_1_1-p1 MATCH at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_1_1-p1-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.1@1985-INTRODUCTION-TO-THE-COMMUNICATION-MODULE/1985-GR-XIV_1_1-p1)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.1.1 p1",
+      "quote": "In a COBOL program the communication description entry (CD entry) represents the highest level of organization in the communication section.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.1.1 p1",
+      "quote": "In a COBOL program the communication description entry (CD entry) represents the highest level of organization in the Communication Section.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 first sentence word for word; the 1985 row also describes the entry's shape (CD, cd-name, clauses, period), which 2002 gives as the general format A.1.2.1. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.1@1985-INTRODUCTION-TO-THE-COMMUNICATION-MODULE/1985-GR-XIV_1_1-p1",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.1@1985-INTRODUCTION-TO-THE-COMMUNICATION-MODULE/1985-GR-XIV_1_1-p1 (passing at --std 2002 now) as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-A.1.1.2-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-XIV.2.1.2-p2"
+    ],
+    "clause-2002": "A.1.1.2 Record description structure",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "record description entries under a CD: structure by 2002 8.5.1.2 (levels) and elements by 2002 13.14 (data description entry)"
+    ],
+    "evidence-2002": {
+     "hierarchical records under a CD": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-2.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-2-001)",
+     "a 2002-only element in a CD record": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/cdnat.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/cdnat-001, --std 2002, exit 0): an output CD record with 02 OR-DEST PIC N(6) (national, 2002 only) accepted and run"
+    },
+    "compiler-at-2002": "accepts a national item in a CD record (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/cdnat.cob (run E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/runs/cdnat-001, --std 2002, exit 0)); judged not contrary to the 2002 text, NOTE not normative",
+    "citations": [
+     {
+      "cite": "§2002:A.1.1.2 p2",
+      "quote": "The structure of a record description and the elements allowed in a record description entry are explained in 8.5.1.2, Levels, and in 13.14, Data description entry.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.1.2 p2",
+      "quote": "The availability of specific clauses in the data description entry is dependent on the level of Nucleus module supported by the implementation.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 paragraph restated, with two differences: it now refers to 2002's data description entry (13.14) and levels (8.5.1.2), which admit entries and clauses 1985's did not (national and boolean usages, TYPE and TYPEDEF, the 2002 USAGE forms); and the 1985 sentence tying clause availability to the Nucleus level is gone. The Annex A NOTE says support for national and boolean data is 'intentionally omitted' from the facility; a NOTE is not normative, and this read does not settle whether it bars a national item in a CD record (the compiler accepts one).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/p55/cdnat.cob",
+    "widening": null,
+    "needs": "its own verdict: decide whether 2002-only data description elements (national, boolean) are allowed in a CD record given the Annex A NOTE; the compiler accepts them (probe cdnat)"
+   },
+   {
+    "rule-id": "2002-SR-A.1.1.2-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [],
+    "clause-2002": "A.1.1.2 Record description structure",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "record description entries written after a CD implicitly redefine its area (input, output, input-output)"
+    ],
+    "evidence-2002": {
+     "input CD records share the area": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-2.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-GR-XIV_2_2_4-2-001)",
+     "output CD records share the area": "covered by the 2002 test conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-9 (inventory-2002 row 2002-SR-A.1.2.2-9 CONFORMS)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-2; conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-9)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.1.2 p1",
+      "quote": "The record area associated with a communication description entry may be implicitly redefined by user-specified record description entries written immediately following the communication description entry.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.1.2 p1",
+      "quote": "The record area associated with a communication description entry may be implicitly redefined by user-specified record description entries written immediately following the communication description entry.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Word for word 1985 XIV.2.1.2 p1, which is not a 1985 catalog row, so counterpart-1985 is empty; the requirement is restated with the sizes in SR5, SR9 and SR14. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-2; conformance:cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-9",
+    "widening": null,
+    "needs": "a 1985 catalog row for XIV.2.1.2 p1 (none exists), or crediting the listed tests as the row's own 2002 witness"
+   },
+   {
+    "rule-id": "2002-FMT-A.1.2.1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-FMT-XIV.2.2.2"
+    ],
+    "clause-2002": "A.1.2.1 General format (CD entry)",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the three CD formats: FOR [INITIAL] INPUT with eleven clauses or a data-name series; FOR OUTPUT with six clauses; FOR [INITIAL] I-O with six clauses or a data-name series"
+    ],
+    "evidence-2002": {
+     "legal forms accepted": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7035_cd_entry_legal_forms.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/w85_pb7035_cd_entry_legal_forms-001); covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7196_cd_input_optional_phrases.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/w85_pb7196_cd_input_optional_phrases-001); covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7196_cd_output_optional_phrases.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/w85_pb7196_cd_output_optional_phrases-001); covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7196_cd_io_optional_phrases.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/w85_pb7196_cd_io_optional_phrases-001)",
+     "a clause of another format refused": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-FMT-XIV_2_2_2.cob (accept [85]) run now at --std 2002: refused COBOL6169 citing 2002 A.1.2.1 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-FMT-XIV_2_2_2-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-FMT-XIV_2_2_2; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7035_cd_entry_legal_forms; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7196_cd_input_optional_phrases; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7196_cd_output_optional_phrases; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7196_cd_io_optional_phrases)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.1",
+      "quote": "DESTINATION TABLE OCCURS integer-1 TIMES",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.2",
+      "quote": "DESTINATION TABLE OCCURS integer-1 TIMES",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same three formats, phrase for phrase, without the 1985 level-2 brackets (2002 has no levels). Compared from the transcriptions; the printed diagrams were not rendered. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-FMT-XIV_2_2_2; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7035_cd_entry_legal_forms; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7196_cd_input_optional_phrases; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7196_cd_output_optional_phrases; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7196_cd_io_optional_phrases",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-FMT-XIV_2_2_2; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7035_cd_entry_legal_forms; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7196_cd_input_optional_phrases; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7196_cd_output_optional_phrases; conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7196_cd_io_optional_phrases (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-SR-A.1.2.2-1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.2.2.3-1"
+    ],
+    "clause-2002": "A.1.2.2 Syntax rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SR1 of the CD entry: A CD entry shall appear only in the communication section."
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-1.cob (accept [85]) run now at --std 2002: a CD in WORKING-STORAGE refused COBOL0001 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-SR-XIV_2_2_3-1-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-1)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.2 SR1",
+      "quote": "A CD entry shall appear only in the communication section.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.3 SR1",
+      "quote": "A CD entry must appear only in the Communication Section.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' as 'shall', no level brackets). No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-1",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-1 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-SR-A.1.2.2-10",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.2.2.3-10"
+    ],
+    "clause-2002": "A.1.2.2 Syntax rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SR10 of the CD entry: Data-name-1, data-name-2, data-name-3, data-name-4, and data-name-5 shall be unique within a CD entry."
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-10.cob (accept [85]) run now at --std 2002: a data-name twice in an output CD refused COBOL6169 citing 2002 SR10 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-SR-XIV_2_2_3-10-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-10)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.2 SR10",
+      "quote": "Data-name-1, data-name-2, data-name-3, data-name-4, and data-name-5 shall be unique within a CD entry.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.3 SR10",
+      "quote": "Data-name-1, data-name-2, data-name-3, data-name-4, and data-name-5 must be unique within a CD entry.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' as 'shall', no level brackets). No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-10",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-10 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-SR-A.1.2.2-11",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.2.2.3-11"
+    ],
+    "clause-2002": "A.1.2.2 Syntax rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SR11 of the CD entry: If the DESTINATION TABLE OCCURS clause is not specified, one error key and one symbolic destination area are assumed. In this case, subscripting is not permitted when referencing these data items."
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-11.cob (accept [85]) run now at --std 2002: OUT-DEST (1) without DESTINATION TABLE refused COBOL2096 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-SR-XIV_2_2_3-11-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-11)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.2 SR11",
+      "quote": "If the DESTINATION TABLE OCCURS clause is not specified, one error key and one symbolic destination area are assumed. In this case, subscripting is not permitted when referencing these data items.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.3 SR11",
+      "quote": "one error key and one symbolic destination area are assumed. In this case, subscripting is not permitted when referencing these data items.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' as 'shall', no level brackets). No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-11",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-11 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-SR-A.1.2.2-12",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.2.2.3-12"
+    ],
+    "clause-2002": "A.1.2.2 Syntax rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SR12 of the CD entry: If the DESTINATION TABLE OCCURS clause is specified, data-name-4 and data-name-5 may be referenced only by subscripting."
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-12.cob (accept [85]) run now at --std 2002: OUT-DEST unsubscripted with DESTINATION TABLE refused COBOL2270 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-SR-XIV_2_2_3-12-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-12)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.2 SR12",
+      "quote": "If the DESTINATION TABLE OCCURS clause is specified, data-name-4 and data-name-5 may be referenced only by subscripting.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.3 SR12",
+      "quote": "If the DESTINATION TABLE OCCURS clause is specified, data-name-4 and data-name-5 may be referenced only by subscripting.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' as 'shall', no level brackets). No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-12",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-12 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-SR-A.1.2.2-13",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-XIV.2.2.3-13"
+    ],
+    "clause-2002": "A.1.2.2 Syntax rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "SR13 of the CD entry: There is no restriction on the value of the data item referenced by data-name-1."
+    ],
+    "evidence-2002": {
+     "rule": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-13.cob (accept [85]) run now at --std 2002: EXPECT MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-SR-XIV_2_2_3-13-001)"
+    },
+    "compiler-at-2002": "correct (conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-13)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.2 SR13",
+      "quote": "There is no restriction on the value of the data item referenced by data-name-1.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.3 SR13",
+      "quote": "In level 2, there is no restriction on the value of the data item referenced by data-name-1.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('must' as 'shall', no level brackets). 1985's level-1 sentence (value must be 1) has no 2002 counterpart: 2002 has no levels, and the compiler implements 1985 level 2, so the requirement is the same. No 2023 rule: 2023 has no communication facility, so to: []. The 1985 twin's record is CONFORMS by its own test (accept [85] only), not KEPT, so by the brief this is not SAME.",
+    "probe": "conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-13",
+    "widening": null,
+    "needs": "settled by crediting conformance:cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-13 (passing at --std 2002 now) as the row's own 2002 witness",
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-SR-A.1.2.2-14",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-XIV.2.2.3-14"
+    ],
+    "clause-2002": "A.1.2.2 Syntax rules",
+    "clause-2023": "none (no communication facility in 2023)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the record after an input-output CD is exactly 33 alphanumeric character positions (the storage it occupies), with VALUE only in the first redefinition"
+    ],
+    "evidence-2002": {
+     "size counted in alphanumeric character positions": "covered by the 1985 test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/pb5290-cd-record-standard-data-format-size.cob run at --std 2002: X(29) + 9(4) COMP (33 standard data format characters, 31 positions) refused COBOL6169 citing 2002 SR14 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/pb5290-cd-record-standard-data-format-size-001); at 85 the same program is legal",
+     "wrong size refused": "covered by the 1985 twin's test conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-SR-XIV_2_2_3-14.cob (accept [85]) run now at --std 2002: a 32-position record refused COBOL6169 citing 2002 SR14 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/1985-SR-XIV_2_2_3-14-001)",
+     "VALUE only in the first redefinition": "covered for the output CD by 2002-SR-A_1_2_2-9; for the input-output CD not shown"
+    },
+    "compiler-at-2002": "correct (the pb5290 programs run at --std 2002 measure positions, refusing the 85-legal X(29) + 9(4) COMP)",
+    "citations": [
+     {
+      "cite": "§2002:A.1.2.2 SR14",
+      "quote": "Record description entries following an input-output CD entry implicitly redefine the record area established by the input-output CD entry and shall describe a record of exactly 33 alphanumeric character positions.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIV.2.2.3 SR14",
+      "quote": "Record description entries following an input-output CD entry implicitly redefine the record area established by the input-output CD entry and must describe a record of exactly 33 standard data format characters.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 counts the record in 'standard data format characters' (a COMP item counts its digits, §1985:IV.4.3.4); 2002 counts 'alphanumeric character positions', the storage the items occupy. A record with a COMP item that is legal at 85 can be illegal at 2002 and the reverse.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-54/twins/pb5290-cd-record-standard-data-format-size-001",
+    "widening": null,
+    "needs": "its own verdict: the compiler at --std 2002 counts alphanumeric character positions (pb5290 runs at 2002); a 2002 witness for the input-output CD's first-redefinition VALUE rule",
+    "supersedes": "u-41"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-55",
+  "note": "new-in-2002 DIFFERENT rows checked against the 1985 text (including Amendment 1, the 1989 intrinsic functions) by subject; none disputed: no SAME read. UPPER-CASE national row, YEAR-TO-YYYY, BASE class (clause 16): absent from 1985/1989. 2002-SR-A-p3 (communications facility only in a program definition): 1985 has only programs, so no 1985 rule states the restriction.",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "a91eb9962beafb3ce54b7aade41e96ca915ff837bd265ebb5ce04692855f3e5c",
+  "read": "152068ce9d94a7b356ff597fe8ac432cb1280b56688c12791f66693d868b8b00",
+  "refute": "ea83b28d4cbbd2791da6f37054d8266b678038adb383ff2181f3b5c9fe66e70f"
+ }
+}

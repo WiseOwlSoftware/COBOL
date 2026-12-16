@@ -20,29 +20,32 @@
       *> is described." and "When native arithmetic is in effect,
       *> comparison proceeds by the rules of native arithmetic."
       *> Each leg can fail on its own arm of the one numeric
-      *> comparison: the exact wide product 1E60 (past the Int128
-      *> carrier) was a fatal size error against ZERO; the SDIDI
-      *> function value 0.5 must keep its fraction; an unsigned
-      *> 16-byte COMP-5 holding 2^128-1 was a C# overload
-      *> ambiguity; a native BINARY-LONG or FLOAT-LONG operand
-      *> takes the native arm.
-      *> Expected values: A*A = 1E60 > 0; A*NEG = -1E60 < 0;
-      *> NUMVAL("0.5") = 0.5 > 0; U = 0.5 > 0; UBIG = 2^128-1 > 0;
-      *> UZ = 0; BL = 0; BLN = -3 < 0; FL = 0; FLP = 0.25 > 0.
+      *> comparison: a product wider than 64 bits compared with
+      *> ZERO; the function value 0.5 must keep its fraction; an
+      *> unsigned 31-digit BINARY item holding its greatest value
+      *> takes the widest integer arm; a native BINARY-LONG or
+      *> FLOAT-LONG operand takes the native arm.
+      *> The product A * A = 1E28 stays within 31 digits, the most a
+      *> numeric item may hold, so no conforming native method needs
+      *> a wider intermediate to compare it.
+      *> Expected values: A*A = 1E28 > 0; A*NEG = -1E28 < 0;
+      *> NUMVAL("0.5") = 0.5 > 0; U = 0.5 > 0; UBIG = HIGHEST-ALGEBRAIC
+      *> of PIC 9(31), 31 nines, > 0; UZ = 0; BL = 0; BLN = -3 < 0;
+      *> FL = 0; FLP = 0.25 > 0.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6256ZERO.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 A    PIC 9(30)  VALUE 100000000000000000000000000000.
-       01 NEG  PIC S9(30) VALUE -100000000000000000000000000000.
+       01 A    PIC 9(15)  VALUE 100000000000000.
+       01 NEG  PIC S9(15) VALUE -100000000000000.
        01 T    PIC X(3)   VALUE "0.5".
        01 U    PIC 9V9    VALUE 0.5.
        01 BL   BINARY-LONG VALUE 0.
        01 BLN  BINARY-LONG VALUE -3.
        01 FL   FLOAT-LONG VALUE 0.
        01 FLP  FLOAT-LONG VALUE 0.25.
-       01 UBIG PIC 9(31) COMP-5.
-       01 UZ   PIC 9(31) COMP-5 VALUE 0.
+       01 UBIG PIC 9(31) BINARY.
+       01 UZ   PIC 9(31) BINARY VALUE 0.
        PROCEDURE DIVISION.
            MOVE FUNCTION HIGHEST-ALGEBRAIC(UBIG) TO UBIG
            IF A * A = ZERO

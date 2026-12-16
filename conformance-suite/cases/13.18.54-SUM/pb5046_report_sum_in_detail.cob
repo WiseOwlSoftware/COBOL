@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: pb5046_report_sum_in_detail
       *> rules: [SR-13.18.54.3-4]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB5046 - the LEGAL side of a SUM entry outside a control footing. 1985:XIII.3.19.3 SR3 admits a SUM clause only in a
       *> control footing; COBOL-2002 and later name a detail as a SUM group too (2023:13.18.54.3 SR4 f)).
       *> conformance:negative/pb5046-sum-not-in-control-footing is the refused side at COBOL-85.

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5119_format3_odo_forms_1985
       *> rules: [GR-14.9.22.4-19]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5119 review R1-1 - every FORM of a format 3 INSPECT's identifier-1 whose length depends on an OCCURS

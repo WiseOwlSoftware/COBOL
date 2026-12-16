@@ -6,6 +6,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: every RESTORED line rests on the implementor excluding none of these items from restoration: "Data items
+*>   selected for formatting are restored to the same internal representation when read with the same FORMAT clause on the same
+*>   implementation, except for exclusions specified by the implementor" (§2002:13.16.22.3 GR11).
 *> ISO/IEC 1989:2023 13.18.24 (ISO/IEC 1989:2002 13.16.22) FORMAT clause. Records written to the file are formatted to an external
 *> representation and converted back on input: "For a READ statement, each selected data item is formatted as necessary to the appropriate
 *> internal representation. The record area contains the resultant logical record in internal representation." (GR9) and "Data items selected
@@ -29,7 +32,7 @@ FD F RECORD IS VARYING IN SIZE FROM 1 TO 100 CHARACTERS
     05 F-ZONED  PIC S9(4).
     05 F-UNSIGN PIC 9(3).
     05 F-BIN    PIC S9(4) COMP.
-    05 F-PACK   PIC S9(5)V99 COMP-3.
+    05 F-PACK   PIC S9(5)V99 PACKED-DECIMAL.
 WORKING-STORAGE SECTION.
 01 WS-COUNT PIC 9 VALUE 0.
 PROCEDURE DIVISION.

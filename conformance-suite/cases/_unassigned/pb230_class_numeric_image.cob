@@ -5,25 +5,18 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> PB230 - ISO 8.8.4.4.4 GR3 n)1: the NUMERIC class condition over a numeric item whose storage is a
-      *> CHARACTER WINDOW (a REDEFINES view), keyed on the item's USAGE.  A native-carrier numeric leaf folds to
-      *> true at compile time (it can only hold digits); only a window can hold content that fails the test, and
-      *> the rule the window is tested against is the item's own byte representation:
-      *>   n)1.a (DISPLAY) "the presence or absence of an operational sign in the content ... is in agreement with
-      *>          the data description ... and ... the content, except for the operational sign, consists entirely
-      *>          of the characters 0, 1, 2, 3, ..., 9";
-      *>   n)1.c (every other fixed-point usage) "the content ... consists entirely of a valid representation for
-      *>          the usage and, if a PICTURE clause is specified, the numeric value is within the range of values
-      *>          implied by the PICTURE clause".
-      *> This is the SAME predicate 14.6.13.2 rule 2 tests a sending operand against ("would evaluate to false in
-      *> a numeric class condition"), so it is written once and both callers ask it.
-      *> DERIVATIONS for the four NO answers.  Zoned "AB1": A and B are not among 0-9 (n)1.a).  Signed S9(3)
-      *> holding "1AB": with the DISPLAY default of a TRAILING over-punch (13.18.52), position 3 must be a digit
-      *> or an over-punch character and "B" is one - but position 2, "A", is not a digit, so the test fails on the
-      *> non-sign position.  Packed PIC 9(3) COMP-3 holding X"5A5A": the digit nibbles are 5, A and 5, and A is
-      *> not a decimal digit, so the bytes are not a valid packed representation (n)1.c first half).  Binary
-      *> PIC 9(3) COMP holding X"5A5A": every two's-complement pattern IS a valid binary representation, but the
-      *> value 23130 is outside 0..999, the range the PICTURE implies (n)1.c second half).
+      *> PB230 - the NUMERIC class condition over a numeric item, keyed on the item's USAGE (§2002:8.8.4.1.3.3 GR2a).
+      *> The DISPLAY items are also tested through a CHARACTER WINDOW (a REDEFINES view) that can hold content which
+      *> fails the test:
+      *>   GR2a 1.a (display) the condition is true if the sign agrees with the data description and "the content,
+      *>          except for the operational sign, consists entirely of the characters 0, 1, 2, 3, ..., 9";
+      *>   GR2a 1.b (any other usage) it is true if the content "consists entirely of a valid representation for the
+      *>          usage" and the value is within the range the PICTURE implies.
+      *> DERIVATIONS for the two NO answers. Zoned "AB1": A and B are not among 0-9. Signed S9(3) holding "1AB":
+      *> position 2, "A", is a digit position under any placement of the operational sign, and it is not a digit.
+      *> The packed and binary items are tested only on a value a MOVE stored, which is a valid representation within
+      *> the PICTURE's range; a byte image written through a window is not tested, as the representation of those
+      *> usages is the implementor's (§2002:13.16.58.3 GR4, GR10).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB230CLASSIMG.
        DATA DIVISION.
@@ -35,11 +28,9 @@
           05 S PIC S9(3).
        01 XS REDEFINES GS PIC X(3).
        01 GP.
-          05 P PIC 9(3) COMP-3.
-       01 XP REDEFINES GP PIC X(2).
+          05 P PIC 9(3) PACKED-DECIMAL.
        01 GB.
-          05 BN PIC 9(3) COMP.
-       01 XB REDEFINES GB PIC X(2).
+          05 BN PIC 9(3) BINARY.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 123 TO Z.
@@ -72,22 +63,10 @@
            ELSE
                DISPLAY "packed 123 NO"
            END-IF.
-           MOVE "ZZ" TO XP.
-           IF P IS NUMERIC
-               DISPLAY "packed ZZ YES"
-           ELSE
-               DISPLAY "packed ZZ NO"
-           END-IF.
            MOVE 123 TO BN.
            IF BN IS NUMERIC
                DISPLAY "binary 123 YES"
            ELSE
                DISPLAY "binary 123 NO"
-           END-IF.
-           MOVE "ZZ" TO XB.
-           IF BN IS NUMERIC
-               DISPLAY "binary ZZ YES"
-           ELSE
-               DISPLAY "binary ZZ NO"
            END-IF.
            STOP RUN.

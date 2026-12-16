@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb202_odo_refmod_group_direction
       *> rules: [GR-13.18.38.4-8, FMT-8.4.3.3.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB202. ISO 1989:2023 13.18.38.4 GR8 decides how much of an occurs-depending group an operation

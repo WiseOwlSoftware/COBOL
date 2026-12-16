@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f30_01
       *> rules: [1985-GR-XIII.3.11.4-2, 1985-GR-XIII.3.11.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.11.4 GR2 - integer-1 is the column of the leftmost

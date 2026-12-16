@@ -24,6 +24,9 @@ class Case:
     in_suite: bool = False
     tree: str = "cases"
 
+    def cleared_at(self, edition):
+        return self.in_suite
+
 
 def _row(rid, kind="GR", verdict="", ref=""):
     """A planted row with at most ONE test-ref, so `_classify` lists it without splitting on the schema's separator

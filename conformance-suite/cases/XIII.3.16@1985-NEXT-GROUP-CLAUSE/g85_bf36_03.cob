@@ -3,7 +3,7 @@
       *> rules: [1985-GR-XIII.3.16.4-1, 1985-GR-XIII.3.16.4-2,
       *>    1985-GR-XIII.3.16.4-3, 1985-GR-XIII.3.16.4-4,
       *>    1985-GR-XIII.3.10.8-6]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *  §1985:XIII.3.16.4 GR1 - "Any positioning of the page specified

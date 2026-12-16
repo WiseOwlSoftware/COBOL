@@ -5,21 +5,22 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> kb/Work PB3817 - INITIALIZE ... REPLACING PROGRAM-POINTER DATA BY identifier-2 stores identifier-2 into
-      *> every program-pointer of identifier-1, and each store is "SET receiving-operand TO sending-operand"
-      *> (ISO 14.9.20.4 GR4), held by 14.9.39.3 SR22 and by 13.18.60.4 GR25 ("A restricted program-pointer shall
-      *> contain only the predefined address NULL or the address of a program with the same signature as that
-      *> identified by the specified program-prototype-name"). This is the ACCEPTED half: every store below is one
-      *> a written SET would admit. The refused half is pb3817-initialize-replacing-restricted-program-pointer.
+      *> INITIALIZE ... REPLACING PROGRAM-POINTER DATA BY identifier-2 stores identifier-2 into every
+      *> program-pointer of identifier-1, and each store is "SET receiving-operand TO sending-operand"
+      *> (§2002:14.8.19.3 GR4), held by §2002:14.8.19.2 SR3 and §2002:14.8.35.2 SR21 and by
+      *> §2002:13.16.58.3 GR17 ("A restricted program-pointer shall contain only the predefined address NULL
+      *> or the address of a program with the same signature"). This is the ACCEPTED half: every store below
+      *> is one a written SET would admit. The refused half is pb3817-initialize-replacing-restricted-program-pointer.
+      *> A program's address comes from the program-address-identifier ADDRESS OF PROGRAM (§2002:8.4.2.12.3 GR1).
       *>
       *> EXPECTED OUTPUT, derived line by line:
-      *>   RR-SAME  RP2 and RP1 are restricted to the SAME prototype, so SR22 admits the implicit SET and GR6b
+      *>   RR-SAME  RP2 and RP1 are restricted to the SAME prototype, so SR21 admits the implicit SET and GR6b
       *>            makes the stored value identifier-2's: RP2 = RP1.
-      *>   RR-NULL  REPLACING ... BY NULL is the implicit SET RP2 TO NULL, which GR25 admits into any restricted
+      *>   RR-NULL  REPLACING ... BY NULL is the implicit SET RP2 TO NULL, which GR17 admits into any restricted
       *>            program-pointer, so RP2 = NULL.
-      *>   UR-SAME  an UNRESTRICTED receiver takes any program-pointer (SR22's condition is the receiver's
+      *>   UR-SAME  an UNRESTRICTED receiver takes any program-pointer (SR21's condition is the receiver's
       *>            restriction), here the restricted RP1: UP1 = RP1.
-      *>   UU-SAME  unrestricted into unrestricted: UP2 = UP1 (UP1 holds the address SET ... TO ENTRY gave it).
+      *>   UU-SAME  unrestricted into unrestricted: UP2 = UP1 (UP1 holds the address ADDRESS OF PROGRAM gave it).
       *>   GRP-BOTH one INITIALIZE of a group holding a restricted AND an unrestricted program-pointer: both are
       *>            receiving operands (GR5c2), the sender is restricted to the receiver's own prototype, so the
       *>            statement is valid for each and both end equal to RP1.
@@ -59,7 +60,7 @@
            IF RP2 = NULL THEN DISPLAY "RR-NULL" ELSE DISPLAY "RR-NOTNULL" END-IF
            INITIALIZE UP1 REPLACING PROGRAM-POINTER DATA BY RP1
            IF UP1 = RP1 THEN DISPLAY "UR-SAME" ELSE DISPLAY "UR-DIFF" END-IF
-           SET UP1 TO ENTRY "PBT3817"
+           SET UP1 TO ADDRESS OF PROGRAM "PBT3817"
            INITIALIZE UP2 REPLACING PROGRAM-POINTER DATA BY UP1
            IF UP2 = UP1 THEN DISPLAY "UU-SAME" ELSE DISPLAY "UU-DIFF" END-IF
            INITIALIZE GP REPLACING PROGRAM-POINTER DATA BY RP1

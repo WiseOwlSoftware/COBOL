@@ -5,6 +5,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: its subject is COMP-1 and COMP-2 as synonyms of
+*>   floating usages, which 2002 does not define.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COMP12.
       *> COMP-1/COMP-2 are vendor synonyms of FLOAT-SHORT/FLOAT-LONG (D16);

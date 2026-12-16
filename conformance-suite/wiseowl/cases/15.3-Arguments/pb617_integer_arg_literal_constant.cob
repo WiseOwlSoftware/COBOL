@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb617_integer_arg_literal_constant
 *> rules: [AR-15.3-6]
-*> accept: [85]
+*> accept: [85, 2002]
 *> source-format: free
 *> portable: unverified
 *>---

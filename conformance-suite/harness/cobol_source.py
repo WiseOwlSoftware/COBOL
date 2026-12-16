@@ -22,7 +22,7 @@ from dataclasses import dataclass, field, replace
 from typing import Callable, Iterable
 
 from cobol_text import (ALPHANUMERIC, BOOLEAN, DIRECTIVE, FIXED_TEXT_END, NATIONAL, NUMBER, PERIOD, PICTURE, PUNCT,
-                        SEQUENCE_AREA, Token, WORD, _SOURCE_FORMAT, skip_parens)
+                        SEQUENCE_AREA, Token, WORD, SOURCE_FORMAT, skip_parens)
 
 # ── the suite's computer-name ────────────────────────────────────────────────────────────────────────────────────────
 
@@ -94,7 +94,7 @@ def substitute_computer_name(text: str, source_format: str, name: str) -> str:
     for number, raw in enumerate(text.split("\n"), start=1):
         body = raw.rstrip("\r")
         ending = raw[len(body):]
-        directive = _SOURCE_FORMAT.match((body[SEQUENCE_AREA + 1:FIXED_TEXT_END] if source_format == "fixed"
+        directive = SOURCE_FORMAT.match((body[SEQUENCE_AREA + 1:FIXED_TEXT_END] if source_format == "fixed"
                                           else body).strip())
         if directive:
             source_format = directive.group(1).lower()

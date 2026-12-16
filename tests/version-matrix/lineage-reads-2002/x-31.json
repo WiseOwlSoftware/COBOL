@@ -1,0 +1,1081 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-31 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-31",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-10.2-4",
+   "2002-GR-10.3-p1",
+   "2002-GR-10.3-p2",
+   "2002-GR-10.3-p3",
+   "2002-GR-10.3-p5",
+   "2002-SR-10.3-p4",
+   "2002-GR-10.4-p1",
+   "2002-GR-10.4-p2",
+   "2002-GR-11-p2",
+   "2002-GR-11.2-p1",
+   "2002-GR-11.3-p1",
+   "2002-GR-11.5-p1",
+   "2002-GR-11.6-p1",
+   "2002-GR-11.7-p1",
+   "2002-GR-11.8-p1",
+   "2002-GR-12-p1",
+   "2002-GR-12.2-p1",
+   "2002-GR-12.2.4-p1",
+   "2002-GR-12.2.5-p1",
+   "2002-GR-12.3-p1",
+   "2002-GR-12.3.3-p1",
+   "2002-GR-12.3.4-p1",
+   "2002-GR-12.3.4.10-p1",
+   "2002-FMT-12.3.4.10.1",
+   "2002-SR-12.3.4.10.2-1"
+  ]
+ },
+ "read": {
+  "slice": "x-31",
+  "seed": null,
+  "compiler": "probes ran E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe through scripts/orchestrator/run_probe.py --tree <that worktree>; runs under E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs",
+  "cases": [
+   {
+    "rule-id": "2002-SR-10.2-4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.7.1-p3",
+     "1985-SR-IV.5.2-p1"
+    ],
+    "clause-2002": "10.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "item 4 of the division order of a source unit: 'procedure division', last, for every kind of source unit"
+    ],
+    "evidence-2002": {
+     "order in programs": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/divorder-001 (out-of-order divisions refused at --std 2002)",
+     "procedure divisions of methods, functions, factory and instance definitions": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/divorder-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:10.2 SR4",
+      "quote": "procedure division",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.1 p3",
+      "quote": "The divisions of a COBOL source program must be ordered as follows: the Identification Division, then the Environment Division, then the Data Division, then the Procedure Division.",
+      "check": "OK"
+     }
+    ],
+    "reason": "An item of 2002's 'A source unit may contain one or more divisions, specified in the following order'. For programs the order is 1985's; the 2002 list governs all ten kinds of source unit (a factory or instance definition's procedure division holds only its methods).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/divorder-001",
+    "widening": null,
+    "needs": "its own verdict: probes divorder-001 and pclass02-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-10.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.1-p2"
+    ],
+    "clause-2002": "10.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "direct and indirect containment of source units: programs in programs, and methods in factory and instance definitions in classes"
+    ],
+    "evidence-2002": {
+     "programs contained directly and indirectly": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/nest02-001 (1985 twin test 1985-GR-X_1_1-p1, OUTERP > MIDPROG > INNERP, LABEL RECORDS removed for 2002; matches its .out at --std 2002)",
+     "methods in a factory or instance definition in a class": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/nest02-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:10.3 p1",
+      "quote": "Source units may be contained directly or indirectly.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.1 p2",
+      "quote": "When a program, program B, is contained in another program, program A, it may be directly contained or indirectly contained.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states containment for programs only; the 2002 sentence covers every source unit, so a method is indirectly contained in its class through the factory or instance definition (10.3 p2).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/nest02-001",
+    "widening": null,
+    "needs": "its own verdict: probes nest02-001 and pclass02-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-10.3-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "10.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a class directly contains its factory and instance definitions; each of those directly contains its methods"
+    ],
+    "evidence-2002": {
+     "factory and instance definitions in a class, methods in each": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 (conformance-suite/cases/11.3-CLASS-ID/pb759_parameterized_class.cob, accept [2002], with a >>SOURCE FORMAT IS FREE line; its 12 expected lines match at --std 2002) (PB759HOLD has FACTORY with method BUMP and OBJECT with PUT and SHOW-IT)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:10.3 p2",
+      "quote": "The factory definition and instance definition in a class definition are directly contained within that class definition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Classes, factory and instance definitions and methods are new in 2002 (0 occurrences of CLASS-ID, factory object or instance object in the 1985 text).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001",
+    "widening": null,
+    "needs": "its own verdict: probe pclass02-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-10.3-p3",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.1-p2"
+    ],
+    "clause-2002": "10.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "direct and indirect containment of program-definitions"
+    ],
+    "evidence-2002": {
+     "a program contained directly and one contained indirectly": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/nest02-001 (the 1985 twin's test 1985-GR-X_1_1-p1 with its LABEL RECORDS clauses removed, which 2002 deleted; output matches at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/nest02-001)",
+    "citations": [
+     {
+      "cite": "§2002:10.3 p3",
+      "quote": "A program-definition indirectly contains another program-definition when there is one or more levels of nesting between the two of them.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.1 p2",
+      "quote": "Program B is directly contained in program A if there is no program contained in program A that also contains program B.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 definition restated for program-definitions only. No 2023 rule to point at (the 2023 sentence is not a catalog row). Its 1985 twin is recorded CONFORMS by its own test (1985-GR-X_1_1-p1, accept [85]), not KEPT, so by the brief this is not SAME. That test fails at 2002 only on its LABEL RECORDS clauses (COBOL0902, deleted by 2002).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/nest02-001",
+    "widening": null,
+    "needs": "settled by crediting probe nest02-001 (the twin's test without LABEL RECORDS, at --std 2002) as the row's 2002 witness; the twin's record is CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-GR-10.3-p5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.2.3.3-3"
+    ],
+    "clause-2002": "10.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the code of a contained source unit is inseparable from the code of its container: contained programs, and methods, factory and instance definitions within a class"
+    ],
+    "evidence-2002": {
+     "contained programs": "not shown separately: the 1985 twin's record has no test (test-ref None)",
+     "source units contained in a class": "not shown separately"
+    },
+    "compiler-at-2002": "not probed: inseparability is a property of the compiled module with no program-visible behaviour of its own",
+    "citations": [
+     {
+      "cite": "§2002:10.3 p5",
+      "quote": "The executable code resulting from compilation of a contained source unit is considered inseparable from the executable code resulting from compilation of the containing source unit.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.2.3.3 GR3",
+      "quote": "The object code, resulting from compiling a source program contained within another program, is considered in these specifications to be inseparable from the object code resulting from compiling the containing program.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's rule for contained programs, widened in 2002 to every contained source unit (methods and the factory and instance definitions of a class).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because inseparability has no program-visible behaviour"
+   },
+   {
+    "rule-id": "2002-SR-10.3-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-X.1.3.1-p1"
+    ],
+    "clause-2002": "10.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "names of the containing source unit's resources may be referenced in a contained source unit as 8.4.5 (scope of names) allows: global names of containing programs, and an object definition's data referenced by its methods"
+    ],
+    "evidence-2002": {
+     "global names in contained programs": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/nest02-001 (GF IS GLOBAL used from contained programs)",
+     "instance data referenced by the methods of the instance definition": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 (conformance-suite/cases/11.3-CLASS-ID/pb759_parameterized_class.cob, accept [2002], with a >>SOURCE FORMAT IS FREE line; its 12 expected lines match at --std 2002) (methods PUT and SHOW-IT reference the object's ITEM)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/nest02-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:10.3 p4",
+      "quote": "When source units are contained within other source units, names of resources described in the containing source unit may be referenced in the contained source unit in accordance with the rules specified in 8.4.5, Scope of names.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.1.3.1 p1",
+      "quote": "A COBOL source program may contain other COBOL source programs and these contained programs may reference some of the resources of the program within which they are contained.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The rule defers to 8.4.5, which 2002 changed (a refuter overturned 2002-GR-8.4.5.1-1..3 and 2002-SR-8.4.5.1-p2 to changed: global constant-, report-, screen- and type-names, and an object definition's names global to its methods without a GLOBAL clause). So the set of names a contained source unit reaches is wider than 1985's.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001",
+    "widening": null,
+    "needs": "its own verdict: probes nest02-001 and pclass02-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-10.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "10.4",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of source element (a source unit without its contained source units), with an example note"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:10.4 p1",
+      "quote": "A source element is a source unit excluding any contained source units.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Defines a term other rules use; 'source element' does not occur in the 1985 text (1985 says 'within a given source program, but excluding any contained program').",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it defines the term source element"
+   },
+   {
+    "rule-id": "2002-GR-10.4-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "10.4",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of runtime element"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:10.4 p2",
+      "quote": "A runtime element is the result of successful compilation of a function, a method, or a program containing a procedure division and consists of executable code included in a run unit.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Defines a term other rules use; no 1985 counterpart (1985 speaks of the object program).",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it defines the term runtime element"
+   },
+   {
+    "rule-id": "2002-GR-11-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "11",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "description: a paragraph header identifies the kind of information in its paragraph"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description"
+    },
+    "compiler-at-2002": "not probed: a description",
+    "citations": [
+     {
+      "cite": "§2002:11 p2",
+      "quote": "The paragraph header identifies the type of information contained in the paragraph.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p213",
+      "quote": "A reserved word, followed by the separator period, that indicates the beginning of a paragraph in the Identification and Environment Divisions.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A description; the paragraphs and their contents are fixed by the general formats of clause 11. The 1985 glossary entry (III.2 p213, CONFORMS by its own test) says something else: that the header begins a paragraph and lists the permitted headers; it is not this rule's twin.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it describes what a paragraph header is"
+   },
+   {
+    "rule-id": "2002-GR-11.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "11.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the CLASS-ID paragraph introduces a class definition, names the class and assigns its attributes"
+    ],
+    "evidence-2002": {
+     "the CLASS-ID paragraph introduces a class definition, names the class and assigns its attributes": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 (conformance-suite/cases/11.3-CLASS-ID/pb759_parameterized_class.cob, accept [2002], with a >>SOURCE FORMAT IS FREE line; its 12 expected lines match at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:11.2 p1",
+      "quote": "The CLASS-ID paragraph indicates that this identification division is introducing a class definition and specifies the name that identifies the class and assigns class attributes to the class.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: the 1985 text has no CLASS-ID, FACTORY, INTERFACE-ID, METHOD-ID or OBJECT paragraph (CLASS-ID, INTERFACE-ID, INHERITS: 0 occurrences). The identical 2023 sentence is not a catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001",
+    "widening": null,
+    "needs": "its own verdict: probe pclass02-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-11.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "11.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the FACTORY paragraph introduces a factory definition"
+    ],
+    "evidence-2002": {
+     "the FACTORY paragraph introduces a factory definition": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 (conformance-suite/cases/11.3-CLASS-ID/pb759_parameterized_class.cob, accept [2002], with a >>SOURCE FORMAT IS FREE line; its 12 expected lines match at --std 2002) (PB759HOLD's FACTORY definition with method BUMP)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:11.3 p1",
+      "quote": "The FACTORY paragraph indicates that this identification division is introducing a factory definition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: the 1985 text has no CLASS-ID, FACTORY, INTERFACE-ID, METHOD-ID or OBJECT paragraph (CLASS-ID, INTERFACE-ID, INHERITS: 0 occurrences). The identical 2023 sentence is not a catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001",
+    "widening": null,
+    "needs": "its own verdict: probe pclass02-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-11.5-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "11.5",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the INTERFACE-ID paragraph introduces an interface definition, names it and assigns its attributes"
+    ],
+    "evidence-2002": {
+     "the INTERFACE-ID paragraph introduces an interface definition, names it and assigns its attributes": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 (conformance-suite/cases/11.3-CLASS-ID/pb759_parameterized_class.cob, accept [2002], with a >>SOURCE FORMAT IS FREE line; its 12 expected lines match at --std 2002) (INTERFACE-ID. PB759IPUT USING T)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:11.5 p1",
+      "quote": "The INTERFACE-ID paragraph indicates that this identification division is introducing an interface definition, specifies the name that identifies the interface, and assigns interface attributes to the interface.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: the 1985 text has no CLASS-ID, FACTORY, INTERFACE-ID, METHOD-ID or OBJECT paragraph (CLASS-ID, INTERFACE-ID, INHERITS: 0 occurrences). The identical 2023 sentence is not a catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001",
+    "widening": null,
+    "needs": "its own verdict: probe pclass02-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-11.6-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "11.6",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the METHOD-ID paragraph introduces a method definition, names the method or method prototype and assigns its attributes"
+    ],
+    "evidence-2002": {
+     "the METHOD-ID paragraph introduces a method definition, names the method or method prototype and assigns its attributes": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 (conformance-suite/cases/11.3-CLASS-ID/pb759_parameterized_class.cob, accept [2002], with a >>SOURCE FORMAT IS FREE line; its 12 expected lines match at --std 2002) (METHOD-ID. SHOW OVERRIDE; method prototypes in PB759IPUT)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:11.6 p1",
+      "quote": "The METHOD-ID paragraph indicates that this identification division is introducing a method definition, specifies the name that identifies the method or method prototype, and assigns method attributes to the method.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: the 1985 text has no CLASS-ID, FACTORY, INTERFACE-ID, METHOD-ID or OBJECT paragraph (CLASS-ID, INTERFACE-ID, INHERITS: 0 occurrences). The identical 2023 sentence is not a catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001",
+    "widening": null,
+    "needs": "its own verdict: probe pclass02-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-11.7-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "11.7",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the OBJECT paragraph introduces an instance object definition"
+    ],
+    "evidence-2002": {
+     "the OBJECT paragraph introduces an instance object definition": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001 (conformance-suite/cases/11.3-CLASS-ID/pb759_parameterized_class.cob, accept [2002], with a >>SOURCE FORMAT IS FREE line; its 12 expected lines match at --std 2002); also E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001 (OBJECT preceded by an explicit IDENTIFICATION DIVISION header)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001)",
+    "citations": [
+     {
+      "cite": "§2002:11.7 p1",
+      "quote": "The OBJECT paragraph indicates that this identification division is introducing an instance object definition.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: the 1985 text has no CLASS-ID, FACTORY, INTERFACE-ID, METHOD-ID or OBJECT paragraph (CLASS-ID, INTERFACE-ID, INHERITS: 0 occurrences). The identical 2023 sentence is not a catalog row.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001",
+    "widening": null,
+    "needs": "its own verdict: probe pclass02-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-11.8-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "11.8",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the OPTIONS paragraph gives the compiler information for generating a source unit's code"
+    ],
+    "evidence-2002": {
+     "an OPTIONS paragraph (ARITHMETIC IS NATIVE) in a function and a program": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001 (class OOENVC with SOURCE-COMPUTER, OBJECT-COMPUTER and REPOSITORY; its OBJECT definition declares and uses a sequential file; function OOENVF with an OPTIONS paragraph, SOURCE-COMPUTER and its own file; program OOENVM with OPTIONS: 'OBJF', 'FUNF')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001)",
+    "citations": [
+     {
+      "cite": "§2002:11.8 p1",
+      "quote": "The OPTIONS paragraph specifies information for use by the compiler in generating executable code for a source unit.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The OPTIONS paragraph is new in 2002; 1985's Identification Division paragraphs are PROGRAM-ID, AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED and SECURITY. The clauses' effects are other rules (11.8.x).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001",
+    "widening": null,
+    "needs": "its own verdict: probe ooenv-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-12-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IV.6.2.1-p1"
+    ],
+    "clause-2002": "12",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the environment division states the computer-dependent aspects: configuration of the compiling and object computers, input-output control, hardware characteristics, control techniques"
+    ],
+    "evidence-2002": {
+     "environment division of a program": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-IV_6_2_1-p1-001 (the 1985 twin's test, unchanged, matches its .out at --std 2002)",
+     "environment divisions of classes, functions and instance definitions": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-IV_6_2_1-p1-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001)",
+    "citations": [
+     {
+      "cite": "§2002:12 p1",
+      "quote": "The environment division specifies those aspects of a data processing problem that are dependent upon the physical characteristics of a specific computer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.2.1 p1",
+      "quote": "The Environment Division specifies a standard method of expressing those aspects of a data processing problem that are dependent upon the physical characteristics of a specific computer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 description restated ('specifies a standard method of expressing' becomes 'specifies'). No 2023 rule to point at. Its 1985 twin is recorded CONFORMS by its own test (accept [85]), not KEPT, so by the brief this is not SAME. 2002 also has environment divisions in classes, functions and factory and instance definitions, which the description covers implicitly.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-IV_6_2_1-p1-001",
+    "widening": null,
+    "needs": "settled by crediting probe 1985-GR-IV_6_2_1-p1-001 (the twin's test at --std 2002) and ooenv-001 as the row's 2002 witness; the twin's record is CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-GR-12.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.6.2.2-p2"
+    ],
+    "clause-2002": "12.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the configuration section and its four paragraphs: SOURCE-COMPUTER, OBJECT-COMPUTER, SPECIAL-NAMES and REPOSITORY"
+    ],
+    "evidence-2002": {
+     "SOURCE-COMPUTER, OBJECT-COMPUTER, SPECIAL-NAMES in a program": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/srccomp02-001 (the 1985 twin test 1985-GR-VI_4_3_1-p1 without MEMORY SIZE; matches at --std 2002)",
+     "REPOSITORY paragraph and the section in class and function definitions": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pclass02-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/srccomp02-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001)",
+    "citations": [
+     {
+      "cite": "§2002:12.2 p1",
+      "quote": "The configuration section specifies aspects of the data processing system that are dependent on the specific system as well as special control techniques and a means of associating a local name with an external resource.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.2.2 p2",
+      "quote": "This section is divided into three paragraphs:",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's configuration section has three paragraphs; 2002 adds the REPOSITORY paragraph (local names for external resources, intrinsic function names made reserved).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001",
+    "widening": null,
+    "needs": "its own verdict: probes srccomp02-001 and ooenv-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-12.2.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.4.3.1-p1"
+    ],
+    "clause-2002": "12.2.4",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the SOURCE-COMPUTER paragraph describes the computer that compiles the compilation unit: a program, class, interface, function or prototype definition"
+    ],
+    "evidence-2002": {
+     "SOURCE-COMPUTER in a program": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/srccomp02-001",
+     "SOURCE-COMPUTER in a class and a function definition": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/srccomp02-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001)",
+    "citations": [
+     {
+      "cite": "§2002:12.2.4 p1",
+      "quote": "The SOURCE-COMPUTER paragraph provides a means of describing the computer upon which the compilation unit is to be compiled.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.4.3.1 p1",
+      "quote": "The SOURCE-COMPUTER paragraph provides a means of describing the computer upon which the program is to be compiled.",
+      "check": "OK"
+     }
+    ],
+    "reason": "'the program' became 'the compilation unit' (10.1), which in 2002 also means class, interface, function and prototype definitions.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001",
+    "widening": null,
+    "needs": "its own verdict: probes srccomp02-001 and ooenv-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-12.2.5-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.4.4.1-p1"
+    ],
+    "clause-2002": "12.2.5",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the OBJECT-COMPUTER paragraph describes the computer that runs the runtime module (of a program, class or function definition)"
+    ],
+    "evidence-2002": {
+     "OBJECT-COMPUTER in a program": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/srccomp02-001",
+     "OBJECT-COMPUTER in a class definition": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001",
+     "MEMORY SIZE not part of 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VI_4_3_1-p1-001 (the 1985 twin's test is refused at --std 2002 on MEMORY SIZE, COBOL0902)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/srccomp02-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VI_4_3_1-p1-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001)",
+    "citations": [
+     {
+      "cite": "§2002:12.2.5 p1",
+      "quote": "The OBJECT-COMPUTER paragraph provides a means of describing the computer on which the runtime module created by the compiler is to be executed.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.4.4.1 p1",
+      "quote": "The MEMORY SIZE clause is an obsolete element in Standard COBOL because it is to be deleted from the next revision of Standard COBOL.",
+      "check": "OK"
+     }
+    ],
+    "reason": "'the program' became 'the runtime module' (also of class and function definitions), and the 1985 paragraph's second sentence (MEMORY SIZE obsolete) has no 2002 counterpart: 2002 deleted MEMORY SIZE.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001",
+    "widening": null,
+    "needs": "its own verdict: the probes named as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-12.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.6.2.2-p3"
+    ],
+    "clause-2002": "12.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the input-output section controls data transmission between external media and a runtime element, in a program, function, factory or instance definition (12.3 SR1)"
+    ],
+    "evidence-2002": {
+     "input-output section of a program": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/fc02-001 (1985 twin test 1985-FMT-VII_2_2_2 without LABEL RECORDS; matches at --std 2002)",
+     "input-output section of an instance definition and of a function": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/fc02-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001)",
+    "citations": [
+     {
+      "cite": "§2002:12.3 p1",
+      "quote": "The input-output section deals with the information needed to control transmission and handling of data between external media and a runtime element.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.2.2 p3",
+      "quote": "The Input-Output Section deals with the information needed to control transmission and handling of data between external media and the object program.",
+      "check": "OK"
+     }
+    ],
+    "reason": "'the object program' became 'a runtime element'; with 12.3 SR1 the section may stand in function, factory and instance definitions, which 1985 lacks.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001",
+    "widening": null,
+    "needs": "its own verdict: probes fc02-001 and ooenv-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-12.3.3-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VII.2.2.1-p1"
+    ],
+    "clause-2002": "12.3.3",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the FILE-CONTROL paragraph specifies file-related information"
+    ],
+    "evidence-2002": {
+     "FILE-CONTROL in a program": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/fc02-001 (the twin's test 1985-FMT-VII_2_2_2 with its LABEL RECORDS clauses removed; matches at --std 2002)",
+     "FILE-CONTROL in an instance definition and a function": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/fc02-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/ooenv-001)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.3 p1",
+      "quote": "The FILE-CONTROL paragraph specifies file-related information.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.2.1 p1",
+      "quote": "The FILE-CONTROL paragraph allows specification of file-related information.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 description restated. No 2023 rule to point at. Its 1985 twin is CONFORMS by its own test (accept [85]), not KEPT; that test fails at 2002 only on LABEL RECORDS (deleted by 2002).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/fc02-001",
+    "widening": null,
+    "needs": "settled by crediting probe fc02-001 as the row's 2002 witness; the twin's record is CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-GR-12.3.4-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-VII.2.3.1-p1",
+     "1985-GR-VIII.2.3.1-p1",
+     "1985-GR-IX.2.3.1-p1",
+     "1985-GR-XI.2.3.1-p1",
+     "1985-GR-XIII.2.3.1-p1"
+    ],
+    "clause-2002": "12.3.4",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a file control entry declares a file's physical attributes (sequential, relative, indexed, sort-merge and report files)"
+    ],
+    "evidence-2002": {
+     "sequential file control entry": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VII_2_3_1-p1-001 (the twin's test unchanged; matches at --std 2002)",
+     "the other organizations": "not shown here: each has its own 1985 twin test"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VII_2_3_1-p1-001)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4 p1",
+      "quote": "The file control entry declares the relevant physical attributes of a file.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.3.1 p1",
+      "quote": "The file control entry declares the relevant physical attributes of a sequential file.",
+      "check": "OK"
+     }
+    ],
+    "reason": "One 2002 sentence for the five 1985 sentences (sequential, relative, indexed, sort or merge, report file), a restructuring. No 2023 rule to point at. The 1985 twins are CONFORMS by their own tests, not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/1985-GR-VII_2_3_1-p1-001",
+    "widening": null,
+    "needs": "settled by crediting the 1985 twins' tests run at --std 2002 (the sequential one shown: 1985-GR-VII_2_3_1-p1-001) as the row's 2002 witness; the twins' records are CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-GR-12.3.4.10-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [],
+    "clause-2002": "12.3.4.10",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the PADDING CHARACTER clause names the block padding character of a sequential file",
+     "the clause is an obsolete element"
+    ],
+    "evidence-2002": {
+     "the clause accepted with an obsolete-element warning at 2002": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/padhex-001 (COBOL0903 'obsolete as of COBOL-2002' on each PADDING CHARACTER clause; the program runs)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/padhex-001)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.10 p1",
+      "quote": "The PADDING CHARACTER clause is an obsolete element in this International Standard and is to be deleted from the next revision of standard COBOL.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.7.1 p1",
+      "quote": "The PADDING CHARACTER clause specifies the character which is to be used for block padding on sequential files.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The first sentence is 1985's VII.2.7.1 (a text paragraph, not a 1985 catalog row, so no counterpart id). The second makes the clause obsolete in 2002; it is not in 1985's obsolete list, so a 2002 implementation flags it and a 1985 one need not.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/padhex-001",
+    "widening": null,
+    "needs": "its own verdict: probe padhex-001 as the 2002 witness of the obsolete flag"
+   },
+   {
+    "rule-id": "2002-FMT-12.3.4.10.1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-FMT-VII.2.7.2"
+    ],
+    "clause-2002": "12.3.4.10.1",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "PADDING CHARACTER IS { data-name-1 | literal-1 }, where data-name-1 may be qualified and subscripted (5.1.3) and literal-1 may be a hexadecimal alphanumeric literal"
+    ],
+    "evidence-2002": {
+     "the format with a literal and a data-name": "covered by the 2002 row's own test (conformance:cases/12.3.4@2002-FILE-CONTROL-ENTRY/g2fc01_four_formats_every_clause, CONFORMS)",
+     "a subscripted data-name-1": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb5658_padding_subscripted-001 (accepted and runs at --std 2002); refused at --std 85, COBOL2024 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb5658_padding_subscripted_refused-002)",
+     "a hexadecimal literal-1": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/padhex-001 (X\"2A\" accepted at --std 2002); refused at --std 85, COBOL0900 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/padhex85-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb5658_padding_subscripted-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/padhex-001)",
+    "citations": [
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p69",
+      "quote": "represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted by the rules of the format",
+      "check": "OK"
+     }
+    ],
+    "reason": "The printed format is 1985's, but its operands admit more in 2002: a data-name-n of a 2002 general format includes subscription (5.1.3), while 1985 forbids subscripting a data-name unless a format's rules allow it; and 2002's alphanumeric literal includes X\"..\", which 1985 lacks. The probe pairs show the compiler follows each edition.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/pb5658_padding_subscripted-001",
+    "widening": null,
+    "needs": "its own verdict: the 2002 row's test plus probe pairs pb5658_padding_subscripted-001/-refused-002 and padhex-001/padhex85-001",
+    "supersedes": "u-46"
+   },
+   {
+    "rule-id": "2002-SR-12.3.4.10.2-1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-VII.2.7.3-1"
+    ],
+    "clause-2002": "12.3.4.10.2",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "literal-1 is a one-character alphanumeric literal, including a one-character hexadecimal alphanumeric literal"
+    ],
+    "evidence-2002": {
+     "a two-character literal refused": "covered by the 2002 row's own test (conformance:cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/g2pad02_padding_literal_two_characters, CONFORMS)",
+     "a one-character hexadecimal literal accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/padhex-001 (X\"2A\" accepted at --std 2002; refused at --std 85, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/padhex85-001)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/padhex-001, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/padhex85-001)",
+    "citations": [
+     {
+      "cite": "§2002:12.3.4.10.2 SR1",
+      "quote": "Literal-1 shall be a one-character alphanumeric literal.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VII.2.7.3 SR1",
+      "quote": "Literal-1 must be a one-character nonnumeric literal.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985's nonnumeric literal is only the quoted form; 2002's alphanumeric literal adds the hexadecimal form X\"..\" (8.3.1.2.1), so X\"00\" is a valid 2002 padding literal and not a 1985 one.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x-30/runs/padhex-001",
+    "widening": null,
+    "needs": "its own verdict: the 2002 row's test g2pad02 plus probe pair padhex-001/padhex85-001",
+    "supersedes": "t-none"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-31",
+  "note": "No SAME. new-in-2002 rows: factory/instance containment (10.3 p2) and the CLASS-ID, FACTORY, INTERFACE-ID, METHOD-ID, OBJECT, OPTIONS paragraphs; none in 1985.",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "4f2f9bd10e87f78b70909054f47fbbc34940153c1ed7729be023ce044a5948be",
+  "read": "1159b0efeb6c4ac218d1e69d8a6e8183d6a765a37ce06130347dd7d056f73495",
+  "refute": "dabab0ce1b4f5988eac9f0eae2c4aa3d5a4e9a5b0b8df2ffef24ec1a6219ab08"
+ }
+}

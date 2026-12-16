@@ -9,6 +9,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> ⛔ A REPORT GROUP DESCRIPTION ENTRY MAY BE A REPEATING ENTRY, AND EVERY REPETITION IS A REAL REPORT
       *> ITEM (kb/Work PB565). Before this, an OCCURS clause anywhere in a report group was refused by name
       *> (COBOL0899) — conforming source rejected — and with it two general rules had no population at all:

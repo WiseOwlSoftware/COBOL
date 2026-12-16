@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c09_overlap_same_entry
       *> rules: [GR-14.6.10-2, 1985-GR-VI.6.8.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.6.10 GR2 — overlapping operands described by the same

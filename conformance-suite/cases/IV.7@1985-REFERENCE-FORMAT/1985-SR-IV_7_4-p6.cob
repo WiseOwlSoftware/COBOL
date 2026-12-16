@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-IV_7_4-p6
       *> rules: [1985-SR-IV.7.4-p6]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IV.7.4 p6 (REFERENCE FORMAT). An output test: the program

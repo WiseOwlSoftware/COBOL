@@ -7,11 +7,14 @@
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FLT88.
-      *> a level-88 condition with a FRACTIONAL VALUE on a float item
-      *> compares by algebraic value (§2023:8.8.4.2.4), not truncated. D16 review.
+      *> A level-88 condition with a fractional VALUE on a FLOAT-LONG item
+      *> compares by algebraic value, not a truncated one: the rules are those
+      *> of a relation condition, a range includes its end values
+      *> (§2002:8.8.4.1.4.2 GR1, GR2). 0.5 is exact in any floating format;
+      *> 2.3 lies inside 1.5 THRU 2.5 and 1.2 outside it in any format.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-H USAGE COMP-2.
+       01 WS-H USAGE FLOAT-LONG.
           88 IS-HALF VALUE 0.5.
           88 IN-RANGE VALUE 1.5 THRU 2.5.
        PROCEDURE DIVISION.

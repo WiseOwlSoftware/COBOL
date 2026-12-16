@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3370_computer_paragraph_second_period
       *> rules: [FMT-12.3.5.2, SR-12.3.5.3-1, FMT-12.3.6.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

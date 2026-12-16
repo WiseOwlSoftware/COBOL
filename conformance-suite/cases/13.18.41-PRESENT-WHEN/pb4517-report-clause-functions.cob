@@ -6,6 +6,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB4517 - a function-identifier in a report clause
       *> operand is evaluated at EACH evaluation of the clause: in a
       *> PRESENT WHEN condition (an intrinsic and a user function), in

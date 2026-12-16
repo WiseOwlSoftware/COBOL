@@ -8,6 +8,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> ⛔ A REPORT GROUP DESCRIPTION ENTRY REPEATS ON EITHER AXIS, AND THE VERTICAL ONE IS THE LINE CLAUSE
       *> (kb/Work PB565). The horizontal (COLUMN) half landed first; an OCCURS clause on an entry that contains
       *> or has subordinate to it a LINE clause was still refused by name (COBOL0899), and so was its twin

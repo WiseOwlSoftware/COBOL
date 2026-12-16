@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1746_page_counter_advance_wraps
       *> rules: [GR-8.4.3.15.4-1, SR-8.4.3.15.3-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

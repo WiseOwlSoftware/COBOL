@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1494_debugging_line_85
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1494, R61 - a D in the indicator area is a debugging

@@ -5,6 +5,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: its subject is GOBACK RETURNING, an extension: the
+*>   2002 GOBACK has only a RAISING phrase.
       *> kb/Work PB4335. GOBACK RETURNING is an IMPLEMENTOR EXTENSION (ISO 14.9.18.2 has no RETURNING phrase) and
       *> 14.9.18.4 GR2's activation result exists only "If a RETURNING phrase is specified in the procedure
       *> division header of the program containing the GOBACK statement". Here NEITHER program has a header

@@ -5,6 +5,14 @@
 *> source-format: free
 *> portable: unverified
 *>---
+      *> NOT PORTABLE: S2 + FUNCTION ABS (S2 + 1) is 1.4 at S2 = 0.2, so the integer
+      *>   argument is not "An arithmetic expression that will always
+      *>   result in an integer value or an integer data item"
+      *>   (§2002:15.2 AR5; §2023:15.3 AR6) and the program does not
+      *>   conform; "The results of violating the formats or rules of
+      *>   standard COBOL are undefined unless otherwise specified"
+      *>   (§2002:3.3). RAISED / DONE is WiseOwl COBOL's treatment
+      *>   (kb/Work PB5889), not a requirement of the standard.
       *> kb/Work PB4795 refused S2 + FUNCTION ABS (S2 + 1).
       *>
       *> kb/Work PB5889 (the ruling of 2026-11-21): the integer-

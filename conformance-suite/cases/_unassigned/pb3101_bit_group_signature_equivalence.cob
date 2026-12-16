@@ -5,6 +5,8 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it equates differently split bit groups as one
+      *>   signature, which 2002 does not.
       *> kb/Work PB3101 (review finding R1-1) - "the same signature" is
       *> an EQUIVALENCE. 13.18.60.4 GR25: a restricted program-pointer
       *> "shall contain only the predefined address NULL or the address

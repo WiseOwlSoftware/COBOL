@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb459_set_index_overflow_unchanged
       *> rules: [GR-14.9.39.4-4, DOC-A.1-128]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB459 - the COBOL-85 leg of the index range rule, where there IS no exception-condition

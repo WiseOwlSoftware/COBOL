@@ -1,7 +1,7 @@
 {
  "rule-id": "2002-GR-13.16.37.3-4",
  "rule-digest": "82ef257ca4e1",
- "test-ref": "conformance:cases/13.18.39-PAGE/pb1270_report_relative_first_boundaries",
+ "notes": "retired-witness: conformance:cases/13.18.39-PAGE/pb1270_report_relative_first_boundaries (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

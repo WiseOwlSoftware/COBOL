@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> §2002:13.16.26.2 SR1 - GROUP INDICATE "may be specified only
       *> within a detail report group description, in an elementary
       *> entry that also contains a COLUMN clause and a SOURCE or

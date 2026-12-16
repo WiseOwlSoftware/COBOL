@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3538_written_precision
       *> rules: [GR-8.8.1.2-3, GR-8.3.3.3.3-5]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> kb/Work PB3538 branch review finding R4-1: a nested quotient

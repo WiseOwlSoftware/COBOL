@@ -2,7 +2,7 @@
       *> id: g85_z08
       *> rules: [1985-GR-VI.6.5.4-2, 1985-GR-VI.6.5.4-3,
       *>    1985-GR-VI.6.5.4-4]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> stdin: g85_z08.in
       *> portable: unverified

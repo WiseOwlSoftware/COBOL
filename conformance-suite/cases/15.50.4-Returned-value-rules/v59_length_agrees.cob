@@ -5,6 +5,10 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: FUNCTION LENGTH counts alphanumeric character positions (§2002:15.39.3 RV3) and
+*>   FUNCTION BYTE-LENGTH bytes, so they agree only where the implementor's DISPLAY character is one
+*>   byte (§2002:13.16.58.3 GR7); and the sizes printed for the COMPUTATIONAL and PACKED-DECIMAL
+*>   items, G-MIX and T-OCC are the implementor's (§2002:13.16.58.3 GR6, GR10).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. V59LENAGREE.
       *> V59 DRIFT GUARD - THE CLASS, NOT THE INSTANCE.
@@ -42,16 +46,16 @@
       *> TIER IS THE ONE NOTHING WOULD NOTICE DRIFTING.
        01 B-19    PIC S9(19) COMP.
        01 B-31    PIC S9(31) COMP.
-       01 P-1     PIC 9(1) COMP-3.
-       01 P-4     PIC S9(4) COMP-3.
-       01 P-18    PIC S9(18) COMP-3.
-       01 P-19    PIC S9(19) COMP-3.
+       01 P-1     PIC 9(1) PACKED-DECIMAL.
+       01 P-4     PIC S9(4) PACKED-DECIMAL.
+       01 P-18    PIC S9(18) PACKED-DECIMAL.
+       01 P-19    PIC S9(19) PACKED-DECIMAL.
        01 A-7     PIC X(7).
        01 E-6     PIC ZZ,ZZ9.
        01 G-MIX.
           05 G-D   PIC 9(4).
           05 G-B   PIC S9(4) COMP.
-          05 G-P   PIC 9(4) COMP-3.
+          05 G-P   PIC 9(4) PACKED-DECIMAL.
           05 G-A   PIC X(3).
        01 T-OCC.
           05 T-E OCCURS 4 TIMES.

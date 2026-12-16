@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: pb3990_report_source_rounded_edited
       *> rules: [GR-13.18.53.4-2]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> PB3990 (review finding R1-1's sibling) - a SOURCE clause's
       *> ROUNDED phrase into a NUMERIC-EDITED printable item.
       *>

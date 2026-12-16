@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1705_debugging_lines_per_unit
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1705 (owner decision R56), PB1088 - the clause

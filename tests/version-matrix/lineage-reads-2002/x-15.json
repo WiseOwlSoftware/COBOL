@@ -1,0 +1,1183 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-15 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-15",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-8.5.2.5-p1",
+   "2002-GR-8.5.2.6-2",
+   "2002-GR-8.5.2.6-p2",
+   "2002-GR-8.5.2.7-3",
+   "2002-GR-8.5.2.7-5",
+   "2002-GR-8.5.2.7-p2",
+   "2002-GR-8.5.2.8-p2",
+   "2002-GR-8.5.2.9-2",
+   "2002-GR-8.5.2.9-7",
+   "2002-GR-8.5.2.9-p2",
+   "2002-GR-8.5.2.10-2",
+   "2002-GR-8.5.2.10-p2",
+   "2002-GR-8.5.2.12-p1",
+   "2002-GR-8.5.3-1",
+   "2002-GR-8.5.3-2",
+   "2002-GR-8.5.3-p1",
+   "2002-GR-8.5.3-p3",
+   "2002-GR-8.5.3-p4",
+   "2002-GR-8.5.3-p5",
+   "2002-GR-8.5.3-p6",
+   "2002-GR-8.5.3-p7",
+   "2002-GR-8.5.3.1-p1",
+   "2002-SR-8.5.3.1-p2",
+   "2002-GR-8.5.3.2-p1",
+   "2002-GR-8.5.4-1"
+  ]
+ },
+ "read": {
+  "slice": "x-15",
+  "seed": null,
+  "probe-compiler": "E:/COBOL/.claude/worktrees/agent-abd99aee3e399e4e0/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the worktree's build, per the brief's COMPILER section)",
+  "cases": [
+   {
+    "rule-id": "2002-GR-8.5.2.5-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2.5",
+    "clause-2023": "8.5.2.6 (no catalog row)",
+    "scope-2002": [
+     "an elementary item described USAGE POINTER (with or without TO type-name) is of category data-pointer"
+    ],
+    "evidence-2002": {
+     "usage pointer is category data-pointer": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-ptrcat-2002-1 (USAGE POINTER and PROGRAM-POINTER items in SET and relation conditions; printed P-NULL P-EQ-Q P-SET PP-NULL PP-SET) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-ptrbad-2002-1 (MOVE of a data-pointer and of a program-pointer refused, COBOL0809 citing §2002:13.16.58.2 SR7/SR8)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-ptrcat-2002-1 (USAGE POINTER and PROGRAM-POINTER items in SET and relation conditions; printed P-NULL P-EQ-Q P-SET PP-NULL PP-SET); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-ptrbad-2002-1 (MOVE of a data-pointer and of a program-pointer refused, COBOL0809 citing §2002:13.16.58.2 SR7/SR8))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.5 p1",
+      "quote": "An elementary data item explicitly or implicitly described as usage data-pointer is of category data-pointer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.58.2 SR8",
+      "quote": "A data-pointer data item may be referenced explicitly only in a CALL statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.2.6 p1",
+      "quote": "An elementary data item explicitly or implicitly described as usage data-pointer is of category data-pointer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Data-pointers are new in 2002: specs/ANSI_COBOL_1985.md has 'pointer' only in the WITH POINTER phrase and the current volume pointer, and no USAGE POINTER. The identical 2023 sentence (8.5.2.6) is not a catalog row, so there is no pointer. The probes show a usage pointer item used where a data-pointer may be used and refused where 13.16.58.2 SR8 excludes it.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/ptrcat.cob",
+    "widening": null,
+    "needs": "its own verdict: probes ptrcat.cob (accepted uses) and ptrbad.cob (refused MOVE) as candidate 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.6-2",
+    "to": [
+     "GR-8.5.2.8-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2.6 GR2",
+    "clause-2023": "8.5.2.8 GR2",
+    "scope-2002": [
+     "an index function (a function whose returned value is of usage index) is of category index"
+    ],
+    "evidence-2002": {
+     "index function is category index": "covered by the 2023 row's pb1398_length_of_index_function_result at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb1398_length_of_index_function_result-2002-1 (the 2023 row's test at --std 2002: output IX-L 8 / IX-B 8 / IX-ITEM-L 8 equals its .out except the .out's missing final newline))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb1398_length_of_index_function_result-2002-1 (the 2023 row's test at --std 2002: output IX-L 8 / IX-B 8 / IX-ITEM-L 8 equals its .out except the .out's missing final newline))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.6 GR2",
+      "quote": "An index function.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.2.8 GR2",
+      "quote": "An index function. Such an item is referred to as an index data item.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.3 p2",
+      "quote": "Every data item which is a function is an elementary item, and belongs to one of the categories alphanumeric or numeric",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 puts every function in category alphanumeric or numeric (IV.4.3.3 p2; 'index function' occurs 0 times in specs/ANSI_COBOL_1985.md), so a function of category index is new in 2002 (user-defined functions returning a usage index item). The 2023 row's test passes at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb1398_length_of_index_function_result-2002-1 (the 2023 row's test at --std 2002: output IX-L 8 / IX-B 8 / IX-ITEM-L 8 equals its .out except the .out's missing final newline)",
+    "widening": null,
+    "needs": "a 2002 witness: pb1398_length_of_index_function_result credited to this row (it matches at --std 2002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.6-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2.6",
+    "clause-2023": "8.5.2.8 (sentence carried in GR-8.5.2.8-2)",
+    "scope-2002": [
+     "definition of the term index data item"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.6 p2",
+      "quote": "Such an item is referred to as an index data item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A naming sentence: it gives the category's items a name and requires nothing a program can show. 1985 already used the term 'index data item' for a USAGE INDEX item; the 2023 sentence rides inside GR-8.5.2.8-2, whose evidence is about the function item.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.7-3",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2.7 GR3",
+    "clause-2023": "8.5.2.10 (no such item: 2023's list has four items)",
+    "scope-2002": [
+     "an elementary item explicitly or implicitly usage national is of category national",
+     "read with 13.16.58.2 SR11 such an item has a picture of category boolean, national, national-edited, numeric or numeric-edited, so the item literally also covers PIC 9 USAGE NATIONAL (category numeric by 8.5.2.9 GR1) and PIC 1 USAGE NATIONAL"
+    ],
+    "evidence-2002": {
+     "PIC N / PIC N USAGE NATIONAL / VALUE N\"..\" without PICTURE are national": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-natcat-2002-1 (PIC N, PIC N USAGE NATIONAL, VALUE N\"..\" without PICTURE, PIC 9 USAGE NATIONAL as an arithmetic operand and NUMERIC, NATIONAL-OF result moved and measured; printed N1=ABC N2=DEF N3=GH NE=A B, N9+1=0042, NOF=XYZ, LEN-NOF=0003, DOF=DEF, N9-NUMERIC)",
+     "PIC 9 USAGE NATIONAL": "the compiler treats it as numeric (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-natcat-2002-1 (PIC N, PIC N USAGE NATIONAL, VALUE N\"..\" without PICTURE, PIC 9 USAGE NATIONAL as an arithmetic operand and NUMERIC, NATIONAL-OF result moved and measured; printed N1=ABC N2=DEF N3=GH NE=A B, N9+1=0042, NOF=XYZ, LEN-NOF=0003, DOF=DEF, N9-NUMERIC): N9+1=0042, N9-NUMERIC), i.e. by 8.5.2.9 GR1, not by this item"
+    },
+    "compiler-at-2002": "consistent with 8.5.2.9 GR1 (probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-natcat-2002-1 (PIC N, PIC N USAGE NATIONAL, VALUE N\"..\" without PICTURE, PIC 9 USAGE NATIONAL as an arithmetic operand and NUMERIC, NATIONAL-OF result moved and measured; printed N1=ABC N2=DEF N3=GH NE=A B, N9+1=0042, NOF=XYZ, LEN-NOF=0003, DOF=DEF, N9-NUMERIC)); this item's literal reach is not shown",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.7 GR3",
+      "quote": "An elementary data item explicitly or implicitly described as usage national.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.58.2 SR11",
+      "quote": "shall be declared with a picture character-string that describes a boolean, national, national-edited, numeric, or numeric-edited data item",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.2.9 GR1",
+      "quote": "An elementary data item described as numeric by its PICTURE character-string and not described with a BLANK WHEN ZERO clause.",
+      "check": "OK"
+     }
+    ],
+    "reason": "National data is new in 2002 (1985 has no USAGE NATIONAL and no national literals), so no 1985 counterpart. 2023 (and 2014, 8.5.2.8) have no such item: their national list is items 1, 2, 4 and 5 of 2002, so there is no pointer. Read literally the item conflicts inside 2002 with 8.5.2.9 GR1 (PIC 9 USAGE NATIONAL is numeric) and with the boolean list; its only consistent reading is that it adds nothing to GR1 and GR2 (PIC N items are implicitly usage national, 13.16.58.2 SR12a).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/natcat.cob",
+    "widening": null,
+    "needs": "a decision on the reading of 8.5.2.7 item 3 against 8.5.2.9 item 1 (the compiler follows 8.5.2.9 for PIC 9 USAGE NATIONAL); with the redundant reading, probe natcat.cob is a candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.7-5",
+    "to": [
+     "GR-8.5.2.10-4"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2.7 GR5",
+    "clause-2023": "8.5.2.10 GR4",
+    "scope-2002": [
+     "a national function (NATIONAL-OF and other functions returning national values) is of category national"
+    ],
+    "evidence-2002": {
+     "national function result is category national": "covered by the 2023 row's pb1398_length_of_function_result at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/pb1398_length_of_function_result-001 (the 2023 row's test at --std 2002; EXPECT: MATCH)) and probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-natcat-2002-1 (PIC N, PIC N USAGE NATIONAL, VALUE N\"..\" without PICTURE, PIC 9 USAGE NATIONAL as an arithmetic operand and NUMERIC, NATIONAL-OF result moved and measured; printed N1=ABC N2=DEF N3=GH NE=A B, N9+1=0042, NOF=XYZ, LEN-NOF=0003, DOF=DEF, N9-NUMERIC) (NATIONAL-OF moved to PIC N(3), length 3)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/pb1398_length_of_function_result-001 (the 2023 row's test at --std 2002; EXPECT: MATCH); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-natcat-2002-1 (PIC N, PIC N USAGE NATIONAL, VALUE N\"..\" without PICTURE, PIC 9 USAGE NATIONAL as an arithmetic operand and NUMERIC, NATIONAL-OF result moved and measured; printed N1=ABC N2=DEF N3=GH NE=A B, N9+1=0042, NOF=XYZ, LEN-NOF=0003, DOF=DEF, N9-NUMERIC))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.7 GR5",
+      "quote": "A national function.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.2.10 GR4",
+      "quote": "A national function. Such an item is referred to as a national data item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "National functions are new in 2002 (1985 functions are alphanumeric or numeric, IV.4.3.3 p2). The 2023 row's test passes at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/pb1398_length_of_function_result-001 (the 2023 row's test at --std 2002; EXPECT: MATCH)",
+    "widening": null,
+    "needs": "a 2002 witness: pb1398_length_of_function_result credited to this row (it matches at --std 2002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.7-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2.7",
+    "clause-2023": "8.5.2.10 (sentence carried in GR-8.5.2.10-4)",
+    "scope-2002": [
+     "definition of the term national data item"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.7 p2",
+      "quote": "Such an item is referred to as a national data item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A naming sentence: it gives the category's items a name and requires nothing a program can show.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.8-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2.8",
+    "clause-2023": "8.5.2.11 (no catalog row)",
+    "scope-2002": [
+     "definition of the term national-edited data item"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.8 p2",
+      "quote": "Such an item is referred to as a national-edited data item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A naming sentence: it gives the category's items a name and requires nothing a program can show.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.9-2",
+    "to": [
+     "GR-8.5.2.12-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2.9 GR2",
+    "clause-2023": "8.5.2.12 GR2",
+    "scope-2002": [
+     "items of usage binary-char, binary-short, binary-long, binary-double, float-short, float-long, float-extended are of category numeric"
+    ],
+    "evidence-2002": {
+     "the seven usages are numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-numcat-2002-1 (binary-char .. float-extended items as arithmetic operands, FUNCTION INTEGER/SQRT in expressions and INTEGER as a subscript; printed SUM=028 ADD=003 INT+1=+004 INT-NEG=-004 SQRT*2=+008 ELT=B); the 2023 row's w59_numeric_category_usages does not run at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-w59_numeric_category_usages-2002-1 (the 2023 row's test refuses at --std 2002: COBOL0900 FLOAT-BINARY-32/-64 'requires COBOL-2014'))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-numcat-2002-1 (binary-char .. float-extended items as arithmetic operands, FUNCTION INTEGER/SQRT in expressions and INTEGER as a subscript; printed SUM=028 ADD=003 INT+1=+004 INT-NEG=-004 SQRT*2=+008 ELT=B))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.9 GR2",
+      "quote": "An elementary data item described with one of the following usages: binary-char, binary-short, binary-long, binary-double, float-short, float-long, or float-extended.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.2.12 GR2",
+      "quote": "An elementary data item described with one of the following usages: binary-char, binary-short, binary-long, binary-double, float-short, float-long, float-extended, float-binary-32, float-binary-64, float-binary-128, float-decimal-16, or float-decimal-34.",
+      "check": "OK"
+     }
+    ],
+    "reason": "These usages are new in 2002 ('BINARY-CHAR' occurs 0 times in specs/ANSI_COBOL_1985.md; 1985 'FLOAT' hits are FLOATING insertion editing). The 2023 rule widens the list by five 2014 usages; its test uses two of them and is refused at 2002, so the 2002 evidence is the probe.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/numcat.cob",
+    "widening": "2023 adds float-binary-32/-64/-128 and float-decimal-16/-34",
+    "needs": "its own verdict: probe numcat.cob as the candidate 2002 witness (w59 is refused at 2002 for its 2014 usages)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.9-7",
+    "to": [
+     "GR-8.5.2.12-7"
+    ],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IV.4.3.3-p2",
+     "1985-GR-III.2-p143"
+    ],
+    "clause-2002": "8.5.2.9 GR7",
+    "clause-2023": "8.5.2.12 GR7",
+    "scope-2002": [
+     "an integer function is of category numeric"
+    ],
+    "evidence-2002": {
+     "integer function is numeric": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-numcat-2002-1 (binary-char .. float-extended items as arithmetic operands, FUNCTION INTEGER/SQRT in expressions and INTEGER as a subscript; printed SUM=028 ADD=003 INT+1=+004 INT-NEG=-004 SQRT*2=+008 ELT=B), the 1985 tests E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_x43-001 (1985 integer-function test, EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-IV_4_3_3-p2-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002: INT-FN-IN-EXPR=  11, NUM-FN= 1.4142); the 2023 row's tests do not run at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb1401_computed_numeric_class-2002-1 (the 2023 row's test refuses at --std 2002: COBOL1639 on the 2014 class conditions IN-ARITHMETIC-RANGE / NEAREST-TO-ZERO))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-numcat-2002-1 (binary-char .. float-extended items as arithmetic operands, FUNCTION INTEGER/SQRT in expressions and INTEGER as a subscript; printed SUM=028 ADD=003 INT+1=+004 INT-NEG=-004 SQRT*2=+008 ELT=B); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/1985-GR-IV_4_3_3-p2-001 (the 1985 twin's own test, EXPECT: MATCH at --std 2002: INT-FN-IN-EXPR=  11, NUM-FN= 1.4142))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.9 GR7",
+      "quote": "An integer function.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.2.12 GR7",
+      "quote": "An integer function. Such an item is referred to as a numeric data item.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.3.3 p2",
+      "quote": "Every data item which is a function is an elementary item, and belongs to one of the categories alphanumeric or numeric, and to the corresponding class",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p143",
+      "quote": "A function whose class and category are numeric",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same requirement in all three editions (1985 with Amendment 1 defines an integer function as one 'whose class and category are numeric'). Not SAME only on evidence: the 2023 row's tests pb1401_computed_numeric_class/_numeric use 2014 class conditions and are refused at --std 2002, and the 1985 twin IV.4.3.3 p2 is its own CONFORMS, not KEPT.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/numcat.cob",
+    "widening": null,
+    "needs": "settled by crediting 1985-GR-IV_4_3_3-p2 (matches at --std 2002) or probe numcat.cob as the row's 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.9-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2.9",
+    "clause-2023": "8.5.2.12 (sentence carried in GR-8.5.2.12-7)",
+    "scope-2002": [
+     "definition of the term numeric data item"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.9 p2",
+      "quote": "Such an item is referred to as a numeric data item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A naming sentence: it gives the category's items a name and requires nothing a program can show.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.10-2",
+    "to": [
+     "GR-8.5.2.13-2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-GR-VI.5.4.4-2"
+    ],
+    "clause-2002": "8.5.2.10 GR2",
+    "clause-2023": "8.5.2.13 GR2",
+    "scope-2002": [
+     "an item numeric by its PICTURE and described with BLANK WHEN ZERO is of category numeric-edited"
+    ],
+    "evidence-2002": {
+     "BWZ numeric item is numeric-edited": "covered by the 1985 KEPT twin's tests at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/g85_y92-001 (the 1985 KEPT twin's test, EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/pb5771_blank_when_zero_relation_compares_characters_85-001 (the 1985 KEPT twin's test, EXPECT: MATCH at --std 2002)), l1c04-bwz-not-numeric-operand refused at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c04-bwz-not-numeric-operand-001 (refused at --std 2002, COBOL0844 'item B of category numeric-edited ... ISO §2002:8.5.2.10')) and probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-bwz-2002-1 (ADD of a PIC 9(3) BLANK WHEN ZERO item refused, COBOL0844 citing §2002:8.5.2.10) and free-bwzok-2002-1 (the item prints [   ] at zero, [005] at five)",
+     "usage national BWZ numeric item is numeric-edited": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-bwzn-2002-1 (ADD of a PIC 9(3) USAGE NATIONAL BLANK WHEN ZERO item refused, COBOL0844 numeric-edited) and free-bwznok-2002-1 (prints [   ] at zero, [005] at five)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c04-bwz-not-numeric-operand-001 (refused at --std 2002, COBOL0844 'item B of category numeric-edited ... ISO §2002:8.5.2.10'); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-bwz-2002-1 (ADD of a PIC 9(3) BLANK WHEN ZERO item refused, COBOL0844 citing §2002:8.5.2.10) and free-bwzok-2002-1 (the item prints [   ] at zero, [005] at five))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.10 GR2",
+      "quote": "A data item described as numeric by its PICTURE character-string and described with a BLANK WHEN ZERO clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.4.4 GR2",
+      "quote": "When the BLANK WHEN ZERO clause is used for an item whose PICTURE is numeric, the category of the item is considered to be numeric edited.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.2.13 GR2",
+      "quote": "A data item described as numeric by its PICTURE character-string and described with a BLANK WHEN ZERO clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.8.2 SR1",
+      "quote": "The BLANK WHEN ZERO clause may be specified only for an elementary item described by its picture character-string as category numeric-edited or as numeric without the picture symbol 'S'.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated as a category item; its 1985 record is KEPT to GR-8.5.2.13-2. The 2023 row's own test pb509 is accept {from: 2023} (a 2023 relation rule), but the twin's tests and the operand refusal show the category at --std 2002. 2002's BLANK WHEN ZERO clause (13.16.8 SR1) drops 1985's USAGE DISPLAY requirement (1985 VI.5.4.3 SR2), so a usage national numeric item may also carry it; the category rule is the same for it.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c04-bwz-not-numeric-operand-001 (refused at --std 2002, COBOL0844 'item B of category numeric-edited ... ISO §2002:8.5.2.10')",
+    "widening": "2002 BLANK WHEN ZERO is not limited to usage display (13.16.8 SR1), so the rule also reaches usage national numeric items",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.10-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2.10",
+    "clause-2023": "8.5.2.13 (sentence carried in GR-8.5.2.13-2)",
+    "scope-2002": [
+     "definition of the term numeric-edited data item"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.10 p2",
+      "quote": "Such an item is referred to as a numeric-edited data item.",
+      "check": "OK"
+     }
+    ],
+    "reason": "A naming sentence: it gives the category's items a name and requires nothing a program can show.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.2.12-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.2.12",
+    "clause-2023": "8.5.2.15 (no catalog row)",
+    "scope-2002": [
+     "an elementary item described USAGE PROGRAM-POINTER (with or without TO program-prototype-name) is of category program-pointer"
+    ],
+    "evidence-2002": {
+     "usage program-pointer is category program-pointer": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-ptrcat-2002-1 (USAGE POINTER and PROGRAM-POINTER items in SET and relation conditions; printed P-NULL P-EQ-Q P-SET PP-NULL PP-SET) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-ptrbad-2002-1 (MOVE of a data-pointer and of a program-pointer refused, COBOL0809 citing §2002:13.16.58.2 SR7/SR8)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-ptrcat-2002-1 (USAGE POINTER and PROGRAM-POINTER items in SET and relation conditions; printed P-NULL P-EQ-Q P-SET PP-NULL PP-SET); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-ptrbad-2002-1 (MOVE of a data-pointer and of a program-pointer refused, COBOL0809 citing §2002:13.16.58.2 SR7/SR8))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.12 p1",
+      "quote": "An elementary data item explicitly or implicitly described as usage program-pointer is of category program-pointer.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.58.2 SR7",
+      "quote": "A program-pointer data item may be referenced explicitly only in a CALL statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.2.15 p1",
+      "quote": "An elementary data item explicitly or implicitly described as usage program-pointer is of category program-pointer.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Program-pointers are new in 2002 ('PROGRAM-POINTER' occurs 0 times in specs/ANSI_COBOL_1985.md). The identical 2023 sentence (8.5.2.15) is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/ptrcat.cob",
+    "widening": null,
+    "needs": "its own verdict: probes ptrcat.cob and ptrbad.cob as candidate 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.3-1",
+    "to": [
+     "GR-8.5.3.1-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.3 GR1",
+    "clause-2023": "8.5.3.1 GR1",
+    "scope-2002": [
+     "in deciding whether two type declarations are equivalent, currency symbols match only when their currency strings are the same"
+    ],
+    "evidence-2002": {
+     "same currency string: equivalent": "covered by the 2023 row's test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c34_strong_type_currency_string_match-001 (EXPECT: MATCH at --std 2002))",
+     "different currency strings: not equivalent": "covered by the 2023 row's refusal test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c34-strong-type-currency-string-differs-001 (refused at --std 2002, COBOL1688 'not of the same type ... §2002:8.5.3'))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c34_strong_type_currency_string_match-001 (EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c34-strong-type-currency-string-differs-001 (refused at --std 2002, COBOL1688 'not of the same type ... §2002:8.5.3'))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.3 GR1",
+      "quote": "Currency symbols match if and only if the corresponding currency strings are the same.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.3.1 GR1",
+      "quote": "Currency symbols match if and only if the corresponding currency strings are the same.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Types (TYPEDEF, TYPE, STRONG) are new in 2002 ('TYPEDEF' and 'STRONG' occur 0 times in specs/ANSI_COBOL_1985.md). Word for word in 2023 with the same parent list; both 2023 tests behave the same at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c34-strong-type-currency-string-differs-001 (refused at --std 2002, COBOL1688 'not of the same type ... §2002:8.5.3')",
+    "widening": null,
+    "needs": "a 2002 witness: l1c34_strong_type_currency_string_match and l1c34-strong-type-currency-string-differs credited to this row (both hold at --std 2002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.3-2",
+    "to": [
+     "GR-8.5.3.1-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.3 GR2",
+    "clause-2023": "8.5.3.1 GR2",
+    "scope-2002": [
+     "period and comma picture symbols of corresponding items match only when DECIMAL-POINT IS COMMA is in effect for both type declarations or for neither"
+    ],
+    "evidence-2002": {
+     "same setting: equivalent": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-w66g_pb1475_strong_type_locale_identification-2002-1 (MATCH at --std 2002)",
+     "different setting: not equivalent": "covered by the 2023 row's refusal test at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-w66g-pb1475-strong-type-dpc-differs-2002-1 (refused at --std 2002, COBOL1688 'not of the same type ... §2002:8.5.3'))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-w66g_pb1475_strong_type_locale_identification-2002-1 (MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-w66g-pb1475-strong-type-dpc-differs-2002-1 (refused at --std 2002, COBOL1688 'not of the same type ... §2002:8.5.3'))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.3 GR2",
+      "quote": "Period picture symbols match if and only if the DECIMAL-POINT IS COMMA clause is in effect for both or for neither of these type declarations.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.3.1 GR2",
+      "quote": "Period picture symbols match if and only if the DECIMAL-POINT IS COMMA clause is in effect for both or for neither of these type declarations.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Types are new in 2002 (no TYPEDEF in 1985). Word for word in 2023; both of the 2023 row's tests hold at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-w66g-pb1475-strong-type-dpc-differs-2002-1 (refused at --std 2002, COBOL1688 'not of the same type ... §2002:8.5.3')",
+    "widening": null,
+    "needs": "a 2002 witness: w66g_pb1475_strong_type_locale_identification and w66g-pb1475-strong-type-dpc-differs credited to this row",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.3",
+    "clause-2023": "8.5.3.1 p1 (no catalog row)",
+    "scope-2002": [
+     "a type is declared by TYPEDEF and referenced by TYPE",
+     "the typed item has the type's positions, lengths and BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN, SYNCHRONIZED and USAGE clauses (the essential characteristics, used by the equivalence rules)"
+    ],
+    "evidence-2002": {
+     "TYPE gives the item the type's description": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-typ1-2002-1 (TYPEDEF of an elementary item with SIGN LEADING SEPARATE and of a group with JUSTIFIED, BLANK WHEN ZERO, USAGE BINARY; the typed items behave like the same entries written out: A1=[-012.50] LEN=6, A1+1=[-011.50], NAME=[   AB] QTY=[   ], MOVE to an untyped group of the same layout, LEN-G1=0010 LEN-G2=10, G1-EQ-G2)",
+     "the essential-characteristics list in equivalence": "covered for PICTURE by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c34-strong-type-currency-string-differs-001 (refused at --std 2002, COBOL1688 'not of the same type ... §2002:8.5.3') and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-w66g-pb1475-strong-type-dpc-differs-2002-1 (refused at --std 2002, COBOL1688 'not of the same type ... §2002:8.5.3')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-typ1-2002-1 (TYPEDEF of an elementary item with SIGN LEADING SEPARATE and of a group with JUSTIFIED, BLANK WHEN ZERO, USAGE BINARY; the typed items behave like the same entries written out: A1=[-012.50] LEN=6, A1+1=[-011.50], NAME=[   AB] QTY=[   ], MOVE to an untyped group of the same layout, LEN-G1=0010 LEN-G2=10, G1-EQ-G2))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.3 p1",
+      "quote": "A type is declared and named by specifying the TYPEDEF clause. A type is referenced in a data description entry by specifying the TYPE clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.5.3 p1",
+      "quote": "the BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN, SYNCHRONIZED, and USAGE clauses specified for each of these elementary items",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.3.1 p1",
+      "quote": "the ALIGNED, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, SYNCHRONIZED, and USAGE clauses specified for each of these elementary items, together with the presence or absence of the STRONG phrase and the presence or absence of the EXTERNAL clause at level 1 of the type declaration",
+      "check": "OK"
+     }
+    ],
+    "reason": "Types are new in 2002. The 2023 paragraph is uncatalogued and lists more essential characteristics (ALIGNED, DYNAMIC LENGTH, STRONG, EXTERNAL); 2002's list is its own. Mostly a description; the typed-item behaviour is shown by the probe.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/typ1.cob",
+    "widening": null,
+    "needs": "its own verdict: probe typ1.cob as the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.3-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.3",
+    "clause-2023": "8.5.3.1 p3 (no catalog row)",
+    "scope-2002": [
+     "a group item is strongly typed when its TYPE references a STRONG type declaration",
+     "or when it is subordinate to such a typed group (a subordinate group of a STRONG type is itself strongly typed)"
+    ],
+    "evidence-2002": {
+     "subordinate group of a STRONG type is strongly typed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-typ4-2002-1 (a group subordinate to a STRONG-typed item compared with PIC X(4): refused, COBOL1533) against the weak control E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-typ4w-2002-1 (the same comparisons on a weakly-typed item and its subordinate group: accepted, WEAK-SUB-EQ WEAK-EQ)",
+     "level-1 STRONG typed group": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c34-strong-type-currency-string-differs-001 (refused at --std 2002, COBOL1688 'not of the same type ... §2002:8.5.3')"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-typ4-2002-1 (a group subordinate to a STRONG-typed item compared with PIC X(4): refused, COBOL1533); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-typ4w-2002-1 (the same comparisons on a weakly-typed item and its subordinate group: accepted, WEAK-SUB-EQ WEAK-EQ))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.3 p3",
+      "quote": "A typed group item is strongly typed in any of the following cases:",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:8.8.4.1.1.2 SR1",
+      "quote": "If either identifier-1 or identifier-2 is a strongly-typed group, both operands shall be of the same type",
+      "check": "OK"
+     }
+    ],
+    "reason": "Types are new in 2002. The identical 2023 paragraph (8.5.3.1 p3, 'may' for 'can') is not catalogued. The probe shows the subordinate case: comparing SUB OF A (a group under a STRONG type) with an alphanumeric item is refused, the same comparison on a weak type is accepted.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/typ4.cob",
+    "widening": null,
+    "needs": "its own verdict: probes typ4.cob and typ4w.cob as candidate 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.3-p4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.3",
+    "clause-2023": "8.5.3.1 p4 (no catalog row)",
+    "scope-2002": [
+     "an elementary item cannot be strongly typed (an elementary TYPEDEF with STRONG is refused, 13.16.56.2 SR1)"
+    ],
+    "evidence-2002": {
+     "elementary TYPEDEF STRONG refused": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-typ2-2002-1 (01 ET TYPEDEF STRONG PIC X(4) refused, COBOL1529)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-typ2-2002-1 (01 ET TYPEDEF STRONG PIC X(4) refused, COBOL1529))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.3 p4",
+      "quote": "Elementary items cannot be strongly typed.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.56.2 SR1",
+      "quote": "If the subject of the entry is an elementary item, the STRONG phrase shall not be specified",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.3.1 p4",
+      "quote": "Elementary type definitions shall not be specified with the STRONG phrase.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Types are new in 2002. 2023 words it as a syntax requirement; 2002 states the fact and puts the syntax rule in TYPEDEF SR1. Neither 2023 sentence is catalogued. The probe shows the refusal at --std 2002 (its diagnostic cites the 2023 clause, which is a citation-text matter, not behaviour).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/typ2.cob",
+    "widening": null,
+    "needs": "its own verdict: probe typ2.cob as the candidate 2002 witness",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.3-p5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.3",
+    "clause-2023": "8.5.3.1 p5 (no catalog row)",
+    "scope-2002": [
+     "two typed items are of the same type when their TYPE clauses reference equivalent type declarations",
+     "or when they are subordinate items of equivalent type declarations at the same byte position and length"
+    ],
+    "evidence-2002": {
+     "TYPE clauses referencing equivalent declarations": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c34_strong_type_currency_string_match-001 (EXPECT: MATCH at --std 2002) (same type across separately compiled units) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c34-strong-type-currency-string-differs-001 (refused at --std 2002, COBOL1688 'not of the same type ... §2002:8.5.3') (not equivalent: refused)",
+     "subordinate items of equivalent declarations": "not shown"
+    },
+    "compiler-at-2002": "correct for the TYPE-clause case (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c34_strong_type_currency_string_match-001 (EXPECT: MATCH at --std 2002); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c34-strong-type-currency-string-differs-001 (refused at --std 2002, COBOL1688 'not of the same type ... §2002:8.5.3'))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.3 p5",
+      "quote": "The items are described with TYPE clauses that reference equivalent type declarations; or",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.3.1 p5",
+      "quote": "starting at the same relative byte pr bit position and having the same length in bytes or bits",
+      "check": "OK"
+     }
+    ],
+    "reason": "Types are new in 2002. 2023 widens the second case to bit positions and lengths (2023 bit data); the 2002 rule is bytes only. Not catalogued in 2023.",
+    "probe": null,
+    "widening": null,
+    "needs": "its own verdict: the TYPE-clause case by l1c34 (both hold at --std 2002); a probe for the subordinate-item case",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.3-p6",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.3",
+    "clause-2023": "8.5.3.1 p6 (no catalog row)",
+    "scope-2002": [
+     "two type declarations are equivalent when they have the same type-name and corresponding elementary items at the same byte positions and lengths with the same BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN, SYNCHRONIZED and USAGE clauses (exceptions in GR1, GR2 and the locale paragraph)"
+    ],
+    "evidence-2002": {
+     "same name and layout: equivalent": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c34_strong_type_currency_string_match-001 (EXPECT: MATCH at --std 2002) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-w66g_pb1475_strong_type_locale_identification-2002-1 (MATCH at --std 2002)",
+     "a differing PICTURE: not equivalent": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/l1c34-strong-type-currency-string-differs-001 (refused at --std 2002, COBOL1688 'not of the same type ... §2002:8.5.3') and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-w66g-pb1475-strong-type-dpc-differs-2002-1 (refused at --std 2002, COBOL1688 'not of the same type ... §2002:8.5.3')",
+     "the STRONG phrase and EXTERNAL clause are not part of 2002 equivalence": "not shown"
+    },
+    "compiler-at-2002": "correct for the cases shown",
+    "citations": [
+     {
+      "cite": "§2002:8.5.3 p6",
+      "quote": "Two type declarations are considered equivalent when they have the same type-name, and for each elementary item in one type declaration there is a corresponding elementary item in the other type declaration, starting at the same relative byte position and having the same length in bytes.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.3.1 p6",
+      "quote": "both have the same presence or absence of the EXTERNAL clause and the STRONG phrase",
+      "check": "OK"
+     }
+    ],
+    "reason": "Types are new in 2002. 2023 adds two conditions (same presence of EXTERNAL and STRONG) and two clauses (ALIGNED, DYNAMIC LENGTH) to equivalence; 2002 has neither, so two 2002 declarations differing only in STRONG are equivalent by 2002's words. Not catalogued in 2023.",
+    "probe": null,
+    "widening": null,
+    "needs": "its own verdict: l1c34 and w66g pairs as 2002 witnesses, plus a probe that two declarations differing only in the STRONG phrase are treated as equivalent at --std 2002",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.3-p7",
+    "to": [
+     "GR-8.5.3.1-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.3",
+    "clause-2023": "8.5.3.1 GR2 (the locale paragraph rides in that row)",
+    "scope-2002": [
+     "locale specifications in PICTURE clauses of corresponding items match only with the same SIZE phrase and the same external locale identification"
+    ],
+    "evidence-2002": {
+     "same locale identification: equivalent": "covered by E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-w66g_pb1475_strong_type_locale_identification-2002-1 (MATCH at --std 2002)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-w66g_pb1475_strong_type_locale_identification-2002-1 (MATCH at --std 2002))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.3 p7",
+      "quote": "both specify the same SIZE phrase in the LOCALE phrase of the PICTURE clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.3.1 GR2",
+      "quote": "Additionally, locale specifications in the PICTURE clauses match if and only if",
+      "check": "OK"
+     }
+    ],
+    "reason": "Types and locale pictures are new in 2002. The 2023 catalog folds the locale paragraph into GR-8.5.3.1-2, whose test w66g_pb1475_strong_type_locale_identification matches at --std 2002. The NOTE adds 'or equivalent declaration' in 2023, explanatory only.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-w66g_pb1475_strong_type_locale_identification-2002-1 (MATCH at --std 2002)",
+    "widening": null,
+    "needs": "a 2002 witness: w66g_pb1475_strong_type_locale_identification credited to this row (plus a differing-locale case)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.3.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.3.1",
+    "clause-2023": "8.5.3.2 p1 (no catalog row)",
+    "scope-2002": [
+     "a weakly-typed item has its type declaration's characteristics",
+     "a superordinate group cannot override them (TYPE SR5: no GROUP-USAGE, SIGN or USAGE on a group above a TYPE entry)"
+    ],
+    "evidence-2002": {
+     "characteristics from the type": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-typ1-2002-1 (TYPEDEF of an elementary item with SIGN LEADING SEPARATE and of a group with JUSTIFIED, BLANK WHEN ZERO, USAGE BINARY; the typed items behave like the same entries written out: A1=[-012.50] LEN=6, A1+1=[-011.50], NAME=[   AB] QTY=[   ], MOVE to an untyped group of the same layout, LEN-G1=0010 LEN-G2=10, G1-EQ-G2)",
+     "no override from a superordinate group": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-typ3-2002-1 (a TYPE entry under a group with USAGE BINARY refused, COBOL1538)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-typ1-2002-1 (TYPEDEF of an elementary item with SIGN LEADING SEPARATE and of a group with JUSTIFIED, BLANK WHEN ZERO, USAGE BINARY; the typed items behave like the same entries written out: A1=[-012.50] LEN=6, A1+1=[-011.50], NAME=[   AB] QTY=[   ], MOVE to an untyped group of the same layout, LEN-G1=0010 LEN-G2=10, G1-EQ-G2); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-typ3-2002-1 (a TYPE entry under a group with USAGE BINARY refused, COBOL1538))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.3.1 p1",
+      "quote": "These characteristics cannot be overridden by specifications on a group superordinate to the typed item.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.55.2 SR5",
+      "quote": "No group item to which the subject of the entry is subordinate shall contain a GROUP-USAGE, SIGN, or USAGE clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.3.2 p1",
+      "quote": "Weakly-typed items have the characteristics of their corresponding type declarations.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Types are new in 2002. Word for word in 2023 (uncatalogued).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/typ3.cob",
+    "widening": null,
+    "needs": "its own verdict: probes typ1.cob and typ3.cob as candidate 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-SR-8.5.3.1-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.3.1",
+    "clause-2023": "8.5.3.2 p2 (no catalog row)",
+    "scope-2002": [
+     "a weakly-typed item may be used wherever an untyped item of the same description may be used"
+    ],
+    "evidence-2002": {
+     "weakly-typed items used as untyped": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-typ1-2002-1 (TYPEDEF of an elementary item with SIGN LEADING SEPARATE and of a group with JUSTIFIED, BLANK WHEN ZERO, USAGE BINARY; the typed items behave like the same entries written out: A1=[-012.50] LEN=6, A1+1=[-011.50], NAME=[   AB] QTY=[   ], MOVE to an untyped group of the same layout, LEN-G1=0010 LEN-G2=10, G1-EQ-G2) (MOVE, ADD, DISPLAY, FUNCTION LENGTH, group MOVE and comparison) and E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-typ4w-2002-1 (the same comparisons on a weakly-typed item and its subordinate group: accepted, WEAK-SUB-EQ WEAK-EQ)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-typ1-2002-1 (TYPEDEF of an elementary item with SIGN LEADING SEPARATE and of a group with JUSTIFIED, BLANK WHEN ZERO, USAGE BINARY; the typed items behave like the same entries written out: A1=[-012.50] LEN=6, A1+1=[-011.50], NAME=[   AB] QTY=[   ], MOVE to an untyped group of the same layout, LEN-G1=0010 LEN-G2=10, G1-EQ-G2); E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-typ4w-2002-1 (the same comparisons on a weakly-typed item and its subordinate group: accepted, WEAK-SUB-EQ WEAK-EQ))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.3.1 p2",
+      "quote": "Weakly-typed items can be used in the same manner as untyped items.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.3.2 p2",
+      "quote": "Weakly-typed items are used in the same manner as untyped items.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Types are new in 2002. 2023 says 'are used' for 'can be used'; the same permission. Uncatalogued in 2023.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/typ1.cob",
+    "widening": null,
+    "needs": "its own verdict: probes typ1.cob and typ4w.cob as candidate 2002 witnesses",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.3.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.3.2",
+    "clause-2023": "8.5.3.3 p1 (no catalog row)",
+    "scope-2002": [
+     "description: strongly-typed groups carry their type's characteristics and are subject to restrictions stated elsewhere (TYPE SR3, SR4, SR6, relation SR, CALL conformance)"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description with no behaviour a program can show"
+    },
+    "compiler-at-2002": "not probed: a description with no behaviour a program can show",
+    "citations": [
+     {
+      "cite": "§2002:8.5.3.2 p1",
+      "quote": "Additionally, use of a strongly-typed group item is subject to restrictions to protect the integrity of the data.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.3.3 p1",
+      "quote": "Like weakly-typed items, strongly-typed group items have the characteristics of their corresponding type declarations.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Types are new in 2002. The sentence announces restrictions that other rules state; it names none itself. Uncatalogued in 2023.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it only announces restrictions specified by other rules",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   },
+   {
+    "rule-id": "2002-GR-8.5.4-1",
+    "to": [
+     "GR-8.5.4-1"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.5.4 GR1",
+    "clause-2023": "8.5.4 GR1",
+    "scope-2002": [
+     "a group containing only a variable-occurrence data item whose number of occurrences is zero is a zero-length item"
+    ],
+    "evidence-2002": {
+     "group over an ODO table at zero occurrences is zero-length": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-zlen-2002-1 (a group holding only OCCURS 0 TO 3 DEPENDING ON N, N = 0: LEN-G=00, LEN-H=00 for a group over such a group, MOVE G TO X gives [   ], G-EQ-H, ALPHABETIC false; with N = 2 the group is [AB] length 2); the 2023 row's pb896_zero_length_group_sender does not run at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-pb896_zero_length_group_sender-2002-1 (the 2023 row's test refuses at --std 2002: COBOL0900 the zero-length literal \"\" requires COBOL-2014))"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/runs/free-zlen-2002-1 (a group holding only OCCURS 0 TO 3 DEPENDING ON N, N = 0: LEN-G=00, LEN-H=00 for a group over such a group, MOVE G TO X gives [   ], G-EQ-H, ALPHABETIC false; with N = 2 the group is [AB] length 2))",
+    "citations": [
+     {
+      "cite": "§2002:8.5.4 GR1",
+      "quote": "A group data item containing only a variable-occurrence data item in which the number of occurrences is zero.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:8.5.4 GR1",
+      "quote": "A group data item containing only an occurs-depending table in which the number of occurrences is zero.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:F.1 item 29",
+      "quote": "In the previous COBOL standard, there were no explicit rules for zero-length items",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.3.1.2 p3",
+      "quote": "When the class condition does not include the word NOT and identifier-1 is a zero-length group item, the result of the class test is always false.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 as amended in 1993 names a 'zero-length group item' only in the class condition and never defines it (1985 OCCURS allows integer-1 of zero, VI.5.8.3 SR5); 2002 itself says the previous standard had no explicit rules for zero-length items, so the definition is new in 2002. 'Variable-occurrence data item' (2002) and 'occurs-depending table' (2023) name the same thing. The 2023 row's test uses the 2014 zero-length literal and is refused at --std 2002, so the evidence is the probe.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x15/probes/zlen.cob",
+    "widening": null,
+    "needs": "its own verdict: probe zlen.cob as the candidate 2002 witness (pb896 is refused at 2002 for its zero-length literal)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ]
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-15",
+  "note": "new-in-2002 DIFFERENT rows (data-pointers, index and national functions, BINARY-CHAR etc. usages, program-pointers, types, zero-length items) checked against the 1985 text: none has a 1985 rule; none disputed",
+  "cases": [
+   {
+    "rule-id": "2002-GR-8.5.2.10-2",
+    "verdict": "UPHELD",
+    "reason": "The category rule is 1985's (an item whose PICTURE is numeric and that carries BLANK WHEN ZERO is numeric-edited) and 2023's word for word. The two 2002 changes touching BLANK WHEN ZERO are in its syntax rules, not here: 13.16.8.2 SR2 admits usage national (1985 VI.5.4.3 SR2 was USAGE DISPLAY only) and SR1 refuses a picture with 'S' (2002 F.1 item 33, whose justification says 1985 'specified that BLANK WHEN ZERO caused a numeric item's category to be considered numeric-edited' even for such an item). The 1985 rule does not enumerate usages ('an item whose PICTURE is numeric'), so a national item with a numeric picture is within its words; the S case is decided by SR1's own row, not by this category rule. 2023 states the same syntax restrictions, and the reader probed both usages at --std 2002.",
+    "citations": [
+     {
+      "cite": "§2002:8.5.2.10 GR2",
+      "quote": "A data item described as numeric by its PICTURE character-string and described with a BLANK WHEN ZERO clause.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.4.3 SR2",
+      "quote": "must be described, either implicitly or explicitly, as USAGE IS DISPLAY",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.8.2 SR2",
+      "quote": "The subject of the entry shall be implicitly or explicitly described as usage display or usage national.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:F.1 item 33",
+      "quote": "The BLANK WHEN ZERO clause is not permitted for a numeric item when that item's picture character-string includes the symbol 'S'.",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "bba91e579278293abee44e692f4b38e94d006e38ad219657fefd1da8a595aaa3",
+  "read": "ff291609339d5b7ecbd06036ae183620f1820162e53131e609ee58eb7e055b7f",
+  "refute": "497e2da0245e7128e0abf413d3713807fa8d7473dcbedaa976bdf9507f820a25"
+ }
+}

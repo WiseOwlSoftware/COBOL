@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB3280 - a numeric printable item of usage NATIONAL is legal and prints its digits.
       *> SR7: "Only the DISPLAY or NATIONAL phrase may be specified in any USAGE clause associated with a report group
       *>   item."   cite.py: OK  13.18.60.3 7)  (Syntax rules)

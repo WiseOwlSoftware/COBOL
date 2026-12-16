@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1294 - ISO 13.18.54.3 SR4 g) and 13.18.54.4 GR7 c) 2): a SUM clause whose data-name-1 is an entry
       *> of a DIFFERENT report description, and whose UPON phrase names a detail of one.
       *> SR4 g): "If data-name-1 specifies an entry in a different report description, there are no restrictions on

@@ -1,10 +1,18 @@
       *>--- conformance-case
       *> id: pb4092_report_compose_per_name
       *> rules: [GR-14.7.5-3, GR-14.7.5-4, GR-7.3.25.4-6, GR-13.18.53.4-2, GR-13.18.41.4-2, DOC-A.1-70]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: its point is a size error whose checking is not
+      *>   enabled, and EC-SIZE-TRUNCATION and EC-SIZE-OVERFLOW are fatal,
+      *>   so whether and how execution continues is the implementor's
+      *>   (§2002:14.5.12.1.2 GR5); the float overflow of WS-D * WS-D
+      *>   is a size error only where the implementor checks the
+      *>   intermediate range (§2002:14.6.4 GR4); and the read-back
+      *>   splits the report file on characters of a record structure the
+      *>   implementor defines (§2002:13.3.4.3 GR4).
       *> PB4092 - the report compose takes the PRESENTING statement's
       *> EC-SIZE enablement PER NAME (the sibling of
       *> pb4031_report_overflow_checking, which enables the family).
@@ -65,7 +73,7 @@
        WORKING-STORAGE SECTION.
        01  WS-EOF    PIC X     VALUE "N".
        01  WS-A      PIC 999   VALUE 100.
-       01  WS-D      COMP-2    VALUE 1.0E200.
+       01  WS-D      FLOAT-LONG VALUE 1.0E200.
        01  WS-STEP   PIC 9     VALUE 0.
        01  WS-RAISED PIC 9     VALUE 0.
        01  WS-I      PIC 99    VALUE 0.

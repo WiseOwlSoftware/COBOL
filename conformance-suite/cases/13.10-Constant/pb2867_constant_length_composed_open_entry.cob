@@ -5,6 +5,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it needs a subscripted LENGTH OF operand, which 2002
+*>   does not allow (§2002:13.9.2 SR3).
       *> kb/Work PB2867 - a constant's LENGTH OF / BYTE-LENGTH OF operand may be a subordinate that the TYPE or
       *> SAME AS clause of the very entry whose OCCURS clause demands the constant supplies (ISO 13.10, 2002).
       *> 13.18.57.4 GR1: "The effect of the TYPE clause is as though the data description identified by

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FUNCTION UPPER-CASE, expecting ALL or Literal or program name or Identifier", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.2.2.3 GR1"}

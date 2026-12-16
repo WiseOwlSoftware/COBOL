@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: pb1295_report_sum_groups_then_reset_rounded
       *> rules: [FMT-13.18.54.2]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1295 - the LEGAL side of ISO 13.18.54.2: the SUM clause is the repeated SUM group followed by ONE RESET phrase and ONE
       *> rounded-phrase. conformance:negative/pb1295-sum-*-between-groups are the refused side. cite.py: OK  13.18.54.2
       *> 13.18.54.3 SR1: "The whole clause is referred to as a SUM clause even though the SUM keyword may appear more than once."

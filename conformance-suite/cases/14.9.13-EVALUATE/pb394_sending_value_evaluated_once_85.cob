@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb394_sending_value_evaluated_once_85
       *> rules: [GR-14.9.13.4-3, GR-14.9.25.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

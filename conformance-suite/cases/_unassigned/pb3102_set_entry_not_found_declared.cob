@@ -5,6 +5,8 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: its subject is SET program-pointer TO ENTRY, an
+      *>   extension 2002 does not define.
       *> kb/Work PB3102 (review finding R1-1) - SET program-pointer TO
       *> ENTRY that cannot locate its program DECLARES the fatal
       *> EC-PROGRAM-NOT-FOUND, so >>TURN ... CHECKING ON reaches it and
