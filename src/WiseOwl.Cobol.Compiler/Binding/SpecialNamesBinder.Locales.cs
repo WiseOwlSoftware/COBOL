@@ -1,11 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
-using WiseOwl.Cobol.Compiler.Symbols;
-using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Runtime.Collation;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -13,7 +10,6 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
 
 /// <summary>The LOCALE clause and the OBJECT-COMPUTER CHARACTER CLASSIFICATION clause (ISO §2023:12.3.7.2; §2023:12.3.6.2; DESIGN-locale-facility).
 /// A partial of <see cref="SpecialNamesBinder"/>.</summary>

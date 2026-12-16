@@ -5,7 +5,6 @@ using WiseOwl.Cobol.Tests.Shared;                             // ProcessObserver
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
-using WiseOwl.Cobol.Frontend.Preprocessor;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 

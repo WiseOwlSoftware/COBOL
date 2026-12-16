@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
-using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Frontend.Pipeline;
 using WiseOwl.Cobol.Tests.Shared;
 
