@@ -46,8 +46,7 @@ internal sealed class QualifierChains(CommunicationNames communication, FileName
         {
             // Data ancestors exhausted: the OUTERMOST remaining qualifier may be the file name: any file-name visible here, a
             // container's GLOBAL one included (VisibleFiles).
-            DataItem root = member;
-            while (root.Parent is { } p) root = p;
+            DataItem root = member.Root;
             // A record of a communication description entry is qualified by its cd-name (ISO/IEC 1989:2002 8.4.1.1.1's
             // file-cd-report-qualifier).
             if (communication.CdQualifies(q, root) is { } describes) return describes;

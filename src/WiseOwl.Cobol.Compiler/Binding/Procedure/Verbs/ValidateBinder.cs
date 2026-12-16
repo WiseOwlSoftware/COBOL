@@ -237,8 +237,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// record already fills the record area with spaces (<c>RecordArea.Fit</c>), so nothing is left to fill; null then, and for a record of no file.</summary>
     private static FileModel? VaryingRecordFile(DataItem item)
     {
-        var record = item;
-        while (record.Parent is { } parent) record = parent;
+        var record = item.Root;
         return record.RecordOfFile is { Varying.DependingOperand: not null, VaryingDependingItem: not null } file ? file : null;
     }
 

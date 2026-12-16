@@ -242,14 +242,9 @@ internal sealed class ResolveRecordFormatPass : IBindPass
     /// <summary>The position, usage and size of a conditional variable in its record (SELECT WHEN SR4), or null when it has no one position.</summary>
     private static (int Offset, string Usage, int Size)? ShapeOf(DataItem record, DataItem variable)
     {
-        if (RecordLayout.OffsetInRecord(Root(variable), variable) is not { } offset) return null;
+        if (RecordLayout.OffsetInRecord(variable.Root, variable) is not { } offset) return null;
         string usage = variable.Pic is { } pic ? $"usage {UsageFamilies.UsageWord(pic.Usage)}, category {ItemCategory.CategoryName(pic)}" : "a group item";
         return (offset, usage, RecordLayout.PhysicalWidth(variable));
     }
 
-    private static DataItem Root(DataItem item)
-    {
-        while (item.Parent is { } parent) item = parent;
-        return item;
-    }
 }

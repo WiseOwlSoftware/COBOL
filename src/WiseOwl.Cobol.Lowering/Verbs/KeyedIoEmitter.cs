@@ -167,8 +167,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     /// key and the §2023:12.4.5.12.3 SR4 / §2023:12.4.5.6.3 SR5 screens read. Null when the key has no locatable window.</summary>
     private (int Offset, string Layout)? KeyWindow(Binding.Model.DataItem key, IReadOnlyList<int> occurrence, bool fixedForm)
     {
-        var root = key;
-        while (root.Parent is { } p) root = p;
+        var root = key.Root;
         if (Binding.Model.FileKeyMatching.KeyWindowOf(root, key, key.ByteWidth, occurrence) is { FollowsVariable: true } win
             && places.Of(root) is { } place)
             // ⛔ In a file of FIXED-length records (D-FRA (vi)) every record has the one fixed form, so the key sits at
