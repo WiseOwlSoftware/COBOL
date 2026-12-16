@@ -70,8 +70,8 @@ After a GREEN gate, `python scripts/buildgraph.py publish` sends this host's pas
 target whose pass is recorded at the merged tree's key; without a publish the merge group runs every Windows target.
 
 A change lands as a pull request: push the branch, `gh pr create --base main …`, then `gh pr merge <n> --auto`. Main
-takes only pull requests through GitHub's merge queue (the ruleset in `scripts/orchestrator/ruleset-main.json`); a
-direct push to main is refused by the server and by the guard hook (`scripts/hooks/forbidden_commands.py`).
+takes only pull requests through GitHub's merge queue (main's ruleset on GitHub); a direct push to main is refused
+by the server.
 
 ## What CI runs
 
