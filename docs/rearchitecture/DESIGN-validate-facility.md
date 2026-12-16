@@ -211,7 +211,9 @@ OCCURS takes one status per occurrence (GR8).
   an ordinary condition-name, §2023:13.16.4 GR4). `ValidateBinder.ScreenEntry` asks CLASS SR1 and format-5 SR27 (VALID with INVALID) once
   per entry, COBOL9446, and binds each CLASS operand once as a class condition; a FALSE phrase on a format-5 entry is COBOL9446 and the
   format's connective pairing (SR29) COBOL2177. NOT in S3, each COBOL7363: a container's entry with a WHEN phrase validated in a contained program;
-  a group CLASS clause over a subordinate of a class other than alphabetic, alphanumeric or national. The VARYING validation leg moved to
+  a group CLASS clause over a subordinate whose usage is neither display nor national. A group's CLASS test over a subordinate of
+  another class whose usage is display or national (numeric, numeric-edited, boolean) reads the item's characters, a reference-modified
+  view of its whole storage (§2023:13.18.11.4 GR3: "each character of the value"; `ContentChecks.CharacterView`). The VARYING validation leg moved to
   S4: its counters are read only by the WHEN and INVALID WHEN conditions.
 - **S4 (IN PART: INVALID WHEN BUILT, stage four and EC-VALIDATE-RELATION; the default value the WHEN and INVALID WHEN conditions read,
   §2023:13.18.17.4 GR1, BUILT, section 4a; PRESENT WHEN format 2 and with it the selection among REDEFINES views, §2002:13.16.42.3 GR3,
