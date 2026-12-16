@@ -1589,16 +1589,17 @@ def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], older: di
 
 CLOSED_DEPARTURE_FIELDS = ("decision", "document")
 NON_SUPPORT_VERDICT = "DOCUMENTED-NON-SUPPORT"
-_DECISION_KIND = re.compile(r"(?m)^kind:\s*decision\s*$")
-_LANDED_STATUS = re.compile(r"(?m)^status:\s*landed\s*$")
+#: A note id of the work register: the spelling of an entry's `decision`.
+_NOTE_ID = re.compile(r"PB[0-9]+")
 
 
 def load_closed_departures(path: Path, rows: dict[str, dict[str, Any]], root: Path = REPO) -> tuple[frozenset[str], list[Problem]]:
     """closed-departures.json: the DOCUMENTED-NON-SUPPORT rows whose departure a landed owner decision closes for good
-    (kb/Work PB7229), and its problems. An entry names the row, the deciding note (`decision`, a `kind: decision` note of kb/Work
-    whose `status` is `landed`) and the conformance document (`document`, a file under docs/conformance/) that states the
-    departure; an entry whose row is not recorded DOCUMENTED-NON-SUPPORT, or whose note or document is missing, is refused:
-    a departure that waits on work is never closed by an entry."""
+    (kb/Work PB7229), and its problems. An entry names the row, the deciding note (`decision`, the id of a note of kb/Work)
+    and the conformance document (`document`, a file under docs/conformance/) that states the departure; an entry whose row is
+    not recorded DOCUMENTED-NON-SUPPORT, whose decision is no note id or whose document is missing, is refused: a departure that
+    waits on work is never closed by an entry. That the note is a landed `kind: decision` is the register's own check
+    (scripts/spec/work.py `closed_departure_problems`): the generator reads no kb/ file, which no generated target may read."""
     problems: list[Problem] = []
     raw = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"rows": {}}
     closed: set[str] = set()
@@ -1614,10 +1615,8 @@ def load_closed_departures(path: Path, rows: dict[str, dict[str, Any]], root: Pa
         if missing := [f for f in CLOSED_DEPARTURE_FIELDS if not str(entry.get(f, "")).strip()]:
             problems.append((path.name, f"{rule_id} states no {', '.join(missing)}"))
             continue
-        note = root / "kb" / "Work" / f"{entry['decision']}.md"
-        head = note.read_text(encoding="utf-8").partition("\n---")[0] if note.is_file() else ""
-        if not (_DECISION_KIND.search(head) and _LANDED_STATUS.search(head)):
-            problems.append((path.name, f"{rule_id}: kb/Work/{entry['decision']}.md is no landed `kind: decision` note"))
+        if not _NOTE_ID.fullmatch(str(entry["decision"])):
+            problems.append((path.name, f"{rule_id}: decision {entry['decision']!r} is no note id of kb/Work (PB<n>)"))
             continue
         doc = (root / entry["document"]).resolve()
         if Path(entry["document"]).is_absolute() or not doc.is_relative_to((root / "docs" / "conformance").resolve()) or not doc.is_file():
@@ -2812,30 +2811,27 @@ def self_test() -> int:
                                                                             planted_older, root)
               == (frozenset(), []))
 
-    # closed-departures.json: the entry that stands and each refusal (kb/Work PB7229).
+    # closed-departures.json: the entry that stands and each refusal (kb/Work PB7229). The note's kind and status are the
+    # register's check (scripts/spec/work.py `closed_departure_problems`), so the planted root holds no kb/ at all.
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
-        (root / "kb" / "Work").mkdir(parents=True)
         (root / "docs" / "conformance" / "3").mkdir(parents=True)
         (root / "docs" / "conformance" / "3" / "D.md").write_text("d\n", encoding="utf-8", newline="\n")
-        for note, kind, status in (("PB1", "decision", "landed"), ("PB2", "defect", "landed"), ("PB3", "decision", "open")):
-            (root / "kb" / "Work" / f"{note}.md").write_text(f"---\nid: {note}\nkind: {kind}\nstatus: {status}\n---\nbody\n",
-                                                             encoding="utf-8", newline="\n")
         deciding = {"decision": "PB1", "document": "docs/conformance/3/D.md"}
-        planted = {r: {"verdict": NON_SUPPORT_VERDICT} for r in ("R-ok", "R-defect", "R-open", "R-nodoc", "R-field", "R-outside")}
+        planted = {r: {"verdict": NON_SUPPORT_VERDICT} for r in ("R-ok", "R-badid", "R-nodoc", "R-field", "R-outside")}
         planted["R-conforms"] = {"verdict": "CONFORMS"}
         (root / "closed.json").write_text(json.dumps({"rows": {
-            "R-ok": deciding, "R-defect": deciding | {"decision": "PB2"}, "R-open": deciding | {"decision": "PB3"},
+            "R-ok": deciding, "R-badid": deciding | {"decision": "kb/Work/PB1.md"},
             "R-nodoc": deciding | {"document": "docs/conformance/3/none.md"}, "R-field": {"decision": "PB1"},
             "R-outside": deciding | {"document": "kb/Work/PB1.md"}, "R-conforms": deciding, "R-absent": deciding}}),
             encoding="utf-8", newline="\n")
         closed, bad = load_closed_departures(root / "closed.json", planted, root)
         said = {m.split(":")[0].split(" ")[0]: m for _, m in bad}
-        check("arm: a non-support row with a landed decision note and its document stands, and no other entry does",
-              closed == frozenset({"R-ok"}) and len(bad) == 7, (closed, bad))
-        check("arm: ... refused: a note that is no decision, one not landed, a missing document or field, a document outside "
+        check("arm: a non-support row with a note id and its document stands, and no other entry does",
+              closed == frozenset({"R-ok"}) and len(bad) == 6, (closed, bad))
+        check("arm: ... refused: a decision that is no note id, a missing document or field, a document outside "
               "docs/conformance/, a row that is not non-support, a row of no held edition",
-              all("no landed" in said.get(r, "") for r in ("R-defect", "R-open"))
+              "no note id" in said.get("R-badid", "")
               and "no file under docs/conformance" in said.get("R-nodoc", "") and "no file under docs/conformance" in said.get("R-outside", "")
               and "states no document" in said.get("R-field", "") and "no decision closes" in said.get("R-conforms", "")
               and "no row of a held edition" in said.get("R-absent", ""), said)
