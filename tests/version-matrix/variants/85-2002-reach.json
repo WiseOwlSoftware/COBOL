@@ -282,8 +282,8 @@
    "tokens": [
     "NEXT GROUP"
    ],
-   "judged": "Does TERMINATE produce control footings after a saved NEXT GROUP integer?",
-   "why": "a saved NEXT GROUP integer is written with the NEXT GROUP clause"
+   "judged": "Does a TERMINATE follow a saved NEXT GROUP integer, and does the program observe it: a control footing TERMINATE produces, or LINE-COUNTER read after the save (in a USE procedure of a group TERMINATE produces, or after TERMINATE)?",
+   "why": "a saved NEXT GROUP integer is written with the NEXT GROUP clause; from 2002 TERMINATE discards it and restores LINE-COUNTER, which any later reader of LINE-COUNTER observes"
   },
   "VCR-7.60": {
    "tokens": [
@@ -1353,14 +1353,6 @@
    ],
    "why": "a reference modifier written after a subscript list that contains ALL",
    "judged": "Is a reference modifier written after a subscript list containing ALL, in a function argument?"
-  },
-  "R:1985-GR-IV.4.3.8.4.4-5": {
-   "tokens": [
-    "INITIALIZE [^.]*\\( [^)]*: [^)]*\\) [^.]*REPLACING",
-    "\\( [^)]*: [^)]*\\) (?:IS )?(?:NOT )?(?:ALPHABETIC(?:-LOWER|-UPPER)?|NUMERIC)(?![^ ])"
-   ],
-   "judged": "Is a reference-modified item that is alphabetic (PIC A) used where the class alphanumeric or alphabetic changes the result (INITIALIZE REPLACING ALPHABETIC or NUMERIC, a class test, a MOVE to or from a numeric item)?",
-   "why": "the unique data item of a reference modifier is alphanumeric at 2002 for an alphabetic item"
   },
   "R:1985-GR-VI.6.2.3-5": {
    "tokens": [

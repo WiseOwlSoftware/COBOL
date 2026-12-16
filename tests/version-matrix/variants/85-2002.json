@@ -4671,7 +4671,8 @@
     "VCR-7.136",
     "VCR-7.137",
     "VCR-7.141",
-    "VCR-7.142"
+    "VCR-7.142",
+    "VCR-7.146"
    ],
    "verdict": "not-variant",
    "class": "later-edge",
@@ -41741,28 +41742,38 @@
    "sources": [
     "RULE-1985-GR-IV.4.3.8.4.4-5"
    ],
-   "verdict": "variant",
-   "change": "alters",
-   "title": "The class of a reference-modified alphabetic item: alphabetic at 1985, alphanumeric from 2002",
    "rows-older": [
-    "1985-GR-IV.4.3.8.4.4-5"
-   ],
-   "rows-newer": [
-    "2002-GR-8.4.2.3.3-2"
+    "1985-GR-IV.4.3.8.4.4-5",
+    "1985-GR-IV.4.3.8.4.4-2"
    ],
    "quotes-older": [
     [
      "§1985:IV.4.3.8.4.4 GR5",
      "except that the categories numeric, numeric edited, and alphanumeric edited are considered class and category alphanumeric"
+    ],
+    [
+     "§1985:p.IV-22 item L5.2",
+     "is operated upon for purposes of reference modification as if it were redefined as an alphanumeric data item of the same size"
     ]
    ],
+   "title": "The class of a reference-modified alphabetic item: alphabetic at 1985 and at 2002",
+   "rows-newer": [
+    "2002-GR-8.4.2.3.3-6",
+    "2002-GR-8.4.2.3.3-2"
+   ],
    "quotes-newer": [
+    [
+     "§2002:8.4.2.3.3 GR6",
+     "The unique data item has the same class, category, and usage as that defined for identifier-1, except that"
+    ],
     [
      "§2002:8.4.2.3.3 GR2",
      "its category is other than alphanumeric, identifier-1 is operated upon for purposes of reference modification as if it were redefined as a data item of class and category alphanumeric"
     ]
    ],
-   "why": "1985 converts only the numeric, numeric-edited and alphanumeric-edited categories, so a slice of a PIC A item stays alphabetic; 2002 converts every category other than alphanumeric, alphabetic included, so an ALPHABETIC class test or INITIALIZE category replacement on the slice differs."
+   "verdict": "not-variant",
+   "class": "same-rule",
+   "why": "Both editions pair the same two rules. The unique data item keeps the category of identifier-1 except for a closed list that does not name alphabetic (1985 GR5; 2002 GR6, which adds the national forms), so a slice of a PIC A item is alphabetic at both. Both also operate on a non-alphanumeric item as if it were redefined alphanumeric for the reference modification itself (1985 item L5.2 names alphabetic outright; 2002 GR2 says every category other than alphanumeric), which governs how positions are counted, not the category of the result. The earlier variant compared the 1985 category list with the 2002 operation rule (kb/Work PB73 reads the 2023 pair, word for word the 2002 one, the same way)."
   },
   {
    "id": "R:1985-GR-VI.6.2.3-5",

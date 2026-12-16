@@ -779,7 +779,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// names, set the last exception status and — unless the statement's own ON SIZE ERROR phrase takes
     /// precedence (§2023:14.6.13.1.3 #1 / §2023:14.6.13.1.4 #1) — run the §2023:14.9.49 F3 selection and the fatal default
     /// (every EC-SIZE-* is fatal, Table 13).</summary>
-    public void EmitSizeHandling(string flag, string ecnVar, List<string> enabled, bool hasPhrase)
+    public void EmitSizeHandling(string flag, string ecnVar, IReadOnlyList<string> enabled, bool hasPhrase)
     {
         var w = ctx.Writer;
         string nameTest = string.Join(" || ", enabled.Select(n => $"{ecnVar} == {CsLiteral(n)}"));

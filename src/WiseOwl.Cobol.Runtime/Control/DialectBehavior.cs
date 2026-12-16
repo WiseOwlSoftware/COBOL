@@ -834,6 +834,14 @@ public enum DialectBehavior
     /// and, when they conform, starts the next logical page (VCR row 7.145). The consumers are <c>SequentialConnector.AdmitWrite</c> and
     /// <c>SequentialConnector.Position</c>.</summary>
     LinageViolationLatchesUntilClose = 89,
+    /// <summary>§2014:14.9.7.3 GR3 and §2023:14.9.8.4 GR3 — the value of a boolean COMPUTE "is then stored in each data item
+    /// referenced by identifier-2", and a sole positionless value (figurative ZERO, or B-NOT of it) is repeated over every
+    /// position of the receiver (kb/Work PB6374). §2002:14.8.7.3 GR3 instead moves it: "The resulting value is moved to the data
+    /// item referenced by identifier-2 according to the rules of the MOVE statement", and §2002:8.3.1.2.5.3 GR2c gives a ZERO
+    /// that no item is associated with one position, so at <c>--std 2002</c> <c>COMPUTE B = B-NOT ZERO</c> moves the one-position
+    /// B"1", zero-filled: 10000000 in a PIC 1(8) receiver, and the same inside a reference-modified one (VCR row 7.146). The
+    /// consumer is <c>ArithmeticEmitter.EmitComputeBoolean</c>.</summary>
+    BooleanComputeReplicatesPositionlessValue = 90,
 }
 
 /// <summary>
@@ -1266,6 +1274,11 @@ public static class DialectBehaviors
             "after a WRITE finds LINAGE values that violate the value rules, every later WRITE answers '90' until the CLOSE only from "
             + "COBOL-2002; COBOL-85 has no such continuation, so a WRITE ADVANCING PAGE re-reads the values and, when they conform, "
             + "starts the next logical page"),
+        new(DialectBehavior.BooleanComputeReplicatesPositionlessValue, "boolean-compute-replicates-positionless-value", 2014,
+            "7.146", "§2014:14.9.7.3 GR3", "§2002:14.8.7.3 GR3",
+            "a boolean COMPUTE whose expression is a sole positionless value, figurative ZERO or B-NOT of it, fills every position "
+            + "of the receiver only from COBOL-2014, which stores the value; COBOL-2002 moves it by the MOVE rules, so the one-position "
+            + "value is zero-filled"),
     ];
 
     static DialectBehaviors()

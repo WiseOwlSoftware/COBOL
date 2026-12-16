@@ -4197,10 +4197,6 @@
    "VCR-7.138": {
     "reached": false,
     "why": "No digit fill (ALL of digit characters) is moved to a numeric receiver whose character positions differ from its digit count; the ALL/figurative MOVEs here go to alphanumeric items."
-   },
-   "R:1985-GR-IV.4.3.8.4.4-5": {
-    "reached": false,
-    "why": "No reference-modified item of category alphabetic is class-tested or category-replaced: the sliced items are alphanumeric, or a function result, so the slice is alphanumeric at both editions."
    }
   },
   "1985-SR-IV_4_3_8_6-p1": {
@@ -4629,10 +4625,6 @@
    "F.1-7": {
     "reached": false,
     "why": "Under STANDARD-1 the program uses only letters, digits and spaces in collated data; no character at an ISO 646 national-variation position takes part in a collating-sequence use (a DISPLAY-only literal is not collated)."
-   },
-   "R:1985-GR-IV.4.3.8.4.4-5": {
-    "reached": false,
-    "why": "No reference-modified item of category alphabetic is class-tested or category-replaced: the sliced items are alphanumeric, or a function result, so the slice is alphanumeric at both editions."
    }
   },
   "1989-GR-A_2_12_1-p1": {
@@ -4689,10 +4681,6 @@
    "VCR-7.87": {
     "reached": false,
     "why": "No Report Writer SUM chain between counters exists; the program has no SUM clause (FUNCTION SUM only)."
-   },
-   "R:1985-GR-IV.4.3.8.4.4-5": {
-    "reached": false,
-    "why": "No reference-modified item of category alphabetic is class-tested or category-replaced: the sliced items are alphanumeric, or a function result, so the slice is alphanumeric at both editions."
    }
   },
   "1989-RV-A_2_16_4-1": {
@@ -4749,10 +4737,6 @@
    "F.1-7": {
     "reached": false,
     "why": "Under STANDARD-1 the program uses only letters, digits and spaces in collated data; no character at an ISO 646 national-variation position takes part in a collating-sequence use (a DISPLAY-only literal is not collated)."
-   },
-   "R:1985-GR-IV.4.3.8.4.4-5": {
-    "reached": false,
-    "why": "No reference-modified item of category alphabetic is class-tested or category-replaced: the sliced items are alphanumeric, or a function result, so the slice is alphanumeric at both editions."
    }
   },
   "ca3_figurative_display_pcs": {
@@ -4925,10 +4909,6 @@
    "F.1-7": {
     "reached": false,
     "why": "Under STANDARD-1 the program uses only letters, digits and spaces in collated data; no character at an ISO 646 national-variation position takes part in a collating-sequence use (a DISPLAY-only literal is not collated)."
-   },
-   "R:1985-GR-IV.4.3.8.4.4-5": {
-    "reached": false,
-    "why": "No reference-modified item of category alphabetic is class-tested or category-replaced: the sliced items are alphanumeric, or a function result, so the slice is alphanumeric at both editions."
    }
   },
   "g85_bf05_09": {
@@ -6643,8 +6623,8 @@
     "why": "The report has no CONTROLS clause, or no page heading or footing shows a control value, so no control footing page advance reaches a control-valued page group."
    },
    "VCR-7.59": {
-    "reached": false,
-    "why": "No control footing follows an absolute NEXT GROUP integer saved on a body group, so TERMINATE produces no footings affected by a saved integer."
+    "reached": true,
+    "why": "DEB (NEXT GROUP 5) prints at line 5 of page 3, so 5 is saved and LINE-COUNTER set to FOOTING 10; TERMINATE follows. At 2002 TERMINATE restores LINE-COUNTER to 5 (§2002:13.16.35.3 GR4a, \"no effect at all\"), and U-PFA displays LINE-COUNTER for RA's last page footing: LC 5 at 2002, LC 10 at 1985."
    },
    "VCR-7.82": {
     "reached": false,
@@ -9291,10 +9271,6 @@
    "VCR-7.75": {
     "reached": false,
     "why": "The selection subject is the reference-modified identifier WC-OUTER (17:1), not a literal."
-   },
-   "R:1985-GR-IV.4.3.8.4.4-5": {
-    "reached": false,
-    "why": "No reference-modified item of category alphabetic is class-tested or category-replaced: the sliced items are alphanumeric, or a function result, so the slice is alphanumeric at both editions."
    }
   },
   "pb1217_block_contains_ordered_range": {
@@ -12155,10 +12131,6 @@
    "VCR-7.92": {
     "reached": false,
     "why": "No name is written twice in a CONTROL clause: CONTROL IS FINAL names FINAL once."
-   },
-   "R:1985-GR-IV.4.3.8.4.4-5": {
-    "reached": false,
-    "why": "No reference-modified item of category alphabetic is class-tested or category-replaced: the sliced items are alphanumeric, or a function result, so the slice is alphanumeric at both editions."
    }
   },
   "pb5249_generate_report_name_sum_upon": {
@@ -13484,10 +13456,6 @@
     "reached": false,
     "why": "The program tests no ALPHABETIC class condition on a numeric-edited item; it only uses INITIALIZE REPLACING."
    },
-   "R:1985-GR-IV.4.3.8.4.4-5": {
-    "reached": true,
-    "why": "INITIALIZE of a reference-modified PIC A item REPLACING ALPHABETIC DATA: alphabetic at 1985, alphanumeric at 2002 (§2002:8.4.2.3.3 GR2)."
-   },
    "R:SR-8.8.4.4.3-4": {
     "reached": false,
     "why": "The program tests no ALPHABETIC, ALPHABETIC-LOWER or ALPHABETIC-UPPER class condition; it only uses INITIALIZE REPLACING."
@@ -14291,12 +14259,6 @@
     "why": "The only exponentiation is 2 ** 6 + 4: positive base, integer exponent."
    }
   },
-  "pb6230_initialize_receiver_identified_at_store_85": {
-   "R:1985-GR-IV.4.3.8.4.4-5": {
-    "reached": false,
-    "why": "No reference-modified item of category alphabetic is class-tested or category-replaced: the sliced items are alphanumeric, or a function result, so the slice is alphanumeric at both editions."
-   }
-  },
   "pb6277-own-report-name-beside-container-global-report-sum-counter": {
    "R:1985-GR-X.5.4.4-4": {
     "reached": false,
@@ -14915,12 +14877,6 @@
    "VCR-7.90": {
     "reached": false,
     "why": "Report lines are a few columns wide, far under the 2002 default page width of 999, so the page width changes nothing printed."
-   }
-  },
-  "pb7028_reference_modifier_forms_85": {
-   "R:1985-GR-IV.4.3.8.4.4-5": {
-    "reached": false,
-    "why": "No reference-modified item of category alphabetic is class-tested or category-replaced: the sliced items are alphanumeric, or a function result, so the slice is alphanumeric at both editions."
    }
   },
   "pb7028_reserved_words_in_formats_85": {
@@ -16251,10 +16207,6 @@
    "R:SR-8.8.4.4.3-4": {
     "reached": false,
     "why": "The ALPHABETIC test is on S (1:3), a reference-modified numeric item (category alphanumeric), and the rest are NUMERIC tests; no numeric-edited item is tested."
-   },
-   "R:1985-GR-IV.4.3.8.4.4-5": {
-    "reached": false,
-    "why": "No reference-modified item of category alphabetic is class-tested or category-replaced: the sliced items are alphanumeric, or a function result, so the slice is alphanumeric at both editions."
    }
   },
   "pb842_evaluate_condition_subject": {
@@ -16901,10 +16853,6 @@
    "VCR-7.87": {
     "reached": false,
     "why": "No Report Writer SUM chain between counters exists; the program has no SUM clause (FUNCTION SUM only)."
-   },
-   "R:1985-GR-IV.4.3.8.4.4-5": {
-    "reached": false,
-    "why": "No reference-modified item of category alphabetic is class-tested or category-replaced: the sliced items are alphanumeric, or a function result, so the slice is alphanumeric at both editions."
    }
   },
   "w85_pb7024_function_reference": {
