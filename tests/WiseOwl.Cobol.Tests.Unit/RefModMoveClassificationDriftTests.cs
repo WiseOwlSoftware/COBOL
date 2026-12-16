@@ -64,14 +64,14 @@ public sealed class RefModMoveClassificationDriftTests
     {
         string src = MoveEmitter();
         string converter = StripComments(File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "ElementaryMoveConverter.cs")));
-        int spellings = Regex.Matches(src + converter, @"OperandText\.AsString\(\s*source\s*,\s*num\s*,\s*deSign:\s*true\s*\)").Count;
+        int spellings = Regex.Matches(src + converter, @"OperandText\.AsString\(\s*source\s*,\s*num\s*,\s*deSign:\s*true\b").Count;
         Assert.True(spellings == 1,
             $"The MOVE emitters spell the §2023:14.9.25.4 GR6 a) sending characters {spellings} time(s); SendingCharacters is the "
             + "ONE place, so a whole item and a slice cannot disagree about the sign (kb/Work PB3512)");
         var slice = Regex.Match(src, @"private\s+string\s+SliceStore\s*\([^)]*\)(?<b>.*?)\n    \};",
             RegexOptions.Singleline);
         Assert.True(slice.Success, "MoveEmitter.SliceStore is no longer recognizable");
-        Assert.Contains("SendingCharacters(source)", slice.Groups["b"].Value);
+        Assert.Contains("SendingCharacters(source, slice)", slice.Groups["b"].Value);
         Assert.DoesNotContain("OperandText.AsString", slice.Groups["b"].Value);
     }
 

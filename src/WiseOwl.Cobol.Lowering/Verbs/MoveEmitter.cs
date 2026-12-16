@@ -408,7 +408,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         BoundFigurative fig => PlaceRenderer.WriteFill(slice,
             FigurativeLiterals.TextLiteral(MoveClassifier.FillFor(fig, slice))),
         BoundAllLiteral all => PlaceRenderer.WriteFill(slice, CsLiteral(all.Literal)),
-        _ => Ordered(senderFirst, source, slice, converter.SendingCharacters(source), v => PlaceRenderer.Write(slice, v)),
+        _ => Ordered(senderFirst, source, slice, converter.SendingCharacters(source, slice), v => PlaceRenderer.Write(slice, v)),
     };
 
     /// <summary>The store of <paramref name="value"/>, the rendered sending value, into <paramref name="target"/> —
