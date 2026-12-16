@@ -758,7 +758,7 @@ def load_population(suites: Path, editions: list[str] | None, only: set[str] | N
         raise UsageError(f"the wiseowl manifest holds no test at {', '.join(missing)} (it has {', '.join(sorted(held))})")
     tests = {e: held[e] for e in chosen}
     if only is not None:
-        tests = {e: {i: t for i, t in ts.items() if i in only} for e, ts in tests.items()}
+        # the run picks the --test ids out; the others stay, as the controls the flagged tests among them name
         unknown = sorted(only - {t for ts in tests.values() for t in ts})
         if unknown:
             raise UsageError(f"--test names {', '.join(unknown)}, which no chosen edition's population holds")

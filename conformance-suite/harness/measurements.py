@@ -368,13 +368,13 @@ def stale_records(measured: Measured, populations: dict[str, set[str]]) -> list[
 def cleared_non_portable(measured: Measured, cases: Iterable[Any]) -> list[tuple[str, str]]:
     """Every cleared test whose recorded failure at an edition it is cleared at has the cause `non-portable-test`, as
     `(the path of its record, message)`: a test joins an edition's suite because the portability lint passes and WiseOwl
-    passes it (`Case.in_suite`, §8 Stage 2), and the adjudication of a second compiler's failure that calls the test
+    passes it there (`Case.cleared_at`, §8 Stage 2), and the adjudication of a second compiler's failure that calls the test
     non-portable contradicts that clearing, so the tree refuses the pair: the test is withdrawn (`portable: unverified`
     with its `NOT PORTABLE:` reason), or the cause is corrected to what the run shows."""
     cleared: dict[str, set[str]] = {}
     for c in cases:
-        if c.in_suite:
-            for edition in c.accept:
+        for edition in c.accept:
+            if c.cleared_at(edition):
                 cleared.setdefault(edition, set()).add(c.test_id)
     out: list[tuple[str, str]] = []
     for compiler, (raw, _) in measured.items():
@@ -611,7 +611,7 @@ def main(argv: list[str]) -> int:
               f"({unclassified} unclassified); {aside} result(s) of tests outside the population set aside ===")
         return 0
     ids = held[args.edition]
-    cleared = {c.test_id for c in reader.cases if c.in_suite and args.edition in c.accept}
+    cleared = {c.test_id for c in reader.cases if c.cleared_at(args.edition) and args.edition in c.accept}
     body, written, aside = record(SUITE, args.compiler, args.edition, args.version, args.results, ids, cleared)
     by = {v: sum(x == v for x in body["verdicts"].values()) for v in config.VERDICTS}
     print(f"{VERDICT}RECORDED — {args.compiler} at {args.edition}: {len(body['verdicts'])} of {len(ids)} tests "
