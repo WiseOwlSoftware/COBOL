@@ -3,7 +3,7 @@
 > **This file is DOCTRINE — the standing "how we build" that does not change session to session.**
 > It deliberately does not restate what other files own:
 > **process → `CLAUDE.md`** · **the work register → `kb/Work/`** · **live state → plan §0** ·
-> **design → `docs/DESIGN.md` + the deep-dives** · **history → `DEVLOG/`**.
+> **design → `docs/DESIGN.md` + the deep-dives** · **history → git log and the merged pull requests**.
 > Where this file and one of those disagree, the owning file wins and this one gets fixed.
 
 ## 1. The mission

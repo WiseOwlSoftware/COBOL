@@ -150,7 +150,6 @@ specs/ISO_COBOL_2023.md                   the standard, transcribed to Markdown 
 docs/DESIGN.md                       the design, with one deep-dive document per subsystem beside it
 docs/conformance/                    the conformance statement, one file per entry (rendered as docs/CONFORMANCE.md)
 kb/Work/                             the work register: one note per defect, analysis, decision or upstream record
-DEVLOG/                              the history, one file per landing
 scripts/                             the gate, the specification tools, the generators
 ```
 
@@ -179,8 +178,6 @@ COBOL source
 - **Every change ships with its tests and its documents.** A behavior change adds a test to `conformance-suite/cases/`
   with expected output derived from the standard, and a refused program for each earlier edition that must reject
   it. The documents that describe the behavior change in the same pull request.
-- **A DEVLOG entry is optional**, for a story worth keeping: `python scripts/devlog.py new "<Title>"` writes the
-  numbered, stamped file under `DEVLOG/`; commit it with the change.
 - **One pull request per branch, through the merge queue.** `main` is protected, and the `ci-gate` check must pass.
   Your first pull request asks you to sign the [Contributor License Agreement](CLA.md) once.
 
