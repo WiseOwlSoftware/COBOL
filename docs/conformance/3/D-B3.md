@@ -20,6 +20,5 @@
   its representation (`MoveSending.StorageImage`, produced by `StorageImage.IfDiffers` / `StorageImage.Converter`
   from the same codec), which a plain-group formal's record is filled from (`CobolArgAdapt.Text`); an INVOKE literal
   crosses as the bound literal, its category kept (`BoundInvokeArg.StringLiteral`), so a national literal is usage
-  national there too. Pinned by `GroupMoveSenderChannelDriftTests`;
-  witnessed by `conformance:wiseowl/cases/14.9.25-MOVE/pb3562_boolean_literal_group_move` and
+  national there too. Witnessed by `conformance:wiseowl/cases/14.9.25-MOVE/pb3562_boolean_literal_group_move` and
   `conformance:cases/14.2-Procedure-division-structure/pb3587_content_group_formal_usage_values`.

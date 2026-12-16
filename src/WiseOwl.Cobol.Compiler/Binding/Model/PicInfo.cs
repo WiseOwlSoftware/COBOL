@@ -1151,8 +1151,7 @@ public sealed record PicInfo(
     /// group-to-group MOVE between two of them. Each such site says so in its own comment. The carriage sites
     /// answer their own question: the whole-group promotion stays DISPLAY-only, while <c>MoveBinder</c>'s two
     /// single-leaf marks (a figurative fill, a reference-modified store) admit usage NATIONAL because the leaf
-    /// has no other carrier for those characters (<c>DisplayUsageUnionDriftTests</c> records the
-    /// probes).</para></summary>
+    /// has no other carrier for those characters.</para></summary>
     public bool IsCharacterFormNumeric =>
         Category is PicCategory.Numeric && !IsFloat && UsageFamilies.IsDisplayOrNational(Usage);
 
@@ -1176,7 +1175,7 @@ public sealed record PicInfo(
     /// category boolean, national, national-edited, numeric or numeric-edited — so a usage-national position is
     /// <c>NationalImage.BytesPerNational</c> bytes (D-N1: UTF-16) and every other character position one. A byte count
     /// keyed on <c>PicCategory.National</c> sent a boolean usage-national slice one byte per position
-    /// (<c>BYTE-LENGTH(BN(1:2))</c> = 2); <c>NationalUnitDriftTests</c> keeps this the only spelling. A usage-bit
+    /// (<c>BYTE-LENGTH(BN(1:2))</c> = 2); this is the only spelling. A usage-bit
     /// position is a BIT, not a byte fraction: <see cref="RefModPlace.PositionBits"/> owns that unit.</summary>
     public int BytesPerPosition => BytesPerPositionOf(Usage);
 

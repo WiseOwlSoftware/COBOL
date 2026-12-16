@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// area: the fit and the all-spaces area a READ hands back, the trim a line-oriented WRITE sheds, and the stored image a
 /// WRITE or REWRITE keeps. Every organization's connector owns one (<see cref="FileConnector.Area"/>).
 /// <para>It holds no medium and sets no I-O status: a record the area refuses (<see cref="Stored"/> null, a length
-/// <see cref="LengthConflicts"/> names) is the connector's to report. <c>RecordAreaBoundaryDriftTests</c> keeps that true, and
-/// keeps the connector free of a record-area field of its own.</para>
+/// <see cref="LengthConflicts"/> names) is the connector's to report, and the connector
+/// holds no record-area field of its own.</para>
 /// </summary>
 internal sealed class RecordArea
 {

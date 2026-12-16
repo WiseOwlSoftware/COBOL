@@ -150,10 +150,10 @@ public static class NamingConvention
     // is collision-free only when it carries a NON-EMPTY TAG that no fixed emitter name starts with: the bare
     // `"__" + WORD` shape (the old method-formal parameter name) let a LINKAGE formal named N become `__N` and
     // shadow the paragraph-count constant (CS1628 inside the dispatch local function). The families are listed
-    // ONCE here; `SynthesizedNameFamilyDriftTests` (Unit) proves every emitter-fixed `__X` literal in the compiler
-    // sources falls outside every family, and that no other site derives a `__` name from a user word.
+    // ONCE here; every emitter-fixed `__X` literal in the compiler sources falls outside every family, and no
+    // other site derives a `__` name from a user word.
 
-    /// <summary>Every COBOL-word-derived family prefix (the drift test's roster). Adding a family = one entry.</summary>
+    /// <summary>Every COBOL-word-derived family prefix. Adding a family = one entry.</summary>
     public static readonly IReadOnlyList<string> CobolWordDerivedPrefixes =
     [
         FormalParameterPrefix, AddressCarrierPrefix, InstanceFileKeyPrefix, CapacityRegisterPrefix,

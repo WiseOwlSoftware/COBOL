@@ -27,11 +27,44 @@ public sealed class TwoArmCiteRatchetDriftTests
     /// the same change, and one that removes a call for another reason lowers it too.</summary>
     private const int Baseline = 328;
 
+    /// <summary>The arguments of the call whose opening parenthesis ends at <paramref name="open"/>, as written (a named
+    /// argument keeps its name): split at the commas of its own depth, past string literals and nested brackets.</summary>
+    private static List<string> ArgumentsAt(string text, int open)
+    {
+        var args = new List<string>();
+        int depth = 0, start = open;
+        for (int i = open; i < text.Length; i++)
+        {
+            char c = text[i];
+            if (c == '"')
+            {
+                for (i++; i < text.Length && text[i] != '"'; i++)
+                    if (text[i] == '\\') i++;
+                continue;
+            }
+            if (c is '(' or '[' or '{') depth++;
+            else if (c is ')' or ']' or '}')
+            {
+                if (depth-- == 0)
+                {
+                    args.Add(text[start..i].Trim());
+                    return args;
+                }
+            }
+            else if (c == ',' && depth == 0)
+            {
+                args.Add(text[start..i].Trim());
+                start = i + 1;
+            }
+        }
+        return args;
+    }
+
     /// <summary>Each two-arm call in <paramref name="text"/>, as its line number.</summary>
     internal static IEnumerable<int> TwoArmCalls(string text)
     {
         foreach (Match m in Call.Matches(text))
-            if (CiteRuleArgumentDriftTests.ArgumentsAt(text, m.Index + m.Length).Count == (m.Groups["chain"].Success ? 1 : 2))
+            if (ArgumentsAt(text, m.Index + m.Length).Count == (m.Groups["chain"].Success ? 1 : 2))
                 yield return text.AsSpan(0, m.Index).Count('\n') + 1;
     }
 

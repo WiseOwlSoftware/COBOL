@@ -380,8 +380,7 @@ public sealed class SharedExtendOpenDriftTests
             + string.Join("\n  ", offenders));
     }
 
-    /// <summary>The positive complement, for the reason
-    /// <c>HostFileProbeDriftTests.TheProbeItselfStillLivesInItsNamedHome</c> gives: a ban over a subsystem that
+    /// <summary>The positive complement: a ban over a subsystem that
     /// opens NOTHING passes exactly as green as one that opens everything in the right place. This pins the four
     /// roles (the connector's read, write and keyed-store handles and the bookkeeping handle) to their home and
     /// asserts that every stream constructed there names its <c>FileShare</c> — the omission being the whole

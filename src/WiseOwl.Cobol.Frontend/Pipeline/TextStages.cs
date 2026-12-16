@@ -160,8 +160,8 @@ public sealed class TextStages(FrontendOptions options)
         // logical conversion could not place — the division depends on a conditional group whose branches disagree or on a
         // >>COBOL-WORDS respelling — was carried through every stage above as an inert slot, and is decided HERE, on the text
         // those stages have finished with, reading its division words through the group's word map. After conditional
-        // compilation, COPY, REPLACE and the COBOL-WORDS stage, and before anything lexes the text:
-        // CommentEntryResolutionOrderDriftTests keeps the order. Line-count preserving (the MappedText asserts it).
+        // compilation, COPY, REPLACE and the COBOL-WORDS stage, and before anything lexes the text.
+        // Line-count preserving (the MappedText asserts it).
         var resolved = CommentEntryResolver.Resolve(new MappedText(directiveLines.Text, mapped.Lines), cobolWordsMap, EditionInfo.Of(options.DialectLevel, options.Permissive), referenceFormatGates);
         var lineOrigins = resolved.Text.Lines;
         // ⛔ COBOL-85 HAS NO FLOATING COMMENT INDICATOR: its fixed-form conversion left `*>` in the text as an

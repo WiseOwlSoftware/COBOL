@@ -330,8 +330,7 @@ its category through `RefModPlace.Category`, never numeric). A `RefModSlice` kin
 asked, so a signed numeric sender moved its operational sign into the slice, against §2023:14.9.25.4 GR6a. The slice
 is only the place the emitter's receiving half writes: `MoveEmitter.SliceStore` (Convert; the run-time-length
 splice and §2023:8.3.3.6.4 GR2's whole-slice figurative fill) over the ONE `SendingCharacters`, and
-`ReceivingStore.SliceStorageArea` (GroupToElementary; GR4's unconverted storage bytes). Pinned by
-`RefModMoveClassificationDriftTests`.
+`ReceivingStore.SliceStorageArea` (GroupToElementary; GR4's unconverted storage bytes).
 
 **A FILL THAT SENDS A NUMBER IS ITS OWN KIND, `FillNumber`, decided at bind**. A digit-only `ALL "literal"`,
 or a HIGH-VALUE / LOW-VALUE whose character a PROGRAM COLLATING SEQUENCE makes a digit, into a numeric or
@@ -341,8 +340,7 @@ the one producer of a written figurative, `ExpressionBinder.FigurativeOperand`, 
 sequence (`BoundFigurative.AlphanumericDigit`, `NationalDigit`), and `MoveClassifier.SendsNumber` / `FillDigit` pick the one of
 the receiver's class (§2023:14.9.25.4 GR7 Table 17). `Kind` answers `FillNumber` before `FigurativeToNumericImage`, so
 `MoveBinder.MarkFillImageStorage` never forces such a receiver into image storage and the emitter renders the bound kind
-(`MoveEmitter.ElementaryStore` does not re-ask the classifier; `AllLiteralNumber` only renders the digits). Pinned by
-`FillNumberKindDriftTests`.
+(`MoveEmitter.ElementaryStore` does not re-ask the classifier; `AllLiteralNumber` only renders the digits).
 
 **GR1's zero-length-*item* clause is CONDITIONAL, and §2023:8.5.4 says on what.** `ZeroLengthItemRoute` emits a
 runtime length test only for a sending shape that carries its own length field; a reference-modified or
@@ -408,7 +406,7 @@ unbuilt mark; those factories put them on the `EditionContext` refusal ledger, w
 refusal that drew no error; COBOL1756 for an unbuilt operand) — `DESIGN.md` §1.4 is the contract and
 `RefusalNodeDriftTests` the drift test. The reference resolver's own answer is closed the same way:
 `RefResolution` — `Place | Reported | Deferred` — from which a caller picks its refusal node, with `DeferredShape` the one
-census of unbuilt reference shapes (`RefResolutionDriftTests`). (If the owner declines a source generator, the
+census of unbuilt reference shapes. (If the owner declines a source generator, the
 fallback is a hand-written `abstract` visitor base with no default method — the compiler then forces every
 visitor to implement every node; slightly more boilerplate, same exhaustiveness guarantee. See OPEN QUESTION 1.)
 
@@ -589,7 +587,7 @@ it: `FieldOperand`, the numeric-expression `RefExpr` (COBOL0844 for a non-numeri
 keyword-less, BY CONTENT and BY VALUE literal-2 (§2023:14.9.4.3 SR23 asked of the alias) and INVOKE's literal-2 (§2023:14.9.23.3
 SR16). A numeric constant-name in a BY CONTENT / BY VALUE / intrinsic-argument position keeps the expression path a
 written numeric literal takes there. The chain had been written separately in six binders, and the positions missing a
-half refused conforming source; `LiteralAliasResolutionDriftTests` holds every procedure binder to the one resolution.
+half refused conforming source; every procedure binder asks the one resolution.
 
 The resolution has two spellings of its input and no third: the bare data reference, for a position
 the grammar writes `literal | dataReference` (the word may be identifier-1 there, so the §2023:8.4.6.1 own-item test is
@@ -887,8 +885,8 @@ is specifically indicated") asks `ItemCategory.IsAlphanumericOrNational(Place, E
 `ItemCategory.Face`; a PAIR rule worded in CLASS (EVALUATE's range-expression §2023:14.9.13.3 SR4, "the same class") asks
 `IntrinsicArgumentRules.SameClass`, which takes a strongly-typed group to be of the class of another operand only when that
 operand is a strongly-typed group of the same type. None of the three screens asks the lattice: asking it accepts the group in CALL and CANCEL and reads its character
-image as a program-name at run time. `StrongGroupClassScreenDriftTests` keeps `CobolClass.Alphanumeric` / `National` out of every Binding source that is not a
-function-argument position or a listed lattice consumer. Moving the CALL / CANCEL / CODE screens from class to category also
+image as a program-name at run time. No Binding source but a function-argument position or a lattice consumer reads `CobolClass.Alphanumeric` /
+`National`. Moving the CALL / CANCEL / CODE screens from class to category also
 refuses an alphanumeric-edited, numeric-edited, national-edited and variable-length-group target, which the rule's category
 wording excludes (the same reading ASSIGN USING and the record keys take).
 
@@ -941,7 +939,7 @@ operand and its own rule (`COBOL2113`) and the next amount-taking format is a bo
 ordinal the place model computes from them is a `Position` (`Binding/Model/Position.cs`). The binder builds STRUCTURE;
 `Lowering/Roslyn/PositionRenderer.Render` is the one place a position becomes C# (the §3.3 rule "Place stays the lvalue
 abstraction but stops being a string", applied to the positions inside a place). No position travels between the binder
-and codegen as text, and `PositionCarrierDriftTests` keeps it so.
+and codegen as text.
 
 **Why.** A position carried as C# text forces byte offsets computed as string arithmetic
 (`0 + (Occ(I) + 1 - 1) * 3 + 1`), a character scan to decide "is this a constant" for the evaluate-once identification,
@@ -1108,7 +1106,7 @@ and the D18 text re-parse (two explained classes: an integer subscript written `
 value; a D18 temporary is named for its real source line); (2) `RefModSpec` / `RefModPlace`; (3) the `AccessPath` table
 indices; (4) the component ordinals; (5) the window offsets and the ADDRESS OF displacement; (6) the table(ALL) index
 vector and INITIALIZE's occurrence keys; (7) the close — the binder's last render call deleted, the text evaluator of
-the bit-alignment proof and the string hoist deleted, and `PositionCarrierDriftTests`: every `string` property of a
+the bit-alignment proof and the string hoist deleted: every `string` property of a
 `Place`, `AccessSegment`, `WindowCoding` or `Position` record is an adjudicated C# NAME, no binder source references
 `PositionRenderer`, and none of the deleted text machinery is named anywhere under `src/`. Steps 3 to 7: IDENTICAL.
 

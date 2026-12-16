@@ -240,7 +240,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   (`ProgramTable.CallProgram`). The emitter tracks statically whether a guard's flags are standing
   (`EcState.FlagsStanding`), so a list no flag guard encloses — every paragraph, every unchecked program — emits no
   scope at all. §2023:14.9.28.4 GR14's implicit PUSH ALL + TURN OFF ALL for imp-2..imp-5 is one instance of the baseline
-  scope, not a separate mechanism. `CheckingScopeDriftTests` pins every boundary and the absence of any reset.
+  scope, not a separate mechanism.
 - **The §2023:14.6.13.2 EXEMPTION TABLE IS A STRUCTURE, not a per-rule flag (`Lowering/Emit/SendingRef.cs`).** The
   clause states five sibling conditions over ONE subject — the content of a sending operand that is not valid —
   and each carries its own list of contexts in which the reference is exempt. `SendingRef` names the context ONCE
@@ -664,8 +664,7 @@ an identity: the TEST arm already read the operand through this recipe's shared 
 returned FALSE on the line after its own SET. `InitializerFrom` reads the receiver through `DataItem.OperandPic`
 (the ONE category reader), and describes an ORDINARY group from the VALUE clause's own rule for that subject
 (§2023:13.18.63.3 SR4 — alphanumeric literals, bounded by the size of the group item), so the three group shapes
-GR6 names explicitly are the recipe's own business. Held by
-`WiseOwl.Cobol.Tests.Unit.ConditionValueRecipeDriftTests` — the SET emitter may name no part of the VALUE recipe,
+GR6 names explicitly are the recipe's own business. The SET emitter names no part of the VALUE recipe,
 the numeric-edited image has exactly two readers, and the recipe reads `OperandPic`.
 
 ⚠ **The code is COBOL2049, not the COBOL0705 this decision reserved.** 0705 was a placeholder that was never registered in `DiagnosticCatalog` and never reached `docs/DIAGNOSTICS.md`; diagnostic codes are now allocated centrally per fix, and this one was allocated for that fix.
@@ -878,8 +877,7 @@ statement. What the series adds for them is the same boundary for a condition th
 guard. INITIALIZE, INITIATE and TERMINATE had NO per-operand dispatch at all, and that is where the defect was
 measured: `INITIALIZE EN (BADX) A1 A2` with a declarative resuming NEXT STATEMENT left `A1` and `A2` at their
 declared values — a silent wrong answer (`conformance-suite/cases/14.9.20-INITIALIZE/pb419_initialize_resume_boundary.cob` pins all
-four legs; `ImplicitStatementSeriesDriftTests` re-derives the verb census FROM the spec so an eighth verb, or an
-implementation of the declined VALIDATE facility, cannot join without joining the mechanism).
+four legs).
 
 VALIDATE is the one member with no binder: Annex A.4.14 is owner-declined (docs/CONFORMANCE.md §4 item 3), so the
 grammar recognizes `validateFacilityStatement` only to name the refusal. The drift test asserts that premise
@@ -1167,8 +1165,7 @@ failure payload's factories, `BoundFailure.Refused<BoundConditionError>(edition,
 `Carry` siblings; the node's constructor is private. A refusal reports the rule's own diagnostic first; `Refused` then fails
 the compile with the condition channel's ledger descriptor, the internal COBOL2319, if no failing diagnostic has been
 recorded, so a condition error node can never reach a successful compile and the emitter's `NotImplemented` lowering of it
-is unreachable. `ConditionErrorConstructionDriftTests` (Unit) keeps every other construction of a bound error node out of the
-compiler.
+is unreachable. Nothing else in the compiler constructs a bound error node.
 
 ## Edge cases
 

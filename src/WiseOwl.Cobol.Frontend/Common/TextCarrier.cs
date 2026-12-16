@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// NONCHARACTER (reserved for process-internal use and never in interchanged text, so no comment a programmer writes is one),
 /// then the kind's name. Every writer spells a carrier with <see cref="Text"/> and every reader asks
 /// <see cref="IsAt"/>, <see cref="IsLine"/>, <see cref="HoldsLineAt"/>, <see cref="Strip"/> or <see cref="At"/>; no stage
-/// writes its own prefix test (<c>TextCarrierDriftTests</c>).
+/// writes its own prefix test.
 /// <list type="bullet">
 /// <item><see cref="DebugLine"/>: a fixed-form debugging line (indicator <c>D</c>) or a 2002 <c>&gt;&gt;D</c> line, then the
 /// line's program text. COPY REPLACING and REPLACE match over that text as if the indicator were absent (the COPY rule of

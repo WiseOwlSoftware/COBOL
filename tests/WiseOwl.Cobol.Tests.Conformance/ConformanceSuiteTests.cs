@@ -74,7 +74,7 @@ public abstract class ConformanceSuiteTestsBase<TSlot>
         EditionHarness.AssertEveryDiagnosticPositioned([.. result.Errors, .. result.Warnings], $"[{edition}/{id}]");
         // ⛔ NO MESSAGE OPENS WITH AN ELIDED STATEMENT: `CALL … USING BY VALUE` renders as `CALL . USING`,
         // a statement nobody wrote. Asked of the RENDERED text of every negative golden, so a head that string-building
-        // assembled from a label is seen too; DiagnosticOpeningElisionDriftTests asks the same of the source. Warnings
+        // assembled from a label is seen too. Warnings
         // ride along: a --permissive Removed(...) or a declined element's accept-inert warning has the same head.
         string? elided = result.Errors.Concat(result.Warnings).FirstOrDefault(e => ElidedMessageOpening.Rendered.IsMatch(e));
         Assert.True(elided is null,

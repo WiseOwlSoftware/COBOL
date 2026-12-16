@@ -184,7 +184,7 @@ public sealed class OoClassTable
     /// <see cref="OoInterfaceSymbol.PresentedInherited"/> read it. A name with no such prototype is recorded in
     /// <see cref="InheritedPrototypeConflicts"/>, which <see cref="OoConformance.ValidateInterfaceInheritance"/> reports. Asked once, by
     /// <c>BinderDriver.Bind</c>, after the pointer restrictions resolve (every signature comparison reads them) and before
-    /// any reader; <c>InheritedPrototypeOrderDriftTests</c> pins that order, and the reporter refuses to run before it.</summary>
+    /// any reader; the reporter refuses to run before it.</summary>
     internal void ResolveInheritedPrototypes()
     {
         List<(OoInterfaceSymbol, IReadOnlyList<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)>)> conflicts = [];
