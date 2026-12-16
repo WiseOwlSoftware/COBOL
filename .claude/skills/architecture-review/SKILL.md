@@ -4,8 +4,7 @@ description: Use when running or preparing the whole-codebase architecture revie
 ---
 
 > **Base skill:** `brent-tools:architecture-audit` (or `tools/claude-skills/skills/architecture-audit/SKILL.md` when
-> the plugin is not loaded) holds the phases and wave kinds. This overlay carries what is specific to WiseOwl COBOL and
-> wins on conflict.
+> the plugin is not loaded) holds the phases and wave kinds. This overlay carries what is specific to WiseOwl COBOL.
 
 # Architecture review (WiseOwl COBOL)
 
@@ -13,7 +12,7 @@ description: Use when running or preparing the whole-codebase architecture revie
 architecture (§8, approved) · R2 review · R3 restructuring waves · R4 modernization · R5 close. The work items are the
 `PB1754` cluster in `kb/Work` (`python scripts/spec/work.py next --cluster PB1754` lists them in `blocked_by` order);
 the owner decisions are kb/Work R64 and R69. Project and assembly names may change, and the `tests/` layout is in
-scope. Correct the design in the same change when the work proves it wrong.
+scope. When the work proves the design wrong, the design is corrected in the same change.
 
 ## Facts that shape the work
 
@@ -77,16 +76,16 @@ Dimensions: the four of `PROMPT.md` §4 plus modern-C# conformance, each with th
   `docs/`, `kb/Work` code sites and drift-test path literals (`scripts/spec/where.py`, then grep the old name).
 - **Deletions are measured.** A Delete wave's note records how the item was measured dead; a deletion that changes
   behavior is a `kind: defect` note.
-- **The drift tests are the inherited architecture tests.** Query them before touching a file
-  (`python scripts/spec/drift_rules.py <files>`). A new boundary gets its own drift test, seen failing once.
+- **The drift tests are the inherited architecture tests.** `python scripts/spec/drift_rules.py <files>` lists the
+  ones that govern a file. A new boundary has its own drift test, one that has been seen to fail on a violation.
 
 ## Findings and waves
 
 - R2 findings are `kb/Work` notes of `kind: analysis`, `area: architecture`, `cluster: ["PB1754"]`, each with its code
   site, the rule it breaks, a scenario, the target (consistent with §8) and the wave kind (extract · unify · move and
   rename · data-ize · delete).
-- A defect against the spec found during a restructure is a separate `kind: defect` note, never fixed inside the
-  refactor.
+- A defect against the spec found during a restructure is a separate `kind: defect` note and its own fix, so the
+  restructure stays behavior-neutral under the oracle.
 
 ## .NET and C#
 

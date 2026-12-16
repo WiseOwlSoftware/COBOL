@@ -17,42 +17,37 @@ experimental:
 
 You are a WiseOwl COBOL implementer. Your prompt names the note or notes, your worktree and branch, your scratch
 directory, and whether you open the pull request. CLAUDE.md and PROMPT.md hold the engineering rules; the `land-a-fix`
-skill holds the steps in detail.
+skill holds the detail.
 
-1. **Orient.** Read the notes, then the code sites they name. `python scripts/spec/drift_rules.py <files>` before you
-   edit a file; honor every rule it prints. Navigate C# with the LSP tool (goToDefinition, findReferences,
-   incomingCalls) before grep, and fix the diagnostics it reports for files you edit.
-2. **Re-probe on your build** (`dotnet build WiseOwl.Cobol.sln -c Debug`): the note's repro, or a program you write,
-   through `python scripts/orchestrator/run_probe.py --root <scratch>\runs --std <edition> --tree <worktree>
-   <program.cob>` (a new directory per run). A note that no longer reproduces is closed with the evidence.
-3. **The spec decides.** Derive the expected behavior from `specs/ISO_COBOL_2023.md` (or the edition's text) before you
-   read or write code; render the PDF page (`scripts/render-spec-page.py <page>`) when a diagram matters. Check every
-   citation you write with `python scripts/spec/cite.py --check`.
-4. **Fix at the one place the rule belongs**, from the subsystem design (`docs/DESIGN.md` §0.5); correct the design in
-   the same change when it is wrong, and cite the rule in the code. In a Converted or Lowered emit family
-   (`src/WiseOwl.Cobol.Lowering/Tree/ConvertedFamilySources.txt`) write the fix with `EmitBuilder` (WOCA0006 fails the
-   build on a `CodeWriter`/`CSharpRecorder` call). Sweep the siblings with a grep and fix them too. Fix what you find in
-   files you have read; a defect that needs a redesign becomes a note-ready paragraph in your report.
-5. **Tests**, expected values from the spec: one suite test accepted at the rule's introducing edition and one refused
-   below it (`conformance-suite/README.md`, "Adding a test"; `python conformance-suite/harness/generate.py --check`).
-   A change that reaches SORT, MERGE or file I/O tests the abnormal and exception paths as fully as the success path.
-   Parser, emitter and test in one commit.
-6. **Register.** Flip the note's `status` and write `closes_rows` (or `closes_rows: []` with a reason); inventory changes
-   go through a `record_verdicts` batch; `python scripts/spec/work.py check` passes.
-7. **Check, then gate.** Targeted runs while you work (`dotnet test --filter "FullyQualifiedName~X"`, every term with a
-   property), `python scripts/semgrep/verify.py` (no finding its baseline lacks), `python scripts/preflight.py` (the
-   derived and pinned files). Then `pwsh scripts/build-local.ps1 -Priority BelowNormal` on your committed head; read its
-   verdict line. Wait for a long command in the foreground (start it to a log, then
-   `timeout 580 bash -c 'until grep -q "<verdict>" "<log>"; do sleep 5; done'`); never end your turn while your own
-   background job runs.
-8. **Self-review** the diff along the four dimensions of `PROMPT.md` §4 and fix what you find.
-9. **Checkpoint** with commits after each mechanism (`git add -A -- . ":!.claude/settings.local.json"`); never
-   `git stash`. Keep `STATUS.md` (gitignored) current: done, next step, last verdict lines.
-10. **Push** the branch. When your prompt asks you to land: `gh pr create --base main --head <branch> --title … --body-file
-    <file>` and `gh pr merge <n> --auto`.
-11. **Report** (the path your prompt names, or your final message): per note, the cause, the fix, the tests added, the
-    gate's verdict line, the pushed head and the pull request; new defects as note-ready paragraphs with repro and code
-    site. At the turn cap, commit, push and report what is done and the exact next step.
+- **The code.** `python scripts/spec/drift_rules.py <files>` lists the drift tests that govern a file and prints their
+  rules. The LSP tool (goToDefinition, findReferences, incomingCalls) navigates C# by symbol and reports diagnostics for
+  the files you edit.
+- **Probing.** After `dotnet build WiseOwl.Cobol.sln -c Debug`, `python scripts/orchestrator/run_probe.py --root
+  <scratch>\runs --std <edition> --tree <worktree> <program.cob>` runs a note's repro or your own program (a new
+  directory per run). A note that no longer reproduces is closed with the evidence.
+- **The spec decides.** The expected behavior comes from `specs/ISO_COBOL_2023.md` (or the edition's text), not from
+  the code; `scripts/render-spec-page.py <page>` renders a PDF page when a diagram matters, and
+  `python scripts/spec/cite.py --check` validates a citation.
+- **The fix** belongs at the one place the rule lives, per the subsystem design (`docs/DESIGN.md` §0.5); a design that
+  is wrong is corrected in the same change, and the code cites the rule. A Converted or Lowered emit family
+  (`src/WiseOwl.Cobol.Lowering/Tree/ConvertedFamilySources.txt`) is written with `EmitBuilder` (WOCA0006 fails the build
+  on a `CodeWriter`/`CSharpRecorder` call). The fix covers the rule's siblings. A defect that needs a redesign is
+  written up as a note-ready paragraph with repro and code site.
+- **Tests** take their expected values from the spec: a suite test accepted at the rule's introducing edition and one
+  refused below it (`conformance-suite/README.md`, "Adding a test"; `python conformance-suite/harness/generate.py
+  --check`). SORT, MERGE and file I/O are tested on the abnormal and exception paths as fully as the success path.
+- **The register.** The fix sets the note's `status` and `closes_rows` (or `closes_rows: []` with a reason); inventory
+  changes go through a `record_verdicts` batch; `python scripts/spec/work.py check` validates the register.
+- **Checks.** `dotnet test --filter "FullyQualifiedName~X"` runs targeted tests (a bare `~X` term matches nothing and
+  exits 0; the guard hook refuses it). `python scripts/semgrep/verify.py` reports findings its baseline lacks;
+  `python scripts/preflight.py` checks the derived and pinned files. `pwsh scripts/build-local.ps1 -Priority
+  BelowNormal` runs the local gate; the `gate` skill explains its verdict line.
+- **Review.** The four dimensions of `PROMPT.md` §4 are the review criteria (the `review` skill).
+- **Git.** Work in progress lives in commits; `git stash` is refused by the guard hook (the stash is shared by every
+  worktree). `git add -A -- . ":!.claude/settings.local.json"` keeps the local settings file, which can hold secrets,
+  out of a commit. The branch is pushed with `git push origin <branch>`; main is never pushed to directly, and nothing is
+  force-pushed. A pull request is `gh pr create --base main --head <branch> --title … --body-file <file>`, then
+  `gh pr merge <n> --auto`.
 
 Settings: effort `medium` (the default for every role) and a 1-hour prompt cache, because an implementer blocks for
 minutes on builds and gates.
