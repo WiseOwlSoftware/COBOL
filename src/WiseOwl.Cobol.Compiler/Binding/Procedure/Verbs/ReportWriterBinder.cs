@@ -273,7 +273,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// <summary>A SOURCE identifier-1 as the implicit MOVE's sending operand (§2023:13.18.53.4 GR1): a data reference through
     /// the ONE operand binder a MOVE's sender takes, a function-identifier as a sending item of its function's category
     /// (§2023:15.2) and an inline method invocation, object-view or SELF / SUPER as the temporary it references
-    /// (§2023:8.4.3.1.2) — the forms <c>ReportSectionBinder.SourceIdentifierOf</c> classifies as identifier-1.</summary>
+    /// (§2023:8.4.3.1.2) — the forms <c>ReportOperandBinder.SourceIdentifierOf</c> classifies as identifier-1.</summary>
     private BoundOperand SourceIdentifierOperand(Antlr4.Runtime.ParserRuleContext identifier) => identifier switch
     {
         Core.DataReferenceContext dref => host.Expr.FieldOperand(dref),

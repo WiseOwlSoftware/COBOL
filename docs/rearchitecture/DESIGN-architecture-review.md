@@ -1869,6 +1869,8 @@ stored 1985 code reads that name one with `code_reads.py resite` (a pure move, b
    recipes it replaced (kb/Work PB6674) differed only in the field's depth slice and its own condition (dropped when the field opened a line), which `fromDepth`
    and the caller's argument carry; the oracle is IDENTICAL over 26217 cases.
 9. `ReportOperandBinder`.
+   *As built:* `ReportOperandBinder` holds the seventeen members kb/Work PB6699 names; it takes the driver's `_controls` and `Screens`, and the driver builds it on
+   first use as `Operands` (static members are reached through the type). The refused 1985 reads are owed a re-read.
 10. `ReportEntryBinder`.
 11. `ReportOperandNames`.
 12. `ReportSumResolver`; the `ScreenRolledAddend` row of `QualifiedNameClasses` follows it.
