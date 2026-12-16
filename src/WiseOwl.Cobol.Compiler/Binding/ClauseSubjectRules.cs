@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// Each rule is a function of a <see cref="PicInfo"/> and the edition and reads no binder state, so it is
 /// a static type of its own and every asker reaches it without the data binder: the data description entry's post-forest
 /// screen (<see cref="Passes.CheckClauseSubjectsPass"/>, <see cref="Passes.CheckSignClausesPass"/>) and the report group
-/// description entry's walk (<c>ReportSectionBinder.BindReportEntry</c>) ask the same function, so the two entry kinds
+/// description entry's walk (<c>ReportEntryBinder.BindReportEntry</c>) ask the same function, so the two entry kinds
 /// cannot hold different readings of one rule. Each returns the diagnostic's words when the subject breaks the rule, else
 /// null; the asker reports it and drops the clause.
 /// </summary>
@@ -63,7 +63,7 @@ internal static class ClauseSubjectRules
     }
 
     /// <summary>⛔ THE ONE ELEMENTARY-SUBJECT TEST for the SIGN clause, read by the data description entry
-    /// (<see cref="CheckSignClausesPass.Run"/>) and the report group description entry (<c>ReportSectionBinder.BindReportEntry</c>) alike:
+    /// (<see cref="CheckSignClausesPass.Run"/>) and the report group description entry (<c>ReportEntryBinder.BindReportEntry</c>) alike:
     /// SR1's first two bullets are one test — "a numeric … entry whose picture character-string contains the
     /// symbol 'S'" — and SR2 names "an elementary item" of either kind. Null when legal, or when the entry's
     /// PICTURE was itself refused (a recovery profile answers no question about the source).</summary>

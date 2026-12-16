@@ -1872,6 +1872,8 @@ stored 1985 code reads that name one with `code_reads.py resite` (a pure move, b
    *As built:* `ReportOperandBinder` holds the seventeen members kb/Work PB6699 names; it takes the driver's `_controls` and `Screens`, and the driver builds it on
    first use as `Operands` (static members are reached through the type). The refused 1985 reads are owed a re-read.
 10. `ReportEntryBinder`.
+    *As built:* `ReportEntryBinder` holds the sixteen members kb/Work PB6700 names, `BindReportSectionEntries` its one internal seam; it takes the driver's
+    `_controls`, `Screens` and `Operands`, and the driver builds it on first use as `Entries`. The refused 1985 reads are owed a re-read.
 11. `ReportOperandNames`.
 12. `ReportSumResolver`; the `ScreenRolledAddend` row of `QualifiedNameClasses` follows it.
 13. `ReportResolver`: `ResolveReports` leaves the driver, and `ResolveReportsPass` calls `DataBinder.ReportResolution`.
