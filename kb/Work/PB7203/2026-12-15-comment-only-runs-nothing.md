@@ -18,19 +18,21 @@ still run, and only over the changed files (the measurement addendum records whi
 - Keyed by bytes: a module also opened as data, a declared read, a module that does not parse, and the key code
   (`KEY_CODE`). A change to the key code runs uncarried and is compared (5.11).
 
-**Not built: the C# half, and why.** The decision asked that a C# comment change carry Unit and Conformance, either by the
-deterministic build's output assembly bytes or by a token-stream form of each `.cs`. Both stop at the decision's own data
-exception. The BUILD TARGETS audit's scan (`buildgraph.reads_in` over each target's `assembly_sources`, measured at this
-branch's head with `E:/Temp/claude/s/394423966553/scratchpad/cs_reads.py`) finds that every test target spells a read
-covering every C# source under `src/`. Each test target covers all 1,430 of them: conformance, unit, repo-drift,
-characterization and build-graph. Unit alone has 381 test files that read C# source as text, and RepoDrift reads every
-test source as well. Each target is keyed whole (its floor), so any one of those tests makes every `.cs` under `src/` a
-data read of the whole target, and a comment can change what such a test sees.
+**The C# half: reached by moving code rules to analyzers (coordinator decision, 2026-12-15).** The owner asked: "Why
+should any C# test read the C# source code?" None should. A C# test that reads a product `.cs` to enforce a code rule
+(the coordinator counts about 219 drift tests that grep product sources) is the wrong tool for the rule: a Roslyn analyzer
+(`src/WiseOwl.Cobol.Analyzers` holds five) or a banned-symbol list checks the syntax and the semantics at compile time
+and never sees a comment. So the C# half of the comment rule is reached by moving those code-rule drift tests to
+analyzers, a subject the coordinator files on its own. Once no C# test reads a product source as data, a `.cs` input
+keys by its comment-free form (the token stream: comments and layout dropped, every literal kept) with no exception
+left to carve out. Checks whose subject IS comments, such as citation inventories, stay audits over the changed files.
 
-So a C# comment change carries only once the source-reading tests are their own family with a declared key, which is
-5.2's "family by family" narrowing (a unit-test class). After that, the compile-only remainder keys a `.cs` by its
-token stream: comments and trivia dropped, and string, verbatim, raw and interpolated literals kept. The one C# lexer,
-`scripts/csharp_lexer.py`, already partitions those forms. Keying by assembly bytes does not fit the key's place: a
-target's key is decided before the build, and on CI hosts from git objects alone. The token form, its drift case and the
-key's use of it are owed with that narrowing. Until then, a C# comment change runs the targets that read `src/` as data,
-which today is all of them.
+**Rejected: splitting each test target into a source-reading family keyed by bytes and a code family keyed by the
+token stream.** It was decided and then withdrawn the same day, before anything of it landed on the branch. It is two
+mechanisms where one suffices: an attribution of test classes to families on top of a key, kept sound by a static
+reading of what each class reaches. A scratch measurement showed why it would be costly to keep sound: the scan's bare
+repository-root reads and their hand judgments do not say whether they read a `.cs` (a judged root in
+`tests/_shared/TypeReferenceWalk.cs` reads product sources for their first comment; one in
+`Listing/ListingJsonSchemaDriftTests.cs` reads the XML documentation the build makes from `///` comments), so the split
+would need a second, prose-free declaration of every such site. Moving the rules to analyzers removes the reads
+instead.
