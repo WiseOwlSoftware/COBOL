@@ -250,7 +250,7 @@ def ci_disabled() -> list[str]:
                 '.workflows[] | select(.state != "active") | "\\(.name) [\\(.state)]"')
         if wf.rc == 0 and wf.text:
             return [f"ci     : ⛔ DISABLED — {wf.text}  (re-enable: gh workflow enable 'Build and Test')",
-                    "         every gate is LOCAL until then: bash scripts/battery.sh"]
+                    "         every gate is LOCAL until then: pwsh scripts/build-local.ps1"]
     except Exception:  # noqa: BLE001
         pass
     return []

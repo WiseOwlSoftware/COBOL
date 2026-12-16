@@ -14,8 +14,8 @@ sign the Contributor License Agreement (CLA.md) — once, for all your future pu
 
 ## How it was verified
 
-<!-- The gate you ran and its verdict line, e.g.
-     pwsh scripts/build-local.ps1  →  === BUILD-LOCAL GATE: GREEN — … === -->
+<!-- The checks you ran and their verdict, e.g.
+     pwsh scripts/build-local.ps1  →  === BUILD-LOCAL: GREEN === -->
 
 ## Checklist
 
