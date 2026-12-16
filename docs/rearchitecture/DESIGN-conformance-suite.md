@@ -1814,7 +1814,9 @@ the `WISEOWL_COBOL_CLOCK` pin, since no host zone is below -12:00), and the unit
 sign, so it fails only at +14:00. No implementation will ever make it pass, so it does not wait: a non-support row that a landed
 owner decision closes is a **closed departure** (kb/Work PB7229). `conformance-suite/closed-departures.json` names each one with its
 deciding `kind: decision` note and the conformance document that states the departure; `generate.py` (`load_closed_departures`)
-refuses an entry whose row is not DOCUMENTED-NON-SUPPORT or whose note is not landed; `obligations.py` gives the row the witness
+refuses an entry whose row is not DOCUMENTED-NON-SUPPORT, whose decision is no note id or whose document is absent, and the
+register's `work.py check` (`closed_departure_problems`) refuses one whose note is not a landed decision (no generated target
+reads kb/); `obligations.py` gives the row the witness
 `closed-departure` (unobservable, like `non-support`); and the crosswalk's MET admits it as it admits a `determination`. A non-support
 row with no entry (the ENTER rows) stays `awaiting`: `awaiting` counts only the units that wait on work. Measured: 0 units are
 `awaiting` (IF107A F-WHENCOMP-01 was the one, and is met by the determination).
