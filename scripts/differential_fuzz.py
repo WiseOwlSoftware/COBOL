@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """differential_fuzz.py — a local model writes COBOL programs; WiseOwl and GnuCOBOL both compile and run each one; only
-the disagreements survive to a triage report (the experiment records are the differential-fuzz
-files under docs/rearchitecture/evidence/fleet-optimization/).
+the disagreements survive to a triage report.
 
     python scripts/differential_fuzz.py --model qwen3-coder:30b --count 40 [--jobs 3] [--clauses 14.9,15] [--out DIR]
     python scripts/differential_fuzz.py --model qwen3-coder:30b --hours 8 --jobs 4           # an overnight run
@@ -9,12 +8,10 @@ files under docs/rearchitecture/evidence/fleet-optimization/).
     python scripts/differential_fuzz.py --report DIR                                         # re-render DIR/report.md
     python scripts/differential_fuzz.py --self-test
 
-THE RUN CADENCE (every compiler bug a fuzz test diagnoses is fixed and in main before the next fuzz). One run, then its triage (every survivor read against the standard;
-each confirmed compiler defect a `kb/Work/` note tagged `fuzz`), then every one of those defects fixed and landed on main,
-then the judge (`--cobol`) rebuilt from that main, and only then the next run. The harness holds the third step: a run
-(`--model`) REFUSES to start while any `kb/Work/` note tagged `fuzz` that is not `process_only` is still open (any status
-the register does not call terminal, `work.TERMINAL_STATUSES`), and names those notes; `--force-open-notes` starts it
-anyway and names them. A bake-off, `--report` and `--self-test` are not runs and are never refused.
+OPEN FUZZ NOTES. A run (`--model`) REFUSES to start while any `kb/Work/` note tagged `fuzz` that is not `process_only` is
+still open (any status the register does not call terminal, `work.TERMINAL_STATUSES`), and names those notes, so a run
+does not rediscover defects already found; `--force-open-notes` starts it anyway and names them. A bake-off, `--report`
+and `--self-test` are not runs and are never refused.
 
 THE MORNING'S TRIAGE is ONE tool in the tree, scripts/fuzz_triage.py (docs/rearchitecture/DESIGN-differential-fuzz.md):
 it takes this run directory and the judge as arguments, slices the survivors, renders the adjudicators' briefs, and files an
@@ -2454,7 +2451,7 @@ EXIT_OPEN_NOTES = 3
 
 
 def open_fuzz_notes(work_dir: Path) -> list[dict[str, Any]]:
-    """The notes that hold the next run (the owner's rule in the module docstring): tagged `fuzz`, not
+    """The notes that hold the next run (OPEN FUZZ NOTES in the module docstring): tagged `fuzz`, not
     `process_only` (a compiler defect, not a note about the harness), and open: any status the register does not call
     terminal (`work.TERMINAL_STATUSES`, the register's one vocabulary for DONE), so a note waiting on the
     owner or blocked still holds the run."""
@@ -2469,8 +2466,8 @@ def cadence_gate(work_dir: Path, force: bool) -> bool:
     holding = open_fuzz_notes(work_dir)
     if not holding:
         return True
-    print(f"{'--force-open-notes: starting despite' if force else 'REFUSED: the run cadence holds this run;'} "
-          f"{len(holding)} open kb/Work note(s) from an earlier fuzz run (fix and land them on main, rebuild the judge, then run):")
+    print(f"{'--force-open-notes: starting despite' if force else 'REFUSED: open fuzz notes hold this run;'} "
+          f"{len(holding)} open kb/Work note(s) from an earlier fuzz run:")
     for it in holding:
         print(f"  {it.get('id', it.get('_file'))} [{it.get('status')}] {str(it.get('title', ''))[:140]}")
     return force

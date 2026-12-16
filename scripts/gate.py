@@ -5,7 +5,7 @@ docs/rearchitecture/DESIGN-test-build-ci.md §3.14.1, §3.14.3, §3.14.6, §3.17
     python scripts/gate.py [--base <sha>]          # the gate, DETACHED, its output followed to the verdict
     python scripts/gate.py --await <run> [--worktree W] [--wait-s N]  # a gate's verdict, from its run dir
     python scripts/gate.py --audits-only [--audit NAME ...]  # the gate's audits alone (step 3's audit phase): READY's proof
-    (python scripts/gate.py --run <run> [--base <sha>] is the detached gate itself; never run it by hand)
+    (python scripts/gate.py --run <run> [--base <sha>] is the detached gate itself, started by the follower)
 
 Called by `scripts/build-local.ps1` and `scripts/build-local.sh`, which only set the process priority.
 
@@ -15,12 +15,12 @@ vocabulary and `Outcome`, `gate_audits.py` the audits, `gate_host.py` the real m
 `Gate` holds `gate_reuse.PassCarry` (what a recorded run lets this gate reuse), `gate_generated.Generations` and `gate_legs.Legs` (the
 test populations), each returning what it found and never calling back.
 
-⛔ THE POPULATION IS THE SELECTION (the owner's decision). A change that a test can read
+THE POPULATION IS THE SELECTION. A change that a test can read
 runs the WHOLE population of every test target (scripts/build_targets.json, test_population.GATED_ASSEMBLIES) on this host: no plan, no tiers, no impact map, no leg
 2. The order inside each assembly is the test framework's (tests/_shared/Gate/GateOrderer.cs `GateOrderer`): the test classes
 the previous run of this worktree, or the merge-group run that bounced its pull request, saw red go first, then the
 rest longest first by the committed weights file (tests/_shared/test-weights.json). Ordering changes WHEN a case runs,
-never WHETHER (owner rule: "order, don't skip"), and the population check proves it; the one exception is the
+never WHETHER, and the population check proves it; the one exception is the
 PREFLIGHT's red, which ends the gate before the population starts (step 4a below). CI's merge group is the
 first run of the merged tree, of Linux, of Release and of GitHub's runners.
 
@@ -64,7 +64,7 @@ It is GREEN only when every host is green and every population is exact.
     background command it started, so a gate tied to it would die mid-audit with no verdict) leaves the gate
     running to its verdict, and `--await <run>` reads it: the verdict line and exit code once the verdict file is there,
     `NOT RUN [verdict]` (exit 2) when the gate's process DIED without one, `PENDING` (exit 4) when `--wait-s` passes
-    first. The rolling wave awaits a gate an agent hands it this way (status GATE-PENDING), never the log's tail. To stop a gate,
+    first. To stop a gate,
     end the process `gate.pid` names.
   * REUSED: every verdict file records the HEAD and the TREE the gate measured (the working tree's content, uncommitted
     and untracked files included, ignored ones not, and coord.NEVER_WORK's paths at HEAD's content, never the harness's

@@ -9,8 +9,8 @@
     python scripts/toolchain.py ci-installs              # the tools setup-toolchain installs with install-tool.sh
     python scripts/toolchain.py --self-test
 
-The owner's rule: "CI tooling should match local tooling versions - always", then "CI and local should always be
-using the latest version". `check` is the IDENTICAL half: CI's setup-toolchain action runs it with `--scope ci` after it
+Two questions: does every host run the manifest's versions, and is the manifest at each publisher's newest
+release. `check` is the IDENTICAL half: CI's setup-toolchain action runs it with `--scope ci` after it
 installs, the gate runs it with `--scope gate` before anything else and stops NOT RUN [toolchain] on a mismatch, and the
 SessionStart readiness check prints its `--scope host` comparison. `latest` is the LATEST half: the scheduled workflow
 the nightly workflow (nightly.yml, job `latest`) runs it every day, and a manifest behind a publisher is a red run naming the tool, never silence.

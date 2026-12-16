@@ -1,7 +1,7 @@
 """gate_fake_host.py — A PLANTED MACHINE FOR THE GATE (docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.2):
 a `gate_host.Host` whose populations are small and whose test hosts write the trx and the log the real ones write, each case
 planting one defect into them. An ordinary module, no case and no expectation: the gate's case files
-(`scripts/selftests/gate/`) and `scripts/arch/perf_baseline.py`'s self-test both plant `gate.Gate` over it."""
+(`scripts/selftests/gate/`) plant `gate.Gate` over it."""
 
 from collections import Counter
 import json

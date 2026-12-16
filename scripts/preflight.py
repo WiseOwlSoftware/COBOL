@@ -5,13 +5,12 @@
 
 The classes scripts/build_targets.json declares per test target as `preflight` (buildgraph `Graph.preflight`, the one
 source; there is no list here) are the cases whose red means a derived or pinned file is stale: an emitted-C# snapshot, the
-architecture-edges pin, the runtime ABI pin, the listing schema. The gate runs them first and ends RED in seconds when one
-is red; an implementer who reports READY without running them pays a whole gate and a fix round.
-This runs them the way the gate does, so the two cannot disagree:
+runtime ABI pin, the listing schema. The gate runs them first and ends RED in seconds when one
+is red. This runs them the way the gate does, so the two cannot disagree:
   * it runs BelowNormal and holds a slot of the CHECK POOL for its life (`gate_slot.hold_check`, its main's first act;
-    DESIGN-test-build-ci.md section 3.14.6), whoever starts it, so N agents' READY proofs never build at once beside a gate;
+    DESIGN-test-build-ci.md section 3.14.6), whoever starts it, so concurrent runs do not build at once beside a gate;
   * it BUILDS first (`Host.build`, the gate's incremental build), so the verdict is of the tree as it is now, never of
-    binaries an earlier edit left; run it LAST, on the committed head;
+    binaries an earlier edit left;
   * each declaring assembly's host is the gate's own (`Host.run_host`: `dotnet test <built dll>`, the classes handed as the
     retry file the gate hands, `gate_legs.TRUNCATION`), in the gate's one host environment (`gate_host.host_env`, which
     drops every WISEOWL_COBOL_* variable, so a caller's WISEOWL_COBOL_UPDATE_* switch can never turn a snapshot or schema
@@ -26,26 +25,23 @@ THE DRIFT STAGE (DESIGN-landing-pipeline.md section 5.1). Beside the declared cl
 layer by RULE, not by a query over the diff: every class of every test target whose name ends `DriftTests` or
 `RatchetTests`, and the classes build_targets.json adds under `preflight.drift_stage` because they pin a file under
 another name (`buildgraph.Graph.drift_stage`, the one function), read from each built assembly's own listing
-(`Host.listing`), so a class the branch adds is in it and an unmeasured class runs. A census ratchet (a pinned count of
-throw arms, name comparisons, unrooted qualified names, catalogued members) is not named for the code it counts, so a query
-by the diff's files missed it and 23 gates (11.3 gate-hours) went red on one only after the whole population; by rule
-nothing misses it. The classes the stage leaves out (`buildgraph.DRIFT_STAGE_EXCLUDED`) are printed by name.
+(`Host.listing`), so a class the branch adds is in it and an unmeasured class runs. A class not named for the code it reads
+is still selected, because selection is by name rule and not by the diff's files. The classes the stage leaves out (`buildgraph.DRIFT_STAGE_EXCLUDED`) are printed by name.
 THE COMPILE-THROUGH CLASSES. When the diff changes a path the Conformance target READS that is not a suite
 case's own file (`reaching_paths`: the compiler, the runtime its programs run on, the harness, the build; everything but the
 program differential's `case` class in build_targets.json), it also runs every Conformance class the
 built assembly LISTS, less the two suite theories (`gate_differential.CARRIED_THEORY`), whose cases the conversion
 oracle's digests cover. Those classes compile programs held in their own source (ExternalRepositoryResolutionTests, the
-NIST differential, the version matrix, ...), so no drift index names them for the code they reach: PB6912 step 4b went
-READY on the oracle, its targeted tests and this preflight, and its first whole gate was RED on REPO-11. The listing is
+NIST differential, the version matrix, ...), so no drift index names them for the code they reach. The listing is
 the population's one authority (`Host.listing`, the gate's own), so a class the branch adds is in it.
 
 It ends with ONE verdict line, `=== PREFLIGHT: GREEN|RED|NOT RUN ... ===`, naming each red class: exit 0, 1 or 2. Before
 it, a red run prints each FAILED case as `preflight: red case <assembly>::<case>` and each red no case accounts for as
 `preflight: red, no case: <reason>` (RED_CASE, RED_CASELESS), the READY stamp's reading of its red. A run
 whose failed cases are all unjudged (`NOT RUN [host-exhausted]` or `NOT RUN [unobserved]`, the gate's own verdicts and
-words for them) is no verdict either way: run it again. It is a targeted-test helper, not a gate mode (gate.py's ONE SHAPE
-audit allows one gate shape): it records nothing and carries nothing into a gate. An empty declaration is exit 2, never
-GREEN. To re-record what the change legitimately moved, follow the table in DESIGN-test-build-ci.md section 3.3.
+words for them) is no verdict either way. It is a targeted-test helper, not a gate mode: it records nothing and carries nothing into a
+gate. An empty declaration is exit 2, never GREEN. DESIGN-test-build-ci.md section 3.3 lists how each pinned file is
+re-recorded.
 """
 from __future__ import annotations
 

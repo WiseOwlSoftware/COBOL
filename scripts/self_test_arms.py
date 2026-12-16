@@ -17,7 +17,7 @@ scripts it names.
 THE LOOP'S WIRING (`WIRING`): the same kind of fact about the code no self-test runs, the supervisor's starting of the
 review lane and the enqueue unit's reading of it, held as patterns a
 PowerShell function, a Markdown step or a whole file must and must not hold. The compiler's own generators and
-extractors (scripts/arch/census.py, scripts/spec/derive_verdict_batch.py) keep their C# lists: a compiler test checks
+extractors (scripts/spec/derive_verdict_batch.py) keep their C# lists: a compiler test checks
 their output.
 """
 from __future__ import annotations
@@ -166,23 +166,6 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'fires UNREADABLE',
         'silent on GREEN',
         'silent CLI',
-    ),
-    'scripts/arch/perf_baseline.py': (
-        'silent on identical records',
-        'silent within the band',
-        'fires REGRESSION',
-        'fires ALLOC',
-        'fires PEAK',
-        'fires MISSING',
-        'flags CONDITIONS',
-        'round-trips the record',
-        'programs agree',
-        "peak sees a child's own",
-        'reads the record scripts/gate.py writes',
-        'refuses a RED gate',
-        'refuses a gate run that REUSED',
-        'refuses a gate of the inert lane',
-        'refuses a record of another schema',
     ),
     'scripts/orchestrator/landing_measure.py': (
         'a record is a patch: later calls fill fields, the first enqueue time stays, and every stamp must follow the last',

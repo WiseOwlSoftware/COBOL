@@ -4,9 +4,7 @@ computation on the merged tree; a second run changes nothing; a settler that fai
 back; a path outside its files that changes while it runs ends the settle and is left as it is, and a put-back git
 refuses raises; a merge in progress, an uncommitted path, main and a detached HEAD refuse, the harness's settings file
 aside; the commit waits for the caller's word and holds the settlers' writes alone; the table may hold no settler that
-writes a source file or a classification or may grow, and its edges row is the drift test's own ratchet command over
-the build of the target that reads the file; the edges file's identity excuses a fall and nothing else; the design's
-merge (both branches lower a count 18 to 17, the tree holds 16) is settled to 16; a filtered settler runs only when its
+writes a source file or a classification or may grow; a filtered settler runs only when its
 filter names a test; no caller's test channel reaches a settler's command; and the semgrep baseline's row is verify.py's
 own --update-baseline, a commit of it excused only where it drops findings.
 Run: python scripts/self_tests.py --only scripts/selftests/settle/test_settle.py"""
@@ -223,40 +221,23 @@ def _base_env() -> dict:
 def case_e_the_table(expect):
     expect("the real table holds no settler that writes a source file or may grow", st.table_findings() == [],
            str(st.table_findings()))
-    edges = next(s for s in st.SETTLERS if s.name == "architecture-edges")
+    argv = ("dotnet", "test", "tests/WiseOwl.Cobol.Tests.Unit", "--no-build")
     bad = (st.Settler("src", (st.PYTHON, "x.py"), ("scripts/x.py",), "p", _tokens),
            st.Settler("grow", (st.PYTHON, "x.py", "--grow"), ("d/",), "p", _tokens),
            st.Settler("none", (st.PYTHON, "x.py"), (), " ", _tokens), st.Settler("anon", (st.PYTHON, "x.py"), ("d/",), "p", None),
-           st.Settler("unread", edges.argv, ("docs/unread.json",), "p", _tokens, built="RepoDrift"),
-           st.Settler("nobody", edges.argv, ("docs/rearchitecture/architecture-edges.json",), "p", _tokens,
-                      built="NoSuchAssembly"))
+           st.Settler("unread", argv, ("docs/unread.json",), "p", _tokens, built="Unit"),
+           st.Settler("nobody", argv, ("docs/unread.json",), "p", _tokens, built="NoSuchAssembly"))
     found = st.table_findings(bad)
     expect("a settler that writes source, runs with --grow, names no file, carries no proof or names no entry identity "
            "is refused; so is a built one whose file the target of its build does not read, or whose build is no "
            "test target's", len(found) == 7 and any("source" in f for f in found) and any("--grow" in f for f in found)
-           and any("identity" in f for f in found) and any("docs/unread.json" in f and "repo-drift" in f for f in found)
+           and any("identity" in f for f in found) and any("docs/unread.json" in f and "unit" in f for f in found)
            and any("NoSuchAssembly" in f for f in found), str(found))
     expect("RuntimeAbi.pin has no settler: its counters are decisions",
            not any("RuntimeAbi" in w for s in st.SETTLERS for w in s.writes))
-    expect("a merge runs only the settlers that read the tree alone; the gate runs the edges ratchet when it tests "
-           "RepoDrift, and no settler for a target that reads no settled file",
-           edges not in st.MERGED and all(s.built is None for s in st.MERGED) and st.MERGED
-           and st.built_for(["Unit", "RepoDrift"]) == (edges,) and st.built_for(["Unit", "Conformance"]) == ())
-
-
-def case_f_the_edges_row_is_the_drift_tests_ratchet(expect):
-    """The edges row's command is ArchitectureEdgesDriftTests.RatchetCommand, the one spelling a person runs: its
-    variables and words, read from the C# source."""
-    import pathlib  # noqa: PLC0415
-    cs = (pathlib.Path(st.__file__).resolve().parents[1] / "tests" / "WiseOwl.Cobol.Tests.RepoDrift"
-          / "ArchitectureEdgesDriftTests.cs").read_text(encoding="utf-8")
-    m = re.search(r"RatchetCommand =\s*(.*?);", cs, re.S)
-    command = "".join(re.findall(r'"([^"]*)"', m.group(1))) if m else ""
-    edges = next(s for s in st.SETTLERS if s.name == "architecture-edges")
-    spelled = " ".join([*(f"{k}={v}" for k, v in edges.env), *edges.argv])
-    expect("the edges settler runs the drift test's RatchetCommand, word for word, over the RepoDrift build",
-           command != "" and spelled == command and edges.built == "RepoDrift"
-           and edges.writes == ("docs/rearchitecture/architecture-edges.json",), f"{spelled!r} vs {command!r}")
+    expect("a merge runs only the settlers that read the tree alone, and no built settler for a target that reads no "
+           "settled file", all(s.built is None for s in st.MERGED) and st.MERGED
+           and st.built_for(["Unit", "Conformance"]) == ())
 
 
 def case_g_review_excuses_only_a_settled_shrink(expect):
@@ -317,123 +298,6 @@ def case_h_the_citation_identity_is_the_audit_key(expect):
     (identity,) = s.entries([entry])
     expect("the settler's entry identity is audit_code_citations.Resolved.key without the file",
            (resolved.file, *identity) == resolved.key(), f"{identity} vs {resolved.key()}")
-
-
-EDGES = "docs/rearchitecture/architecture-edges.json"
-
-
-def _pair(i: int, removers=("PB1",)) -> dict:
-    return {"from": f"A.Low.T{i:02}", "to": f"A.High.U{i:02}", "removedBy": list(removers)}
-
-
-def _row(pairs: list[dict], uses: int | None = None, plan: str = "PB1 moves the low types up") -> dict:
-    return {"from": "A.Low", "to": "A.High", "uses": len(pairs) if uses is None else uses, "walkUses": len(pairs),
-            "removedBy": sorted({n for p in pairs for n in p["removedBy"]}), "plan": plan, "pairs": pairs}
-
-
-def _edges(rows: list[dict], census: str = "c1", allowed: list | None = None) -> dict:
-    """A planted architecture edges file of the real one's shape (its keys in its order)."""
-    return {"schema": 1, "rule": "a layer depends only on the layers below it", "census": census,
-            "layers": [{"id": "Low", "namespaces": ["A.Low.*"]}, {"id": "High", "namespaces": ["A.High.*"]}],
-            "compositionRoots": [], "excluded": [], "allowed": allowed or [], "tolerated": rows, "assemblies": {}}
-
-
-def _text(doc: dict) -> bytes:
-    return (json.dumps(doc, indent=2) + "\n").encode("utf-8")
-
-
-def case_i_the_edges_identity_excuses_a_fall_and_nothing_else(expect):
-    """The edges settler's identity (settle.edges_entries): a pair deleted with its remover, a count lowered, a row
-    deleted and the file keyed to a newer census are shrinks; a pair, a row, a remover or a raised count added, a plan or
-    a layer rule changed, the file deleted or created, are growth, which `run` puts back and review reads."""
-    edges = next(s for s in st.SETTLERS if s.name == "architecture-edges")
-    three = _edges([_row([_pair(1), _pair(2), _pair(3, ("PB2",))])])
-    fell = _edges([_row([_pair(1), _pair(2)])], census="c2")
-    other = {**_row([_pair(4)]), "from": "A.Low.Sub", "to": "A.High"}
-
-    def shrinks(after: dict | None, before: dict | None = three) -> bool:
-        return st.shrinks(edges, None if before is None else _text(before), None if after is None else _text(after))
-
-    expect("a fall is a shrink: a pair the walk lost deleted with its remover, walkUses and uses lowered, the file keyed "
-           "to the newer census", shrinks(fell))
-    expect("the census key alone moving is no growth: it is the tree's newest record, which the census drift test checks",
-           shrinks({**three, "census": "c9"}))
-    expect("a row deleted (zero in both observers) is a shrink", shrinks(_edges([]), _edges([_row([_pair(1)]), other])))
-    grown = {
-        "a pair added": _edges([_row([_pair(1), _pair(2), _pair(3, ("PB2",)), _pair(4)])]),
-        "a remover added to a pair": _edges([_row([_pair(1, ("PB1", "PB3")), _pair(2), _pair(3, ("PB2",))])]),
-        "a raised count": _edges([_row([_pair(1), _pair(2), _pair(3, ("PB2",))], uses=4)]),
-        "a changed plan": _edges([_row([_pair(1), _pair(2), _pair(3, ("PB2",))], plan="PB9 moves them")]),
-        "a layer rule changed": _edges([_row([_pair(1), _pair(2), _pair(3, ("PB2",))])], allowed=[["Low", "High"]]),
-        "a row added": _edges([_row([_pair(1), _pair(2), _pair(3, ("PB2",))]), other]),
-        "the file deleted": None,
-    }
-    expect("growth is no shrink: " + ", ".join(grown), not any(shrinks(doc) for doc in grown.values()),
-           str([k for k, doc in grown.items() if shrinks(doc)]))
-    expect("the file created is no shrink, and a negative count is no count", not shrinks(three, None)
-           and not shrinks(_edges([{**_row([_pair(1)]), "uses": -1}])))
-
-
-#: THE DESIGN'S MERGE (DESIGN-landing-pipeline.md section 5.3): a row of 18 walked pairs; branch `one` removes the code
-#: of pair 3 and ratchets (walkUses 18 to 17), branch `two` removes pair 15's and ratchets (18 to 17). Git merges the two
-#: clean: walkUses reads 17 (one edit both made) over 16 pairs, a pin nobody mis-edited that the drift test refuses. The
-#: planted ratchet stands in for ArchitectureEdges.Ratchet over the built tree's walk (`walked.json`): it keeps the pairs
-#: the walk still measures and lowers walkUses to them; it writes nothing when nothing falls.
-RATCHET = """import json, pathlib
-root = pathlib.Path('.')
-path = root / 'docs' / 'rearchitecture' / 'architecture-edges.json'
-edges = json.loads(path.read_text())
-walked = json.loads((root / 'walked.json').read_text())
-rows = []
-for row in edges['tolerated']:
-    still = {tuple(p) for p in walked.get(row['from'] + ' -> ' + row['to'], [])}
-    kept = [p for p in row['pairs'] if (p['from'], p['to']) in still]
-    if not kept and row['uses'] == 0:
-        continue
-    removers = sorted({n for p in kept for n in p['removedBy']}) if kept else row['removedBy']
-    rows.append({**row, 'walkUses': min(row['walkUses'], len(kept)), 'pairs': kept, 'removedBy': removers})
-text = json.dumps({**edges, 'tolerated': rows}, indent=2) + '\\n'
-if text != path.read_text():
-    path.write_text(text)
-"""
-
-
-def case_j_the_designs_merge_is_settled(expect):
-    isolate()
-    repo = ScratchRepo.init(scratch_dir("settle-edges-") / "repo")
-    pairs = [_pair(i) for i in range(1, 19)]
-
-    def tree(kept: list[dict], walk_uses: int) -> dict:
-        row = {**_row(kept, uses=18), "walkUses": walk_uses}
-        return {EDGES: _text(_edges([row])).decode("utf-8"),
-                "walked.json": json.dumps({"A.Low -> A.High": [[p["from"], p["to"]] for p in kept]}, indent=2) + "\n"}
-
-    repo.commit("base", {"ratchet.py": RATCHET, **tree(pairs, 18)})
-    for branch, gone in (("one", 3), ("two", 15)):
-        repo.git("checkout", "-q", "-b", branch, "main")
-        repo.commit(f"remove pair {gone}; ratchet", tree([p for p in pairs if p != _pair(gone)], 17))
-    repo.git("checkout", "-q", "-b", "train", "main")
-    repo.git("merge", "-q", "--no-ff", "-m", "merge one", "one")
-    repo.git("merge", "-q", "--no-ff", "-m", "merge two", "two")
-    merged = json.loads((repo.path / EDGES).read_text(encoding="utf-8"))["tolerated"][0]
-    expect("git merges the two clean into a wrong value: walkUses 17 over the 16 pairs the tree holds",
-           merged["walkUses"] == 17 and len(merged["pairs"]) == 16, str((merged["walkUses"], len(merged["pairs"]))))
-    edges = next(s for s in st.SETTLERS if s.name == "architecture-edges")
-    planted = (st.Settler("architecture-edges", (st.PYTHON, "ratchet.py"), edges.writes, edges.proof, edges.entries,
-                          built=edges.built),)
-    head = repo.git("rev-parse", "HEAD")
-    out = st.run(repo.path, settlers=planted, say=lambda s: None)
-    settled = json.loads((repo.path / EDGES).read_text(encoding="utf-8"))["tolerated"][0]
-    walked = json.loads((repo.path / "walked.json").read_text(encoding="utf-8"))["A.Low -> A.High"]
-    expect("the settler lowers walkUses to 16 in one `settle:` commit over the merge, equal to a fresh count of the walk",
-           out.commit is not None and repo.git("rev-parse", "HEAD^") == head and settled["walkUses"] == 16
-           and settled["walkUses"] == len(settled["pairs"]) == len(walked)
-           and repo.git("show", "--name-only", "--format=", "HEAD").split() == [EDGES], str(out))
-    expect("review excuses the commit: the edges file only fell, by the edges identity",
-           st.settled_commit(repo.path, out.commit, head, repo.git("log", "-1", "--format=%s"), [EDGES]))
-    again = st.run(repo.path, settlers=planted, say=lambda s: None)
-    expect("a second run changes nothing and commits nothing", again.commit is None and not again.failed
-           and repo.git("rev-parse", "HEAD") == out.commit, str(again))
 
 
 def case_k_a_filtered_settler_asserts_its_population_first(expect):

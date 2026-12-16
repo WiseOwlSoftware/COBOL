@@ -22,8 +22,7 @@ parse tree so that prose naming the file (a docstring, a message, a comment) is 
              separator the schema gains is held at once): a list field is split by `Schema.split(value, sep)` (on the
              stripped separator, each part stripped, empties dropped), whose separator is its second argument.
 THE RESIDUE, named: the scan reads one call at a time, so a script that binds SCHEMA_REL to another name, or reads the
-file's text on one line and parses it on another, escapes rule 2; the review of a change that adds such a reader is the
-net for it.
+file's text on one line and parses it on another, escapes rule 2.
 `scripts/selftests/spec/schema_readers/` plants a source for each finding and for each prose shape the rule leaves alone,
 then runs --check over this tree. The scan reads only the scripts, so it is the self-test's to run (every gate of a
 change that touches a script, and CI's self-test jobs), not a gate audit of its own.

@@ -5,8 +5,7 @@
     python scripts/toolchain_audit.py              # audit the tree: exit 0 clean, 1 naming every offender
     python scripts/toolchain_audit.py --self-test  # each audit fires on every planted shape it forbids, then the tree
 
-The owner's rule: "CI tooling should match local tooling versions - always", then "CI and local should always be
-using the latest version". toolchain.env names every tool once and scripts/toolchain.py's TOOLS is the one table of them
+CI and local hosts run the same tool versions: toolchain.env names every tool once and scripts/toolchain.py's TOOLS is the one table of them
 (its own self-test holds the manifest's shape, its cloud copy and install-tool.sh's TOOL_INSTALLABLE). This audit holds
 every SITE to that table:
   THE CI JOBS: every job of every workflow runs ./.github/actions/setup-toolchain as the step right after its checkout

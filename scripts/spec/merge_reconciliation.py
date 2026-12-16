@@ -58,9 +58,8 @@ THE EDITIONS (`EDITIONS`, one row each; an edition with no row exits naming the 
   1985 has no row: its ledger was assembled from the Message Batches passes, never by this tool, and
   merging over it would destroy its decisions.
 
-WHO WRITES THE LEDGER. A run's branch lands only its agent files, whose names never collide across runs
-or accounts; the ledger is written once, by `--write` on the one branch that closes a set of runs, and `--check` proves
-the committed ledger is the merge of the files on that branch. The README states the procedure.
+WHO WRITES THE LEDGER. Agent file names never collide across runs or accounts; `--write` writes the ledger from the
+files in the tree, and `--check` proves the committed ledger is the merge of those files.
 """
 from __future__ import annotations
 

@@ -47,7 +47,7 @@ Python file under live_tools.ROOTS but this one,
   INIT    a git argv holding the string "init", a list or tuple literal whose first element is "init"
           (`for argv in (["init", "-q"], …)`), or a call whose first or second argument is "init" (`sh(root, "init")`)
           is a finding: a self-test creating a repository itself. This arm also reads every top-level function that
-          ONLY self-test code refers to (file_census_notes.py's `stage`), which the other arms do not: such a function
+          ONLY self-test code refers to, which the other arms do not: such a function
           may be the subject itself (sharedfile.py's `second_copies`, which only its self-test runs);
   HELPER  a function or lambda defined there whose body calls a GIT RUNNER of the same module (a top-level function
           whose git argv passes its arguments through, `["git", "-C", repo, *args]`) is a finding: a local git helper

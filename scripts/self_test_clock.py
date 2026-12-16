@@ -63,7 +63,7 @@ clock in this change is in the new key and the shifted run happens.
              listing. An edit to one of those reuses a proof it may have changed; scripts/self_tests.py's self-test pins
              (1) as known behaviour. What bounds it: the unshifted run still runs on every re-run, so today's answer is
              always tested, and only the 400-day-ahead answer is reused; every CI run (the merge group's Windows
-             self-tests, class (d) of CLAUDE.md's Testing rule, and the nightly) runs both runs fresh, so such a change is
+             self-tests and the nightly) runs both runs fresh, so such a change is
              caught before main, at the price of a bounce.
 
 HOW THE CLOCK MOVES. The runner's tracer directory (`self_test_inputs.install_tracer`) holds a `sitecustomize` that

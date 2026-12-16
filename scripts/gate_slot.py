@@ -13,7 +13,7 @@ and THE SHARED GATE SETTING, the cap, that every gate reads from the same place.
 
 ⛔ WHY. Concurrent gates starve each other: train 48's lander leg took 30.6 min against 9.6 quiet. Every gate therefore
 takes a SLOT before it builds and holds it through its last leg, so at most N of them build
-or test at once, repository-wide; the gate has one shape, a landing's included (kb/Work PB3022). The battery and CI
+or test at once, repository-wide. The battery and CI
 never take a slot (DESIGN-test-build-ci.md §3.14.6). Its callers are the gate driver `scripts/gate.py`,
 and `scripts/linux-gate.sh`, which holds a slot around its run through `run` (DESIGN-test-build-ci.md §3.15).
 
@@ -64,8 +64,7 @@ THE MECHANISM — every piece is an OS file lock, so nothing is ever cleaned up 
            safe whatever else (a probe fleet, the kernel's file caches) has committed. It is not a second cap: with room
            for every gate it never waits.
   defaults A RECORDED DECISION (kb/Work PB7002), coded here and nowhere else: the cap is DEFAULT_SLOTS = 2. A setting
-           exists only to depart from it. (The implementer scope `leg1|whole` and the LIGHT pool do not exist: every
-           gate runs the whole population, and the inert lane's Linux half uses no light pool.)
+           exists only to depart from it.
 
   child    THE HOST-WIDE CHILD BUDGET (`ChildSlots`): a second, finer pool in the same directory, one slot per
            PROCESSOR, that every leaf child process the test assemblies and `conformance-suite/harness/run.py` start holds

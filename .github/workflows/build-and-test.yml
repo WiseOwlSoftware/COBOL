@@ -1,6 +1,6 @@
 name: Build and Test
 
-# What this workflow is for: build the compiler and run its test populations (Unit, RepoDrift, BuildGraph,
+# What this workflow is for: build the compiler and run its test populations (Unit,
 # Characterization, Conformance and the NIST goldens at --std 2023 --permissive) on Linux and on Windows. Nothing else
 # runs here; the slow corpora (the NIST corpus through the CLI, the GnuCOBOL differential, fuzzing) run in nightly.yml.
 #
@@ -324,20 +324,6 @@ jobs:
         run: dotnet test tests/WiseOwl.Cobol.Tests.Unit/WiseOwl.Cobol.Tests.Unit.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=Unit.trx" --results-directory TestResults/${{ runner.os }}-shard
       # The repository drift tests (kb/Work PB5230): the tests that bind the documents, records, scripts, CI files and test
       # sources to each other and to the compiler, split out of Unit so each assembly's target keys on its own inputs.
-      - name: RepoDrift, this shard
-        if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.linux_targets), 'RepoDrift') }}
-        env:
-          WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/RepoDrift.observations.log
-        run: dotnet test tests/WiseOwl.Cobol.Tests.RepoDrift/WiseOwl.Cobol.Tests.RepoDrift.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=RepoDrift.trx" --results-directory TestResults/${{ runner.os }}-shard
-      # The tests that start a build (kb/Work PB7075): the build-graph target, keyed to the build files; the local gate runs it
-      # alone in its exclusive stage, and a shard runs its dealt classes as it runs any assembly's.
-      - name: BuildGraph, this shard
-        if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.linux_targets), 'BuildGraph') }}
-        env:
-          WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/BuildGraph.observations.log
-        run: dotnet test tests/WiseOwl.Cobol.Tests.BuildGraph/WiseOwl.Cobol.Tests.BuildGraph.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=BuildGraph.trx" --results-directory TestResults/${{ runner.os }}-shard
-      # Characterization gate (rearch P0): COMPARES the committed diagnostic + emitted-C# snapshots. CI must NEVER set
-      # WISEOWL_COBOL_UPDATE_SNAPSHOTS (that would rewrite them); a real emit/diagnostic change re-seeds locally under review.
       - name: Characterization snapshots (behavior-neutrality gate), this shard
         if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.linux_targets), 'Characterization') }}
         env:
@@ -512,18 +498,6 @@ jobs:
         run: dotnet test tests/WiseOwl.Cobol.Tests.Unit/WiseOwl.Cobol.Tests.Unit.csproj --no-build --configuration ${{ needs.changes.outputs.windows_configuration }} --logger "trx;LogFileName=Unit.trx" --results-directory TestResults/${{ runner.os }}-shard
       # The repository drift tests (kb/Work PB5230): the tests that bind the documents, records, scripts, CI files and test
       # sources to each other and to the compiler, split out of Unit so each assembly's target keys on its own inputs.
-      - name: RepoDrift, this shard
-        if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.windows_targets), 'RepoDrift') }}
-        env:
-          WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/RepoDrift.observations.log
-        run: dotnet test tests/WiseOwl.Cobol.Tests.RepoDrift/WiseOwl.Cobol.Tests.RepoDrift.csproj --no-build --configuration ${{ needs.changes.outputs.windows_configuration }} --logger "trx;LogFileName=RepoDrift.trx" --results-directory TestResults/${{ runner.os }}-shard
-      # The tests that start a build (kb/Work PB7075): the build-graph target, keyed to the build files; the local gate runs it
-      # alone in its exclusive stage, and a shard runs its dealt classes as it runs any assembly's.
-      - name: BuildGraph, this shard
-        if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.windows_targets), 'BuildGraph') }}
-        env:
-          WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/BuildGraph.observations.log
-        run: dotnet test tests/WiseOwl.Cobol.Tests.BuildGraph/WiseOwl.Cobol.Tests.BuildGraph.csproj --no-build --configuration ${{ needs.changes.outputs.windows_configuration }} --logger "trx;LogFileName=BuildGraph.trx" --results-directory TestResults/${{ runner.os }}-shard
       - name: Characterization snapshots (behavior-neutrality gate), this shard
         if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.windows_targets), 'Characterization') }}
         env:

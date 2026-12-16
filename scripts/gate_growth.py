@@ -6,8 +6,8 @@
     python scripts/gate_growth.py show             # every recorded sample, oldest first, then every differential sample
     python scripts/gate_growth.py --self-test
 
-WHY A TRIGGER. The gate runs the WHOLE population (the owner's decision), and Conformance grows with the suite, so the
-gate grows with it: the owner's "drift back to more delay" built in. The design answers
+WHY A TRIGGER. The gate runs the WHOLE population, and Conformance grows with the suite, so the
+gate's time grows with it. The design answers
 with a trigger, not a hope (PIPELINE-REVIEW.md section 3.4): the one selection the evidence supports, the emitted-program
 differential (a case whose program bytes, runtime and harness inputs are byte-identical to main's cannot be affected),
 is built when EITHER
@@ -23,8 +23,8 @@ lands, so a week of them is never on disk at once. The gate (scripts/gate.py, `G
 file per GREEN code-lane gate that ran its hosts, `<git common dir>/cobol-gate-growth/<stamp>-<worktree>-<run>.json`:
 the run's UTC start, its `tests_s` and the Conformance cases it discovered. One file per run, written by an atomic
 replace, so concurrent gates never share a file and a run recorded twice is one sample. A sample older than RETAIN_DAYS
-is removed when the next one is written. The history is this HOST's: the box the owner's fleet gates on is the box whose
-gate time the trigger bounds. A gate that ran no host (the inert lane), a REUSED verdict and a RED one are no sample: a
+is removed when the next one is written. The history is this HOST's: the trigger bounds the gate time of the
+box the gates run on. A gate that ran no host (the inert lane), a REUSED verdict and a RED one are no sample: a
 red stops early, a reuse ran nothing.
 
 THE READING (`evaluate`), over the samples of the trailing WINDOW_DAYS:
