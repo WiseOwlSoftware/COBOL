@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
-using CompilePhase = WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase;
 using PhaseTimings = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Frontend.Common;
@@ -18,7 +17,6 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>
 /// Builds the bound DATA DIVISION model (a forest of <see cref="DataItem"/> trees, one per 01/77 item) from the

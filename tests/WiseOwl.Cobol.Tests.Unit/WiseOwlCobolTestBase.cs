@@ -3,7 +3,6 @@
 using System.Diagnostics;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Tests.Shared;                             // ProcessObserver — the ONE child-process observer
 

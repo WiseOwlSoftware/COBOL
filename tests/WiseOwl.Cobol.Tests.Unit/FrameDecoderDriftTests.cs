@@ -3,8 +3,6 @@
 using System.Buffers.Binary;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Tests.Shared;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;

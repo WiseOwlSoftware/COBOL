@@ -4,14 +4,12 @@ using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Runtime.Collation;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
 
 /// <summary>The literal-operand screens every SPECIAL-NAMES clause shares (ISO §2023:12.3.7.3 SR11, SR14; §2023:12.3.7.4 GR10): the one decoder of an alphabet or class operand, the zero-length test and the figurative-constant mapping.
 /// A partial of <see cref="SpecialNamesBinder"/>.</summary>

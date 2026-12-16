@@ -4,7 +4,6 @@ using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
