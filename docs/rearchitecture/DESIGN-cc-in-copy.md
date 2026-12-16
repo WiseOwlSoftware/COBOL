@@ -4,8 +4,7 @@
 > COPY text-manipulation stages so directives INSIDE copybooks are processed (ISO §2023:7.2.1). Design SSOT; the plan
 > (`REARCHITECTURE_PLAN.md` §0) points here. Keep current with the code (rule 4). The merged
 > `ConditionalCompilationProcessor.ProcessWithCopy` driver is wired into `Frontend`; the legacy `Process`/COPY
-> paths stay byte-identical. Gate: characterization 33/33 · CC/COPY unit 26/26 · CopyConditional 8/8 · the
-> `cc_in_copy` golden · GnuCOBOL +2 fixes/0 regressions · legacy guard ALL GREEN · greenfield Conformance 3806/0.
+> paths stay byte-identical.
 
 ## §1 The defect
 
@@ -319,15 +318,7 @@ TURN/…/COBOL-WORDS, the H3 baseline) is unchanged. There is no second, COPY-on
 - **Incr 2 — edges** (only if a probe/differential shows a gap): multi-line COPY REPLACING interleaved with CC;
   mid-line COPY; PUSH/POP across the copybook boundary; nested-copybook directives.
 
-## §6 Gate (per the shared-core / high-blast-radius doctrine)
-
-Wave-local per commit (build + characterization + the new unit/goldens + CLI probes). **Before merge / for the
-driver-swap commit:** the FULL NIST guard (`guard.sh`/`guard-fast.sh` ALL GREEN — the NIST verdicts must be
-byte-identical) + the FULL greenfield Conformance + **the GnuCOBOL external differential before/after** (the
-owner directive: diff per-case verdicts; a divergence→agree flip is a FIX, an agree→divergence flip is a
-REGRESSION, 0 tolerated). The GnuCOBOL corpus exercises COPY heavily — it is the real net for this change.
-
-## §7 Tests
+## §6 Tests
 
 - **Unit** `CopyConditionalProcessorTests` — copybook `>>IF` (both branches), copybook `>>DEFINE` visible to a
   later main `>>IF`, main `>>IF` gating COPY (taken/omitted), false-branch missing copybook (no error), nested

@@ -169,14 +169,13 @@ item) — a documented limitation shared by every copybook-internal directive to
 `Flag02Warning` (**COBOL1620**) and `Flag14Warning` (**COBOL1621**) — are the channel; each emitted
 `EditionDiagnostic` carries the **per-option** `ConstructId` (suppress-key), `Message` (naming the option + the
 behavior change), and `Citation` (the exact `§2023:7.3.1x.4 GR4 <letter>` + Annex-E item). This gives per-option
-citation precision and suppressibility while keeping the band to two codes (the reflected `All` auto-lists them;
-the `EveryEmittedCode_IsACatalogDescriptor` drift test is satisfied). Severity is hard-coded
+citation precision and suppressibility while keeping the band to two codes (the reflected `All` auto-lists them). Severity is hard-coded
 `DiagnosticSeverity.Warning` (NOT `EditionSeverityPolicy`, which is edition-derived).
 
 **D6 — VCR anchoring.** The directive-WORD rows (11/64/91/96/115) anchor to the new `constructs/` rows
 `Flag14Directive2023` / `Flag02DirectiveObsolete2023` (`<!-- gate:… -->`, genuine edition gates). The per-OPTION
 rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-- ref-only -->` pointing at
-`FlagConformancePass` once their detector lands (confirm against the DOC AUDITS gate audit, `scripts/docchecks/vcr.py`; do NOT invent a
+`FlagConformancePass` once their detector lands (do NOT invent a
 `constructs/` edition row for a non-edition-gated behavior).
 
 ## 3. The three seams (each an exact copy of a proven template)
@@ -201,7 +200,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
    `sink.Report(FlagOptions.Warning(option, where))` gated by
    `flagState.IsOnAt(node.Line, option)`.
 
-## 4. Increment plan (ONE option-or-group per commit, conformance test + wave-local gate each)
+## 4. Increment plan (one option or group at a time, each with its conformance test)
 
 * **Incr 0 — CORE + first slice (both directives, both codes, purely syntactic).** `FlagOption`/`FlagDirective`
   + option catalog; `FlagDirectiveLine` parser; `FlagEvent` + `FlagDirectiveProcessor` (+ `leaveFlagDirectives`
@@ -239,7 +238,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     subordinates (a group has its subordinates' length), and no PICTURE, or only the one the VALUE implies. A PICTURE
     the binder synthesized from a picture-less USAGE (§2023:13.16.3 SR8: binary-long, float-short, index, …) specifies the
     usage's length; USAGE DISPLAY or NATIONAL alone specifies none. An entry that bound no item (66, 88, malformed) is not
-    flagged. `FlagPassResolutionDriftTests` refuses a clause read or a `PictureAnalyzer` call in the pass.
+    flagged. The pass reads no clause and makes no `PictureAnalyzer` call.
 * **Incr 2 (DONE)** the frontend-inline options b COMPILE-TIME-ARITHMETIC-EXPRESSIONS + c EVALUATE, emitted in
   `ConditionalCompilationProcessor` (these are consumed at the CC stage, never reach the bound tree). A
   `FlagState.Scan` tracks FLAG-14 ON/OFF as the stage scans (still leaving the >>FLAG line for the post-COPY
@@ -320,10 +319,9 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
 
 ## 5. Testing
 
-Per `feedback_goldens_ship_with_the_feature`: every option ships a positive golden (ON ⇒ the warning) in the
-SAME commit; the wave-local gate is fresh build + characterization + the FLAG unit/corpus filter + a CLI probe.
+Per `feedback_goldens_ship_with_the_feature`: every option ships a positive golden (ON ⇒ the warning) with the feature.
 Because flagging is a Warning (never fatal), a golden asserts on stderr/warning text, not exit code. The
-comprehensive gate (full Conformance + the NIST guard) runs once pre-merge; the GnuCOBOL differential is a triage
+GnuCOBOL differential is a triage
 net (flagging adds warnings, never rejects — expect zero accept/reject flips).
 
 ## 6. FLAG-85 and FLAG-NATIVE-ARITHMETIC (§2002:7.2.11 / §2002:7.2.12)
