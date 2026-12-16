@@ -1145,6 +1145,9 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   `unclassified` until it is decided. A cause is set per test from that test's own diff, re-run on the compiler and read
   against the rule the test names; a `gnucobol-nonconformance` cites the rule the compiler's output breaks, checked with
   `cite.py --check`. GnuCOBOL at 85 has none left unclassified, and none is a wiseowl-expectation-defect.
+  A population is wider than the edition's suite: a test clears into the suite only once its verdict is recorded (§8
+  Stage 2). `run.py --population` runs every `cases/` test the wiseowl manifest holds at each chosen edition, cleared or
+  not, and `record` keeps the population of what that run gives.
   **No test lands unmeasured:** the first `record` that covers an edition's whole population names the edition in the
   record's `complete` list (`measurements/<compiler>/record.json`, beside the compiler's version line; `record` keeps it and
   nothing writes it by hand), and from then on
