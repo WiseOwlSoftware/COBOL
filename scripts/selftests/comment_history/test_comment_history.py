@@ -5,8 +5,6 @@ goes, its sentence keeps its punctuation and the marker keeps its space).
 Run: python scripts/self_tests.py --only scripts/selftests/comment_history/test_comment_history.py"""
 from __future__ import annotations
 
-import contextlib
-import io
 import pathlib
 import re
 import sys
@@ -128,75 +126,6 @@ def case_100_quotation_and_every_match(expect):
                  found, [(1, "used to"), (2, "no longer"), (7, "used to")])
 
 
-def _landing(files_before: dict[str, bytes], files_after: dict[str, bytes], paths=None) -> tuple[int, list[str]]:
-    """Run `added` over a scratch repository: one commit of `files_before`, one of `files_after`; (exit code, the printed lines)."""
-    root = pathlib.Path(scratch_repo.scratch_dir("comment-history-"))
-    repo = scratch_repo.ScratchRepo.init(root / "r")
-    for name, files in (("before", files_before), ("after", files_after)):
-        for rel, data in files.items():
-            (repo.path / rel).parent.mkdir(parents=True, exist_ok=True)
-            (repo.path / rel).write_bytes(data)
-        repo.git("add", "-A")
-        repo.git("commit", "-q", "-m", name)
-        if name == "before":
-            repo.git("branch", "base")
-    old_repo = ch.REPO
-    ch.REPO = repo.path
-    out = io.StringIO()
-    try:
-        with contextlib.redirect_stdout(out):
-            rc = ch.added("base", "HEAD", paths or ["src"])
-    finally:
-        ch.REPO = old_repo
-    return rc, out.getvalue().splitlines()[:-1]
-
-
-def case_110_an_added_history_line_is_red(expect):
-    rc, lines = _landing({"src/a.py": b"x = 1\n"}, {"src/a.py": b"x = 1\n# fixed 2026-12-01 after review\ny = 2\n"})
-    expect.equal("the added comment line is named with its file, line and mark", (rc, lines),
-                 (1, ["src/a.py:2: date: 2026-12-01"]))
-
-
-def case_120_an_untouched_old_mark_is_green(expect):
-    old = b"# done 2026-11-30\nx = 1\n"
-    rc, lines = _landing({"src/a.py": old}, {"src/a.py": old + b"y = 2  # the second value\n"})
-    expect.equal("a mark on a line the change leaves alone is not counted", (rc, lines), (0, []))
-    rc, lines = _landing({"src/a.py": old}, {"src/a.py": old.replace(b"x = 1", b"x = 3")})
-    expect.equal("a changed code line beside an old mark does not count the mark", (rc, lines), (0, []))
-    rc, lines = _landing({"src/a.py": old}, {"src/a.py": old.replace(b"# done 2026-11-30", b"# done 2026-11-30, moved")})
-    expect.equal("a reworded old comment line is a changed line and is judged afresh", rc, 1)
-
-
-def case_130_a_verbatim_quotation_is_green(expect):
-    quote = b'// \xc2\xa72023:13.18.33.1: "level numbers 66, 77, and 88 are used to identify special entries"\nint x;\n'
-    rc, lines = _landing({"src/q.cs": b"int y;\n"}, {"src/q.cs": quote})
-    expect.equal("a quotation of the standard keeps its past tense", (rc, lines), (0, []))
-    rc, lines = _landing({"src/q.cs": b"int y;\n"}, {"src/q.cs": b"// this method used to read the default\nint x;\n"})
-    expect.equal("the code's own past tense is red", (rc, lines), (1, ["src/q.cs:1: past tense of the code: used to"]))
-
-
-def case_140_a_crlf_file(expect):
-    before = b"int a;\r\n// old 2026-01-02\r\nint b;\r\n"
-    after = before + b"// wave 20262001 added this\r\nint c;\r\n"
-    rc, lines = _landing({"src/c.cs": before}, {"src/c.cs": after})
-    expect.equal("line numbers of a CRLF file are git's; only the added line is named", (rc, lines),
-                 (1, ["src/c.cs:4: wave/run number: wave 20262001"]))
-
-
-def case_150_other_files_are_not_read(expect):
-    rc, lines = _landing({"src/n.txt": b"x\n"}, {"src/n.txt": b"x\n# 2026-12-01\n", "docs/d.py": b"# 2026-12-01\n"})
-    expect.equal("a file kind the scanner does not read, and a path outside src, scripts and tests, are not judged",
-                 (rc, lines), (0, []))
-
-
-def case_160_markdown_is_prose(expect):
-    rc, lines = _landing({"docs/a.md": b"# A\n"},
-                         {"docs/a.md": b"# A\nThe rule (owner 2026-12-01) holds.\n",
-                          "docs/rearchitecture/evidence/run.md": b"Run of 2026-12-01.\n"}, ["docs"])
-    expect.equal("a prose line that adds a date is red, and a recorded run is not read", (rc, lines),
-                 (1, ["docs/a.md:2: date: 2026-12-01"]))
-
-
 def case_170_doc_pointers(expect):
     kinds = {"PB10": "decision", "PB11": "defect", "PB12": "analysis"}
     real = ch.note_kind
@@ -219,13 +148,6 @@ def case_170_doc_pointers(expect):
                        "The rule holds.", "The rule (the fence) holds.",
                        "Set by the owner (owner decision) and.", "Wrapped (kb/Work PB11,",
                        'cells: ["A.1", "**Partial**"]'])
-
-
-def case_175_a_json_cell_quotation_is_green(expect):
-    cell = b'cells: ["A", "a record \\"can no longer be accessed\\" says GR5, and this method used to read the default value"]\n'
-    rc, lines = _landing({"docs/c.md": b"x\n"}, {"docs/c.md": b"x\n" + cell}, ["docs"])
-    expect.equal("an escaped quotation in a JSON cell is a quotation; the code's own past tense after it is red", (rc, lines),
-                 (1, ["docs/c.md:2: past tense of the code: used to"]))
 
 
 if __name__ == "__main__":

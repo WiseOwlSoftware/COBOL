@@ -807,7 +807,7 @@ class Row:
 
 
 def register_path(path: str) -> bool:
-    """A path only the register's audits read: a DEVLOG entry (`devlog.py check`: the landing checks and CI run it) or a
+    """A path only the register's audits read: a DEVLOG entry (`devlog.py check`: CI's merge group runs it) or a
     `kb/Work/` note (`work.py check`: the landing checks and CI run it, and its frontmatter claims and closed rows are
     audited against the traceability inventory by `work_inventory.py`, so a status, a harm flag, `inventory_rows` or
     `closes_rows` that is wrong fails an audit). THE ONE DEFINITION of a REGISTER-ONLY commit's paths;
