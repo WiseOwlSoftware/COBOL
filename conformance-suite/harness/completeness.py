@@ -125,7 +125,7 @@ def build(cases: list[Any], inputs: Any) -> dict[str, dict[str, Any]]:
     named: dict[str, list[Any]] = {}
     for c in cases:
         for e in set(c.accept) | set(c.flag.at if c.flag else ()):
-            (suite_rules if c.in_suite else wiseowl_rules)[e].update(c.rules)
+            (suite_rules if c.cleared_at(e) else wiseowl_rules)[e].update(c.rules)
         for rule in c.rules:
             named.setdefault(rule, []).append(c)
     added = {rid: name for name, rows in inputs.measured.items() for rid in rows}

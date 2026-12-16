@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3605_move_space_nonnumeric
       *> rules: [SR-14.9.25.3-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB3605 - the scope of ISO §2023:14.9.25.3 SR5's SPACE arm,

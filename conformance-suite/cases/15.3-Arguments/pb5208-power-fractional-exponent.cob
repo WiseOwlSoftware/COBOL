@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5208-power-fractional-exponent
       *> rules: [AR-15.3-6]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

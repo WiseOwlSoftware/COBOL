@@ -5,26 +5,21 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> kb/Work PB253, the 2002 edge — ARITHMETIC IS STANDARD (11.9.5; the 2002 mode, obsolete at 2014 and
-      *> removed at 2023) uses the standard intermediate data item, which for these operands IS the
-      *> standard-decimal form, so it reaches the SAME container rule as STANDARD-DECIMAL: ISO 15.4.1 "When
-      *> standard-decimal arithmetic or standard-binary arithmetic is in effect, the returned value for numeric
-      *> and integer functions is contained in a temporary standard data item in the intermediate form defined
-      *> for the arithmetic mode in effect". The renderer's mode predicate is the ONE set
-      *> (ArithmeticModes.IsDecimalEngine), and this golden is what keeps the 2002 spelling inside it: the
-      *> defect made the SDIDI arm unreachable for every receiver-less or float-receiver reference at BOTH
-      *> spellings, and a 2014-only golden would have proved only half of that.
+      *> kb/Work PB253, the 2002 edge: under ARITHMETIC IS STANDARD (§2002:11.8) the returned value of a numeric
+      *> function "is contained in a temporary standard intermediate data item" (§2002:15.3.1), a decimal item
+      *> of 32 digits (§2002:8.8.1.3.1.1), never a binary floating-point value.
       *>
-      *> HAND-DERIVED: TINY is the exact scale-20 value 1E-20. For that argument sin x = x - x**3/6 and
-      *> tan x = x + x**3/3 with |x**3/3| ~ 3.3E-61, some 25 decades below the ULP of x (~1.6E-36), so each
-      *> binary64 result IS x. The conversion of a function's approximation (15.4.1) is the shortest round-trip decimal
-      *> identity, so the SDIDI is exactly 1E-20 and its 15.4.1 item-92 text is a fixed-point digit string
-      *> (DISPLAY: .00000000000000000001, the item that value describes, kb/Work PB3514; the text channels:
-      *> 0.00000000000000000001) — never the binary64 E-notation "1E-20" the un-contained value printed. The
-      *> scale-20 store of that SDIDI is exact: unscaled 1, DISPLAY image 19 zeros then the overpunched +1.
-      *> The MOVE-source and arithmetic-receiver channels must then agree, per 15.4.1's "the returned value is
-      *> the same for all instances of a given function within a single execution of the runtime element so
-      *> long as the value and order of the arguments, the collating sequence, and the locale are unchanged".
+      *> DERIVATION. TINY is the exact scale-20 value 1E-20. For that argument sin x = x - x**3/6 and
+      *> tan x = x + x**3/3 with |x**3/3| ~ 3.3E-61, some 40 decades below x, so the 32-digit approximation of
+      *> either (§2002:15.67.3 RV1) is 1E-20 or, for the sine truncated, 32 nines times 1E-52; both round to
+      *> 1E-20 at 31 digits. A comparison rounds the standard intermediate to 31 digits
+      *> (§2002:8.8.1.3.1.3 GR1), so SIN(TINY) and TAN(TINY) each compare EQUAL to 0.00000000000000000001.
+      *> COMPUTE T2 = SIN(TINY) rounds to 31 digits on the store (§2002:8.8.1.3.1.3 GR3), so T2 holds 1E-20 and
+      *> compares EQUAL to TINY. The values are compared, not displayed: the DISPLAY form of a function value
+      *> and of a signed scaled item is the implementor's conversion (§2002:14.8.10.3 GR1).
+      *> The two float channels receive the same returned value (§2002:15.3.1: "the returned value is the same
+      *> for all instances of a given function within a single execution of the runtime element so long as the
+      *> value and order of the arguments, the collating sequence, and the locale are unchanged"), so FL = FL2.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB253ST.
        OPTIONS.
@@ -32,22 +27,27 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 TINY PIC SV9(20) VALUE 0.00000000000000000001.
-       01 T1   PIC SV9(20).
        01 T2   PIC SV9(20).
-       01 FL   USAGE COMP-2.
-       01 FL2  USAGE COMP-2.
+       01 FL   USAGE FLOAT-LONG.
+       01 FL2  USAGE FLOAT-LONG.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY "SIN-T=" FUNCTION SIN(TINY)
-           DISPLAY "TAN-T=" FUNCTION TAN(TINY)
-           MOVE FUNCTION SIN(TINY) TO T1
+           IF FUNCTION SIN(TINY) = 0.00000000000000000001
+               DISPLAY "SIN-T EQUAL"
+           ELSE
+               DISPLAY "SIN-T UNEQUAL"
+           END-IF
+           IF FUNCTION TAN(TINY) = 0.00000000000000000001
+               DISPLAY "TAN-T EQUAL"
+           ELSE
+               DISPLAY "TAN-T UNEQUAL"
+           END-IF
            COMPUTE T2 = FUNCTION SIN(TINY)
-           DISPLAY "SIN-MOVE=" T1
-           DISPLAY "SIN-COMP=" T2
-      *> The float-receiver channels land that same value: a MOVE and a COMPUTE into FLOAT-LONG receivers hold
-      *> one binary64. (They are not compared with the function itself: a float ITEM enters the SDIDI by its
-      *> exact binary value, 8.8.1.5.1's conversion as WiseOwl defines it, and the double nearest 1E-20 is
-      *> 9.99999999999999945...E-21, not the SDIDI 1E-20 the function returned.)
+           IF T2 = TINY
+               DISPLAY "SIN-COMP EQUAL"
+           ELSE
+               DISPLAY "SIN-COMP UNEQUAL"
+           END-IF
            MOVE FUNCTION SIN(TINY) TO FL
            COMPUTE FL2 = FUNCTION SIN(TINY)
            IF FL = FL2

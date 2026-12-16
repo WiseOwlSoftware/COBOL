@@ -8,17 +8,16 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> kb/Work PB1051 -- a METHOD formal declared BY VALUE (numeric, pointer and object-reference formals).
-      *> ISO 14.2.2 SR2 (cite.py --check 14.2.2 "Each data-name-1 specified in a BY VALUE phrase shall be
-      *> defined as a data item of class numeric, message-tag, object, or pointer" -> OK 14.2.2 2)).
-      *> 14.9.23.3 SR5 b) (cite.py --check 14.9.23.3 "If a BY VALUE phrase is specified for an argument, a BY
-      *> VALUE phrase shall be specified or implied for the corresponding formal parameter" -> OK 14.9.23.3 5) b))
-      *> and 14.9.23.4 GR6 b) (cite.py --check 14.9.23.4 "When the BY VALUE phrase is specified or implied for the
-      *> corresponding formal parameter, BY VALUE is assumed" -> OK 14.9.23.4 6) b)): a bare argument into a BY
-      *> VALUE formal is BY VALUE. 14.2.3 GR10: the formal is a detached copy; the callee's store never reaches the
-      *> caller. 14.2.3 GR4 (cite.py --check 14.2.3 "Both the BY REFERENCE and the BY VALUE phrases are
-      *> transitive" -> OK 14.2.3 4)): the second formal of USING BY VALUE A B is BY VALUE too.
-      *> 9.3.8.2.3 rule 1: the class implements the interface prototype with the identical BY VALUE formal.
+      *> A METHOD formal declared BY VALUE: numeric (USAGE BINARY), pointer and object-reference formals.
+      *> §2002:14.1.2 SR2: "Each data-name-1 specified in a BY VALUE phrase shall be defined as a data item
+      *> of class numeric, object, or pointer". §2002:14.8.22.2 SR5b: "If a BY VALUE phrase is specified for
+      *> an argument, a BY VALUE phrase shall be specified for the corresponding formal parameter".
+      *> §2002:14.8.22.3 GR6b: "When the BY VALUE phrase is specified or implied for the corresponding formal
+      *> parameter, BY VALUE is assumed": a bare argument into a BY VALUE formal is BY VALUE.
+      *> §2002:14.1.3 GR10: the formal is a copy; the callee's store never reaches the caller.
+      *> §2002:14.1.3 GR4: "Both the BY REFERENCE and the BY VALUE phrases are transitive": the second formal
+      *> of USING BY VALUE A B is BY VALUE too. §2002:9.3.11: the class implements the interface's method
+      *> with the identical BY VALUE formal. Every value stays within its PICTURE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1051D.
        ENVIRONMENT DIVISION.
@@ -29,14 +28,14 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 O USAGE OBJECT REFERENCE CBV.
-       01 N PIC S9(4) COMP-5 VALUE 42.
-       01 M PIC S9(4) COMP-5 VALUE 5.
-       01 K PIC S9(4) COMP-5 VALUE 0.
+       01 N PIC S9(4) BINARY VALUE 42.
+       01 M PIC S9(4) BINARY VALUE 5.
+       01 K PIC S9(4) BINARY VALUE 0.
        01 E PIC -(4)9.
        01 PTR USAGE POINTER.
        01 OTH USAGE OBJECT REFERENCE CBV.
        01 IB USAGE OBJECT REFERENCE IBV.
-       01 TOT PIC S9(6) COMP-5.
+       01 TOT PIC S9(6) BINARY.
        PROCEDURE DIVISION.
        MAIN.
            INVOKE CBV "NEW" RETURNING O.
@@ -71,7 +70,7 @@
            ELSE
               DISPLAY "OTH KEPT"
            END-IF.
-      *> BY VALUE is transitive until BY REFERENCE (14.2.3 GR4): A is BY VALUE, B and C are BY REFERENCE, so
+      *> BY VALUE is transitive until BY REFERENCE (§2002:14.1.3 GR4): A is BY VALUE, B and C are BY REFERENCE, so
       *> the bare arguments for B and C are written back and the one for A is not
            MOVE 10 TO N.
            MOVE 20 TO M.
@@ -89,7 +88,7 @@
            INVOKE IB "TWICE" USING BY VALUE N RETURNING TOT.
            MOVE TOT TO E.
            DISPLAY "TWICE=" E.
-      *> the INLINE form (8.4.3.4.3): no BY phrase, so the BY VALUE formal makes the argument BY VALUE (GR6 b))
+      *> the INLINE form (§2002:8.4.2.4.3 GR1): no BY phrase, so the BY VALUE formal makes the argument BY VALUE (GR6 b))
            MOVE O :: "TWICE" (N) TO TOT.
            MOVE TOT TO E.
            DISPLAY "INLINE=" E.
@@ -102,8 +101,8 @@
        METHOD-ID. TWICE.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 A PIC S9(4) COMP-5.
-       01 R PIC S9(6) COMP-5.
+       01 A PIC S9(4) BINARY.
+       01 R PIC S9(6) BINARY.
        PROCEDURE DIVISION USING BY VALUE A RETURNING R.
        END METHOD TWICE.
        END INTERFACE IBV.
@@ -123,7 +122,7 @@
        LOCAL-STORAGE SECTION.
        01 E PIC -(4)9.
        LINKAGE SECTION.
-       01 LN PIC S9(4) COMP-5.
+       01 LN PIC S9(4) BINARY.
        PROCEDURE DIVISION USING BY VALUE LN.
            MOVE LN TO E.
            DISPLAY "LN=" E.
@@ -132,9 +131,9 @@
        METHOD-ID. ADD2.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 A PIC S9(4) COMP-5.
-       01 B PIC S9(4) COMP-5.
-       01 R PIC S9(6) COMP-5.
+       01 A PIC S9(4) BINARY.
+       01 B PIC S9(4) BINARY.
+       01 R PIC S9(6) BINARY.
        PROCEDURE DIVISION USING BY VALUE A B RETURNING R.
            COMPUTE R = A + B.
            MOVE 0 TO A.
@@ -142,9 +141,9 @@
        METHOD-ID. MIX.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 A PIC S9(4) COMP-5.
-       01 B PIC S9(4) COMP-5.
-       01 C PIC S9(4) COMP-5.
+       01 A PIC S9(4) BINARY.
+       01 B PIC S9(4) BINARY.
+       01 C PIC S9(4) BINARY.
        PROCEDURE DIVISION USING BY VALUE A BY REFERENCE B C.
            ADD 1 TO A.
            ADD 1 TO B.
@@ -167,8 +166,8 @@
        METHOD-ID. TWICE.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 A PIC S9(4) COMP-5.
-       01 R PIC S9(6) COMP-5.
+       01 A PIC S9(4) BINARY.
+       01 R PIC S9(6) BINARY.
        PROCEDURE DIVISION USING BY VALUE A RETURNING R.
            COMPUTE R = A * 2.
        END METHOD TWICE.

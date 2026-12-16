@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c06_currency_non_cobol_equivalence_85
       *> rules: [SR-13.18.40.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> A currency symbol that is not a COBOL character, at COBOL-85,

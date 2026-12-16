@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1298OP.
       *> kb/Work PB1298 + PB1248 - ISO 13.18.57.2 Format 2, rendered:

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c32_system_name_formation
       *> rules: [DOC-A.1-198]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

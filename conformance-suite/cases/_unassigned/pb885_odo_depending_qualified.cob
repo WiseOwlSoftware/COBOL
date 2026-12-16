@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb885_odo_depending_qualified
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> AN OCCURS ... DEPENDING ON OPERAND IS A QUALIFIED-DATA-NAME (kb/Work PB885, the data-division arm).

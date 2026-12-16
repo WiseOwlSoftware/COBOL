@@ -1,0 +1,1027 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-09 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-09",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-8.3.1.1.1.13-p1",
+   "2002-GR-8.3.1.1.1.14-p1",
+   "2002-GR-8.3.1.1.1.15-p1",
+   "2002-GR-8.3.1.1.1.16-p1",
+   "2002-GR-8.3.1.1.1.18-p1",
+   "2002-GR-8.3.1.1.1.20-p1",
+   "2002-GR-8.3.1.1.1.21-p1",
+   "2002-GR-8.3.1.1.1.22-p1",
+   "2002-SR-8.3.1.1.1.24-p1",
+   "2002-GR-8.3.1.1.1.25-p1",
+   "2002-GR-8.3.1.1.1.26-p1",
+   "2002-GR-8.3.1.1.1.27-p1",
+   "2002-GR-8.3.1.1.1.28-p1",
+   "2002-GR-8.3.1.1.1.29-p1",
+   "2002-GR-8.3.1.1.1.30-p1",
+   "2002-GR-8.3.1.1.2-p2",
+   "2002-GR-8.3.1.1.2-p3",
+   "2002-SR-8.3.1.1.2-p1",
+   "2002-GR-8.3.1.1.2.1-p1",
+   "2002-GR-8.3.1.1.2.2-p1",
+   "2002-GR-8.3.1.1.2.3-p1",
+   "2002-GR-8.3.1.1.2.4-p1",
+   "2002-GR-8.3.1.1.2.5-p1",
+   "2002-GR-8.3.1.1.2.6-p1",
+   "2002-GR-8.3.1.1.2.7-p1"
+  ]
+ },
+ "read": {
+  "slice": "x-09",
+  "seed": null,
+  "compiler": "the brief's pinned tree E:/COBOL-wt/coderead85-tree-d is gone; every probe ran E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-15 07:48) through scripts/orchestrator/run_probe.py --exe, at --std 2002 unless the run says otherwise",
+  "cases": [
+   {
+    "rule-id": "2002-SR-8.3.1.1.1.13-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.13",
+    "clause-2023": "8.3.2.2.13",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "description of the level-number kind of user-defined word"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a description"
+    },
+    "compiler-at-2002": "not probed: a description",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.13 p1",
+      "quote": "A level-number, expressed as a one-digit or two-digit number, indicates the hierarchical position of a data item or the special properties of a data description entry.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p155",
+      "quote": "<u>Level-Number</u>. A user-defined word, expressed as a one or two digit number, which indicates the hierarchical position of a data item or the special properties of a data description entry.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 glossary entry (III.2 p155, not a catalog row) says the same. What a level-number does is specified by the level-number clause and the data description rules, not by this sentence. The 2023 catalog has no row for the identical 2023 definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.14-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.14",
+    "clause-2023": "8.3.2.2.14",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of locale-name"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.14 p1",
+      "quote": "A locale-name identifies a locale that specifies a set of cultural elements. A locale-name is defined in the SPECIAL-NAMES paragraph.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Locales are new in 2002: 'locale' has 0 occurrences in the 1985 text. The LOCALE clause of SPECIAL-NAMES carries the rules. The 2023 catalog has no row for the identical 2023 definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.15-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.15",
+    "clause-2023": "8.3.2.2.15",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of method-name"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.15 p1",
+      "quote": "A method-name identifies a method.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Object orientation is new in 2002: 'INVOKE', 'CLASS-ID' and 'METHOD-ID' have 0 occurrences in the 1985 text. The 2023 catalog has no row for the identical 2023 definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.16-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-GR-IV.4.2.2.1.1.2-p1"
+    ],
+    "clause-2002": "8.3.1.1.1.16",
+    "clause-2023": "8.3.2.2.16",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of mnemonic-name"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.16 p1",
+      "quote": "A mnemonic-name identifies an implementor-named device-name, feature-name, or switch-name. This relationship is established in the SPECIAL-NAMES paragraph.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.1.2 p1",
+      "quote": "A mnemonic-name assigns a user-defined word to an implementor-name.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 ties a mnemonic-name to an implementor-name; 2002 names the three kinds (device-, feature-, switch-name), the 2002 system-name kinds that replace 1985's single implementor-name kind. The binding itself and what a mnemonic-name may then be used for are rules of the SPECIAL-NAMES paragraph. The 1985 record is its own CONFORMS, not KEPT; The 2023 catalog has no row for the identical 2023 definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.18-p1",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.1.1.3-p1"
+    ],
+    "clause-2002": "8.3.1.1.1.18",
+    "clause-2023": "8.3.2.2.19",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "paragraph-names in the procedure division are equivalent exactly when they have the same sequence of the same number of COBOL characters ('00123' and '123' differ)"
+    ],
+    "evidence-2002": {
+     "equivalence and the '00123'/'123' distinction": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/para_equiv-001 (PERFORM 123 and PERFORM 00123 reach different paragraphs; my_para, MY_PARA and My_Para are one paragraph)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/para_equiv-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.18 p1",
+      "quote": "Paragraph-names are equivalent if they are composed of the same sequence of the same number of COBOL characters.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.1.3 p1",
+      "quote": "Paragraph-names are equivalent if, and only if, they are composed of the same sequence of the same number of digits and/or characters.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule restated ('digits and/or characters' becomes 'COBOL characters'; the wider 2002 character set, underscore and extended letters, comes from 8.3.1.1, not from this rule). No 2023 rule to point at: the identical 2023 sentence (8.3.2.2.19) is not a catalog row. Its 1985 twin is CONFORMS by its own test (1985-SR-IV_4_2_2_1_1_3-p1), not KEPT, so by the brief this is not SAME.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/para_equiv-001",
+    "widening": null,
+    "needs": "settled by crediting probe para_equiv-001 (or the 1985 twin's test run at --std 2002) as the row's own 2002 witness; the twin's record is CONFORMS, not KEPT"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.20-p1",
+    "to": [
+     "DOC-A.1-143"
+    ],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.20",
+    "clause-2023": "8.3.2.2.21",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a COBOL program's program-name is the PROGRAM-ID name",
+     "a non-COBOL program's program-name formation is implementor-defined (optional, documented if provided: B.1 item 110)"
+    ],
+    "evidence-2002": {
+     "PROGRAM-ID name identifies the program": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/progname-001 (CALL \"PNSUB\" reaches PROGRAM-ID PNSUB)",
+     "non-COBOL formation": "not provided, documented as DOC-A.1-143 (DOCUMENTED-NON-SUPPORT); probe progname-001 shows a non-COBOL module name is a program not found (ON EXCEPTION taken)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/progname-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.20 p1",
+      "quote": "For a non-COBOL program, the rules for formation of the program-name are defined by the implementor.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:B.1 item 110",
+      "quote": "Program-name (formation rules for a non-COBOL program). This item is optional.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:X.5.2.4 GR1",
+      "quote": "If the program being called is not a COBOL program, the rules for formation of the program-name are defined by the implementor.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same two statements stand in 1985, but inside the CALL statement's GR1 (1985-GR-X.5.2.4-1, whose record is CHANGED for its other content) and the glossary, not as a rule of their own, so there is no 1985 twin row. The pointer DOC-A.1-143 is DOCUMENTED-NON-SUPPORT; 2002 licenses that: B.1 item 110 makes the item optional.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/progname-001",
+    "widening": null,
+    "needs": "settled by a decision that 1985-GR-X.5.2.4-1 (a CHANGED CALL rule) may stand as the counterpart, or its own 2002 verdict on probe progname-001 with DOC-A.1-143 carried",
+    "licence-2002": "§2002:B.1 item 110 (optional item)"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.21-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.21",
+    "clause-2023": "8.3.2.2.22",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of program-prototype-name"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.21 p1",
+      "quote": "A program-prototype-name identifies a program prototype.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Program prototypes are new in 2002: 'prototype' has 0 occurrences in the 1985 text. The 2023 catalog has no row for the identical 2023 definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.22-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.22",
+    "clause-2023": "8.3.2.2.23",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of property-name"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.22 p1",
+      "quote": "A property-name identifies a means of getting information out of and passing information back into an object.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Properties are new in 2002 (object orientation; the 1985 text uses 'property' only in its front matter). The 2023 catalog has no row for the identical 2023 definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.1.24-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.24",
+    "clause-2023": "8.3.2.2.25",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a record-name may be written wherever a format allows a data-name, unless that format's rules disallow it"
+    ],
+    "evidence-2002": {
+     "record-name as a data-name operand (MOVE sending and receiving, relation condition)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/recname-001 (MOVE REC-A TO REC-B, MOVE SPACES TO REC-A, IF REC-A = SPACES)"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/recname-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.24 p1",
+      "quote": "A record-name may be specified where a data-name is allowed unless specific rules for the format disallow it.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p243",
+      "quote": "<u>Record-Name</u>. A user-defined word that names a record described in a record description entry in the Data Division of a COBOL program.",
+      "check": "OK"
+     }
+    ],
+    "reason": "No 1985 rule states the permission. 1985 has only the glossary definition (III.2 p243) and puts record-names in one disjoint set with data-names and condition-names (1985-SR-IV.4.2.2.1.1-L2.4); that a record-name may stand where a data-name is written is implied there, not stated. The identical 2023 sentence (8.3.2.2.25) is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/recname-001",
+    "widening": null,
+    "needs": "its own verdict: probe recname-001 as the 2002 witness"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.25-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.25",
+    "clause-2023": "8.3.2.2.26",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of report-name"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.25 p1",
+      "quote": "A report-name identifies a report described in a report description entry within the report section of the data division.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 glossary entry for Report-Name says the same (not a catalog row). The report writer rules carry the behaviour. The 2023 catalog has no row for the identical 2023 definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.26-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.26",
+    "clause-2023": "8.3.2.2.27",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of screen-name"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.26 p1",
+      "quote": "A screen-name identifies a screen description entry in the screen section.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The screen section is new in 2002: 'screen section' has 0 occurrences in the 1985 text. The 2023 catalog has no row for the identical 2023 definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.27-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.1.1.4-p1"
+    ],
+    "clause-2002": "8.3.1.1.1.27",
+    "clause-2023": "8.3.2.2.28",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of section-name"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.27 p1",
+      "quote": "A section-name identifies a section in the procedure division.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.1.4 p1",
+      "quote": "Section-names are equivalent if, and only if, they are composed of the same sequence of the same number of digits and/or characters.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 2002 rule is 1985's first sentence only. 1985's second sentence, the equivalence of section-names, has no counterpart in this 2002 rule (2002 states equivalence for paragraph-names only, 8.3.1.1.1.18), so the 1985 row is not a twin of this definition; a reader of the 2002 equivalence question for section-names should note that 2002 states none. The 2023 catalog has no row for the identical 2023 definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.28-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.28",
+    "clause-2023": "8.3.2.2.29",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of symbolic-character"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.28 p1",
+      "quote": "A symbolic-character is a user-defined figurative constant that represents a value specified in the SPECIAL-NAMES paragraph.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 glossary entry for Symbolic-Character says the same (not a catalog row); the SYMBOLIC CHARACTERS clause and figurative-constant format 7 carry the behaviour. The 2023 catalog has no row for the identical 2023 definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.29-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.29",
+    "clause-2023": "8.3.2.2.30",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of type-name"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.29 p1",
+      "quote": "A type-name identifies a type declaration specified by a data description entry.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Type declarations (TYPEDEF) are new in 2002: 'TYPEDEF' and 'type declaration' have 0 occurrences in the 1985 text. The 2023 catalog has no row for the identical 2023 definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.1.30-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.1.30",
+    "clause-2023": "8.3.2.2.31",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of user-function-name"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.1.30 p1",
+      "quote": "A user-function-name identifies a function.",
+      "check": "OK"
+     }
+    ],
+    "reason": "User-defined functions are new in 2002: 1985 (with its amendments) has intrinsic functions only and no FUNCTION-ID paragraph. The 2023 catalog has no row for the identical 2023 definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.2-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.4.2.2.1.2-1",
+     "1985-GR-IV.4.2.2.1.2-2",
+     "1985-GR-IV.4.2.2.1.2-3"
+    ],
+    "clause-2002": "8.3.1.1.2",
+    "clause-2023": "8.3.2.3.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "the ten kinds of system-name: call-convention-, code-, computer-, device-, entry-convention-, external-locale-, feature-, library-, switch- and text-name",
+     "consequence: a library-name or text-name is a system-name, so it may be spelled like a data-name"
+    ],
+    "evidence-2002": {
+     "library-name/text-name are system-names (may equal a data-name)": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/txtname_data-001 (COPY CPYB beside 01 CPYB accepted at 2002); at 85 the same program is refused, COBOL2692, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/txtname_data-002",
+     "the new kinds (call-convention, entry-convention, external-locale, code-name)": "not shown here; each is used by its own clause"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/txtname_data-001, txtname_data-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.2 p2",
+      "quote": "The types of system-names are:",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.2 p2",
+      "quote": "There are three types of system-names:",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has three kinds of system-name (computer-name, implementor-name, language-name) and makes library-name and text-name user-defined words of their own disjoint sets; 2002 lists ten kinds, splits 1985's implementor-name into device-, feature-, switch- and code-name, drops language-name (ENTER is deleted) and moves library-name and text-name to system-names. The probe pair shows the compiler follows each edition for the text-name move. The 2023 list (which adds physical-structure-name) is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/txtname_data-001",
+    "widening": null,
+    "needs": "its own verdict: probe pair txtname_data-001/-002 as the 2002 witness of the library-name/text-name move"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.2-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.1.2-p3"
+    ],
+    "clause-2002": "8.3.1.1.2",
+    "clause-2023": "8.3.2.3.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "within the implementation, no system-name is more than one of device-name, feature-name, switch-name"
+    ],
+    "evidence-2002": {
+     "device/feature/switch names disjoint": "covered by construction: src/WiseOwl.Cobol.Editions/ImplementorNames.cs#Build keys every device-, feature- and switch-name in one FrozenDictionary by name (ToFrozenDictionary throws on a duplicate), so one name has one kind",
+     "no other disjointness in 2002 (a computer-name may spell an implementor name)": "covered by the 1985 twin's test run at --std 2002: SOURCE-COMPUTER. CONSOLE. is accepted (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/1985-SR-IV_4_2_2_1_2-p3-001, output RAN), as DOC-A.1-198 states"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/1985-SR-IV_4_2_2_1_2-p3-001)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.2 p3",
+      "quote": "Within an implementation, a given system-name shall not belong to more than one of the following types of system-names: device-name, feature-name, and switch-name.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.2 p3",
+      "quote": "Within a given implementation these three types of system-names form disjoint sets; a given system-name may belong to one and only one of them.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 makes computer-names, implementor-names and language-names disjoint, so a computer-name may not spell an implementor-name (the compiler refuses that at 85, COBOL7624); 2002 restricts only device-, feature- and switch-names among themselves, so the 1985 refusal is not 2002 law, and the compiler accepts the same source at 2002. The identical 2023 sentence is not a catalog row, so there is no pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/1985-SR-IV_4_2_2_1_2-p3-001",
+    "widening": null,
+    "needs": "its own verdict: the ImplementorNames construction (a drift test that asserts the three kinds disjoint would make it a test) and the 1985 twin's program as a --std 2002 acceptance test"
+   },
+   {
+    "rule-id": "2002-SR-8.3.1.1.2-p1",
+    "to": [
+     "DOC-A.1-198"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-IV.4.2.2.1.2-p1"
+    ],
+    "clause-2002": "8.3.1.1.2",
+    "clause-2023": "8.3.2.3.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "a system-name is a COBOL word (basic letters, digits, extended letters, hyphen, underscore) that the implementor may restrict further"
+    ],
+    "evidence-2002": {
+     "underscore in a system-name accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/sysname_us-001 (SOURCE-COMPUTER. MY_PC. accepted at 2002); at 85 refused (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/sysname_us-002, 'the underscore in a COBOL word requires COBOL-2002')",
+     "the implementor's added restriction": "documented as DOC-A.1-198 (a system-name of digits only is refused, COBOL7654); its tests l1c32_system_name_formation and l1c32-system-name-all-digits not run here"
+    },
+    "compiler-at-2002": "correct (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/sysname_us-001, sysname_us-002)",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.2 p1",
+      "quote": "The implementor may define rules for the formation of a system-name that add restrictions to the rules for formation of a COBOL word.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.2.2.1.2 p1",
+      "quote": "Rules for the formation of a system-name are defined by the implementor, except that each character used in the formation of a system-name must be selected from the set of characters 'A', 'B', 'C', ... , 'Z', '0', ... , '9', and '-', except that the '-' may not appear as the first or last character.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 leaves formation to the implementor within letters, digits and hyphen; 2002 makes a system-name a COBOL word (so underscore and extended letters are permitted) and lets the implementor only add restrictions. The probe pair shows the compiler follows each edition for the underscore.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-x0910/runs/sysname_us-001",
+    "widening": null,
+    "needs": "its own verdict: probe pair sysname_us-001/-002 and DOC-A.1-198's l1c32 tests at --std 2002"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.2.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.2.1",
+    "clause-2023": "8.3.2.3.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of call-convention-name"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.2.1 p1",
+      "quote": "A call-convention-name identifies an implementor-defined convention for mapping a method-name or a program-name to its externalized name",
+      "check": "OK"
+     }
+    ],
+    "reason": "Call conventions are new in 2002: 'call-convention' has 0 occurrences in the 1985 text. The 2023 catalog has no row for the identical 2023 definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.2.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.2.2",
+    "clause-2023": "8.3.2.3.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of code-name"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.2.2 p1",
+      "quote": "A code-name identifies a character code set and a collating sequence.",
+      "check": "OK"
+     }
+    ],
+    "reason": "In 1985 the ALPHABET clause names such a set by an implementor-name (one of 1985's three system-name kinds); 2002 gives it its own kind. The ALPHABET clause carries the behaviour. The 2023 catalog has no row for the identical 2023 definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.2.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.2.3",
+    "clause-2023": "8.3.2.3.4",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of computer-name"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.2.3 p1",
+      "quote": "A computer-name may identify the computer upon which the compilation unit is to be compiled or the runtime module is to be run.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 glossary entry for Computer-Name says the same in 1985 terms (not a catalog row); 1985-GR-IV.4.2.2.1.2-1 is only the list item. The SOURCE-COMPUTER and OBJECT-COMPUTER paragraphs carry the behaviour. The 2023 catalog has no row for the identical 2023 definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.2.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.2.4",
+    "clause-2023": "8.3.2.3.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of device-name"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.2.4 p1",
+      "quote": "A device-name identifies an input-output device.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no device-name kind (such a name is an implementor-name). The 2023 definition reads 'a hardware or software device in the operating environment' and is not a catalog row, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.2.5-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.2.5",
+    "clause-2023": "8.3.2.3.6",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of entry-convention-name"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.2.5 p1",
+      "quote": "An entry-convention-name identifies attributes of the linkage mechanism by which a function, method, or program is to receive control.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Entry conventions are new in 2002: 'entry-convention' has 0 occurrences in the 1985 text. The 2023 catalog has no row for the identical 2023 definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.2.6-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.2.6",
+    "clause-2023": "8.3.2.3.7",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of external-locale-name"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.2.6 p1",
+      "quote": "An external-locale-name identifies a locale that specifies a set of cultural elements. This locale is provided in the operating environment.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Locales are new in 2002: 'locale' has 0 occurrences in the 1985 text. The 2023 catalog has no row for the identical 2023 definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   },
+   {
+    "rule-id": "2002-GR-8.3.1.1.2.7-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.3.1.1.2.7",
+    "clause-2023": "8.3.2.3.8",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "definition of feature-name"
+    ],
+    "evidence-2002": {
+     "(none)": "not probed: a definition"
+    },
+    "compiler-at-2002": "not probed: a definition",
+    "citations": [
+     {
+      "cite": "§2002:8.3.1.1.2.7 p1",
+      "quote": "A feature-name identifies a feature of an input-output device.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no feature-name kind (such a name is an implementor-name). The 2023 catalog has no row for the identical 2023 definition, so there is no pointer.",
+    "probe": null,
+    "widening": null,
+    "needs": "a signed derivation: not testable because it is a definition of a kind of COBOL word"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-09",
+  "note": "probes run with E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe --std 2002 (the brief's pinned compiler is gone); new-in-2002 DIFFERENT rows checked briefly against the 1985 text: none disputed",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "50884939fe7b0bd4d767b4976a6288d155e898dd512a9598fb898641288bd24c",
+  "read": "606a3d4bfcff5901dad29554cbe73a0b69ae348ce96abcd722207dc3285f1182",
+  "refute": "e6b62bc4e04f4e7d880ec856c3db52c1005f8a90843ba0cb7f06d3427b6a4bec"
+ }
+}

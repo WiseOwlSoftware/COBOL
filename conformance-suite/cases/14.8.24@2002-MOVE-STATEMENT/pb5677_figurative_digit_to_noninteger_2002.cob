@@ -26,13 +26,16 @@
       *>  NS PIC S9(3)V99 SIGN TRAILING SEPARATE (5 digits): the sender
       *>   is unsigned, so the sign is positive: 55500+.
       *>  NI PIC 9(3): 555, the integer receiver.
-      *>  NP PIC 9(3)V99 COMP-3 and NB PIC 9(3)V99 COMP: 555.00 in
-      *>   their own representations.
+      *>  NP PIC 9(3)V99 PACKED-DECIMAL and NB PIC 9(3)V99 COMP: 555.00
+      *>   in their own representations, each moved to the edited item
+      *>   NPE (PIC 999.99) to be shown, because what DISPLAY transfers
+      *>   for a numeric item is converted as the implementor defines
+      *>   (§2002:14.8.10.3 GR1).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P5677E.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. G2HOST
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS ALF5.
        SPECIAL-NAMES.
            ALPHABET ALF5 IS "5".
@@ -45,11 +48,16 @@
        01 NS   PIC S9(3)V99 SIGN TRAILING SEPARATE.
        01 XS REDEFINES NS PIC X(6).
        01 NI   PIC 9(3).
-       01 NP   PIC 9(3)V99 COMP-3.
+       01 NP   PIC 9(3)V99 PACKED-DECIMAL.
        01 NB   PIC 9(3)V99 COMP.
+       01 NPE  PIC 999.99.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE LOW-VALUE TO NV NE NEB NS NI NP NB.
            DISPLAY "NV=" X5 " NE=[" NE "] NEB=[" NEB "]".
-           DISPLAY "NS=" XS " NI=" NI " NP=" NP " NB=" NB.
+           DISPLAY "NS=" XS " NI=" NI WITH NO ADVANCING.
+           MOVE NP TO NPE.
+           DISPLAY " NP=" NPE WITH NO ADVANCING.
+           MOVE NB TO NPE.
+           DISPLAY " NB=" NPE.
            STOP RUN.

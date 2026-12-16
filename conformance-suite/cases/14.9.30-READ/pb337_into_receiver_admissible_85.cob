@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb337_into_receiver_admissible_85
       *> rules: [SR-14.9.30.3-1, SR-14.9.34.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO 1989:2023 14.9.30.3 syntax rule 1 (READ) and 14.9.34.3 syntax rule 2 (RETURN) admit the

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5915_line_delimited_rewrite_size_85
       *> rules: [1985-GR-VII.4.5.4-10, 1985-GR-VII.2.8.4-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

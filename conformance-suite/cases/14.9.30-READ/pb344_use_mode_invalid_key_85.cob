@@ -2,7 +2,7 @@
       *> id: pb344_use_mode_invalid_key_85
       *> rules: [GR-14.9.30.4-28, 1985-GR-VIII.4.5.4-9,
       *>    1985-GR-IX.4.5.4-9]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB344 — the ISO edition the compilation targets reaches the file connectors and the

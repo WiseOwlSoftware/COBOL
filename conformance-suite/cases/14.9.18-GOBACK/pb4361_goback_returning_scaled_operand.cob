@@ -5,6 +5,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: its subject is GOBACK RETURNING, an extension: the
+*>   2002 GOBACK has only a RAISING phrase.
       *> kb/Work PB4361. GOBACK RETURNING is an IMPLEMENTOR EXTENSION (ISO 14.9.18.2 has no RETURNING phrase), so
       *> 14.9.18.3 SR6 ("Identifier-2 shall reference an integer data item or a data item with usage display or
       *> usage national") governs the WITH ... STATUS phrase only and is no rule of this statement. With no header

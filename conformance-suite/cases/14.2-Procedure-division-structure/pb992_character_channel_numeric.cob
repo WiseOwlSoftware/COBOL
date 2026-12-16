@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb992_character_channel_numeric
       *> rules: [GR-14.2.3-8]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

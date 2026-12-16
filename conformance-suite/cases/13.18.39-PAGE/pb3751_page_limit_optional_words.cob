@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3751_page_limit_optional_words
       *> rules: [FMT-13.18.39.2, GR-13.18.39.4-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB3751 - every spelling of the PAGE clause's

@@ -1,0 +1,1246 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice w-06 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "w-06",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-13.16.50.2-3",
+   "2002-GR-13.16.51.3-3",
+   "2002-SR-13.16.52.2-1",
+   "2002-GR-13.16.52.3-4",
+   "2002-GR-13.16.52.3-7",
+   "2002-GR-13.16.52.3-9",
+   "2002-FMT-13.16.53.1",
+   "2002-GR-13.16.53.3-2",
+   "2002-GR-13.16.53.3-5",
+   "2002-GR-13.16.53.3-6",
+   "2002-GR-13.16.53.3-7",
+   "2002-SR-13.16.55.2-14",
+   "2002-GR-13.16.55.3-5",
+   "2002-GR-13.16.55.3-6",
+   "2002-GR-13.16.55.3-7",
+   "2002-GR-13.16.55.3-8",
+   "2002-SR-13.16.61.2-11",
+   "2002-SR-13.16.61.2-20",
+   "2002-GR-13.16.61.3-18",
+   "2002-GR-13.16.61.3-5",
+   "2002-GR-13.16.61.3-9",
+   "2002-FMT-14.1.1",
+   "2002-GR-14.4.2.1-1",
+   "2002-GR-14.4.2.1-2",
+   "2002-GR-14.4.2.2-1"
+  ]
+ },
+ "read": {
+  "slice": "w-06",
+  "seed": null,
+  "compiler": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (main ancestor 77832be5ac; the pinned coderead85-tree-d build does not exist on disk)",
+  "cases": [
+   {
+    "rule-id": "2002-SR-13.16.50.2-3",
+    "verdict": "SAME",
+    "to": [
+     "SR-13.18.52.3-3"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VI.5.12.3-3"
+    ],
+    "clause-2002": "13.16.50 SIGN clause",
+    "scope-2002": [
+     "every signed numeric entry of a record under an FD with CODE-SET: SIGN IS SEPARATE required"
+    ],
+    "evidence-2002": [
+     "covered by pb536_code_set_group_sign (OUT-MATCH at 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb536_code_set_group_sign-001) and pb536-code-set-signed-without-separate (refused COBOL1672 at 2002)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.50.2 SR3",
+      "quote": "shall be described with the SIGN IS SEPARATE clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.12.3 SR3",
+      "quote": "must be described with the SIGN IS SEPARATE clause",
+      "check": "OK"
+     }
+    ],
+    "reason": "The same sentence, \"must\" becoming \"shall\".",
+    "probe": null,
+    "widening": "national numeric items under a CODE-SET FOR NATIONAL file (2002 facilities)"
+   },
+   {
+    "rule-id": "2002-GR-13.16.51.3-3",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.18.53.4-3"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XIII.3.18.4-1"
+    ],
+    "clause-2002": "13.16.51 SOURCE clause",
+    "scope-2002": [
+     "unprintable SOURCE item: no action unless SUMmed",
+     "printable item: implicit MOVE (identifier-1 without ROUNDED) or implicit COMPUTE (arithmetic-expression-1 or ROUNDED) before the line is printed"
+    ],
+    "evidence-2002": [
+     "covered by pb1294_report_rolled_unprintable_source and pb1294_report_rolled_totals at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1294_report_rolled_totals-001)",
+     "implicit COMPUTE with ROUNDED: not shown through the 1985 records"
+    ],
+    "compiler-at-2002": "not probed for SOURCE arithmetic-expression / ROUNDED",
+    "citations": [
+     {
+      "cite": "§2002:13.16.51.3 GR2",
+      "quote": "Arithmetic-expression-1 specifies the operand of an implicit COMPUTE statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.18.3 SR2",
+      "quote": "Identifier-1 specifies the sending data item of the implicit MOVE statement",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 SOURCE is identifier-1 only and always an implicit MOVE; 2002 adds arithmetic-expression-1 and ROUNDED, executed as an implicit COMPUTE, and this rule chooses between them. An earlier 2002-vs-2023 read was overturned on the 2002 ARITHMETIC IS STANDARD mode of that COMPUTE.",
+    "needs": "a 2002 witness for the implicit COMPUTE (SOURCE arithmetic-expression and SOURCE ... ROUNDED)",
+    "probe": null,
+    "supersedes": "u-17"
+   },
+   {
+    "rule-id": "2002-SR-13.16.52.2-1",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "SR-13.18.54.3-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XIII.3.19.4-3"
+    ],
+    "clause-2002": "13.16.52 SUM clause",
+    "scope-2002": [
+     "addends: data-name-1, identifier-1 or arithmetic-expression-1; several SUM keywords form one clause"
+    ],
+    "evidence-2002": [
+     "covered by pb883_report_sum_expression at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb883_report_sum_expression-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.52.2 SR1",
+      "quote": "Each data-name-1, identifier-1 or arithmetic-expression-1 is an addend",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.19.4 GR3",
+      "quote": "Only one sum counter exists for an elementary report entry regardless of the number of SUM clauses specified",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 SUM takes identifier-1 operands only (FMT XIII.3.19.2); 2002 adds arithmetic-expression-1 addends. An earlier 2002-vs-2023 read was overturned on how a SUM intrinsic function name is parsed inside an addend in 2002.",
+    "needs": "a 2002 witness for arithmetic-expression addends (pb883_report_sum_expression runs at 2002 and is the candidate)",
+    "probe": null,
+    "supersedes": "q-19"
+   },
+   {
+    "rule-id": "2002-GR-13.16.52.3-4",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.18.54.4-4"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XIII.3.11.4-1"
+    ],
+    "clause-2002": "13.16.52 SUM clause",
+    "scope-2002": [
+     "a printable sum counter is moved to the printable item",
+     "size error indicator set: EC-REPORT-SUM-SIZE set to exist and the item filled with spaces"
+    ],
+    "evidence-2002": [
+     "covered by pb1296_sum_counter_digits_85 and pb1130_report_sum_size_line_overlap at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1130_report_sum_size_line_overlap-001)",
+     "EC-REPORT-SUM-SIZE raised at presentation time (the 2002 timing): not shown"
+    ],
+    "compiler-at-2002": "not probed for EC-REPORT-SUM-SIZE timing",
+    "citations": [
+     {
+      "cite": "§2002:13.16.52.3 GR4",
+      "quote": "an EC-REPORT-SUM-SIZE exception condition is set to exist and the printable item is filled with spaces",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.11.4 GR1",
+      "quote": "the sum counter defined by a SUM clause is to be presented on the print line",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 has no exception conditions and no space-fill rule for an overflowing sum counter; 2002 adds both. An earlier 2002-vs-2023 read was overturned because in 2002 this rule is the only place EC-REPORT-SUM-SIZE is set.",
+    "needs": "its own 2002 verdict for the size-error path (EC-REPORT-SUM-SIZE at presentation, space fill)",
+    "probe": null,
+    "supersedes": "u-17"
+   },
+   {
+    "rule-id": "2002-GR-13.16.52.3-7",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.18.54.4-7"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XIII.3.19.4-7"
+    ],
+    "clause-2002": "13.16.52 SUM clause",
+    "scope-2002": [
+     "when addition happens for a data-name-1 addend in another report group, in the current group, and for identifier-1 / arithmetic-expression-1 addends (with UPON)"
+    ],
+    "evidence-2002": [
+     "covered by pb1297_sum_reset_level_upon_85, pb883_report_sum_expression and pb1294_report_rolled_totals at --std 2002, all OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1297_sum_reset_level_upon_85-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.52.3 GR7",
+      "quote": "If data-name-1 is the name of an entry in a different report group description, adding takes place when the report group description containing data-name-1 is processed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.19.4 GR7",
+      "quote": "There are three categories of sum counter incrementing called subtotalling, crossfooting, and rolling forward",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule (subtotalling, crossfooting, rolling forward) is CHANGED to 2023 in its own record; 2002 restates the timing per addend kind and includes the arithmetic-expression addend new in 2002. An earlier 2002-vs-2023 read found communication-section items as 2002 addends.",
+    "needs": "its own 2002 verdict (the pb1297 / pb883 / pb1294 cases run at 2002 and are the candidates)",
+    "probe": null,
+    "supersedes": "q-20"
+   },
+   {
+    "rule-id": "2002-GR-13.16.52.3-9",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.18.54.4-9"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XIII.3.19.4-3",
+     "1985-GR-XIII.3.19.4-10"
+    ],
+    "clause-2002": "13.16.52 SUM clause",
+    "scope-2002": [
+     "several addends of any kind (data-name, identifier, arithmetic expression): summed separately, results added"
+    ],
+    "evidence-2002": [
+     "covered by pb883_report_sum_expression and pb1294_report_rolled_totals at --std 2002, OUT-MATCH"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.52.3 GR9",
+      "quote": "the result is the same as when all the addends were summed separately according to the above rules and the results added together",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.19.4 GR10",
+      "quote": "then the addend is added into the sum counter as many times as the addend is referenced in the SUM clause",
+      "check": "OK"
+     }
+    ],
+    "reason": "For identifier addends 1985 gives the same result (each reference added). But \"addend\" is defined by 2002 SR1, which includes arithmetic-expression-1 and data-name-1 crossfoot addends mixed in one clause; the rule therefore governs combinations 1985 cannot write.",
+    "needs": "a 2002 witness for a SUM clause mixing expression and data-name addends (pb883_report_sum_expression is the candidate)",
+    "probe": null,
+    "supersedes": "q-20"
+   },
+   {
+    "rule-id": "2002-FMT-13.16.53.1",
+    "verdict": "SAME",
+    "to": [
+     "FMT-13.18.55.2"
+    ],
+    "counterpart-1985": [
+     "1985-FMT-VI.5.13.2"
+    ],
+    "clause-2002": "13.16.53 SYNCHRONIZED clause",
+    "scope-2002": [
+     "SYNCHRONIZED | SYNC [LEFT | RIGHT]"
+    ],
+    "evidence-2002": [
+     "probe syncforms.cob at --std 2002: SYNC, SYNC LEFT, SYNCHRONIZED RIGHT, SYNCHRONIZED LEFT all compile; values -0007 and ABC, lengths 2 and 3 unchanged (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/syncforms-001)",
+     "l1_byte_length_implicit_filler OUT-MATCH at 2002; the 1985 record's g85_f09_02 is refused at 2002 for LABEL RECORDS (deleted in 2002), not for SYNC"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.53.3 GR2",
+      "quote": "SYNCHRONIZED not followed by either RIGHT or LEFT specifies that the elementary item is to be positioned between natural boundaries",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.13.4 GR2",
+      "quote": "SYNCHRONIZED not followed by either RIGHT or LEFT specifies that the elementary item is to be positioned between natural boundaries",
+      "check": "OK"
+     }
+    ],
+    "reason": "The printed format is the 1985 one. An earlier 2002-vs-2023 read was overturned only because the row's witness writes bare SYNCHRONIZED; syncforms.cob shows every spelling at 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/src/syncforms.cob",
+    "supersedes": "u-53"
+   },
+   {
+    "rule-id": "2002-GR-13.16.53.3-2",
+    "verdict": "SAME",
+    "to": [
+     "GR-13.18.55.4-3"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VI.5.13.4-2"
+    ],
+    "clause-2002": "13.16.53 SYNCHRONIZED clause",
+    "scope-2002": [
+     "bare SYNCHRONIZED: implementor-chosen natural-boundary positioning"
+    ],
+    "evidence-2002": [
+     "covered by l1_byte_length_implicit_filler at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/l1_byte_length_implicit_filler-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.53.3 GR2",
+      "quote": "The specific positioning is determined by the implementor",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.13.4 GR2",
+      "quote": "SYNCHRONIZED not followed by either RIGHT or LEFT specifies that the elementary item is to be positioned between natural boundaries",
+      "check": "OK"
+     }
+    ],
+    "reason": "Identical rule.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-13.16.53.3-5",
+    "verdict": "SAME",
+    "to": [
+     "GR-13.18.55.4-6"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VI.5.13.4-5"
+    ],
+    "clause-2002": "13.16.53 SYNCHRONIZED clause",
+    "scope-2002": [
+     "the size of a synchronized item is not changed by alignment"
+    ],
+    "evidence-2002": [
+     "covered by l1_sync_size_unchanged at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/l1_sync_size_unchanged-001); syncforms.cob lengths 2 and 3"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.53.3 GR5",
+      "quote": "does not affect the size of the synchronized data item",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.13.4 GR5",
+      "quote": "the original size of the item, as shown in the PICTURE clause, the USAGE clause, and the SIGN clause, is used in determining any action that depends on size",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 says the original size governs every size-dependent action; 2002 says the adjustment does not affect the item's size. The same requirement in other words.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-13.16.53.3-6",
+    "verdict": "SAME",
+    "to": [
+     "GR-13.18.55.4-7"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VI.5.13.4-6"
+    ],
+    "clause-2002": "13.16.53 SYNCHRONIZED clause",
+    "scope-2002": [
+     "sign position of a synchronized signed item follows its SIGN clause"
+    ],
+    "evidence-2002": [
+     "covered by l1_sync_sign_position at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/l1_sync_sign_position-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.53.3 GR6",
+      "quote": "the sign of the item appears in the sign position explicitly or implicitly specified by the SIGN clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.13.4 GR6",
+      "quote": "the sign of the item appears in the sign position explicitly or implicitly specified by the SIGN clause",
+      "check": "OK"
+     }
+    ],
+    "reason": "Identical sentence.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-13.16.53.3-7",
+    "verdict": "SAME",
+    "to": [
+     "GR-13.18.55.4-8"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VI.5.13.4-7"
+    ],
+    "clause-2002": "13.16.53 SYNCHRONIZED clause",
+    "scope-2002": [
+     "SYNCHRONIZED in or under an OCCURS entry: per-occurrence alignment and implicit FILLER"
+    ],
+    "evidence-2002": [
+     "covered by l1_sync_occurs_and_no_auto_align and the 1985 record's g85_bf04_02 at --std 2002, both OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/g85_bf04_02-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.53.3 GR7",
+      "quote": "The SYNCHRONIZED clause applies to each occurrence of the data item",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.13.4 GR7",
+      "quote": "When the SYNCHRONIZED clause is specified in a data description entry of a data item that also contains an OCCURS clause",
+      "check": "OK"
+     }
+    ],
+    "reason": "Same rule and the same two consequences. The communication section (which an earlier 2002-vs-2023 read raised) exists in 1985 too, so it is not a 1985/2002 difference.",
+    "probe": null,
+    "supersedes": "u-17"
+   },
+   {
+    "rule-id": "2002-SR-13.16.55.2-14",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "SR-13.18.57.3-14"
+    ],
+    "counterpart-1985": [
+     "1985-SR-XIII.3.20.3-4"
+    ],
+    "clause-2002": "13.16.55 TYPE clause",
+    "scope-2002": [
+     "one CH and one CF at most per control data item or FINAL",
+     "control data items that are subscripted table elements (2002 5.1.3)"
+    ],
+    "evidence-2002": [
+     "plain controls: pb1299-two-control-headings-same-control / footings refused COBOL2749 at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1299-two-control-footings-same-control-001)",
+     "subscripted controls: probe ctlsubcf.cob (CONTROLS K (1) K (2), CF K (2), CF K (1)) compiles at 2002 and prints CF2 at the minor break and CF2, CF1 at the major break and at TERMINATE (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/ctlsubcf-001); ctlsubcf2.cob (two CF K (1)) refused COBOL2749 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/ctlsubcf2-001)"
+    ],
+    "compiler-at-2002": "correct (this tree; an earlier refuter's tree refused CONTROLS T-C(1) T-C(2))",
+    "citations": [
+     {
+      "cite": "§2002:13.16.55.2 SR14",
+      "quote": "At most one CONTROL HEADING and at most one CONTROL FOOTING may be defined for each control data item or FINAL",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:5.1.3",
+      "quote": "User-defined word, including qualification and subscription if needed",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:p.III-7",
+      "quote": "represents a word which must not be reference-modified, subscripted, or qualified unless specifically permitted",
+      "check": "OK"
+     }
+    ],
+    "reason": "For a 1985-shaped report the rules agree. In 2002 a control data item may be a subscripted table element (5.1.3; 1985 forbids subscripting a data-name operand), so \"each control data item\" includes K (1) and K (2) separately; a 1985 test cannot show that.",
+    "needs": "a 2002 witness for CH/CF FOR subscripted controls (ctlsubcf.cob and ctlsubcf2.cob are the candidates)",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/src/ctlsubcf.cob",
+    "supersedes": "q-20"
+   },
+   {
+    "rule-id": "2002-GR-13.16.55.3-5",
+    "verdict": "SAME",
+    "to": [
+     "GR-13.18.57.4-5"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XIII.3.20.4-1",
+     "1985-GR-XIII.3.20.4-5"
+    ],
+    "clause-2002": "13.16.55 TYPE clause",
+    "scope-2002": [
+     "report groups printed only during GENERATE or TERMINATE; detail groups by explicit GENERATE; others implicitly"
+    ],
+    "evidence-2002": [
+     "covered by g85_f29_04 and g85_f01_01 at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/g85_f29_04-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.55.3 GR5",
+      "quote": "Report groups are printed only during the execution of a GENERATE or a TERMINATE statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.20.4 GR1",
+      "quote": "Detail report groups are processed by the report writer control system as a direct result of GENERATE statements",
+      "check": "OK"
+     }
+    ],
+    "reason": "The testable content (printing happens only in GENERATE and TERMINATE; details only when GENERATEd) is the 1985 requirement. The third sentence only points at GR6-GR8, which are rows of their own and are judged DIFFERENT there.",
+    "probe": null,
+    "supersedes": "q-21"
+   },
+   {
+    "rule-id": "2002-GR-13.16.55.3-6",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.18.57.4-6"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XIII.3.20.4-3",
+     "1985-GR-XIII.3.20.4-4",
+     "1985-GR-XIII.3.20.4-6"
+    ],
+    "clause-2002": "13.16.55 TYPE clause",
+    "scope-2002": [
+     "printing conditions per group type",
+     "CONTROL HEADING ... OR PAGE: printed again after each page advance",
+     "control headings and footings for subscripted controls"
+    ],
+    "evidence-2002": [
+     "covered by pb1298_control_heading_or_page at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1298_control_heading_or_page-001)",
+     "subscripted controls: ctlsubcf.cob (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/ctlsubcf-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.55.3 GR6",
+      "quote": "The OR PAGE phrase causes the associated control heading to be printed in addition after each page advance",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.20.4 GR4",
+      "quote": "The CONTROL HEADING phrase specifies a report group that is processed by the report writer control system at the beginning of a control group",
+      "check": "OK"
+     }
+    ],
+    "reason": "The OR PAGE phrase on a control heading is new in 2002 and this rule prints such a heading after every page advance; 1985 has no such case. Subscripted controls (5.1.3) are a further 2002 case.",
+    "needs": "a 2002 witness for CH ... OR PAGE (pb1298_control_heading_or_page runs at 2002 and is the candidate)",
+    "probe": null,
+    "supersedes": "q-21"
+   },
+   {
+    "rule-id": "2002-GR-13.16.55.3-7",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.18.57.4-7"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XIII.3.10.6-1",
+     "1985-GR-XIII.3.10.9-1"
+    ],
+    "clause-2002": "13.16.55 TYPE clause",
+    "scope-2002": [
+     "upper limit of each group kind",
+     "body-group upper limits when a CH ... OR PAGE exists (d 1-4)"
+    ],
+    "evidence-2002": [
+     "covered by pb1270-detail-above-first-detail (refused COBOL2199 citing the 2002 limits) and pb1270_report_page_region_boundaries at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1270-detail-above-first-detail-001)",
+     "OR PAGE limits (d): not shown"
+    ],
+    "compiler-at-2002": "not probed for the OR PAGE limits",
+    "citations": [
+     {
+      "cite": "§2002:13.16.55.3 GR7",
+      "quote": "If there is at least one control heading defined in the report with the OR PAGE phrase, the upper limit for a body group is determined as follows",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.10.6",
+      "quote": "The first line number on which the report heading report group can be presented is the line number specified by the HEADING phrase of the PAGE clause",
+      "check": "OK"
+     }
+    ],
+    "reason": "Items a)-c) and e)-g) restate the 1985 presentation-rules tables, but item d) (limits governed by control headings with OR PAGE) has no 1985 counterpart.",
+    "needs": "a 2002 witness for the OR PAGE upper limits",
+    "probe": null,
+    "supersedes": "q-21"
+   },
+   {
+    "rule-id": "2002-GR-13.16.55.3-8",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.18.57.4-8"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XIII.3.10.7-2",
+     "1985-GR-XIII.3.10.9-2",
+     "1985-GR-XIII.3.10.10-2"
+    ],
+    "clause-2002": "13.16.55 TYPE clause",
+    "scope-2002": [
+     "lower limit of each group kind; control heading limited by LAST CONTROL HEADING"
+    ],
+    "evidence-2002": [
+     "covered by pb1270-detail-below-last-detail (refused COBOL2199 at 2002) and pb1270_report_page_region_boundaries (OUT-MATCH at 2002)",
+     "control-heading lower limit at LAST CONTROL HEADING: pb1059_page_last_control_heading OUT-MATCH at 2002"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.55.3 GR8",
+      "quote": "The lower limit for a control heading is the line given by the LAST CONTROL HEADING integer",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.10.7",
+      "quote": "is the line number that is obtained by subtracting one from the value of integer-3 of the FIRST DETAIL phrase",
+      "check": "OK"
+     }
+    ],
+    "reason": "Item d) bounds a control heading by the LAST CONTROL HEADING integer, a PAGE phrase new in 2002; in 1985 a control heading is bounded by LAST DETAIL.",
+    "needs": "a 2002 witness for the LAST CONTROL HEADING lower limit (pb1059_page_last_control_heading is the candidate)",
+    "probe": null,
+    "supersedes": "q-21"
+   },
+   {
+    "rule-id": "2002-SR-13.16.61.2-11",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "SR-13.18.63.3-13"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VI.5.15.6-3"
+    ],
+    "clause-2002": "13.16.61 VALUE clause",
+    "scope-2002": [
+     "group-level VALUE: literal of the group's category (alphanumeric, national, bit group) or a figurative constant MOVE permits; no VALUE below it"
+    ],
+    "evidence-2002": [
+     "covered at 2002 by pb206-group-value-numeric-literal (refused COBOL1657), pb206-group-value-national-literal (refused COBOL0898), pb184-group-value-subordinate-value (refused COBOL1702), pb206_value_size_alphanumeric (OUT-MATCH) (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb206-group-value-national-literal-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.61.2 SR11",
+      "quote": "literal-1 shall be of the same category as the group item",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.15.6 GR3",
+      "quote": "the literal must be a figurative constant or a nonnumeric literal",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 admits any figurative constant or nonnumeric literal; 2002 ties the literal to the group's category (national and bit groups, national and boolean literals are 2002) and limits figurative constants to those MOVE permits to that category. A national literal on an alphanumeric group is a 2002 refusal 1985 cannot express.",
+    "needs": "a 2002 witness for the category tie (pb206-group-value-national-literal runs at 2002 and is the candidate)",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.61.2-20",
+    "verdict": "SAME",
+    "to": [
+     "SR-13.18.63.3-28"
+    ],
+    "counterpart-1985": [
+     "1985-SR-VI.5.15.3-1"
+    ],
+    "clause-2002": "13.16.61 VALUE clause",
+    "scope-2002": [
+     "THROUGH / THRU in VALUE ranges (condition-name format; the content-validation format)"
+    ],
+    "evidence-2002": [
+     "covered by l1_value_thru_through_equivalent and l1_value_thru_through_equivalent_85 at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/l1_value_thru_through_equivalent-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.61.2 SR20",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.15.3 SR1",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     }
+    ],
+    "reason": "A spelling equivalence; identical.",
+    "probe": null,
+    "widening": "the 2002 content-validation format (VALID/INVALID) also uses THROUGH/THRU"
+   },
+   {
+    "rule-id": "2002-GR-13.16.61.3-18",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.18.63.4-22"
+    ],
+    "counterpart-1985": [
+     "1985-GR-XIII.3.22.4-2"
+    ],
+    "clause-2002": "13.16.61 VALUE clause (report-section format)",
+    "scope-2002": [
+     "report VALUE literal printed each time, unless suppressed by GROUP INDICATE, PRESENT WHEN, or OCCURS DEPENDING"
+    ],
+    "evidence-2002": [
+     "covered by pb565_report_repeating_entry and pb565_report_vertical_repetition at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb565_report_repeating_entry-001)",
+     "PRESENT WHEN suppression: not shown through these cases"
+    ],
+    "compiler-at-2002": "not probed for PRESENT WHEN",
+    "citations": [
+     {
+      "cite": "§2002:13.16.61.3 GR18",
+      "quote": "a GROUP INDICATE, PRESENT WHEN, or OCCURS clause with the DEPENDING phrase may suppress the appearance of the item",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.22.4 GR2",
+      "quote": "if the elementary report entry containing the VALUE clause does not contain a GROUP INDICATE clause",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 knows only GROUP INDICATE suppression; PRESENT WHEN and the report OCCURS DEPENDING are new in 2002.",
+    "needs": "a 2002 witness for PRESENT WHEN and OCCURS DEPENDING suppression of a report VALUE item",
+    "probe": null,
+    "supersedes": "t-erased"
+   },
+   {
+    "rule-id": "2002-GR-13.16.61.3-5",
+    "verdict": "SAME",
+    "to": [
+     "GR-13.18.63.4-5"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VI.5.15.6-3"
+    ],
+    "clause-2002": "13.16.61 VALUE clause (formats 1 and 2)",
+    "scope-2002": [
+     "group-level VALUE initializes the group area as a whole"
+    ],
+    "evidence-2002": [
+     "covered by pb207_group_value_area_85 and pb184_group_value_area at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb207_group_value_area_85-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.61.3 GR5",
+      "quote": "the group area is initialized without consideration for the individual elementary or group items contained within this group",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.15.6 GR3",
+      "quote": "the group area is initialized without consideration for the individual elementary or group items contained within this group",
+      "check": "OK"
+     }
+    ],
+    "reason": "The second half of the 1985 rule, word for word.",
+    "probe": null,
+    "widening": "national and bit groups (2002 facilities)"
+   },
+   {
+    "rule-id": "2002-GR-13.16.61.3-9",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "GR-13.18.63.4-9"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VI.5.15.6-6"
+    ],
+    "clause-2002": "13.16.61 VALUE clause (formats 1, 2 and 4)",
+    "scope-2002": [
+     "format 1 VALUE in or under an OCCURS entry: every occurrence",
+     "format 4 (report-section) VALUE in a repeating report entry",
+     "format 2 (table) placement"
+    ],
+    "evidence-2002": [
+     "format 1: table_value_occurs and pb577_odo_value_initial_state OUT-MATCH at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/table_value_occurs-001)",
+     "format 4: pb565_report_repeating_entry OUT-MATCH at 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb565_report_repeating_entry-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:13.16.61.3 GR9",
+      "quote": "causes every occurrence of the associated data item to be assigned the specified value",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.15.6 GR6",
+      "quote": "A format 1 VALUE clause specified in a data description entry that contains an OCCURS clause",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states the rule for a format 1 VALUE; the 2002 rule is placed under FORMATS 1, 2, AND 4, so it also governs the report-section VALUE in a repeating (OCCURS) report entry and the table format, both new in 2002.",
+    "needs": "a 2002 witness for the report-section case (pb565_report_repeating_entry runs at 2002 and is the candidate)",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-FMT-14.1.1",
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "to": [
+     "FMT-14.2.1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-IV.6.4.1.2-p3"
+    ],
+    "clause-2002": "14.1 Procedure division structure",
+    "scope-2002": [
+     "format 1 (sections, declaratives) and format 2 (no sections)",
+     "sentences directly after a section header or the procedure division header, before any paragraph-name",
+     "no segment-number on a section header"
+    ],
+    "evidence-2002": [
+     "covered by pb1146_procedure_division_formats (OUT-MATCH at 2002, E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/pb1146_procedure_division_formats-001) and pb1146-paragraph-before-section (refused COBOL2797 at 2002)",
+     "sentence before the first paragraph: probe rppic40.cob at --std 85 was refused COBOL0900 \"sentences before the first paragraph-name ... requires COBOL-2002\" before P1 was added (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/rppic40-004)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§1985:IV.6.4.1.4.2",
+      "quote": "The body of the Procedure Division must conform to one of the following formats",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.1.2",
+      "quote": "A paragraph consists of a paragraph-name followed by a period and a space and by zero, one, or more successive sentences",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 body formats require every sentence to follow a paragraph-name and allow a segment-number on a section header; the 2002 formats admit sentences before the first paragraph of a section or of the procedure division and drop the segment-number. (No 1985 catalog row holds the body format itself; the counterpart named is the catalogued paragraph rule.)",
+    "needs": "its own 2002 verdict for the sentence-before-paragraph form (pb1146_procedure_division_formats runs at 2002)",
+    "probe": null,
+    "supersedes": "u-41"
+   },
+   {
+    "rule-id": "2002-GR-14.4.2.1-1",
+    "verdict": "SAME",
+    "to": [
+     "GR-14.5.3.2-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VI.6.16.4-1",
+     "1985-GR-VI.6.22.4-1"
+    ],
+    "clause-2002": "14.4.2.1 Explicit scope terminators",
+    "scope-2002": [
+     "an explicit scope terminator ends the most recently preceding unterminated statement of its name"
+    ],
+    "evidence-2002": [
+     "covered by l1_if_nested_else_endif_match at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/l1_if_nested_else_endif_match-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:14.4.2.1 GR1",
+      "quote": "the most-recently preceding unterminated statement having the statement-name for which that scope terminator is defined",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.16.4 GR1",
+      "quote": "An END-IF phrase at the same level of nesting",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 states the pairing per statement (END-IF at the same level of nesting, END-SEARCH, END-READ ... \"delimits the scope\"); 2002 states it once for every terminator. 2002 adds statements with terminators (END-INVOKE and others), but the pairing rule is the same.",
+    "probe": null,
+    "widening": "terminators of statements new in 2002 (END-INVOKE and the like)"
+   },
+   {
+    "rule-id": "2002-GR-14.4.2.1-2",
+    "verdict": "SAME",
+    "to": [
+     "GR-14.5.3.2-2"
+    ],
+    "counterpart-1985": [
+     "1985-GR-VI.6.16.4-1",
+     "1985-GR-VI.6.22.4-1"
+    ],
+    "clause-2002": "14.4.2.1 Explicit scope terminators",
+    "scope-2002": [
+     "an explicit scope terminator also ends the unterminated statements nested between it and its statement"
+    ],
+    "evidence-2002": [
+     "covered by l1c31_scope_termination at --std 2002, OUT-MATCH (E:/Temp/claude/s/219738629643/scratchpad/rd02/work-w456/runs/l1c31_scope_termination-001)"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:14.4.2.1 GR2",
+      "quote": "any unterminated statements that appear between that statement-name and the explicit scope terminator",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.22.4 GR1",
+      "quote": "An ELSE or END-IF phrase associated with a previous IF statement",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 gives the same effect through each statement's scope list (a nested statement is ended by the ELSE or END-IF of an enclosing IF); 2002 states it generally.",
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.4.2.2-1",
+    "verdict": "SAME",
+    "to": [
+     "GR-14.5.3.3-1"
+    ],
+    "counterpart-1985": [
+     "1985-GR-IV.4.4.4-1"
+    ],
+    "clause-2002": "14.4.2.2 Implicit scope terminators",
+    "scope-2002": [
+     "a single imperative statement not inside another statement ends at the next element after its syntax, the next statement-name, or a period"
+    ],
+    "evidence-2002": [
+     "covered by l1c31_scope_termination at --std 2002, OUT-MATCH"
+    ],
+    "compiler-at-2002": "correct",
+    "citations": [
+     {
+      "cite": "§2002:14.4.2.2 GR1",
+      "quote": "by a) any element that follows the exhaustion of the statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.4.4",
+      "quote": "At the end of any sentence, the separator period which terminates the scope of all previous statements not yet terminated",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 rule set (the separator period, and a statement ending where the next begins) gives the same scope for a top-level imperative statement.",
+    "probe": null
+   }
+  ]
+ },
+ "refute": {
+  "slice": "w-06",
+  "compiler": "E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (the brief's pinned coderead85-tree-d compiler is gone; probes ran with this one at --std 2002 and --std 85)",
+  "cases": [
+   {
+    "rule-id": "2002-SR-13.16.50.2-3",
+    "verdict": "UPHELD",
+    "reason": "Same sentence. Attacked the referenced clause, which 2002 changed: CODE-SET gains FOR NATIONAL, and with SELECT WHEN the record may hold other usages (2002 CODE-SET SR3 applies only without SELECT WHEN). So the rule now also reaches signed national numeric items under CODE-SET FOR NATIONAL, which 1985 cannot write. That growth comes only through facilities new in 2002, and a probe at 2002 shows the compiler holds the extension: PIC S9(3) USAGE NATIONAL without SIGN SEPARATE under CODE-SET FOR NATIONAL is refused COBOL1672 (rcsnat-001); with SIGN LEADING SEPARATE it compiles and runs (rcsnat2-001). For a 1985-shaped program the requirement is the 1985 one.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.50.2 SR3",
+      "quote": "any signed numeric data description entries associated with that file description entry shall be described with the SIGN IS SEPARATE clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.12.3 SR3",
+      "quote": "any signed numeric data description entries associated with that file description entry must be described with the SIGN IS SEPARATE clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.13.2 SR3",
+      "quote": "If there are record description entries associated with the file and no SELECT WHEN clauses are specified",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.52.3 SR3",
+      "quote": "any signed numeric data description entries associated with that file description entry shall be described with the SIGN IS SEPARATE clause",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/ref-w456/runs/rcsnat-001"
+   },
+   {
+    "rule-id": "2002-FMT-13.16.53.1",
+    "verdict": "UPHELD",
+    "reason": "The printed format is the 1985 one (and 2023's); the diagram has too few words for cite.py, so the citations are the abbreviation rules that pair with it. Probe at 2002 and 85 with the replacement compiler: SYNCHRONIZED, SYNC LEFT, SYNC RIGHT compile; values +0123 99999 -012 and the size error on the SYNC LEFT item agree at both editions.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.53.2 SR2",
+      "quote": "SYNC is an abbreviation for SYNCHRONIZED",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.13.3 SR2",
+      "quote": "SYNC is an abbreviation for SYNCHRONIZED",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.55.3 SR2",
+      "quote": "SYNC is an abbreviation for SYNCHRONIZED",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/ref-w456/runs/rsync-003"
+   },
+   {
+    "rule-id": "2002-GR-13.16.53.3-2",
+    "verdict": "UPHELD",
+    "reason": "Identical rule (1985 adds only 'however').",
+    "citations": [
+     {
+      "cite": "§2002:13.16.53.3 GR2",
+      "quote": "SYNCHRONIZED not followed by either RIGHT or LEFT specifies that the elementary item is to be positioned between natural boundaries",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.13.4 GR2",
+      "quote": "SYNCHRONIZED not followed by either RIGHT or LEFT specifies that the elementary item is to be positioned between natural boundaries",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.55.4 GR3",
+      "quote": "SYNCHRONIZED not followed by either RIGHT or LEFT specifies that the elementary item is to be positioned between natural boundaries",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-13.16.53.3-5",
+    "verdict": "UPHELD",
+    "reason": "1985: the original size governs every size-dependent action; 2002: the adjustment does not affect the item's size. One requirement; probe rsync shows the SYNC LEFT PIC 9(5) item overflowing at its own size at both editions.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.53.3 GR5",
+      "quote": "Any adjustment in storage position resulting from the SYNCHRONIZED clause does not affect the size of the synchronized data item",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.13.4 GR5",
+      "quote": "the original size of the item, as shown in the PICTURE clause, the USAGE clause, and the SIGN clause, is used in determining any action that depends on size",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.55.4 GR6",
+      "quote": "Any adjustment in storage position resulting from the SYNCHRONIZED clause does not affect the size of the synchronized data item",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/ref-w456/runs/rsync-003"
+   },
+   {
+    "rule-id": "2002-GR-13.16.53.3-6",
+    "verdict": "UPHELD",
+    "reason": "Identical sentence.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.53.3 GR6",
+      "quote": "the sign of the item appears in the sign position explicitly or implicitly specified by the SIGN clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.13.4 GR6",
+      "quote": "the sign of the item appears in the sign position explicitly or implicitly specified by the SIGN clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.55.4 GR7",
+      "quote": "the sign of the item appears in the sign position explicitly or implicitly specified by the SIGN clause",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-13.16.53.3-7",
+    "verdict": "UPHELD",
+    "reason": "Same rule. Attacked the deferral: item b) points at 'general rule 8b' in 2002 and 1985, at 'General rule 9b' in 2023; all three referenced rules are the same implementor-defined implicit-FILLER rule (2002 GR8b, 1985 GR8b, 2023 GR9b), so the deferred-to rule did not change.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.53.3 GR7",
+      "quote": "Any implicit FILLER generated for other data items within that same table is generated for each occurrence of those data items",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.13.4 GR7",
+      "quote": "Any implicit FILLER generated for other data items within that same table are generated for each occurrence of those data items",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:13.16.53.3 GR8",
+      "quote": "Any necessary generation of implicit FILLER, if the elementary item immediately preceding an item containing the SYNCHRONIZED clause",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.55.4 GR8",
+      "quote": "The SYNCHRONIZED clause applies to each occurrence of the data item",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-13.16.55.3-5",
+    "verdict": "UPHELD",
+    "reason": "The 1985 TYPE rules do not say 'only', so attacked whether 1985 prints a group outside GENERATE and TERMINATE: 1985 INITIATE produces nothing, the first GENERATE produces the report heading, TERMINATE the footings. Same requirement; the third sentence only points at GR6-GR8 (DIFFERENT rows of their own).",
+    "citations": [
+     {
+      "cite": "§2002:13.16.55.3 GR5",
+      "quote": "Report groups are printed only during the execution of a GENERATE or a TERMINATE statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.3.20.4 GR1",
+      "quote": "Detail report groups are processed by the report writer control system as a direct result of GENERATE statements",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:XIII.4.7.4 GR1",
+      "quote": "The TERMINATE statement causes the report writer control system to produce all the control footing report groups",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.57.4 GR5",
+      "quote": "Report groups are printed only during the execution of a GENERATE or a TERMINATE statement",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-SR-13.16.61.2-20",
+    "verdict": "UPHELD",
+    "reason": "A spelling equivalence; identical.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.61.2 SR20",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.15.3 SR1",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.63.3 SR28",
+      "quote": "The words THROUGH and THRU are equivalent",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-13.16.61.3-5",
+    "verdict": "UPHELD",
+    "reason": "The second half of the 1985 rule word for word. The literal restriction (the first half) changed in 2002 and is SR11, judged DIFFERENT; this rule states only the whole-area initialization.",
+    "citations": [
+     {
+      "cite": "§2002:13.16.61.3 GR5",
+      "quote": "the group area is initialized without consideration for the individual elementary or group items contained within this group",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.5.15.6 GR3",
+      "quote": "the group area is initialized without consideration for the individual elementary or group items contained within this group",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:13.18.63.4 GR5",
+      "quote": "the group area is initialized without consideration for the individual elementary or group items contained within this group",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   },
+   {
+    "rule-id": "2002-GR-14.4.2.1-1",
+    "verdict": "UPHELD",
+    "reason": "Same pairing. The 1985 general statement is IV.6.4.3 p4 (each explicit scope terminator ends the most recent unterminated statement with that verb), which should be added to counterpart-1985 beside the IF and SEARCH rules (it has its own catalog id 1985-GR-IV.6.4.3-p4). 2002 adds terminators for 2002 verbs (END-ACCEPT, END-DISPLAY ...) but no 1985 program can write them. Probe rscope2 at 2002 and 85: nested IF ended by END-IF gives the same SE / OUTER-THEN / AFTER sequence.",
+    "citations": [
+     {
+      "cite": "§2002:14.4.2.1",
+      "quote": "the most-recently preceding unterminated statement having the statement-name for which that scope terminator is defined",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.3",
+      "quote": "each explicit scope terminator terminates the statement begun by the most recently preceding, and as yet unterminated, occurrence of that verb",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.6.16.4 GR1",
+      "quote": "An END-IF phrase at the same level of nesting",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.5.3.2",
+      "quote": "the most-recently preceding unterminated statement having the statement-name for which that scope terminator is defined",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/ref-w456/runs/rscope2-001"
+   },
+   {
+    "rule-id": "2002-GR-14.4.2.1-2",
+    "verdict": "UPHELD",
+    "reason": "1985 gives the same effect: a contained statement is ended by the next phrase of its container (IV.4.4.4 item 2), and END-IF is such a phrase. Probe rscope2 at 2002 and 85: an unterminated ADD ON SIZE ERROR inside an inner IF is closed by END-IF, and the outer IF continues (SE then OUTER-THEN) at both editions.",
+    "citations": [
+     {
+      "cite": "§2002:14.4.2.1",
+      "quote": "any unterminated statements that appear between that statement-name and the explicit scope terminator",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.4.4 GR2",
+      "quote": "the next phrase of the containing statement following the contained statement terminates the scope of any unterminated contained statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.5.3.2",
+      "quote": "any unterminated statements that appear between that statement-name and the explicit scope terminator",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/ref-w456/runs/rscope2-002"
+   },
+   {
+    "rule-id": "2002-GR-14.4.2.2-1",
+    "verdict": "UPHELD",
+    "reason": "The named 1985 counterpart (IV.4.4.4 GR1) states only item c), the separator period; items a) and b) are given in 1985 by the definition of 'imperative-statement' as a sequence of consecutive imperative statements, each beginning with a verb (IV.6.4.2.3.1 p3, IV.6.4.1.2 p4). That should be added to counterpart-1985 (1985-SR-IV.6.4.2.3.1-p3). No program ends a top-level imperative statement differently.",
+    "citations": [
+     {
+      "cite": "§2002:14.4.2.2",
+      "quote": "any element that follows the exhaustion of the statement's syntax",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.4.4.4 GR1",
+      "quote": "the separator period which terminates the scope of all previous statements not yet terminated",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.6.4.2.3.1",
+      "quote": "refers to that sequence of consecutive imperative statements that must be ended by a period or by any phrase associated with a statement",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:14.5.3.3",
+      "quote": "any element that follows the exhaustion of the statement's syntax",
+      "check": "OK"
+     }
+    ],
+    "class": null,
+    "probe": null
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "7db243151fa8cb3d63026399cf2aa27ae36cca4001d66fd76fcf74e77b72da49",
+  "read": "2e68c85c0e463d9ba585d843f37b94f2a14eafa67c672e1f0d2259a6a5e494f9",
+  "refute": "f25608f568f24044aaeaa95feb0245d8e9650e6c8a54b436997265ac2abb07f0"
+ }
+}

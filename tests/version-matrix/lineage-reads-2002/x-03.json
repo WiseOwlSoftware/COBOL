@@ -1,0 +1,1122 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-03 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-03",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-SR-6.2.6-p3",
+   "2002-GR-6.2.6.1-p2",
+   "2002-SR-6.2.6.1-p1",
+   "2002-SR-6.2.6.2-p1",
+   "2002-GR-6.2.7-p1",
+   "2002-GR-6.2.7-p3",
+   "2002-SR-6.2.7-p2",
+   "2002-SR-6.3-p1",
+   "2002-SR-6.3-p2",
+   "2002-SR-6.3.1-p1",
+   "2002-SR-6.3.1-p2",
+   "2002-SR-6.3.1-p3",
+   "2002-SR-6.3.1-p4",
+   "2002-SR-6.3.2-p1",
+   "2002-GR-6.3.3-p3",
+   "2002-SR-6.3.3-p1",
+   "2002-SR-6.3.3-p2",
+   "2002-SR-6.3.3-p4",
+   "2002-SR-6.3.3.1-p1",
+   "2002-SR-6.3.3.2-p1",
+   "2002-GR-6.3.4-p3",
+   "2002-SR-6.3.4-p1",
+   "2002-SR-6.3.4-p2",
+   "2002-GR-6.4-10",
+   "2002-GR-6.4-5"
+  ]
+ },
+ "read": {
+  "slice": "x-03",
+  "seed": null,
+  "cases": [
+   {
+    "rule-id": "2002-SR-6.2.6-p3",
+    "to": [
+     "GR-6.5-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.7.2.4-p1"
+    ],
+    "clause-2002": "6.2.6",
+    "clause-2023": "6.3.7.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "fixed-form source and library text: a comment is a comment line or an inline comment"
+    ],
+    "evidence-2002": {
+     "comment line, fixed form": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pa-001 (2002: * and / and *> comment lines compile; output AB, END)",
+     "inline comment, fixed form": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pa-001 (*> after text on two lines; compiles and runs)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.2.6 p3",
+      "quote": "A comment may be a comment line or an inline comment.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.2.4 p1",
+      "quote": "A comment line is any line with an asterisk or slant in the indicator area of the line",
+      "check": "OK"
+     }
+    ],
+    "reason": "In 1985 the only comment is the comment line (asterisk or slant in the indicator area). 2002 adds the inline comment (floating comment indicator after text) to fixed form, so the 2002 rule permits a program 1985 does not: the same pa.cob at --std 85 (E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pa-003) is refused COBOL0900 \"the floating comment indicator *> requires COBOL-2002\". No catalogued 2023 rule carries this sentence (its text is uncatalogued prose of §2023:6.3.7.1); GR-6.5-3 (inline comment replaced by spaces) is the pointer to the code that handles inline comments.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pa.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 fixed-form comment lines and inline comments compile (E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pa-001); candidate witness conformance:cases/6-Reference-format/pb1493_floating_comment_fixed (accept [2002])",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-6.2.6.1-p2",
+    "to": [],
+    "verdict": "DOUBTFUL",
+    "counterpart-1985": [
+     "1985-GR-IV.7.2.4-p1"
+    ],
+    "clause-2002": "6.2.6.1",
+    "clause-2023": "6.3.7.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "source listing, when produced: a / comment line ejects the page, then prints; a * comment line prints at the next line"
+    ],
+    "evidence-2002": {
+     "slant ejects then prints": "covered by run E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/listing-x03-001 (cobol --std 2002 --listing on: a form feed and a new page header precede listing line 4 '/ SLANT COMMENT LINE')",
+     "asterisk at next line": "covered by the same listing (line 3 '* STAR COMMENT LINE' prints directly after line 2)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.2.6.1 p2",
+      "quote": "a comment line identified by the fixed comment indicator slant (/) causes page ejection followed by printing of the comment line",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.2.4 p1",
+      "quote": "The slant in the indicator area causes page ejection prior to printing the comment line in the listing of the source program",
+      "check": "OK"
+     }
+    ],
+    "reason": "The requirement is the same as the listing sentence of 1985-GR-IV.7.2.4-p1 (only the wording differs: \"page ejection followed by printing\" vs \"page ejection prior to printing\"). The compiler now produces a listing on request at 2002 (--listing; docs/conformance DOC-A.1-117) and the listing run shows both behaviours. Not SAME because the brief's conditions are not met: no catalogued 2023 rule carries the sentence (§2023:6.3.7.2 p2 is uncatalogued prose), so to is empty, and the 1985 twin's inventory row has next: null, not KEPT. The 1985 rule is also wider (its placement sentence \"after the Identification Division header\" is not part of this 2002 rule).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/listing-x03-001/pl.cob",
+    "widening": null,
+    "needs": "settled by either: a 2023 catalogue rule for §2023:6.3.7.2 p2 to point at, or a KEPT next on 1985-GR-IV.7.2.4-p1; otherwise its own 2002 verdict with the listing run above as the candidate witness (it needs the --listing option, which run_probe.py cannot pass, so it was run directly in a new directory)",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-6.2.6.1-p1",
+    "to": [
+     "GR-6.5-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-IV.7.2.4-p1"
+    ],
+    "clause-2002": "6.2.6.1",
+    "clause-2023": "6.3.7.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "fixed form: a comment line by * or / in the indicator area, or by *> as the first character-string of the program-text area",
+     "comment-text runs to margin R",
+     "a comment line may be any line of the compilation group (also before the IDENTIFICATION DIVISION header)"
+    ],
+    "evidence-2002": {
+     "* and / comment lines": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pa-001",
+     "*> floating comment line in fixed form": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pa-001 (line 14)",
+     "comment line before the IDENTIFICATION DIVISION header": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pa-001 (lines 1-2)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.2.6.1 p1",
+      "quote": "A comment line is identified by either a fixed comment indicator or a floating comment indicator.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:6.2.6.1 p1",
+      "quote": "A comment line may be written as any line of a compilation group.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.2.4 p1",
+      "quote": "A comment line can appear as any line in a source program after the Identification Division header",
+      "check": "OK"
+     }
+    ],
+    "reason": "Two changes from 1985: the floating comment indicator *> also identifies a comment line, and a comment line may be any line of the compilation group, where 1985 limits it to lines after the Identification Division header. Both permit programs 1985 does not; the probe shows both accepted at 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pa.cob",
+    "widening": null,
+    "needs": "its own verdict: at --std 2002 a *, / or *> comment line compiles anywhere, including before the IDENTIFICATION DIVISION header (E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pa-001)",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-6.2.6.2-p1",
+    "to": [
+     "GR-6.5-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.2.6.2",
+    "clause-2023": "6.3.7.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "fixed form: *> after one or more character-strings starts an inline comment that runs to margin R",
+     "an inline comment is not permitted on a line holding a floating literal continuation indicator"
+    ],
+    "evidence-2002": {
+     "inline comment accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pa-001",
+     "refused on a floating-continuation line": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pe2-001 (COBOL2689 at 5,32)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.2.6.2 p1",
+      "quote": "An inline comment may be written on any line of a compilation group except on a line that contains a floating literal continuation indicator.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The inline comment is new in 2002. Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these. The compiler accepts fixed-form inline comments and refuses one on a line with a floating literal continuation indicator at --std 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pe2.cob",
+    "widening": null,
+    "needs": "its own verdict: E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pa-001 (accepted) and E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pe2-001 (COBOL2689) at --std 2002",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-6.2.7-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.7.3-p1"
+    ],
+    "clause-2002": "6.2.7",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "fixed form: D or d in the indicator area (§2002:6.1.1)",
+     "fixed or free form: the floating debugging indicator >>D"
+    ],
+    "evidence-2002": {
+     "D indicator": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pb-001 (WITH DEBUGGING MODE: DFIX displayed)",
+     "d indicator": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pk-001 (LOWER-D displayed)",
+     ">>D floating, fixed form": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pb-001 (DFLOAT displayed)",
+     ">>D floating, free form": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001 (FREED1, FREED2 displayed)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.2.7 p1",
+      "quote": "A debugging line is identified by either a fixed debugging indicator or a floating debugging indicator.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.7.3 p1",
+      "quote": "A debugging line is any line with a 'D' in the indicator area of the line.",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 identifies a debugging line only by D in the indicator area; 2002 adds the lower-case d and the floating >>D (both reference formats). No 2023 rule: 2023 has no debugging line. The probes show all three identified at 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pb.cob",
+    "widening": null,
+    "needs": "its own verdict: D, d and >>D lines compile as source with WITH DEBUGGING MODE at --std 2002 (pb-001, pk-001, pc-001)",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-6.2.7-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-VI.4.3.4-5",
+     "1985-GR-VI.7.2-p3"
+    ],
+    "clause-2002": "6.2.7",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "fixed form: a D, d or >>D debugging line is a comment line when the SOURCE-COMPUTER paragraph has no WITH DEBUGGING MODE",
+     "the decision is taken after COPY and REPLACE processing"
+    ],
+    "evidence-2002": {
+     "D and >>D as comments without the mode": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pa-001 (non-COBOL text on a D line compiles; DFIX and DFLOAT not displayed)",
+     "after COPY and REPLACE": "covered by conformance:cases/7.1.2.2@2002-COPY-STATEMENT/g2-copy-debugging-line-no-mode and conformance:cases/7.1.3@2002-REPLACE-STATEMENT/g2-replace-debugging-line-no-mode (accept [2002])"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.2.7 p3",
+      "quote": "After all COPY and REPLACE statements have been processed, a debugging line has the characteristics of a comment line if the WITH DEBUGGING MODE clause is not specified in the SOURCE-COMPUTER paragraph.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.7.3",
+      "quote": "after all COPY and REPLACE statements have been processed, a debugging line will be considered",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.4.3.4 GR5",
+      "quote": "the program is not contained within a program including a WITH DEBUGGING MODE clause",
+      "check": "OK"
+     }
+    ],
+    "reason": "The sentence is 1985's (its VI.7.3 third paragraph is not in the 1985 catalogue; 1985-GR-VI.4.3.4-5 and 1985-GR-VI.7.2-p3 state the same switch), but the term it governs changed: a 2002 debugging line includes the floating >>D and the d indicator (§2002:6.2.7 p1), which 1985 lacks. 1985-GR-VI.4.3.4-5 also carries the contained-program condition this sentence does not. Both 1985 rows have next null or REMOVED, and 2023 has no debugging line, so no 2023 pointer.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pa.cob",
+    "widening": null,
+    "needs": "its own verdict: without WITH DEBUGGING MODE, D and >>D lines are comments at --std 2002 (E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pa-001); the COPY/REPLACE timing has 2002 witnesses already (the two cases named)",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-6.2.7-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-SR-VI.7.3-p5"
+    ],
+    "clause-2002": "6.2.7",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "fixed form: a debugging line anywhere after the SOURCE-COMPUTER paragraph (also between SOURCE-COMPUTER and OBJECT-COMPUTER)",
+     "a debugging line before the SOURCE-COMPUTER paragraph violates the syntax rule"
+    ],
+    "evidence-2002": {
+     "between SOURCE-COMPUTER and OBJECT-COMPUTER: accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pa-001 (2002 accepts; at --std 85 E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pa-003 gives COBOL7060, the 1985 rule)",
+     "before SOURCE-COMPUTER: diagnosed": "not shown: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pi-001 compiles a D line in the IDENTIFICATION DIVISION at --std 2002 with no diagnostic"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.2.7 p2",
+      "quote": "A debugging line is permitted anywhere in a compilation unit after the SOURCE-COMPUTER paragraph.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:VI.7.3 p5",
+      "quote": "A debugging line is only permitted in the separately compiled program after the OBJECT-COMPUTER paragraph.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.1",
+      "quote": "to indicate violations of the general formats and the explicit syntax rules",
+      "check": "OK"
+     }
+    ],
+    "reason": "Changed placement: 1985 permits a debugging line only after OBJECT-COMPUTER, 2002 after SOURCE-COMPUTER. The compiler applies the 1985 limit at 85 only (DebuggingLineRewriter.cs: \"the caller diagnoses it where the edition has the rule\") and applies no limit at 2002. So the granted case is right but the 2002 syntax rule is never checked: a debugging line before SOURCE-COMPUTER compiles silently, against §2002:3.1.1 (violations of explicit syntax rules are to be indicated). DEFECT: program E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pi.cob (a D line after PROGRAM-ID, SOURCE-COMPUTER. X. later, no mode); expected a diagnostic; observed EXIT 0 and only the COBOL0903 obsolete warning. Code site src/WiseOwl.Cobol.Frontend/Parsing/DebuggingLineRewriter.cs#Rewrite (misplacedLines / PermittedFrom) and its caller.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pi.cob",
+    "widening": null,
+    "needs": "a fix: diagnose a debugging line before the end of the SOURCE-COMPUTER paragraph at --std 2002 (pi.cob), then its own verdict with pa.cob (accepted) and pi.cob (refused) as 2002 witnesses",
+    "compiler-at-2002": "wrong",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)",
+    "defect": {
+     "program": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pi.cob",
+     "expected": "a diagnostic: §2002:6.2.7 p2 permits a debugging line only after the SOURCE-COMPUTER paragraph; §2002:3.1.1 requires syntax-rule violations to be indicated",
+     "observed": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pi-001: EXIT 0, stdout PI, stderr only COBOL0903 (obsolete)",
+     "code-site": "src/WiseOwl.Cobol.Frontend/Parsing/DebuggingLineRewriter.cs#Rewrite"
+    }
+   },
+   {
+    "rule-id": "2002-SR-6.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.3",
+    "clause-2023": "6.4.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "free form: text anywhere on a line",
+     "exceptions: comments, debugging lines, continuation"
+    ],
+    "evidence-2002": {
+     "text anywhere": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001 (text from column 1; a statement at column 95)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.3 p1",
+      "quote": "In free-form reference format, the source or library text may be written anywhere on a line, except that there are specific rules for comments, debugging lines, and continuation.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Free-form reference format is new in 2002. Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these. The 2023 sentence (uncatalogued §2023:6.4.1 p1) drops \"debugging lines\". The probe shows free-form text accepted anywhere at 2002.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pc.cob",
+    "widening": null,
+    "needs": "its own verdict: E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001 at --std 2002",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-6.3-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.3",
+    "clause-2023": "6.4.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "free form: floating indicators identify elements; the whole line is program-text area"
+    ],
+    "evidence-2002": {
+     "whole line is program text": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001 (column 1 to column 95 and beyond read as text)",
+     "floating indicators in free form": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001 (*>, \"-, >>D, >>SOURCE)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.3 p2",
+      "quote": "The entire free-form line constitutes the program-text area of the line.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 with free form. Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pc.cob",
+    "widening": null,
+    "needs": "its own verdict: E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001 at --std 2002",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-6.3.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.3.1",
+    "clause-2023": "6.4.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "free form: an entry, sentence, statement, clause, phrase or pseudo-text continued by writing its character-strings on successive lines",
+     "the end of each line acts as a space"
+    ],
+    "evidence-2002": {
+     "statement across lines": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001 (DISPLAY / \"SPLIT\" \"OK\" / . gives SPLITOK)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.3.1 p1",
+      "quote": "The last nonblank character of each line is treated as if it were followed by a space.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Free-form continuation is new in 2002. Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these. 1985-SR-IV.7.2.2-p1 is the fixed-form continuation (area B, broken words), a different mechanism.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pc.cob",
+    "widening": null,
+    "needs": "its own verdict: E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001 at --std 2002",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-6.3.1-p2",
+    "to": [
+     "GR-6.5-8"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.3.1",
+    "clause-2023": "6.4.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "free form: alphanumeric, boolean and national literals continued with the floating literal continuation indicator",
+     "the indicator may be followed by spaces",
+     "the continuation line starts with the matching quotation symbol",
+     "at least one character of content on each line"
+    ],
+    "evidence-2002": {
+     "continuation, trailing spaces, matching quote": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001 (\"ABC\"-   / \"DEF\"- / \"GHI\". gives ABCDEFGHI)",
+     "free-form continuation test at 2002": "covered by conformance:cases/6-Reference-format/pb1359_floating_continuation_free (accept [2002])",
+     "at least one character per line": "not shown (no probe: the empty-content case cannot be written without colliding with the doubled-quote form)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.3.1 p2",
+      "quote": "the incomplete portion of the literal shall be terminated by a floating continuation indicator",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:6.3.1 p2",
+      "quote": "At least one alphanumeric character, national character, or hexadecimal digit of the literal content shall be specified on the continued line and on each continuation line.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 with free form. Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these. GR-6.5-8 (the join after a floating continuation) is the pointer to the code.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pc.cob",
+    "widening": null,
+    "needs": "its own verdict for the shown parts (pc-001, pb1359_floating_continuation_free); a witness for the at-least-one-character requirement",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-6.3.1-p3",
+    "to": [
+     "SR-6.2.3.2-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.3.1",
+    "clause-2023": "6.4.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "free form: a multiple-character separator or indicator on one line",
+     "a doubled quotation symbol inside a literal on one line"
+    ],
+    "evidence-2002": {
+     "split separator diagnosed": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pq-001 (REPLACE = / = ... refused: COBOL1641, COBOL0001)",
+     "doubled quotation symbol on one line": "not shown"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.3.1 p3",
+      "quote": "All characters composing any multiple-character separator or multiple-character indicator shall be specified on the same line.",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:IV.7.2.2 p4",
+      "quote": "Both characters composing the separator '==' must be on the same line.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The rule governs free form, new in 2002. Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these. 1985-SR-IV.7.2.2-p4 is the fixed-form analogue for \"==\" only; the 2002 free-form rule covers every multiple-character separator and indicator and the doubled quote.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x04/pq.cob",
+    "widening": null,
+    "needs": "its own verdict for the separator (pq-001); a witness for the doubled-quote case",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-6.3.1-p4",
+    "to": [
+     "GR-6.5-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.3.1",
+    "clause-2023": "6.4.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "free form: comment lines and blank lines between the parts of a continued literal"
+    ],
+    "evidence-2002": {
+     "interspersed lines": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001 (a comment line and a zero-length line between \"ABC\"- and \"DEF\"-; value ABCDEFGHI)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.3.1 p4",
+      "quote": "Comment lines and blank lines may be interspersed among lines containing the parts of a literal.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Free-form continuation is new in 2002. Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pc.cob",
+    "widening": null,
+    "needs": "its own verdict: E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-6.3.2-p1",
+    "to": [
+     "GR-6.5-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.3.2",
+    "clause-2023": "6.4.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "free form: a blank line is spaces only or zero character positions; anywhere in the compilation group"
+    ],
+    "evidence-2002": {
+     "zero-length and blank lines": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001 (line 12 is empty)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.3.2 p1",
+      "quote": "A blank line is one that contains nothing but space characters or is a line with zero character positions.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 with free form (a line of zero positions exists only in free form, §2002:6 rule 3a). Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these. 1985-SR-IV.7.2.3-p1 is the fixed-form blank line (margin C to margin R).",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pc.cob",
+    "widening": null,
+    "needs": "its own verdict: E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-6.3.3-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.3.3",
+    "clause-2023": "6.4.4.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "free-form comment lines and inline comments do not change the program"
+    ],
+    "evidence-2002": {
+     "no effect": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pm-001 (comment text, an unbalanced quote included, changes nothing)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.3.3 p3",
+      "quote": "Comments serve only as documentation and have no effect on the meaning of the compilation group.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The rule governs free-form comments, new in 2002. Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these. 1985-GR-IV.7.2.4-p1 says the same of fixed-form comment lines (\"serve as documentation only\"), not of free-form or inline comments.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pm.cob",
+    "widening": null,
+    "needs": "its own verdict: pc-001 and pm-001 at --std 2002",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-6.3.3-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.3.3",
+    "clause-2023": "6.4.4.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "free form: a comment is *> plus the rest of the line"
+    ],
+    "evidence-2002": {
+     "comment to end of line": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pm-001"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.3.3 p1",
+      "quote": "All characters following the comment indicator up to the end of the line are comment-text.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 with free form. Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pm.cob",
+    "widening": null,
+    "needs": "its own verdict: pc-001, pm-001",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-6.3.3-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.3.3",
+    "clause-2023": "6.4.4.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "free-form comment-text: any characters of the compile-time coded character set, except implementor-specified line terminators"
+    ],
+    "evidence-2002": {
+     "arbitrary characters": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pm-001 (UTF-8 letters, euro sign, tab, punctuation, an unbalanced quote in comment lines and inline comments)",
+     "rule 3b terminators": "covered by conformance:cases/6.5-Logical-conversion/pb1496_lone_cr_is_a_character (the 2023 GR-6.5-9 witness, accept [2002])"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.3.3 p2",
+      "quote": "Any combination of characters from the compile-time computer's coded character set may be included in comment-text, except as indicated in 6, Reference format, rule 3b.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 with free form. Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these. 1985-GR-IV.7.2.4-p1 grants any characters in fixed-form comment lines only.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pm.cob",
+    "widening": null,
+    "needs": "its own verdict: pm-001 at --std 2002",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-6.3.3-p4",
+    "to": [
+     "GR-6.5-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.3.3",
+    "clause-2023": "6.4.4.1",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "free form: comment lines and inline comments"
+    ],
+    "evidence-2002": {
+     "both kinds": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.3.3 p4",
+      "quote": "A comment may be a comment line or an inline comment.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 with free form. Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pc.cob",
+    "widening": null,
+    "needs": "its own verdict: E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-6.3.3.1-p1",
+    "to": [
+     "GR-6.5-2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.3.3.1",
+    "clause-2023": "6.4.4.2",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "free form: *> as the first character-string makes a comment line, on any line of the compilation group"
+    ],
+    "evidence-2002": {
+     "comment line, also before the IDENTIFICATION DIVISION": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001 (line 2) and conformance:cases/6.2.3-Floating-indicators/pb1493_floating_comment_free (accept [2002])"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.3.3.1 p1",
+      "quote": "A comment line is identified by a floating comment indicator as the first character-string on a line.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 with free form. Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pc.cob",
+    "widening": null,
+    "needs": "its own verdict: pc-001",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-6.3.3.2-p1",
+    "to": [
+     "GR-6.5-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.3.3.2",
+    "clause-2023": "6.4.4.3",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "free form: *> after character-strings is an inline comment",
+     "not on a line with a floating literal continuation indicator"
+    ],
+    "evidence-2002": {
+     "inline accepted": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001",
+     "refused on a floating-continuation line": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pe-001 (COBOL2689)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.3.3.2 p1",
+      "quote": "An inline comment may be written on any line of a compilation group except on a line that contains a floating literal continuation indicator.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 with free form. Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pe.cob",
+    "widening": null,
+    "needs": "its own verdict: pc-001 and pe-001",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-6.3.4-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.3.4",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "free form: a >>D debugging line is a comment line without WITH DEBUGGING MODE, decided after COPY and REPLACE"
+    ],
+    "evidence-2002": {
+     ">>D as comment without the mode": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pd-001 (non-COBOL text after >>D compiles; NO not displayed) and conformance:cases/6.1.2@2002-FLOATING-INDICATORS/g2-floating-debugging-indicator-after-spaces-no-mode (free, accept [2002])"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.3.4 p3",
+      "quote": "After all COPY and REPLACE statements have been processed, a debugging line has the characteristics of a comment line if the WITH DEBUGGING MODE clause is not specified in the SOURCE-COMPUTER paragraph.",
+      "check": "OK"
+     }
+    ],
+    "reason": "The rule governs the free-form debugging line (>>D), new in 2002. Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these. The fixed-form twin 2002-GR-6.2.7-p3 carries the 1985 counterpart.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pd.cob",
+    "widening": null,
+    "needs": "its own verdict: pd-001",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-6.3.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.3.4",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "free form: >>D optionally preceded by spaces, the rest of the line, ended at the end of the line"
+    ],
+    "evidence-2002": {
+     "with and without leading spaces": "covered by probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001 (FREED1 at column 1, FREED2 after five spaces)",
+     "text before >>D refused": "covered by conformance:cases/6.1.2@2002-FLOATING-INDICATORS/g2-floating-debugging-indicator-after-text-refused (fixed form)"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.3.4 p1",
+      "quote": "A debugging line consists of a debugging indicator, optionally preceded by one or more space characters, followed by all successive character positions on the line.",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 with free form. Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pc.cob",
+    "widening": null,
+    "needs": "its own verdict: pc-001",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-SR-6.3.4-p2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.3.4",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "free form: a >>D line anywhere after the SOURCE-COMPUTER paragraph",
+     "a >>D line before it violates the syntax rule"
+    ],
+    "evidence-2002": {
+     "after SOURCE-COMPUTER": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pc-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pd-001",
+     "before SOURCE-COMPUTER diagnosed": "not shown: probe E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pj-001 compiles a >>D line after PROGRAM-ID at --std 2002 with no diagnostic"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.3.4 p2",
+      "quote": "A debugging line may be written as any line in a source unit after the SOURCE-COMPUTER paragraph.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:3.1.1",
+      "quote": "to indicate violations of the general formats and the explicit syntax rules",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 with free form. Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these. DEFECT (sibling of 2002-SR-6.2.7-p2): the placement limit is not checked at 2002, so E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pj.cob (a >>D line before SOURCE-COMPUTER, free form) compiles with EXIT 0 and only the COBOL0903 obsolete warning; expected a diagnostic per §2002:6.3.4 p2 and §2002:3.1.1. Code site src/WiseOwl.Cobol.Frontend/Parsing/DebuggingLineRewriter.cs#Rewrite.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pj.cob",
+    "widening": null,
+    "needs": "a fix (diagnose >>D before the SOURCE-COMPUTER paragraph at 2002), then its own verdict with pc.cob and pj.cob",
+    "compiler-at-2002": "wrong",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)",
+    "defect": {
+     "program": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pj.cob",
+     "expected": "a diagnostic (§2002:6.3.4 p2, §2002:3.1.1)",
+     "observed": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pj-001: EXIT 0, stdout PJ, only COBOL0903",
+     "code-site": "src/WiseOwl.Cobol.Frontend/Parsing/DebuggingLineRewriter.cs#Rewrite"
+    }
+   },
+   {
+    "rule-id": "2002-GR-6.4-10",
+    "to": [
+     "GR-6.5-9"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.4",
+    "clause-2023": "6.5",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "logical conversion: after each line, the next line is processed from step 1 (2002 steps 1-9, step 5 being the debugging-line step)"
+    ],
+    "evidence-2002": {
+     "line-by-line iteration": "covered by GR-6.5-9's witness conformance:cases/6.5-Logical-conversion/pb1067_library_text_source_format (accept [2002])"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.4 GR10",
+      "quote": "The next input line is obtained and processing iterates at step 1.",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:6.5 GR9",
+      "quote": "The next input line is obtained and processing iterates at step 1.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Logical conversion is new in 2002 (no 1985 counterpart). Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these. The words are 2023 GR-6.5-9's, but \"step 1\" iterates over a list that in 2002 has a debugging-line step (2002 GR5) 2023 lacks, so this is a 2002 rule in its own right; GR-6.5-9 is the code and test pointer, and its witness runs at 2002.",
+    "probe": null,
+    "widening": null,
+    "needs": "its own verdict with pb1067_library_text_source_format (accept [2002]) as witness",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   },
+   {
+    "rule-id": "2002-GR-6.4-5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "6.4",
+    "clause-2023": null,
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "scope-2002": [
+     "logical conversion of a fixed-form D or d line into a free-form >>D line"
+    ],
+    "evidence-2002": {
+     "converted line acts as a debugging line": "covered by probes E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pb-001 and E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pk-001 (with the mode the D/d text runs), E:/Temp/claude/s/219738629643/scratchpad/rd02/out/runs/pa-001 (without it, a comment)",
+     "through text manipulation": "covered by conformance:cases/7.1.3@2002-REPLACE-STATEMENT/g2-replace-debugging-line-mode and g2-replace-debugging-line-matching-mode (accept [2002])"
+    },
+    "citations": [
+     {
+      "cite": "§2002:6.4 GR5",
+      "quote": "a free-form line is created in the resultant compilation group that consists of the following: a floating debugging indicator, followed by a space, followed by the content of the fixed-form program-text area.",
+      "check": "OK"
+     }
+    ],
+    "reason": "Logical conversion, and with it this step, is new in 2002; 1985 has the D line (1985-GR-VI.7.3-p1) but no conversion. Searched the 1985 text (IV.7 Reference Format, VI.7 Debugging in the Nucleus, the XII COPY and REPLACE rules) for free-form, floating indicators, inline comments and a line without areas A and B: 1985 has one reference format (sequence area, indicator area, areas A and B) and none of these. 2023 has no such step.",
+    "probe": "E:/Temp/claude/s/219738629643/scratchpad/rd02/out/probes-x03/pb.cob",
+    "widening": null,
+    "needs": "its own verdict: pb-001, pk-001, pa-001",
+    "compiler-at-2002": "correct",
+    "compiler-exe": "E:/COBOL-wt/suite85-computer-name/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (built 2026-12-14 11:04; the brief's pinned E:/COBOL-wt/coderead85-tree-d no longer exists)"
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-03",
+  "note": "Refuter probes ran with E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (--std 2002 and --std 85) because the brief's pinned compiler is gone. new-in-2002 DIFFERENT rows checked against the 1985 text by subject; none disputed.",
+  "cases": [],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "73ecf7f165387e89279e36a64748f1e562acf0d1566213e56ffe33be663819a8",
+  "read": "14c721300f20a64924587a061870a7f06989247b34914de3c4e38f0e5321dbc5",
+  "refute": "68067fc89d8abe9125252f0a8b0ff4dac7ed7acc3bb28cb6a483f313e76cdc85"
+ }
+}

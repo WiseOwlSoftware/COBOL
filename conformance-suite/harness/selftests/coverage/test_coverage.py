@@ -325,7 +325,13 @@ def case_22_an_alternative_written_empty_and_an_omitted_bracket_credit_their_omi
 def case_23_a_nonnumeric_literal_is_spelled_as_its_format_prints_it(expect):
     expect.equal("quotation marks around each character", T.literal_characters([('"AB"', "STRINGLIT")]),
                  [('"', "kw"), ("", "id"), ("", "id"), ('"', "kw")])
-    expect.equal("an apostrophe literal is no such format", T.literal_characters([("'AB'", "STRINGLIT")]), None)
+    expect.equal("an apostrophe literal is spelled with apostrophes", T.literal_characters([("'AB'", "STRINGLIT")]),
+                 [("'", "kw"), ("", "id"), ("", "id"), ("'", "kw")])
+    expect.equal("a Boolean literal opens with its prefix", T.literal_characters([('B"01"', "BOOLLIT")]),
+                 [('B"', "kw"), ("", "id"), ("", "id"), ('"', "kw")])
+    expect.equal("a hexadecimal literal is its prefix, one sequence and the closing word", T.literal_characters([('X"41"', "HEXLIT")]),
+                 [('X"', "kw"), ("", "id"), ("…\"", "kw")])
+    expect.equal("a token that is no literal is none", T.literal_characters([("AB", "WORD")]), None)
 
 
 def case_24_the_text_frames_read_copy_replace_and_comment_entries_from_the_source_text(expect):
@@ -589,10 +595,10 @@ def case_33_a_witness_is_source_text_set_in_the_shell_of_its_frame(expect):
     expect("a statement sits in a paragraph of the Procedure Division", "PROCEDURE DIVISION.\nP1.\nMOVE Q1 TO Q1\n.\n" in source, source)
     expect("an entry's head is set between its lead and its tail", "1 Q1 PIC X\n" in R.program(["dataDescriptionEntry"], [("", "id")], "1", "PIC X"), "")
     try:
-        R.program(["fileDescriptionEntry"], toks)
+        R.program(["usingClause"], toks)
         expect("a frame with no shell is named", False, "no error")
     except R.NoShell as e:
-        expect("a frame with no shell is named", "fileDescriptionEntry" in str(e), str(e))
+        expect("a frame with no shell is named", "usingClause" in str(e), str(e))
     try:
         R.render([("mystery", "ph")])
         expect("a placeholder with no source is named", False, "no error")
@@ -624,7 +630,7 @@ def case_34_an_owed_point_whose_witness_is_no_program_is_named_and_an_argued_row
         expect("a witness that parses and credits nothing is named", len(got) == 1 and "does not credit" in got[0], str(got))
     finally:
         R.coverage.parse_credit = saved
-    expect("an argued row carries the rule that argues it", all("§1985:" in why for why in R.ARGUED.values()), str(R.ARGUED))
+    expect("what is argued carries the rule that argues it", all(R.RULE.match(why) for why in R.ARGUED.values()), str(R.ARGUED))
 
 
 def case_35_an_argued_point_leaves_the_owed_count_only_with_an_upheld_record_that_cites_its_rule(expect):
@@ -634,7 +640,9 @@ def case_35_an_argued_point_leaves_the_owed_count_only_with_an_upheld_record_tha
     from pathlib import Path
     import reachable as R
     row = "1985-FMT-VI.6.12.2"
-    data = {"edition": 1985, "rows": {row: [{"format": 1, "tree": [F.WORD, "ENTER"], "points": [{"id": f"{row}/f1"}, {"id": f"{row}/f1/omit:x"}]}]}}
+    other = "1985-FMT-XII.2.2"
+    data = {"edition": 1985, "rows": {row: [{"format": 1, "tree": [F.WORD, "ENTER"], "points": [{"id": f"{row}/f1"}, {"id": f"{row}/f1/omit:x"}]}],
+                                      other: [{"format": 1, "tree": [F.WORD, "COPY"], "points": [{"id": f"{other}/f1"}]}]}}
     rule = R.RULE.match(R.ARGUED[row]).group()
 
     def ruled(*records):
@@ -651,38 +659,75 @@ def case_35_an_argued_point_leaves_the_owed_count_only_with_an_upheld_record_tha
     expect.equal("an OVERTURNED record excludes nothing", ruled({**good, "verdict": "OVERTURNED"}), [])
     expect.equal("an UPHELD record that cites another rule excludes nothing", ruled({**good, "citations": ['§1985:VI.6.12.3 SR1 "x" (OK)']}), [])
     expect.equal("a rule that only begins like the cited one is another rule", ruled({**good, "citations": [rule + '.1 "x" (OK)']}), [])
-    expect("a record of a row no one argues fails loudly", "does not argue" in str(ruled({**good, "row": "1985-FMT-XII.2.2"})), "")
+    expect("a record of a point no one argues fails loudly", "does not argue" in str(ruled({**good, "row": other, "point-id": f"{other}/f1"})), "")
+    expect("a record of a point of another row fails loudly", "is no point of" in str(ruled({**good, "row": other})), "")
     expect("a record of a point the row lacks fails loudly", "is no point of" in str(ruled({**good, "point-id": f"{row}/f1/nope"})), "")
     expect("a line that is no record fails loudly", "not a refuter record" in str(ruled({"row": row})), "")
 
 
-def case_36_the_2002_catalog_is_framed_row_by_row_and_a_row_without_a_frame_is_named_not_silently_owed(expect):
-    """`frames_of` at 2002: the intrinsic-function clauses are function calls, a subject names its grammar rule in any case, a row
-    `UNFRAMED` lists has no frame and one listed that has one is refused, and a 1985 row no frame carries is still an error."""
+def case_35b_a_point_argued_by_its_own_id_is_ruled_alone_and_a_2002_rule_is_a_rule(expect):
+    """`ARGUED` keys a row or one point; the rule a ruling cites is of the edition the point's row belongs to."""
+    import json
+    import tempfile
+    from pathlib import Path
+    import reachable as R
+    row = "2002-FMT-13.16.37.1"
+    argued, other = f"{row}/f1/omit:LINE+LINES+COLS", f"{row}/f1"
+    data = {"edition": 2002, "rows": {row: [{"format": 1, "tree": [F.WORD, "PAGE"], "points": [{"id": other}, {"id": argued}]}]}}
+    rule = R.RULE.match(R.ARGUED[argued]).group()
+    expect.equal("a 2002 rule is read as a rule", rule, "§2002:13.16.37.2")
+    expect.equal("the point argues itself and its row does not", (R.argued_for(row, argued) is not None, R.argued_for(row, other)), (True, None))
+
+    def ruled(point):
+        with tempfile.TemporaryDirectory(prefix="refutations-") as tmp:
+            record = {"row": row, "point-id": point, "verdict": "UPHELD", "citations": [f'{rule} SR2 "x" (OK)']}
+            (Path(tmp) / "r.jsonl").write_text(json.dumps(record) + "\n", encoding="utf-8", newline="\n")
+            try:
+                return sorted(R.upheld(data, Path(tmp)))
+            except RuntimeError as e:
+                return str(e)
+    expect.equal("an UPHELD record excludes the argued point", ruled(argued), [argued])
+    expect("a record of a sibling point the entry does not argue fails loudly", "does not argue" in str(ruled(other)), str(ruled(other)))
+
+
+def case_35c_a_point_unshown_is_no_catalog_error_while_it_stays_unshown_and_is_one_when_shown(expect):
+    """`reachable.prove` and `UNSHOWN`: a listed point whose witness fails is excused; one a witness now shows is named for deletion."""
+    import reachable as R
+    row = "2002-FMT-99.9.9"
+    pid = f"{row}/f1"
+    tree = [F.SEQ, [F.WORD, "ENTER"]]
+    points = [{"id": pid, "event": "format", "node": 0}]
+    data = {"edition": 2002, "rows": {row: [{"format": 1, "tree": tree, "points": points}]}}
+    cat = type("C", (), {"by_rule": {"dataDivision": [0]}, "formats": [(row, 1, F.from_json(tree), points)]})()
+    saved, saved_unshown = R.coverage.parse_credit, dict(R.UNSHOWN)
+    try:
+        R.UNSHOWN.clear()
+        R.UNSHOWN[pid] = "why"
+        R.coverage.parse_credit = lambda c, cases, dll, edition: ({}, [x.test_id for x in cases], 0)
+        expect.equal("an unshown point whose witness is refused is excused", R.prove(cat, data, {pid}, None, "2002"), [])
+        R.coverage.parse_credit = lambda c, cases, dll, edition: ({x.test_id: {pid} for x in cases}, [], 0)
+        got = R.prove(cat, data, {pid}, None, "2002")
+        expect("an unshown point whose witness now credits is named for deletion", len(got) == 1 and "delete the entry" in got[0], str(got))
+    finally:
+        R.coverage.parse_credit = saved
+        R.UNSHOWN.clear()
+        R.UNSHOWN.update(saved_unshown)
+
+
+def case_36_the_2002_catalog_is_framed_row_by_row_and_a_row_without_a_frame_is_refused(expect):
+    """`frames_of` at 2002: the intrinsic-function clauses are function calls, a subject names its grammar rule in any case, and a row no frame carries is an error at either edition."""
     rules = T.grammar_rules()
     expect.equal("a 2002 function clause is a function call", T.frames_of("2002-FMT-15.6.1", "ABS function", rules), ["functionCall"])
     expect.equal("so is a 1989 amendment function", T.frames_of("1989-FMT-A.2.10.2", "THE COS FUNCTION", rules), ["functionCall"])
     expect.equal("a 2002 statement is its subject in camel case", T.frames_of("2002-FMT-14.8.2.1", "ADD statement", rules), ["addStatement"])
     expect.equal("a 1985 subject is read as before", T.frames_of("1985-FMT-VI.6.2.2", "THE ADD STATEMENT", rules), ["addStatement"])
-    some = sorted(T.UNFRAMED)[0]
-    expect.equal("an unframed 2002 row carries no frame", T.frames_of(f"2002-FMT-{some}", "Anything", rules), [])
-    try:
-        saved = T.UNFRAMED
-        T.UNFRAMED = saved | {"14.8.2.1"}
-        T.frames_of("2002-FMT-14.8.2.1", "ADD statement", rules)
-        expect("an unframed entry that has a frame is refused", False, "no error")
-    except T.points.CatalogError as e:
-        expect("an unframed entry that has a frame is refused", "delete the entry" in str(e), str(e))
-    finally:
-        T.UNFRAMED = saved
     try:
         T.frames_of("1985-FMT-ZZ.9.9.9", "Something unframed", rules)
         expect("a 1985 row no frame carries is an error", False, "no error")
     except T.points.CatalogError:
         expect("a 1985 row no frame carries is an error", True)
     data = T.points.load("2002")
-    expect("every UNFRAMED entry is a row of the 2002 catalog", all(f"2002-FMT-{x}" in data["rows"] for x in T.UNFRAMED))
-    expect("and the Catalog builds, each row framed or listed", bool(T.Catalog(data).formats))
+    expect("and the Catalog builds, each row framed", bool(T.Catalog(data).formats))
 
 
 def case_37_a_test_accepted_at_two_editions_keeps_both_records_through_a_record(expect):

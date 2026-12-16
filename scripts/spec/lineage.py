@@ -305,6 +305,56 @@ def continued_by(older: Iterable[dict[str, Any]], newer: Iterable[dict[str, Any]
     return out
 
 
+class UpheldRead(NamedTuple):
+    """The newest SAME read of a rule the refuter UPHELD: the rules of the newest edition it points at (`to`) and the rules of the
+    older edition the reader names as the same requirement (`counterpart`)."""
+
+    to: list[str]
+    counterpart: list[str]
+
+
+def upheld_reads(year: int, directory: pathlib.Path | None = None) -> dict[str, UpheldRead]:
+    """Each rule of edition `year` whose newest read record is SAME and whose refuter record is UPHELD, with what the read says of
+    it: the reads `read_continued_by` credits (kb/Work PB7218). A read a later read names in its `supersedes` is
+    replaced by it, as `lineage_reads.supersede` replaces it. The records are read as written here, for the suite's test credit
+    alone: `lineage_reads.py --check` is what verifies their digests and normalizes them, and no decision rests on this reading."""
+    d = directory or (inventory_schema.REPO / "tests" / "version-matrix" / f"lineage-reads-{year}")
+    reads: dict[tuple[str, str], dict[str, Any]] = {}
+    refuted: dict[tuple[str, str], str] = {}
+    replaced: set[tuple[str, str]] = set()
+    for path in sorted(d.glob("*.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        for c in doc["read"]["cases"]:
+            reads[doc["slice"], c["rule-id"]] = c
+            if c.get("supersedes"):
+                replaced.add((c["supersedes"], c["rule-id"]))
+        for c in (doc.get("refute") or {}).get("cases") or []:
+            refuted[doc["slice"], c["rule-id"]] = c["verdict"]
+    return {rid: UpheldRead(list(c["to"]), list(c.get("counterpart-1985") or [])) for (s, rid), c in reads.items()
+            if (s, rid) not in replaced and c["verdict"] == "SAME" and refuted.get((s, rid)) == "UPHELD"}
+
+
+def read_continued_by(older: Iterable[dict[str, Any]], upheld: dict[str, UpheldRead], schema: Schema) -> dict[str, list[str]]:
+    """THE READ CREDIT (kb/Work PB7218), the one predicate of whether a read carries an older rule to the newer edition: each rule
+    of an unlinked held edition to the rules of the older edition its upheld SAME read pairs it with, the rules whose chained (KEPT)
+    record reaches a rule the read points at (`to`) and the rules the reader names as its counterpart. It serves the suite's test
+    credit alone (the rows a test witnesses and the editions a test of the older rule is placed at): no record is written and no
+    verdict closes. A rule absent from the result has no upheld read, or none an older rule is paired with."""
+    rules = list(older)
+    known = {r["rule-id"] for r in rules}
+    reaching: dict[str, list[str]] = {}
+    for r in rules:
+        if chained(r, schema):
+            for t in r["next"].get("to") or []:
+                reaching.setdefault(t, []).append(r["rule-id"])
+    out: dict[str, list[str]] = {}
+    for rid, read in upheld.items():
+        sources = {x for t in read.to for x in reaching.get(t, [])} | {x for x in read.counterpart if x in known}
+        if sources:
+            out[rid] = sorted(sources)
+    return out
+
+
 def band_drift(ed: Edition, rows: Iterable[dict[str, Any]], targets: dict[str, dict[str, Any]],
                schema: Schema) -> BandDrift:
     """The drift between the stored bands of `targets` (the next held edition's rows, which carry `editions`) and the
@@ -567,6 +617,25 @@ def self_test() -> int:
     ok(continued_by([row(), row(kind="CHANGED", to=["GR-14.9.21.4-2"], reason="x")], [newer_row, dict(newer_row, **{"rule-id": "x", "next": {}})],
                     schema) == {"2002-SR-13.18.38.3-1": ["1985-SR-VI.5.8.3-1"]},
        "the continuation rule: a newer rule continues the older rule whose KEPT record reaches the same rule; a CHANGED record or an unclassified rule continues nothing")
+    ok(read_continued_by([row(), row(kind="CHANGED", to=["GR-14.9.21.4-2"], reason="x")],
+                         {"2002-a": UpheldRead(["SR-13.18.38.3-1"], []), "2002-b": UpheldRead(["GR-14.9.21.4-2"], []),
+                          "2002-c": UpheldRead([], []), "2002-d": UpheldRead([], ["1985-SR-VI.5.8.3-1", "1985-absent"])}, schema)
+       == {"2002-a": ["1985-SR-VI.5.8.3-1"], "2002-d": ["1985-SR-VI.5.8.3-1"]},
+       "the read credit: a rule continues the older rule whose KEPT record reaches a rule its read points at and the older rule its read names as its counterpart; a CHANGED record, an unreached pointer, an empty read and a counterpart the older edition lacks credit nothing")
+    from scratch_repo import scratch_dir  # noqa: PLC0415  (scripts/: the one scratch fixture)
+    planted = scratch_dir("upheld-reads-")
+    rec = {"slice": "r-02", "read": {"cases": [
+        {"rule-id": "a", "verdict": "SAME", "to": ["T"]}, {"rule-id": "b", "verdict": "SAME", "to": ["T"]},
+        {"rule-id": "c", "verdict": "DIFFERENT", "to": []}, {"rule-id": "d", "verdict": "SAME", "to": ["T"]},
+        {"rule-id": "e", "verdict": "SAME", "to": ["T"], "supersedes": "r-01"}]},
+        "refute": {"cases": [{"rule-id": "a", "verdict": "UPHELD"}, {"rule-id": "b", "verdict": "OVERTURNED"},
+                             {"rule-id": "e", "verdict": "UPHELD"}]}}
+    old = {"slice": "r-01", "read": {"cases": [{"rule-id": "e", "verdict": "SAME", "to": ["U"]}]},
+           "refute": {"cases": [{"rule-id": "e", "verdict": "UPHELD"}]}}
+    for name, doc in (("r-01", old), ("r-02", rec)):
+        (planted / f"{name}.json").write_text(json.dumps(doc), encoding="utf-8", newline="\n")
+    ok(upheld_reads(2002, planted) == {"a": UpheldRead(["T"], []), "e": UpheldRead(["T"], [])},
+       "the upheld reads: only a SAME its refuter UPHELD, the newest read of a rule (a superseded read is replaced); an OVERTURNED, a DIFFERENT and an unrefuted SAME credit nothing")
     ok(chain_bands(ed, [row(), row(kind="CHANGED", to=["SR-13.18.38.3-2"], reason="x"), dict(row(), next={})], schema)
        == {"SR-13.18.38.3-1": ("85", "2002", "2014")},
        "the band rule: a KEPT chain places its rule at 85 and through the bridge; a CHANGED or unclassified record places "

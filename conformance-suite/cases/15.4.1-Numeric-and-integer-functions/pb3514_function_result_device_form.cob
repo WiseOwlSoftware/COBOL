@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: every line DISPLAYs a numeric function's returned value, whose characteristics and
+*>   representation under native arithmetic are the implementor's (§2002:15.3.1 p4), as is its conversion to the
+*>   device (§2002:14.8.10.3 GR1); the test pins WiseOwl's implementor choice (DOC-A.1-92).
       *> kb/Work PB3514 (owner adjudication 2026-10-25, DOC-A.1-92): DISPLAY of a numeric or integer FUNCTION's returned value
       *> shows the value as the data item it is (ISO §2023:15.4: "a temporary elementary data item"), by the description that item
       *> has. §2023:15.4.1 leaves the description to the implementor under native arithmetic and §2023:14.9.11.4 GR1 leaves the DISPLAY
@@ -46,8 +49,8 @@
        01 DY PIC 9(7) VALUE 2024031.
        01 INT1 PIC 9(5) VALUE 20240.
        01 ZR PIC 9(3) VALUE 0.
-       01 C3 PIC S9(5)V99 COMP-3 VALUE -12.5.
-       01 C3U PIC 9(5)V99 COMP-3 VALUE 12.5.
+       01 C3 PIC S9(5)V99 PACKED-DECIMAL VALUE -12.5.
+       01 C3U PIC 9(5)V99 PACKED-DECIMAL VALUE 12.5.
        01 B4 PIC S9(4) COMP VALUE -123.
        01 SL PIC S9(3)V99 SIGN LEADING SEPARATE VALUE -1.5.
        01 ST PIC S9(3)V99 SIGN TRAILING SEPARATE VALUE -1.5.

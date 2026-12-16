@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB5624 review finding R2-1: the multi-COLUMN shape of
       *> R1-1. Every relative operand of a multiple COLUMN clause under a
       *> STEPped OCCURS has its own step anchor, written for repetition 0

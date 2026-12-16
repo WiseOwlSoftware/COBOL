@@ -1,0 +1,1035 @@
+{
+ "$comment": [
+  "THE READ RECORD of slice x-05 of the 2002 rules (kb/Work PB5597; DESIGN-spec-conformance-review.md section 10.6): the reader's and the refuter's files and the flags the slice asked, verbatim, with the digest of each source. Written by audit_batch.py import-reads; read only through lineage_reads.load, the one normalization."
+ ],
+ "slice": "x-05",
+ "edition": 2002,
+ "asked": {
+  "ids": [
+   "2002-GR-7.1.1.2-p2",
+   "2002-SR-7.1.1.3-p1",
+   "2002-SR-7.1.1.3-p2",
+   "2002-GR-7.1.1.4-3",
+   "2002-GR-7.1.1.4-p1",
+   "2002-GR-7.2-p1",
+   "2002-GR-7.2.4-p1",
+   "2002-SR-7.2.5-p1",
+   "2002-SR-7.2.6-p1",
+   "2002-FMT-7.2.11.1",
+   "2002-SR-7.2.11.2-1",
+   "2002-GR-7.2.11.3-1",
+   "2002-GR-7.2.11.3-2",
+   "2002-GR-7.2.11.3-3",
+   "2002-GR-7.2.11.3-4",
+   "2002-GR-7.2.11.3-5",
+   "2002-FMT-7.2.12.1",
+   "2002-SR-7.2.12.2-1",
+   "2002-GR-7.2.12.3-1",
+   "2002-GR-7.2.12.3-2",
+   "2002-GR-7.2.12.3-3",
+   "2002-GR-7.2.12.3-4",
+   "2002-GR-7.2.12.3-5",
+   "2002-GR-8.1-p1",
+   "2002-GR-8.1-p3"
+  ]
+ },
+ "read": {
+  "slice": "x-05",
+  "seed": null,
+  "compiler-note": "the brief's pinned compiler E:\\COBOL-wt\\coderead85-tree-d\\...\\net10.0\\cobol.exe does not exist on this host (the tree is gone); every probe ran through run_probe.py --tree E:\\COBOL-wt\\suite85-test-first (built 2026-12-15 00:52, head 49395ed805) at --std 2002",
+  "cases": [
+   {
+    "rule-id": "2002-GR-7.1.1.2-p2",
+    "to": [
+     "GR-7.2.2.5-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-III.2-p157"
+    ],
+    "clause-2002": "7.1.1.2",
+    "scope-2002": [
+     "source text and library text processed by text manipulation (COPY, REPLACE)",
+     "its elements: indicators, character-strings, comments (comment lines and inline comments), separators",
+     "a character-string is a text-word or the word COPY"
+    ],
+    "evidence-2002": [
+     "comments (incl. inline comments) are not text-words in source and pseudo-text: covered by probe ptxt-001",
+     "indicators / word COPY as a non-text-word: not shown"
+    ],
+    "compiler-at-2002": "correct (probe ptxt-001) on the comment leg; the COPY leg not probed",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.1.1.2 p2",
+      "quote": "The source text and library text processed by text manipulation consists of indicators, character-strings, comments, and separators",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p157",
+      "quote": "A sequence of text words, comment lines, the separator space, or the separator pseudo-text delimiter in a COBOL library",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 makes library text text words, comment lines, the space and the pseudo-text delimiter. 2002 makes source and library text indicators, character-strings, comments and separators, and says a character-string is a text-word or the word COPY. Two things change. \"comments\" now covers the inline comment (*>), which 2002 introduces, and \"indicators\" covers 2002's floating indicators. A 1985 test cannot show that an inline comment is no text-word. The probe shows it: inline comments inside pseudo-text-1 and inside the matched source are skipped, and both MOVE 9 TO X are replaced (X = 5).",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\ptxt-001 (program ptxt.cob: REPLACE ==MOVE 9 *> comment / TO X== BY ==MOVE 5 TO X==  ==ZZ== BY ====; printed 5 then 9)",
+    "needs": "its own verdict: the compiler at --std 2002 treats inline comments as non-text-words (probe ptxt-001); a witness for the COPY-is-not-a-text-word leg",
+    "widening": null
+   },
+   {
+    "rule-id": "2002-SR-7.1.1.3-p1",
+    "to": [
+     "FMT-7.2.4.2",
+     "FMT-7.2.3.2"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-III.2-p229"
+    ],
+    "clause-2002": "7.1.1.3",
+    "scope-2002": [
+     "pseudo-text operands of REPLACE and of COPY ... REPLACING",
+     "content: zero or more text-words, comments (comment lines and inline comments), and the separator space",
+     "the bounding delimiters are not part of the pseudo-text"
+    ],
+    "evidence-2002": [
+     "inline comment inside pseudo-text-1 and zero-text-word pseudo-text-2 (==ZZ== BY ====): covered by probe ptxt-001",
+     "COPY ... REPLACING: covered by the FMT-7.2.3.2 row tests (editions 85,2002,2014,2023)"
+    ],
+    "compiler-at-2002": "correct (probe ptxt-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.1.1.3 p1",
+      "quote": "Pseudo-text may be any sequence of zero or more text-words, comments, and the separator space bounded by, but not including, pseudo-text delimiters",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p229",
+      "quote": "A sequence of text words, comment lines, or the separator space in a source program or COBOL library bounded by, but not including, pseudo-text delimiters",
+      "check": "OK"
+     }
+    ],
+    "reason": "The 1985 wording is \"comment lines\"; 2002 says \"comments\", which adds the inline comment that 2002 introduces, and makes \"zero or more\" text-words explicit. So pseudo-text may hold an inline comment, which no 1985 program can write. The probe puts one inside pseudo-text-1 and in the matched source; both are ignored for matching, and an empty pseudo-text-2 deletes ZZ.",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\ptxt-001 (program ptxt.cob: REPLACE ==MOVE 9 *> comment / TO X== BY ==MOVE 5 TO X==  ==ZZ== BY ====; printed 5 then 9)",
+    "needs": "its own verdict: probe ptxt-001 shows the 2002-only inline-comment content handled at --std 2002 (candidate 2002 witness)",
+    "widening": null
+   },
+   {
+    "rule-id": "2002-SR-7.1.1.3-p2",
+    "to": [
+     "FMT-7.2.4.2",
+     "FMT-7.2.3.2"
+    ],
+    "verdict": "SAME",
+    "counterpart-1985": [
+     "1985-SR-III.2-p230"
+    ],
+    "clause-2002": "7.1.1.3",
+    "scope-2002": [
+     "the opening and closing pseudo-text delimiters of REPLACE and COPY ... REPLACING are the two contiguous characters =="
+    ],
+    "evidence-2002": [
+     "covered by FMT-7.2.4.2 / FMT-7.2.3.2 row tests (editions 85,2002,2014,2023, e.g. conformance:cases/7.2.4-REPLACE/pb1357_replace_also_last) and by probe ptxt-001 at --std 2002"
+    ],
+    "compiler-at-2002": "correct (probe ptxt-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.1.1.3 p2",
+      "quote": "The opening pseudo-text delimiter and the closing pseudo-text delimiter consist of the two contiguous COBOL characters '=='",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p230",
+      "quote": "Two contiguous equal sign (=) characters used to delimit pseudo-text",
+      "check": "OK"
+     }
+    ],
+    "reason": "Restated only: in both, the delimiter is two contiguous equal signs. The 2023 formats print == pseudo-text ==, and their rows' tests run at 2002. Note for the credit step: the 1985 record of 1985-SR-III.2-p230 is its own CONFORMS, with no KEPT next, so no 1985 KEPT chain reaches these 2023 rules.",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\ptxt-001 (program ptxt.cob: REPLACE ==MOVE 9 *> comment / TO X== BY ==MOVE 5 TO X==  ==ZZ== BY ====; printed 5 then 9)",
+    "widening": null
+   },
+   {
+    "rule-id": "2002-GR-7.1.1.4-3",
+    "to": [
+     "GR-7.2.2.5-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-III.2-L4.3"
+    ],
+    "clause-2002": "7.1.1.4",
+    "scope-2002": [
+     "a text-word (in source text, library text, pseudo-text) that is any other run of COBOL characters bounded by separators",
+     "excluding comments (comment lines and inline comments) and the word COPY"
+    ],
+    "evidence-2002": [
+     "inline comments are not text-words: covered by probe ptxt-001",
+     "single text-words bounded by separators: covered by the GR-7.2.2.5-3 row test conformance:cases/7.2.2.5-Text-words/pb1350_text_words_85 (editions 85,2002,2014,2023)",
+     "COPY not a text-word: not shown"
+    ],
+    "compiler-at-2002": "correct (probe ptxt-001) on the comment leg; the COPY leg not probed",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.1.1.4 GR3",
+      "quote": "any other sequence of contiguous COBOL characters bounded by separators, except for: comments and the word 'COPY'",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 GRL4.3",
+      "quote": "Any other sequence of contiguous COBOL characters except comment lines and the word 'COPY', bounded by separators, which is neither a separator nor a literal",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 excludes \"comment lines\"; 2002 excludes \"comments\", so it also covers the inline comment, which is new in 2002. The 1985 sentence \"One or both of the bounding separators may be a pseudo-text delimiter\" is gone. That is a restatement, since 2002 counts pseudo-text delimiters among the separators. The 2023 pointer GR-7.2.2.5-3 drops the comments/COPY exception and speaks of characters of the compile-time coded character set, so it is no twin. Its test shows only the shared part. The probe shows the inline-comment exclusion.",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\ptxt-001 (program ptxt.cob: REPLACE ==MOVE 9 *> comment / TO X== BY ==MOVE 5 TO X==  ==ZZ== BY ====; printed 5 then 9)",
+    "needs": "its own verdict for the inline-comment exclusion (probe ptxt-001) and a witness for the word COPY as a non-text-word",
+    "widening": null
+   },
+   {
+    "rule-id": "2002-GR-7.1.1.4-p1",
+    "to": [
+     "GR-7.2.2.5-3"
+    ],
+    "verdict": "DIFFERENT",
+    "class": "changed",
+    "counterpart-1985": [
+     "1985-GR-III.2-p316"
+    ],
+    "clause-2002": "7.1.1.4",
+    "scope-2002": [
+     "what a text-word is: a character-string in source or library text processed by text manipulation, in fixed-form and in free-form reference format",
+     "the lead of the three-item list (items GR1 to GR3)"
+    ],
+    "evidence-2002": [
+     "free-form text-word beyond column 72 matched by REPLACE: covered by probe ffree-001",
+     "items: see the item rows"
+    ],
+    "compiler-at-2002": "correct (probe ffree-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.1.1.4 p1",
+      "quote": "A text-word is a character-string in source text or in library text that constitutes an element processed by text manipulation",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p316",
+      "quote": "A character or a sequence of contiguous characters between margin A and margin R in a COBOL library, source program, or in pseudo-text which is",
+      "check": "OK"
+     }
+    ],
+    "reason": "1985 confines a text word to the span \"between margin A and margin R\". 2002 has no such bound because its free-form reference format, new in 2002, has no margins. A text-word written past column 72 of a free-form line therefore takes part in matching. The probe shows that: a REPLACE matches ZZZ-TARGET written at about column 95 of a free-form line, and the program prints 7.",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\ffree-001 (free-form source, REPLACE matched a text-word written past column 85; printed 7)",
+    "needs": "its own verdict: probe ffree-001 (free-form text-words with no margin R) as a candidate 2002 witness",
+    "widening": null
+   },
+   {
+    "rule-id": "2002-GR-7.2-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "7.2",
+    "scope-2002": [
+     "introductory description of what compiler directives are for (options, compilation-variables, conditional compilation)"
+    ],
+    "evidence-2002": [
+     "not testable on its own: each directive's format and rules (7.2.1 onward) carry the requirements"
+    ],
+    "compiler-at-2002": "not probed: a description with no requirement of its own",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.2 p1",
+      "quote": "Compiler directives specify options for use by the compiler, define compilation-variables, and control conditional compilation",
+      "check": "OK"
+     }
+    ],
+    "reason": "The sentence describes the facility; nothing in it requires or forbids a program or an implementation beyond the rules of 7.2.1 to 7.2.19. It is also new in 2002: 1985 has no compiler directives: the 1985 text names only compiler directing statements (\"The compiler directing statements are the COPY, ENTER, REPLACE, and USE statements\", §1985 glossary); grep of specs/ANSI_COBOL_1985.md for \"compiler directive\", \"conditional compilation\", \"compilation variable\", \"FLAG-85\" finds nothing.",
+    "probe": null,
+    "needs": "a signed derivation: not testable because it describes the facility whose rules are stated in 7.2.1 onward",
+    "widening": null
+   },
+   {
+    "rule-id": "2002-GR-7.2.4-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.2.4",
+    "scope-2002": [
+     "conditional compilation through the DEFINE, EVALUATE and IF directives",
+     "compilation variables defined by DEFINE and referenced in EVALUATE and IF",
+     "compilation variables referenced in constant entries (13.9)"
+    ],
+    "evidence-2002": [
+     "DEFINE, EVALUATE and IF selecting lines, and CONSTANT FROM a compilation variable: covered by probe cdir-001"
+    ],
+    "compiler-at-2002": "correct (probe cdir-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.2.4 p1",
+      "quote": "The compiler directives that are used for conditional compilation are the DEFINE directive, the EVALUATE directive, and the IF directive",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.4 p1",
+      "quote": "Compilation variables may be referenced in constant entries as specified in 13.9, Constant entry",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002: 1985 has no compiler directives: the 1985 text names only compiler directing statements (\"The compiler directing statements are the COPY, ENTER, REPLACE, and USE statements\", §1985 glossary); grep of specs/ANSI_COBOL_1985.md for \"compiler directive\", \"conditional compilation\", \"compilation variable\", \"FLAG-85\" finds nothing (nor constant entries). The probe runs every form the paragraph names at --std 2002.",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\cdir-001 (>>DEFINE V AS 2 + 3 * 4; 01 C1 CONSTANT FROM V; 01 C2 CONSTANT AS 10 / 4; >>EVALUATE V - 4 / >>EVALUATE B\"1\" B-AND B\"0\"; >>IF V = 7 + 7; >>IF B\"10\" B-OR B\"01\" = B\"11\": printed EVAL-ARITH OK, EVAL-BOOL OK, IF-ARITH OK, IF-BOOL OK, \"14 2\")",
+    "needs": "its own verdict: probe cdir-001 as the 2002 witness",
+    "widening": null
+   },
+   {
+    "rule-id": "2002-SR-7.2.5-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.2.5",
+    "scope-2002": [
+     "compile-time arithmetic expressions in DEFINE, in EVALUATE directives, in constant conditional expressions and in constant entries"
+    ],
+    "evidence-2002": [
+     "DEFINE (2 + 3 * 4 = 14), EVALUATE (V - 4), constant conditional expression (>>IF V = 7 + 7), constant entry (10 / 4 truncated to 2): covered by probe cdir-001",
+     "constant entry forms: also conformance:cases/7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS/g2cta01_formation_in_range (accept 2002)"
+    ],
+    "compiler-at-2002": "correct (probe cdir-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.2.5 p1",
+      "quote": "A compile-time arithmetic expression may be specified in the DEFINE and EVALUATE directives, in a constant conditional expression, and in a constant entry",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002: 1985 has no compiler directives: the 1985 text names only compiler directing statements (\"The compiler directing statements are the COPY, ENTER, REPLACE, and USE statements\", §1985 glossary); grep of specs/ANSI_COBOL_1985.md for \"compiler directive\", \"conditional compilation\", \"compilation variable\", \"FLAG-85\" finds nothing. The probe writes all four contexts and gets the values 2002 requires (GR2 truncates 2.5 to 2).",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\cdir-001 (>>DEFINE V AS 2 + 3 * 4; 01 C1 CONSTANT FROM V; 01 C2 CONSTANT AS 10 / 4; >>EVALUATE V - 4 / >>EVALUATE B\"1\" B-AND B\"0\"; >>IF V = 7 + 7; >>IF B\"10\" B-OR B\"01\" = B\"11\": printed EVAL-ARITH OK, EVAL-BOOL OK, IF-ARITH OK, IF-BOOL OK, \"14 2\")",
+    "needs": "its own verdict: probe cdir-001 as the 2002 witness",
+    "widening": null
+   },
+   {
+    "rule-id": "2002-SR-7.2.6-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.2.6",
+    "scope-2002": [
+     "compile-time boolean expressions in the EVALUATE directive and in constant conditional expressions"
+    ],
+    "evidence-2002": [
+     ">>EVALUATE B\"1\" B-AND B\"0\" / >>WHEN B\"0\" and >>IF B\"10\" B-OR B\"01\" = B\"11\": covered by probe cdir-001"
+    ],
+    "compiler-at-2002": "correct (probe cdir-001)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.2.6 p1",
+      "quote": "A compile-time boolean expression may be specified in the EVALUATE directive and in a constant conditional expression",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002: 1985 has no compiler directives: the 1985 text names only compiler directing statements (\"The compiler directing statements are the COPY, ENTER, REPLACE, and USE statements\", §1985 glossary); grep of specs/ANSI_COBOL_1985.md for \"compiler directive\", \"conditional compilation\", \"compilation variable\", \"FLAG-85\" finds nothing, and 1985 has no boolean data or boolean literals. Both contexts select the right lines at --std 2002.",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\cdir-001 (>>DEFINE V AS 2 + 3 * 4; 01 C1 CONSTANT FROM V; 01 C2 CONSTANT AS 10 / 4; >>EVALUATE V - 4 / >>EVALUATE B\"1\" B-AND B\"0\"; >>IF V = 7 + 7; >>IF B\"10\" B-OR B\"01\" = B\"11\": printed EVAL-ARITH OK, EVAL-BOOL OK, IF-ARITH OK, IF-BOOL OK, \"14 2\")",
+    "needs": "its own verdict: probe cdir-001 as the 2002 witness",
+    "widening": null
+   },
+   {
+    "rule-id": "2002-FMT-7.2.11.1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.2.11.1",
+    "scope-2002": [
+     ">>FLAG-85 with ALL or one or more of the ten options, then ON or OFF (ALL and ON optional defaults)"
+    ],
+    "evidence-2002": [
+     "spellings (option list, ALL, ALL OFF, lone OFF, bare directive): covered by conformance:cases/7.2.11@2002-FLAG-85/pb5600-flag85-options-and-defaults (accept [2002]; names this rule; checks output only, not the warning)",
+     "probe f85-002"
+    ],
+    "compiler-at-2002": "correct (conformance:cases/7.2.11@2002-FLAG-85/pb5600-flag85-options-and-defaults (accept [2002]; names this rule; checks output only, not the warning); probe f85-002)",
+    "checked": [
+     "format",
+     "references",
+     "enumeration",
+     "defaults"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.2.11.2 SR1",
+      "quote": "The FLAG-85 directive may be specified only between clauses in divisions other than the procedure division and only between statements in the procedure division",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002: 1985 has no compiler directives: the 1985 text names only compiler directing statements (\"The compiler directing statements are the COPY, ENTER, REPLACE, and USE statements\", §1985 glossary); grep of specs/ANSI_COBOL_1985.md for \"compiler directive\", \"conditional compilation\", \"compilation variable\", \"FLAG-85\" finds nothing. The 2023 FLAG-02 and FLAG-14 are other directives with other options, not pointers. The suite case accepted at 2002 writes every spelling of the format.",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\f85-002 (NUMVAL before any directive: no warning; after >>FLAG-85 NUMVAL: COBOL7390 at 14; after >>FLAG-85 NUMVAL OFF NUMVAL-C: none; after >>FLAG-85 ALL DIVIDE ... REMAINDER unsigned quotient: COBOL7390 at 18; after >>FLAG-85 OFF: none; output 00123 003)",
+    "needs": "its own verdict: conformance:cases/7.2.11@2002-FLAG-85/pb5600-flag85-options-and-defaults (accept [2002]; names this rule; checks output only, not the warning)",
+    "widening": null,
+    "supersedes": "u-45"
+   },
+   {
+    "rule-id": "2002-SR-7.2.11.2-1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.2.11.2",
+    "scope-2002": [
+     "placement of >>FLAG-85: between clauses outside the procedure division, between statements inside it"
+    ],
+    "evidence-2002": [
+     "inside a statement and inside a clause diagnosed (warning COBOL2344), between clauses/statements silent: covered by probes f85sr-001, f85sr2-001, f85ok-001"
+    ],
+    "compiler-at-2002": "correct (diagnosed with warning COBOL2344, the same treatment the 2023 FLAG-02/FLAG-14 rows record)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.2.11.2 SR1",
+      "quote": "The FLAG-85 directive may be specified only between clauses in divisions other than the procedure division and only between statements in the procedure division",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (1985 has no compiler directives: the 1985 text names only compiler directing statements (\"The compiler directing statements are the COPY, ENTER, REPLACE, and USE statements\", §1985 glossary); grep of specs/ANSI_COBOL_1985.md for \"compiler directive\", \"conditional compilation\", \"compilation variable\", \"FLAG-85\" finds nothing). The words match the 2023 FLAG-02 rule SR-7.3.14.3-1, but that rule governs another directive. The probes show the 2002 placement rule enforced on FLAG-85 itself. The diagnostic is a warning, and the directive is still processed.",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\f85sr-001 and E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\f85sr2-001 (>>FLAG-85 inside a MOVE statement and inside a PICTURE clause: warning COBOL2344 citing §2002:7.2.11.2 SR1, directive still processed); E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\f85ok-001 (between clauses and between statements: no diagnostic)",
+    "needs": "its own verdict: probes f85sr-001 / f85sr2-001 / f85ok-001",
+    "widening": null,
+    "supersedes": "u-02"
+   },
+   {
+    "rule-id": "2002-GR-7.2.11.3-1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.2.11.3",
+    "scope-2002": [
+     "the implementor provides a warning mechanism flagging, per selected option, the 1985 (with Amd 1, Amd 2) to 2002 incompatibilities"
+    ],
+    "evidence-2002": [
+     "warning COBOL7390 \"(1985↔2002) — flagged by >>FLAG-85 <option>\": covered by probe f85-002"
+    ],
+    "compiler-at-2002": "correct (probe f85-002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.2.11.3 GR1",
+      "quote": "The implementor shall provide a warning mechanism that flags the incompatibilities potentially affecting existing programs for the selected option",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002: 1985 has no compiler directives: the 1985 text names only compiler directing statements (\"The compiler directing statements are the COPY, ENTER, REPLACE, and USE statements\", §1985 glossary); grep of specs/ANSI_COBOL_1985.md for \"compiler directive\", \"conditional compilation\", \"compilation variable\", \"FLAG-85\" finds nothing. The mechanism exists and fires for the selected options (NUMVAL, DIVIDE).",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\f85-002 (NUMVAL before any directive: no warning; after >>FLAG-85 NUMVAL: COBOL7390 at 14; after >>FLAG-85 NUMVAL OFF NUMVAL-C: none; after >>FLAG-85 ALL DIVIDE ... REMAINDER unsigned quotient: COBOL7390 at 18; after >>FLAG-85 OFF: none; output 00123 003)",
+    "needs": "its own verdict: probe f85-002 (the suite case pb5600 checks output only, not the warning)",
+    "widening": null,
+    "supersedes": "u-02"
+   },
+   {
+    "rule-id": "2002-GR-7.2.11.3-2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.2.11.3",
+    "scope-2002": [
+     "ON (explicit or implied) enables an option for the following text until end of compilation group, an all-off FLAG-85, or an off for that option"
+    ],
+    "evidence-2002": [
+     "implicit ON enables NUMVAL; NUMVAL OFF ends it while later ALL re-enables; FLAG-85 OFF ends all: covered by probe f85-002",
+     "end of compilation group: not shown"
+    ],
+    "compiler-at-2002": "correct (probe f85-002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.2.11.3 GR2",
+      "quote": "If ON is explicitly or implicitly specified for an option, the warning mechanism is enabled for that option for all text that follows until the end of the compilation group is reached",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (1985 has no compiler directives: the 1985 text names only compiler directing statements (\"The compiler directing statements are the COPY, ENTER, REPLACE, and USE statements\", §1985 glossary); grep of specs/ANSI_COBOL_1985.md for \"compiler directive\", \"conditional compilation\", \"compilation variable\", \"FLAG-85\" finds nothing). The probe shows the scope rules at --std 2002.",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\f85-002 (NUMVAL before any directive: no warning; after >>FLAG-85 NUMVAL: COBOL7390 at 14; after >>FLAG-85 NUMVAL OFF NUMVAL-C: none; after >>FLAG-85 ALL DIVIDE ... REMAINDER unsigned quotient: COBOL7390 at 18; after >>FLAG-85 OFF: none; output 00123 003)",
+    "needs": "its own verdict: probe f85-002",
+    "widening": null,
+    "supersedes": "u-02"
+   },
+   {
+    "rule-id": "2002-GR-7.2.11.3-3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.2.11.3",
+    "scope-2002": [
+     "OFF disables flagging for the selected option or options"
+    ],
+    "evidence-2002": [
+     ">>FLAG-85 NUMVAL OFF then NUMVAL-C unflagged; >>FLAG-85 OFF then DIVIDE unflagged: covered by probe f85-002"
+    ],
+    "compiler-at-2002": "correct (probe f85-002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.2.11.3 GR3",
+      "quote": "If OFF is specified, flagging for the selected option or options is disabled",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (1985 has no compiler directives: the 1985 text names only compiler directing statements (\"The compiler directing statements are the COPY, ENTER, REPLACE, and USE statements\", §1985 glossary); grep of specs/ANSI_COBOL_1985.md for \"compiler directive\", \"conditional compilation\", \"compilation variable\", \"FLAG-85\" finds nothing). The words are identical to the 2023 FLAG-02/FLAG-14 GR3, but those govern other directives. The probe shows OFF on FLAG-85 itself.",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\f85-002 (NUMVAL before any directive: no warning; after >>FLAG-85 NUMVAL: COBOL7390 at 14; after >>FLAG-85 NUMVAL OFF NUMVAL-C: none; after >>FLAG-85 ALL DIVIDE ... REMAINDER unsigned quotient: COBOL7390 at 18; after >>FLAG-85 OFF: none; output 00123 003)",
+    "needs": "its own verdict: probe f85-002",
+    "widening": null,
+    "supersedes": "u-02"
+   },
+   {
+    "rule-id": "2002-GR-7.2.11.3-4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.2.11.3",
+    "scope-2002": [
+     "the eleven options a) ALL through k) ZERO-LENGTH and the construct each flags"
+    ],
+    "evidence-2002": [
+     "a ALL, d DIVIDE, g NUMVAL: covered by probe f85-002",
+     "b CORRESPONDING (constant subscript not flagged): conformance:cases/7.2.11@2002-FLAG-85/pb5745-corresponding-constant-subscript (output only)",
+     "c DE-EDITING, e FUNCTION-ARGUMENT, f MOVE, h SET, i STANDARD-1, j STANDARD-2, k ZERO-LENGTH: not shown by a probe (detectors exist in src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.Flag85.cs)"
+    ],
+    "compiler-at-2002": "correct for a, d, g (probe f85-002); the other options not probed",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.2.11.3 GR4g",
+      "quote": "The NUMVAL and NUMVAL-C intrinsic functions shall be flagged",
+      "check": "OK"
+     },
+     {
+      "cite": "§2002:7.2.11.3 GR4d",
+      "quote": "In a DIVIDE statement with the REMAINDER phrase, if the quotient data item is not described with a sign",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (1985 has no compiler directives: the 1985 text names only compiler directing statements (\"The compiler directing statements are the COPY, ENTER, REPLACE, and USE statements\", §1985 glossary); grep of specs/ANSI_COBOL_1985.md for \"compiler directive\", \"conditional compilation\", \"compilation variable\", \"FLAG-85\" finds nothing). This enumeration belongs to FLAG-85 alone, so no 2023 rule points at it. Three options are probed correct; the rest need a warning witness each.",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\f85-002 (NUMVAL before any directive: no warning; after >>FLAG-85 NUMVAL: COBOL7390 at 14; after >>FLAG-85 NUMVAL OFF NUMVAL-C: none; after >>FLAG-85 ALL DIVIDE ... REMAINDER unsigned quotient: COBOL7390 at 18; after >>FLAG-85 OFF: none; output 00123 003)",
+    "needs": "a 2002 warn-at witness for options b, c, e, f, h, i, j, k (each option's construct flagged under ON, not under OFF)",
+    "widening": null,
+    "supersedes": "u-02"
+   },
+   {
+    "rule-id": "2002-GR-7.2.11.3-5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.2.11.3",
+    "scope-2002": [
+     "with no FLAG-85 directive every option is off"
+    ],
+    "evidence-2002": [
+     "FUNCTION NUMVAL before any directive is not flagged: covered by probe f85-002"
+    ],
+    "compiler-at-2002": "correct (probe f85-002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.2.11.3 GR5",
+      "quote": "If the FLAG-85 directive is not specified, the default for all options is off",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (1985 has no compiler directives: the 1985 text names only compiler directing statements (\"The compiler directing statements are the COPY, ENTER, REPLACE, and USE statements\", §1985 glossary); grep of specs/ANSI_COBOL_1985.md for \"compiler directive\", \"conditional compilation\", \"compilation variable\", \"FLAG-85\" finds nothing). The default holds at --std 2002.",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\f85-002 (NUMVAL before any directive: no warning; after >>FLAG-85 NUMVAL: COBOL7390 at 14; after >>FLAG-85 NUMVAL OFF NUMVAL-C: none; after >>FLAG-85 ALL DIVIDE ... REMAINDER unsigned quotient: COBOL7390 at 18; after >>FLAG-85 OFF: none; output 00123 003)",
+    "needs": "its own verdict: probe f85-002",
+    "widening": null,
+    "supersedes": "u-03"
+   },
+   {
+    "rule-id": "2002-FMT-7.2.12.1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.2.12.1",
+    "scope-2002": [
+     ">>FLAG-NATIVE-ARITHMETIC [ON | OFF] (ON the default)"
+    ],
+    "evidence-2002": [
+     "covered by conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/pb5600-flag-native-arithmetic-onoff (accept [2002]; names this rule; checks output only) and probe fna-002 (bare, ON, OFF)"
+    ],
+    "compiler-at-2002": "correct (probes fna-002, fnanat-002)",
+    "checked": [
+     "format",
+     "references",
+     "defaults"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.2.12.2 SR1",
+      "quote": "The FLAG-NATIVE-ARITHMETIC directive may be specified only between clauses in divisions other than the procedure division and only between statements in the procedure division",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002: 1985 has no compiler directives: the 1985 text names only compiler directing statements (\"The compiler directing statements are the COPY, ENTER, REPLACE, and USE statements\", §1985 glossary); grep of specs/ANSI_COBOL_1985.md for \"compiler directive\", \"conditional compilation\", \"compilation variable\", \"FLAG-85\" finds nothing, and 1985 has no native/standard arithmetic choice. 2023 has no FLAG-NATIVE-ARITHMETIC directive to point at.",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\fna-002 (OPTIONS ARITHMETIC IS STANDARD, BINARY-LONG operand: ADD before any directive unflagged; after >>FLAG-NATIVE-ARITHMETIC COBOL7391 at 13; after OFF unflagged at 15; output 21)",
+    "needs": "its own verdict: conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/pb5600-flag-native-arithmetic-onoff (accept [2002]; names this rule; checks output only)",
+    "widening": null,
+    "supersedes": "u-45"
+   },
+   {
+    "rule-id": "2002-SR-7.2.12.2-1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.2.12.2",
+    "scope-2002": [
+     "placement of >>FLAG-NATIVE-ARITHMETIC: between clauses outside the procedure division, between statements inside it"
+    ],
+    "evidence-2002": [
+     "inside a statement diagnosed (COBOL2344), between clauses and statements silent: covered by probes fnasr-001, f85ok-001"
+    ],
+    "compiler-at-2002": "correct (diagnosed with warning COBOL2344)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.2.12.2 SR1",
+      "quote": "The FLAG-NATIVE-ARITHMETIC directive may be specified only between clauses in divisions other than the procedure division and only between statements in the procedure division",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (1985 has no compiler directives: the 1985 text names only compiler directing statements (\"The compiler directing statements are the COPY, ENTER, REPLACE, and USE statements\", §1985 glossary); grep of specs/ANSI_COBOL_1985.md for \"compiler directive\", \"conditional compilation\", \"compilation variable\", \"FLAG-85\" finds nothing). The probe shows the placement rule enforced on this directive.",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\fnasr-001 (>>FLAG-NATIVE-ARITHMETIC inside a MOVE statement: warning COBOL2344 citing §2002:7.2.12.2 SR1); E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\f85ok-001 (between clauses / statements: no diagnostic)",
+    "needs": "its own verdict: probes fnasr-001 / f85ok-001",
+    "widening": null,
+    "supersedes": "u-03"
+   },
+   {
+    "rule-id": "2002-GR-7.2.12.3-1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.2.12.3",
+    "scope-2002": [
+     "a warning mechanism flagging native arithmetic used while standard arithmetic is specified or implied"
+    ],
+    "evidence-2002": [
+     "warning COBOL7391 on ADD of a BINARY-LONG under ARITHMETIC IS STANDARD: covered by probe fna-002"
+    ],
+    "compiler-at-2002": "correct (probe fna-002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.2.12.3 GR1",
+      "quote": "The implementor shall provide a warning mechanism that flags the use of native arithmetic when standard arithmetic has been specified or implied for the source unit",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (1985 has no compiler directives: the 1985 text names only compiler directing statements (\"The compiler directing statements are the COPY, ENTER, REPLACE, and USE statements\", §1985 glossary); grep of specs/ANSI_COBOL_1985.md for \"compiler directive\", \"conditional compilation\", \"compilation variable\", \"FLAG-85\" finds nothing; 1985 has no ARITHMETIC clause).",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\fna-002 (OPTIONS ARITHMETIC IS STANDARD, BINARY-LONG operand: ADD before any directive unflagged; after >>FLAG-NATIVE-ARITHMETIC COBOL7391 at 13; after OFF unflagged at 15; output 21)",
+    "needs": "its own verdict: probe fna-002 (the suite case pb5600 checks output only)",
+    "widening": null,
+    "supersedes": "u-03"
+   },
+   {
+    "rule-id": "2002-GR-7.2.12.3-2",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.2.12.3",
+    "scope-2002": [
+     "under standard arithmetic and ON (explicit or implied), flag every operation that uses or may use native arithmetic"
+    ],
+    "evidence-2002": [
+     "implied ON flags ADD of a BINARY-LONG: probe fna-002",
+     "numeric function and one-operand relation: conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/pb5744-flag-native-arithmetic-compared-and-function (output only)"
+    ],
+    "compiler-at-2002": "correct (probe fna-002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.2.12.3 GR2",
+      "quote": "flagging is enabled for any operation that uses or has the potential to use native arithmetic",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (1985 has no compiler directives: the 1985 text names only compiler directing statements (\"The compiler directing statements are the COPY, ENTER, REPLACE, and USE statements\", §1985 glossary); grep of specs/ANSI_COBOL_1985.md for \"compiler directive\", \"conditional compilation\", \"compilation variable\", \"FLAG-85\" finds nothing).",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\fna-002 (OPTIONS ARITHMETIC IS STANDARD, BINARY-LONG operand: ADD before any directive unflagged; after >>FLAG-NATIVE-ARITHMETIC COBOL7391 at 13; after OFF unflagged at 15; output 21)",
+    "needs": "its own verdict: probe fna-002",
+    "widening": null,
+    "supersedes": "u-03"
+   },
+   {
+    "rule-id": "2002-GR-7.2.12.3-3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.2.12.3",
+    "scope-2002": [
+     "OFF stops native-arithmetic flagging"
+    ],
+    "evidence-2002": [
+     "ADD after >>FLAG-NATIVE-ARITHMETIC OFF not flagged: covered by probe fna-002"
+    ],
+    "compiler-at-2002": "correct (probe fna-002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.2.12.3 GR3",
+      "quote": "If OFF is specified, no flagging for native arithmetic shall occur",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (1985 has no compiler directives: the 1985 text names only compiler directing statements (\"The compiler directing statements are the COPY, ENTER, REPLACE, and USE statements\", §1985 glossary); grep of specs/ANSI_COBOL_1985.md for \"compiler directive\", \"conditional compilation\", \"compilation variable\", \"FLAG-85\" finds nothing).",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\fna-002 (OPTIONS ARITHMETIC IS STANDARD, BINARY-LONG operand: ADD before any directive unflagged; after >>FLAG-NATIVE-ARITHMETIC COBOL7391 at 13; after OFF unflagged at 15; output 21)",
+    "needs": "its own verdict: probe fna-002",
+    "widening": null,
+    "supersedes": "u-03"
+   },
+   {
+    "rule-id": "2002-GR-7.2.12.3-4",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.2.12.3",
+    "scope-2002": [
+     "when native arithmetic is in effect nothing is flagged even under ON"
+    ],
+    "evidence-2002": [
+     "ARITHMETIC IS NATIVE with ON: no warning: covered by probe fnanat-002"
+    ],
+    "compiler-at-2002": "correct (probe fnanat-002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.2.12.3 GR4",
+      "quote": "If native arithmetic is in effect, no flagging of native arithmetic occurs",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (1985 has no compiler directives: the 1985 text names only compiler directing statements (\"The compiler directing statements are the COPY, ENTER, REPLACE, and USE statements\", §1985 glossary); grep of specs/ANSI_COBOL_1985.md for \"compiler directive\", \"conditional compilation\", \"compilation variable\", \"FLAG-85\" finds nothing).",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\fnanat-002 (ARITHMETIC IS NATIVE, >>FLAG-NATIVE-ARITHMETIC ON, ADD of a BINARY-LONG: no warning; output 07)",
+    "needs": "its own verdict: probe fnanat-002",
+    "widening": null,
+    "supersedes": "u-03"
+   },
+   {
+    "rule-id": "2002-GR-7.2.12.3-5",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "new-in-2002",
+    "counterpart-1985": [],
+    "clause-2002": "7.2.12.3",
+    "scope-2002": [
+     "with no FLAG-NATIVE-ARITHMETIC directive flagging is off"
+    ],
+    "evidence-2002": [
+     "ADD of a BINARY-LONG before any directive not flagged: covered by probe fna-002"
+    ],
+    "compiler-at-2002": "correct (probe fna-002)",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:7.2.12.3 GR5",
+      "quote": "If the FLAG-NATIVE-ARITHMETIC directive is not specified, the default is off",
+      "check": "OK"
+     }
+    ],
+    "reason": "New in 2002 (1985 has no compiler directives: the 1985 text names only compiler directing statements (\"The compiler directing statements are the COPY, ENTER, REPLACE, and USE statements\", §1985 glossary); grep of specs/ANSI_COBOL_1985.md for \"compiler directive\", \"conditional compilation\", \"compilation variable\", \"FLAG-85\" finds nothing).",
+    "probe": "E:\\Temp\\claude\\s\\219738629643\\scratchpad\\rd02\\work\\runs\\fna-002 (OPTIONS ARITHMETIC IS STANDARD, BINARY-LONG operand: ADD before any directive unflagged; after >>FLAG-NATIVE-ARITHMETIC COBOL7391 at 13; after OFF unflagged at 15; output 21)",
+    "needs": "its own verdict: probe fna-002",
+    "widening": null,
+    "supersedes": "u-03"
+   },
+   {
+    "rule-id": "2002-GR-8.1-p1",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.1",
+    "scope-2002": [
+     "introductory list of the character-set concepts (computer's coded character set, COBOL character repertoire, alphabets)"
+    ],
+    "evidence-2002": [
+     "not testable: the concepts' rules are in 8.1.1 to 8.1.4"
+    ],
+    "compiler-at-2002": "not probed: a description with no requirement of its own",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.1 p1",
+      "quote": "The character set concepts in COBOL are the computer's coded character set, the COBOL character repertoire, and alphabets",
+      "check": "OK"
+     }
+    ],
+    "reason": "It names the three concepts that the following subclauses define. It requires nothing of a program or an implementation.",
+    "probe": null,
+    "needs": "a signed derivation: not testable because it only introduces the concepts defined in 8.1.1 to 8.1.4",
+    "widening": null
+   },
+   {
+    "rule-id": "2002-GR-8.1-p3",
+    "to": [],
+    "verdict": "DIFFERENT",
+    "class": "not-a-rule",
+    "counterpart-1985": [],
+    "clause-2002": "8.1",
+    "scope-2002": [
+     "description of the COBOL character repertoire as an abstract, encoding-independent character list; points to 8.1.2"
+    ],
+    "evidence-2002": [
+     "not testable: the repertoire's content and mapping are 8.1.2 and its table rows"
+    ],
+    "compiler-at-2002": "not probed: a description with no requirement of its own",
+    "checked": [
+     "format",
+     "terms",
+     "references",
+     "enumeration",
+     "defaults",
+     "exceptions",
+     "additions-removals"
+    ],
+    "citations": [
+     {
+      "cite": "§2002:8.1 p3",
+      "quote": "The COBOL character repertoire is a repertoire of characters used in defining the syntax of the language",
+      "check": "OK"
+     }
+    ],
+    "reason": "It describes the repertoire and refers to 8.1.2, whose paragraphs and Table 2 rows carry the testable content.",
+    "probe": null,
+    "needs": "a signed derivation: not testable because it describes the repertoire specified in 8.1.2",
+    "widening": null
+   }
+  ]
+ },
+ "refute": {
+  "slice": "x-05",
+  "note": "Refuter probes ran with E:/COBOL-wt/pipeline-redesign-s6-keys/src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe (--std 2002 and --std 85) because the brief's pinned compiler is gone. new-in-2002 DIFFERENT rows checked against the 1985 text by subject; none disputed.",
+  "cases": [
+   {
+    "rule-id": "2002-SR-7.1.1.3-p2",
+    "verdict": "UPHELD",
+    "class": null,
+    "probe": null,
+    "reason": "The pseudo-text delimiter is two contiguous equal signs in 1985, 2002 and 2023 (2023 7.2.2.4 carries the identical sentence). The separator rules around it (preceding space, following separator, same line) are other rows. Note: the 2023 pointer rows are COPY/REPLACE formats; the identical 2023 sentence 7.2.2.4 p2 has no catalog row.",
+    "citations": [
+     {
+      "cite": "§2002:7.1.1.3 p2",
+      "quote": "consist of the two contiguous COBOL characters",
+      "check": "OK"
+     },
+     {
+      "cite": "§1985:III.2 p230",
+      "quote": "Two contiguous equal sign (=) characters used to delimit pseudo-text",
+      "check": "OK"
+     },
+     {
+      "cite": "§2023:7.2.2.4 p2",
+      "quote": "The opening pseudo-text delimiter and the closing pseudo-text delimiter consist of the two contiguous COBOL characters",
+      "check": "OK"
+     }
+    ]
+   }
+  ],
+  "disputed-different": []
+ },
+ "imported": {
+  "asked": "60f5de4966f99ebfc7594ac55e8719fbb1401c8b04982abdd7e4c04a3ed73dd8",
+  "read": "95d46c83bb4261059f57e9a7364dbf8ba2e9601509d24bee5092f3bd949c633b",
+  "refute": "55d7bc233cac232f2c6c6b9090362c1415465185bc139f51405f9bcf85210a77"
+ }
+}

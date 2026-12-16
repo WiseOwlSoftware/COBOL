@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: ignoring redundant . [-Wothers]", "cause": "gnucobol-nonconformance", "citation": "§2002:11.8.2 SR1"}

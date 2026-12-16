@@ -4,7 +4,7 @@
       *>    1985-SR-IV.4.3.8.1-L2.2, 1985-SR-IV.4.3.8.1-L2.3,
       *>    1985-SR-IV.4.3.8.1-L2.4, 1985-SR-IV.4.3.8.1-L2.5,
       *>    1985-SR-IV.4.3.8.5.3-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work R31 - the 8.4.2.2.1 uniqueness is of the qualified MATCH, never of a qualifier

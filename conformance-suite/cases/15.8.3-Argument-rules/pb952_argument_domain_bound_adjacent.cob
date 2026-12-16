@@ -22,6 +22,10 @@
       *> raised there). Checking is ON (so 15.3 fixes the observable: the condition EXISTS and the
       *> declarative runs); an accepted value prints its 15.x.4 approximation through a 1E-6 window, never
       *> this implementation's own digits.
+      *> At 2002 the governing text is §2002:15.2: "If the evaluation of an argument results in an incorrect
+      *> value for that argument according to the rules specified in the function definition and no exception
+      *> condition was raised during item identification or expression evaluation, the EC-ARGUMENT-FUNCTION
+      *> exception condition is set to exist." W-F, the PRESENT-VALUE receiver, is FLOAT-LONG and never shown.
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB952DOMAIN.
@@ -35,7 +39,7 @@
        01 INSIDE-M1   PIC S9V9(30) VALUE -0.999999999999999999999999999999.
        01 AMT         PIC 9(3) VALUE 100.
        01 W-R         PIC S9(3)V9(6) VALUE 0.
-       01 W-F         USAGE COMP-2.
+       01 W-F         USAGE FLOAT-LONG.
        01 PT.
           05 PR       PIC S9V9(30) OCCURS 2 TIMES.
        PROCEDURE DIVISION.

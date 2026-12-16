@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1655_all_literal_refmod_receiver
       *> rules: [GR-8.3.3.6.4-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1655 - MOVE ALL literal-1 TO a reference-modified receiver.

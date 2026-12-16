@@ -5,7 +5,7 @@
       *>    1985-SR-IV.4.3.8.1-L2.2, 1985-SR-IV.4.3.8.1-L2.3,
       *>    1985-SR-IV.4.3.8.1-L2.4, 1985-SR-IV.4.3.8.1-L2.5,
       *>    1985-SR-IV.4.3.8.5.3-1]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB567 - the POSITIVE side of 13.16.3 SR23 ("Each

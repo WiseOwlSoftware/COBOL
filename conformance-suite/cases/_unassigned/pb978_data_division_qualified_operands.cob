@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb978_data_division_qualified_operands
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB978 - DATA DIVISION operands resolve by qualification, never by declaration order.

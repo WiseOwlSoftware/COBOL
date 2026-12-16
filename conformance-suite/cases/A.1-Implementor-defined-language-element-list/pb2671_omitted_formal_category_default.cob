@@ -5,19 +5,24 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB2671 - an OMITTED formal read with no checking
-      *> enabled reads its CATEGORY-DEFAULT value, the value the same
-      *> formal holds unbound at the main-program entry, whatever its
-      *> category, usage or storage (a carrier, or an AREA because it
-      *> is addressed, a group or floating-point).
-      *> Rules (cite.py OK):
-      *>  OK 14.9.4.4 11) the omitted-argument condition is true
-      *>  OK 14.9.4.4 12) "If a parameter for which the
-      *>     omitted-argument condition is true is referenced in a
-      *>     called program, except as an argument or in the
-      *>     omitted-argument condition, the EC-PROGRAM-ARG-OMITTED
-      *>     exception condition is set to exist" - checking is not
-      *>     enabled here, so the reference reads what the
+      *> NOT PORTABLE: every formal it reads after AREA FORMALS is omitted, and
+      *>   such a reference sets EC-PROGRAM-ARG-OMITTED to exist
+      *>   (§2002:14.8.4.3 GR12), a fatal condition; with checking not
+      *>   enabled "the implementor defines whether or not execution will
+      *>   continue, how it will continue, and how any receiving operands are
+      *>   affected" (§2002:14.5.12.1.2 GR5).
+      *> An OMITTED formal read with no checking enabled reads WiseOwl COBOL's
+      *> documented CATEGORY-DEFAULT value, whatever the formal's category,
+      *> usage or storage (a carrier, or an AREA because it is addressed, a
+      *> group or floating-point).
+      *> Rules:
+      *>  §2002:14.8.4.3 GR11: "the omitted-argument condition for that
+      *>     parameter evaluates to true in the called program".
+      *>  §2002:14.8.4.3 GR12: "If a parameter for which the
+      *>     omitted-argument condition is true is referenced in a called
+      *>     program, except as an argument or in the omitted-argument
+      *>     condition", EC-PROGRAM-ARG-OMITTED is set to exist; checking
+      *>     is not enabled here, so the reference reads what the
       *>     implementation documents.
       *> Documented determination (docs/CONFORMANCE.md DOC-A.1-141,
       *> omission of parameters; DOC-A.1-116): the reference reads
@@ -30,17 +35,14 @@
       *> PB2671OB only L5 and L6 are areas and the rest are
       *> carriers. Each line names what its comparison proves:
       *>   N1/N2 national and national-edited = SPACES -> SP
-      *>   D3 display, P4 packed, F5 COMP-2 = 0        -> ZERO
+      *>   D3 display, P4 PACKED-DECIMAL, F5 FLOAT-LONG = 0 -> ZERO
       *>   G6 group: national leaf SPACES, numeric 0   -> OK
       *>   X7 alphanumeric = SPACES                    -> SP
       *>   B8 boolean PIC 1(3) displays its zeros      -> [000]
-      *> Before PB2671 an omitted AREA national formal read its
-      *> space-filled cell as byte pairs (NOT SPACES), an omitted
-      *> AREA numeric read spaces, and an omitted carrier read the
-      *> empty string.
-      *> kb/Work PB2103 - 12.3.8.3 SR14: the callees' definitions follow
-      *> the REPOSITORY paragraph, so the program prototype definitions
-      *> ahead of every unit (10.6.2 SR1) supply GR10 b)'s details.
+      *> The program prototypes precede every other unit
+      *> (§2002:10.5.2 SR1) and the REPOSITORY names them
+      *> (§2002:12.2.7.2 SR14), so each CALL ... AS is checked against
+      *> its prototype.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB2671OA IS PROTOTYPE.
        DATA DIVISION.
@@ -48,8 +50,8 @@
        01 L1 PIC N(2).
        01 L2 PIC NNBN.
        01 L3 PIC 9(3).
-       01 L4 PIC S9(5) COMP-3.
-       01 L5 COMP-2.
+       01 L4 PIC S9(5) PACKED-DECIMAL.
+       01 L5 USAGE FLOAT-LONG.
        01 L6.
           05 L6N PIC N(2).
           05 L6D PIC 9(2).
@@ -66,8 +68,8 @@
        01 L1 PIC N(2).
        01 L2 PIC NNBN.
        01 L3 PIC 9(3).
-       01 L4 PIC S9(5) COMP-3.
-       01 L5 COMP-2.
+       01 L4 PIC S9(5) PACKED-DECIMAL.
+       01 L5 USAGE FLOAT-LONG.
        01 L6.
           05 L6N PIC N(2).
           05 L6D PIC 9(2).
@@ -103,8 +105,8 @@
        01 L1 PIC N(2).
        01 L2 PIC NNBN.
        01 L3 PIC 9(3).
-       01 L4 PIC S9(5) COMP-3.
-       01 L5 COMP-2.
+       01 L4 PIC S9(5) PACKED-DECIMAL.
+       01 L5 USAGE FLOAT-LONG.
        01 L6.
           05 L6N PIC N(2).
           05 L6D PIC 9(2).
@@ -144,8 +146,8 @@
        01 L1 PIC N(2).
        01 L2 PIC NNBN.
        01 L3 PIC 9(3).
-       01 L4 PIC S9(5) COMP-3.
-       01 L5 COMP-2.
+       01 L4 PIC S9(5) PACKED-DECIMAL.
+       01 L5 USAGE FLOAT-LONG.
        01 L6.
           05 L6N PIC N(2).
           05 L6D PIC 9(2).

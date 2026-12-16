@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5819_record_sizes_kept_after_extend_85
       *> rules: [1985-GR-XIII.4.5.4-18]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *> portable: unverified
       *>---

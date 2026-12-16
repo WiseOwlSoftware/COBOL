@@ -5,6 +5,12 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: whether the statements after the RELEASE of FEED run once RESUME has
+      *>   returned control is not fixed. §2002:14.8.31.3 GR2 returns control to the
+      *>   statement after the RELEASE, the lowest-level statement, "unless general rules
+      *>   associated with the applicable statement specify otherwise", while
+      *>   §2002:14.8.36.3 GR16 terminates the SORT statement without saying at which point,
+      *>   so a conforming implementation may or may not display "AFTER BAD RELEASE".
        >>TURN EC-SORT-MERGE CHECKING ON
       *> §2002:14.8.36.3 GR16 - "If a USE procedure invoked while a
       *> format 1 SORT statement is active does not complete normally,

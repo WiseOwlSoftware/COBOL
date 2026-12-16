@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb393_corresponding_odo_group
       *> rules: [SR-14.9.44.3-6, GR-14.9.44.4-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB393. ISO 1989:2023 14.9.44.3 SR6: "Identifier-4 and identifier-5 shall be alphanumeric group

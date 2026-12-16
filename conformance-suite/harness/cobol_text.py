@@ -136,7 +136,7 @@ _COMMENT_ENTRY_PARAGRAPH = re.compile(r"\s*(?:AUTHOR|INSTALLATION|DATE-WRITTEN|D
                                       re.IGNORECASE)
 
 #: A SOURCE FORMAT directive (ISO 7.3.24): `>>SOURCE [FORMAT] [IS] {FIXED | FREE}`.
-_SOURCE_FORMAT = re.compile(r"^>>\s*SOURCE(?:\s+FORMAT)?(?:\s+IS)?\s+(FIXED|FREE)\b", re.IGNORECASE)
+SOURCE_FORMAT = re.compile(r"^>>\s*SOURCE(?:\s+FORMAT)?(?:\s+IS)?\s+(FIXED|FREE)\b", re.IGNORECASE)
 
 
 def read_lines(text: str, source_format: str) -> list[SourceLine]:
@@ -153,7 +153,7 @@ def read_lines(text: str, source_format: str) -> list[SourceLine]:
     for number, raw in enumerate(text.split("\n"), start=1):
         raw = raw.rstrip("\r")
         entry_here = 0
-        directive = _SOURCE_FORMAT.match((raw[SEQUENCE_AREA + 1:FIXED_TEXT_END] if source_format == "fixed"
+        directive = SOURCE_FORMAT.match((raw[SEQUENCE_AREA + 1:FIXED_TEXT_END] if source_format == "fixed"
                                           else raw).strip())
         if directive:
             lines.append(SourceLine(number, raw, "comment", ""))

@@ -5,26 +5,32 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: steps 3, 8 and 10 leave a fatal EC-SIZE-TRUNCATION
+      *>   unchecked, after which the implementor defines whether and how
+      *>   execution continues and what the receiver holds
+      *>   (§2002:14.5.12.1.2 GR5); the float steps (1, 4 to 7, 12) rest on
+      *>   the implementor's float-long range (§2002:13.16.58.3 GR12) and
+      *>   on its range checking of a native intermediate (§2002:14.6.4
+      *>   GR4). Only steps 2, 9 and 11 follow from the standard alone.
       *> PB4092 and PB4093 - checking for ONE EC-SIZE name is checking
       *> for that name, never for the family.
       *>
-      *> ISO 14.6.13.1.1: "If checking for an exception condition is
+      *> §2002:14.5.12.1: "If checking for an exception condition is
       *> enabled and an exception status indicator is set as a result
       *> of an exception detected during the execution of a statement,
-      *> the associated exception condition is raised", and its NOTE 3:
-      *> "An exception condition is set to exist only if checking for
-      *> that condition is enabled". 14.7.5 no-phrase rule 3 names
-      *> EC-SIZE-OVERFLOW and EC-SIZE-UNDERFLOW for an intermediate
-      *> past its range, rule 4 EC-SIZE-TRUNCATION for a result further
-      *> from zero than its resultant identifier permits, and rule 2
-      *> EC-SIZE-ZERO-DIVIDE. A condition whose checking is not enabled
-      *> takes 14.6.13.1.3 item 8's not-enabled disposition, which
-      *> CONFORMANCE.md DOC-A.1-70 documents: execution continues, the
+      *> the associated exception condition is raised". §2002:14.6.4
+      *> (no SIZE ERROR phrase) names EC-SIZE-OVERFLOW and
+      *> EC-SIZE-UNDERFLOW for an intermediate past its range,
+      *> EC-SIZE-TRUNCATION for a result further from zero than its
+      *> resultant identifier permits, and EC-SIZE-ZERO-DIVIDE. A fatal
+      *> condition whose checking is not enabled takes the implementor's
+      *> disposition (§2002:14.5.12.1.2 GR5), which CONFORMANCE.md
+      *> DOC-A.1-70 documents for WiseOwl: execution continues, the
       *> resultant identifier receives the LOW-ORDER digits of a result
       *> it cannot hold, and a binary64 intermediate outside its range
       *> is the IEEE value (DOC-A.1-179).
       *>
-      *> EVERY EXPECTED VALUE IS COMPUTED FROM THAT RULE. WS-D = 1.0E200
+      *> EVERY EXPECTED VALUE IS COMPUTED FROM THOSE RULES. WS-D = 1.0E200
       *> so WS-D x WS-D leaves the binary64 intermediate upward (IEEE
       *> +Infinity, which is > 0); WS-T = 1.0E-200 so WS-T x WS-T is a
       *> nonzero value that rounds to zero (IEEE 0, not > 0). WS-A x WS-A
@@ -51,16 +57,16 @@
       *>   STEP 12 the EC-SIZE family on: IF WS-D * WS-D > 0 raises
       *>          EC-SIZE-OVERFLOW
       *> The leg fails if a raise appears at a step whose name is not
-      *> enabled (the family-wide checked kernels raised OVERFLOW at
-      *> step 1), or if a receiver at steps 3, 8 and 10 keeps 007 (the
-      *> family-wide Try store left it unchanged). The declarative
+      *> enabled (a family-wide checked kernel raises OVERFLOW at
+      *> step 1), or if a receiver at steps 3, 8 and 10 keeps 007 (a
+      *> family-wide checked store leaves it unchanged). The declarative
       *> RESUMEs at the next statement.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4092PN.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  WS-D      COMP-2    VALUE 1.0E200.
-       01  WS-T      COMP-2    VALUE 1.0E-200.
+       01  WS-D      USAGE FLOAT-LONG VALUE 1.0E200.
+       01  WS-T      USAGE FLOAT-LONG VALUE 1.0E-200.
        01  WS-A      PIC 999   VALUE 100.
        01  WS-Z      PIC 999   VALUE 0.
        01  WS-C      PIC 999   VALUE 7.

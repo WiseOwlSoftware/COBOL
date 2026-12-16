@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1705_debugging_lines_copy_replacing
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> files: [PB1705CP.cpy]
       *> source-format: fixed
       *>---

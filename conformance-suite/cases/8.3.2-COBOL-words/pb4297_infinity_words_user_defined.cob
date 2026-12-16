@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4297_infinity_words_user_defined
       *> rules: [SR-8.3.2.1-1]
-      *> accept: {from: 85}
+      *> accept: [85, 2014, 2023]
       *> source-format: fixed
       *>---
       *> kb/Work PB4297 - 8.3.2.1 1): "Reserved words shall not be

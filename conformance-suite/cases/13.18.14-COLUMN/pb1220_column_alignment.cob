@@ -6,6 +6,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> THE COLUMN CLAUSE'S LEFT / CENTER / RIGHT ALIGNMENT PHRASE (kb/Work PB1220). It had no grammar surface:
       *> `COLUMN CENTER 5` was COBOL0309 and `COLUMN RIGHT 10` COBOL0001, so legal source was refused and
       *> GR6 c)/d) and GR9 for an aligned item could not exist. The phrase is a COBOL-2002 form (construct

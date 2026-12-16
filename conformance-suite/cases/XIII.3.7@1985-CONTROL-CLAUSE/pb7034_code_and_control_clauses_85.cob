@@ -2,7 +2,7 @@
       *> id: pb7034_code_and_control_clauses_85
       *> rules: [1985-SR-XIII.3.6.3-2, 1985-SR-XIII.3.7.3-3,
       *>     1985-GR-XIII.3.7.4-4]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> clause XIII.3.6.3 SR2 - CODE is specified for every report of

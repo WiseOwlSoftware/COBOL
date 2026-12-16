@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1943_sum_counter_ref_mod
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.

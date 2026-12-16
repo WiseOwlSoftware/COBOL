@@ -214,7 +214,7 @@ The file block holds one field, `source-format` (`fixed` or `free`, required; fi
 | `main` | `yes`: the test runs as the run unit's main program, alone; the only test that may write a STOP statement |
 | `build` | WiseOwl tests only: ordered compile steps of a multi-unit test, `"<file>"` or `"<file> > <output>"`, `"{self}"` for the test; it runs solo. Refused in `cases/`: how separate units find each other is implementor-defined |
 | `servers` | WiseOwl tests only (DESIGN-message-control.md §0 Q9): a map from a message server name to a declared file, `{BALANCE: balsrv.cbl}`. The in-process runner compiles each file as a `build` unit is (its options `wiseowl/options/<id>.<file>.json`) and starts its main program, before the test, as a concurrent run unit serving the name in the test's own MCS directory; it ends them with the test. A name is compared as a server name is (trailing spaces removed, without regard to case); a file's assembly is neither the test's nor a build step's nor another server's. It runs solo. Refused in `cases/`: how a second run unit is started and found is implementor-defined |
-| `environment` | WiseOwl tests only: a map from a runtime variable to its value, `{WISEOWL_COBOL_MCS_SCHEDULED: T1}`, set in the program's process before its run, in that test's process alone (a compile, another test and the harness never see it). A name is `WISEOWL_COBOL_` then upper-case letters, digits and `_`, so no test sets a variable that is not the runtime's; the variables the runner sets for every program (`WISEOWL_COBOL_MCS`, the two default locales) are refused, so each test keeps the pinned locales and its own MCS directory; a value is not empty (the empty string removes a variable on Windows and keeps it on Linux); a name is not blank or repeated. Both runners apply it to the run: the in-process runner through `CutRunner.ProgramPins` (the pins first, then the test's), `run.py` in its operation for a run. A test of `wiseowl/` reaches only the in-process runner (§4), so `ConformanceSuiteRunnerDriftTests` holds `generate.py`'s `RUNNER_ENVIRONMENT` equal to `ProgramPins`' names, the replay compares the whole environment of every replayed run with its test's, and `run.py --self-test` holds `run.py`'s side. Refused in `cases/`: which variable configures a run unit is the implementor's. Only an accepted test declares it |
+| `environment` | WiseOwl tests only: a map from a runtime variable to its value, `{WISEOWL_COBOL_MCS_SCHEDULED: T1}`, set in the program's process before its run, in that test's process alone (a compile, another test and the harness never see it). A name is `WISEOWL_COBOL_` then upper-case letters, digits and `_`, so no test sets a variable that is not the runtime's; the variables the runner sets for every program (`WISEOWL_COBOL_MCS`, the two default locales) are refused, so each test keeps the pinned locales and its own MCS directory; a value is not empty (the empty string removes a variable on Windows and keeps it on Linux); a name is not blank or repeated. Both runners apply it to the run: the in-process runner through `CutRunner.ProgramPins` (the pins first, then the test's), `run.py` in its operation for a run. A test of `wiseowl/` reaches only the in-process runner (§4), so `generate.py`'s `RUNNER_ENVIRONMENT` names the variables of `ProgramPins`. Refused in `cases/`: which variable configures a run unit is the implementor's. Only an accepted test declares it |
 | `portable` | `unverified` on every migrated test until its clause pass clears it; the suites carry only cleared tests. A test a decision withdrew from the portable suites carries a comment line `*> NOT PORTABLE: <reason>` (or `*> kb/Work PB<n>: NOT PORTABLE.` when a decision note names it), and the generator refuses it without `portable: unverified`, so no clearing (`harness/clear.py`, an edit) puts it back while the note stands |
 
 A flagged test has no block of its own: it is one line of its file's `<file>.flagged.jsonl` (§3.2).
@@ -431,10 +431,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   no other byte changes, and `ConformanceSuiteRunner`'s `Stage` through `SuiteComputerName.Substitute`. The fixed form's
   sequence number area, indicator area and the columns past 72 are kept, and a name that would carry program text past
   column 72 is the harness's refusal (NO VERDICT), never a moved margin; a declared name that is the placeholder stages the
-  bytes unchanged, as WiseOwl's and GnuCOBOL's adapters do. The rule exists in the two languages by nature, and
-  `ConformanceSuiteRunnerDriftTests` holds both to one fixture (`harness/computer-name-fixture.json`, which the
-  `cobol_source` self-test reads too) while the runner-drift replay holds that `run.py` stages every test's source as
-  `SuiteComputerName` does (`RunnerReplay.CompileDifferences`). A library text is copied as it is, so the placeholder is
+  bytes unchanged, as WiseOwl's and GnuCOBOL's adapters do. The rule exists in the two languages by nature, both reading one fixture (`harness/computer-name-fixture.json`). A library text is copied as it is, so the placeholder is
   refused there and anywhere outside a SOURCE-COMPUTER or OBJECT-COMPUTER computer-name slot. The same lint refuses the
   other system-names a test can write: a SPECIAL-NAMES implementor-name entry, `implementor-name IS mnemonic-name` or its
   ON STATUS and OFF STATUS phrases ("Implementor-name is a system-name; thus the formation of an implementor-name is
@@ -577,9 +574,9 @@ transcription of PERFORM Format 3 put imperative-statement-1 inside the repeated
 **Which points a test exercises is read, never declared** (decision 8). A WiseOwl-side step reads WiseOwl's parse of
 each test at each accepted edition and writes `wiseowl/points/<file>.json`, `{"<test id>": {"<edition>": [<point id>, ...]}}`. A keyword
 point matches the token stream of the statement's parse node, hidden channel included, so an optional word is seen
-either way; the PICTURE clause's optional IS is the IS token the parse holds (`CobolLexer.OnPictureIs`). Only an operand-kind point needs a hand-kept map to its grammar element, held by a drift test.
+either way; the PICTURE clause's optional IS is the IS token the parse holds (`CobolLexer.OnPictureIs`). Only an operand-kind point needs a hand-kept map to its grammar element.
 Table cells and lettered sub-items are credited there too; how, since no parse node shows one, S14 settles. Only the
-coverage measure uses WiseOwl's parser; a grammar defect that credits a wrong point is bounded by the map's drift test,
+coverage measure uses WiseOwl's parser; a grammar defect that credits a wrong point is bounded by
 the grammar-versus-printed-figure audit (`spec-grammar-conformance`), and a second compiler's run of the test.
 
 **The catalog at 85 (Stage 0)** is S14 and S15 cut to the 1985 figures, built before the pilot so the
@@ -589,7 +586,7 @@ denominator is fixed first.
   blocks (`figures-1985/` verdicts, written into `specs/ANSI_COBOL_1985.md`), not the PDF, which the 1985 scan has no text layer to
   measure; `harness/formats.py` reads one drawing into a tree of five nodes (required word, optional word, operand, sequence,
   alternation, bracket, repetition) from the drawing's own delimiters (`figure_reading`), and `harness/points.py` derives the
-  points and writes the file. `points.py --edition 85 --check` regenerates it and is the drift check; a figure whose notation the
+  points and writes the file. `points.py --edition 85 --check` regenerates it; a figure whose notation the
   reading cannot resolve fails the build, and the two typed-delimiter figures it cannot take (EVALUATE, the report group SIGN
   clause, and the figures the reading misreads: SELECT's ACCESS MODE brace, the report group SUM format 3, and the RECORD clause of the
   three Inter-Program Communication FD formats and the SD format, whose DEPENDING row is printed indented under its VARYING row) are hand-read from the
@@ -644,13 +641,15 @@ denominator is fixed first.
   credits, write its witness text as a program (`reachable.render`, set in the shell its row's frame needs, `reachable.SHELLS`),
   parse it with the built `cobol` and credit it with the matcher; a point whose program does not parse, or parses and does not credit
   it, or whose frame has no shell, is a catalog error naming the point (exit 1). A point a test credits is earned by that test's
-  program. `reachable.ARGUED` lists the rows whose points no portable program can earn, each with the rule that says so. A point of
-  such a row stays owed until a refuter has ruled UPHELD on it and the ruling is stored in `argued-refutations/*.jsonl` (one record per
-  point: `{row, point-id, verdict, citations, reason}`, as `implementor-only-refutations/` holds the rulings on implementor-only rows):
-  `reachable.upheld` leaves the owed count only a point whose record is UPHELD and whose citations open with the rule `ARGUED` names for
-  its row, and it raises on a record that names a row `ARGUED` lacks, a point the row lacks or a line that is no record. The status line
-  prints the excluded points beside the owed ones (`points 0 owed (3 argued, upheld)`), so an argument alone never lowers the count and
-  an upheld one is never silent. An OVERTURNED ruling removes the row from `ARGUED` and the points are written: the named libraries of
+  program. `reachable.ARGUED` lists the rows, or single points (a key is a row id or a point id), that no portable program can earn, each with the rule
+  that says so (a `§1985:` or `§2002:` locator). A point so argued stays owed until a refuter has ruled UPHELD on it and the ruling is stored in
+  `argued-refutations/*.jsonl` (one record per point: `{row, point-id, verdict, citations, reason}`, as `implementor-only-refutations/` holds the
+  rulings on implementor-only rows): `reachable.upheld` leaves the owed count only a point whose record is UPHELD and whose citations open with
+  the rule `ARGUED` names for it, and it raises on a record that names a point `ARGUED` does not argue, a point its row lacks or a line that is no
+  record. The status line prints the excluded points beside the owed ones (`points 0 owed (3 argued, upheld)`), so an argument alone never lowers
+  the count and an upheld one is never silent. `reachable.UNSHOWN` lists the points a legal program earns that the measure cannot show yet
+  (WiseOwl refuses the source, or the parse cannot tell the two readings apart), each with why: such a point stays owed, is no catalog error
+  while its witness stays unshown, and is named for deletion once a witness shows it. An OVERTURNED ruling removes the row from `ARGUED` and the points are written: the named libraries of
   §3.1 made `COPY ... OF library-name` portable. `reachable.py --prove` runs the second check over the whole catalog to find the frames
   that need a shell.
 - **The record** is `wiseowl/points/<test id>.json`, `{"85": {"points": "3-17,21", "text": …, "catalog": …, "reading": …}}`:
@@ -664,13 +663,12 @@ denominator is fixed first.
   own inputs: two changes that record different tests write different files, and a test recorded under an older catalog
   or reading is stale by its own record however the two branches merged. `coverage.unmet` raises, never counts, when a
   test accepted at the edition has no record, changed since, or names another catalog or reading, naming every such test.
-  `coverage.py --edition 85 --record` rewrites the records (about 30 s on a built tree); `suite_status.py` prints `points N owed`. `coverage.py --check`, a gate audit and a landing check,
+  `coverage.py --edition 85 --record` rewrites the records (about 30 s on a built tree); `suite_status.py` prints `points N owed`. `coverage.py --check`
  is `unmet` and needs no build, so it cannot see a compiler change (grammar, preprocessor, reserved words)
   that moves an unchanged test's credit. No digest of the compiler's source is recorded for it: the grammar and the diagnostic
   catalog are edited by most landings, so such a digest would re-record on nearly every compiler change and conflict in every
   train merging two of them. Instead `coverage.py --verify` re-parses every test with the built `cobol` and names each test
-  whose credit differs from the record, writing nothing, and then proves each owed point a witness program (`reachable.prove`); the
-  nightly runs it after its solution build, so a stale record is red within a day.
+  whose credit differs from the record, writing nothing, and then proves each owed point a witness program (`reachable.prove`).
 - **A test WiseOwl cannot parse credits no points**. The credit is WiseOwl's parse, so a test whose
   source WiseOwl refuses or crashes on has none to credit. `coverage.measure` raises on an accepted test that did not parse
   UNLESS WiseOwl's own failure record (§5) holds that test with a failure in translation (a bucket `refused-legal:`, `abend:` or
@@ -718,9 +716,9 @@ edition (§5): a flagged twin fails only when WiseOwl accepts the source at an e
 the lineage (`lineage.continued_by`): a 2002 row continues the 1985 rules whose chained (KEPT) record carries into the same
 rule of the next linked edition that the 2002 row's own chained record names (the records bridge over 2002). A test of such a
 1985 rule that accepts at 2002 names the row too (`obligations.classify` `continues`), unless the 85|2002 register records a
-variant of that rule (`obligations.continuation`): the register is what says the rule is not the same at 2002. A 2002 row
+variant of that rule (`obligations.continuation`): the register is what says the rule is not the same at 2002. A 2002 row's upheld SAME read (`tests/version-matrix/lineage-reads-2002/`, kb/Work PB7218) pairs it with 1985 rules too: the chained rules whose record reaches a rule the read points at and the counterpart the reader names, by the one predicate `lineage.read_continued_by` (`Inputs.read_credit`), which gives a row its witness (`obligations.continuation`) and puts the paired 1985 rule's band at 2002 (`Inputs.band`), so placement and the rows term never read it twice. A 2002 row
 with no chained record continues nothing; its witness is a 2002 test. A test is placed at 2002 (`placement.py --place`:
-`accept` becomes `[85, 2002]`, spelled by `inventory_schema.spell_placement`) only as the class `unchanged`; the harness
+`accept` becomes `[85, 2002]`, spelled by `inventory_schema.spell_placement`) only as the class `unchanged` and only when every rule the test names has 2002 in its band (a 1985 rule whose change record is not chained KEPT has none, and the generator refuses the test at 2002; `--place` holds such a test back and prints how many); the harness
 run at 2002 then judges it, and a test the 2002 text refuses (a removed clause its program uses, a restriction the 2002
 rules add) is withdrawn from the placement, never recorded as a compiler failure.
 
@@ -759,7 +757,7 @@ unplaced there with its evidence; WiseOwl's own manifest still runs it. The `unp
 `function:<NAME>` (`intrinsic-introductions.json`) or `word:<WORD>` (`reserved-words.json`), resolved by one script,
 `scripts/spec/facility.py`. No window is copied, and each window's edges carry their evidence once, so moving a
 window re-dates every row it bounds, the 7 ENTRY-CONVENTION rows a hand list misses included.
-The drift test is `band ⊆ window`, not equality: 80 clause-15 rows start later than their function
+The rule is `band ⊆ window`, not equality: 80 clause-15 rows start later than their function
 (`review-feasibility/fn_band_vs_window.py`). A row that starts later than its facility, or has none, records its own
 edge, the only edge that lives on a row. 1,873 rows need a facility, 381 of them clause-15 rows
 (`review-feasibility/facility_size.py`).
@@ -768,9 +766,7 @@ edge, the only edge that lives on a row. 1,873 rows need a facility, 381 of them
 registers (`constructs/`, `intrinsic-introductions.json`, `reserved-words.json`) and answers the SET of editions the facility
 exists at (a reserved word can be released and reserved again), with the year it was introduced. `facility` is a row field of
 the 2023 store (schema `row-fields`, `optional`: every kind may carry one, the pattern is the three forms, and the name must
-resolve), held to its window by `facility.problems` (the ROW FIELDS audit, `row_fields.py --check`) and, as a second reading
-of the compiler's own registers, by `SpecTraceabilityInventoryDriftTests.EveryFacility_ResolvesAndHoldsItsRowsBand`, which
-replaced the function-only `EveryFunctionRule_StartsNoEarlierThanItsFunction` (a function's window is one more facility).
+resolve), held to its window by `facility.problems` (the ROW FIELDS audit, `row_fields.py --check`).
 The seed (`facility_seed.Seeder`, written to the store through `row_fields.py --batch`) answers in order: the reviewers' decision
 (`tests/version-matrix/facility-decisions.json`, keyed by rule id or clause, each with its `why`, `none` for a rule that names no
 facility), the function of a clause 15 rule's subject, the one construct whose name is the rule's subject (`ALIGNED clause`). A
@@ -809,25 +805,47 @@ clause passes.
 
 **The 85|2002 variants, as built (S12).** `variants` is not a field of an inventory row (a row field is one string held by the
 newest edition's row), so an edge's variants are one register, `tests/version-matrix/variants/<older>-<newer>.json`, whose
-vocabulary the `variants` block of `inventory-schema.json` owns and `scripts/spec/variants.py` reads (`audit_variants.py --check` is a gate audit).
+vocabulary the `variants` block of `inventory-schema.json` owns and `scripts/spec/variants.py` reads (`audit_variants.py --check` audits it).
 The register has one ITEM for each entry of every change list the held 2002 text prints (F.1's 40 items, F.2's items, the
 FLAG-85 options) and of Table 7's rows, each a variant or a not-variant with its class. A variant names the 1985 rule ids it
 changes, the 2002 ids it has, and a checked quotation of each edition (a printed format, which has no sentence, is cited with
 a null quotation and names the format row). Its `change` says what a test across the edge needs: `alters` (the same legal
 source has another effect) a per-edition expected output `<id>.2002.out`; `restricts` (2002 refuses, or leaves undefined,
 what 1985 made legal) a flagged twin, accepted at 85 and flagged at 2002; `relaxes` (2002 accepts what 1985 refused) only adds
-legality, so a test accepted at 85 obeys the lifted restriction and stands at 2002 unchanged, and the twin it asks
-(`newer-form-twin`) is a test of the newly legal form, accepted at 2002 and flagged at 85. One independent refuter attacks the whole register once; its verdicts are
+legality, so a test accepted at 85 obeys the lifted restriction and stands at 2002 unchanged, and it reaches only a test 85
+refuses, the test of the newly legal form, accepted at 2002 and flagged at 85. One independent refuter attacks the whole register once; its verdicts are
 `<older>-<newer>-refutations.jsonl` beside it, one record per item.
-`placement.py` classes every test accepted at 85 across the edge from its rules (a 2023 rule through the `next.to` carry
-of the 1985 rows that map to it): `flagged-twin` (a restricts variant), `per-edition-out` (alters; a relaxes variant gives no
-class), `unresolved` (a rule whose change record is CHANGED or
-REMOVED and has no variant, or has no 1985 source: nothing shows it unchanged) and `unchanged`. `generate.py` refuses a test
-accepted at both 85 and 2002 across a variant that is not a flagged twin or does not hold its 2002 output. The tests that
+`placement.py` classes every test accepted at 85 across the edge from what its PROGRAM writes and observes, never from the rules it
+cites: `not-placed`, `flagged-twin`, `per-edition-out`, `unresolved` (a
+candidate no judgment has decided) and `unchanged`; a test the older edition refuses (a flag at 85) is `relaxation` when its violation is a
+form 2002 makes legal. Each variant item says what reaches it in a program, in `<older>-<newer>-reach.json` (`reach.py`): `points`, the
+format points a test credits (`coverage.py`); `tokens`, patterns over the program's words after its REPLACE statements act, with COPY text
+expanded (`Case.stream`); `written`, patterns over the same words before them (`Case.written`, where the REPLACE statement is still a word);
+`reserved`, the words 2002 reserves that 1985 does not; `judged`, a question a reading of the program answers, each answer one record of
+`<older>-<newer>-judgments.json` with its reason, attacked once, all together, by one refuter (`<older>-<newer>-judgment-refutations.jsonl`).
+Every candidate a trigger finds is judged: no rule narrows a trigger, because a program that cites a neighbouring rule can still write the
+changed form; an item with `judged` and no trigger has as candidates the tests whose rules name it. A token is matched a whole word at a time
+and a literal is one word (`<A:n:text>`), so a token that reads into one closes it (`<A:3:[^>]*>`); `audit_variants.py` refuses a token no
+program of the suite matches. `generate.py` refuses a test classed `unchanged` whose own twin (`<id>_2002`, `<id>-2002`, the id without
+its `-85`) is flagged at 2002 or expects another output, a variant its class missed. A `relaxes` item is reached by no test 1985 accepts and has no entry. The class is
+the strongest expression of the items reached (`not-placed`, `flagged-twin`, `per-edition-out`). `audit_variants.py --check` holds every
+other variant to an entry, every point id to the catalog and every judgment to one refuter record. `generate.py` refuses a test
+accepted at both 85 and 2002 across a variant that is not a flagged twin or does not hold its 2002 output, across a removal, or across a
+candidate no judgment decides. The tests that
 already stood across a variant when the register arrived are listed in `conformance-suite/harness/variant-baseline.json`, a
 ratchet the 2002 writing wave empties: a test not on it is refused, one on it that stands across no variant is
 refused until it leaves it. `python conformance-suite/harness/placement.py --report` prints the counts by class and by clause
 family and `--list <file>` writes every test with its hits.
+
+**Rules judged one by one (`RULE-` items).** A 1985 rule a change list does not name has its own item, `R:<rule id>`, whose one source
+is `RULE-<rule id>`; the register holds one for every rule a test accepted at 85 cites whose change record is CHANGED, REMOVED or
+absent, so no rule is left unjudged. The item is a not-variant of class `same-rule` (the two texts require the same, only the
+wording or the structure differs; or another class of the schema) that names the rule it clears (`Register.cleared`), or a variant
+of its change: `alters`, `restricts`, `relaxes`, or `removed` (the 2002 text does not describe the facility and requires no
+diagnostic of its use: expression `not-placed`, the test is accepted at 85 only; a 2002 text that requires the use diagnosed is a
+`restricts`). A 2023 rule a 1985 test cites that no 1985 rule carries into (`rows-latest`) is judged the same way against the 1985
+and 2002 texts it is read with. Each item quotes its 1985 rule and the 2002 text it was compared with (cite.py-checked) and passed
+the independent refuter's one attack on the whole register.
 
 **The rules of facilities 2023 removed become rows** (§10), catalogued from a held text that prints them, with digest
 and line locators:
@@ -850,8 +868,7 @@ and line locators:
 **The edition schema** (S5, built): ids, rule ids and folders keep their 2023 numbers, a rule 2023 lacks taking a
 qualified id; a row adds a per-edition clause locator where its number differs; a band is a start and an optional end;
 `accept`, a flagged line's `at` and the WiseOwl layer take `{from: <edition>}`. Each is one definition:
-- **The band** (`inventory-schema.json` `editions.band`, `Schema.editions_error`, its C# twin `EditionsError` in
-  SpecTraceabilityInventoryDriftTests): a run of editions with no gap that starts where the rule was introduced and ends
+- **The band** (`inventory-schema.json` `editions.band`, `Schema.editions_error`): a run of editions with no gap that starts where the rule was introduced and ends
   at the newest edition, or, for a rule the newest text lacks, at the edition its id is qualified with.
 - **The qualified id** (`editions.qualifier`): `<kind>-<clause>-<n>@<edition>` with the edition one of 2002 or 2014, the
   held older texts that print a rule 2023 lacks (`Schema.rule_id_error`, asked by the validator of the band and by
@@ -956,7 +973,7 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   edit neighbouring lines of one case file, its `.out` or its `.jsonl`, which every branch adding a test to the clause
   shares. Of 778 landings measured at main 04b40a165, 200
   touched a clause folder, and 9 times two consecutive ones touched one folder within an hour
-  (`check17/merge_contention.py`). `RegistryShapeDriftTests` keeps every registry one file per entry and `.gitattributes` free of `merge=` (kb/Work PB5110).
+  (`check17/merge_contention.py`).
 - **ONE FILE PER TEST.** Every record a landing writes for the tests it adds holds each test's entry in a file of its own,
   `<test id>.json`, one line of JSON: the refusals and options (`wiseowl/diagnostics/`, `wiseowl/options/`), the points
   (`wiseowl/points/`), and, under a directory per edition, the baselines, the measurements and the status reads. Two
@@ -967,7 +984,7 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   when its entry changes. What is not a test's entry is derived or kept apart: each status read names the reading that
   made it (a merge cannot mix two readings unseen), and the measurement's version line and its complete editions are
   `measurements/<compiler>/record.json`, which `record` rewrites only when either changes. A summary every slice rewrites
-  (a count, a digest of the whole) is no part of a record. `RegistryShapeDriftTests` holds the rule: each record's
+  (a count, a digest of the whole) is no part of a record. Each record's
   directory is one object per file, and no JSON file under `conformance-suite/` but the generated suites holds the
   entries of two tests. A branch that still writes a record's single file meets its directory at its merge of main; §8
   states what it does.
@@ -1083,8 +1100,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   in-process runner's `CutRunner.RunExit`). A test that declares an `output-file` is also judged on that file once
   the process has ended (`run.py`'s `output_file`, the in-process runner's `OutputFileVerdict`), the manifest entry carrying
   `{name, expected}`; each key is present only for a test that declares it. If a runner forgot a key, the planted tests of
-  `run.py --self-test` and of `ConformanceSuiteDeclaredFilesTests` fail, and so does the verdict comparison of §9 on every
-  suite test that declares it. Case files run in parallel. A declared file lies there at its place beside the test's source, so a library text in a library folder
+  `run.py --self-test` and of `ConformanceSuiteDeclaredFilesTests` fail. Case files run in parallel. A declared file lies there at its place beside the test's source, so a library text in a library folder
   (`<library>/<file>`) keeps its library; `run.py` (`Run.staged`) and the in-process runner (`ConformanceSuiteRunner.Stage`)
   stage it the same way.
 - **A compiler that is slow to start may name a warm compile worker** (DESIGN-test-build-ci.md §3.20): the adapter's
@@ -1108,7 +1124,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   section closes and equals its expected section PASSes. (3) Run every other test solo (a section that differs, or one
   never closed: an abnormal end, a crash, the hang guard); the solo run gives its verdict. A test that FAILs grouped and
   PASSes solo is recorded as INTERFERENCE beside its PASS, a suite defect counted apart. A grouped PASS stands for the
-  solo verdict; the reverse, a grouped PASS whose solo run would FAIL, is checked only by §9's nightly run on WiseOwl.
+  solo verdict; the reverse, a grouped PASS whose solo run would FAIL, is checked only by a solo run of the whole suite on WiseOwl.
   A file of n tests costs one compile when all pass, at most n + 1 when the group does not translate.
 - **Verdicts**, per test and edition: PASS; FAIL (an output difference; an accepted test whose solo program did not
   translate or run; a flagged test whose control was clean and whose compiles reported nothing the control did not);
@@ -1124,13 +1140,16 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
 - **A second compiler's measurement** is not its baseline. A baseline names only tests the edition's suite
   holds (a record naming any other is STALE, `config.stale_records`: reported and the tree RED, but the generator still writes the suites, because `run.py --record-baseline` needs them to bring the record up to date), and Stage 2 has yet to clear most tests, so
   `measurements/<compiler>/<edition>/<test id>.json` records, one file per test (§4), the verdict of every test of `cases/`
-  that accepts the edition and whose header names a row of that edition's own text (GnuCOBOL at 85: 2,150 tests, cobc 3.2.0, PASS 1,592, FAIL 535,
+  that accepts the edition and whose header names a row of that edition's own text (at 2002, every test of `cases/` accepted or flagged there, `measurements.WHOLE_POPULATION`: GnuCOBOL at 2002 is 3,205 tests; GnuCOBOL at 85: 2,150 tests, cobc 3.2.0, PASS 1,592, FAIL 535,
   NOT APPLICABLE 9, NO VERDICT 14) and, for each FAIL and NO VERDICT, a bucket and a cause. The bucket is mechanical (a
   compile failure's first diagnostic, an output difference's clause folder, a hang, a crash); the cause is the adjudication,
   one of `gnucobol-nonconformance` (with its citation of the edition's own text: `§1985:` or `§1989:` at 85, `§2002:` at 2002), `non-portable-test`, `wiseowl-expectation-defect`, or
   `unclassified` until it is decided. A cause is set per test from that test's own diff, re-run on the compiler and read
   against the rule the test names; a `gnucobol-nonconformance` cites the rule the compiler's output breaks, checked with
   `cite.py --check`. GnuCOBOL at 85 has none left unclassified, and none is a wiseowl-expectation-defect.
+  A population is wider than the edition's suite: a test clears into the suite only once its verdict is recorded (§8
+  Stage 2). `run.py --population` runs every `cases/` test the wiseowl manifest holds at each chosen edition, cleared or
+  not, and `record` keeps the population of what that run gives.
   **No test lands unmeasured:** the first `record` that covers an edition's whole population names the edition in the
   record's `complete` list (`measurements/<compiler>/record.json`, beside the compiler's version line; `record` keeps it and
   nothing writes it by hand), and from then on
@@ -1160,9 +1179,11 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   defect that holds it, `PB<number>`). `measurements.py record --compiler wiseowl --edition 85 results.json`
   writes a failing test's file from a real run (a whole run is fine, as for GnuCOBOL; it keeps a cause already adjudicated for the same
   bucket), removes the file of a test the run shows passing, and leaves the files of tests the run did not cover; no file is written by hand.
-  **Clearing is unchanged: a test WiseOwl fails does not clear** (it stays `portable: unverified` or in no suite), so the check refuses
-  a file on a CLEARED test (`measurements.failure_records`: WiseOwl passes every cleared test, so the file is out of date) and reports
-  a file on a test no `cases/` test of the edition has as stale. What no file of the tree can show is a failing test with no file (nothing
+  **A test WiseOwl fails is not cleared where it fails**: a record is keyed by the pair test and edition, and a file WITHDRAWS its test at
+  its edition (`measurements.withdraw` sets `Case.withdrawn_at`; `Case.cleared_at(edition)` is what the manifests, the suite baselines,
+  the completeness report and the obligations' suite witness read), so a test accepted at 85 and 2002 that WiseOwl fails at 2002 stays cleared at 85
+  with no `portable: unverified` that would withdraw it at both. `measurements.failure_records` reports a file on a test no `cases/` test of the
+  edition has as stale. What no file of the tree can show is a failing test with no file (nothing
   but a run knows a test fails): `measurements.py verify --compiler wiseowl --edition 85 results.json` compares a run with the files and
   names each test they disagree on, a failure with no file, a file on a passing test and a bucket that moved; it is exit 1, and the
   nightly's step "WiseOwl's 85 failures against their record" (`run.py --compiler wiseowl --editions 85`, then `verify`) is its caller. A test accepted at 85 that WiseOwl cannot parse credits no coverage points (§3.4). The
@@ -1176,7 +1197,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   written or removed. The tests read it from there, `SuiteTest.Failure` (`RecordedFailure`, `tests/_shared`), and nowhere else. A test with
   a record is an EXPECTED FAILURE of its kind (`RecordedFailureJudgement`): `refused-legal` still refuses (a failure of the translation, a
   refusal, a crash or a hang, so the test has no program a test that binds every accepted program could bind: `SuiteTest.Translates` is
-  false, and the round-trip corpus and the other drift tests that parse the accepted programs leave it out), `output-differs` still prints
+  false, and the round-trip corpus leaves it out), `output-differs` still prints
   other output, `accepted-must-reject` still accepts, `abend` and `hang` still do; `runaway` (output past the harness's limit) is observed in
   process as a program that does not finish or as other output. A test that now passes FAILS the judgement as a stale record, naming the file
   to delete, so a compiler fix forces the record's removal; one that fails differently names the kind it now fails as. Nothing is skipped.
@@ -1190,10 +1211,8 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   (which adds the cleared tests' verdicts of the population it measures): no verdict of it is edited by hand.
 - **In WiseOwl's pipeline** the xUnit runner in `WiseOwl.Cobol.Tests.Conformance` executes the same manifests
   in-process by the same three steps, one xUnit result per test; it checks `wiseowl/diagnostics/`; `wiseowl/points/` is a measurement
-  `coverage.py --record` writes and `coverage.unmet` checks against its inputs (§3.4). An accepted test compiles alone only when it must (at least 426 of 2,329, §3). A drift test runs
-  `run.py` with the WiseOwl adapter on the same suites and requires equal verdicts, in every gate and on both CI
-  operating systems, with both output normalizations pinned to `harness/normalization-fixture.json` and both computer-name
-  substitutions to `harness/computer-name-fixture.json` (§3.3). The GnuCOBOL
+  `coverage.py --record` writes and `coverage.unmet` checks against its inputs (§3.4). An accepted test compiles alone only when it must (at least 426 of 2,329, §3). Both output normalizations read `harness/normalization-fixture.json` and both computer-name
+  substitutions `harness/computer-name-fixture.json` (§3.3). The GnuCOBOL
   adapter does not replace `scripts/gnucobol_differential.py`, which runs the other direction.
 
 ## 6. Migration
@@ -1257,7 +1276,7 @@ point catalog (for the held editions' catalogs: the kind's obligation and the ro
   no suite test, because any expected line would pin one implementor's choice as the standard's answer (§3.3). Such a row
   is **implementor-only**, ruled per row (never per cause) in `conformance-suite/implementor-only.json`: the 1985 (or 1989
   amendment) citation that leaves the effect to the implementor, its quotation (which the cited clause, or the rule when the citation names one, must hold: the
-  PAIRS arm of `scripts/spec/audit_doc_citations.py`, `cite.py`'s ruling, in the gate), the argument that every program showing the effect depends on that choice, and the repository file of an
+  PAIRS arm of `scripts/spec/audit_doc_citations.py`, `cite.py`'s ruling), the argument that every program showing the effect depends on that choice, and the repository file of an
   independent refuter pass that tried to write the portable witness and failed, whose record of the row attacked this
   question (`"ruling": "implementor-only"`) and is UPHELD (a record of another question, such as a derivation's refutation,
   does not count). The generator refuses an entry that lacks any of these, names a row of no held older edition, or names a
@@ -1310,8 +1329,8 @@ constraint a run-time value can violate (a value bound, a positive or ranged int
 argument, a digit count, a run-time length, or an exception condition the rule names): such a value sets
 EC-ARGUMENT-FUNCTION (§2023:15.3), while a constraint on class, category, usage or kind of operand, a keyword, a SPECIAL-NAMES
 association or a literal is checked at compile time. The reviewers' word over the seed is
-`tests/version-matrix/row-field-decisions.json`, one entry per rule with its `why`, and the gate audit `ROW FIELDS`
-(`row_fields.py --check`) holds the store to the seed with those decisions over it and every cited word to its rule's text.
+`tests/version-matrix/row-field-decisions.json`, one entry per rule with its `why`, and `row_fields.py --check`
+holds the store to the seed with those decisions over it and every cited word to its rule's text.
 An SR outside a Syntax rules heading has no seed: the 65 are decided there one by one (37 restrict and are rules of syntax,
 28 define, permit or list a condition of another rule and are `other`), and a new one is refused until a decision places it.
 
@@ -1782,7 +1801,7 @@ PERFORM of a test paragraph (§1985:VI.6.21), each with its C.1 candidates; a qu
 
 **One NIST map**: the 16 `nist:` test-refs of 15 inventory rows (the IF, NC and SQ programs their rows exercised)
 are removed from their `test-ref` fields, and `inventory-schema.json` has no `nist` form, so the ref grammar of every reader (the
-generator-side `inventory_schema.py`, `audit_annex_a1.py`, the RepoDrift test-ref resolver) refuses `nist:<program>` as an unknown
+generator-side `inventory_schema.py`, `audit_annex_a1.py`) refuses `nist:<program>` as an unknown
 form, and `completeness.py` has no `nist-only` kind. The crosswalk (`tests/nist/crosswalk/<program>.json`) is the one map from a NIST
 program to the rows it exercises: an inventory row never names a NIST program, and a NIST program's rows are read from its file.
 
@@ -1824,7 +1843,7 @@ row with no entry (the ENTER rows) stays `awaiting`: `awaiting` counts only the 
 **What remains after S17 is Stage 3 authoring work, not S17:** witnessing each owed `rows` unit's rows (a cleared 85 test per row, the
 authoring lane of section 6.1 and 6.2). The crosswalk's per-program adjudication is complete (every unit `rows` or `excluded`, 6 sites
 unenumerated), the one NIST map and the axis are in place, and the count above falls as the suite's tests are cleared.
-**The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
+**The audit** (`harness/crosswalk.py --check`) refuses an unknown row, point, construct or case; a row whose band
 excludes 85; a case not accepted (or not flagged) at 85; a `unit` case not naming its construct; a divergent golden
 without `differs`; an exclusion without a known reason; a test number written NOT USED that is not excluded; a unit with no disposition.
 
@@ -1869,8 +1888,7 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    into `scripts/spec/data/format-points-2002.json`, and `coverage.py --edition 2002 --record` credits the tests accepted at 2002
    into the same per-test files `wiseowl/points/<test id>.json`, which hold one record per edition (a test accepted at two
    editions keeps both). `coverage.FRAME_OVERRIDES` names the grammar rule of each 2002 row its subject does not (`<NAME> statement`
-   is `<name>Statement`; `15.<n>.1` is a function call); a 2002 row no frame carries yet is listed in `coverage.UNFRAMED`, so its points
-   stay owed and the status line prints how many (`N of them in rows no frame carries yet`), and an entry that has a frame is refused.
+   is `<name>Statement`; `15.<n>.1` is a function call); a row no frame carries is an error at either edition.
    NIST is not a 2002 term (the CCVS85 crosswalk maps 1985 alone, `crosswalk.applies`): `NIST` and `awaiting` print `n/a`, which
    neither fails the line nor reads 0, and the line is COMPLETE when every other term is zero. The transcription term reads
    `TEXT-LAYER-DIFF-2002.json`. The 2002 figures' own readings are in `formats.DECIDED_READINGS` where the drawing cannot be read
@@ -1973,38 +1991,13 @@ mechanisms (§1985:I.1.5.2.3, §1985:I.1.5.2.5.2) and no diagnosis of a syntax-r
 test's expected behaviour. The 2002, 2014 and 2023 suites, and the slices only they need (S10-S13, S20; S5 is built), are
 planned after the 85 suite, each from its own edition's catalog.
 
-## 9. Drift tests
+## 9. The catalog's completeness
 
-All but one run in every gate. The generator's refusals (§3-§4, §6.3: case files, blocks, editions against bands and
-windows, labels, sections, drivers, flags and `wiseowl/` lines) run as one audit, `generate.py --check`, among the
-gate's and CI's audits before the build, so a refused test is red in seconds. Beyond them:
+The catalog holds these facts:
 
-- Every suite `test-ref` resolves; no merge driver governs a suite path.
-- Both runners report the same verdict for every test; both normalizations agree on the fixture. The verdict comparison is a REPLAY:
- `run.py` judges what the in-process runner observed of each test (its compiles as the command prints them and
-  exits, a compiler fault as the command reports one, exit 70, its program's output and output file) through the REAL adapter's
-  templates, answered by a hook, so no program runs twice, and the in-process judgement of a test is made once per test host, shared
-  with the suite test. One compile is not replayed: at 85 the command writes the default source listing (§1985:IV.7.1), which the
-  in-process compile omits (a listing reads the compile clock, so a compile that writes one is never cached, and the listing would make
-  every 85 compile of every gate cold); the hook declines each such compile and the real command makes it through the adapter's warm
-  compile server, so the command's listing path is compiled and judged for every 85 test. What a replay cannot see is held beside it:
-  the command line, standard input and staged files `run.py` builds for each operation equal what the in-process runner used (the
-  command's own parser and `Program.ToDriverOptions` read the command line, every public option compared, so an option added later is
-  compared with no edit; the default listing is the one difference, accepted only for the compiles the command made); the WHOLE
-  environment, both ways: every variable `run.py` sets, changes or removes of the environment it inherited equals what the in-process
-  runner changes of its own (a run's locale and MCS pins, `CutRunner.ProgramPins`), with one stated exception: `run.py` gives a compile
-  the adapter's one environment, pins included, which the in-process compile inside the test host cannot carry and does not read; and
-  real `cobol` and program runs on a sample that walks every stratum (edition by kind, in windows sized by the stratum and picked by the
-  commit's first-parent count, never a clock or a random draw), so every in-suite test runs through both real processes within 64
-  consecutive commits, equal the in-process verdicts.
-- No test shows INTERFERENCE on WiseOwl: any a run sees is RED (§5). Nightly, and in the authoring validator for the
-  files a lane writes, every test also runs solo, which catches a grouped PASS whose solo run FAILs; this compiles every
-  test twice, so it stays out of the gate.
 - `format-points.json` matches the printed figures where the PDF is held, and its shape and digest everywhere; every
   point's window agrees with its words unless a construct governs it, and no construct window contradicts them.
-- Every row of a point catalog has a grammar frame or a stated reason it has none (`coverage.frames_of`, a self-test); every
-  `wiseowl/points/` file is a record of the test as it stands (`coverage.unmet`'s inputs check, in the status line), and a nightly
-  re-run of `coverage.py --record` equals the committed record, which sees a grammar change the digest cannot.
+- Every row of a point catalog has a grammar frame or a stated reason it has none (`coverage.frames_of`, a self-test).
 - Every operand-kind point of an implemented format maps to a grammar element (the operand-kind map, S15's remainder).
 - Every SR row has a decided `restricts`, every SR and FMT row an `identified-as` equal to its heading, every DOC row a
   decided `enumerates`; every row and edition outside documented non-support and derivations yields an obligation.
@@ -2016,10 +2009,8 @@ gate's and CI's audits before the build, so a refused test is red in seconds. Be
   per-edition check where held; every 85 start, and the 85 side of every 85|2002 edge, is `inferred`.
 - Every obsolete and archaic flag's editions equal its construct's.
 - Every construct window and grammar version predicate whose edge the held editions span rests on a lineage edge its
-  citation names (the EDITION GATES audit, `scripts/spec/edition_gates.py`).
-- Every crosswalk file passes its audit; no inventory `test-ref` names a NIST program.
-- Every row added by a measuring slice records the slice.
-- `reformat.py`, `group.py` and every sibling module pass their self-tests.
+  citation names.
+- No inventory `test-ref` names a NIST program.
 
 ## 10. Rejected alternatives
 
@@ -2103,8 +2094,8 @@ other cross-edition slice, is built.
 - **S9 — row fields and obligations (§6.1, §4.1).** `restricts`, `enumerates` and `identified-as`; `obligations.py`,
   `completeness.py` and the report's WiseOwl-only, polarity and newly-measured-scope axes.
 - **S10 — facility links (§3.5).** `facility.py`, `facility` on the rows, `band ⊆ window`, `constructs` derived
-  through rules, in `placement.py`. LANDED (§3.5 "As built (S10)"): the resolver, the row field and its seed, the audit and
-  C# drift test, `placement.py`; the 1,362 rows no register holds a facility for are S11's own edge or S13's construct rows.
+  through rules, in `placement.py`. LANDED (§3.5 "As built (S10)"): the resolver, the row field and its seed, the audit
+  and `placement.py`; the 1,362 rows no register holds a facility for are S11's own edge or S13's construct rows.
 - **S11 — edge evidence (§3.5), sized from S3 and S10.** The classes on the windows, decision 14's four edges `unproven`;
   the change items mapped with a refuter; the per-edition citation check; derived markers; `unproven` withholding.
 - **S12 — content variants (§3.5).** `variants`, seeded from the change lists and FLAG directives' options. Blocks the

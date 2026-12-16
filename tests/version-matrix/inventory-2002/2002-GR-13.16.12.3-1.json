@@ -1,7 +1,7 @@
 {
  "rule-id": "2002-GR-13.16.12.3-1",
  "rule-digest": "4094117271a0",
- "test-ref": "conformance:cases/13.18.12-CODE/pb1129_rd_code_literal; conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier; conformance:cases/13.18.12-CODE/pb1050_reports_share_file",
+ "notes": "retired-witness: conformance:cases/13.18.12-CODE/pb1050_reports_share_file (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/13.18.12-CODE/pb1129_rd_code_literal (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

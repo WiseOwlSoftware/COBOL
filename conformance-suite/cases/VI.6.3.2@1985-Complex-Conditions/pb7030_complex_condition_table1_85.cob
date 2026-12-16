@@ -3,7 +3,7 @@
       *> rules: [1985-SR-VI.6.3.2.3-T1.1, 1985-SR-VI.6.3.2.3-T1.2,
       *>     1985-SR-VI.6.3.2.3-T1.3, 1985-SR-VI.6.3.2.3-T1.4,
       *>     1985-SR-VI.6.3.2.3-T1.5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.3.2.3 Table 1 ( combinations of conditions and

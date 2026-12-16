@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1494_remarks_paragraph_in_copybook
       *> rules: [GR-6.5-5]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> files: [PB1494RM.cpy]
       *> source-format: fixed
       *>---

@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1294 - ISO 13.18.54.4 GR6 with 13.18.64.4 GR3: a rolled total of an entry whose SOURCE operand is a
       *> VARYING counter. The value added is "that of the operand of the SOURCE ... clause" (GR6), and the operand is
       *> the counter, whose value is its occurrence's.

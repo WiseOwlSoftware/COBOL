@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1913_debugging_lines_in_open_regions
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB1913, owner decisions R56 and R61 - the COBOL-85

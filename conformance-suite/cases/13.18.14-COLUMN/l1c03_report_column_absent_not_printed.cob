@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: l1c03_report_column_absent_not_printed
       *> rules: [GR-13.18.14.4-1, GR-13.18.14.4-11]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> ISO §2023:13.18.14.4 GR1 and GR11 - an entry with no COLUMN clause
       *> is not printed; a LINE with no printable item is a blank line
       *>

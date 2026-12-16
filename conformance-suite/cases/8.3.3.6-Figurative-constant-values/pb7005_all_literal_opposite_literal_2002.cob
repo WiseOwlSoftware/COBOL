@@ -5,24 +5,31 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB7005 - ALL literal opposite a literal from 2002.
-      *> §2002:8.3.1.2.5.3 GR2b (cite.py: OK) repeats a figurative
-      *> constant specified "in association with a data item, literal,
-      *> or intermediate result" to the character positions of that
-      *> literal (§2023:8.3.3.6.4 GR2 the same). So ALL "AB" opposite
-      *> "ABAB" is "ABAB": F1 and F2 EQ (a relation of two literals is
-      *> only warned, not refused); F3 EQ; F4 EQ (W1 is a data item);
-      *> F5 NE ("ABAB" against a space repeated to four is "    ").
+      *> ALL literal in a relation, from 2002. §2002:8.3.1.2.5.3 GR2b
+      *> repeats a figurative constant specified "in association with a
+      *> data item, literal, or intermediate result" to the character
+      *> positions of the associated operand. Its other operand is a
+      *> data item in every relation here, since a figurative constant
+      *> is itself a literal and "A relation condition shall contain at
+      *> least one reference to an operand that is not a literal"
+      *> (§2002:8.8.4.1.1 p5). W1 = W2 = "ABAB", W3 = "AB".
+      *> Derivation: F1 and F2 EQ (ALL "AB" repeats to W2's four
+      *> positions, "ABAB", on either side of the relation); F3 EQ
+      *> (repeated to W3's two positions, "AB"); F4 EQ (the same for
+      *> W1); F5 NE (SPACE repeated to four positions is "    ", not
+      *> "ABAB").
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7005B.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W1 PIC X(4) VALUE "ABAB".
+       01  W2 PIC X(4) VALUE "ABAB".
+       01  W3 PIC XX   VALUE "AB".
        PROCEDURE DIVISION.
        MAIN-P.
-           IF "ABAB" = ALL "AB" DISPLAY "F1 EQ" ELSE DISPLAY "F1 NE".
-           IF ALL "AB" = "ABAB" DISPLAY "F2 EQ" ELSE DISPLAY "F2 NE".
-           IF "AB" = ALL "AB" DISPLAY "F3 EQ" ELSE DISPLAY "F3 NE".
+           IF W2 = ALL "AB" DISPLAY "F1 EQ" ELSE DISPLAY "F1 NE".
+           IF ALL "AB" = W2 DISPLAY "F2 EQ" ELSE DISPLAY "F2 NE".
+           IF W3 = ALL "AB" DISPLAY "F3 EQ" ELSE DISPLAY "F3 NE".
            IF W1 = ALL "AB" DISPLAY "F4 EQ" ELSE DISPLAY "F4 NE".
-           IF "ABAB" = SPACE DISPLAY "F5 EQ" ELSE DISPLAY "F5 NE".
+           IF W2 = SPACE DISPLAY "F5 EQ" ELSE DISPLAY "F5 NE".
            STOP RUN.

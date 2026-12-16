@@ -3,7 +3,7 @@
       *> rules: [SR-13.16.3-5, SR-13.18.8.3-1, SR-13.18.22.3-1,
       *>    SR-13.18.32.3-3, 1985-SR-VI.5.6.3-3, 1985-SR-VI.5.6.3-4,
       *>    1985-SR-X.4.3.3-2, 1985-SR-X.4.3.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 - the LEGAL placements of the data-description clauses the clause-placement screen

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: REDEFINES must follow the original definition", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.42.2 SR11"}

@@ -33,8 +33,10 @@
       *> cite.py --check 14.9.20.3 "For each DATA-POINTER" -> OK 3)
       *> cite.py --check 14.9.20.4 "If the category of a receiving-
       *>   operand is data-pointer" -> OK 4)
-      *> Before the fix INITIALIZE ... REPLACING ... BY NULL was refused
-      *> COBOL1982 (NULL read as literal-1).
+      *> WQ first gets a program's address through the program-address-
+      *> identifier, which "creates a unique data item of class pointer
+      *> and category program-pointer that contains the address of a
+      *> program" (§2002:8.4.2.12.3 GR1), so Q0 is ADDR.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1427M.
        DATA DIVISION.
@@ -45,7 +47,7 @@
        01 WO USAGE OBJECT REFERENCE.
        PROCEDURE DIVISION.
            SET WP TO ADDRESS OF WX
-           SET WQ TO ENTRY "PB1427M"
+           SET WQ TO ADDRESS OF PROGRAM "PB1427M"
            IF WP = NULL DISPLAY "P0 NULL" ELSE DISPLAY "P0 ADDR".
            IF WQ = NULL DISPLAY "Q0 NULL" ELSE DISPLAY "Q0 ADDR".
            INITIALIZE WP REPLACING DATA-POINTER DATA BY NULL

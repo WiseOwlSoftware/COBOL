@@ -12,8 +12,9 @@
       *> unsigned"; §2023:13.18.16.4 GR3 (cite.py: OK): a break is tested against a prior control "having the same data
       *> description as the corresponding data item".
       *> DERIVATION. K1 is a zoned item with a separate sign and K2 a packed one, each holding +0 at the first GENERATE (the
-      *> save). Between the first and second GENERATE K1 becomes -0 ("-0") and K2 becomes -0 (the one byte 0D, FUNCTION CHAR(14)): each equals zero
-      *> (the IF lines show it), so the second GENERATE breaks nothing. Then K2 becomes 1: that is a change, the break is at
+      *> save). Between the first and second GENERATE K1 becomes -0 (the image "-0": a separate leading sign whose character
+      *> the standard fixes) and K2 receives -0 by MOVE: each equals zero (the IF lines show it), so the second GENERATE
+      *> breaks nothing. Then K2 becomes 1: that is a change, the break is at
       *> K2 and CFK2 prints once during that GENERATE. TERMINATE prints CFK2 then CFK1.
       *>   expected: ZERO1 ZERO2 / CFK2 (the change to 1) / CFK2 / CFK1 (TERMINATE).
       *> Each leg can fail: an image compare of -0 against +0 prints CFK2 and CFK1 before the K2 change; a compare that never
@@ -32,8 +33,7 @@
            05  K1    PIC S9 SIGN LEADING SEPARATE VALUE +0.
            05  K1-X  REDEFINES K1 PIC XX.
        01  G2.
-           05  K2    PIC S9 COMP-3 VALUE 0.
-           05  K2-X  REDEFINES K2 PIC X.
+           05  K2    PIC S9 PACKED-DECIMAL VALUE 0.
        REPORT SECTION.
        RD  RPT CONTROLS ARE K1 K2.
        01  DTL TYPE IS DETAIL LINE PLUS 1.
@@ -59,7 +59,7 @@
            INITIATE RPT.
            GENERATE DTL.
            MOVE "-0" TO K1-X.
-           MOVE FUNCTION CHAR(14) TO K2-X.
+           MOVE -0 TO K2.
            IF K1 = 0 DISPLAY "ZERO1".
            IF K2 = 0 DISPLAY "ZERO2".
            GENERATE DTL.

@@ -6,6 +6,7 @@ adapter, and reports a verdict per test (DESIGN-conformance-suite.md §5).
     python conformance-suite/harness/run.py --compiler gnucobol [--editions 85,2014] [--test ID ...] [--jobs N]
         [--hang-guard SECONDS] [--out DIR] [--keep] [--record-baseline]
     python conformance-suite/harness/run.py --compiler <name> --adapters <dir>   # the adapter (and its hook) from <dir>
+    python conformance-suite/harness/run.py --compiler gnucobol --population --editions 2002   # every test judged there
     python conformance-suite/harness/run.py --self-test
 
 It executes `suites/<edition>/manifest.json`, which `generate.py` writes (run it first); it never reads a test's
@@ -711,7 +712,10 @@ def print_summary(run: Run, results: list[Result], found: dict[str, list], basel
 
 # ── the command line ────────────────────────────────────────────────────────────────────────────────────────────────
 
-def load_tests(suites: Path, editions: list[str] | None, only: set[str] | None) -> dict[str, dict[str, dict[str, Any]]]:
+def load_tests(suites: Path, editions: list[str] | None, only: set[str] | None,
+               population: bool = False) -> dict[str, dict[str, dict[str, Any]]]:
+    if population:
+        return load_population(suites, editions, only)
     found = sorted((p.parent.name for p in suites.glob("*/manifest.json") if p.parent.name.isdigit()), key=int)
     if not found:
         raise UsageError(f"no suite manifests under {suites}: run conformance-suite/harness/generate.py first")
@@ -737,6 +741,32 @@ def load_tests(suites: Path, editions: list[str] | None, only: set[str] | None) 
     return tests
 
 
+def load_population(suites: Path, editions: list[str] | None, only: set[str] | None) -> dict[str, dict[str, dict[str, Any]]]:
+    """Every test of `cases/` the wiseowl manifest holds at each chosen edition, cleared or not (`--population`, §5): a test
+    clears into an edition's suite only once a second compiler's verdict on it is recorded (§8 Stage 2), so the compiler is
+    measured on the tests the suites do not yet hold. `measurements.py record` keeps the edition's population of what this
+    run gives and sets the rest aside."""
+    path = suites / "wiseowl" / "manifest.json"
+    try:
+        held = {e: {t["id"]: t for t in ts if t.get("tree") == "cases"}
+                for e, ts in json.loads(path.read_text(encoding="utf-8"))["editions"].items()}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
+        raise UsageError(f"{path} is not a generator manifest ({err!r}): run conformance-suite/harness/generate.py again") from err
+    chosen = editions or sorted((e for e in held if e.isdigit()), key=int)
+    missing = [e for e in chosen if e not in held]
+    if missing:
+        raise UsageError(f"the wiseowl manifest holds no test at {', '.join(missing)} (it has {', '.join(sorted(held))})")
+    tests = {e: held[e] for e in chosen}
+    if only is not None:
+        # the run picks the --test ids out; the others stay, as the controls the flagged tests among them name
+        unknown = sorted(only - {t for ts in tests.values() for t in ts})
+        if unknown:
+            raise UsageError(f"--test names {', '.join(unknown)}, which no chosen edition's population holds")
+    if not any(tests.values()):
+        raise UsageError(f"the populations of {', '.join(chosen)} hold no test")
+    return tests
+
+
 class UsageError(Exception):
     pass
 
@@ -751,6 +781,9 @@ def main(argv: list[str], root: Path = SUITE) -> int:
                     help="override one of the adapter's variables (repeatable)")
     ap.add_argument("--editions", help="comma-separated editions to run (default: every suite the generator wrote)")
     ap.add_argument("--test", action="append", metavar="ID", help="run only this test (repeatable)")
+    ap.add_argument("--population", action="store_true",
+                    help="run every test of cases/ judged at each edition, cleared or not, from the wiseowl manifest: the "
+                         "second compiler's measured population (measurements.py record), not only the per-edition suites")
     ap.add_argument("--suites", type=Path, help="the generator's output (default: conformance-suite/suites)")
     ap.add_argument("--out", type=Path, help="where results go (default: conformance-suite/results/<compiler>)")
     ap.add_argument("--jobs", type=int, default=max(1, min(8, (os.cpu_count() or 2) // 2)))
@@ -792,9 +825,11 @@ def _run(args: argparse.Namespace, root: Path) -> int:
         variables[name] = value
     if args.record_baseline and args.test:
         raise UsageError("--record-baseline records a whole run; it cannot be combined with --test")
+    if args.record_baseline and args.population:
+        raise UsageError("--record-baseline records the per-edition suites; --population runs tests they do not hold")
     only = set(args.test) if args.test else None
     editions = [e.strip() for e in args.editions.split(",")] if args.editions else None
-    tests = load_tests(args.suites or root / "suites", editions, only)
+    tests = load_tests(args.suites or root / "suites", editions, only, args.population)
     needed = {i for ts in tests.values() for t in ts.values() for i in t.get("implementor-defined", ())}
     unstated = sorted(needed - set(profile.implementor_defined))
     if unstated:
@@ -1061,6 +1096,23 @@ def self_test() -> int:
           and broken.control_compile("85", {"id": "bad"}, Path("control"), "bad.cob", "bad") == first
           and broken.operations == [("compile", "bad")],
           (first, broken.operations))
+    # --population runs every test of cases/ the wiseowl manifest holds at an edition, cleared or not; never a wiseowl/ test.
+    with tempfile.TemporaryDirectory() as tmp:
+        planted = Path(tmp)
+        (planted / "wiseowl").mkdir()
+        (planted / "wiseowl" / "manifest.json").write_text(json.dumps({"editions": {
+            "2002": [{"id": "cleared", "tree": "cases", "in-suite": True}, {"id": "uncleared", "tree": "cases", "in-suite": False},
+                     {"id": "own", "tree": "wiseowl", "in-suite": False}],
+            "85": [{"id": "old", "tree": "cases", "in-suite": True}]}}), encoding="utf-8")
+        got = load_population(planted, ["2002"], None)
+        check("arm: --population holds every cases/ test at the chosen edition, cleared or not, and no wiseowl/ test",
+              {e: sorted(ts) for e, ts in got.items()} == {"2002": ["cleared", "uncleared"]}, got)
+        try:
+            load_population(planted, ["2002"], {"own"})
+            refused = False
+        except UsageError:
+            refused = True
+        check("arm: --population refuses a --test the edition's population does not hold", refused)
     c = "1.1.1-Rule"
     stub_tests: dict[str, tuple[list[str], str | None, dict[str, Any]]] = {
         # id: (STUB directives, expected .out text or None, manifest entry)

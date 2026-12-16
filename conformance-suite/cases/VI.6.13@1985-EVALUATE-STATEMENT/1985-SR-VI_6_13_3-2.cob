@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-SR-VI_6_13_3-2
       *> rules: [1985-SR-VI.6.13.3-2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.13.3 SR2 (THE EVALUATE STATEMENT). An output test:

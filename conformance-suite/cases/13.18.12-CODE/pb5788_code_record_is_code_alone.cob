@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: pb5788_code_record_is_code_alone
       *> rules: [GR-13.18.12.4-2]
-      *> accept: {from: 2002}
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back, and the report
+      *>   writer logical record structure of that file is defined by
+      *>   the implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB5788. §1985:XIII.3.6.4 GR2 and §2023:13.18.12.4 GR2: the
       *> CODE characters "are not included in the descriptions of the lines
       *> in the report, but are included in the logical record size". The

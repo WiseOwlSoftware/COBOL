@@ -6,6 +6,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB1222 - the PRESENT WHEN escape of ISO 13.18.14.3 SR7/SR8 a) and 13.18.35.3 SR6 a)-e): items and lines that
       *> break the arrangement rules are legal when each is "subject to a different PRESENT WHEN clause". PRESENT WHEN is a
       *> COBOL 2002 clause (13.18.41), so this is the introducing-edition witness; conformance:negative/pb1222-* are the refused side

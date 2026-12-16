@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5816_unstring_zero_length_sender_overflow
       *> rules: [1985-GR-VI.6.27.4-17]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5816, PB5858 - OG is OCCURS 0 TO 8 DEPENDING ON WC (§1985:VI.5.8.3 SR5: integer-1 may be zero) with WC = 0, so as a

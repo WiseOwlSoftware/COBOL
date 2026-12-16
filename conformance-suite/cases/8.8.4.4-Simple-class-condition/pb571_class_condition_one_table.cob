@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb571_class_condition_one_table
       *> rules: [SR-8.8.4.4.3-4, SR-8.8.4.4.3-8, FMT-8.8.4.4.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6904 (review R1-4): the native character set is

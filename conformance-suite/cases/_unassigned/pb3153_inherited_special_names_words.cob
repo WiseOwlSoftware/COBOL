@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3153_inherited_special_names_words
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6904 (review R1-4): the native character set is

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5119_format3_odo_length_1985
       *> rules: [GR-14.9.22.4-19]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5119 - a format 3 INSPECT of an OCCURS DEPENDING ON group whose TALLYING changes the DEPENDING ON item,

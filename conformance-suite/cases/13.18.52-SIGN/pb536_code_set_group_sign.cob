@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb536_code_set_group_sign
       *> rules: [SR-13.18.52.3-3, GR-13.18.52.4-1, 1985-SR-VI.5.12.3-3]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB536 - the CODE-SET record screen vs a SIGN clause INHERITED from a containing group.

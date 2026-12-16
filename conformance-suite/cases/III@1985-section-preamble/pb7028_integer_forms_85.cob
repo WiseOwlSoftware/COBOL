@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7028_integer_forms_85
       *> rules: [1985-GR-III.2-p141, 1985-GR-III.2-L2.2, 1985-SR-III.2-p142]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB7028: the legal forms of "integer". §1985:III.2 p141

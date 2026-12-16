@@ -3,7 +3,11 @@
       *> rules: [2002-SR-13.16.52.2-1, 2002-GR-12.2.7.3-13]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: it reads the report file back byte by byte and splits its lines at a
+      *>   terminator the implementor chooses, since the record structure of a report file is
+      *>   left to the implementor (§2002:13.3.4.3 GR4).
       *> A REPOSITORY-declared SUM intrinsic written without FUNCTION
       *> inside report clause operands (kb/Work PB5652).
       *> §2002:12.2.7.3 GR13 - "Within the scope of the containing

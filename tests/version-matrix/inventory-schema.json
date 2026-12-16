@@ -1138,13 +1138,17 @@
       "differently) needs a per-edition expected output (`<id>.<edition>.out`, section 3.3); `restricts` (the newer edition refuses, or no longer",
       "defines, what the older legal source did) makes a test of the older form legal on the older side only, so it is a FLAGGED TWIN, accepted",
       "at the older edition and flagged at the newer (section 3.2); `relaxes` (the newer edition accepts what the older refused) only adds",
-      "legality, so a test accepted at the older edition obeys the lifted restriction and stands on both sides unchanged, and the twin it asks",
-      "is a test of the newly legal form, accepted at the newer edition and flagged at the older (`newer-form-twin`)."
+      "legality, so a test accepted at the older edition obeys the lifted restriction and stands on both sides unchanged: it reaches only a",
+      "test the older edition refuses, the test of the newly legal form, accepted at the newer edition and flagged at the older (`relaxation`);",
+      "`removed` (the newer text no longer describes the facility) places a test of it at the older edition only (`not-placed`)."
     ],
     "edges": {
       "85|2002": {
         "register": "tests/version-matrix/variants/85-2002.json",
         "refutations": "tests/version-matrix/variants/85-2002-refutations.jsonl",
+        "reach": "tests/version-matrix/variants/85-2002-reach.json",
+        "judgments": "tests/version-matrix/variants/85-2002-judgments.json",
+        "judgment-refutations": "tests/version-matrix/variants/85-2002-judgment-refutations.jsonl",
         "seed-text": "specs/ISO_COBOL_2002.md",
         "flag-heading": "The word or words following FLAG-85 indicate the syntax to be diagnosed:",
         "vcr": "docs/VERSION_CHANGE_REFERENCE.md",
@@ -1171,8 +1175,12 @@
         "meaning": "the newer edition refuses, or no longer defines, what the older edition's text made legal"
       },
       "relaxes": {
-        "expression": "newer-form-twin",
-        "meaning": "the newer edition accepts what the older edition's text refused"
+        "expression": "relaxation",
+        "meaning": "the newer edition accepts what the older edition's text refused: no test the older edition accepts writes it, so the item reaches only a test the older edition refuses, which the newer edition accepts with its older flag kept"
+      },
+      "removed": {
+        "expression": "not-placed",
+        "meaning": "the newer edition's text no longer describes the facility the older rule states and requires no diagnostic of its use: the test is accepted at the older edition only"
       }
     },
     "not-variant-classes": [

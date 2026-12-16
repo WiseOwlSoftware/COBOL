@@ -5,6 +5,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> NOT PORTABLE: it reads the report file back, and the report writer
+*>   logical record structure of that file is defined by the
+*>   implementor (§2002:13.3.4.3 GR4).
       *> kb/Work PB780 - a constant-name stands wherever a format writes a literal that NAMES a program, a method or a
       *> report code. Each position below was refused before the fix (COBOL1639 "not defined" at CALL, CANCEL and
       *> ADDRESS OF PROGRAM; COBOL1676 at CALL ... AS NESTED; COBOL0866 at INVOKE; COBOL2713 at CODE IS).

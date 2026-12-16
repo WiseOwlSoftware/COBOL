@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c32_sign_condition_format1
       *> rules: [FMT-8.8.4.7.2]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO §2023:8.8.4.7.2 Format 1 — every path of the sign-condition diagram (IS, NOT, 3 keywords)

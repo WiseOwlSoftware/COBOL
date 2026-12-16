@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb462_set_condition_group_odo_length
       *> rules: []
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> ISO 14.9.39.4 GR6 - SET condition-name-1 TO TRUE over a GROUP conditional variable, and the two halves
