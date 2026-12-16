@@ -1,10 +1,16 @@
       *>--- conformance-case
       *> id: pb5889_run_time_check_85
       *> rules: [AR-15.3-6, AR-15.64.3-1]
-      *> accept: [85, 2002]
+      *> accept: [85]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> Not placed at 2002: there a breached argument sets
+      *> EC-ARGUMENT-FUNCTION and, with checking not enabled, "the
+      *> implementor defines the result of the function reference"
+      *> (§2002:15.2 p3), so the run goes on and this output, which
+      *> ends at the breach, is no 2002 result (the variant
+      *> R:1989-AR-A.2.2-p3 of version-matrix/variants/85-2002).
       *> kb/Work PB5889 - at COBOL-85 an integer argument the screen
       *> neither proves nor refutes is accepted, and a value that is
       *> not an integer at run time terminates the run unit.
