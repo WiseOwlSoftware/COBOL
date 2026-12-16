@@ -94,8 +94,7 @@ kb/, which the planner, make_dispatch_specs, ledger_plan and pruning self-tests 
 that govern an entry (`devlog.py check`, `work.py check`, `rendered_views.py --check`) run in every lane, and a change to
 how they are read is a script edit, so a notes-only landing stays the inert lane and CI's linux-self-tests job, which runs
 every Linux self-test in each merge group, is where such a read is first seen. Since nothing else under an INERT entry
-is excused: the docs/ data four self-tests read until then without an entry (the conformance pages, the CI design
-ci_bounds.py cites, the 1985 and 2002 reconciliation records) are TOOLING_READS entries,
+is excused: the docs/ data four self-tests read until then without an entry (the conformance pages, the 1985 and 2002 reconciliation records) are TOOLING_READS entries,
 the tooling lane; (c) a directory LISTING (`entries:`) records names, which
 change when a file is added or removed and not when any listed file is edited, so the proof checks the files a self-test
 read and its `paths:` and `content:` reads of a directory.
@@ -128,7 +127,7 @@ ISO text (specs/ISO_COBOL_2023.md, the oracle ~45 classes derive expected tables
 reads under docs/ (the rule catalog, the architecture edges, the census records). NOT inert, by being code: the
 `tools/claude-skills` pin, and everything under `src/`, `tests/`, `conformance-suite/` that is not Markdown.
 
-THE MODULES (section 16.12): this one declares the lanes and classifies a path and a change; `source_reads.py` reads statically what a build file, a compiler test's source or a script reads; `inert_watch.py` is the inotify watch of a whole-population test run; `inert_lane.py` is the CLI (`classify`, `watch`, `check`) and the INERT LANE audit.
+THE MODULES (section 16.12): this one declares the lanes and classifies a path and a change; `source_reads.py` reads statically what a build file, a compiler test's source or a script reads. The gate classifies its change through `CLASSIFICATION.classify`.
 """
 from __future__ import annotations
 
@@ -428,7 +427,6 @@ CLASSIFICATION = Classification(inert={
                             "test_shape.py), conformance_1985/test_render.py, scripts/spec/inventory_view.py, "
                             "scripts/differential_fuzz.py and fuzz_batch.py",
        "docs/history/": "scripts/history_sha.py (the rewrite's commit map)",
-       "docs/rearchitecture/DESIGN-test-build-ci.md": "scripts/ci_bounds.py (the section its docstring cites)",
        "docs/rearchitecture/spec-dispositions-2002/": "scripts/spec/cite.py, audit_code_citations.py, the lineage_reads and "
                                                      "measure_margin_levels self-tests",
        "docs/rearchitecture/spec-element-standing-1985.json": "scripts/selftests/spec/conformance_1985/test_render.py",

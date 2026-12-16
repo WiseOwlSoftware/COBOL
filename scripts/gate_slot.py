@@ -26,8 +26,7 @@ THE MECHANISM — every piece is an OS file lock, so nothing is ever cleaned up 
            slot only when no live ticket is served before it: a gate that finishes and re-gates at once queues BEHIND
            everyone already waiting instead of winning every race by polling first.
   classes  THE SERVICE ORDER: a ticket has a CLASS, one of GATE_CLASSES in service order:
-           `landing` (`ticket-<seq>-landing.lock`: a gate `enqueue.py land` starts, which sets COBOL_GATE_CLASS=landing for
-           it), `fix` (`ticket-<seq>-fix.lock`: the re-gate of a branch already through a review round, which a review or
+           `fix` (`ticket-<seq>-fix.lock`: the re-gate of a branch already through a review round, which a review or
            gate finisher marks with COBOL_GATE_CLASS=fix, owner) or `implementer` (`ticket-<seq>.lock`, every
            other gate). Every live ticket of an earlier class is served before every ticket of a later one, and each class
            in ticket order, so a branch one fix away from CLEAN does not queue behind a new group's first gate (a fix
@@ -135,17 +134,15 @@ DEFAULT_POLL_S = 1.0
 #: gate's output is redirected into the group's scratch directory) as an act of the group, and calls a group a STALL after
 #: `progress.STALL_IDLE_MIN` (20 minutes) without one; `progress.self_test` holds the two apart, two beats to the stall.
 HEARTBEAT_S = 120.0
-#: THE GATE CLASSES, IN SERVICE ORDER: a gate `enqueue.py land` starts is a LANDING gate (it sets
-#: CLASS_ENV=landing for its gate), the re-gate of a branch already through a review round is a FIX gate (a review or gate
+#: THE GATE CLASSES, IN SERVICE ORDER: the re-gate of a branch already through a review round is a FIX gate (a review or gate
 #: finisher sets CLASS_ENV=fix: its branch is one fix away from CLEAN), every other gate an IMPLEMENTER gate. A ticket of
 #: an earlier class is served before every ticket of a later one, ticket order within each class; the cap is the same for
 #: every class, so the machine's total gate load does not change. The order is THIS TUPLE's: a class added to it is served
 #: at its place with no other change (`_service_key`, `_TICKET`, `_ticket_name` read it).
 CLASS_ENV = "COBOL_GATE_CLASS"
-LANDING = "landing"
 FIX = "fix"
 IMPLEMENTER = "implementer"
-GATE_CLASSES = (LANDING, FIX, IMPLEMENTER)
+GATE_CLASSES = (FIX, IMPLEMENTER)
 
 
 @dataclass(frozen=True)
@@ -473,8 +470,8 @@ _TICKET = re.compile(r"ticket-(\d+)(?:-(" + "|".join(c for c in GATE_CLASSES if 
 
 
 def gate_class_from_env() -> str:
-    """The waiting gate's CLASS: the one the process that started it names in CLASS_ENV (`landing`: `enqueue.py land`;
-    `fix`: a review or gate finisher), else `implementer`. Any other value stops the gate with the reason,
+    """The waiting gate's CLASS: the one the process that started it names in CLASS_ENV (`fix`: a review or gate
+    finisher), else `implementer`. Any other value stops the gate with the reason,
     as malformed settings do."""
     value = os.environ.get(CLASS_ENV, "").strip() or IMPLEMENTER
     if value not in GATE_CLASSES:
@@ -783,8 +780,8 @@ class GateSlots:
         """Wait in service order for a slot, then bind this process's tree to it. Blocks until a slot below the cap
         IN FORCE is free and every live ticket served before this one (`_tickets_ahead`) has been served. The cap is re-read on
         every poll, so every waiter applies the same cap at the same moment and a raise (or an expiry) reaches the
-        queue at once. `gate_class` defaults to the environment's (`gate_class_from_env`: `enqueue.py land` marks its
-        gate a landing one, a review or gate finisher its re-gate a fix one), so a gate takes the next free slot ahead of
+        queue at once. `gate_class` defaults to the environment's (`gate_class_from_env`: a review or gate finisher
+        marks its re-gate a fix one), so a gate takes the next free slot ahead of
         every waiting gate of a later class.
         ⛔ A WAITER THAT KNOWS IT HAS NOTHING TO RUN LEAVES: `abandon`, polled before every attempt, turns
         true when the caller's verdict is already decided (the gate's queued audits ended RED). The ticket is then
@@ -920,7 +917,7 @@ def hold_check(label: str, say: Callable[[str], None] = print, root: Path | None
     """⛔ THE ENTRY OF A STANDALONE WHOLE-POPULATION CHECK (CHECK_POOL; DESIGN-test-build-ci.md section 3.14.6): this
     process and every process it starts run BelowNormal (`process_job.below_normal`), and it waits in service order for a
     slot of the check pool, which it holds, its tree bound to it, until it exits. The class is the environment's
-    (`gate_class_from_env`: a stamp that serves a landing names `landing`). None, with no wait, when this process's tree
+    (`gate_class_from_env`). None, with no wait, when this process's tree
     already holds a check slot (CHECK_HELD_ENV). The caller holds the returned slot for its life; the OS drops it when the
     process dies."""
     process_job.below_normal()
@@ -1388,29 +1385,27 @@ def self_test() -> int:
             assert order == ["W1", "W2", "W3", "H-again"], f"served out of ticket order: {order}"
 
         def class_order() -> None:
-            # Two gates of each class queue, interleaved, behind one holder at cap 1: the landing gates (marked as
-            # enqueue.py marks its gate: CLASS_ENV=landing) are served first, then the fix gates (a review or gate
-            # finisher's re-gate, CLASS_ENV=fix), then the implementer gates, each class in ticket
+            # Two gates of each class queue, interleaved, behind one holder at cap 1: the fix gates (a review or gate
+            # finisher's re-gate, CLASS_ENV=fix) are served first, then the implementer gates, each class in ticket
             # order, and `status` lists the queue in that service order. A bad class value stops a gate.
             go, log = root / "landing.go", root / "landing.order"
             h = gate(main_repo, "H", hold(go))
             h.expect(r"^held pid=")
             waiters = []
-            for name, cls in (("W1", IMPLEMENTER), ("F1", FIX), ("L1", LANDING), ("W2", IMPLEMENTER), ("F2", FIX),
-                              ("L2", LANDING)):
+            for name, cls in (("W1", IMPLEMENTER), ("F1", FIX), ("W2", IMPLEMENTER), ("F2", FIX)):
                 w = gate(main_repo, name, append(log, name), cls)
                 w.expect(rf"gate-slot: waiting, \d+ ahead \(ticket \d+, cap 1, {cls},")
                 waiters.append(w)
             listed = [ln.split(":")[0].strip() for ln in inproc(main_repo, "status").stdout.splitlines()
                       if ln.strip().startswith("ticket ")]
-            assert [x.split("(")[1].rstrip(")") for x in listed] == [LANDING, LANDING, FIX, FIX, IMPLEMENTER, IMPLEMENTER], \
+            assert [x.split("(")[1].rstrip(")") for x in listed] == [FIX, FIX, IMPLEMENTER, IMPLEMENTER], \
                 f"status does not list the queue in service order: {listed}"
             go.touch()
             for pr in (h, *waiters):
                 assert pr.finish() == 0, f"a gate exited non-zero; saw {pr.seen}"
             order = log.read_text().split()
-            assert order == ["L1", "L2", "F1", "F2", "W1", "W2"], \
-                f"not served landing, fix, implementer, FIFO within each class: {order}"
+            assert order == ["F1", "F2", "W1", "W2"], \
+                f"not served fix, implementer, FIFO within each class: {order}"
             saved = os.environ.get(CLASS_ENV)
             os.environ[CLASS_ENV] = "lander"
             err = io.StringIO()
@@ -1749,7 +1744,7 @@ def self_test() -> int:
             late.expect(r"gate-slot: waiting, 0 ahead \(ticket \d+, cap 1, fix,")
             w.expect(r"gate-slot: waiting, 1 ahead")
             m = w.expect(r"gate-slot: ticket (\d+) \(fix\) was taken after ticket (\d+) \(implementer\) and is served "
-                         r"first: fix gates go ahead of implementer gates \(service order landing > fix > implementer; "
+                         r"first: fix gates go ahead of implementer gates \(service order fix > implementer; "
                          r"kb/Work PB3103, PB4888\)")
             assert int(m.group(1)) > int(m.group(2)), f"the passer is not numbered after the passed: {m.group(0)}"
             go.touch()
@@ -1861,7 +1856,7 @@ def self_test() -> int:
         arm("the coded default, with no setting: cap 2 (two gates at once, a third queues), and no scope or light pool",
             coded_defaults)
         arm("clear returns the cap to its coded default, and repairs a malformed file", clear_settings)
-        arm("gate classes in service order: landing, then fix, then implementer tickets, FIFO within each class",
+        arm("gate classes in service order: fix, then implementer tickets, FIFO within each class",
             class_order)
         arm("a hold far past the median of its kind's recorded holds is flagged by status, never killed", long_holds)
         arm("a queued waiter whose abandon turns true withdraws its ticket at once and never takes the slot (kb/Work PB5322)",
