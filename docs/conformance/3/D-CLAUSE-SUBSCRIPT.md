@@ -47,7 +47,7 @@
   Code sites: `SubscriptedClauseOperand` (one row per operand, one cell per edition, each citing its rule), `DataBinder.ScreenDataNameShape`,
   `DataBinder.ClauseDataNameSubscripted`, `DataBinder.ScreenOperandOccurrence`, `DataBinder.ScreenClauseOperandOccurrence`,
   `PlaceBuilder.ResolveDepending` (the one place of an OCCURS DEPENDING ON object), `TypeExpansion.ExpandSameAs`,
-  `ReportSectionBinder.ControlOperandRef`, `PlaceTable.OccurrenceOf`, `RecordLayout.OffsetOf(DataItem, IReadOnlyList<int>)` (a key's
+  `ReportControlOperands.ControlOperandRef`, `PlaceTable.OccurrenceOf`, `RecordLayout.OffsetOf(DataItem, IReadOnlyList<int>)` (a key's
   location), `RecordKey.Names`; pinned by
   `conformance:cases/13.16.15@2002-CONTROL-CLAUSE/pb5602-control-subscripted-2002`,
   `conformance:cases/12.3.4.13@2002-RELATIVE-KEY-CLAUSE/pb5602-relative-key-file-status-subscripted-2002`,
