@@ -870,7 +870,7 @@ is the antecedent of six syntax rules of CLAIMED clauses and statements: §2023:
 SR11 (a SAME clause mixing subject and non-subject files), §2023:14.9.27.3 SR7 (OPEN's sharing phrase), §2023:14.9.30.3 SR5 and
 §2023:14.9.35.3 SR5 (READ's and REWRITE's lock phrases) and §2023:14.9.47.3 SR2 (UNLOCK). They were recorded CONFORMS
 "witnessed by the refusal of the antecedent", but that refusal (COBOL1709, which does not exist; the clause is
-accepted for every organization) was `PermissiveInert`, so under `--permissive` every forbidden
+accepted for every organization) was accepted inert under `--permissive`, so there every forbidden
 shape compiled clean. They now report through ONE helper,
 `FileControlBinder.ScreenApplyCommitSubject` (COBOL2974), each caller quoting its own rule: the LOCK MODE arm as the
 APPLY COMMIT clause records the fact (the file control entries are bound first), SR11 after the whole I-O-CONTROL

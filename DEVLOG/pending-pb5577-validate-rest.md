@@ -16,3 +16,12 @@
   uses that count. Before, the count was read ahead of stage one and only when stage two ran. A record of a RECORD VARYING ... DEPENDING file
   is now validated as though filled with spaces beyond its length, and its own image is put back before stage five. Before, it was
   validated as stored, with no diagnostic.
+- **VALIDATE-STATUS (§2023:13.18.62, stage five of §2023:14.9.50.4 GR6e).** The clause was refused by name (COBOL1708). After the
+  exception conditions, each entry whose FOR phrase names an element of the operand now tries its clauses in the order written: ERROR
+  or NO ERROR, with or without ON, moves literal-1 or identifier-1 to the subject; when none takes effect the subject is initialized;
+  an entry with OCCURS takes one status per occurrence. SR1 to SR8, VALIDATE SR3 (COBOL4779) and DESTINATION SR2 are screened, SR4 once
+  the whole group is bound. Tested by the Annex E.19.7.1 example and 15 refusal goldens.
+- **The decline is gone.** `DeclinedFacilityPass`, COBOL1708 and the `PermissiveInert` descriptor flag are deleted; the grammar
+  fragment is `CobolValidation.g4`. Annex A.4.14 is claimed Partial: the shapes still refused by name (COBOL7363) are kb/Work PB7235.
+  The 86 rows the `validate-only` selector held are re-recorded (82 CONFORMS, 4 PARTIAL), and Annex A.1 item 86 has its §7 row.
+- **§2023:13.18.63.3 SR25's format-5 leg.** A content-validation entry under a CONSTANT RECORD entry compiled; it is now COBOL2406.

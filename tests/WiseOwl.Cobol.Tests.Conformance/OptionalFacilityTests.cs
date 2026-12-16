@@ -5,24 +5,16 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The WITNESSES for the two DECLINED facilities' STATEMENT halves — and the first assertions in this
-/// repository that the §2023:4.2.6 recognize-and-warn band fires at all.
+/// The compile-channel witnesses of two Annex A.4 optional facilities this implementation provides: VALIDATE
+/// (A.4.14, kb/Work PB5577) and commit and rollback (A.4.3, kb/Work PB3338).
 ///
-/// <para>⛔ WHY THESE HAD TO BE WRITTEN AS xUnit FACTS. The negative corpus can only assert a FAILING compile
+/// <para>⛔ WHY THESE ARE xUnit FACTS. The negative corpus can only assert a FAILING compile
 /// (<c>ConformanceSuiteTestsBase{TSlot}.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic</c> asserts the refusal
-/// and matches its <c>wiseowl/diagnostics/</c> code), and the positive corpus compares STDOUT only — the fixture header of
-/// <c>2023/wave_h_facilities_inert.cob</c> says in so many words that the warnings "go to the non-failing
-/// compile channel (not stdout)". So COBOL1560 / 1578 / 1579 / 1580 had **no assertion mechanism of any
-/// kind**: a repository-wide search found the four codes only inside SOURCE COMMENTS. Every one of them could
-/// have stopped firing and nothing would have gone red (feedback_green_gates_arent_evidence;
-/// feedback_reachability_is_measured_not_deduced). <c>EditionHarness.CompileFull</c> returns the warning channel,
-/// which is the seam these facts use.</para>
-///
-/// <para>The A.4 DATA-DIVISION halves need none of this: COBOL1708/1709/1710 are ERRORS (Annex A.4.1 — an
-/// optional element's syntax is accepted only when support is claimed), so they are witnessed by the ordinary
-/// <c>declined-*</c> refusals of <c>conformance-suite/</c>.</para>
+/// and matches its <c>wiseowl/diagnostics/</c> code), and the positive corpus compares STDOUT only. That a provided
+/// statement compiles with NO warning, and that the edition refusal below 2002 is exactly one diagnostic naming the
+/// clause, are facts of the compile channel, which <c>EditionHarness.CompileFull</c> returns.</para>
 /// </summary>
-public sealed class DeclinedFacilityTests
+public sealed class OptionalFacilityTests
 {
     private const string Prologue = """
                                            IDENTIFICATION DIVISION.
@@ -106,35 +98,6 @@ public sealed class DeclinedFacilityTests
         Assert.True(ok, string.Join("\n", errors));
     }
 
-    /// <summary>The <c>--permissive</c> arm of the declined-optional-element band. All three codes route
-    /// through the ONE <c>EditionContext.Removed</c> severity seam, so the migration mode downgrades them to
-    /// warnings and the program compiles with the declined element simply absent — the same seam every removed
-    /// construct uses. Asserted on a §2023:13.16.2 validation clause no stage builds yet (VALIDATE-STATUS; DEFAULT, INVALID and PRESENT WHEN are built).</summary>
-    [Fact]
-    public void DeclinedBand_IsAWarningUnderPermissive()
-    {
-        string src = """
-                   IDENTIFICATION DIVISION.
-                   PROGRAM-ID. DCLPERM.
-                   DATA DIVISION.
-                   WORKING-STORAGE SECTION.
-                   01 WS-REC.
-                      05 WS-A PIC X(4).
-                   01 WS-S PIC X VALIDATE-STATUS "E" WHEN ERROR FOR WS-A.
-                   PROCEDURE DIVISION.
-                       DISPLAY WS-A.
-                       STOP RUN.
-
-               """;
-        var (okStrict, errors, _) = EditionHarness.CompileFull(src, 2023);
-        Assert.False(okStrict, "strict: a declined A.4.14 clause is an ERROR (Annex A.4.1)");
-        EditionHarness.AssertHasDiagnostic(errors, "COBOL1708");
-
-        var (okPermissive, _, warnings) = EditionHarness.CompileFull(src, 2023, permissive: true);
-        Assert.True(okPermissive, "--permissive: the declined clause downgrades through the Removed() seam");
-        EditionHarness.AssertHasDiagnostic(warnings, "COBOL1708");
-    }
-
     private const string ClassEntry = """
                    IDENTIFICATION DIVISION.
                    PROGRAM-ID. DCLCLSU.
@@ -148,7 +111,7 @@ public sealed class DeclinedFacilityTests
 
                """;
 
-    /// <summary>⛔ THE GRAMMAR CONTRACT <c>DeclinedFacilityPass.ClauseName</c> RESTS ON, made observable. The
+    /// <summary>⛔ THE GRAMMAR CONTRACT <c>VersionConformancePass.ParseArm.ClauseName</c> RESTS ON, made observable. The
     /// namer takes the LEADING TERMINAL RUN of the matched alternative, which is what lets a new alternative of
     /// <c>validationClause</c> be named with no code change. Every alternative before the §2023:13.18.11 CLASS clause
     /// took operands that were already sub-rules (<c>literal</c> / <c>dataReference</c> / <c>condition</c>), so
@@ -156,12 +119,12 @@ public sealed class DeclinedFacilityTests
     /// NUMERIC / ALPHABETIC / ALPHABETIC-LOWER / ALPHABETIC-UPPER (§2023:13.18.11.2, rendered at PDF p412), so an
     /// inlined alternation would make the leading terminal run "CLASS NUMERIC" and the diagnostic would rename
     /// the clause after whatever the user wrote. <c>validateClassOperand</c> is why it does not. The CLASS clause is
-    /// built from COBOL-2002 (stage S3 of the VALIDATE facility, docs/rearchitecture/DESIGN-validate-facility.md), so the name is asserted where it is still reported: the edition
-    /// refusal at COBOL-85, which names the clause the same way.
+    /// built from COBOL-2002 (docs/rearchitecture/DESIGN-validate-facility.md), so the name is asserted where it is reported: the edition
+    /// refusal at COBOL-85.
     /// <para>Make it fail once: inline the operand alternation into <c>validateClassClause</c> and the
     /// <c>DoesNotContain</c> goes red.</para></summary>
     [Fact]
-    public void ClassClause_IsNamedByItsClauseWord_NotByItsOperand()
+    public void ClassClauseAt85_IsNamedByItsClauseWord_NotByItsOperand()
     {
         var (ok, errors, _) = EditionHarness.CompileFull(ClassEntry, 85);
         Assert.False(ok, "the §2023:13.18.11 CLASS clause does not exist at COBOL-85");
@@ -175,7 +138,7 @@ public sealed class DeclinedFacilityTests
     /// alphanumeric subject (§2023:13.18.11.3 SR1; §2023:8.8.4.4.3 SR3 to SR5), so each compiles with no diagnostic.
     /// BOOLEAN drew COBOL0901 ("'BOOLEAN' is a reserved word … cannot be used as a user-defined word") because the
     /// operand rule had no arm for it and the word fell to cobolWord, which refuses a reserved word: a false statement
-    /// about a word the format prints as the clause's own keyword. <c>DeclinedFacilityDriftTests.EveryPrintedKeyword_IsAnArmOfItsRule</c>
+    /// about a word the format prints as the clause's own keyword. <c>ValidationGrammarDriftTests.EveryPrintedKeyword_IsAnArmOfItsRule</c>
     /// derives the keyword list from the spec, and this runs it through the compiler at every edition the clause has.</summary>
     [Theory]
     [InlineData("NUMERIC", 2002)]
@@ -209,31 +172,13 @@ public sealed class DeclinedFacilityTests
         Assert.Empty(errors);
     }
 
-    /// <summary>THE EDITION ARM, and it is NOT the control every other declined validation clause has — "the word is a legal user-defined word at COBOL-85, so
-    /// <c>01 CLASS PIC X.</c> must still compile". MEASURED against
-    /// <c>tests/version-matrix/reserved-words.json</c>, that premise is FALSE: CLASS is reserved at all four
-    /// editions ("continuous since 1985"), because §2023:12.3.7's SPECIAL-NAMES CLASS clause has always existed.
-    /// <para>The fact that matters at 85 is this one: the DATA-DESCRIPTION CLASS clause (§2023:13.18.11) arrived with
-    /// VALIDATE at COBOL-2002, so at <c>--std 85</c> the entry is a construct that does not exist in the targeted
-    /// edition, and naming the declined VALIDATE facility there would be the wrong answer under the four-editions
-    /// mandate. The grammar spells the clause at every edition and the introduction gate names
-    /// COBOL-2002 (COBOL0900) — the same answer as for every other clause of the group, see
-    /// <see cref="ValidationClausesAt85_AreRefusedByTheirEdition_NotByTheDecline"/>.</para></summary>
-    [Fact]
-    public void ClassClauseAt85_IsNotTheDeclinedFacility_ButItsEditionRefusal()
-    {
-        var (ok, errors, _) = EditionHarness.CompileFull(ClassEntry, 85);
-        Assert.False(ok, "the §2023:13.18.11 CLASS clause does not exist at COBOL-85");
-        EditionHarness.AssertNoDiagnostic(errors, "COBOL1708");
-        Assert.Contains(errors, e => e.Contains("COBOL0900", StringComparison.Ordinal)
-                                     && e.Contains("the CLASS clause", StringComparison.Ordinal));
-    }
-
     /// <summary>At <c>--std 85</c> every clause of the §2023:13.16.2 validation-clauses group, and the
     /// §2023:13.18.63 format-5 phrase, is refused by its EDITION: COBOL0900 naming COBOL-2002 and the clause, one
-    /// diagnostic, with neither the decline (COBOL1708: the facility is not COBOL-85's to decline) nor the generic
-    /// COBOL5506 / COBOL1941 the {is2002()}? construct gates produced (DEFAULT IS "AB" failed at the literal, PRESENT
-    /// at the word). Each leg fails if its clause loses its arm, its gate, or regains a generic error.</summary>
+    /// diagnostic, never the generic COBOL5506 / COBOL1941 the {is2002()}? construct gates produced (DEFAULT IS "AB"
+    /// failed at the literal, PRESENT at the word). Each leg fails if its clause loses its arm, its gate, or regains a
+    /// generic error. ⚠ CLASS is reserved at every edition (§2023:12.3.7's SPECIAL-NAMES CLASS clause, continuous
+    /// since 1985), so the data-description CLASS clause has no user-word reading at 85 to fall back on; it is
+    /// refused by its edition like the rest.</summary>
     [Theory]
     [InlineData("05 WS-A PIC X(4) DEFAULT IS \"AB\".", "the DEFAULT clause")]
     [InlineData("05 WS-A PIC X(4) PRESENT WHEN WS-A = \"X\".", "the PRESENT WHEN clause")]
@@ -245,7 +190,7 @@ public sealed class DeclinedFacilityTests
     [InlineData("05 WS-A PIC X(4) VARYING WS-B.", "the VARYING clause")]
     [InlineData("05 WS-A PIC X(4).\n                      88 WS-A-OK VALUE \"Y\" IS VALID.", "the VALUE clause's 'VALID' phrase")]
     [InlineData("05 WS-A PIC X(4).\n                      88 WS-A-NO VALUE \"N\" IS INVALID.", "the VALUE clause's 'INVALID' phrase")]
-    public void ValidationClausesAt85_AreRefusedByTheirEdition_NotByTheDecline(string entry, string named)
+    public void ValidationClausesAt85_AreRefusedByTheirEdition(string entry, string named)
     {
         var (ok, errors, _) = EditionHarness.CompileFull($"""
                    IDENTIFICATION DIVISION.
@@ -304,14 +249,13 @@ public sealed class DeclinedFacilityTests
         Assert.True(ok, "names spelled like the 2002 validation clause words are legal COBOL-85: " + string.Join("\n", errors));
     }
 
-    /// <summary>⛔ THE NEIGHBOURING HAZARD, which is a SUPPORTED construct sharing the same word — the shape
+    /// <summary>⛔ THE NEIGHBOURING HAZARD, a construct sharing the same word — the shape
     /// <c>conformance:cases/_unassigned/declined-validate-entry-name-still-0901</c> exists for on the DESTINATION side.
     /// §2023:12.3.7's SPECIAL-NAMES CLASS clause (<c>CLASS class-name IS literal THRU literal</c>) is claimed,
     /// implemented and reachable through the class condition; adding a data-description arm on the same leading
-    /// token must not disturb it. Asserted by RUNNING it, not merely compiling it, because a decline that fired
-    /// in the environment division would still let the program compile with the class condition mis-bound.</summary>
+    /// token must not disturb it.</summary>
     [Fact]
-    public void SpecialNamesClassClause_IsUnaffectedByTheDeclinedDataDescriptionArm()
+    public void SpecialNamesClassClause_IsUnaffectedByTheDataDescriptionArm()
     {
         var (ok, errors, _) = EditionHarness.CompileFull("""
                    IDENTIFICATION DIVISION.
@@ -332,6 +276,5 @@ public sealed class DeclinedFacilityTests
                """, 2023);
         Assert.True(ok, "the §2023:12.3.7 SPECIAL-NAMES CLASS clause is CLAIMED and must keep compiling: "
             + string.Join("\n", errors));
-        EditionHarness.AssertNoDiagnostic(errors, "COBOL1708");
     }
 }

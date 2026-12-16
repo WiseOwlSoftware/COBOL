@@ -14,7 +14,7 @@ internal readonly record struct ConditionAssociation(string Name, DataItem? Vari
 /// <summary>The validation clauses one data description entry wrote and the content-validation entries that follow it (the VALIDATE
 /// facility, docs/rearchitecture/DESIGN-validate-facility.md section 6): DEFAULT and DESTINATION (§2002:13.16.16, §2002:13.16.17; stages one
 /// and two, S2), CLASS (§2002:13.16.11) and the level-88 entries written in the content-validation format (§2002:13.16.61 format 5; both
-/// stage three, S3), captured at bind time as written: their operands are identifiers, literals, class words and conditions the PROCEDURE
+/// stage three, S3), INVALID, PRESENT WHEN and VARYING (S4) and VALIDATE-STATUS (§2002:13.16.60; stage five, S5), captured at bind time as written: their operands are identifiers, literals, class words and conditions the PROCEDURE
 /// phase resolves (<c>ValidateBinder.ScreenClauses</c>, before any statement binds), as a report SOURCE clause's are. A clause the entry did
 /// not write is null; <see cref="ContentEntries"/> is empty when no format-4 entry (§2002:13.14.1) follows it.</summary>
 internal sealed record ValidationClauses(DataItem Item, CobolParserCore.ValidateDefaultClauseContext? Default,
@@ -38,21 +38,10 @@ internal sealed record ValidationClauses(DataItem Item, CobolParserCore.Validate
     /// validation-clauses group brackets the clause once (§2023:13.16.2).</summary>
     internal CobolParserCore.ValidateVaryingClauseContext? Varying { get; init; }
 
-    /// <summary>True for a construct of the VALIDATE facility whose stage is BUILT, so it is this implementation's syntax: the binder captures it
-    /// and <c>DeclinedFacilityPass</c> neither declines it nor exempts it from the passes that diagnose syntax
-    /// (docs/rearchitecture/DESIGN-validate-facility.md section 6). The DEFAULT (§2002:13.16.16) and DESTINATION (§2002:13.16.17) clauses of
-    /// stage S2, the CLASS clause (§2002:13.16.11) and the content-validation entry's VALID or INVALID phrase (§2002:13.16.61 format 5) of
-    /// stage S3, and the INVALID clause (§2002:13.16.29), the PRESENT WHEN clause's format 2 (§2002:13.16.39) and a data description entry's
-    /// VARYING clause (§2002:13.16.62) of stage S4, each bound by <c>ValidateBinder</c>. The other alternatives of the validation group stay
-    /// declined until their stages land.</summary>
-    internal static bool IsBuilt(Antlr4.Runtime.Tree.IParseTree node) => node switch
-    {
-        CobolParserCore.ValidationClauseContext c =>
-            c.validateDefaultClause() is not null || c.validateDestinationClause() is not null || c.validateClassClause() is not null
-            || c.validateInvalidClause() is not null || c.validatePresentWhenClause() is not null || c.validateVaryingClause() is not null,
-        CobolParserCore.ValidateValidPhraseContext => true,
-        _ => false,
-    };
+    /// <summary>The entry's VALIDATE-STATUS clauses (§2002:13.16.60; §2023:13.18.62), in the order written: stage five of a VALIDATE statement applies
+    /// them in that order until one takes effect (§2023:13.18.62.4 GR5). Empty when the entry wrote none; the validation-clauses group repeats the
+    /// clause (§2023:13.16.2).</summary>
+    internal List<CobolParserCore.ValidateStatusClauseContext> Status { get; } = [];
 }
 
 /// <summary>One level-88 entry written in the content-validation format (§2002:13.14.1 format 4; §2002:13.16.61 format 5): its value set as the

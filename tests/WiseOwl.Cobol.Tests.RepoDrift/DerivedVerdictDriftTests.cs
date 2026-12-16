@@ -283,11 +283,6 @@ public sealed class DerivedVerdictDriftTests
             "Annex A.4.10 item 3 is Not claimed; items 1 and 2 ARE supported (docs/conformance/5/A.4.10.md, kb/Work PB285, PB5580)");
 
     [Fact]
-    public void NoValidateConditionedRow_Diverges() =>
-        AssertHeldAtTheDerivedVerdict("validate-only",
-            "Annex A.4.14 VALIDATE is Not claimed (CONFORMANCE.md §5, §4 item 3)");
-
-    [Fact]
     public void NoUnprovidedFloatingPointFormatRow_Diverges() =>
         AssertHeldAtTheDerivedVerdict("float-formats-not-provided",
             "FLOAT-BINARY-128 and the standard decimal floating-point usages are not provided (CONFORMANCE.md §2 "
@@ -504,72 +499,6 @@ public sealed class DerivedVerdictDriftTests
         // One row, one determination: these two are standard-binary-only's.
         Assert.DoesNotContain("AR-15.43.3-3", ids);
         Assert.DoesNotContain("AR-15.58.3-3", ids);
-    }
-
-    [Fact]
-    public void TheValidateSelector_IsStillSharp()
-    {
-        var (ids, _) = Select("validate-only");
-        Assert.InRange(ids.Count, 55, 110);   // 75 when it landed
-
-        Assert.Contains("FMT-14.9.50.2", ids);          // clause arm
-        Assert.Contains("GR-13.18.40.4-19", ids);       // text arm, reaching outside the module's own clauses
-        // Its identical sibling had been left BLANK by hand while -19 carried the verdict — the four-answers-to-
-        // one-question drift a derived verdict exists to stop.
-        Assert.Contains("GR-13.18.40.4-15", ids);
-        // DOC-A.1-86 cites exactly the two rules the text arm already stamps, so the selector's own reasoning
-        // convicts it. Reached by matching "format validation" rather than "format validation STAGE".
-        Assert.Contains("DOC-A.1-86", ids);
-        // ⛔ GR-13.18.64.4-2's antecedent is "If the VARYING clause is NOT specified in a report description
-        // entry", so the Report Writer licence cannot reach it — and its complementary half -6 was selected on
-        // an antecedent word-for-word identical. It had been excluded; that exclusion is gone.
-        Assert.Contains("GR-13.18.64.4-2", ids);
-        Assert.Contains("GR-13.18.64.4-6", ids);
-
-        // The PICTURE symbol table CONFORMS today, with code and a golden; its only VALIDATE text is an
-        // EXCEPTION ("except within the execution of a VALIDATE statement"). A rule that mentions VALIDATE as an
-        // exception is not conditioned on it.
-        Assert.DoesNotContain("GR-13.18.40.4-14", ids);
-        // The Report Writer arm of VARYING, which §5 records as implemented under A.4.11.
-        Assert.DoesNotContain("GR-13.18.64.4-3", ids);
-        Assert.DoesNotContain("GR-13.18.64.4-5", ids);
-        // ⚖ THE §2023:13.18.11 CLASS CLAUSE IS IN, by OWNER DECISION — these three
-        // assertions are `Contains`. Its content is entirely VALIDATE, yet
-        // Annex A.4 never lists it and it carries no obsolete-feature NOTE, so the alternative reading (not
-        // optional ⇒ A.4.1 obliges us to ACCEPT `CLASS IS NUMERIC`) was live and an agent could not settle it.
-        // The deciding ground is §2023:13.16.2 itself: its printed Format-1 validation-clauses group opens with
-        // `[ class-clause ]` and maps it to "13.18.11, CLASS clause".
-        foreach (string id in (string[])
-                 ["SR-13.18.11.3-1", "GR-13.18.11.4-1", "GR-13.18.11.4-2", "GR-13.18.11.4-3",
-                  "GR-13.18.11.4-4", "FMT-13.18.11.2"])
-            Assert.Contains(id, ids);
-        // ⛔ AND THE WORD IS NOT THE CLAUSE — the arm keys on the SECTION, so the two CLAIMED constructs that
-        // spell CLASS are untouched: §2023:12.3.7's SPECIAL-NAMES CLASS clause and §2023:8.8.4.4's simple class
-        // condition. This is what fails if someone re-expresses the arm as a text pattern on "CLASS clause".
-        // (Both ids are real catalog rows — a DoesNotContain on a rule-id that does not exist is vacuously
-        // green, which is how a control stops being evidence.)
-        var catalogIds = Catalog().Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
-        foreach (string id in (string[])["SR-12.3.7.3-1", "SR-8.8.4.4.3-1"])
-        {
-            Assert.Contains(id, catalogIds);
-            Assert.DoesNotContain(id, ids);
-        }
-        // EC-DATA-INCOMPATIBLE names VALIDATE only to exempt it.
-        Assert.DoesNotContain("GR-14.6.13.2-1", ids);
-        Assert.DoesNotContain("GR-14.6.13.2-2", ids);
-
-        // ⛔ THE FORMAT-BAND ARMS. These five rules say nothing about VALIDATE — GR-13.18.63.4-24
-        // reads, in full, "General rule 18 applies." — and were reachable by no clause or text arm; the printed band
-        // is the only thing that scopes them. SR-13.18.41.3-1 is PRESENT WHEN's FORMAT 2 (validation).
-        foreach (string id in (string[])["SR-13.18.63.3-36", "SR-13.18.63.3-38", "SR-13.18.63.3-39",
-                                         "GR-13.18.63.4-24", "SR-13.18.41.3-1"])
-            Assert.Contains(id, ids);
-        // …and the same clauses' OTHER bands stay out. PRESENT WHEN's FORMAT 1 is the Report Writer clause A.4.11
-        // shares (§5: PARTIAL, implemented); FORMATS 1 AND 2 holds for format 1 too, so a SUBSET test must refuse it;
-        // the VALUE clause's FORMAT 4 (report) and FORMAT 3 (condition-name) are claimed.
-        foreach (string id in (string[])["GR-13.18.41.4-2", "GR-13.18.41.4-3", "GR-13.18.41.4-1",
-                                         "SR-13.18.63.3-35", "SR-13.18.63.3-26"])
-            Assert.DoesNotContain(id, ids);
     }
 
     [Fact]
