@@ -1,0 +1,46 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
+
+namespace WiseOwl.Cobol.Compiler.Binding;
+
+/// <summary>One placement rule, transcribed from its sentence. <see cref="Clauses"/> is the SUBJECT set (every
+/// clause the sentence restricts), <see cref="Rule"/> the citation and <see cref="Sentence"/> the rule's own
+/// words, which is what the diagnostic quotes. <see cref="TypeDeclarationInAnySection"/> is §2023:13.18.22.3 SR1's
+/// third residence — "in level 1 type declarations", which names no section. <see cref="Levels"/> is the level-number
+/// set a <see cref="ClausePlacementKind.NotAtLevel"/> rule forbids; it is stated whole as the sentence states it, so
+/// a level the entry binder never sees here (66 and 88 are RENAMES and condition-name entries) is still in the row.
+/// <see cref="ResidenceLevels"/> is the OPPOSITE set — the level-numbers a <see cref="ClausePlacementKind.Residence"/>
+/// rule ADMITS; null is level 1 alone, which is what every residence sentence says but §2023:13.16.3 SR16's ("The level
+/// number of such data description entries shall be 1 or 77").</summary>
+internal sealed record ClausePlacementRule(
+    DataClauseKind Clauses, ClausePlacementKind Kind, string Rule, string Sentence, DiagnosticDescriptor Code,
+    DataClauseKind Excluded = DataClauseKind.None, EntrySections Sections = EntrySections.None,
+    bool TypeDeclarationInAnySection = false, IReadOnlyList<int>? Levels = null,
+    IReadOnlyList<int>? ResidenceLevels = null, string? Rule1985 = null, string? Sentence1985 = null)
+{
+    /// <summary>⛔ The rule's citation in the edition in force (kb/Work PB4950): <see cref="Rule1985"/> at COBOL-85 where
+    /// ANSI X3.23-1985 states the rule, else <see cref="Rule"/>.</summary>
+    public string RuleIn(WiseOwl.Cobol.Editions.EditionInfo edition) => edition.Cite(Rule1985 ?? Rule, Rule);
+
+    /// <summary>The rule's own words in the edition in force: the 1985 sentence at COBOL-85 where the row carries one.</summary>
+    public string SentenceIn(WiseOwl.Cobol.Editions.EditionInfo edition) => edition.Cite(Sentence1985 ?? Sentence, Sentence);
+
+    /// <summary>Why an entry at <paramref name="level"/> in <paramref name="section"/> breaks this
+    /// <see cref="ClausePlacementKind.Residence"/> row, in words for the diagnostic — or null when it does not.
+    /// ⛔ THE ONE residence test: <c>DataBinder.ScreenClausePlacement</c> asks it of a WRITTEN clause and
+    /// <c>TypeExpansion.ScreenComposedBased</c> of a BASED clause a TYPE or SAME AS clause composed into the entry, so
+    /// the two arms cannot hold different halves of one sentence (the SECTION half of SR16 is asked
+    /// by neither). <paramref name="section"/> is null for an entry no section describes (a compiler temporary).</summary>
+    public string? ResidenceFault(int level, EntrySection? section, bool isTypeDeclaration)
+    {
+        if (ResidenceLevels is { } admitted ? !admitted.Contains(level) : level != 1)
+            return $"this entry's level-number is {level:00}";
+        if (section is { } s && (Sections & (EntrySections)(1 << (int)s)) == 0
+            && !(TypeDeclarationInAnySection && isTypeDeclaration))
+            return $"this entry is in the {s.Words()}";
+        return null;
+    }
+}

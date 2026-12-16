@@ -4,66 +4,6 @@ using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>The DATA DIVISION section a data-description entry is written in — the argument of
-/// <c>DataBinder.BindEntries</c> (the section-scoped placement rules, e.g. CONSTANT RECORD is WS/LS-only, ISO
-/// §2023:13.18.15.3 SR1) and, per root, <see cref="DataItem.Section"/> (the section-worded operand rules).</summary>
-public enum EntrySection
-{
-    WorkingStorage,
-    LocalStorage,
-    Linkage,
-    File,
-    Communication,
-}
-
-/// <summary>The words a diagnostic names an <see cref="EntrySection"/> by — the section-worded operand and placement
-/// rules (the clause-placement residence test, the file-control and RECORD clause operand rules) all phrase it one way.</summary>
-public static class EntrySectionWords
-{
-    /// <summary>The section's name as the standard writes it in running text ("working-storage section").</summary>
-    public static string Words(this EntrySection section) => section switch
-    {
-        EntrySection.WorkingStorage => "working-storage section",
-        EntrySection.LocalStorage => "local-storage section",
-        EntrySection.Linkage => "linkage section",
-        EntrySection.File => "file section",
-        EntrySection.Communication => "communication section",
-        _ => section.ToString(),
-    };
-}
-
-/// <summary>The deferred declaration verdict <see cref="DataItem.Pending"/> carries between entry bind and the
-/// <c>DescriptionInheritance.UsageInheritanceWalk</c> adjudication (P5.11c — the explicit discriminant replacing the former
-/// reference-identity sentinel PicInfos <c>NationalUsagePending</c>/<c>BitUsagePending</c>/<c>RecoveryItem</c>).</summary>
-public enum PicPending
-{
-    /// <summary>No deferred adjudication.</summary>
-    None,
-    /// <summary>A PICTURE-less <c>USAGE NATIONAL</c> entry (ISO §2023:13.18.60.3 SR12 / §2023:13.18.60.4 GR1).</summary>
-    NationalUsage,
-    /// <summary>A PICTURE-less <c>USAGE BIT</c> entry (ISO §2023:13.18.60.3 SR5 / §2023:13.18.60.4 GR1).</summary>
-    BitUsage,
-}
-
-/// <summary>One Format 2 (table) VALUE phrase (ISO §2023:13.18.63.2, COBOL-2002): a literal list keyed to an occurrence
-/// range. <see cref="Literals"/> is the RAW operand text (decoded at emit — the Format-1 currency); <see cref="From"/>
-/// is subscript-1 (one integer per OCCURS dimension, SR20); <see cref="To"/> is the optional subscript-2 (SR21), null
-/// for the no-TO form (GR14 = fill to the table maximum). <see cref="Ordinal"/> is the source order (GR15 last-FROM
-/// wins on an overlap). <see cref="FromWritten"/> / <see cref="ToWritten"/> are the subscripts AS WRITTEN, one per
-/// entry of <see cref="From"/> / <see cref="To"/>: a subscript beyond the host range is carried SATURATED in the
-/// integer list (still out of every table's range), and a diagnostic quotes the written text, never
-/// the saturated number.</summary>
-public sealed record TableValueSpec(
-    IReadOnlyList<string> Literals, IReadOnlyList<int> From, IReadOnlyList<int>? To, int Ordinal,
-    IReadOnlyList<string> FromWritten, IReadOnlyList<string>? ToWritten)
-{
-    /// <summary>The FROM subscripts as the source wrote them, space-separated.</summary>
-    public string FromText => string.Join(" ", FromWritten);
-
-    /// <summary>The TO subscripts as the source wrote them, space-separated; empty for the no-TO form.</summary>
-    public string ToText => ToWritten is { } t ? string.Join(" ", t) : "";
-}
-
 /// <summary>
 /// A bound DATA DIVISION item: a node in the record tree. Elementary items (<see cref="Pic"/> non-null) become
 /// native C# fields; group items (children, no PIC) become nested <c>record struct</c> types. There is no byte
