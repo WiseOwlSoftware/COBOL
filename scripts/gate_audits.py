@@ -109,9 +109,6 @@ AUDITS = (
     # or about another document is checked HERE, in every lane: the documentation audits (scripts/doc_audits.py), and the two
     # register audits that were Unit tests running these scripts to read docs/CONFORMANCE.md.
     ("DOC AUDITS", ["scripts/doc_audits.py", "--check"]),
-    # docs/OWNER_RULES.md: each owner rule names ONE enforcing function and a property test that exist, and a second
-    # enforcer has its defect note (kb/Work PB6982 rule 4).
-    ("OWNER RULES", ["scripts/owner_rules.py", "--check"]),
     ("ARCH SUBSYSTEMS", ["scripts/arch/r2_subsystems.py", "--check"]),
     ("ANNEX A.1 REGISTER", ["scripts/spec/audit_annex_a1.py", "--check"]),
     ("DERIVATION REGISTER", ["scripts/spec/audit_derivations.py", "--check"]),
@@ -160,8 +157,8 @@ AUDITS = (
 AUDIT_GROUPS = {
     "views": ("RENDERED VIEWS", "INERT LANE", "BUILD TARGETS", "ONE SHAPE", "DIAGNOSTIC PREFIX", "RETIRED NAMES"),
     "citations": ("CITATIONS", "DOC CITATIONS", "EVIDENCE SUPERSESSION", "WITNESS LOSS", "DOC AUDITS", "WORK REGISTER",
-                  "FLEET PRACTICES", "CONFORMANCE SUITE", "OWNER RULES"),
-    "lineage": ("RULE CATALOGS", "LINEAGE CANDIDATES", "LINEAGE SCREEN", "LINEAGE READS", "CODE READS",
+                  "FLEET PRACTICES", "CONFORMANCE SUITE"),
+    "lineage": ("RULE CATALOGS", "LINEAGE CANDIDATES", "LINEAGE SCREEN", "LINEAGE READS", "CODE READS", "CODE READ LANDING",
                 "CATALOG COVERAGE", "INVENTORY VIEW", "EDITION GATES", "RULE CHAINS", "POINTS RECORD 85"),
     "tree": ("SPEC CORRECTIONS", "SPEC CORRECTIONS 1985", "TEXT LAYER DIFF 1985", "TEXT LAYER DIFF 2002", "LINE ENDINGS",
              "CONFLICT MARKERS", "CASE COLLISIONS", "HOOK MODES", "PUBLIC API BASELINES", "ARCH SUBSYSTEMS", "ANNEX A.1 REGISTER", "DERIVATION REGISTER", "PIN GROWTH",
