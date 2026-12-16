@@ -218,8 +218,8 @@ class Target:
         read of an excluded PATH is not covered (a directory holding one still is: the exclusion is of that path). A
         directory read is covered when the directory itself lies under an input pattern, or when it is a LISTING by a
         pattern (`dir/guard*.sh`) an input pattern equals. For `@population-inputs` a read is covered unless it is a
-        tooling-lane path: a test's read of an INERT path is the inert lane's to judge (its watch and its audits:
-        `inert_lane.py check`, DOC AUDITS), and the key of such a target already leaves inert paths out."""
+        tooling-lane path: a test's read of an INERT path is not a key input,
+        and the key of such a target already leaves inert paths out."""
         if any(not e.startswith("@") and lane_classification.under(read, e) for e in self.exclude):
             return False
         for p in self.inputs:

@@ -2,30 +2,11 @@
 """queue_facts.py — THE ONE READER OF GITHUB'S FACTS ABOUT THE OPEN PULL REQUESTS INTO MAIN AND THE MERGE QUEUE
 (kb/Work PB3023; DESIGN-orchestrator-loop.md section 4.9; DESIGN-test-build-ci.md section 3.17.2 step 3).
 
-    python scripts/orchestrator/queue_facts.py            # each open pull request into main, one line each
     python scripts/orchestrator/queue_facts.py --self-test
 
 Nothing else asks GitHub about a pull request's place in the queue. This docstring names no count of callers (a count
-rots): `grep -rn "queue_facts.<operation>" scripts` finds the callers of an operation. `read` answers this
-script's own listing of the open pull requests.
+rots): `grep -rn "queue_facts.<operation>" scripts` finds the callers of an operation.
 
-WHAT ONE READ RETURNS ({head branch: PullRequest}, or None when GitHub could not be asked):
-  - ONE GraphQL query: the merge queue's own entries on main (`mergeQueue(branch: "main")`, the queue's record of who
-    is in it) and every OPEN pull request into main with its head commit, `isInMergeQueue`, `mergeStateStatus`, when
-    auto-merge was enabled (`autoMergeRequest.enabledAt`), the newest RemovedFromMergeQueueEvent, whether a commit was
-    pushed after it (the last 100 removal and commit timeline items: `headRefOid` is the CURRENT head, which every push
-    moves, so a removal is read against the head it was observed at), and the head commit's check-runs
-    with the workflow run of each;
-  - the newest check-run of EVERY context on the head commit, read only from the NEWEST workflow run of each workflow
-    there: an older run of the same workflow on the same head was superseded (a reopen's run cancels it), so its
-    check-runs, its cancelled `ci-gate` among them, are history and never this head's facts. The
-    REQUIRED contexts' (ruleset.required_contexts: the committed ruleset's `required_status_checks`) are `checks`; the
-    others are `others`, the jobs a required check `needs:` (build-and-test.yml's `ci-gate` has no check-run at all
-    until they end, so without them a long `audits` job read as no work running). Only while a check-run is
-    UNRESOLVED (not COMPLETED) is its Actions job's own status asked of the REST jobs API (`actions/jobs/<id>`: for a
-    GitHub Actions check-run the check-run id IS the job id). A check-run still in progress whose job has completed is
-    a PROPAGATION FAULT (job `ci-gate` completed success, its check-run on the head
-    commit stays in_progress, the queue empty, the merge state BLOCKED): `CheckRun.stuck`.
 `fetch_bounce_results` asks for the REDS of a bounce: it downloads the test results of the
 newest failed merge-group run of a branch's open pull request into the worktree (`gate_host.CI_BOUNCE_RESULTS`), where the
 gate runs their classes first (`gate_host.Host.fetch_bounce_results`, called before every gate's order is drawn), and
@@ -60,193 +41,6 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, f
 from standard_streams import ensure_utf8  # noqa: E402
 
 Gh = Callable[[list[str]], tuple[int, str, str]]
-#: A check-run conclusion that keeps a required check from passing (GraphQL CheckConclusionState).
-FAILED = ("FAILURE", "TIMED_OUT", "CANCELLED", "ACTION_REQUIRED", "STARTUP_FAILURE", "STALE")
-
-QUERY = ('query($owner:String!,$name:String!){repository(owner:$owner,name:$name){'
-         'mergeQueue(branch:"main"){entries(first:100){nodes{state position enqueuedAt pullRequest{number}}}}'
-         'pullRequests(states:OPEN,baseRefName:"main",first:100){nodes{number url headRefName headRefOid '
-         'isInMergeQueue mergeStateStatus autoMergeRequest{enabledAt} '
-         'timelineItems(itemTypes:[REMOVED_FROM_MERGE_QUEUE_EVENT],last:1){nodes{'
-         '... on RemovedFromMergeQueueEvent{reason createdAt}}} '
-         'pushes:timelineItems(itemTypes:[REMOVED_FROM_MERGE_QUEUE_EVENT,PULL_REQUEST_COMMIT],last:100){nodes{__typename}} '
-         'commits(last:1){nodes{commit{oid checkSuites(first:20){nodes{workflowRun{databaseId workflow{databaseId}} '
-         'checkRuns(first:50){nodes{databaseId name status conclusion completedAt}}}}}}}}}}}')
-
-
-@dataclasses.dataclass(frozen=True)
-class CheckRun:
-    """The newest check-run of one context on a pull request's head commit."""
-    name: str
-    status: str                 # GraphQL CheckStatusState: QUEUED, IN_PROGRESS, COMPLETED, WAITING, PENDING, REQUESTED
-    conclusion: str             # GraphQL CheckConclusionState ('' while unresolved)
-    job: int                    # its databaseId: for GitHub Actions, the job id
-    run: int                    # its workflow run's databaseId (0: not an Actions check-run)
-    completed_at: str = ''
-    job_status: str = ''        # the Actions job's own status (REST), read only while the check-run is unresolved
-    job_completed_at: str = ''
-
-    @property
-    def resolved(self) -> bool:
-        return self.status == 'COMPLETED'
-
-    @property
-    def stuck(self) -> bool:
-        """The propagation fault: the check-run is unresolved, but the job that reports it has completed."""
-        return not self.resolved and self.job_status == 'completed'
-
-    @property
-    def failed(self) -> bool:
-        return self.resolved and self.conclusion in FAILED
-
-    @property
-    def done_at(self) -> str:
-        """When the work behind the check ended: the check-run's completion, else (stuck) its job's; '' while it runs."""
-        return self.completed_at if self.resolved else self.job_completed_at if self.stuck else ''
-
-
-@dataclasses.dataclass(frozen=True)
-class PullRequest:
-    number: int
-    url: str
-    head: str                       # the PR's head commit
-    in_queue: bool                  # the merge queue holds it (its entries name it, or isInMergeQueue)
-    auto_merge_at: str = ''         # when auto-merge was enabled ('' off): GitHub queues it once its required checks pass
-    merge_state: str = ''           # mergeStateStatus (BLOCKED, CLEAN, BEHIND, UNKNOWN, ...)
-    removed: str = ''               # the queue removed it: GitHub's reason and time (the newest RemovedFromMergeQueueEvent)
-    checks: tuple[CheckRun, ...] = ()   # the required contexts' newest check-runs on the head commit
-    repo: str = ''                  # owner/name: the repository the read asked about (a remedy names it)
-    pushed_since_removal: bool = False  # a commit reached the branch AFTER the newest queue removal: a head the queue never saw
-    others: tuple[CheckRun, ...] = ()   # every other context's newest check-run there: the jobs a required check needs
-    position: int = 0               # its place in the merge queue, 1 = the entry the queue builds first; 0 = not an entry
-
-    @property
-    def head_runs(self) -> tuple[CheckRun, ...]:
-        """Every context's newest check-run on the head commit, the required ones first: the head's checks' WORK, which
-        is still running while any of them runs, whether or not a required context has a check-run yet."""
-        return self.checks + self.others
-
-    @property
-    def bounced(self) -> str:
-        """The queue removed it AT THIS HEAD and nothing has queued it again (not in the queue, auto-merge off, nothing
-        pushed since): GitHub's reason. `head` is the pull request's CURRENT headRefOid, which every push moves, so the
-        removal is read against the head it was observed at: a push after it is the fix, a head the queue has not seen,
-        and the branch reads by its report like an unpushed finisher tip."""
-        return '' if self.in_queue or self.auto_merge_at or self.pushed_since_removal else self.removed
-
-    @property
-    def conflicts(self) -> bool:
-        """GitHub cannot create its merge commit (mergeStateStatus DIRTY): the branch conflicts with main, so neither
-        auto-merge nor a re-run nor a reopen can queue it; only the branch can, by bringing main in. Read before the queue takes it."""
-        return not self.in_queue and self.merge_state == 'DIRTY'
-
-    @property
-    def red(self) -> CheckRun | None:
-        """A required check that FAILED on the head before the queue took it: the pull request cannot enter the queue
-        until the branch changes."""
-        return None if self.in_queue else next((c for c in self.checks if c.failed), None)
-
-
-def _head_runs(commit: dict, required: tuple[str, ...]) -> tuple[list[CheckRun], list[CheckRun]]:
-    """(the required contexts' newest check-runs on the commit, in `required` order; every other context's, by name).
-    Newest is the highest databaseId (a re-run's is newer), read only from the newest workflow run of each workflow on
-    the commit: closing and reopening a pull request starts a new run of the workflow on the same head, which cancels
-    the one in flight, and that cancelled run's `ci-gate` FAILS ("audits=cancelled"). Read as the head's, it turned a
-    branch with no defect BOUNCED until the new run's own `ci-gate` existed (PR #760). A check suite
-    with no workflow run (another app's) is read as it is."""
-    suites = [s for s in ((commit.get('checkSuites') or {}).get('nodes') or []) if isinstance(s, dict)]
-
-    def run_of(suite: dict) -> tuple[int, int | None]:
-        wr = suite.get('workflowRun') or {}
-        return int(wr.get('databaseId') or 0), (wr.get('workflow') or {}).get('databaseId')
-    latest: dict[object, int] = {}
-    for suite in suites:
-        run, workflow = run_of(suite)
-        if workflow is not None:
-            latest[workflow] = max(latest.get(workflow, 0), run)
-    newest: dict[str, CheckRun] = {}
-    for suite in suites:
-        run, workflow = run_of(suite)
-        if workflow is not None and run != latest[workflow]:
-            continue
-        for c in ((suite.get('checkRuns') or {}).get('nodes') or []):
-            if not isinstance(c, dict) or not c.get('name'):
-                continue
-            cr = CheckRun(str(c['name']), str(c.get('status') or ''), str(c.get('conclusion') or ''),
-                          int(c.get('databaseId') or 0), run, str(c.get('completedAt') or ''))
-            if cr.name not in newest or cr.job > newest[cr.name].job:
-                newest[cr.name] = cr
-    return ([newest[n] for n in required if n in newest],
-            [newest[n] for n in sorted(newest) if n not in required])
-
-
-def _with_job(gh: Gh, repo: str, cr: CheckRun) -> CheckRun:
-    """An unresolved Actions check-run with its job's own status; one that cannot be read stays as it was (unknown,
-    never stuck)."""
-    if cr.resolved or not cr.job or not cr.run:
-        return cr
-    rc, out, _ = gh(['api', f'repos/{repo}/actions/jobs/{cr.job}'])
-    try:
-        job = json.loads(out) if rc == 0 else {}
-    except ValueError:
-        job = {}
-    if not isinstance(job, dict) or not job.get('status'):
-        return cr
-    return dataclasses.replace(cr, job_status=str(job['status']), job_completed_at=str(job.get('completed_at') or ''))
-
-
-def pushed_since_removal(timeline: list) -> bool:
-    """Whether a PullRequestCommit follows the newest RemovedFromMergeQueueEvent in the timeline window (oldest first,
-    the last 100 of the two kinds). A window with no removal holds only commits, all newer than a removal older than
-    the window, so a commit in it is a push since; the caller asks only for a pull request the queue removed."""
-    kinds = [str(i.get('__typename') or '') for i in timeline if isinstance(i, dict)]
-    last_removal = max((k for k, kind in enumerate(kinds) if kind == 'RemovedFromMergeQueueEvent'), default=-1)
-    return 'PullRequestCommit' in kinds[last_removal + 1:]
-
-
-def read(gh: Gh | None = None, required: tuple[str, ...] | None = None) -> dict[str, PullRequest] | None:
-    """{head branch: its OPEN pull request into main} (module doc), or None when GitHub could not be asked."""
-    run = gh or ruleset.real_gh
-    try:
-        required = required if required is not None else ruleset.required_contexts(ruleset.load_committed())
-        rc, out, _ = run(['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'])
-        repo = out.strip()
-        owner, _, name = repo.partition('/')
-        if rc != 0 or not name:
-            return None
-        rc, out, _ = run(['api', 'graphql', '-f', f'query={QUERY}', '-F', f'owner={owner}', '-F', f'name={name}'])
-        if rc != 0:
-            return None
-        data = json.loads(out)['data']['repository']
-        nodes = data['pullRequests']['nodes']
-        entries = ((data.get('mergeQueue') or {}).get('entries') or {}).get('nodes') or []
-        # The entries in the queue's own order (`position`, else the order GitHub listed them): a pull request's place in
-        # it is what a conflict between two queued heads is read against.
-        listed = [e for e in entries if isinstance(e, dict)]
-        queued = {int((e.get('pullRequest') or {}).get('number') or 0): int(e.get('position') or i + 1)
-                  for i, e in enumerate(listed)}
-        prs: dict[str, PullRequest] = {}
-        for n in nodes if isinstance(nodes, list) else ():
-            if not isinstance(n, dict) or not n.get('headRefName'):
-                continue
-            number = int(n.get('number') or 0)
-            removed = [e for e in ((n.get('timelineItems') or {}).get('nodes') or []) if isinstance(e, dict) and e]
-            commits = [c.get('commit') or {} for c in ((n.get('commits') or {}).get('nodes') or []) if isinstance(c, dict)]
-            checks, others = _head_runs(commits[-1], required) if commits else ([], [])
-            prs[str(n['headRefName'])] = PullRequest(
-                number, str(n.get('url') or ''), str(n.get('headRefOid') or ''),
-                number in queued or bool(n.get('isInMergeQueue')),
-                str((n.get('autoMergeRequest') or {}).get('enabledAt') or ''), str(n.get('mergeStateStatus') or ''),
-                f"{removed[-1].get('reason') or 'no reason given'} at {removed[-1].get('createdAt') or '?'}"
-                if removed else '',
-                tuple(_with_job(run, repo, c) for c in checks), repo,
-                bool(removed) and pushed_since_removal((n.get('pushes') or {}).get('nodes') or []),
-                tuple(_with_job(run, repo, c) for c in others), queued.get(number, 0))
-        return prs
-    except (ruleset.Unobserved, ValueError, KeyError, TypeError, AttributeError):
-        return None
-
-
 # ── THE COMMITS THE QUEUE IS TESTING ─────────────────────────────────────────────────────────────
 #: Each current entry's head commit: the merge-group commit (`gh-readonly-queue/main/pr-<n>-<sha>`) its workflow run
 #: tests. `pageInfo`, so a queue longer than one page is an INCOMPLETE read, never a short one.
@@ -500,54 +294,7 @@ def _no_bounce(dest: pathlib.Path, why: str) -> BounceFetch:
     return BounceFetch(f'ci bounce: none ({why})')
 
 
-def describe(pr: PullRequest) -> str:
-    """One line of what GitHub says about the pull request's way into the queue (the survey and the watch say it)."""
-    checks = '; '.join(f'{c.name} {c.status.lower() or "?"}' + (f' {c.conclusion.lower()}' if c.conclusion else '')
-                       + (f', its job {c.job_status} {c.job_completed_at}' if c.job_status and not c.resolved else '')
-                       for c in pr.checks) or 'no required check-run on the head yet'
-    running = [c.name for c in pr.others if not c.resolved]
-    return (f'merge state {pr.merge_state or "?"}; {checks}' + (f'; still running: {", ".join(running)}' if running else '')
-            + (f'; auto-merge on since {pr.auto_merge_at}' if pr.auto_merge_at else '; auto-merge off'))
-
-
 # ── self-test ────────────────────────────────────────────────────────────────────────────────────────────────────
-def fake(prs: list[dict], entries: list[int] = (), jobs: dict[int, dict] | None = None,
-         log: list[list[str]] | None = None) -> Gh:
-    """A gh that answers the repository's name, the one GraphQL query and the jobs API from planted data."""
-    def gh(args: list[str]) -> tuple[int, str, str]:
-        if log is not None:
-            log.append(list(args))
-        if args[:2] == ['repo', 'view']:
-            return 0, 'o/r\n', ''
-        if args[:2] == ['api', 'graphql']:
-            return 0, json.dumps({'data': {'repository': {
-                'mergeQueue': {'entries': {'nodes': [{'state': 'QUEUED', 'pullRequest': {'number': n}} for n in entries]}},
-                'pullRequests': {'nodes': prs}}}}), ''
-        if args[0] == 'api' and '/actions/jobs/' in args[1]:
-            job = (jobs or {}).get(int(args[1].rsplit('/', 1)[1]))
-            return (0, json.dumps(job), '') if job else (1, '', 'HTTP 404')
-        return 1, '', 'unrouted'
-    return gh
-
-
-def node(number: int, branch: str, head: str, *, in_queue: bool = False, auto: str = '', state: str = 'BLOCKED',
-         removed: str = '', runs: list[dict] = (), pushed: int = 0,
-         suites: list[tuple[int | None, int, list[dict]]] | None = None) -> dict:
-    """A planted GraphQL pull-request node; `runs`: check-runs of one suite, workflow run 900 + number of workflow 1;
-    `suites`: instead, (workflow, its run, check-runs) per suite, workflow None for a suite with no workflow run;
-    `pushed`: commits pushed to the branch after the queue removed it (the `pushes` window: two commits, the removal,
-    then those)."""
-    suites = suites if suites is not None else [(1, 900 + number, list(runs))]
-    commit, removal = {'__typename': 'PullRequestCommit'}, {'__typename': 'RemovedFromMergeQueueEvent'}
-    return {'number': number, 'url': f'u{number}', 'headRefName': branch, 'headRefOid': head, 'isInMergeQueue': in_queue,
-            'mergeStateStatus': state, 'autoMergeRequest': {'enabledAt': auto} if auto else None,
-            'timelineItems': {'nodes': [{'reason': removed, 'createdAt': '2026-10-22T18:00:00Z'}] if removed else []},
-            'pushes': {'nodes': [commit, commit] + ([removal] if removed else []) + [commit] * pushed},
-            'commits': {'nodes': [{'commit': {'oid': head, 'checkSuites': {'nodes': [
-                {'workflowRun': None if workflow is None else {'databaseId': run, 'workflow': {'databaseId': workflow}},
-                 'checkRuns': {'nodes': list(checks)}} for workflow, run, checks in suites]}}}]}}
-
-
 def self_test() -> int:
     failures: list[str] = []
 
@@ -556,107 +303,8 @@ def self_test() -> int:
         if not ok:
             failures.append(label)
 
-    req = ('ci-gate',)
-    gate = lambda job, status, concl='', done='': {'databaseId': job, 'name': 'ci-gate', 'status': status,  # noqa: E731
-                                                   'conclusion': concl or None, 'completedAt': done or None}
-    log: list[list[str]] = []
-    prs = read(fake([
-        node(1, 'queued', 'a1', runs=[gate(11, 'COMPLETED', 'SUCCESS', '2026-10-22T18:00:00Z')]),
-        node(2, 'flag', 'b1', in_queue=True),
-        node(3, 'auto', 'c1', auto='2026-10-22T18:44:50Z', runs=[gate(31, 'IN_PROGRESS')]),
-        node(4, 'stuck', 'd1', auto='2026-10-22T18:44:50Z',
-             runs=[gate(41, 'IN_PROGRESS'), {**gate(40, 'COMPLETED', 'FAILURE', 'x'), 'name': 'audits'}]),
-        node(5, 'removed', 'e1', removed='FAILED_CHECKS'),
-        node(6, 'red', 'f1', auto='2026-10-22T18:44:50Z', runs=[gate(61, 'COMPLETED', 'FAILURE', 'y'),
-                                                               gate(60, 'COMPLETED', 'SUCCESS', 'z')]),
-        node(7, 'rerun', 'g1', auto='2026-10-22T18:44:50Z', runs=[gate(70, 'IN_PROGRESS'),
-                                                                 gate(71, 'COMPLETED', 'SUCCESS', '2026-10-22T19:36:04Z')]),
-    ], entries=[1], jobs={31: {'status': 'in_progress'}, 41: {'status': 'completed', 'completed_at': '2026-10-22T18:46:46Z'},
-                          70: {'status': 'completed', 'completed_at': 'w'}}, log=log), required=req) or {}
-    expect("a pull request the merge queue's own entries name, or that GitHub says isInMergeQueue, is in the queue; "
-           "auto-merge on is NOT in the queue",
-           prs['queued'].in_queue and prs['flag'].in_queue and not prs['auto'].in_queue
-           and prs['auto'].auto_merge_at == '2026-10-22T18:44:50Z' and prs['auto'].repo == 'o/r', str(prs))
-    order = read(fake([node(1, 'first-listed', 'x1', in_queue=True), node(2, 'second-listed', 'y1', in_queue=True),
-                       node(3, 'flagged', 'z1', in_queue=True)], entries=[2, 1]), required=req) or {}
-    expect("a queued pull request carries its place in the queue, the order of the queue's own entries (kb/Work PB3723: "
-           "a conflict between two queued heads is read against it); one that only GitHub's flag calls queued has none",
-           (order['second-listed'].position, order['first-listed'].position, order['flagged'].position) == (1, 2, 0)
-           and prs['queued'].position == 1 and prs['auto'].position == 0, str(order))
-    stuck = prs['stuck'].checks
-    expect("a required check-run in progress whose Actions job completed is STUCK (PR #385's propagation fault), with "
-           "the job's completion as its time; one whose job still runs is not; an unrequired check is no required one "
-           "(it is among `others`, and its failure is no red)",
-           [c.name for c in stuck] == ['ci-gate'] and stuck[0].stuck and stuck[0].done_at == '2026-10-22T18:46:46Z'
-           and stuck[0].run == 904 and not prs['auto'].checks[0].stuck and prs['auto'].checks[0].done_at == ''
-           and [c.name for c in prs['stuck'].others] == ['audits'] and prs['stuck'].red is None,
-           f'{stuck} {prs["auto"].checks} {prs["stuck"].others}')
-    jobs_read = sorted(a[1].rsplit('/', 1)[1] for a in log if a[0] == 'api' and '/actions/jobs/' in a[1])
-    expect("only an unresolved check-run asks the jobs API (a resolved one, required or not, never does); the newest "
-           "check-run of a context decides (a re-run's), so a re-run that completed is not stuck",
-           jobs_read == ['31', '41'] and prs['rerun'].checks[0].job == 71 and not prs['rerun'].checks[0].stuck,
-           f'{jobs_read} {prs["rerun"].checks}')
-    expect("a pull request the queue removed with auto-merge off is BOUNCED with GitHub's reason; a required check "
-           "that FAILED before the queue is its red (the newest run decides)",
-           prs['removed'].bounced.startswith('FAILED_CHECKS') and prs['red'].red is not None
-           and prs['red'].red.job == 61 and prs['stuck'].red is None and not prs['queued'].bounced,
-           f'{prs["removed"]} {prs["red"]}')
-    fixed = read(fake([node(11, 'fixed', 'k1', removed='FAILED_CHECKS', pushed=3),
-                       node(12, 'again', 'l1', removed='FAILED_CHECKS', auto='t', pushed=1),
-                       node(13, 'old', 'm1', removed='FAILED_CHECKS')]), required=req) or {}
-    expect("a pull request the queue removed is BOUNCED only at the head it was removed at: a commit pushed after the "
-           "removal makes its current head a new one (PB3275 variant 3: the head is headRefOid, which every push moves), "
-           "so it is not bounced; one with no push since still is",
-           not fixed['fixed'].bounced and fixed['fixed'].removed.startswith('FAILED_CHECKS')
-           and fixed['fixed'].pushed_since_removal and not fixed['again'].bounced and fixed['old'].bounced
-           and not fixed['old'].pushed_since_removal and not prs['removed'].pushed_since_removal, str(fixed))
-    expect("the timeline window is read oldest first: commits before the newest removal are no push since; with no "
-           "removal in the window every commit in it is newer than the removal; a malformed item counts for nothing",
-           not pushed_since_removal([{'__typename': 'PullRequestCommit'}, {'__typename': 'RemovedFromMergeQueueEvent'}])
-           and pushed_since_removal([{'__typename': 'RemovedFromMergeQueueEvent'}, {'__typename': 'PullRequestCommit'}])
-           and pushed_since_removal([{'__typename': 'PullRequestCommit'}, {'__typename': 'RemovedFromMergeQueueEvent'},
-                                     {'__typename': 'RemovedFromMergeQueueEvent'}, {'__typename': 'PullRequestCommit'}])
-           and not pushed_since_removal([{'__typename': 'RemovedFromMergeQueueEvent'}, {'__typename': 'PullRequestCommit'},
-                                         {'__typename': 'RemovedFromMergeQueueEvent'}])
-           and pushed_since_removal([{'__typename': 'PullRequestCommit'}]) and not pushed_since_removal([None, {}, 'x'])
-           and not pushed_since_removal([]))
-    dirty = read(fake([node(9, 'dirty', 'i1', auto='t', state='DIRTY', runs=[gate(91, 'COMPLETED', 'SUCCESS', 'v')]),
-                       node(10, 'dirtyq', 'j1', in_queue=True, state='DIRTY')]), required=req) or {}
-    expect("a pull request whose merge commit GitHub cannot create (mergeStateStatus DIRTY) CONFLICTS with main, its "
-           "checks green or not; one the queue already holds does not (kb/Work PB3527 review R1-5)",
-           dirty['dirty'].conflicts and dirty['dirty'].red is None and not dirty['dirtyq'].conflicts
-           and not prs['auto'].conflicts, str(dirty))
-    lost = read(fake([node(8, 'lost', 'h1', auto='t', runs=[gate(81, 'IN_PROGRESS')])], jobs={}), required=req) or {}
-    expect("a job the jobs API cannot read leaves the check-run unknown, never stuck",
-           not lost['lost'].checks[0].stuck and lost['lost'].checks[0].job_status == '', str(lost))
-    # PR #777's shape: the lane's reopen started run 960 on the head and cancelled run 950, whose
-    # ci-gate then FAILED ("audits=cancelled"); the new run's audits still runs and its ci-gate does not exist yet.
-    named = lambda name, job, status, concl='', done='': {**gate(job, status, concl, done), 'name': name}  # noqa: E731
-    reopened = read(fake([node(20, 'reopened', 'n1', auto='t', suites=[
-        (1, 950, [gate(951, 'COMPLETED', 'FAILURE', '2026-10-29T22:55:40Z'),
-                  named('audits', 952, 'COMPLETED', 'CANCELLED', '2026-10-29T22:55:19Z')]),
-        (1, 960, [named('audits', 961, 'IN_PROGRESS'), named('changes', 962, 'COMPLETED', 'SUCCESS', '2026-10-29T22:56:20Z')]),
-        (2, 940, [named('lint', 941, 'COMPLETED', 'SUCCESS', '2026-10-29T22:50:00Z')]),
-        (None, 0, [named('ext', 931, 'COMPLETED', 'SUCCESS', '2026-10-29T22:49:00Z')])])],
-        jobs={961: {'status': 'in_progress'}}), required=req) or {}
-    r = reopened.get('reopened')
-    expect("a superseded run's check-runs are history (kb/Work PB4052): the newer run of the same workflow on the head "
-           "decides, so the cancelled run's FAILED ci-gate is no red and no required check-run exists yet; every other "
-           "context's newest check-run is read (`others`: the newer run's jobs, another workflow's newest run, a suite with "
-           "no workflow run), an unresolved one with its job's status, and the survey's line says what still runs",
-           r is not None and r.checks == () and r.red is None
-           and [c.name for c in r.others] == ['audits', 'changes', 'ext', 'lint']
-           and r.others[0].run == 960 and r.others[0].job_status == 'in_progress' and not r.others[0].stuck
-           and [c.name for c in r.head_runs] == ['audits', 'changes', 'ext', 'lint']
-           and 'no required check-run on the head yet; still running: audits' in describe(r), f'{r}')
-
     def offline(args: list[str]) -> tuple[int, str, str]:
         raise ruleset.Unobserved('no network')
-    expect("offline, a gh failure or a malformed answer is None (a non-observation), never {}",
-           read(offline, required=req) is None and read(lambda a: (1, '', 'x'), required=req) is None
-           and read(lambda a: (0, 'o/r' if a[0] == 'repo' else '{"data":{}}', ''), required=req) is None)
-    expect("the required contexts come from the committed ruleset (ruleset.required_contexts)",
-           ruleset.required_contexts(ruleset.load_committed()) == ('ci-gate',))
     # THE REDS OF A BOUNCE: the failed merge-group run's artifacts, into the worktree.
     import tempfile  # noqa: PLC0415
     group = lambda n, rid, concl, sha='abc123': {'id': rid, 'head_branch': f'gh-readonly-queue/main/pr-{n}-{sha}',  # noqa: E731
@@ -856,16 +504,7 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
-    prs = read()
-    if prs is None:
-        print('queue_facts: GitHub could not be asked (offline, no gh, or not authenticated): NOT OBSERVED')
-        return 2
-    for branch, pr in sorted(prs.items(), key=lambda kv: kv[1].number):
-        where = ('IN THE QUEUE' if pr.in_queue else 'RED' if pr.red else 'CONFLICTS' if pr.conflicts
-                 else 'BOUNCED' if pr.bounced else 'PUSHED SINCE ITS REMOVAL' if pr.removed and pr.pushed_since_removal
-                 else 'NOT QUEUED')
-        print(f'#{pr.number} {branch} @{pr.head[:12]}: {where} — {describe(pr)}')
-    return 0
+    ap.error('no command: this module is a library (fetch_bounce_results, live_heads); --self-test runs its cases')
 
 
 if __name__ == '__main__':

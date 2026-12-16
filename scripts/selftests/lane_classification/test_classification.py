@@ -5,7 +5,6 @@ import sys
 import lane_classification
 import selftest_cases
 from standard_streams import ensure_utf8
-from fixtures import refused
 
 CLASSIFICATION = lane_classification.CLASSIFICATION
 Classification = lane_classification.Classification
@@ -13,6 +12,15 @@ Lane = lane_classification.Lane
 MARKDOWN_ENTRY = lane_classification.MARKDOWN_ENTRY
 TEST_FREE_LANES = lane_classification.TEST_FREE_LANES
 under = lane_classification.under
+
+
+def refused(make) -> bool:
+    """Whether a constructor refuses its arguments (ValueError)."""
+    try:
+        make()
+    except ValueError:
+        return True
+    return False
 
 real = CLASSIFICATION
 # The mechanics, on a planted classification with a READ entry.

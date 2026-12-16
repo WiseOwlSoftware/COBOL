@@ -369,7 +369,7 @@ def self_test() -> int:
          "from datetime import timedelta\nWINDOW = timedelta(days=1)\n", True),
         ("a Python file that compares a `now` it was handed", "a.py", "def f(clock):\n    return clock.now()\n", True),
         ("a Python file that names the shift variable", "a.py", "import os\nx = os.environ.get('" + SHIFT_ENV + "')\n", True),
-        ("a Python file with no time module, clock or date (inert_lane.py's shape)", "a.py",
+        ("a Python file with no time module, clock or date (lane_classification.py's shape)", "a.py",
          "import os\nROOTS = ('scripts/',)\n# datetime.now() in a comment\n", False),
         ("a dated data fixture", "data/runs.json", '{"when": "2026-11-09T09:00:00Z"}', True),
         ("a timestamped name in a data file", "data/log.txt", "TestResults/000001-20261111T023340Z/gate.log", True),

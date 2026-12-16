@@ -82,7 +82,7 @@ def case_b_gate_nests_and_writes_back(expect):
     expect("the gate's release writes the job's lease back", wl.release(wt, g.id) and wl.Lease.parse(wl.read_reason(wt)) == job)
     wl.release(wt, job.id)
     expect("the last release unlocks the worktree", wl.read_reason(wt) is None)
-    held = wl.hold(wt, "land", "enqueue", "a landing")
+    held = wl.hold(wt, "probe", "probe", "a probe")
     expect("a held run presents its lease to its own children while it holds it",
            os.environ.get(wl.PRESENT_ENV) == held.lease.id)
     held.release()
@@ -91,7 +91,7 @@ def case_b_gate_nests_and_writes_back(expect):
     outer = "L-the-lease-of-the-run-this-one-is-a-child-of"
     os.environ[wl.PRESENT_ENV] = outer
     try:
-        inner = wl.hold(wt, "land", "enqueue", "a landing")
+        inner = wl.hold(wt, "probe", "probe", "a probe")
         expect("a run that is the child of a run presenting a lease presents its own while it holds it",
                os.environ.get(wl.PRESENT_ENV) == inner.lease.id != outer)
         inner.release()
@@ -183,22 +183,22 @@ def case_e_the_command(expect):
 def case_f_own_resumes_and_a_reboot_frees_it(expect):
     """THE RESUME RULE (section 7.3): a holder that outlives its processes re-reads its lease by kind and holder."""
     repo, wt, cdir = _world("own")
-    first = wl.own(wt, "train", "T1", "the train lane's build of T1", coord_dir=cdir)
-    again = wl.own(wt, "train", "T1", "a second take after a crash", coord_dir=cdir)
+    first = wl.own(wt, "hand", "T1", "the train lane's build of T1", coord_dir=cdir)
+    again = wl.own(wt, "hand", "T1", "a second take after a crash", coord_dir=cdir)
     expect("the holder's own live lease is resumed, the same id, nothing journaled",
            again == first and not (cdir / "landing" / "leases.jsonl").exists())
     try:
-        wl.own(wt, "train", "T2", "another train", coord_dir=cdir)
+        wl.own(wt, "hand", "T2", "another train", coord_dir=cdir)
         expect("another holder's live lease refuses the take, naming it", False)
     except wl.LeaseHeld as e:
         expect("another holder's live lease refuses the take, naming it", "T1" in str(e), str(e))
-    rebooted = wl.own(wt, "train", "T1", "after the restart", coord_dir=cdir, lease_alive=lambda le: le.id != first.id)
+    rebooted = wl.own(wt, "hand", "T1", "after the restart", coord_dir=cdir, lease_alive=lambda le: le.id != first.id)
     ev = _events(cdir)
     expect("its own lease of another boot is stale: taken over anew and journaled lease-stolen, naming the old holder",
            rebooted.id != first.id and wl.Lease.parse(wl.read_reason(wt)) == rebooted
            and ev[-1]["event"] == "lease-stolen" and first.id in ev[-1]["stale"] and ev[-1]["holder"] == "T1", str(ev))
     try:
-        wl.own(wt.parent / "never-made", "train", "T1", "x", coord_dir=cdir)
+        wl.own(wt.parent / "never-made", "hand", "T1", "x", coord_dir=cdir)
         expect("a worktree not there is NotLinked", False)
     except wl.NotLinked:
         expect("a worktree not there is NotLinked", True)
@@ -209,10 +209,10 @@ def case_g_a_stale_layer_reverts_to_the_live_lock_beneath(expect):
     """A gate killed under a live lease leaves a stale layer over it: no taker steals the live lease beneath, and its
     holder resumes it; its holder resumes it under its own gate still running too, which refuses every other starter."""
     repo, wt, cdir = _world("layer")
-    train = wl.own(wt, "train", "T1", "the train lane's gate of T1", coord_dir=cdir)
+    train = wl.own(wt, "hand", "T1", "the train lane's gate of T1", coord_dir=cdir)
     gate = wl.take(wt, "gate", "gate", "gate run", wl.process_heartbeat(), present=train.id, coord_dir=cdir)
     expect("the holder resumes its own lease under the gate it started, which still runs",
-           wl.own(wt, "train", "T1", "the lane after a crash", coord_dir=cdir) == train
+           wl.own(wt, "hand", "T1", "the lane after a crash", coord_dir=cdir) == train
            and wl.Lease.parse(wl.read_reason(wt)) == gate)
     try:
         wl.take(wt, "gate", "gate", "a second gate", wl.process_heartbeat(), present=train.id, coord_dir=cdir)
@@ -229,7 +229,7 @@ def case_g_a_stale_layer_reverts_to_the_live_lock_beneath(expect):
                "T1" in str(e) and wl.Lease.parse(wl.read_reason(wt)) == train, str(e))
     gate = wl.take(wt, "gate", "gate", "gate run", wl.process_heartbeat(), present=train.id, coord_dir=cdir)
     dead = lambda le: le.id != gate.id  # noqa: E731
-    resumed = wl.own(wt, "train", "T1", "the regate", coord_dir=cdir, lease_alive=dead)
+    resumed = wl.own(wt, "hand", "T1", "the regate", coord_dir=cdir, lease_alive=dead)
     regate = wl.take(wt, "gate", "gate", "the regate", wl.process_heartbeat(), present=train.id, coord_dir=cdir,
                      lease_alive=dead)
     expect("the train resumes its own lease from under the dead gate's layer, and its regate nests over it with the "
@@ -246,9 +246,9 @@ def case_g_a_stale_layer_reverts_to_the_live_lock_beneath(expect):
         expect("an operator's hold under a dead gate still refuses a starter",
                wl.read_reason(wt) == "HELD by owner 2026-12-01: frozen")
     repo.git("worktree", "unlock", str(wt))
-    train = wl.own(wt, "train", "T1", "the train lane's gate of T1", coord_dir=cdir)
+    train = wl.own(wt, "hand", "T1", "the train lane's gate of T1", coord_dir=cdir)
     gate = wl.take(wt, "gate", "gate", "gate run", wl.process_heartbeat(), present=train.id, coord_dir=cdir)
-    rebooted = wl.own(wt, "train", "T1", "after the restart", coord_dir=cdir, lease_alive=lambda le: False)
+    rebooted = wl.own(wt, "hand", "T1", "after the restart", coord_dir=cdir, lease_alive=lambda le: False)
     ev = _events(cdir)
     expect("after a host restart the whole stale stack is taken over at once, journaled naming each layer",
            wl.Lease.parse(wl.read_reason(wt)) == rebooted and rebooted.under is None and len(ev) == 1
@@ -258,15 +258,15 @@ def case_g_a_stale_layer_reverts_to_the_live_lock_beneath(expect):
 
 def case_h_surrender_gives_it_back_wherever_it_stands(expect):
     repo, wt, cdir = _world("surrender")
-    train = wl.own(wt, "train", "T1", "x", coord_dir=cdir)
+    train = wl.own(wt, "hand", "T1", "x", coord_dir=cdir)
     expect("a lease on top is given back", wl.surrender(wt, train.id) and wl.read_reason(wt) is None)
-    train = wl.own(wt, "train", "T1", "x", coord_dir=cdir)
+    train = wl.own(wt, "hand", "T1", "x", coord_dir=cdir)
     gate = wl.take(wt, "gate", "gate", "gate run", wl.process_heartbeat(), present=train.id, coord_dir=cdir)
     expect("under a live gate it is left for the gate to write back",
            not wl.surrender(wt, train.id) and wl.Lease.parse(wl.read_reason(wt)) == gate)
     wl.release(wt, gate.id)
     expect("once the gate wrote it back it is given back", wl.surrender(wt, train.id) and wl.read_reason(wt) is None)
-    train = wl.own(wt, "train", "T1", "x", coord_dir=cdir)
+    train = wl.own(wt, "hand", "T1", "x", coord_dir=cdir)
     gate = wl.take(wt, "gate", "gate", "gate run", wl.process_heartbeat(), present=train.id, coord_dir=cdir)
     expect("under a dead gate's layer it is given back, the layer set aside",
            wl.surrender(wt, train.id, lease_alive=lambda le: le.id != gate.id) and wl.read_reason(wt) is None)
@@ -279,11 +279,11 @@ def case_h_surrender_gives_it_back_wherever_it_stands(expect):
 
 def case_i_born_leased_and_a_probe_nests(expect):
     repo, wt, cdir = _world("born")
-    born = wl.mint("train", "T1-c", "the train lane's control of T1")
+    born = wl.mint("hand", "T1-c", "the train lane's control of T1")
     wt2 = wt.parent / "wt2"
     repo.git("worktree", "add", "-q", "--detach", "--lock", "--reason", born.reason(), str(wt2), "main")
     expect("a worktree created with a minted lease's reason is born leased to its holder, resumed by it",
-           wl.Lease.parse(wl.read_reason(wt2)) == born and wl.own(wt2, "train", "T1-c", "x", coord_dir=cdir) == born)
+           wl.Lease.parse(wl.read_reason(wt2)) == born and wl.own(wt2, "hand", "T1-c", "x", coord_dir=cdir) == born)
     probe = wl.take(wt2, "probe", "probe.py run", "a probe run", wl.process_heartbeat(), present=born.id, coord_dir=cdir)
     expect("a probe presenting the train's lease nests over it, and no other commit goes in beside it",
            probe.under == born.reason() and "probe" in wl.NO_COMMIT and wl.release(wt2, probe.id)
