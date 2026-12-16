@@ -284,39 +284,37 @@ public sealed class ReservedWordPositionConformanceTests
         01 WS-MSG PIC X(30) VALIDATE-STATUS IS "ERR" WHEN NO ERROR
            ON FORMAT CONTENT RELATION FOR WS-A.
         PROCEDURE DIVISION.
-            DISPLAY "UNREACHABLE".
+            VALIDATE WS-REC.
             STOP RUN.
         """;
 
     /// <summary>⛔ THE POSITION DISTINCTION THE §2023:8.9 RESERVATION GATE MUST RESPECT. FORMAT is §2023:8.9-reserved
     /// from 2002 AND has a lexer token, so the gate removes its <c>cobolWord</c> alternative there; the ON-phrase
     /// slot borrowed <c>cobolWord</c> to match it, which turned this legal clause into a parse error carrying a
-    /// FALSE "'FORMAT' … cannot be used as a user-defined word". The word is a KEYWORD here, so the answer is
-    /// the declined-facility COBOL1708 (Annex A.4.14 — the VALIDATE facility's support is not claimed) and
-    /// NO §2023:8.9 diagnostic at all. The <c>declined-validate-status</c> negative case is the corpus twin.</summary>
+    /// FALSE "'FORMAT' … cannot be used as a user-defined word". The word is a KEYWORD here, so the clause
+    /// compiles with NO §2023:8.9 diagnostic at all. The
+    /// <c>conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-stages</c> golden is the runtime twin.</summary>
     [Theory]
     [InlineData(2002)]
     [InlineData(2014)]
     [InlineData(2023)]
-    public void ValidateStatusOnPhrase_FormatIsAKeywordUse_DeclinedNever0901(int edition)
+    public void ValidateStatusOnPhrase_FormatIsAKeywordUse_Never0901(int edition)
     {
         var (ok, diags) = EditionHarness.Compile(ValidateStatusOnPhraseProgram, edition);
-        Assert.False(ok, $"--std {edition} must decline the VALIDATE-STATUS clause");
-        EditionHarness.AssertHasDiagnostic(diags, "COBOL1708");
+        Assert.True(ok, $"--std {edition}: the VALIDATE-STATUS clause is legal: {string.Join("; ", diags)}");
         EditionHarness.AssertNoDiagnostic(diags, "COBOL0901");
     }
 
     /// <summary>The same clause under <c>--permissive</c>: FORMAT is a word COBOL-2002 ADDED to §2023:8.9 (r85 false),
     /// so its verdict is <c>Removed</c>, the migration mode HAS a pre-reservation reading to restore and the gate
-    /// stands down — the decline stays a warning and the program compiles. (The gate is not blanket-off under
-    /// <c>--permissive</c>: a word reserved at this edition and at every older one keeps it.)
+    /// stands down; the keyword arm still reads it, and the program compiles with no §2023:8.9 warning. (The gate is
+    /// not blanket-off under <c>--permissive</c>: a word reserved at this edition and at every older one keeps it.)
     /// </summary>
     [Fact]
-    public void ValidateStatusOnPhrase_2002Permissive_WarnsAndCompiles()
+    public void ValidateStatusOnPhrase_2002Permissive_Compiles()
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(ValidateStatusOnPhraseProgram, 2002, permissive: true);
         Assert.True(ok, $"--std 2002 --permissive: {string.Join("; ", errors)}");
-        EditionHarness.AssertHasDiagnostic(warnings, "COBOL1708");
         EditionHarness.AssertNoDiagnostic(warnings, "COBOL0901");
     }
 

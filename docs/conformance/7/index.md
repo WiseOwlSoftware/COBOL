@@ -11,8 +11,8 @@ columns: ["A.1 item", "Element", "Our determination", "Pinned by"]
 > implementor's user documentation"** and 23 explicitly do not. §2023:4.2.5 requires the implementor to *specify*
 > every element identified as required and to *document* every element identified as requiring documentation;
 > D13 makes those 199 part of the definition of done.
-> **MEASURED — this register discharges 182 of the 182 in scope, and 0 obligations remain**;
-> 205 items carry a determination, twenty-three of them (**35**, **60**, **61**, **63**, **69**, **81**, **90**, **92**,
+> **MEASURED — this register discharges 188 of the 188 in scope, and 0 obligations remain**;
+> 211 items carry a determination, twenty-three of them (**35**, **60**, **61**, **63**, **69**, **81**, **90**, **92**,
 > **104**, **113**, **118**, **119**, **123**, **125**, **138**, **144**, **169**, **170**, **186**, **194**, **200**,
 > **201**, **220**) documented voluntarily where A.1 does not require it. ⚙ **The numbers and the item list are `python scripts/spec/audit_annex_a1.py`'s
 > output, not a hand count — run it rather than trusting this sentence.** No enumeration of the discharged items
@@ -22,18 +22,17 @@ columns: ["A.1 item", "Element", "Our determination", "Pinned by"]
 > **storage-representation items 205–209, 211 and 215** that V59 pinned (BINARY · the BINARY-CHAR family ·
 > COMPUTATIONAL · INDEX · PACKED-DECIMAL: the byte width, the radix, the byte order and a worked example for
 > each, since a COBOL developer reading this needs to know what lands on disk).
-> ⛔ **SEVENTEEN OF THE 199 CANNOT ARISE, so the denominator is 182** — items **84**,
-> **85** (FORMAT clause), **173** (SELECT WHEN clause) and **86** (Format validation, which cites only PICTURE GR15
-> and USAGE GR3 *during a VALIDATE statement*), and — by owner decision R42 — the eleven items of the
-> declined screen-handling and commit/rollback modules: **3**, **4** (ACCEPT screen format), **11**
+> ⛔ **ELEVEN OF THE 199 CANNOT ARISE, so the denominator is 188** — by owner decision R42, the ten items of the
+> declined screen-handling module: **3**, **4** (ACCEPT screen format), **11**
 > (BACKGROUND-COLOR), **27** (color number), **41** (CRT status), **45** (cursor), **83** (FOREGROUND-COLOR), **91**
-> (function keys), **172** (SECURE), **199** (terminal screen) and **28** (commit and rollback) — and, by owner
-> decision R43, the two items of declined PROCESSOR-DEPENDENT facilities: **47** (default encoding for the
+> (function keys), **172** (SECURE) and **199** (terminal screen) — and, by owner
+> decision R43, the one item of a declined PROCESSOR-DEPENDENT facility: **47** (default encoding for the
 > standard decimal floating-point usages, Annex A.3 items 13 and 19). (Item **212**, USAGE MESSAGE-TAG, belongs to the
-> asynchronous messaging facility of A.3 item 4 and is documented as §7's item 212.) Annex A.1's own preamble is the licence, not an inference from the Annex A.4 modules' §2023:4.2.7 non-claim: *"Required: The
+> asynchronous messaging facility of A.3 item 4 and is documented as §7's item 212; item **86**, format validation,
+> is documented since the VALIDATE facility of A.4.14 is implemented.) Annex A.1's own preamble is the licence, not an inference from the Annex A.4 modules' §2023:4.2.7 non-claim: *"Required: The
 > element shall be provided by the implementor. **When the element is part of a feature that is optional or
 > processor-dependent, the item is not required if the optional or processor-dependent feature is not
-> implemented.**"* A.4.2, A.4.8 and A.4.14 are Not claimed (§5), and A.3 items 4, 13 and 19 are Not claimed
+> implemented.**"* A.4.2 is Not claimed (§5), and A.3 items 13 and 19 are Not claimed
 > (§2), so these obligations cannot be incurred;
 > §7 carries no row for them, and they carry DOCUMENTED-NON-SUPPORT in the traceability inventory, each on the
 > negative golden that diagnoses its declined construct. ⚠ The exclusion is **derived, not listed**:

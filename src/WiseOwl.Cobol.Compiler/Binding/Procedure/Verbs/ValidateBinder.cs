@@ -3,11 +3,14 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Compiler.Binding.ReportSection;
+using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -15,7 +18,7 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// ⛔ THE VALIDATE STATEMENT (§2023:14.9.50; ISO/IEC 1989:2002 §14.8.46; docs/rearchitecture/DESIGN-validate-facility.md). Each identifier-1 is resolved,
-/// screened against the statement's syntax rules (§2023:14.9.50.3 SR1, SR2, SR4, SR5; SR3 reads the VALIDATE-STATUS clause, built in stage S5; SR6 is the
+/// screened against the statement's syntax rules (§2023:14.9.50.3 SR1, SR2, SR4, SR5; SR3 in <see cref="BindStatuses"/>; SR6 is the
 /// exception-checking PERFORM's, <c>EcBinder.ExceptionPerform</c>) and expanded at bind time into a <see cref="BoundValidate"/> over "the elements of the
 /// operand" (GR2), as INITIALIZE expands into its stores. A statement naming several identifiers is one node per identifier-1 in a
 /// <see cref="BoundImplicitSeries"/> (GR3), so a RESUME NEXT STATEMENT from a declarative lands at the next implicit VALIDATE.
@@ -27,6 +30,8 @@ using Core = CobolParserCore;
 /// stage one established for it (§2002:13.16.16), to each identifier-1 of the clause. The clauses' operands are written in the data division and
 /// resolved here, in the procedure phase: <see cref="ScreenClauses"/> asks every entry's syntax rules once, before any statement binds, and each
 /// VALIDATE statement then binds the moves its operand's elements make.</para>
+/// <para>Stage five (GR6 e): every entry whose VALIDATE-STATUS clause names an element of the operand (§2002:13.16.60), in data-division order, with
+/// the elements it names marked in the walk (<see cref="ValidateStatusMark"/>) so the emitter keeps an indicator per occurrence of each.</para>
 /// </summary>
 internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 {
@@ -37,18 +42,21 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// <summary>⛔ THE ONE SCREEN OF THE DEFAULT AND DESTINATION CLAUSES (§2002:13.16.16.2, §2002:13.16.17.2), asked of every entry of
     /// the unit that wrote one, whether or not a VALIDATE statement reaches it: a syntax rule is about the entry, not about the statement that runs it.
     /// The MOVE validity each clause defines (DEFAULT SR2, DESTINATION SR1) is the MOVE statement's own screen, framed as the clause's implicit move
-    /// (<see cref="MoveBinder.ScreenImplicitMove"/>); DEFAULT SR1 and DESTINATION SR3 are COBOL9097. DESTINATION SR2 (no VALIDATE-STATUS clause in
-    /// identifier-1's entry or below it) asks a clause that is still declined by name (COBOL1708, stage S5), so no program it applies to compiles.</summary>
+    /// (<see cref="MoveBinder.ScreenImplicitMove"/>); DEFAULT SR1 and DESTINATION SR2 and SR3 are COBOL9097. The VALIDATE-STATUS clause's rules are
+    /// <see cref="ScreenStatus"/>'s, but SR4, which asks every VALIDATE statement of the group (<see cref="ScreenStatusOperands"/>).</summary>
     public void ScreenClauses()
     {
+        DeclareCounters();
+        if (!ClausesAreSyntax) return;
         foreach (var clauses in ctx.Data.State.Clauses.ValidationClauseEntries)
         {
             int errors = ctx.Edition.ErrorsRecorded;
             var mark = host.Window.Mark;
             // An entry's clause operands name what the source element that declares it sees: a method's entry its
-            // method's items, an object's entry the object's, whichever method's statement later asks (each stage two enters the same scope).
+            // method's items, an object's entry the object's, whichever method's statement later asks (each stage two enters the same scope),
+            // and the VARYING counters of the entry and of the entries it is subordinate to (§2002:13.16.62.2 SR2).
             ClauseOperands? bound;
-            using (ctx.Data.EnterScopeOf(clauses.Item)) bound = ScreenEntry(clauses);
+            using (ctx.Data.EnterScopeOf(clauses.Item)) bound = InCounterScope(CountersInScope(clauses.Item), () => ScreenEntry(clauses));
             // A screen evaluates nothing: what its resolutions staged is each statement's own to bind, so operands that staged an
             // evaluation are no operands another program can move through.
             bool perEvaluation = host.Window.DrainPerEvaluation(mark) is not null;
@@ -59,12 +67,205 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         }
     }
 
+    /// <summary>Whether the validation clauses are syntax of the edition in force. Where they are not, VersionConformancePass refuses each by its
+    /// edition (COBOL0900; the binder reads that gate's verdict, never asks one), and no syntax rule of a clause is asked beside that refusal.</summary>
+    private bool ClausesAreSyntax => ConstructRegistry.GateErrorCodeAt(ctx.Edition.Edition, Constructs.ValidationClauses2002) is null;
+
+    /// <summary>⛔ THE ONE DECLARATION OF A DATA DESCRIPTION ENTRY'S VARYING COUNTERS (§2002:13.16.62; §2023:13.18.64), one
+    /// <see cref="ValidateVaryingModel"/> per data-name-1, in definition order, so an entry's enclosing counters are declared before its own. Each is
+    /// entered as the declaration of its word, and the clause's syntax rules are asked once per entry, COBOL9097: SR1 (the entry contains an OCCURS
+    /// clause), SR2 (data-name-1 "shall not be defined elsewhere in the source element, except as data-name-1 in another VARYING clause of an entry not
+    /// subordinate to the subject of the current entry") and SR3 (no counter of the clause in its own arithmetic-expression-1). The expressions bind once
+    /// here, with the counters of the entries above and of the clause in scope, so their faults are reported once, and the model keeps them for every
+    /// VALIDATE statement, a contained program's included (<see cref="BindCounters"/>).</summary>
+    private void DeclareCounters()
+    {
+        var bindings = ctx.Data.State.ValidationBindings;
+        // Where the clause is no syntax of the edition its syntax rules are not asked (ClausesAreSyntax), but its counters are still declared, so a
+        // reference to one is not reported as an undefined name beside the edition's refusal.
+        bool asks = ClausesAreSyntax;
+        foreach (var clauses in ctx.Data.State.Clauses.ValidationClauseEntries)
+        {
+            if (clauses.Varying is not { } varying) continue;
+            var item = clauses.Item;
+            string name = item.DisplayName;
+            using var at = ctx.Edition.At(varying);
+            if (asks && !item.IsTable)
+                ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                    $"'{name}' has a VARYING clause and no OCCURS clause; the entry containing the VARYING clause shall also contain an OCCURS clause "
+                    + $"({Rule("§2002:13.16.62.2 SR1", "§2014:13.18.64.2 SR1", "§2023:13.18.64.3 SR1")})");
+            var enclosing = item.Parent is { } parent ? CountersInScope(parent) : [];
+            var group = new List<ValidateVaryingModel>();
+            foreach (var spec in varying.validateVaryingSpec())
+            {
+                var word = spec.cobolWord();
+                string counter = word.GetText();
+                string? conflict = VaryingCounterNames.DeclareInDataEntry(ctx.Data.Symbols.Entries, word, group.Select(g => g.Name),
+                        enclosing.Select(g => g.Name)) switch
+                    {
+                        VaryingCounterDeclaration.TwiceInEntry => "is defined twice in this VARYING clause",
+                        VaryingCounterDeclaration.DeclaredAbove => "is defined in the VARYING clause of an entry this entry is subordinate to",
+                        _ => ctx.Data.Symbols.DataNames.DeclaresOwnDataName(counter) ? "is a data-name of the source element" : null,
+                    };
+                if (asks && conflict is not null)
+                    ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                        $"'{name}' has a VARYING clause whose data-name-1 '{counter}' {conflict}; data-name-1 shall not be defined elsewhere in the source "
+                        + "element, except as data-name-1 in another VARYING clause of an entry not subordinate to the subject of the current entry "
+                        + $"({Rule("§2002:13.16.62.2 SR2", "§2014:13.18.64.2 SR2", "§2023:13.18.64.3 SR2")})");
+                group.Add(new ValidateVaryingModel
+                {
+                    Name = counter,
+                    Word = word,
+                    FromCtx = spec.FROM() is not null ? spec.arithmeticExpression(0) : null,
+                    ByCtx = spec.BY() is not null ? spec.arithmeticExpression(spec.FROM() is not null ? 1 : 0) : null,
+                    Uid = ctx.Data.TakeUid(),
+                    Item = item,
+                    Enclosing = enclosing,
+                });
+            }
+            foreach (var v in group) v.Group = group;
+            bindings.RecordCounters(item, group);
+            foreach (var v in group)
+                if (asks && v.FromCtx is { } from && group.FirstOrDefault(g => ReportGroupRules.HasWord(from, g.Name)) is { } own)
+                    ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                        $"'{name}' has a VARYING clause whose data-name-1 '{own.Name}' is referenced in arithmetic-expression-1 of the same clause; "
+                        + "data-name-1 shall not be referenced in arithmetic-expression-1 of the same VARYING clause "
+                        + $"({Rule("§2002:13.16.62.2 SR3", "§2014:13.18.64.2 SR3", "§2023:13.18.64.3 SR3")})");
+            // The expressions' faults, reported once.
+            IReadOnlyList<VaryingCounterModel> scope = [.. enclosing, .. group];
+            foreach (var v in group)
+            {
+                if (v.FromCtx is { } from) v.From = BindCounterExpr(from, item, scope);
+                if (v.ByCtx is { } by) v.By = BindCounterExpr(by, item, scope);
+            }
+        }
+    }
+
+    /// <summary>A VARYING clause's arithmetic-expression, bound in the scope of the element that declares <paramref name="item"/>'s entry with
+    /// <paramref name="scope"/>'s counters nameable; a function it activates is carried as its own evaluation (<see cref="BoundUdfEvaluatedExpr"/>), as
+    /// it is evaluated at each occurrence of each stage (§2023:13.18.64.4 GR3). Null when its binding was refused (reported).</summary>
+    private BoundExpr? BindCounterExpr(Core.ArithmeticExpressionContext e, DataItem item, IReadOnlyList<VaryingCounterModel> scope)
+    {
+        int errors = ctx.Edition.ErrorsRecorded;
+        var mark = host.Window.Mark;
+        BoundExpr bound;
+        using (ctx.Data.EnterScopeOf(item)) bound = InCounterScope(scope, () => host.Expr.BindExpr(e));
+        var carried = host.Window.AttachPerEvaluation(bound, mark);
+        return ctx.Edition.ErrorsRecorded == errors ? carried : null;
+    }
+
+    /// <summary>The counters <paramref name="item"/>'s own VARYING clause declares: this element's declaration, or a container's for a GLOBAL
+    /// record (<see cref="ValidationClauseBindings.CountersOf"/>). Empty when the entry wrote none.</summary>
+    private IReadOnlyList<ValidateVaryingModel> CountersOf(DataItem item)
+    {
+        if (ctx.Data.State.Clauses.ValidationClausesOf(item) is not null) return ctx.Data.State.ValidationBindings.CountersOf(item);
+        foreach (var container in ctx.Data.State.Inherited.ContainerValidationClauses)
+            if (container.ClausesOf(item) is not null) return container.CountersOf(item);
+        return [];
+    }
+
+    /// <summary>The counters a clause of <paramref name="item"/>'s entry may name (§2002:13.16.62.2 SR2: "This definition of data-name-1 may be
+    /// referenced only within the current entry or a subordinate entry"): those of the entry and of every entry it is subordinate to, outermost
+    /// first, so the lookup finds the nearest declaration of a spelling last (<c>ReportNames.VaryingCounterNamed</c>).</summary>
+    private List<ValidateVaryingModel> CountersInScope(DataItem item)
+    {
+        var chain = new List<DataItem>();
+        for (DataItem? x = item; x is not null; x = x.Parent) chain.Add(x);
+        chain.Reverse();
+        return [.. chain.SelectMany(CountersOf)];
+    }
+
+    /// <summary>Bind with <paramref name="counters"/> nameable (<see cref="ReferenceResolver.VaryingScope"/>, the one scope a VARYING counter's
+    /// reference is identified in; <c>ReportWriterBinder.VaryingExpr</c>, <c>PositionBinder</c>), restored after.</summary>
+    private T InCounterScope<T>(IReadOnlyList<VaryingCounterModel> counters, Func<T> bind)
+    {
+        var saved = ctx.Refs.VaryingScope;
+        ctx.Refs.VaryingScope = counters.Count == 0 ? null : counters;
+        try { return bind(); }
+        finally { ctx.Refs.VaryingScope = saved; }
+    }
+
+    /// <summary>The counters <paramref name="child"/>'s VARYING clause declares, bound for one statement's loop over its occurrences
+    /// (§2023:13.18.64.4 GR3): each expression with the established counters of the entries above it and the clause's own in scope. Null when one
+    /// is refused (reported): its binding failed, it names a counter this statement does not establish, or the clause is a container's whose
+    /// expression this stage does not carry into a contained program.</summary>
+    private List<ValidateCounter>? BindCounters(DataItem child, Operand operand)
+    {
+        var counters = CountersOf(child);
+        var bound = new List<ValidateCounter>(counters.Count);
+        if (counters.Count == 0) return bound;
+        bool container = ctx.Data.State.Clauses.ValidationClausesOf(child) is null;
+        string phrase = $"the VARYING clause of '{child.DisplayName}'";
+        foreach (var counter in counters)
+        {
+            if (counter.FromCtx is null && counter.ByCtx is null)
+            {
+                bound.Add(new ValidateCounter(counter.Local, counter.Name, null, null));
+                continue;
+            }
+            BoundExpr? from = null, by = null;
+            foreach (var (e, declared, isFrom) in new[] { (counter.FromCtx, counter.From, true), (counter.ByCtx, counter.By, false) })
+            {
+                if (e is null) continue;
+                if (declared is null) return null;   // its binding was refused where the entry is declared (reported there)
+                BoundExpr x = declared;
+                if (declared is BoundUdfEvaluatedExpr)
+                {
+                    // A function the expression activates is carried by each statement's own evaluation: bound again here, in the scope of the
+                    // element that declares the entry, which a contained program validating its container's GLOBAL record is not.
+                    if (container)
+                    {
+                        Unbuilt(operand.Written, $"{phrase} is written in a containing program and evaluates a function or a method at each use, which "
+                            + "this stage does not carry into a contained program");
+                        return null;
+                    }
+                    if (BindCounterExpr(e, child, [.. CountersInScope(child.Parent!), .. counter.Group]) is not { } again) return null;
+                    x = again;
+                    operand.State.Activates = true;
+                }
+                if (isFrom) from = x; else by = x;
+            }
+            bound.Add(new ValidateCounter(counter.Local, counter.Name, from, by));
+        }
+        return bound;
+    }
+
+    /// <summary>The file whose record <paramref name="item"/> lies in, when the file's RECORD clause has the VARYING phrase with a DEPENDING phrase
+    /// (§2023:14.9.50.4 GR8: identifier-1 that "references, in whole or in part, a record in the file section whose FD entry contains a RECORD clause
+    /// with the VARYING phrase" is processed as though filled on the right by spaces). The record's length is then the DEPENDING item's content
+    /// (§2023:13.18.43.4 GR13a). Without the DEPENDING phrase the record's length is its own description's, and the READ that delivers a shorter
+    /// record already fills the record area with spaces (<c>RecordArea.Fit</c>), so nothing is left to fill; null then, and for a record of no file.</summary>
+    private static FileModel? VaryingRecordFile(DataItem item)
+    {
+        var record = item;
+        while (record.Parent is { } parent) record = parent;
+        return record.RecordOfFile is { Varying.DependingOperand: not null, VaryingDependingItem: not null } file ? file : null;
+    }
+
     /// <summary>Screen one entry's clauses, and answer their operands as bound here (null when the subject has no place, under a refused
     /// declaration).</summary>
     private ClauseOperands? ScreenEntry(ValidationClauses clauses)
     {
         var item = clauses.Item;
         string name = item.DisplayName;
+        // PRESENT WHEN SR1 asks the entry's description, not its storage, so a type declaration's own entry is screened too.
+        if (clauses.PresentWhen is { } present)
+        {
+            using var at = ctx.Edition.At(present);
+            // A strongly-typed group item: one of a strong type, or a type declaration's own STRONG entry (§2023:8.5.3.3).
+            DataItem? strong = null;
+            for (DataItem? x = item; x is not null; x = x.Parent) if (StrongTypeModel.DeclaredStrong(x)) strong = x;
+            if (item.Level is 1 or 77)
+                ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                    $"'{name}' is a level-{item.Level:00} entry and has a PRESENT WHEN clause; the PRESENT WHEN clause shall not be specified in a "
+                    + $"data description entry that has a level number of 1 or 77 ({Rule("§2002:13.14.2 SR18", "§2014:13.16.2 SR20", "§2023:13.16.3 SR20")})");
+            else if (strong is not null)
+                ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                    $"'{name}' is {(ReferenceEquals(strong, item) ? "a strongly-typed group item" : "subordinate to a strongly-typed group item")} "
+                    + "and has a PRESENT WHEN clause; the PRESENT WHEN clause shall not be specified for a strongly-typed group item or any item "
+                    + $"subordinate to a strongly-typed group item ({Rule("§2002:13.16.39.2 SR1", "§2014:13.18.41.2 SR1", "§2023:13.18.41.3 SR1")})");
+            else host.Cond.BindCondition(present);   // its faults reported once, here (each statement binds it again, Expand)
+        }
         // The subject as a sending or receiving operand: its first occurrence when it is a table element. The MOVE rules ask its class and
         // category, which every occurrence shares.
         if (SubjectPlace(item) is not { } subject) return null;
@@ -90,6 +291,12 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                         $"'{name}' is a global name and its DESTINATION clause names '{local}', which is not; if the subject of the "
                         + "entry is a global name, every data-name appearing in identifier-1 shall be a global name ("
                         + $"{Rule("§2002:13.16.17.2 SR3", "§2014:13.18.18.2 SR3", "§2023:13.18.18.3 SR3")})");
+                if (StatusEntries().FirstOrDefault(e => IsWithin(e.Clauses.Item, receiver.Item)).Clauses is { } status)
+                    ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                        $"'{name}' has a DESTINATION clause naming '{WrittenSource.Of(dref)}', and the entry of '{status.Item.DisplayName}' "
+                        + $"{(ReferenceEquals(status.Item, receiver.Item) ? "" : "subordinate to it ")}contains a VALIDATE-STATUS clause; the data description "
+                        + "entry for the data item referenced by identifier-1 or any data item subordinate to identifier-1 shall not contain a VALIDATE-STATUS "
+                        + $"clause ({Rule("§2002:13.16.17.2 SR2", "§2014:13.18.18.2 SR2", "§2023:13.18.18.3 SR2")})");
                 host.Move.ScreenImplicitMove(new BoundFieldOperand(subject), [receiver], ImplicitMovePhrase.ValidateDestination);
                 receivers.Add(new ClauseReceiver(receiver, WrittenSource.Of(dref)));
             }
@@ -112,7 +319,202 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 host.Cond.BindCondition(condition);   // its faults reported once, here (each statement binds it again, TryRelationOf)
         }
         ScreenContentEntries(clauses);
-        return new ClauseOperands(defaultSender, receivers);
+        var statusSenders = ScreenStatus(clauses, subject);
+        return new ClauseOperands(defaultSender, receivers, statusSenders);
+    }
+
+    /// <summary>The syntax rules of the entry's VALIDATE-STATUS clauses (§2002:13.16.60.2; §2023:13.18.62.3), COBOL9097 each, and the clauses as read
+    /// (<see cref="ValidateStatusFacts"/>), recorded for every VALIDATE statement when every clause is clean: SR1 the move of literal-1 or
+    /// identifier-1 into the subject, SR2 no zero-length literal-1, SR3 no OCCURS DEPENDING at or above the entry, SR5 to SR8 each identifier-2
+    /// (<see cref="ScreenStatusTarget"/>), and the ON phrase's choice indicators (§2023:5.2.6.4: "any single alternative shall be specified only
+    /// once"). SR4 asks every VALIDATE statement of the group, so each identifier-2 is recorded for it (<see cref="ScreenStatusOperands"/>). The
+    /// senders as bound here.</summary>
+    private List<BoundOperand> ScreenStatus(ValidationClauses clauses, Place subject)
+    {
+        var senders = new List<BoundOperand>(clauses.Status.Count);
+        if (clauses.Status.Count == 0) return senders;
+        var item = clauses.Item;
+        string name = item.DisplayName;
+        bool clean = true;
+        DataItem? odo = null;
+        for (DataItem? x = item; x is not null; x = x.Parent) if (x.OccursSpec?.DependingOperand is not null) odo = x;
+        if (odo is not null)
+        {
+            using var at = ctx.Edition.At(clauses.Status[0]);
+            ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                $"'{name}' has a VALIDATE-STATUS clause and {(ReferenceEquals(odo, item) ? "its entry contains" : $"is subordinate to '{odo.DisplayName}', whose entry contains")} "
+                + "an OCCURS clause with the DEPENDING phrase; the entry containing the VALIDATE-STATUS clause shall not contain or be subordinate to an OCCURS "
+                + $"clause with the DEPENDING phrase ({Rule("§2002:13.16.60.2 SR2", "§2014:13.18.62.2 SR3", "§2023:13.18.62.3 SR3")})");
+            clean = false;
+        }
+        var facts = new List<ValidateStatusFacts>(clauses.Status.Count);
+        foreach (var status in clauses.Status)
+        {
+            using var at = ctx.Edition.At(status);
+            var on = ValidateStatusStages.None;
+            foreach (var stage in status.validateStatusStage())
+            {
+                var named = stage.nnFormat1 is not null ? ValidateStatusStages.Format
+                    : stage.nnContent1 is not null ? ValidateStatusStages.Content
+                    : ctx.CobolWords.Is(stage.GetText(), "RELATION") ? ValidateStatusStages.Relation   // a context-sensitive word (§2023:8.10)
+                    : ValidateStatusStages.None;
+                if (named == ValidateStatusStages.None)
+                {
+                    ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                        $"the ON phrase of the VALIDATE-STATUS clause of '{name}' names '{stage.GetText()}'; it names FORMAT, CONTENT or RELATION "
+                        + $"({Rule("§2002:13.16.60.1", "§2014:13.18.62.1", "§2023:13.18.62.2")})");
+                    clean = false;
+                }
+                else if ((on & named) != 0)
+                {
+                    ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                        $"the ON phrase of the VALIDATE-STATUS clause of '{name}' names {stage.GetText().ToUpperInvariant()} twice; one or more of the "
+                        + "alternatives contained within the choice indicators shall be specified, but any single alternative shall be specified only once "
+                        + $"({Rule("§2002:5.2.6.4", "§2014:5.2.6.4", "§2023:5.2.6.4")})");
+                    clean = false;
+                }
+                on |= named;
+            }
+            if (StatusSender(status) is not { } sender) clean = false;   // reported by the resolver
+            else if (sender is BoundStringLiteral { Value.Length: 0 } && ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014))
+            {
+                ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                    $"the VALIDATE-STATUS clause of '{name}' specifies a zero-length literal-1; literal-1 shall not be a zero-length literal "
+                    + $"({EditionInfo.Designated(ctx.Edition.Edition.Cite("", "§2023:13.18.62.3 SR2", y2014: "§2014:13.18.62.2 SR2"))})");
+                clean = false;
+            }
+            else
+            {
+                host.Move.ScreenImplicitMove(sender, [subject], ImplicitMovePhrase.ValidateStatus);
+                senders.Add(sender);
+            }
+            var targets = new List<ValidateStatusFor>();
+            foreach (var dref in status.dataReference())
+            {
+                if (ReferenceEquals(dref, status.refDataReference1)) continue;   // identifier-1, the sending operand
+                using var atTarget = ctx.Edition.At(dref);
+                if (ScreenStatusTarget(item, dref) is { } target) targets.Add(target);
+                else clean = false;
+            }
+            facts.Add(new ValidateStatusFacts(status.NO() is null, on, targets));
+        }
+        if (clean) ctx.Data.State.ValidationBindings.RecordStatus(item, facts);
+        return senders;
+    }
+
+    /// <summary>One identifier-2 of a VALIDATE-STATUS clause of <paramref name="subject"/>'s entry against §2002:13.16.60.2 SR4 to SR7
+    /// (§2023:13.18.62.3 SR5 to SR8), and recorded for SR4 (§2023:13.18.62.3 SR4), which the whole group answers. Null when refused (reported).</summary>
+    private ValidateStatusFor? ScreenStatusTarget(DataItem subject, Core.DataReferenceContext dref)
+    {
+        string name = subject.DisplayName, written = WrittenSource.Of(dref);
+        string Says(string why) => $"'{name}' has a VALIDATE-STATUS clause whose FOR phrase names '{written}'; {why}";
+        if (ctx.Refs.ResolveTableOperand(dref) is not { } named) return null;   // reported by the resolver
+        var item = named.Item;
+        if (named.IsReferenceModified)
+        {
+            ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                Says($"identifier-2 shall not be reference modified ({Rule("§2002:13.16.60.2 SR4", "§2014:13.18.62.2 SR5", "§2023:13.18.62.3 SR5")})"));
+            return null;
+        }
+        int arity = item.SubscriptArity, subjectArity = subject.SubscriptArity;
+        Place? place = named.SubscriptCount > 0 || arity == 0 ? host.Expr.ResolveSending(dref).PlaceOrReported(ctx.Edition) : SubjectPlace(item);
+        if (place is null) return null;   // reported by the resolver
+        if (IntrinsicArgumentRules.ClassOfPlace(place) is { } cls and (CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer))
+        {
+            ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                Says($"it is of class {IntrinsicArgumentRules.Name(cls)}, and identifier-2 shall not be of class index, "
+                    + $"{(ctx.Edition.Edition.Cite("", "message-tag, ", y2002: "", y2014: ""))}object, or pointer "
+                    + $"({Rule("§2002:13.16.60.2 SR5", "§2014:13.18.62.2 SR6", "§2023:13.18.62.3 SR6")})"));
+            return null;
+        }
+        string subscripts = Rule("§2002:13.16.60.2 SR6", "§2014:13.18.62.2 SR7", "§2023:13.18.62.3 SR7");
+        IReadOnlyList<long>? literals = null;
+        if (arity == 0)
+        {
+            if (subjectArity > 0)
+            {
+                ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                    Says($"it is subject to no OCCURS clause, so the VALIDATE-STATUS clause shall not be specified in an entry that is subject to any OCCURS clause ({subscripts})"));
+                return null;
+            }
+        }
+        else if (subjectArity == 0)
+        {
+            var positions = named.SubscriptCount == arity ? PlaceCursor.OccurrencePositions(place) : null;
+            if (positions is null || positions.Count != arity || positions.Any(p => p is not PositionConstant))
+            {
+                ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                    Says($"the entry is subject to no OCCURS clause, so identifier-2 shall be subscripted, the number of subscripts shall be the same as the number "
+                        + $"of nested OCCURS clauses to which the data item referenced by identifier-2 is subject ({arity}), and only literal subscripts may be "
+                        + $"specified ({subscripts})"));
+                return null;
+            }
+            literals = positions.Select(p => ((PositionConstant)p).Value).ToList();
+        }
+        else
+        {
+            var levels = item.SubscriptLevels();
+            var subjectLevels = subject.SubscriptLevels();
+            if (named.SubscriptCount > 0 || arity != subjectArity
+                || Enumerable.Range(0, arity).Any(d => levels[d].Occurs is not { } n || subjectLevels[d].Occurs != n))
+            {
+                ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                    Says("the entry is subject to an OCCURS clause, so identifier-2 shall not be subscripted, and the data item it references and the subject "
+                        + "of the entry shall both be subject to the same number of OCCURS clauses with equal numbers of occurrences in the corresponding OCCURS "
+                        + $"clauses ({subscripts})"));
+                return null;
+            }
+        }
+        if (item.IsGlobalName && !subject.IsGlobalName)
+        {
+            ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+                Says($"it is a global name, so the subject of the entry shall be global ({Rule("§2002:13.16.60.2 SR7", "§2014:13.18.62.2 SR8", "§2023:13.18.62.3 SR8")})"));
+            return null;
+        }
+        ctx.Data.State.ValidationBindings.RecordOperandRule(new ValidateStatusOperandRule(item, ctx.Edition, ctx.Edition.Cursor,
+            Says($"no VALIDATE statement of the compilation group references it or an item it is subordinate to; the data item referenced by identifier-2 "
+                + $"shall be the operand of a VALIDATE statement, or shall be subordinate to such an item ({Rule("§2002:13.16.60.2 SR3", "§2014:13.18.62.2 SR4", "§2023:13.18.62.3 SR4")})")));
+        return new ValidateStatusFor(item, literals);
+    }
+
+    /// <summary>§2023:13.18.62.3 SR4 over the whole compilation group, once every element's VALIDATE statements are bound: each identifier-2 a
+    /// VALIDATE-STATUS clause names (<see cref="ValidationClauseBindings.OperandRules"/>) shall be the operand of a VALIDATE statement or subordinate to
+    /// one (<see cref="ValidationClauseBindings.Validated"/>), in whichever element of the group the statement is written: a GLOBAL entry's clause may
+    /// name an item that only a contained program validates. COBOL9097 for each that none reaches.</summary>
+    internal static void ScreenStatusOperands(IReadOnlyList<ValidationClauseBindings> elements)
+    {
+        var validated = new HashSet<DataItem>(elements.SelectMany(e => e.Validated), ReferenceEqualityComparer.Instance);
+        foreach (var bindings in elements)
+            foreach (var rule in bindings.OperandRules)
+            {
+                bool reached = false;
+                for (DataItem? x = rule.Target; x is not null && !reached; x = x.Parent) reached = validated.Contains(x);
+                if (reached) continue;
+                using var at = rule.Edition.At(rule.At);
+                rule.Edition.Error(DiagnosticCatalog.ValidationClauseRule, rule.Message);
+            }
+    }
+
+    /// <summary>The VALIDATE-STATUS clause's literal-1 or identifier-1 (§2002:13.16.60.3 GR4) as a sending operand; null for an identifier the resolver
+    /// reported. A constant-name or symbolic-character stands where literal-1 does (§2023:13.10.3 SR2), asked first, as <see cref="DefaultSender"/> asks.</summary>
+    private BoundOperand? StatusSender(Core.ValidateStatusClauseContext s)
+    {
+        if (s.literal() is { } lit) return host.Expr.LiteralOperand(lit);
+        if (host.Expr.LiteralAliasOf(s.refDataReference1) is { } alias) return host.Expr.AliasOperand(alias);
+        return host.Expr.ResolveSending(s.refDataReference1).PlaceOrReported(ctx.Edition) is { } p ? new BoundFieldOperand(p) : null;
+    }
+
+    /// <summary>The entries that contain VALIDATE-STATUS clauses a VALIDATE statement of this element can reach, in data-division order: this element's
+    /// own (but one whose clauses <see cref="ScreenClauses"/> refused), then each containing program's GLOBAL ones, nearest first, each with the bindings
+    /// of the element that declares it (null for this element's own) and the clauses as its screen read them.</summary>
+    private IEnumerable<(ValidationClauses Clauses, ValidationClauseBindings? Container, IReadOnlyList<ValidateStatusFacts> Facts)> StatusEntries()
+    {
+        var own = ctx.Data.State.ValidationBindings;
+        foreach (var clauses in ctx.Data.State.Clauses.ValidationClauseEntries)
+            if (clauses.Status.Count > 0 && !_refusedClauses.Contains(clauses.Item)) yield return (clauses, null, own.StatusOf(clauses.Item));
+        foreach (var container in ctx.Data.State.Inherited.ContainerValidationClauses)
+            foreach (var clauses in container.Entries)
+                if (clauses.Status.Count > 0 && clauses.Item.IsGlobalName) yield return (clauses, container, container.StatusOf(clauses.Item));
     }
 
     /// <summary>The syntax rule the DEFAULT (§2002:13.16.16.2 SR1) and INVALID (§2002:13.16.29.2 SR1) clauses share: "The subject of the entry shall
@@ -262,16 +664,28 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     + "or a method at each use, which this stage does not carry into a contained program");
             return bound;
         }
+        // The VARYING counters of the entry and the entries above it are nameable (a subscript of a DESTINATION receiver or of the DEFAULT identifier,
+        // §2023:13.18.64.4 GR4 NOTE): the statement establishes each, for a table it walks (ValidateLoop) or one identifier-1 pins (ValidatePinned).
+        var counters = CountersInScope(item);
         using var declaring = ctx.Data.EnterScopeOf(item);   // the entry's own element's names, as ScreenClauses resolved them
-        var receivers = new List<ClauseReceiver>();
-        foreach (var dref in clauses.Destination?.dataReference() ?? [])
+        return InCounterScope(counters, () =>
         {
-            if (host.Expr.ResolveReceiving(dref) is not { } receiver) return null;   // reported by ScreenClauses' resolution
-            receivers.Add(new ClauseReceiver(receiver, WrittenSource.Of(dref)));
-        }
-        BoundOperand? sender = null;
-        if (clauses.Default is { } d && !IsNone(d) && (sender = DefaultSender(d)) is null) return null;   // reported by ScreenClauses
-        return new ClauseOperands(sender, receivers);
+            var receivers = new List<ClauseReceiver>();
+            foreach (var dref in clauses.Destination?.dataReference() ?? [])
+            {
+                if (host.Expr.ResolveReceiving(dref) is not { } receiver) return null;   // reported by ScreenClauses' resolution
+                receivers.Add(new ClauseReceiver(receiver, WrittenSource.Of(dref)));
+            }
+            BoundOperand? sender = null;
+            if (clauses.Default is { } d && !IsNone(d) && (sender = DefaultSender(d)) is null) return null;   // reported by ScreenClauses
+            var statusSenders = new List<BoundOperand>(clauses.Status.Count);
+            foreach (var status in clauses.Status)
+            {
+                if (StatusSender(status) is not { } statusSender) return null;   // reported by ScreenClauses
+                statusSenders.Add(statusSender);
+            }
+            return new ClauseOperands(sender, receivers, statusSenders);
+        });
     }
 
     /// <summary>The rule the edition in force numbers, designated for a message (the facility begins at 2002, so no 1985 rule exists).</summary>
@@ -317,20 +731,145 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             Unbuilt(written, "its storage form is one this stage cannot reach");
             return null;
         }
+        ctx.Data.State.ValidationBindings.RecordValidated(place.Item);   // §2023:13.18.62.3 SR4 (ScreenStatusOperands)
+        var operand = new Operand(place, written, new OperandState());
+        var key = OccurrenceKey(place);
+        if (PinnedTables(place, key, operand) is not { } pinned) return null;
+        if (BindStatuses(operand, key) is not { } statuses) return null;
         var steps = new List<ValidateStep>();
-        var operand = new Operand(place, written, new HeldDefaults());
-        return Expand(cursor, steps, operand, OccurrenceKey(place), []) ? new BoundValidate(place, steps, operand.Defaults.Fills) : null;
+        if (pinned.Count > 0) _refills.Push([]);
+        bool expanded = Expand(cursor, steps, operand, key, []);
+        var pinnedRefills = pinned.Count > 0 ? _refills.Pop() : [];
+        if (!expanded) return null;
+        // Innermost first, so each pinned table holds the steps below it; the defaults that read a pinned counter are established in the innermost.
+        for (int i = pinned.Count - 1; i >= 0; i--)
+        {
+            var (occurrence, counters) = pinned[i];
+            steps = [new ValidatePinned(NextLoopVar(), occurrence, counters, i == pinned.Count - 1 ? pinnedRefills : [], steps)];
+        }
+        var validate = new BoundValidate(place, steps, operand.State.Fills, operand.State.Activates, VaryingRecordFile(place.Item), statuses);
+        // A default established at each occurrence (ValidateLoop.Refills) is stage one's value in every later stage only while stage two moves
+        // nothing into the storage its DEFAULT identifier reads.
+        foreach (var (item, reads) in operand.State.OccurrenceDefaults)
+            if (validate.Elements().SelectMany(e => e.FromActual ?? []).SelectMany(m => m.Targets).Any(r => StorageExtent.SameStorageLine(r, reads.Item)))
+            {
+                Unbuilt(written, $"the DEFAULT clause of '{item.DisplayName}' names a VARYING counter and '{reads.Item.DisplayName}', which a DESTINATION clause "
+                    + "of the operand moves into at stage two, so the default stage one establishes is not the value a later stage would read again");
+                return null;
+            }
+        return validate;
     }
 
-    /// <summary>identifier-1 as resolved and as written: what the expansion reports against and what GR9 and GR10 compare storage with; and the
-    /// default values its later stages read (<see cref="Defaults"/>).</summary>
-    private readonly record struct Operand(Place Place, string Written, HeldDefaults Defaults);
+    /// <summary>Stage five of the statement (§2002:14.8.46.3 GR6e): every entry whose VALIDATE-STATUS clause has a FOR phrase that references an element of
+    /// the operand, in data-division order (<see cref="StatusEntries"/>), each clause with the identifier-2 that name elements of the operand and the move
+    /// into the subject at each of its occurrences, and the elements they name recorded for the expansion to mark (<see cref="OperandState.Targets"/>).
+    /// §2023:14.9.50.3 SR3 is asked here: an entry that is identifier-1's or subordinate to it shall not contain such a clause. Null when refused
+    /// (reported).</summary>
+    private List<ValidateStatusEntry>? BindStatuses(Operand operand, IReadOnlyList<Position>? key)
+    {
+        var o = operand.Place.Item;
+        var entries = new List<ValidateStatusEntry>();
+        foreach (var (clauses, container, facts) in StatusEntries())
+        {
+            if (!facts.Any(f => f.For.Any(t => IsWithin(t.Item, o)))) continue;   // no FOR phrase references an element of the operand
+            var item = clauses.Item;
+            if (IsWithin(item, o))
+            {
+                ctx.Edition.Error(DiagnosticCatalog.ValidateOperandDescription,
+                    $"VALIDATE '{operand.Written}' — the entry of '{item.DisplayName}' {(ReferenceEquals(item, o) ? "is identifier-1's" : "is subordinate to identifier-1")} and "
+                    + "contains a VALIDATE-STATUS clause referencing identifier-1 or an item subordinate to it; the data description entry for the data item "
+                    + "referenced by identifier-1 or any data item subordinate to identifier-1 shall not contain a VALIDATE-STATUS clause referencing identifier-1 "
+                    + $"or an item subordinate to identifier-1 ({Rule("§2002:14.8.46.2 SR3", "§2014:14.9.46.2 SR3", "§2023:14.9.50.3 SR3")})");
+                return null;
+            }
+            if (OperandsOf(clauses, container, operand) is not { } operands) return null;   // reported
+            // GR8: each occurrence of the subject; SR3 forbids a DEPENDING phrase there, so every table it lies in has a fixed number of occurrences.
+            var dims = item.SubscriptLevels().Select(level => new ValidateStatusDimension(NextLoopVar(), RecordLayout.DeclaredOccurrences(level))).ToList();
+            IReadOnlyList<Position> at = [.. dims.Select(d => (Position)new PositionLocal(d.Var))];
+            if (ctx.Refs.Places.PlaceForItem(item, at) is not { } subject)
+            {
+                Unbuilt(operand.Written, $"the storage of '{item.DisplayName}', whose VALIDATE-STATUS clause names an element of the operand, is one this stage cannot reach");
+                return null;
+            }
+            var bound = new List<ValidateStatusClause>(facts.Count);
+            for (int i = 0; i < facts.Count; i++)
+            {
+                var reads = new List<ValidateStatusRead>();
+                foreach (var named in facts[i].For)
+                {
+                    if (!IsWithin(named.Item, o)) continue;   // not an element of this operand: the clause does not read it (GR6)
+                    if (TargetOf(named.Item, operand, key) is not { } target) return null;
+                    IReadOnlyList<Position> occurrence = named.Literals is { } literals ? [.. literals.Select(n => (Position)new PositionConstant(n))]
+                        : named.Item.SubscriptArity > 0 ? at : [];
+                    reads.Add(new ValidateStatusRead(target, occurrence));
+                }
+                var move = host.Move.BindMoveOf(operands.StatusSenders[i], [subject], ImplicitMovePhrase.ValidateStatus with { ValidityAskedByStatement = true });
+                bound.Add(new ValidateStatusClause(facts[i].Error, facts[i].On, reads, move));
+            }
+            entries.Add(new ValidateStatusEntry(dims, bound, host.Init.BindImplicitDefault(subject)));
+        }
+        return entries;
+    }
 
-    /// <summary>The default values one VALIDATE operand's later stages read, one per element, made when first asked (<see cref="TryHoldDefault"/>).</summary>
-    private sealed class HeldDefaults
+    /// <summary>The indicator of the element <paramref name="item"/> for this statement, made when first asked, so every clause naming it reads one.
+    /// Null when identifier-1's storage form does not say which occurrence it is (reported).</summary>
+    private ValidateStatusTarget? TargetOf(DataItem item, Operand operand, IReadOnlyList<Position>? key)
+    {
+        if (operand.State.Targets.TryGetValue(item, out var target)) return target;
+        int pinned = operand.Place.Item.SubscriptArity;
+        if (key is null && pinned > 0 || SubjectPlace(item) is not { } first)
+        {
+            Unbuilt(operand.Written, $"a VALIDATE-STATUS clause names '{item.DisplayName}', and identifier-1's storage form does not say which occurrence it is");
+            return null;
+        }
+        target = new ValidateStatusTarget(first, [.. (key ?? []).Take(pinned)]);
+        operand.State.Targets[item] = target;
+        return target;
+    }
+
+    /// <summary>The tables identifier-1 lies in, or is an occurrence of, whose entry wrote a VARYING clause, outermost first, each with the occurrence
+    /// identifier-1's subscript pins (§2023:14.9.50.4 GR7a) and its counters bound for the statement (<see cref="ValidatePinned"/>). Null when one is
+    /// refused (reported): its counters' binding failed, or identifier-1's place does not say which occurrence it is.</summary>
+    private List<(Position Occurrence, List<ValidateCounter> Counters)>? PinnedTables(Place place, IReadOnlyList<Position>? key, Operand operand)
+    {
+        var chain = new List<DataItem>();
+        for (DataItem? x = place.Item; x is not null; x = x.Parent) if (CountersOf(x).Count > 0) chain.Add(x);
+        chain.Reverse();
+        var pinned = new List<(Position, List<ValidateCounter>)>(chain.Count);
+        foreach (var table in chain)
+        {
+            if (key is null || table.SubscriptArity < 1 || table.SubscriptArity > key.Count)
+            {
+                Unbuilt(operand.Written, $"the VARYING clause of '{table.DisplayName}' counts the occurrences of a table identifier-1 lies in, and "
+                    + "identifier-1's storage form does not say which occurrence it is");
+                return null;
+            }
+            if (BindCounters(table, operand) is not { } counters) return null;
+            pinned.Add((key[table.SubscriptArity - 1], counters));
+        }
+        return pinned;
+    }
+
+    /// <summary>identifier-1 as resolved and as written: what the expansion reports against and what GR9 and GR10 compare storage with; and what
+    /// its expansion gathers for the whole statement (<see cref="State"/>).</summary>
+    private readonly record struct Operand(Place Place, string Written, OperandState State);
+
+    /// <summary>What one VALIDATE operand's expansion gathers for the statement as a whole: the default values its later stages read, one per
+    /// element, made when first asked (<see cref="TryHoldDefault"/>), and whether a condition its stages evaluate activates a function or a method
+    /// (<see cref="BoundValidate.Activates"/>, set by <see cref="BindWhen"/>).</summary>
+    private sealed class OperandState
     {
         public readonly Dictionary<DataItem, (DataItem Temp, Place Held)> ByItem = new(ReferenceEqualityComparer.Instance);
         public readonly List<ValidateDefault> Fills = [];
+        public bool Activates;
+
+        /// <summary>Each element whose default is established at each occurrence (<see cref="ValidateLoop.Refills"/>), with the place its DEFAULT
+        /// identifier reads.</summary>
+        public readonly List<(DataItem Item, Place Reads)> OccurrenceDefaults = [];
+
+        /// <summary>The elements a VALIDATE-STATUS clause names for stage five (<see cref="BindStatuses"/>), each marked where the expansion reaches it
+        /// (<see cref="ExpandMarked"/>).</summary>
+        public readonly Dictionary<DataItem, ValidateStatusTarget> Targets = new(ReferenceEqualityComparer.Instance);
     }
 
     /// <summary>The occurrence numbers identifier-1's own reference already pins (<see cref="PlaceCursor.OccurrencePositions"/>) — the subscripts a
@@ -345,6 +884,10 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private const OperandClasses ElementClasses = OperandClasses.NumericElementaryItem | OperandClasses.OtherClassItem;
 
     private int _loopVar;   // program-unique loop-counter ordinal
+
+    /// <summary>The default values of the loop being expanded, innermost on top, whose DEFAULT identifier names a VARYING counter
+    /// (<see cref="ValidateLoop.Refills"/>, <see cref="TryHoldDefault"/>).</summary>
+    private readonly Stack<List<ValidateDefault>> _refills = new();
 
     /// <summary>The next per-occurrence loop counter of the unit, by its identity: the backend names it.</summary>
     private MethodLocal NextLoopVar() => new StatementLocal(StatementLocalRole.ValidateOccurrence, _loopVar++);
@@ -362,21 +905,55 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The elements of the operand in definition order (§2023:14.9.50.4 GR2), each with its stage-one test. A REDEFINES entry is an element
     /// like any other: §2002:13.16.42.3 GR3 "each definition is used by the VALIDATE statement independently of the others, subjecting the same
-    /// data locations to more than one set of checks" (the PRESENT WHEN clause, stage S4, selects among them). A table is a loop over its
-    /// occurrences (GR7 b). False when part of the operand is one this stage does not build (reported as COBOL7363).</summary>
+    /// data locations to more than one set of checks"; the PRESENT WHEN clause selects among them (§2023:13.18.41.4 GR5), so an element whose entry
+    /// writes one is a <see cref="ValidatePresent"/> holding its own steps and its subordinates'. A table is a loop over its occurrences (GR7 b). False
+    /// when part of the operand is one this stage does not build (reported as COBOL7363).</summary>
     private bool Expand(PlaceCursor cur, List<ValidateStep> steps, Operand operand, IReadOnlyList<Position>? key, IReadOnlyList<BoundCondition> classes)
+    {
+        var item = cur.Item;
+        var (declared, container) = ClausesOf(item);
+        if (declared?.PresentWhen is not { } presentWhen || _refusedClauses.Contains(item)
+            || !(item.IsGroup || item.IsElementary && OperandClassScreen.IsIn(cur.ToPlace(), ElementClasses)))
+            return ExpandMarked(cur, steps, operand, key, classes);
+        // §2023:13.18.41.4 GR5: condition-2 decides, per occurrence, whether the subject and every item subordinate to it are processed at all.
+        if (container is not null)
+        {
+            Unbuilt(operand.Written, $"the PRESENT WHEN clause of '{item.DisplayName}' is written in a containing program, whose condition this stage "
+                + "does not carry into a contained program");
+            return false;
+        }
+        var activations = new List<BoundStatement>();
+        if (BindWhen(presentWhen, item, operand, activations, $"the PRESENT WHEN clause of '{item.DisplayName}'") is not { } present) return false;
+        var body = new List<ValidateStep>();
+        if (!ExpandMarked(cur, body, operand, key, classes)) return false;
+        steps.Add(new ValidatePresent(activations.Count == 0 ? present : new BoundUdfEvaluated(activations, present), body));
+        return true;
+    }
+
+    /// <summary>The steps of the element at <paramref name="cur"/> and its subordinates (<see cref="ExpandElement"/>), inside the mark of a VALIDATE-STATUS
+    /// clause's identifier-2 when one names it (<see cref="ValidateStatusMark"/>): within a present subject's steps, so an occurrence a false PRESENT WHEN
+    /// condition leaves out is not processed (§2023:14.9.50.4 GR5).</summary>
+    private bool ExpandMarked(PlaceCursor cur, List<ValidateStep> steps, Operand operand, IReadOnlyList<Position>? key, IReadOnlyList<BoundCondition> classes)
+    {
+        if (!operand.State.Targets.TryGetValue(cur.Item, out var target)) return ExpandElement(cur, steps, operand, key, classes);
+        if (key is null && cur.Item.SubscriptArity > 0)
+        {
+            Unbuilt(operand.Written, $"a VALIDATE-STATUS clause names '{cur.Item.DisplayName}', whose occurrence this stage cannot identify");
+            return false;
+        }
+        var body = new List<ValidateStep>();
+        if (!ExpandElement(cur, body, operand, key, classes)) return false;
+        steps.Add(new ValidateStatusMark(target, key ?? [], body));
+        return true;
+    }
+
+    /// <summary>The steps of the element at <paramref name="cur"/> and its subordinates, whatever its PRESENT WHEN clause (<see cref="Expand"/>).</summary>
+    private bool ExpandElement(PlaceCursor cur, List<ValidateStep> steps, Operand operand, IReadOnlyList<Position>? key, IReadOnlyList<BoundCondition> classes)
     {
         var item = cur.Item;
         string written = operand.Written;
         if (item.IsElementary)
         {
-            if (item.Pic is { } pic && ItemCategory.IsEditedCategory(pic))
-            {
-                // §2023:14.9.50.4 GR6 a: the check against the PICTURE of an edited item is not built (design section 6, S4); passing it
-                // as valid would report a record the standard calls invalid, so the operand is refused.
-                Unbuilt(written, $"the edited item '{item.DisplayName}' has a format check this stage does not build");
-                return false;
-            }
             var place = cur.ToPlace();
             if (!OperandClassScreen.IsIn(place, ElementClasses)) return true;
             if (!BindElement(place, FormatTest(place, item), operand, classes, out var element)) return false;
@@ -428,9 +1005,15 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 Unbuilt(written, $"the occurrences of the table '{name}' cannot be reached or counted here");
                 return false;
             }
+            // GR7b: the counters of the table's VARYING clause, "initially set and implicitly incremented for each occurrence".
+            if (BindCounters(child, operand) is not { } counters) return false;
             var body = new List<ValidateStep>();
-            if (!Expand(element, body, operand, inner, below)) return false;
-            if (body.Count > 0) steps.Add(new ValidateLoop(v, count, body));
+            _refills.Push([]);
+            bool expanded = Expand(element, body, operand, inner, below);
+            var refills = _refills.Pop();
+            if (!expanded) return false;
+            if (body.Count > 0 || counters.Any(c => c.From is BoundUdfEvaluatedExpr || c.By is BoundUdfEvaluatedExpr))
+                steps.Add(new ValidateLoop(v, count, body, counters, refills));
         }
         return true;
     }
@@ -519,7 +1102,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// default cannot be held or the DEFAULT clause breaks §2002:14.8.46.3 GR10.</summary>
     private bool TryHoldDefault(DataItem item, BoundOperand? sender, Operand operand, out (DataItem Temp, Place Held) held)
     {
-        if (operand.Defaults.ByItem.TryGetValue(item, out held)) return true;
+        if (operand.State.ByItem.TryGetValue(item, out held)) return true;
         string name = item.DisplayName;
         if (item.IsGroup && VariableLengthCompatibility.IsVariableLength(item))
         {
@@ -556,10 +1139,26 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         else
             initialize = host.Init.BindImplicitDefault(tempPlace);
         held = (temp, tempPlace);
-        operand.Defaults.ByItem[item] = held;
-        operand.Defaults.Fills.Add(new ValidateDefault(tempPlace, fromClause, initialize));
+        operand.State.ByItem[item] = held;
+        var fill = new ValidateDefault(tempPlace, fromClause, initialize);
+        if (sender is BoundFieldOperand { Place: var reads } && DefaultReadsCounter(item))
+        {
+            // A DEFAULT identifier that names a VARYING counter (§2023:13.18.64.4 GR4 NOTE: "as part of the identifier in the DEFAULT clause") reads a
+            // value of the occurrence, so the default is established again at each occurrence of each stage, after the counters (ValidateLoop.Refills).
+            // Each stage reads the same occurrence of the same identifier, so the value is stage one's while no stage-two move changes the
+            // identifier's storage, which BindOperand asks once the operand's DESTINATION clauses are bound.
+            _refills.Peek().Add(fill);
+            operand.State.OccurrenceDefaults.Add((item, reads));
+        }
+        else operand.State.Fills.Add(fill);
         return true;
     }
+
+    /// <summary>Whether <paramref name="item"/>'s DEFAULT identifier names a VARYING counter of its entry or of an entry above it
+    /// (§2002:13.16.62.2 SR2), so its value depends on the occurrence.</summary>
+    private bool DefaultReadsCounter(DataItem item) =>
+        ClausesOf(item).Clauses?.Default?.dataReference() is { } written
+        && CountersInScope(item).Any(c => ReportGroupRules.HasWord(written, c.Name));
 
     /// <summary>How a reference a condition of the statement makes reads its data item (§2002:13.16.16.3 GR1, through
     /// <see cref="ValidateDefaultReads"/>). A reference to an element of the operand reads the default value stage one established for the occurrence
@@ -587,6 +1186,12 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (!fromClause && format is null && !(item.IsGroup && item.GroupUsage is GroupUsage.National)) return ReferenceRead.Content;
         if (DefaultApplies(read, item, format, none: false) is not { } established) return ReferenceRead.Content;
         string name = item.DisplayName;
+        if (fromClause && DefaultReadsCounter(item))
+        {
+            Unbuilt(operand.Written, $"{phrase} reads '{name}', whose DEFAULT identifier names a VARYING counter, so its default value is one of an "
+                + "occurrence, which this stage reads only in the item's own stages two and three");
+            return ReferenceRead.Refusal;
+        }
         if (operandItem.SubscriptArity > 0 || read is PlaceDecorator)
         {
             Unbuilt(operand.Written, $"{phrase} reads '{name}', whose default value this stage reads only through a reference to the item itself "
@@ -713,10 +1318,12 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// check whether the entry applies (§2002:13.16.61.3 GR22), so the check runs them once, ahead of its entries.</para></summary>
     private BoundCondition? BindWhen(Core.ConditionContext when, DataItem item, Operand operand, List<BoundStatement> activations, string phrase)
     {
+        // The VARYING counters the statement establishes for the entry and the entries above it (§2002:13.16.62.2 SR2) are nameable.
+        var counters = CountersInScope(item);
         int errors = ctx.Edition.ErrorsRecorded;
         var mark = host.Window.Mark;
         BoundCondition bound;
-        using (ctx.Data.EnterScopeOf(item)) bound = host.Cond.BindCondition(when);
+        using (ctx.Data.EnterScopeOf(item)) bound = InCounterScope(counters, () => host.Cond.BindCondition(when));
         if (ctx.Edition.ErrorsRecorded != errors) return null;
         // The functions the condition activates run ahead of it, so it is asked as the evaluation it is: their arguments are no operand positions.
         var taken = host.Window.DrainPerEvaluation(mark);
@@ -729,6 +1336,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             return null;
         }
         if (taken is null) return read;
+        operand.State.Activates = true;
         activations.AddRange(taken);
         return ((BoundUdfEvaluated)read).Inner;
     }
@@ -819,10 +1427,12 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Stage one's test for one elementary item (§2023:14.9.50.4 GR6 a: "compatibility with the PICTURE, SIGN, and USAGE clauses"): the content
     /// a numeric item holds is a number (the numeric class test, §2023:8.8.4.4.4 GR3n), an alphabetic item holds only letters and spaces (GR3 b) and a
-    /// boolean item only 0 and 1 (GR3 e). Null for an item every content suits.</summary>
+    /// boolean item only 0 and 1 (GR3 e); an edited item's content is one its PICTURE admits (<see cref="BoundPictureConformance"/>,
+    /// §2023:13.18.40.4 GR15, GR19). Null for an item every content suits.</summary>
     private static BoundCondition? FormatTest(Place place, DataItem item)
     {
         if (item.Pic is not { } pic) return null;
+        if (ItemCategory.IsEditedCategory(pic)) return new BoundPictureConformance(new BoundFieldOperand(place));
         char? kind = pic.Category switch
         {
             PicCategory.Numeric when pic.IsClassNumeric => 'N',

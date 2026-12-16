@@ -56,6 +56,10 @@ public enum StatementLocalRole
     /// the counter's compilation-unique <c>ReportVaryingModel.Uid</c>.</summary>
     ReportVaryingCounter,
 
+    /// <summary>A data description entry's VARYING counter, read by the VALIDATE statement (ISO §2023:13.18.64.4 GR1, GR3); the ordinal is the
+    /// counter's compilation-unique <c>ValidateVaryingModel.Uid</c>. A VALIDATE statement declares it once per table loop of each stage.</summary>
+    ValidateVaryingCounter,
+
     /// <summary>A METHOD's carrier-resident formal's carrier (ISO §2023:14.2.3 GR8: "the activated runtime element operates as
     /// if the formal parameter occupies the same storage area as the argument"; <see cref="FormalCarrier.Local"/>):
     /// the method-local <c>ManagedPointer&lt;T&gt;</c> every reference to the formal reads and writes

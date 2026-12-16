@@ -14,7 +14,7 @@
 *> kb/Work PB3831: BOOLEAN drew COBOL0901 "'BOOLEAN' is a reserved word ... cannot be used as a
 *> user-defined word" instead, because the operand rule had no BOOLEAN arm and the word fell to cobolWord,
 *> which refuses a reserved word at 2002 and later. Why this can fail: drop the BOOLEAN arm of
-*> validateClassOperand (Core/CobolDeclined.g4) and the compile reports COBOL0901.
+*> validateClassOperand (Core/CobolValidation.g4) and the compile reports COBOL0901.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DCLCLSBL.
        DATA DIVISION.

@@ -10,4 +10,4 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// sum counters are those "defined in the current report" (ISO §2023:13.18.53.3 SR4), and a VARYING counter "may be referenced
 /// only within the current entry or a subordinate entry" (§2023:13.18.64.3 SR2). The caller states it, as a procedure-name's
 /// caller states its <see cref="ProcedureSite"/>: the cursor is the report clause binder's, not the table's.</summary>
-internal readonly record struct ReportSite(ReportModel? Report, IReadOnlyList<ReportVaryingModel>? Varyings);
+internal readonly record struct ReportSite(ReportModel? Report, IReadOnlyList<VaryingCounterModel>? Varyings);
