@@ -1932,3 +1932,4 @@ static WiseOwl.Cobol.Runtime.CobolEdit.ConformsToPicture(string! image, string! 
 static WiseOwl.Cobol.Runtime.CobolEdit.FloatConformsToPicture(string! image, string! picture, bool commaMode = false, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, bool blankWhenZero = false) -> bool
 static WiseOwl.Cobol.Runtime.CobolEdit.SimpleInsertionConforms(string! image, string! picture, WiseOwl.Cobol.Runtime.CobolEdit.EditRule[]? edits = null, WiseOwl.Cobol.Runtime.Globalization.LocaleFacts? classification = null) -> bool
 static WiseOwl.Cobol.Runtime.CobolLocaleEdit.ConformsToPicture(string! content, string! picture, string? localeTag, bool blankWhenZero = false) -> bool
+static WiseOwl.Cobol.Runtime.IO.CobolFile.FilledBeyond(string! image, long length, bool national) -> string!

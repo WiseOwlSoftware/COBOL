@@ -94,11 +94,13 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             {
                 var word = spec.cobolWord();
                 string counter = word.GetText();
-                ctx.Data.Symbols.Entries.Enter(NameClass.ReportVarying, counter, NameKeys.PositionOf(word.Start), word);
-                string? conflict = group.Any(g => CobolNames.Same(g.Name, counter)) ? "is defined twice in this VARYING clause"
-                    : enclosing.Any(g => CobolNames.Same(g.Name, counter)) ? "is defined in the VARYING clause of an entry this entry is subordinate to"
-                    : ctx.Data.Symbols.DataNames.DeclaresOwnDataName(counter) ? "is a data-name of the source element"
-                    : null;
+                string? conflict = VaryingCounterNames.DeclareInDataEntry(ctx.Data.Symbols.Entries, word, group.Select(g => g.Name),
+                        enclosing.Select(g => g.Name)) switch
+                    {
+                        VaryingCounterDeclaration.TwiceInEntry => "is defined twice in this VARYING clause",
+                        VaryingCounterDeclaration.DeclaredAbove => "is defined in the VARYING clause of an entry this entry is subordinate to",
+                        _ => ctx.Data.Symbols.DataNames.DeclaresOwnDataName(counter) ? "is a data-name of the source element" : null,
+                    };
                 if (asks && conflict is not null)
                     ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
                         $"'{name}' has a VARYING clause whose data-name-1 '{counter}' {conflict}; data-name-1 shall not be defined elsewhere in the source "
@@ -220,6 +222,18 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             bound.Add(new ValidateCounter(counter.Local, counter.Name, from, by));
         }
         return bound;
+    }
+
+    /// <summary>The file whose record <paramref name="item"/> lies in, when the file's RECORD clause has the VARYING phrase with a DEPENDING phrase
+    /// (§2023:14.9.50.4 GR8: identifier-1 that "references, in whole or in part, a record in the file section whose FD entry contains a RECORD clause
+    /// with the VARYING phrase" is processed as though filled on the right by spaces). The record's length is then the DEPENDING item's content
+    /// (§2023:13.18.43.4 GR13a). Without the DEPENDING phrase the record's length is its own description's, and the READ that delivers a shorter
+    /// record already fills the record area with spaces (<c>RecordArea.Fit</c>), so nothing is left to fill; null then, and for a record of no file.</summary>
+    private static FileModel? VaryingRecordFile(DataItem item)
+    {
+        var record = item;
+        while (record.Parent is { } parent) record = parent;
+        return record.RecordOfFile is { Varying.DependingOperand: not null, VaryingDependingItem: not null } file ? file : null;
     }
 
     /// <summary>Screen one entry's clauses, and answer their operands as bound here (null when the subject has no place, under a refused
@@ -518,7 +532,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             var (occurrence, counters) = pinned[i];
             steps = [new ValidatePinned(NextLoopVar(), occurrence, counters, i == pinned.Count - 1 ? pinnedRefills : [], steps)];
         }
-        var validate = new BoundValidate(place, steps, operand.State.Fills, operand.State.Activates);
+        var validate = new BoundValidate(place, steps, operand.State.Fills, operand.State.Activates, VaryingRecordFile(place.Item));
         // A default established at each occurrence (ValidateLoop.Refills) is stage one's value in every later stage only while stage two moves
         // nothing into the storage its DEFAULT identifier reads.
         foreach (var (item, reads) in operand.State.OccurrenceDefaults)

@@ -45,9 +45,15 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
   names the element (§2002:13.16.60, in data-division order, GR6e).
 - An OCCURS dimension is a `ValidateLoop` (as `InitializeLoop`; S1) over the table's CURRENT count (`OccurrenceCounts.Current`: the
   fixed count, the DEPENDING item's value, a dynamic table's capacity). GR7c fixes the count at the format stage "for this and all
-  subsequent stages", because a DESTINATION move (stage two) can change the DEPENDING item: when a stage after the first runs (S2), the
-  emitter holds each top-level loop's count in a statement-local before stage one and every stage loops over it; a nested table's count is
-  read at each entry to its loop (an inner DEPENDING item changed by stage two is S4's, with the per-occurrence indicators). A VARYING counter (§2002:13.16.62) is a `ValidateCounter` of its table's
+  subsequent stages", because a DESTINATION move (stage two) or a function a condition activates can change the DEPENDING item: when a
+  stage after the first runs, stage one reads each variable count where its walk meets the table (never ahead of it: a table under an
+  absent PRESENT WHEN subject is not met, so its DEPENDING item is not evaluated) and holds it, one statement-local for a table outside
+  every loop and a `List<long>` read back by a cursor, in walk order, for a table inside one (a dynamic table nested in another; an OCCURS
+  DEPENDING table cannot be: §2023:13.18.38.3 SR10 admits a subordinate OCCURS clause "If the DEPENDING ON phrase is not specified"); every later stage reads the held count. A fixed count is held by none.
+  GR8: identifier-1 in a record of a RECORD VARYING ... DEPENDING file (`BoundValidate.VaryingRecordFile`) is processed as though filled with
+  spaces beyond the DEPENDING item's length; the emitter saves the record's image, stores it filled (`CobolFile.FilledBeyond`, the one
+  short-record fill) for stages one to four, and stores the saved image back before stage five, before a raise of EC-VALIDATE-VARYING and at
+  the statement's end (GR5: the statement changes no content). A VARYING counter (§2002:13.16.62) is a `ValidateCounter` of its table's
   `ValidateLoop`: identified per declaration (`ValidateVaryingModel`, a `VaryingCounterModel` beside report writer's, named through the
   one counter scope `ReferenceResolver.VaryingScope`), declared by each stage's loop and set at the start of each occurrence, FROM for
   the first and BY added after (§2023:13.18.64.4 GR3), before the default values that read it (`ValidateLoop.Refills`). The value lands
@@ -84,8 +90,7 @@ still valid without asking stage three's check again, which may activate a funct
 reads its own indicator (`ind == Valid`); for an element of a table with a content check and an INVALID clause, stage three appends each
 occurrence's answer to a per-statement `List<bool>` in walk order and stage four reads it back by a cursor in the same order (both stages
 walk the same loops over the same counts). Stage three runs whenever stage four reads its answer, EC-VALIDATE-CONTENT enabled or not, so it
-runs in full before stage four (GR4). The per-occurrence indicator still to build is for an inner DEPENDING count changed by stage two
-(GR7 c). The indicator is not part of the record (there is no byte substrate, CLAUDE.md "The project").
+runs in full before stage four (GR4); the held counts of GR7 c keep the walks equal. The indicator is not part of the record (there is no byte substrate, CLAUDE.md "The project").
 
 ## 4. The five stages (§2002:14.8.46.3 GR6)
 
@@ -202,8 +207,8 @@ already screened by `DeclinedFacilityBinder.ScreenValidateOperand`; that member 
 - **S4 (IN PART: INVALID WHEN BUILT, stage four and EC-VALIDATE-RELATION; the default value the WHEN and INVALID WHEN conditions read,
   §2023:13.18.17.4 GR1, BUILT, section 4a; PRESENT WHEN format 2 and with it the selection among REDEFINES views, §2002:13.16.42.3 GR3,
   BUILT, section 2; the stages run whenever a condition activates a function, checking on or off, BUILT; the VARYING validation leg and
-  EC-VALIDATE-VARYING, BUILT, section 2; the edited-picture format check, BUILT, section 4)** the
-  held ODO count and per-occurrence indicators (GR7 c), RECORD VARYING padding (GR8).
+  EC-VALIDATE-VARYING, BUILT, section 2; the edited-picture format check, BUILT, section 4; the held occurrence count, GR7 c, BUILT, section 2;
+  the RECORD VARYING fill, GR8, BUILT, section 2)**.
 - **S5** VALIDATE-STATUS (stage 5 updates), the EC-VALIDATE family goldens, the decline code deletions
   (COBOL1708), the `docs/CONFORMANCE.md` flip of module A.4.14, rows closed by `record_verdicts`.
 
@@ -216,4 +221,4 @@ stage 1 would have been a wrong answer).
 One positive golden per clause at its introducing edition (2002) and one refusal below it (COBOL0900, existing matrix row
 `validation-clauses-2002`); runtime goldens compute expected values from §2002:E.19.7.1 (the spec's own worked examples:
 USAGE DISPLAY and non-display items), not from observed output. Sort and file I/O tests (I11) are not reached: the
-statement reads storage only; a FILE SECTION operand is covered by the GR8 padding golden in S4.
+statement reads storage only; a FILE SECTION operand is covered by the GR8 fill golden (`pb5577-validate-record-varying-fill`).

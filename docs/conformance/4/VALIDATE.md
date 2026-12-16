@@ -6,11 +6,12 @@ order: 3
      §2023:14.9.50.4 GR3), the elements of the operand with a table's occurrences looped (GR2, GR7 b), stage one's PICTURE/USAGE
      format check of numeric, alphabetic, boolean and edited items (GR6 a; an edited item's content is one its PICTURE admits,
      §2023:13.18.40.4 GR15, a format-2 picture under the locale current at the check, GR19), the DEFAULT value (GR6 a, §2023:13.18.17), stage two's input
-     distribution to each DESTINATION receiver (GR6 b, §2023:13.18.18) over the occurrence count stage one fixes (GR7 c), the overlap
+     distribution to each DESTINATION receiver (GR6 b, §2023:13.18.18) over the occurrence count stage one reads where it meets the table and holds for every later stage (GR7 c), a record of a
+     RECORD VARYING ... DEPENDING file processed as though filled with spaces beyond the DEPENDING item's length (GR8), the overlap
      rules (GR9, GR10, **COBOL9098**), stage three's content validation (GR6 c), stage four's relation validation (GR6 d) and stage
      five's **EC-VALIDATE-FORMAT**, **EC-VALIDATE-CONTENT** and **EC-VALIDATE-RELATION** (GR6 e), each nonfatal.
      Not built yet, each in its stage: the VALIDATE-STATUS
-     update, the RECORD VARYING padding (GR8), and a DEFAULT clause naming an element of the operand
+     update, and a DEFAULT clause naming an element of the operand
      (GR10's exception, **COBOL7363**). Its OPERANDS are screened against §2023:14.9.50.3: every identifier-1 is resolved (an undefined name
      is the ordinary **COBOL1639**) and screened against SR1 (reference-modified, or not described in the file, linkage, local-storage or
      working-storage section, **COBOL4777**), SR2 (class index, message-tag, object or pointer, **COBOL4778**), SR4 (a 66-level entry) and

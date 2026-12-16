@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
@@ -24,7 +25,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// table, so a function a content check activates runs once. The statement changes no content of the operand (GR5: "the content of the invalid data item does not change"), so with
 /// the conditions' checking off, no condition that activates a function (§2023:8.4.3.2.4 GR1) and no DESTINATION clause among its elements it has no
 /// effect and emits nothing.</para></summary>
-internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, NumericRenderer num, EcEmitter ec, MoveEmitter move, InitializeEmitter initialize)
+internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, NumericRenderer num, EcEmitter ec, MoveEmitter move, InitializeEmitter initialize,
+    SequentialIoEmitter io, PlaceTable places)
 {
     /// <summary>The initial valid value of an element's internal indicator (§2023:14.9.50.4 GR5).</summary>
     private const int Valid = 0;
@@ -48,6 +50,10 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
 
     /// <summary>Whether the statement being emitted wrote a jump to its unsuccessful end (<see cref="SetCounter"/>), so the label is written.</summary>
     private bool _unsuccessfulReached;
+
+    /// <summary>Puts back the record a statement filled with spaces for its stages (§2023:14.9.50.4 GR8), before anything outside the statement can
+    /// read it: stage five's declaratives, a raise of EC-VALIDATE-VARYING, the statement's end; null when the statement fills none.</summary>
+    private Action? _restoreRecord;
 
     public void Emit(BoundValidate v)
     {
@@ -106,16 +112,35 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
                 w.Line($"int {cursor} = 0;");
             }
 
-        // §2002:14.8.46.3 GR7 c: a table's occurrence count is fixed at stage one "for this and all subsequent stages", so a stage-two move into
-        // the DEPENDING item cannot change it. A loop at the operand's top level (under no other loop) is counted once here; a nested one at each entry to it.
-        var counts = new Dictionary<ValidateLoop, string>(ReferenceEqualityComparer.Instance);
-        if (distributes)
-            foreach (var loop in v.Steps.SelectMany(step => step.Accept(TopLevelLoops.Instance)))
+        // §2023:14.9.50.4 GR7c: the DEPENDING item "is evaluated as soon as the clause is encountered during the format validation stage", and the
+        // value "establishes, for this and all subsequent stages of processing of the current VALIDATE statement, the number of occurrences". So
+        // stage one reads a variable count where its walk meets the table (never ahead of it: a table under a PRESENT WHEN subject that is absent
+        // is not met, and a condition stage one evaluates first may change the item), and every later stage reads what stage one held, whatever a
+        // stage-two move or an activated function did to the DEPENDING item since. A table outside every loop is met at most once per stage and
+        // holds one count; a table inside a loop is met once per occurrence of the loop and holds a list read back by a cursor, in walk order. A
+        // fixed count needs no hold, and with stage one the only stage none is needed.
+        bool laterStages = distributes || runsContent || runsRelation;
+        var counts = new Dictionary<ValidateLoop, (string Record, string? Cursor)>(ReferenceEqualityComparer.Instance);
+        if (laterStages)
+        {
+            var outer = new HashSet<ValidateLoop>(v.Steps.SelectMany(step => step.Accept(TopLevelLoops.Instance)), ReferenceEqualityComparer.Instance);
+            foreach (var loop in v.Steps.SelectMany(step => step.Loops()).Where(l => l.Count is not AllCount.Fixed))
             {
-                string count = $"__vn{id}_{counts.Count}";
-                counts[loop] = count;
-                w.Line($"long {count} = {PlaceRenderer.OccurrenceCount(loop.Count)};   // the occurrences every stage processes (§2002:14.8.46.3 GR7c)");
+                string record = $"__vn{id}_{counts.Count}";
+                if (outer.Contains(loop))
+                {
+                    counts[loop] = (record, null);
+                    w.Line($"long {record} = 0;   // the occurrences every stage processes, read by stage one (§2023:14.9.50.4 GR7c)");
+                }
+                else
+                {
+                    string cursor = $"__vnc{id}_{counts.Count}";
+                    counts[loop] = (record, cursor);
+                    w.Line($"var {record} = new global::System.Collections.Generic.List<long>();   // per entry to the table: its occurrences, read by stage one (§2023:14.9.50.4 GR7c)");
+                    w.Line($"int {cursor} = 0;");
+                }
             }
+        }
 
         // §2023:13.18.41.4 GR5: a PRESENT WHEN clause's condition-2 "is evaluated at the beginning of the execution of the format validation stage", and
         // its answer holds "at this and all subsequent stages", so stage one records it, per occurrence, and every later stage reads the record: a
@@ -150,6 +175,24 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         {
             if (d.FromClause is { } fromClause) move.Emit(fromClause);
             if (d.Initialize is { } init) initialize.Emit(init);
+        }
+
+        // §2023:14.9.50.4 GR8: identifier-1 in a record of a RECORD VARYING ... DEPENDING file is "processed by the VALIDATE statement as though filled
+        // or extended on the right, as applicable, by spaces" beyond the record length the DEPENDING item holds. The statement changes no content
+        // (GR5), so the record is filled for the stages and its own image put back before anything outside the statement reads it.
+        _restoreRecord = null;
+        if (v.VaryingRecordFile is { } varying && io.VaryingDepending(varying) is { } depending && places.Of(RecordOf(v.Written.Item)) is { } fileRecord)
+        {
+            string saved = $"__vr{id}", length = $"__vrl{id}";
+            w.Line($"string {saved} = {PlaceRenderer.GroupImage(fileRecord, "VALIDATE record image of")};   // the record, put back after stage four (GR5)");
+            w.Line($"long {length} = (long)({PlaceRenderer.CountRead(depending)});   // the record length the DEPENDING item holds (§2023:13.18.43.4 GR13a)");
+            using (w.Block($"if ({length} < {saved}.Length)"))
+                w.Node(io.EmitImageInto(fileRecord, RuntimeApi.FileFilledBeyond(saved, length, varying.ShortRecordFillNational), storesIntoOwnItem: false));
+            _restoreRecord = () =>
+            {
+                using (w.Block($"if ({length} < {saved}.Length)"))
+                    w.Node(io.EmitImageInto(fileRecord, saved, storesIntoOwnItem: false));
+            };
         }
 
         // Stage one — format validation (GR6 a): every element with a PICTURE, SIGN or USAGE check, in definition order.
@@ -212,6 +255,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             }), plan, first: false);
         }
 
+        _restoreRecord?.Invoke();
         EmitStageFive(indicators, raisesFormat, raisesContent, raisesRelation);
         if (_unsuccessfulReached) w.Line($"{unsuccessful}: ;   // the end of an unsuccessful VALIDATE (§2023:13.18.64.4 GR6)");
     }
@@ -250,6 +294,13 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             foreach (var c in counters) SetCounter(c, first: true, unsuccessful);
         using (w.Block("else"))
             foreach (var c in counters) SetCounter(c, first: false, unsuccessful);
+    }
+
+    /// <summary>The record description entry <paramref name="item"/> lies in: its level-1 ancestor, or itself.</summary>
+    private static DataItem RecordOf(DataItem item)
+    {
+        while (item.Parent is { } parent) item = parent;
+        return item;
     }
 
     /// <summary>The default values that read a counter, established again once the counters hold the occurrence's values
@@ -307,6 +358,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         w.Line($"{local} {op} {RuntimeApi.VaryingCounterInteger($"{args}, out bool {integral}")};   // VARYING {c.Name} {phrase} ({rule})");
         using (w.Block($"if (!{integral})"))
         {
+            _restoreRecord?.Invoke();
             ec.EmitConditionRaise(VaryingEc, $"VALIDATE: VARYING {c.Name} {phrase} evaluated to a noninteger value (ISO §2023:13.18.64.4 GR6)",
                 CsLiteral($"VALIDATE: VARYING {c.Name} {phrase} evaluated to a noninteger value (ISO §2023:13.18.64.4 GR6)"));
             _unsuccessfulReached = true;
@@ -337,7 +389,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     private void Walk(IReadOnlyList<ValidateStep> steps, IValidateElementStage stage, StagePlan plan, bool first)
     {
         if (!first)
-            foreach (var (_, cursor) in plan.Presence.Values)
+            foreach (var cursor in plan.Presence.Values.Select(p => p.Cursor).Concat(plan.Counts.Values.Select(c => c.Cursor)))
                 if (cursor is not null) ctx.Writer.Line($"{cursor} = 0;");
         var walker = new StageWalker(ctx, cond, stage, plan, first);
         foreach (var step in steps) step.Accept(walker);
@@ -345,7 +397,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
 
     /// <summary>What every stage's walk shares: the occurrence counts stage one fixed (§2002:14.8.46.3 GR7c), and the record of each PRESENT WHEN
     /// clause's answer with its read cursor, null for a subject outside every loop.</summary>
-    private sealed record StagePlan(Dictionary<ValidateLoop, string> Counts, Dictionary<ValidatePresent, (string Record, string? Cursor)> Presence,
+    private sealed record StagePlan(Dictionary<ValidateLoop, (string Record, string? Cursor)> Counts, Dictionary<ValidatePresent, (string Record, string? Cursor)> Presence,
         Action<IReadOnlyList<ValidateCounter>, string> EstablishCounters, Action<IReadOnlyList<ValidateDefault>> Refill);
 
     /// <summary>The present subjects (<see cref="ValidatePresent"/>) of a step, each with whether a loop encloses it, through the exhaustive visitor.</summary>
@@ -392,7 +444,27 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         {
             var w = ctx.Writer;
             string i = LocalNames.Of(l.Var);
-            string count = plan.Counts.TryGetValue(l, out var held) ? held : PlaceRenderer.OccurrenceCount(l.Count);
+            string count = PlaceRenderer.OccurrenceCount(l.Count);
+            if (plan.Counts.TryGetValue(l, out var held))
+            {
+                // §2023:14.9.50.4 GR7c: stage one reads the count where it meets the table; every later stage reads stage one's.
+                if (held.Cursor is null)
+                {
+                    if (first) w.Line($"{held.Record} = {count};   // the DEPENDING item, evaluated as the format validation stage meets the table (GR7c)");
+                    count = held.Record;
+                }
+                else
+                {
+                    string entry = held.Record + "e";
+                    if (first)
+                    {
+                        w.Line($"long {entry} = {count};   // the DEPENDING item, evaluated as the format validation stage meets the table (GR7c)");
+                        w.Line($"{held.Record}.Add({entry});");
+                    }
+                    else w.Line($"long {entry} = {held.Record}[{held.Cursor}++];   // the count stage one held for this entry (GR7c)");
+                    count = entry;
+                }
+            }
             if (l.Counters.Count == 0)
             {
                 Occurrences(l, i, count);

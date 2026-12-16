@@ -285,8 +285,10 @@ CobolDynTable_1.RefSending	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime
 CobolDynTable_1.SetCapacity	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynTable`1::SetCapacity(~[System.Runtime]System.Int128)void
 CobolDynTable_1.get_Capacity	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynTable`1::get_Capacity()i8
 CobolDynTable_1.get_CurrentOccurrences	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynTable`1::get_CurrentOccurrences()~[System.Runtime]System.Span`1<!0>
+CobolEdit.ConformsToPicture	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit::ConformsToPicture(string,string,char,bool,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit+EditRule[],string,bool)bool
 CobolEdit.DeEdit	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit::DeEdit(string,string,char,bool,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit+EditRule[],string,bool)~[System.Runtime]System.Int128
 CobolEdit.DeEditFloat	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit::DeEditFloat(string,string,bool,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit+EditRule[],bool)~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec
+CobolEdit.FloatConformsToPicture	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit::FloatConformsToPicture(string,string,bool,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit+EditRule[],bool)bool
 CobolEdit.Format	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit::Format(~[System.Runtime]System.Int128,i4,string,bool,char,bool,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit+EditRule[],string)string
 CobolEdit.FormatFloatStoreU	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit::FormatFloatStoreU(~[System.Runtime]System.UInt128,i4,string,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolRounding,bool,bool,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit+EditRule[])string
 CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit::FormatFloatStore(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec,string,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolRounding,bool,bool,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit+EditRule[])string
@@ -294,6 +296,7 @@ CobolEdit.FormatFloatStore_Double_String_CobolRounding_Boolean_Boolean_EditRuleA
 CobolEdit.FormatFloatStore_Int128_Int32_String_CobolRounding_Boolean_Boolean_EditRuleArray	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit::FormatFloatStore(~[System.Runtime]System.Int128,i4,string,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolRounding,bool,bool,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit+EditRule[])string
 CobolEdit.FormatSimpleInsertion	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit::FormatSimpleInsertion(string,string,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit+EditRule[])string
 CobolEdit.IsBlanked	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit::IsBlanked(string)bool
+CobolEdit.SimpleInsertionConforms	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit::SimpleInsertionConforms(string,string,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit+EditRule[],[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Globalization.LocaleFacts)bool
 CobolEdit.TruncateToFloatShape	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit::TruncateToFloatShape(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec,string,bool,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit+EditRule[])~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec
 CobolEdit.TryFormat	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit::TryFormat(~[System.Runtime]System.Int128,i4,string,string&,bool,char,bool,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit+EditRule[],string)bool
 CobolEdit.TryFormatFloatU	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit::TryFormatFloatU(~[System.Runtime]System.UInt128,i4,string,string&,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolRounding,bool,bool,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolEdit+EditRule[])bool
@@ -346,6 +349,7 @@ CobolFile.DeleteFile_String_FileRetryKind_Int64_Boolean	static [WiseOwl.Cobol.Ru
 CobolFile.DeleteShared	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::DeleteShared(string,string,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.FileRetryKind,i8,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.RecordExtents)string
 CobolFile.EndModeScope	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::EndModeScope(string)void
 CobolFile.EndOfPage	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::EndOfPage(string)bool
+CobolFile.FilledBeyond	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::FilledBeyond(string,i8,bool)string
 CobolFile.Init	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::Init()void
 CobolFile.IoConditionName	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::IoConditionName(string)string
 CobolFile.IsOpen	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::IsOpen(string)bool
@@ -650,6 +654,7 @@ CobolLocale.Time	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolLocale
 CobolLocale.TimeFromSeconds	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolLocale::TimeFromSeconds(~[System.Runtime]System.Int128,i4,string,bool)string
 CobolLocale.UpperCase_String_LocaleFacts	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolLocale::UpperCase(string,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Globalization.LocaleFacts)string
 CobolLocale.UpperCase_String_String	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolLocale::UpperCase(string,string)string
+CobolLocaleEdit.ConformsToPicture	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolLocaleEdit::ConformsToPicture(string,string,string,bool)bool
 CobolLocaleEdit.DeEdit	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolLocaleEdit::DeEdit(string,string,string,bool)~[System.Runtime]System.Int128
 CobolLocaleEdit.Format	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolLocaleEdit::Format(~[System.Runtime]System.Int128,i4,string,string,i4,bool)string
 CobolLocaleEdit.TryFormat	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolLocaleEdit::TryFormat(~[System.Runtime]System.Int128,i4,string,string,i4,string&,bool)bool
@@ -1752,6 +1757,7 @@ Types.VarComponent	~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarComponent
 Types.VarGroupComparison	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarGroupComparison
 Types.VarGroupConversion	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarGroupConversion
 Types.VarGroupRunCodec	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarGroupRunCodec
+Types.VaryingCounters	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VaryingCounters
 Types.WriteAdvance	~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.WriteAdvance
 Types.__FACTORY_BASE	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.__FACTORY_BASE
 UInt128.Parse	static ~[System.Runtime]System.UInt128::Parse(string)~[System.Runtime]System.UInt128
@@ -1779,6 +1785,9 @@ VarGroupConversion.Reshape	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.V
 VarGroupConversion.ToImage	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarGroupConversion::ToImage([WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolVarGroup,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.GroupAtom[],[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.GroupAtom[],i4)string
 VarGroupRunCodec.RunOf	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarGroupRunCodec::RunOf(string,~[System.Runtime]System.ReadOnlySpan`1<i4>,~[System.Runtime]System.ReadOnlySpan`1<i4>)string
 VarGroupRunCodec.WindowOf	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VarGroupRunCodec::WindowOf(string,string,~[System.Runtime]System.ReadOnlySpan`1<i4>,~[System.Runtime]System.ReadOnlySpan`1<i4>)string
+VaryingCounters.Integer_CobolDec_RefBoolean	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VaryingCounters::Integer(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec,bool&)~[System.Runtime]System.Int128
+VaryingCounters.Integer_Double_RefBoolean	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VaryingCounters::Integer(r8,bool&)~[System.Runtime]System.Int128
+VaryingCounters.Integer_Int128_Int32_RefBoolean	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.VaryingCounters::Integer(~[System.Runtime]System.Int128,i4,bool&)~[System.Runtime]System.Int128
 WriteAdvance.New	instance ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.WriteAdvance::.ctor(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.WriteAdvanceKind,i4)void
 WriteAdvance.get_None	static ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.WriteAdvance::get_None()~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.WriteAdvance
 __FACTORY_BASE.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.__FACTORY_BASE::.ctor()void
