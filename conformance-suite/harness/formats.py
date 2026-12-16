@@ -132,8 +132,29 @@ def _tokens(lines: list[str]) -> list[tuple[str, int, int, bool]]:
             while len(w) > 1 and w[-1] in ".:," and not all(ch == "." for ch in w):
                 tail.append((w[-1], a + len(w) - 1))
                 w = w[:-1]
-            out.append((w, r, a, any(i in under for i in range(a, a + len(w)))))
+            # a word underlined in part is two words, the underlined one required and the rest not (the 2002 text prints
+            # `<u>GREATER</u>THAN`, §2002:8.7.5.1): the underlining is what marks a word required (§2002:5.1.1, §2002:5.1.2)
+            cut = [a + k for k in range(1, len(w)) if ((a + k) in under) != ((a + k - 1) in under) and w[k - 1].isalnum() and w[k].isalnum()]
+            edges = [a, *cut, a + len(w)]
+            for lo, hi in zip(edges, edges[1:]):
+                out.append((w[lo - a:hi - a], r, lo, any(i in under for i in range(lo, hi))))
             out.extend((t, r, c, False) for t, c in reversed(tail))
+    return _pseudo_text_operands(out)
+
+
+def _pseudo_text_operands(toks: list[tuple[str, int, int, bool]]) -> list[tuple[str, int, int, bool]]:
+    """The 2002 text prints a pseudo-text operand with its delimiters apart (`== pseudo-text-1 ==`), where the 1985 text prints it as
+    one word (`==pseudo-text-1==`): the delimiters set off the operand's text (§2002:7.1.3.2 SR3: "Pseudo-text-1 shall contain one or more
+    text-words"), so each such triple is one word, as it is at 1985."""
+    out: list[tuple[str, int, int, bool]] = []
+    for tok in toks:
+        if (len(out) >= 2 and tok[0] == "==" and out[-2][0] == "==" and out[-2][1] == tok[1] == out[-1][1]
+                and any(ch.islower() for ch in out[-1][0])):
+            mid = out.pop()
+            first = out.pop()
+            out.append((f"=={mid[0]}==", first[1], first[2], False))
+            continue
+        out.append(tok)
     return out
 
 
@@ -407,6 +428,60 @@ DECIDED_READINGS: dict[tuple[str, int], list] = {
     ("2002-FMT-12.2.5.1", 1): _seq(_w("OBJECT-COMPUTER"), _opt(_x("computer-name")),
                                    _opt(_bar(_seq(_o("CHARACTER"), _w("CLASSIFICATION"), _alphabet_or_for("locale-phrase", "locale-phrase")),
                                              _seq(_o("PROGRAM"), _o("COLLATING"), _w("SEQUENCE"), _alphabet_or_for("alphabet-name", "alphabet-name"))))),
+    # 2002 13.12.1 (folio 248, PDF page 270): the PAGE clause's bracket holds its rows stacked, each row a bracket or brace of its own, and
+    # the rows are the phrases of the one clause, written in this order: the HEADING phrase, the FIRST phrase, the LAST CH phrase, the
+    # LAST DE phrase with the FOOTING phrase after it.
+    ("2002-FMT-13.12.1", 1): _seq(
+        _seq(_w("RD"), _x("report-name")),
+        _opt(_o("IS"), _w("GLOBAL")),
+        _opt(_w("CODE"), _o("IS"), _alt(_x("identifier"), _x("literal"))),
+        _opt(_alt(_seq(_w("CONTROL"), _o("IS")), _seq(_w("CONTROLS"), _o("ARE"))),
+             _alt(_rep(_x("data-name")), _seq(_w("FINAL"), _rep(_opt(_x("data-name")))))),
+        _opt(_w("PAGE"),
+             _opt(_alt(_seq(_o("LIMIT"), _o("IS")), _seq(_o("LIMITS"), _o("ARE")))),
+             _alt(_x("integer"),
+                  _seq(_opt(_x("integer"), _alt(_w("LINE"), _w("LINES"))),
+                       _opt(_x("integer"), _alt(_w("COLS"), _w("COLUMNS"))))),
+             _opt(_w("HEADING"), _o("IS"), _x("integer")),
+             _opt(_w("FIRST"), _alt(_w("DE"), _w("DETAIL")), _o("IS"), _x("integer")),
+             _opt(_w("LAST"), _alt(_w("CH"), _seq(_w("CONTROL"), _w("HEADING"))), _o("IS"), _x("integer")),
+             _opt(_w("LAST"), _alt(_w("DE"), _w("DETAIL")), _o("IS"), _x("integer")),
+             _opt(_w("FOOTING"), _o("IS"), _x("integer")))),
+    # 2002 13.3.4.1 format 1 (folio 234, PDF page 256): the LINAGE bracket's stacked rows are the phrases of the one clause, the FOOTING
+    # phrase on the clause's own row and the TOP and BOTTOM phrases on the row below it.
+    ("2002-FMT-13.3.4.1", 1): _seq(
+        _seq(_w("FD"), _x("file-name")),
+        _opt(_o("IS"), _w("EXTERNAL"), _opt(_w("AS"), _x("literal"))),
+        _opt(_o("IS"), _w("GLOBAL")),
+        _opt(_w("FORMAT"), _bar(_w("BIT"), _w("CHARACTER"), _w("NUMERIC")), _o("DATA")),
+        _opt(_w("BLOCK"), _o("CONTAINS"), _opt(_x("integer"), _w("TO")), _x("integer"), _alt(_o("CHARACTERS"), _w("RECORDS"))),
+        _opt(_x("record-clause")),
+        _opt(_w("LINAGE"), _o("IS"), _alt(_x("data-name"), _x("integer")), _o("LINES"),
+             _opt(_o("WITH"), _w("FOOTING"), _o("AT"), _alt(_x("data-name"), _x("integer"))),
+             _opt(_o("LINES"), _o("AT"), _w("TOP"), _alt(_x("data-name"), _x("integer"))),
+             _opt(_o("LINES"), _o("AT"), _w("BOTTOM"), _alt(_x("data-name"), _x("integer")))),
+        _opt(_w("CODE-SET"), _alphabet_or_for("alphabet-name", "alphabet-name"))),
+    # 2002 8.4.2.4.1 (folio 94, PDF page 116): the brace of five rows is the repeated argument, the ellipsis printed beside its middle row.
+    ("2002-FMT-8.4.2.4.1", 1): _seq(
+        _alt(_x("class-name"), _x("identifier")), _w(":"), _w(":"), _x("literal"),
+        _opt(_w("("),
+             _rep(_alt(_x("arithmetic-expression"), _x("boolean-expression"), _x("identifier"), _x("literal"), _w("OMITTED"))),
+             _w(")"))),
+    # 2002 13.3.5.1 (folio 237, PDF page 259): the brace holds three rows, the DEPENDING phrase printed indented under the VARYING row it follows.
+    ("2002-FMT-13.3.5.1", 1): _seq(
+        _seq(_w("SD"), _x("file-name")),
+        _opt(_w("RECORD"),
+             _alt(_seq(_o("CONTAINS"), _x("integer"), _o("CHARACTERS")),
+                  _seq(_o("IS"), _w("VARYING"), _o("IN"), _o("SIZE"),
+                       _opt(_opt(_o("FROM"), _x("integer")), _opt(_w("TO"), _x("integer")), _o("CHARACTERS")),
+                       _opt(_w("DEPENDING"), _o("ON"), _x("data-name"))),
+                  _seq(_o("CONTAINS"), _x("integer"), _w("TO"), _x("integer"), _o("CHARACTERS"))))),
+    # 2002 15.55.1 and 15.76.1 (PDF pages 646 and 668): the bracket holds the LOCALE phrase or argument-2, and the ANYCASE bracket follows it
+    # inside the parentheses.
+    ("2002-FMT-15.55.1", 1): _seq(_w("FUNCTION"), _w("NUMVAL-C"), _w("("), _x("argument"),
+                                  _opt(_alt(_seq(_w("LOCALE"), _opt(_x("locale-name"))), _x("argument"))), _opt(_w("ANYCASE")), _w(")")),
+    ("2002-FMT-15.76.1", 1): _seq(_w("FUNCTION"), _w("TEST-NUMVAL-C"), _w("("), _x("argument"),
+                                  _opt(_alt(_seq(_w("LOCALE"), _opt(_x("locale-name"))), _x("argument"))), _opt(_w("ANYCASE")), _w(")")),
     ("2002-FMT-14.1.1", 1): _seq(_x("procedure-division-header"),
                                  _opt(_w("DECLARATIVES"), _rep(_seq(_x("section-name"), _w("SECTION"), _x("use-statement"), _sentences_and_paragraphs())),
                                       _w("END"), _w("DECLARATIVES")),
@@ -520,7 +595,9 @@ def _word_node(text: str, underlined: bool) -> Node:
         return Node(OPERAND, re.sub(r"-\d+$", "", text.lower()))
     if set(text) == {"."}:
         return Node(SEQ)                          # the sentence's own period (a drawn `. .`): no token of a statement's text
-    if underlined or not re.search(r"[A-Z]", text):
+    # the opening delimiter of a hexadecimal, boolean or national literal (`X"`, `B'`, `NX"`) is a separator the format prints, and "separators
+    # that appear in formats, although not underlined, are required" (§2002:5.1.8)
+    if underlined or not re.search(r"[A-Z]", text) or text[-1] in "\"'":
         return Node(WORD, text, underlined=underlined)
     return Node(OPTIONAL, text)
 

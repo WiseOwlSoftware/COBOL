@@ -152,8 +152,6 @@ def status(edition: str, *, rows: Callable[[], dict[str, int]], population: Call
                         f"{NOT_APPLICABLE}: NIST CCVS85 tests the 1985 standard alone" if terms[name] == NOT_APPLICABLE else f"{terms[name]} owed")
     if terms["points"] != UNMEASURED and (argued := module_term("coverage", edition, root, "argued_upheld")):
         detail["points"] += f" ({argued} argued, upheld)"
-    if terms["points"] != UNMEASURED and (unframed := module_term("coverage", edition, root, "unframed")):
-        detail["points"] += f" ({unframed} of them in rows no frame carries yet, coverage.UNFRAMED)"
     return terms, detail
 
 

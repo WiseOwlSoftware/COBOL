@@ -39,7 +39,10 @@ COMMENT_PARAGRAPHS = frozenset({"AUTHOR", "INSTALLATION", "DATE-WRITTEN", "DATE-
 #: A division header's first word, which ends the division before it.
 DIVISION_HEADERS = frozenset({"IDENTIFICATION", "ID", "ENVIRONMENT", "DATA", "PROCEDURE"})
 #: The words that join the operands of a COPY statement and of its REPLACING phrase.
-_JOINERS = frozenset({"OF", "IN", "REPLACING", "BY", "SUPPRESS", "OFF"})
+_JOINERS = frozenset({"OF", "IN", "REPLACING", "BY", "SUPPRESS", "PRINTING", "OFF"})
+#: The words that begin a partial-word replacement (`LEADING == partial-word-1 == BY == partial-word-2 ==`, §2002:7.1.2.1 and
+#: §2002:7.1.3.1): a keyword where pseudo-text follows it, else the word an operand names.
+_PARTIAL = frozenset({"LEADING", "TRAILING"})
 
 
 def _word(token: cobol_text.Token) -> Token:
@@ -76,6 +79,12 @@ def _pairs(tokens: list[cobol_text.Token], at: int, end: int, operand_next: bool
     out: list[Token] = []
     while at < end:
         tok = tokens[at]
+        if (tok.kind == cobol_text.WORD and tok.upper in _PARTIAL and at + 1 < end and tokens[at + 1].kind == cobol_text.PUNCT
+                and tokens[at + 1].text in ("=", "==")):
+            out.append(_word(tok))                        # the keyword; pseudo-text follows and is the operand
+            operand_next = True
+            at += 1
+            continue
         if not operand_next and tok.kind == cobol_text.WORD and tok.upper in _JOINERS:
             out.append(_word(tok))
             operand_next = tok.upper in ("REPLACING", "BY")
@@ -99,6 +108,12 @@ def _stream(tokens: list[cobol_text.Token], at: int, end: int, verb: str) -> lis
             out += [_word(tokens[at]), _name(tokens[at + 1])]
             at += 2
         return out + _pairs(tokens, at, end, operand_next=False)
+    # `REPLACE ALSO ...` and `REPLACE LAST OFF` (§2002:7.1.3.1): the word is the keyword when the statement continues with an operand
+    # pair or with OFF, and an operand when it stands for the text to replace
+    while (at + 1 < end and tokens[at].kind == cobol_text.WORD and tokens[at].upper in ("ALSO", "LAST")
+           and tokens[at + 1].upper not in ("BY",)):
+        out.append(_word(tokens[at]))
+        at += 1
     off = at < end and tokens[at].kind == cobol_text.WORD and tokens[at].upper == "OFF"
     return out + _pairs(tokens, at, end, operand_next=not off)
 

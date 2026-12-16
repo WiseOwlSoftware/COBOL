@@ -634,13 +634,15 @@ denominator is fixed first.
   credits, write its witness text as a program (`reachable.render`, set in the shell its row's frame needs, `reachable.SHELLS`),
   parse it with the built `cobol` and credit it with the matcher; a point whose program does not parse, or parses and does not credit
   it, or whose frame has no shell, is a catalog error naming the point (exit 1). A point a test credits is earned by that test's
-  program. `reachable.ARGUED` lists the rows whose points no portable program can earn, each with the rule that says so. A point of
-  such a row stays owed until a refuter has ruled UPHELD on it and the ruling is stored in `argued-refutations/*.jsonl` (one record per
-  point: `{row, point-id, verdict, citations, reason}`, as `implementor-only-refutations/` holds the rulings on implementor-only rows):
-  `reachable.upheld` leaves the owed count only a point whose record is UPHELD and whose citations open with the rule `ARGUED` names for
-  its row, and it raises on a record that names a row `ARGUED` lacks, a point the row lacks or a line that is no record. The status line
-  prints the excluded points beside the owed ones (`points 0 owed (3 argued, upheld)`), so an argument alone never lowers the count and
-  an upheld one is never silent. An OVERTURNED ruling removes the row from `ARGUED` and the points are written: the named libraries of
+  program. `reachable.ARGUED` lists the rows, or single points (a key is a row id or a point id), that no portable program can earn, each with the rule
+  that says so (a `§1985:` or `§2002:` locator). A point so argued stays owed until a refuter has ruled UPHELD on it and the ruling is stored in
+  `argued-refutations/*.jsonl` (one record per point: `{row, point-id, verdict, citations, reason}`, as `implementor-only-refutations/` holds the
+  rulings on implementor-only rows): `reachable.upheld` leaves the owed count only a point whose record is UPHELD and whose citations open with
+  the rule `ARGUED` names for it, and it raises on a record that names a point `ARGUED` does not argue, a point its row lacks or a line that is no
+  record. The status line prints the excluded points beside the owed ones (`points 0 owed (3 argued, upheld)`), so an argument alone never lowers
+  the count and an upheld one is never silent. `reachable.UNSHOWN` lists the points a legal program earns that the measure cannot show yet
+  (WiseOwl refuses the source, or the parse cannot tell the two readings apart), each with why: such a point stays owed, is no catalog error
+  while its witness stays unshown, and is named for deletion once a witness shows it. An OVERTURNED ruling removes the row from `ARGUED` and the points are written: the named libraries of
   §3.1 made `COPY ... OF library-name` portable. `reachable.py --prove` runs the second check over the whole catalog to find the frames
   that need a shell.
 - **The record** is `wiseowl/points/<test id>.json`, `{"85": {"points": "3-17,21", "text": …, "catalog": …, "reading": …}}`:
@@ -1849,8 +1851,7 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    into `scripts/spec/data/format-points-2002.json`, and `coverage.py --edition 2002 --record` credits the tests accepted at 2002
    into the same per-test files `wiseowl/points/<test id>.json`, which hold one record per edition (a test accepted at two
    editions keeps both). `coverage.FRAME_OVERRIDES` names the grammar rule of each 2002 row its subject does not (`<NAME> statement`
-   is `<name>Statement`; `15.<n>.1` is a function call); a 2002 row no frame carries yet is listed in `coverage.UNFRAMED`, so its points
-   stay owed and the status line prints how many (`N of them in rows no frame carries yet`), and an entry that has a frame is refused.
+   is `<name>Statement`; `15.<n>.1` is a function call); a row no frame carries is an error at either edition.
    NIST is not a 2002 term (the CCVS85 crosswalk maps 1985 alone, `crosswalk.applies`): `NIST` and `awaiting` print `n/a`, which
    neither fails the line nor reads 0, and the line is COMPLETE when every other term is zero. The transcription term reads
    `TEXT-LAYER-DIFF-2002.json`. The 2002 figures' own readings are in `formats.DECIDED_READINGS` where the drawing cannot be read

@@ -56,6 +56,8 @@ OPERAND_RUNS: dict[str, tuple[Token, ...]] = {
     "simple-relational-operator": ((">", "kw"),), "extended-relational-operator": ((">=", "kw"),),
     # the operands of a compiler directive that are text, an expression or a name no user word can be (§2002:7.2)
     ">>compiler-instruction": (("compilerDirective", "ph"),), "exception-name": (("EC-ALL", "kw"),),
+    # a pseudo-text operand of COPY and REPLACE, set off by its delimiters (§2002:7.1.3.2 SR3)
+    **dict.fromkeys(("==pseudo-text-1==", "==pseudo-text-2==", "==partial-word-1==", "==partial-word-2=="), (("pseudo-text", "ph"),)),
     "text": (("text", "ph"),), "comment-text": (("commentText", "ph"),),
     "constant-conditional-expression": (("constantConditionalExpression", "ph"),),
 }
@@ -94,16 +96,15 @@ def operand_token(stem: str) -> Token:
     raise points.CatalogError(f"no token the matcher takes as the operand {stem!r}")
 
 
-#: The delimiters of a literal: an optional word that ends in one (`B"`, `X'`) is the opening of the literal, whose witness keeps it.
-QUOTES = "\"'"
-
-
 def legalize(text: list[Token]) -> list[Token]:
     """A witness text as source needs it: the literal after `ALL` and an operand of `&` is nonnumeric (§2002:8.3.1.2.5 a figurative
-    constant `ALL literal`, §2002:8.8.3 a concatenation's operands), where the matcher takes any literal."""
+    constant `ALL literal`, §2002:8.8.3 a concatenation's operands), as is a COPY statement's text-name or library-name written as a
+    literal (§2002:7.1.2.1 prints them as `literal-1` and `literal-2`, which name a text or a library by their content), where the
+    matcher takes any literal."""
     out = list(text)
     for at, tok in enumerate(out):
-        if tok == ("", "int") and ((at and out[at - 1] in (("ALL", "kw"), ("&", "kw"), ("PROGRAM", "kw"))) or (at + 1 < len(out) and out[at + 1] == ("&", "kw"))):
+        if tok == ("", "int") and ((at and out[at - 1] in (("ALL", "kw"), ("&", "kw"), ("PROGRAM", "kw"), ("COPY", "kw"), ("OF", "kw"), ("IN", "kw")))
+                                    or (at + 1 < len(out) and out[at + 1] == ("&", "kw"))):
             out[at] = ("", "str")
     return out
 
@@ -136,8 +137,6 @@ class Witness:
 
     def _shortest(self, n: formats.Node) -> list[Token]:
         k = n.kind
-        if k == formats.OPTIONAL and n.text[-1] in QUOTES:
-            return [(n.text, "kw")]                  # the prefix of a literal is its opening delimiter: no literal is written without it
         if k in (formats.OPTIONAL, formats.OPT) and id(n) in self.fill:
             return self.nonempty(n) or []
         if k in (formats.OPTIONAL, formats.OPT):
@@ -251,25 +250,53 @@ def unearnable(catalog: dict) -> list[str]:
 
 # -- a witness as a program
 
-#: Rows whose points no portable program can earn, each with the rule that says so. A row argued here keeps its points owed until a
-#: refuter has ruled UPHELD on each point and the ruling is stored in `argued-refutations/` (`upheld`): the argument alone is a claim
-#: and never a way to lower the count.
+#: The rows and the points whose points no portable program can earn, each with the rule that says so: a key is a row id (every point
+#: of the row) or a point id (that point alone). What is argued here keeps its points owed until a refuter has ruled UPHELD on each
+#: point and the ruling is stored in `argued-refutations/` (`upheld`): the argument alone is a claim and never a way to lower the count.
 ARGUED: dict[str, str] = {
     "1985-FMT-VI.6.12.2": "§1985:I.1.5.2.5.5 leaves the ENTER statement to the implementor's option, so whether a program holding "
                           "one is accepted at all is the implementor's choice, and no program of the standard has a result that "
                           "does not depend on it",
+    # the PAGE clause's second row prints both of its brackets, and with neither written the clause holds no limit at all
+    "2002-FMT-13.12.1/f1/omit:LINE+LINES+COLS": "§2002:13.16.37.2 SR2 requires one of the two integers: a PAGE clause that writes "
+                                                 "neither integer-1 with LINE nor integer-2 with COLS is no legal clause",
+    "2002-FMT-13.16.37.1/f1/omit:LINE+LINES+COLS": "§2002:13.16.37.2 SR2 requires one of the two integers: a PAGE clause that writes "
+                                                    "neither integer-1 with LINE nor integer-2 with COLS is no legal clause",
+}
+
+#: The points a legal program earns that the measure cannot show yet, each with why: a point listed here stays owed (the `points`
+#: term counts it) and `prove` does not call it a catalog error. An entry whose witness is now shown, or that a test now credits,
+#: is refused: the entry is to be deleted.
+UNSHOWN: dict[str, str] = {
+    "2002-FMT-10.5.1/f1/omit:opnd:program-prototype+function-prototype+program-definition":
+        "§2002:10.5.1 prints the compilation group's units as one optional repetition, so source with none is a legal compilation "
+        "group; WiseOwl's grammar requires a unit, so no test of it is parsed",
+    "2002-FMT-11.1.1/f1/omit:IDENTIFICATION+DIVISION":
+        "§2002:11.1.1 prints the IDENTIFICATION DIVISION header in a bracket, so a unit may begin at its first paragraph; WiseOwl "
+        "refuses a unit without the header",
+    "2002-FMT-11.1.1/f1/written:opnd:options-paragraph":
+        "a program-id paragraph and an OPTIONS paragraph are several words each, which the matcher's reading of the division's text takes "
+        "for one metavariable only when the paragraph is one word (`FACTORY`, `OBJECT`)",
+    "2002-FMT-8.3.1.2.5.1/f7/omit:ALL":
+        "§2002:8.3.1.2.5.1 prints ALL in a bracket before symbolic-character-1; the parse reads a symbolic character written without it "
+        "as a data reference, which only the binding of the name tells apart",
 }
 
 #: The refuters' rulings on argued points: one JSON object per line, `{row, point-id, verdict, citations, reason}`.
 REFUTATIONS = HERE.parent / "argued-refutations"
-RULE = re.compile(r"§1985:[A-Za-z0-9.]+")
+RULE = re.compile(r"§(?:1985|2002):[A-Za-z0-9.]+")
+
+
+def argued_for(row: str, pid: str) -> str | None:
+    """The rule that argues the point `pid` of `row` (its own entry, else its row's), or None."""
+    return ARGUED.get(pid) or ARGUED.get(row)
 
 
 def upheld(data: dict, directory: Path = REFUTATIONS) -> set[str]:
-    """The ids of the points of `data` that leave the owed count: a point of a row of `ARGUED` whose refuter record is UPHELD and cites
-    the rule `ARGUED` gives for its row (a citation opens with that rule's `§1985:` locator). A record of another verdict excludes
-    nothing. A record that names a row `ARGUED` lacks, a point its row lacks or that is not one JSON object fails loudly: a ruling
-    that no longer applies is never read as one that does."""
+    """The ids of the points of `data` that leave the owed count: a point `ARGUED` argues (by its own id or its row's) whose refuter
+    record is UPHELD and cites the rule `ARGUED` gives for it (a citation opens with that rule's `§<edition>:` locator). A record of
+    another verdict excludes nothing. A record that names a point `ARGUED` does not argue, a point its row lacks or that is not one
+    JSON object fails loudly: a ruling that no longer applies is never read as one that does."""
     owned = {p["id"]: row for row, fmts in data["rows"].items() for f in fmts for p in f["points"]}
     out: set[str] = set()
     for path in sorted(directory.glob("*.jsonl")) if directory.is_dir() else ():
@@ -284,11 +311,12 @@ def upheld(data: dict, directory: Path = REFUTATIONS) -> set[str]:
                 raise RuntimeError(f"{where}: not a refuter record ({e!r})") from None
             if not row.startswith(f"{data['edition']}-"):
                 continue          # a ruling on another edition's row: that edition's catalog reads it
-            if row not in ARGUED:
-                raise RuntimeError(f"{where}: names the row {row}, which reachable.ARGUED does not argue")
             if owned.get(pid) != row:
                 raise RuntimeError(f"{where}: {pid} is no point of {row}")
-            rule = RULE.match(ARGUED[row])
+            argument = argued_for(row, pid)
+            if argument is None:
+                raise RuntimeError(f"{where}: names {pid}, which reachable.ARGUED does not argue (by its own id or its row {row})")
+            rule = RULE.match(argument)
             if verdict == "UPHELD" and rule and any(isinstance(c, str) and c.startswith(rule.group() + " ") for c in citations):
                 out.add(pid)
     return out
@@ -298,7 +326,7 @@ def upheld(data: dict, directory: Path = REFUTATIONS) -> set[str]:
 PLACEHOLDERS = {"dataReference": "Q1", "literal": "1", "arithmeticExpression": "1", "condition": "Q1 = 1", "integerLiteral": "1",
                 "integerOperand": "1", "signedIntegerLiteral": "1", "figurativeConstant": "ZERO",
                 "functionCall": "FUNCTION CURRENT-DATE", "constantConditionalExpression": "1 = 1", "commentText": "T",
-                "text": "CONTINUE", text_frames.COMPILER_DIRECTIVE: ">> PAGE", coverage.STATEMENT: "CONTINUE"}
+                "text": "CONTINUE", "pseudo-text": "== Q1 ==", text_frames.COMPILER_DIRECTIVE: ">> PAGE", coverage.STATEMENT: "CONTINUE"}
 
 PROCEDURE_SHELL = "IDENTIFICATION DIVISION.\nPROGRAM-ID. WITNESS.\nPROCEDURE DIVISION.\nP1.\n{W}\n.\n"
 DATA_SHELL = "IDENTIFICATION DIVISION.\nPROGRAM-ID. WITNESS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n{W}\n.\n"
@@ -387,6 +415,7 @@ STRUCTURE_SHELLS: dict[str, str] = {
     "functionIdParagraph": "IDENTIFICATION DIVISION.\n{W}\n.\nEND FUNCTION Q1.\n",
     "factoryParagraph": _CLASS + "{W}\n.\nEND CLASS Q1.\n",
     "objectParagraph": _CLASS + "{W}\n.\nEND CLASS Q1.\n",
+    "endProgramHeader": "IDENTIFICATION DIVISION.\n{UNIT-ID}\n{W}\n.\n",
     "optionsParagraph": _PROG + "{W}\n.\n",
     "arithmeticClause": _PROG + "{HEAD}{W}\n.\n",
     "entryConventionClause": _PROG + "{HEAD}{W}\n.\n",
@@ -445,7 +474,7 @@ ENTRY_SOURCE = {"sentence": "CONTINUE.", "useSentence": "USE AFTER STANDARD EXCE
                 "programUnit": "PROGRAM-ID. Q3. END PROGRAM Q3.", "classDefinition": "CLASS-ID. Q3. END CLASS Q3.",
                 "interfaceDefinition": "INTERFACE-ID. Q3. END INTERFACE Q3.", "factoryParagraph": "FACTORY. END FACTORY.",
                 "objectParagraph": "OBJECT. END OBJECT.", "methodDefinition": "METHOD-ID. Q3. END METHOD Q3.",
-                "retryPhrase": "RETRY FOREVER", "afterBeforePhrase": "BEFORE INITIAL Q3", "localePhrase": "LOCALE Q3"}
+                "retryPhrase": "RETRY FOREVER", "afterBeforePhrase": "BEFORE INITIAL Q3", "localePhrase": "LOCALE"}
 
 
 def render(tokens: list[Token], structure: bool = False) -> str:
@@ -522,7 +551,8 @@ def program(frames: list[str], tokens: list[Token], lead: str = "", tail: str = 
             head = HEADS.get(frame, "")
             if head and text.split(" ", 1)[0] == head.split()[0].rstrip("."):
                 head = ""
-            return shell.replace("{HEAD}", head).replace("{W}", text)
+            unit = "FUNCTION-ID. Q1." if text.startswith("END FUNCTION") else "PROGRAM-ID. Q1."
+            return shell.replace("{HEAD}", head).replace("{UNIT-ID}", unit).replace("{W}", text)
     raise NoShell(f"no shell for the frame(s) {', '.join(frames)}: add one to reachable.SHELLS")
 
 
@@ -535,12 +565,26 @@ def alternatives(w: Witness, target: formats.Node) -> list[frozenset[int]]:
     all of them (`Witness.fill`)."""
     optional = [i for i, n in enumerate(w.nodes) if n.kind in (formats.OPT, formats.OPTIONAL)
                 and not Witness._contains(n, target) and not Witness._contains(target, n)]
-    return [frozenset({i}) for i in optional] + ([frozenset(optional)] if len(optional) > 1 else [])
+    # the portions inside a pair of choice indicators are written together too: its items stand in any order, and an optional word
+    # (`FOR`, `IS`) between them is what keeps one item's text from running into the next (§2002:5.1.5.3)
+    inside = [i for i, n in enumerate(w.nodes) if n.kind in (formats.OPT, formats.OPTIONAL) and n is not target
+              and Witness._contains(target, n)] if target.kind == formats.BAR else []
+    return ([frozenset({i}) for i in optional] + ([frozenset(optional)] if len(optional) > 1 else [])
+            + ([frozenset(inside)] if inside else []))
+
+
+def lead_and_tail(section: str, number: int, frames: list[str], default: tuple[str, str]) -> tuple[str, str]:
+    """The words a format's witness is set between (`coverage.SUBFORMATS`): one pair for the format, or one for each frame that
+    carries it, the pair of the first of `frames` the format names."""
+    given = coverage.SUBFORMATS.get(section, {}).get(number, default)
+    if isinstance(given, dict):
+        return next(given[f] for f in frames if f in given)
+    return given
 
 
 def witnesses(cat: "coverage.Catalog", data: dict, owed: set[str], retry: bool = False
               ) -> tuple[list[tuple[str, list[Token], str]], list[str]]:
-    """For each point of `owed` outside the rows of `ARGUED`: `(point id, witness text, program)`; and the points that have no
+    """For each point of `owed` outside what `ARGUED` argues: `(point id, witness text, program)`; and the points that have no
     program, as `<point id>: <why>`. With `retry`, the points are tried again with other portions of the format written
     (`alternatives`): each alternative is an entry named `<point id> alternative <n>`."""
     frames_of_row: dict[str, list[str]] = {}
@@ -556,10 +600,10 @@ def witnesses(cat: "coverage.Catalog", data: dict, owed: set[str], retry: bool =
             tree = formats.from_json(f["tree"])
             w = Witness(tree)
             for p in f["points"]:
-                if p["id"] not in owed:
+                if p["id"] not in owed or p["id"] in ARGUED:
                     continue
                 if row not in frames_of_row:
-                    problems.append(f"{p['id']}: the row has no frame yet (coverage.UNFRAMED)")
+                    problems.append(f"{p['id']}: no frame carries the row")
                     continue
                 frames = sorted(frames_of_row[row])
                 tries = [(p["id"], w, frames)]
@@ -578,13 +622,27 @@ def witnesses(cat: "coverage.Catalog", data: dict, owed: set[str], retry: bool =
                     # out, and before the clause that makes an elementary item whole
                     section = row.split("-FMT-", 1)[1]
                     lead, tail = ("1", "PIC X") if coverage.ENTRY_PREFIX.get(section) == 1 else ("", "")
-                    lead, tail = coverage.SUBFORMATS.get(section, {}).get(f["format"], (lead, tail))
+                    lead, tail = lead_and_tail(section, f["format"], order, (lead, tail))
                     try:
                         made.append((name, text, program(order, legalize(text), lead, tail)))
                     except NoShell as e:
                         problems.append(f"{p['id']}: {e}")
                         break
     return made, problems
+
+
+#: A COPY statement of a witness: its text-name and, after OF or IN, its library-name, each a word or a literal.
+COPY_STATEMENT = re.compile(r"\bCOPY\s+(\"[^\"]*\"|[^\s.\"]+)(?:\s+(?:OF|IN)\s+(\"[^\"]*\"|[^\s.\"]+))?")
+
+
+def write_libraries(source: str, folder: Path) -> None:
+    """The library texts the COPY statements of a witness name, beside it (the compiler's search place for a text: `cobol points-batch`
+    reads the source's own directory) and, for a text qualified by a library, in the folder of that name (§2002:7.1.2.3 GR2: library-name-1
+    names a library that shall be available to the compiler): each holds one sentence, `CONTINUE.`, which a paragraph of the witness takes."""
+    for text, library in COPY_STATEMENT.findall(source):
+        where = folder / library.strip('"') if library else folder
+        where.mkdir(parents=True, exist_ok=True)
+        (where / (text.strip('"') + ".cpy")).write_text("CONTINUE.\n", encoding="utf-8", newline="\n")
 
 
 def _parse_and_credit(cat: "coverage.Catalog", made: list[tuple[str, list[Token], str]], dll: Path, edition: str) -> dict[str, str]:
@@ -598,6 +656,7 @@ def _parse_and_credit(cat: "coverage.Catalog", made: list[tuple[str, list[Token]
         for n, (name, text, source) in enumerate(made):
             path = Path(tmp) / f"w{n}.cob"
             path.write_text(source, encoding="utf-8", newline="\n")
+            write_libraries(source, Path(tmp))
             cases.append(SimpleNamespace(test_id=name, path=str(path), source_format="free"))
         credited, refused, _ = coverage.parse_credit(cat, cases, dll, edition)
     for name, text, _source in made:
@@ -615,15 +674,19 @@ def prove(cat: "coverage.Catalog", data: dict, owed: set[str], dll: Path, editio
     shortest text is no program is tried again with other optional portions written (`alternatives`) and is earned when one of
     those programs earns it."""
     made, problems = witnesses(cat, data, owed)
-    if not made:
-        return problems
-    why = _parse_and_credit(cat, made, dll, edition)
-    if why:
-        retried, _ = witnesses(cat, data, set(why), retry=True)
-        again = _parse_and_credit(cat, retried, dll, edition) if retried else {}
-        earned = {name.split(ALT)[0] for name, _t, _s in retried if name not in again}
-        problems += [f"{name}: {reason}" for name, reason in why.items() if name not in earned]
-    return problems
+    if made:
+        why = _parse_and_credit(cat, made, dll, edition)
+        if why:
+            retried, _ = witnesses(cat, data, set(why), retry=True)
+            again = _parse_and_credit(cat, retried, dll, edition) if retried else {}
+            earned = {name.split(ALT)[0] for name, _t, _s in retried if name not in again}
+            problems += [f"{name}: {reason}" for name, reason in why.items() if name not in earned]
+    # a point `UNSHOWN` lists is not a catalog error while its witness stays unshown; one that is shown, or that a test credits, is
+    prefix = f"{points.year_of(edition)}-"
+    failing = {line.split(": ", 1)[0] for line in problems}
+    stale = [f"{pid}: listed in reachable.UNSHOWN and now shown: delete the entry" for pid in UNSHOWN
+             if pid.startswith(prefix) and pid not in failing]
+    return [line for line in problems if line.split(": ", 1)[0] not in UNSHOWN] + stale
 
 
 def main(argv: list[str]) -> int:

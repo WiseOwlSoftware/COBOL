@@ -124,6 +124,7 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
     "13.16.46.1": ["screenReverseVideoClause"], "13.16.48.1": ["screenSecureClause"], "13.16.51.1": ["reportSourceClause"],
     "13.16.52.1": ["reportSumClause"], "13.16.55.1": ["typeClause", "reportTypeClause"], "13.16.53.1": ["syncClause"], "13.16.54.1": ["screenToClause"],
     "13.16.57.1": ["screenUnderlineClause"], "13.16.62.1": ["reportVaryingClause"], "13.16.31.1": ["levelNumber"],
+    "13.16.42.1": ["dataDescriptionEntry"], "13.16.18.1": ["dataDescriptionEntry", "screenDescriptionEntry"],
     "13.4.1": ["workingStorageSection"], "13.5.1": ["localStorageSection"], "13.6.1": ["linkageSection"],
     "12.2.1": ["configurationSection"], "12.3.1": ["inputOutputSection"], "12.1.1": ["environmentDivision"],
     "11.1.1": ["identificationDivisionText"], "13.1.1": ["dataDivision"], "14.1.1": ["procedureDivision", "factoryParagraph"],
@@ -157,6 +158,8 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
     "13.16.11.1": ["validateClassClause"],
     "13.16.16.1": ["validateDefaultClause"],
     "13.16.39.1": ["reportPresentWhenClause", "validatePresentWhenClause"],
+    # an end marker closes a program or a function (the program unit's own header node), a class, an interface, a factory, an object or a method
+    "10.6.1": ["endProgramHeader", "classDefinition", "interfaceDefinition", "factoryParagraph", "objectParagraph", "methodDefinition"],
     "10.5.1": ["compilationGroup", "programUnit", "classDefinition", "interfaceDefinition", "factoryParagraph", "objectParagraph",
                "methodDefinition"],
     "11.5.1": ["interfaceDefinition"], "11.6.1": ["methodDefinition"],
@@ -181,13 +184,6 @@ FRAME_OVERRIDES: dict[str, list[str]] = {
     "8.8.4.2.2.1": ["logicalOrExpression"], "8.3.1.2.1.1": ["nonNumericLiteral"], "8.3.1.2.3.1": ["nonNumericLiteral"],
     "8.3.1.2.4.1": ["nonNumericLiteral"], "8.3.1.2.5.1": ["figurativeConstant"], "8.8.4.2.4.1": ["logicalOrExpression"],
 }
-#: The 2002 rows (by section) whose frame is not written yet: the compilation group and the directives the preprocessor reads, the
-#: structure and entry rows that name no one grammar rule, the identifier, literal and condition forms whose operands the matcher's
-#: reading of a parse node (`operand_ok`, `OPERAND_RULES`) does not yet take. Each is a row of the catalog that no test can credit
-#: until its frame is written, so every point of it is owed and `unframed` counts them: the status line prints that count beside
-#: the owed points. A row listed here that `frames_of` resolves otherwise is refused (the entry is to be deleted), and the 1985
-#: catalog lists none: a 1985 row no frame carries is an error.
-UNFRAMED = frozenset({"10.6.1", "13.16.18.1"})
 #: Rows whose clause the grammar holds as clauses of its own beside one another (`ACCESS MODE IS RANDOM` and `RELATIVE KEY IS
 #: data-name-1` are two file-control clauses, whatever order a program writes them in): the format is matched against the SELECT
 #: entry's tokens, from the format's first word on, as far as it derives (`Catalog.credit`).
@@ -197,12 +193,16 @@ WITHIN_ENTRY = {"VIII.2.4.2"}
 #: clause, and a name left out leaves no node of its own, so the format is matched against the entry's tokens from the format's
 #: first item on, as far as it derives (`Catalog.prefix`). Each row's value is the tokens the format leaves to the entry's level
 #: number before it begins: the `FILLER` clause's format begins after the level number, the REDEFINES clause's with it.
-ENTRY_PREFIX = {"VI.5.5.2": 1, "VI.5.10.2": 0, "13.16.42.1": 0}
+ENTRY_PREFIX = {"VI.5.5.2": 1, "VI.5.10.2": 0, "13.16.42.1": 0, "13.16.18.1": 1}
 #: The formats a row prints for a part of a statement, clause or entry (`tallying-phrase`, a `{identifier | literal}` that stands
 #: after `BY`): the row's section, then the format's number, to the words of a program before and after the part, which set it in
 #: a legal program (`reachable.py`). The format is matched against every run of its frame's tokens (`Catalog.runs`): a program
 #: shows the part when some run of its tokens is one the format derives.
-SUBFORMATS: dict[str, dict[int, tuple[str, str]]] = {
+SUBFORMATS: dict[str, dict[int, "tuple[str, str] | dict[str, tuple[str, str]]"]] = {
+    # the end marker of each unit it closes: a pair for each frame, the words that open that unit before it (`reachable.lead_and_tail`)
+    "10.6.1": {1: {"endProgramHeader": ("", ""), "classDefinition": ("IDENTIFICATION DIVISION. CLASS-ID. Q1.", ""),
+                   "interfaceDefinition": ("IDENTIFICATION DIVISION. INTERFACE-ID. Q1.", ""), "factoryParagraph": ("FACTORY.", ""),
+                   "objectParagraph": ("OBJECT.", ""), "methodDefinition": ("METHOD-ID. Q1.", "")}},
     "14.8.21.1": {5: ("INSPECT Q9 TALLYING", ""), 6: ("INSPECT Q9 TALLYING Q8 FOR CHARACTERS", ""),
                   7: ("INSPECT Q9 REPLACING", ""), 8: ("INSPECT Q9 REPLACING CHARACTERS BY", "")},
     "14.8.27.1": dict.fromkeys((3, 4, 5), ("PERFORM", "CONTINUE END-PERFORM")),
@@ -253,11 +253,6 @@ def frames_of(row_id: str, subject: str, rules: set[str]) -> list[str]:
     """The frames whose nodes carry the row's formats: grammar rules, and the text frames of `TEXT_FRAMES`; raises for a row it
     cannot place, so a row added to the catalog is never silently owed."""
     section = row_id.split("-FMT-", 1)[1]
-    if row_id.startswith("2002-") and section in UNFRAMED:
-        if section in FRAME_OVERRIDES or FUNCTION_ROW.match(row_id) or ((m := SUBJECT.match(subject)) and
-                                                                        camel(m.group(1)) + m.group(2).capitalize() in rules):
-            raise points.CatalogError(f"{row_id} is listed in coverage.UNFRAMED and has a frame: delete the entry")
-        return []
     if section in FRAME_OVERRIDES:
         out = FRAME_OVERRIDES[section]
     elif FUNCTION_ROW.match(row_id):
@@ -949,14 +944,6 @@ def unmet(edition: str) -> int:
     record = read_record(edition, ids=numbered(data), entries=entries)
     import reachable
     return len(points.point_ids(data) - {p for c in tests for p in record[c.test_id]} - reachable.upheld(data))
-
-
-def unframed(edition: str) -> int:
-    """The points of the rows no frame carries yet (`UNFRAMED`): owed until a test can credit them, and counted apart so the
-    status line shows how much of the owed count is the reading's and not the tests'."""
-    data = points.load(edition)
-    return sum(len(f["points"]) for row, fmts in data["rows"].items() if row.startswith("2002-")
-               and row.split("-FMT-", 1)[1] in UNFRAMED for f in fmts)
 
 
 def argued_upheld(edition: str) -> int:
