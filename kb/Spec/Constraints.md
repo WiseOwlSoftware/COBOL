@@ -6,7 +6,7 @@ last_updated: 2026-07-23
 related_files:
   - specs/ISO_COBOL_2023.md
   - docs/CONFORMANCE.md
-  - CONSTRAINTS.md
+  - PROMPT.md
 tags:
   - wiseowl-cobol
   - spec
@@ -50,8 +50,8 @@ at bind (COBOL1518 — retired at PB64 T6 with the A.4.9 claim). See [[kb/Semant
 
 ## Engineering constraints (project doctrine)
 
-Separate from the ISO constraints, [[CONSTRAINTS]] catalogs the compiler-development anti-patterns (god objects,
-layer violations, scattered dialect flags, primitive obsession, exception-as-control-flow) and the migration phases /
+Separate from the ISO constraints, [[PROMPT]] §3 item 8 names the compiler-development anti-patterns (god objects,
+layer violations, scattered dialect flags, primitive obsession, exception-as-control-flow); the migration phases /
 session rituals. These are captured in [[kb/Context/Doctrine & Anti-Patterns]].
 
 ## Key concepts
