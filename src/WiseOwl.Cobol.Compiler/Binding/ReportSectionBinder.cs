@@ -18,7 +18,6 @@ using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry;
 
 using Core = CobolParserCore;
 using ReportEntryLocation = WiseOwl.Cobol.Compiler.Binding.DataBinder.ReportEntryLocation;
-using ReportNextGroupKind = WiseOwl.Cobol.Runtime.IO.ReportNextGroupKind;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>
@@ -322,101 +321,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             if (i >= model.Sums.Count || model.Sums[i].Id != i)
                 throw new InvalidOperationException($"RD '{model.DisplayName}': reserved sum counter id {i} has no counter "
                     + "— a counter block was not filled by its entry's occurrences (kb/Work PB1271)");
-    }
-
-    /// <summary>
-    /// The mutable state of one RD's group build — what the flat entry walk carries from entry to entry, and what
-    /// a REPEATING ENTRY's replay (ISO §2023:13.18.38 Format 3) therefore has to carry across its repetitions.
-    /// </summary>
-    private sealed class ReportGroupBuild
-    {
-        public ReportGroupModel? Group;
-        public ReportLineModel? Line;
-        /// <summary>The entry scope stack: one frame per entry on the current level path. It carries the
-        /// PRESENT WHEN condition (§2023:13.18.41.4 GR2b) AND the frame entry's REPETITION COUNT (§2023:13.15.4 GR3), so
-        /// §2023:13.18.63.3 SR35 / §2023:13.18.53.3 SR6 can read "the repeating entry, and any number of successive
-        /// repeating entries at higher levels" off the stack instead of a hand-maintained special case.</summary>
-        /// <para>The frame also carries the entry's EFFECTIVE usage (ISO §2023:13.18.60.4 GR1 — "If the USAGE
-        /// clause is specified or implied at a group level, it applies only to each elementary item in the
-        /// group"), so a printable item inherits the usage written on a group entry above it instead of the
-        /// clause being discarded.</para>
-        public readonly List<(int Level, Core.ConditionContext? Cond, int Reps, string? Name)> Chain = [];
-        /// <summary>Stack frames whose conditions the CURRENT line already carries.</summary>
-        public int LineChainDepth;
-        /// <summary>The repeating entries enclosing the entry being bound, outermost first (§2023:13.18.38 Format 3).</summary>
-        public readonly List<ReportRepetitionFrame> Repetitions = [];
-        /// <summary>The VARYING declarations in scope for the entry being bound (§2023:13.18.64.3 SR2 — "only within the
-        /// current entry or a subordinate entry"), outermost first: the declaring entry, its counters, and the
-        /// repetition frame whose ordinal is the occurrence being bound (null for a leaf that repeats only through
-        /// a multiple COLUMN clause, whose occurrences are its placements).</summary>
-        public readonly List<(Core.ReportGroupEntryContext Entry, IReadOnlyList<ReportVaryingModel> Counters,
-            ReportRepetitionFrame? Frame)> Varying = [];
-        /// <summary>The step-anchor register ids, keyed by (entry, COLUMN-operand index) — one per PRINTABLE
-        /// PLACEMENT of a repeating entry whose base column is relative (see <see cref="ReportColumnKindModel"/>).</summary>
-        public readonly Dictionary<(Core.ReportGroupEntryContext Entry, int Operand, string Undisplaced), int> Anchors = [];
-        /// <summary>The VERTICAL twin, keyed the same way over LINE operands — one slot per report LINE of a
-        /// STEP'd vertically repeating entry whose line is relative (§2023:13.18.38.4 GR12c/GR12d). Separate from
-        /// <see cref="Anchors"/> because the two live in different storage: a column anchor is compose-local to
-        /// ONE line, a line anchor spans the whole group presentation and belongs to the engine.</summary>
-        public readonly Dictionary<(Core.ReportGroupEntryContext Entry, int Operand, string Undisplaced), int> LineAnchors = [];
-        /// <summary>Placements of each entry bound so far — <see cref="ReportFieldModel.RepetitionOrdinal"/>.</summary>
-        public readonly Dictionary<Core.ReportGroupEntryContext, int> Placements = [];
-        /// <summary>The <see cref="ReportSumFamily"/> of each SUM entry, created at the entry's FIRST replay (when its
-        /// counter-id block is reserved) and found again by every later one.</summary>
-        public readonly Dictionary<Core.ReportGroupEntryContext, ReportSumFamily> SumFamilies = [];
-        /// <summary>The <see cref="ReportSourceFamily"/> of each SOURCE / VALUE entry, found again by every replay
-        /// — the twin of <see cref="SumFamilies"/> for the entries a rolled total may name.</summary>
-        public readonly Dictionary<Core.ReportGroupEntryContext, ReportSourceFamily> SourceFamilies = [];
-        /// <summary>The bind-time EXPECTED vertical offset of the last relative line placed in the group under
-        /// construction, measured from the group's own start. It is the §2023:13.18.35.4 GR4c trial sum read
-        /// forwards: each line's <see cref="ReportLineModel.TrialInterval"/> is its expected offset minus this
-        /// cursor, so Σ intervals is exactly "the expected position of the last line of the report group" for an
-        /// all-relative group, whatever mixture of plain repetition and STEP displacement produced it.</summary>
-        public int VerticalCursor;
-        /// <summary>Each line anchor's expected offset at the moment it was seeded — the datum a Step line's
-        /// interval is computed from.</summary>
-        public readonly Dictionary<int, int> AnchorOffset = [];
-
-        /// <summary>Σ ordinalⱼ × integer-3ⱼ over the enclosing repeating entries THAT REPEAT ON
-        /// <paramref name="axis"/> — the displacement §2023:13.18.38.4 GR12 gives this repetition ("integer-3 columns
-        /// to the right of the column they occupy in the preceding occurrence" horizontally, GR12a/GR12b;
-        /// "integer-3 lines vertically beneath the line they occupy in the preceding occurrence" vertically,
-        /// GR12c/GR12d), which is additive across nested repeating entries of the same axis. A frame on the OTHER
-        /// axis contributes nothing: its integer-3 is an interval in the other dimension entirely.</summary>
-        public int Shift(ReportRepetitionAxis axis)
-        {
-            int shift = 0;
-            foreach (var rep in Repetitions) shift += rep.Ordinal * StepOn(rep, axis);
-            return shift;
-        }
-
-        /// <summary>The ordinals of the enclosing repeating entries that do NOT displace on
-        /// <paramref name="axis"/> — the rest of a step anchor's key, so genuinely distinct items (produced by a
-        /// repetition that steps on the other axis, or not at all) never share one datum.</summary>
-        public string Undisplaced(ReportRepetitionAxis axis) =>
-            string.Join(".", Repetitions.Where(r => StepOn(r, axis) == 0).Select(r => r.Ordinal));
-
-        /// <summary>One frame's integer-3 as it acts on <paramref name="axis"/>: its STEP when the entry repeats
-        /// on that axis, else 0 (ISO §2023:13.18.38.4 GR12).</summary>
-        private static int StepOn(ReportRepetitionFrame f, ReportRepetitionAxis axis) =>
-            f.Spec.Axis == axis ? f.Spec.Step ?? 0 : 0;
-
-        /// <summary>The §2023:13.18.38.4 GR13 presence tests this placement inherits (one per enclosing repeating
-        /// entry with a DEPENDING phrase), outermost first.</summary>
-        public List<ReportRepetitionGuard> GuardsHere()
-        {
-            var guards = new List<ReportRepetitionGuard>();
-            foreach (var rep in Repetitions)
-                if (rep.Spec.DependingOperand is not null) guards.Add(new ReportRepetitionGuard(rep.Spec, rep.Ordinal));
-            return guards;
-        }
-    }
-
-    /// <summary>One enclosing repeating entry during the replay: its OCCURS clause and the ordinal being bound.</summary>
-    private sealed class ReportRepetitionFrame(ReportOccursSpec spec)
-    {
-        public ReportOccursSpec Spec { get; } = spec;
-        public int Ordinal { get; set; }
     }
 
     /// <summary>
@@ -1047,11 +951,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 st.Line = opened;
                 group.Lines.Add(opened);
                 // The line's PRESENT WHEN chain: every ancestor condition + this entry's own (§2023:13.18.41.4 GR2b).
-                foreach (var (_, c, _, _) in chain) if (c is not null) opened.PresentWhenCtxs.Add(c);
-                if (ownCond is not null) opened.PresentWhenCtxs.Add(ownCond);
-                opened.PresentCounters = PresentCountersOf(opened.PresentWhenCtxs, VaryingUsesOf(ge, 0, st));
                 // §2023:13.18.38.4 GR13 on the VERTICAL axis: a repetition the DEPENDING count excludes has no line.
-                opened.RepetitionGuards.AddRange(st.GuardsHere());
+                st.Present(opened, ownCond, ReportGroupBuild.VaryingUsesOf(ge, 0, st));
                 st.LineChainDepth = chain.Count + 1;   // this entry's frame is pushed below
             }
             var line = st.Line;
@@ -1075,13 +976,10 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     if (perReplay > 1) coordinates[^1] = c;
                     var sum = BindSumClause(sumClause, family, family.IdAt(coordinates), entryName, group, model,
                         columns.Count > 0);
-                    foreach (var (_, cond, _, _) in chain) if (cond is not null) sum.PresentWhenCtxs.Add(cond);
-                    if (ownCond is not null) sum.PresentWhenCtxs.Add(ownCond);
                     // This counter's occurrence of a multiple COLUMN entry: its own entry's VARYING counter stands at
                     // occurrence c (§2023:13.18.64.4 GR3), fixed here rather than per placement.
-                    sum.PresentCounters = PresentCountersOf(sum.PresentWhenCtxs,
-                        [.. VaryingUsesOf(ge, columns.Count, st).Select(u => u.PerPlacement ? u with { Ordinal = u.Ordinal + c, PerPlacement = false } : u)]);
-                    sum.RepetitionGuards.AddRange(st.GuardsHere());
+                    st.Present(sum, ownCond,
+                        [.. ReportGroupBuild.VaryingUsesOf(ge, columns.Count, st).Select(u => u.PerPlacement ? u with { Ordinal = u.Ordinal + c, PerPlacement = false } : u)]);
                     sums.Add(sum);
                     // §2023:13.18.54.4 GR6 — the counter occurrence is what a SUM clause's data-name-1 adds when it names
                     // this entry; its presence chain IS the counter's.
@@ -1108,7 +1006,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             if (columns.Count == 0 && sums.Count == 0 && sourceOps.Count > 0)
             {
                 var sourceFamily = SourceFamilyOf(ge, entryName, 0, chain, model, st);
-                RecordSourceOccurrences(sourceFamily, sourceOps, 1, ownCond, st, VaryingUsesOf(ge, 0, st), model);
+                RecordSourceOccurrences(sourceFamily, sourceOps, 1, ownCond, st, ReportGroupBuild.VaryingUsesOf(ge, 0, st), model);
             }
 
             if (columns.Count > 0)
@@ -1272,17 +1170,14 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     RepetitionOrdinal = st.Placements.GetValueOrDefault(anchorKey),
                 };
                 st.Placements[anchorKey] = field.RepetitionOrdinal + field.Columns.Count;
-                // The field-local chain: conditions strictly BELOW the line entry (its own chain gates the line).
-                for (int ci = Math.Min(st.LineChainDepth, chain.Count); ci < chain.Count; ci++)
-                    if (chain[ci].Cond is { } c) field.PresentWhenCtxs.Add(c);
-                if (ownCond is not null && opened is null) field.PresentWhenCtxs.Add(ownCond);
                 // The VARYING counters in scope (§2023:13.18.64.3 SR2): this entry's own and every enclosing entry's, each with the
                 // occurrence of its declaring entry this placement lies in (GR3). An enclosing entry's occurrence is its
                 // replay's ordinal; this entry's own, when it repeats through a multiple COLUMN clause as well, is
                 // counted per placement (the emitter adds the placement index), after the replay ordinal's columns.
-                field.Varyings.AddRange(VaryingUsesOf(ge, columns.Count, st));
-                field.PresentCounters = PresentCountersOf(field.PresentWhenCtxs, field.Varyings);
-                field.RepetitionGuards.AddRange(st.GuardsHere());
+                field.Varyings.AddRange(ReportGroupBuild.VaryingUsesOf(ge, columns.Count, st));
+                // The field-local chain: conditions strictly BELOW the line entry (its own chain gates the line), and its own
+                // condition only when it opened no line of its own.
+                st.Present(field, opened is null ? ownCond : null, field.Varyings, fromDepth: st.LineChainDepth);
                 line.Fields.Add(field);
                 // The entry's occurrences as a rolled total's addends (§2023:13.18.54.4 GR6 — the operand of its SOURCE or
                 // VALUE clause), one per placement, each taking the operand the field's own cycling gives it. A SUM
@@ -1780,11 +1675,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             {
                 Family = family, Coordinates = coordinates, Source = operands[ordinal % operands.Count],
             };
-            foreach (var (_, cond, _, _) in st.Chain) if (cond is not null) occurrence.PresentWhenCtxs.Add(cond);
-            if (ownCond is not null) occurrence.PresentWhenCtxs.Add(ownCond);
-            occurrence.RepetitionGuards.AddRange(st.GuardsHere());
             occurrence.Varyings.AddRange(varyings);
-            occurrence.PresentCounters = PresentCountersOf(occurrence.PresentWhenCtxs, varyings);
+            st.Present(occurrence, ownCond, varyings);
             occurrence.VaryingDependent = occurrence.Source switch
             {
                 FieldReferenceSource rs => varyings.Any(u => HasWord(rs.Ref, u.Counter.Name)),
@@ -1794,32 +1686,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             family.Occurrences.Add(occurrence);
             model.ItemOccurrences.Add(occurrence);
         }
-    }
-
-    /// <summary>The uses a PRESENT WHEN chain needs declared when it is evaluated (<see cref="ReportLineModel.PresentCounters"/>):
-    /// all of <paramref name="inScope"/> when some condition of <paramref name="chain"/> names one of their counters, else none —
-    /// a chain that names no counter is the same at every repetition (§2023:13.18.38.4 GR11), so its probe declares nothing.</summary>
-    private static IReadOnlyList<ReportVaryingUse> PresentCountersOf(IEnumerable<Core.ConditionContext> chain,
-        IReadOnlyList<ReportVaryingUse> inScope) =>
-        inScope.Count > 0 && chain.Any(c => inScope.Any(u => HasWord(c, u.Counter.Name))) ? [.. inScope] : [];
-
-    /// <summary>The VARYING counters in scope at entry <paramref name="ge"/> (§2023:13.18.64.3 SR2): its own and every
-    /// enclosing entry's, outermost first, each with the occurrence of its declaring entry the placement lies in
-    /// (GR3). An enclosing entry's occurrence is its replay's ordinal; this entry's own, when it repeats through a
-    /// multiple COLUMN clause as well, is counted per placement (the emitter adds the placement index), after the
-    /// replay ordinal's columns. The ONE reader a printable field and an unprintable SOURCE entry share.</summary>
-    private static List<ReportVaryingUse> VaryingUsesOf(Core.ReportGroupEntryContext ge, int columnCount, ReportGroupBuild st)
-    {
-        var uses = new List<ReportVaryingUse>();
-        foreach (var (declaring, counters, frame) in st.Varying)
-        {
-            bool own = ReferenceEquals(declaring, ge);
-            int perReplay = own ? Math.Max(columnCount, 1) : 1;
-            foreach (var counter in counters)
-                uses.Add(new ReportVaryingUse(counter, (frame?.Ordinal ?? 0) * perReplay,
-                    PerPlacement: own && columnCount > 1));
-        }
-        return uses;
     }
 
     /// <summary>The UNPRINTABLE item an elementary entry with a PICTURE and no COLUMN clause describes (ISO §2023:13.18.53.4 GR3,
