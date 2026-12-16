@@ -39,7 +39,7 @@ C# mapping with worked examples + hard problems + edge cases + ISO citations):
 | § | Subsystem | Deep-dive doc |
 |---|---|---|
 | §2  | Pipeline & emitter architecture | `docs/PIPELINE_DESIGN.md` |
-| §1.1/§2 | The EMIT TREE: the one back-end-neutral tree the lowering produces and both printers print (node set, family attribution, `EmitBuilder`, the checker, the canonical dump, the migration hatch and its ratchet, admission; kb/Work PB6838, PB6848) | `docs/rearchitecture/DESIGN-emit-tree.md` |
+| §1.1/§2 | The EMIT TREE: the one back-end-neutral tree the lowering produces and both printers print (node set, family attribution, `EmitBuilder`, the checker, the canonical dump, the migration hatch, admission; kb/Work PB6838, PB6848) | `docs/rearchitecture/DESIGN-emit-tree.md` |
 | §3  | Data model (records/tables/refs) | `docs/DATA_MODEL_DESIGN.md` |
 | §4  | REDEFINES / RENAMES | `docs/REDEFINES_DESIGN.md` |
 | §5  | Control flow (PC dispatcher) | `docs/CONTROL_FLOW_DESIGN.md` |
@@ -58,7 +58,7 @@ C# mapping with worked examples + hard problems + edge cases + ISO citations):
 | §8/§9 | The communication facility of COBOL-85 and 2002 (ISO/IEC 1989:2002 Annex A): the COMMUNICATION SECTION, its statements and WiseOwl COBOL's message control system, a paged store with a socket bell | `docs/rearchitecture/DESIGN-communication-facility.md` |
 | §8/§9 | The asynchronous messaging facility of COBOL 2023 (§2023:14.9.38 SEND, §2023:14.9.31 RECEIVE, USAGE MESSAGE-TAG): the language, the message-tag type, binding, code generation and its peer transport over AF_UNIX sockets | `docs/rearchitecture/DESIGN-message-control.md` |
 | §8/§9 | The VALIDATE facility of COBOL 2002 and later (§2002:14.8.46 and the validation clauses): bind-time expansion into a per-element plan, the five stages, the internal indicator, VALIDATE-STATUS (DESIGN, not yet built) | `docs/rearchitecture/DESIGN-validate-facility.md` |
-| §2 | The SOURCE LISTING (required at `--std 85`, §1985:IV.7.1; implementor-defined later): ONE listing model in the `WiseOwl.Cobol.Listing` assembly, built from two inputs, the source with its provenance and the one symbol table (`SymbolTable`: every name, its attributes and its occurrences), with diagnostics and the PDB's object-code map placed by source position; backend-neutral (no generated-source reference); paginated text, hyperlinked HTML and versioned JSON with a generated schema; the one compilation timestamp shared with DATE-COMPILED and WHEN-COMPILED (kb/Work PB5925). Built: the text listing and `--listing`, the 1985 minimum; the JSON listing, `--listing-format` and the generated `listing-v1.schema.json`; diagnostics placed on their lines and summarised, as records with their citations as data, with the summary's table of flagged constructs by edition (each edition flag a fact on its diagnostic, `EditionFlag`); the directive hooks (`>>LISTING` with PUSH / POP, `>>PAGE`, COPY SUPPRESS, `>>DISPLAY` into the listing and the lines REPLACE changed) witnessed at 2002, 2014 and 2023 by their own texts; the options section, the program map, the statistics and verb counts, and `--listing-sections`; the symbol table (`WiseOwl.Cobol.Symbols`), the data map and file map, the program attributes and the margin; a classifying label on every name slot of the grammar (`ref`, `qual`, `def`, `nn`, `name`), computed from the parser's ATN and held by `GrammarNameSlotDriftTests`; one sequence point per COBOL statement and a portable PDB beside the assembly (a .NET debugger steps through COBOL source), the object-code map and the object code read back from the assembly and its PDB, each method's exception-handling clauses printed among the instructions as ILDASM prints them (`.try`, `catch <Type>`, `filter`, `finally`, `fault`, nested and indented); every class of name owned by `SymbolTable` in the binder layer and identified through it from its written words (`Identify`, `IdentifyDataName`, `IdentifyConditionName`), each entry made where its name is declared (`EntryStore`, a `SymbolId` handed back with every identification); every reference the program writes recorded as an occurrence of its entry, classified read, written or modified through `BoundStores.StorePositionsAmong`, the cross-reference section (`xref`) with the PERFORM and CALL graphs, each source line's names and a statement line's margin, held by `ReferenceOccurrenceDriftTests`; the hyperlinked HTML page (`--listing-format html`, `BASE.lst.html`: one self-contained file, every line present with the lines the text listing omits folded and greyed, each inclusion a folding block, each diagnostic under its line with its column marked and linked from the summary, each statement's object code under its line, the records and names linked to each other, the source coloured from the compiler's own reading at the edition in force) and the section visitor `IListingSectionVisitor<T>` both renderers walk; every format streamed to its file. What the design leaves is DESIGN-listing.md section 11, "What is not built") | `docs/rearchitecture/DESIGN-listing.md` |
+| §2 | The SOURCE LISTING (required at `--std 85`, §1985:IV.7.1; implementor-defined later): ONE listing model in the `WiseOwl.Cobol.Listing` assembly, built from two inputs, the source with its provenance and the one symbol table (`SymbolTable`: every name, its attributes and its occurrences), with diagnostics and the PDB's object-code map placed by source position; backend-neutral (no generated-source reference); paginated text, hyperlinked HTML and versioned JSON with a generated schema; the one compilation timestamp shared with DATE-COMPILED and WHEN-COMPILED (kb/Work PB5925). Built: the text listing and `--listing`, the 1985 minimum; the JSON listing, `--listing-format` and the generated `listing-v1.schema.json`; diagnostics placed on their lines and summarised, as records with their citations as data, with the summary's table of flagged constructs by edition (each edition flag a fact on its diagnostic, `EditionFlag`); the directive hooks (`>>LISTING` with PUSH / POP, `>>PAGE`, COPY SUPPRESS, `>>DISPLAY` into the listing and the lines REPLACE changed) witnessed at 2002, 2014 and 2023 by their own texts; the options section, the program map, the statistics and verb counts, and `--listing-sections`; the symbol table (`WiseOwl.Cobol.Symbols`), the data map and file map, the program attributes and the margin; a classifying label on every name slot of the grammar (`ref`, `qual`, `def`, `nn`, `name`), computed from the parser's ATN; one sequence point per COBOL statement and a portable PDB beside the assembly (a .NET debugger steps through COBOL source), the object-code map and the object code read back from the assembly and its PDB, each method's exception-handling clauses printed among the instructions as ILDASM prints them (`.try`, `catch <Type>`, `filter`, `finally`, `fault`, nested and indented); every class of name owned by `SymbolTable` in the binder layer and identified through it from its written words (`Identify`, `IdentifyDataName`, `IdentifyConditionName`), each entry made where its name is declared (`EntryStore`, a `SymbolId` handed back with every identification); every reference the program writes recorded as an occurrence of its entry, classified read, written or modified through `BoundStores.StorePositionsAmong`, the cross-reference section (`xref`) with the PERFORM and CALL graphs, each source line's names and a statement line's margin; the hyperlinked HTML page (`--listing-format html`, `BASE.lst.html`: one self-contained file, every line present with the lines the text listing omits folded and greyed, each inclusion a folding block, each diagnostic under its line with its column marked and linked from the summary, each statement's object code under its line, the records and names linked to each other, the source coloured from the compiler's own reading at the edition in force) and the section visitor `IListingSectionVisitor<T>` both renderers walk; every format streamed to its file. What the design leaves is DESIGN-listing.md section 11, "What is not built") | `docs/rearchitecture/DESIGN-listing.md` |
 | §17 | Project organization & rename | `docs/PROJECT_ORG_DESIGN.md` |
 
 This SSOT stays authoritative for the **locked invariants (§1)**, the **cross-cutting consistency (§14)**, the
@@ -76,8 +76,7 @@ source.cob
   → Frontend  (REUSED ANTLR, SUPERSET grammar: Preprocess[reference-format, >>directives, COPY, NIST placeholders]
                → Lex → Parse; construct introduction is gated post-bind, so the constructs parse at every --std
                except where a parse-time edition read decides (§2023:8.9 word-status reads, and three recorded construct
-               gates on the declined A.4 surface; defined by rule in DESIGN-architecture-review §8.4, adjudicated in
-               EditionReadDriftTests' recorded verdict, which pins them); each
+               gates on the declined A.4 surface; defined by rule in DESIGN-architecture-review §8.4); each
                version-gated rule stamps its construct-id — DESIGN-version-conformance-pipeline.md)
        → parse tree
   → Bind      (edition-AGNOSTIC (save the documented exception ledger, DESIGN-version-conformance-pipeline §1.1): resolve symbols + build a typed/categorized BOUND TREE that PRESERVES COBOL structure;
@@ -106,7 +105,7 @@ parse itself depends on it: `reservedHere`, `facilityWord`, `screenPositionAhead
 two `{isXXXX()}?` spellings (bare LOCATION in PERFORM, OPEN's RETRY phrase). The lexer and the retype stage read it
 too, as word status: the Annex C spelling a word has at the edition (`ApplyEditionSpelling`) and whether the edition
 reserves a subscript trigger (`PreviousTokenCouldBeDataName`, primed by `TokenRetypes.ReservedNonDataNames`). **A
-CONSTRUCT GATE at parse time is a D7 defect**, and none remains (`EditionReadDriftTests.ConstructGates_AreNone`): a
+CONSTRUCT GATE at parse time is a D7 defect**, and none remains: a
 construct that has no other reading below its introduction is spelled at every edition and this pass names the edition
 (COBOL0900). The two on the declined Annex A.4 surface, `validationClause` and `validateValidPhrase`, go through the
 DECLINED row form (a construct refused by name AT and after its introduction, `declined`;
@@ -114,8 +113,7 @@ DECLINED row form (a construct refused by name AT and after its introduction, `d
 DESIGN-architecture-review §8.4 defines the reads by a rule (a
 parser-superclass, lexer or retype-stage member whose body reaches edition state — the parser's `Edition`, an
 `EditionInfo`, or a lexer field primed from one — and every predicate, action, listener or other front-end member that
-calls one); `EditionReadDriftTests` applies that rule and holds the computed set equal to its recorded
-verdict, so a new read under any name fails until it is adjudicated. There is no post-hoc reverse-signature recognizer,
+calls one). There is no post-hoc reverse-signature recognizer,
 and no edition checks scattered through the binder.
 
 **Backend-neutral bound tree, one emit tree, three back ends, each its own assembly (owner-confirmed; assemblies owner decision,
@@ -226,11 +224,10 @@ INVOKE (§2023:14.9.4.3 SR5, §2023:14.9.23.3 SR20; an address-identifier there 
 keyword-less SELF, SUPER or view whose BY REFERENCE is implied reaches the same table): a data reference, or one of the identifier
 formats that are never a receiving operand (an object-view, SELF, SUPER, NULL, an address-identifier) parsed only so
 `ResolveReceiving` can refuse it by the row of `ReceivingOperandForms` that names its §2023:8.4.3 rule — the same table the
-data-reference screens (LINAGE-COUNTER, LINE-COUNTER, EXCEPTION-OBJECT, the view of a qualified item) report from
-(`ReceivingOperandFormDriftTests`). The computed formats (function-identifier, inline invocation) stay
+data-reference screens (LINAGE-COUNTER, LINE-COUNTER, EXCEPTION-OBJECT, the view of a qualified item) report from. The computed formats (function-identifier, inline invocation) stay
 out of the purely receiving rules by construction.
-A deferral's message states no violated rule; `RefusalNodeDriftTests` keeps the refusal
-constructors private, and the binder returns no `BoundNop` after a report or on a failure-guarded arm (a genuine
+A deferral's message states no violated rule; the refusal
+constructors are private, and the binder returns no `BoundNop` after a report or on a failure-guarded arm (a genuine
 no-op on a guarded arm is marked `// no-op:`). (2) **Bind success ⇒ emit MUST
 produce compilable C#** — any Roslyn error on generated code is an ICE (surfaced with the `.g.cs` path), never a user
 error. This is the structural enforcement of the project's "fail LOUD" culture.
@@ -771,8 +768,7 @@ keep long-only — silently wrong; `decimal`/`BigInteger` intermediates — owne
   (USAGE INDEX, §2023:13.18.60.4 GR10 — a codec handed one must reject it LOUDLY, never invent bytes). The width each
   implies IS `PicInfo.StorageWidth`, which is the same width `FUNCTION BYTE-LENGTH` reports (§2023:15.14.4 RV1) and
   the same width the item occupies in a group image (§2023:15.50.4 RV3). **One width, one representation, everywhere**
-  (§14.4). `NumericByteFormDriftTests` pins the whole table, so a new usage cannot inherit a representation
-  nobody chose.
+  (§14.4). A new usage gets its own row in the table; it never inherits a representation nobody chose.
 - DISPLAY/COMP/COMP-4/BINARY → DigitCount discipline; COMP-3/PACKED → 2n−1; COMP-5/BINARY-* → native
   two's-complement width (binary-WRAP, not digit truncation — `PIC S9(4) COMP-5` = −32768..32767, `PIC 9(4) COMP-5`
   = 0..65535, an unsigned 8-byte needs `ulong`); COMP-1/COMP-2 → IEEE, bypass the scaled engine.
@@ -1339,8 +1335,8 @@ result does not feed it — decision 20.
   (§2023:8.4.3.3.4 GR5 — the unique data item's own positions) or a function result, whose character-position count is
   not a compile-time property of any PICTURE. The native-sequence arm of those two carriers does not
   build the sized string: it walks the same rule's characters in place (`SizedOperand`, position i is
-  `seed[i % seed.Length]` for i < max(width, 1)), which `FigurativeReaderDriftTests` pins to `FigToWidth`'s answer;
- the collating-sequence arms still read the materialized form.
+  `seed[i % seed.Length]` for i < max(width, 1)) and answers exactly as `FigToWidth`'s
+  materialized string would; the collating-sequence arms still read the materialized form.
 - **INITIALIZE** = a compile-time tree-walk to per-elementary typed stores (default/VALUE/REPLACING; FILLER skipped;
   OCCURS → a for-loop). §2023:14.9.20.4 GR4's "series of implicit MOVE or SET statements" is expanded at BIND time, and
   the lane keeps the standard's TWO rules apart: `Qualify` answers GR5c ("is this a receiving-operand, and WHY")
@@ -1428,8 +1424,8 @@ result does not feed it — decision 20.
   through ONE reader, `ImplementorNameEntry`; an unavailable name is COBOL2241 at the declaration. The mnemonic
   map's value is the ROW, so every use is decided by the name's KIND: ACCEPT/DISPLAY (`MnemonicDevice`, SR7 +
   capability, COBOL0817), SET (switch only, §2023:14.9.39.3 SR5), WRITE ADVANCING (feature only, §2023:14.9.51.3 SR16,
-  COBOL2243 — C01 = the PAGE advance, CSP = zero lines). A new name is a ROW; `ImplementorNamesDriftTests`
-  keeps docs/CONFORMANCE.md §7 and the diagnostic text in step with the table. The entry's SHAPE (a required
+  COBOL2243 — C01 = the PAGE advance, CSP = zero lines). A new name is a ROW, and docs/CONFORMANCE.md §7 and the
+  diagnostic text restate the table. The entry's SHAPE (a required
   continuation; ON/OFF in either order, each once) is the grammar's.
 - **ALPHABET/CLASS/CURRENCY/DECIMAL-POINT IS COMMA** = a SPECIAL-NAMES config object threaded into emit (mostly
   compile-time); CURRENCY SIGN is a SET (symbol → string, r25's implied '$' included) whose per-picture string
@@ -2217,7 +2213,6 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
     level-88 membership test (§2023:8.8.4.5.3 GR2) and the EVALUATE THRU range (§2023:14.7.8 GR2). ⛔ The two classifiers
     must stay separate: folding the comparison onto `Of` made `IF numeric-item < SPACE` take the SORT-key answer
     ("numeric ⇒ no sequence") and silently drop the PROGRAM COLLATING SEQUENCE — NIST NC215A SEQ-TEST-GF-6/-7.
-    `CollatingComparisonClassDriftTests` pins the whole category matrix and the exact pair where they disagree.
 14a. **The alphabet as a CODED CHARACTER SET (ISO §2023:12.3.7.4 GR7 Table 6).** An
     alphabet-name references a collating sequence, a coded character set, or both; NOTE 2 of GR7 names the four
     sites that reference the CODED CHARACTER SET — "*the class condition, the CLASS clause …, a SYMBOLIC CHARACTERS

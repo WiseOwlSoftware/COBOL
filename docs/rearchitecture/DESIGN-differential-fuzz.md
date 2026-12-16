@@ -227,7 +227,7 @@ project and "maintained automatically as an artifact of each fuzz testing run", 
 
 - **The history,** `conformance-suite/fuzz-history.json`, one record per night, tracked because the run directories are
   git-ignored and the triage directories are coordination scratch. It is not under `docs/.../evidence/`, whose JSON files are
-  frozen records (the EVIDENCE SUPERSESSION audit holds each to a `_frozen` banner): this file grows every night. A record holds
+  frozen records: this file grows every night. A record holds
   the run's own numbers (run.json, including its hours and its count of seed sections; report.md's headline and survivor line;
   the harness classes of results.jsonl), its `date` (the local date of run.json's `started` on the host that records the
   night, `fuzz_history.local_date`; the page's date of a night is this field and is never cut out of the run id, which is the
@@ -310,14 +310,13 @@ naming W1-2, and `fuzz_pair.FAMILY_LINE` is the one place that reads W1-2's dump
 using none of the wanted families, are counted in the report's header. Its self-test is
 `python scripts/self_tests.py --only scripts/selftests/fuzz_pair/test_pair.py`.
 
-## 7. Tests and drift
+## 7. Tests
 
 `scripts/test_fuzz_undefined.py` proves `undefined_results` shape by shape, each program that must be found beside the nearest one that must not (the three unwritten-storage shapes, the statements that may have written an item, REDEFINES and EXTERNAL, the subscript and incompatible-data shapes, and the abstentions); `differential_fuzz.py --self-test` proves the class (`classify`, the row's `undefined`, `rederived`, the report heading).
 `scripts/test_fuzz_triage.py` (discovered by `scripts/self_tests.py`; it needs no build or git) drives the tool on a fabricated
 run and proves the arms listed in its docstring: rescoring, slicing, the briefs (no unfilled placeholder, no night-specific
-literal, the vocabulary, dispositions and bar sections held equal to the tool's, the Workflow script's brief names held equal to
-the tool's), the verdict rules, the refute plan, and every reason `file` holds a record, the witness path, the no-op re-file and
-the write-nothing-on-refusal rule. `scripts/test_fuzz_history.py` proves the history and both pages, arm by arm as its docstring lists them: a run's numbers (and the refusal of an unreadable report), the tally, the one notes rule and the four kinds, which GnuCOBOL records count, the upsert, the HTML page and FUZZ-LEDGER.md with standalone chart files, the sync of the two (one writer and one ledger version, equal content as equal bytes, `mark-published`'s refusal and record, every `status` state), the `history` subcommand's refusals (an unclassifiable note anywhere on the page writes nothing), numbering, re-run and dry run, and the verdict colours held equal to the verdict vocabulary.
+literal), the verdict rules, the refute plan, and every reason `file` holds a record, the witness path, the no-op re-file and
+the write-nothing-on-refusal rule. `scripts/test_fuzz_history.py` proves the history and both pages, arm by arm as its docstring lists them: a run's numbers (and the refusal of an unreadable report), the tally, the one notes rule and the four kinds, which GnuCOBOL records count, the upsert, the HTML page and FUZZ-LEDGER.md with standalone chart files, the sync of the two (one writer and one ledger version, equal content as equal bytes, `mark-published`'s refusal and record, every `status` state), the `history` subcommand's refusals (an unclassifiable note anywhere on the page writes nothing), numbering, re-run and dry run.
 
 ## 8. Alternatives rejected
 
