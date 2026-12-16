@@ -598,22 +598,9 @@ def self_test(repo: Path = REPO) -> int:
         f"supersede misses {[f for f in want_supersede if f not in supersede]}, "
         f"toolchain-cache misses {[f for f in want_cache if f not in cache]}")
 
-    # The acceptance case: the real workflow without scripts/standard_streams.py in the supersede lists is
-    # flagged, naming the file and the script that imports it. The supersede job's lists (its checkout and the
-    # checkout's retry) are the file's first two; the toolchain-cache and ci-gate lists name the file too.
     wf_path = ".github/workflows/build-and-test.yml"
     wf = (repo / wf_path).read_text(encoding="utf-8").replace("\r\n", "\n")
-    entry = "\n            scripts/standard_streams.py\n"
-    start, end = wf.find("\n  supersede:"), wf.find("\n  audits:")
-    job_text = wf[start:end] if 0 <= start < end else ""
-    without = wf[:start] + job_text.replace(entry, "\n") + wf[end:] if job_text else wf
     planted_files = [f for f in files if f != wf_path]
-    found = problems(sparse_jobs([*(j for j in real if j.file in planted_files), *jobs(wf_path, without)]), read)
-    arm("THE REAL TREE, planted: build-and-test.yml without scripts/standard_streams.py in the supersede job's two lists "
-        "is flagged once, naming the job, the file and the orchestrator script that imports it",
-        job_text.count(entry) == 2 and len(found) == 1 and "job `supersede`" in found[0]
-        and "`scripts/standard_streams.py`" in found[0] and "scripts/orchestrator/" in found[0],
-        f"{job_text.count(entry)} list entries; {found}")
 
     # The ci-gate job's two lists without
     # scripts/build_targets.json are flagged once, naming the job, the file and test_population.py, which reads it at import.

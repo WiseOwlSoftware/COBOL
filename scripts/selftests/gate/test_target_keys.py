@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Each target's pass at its own key: a run RED only for a hung self-test, the targets a re-gate finds up to date,
+"""Each target's pass at its own key: a run RED only for an audit, the targets a re-gate finds up to date,
 one store across worktrees, the real keys over a scratch repository, the generated target, and a cycle in the
 targets file (DESIGN-orchestrator-loop.md section 16.2)."""
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
@@ -18,19 +18,19 @@ Gate = gate_mod.Gate
 from gate_runs import read_record, run_dirs
 
 
-def case_05_the_hung_self_test_s_audit_turns_red_as_the_last_host_returns(expect):
-    """The `audit-after-hosts` arm plants a self-test that hangs past the last test host: its audit turns RED once every
+def case_05_an_audit_red_past_the_last_host_turns_red_as_the_last_host_returns(expect):
+    """The `audit-after-hosts` arm plants an audit that runs past the last test host: it turns RED once every
     population host the gate starts has returned (`FakeHost.population_hosts`: the exclusive stage's targets are up to
     date at their key and the planted preflight runs Characterization whole, so neither starts one), never at the bound
     of its wait."""
     root, sink, gate, said = fixtures.world()
-    o, h = gate("hang-order", plant={"tooling", "audit-after-hosts"})
-    expect.equal("the hung self-test's audit turned RED as the gate's last population host returned: the order the arm "
-                 "plants came, and its wait never ran to its bound",
-                 (o.audit_reds, h.orders_missed), (["SELF-TESTS HANG"], []))
+    o, h = gate("hang-order", plant={"audit-after-hosts"})
+    expect.equal("the late audit turned RED as the gate's last population host returned: the order the arm plants came, "
+                 "and its wait never ran to its bound",
+                 (o.audit_reds, h.orders_missed), (["RULE CHAINS RED"], []))
     d = root / "hang-order-missed"
     d.mkdir()
-    host = FakeHost(d, d / "gate.lock", plant={"tooling", "audit-after-hosts"})
+    host = FakeHost(d, d / "gate.lock", plant={"audit-after-hosts"})
     host.order_wait_s = 0.05
     # the arm awaiting the exclusive stage's host too, which never starts: the order it plants never comes
     host.population_hosts = lambda: sorted(a for a in GATED_ASSEMBLIES if a not in host.planted_preflight_whole())
@@ -46,31 +46,29 @@ def case_10_each_target_is_up_to_date_at_its_own_key(expect):
     same = {"tree-2": "tree-1"}   # tree-2 differs from tree-1 only in paths no target reads
     d = root / "target-hang"
     d.mkdir()
-    hang, _ = fixtures.regate(sink, d, plant={"tooling", "audit-after-hosts"})
+    hang, _ = fixtures.regate(sink, d, plant={"audit-after-hosts"})
     hang_rec = read_record(run_dirs(d / "runs")[-1]) or {}
-    expect("an audit that turns RED after every test host has exited (a self-test that hung past the last host) stops no "
-        "host: the run is RED for the audit alone, its populations are measured EXACT and each target's pass is "
-        "recorded in the store at its key",
-        hang.verdict == "RED" and "SELF-TESTS HANG" in hang.line and len(hang.populations) == len(fixtures.RAN)
+    expect("an audit that turns RED after every test host has exited stops no host: the run is RED for the audit alone, "
+        "its populations are measured EXACT and each target's pass is recorded in the store at its key",
+        hang.verdict == "RED" and "RULE CHAINS RED" in hang.line and len(hang.populations) == len(fixtures.RAN)
         and all(pp.exact for pp in hang.populations.values()) and hang_rec.get("tree_end") == "tree-1"
-        and hang_rec.get("audit_reds") == ["SELF-TESTS HANG"] and sorted(hang.recorded) == sorted(fixtures.RAN)
+        and hang_rec.get("audit_reds") == ["RULE CHAINS RED"] and sorted(hang.recorded) == sorted(fixtures.RAN)
         and all(FakeHost(d, d / "gate.lock").store().up_to_date(t, hang.keys[a])
                 for a, t in (("Unit", "unit"), ("RepoDrift", "repo-drift"), ("Conformance", "conformance"),
                              ("Characterization", "characterization"))),
         hang.line)
     tool_hang, hth = fixtures.regate(sink, d, trees=["tree-2"], keys=same, plant={"tooling"})
-    expect("a run RED only for a hung self-test, then a tooling-only difference (every key equal): every target is up to "
-        "date, so no corpus fetch and no test host; the audits run with the self-tests, and the change touches a script, "
-        "so the post-build self-tests are built and run",
-        tool_hang.verdict == "GREEN" and hth.envs == {} and not tool_hang.runs and "fetch" not in hth.events
-        and hth.built and hth.audited and hth.tooling_seen is True
+    expect("a run RED only for an audit, then a tooling-only difference (every key equal): every target is up to date, "
+        "so no corpus fetch, build or test host; the audits run",
+        tool_hang.verdict == "GREEN" and hth.envs == {} and not tool_hang.runs and hth.events == []
+        and not hth.built and hth.audited and "EVERY TARGET UP TO DATE" in tool_hang.line
         and sorted(fixtures.ran(tool_hang.up_to_date)) == sorted(fixtures.RAN)
         and f"run {run_dirs(d / 'runs')[0].name}" in tool_hang.line, f"{tool_hang.line} {hth.events}")
     d = root / "target-hang-code"
     d.mkdir()
-    fixtures.regate(sink, d, plant={"tooling", "audit-after-hosts"})
-    hang_code, hhc = fixtures.regate(sink, d, trees=["tree-2"], plant={"tooling"})
-    expect("a run RED only for a hung self-test, then a difference in a path every target reads (every key differs): "
+    fixtures.regate(sink, d, plant={"audit-after-hosts"})
+    hang_code, hhc = fixtures.regate(sink, d, trees=["tree-2"])
+    expect("a run RED only for an audit, then a difference in a path every target reads (every key differs): "
         "nothing is up to date or carried and everything runs",
         hang_code.verdict == "GREEN" and hhc.events[:3] == ["fetch", "slot", "build"]
         and fixtures.hosted_once(hhc) and not hang_code.composed_from and not fixtures.ran(hang_code.up_to_date)
@@ -79,7 +77,7 @@ def case_10_each_target_is_up_to_date_at_its_own_key(expect):
     d.mkdir()
     fixtures.regate(sink, d)
     docs, hdo = fixtures.regate(sink, d, trees=["tree-2"], keys=same)
-    expect("a GREEN run, then a change no target reads and that touches no script: EVERY TARGET UP TO DATE, the audits "
+    expect("a GREEN run, then a change no target reads: EVERY TARGET UP TO DATE, the audits "
         "alone run (no corpus fetch, slot, build or host), and the line names each target's pass",
         docs.verdict == "GREEN" and hdo.events == [] and hdo.slots_taken == 0 and hdo.audited and not hdo.built
         and "EVERY TARGET UP TO DATE" in docs.line and all(a in docs.line for a in GATED_ASSEMBLIES), docs.line)
@@ -135,16 +133,6 @@ def case_10_each_target_is_up_to_date_at_its_own_key(expect):
         and not FakeHost(d, d / "gate.lock").store().up_to_date("conformance", dropped.keys["Conformance"])
         and red.verdict == "RED" and "Conformance" not in red.recorded
         and not red_store.up_to_date("conformance", red.keys["Conformance"]), f"{dropped.line} | {red.line}")
-    d = root / "target-audit-and-postbuild"
-    d.mkdir()
-    both, _ = fixtures.regate(sink, d, plant={"tooling", "audit-after-hosts", "post-build"})
-    after_both, hab = fixtures.regate(sink, d, trees=["tree-2"], keys=same, plant={"tooling"})
-    expect("a run RED for an audit AND the post-build self-tests, every host green (kb/Work PB5205 review R1-1): its "
-        "targets' passes stand, and the next gate at their keys starts no host but builds and runs the post-build "
-        "self-tests again",
-        both.verdict == "RED" and "POST-BUILD SELF-TESTS RED" in both.line and sorted(both.recorded) == sorted(fixtures.RAN)
-        and after_both.verdict == "GREEN" and hab.built and hab.envs == {} and "post-build self-tests" in hab.events,
-        f"{both.line} | {after_both.line} {hab.events}")
     d = root / "target-carry"
     d.mkdir()
     fixtures.regate(sink, d, plant={"red"})

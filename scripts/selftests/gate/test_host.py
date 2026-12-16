@@ -7,6 +7,7 @@ import selftest_cases
 from standard_streams import ensure_utf8
 
 gate_mod = selftest_cases.subject(__file__)   # scripts/gate.py
+from gate_audits import AUDITS
 from gate_host import Host, _Live
 
 
@@ -21,10 +22,8 @@ def case_00_real_host_reads_toolchain(expect):
 
 def case_01_real_host_names_its_lock_and_default_audits(expect):
     host = Host(gate_mod.REPO)
-    expect("the real host names its gate lock inside the worktree's git directory and lists the audits a change that touches no "
-           "tooling runs, less TOOLING_ONLY",
-           host.lock_path().name == "cobol-gate.lock" and [n for n, _ in host.audit_commands(False)]
-           and "SELF-TESTS" not in [n for n, _ in host.audit_commands(False)], "")
+    expect("the real host names its gate lock inside the worktree's git directory and lists the gate's audits",
+           host.lock_path().name == "cobol-gate.lock" and host.audit_commands() == AUDITS, "")
 
 
 def case_02_real_host_captures_in_the_test_hosts_working_directory(expect):

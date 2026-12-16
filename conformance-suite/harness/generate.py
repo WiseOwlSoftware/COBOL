@@ -1423,8 +1423,11 @@ def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
     return entry
 
 
-def manifests(cases: list[Case], inputs: Inputs) -> dict[str, dict[str, Any]]:
-    """`{manifest name -> content}`: one per edition, and the wiseowl manifest (§4)."""
+def manifests(cases: list[Case], inputs: Inputs,
+              failures: dict[str, dict[str, dict[str, str]]] | None = None) -> dict[str, dict[str, Any]]:
+    """`{manifest name -> content}`: one per edition, and the wiseowl manifest (§4). `failures` is WiseOwl's recorded failures
+    (`measurements.recorded_failures`): the wiseowl manifest's entry of a recorded test carries its record as `recorded-failure`,
+    which the runner judges as an expected failure (§5)."""
     out: dict[str, dict[str, Any]] = {}
     ordered = sorted(cases, key=lambda c: c.test_id)
     for e in inputs.editions:
@@ -1442,7 +1445,8 @@ def manifests(cases: list[Case], inputs: Inputs) -> dict[str, dict[str, Any]]:
     for e in inputs.editions:
         wiseowl["editions"][e] = [
             {**entry_for(c, e, inputs), "tree": c.tree, "portable": c.portable, "in-suite": c.in_suite,
-             "options": dict(inputs.options.get(c.test_id, {})), **warned(c, e)}
+             "options": dict(inputs.options.get(c.test_id, {})), **warned(c, e),
+             **({"recorded-failure": rec} if (rec := (failures or {}).get(e, {}).get(c.test_id)) else {})}
             for c in ordered if e in c.accept or (c.flag is not None and e in c.flag.at)]
     by_id = {c.test_id: c for c in cases}
     for test_id in sorted(inputs.diagnostics):
@@ -1739,7 +1743,7 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         print(f"{VERDICT}RED — {len(reader.refusals)} refusal(s) over {len(reader.cases)} test(s) ===")
         return 1, reader
     if out is not None:
-        written = manifests(reader.cases, inputs)
+        written = manifests(reader.cases, inputs, measurements.recorded_failures(measured))
         unusable = generated_output.prepare(out, (set(written) | {COMPLETENESS_NAME}).__contains__)
         if unusable is not None:
             print(f"{VERDICT}RED — cannot write to {_posix(out)}: {unusable}; name a new directory, or one holding "
@@ -2140,6 +2144,17 @@ def self_test() -> int:
               "of another cause nor an uncleared test of that cause is",
               rc_np == 1 and np_paths == ["measurements/stub/85/accepted.json"],
               [str(r) for r in np_reader.refusals][:4])
+        shutil.rmtree(root / "measurements")
+        # WiseOwl's own recorded failure reaches the wiseowl manifest as `recorded-failure` on that test's entry at that edition, and
+        # on no other entry: the one place a runner reads it (§5).
+        recorded = {"verdict": "FAIL", "bucket": "refused-legal: x", "cause": "wiseowl-defect", "note": "PB7228"}
+        _plant(root, {"measurements/wiseowl/85/unverified.json": json.dumps(recorded)})
+        rc_rec, _ = generate(root, inputs, [], root / "suites", echo=False)
+        mw_rec = json.loads((root / "suites/wiseowl/manifest.json").read_text(encoding="utf-8")) if rc_rec == 0 else {"editions": {}}
+        carried = {(e, t["id"]): t["recorded-failure"] for e, tests in mw_rec["editions"].items() for t in tests
+                   if "recorded-failure" in t}
+        check("arm: a recorded WiseOwl failure is carried by that test's wiseowl-manifest entry at its edition and by no other",
+              rc_rec == 0 and carried == {("85", "unverified"): recorded}, (rc_rec, carried))
         shutil.rmtree(root / "measurements")
         # The same for a BASELINE: one naming a test the edition's suite no longer holds is a stale record (config.stale_records),
         # not a refusal, so `run.py --record-baseline` can still read the suites it brings the record up to date from (kb/Work

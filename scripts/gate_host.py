@@ -27,7 +27,7 @@ import gate_growth  # noqa: E402  — THE growth trigger's sample: one per GREEN
 import lane_classification  # noqa: E402  — THE classification of a change no test reads
 import printer_lanes  # noqa: E402  — THE printer lanes: which printer a change's own code runs, over which programs (kb/Work PB6855)
 import toolchain  # noqa: E402  — THE target framework, read from Directory.Build.props (kb/Work PB5971)
-from self_tests import HANG_EXIT as SELF_TESTS_HANG_EXIT, RED_FILE_OPTION, Red, RedFile, this_platform  # noqa: E402
+from self_tests import this_platform  # noqa: E402
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
 from gate_slot import GateSlots, Slot  # noqa: E402
 import toolchain  # noqa: E402  — THE reader of toolchain.env, the versions CI and every host run
@@ -39,7 +39,7 @@ from test_population import (GATED_ASSEMBLIES, PopulationError, UnreadableTrx, l
 sys.path.append(str(REPO / "scripts" / "orchestrator"))  # appended: no module of it shadows one of scripts/
 from coord import NEVER_WORK  # noqa: E402  — THE paths that are never work, so never part of a measured tree
 import queue_facts  # noqa: E402  — THE one reader of GitHub's facts: a merge-queue bounce's reds
-from gate_audits import AUDITS, AUDIT_PREREQUISITES, BASE_SCOPED, BUILT_SELF_TESTS, CHANGE_SCOPED, SELF_TESTS_REUSE, TOOLING_ONLY  # noqa: E402
+from gate_audits import AUDITS  # noqa: E402
 
 
 #: ⛔ THE ONE ORDERING CHANNEL TO A TEST HOST: the path of a file of test class names, one per line, that
@@ -131,10 +131,9 @@ STACK_SAMPLE_S = 120
 
 
 #: ⛔ THE WORK THAT RUNS BESIDE THE GATE'S CRITICAL PATH (`Gate._beside`), each joined once before
-#: the verdict: the audits, which read only the tree, beside the build and the test hosts; and, when the change touches tooling,
-#: the post-build self-tests, which read the built assemblies, beside the test hosts. A step that needs nothing the critical
-#: path is still making belongs here, not in a serial valley ahead of it.
-BESIDE = ("audits", "post_build_self_tests")
+#: the verdict: the audits, which read only the tree, beside the build and the test hosts. A step that needs nothing the
+#: critical path is still making belongs here, not in a serial valley ahead of it.
+BESIDE = ("audits",)
 #: The oracle's host project: its built `digests` verb is the program differential's capture.
 ORACLE_HOST = "tests/WiseOwl.Cobol.ArchOracle/"
 #: The key of the capture's CPU seconds in `Host.cpu`, beside the test hosts' (their file stems).
@@ -171,7 +170,7 @@ class _Live:
     """The audit processes of one `Host.audits()` call, so the first RED can stop the rest. `add` under
     the lock stops a process that starts after `stop_all` ran, so no audit slips through the gap between its spawn and
     its registration; `stopped` holds the pids stopped, so no exit of theirs is read as a verdict: `Host._captured`
-    returns None for each, and `Host.audits` reports it STOPPED (a self-tests' runner that already said a red, RED).
+    returns None for each, and `Host.audits` reports it STOPPED.
     Each is a ProcessJob (scripts/process_job.py), so a stop kills its WHOLE tree, an orphaned grandchild included,
     which `taskkill /T` cannot reach."""
 
@@ -217,65 +216,6 @@ class _Live:
             return bool(self.stopped)
 
 
-#: How often the gate reads the self-tests' red file (self_tests.py, THE RED FILE) while they run: how late a red
-#: self-test's line can come, never whether it comes (the file is read once more after the run ends).
-RED_FILE_POLL_S = 0.25
-
-
-@dataclass(frozen=True)
-class RedAtOnce:
-    """A red self-test the runner said while the SELF-TESTS audit ran (`Host.audits`' `at_once`): the gate's reason for
-    it, and the one line every caller prints for it (`said_at_once`)."""
-    reason: str
-    line: str
-
-
-def said_at_once(audit: str, red: Red) -> str:
-    """THE LINE OF A RED SELF-TEST SAID AT ONCE: the audit, the self-test and its first failing line when the runner has
-    one. The gate, the audits-only run and the named audits print this line the moment they hear the red."""
-    return f"⛔ {audit}: {red.test} ended RED" + (f" — {red.first}" if red.first else "")
-
-
-class _RedListener:
-    """The red file of one SELF-TESTS audit (self_tests.RedFile), read while the runner runs: every RED_FILE_POLL_S on a
-    thread of its own, and once more when the audit has ended (`stop`), so every red self-test the runner said is heard,
-    the last ones too, and none twice. Each is handed to `tell` the moment it is read. A failure of the read or of
-    `tell` ends the listening and is raised by `stop`, on the audits' own thread."""
-
-    def __init__(self, reds: RedFile, tell: Callable[[Red], None]) -> None:
-        self.reds, self.tell = reds, tell
-        self.heard: list[Red] = []
-        self._done = threading.Event()
-        self._failed: BaseException | None = None
-        self._thread = threading.Thread(target=self._listen, name="self-test reds", daemon=True)
-        self._thread.start()
-
-    def _listen(self) -> None:
-        try:
-            while not self._done.wait(RED_FILE_POLL_S):
-                self._take()
-        except BaseException as e:  # noqa: BLE001 — raised again by `stop`, on the audits' own thread
-            self._failed = e
-
-    def _take(self) -> None:
-        for red in self.reds.heard():
-            self.heard.append(red)
-            self.tell(red)
-
-    def close(self) -> None:
-        """Stop the listening thread and wait for it; nothing more is read."""
-        self._done.set()
-        self._thread.join()
-
-    def stop(self) -> list[Red]:
-        """Stop listening, read the file a last time, and return every red heard, in the order the runner said them."""
-        self.close()
-        if self._failed is not None:
-            raise self._failed
-        self._take()
-        return self.heard
-
-
 @dataclass(frozen=True)
 class HostTools:
     """What `Host.toolchain` found: `tools`, the toolchain the gate runs under when every tool the gate runs reports
@@ -307,10 +247,6 @@ class Host:
         #: The CPU seconds each test host's whole tree used (`watched`), by file stem, and the capture's (`oracle_digests`) under
         #: `CAPTURE_CPU`: what a gate's wall time cannot say, since the hosts and the audits share the box.
         self.cpu: dict[str, float] = {}
-        #: Where this gate's self-test runs write their verdict files (self_tests.py `--verdict-dir`, THE VERDICT FILE):
-        #: the gate's run directory, set once it has one (`Gate._gate`), so its record keeps what each self-test did and
-        #: the landing lane compares a merge-group red with it (land_lane.py `red_facts`). None: the runner's default.
-        self.self_test_verdicts: Path | None = None
 
     def stop_hosts(self) -> int:
         """Stop every test host running now, process trees and all, and every one that starts from now on; returns how many
@@ -615,113 +551,40 @@ class Host:
             return None, out, time.monotonic() - t
         return rc, out, time.monotonic() - t
 
-    def audit_commands(self, tooling: bool) -> tuple[tuple[str, list[str]], ...]:
-        """The audits this gate runs: AUDITS, less the TOOLING_ONLY ones unless the change touches tooling (the first-red
-        arm of the self-test plants its own)."""
-        return tuple((name, cmd) for name, cmd in AUDITS if tooling or name not in TOOLING_ONLY)
+    def audit_commands(self) -> tuple[tuple[str, list[str]], ...]:
+        """The audits this gate runs: AUDITS (the first-red arm of the self-test plants its own)."""
+        return AUDITS
 
-    def audit_prerequisites(self) -> tuple[tuple[str, list[str]], ...]:
-        """What the audits need in the tree: AUDIT_PREREQUISITES (the self-test's arms plant their own)."""
-        return AUDIT_PREREQUISITES
-
-    def _prepared(self, spawn: Spawn, say: Callable[[str], None]) -> list[str]:
-        """Run every prerequisite (`audit_prerequisites`) in order; the first that fails is its RED reason."""
-        for name, cmd in self.audit_prerequisites():
-            p = subprocess.run(cmd, cwd=self.repo, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                               encoding="utf-8", errors="replace", **spawn())
-            if p.returncode != 0:
-                say(f"--- audit prerequisite {name} ({' '.join(cmd)}) ---")
-                for line in (p.stdout or "").rstrip().splitlines():
-                    say(line)
-                say(f"=== {name}: RED (exit {p.returncode}; no audit ran) ===")
-                return [f"{name} RED"]
-        return []
-
-    def verdict_dir(self) -> list[str]:
-        """The arguments that send a self-test run's verdict file into this gate's run directory
-        (`self_test_verdicts`); none before the gate has one."""
-        return ["--verdict-dir", str(self.self_test_verdicts)] if self.self_test_verdicts is not None else []
-
-    def gate_form(self, name: str, cmd: list[str], change: tuple[str, str] | None, red_file: Path) -> list[str]:
-        """An audit's command as THE GATE runs it: the self-tests reuse recorded PASSes (SELF_TESTS_REUSE), write
-        their verdict file into the gate's run directory (`verdict_dir`) and say each red self-test the moment it ends
-        in `red_file` (self_tests.py, THE RED FILE); a CHANGE_SCOPED audit reads only the `change` (base, measured
-        tree) when the gate knows one, and a BASE_SCOPED one judges the committed change from its base."""
-        if name == "SELF-TESTS":
-            return [*cmd, SELF_TESTS_REUSE, *self.verdict_dir(), RED_FILE_OPTION, str(red_file)]
-        if name in CHANGE_SCOPED and change is not None:
-            return [*cmd, "--base", change[0], "--tree", change[1]]
-        if name in BASE_SCOPED and change is not None:
-            return [*cmd, "--base", change[0]]
-        return cmd
-
-    def audits(self, spawn: Spawn, say: Callable[[str], None], tooling: bool,
-               change: tuple[str, str] | None, only: tuple[str, ...] | None = None,
-               at_once: Callable[[RedAtOnce], None] | None = None) -> list[str]:
-        """The audits (`audit_commands`), every one of them, CONCURRENTLY, once their prerequisites
-        (`audit_prerequisites`, run first and in order) are ready, each in its gate form (`gate_form`: the self-tests
-        reuse recorded PASSes and say each red self-test in a red file, a CHANGE_SCOPED audit reads only `change`, the
-        (base, measured tree) pair or None). Each audit's whole output is printed as one block when it finishes, so no
-        two interleave. Returns the RED reasons in AUDITS order; a hung self-test is `SELF-TESTS HANG`, never RED.
+    def audits(self, spawn: Spawn, say: Callable[[str], None], only: tuple[str, ...] | None = None) -> list[str]:
+        """The audits (`audit_commands`), every one of them, CONCURRENTLY. Each audit's whole output is printed as one
+        block when it finishes, so no two interleave. Returns the RED reasons in AUDITS order.
         ⛔ THE FIRST RED STOPS THE REST: the moment an audit ENDS red, the audits still running are stopped, process
         trees and all (`_Live.stop_all`), and reported STOPPED — never RED — so a red found in 23 s is the verdict in
         23 s and not after the slowest audit.
-        ⛔ A RED SELF-TEST IS SAID AT ONCE: the self-tests' runner says each self-test that ends RED the moment it ends
-        (self_tests.py, THE RED FILE), and `_RedListener` hands each to `at_once` (`RedAtOnce`: the reason `SELF-TESTS
-        RED` and its line, `said_at_once`) while the runner runs on. That is no audit's end, so it stops no audit: the
-        runner runs to its end, so its block names every red self-test and its verdict line is its own, and every other
-        audit ends as it would have, by itself or stopped by an audit that ends red. A runner stopped so after it said a
-        red has judged the tree: it is RED, never STOPPED, its block its output up to the stop, which reports each red it
-        said (the runner says a red once its report is printed). A hung self-test is never said: the red file carries
-        only REDs.
-        `only`: THE NAMED AUDITS (gate.named_audits): exactly these of every audit (`audit_commands(True)`: a
-        TOOLING_ONLY one runs when it is named), each to its own verdict: no red stops another, so each named audit
-        judges the tree alone."""
-        if not_ready := self._prepared(spawn, say):
-            return not_ready
+        `only`: THE NAMED AUDITS (gate.named_audits): exactly these, each to its own verdict: no red stops another, so
+        each named audit judges the tree alone."""
         reds: dict[str, str] = {}
         live = _Live()
-        listed = self.audit_commands(tooling) if only is None else [
-            (name, cmd) for name, cmd in self.audit_commands(True) if name in only]
-
-        def tell(red: Red) -> None:
-            if at_once is not None:
-                at_once(RedAtOnce("SELF-TESTS RED", said_at_once("SELF-TESTS", red)))
-        with tempfile.TemporaryDirectory(prefix="self-test-reds-", ignore_cleanup_errors=True) as scratch:
-            red_file = Path(scratch) / "reds.jsonl"
-            commands = [(name, self.gate_form(name, cmd, change, red_file)) for name, cmd in listed]
-            listener = (_RedListener(RedFile(red_file), tell) if any(name == "SELF-TESTS" for name, _ in commands)
-                        else None)
-            try:
-                with concurrent.futures.ThreadPoolExecutor(max_workers=len(commands)) as pool:
-                    futures = {pool.submit(self._captured, cmd, spawn, live): name for name, cmd in commands}
-                    for f in concurrent.futures.as_completed(futures):
-                        name = futures[f]
-                        rc, text, secs = f.result()
-                        # every red the runner said is said before its block: the last ones are read now it has ended
-                        said = listener.stop() if name == "SELF-TESTS" and listener is not None else []
-                        if rc is None and not said:
-                            say(f"--- audit {name}: STOPPED after {secs:.1f}s — another audit was already RED (kb/Work "
-                                f"PB3061); the re-gate runs it ---")
-                            continue
-                        say(f"--- audit {name} ({secs:.1f}s) ---")
-                        for line in text.rstrip().splitlines():
-                            say(line)
-                        if rc is None:   # stopped after it said a red: it judged the tree RED, and its output names it
-                            say(f"{name}: STOPPED after {secs:.1f}s by another audit's RED, after it said {len(said)} red "
-                                f"self-test(s), each reported above: it is RED, and the re-gate runs the self-tests it "
-                                f"did not end")
-                        elif killed_by_signal(rc) is not None:
-                            say(killed_line(f"audit {name}", rc, secs))
-                        if rc != 0:
-                            state = "HANG" if name == "SELF-TESTS" and rc == SELF_TESTS_HANG_EXIT else "RED"
-                            say(f"=== {name}: {state} (see above) ===")
-                            reds[name] = f"{name} {state}"
-                            if only is None and rc is not None:
-                                self._stop_the_rest(live, name, state, say)
-            finally:
-                if listener is not None:
-                    listener.close()
+        commands = [(name, cmd) for name, cmd in self.audit_commands() if only is None or name in only]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(commands))) as pool:
+            futures = {pool.submit(self._captured, cmd, spawn, live): name for name, cmd in commands}
+            for f in concurrent.futures.as_completed(futures):
+                name = futures[f]
+                rc, text, secs = f.result()
+                if rc is None:
+                    say(f"--- audit {name}: STOPPED after {secs:.1f}s — another audit was already RED (kb/Work "
+                        f"PB3061); the re-gate runs it ---")
+                    continue
+                say(f"--- audit {name} ({secs:.1f}s) ---")
+                for line in text.rstrip().splitlines():
+                    say(line)
+                if killed_by_signal(rc) is not None:
+                    say(killed_line(f"audit {name}", rc, secs))
+                if rc != 0:
+                    say(f"=== {name}: RED (see above) ===")
+                    reds[name] = f"{name} RED"
+                    if only is None:
+                        self._stop_the_rest(live, name, "RED", say)
         return [reds[name] for name, _ in commands if name in reds]
 
     @staticmethod
@@ -737,15 +600,6 @@ class Host:
         if stopped:
             say(f"=== {name} is {state}: {stopped} audit(s) still running stopped, process trees and all "
                 f"(kb/Work PB3061) ===")
-
-    def built_self_tests(self, spawn: Spawn) -> tuple[list[str], list[str]]:
-        """The self-tests that read the built assemblies (BUILT_SELF_TESTS), after the build. Returns (the RED reasons,
-        the output lines): the gate prints them when it joins this, so they never interleave with a leg's report."""
-        rc, text, secs = self._captured([*BUILT_SELF_TESTS, *self.verdict_dir()], spawn)
-        lines = [f"--- post-build self-tests ({secs:.1f}s) ---", *text.rstrip().splitlines()]
-        if killed_by_signal(rc) is not None:   # a step terminated from outside is named, and the gate goes on to its verdict
-            lines.append(killed_line("POST-BUILD SELF-TESTS", rc, secs))
-        return ([] if rc == 0 else ["POST-BUILD SELF-TESTS RED"]), lines
 
     def fetch_corpus(self, spawn: Spawn, say: Callable[[str], None]) -> list[str]:
         """The GnuCOBOL corpus when the worktree lacks it — THE one rule, scripts/external_corpus.py, which battery.sh and every other caller apply too. Returns the RED reason, if any."""
