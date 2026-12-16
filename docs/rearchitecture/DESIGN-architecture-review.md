@@ -1863,6 +1863,11 @@ stored 1985 code reads that name one with `code_reads.py resite` (a pure move, b
    `IReportPresence` (public, `Binding/`, beside `ReportModel.cs`); `PresentCountersOf` and `VaryingUsesOf` move with it. No file
    but `ReportGroupBuild.cs` adds to `PresentWhenCtxs` or `RepetitionGuards` or sets
    `PresentCounters`.
+   *As built:* `ReportGroupBuild` and `ReportRepetitionFrame` are top-level in `ReportSection/ReportGroupBuild.cs`; `ReportGroupBuild.Present(target, ownCond, inScope,
+   fromDepth)` is the one writer, with `PresentCountersOf` (private) and `VaryingUsesOf` (internal, which the walk also asks), and `GuardsHere` is private.
+   `IReportPresence` (`Binding/IReportPresence.cs`) is implemented by `ReportLineModel`, `ReportSumModel`, `ReportFieldModel` and `ReportItemOccurrence`. The four
+   recipes it replaced (kb/Work PB6674) differed only in the field's depth slice and its own condition (dropped when the field opened a line), which `fromDepth`
+   and the caller's argument carry; the oracle is IDENTICAL over 26217 cases.
 9. `ReportOperandBinder`.
 10. `ReportEntryBinder`.
 11. `ReportOperandNames`.
