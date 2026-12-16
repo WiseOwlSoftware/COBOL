@@ -6,10 +6,9 @@ as one mechanical commit (docs/rearchitecture/DESIGN-landing-pipeline.md section
     python scripts/settle.py --list              # the table
 
 WHY. Some pinned values no branch can have measured: the citation baseline's entries that pass on the merged tree, the
-semgrep baseline's entries that match no finding of the merged tree, and the architecture edges file's pairs and counts
-the merged code does not hold. Two correct branches merge them clean into a wrong value (each removes the baseline entries
-its own repair retired and leaves the other's; both lower a `walkUses` from 18 to 17 where the merged tree holds 16;
-each fixes one of two findings with one text, so each drops the second's entry), and the next gate is red on a pin
+semgrep baseline's entries that match no finding of the merged tree. Two correct branches merge them clean into a wrong
+value (each removes the baseline entries its own repair retired and leaves the other's; each fixes one of two findings
+with one text, so each drops the second's entry), and the next gate is red on a pin
 nobody mis-edited, or the stale entry names the next such finding.
 
 THE TABLE (`SETTLERS`): a name, the command, the files it may write, the proof that its output is a function of the tree
@@ -95,60 +94,12 @@ def citation_entries(doc: object) -> list[Hashable]:
     return [(e["citation"], e["kind"]) for e in audit_code_citations.baseline_entries(doc)]
 
 
-#: The architecture edges file's rows, and the key naming the census record it is keyed to: the newest record in the
-#: tree, a value of the tree like a baseline entry's line, which the ratchet moves and the census drift test checks.
-EDGES_ROWS, EDGES_CENSUS = "tolerated", "census"
-
-
-def edges_entries(doc: object) -> list[Hashable]:
-    """The architecture edges file's entries (DESIGN-architecture-review.md section 8.1): its frame as one entry (every key
-    but the rows and the census key, so a changed layer, allowed pair or rule is growth), each tolerated row (every field
-    but its counts, removers and pairs, so a changed plan is growth), each pair (every field but its removers), each
-    remover a row or a pair names, and one unit per count of `uses` and of `walkUses`. A deleted row or pair, a dropped
-    remover and a lowered count are shrinks; anything else is growth. The file is never absent: a deleted one raises."""
-    if not isinstance(doc, dict) or not isinstance(doc.get(EDGES_ROWS), list):
-        raise ValueError(f"not an architecture edges file (a JSON object with a `{EDGES_ROWS}` list)")
-    out: list[Hashable] = [("frame", _canonical({k: v for k, v in doc.items() if k not in (EDGES_ROWS, EDGES_CENSUS)}))]
-    for row in doc[EDGES_ROWS]:
-        at = (row["from"], row["to"])
-        out.append(("row", *at, _canonical({k: v for k, v in row.items()
-                                             if k not in ("uses", "walkUses", "removedBy", "pairs")})))
-        out += [("row remover", *at, n) for n in row["removedBy"]]
-        out += [("use", *at)] * _count(row, "uses") + [("walked use", *at)] * _count(row, "walkUses")
-        for p in row["pairs"]:
-            pair = (*at, p["from"], p["to"])
-            out.append(("pair", *pair, _canonical({k: v for k, v in p.items() if k != "removedBy"})))
-            out += [("pair remover", *pair, n) for n in p["removedBy"]]
-    return out
-
-
-def _count(row: dict, key: str) -> int:
-    n = row[key]
-    if not isinstance(n, int) or isinstance(n, bool) or n < 0:
-        raise ValueError(f"row {row.get('from')} -> {row.get('to')}: {key} {n!r} is no count")
-    return n
-
-
-def _canonical(value: object) -> str:
-    return json.dumps(value, sort_keys=True, ensure_ascii=False)
-
-
 SETTLERS: tuple[Settler, ...] = (
     Settler("citation-baseline", (PYTHON, "scripts/spec/audit_code_citations.py", "--write-baseline"),
             ("scripts/spec/data/cite-resolve-baseline/",),
             "audit_code_citations.write_baseline rewrites the baseline from the merged tree's own RESOLVE scan and refuses "
             "to add an entry (without --grow): it can only drop an entry that no longer fails and move an entry's line",
             citation_entries),
-    Settler("architecture-edges",
-            ("dotnet", "test", "tests/WiseOwl.Cobol.Tests.RepoDrift", "--no-build", "--filter",
-             "FullyQualifiedName~ArchitectureEdgesDriftTests.EveryProductDependency"),
-            ("docs/rearchitecture/architecture-edges.json",),
-            "the edges ratchet (ArchitectureEdges.Ratchet, run by ArchitectureEdgesDriftTests under "
-            "WISEOWL_COBOL_ARCH_EDGES_RATCHET=1) rewrites the file from the built tree's metadata walk and its newest census "
-            "record: it deletes a pair the walk no longer measures, lowers a count to what the tree holds, deletes a row "
-            "both observers read zero and keys the file to the newest record; it never adds a pair or a row, raises a count "
-            "or names a remover, and refuses a Release image",
-            edges_entries, built="RepoDrift", env=(("WISEOWL_COBOL_ARCH_EDGES_RATCHET", "1"),)),
     Settler("semgrep-baseline", (PYTHON, "scripts/semgrep/verify.py", "--update-baseline"),
             ("scripts/semgrep/baseline.json",),
             "verify.py --update-baseline rewrites the baseline from the merged tree's own semgrep scan (the rules of "

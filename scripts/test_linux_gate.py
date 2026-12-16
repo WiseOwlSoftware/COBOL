@@ -16,8 +16,8 @@ the FACTS of its text against the workflows, which a shell self-test cannot read
   THE TREE'S OWN GIT: every git call of linux-gate.sh that names the tree goes through its one `wgit`,
     defined once per tree kind, each arm passing `--no-optional-locks`, a Windows drive read by Windows git (git.exe):
     Linux git reading a Windows tree through /mnt re-hashes every tracked file across 9P and writes the index back.
-  ONE STARTER (the owner's rule): the per-change gate runs nothing on Linux, and a change that touches a script lands
-    only with the tool's GREEN record, which the landing reads and the landing lane makes before the landing. So a
+  ONE STARTER: the per-change gate runs nothing on Linux; for a change that touches a script, the landing lane
+    runs the tool and the landing reads its record. So a
     script starts the tool in ONE module, linux_gate_record: `run` (the run) and `ready` (its question, `--ready`: the
     run's refusals and no run), and ONE script calls each, the landing lane (land_lane.py: its runner, and its tick
     while a landing waits for the Linux host); a hand starts it otherwise. No gate or landing script (gate.py,

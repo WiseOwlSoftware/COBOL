@@ -9,11 +9,7 @@ acts on it next); with --apply, remove the ones whose work is on main, and the o
     python scripts/prune_worktrees.py --apply [--abandon <branch> ...]
     python scripts/prune_worktrees.py --self-test          # a scratch repository with one branch in every state
 
-⛔ THE RULE: "We should never have unused branches left around. We use a
-branch to test a change. If the change is accepted, we eventually merge the branch to main and delete the branch. If the
-change is not accepted, we either fix it, then merge, or decide it's not the right solution and typically delete the
-branch if we decide to abandon that approach." So every branch is in exactly one LIFECYCLE state, and each state names
-who acts next:
+Every branch is in exactly one LIFECYCLE state, and each state names who acts next:
 
   IN FLIGHT        a live dispatch owns it: its worktree's lock has a live holder, read through the stale layers
                    nested over it (worktree_lease.live_holder: a live lease, an operator's hold, an agent whose process

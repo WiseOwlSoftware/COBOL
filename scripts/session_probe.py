@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """session_probe.py — the §0 SESSION BOOTSTRAP step-③ mechanizer (plan §0).
 
-Prints the live repo state a session must confirm before touching code. Mechanical, because manual state ledgers drift
+Prints the live repo state. Mechanical, because manual state ledgers drift
 (the COBOL1573 collision class). Read-only; safe to run any time.
 
 HOW IT RUNS. The SessionStart hook runs this at every start, resume, clear and compaction, and ran the
@@ -337,7 +337,7 @@ def ci_main() -> list[str]:
             return [f"ci     : last run on main @ {sha} is {run.get('status')} — no verdict yet"]
         if run.get("conclusion") == "success":
             return [f"ci     : last run on main @ {sha} = success"]
-        return [f"ci     : ⛔ last run on main @ {sha} = {run.get('conclusion')} — attribute it before landing: "
+        return [f"ci     : ⛔ last run on main @ {sha} = {run.get('conclusion')} — its failed logs: "
                 "gh run view --branch main --log-failed"]
     except Exception:  # noqa: BLE001
         return [unread]

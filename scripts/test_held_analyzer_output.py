@@ -4,7 +4,7 @@
 
     python scripts/test_held_analyzer_output.py
 
-THE DEFECT. A C# language server (csharp-ls, the LSP tool of MANDATORY-PRACTICES P13) loads the analyzer assembly
+THE DEFECT. A C# language server (csharp-ls) loads the analyzer assembly
 `WiseOwl.Cobol.Compiler.SourceGen.dll` straight from the worktree's `bin\\` and keeps it loaded for the life of its session.
 Windows refuses to OVERWRITE a loaded image, so every later build that had a fresh output to copy there (the landing's
 ABI-pin settle, a finisher's gate) failed with MSB3027/MSB3021 "locked by", as if the branch were broken. The project's

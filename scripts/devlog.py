@@ -5,7 +5,7 @@ docs/rearchitecture/DESIGN-test-build-ci.md section 3.17.4).
     python scripts/devlog.py render [--since NNNN] [--out FILE]   the descending narrative (README, then newest first)
     python scripts/devlog.py stamp <branch> [--coord DIR]        number and stamp the branch's pending entries as
                                                                    one; one commit
-    python scripts/devlog.py check [--base origin/main] [--rev HEAD] the landing rule, on the trees of the range
+    python scripts/devlog.py check [--base origin/main] [--rev HEAD] DEVLOG/ shape checks, on the trees of the range
     python scripts/devlog.py next                                  the highest entry number in DEVLOG/ (the allocator's floor)
     python scripts/devlog.py --self-test
 
@@ -15,18 +15,17 @@ header, `## Entry NNNN — YYYY-MM-DD HH:MM TZ — Title`, followed by the body.
 file (kb/Work PB3029). The narrative a reader wants is RENDERED, never committed: `render` prints the README and then
 every entry, newest (highest number) first, by concatenating the files byte for byte; `DEVLOG.rendered.md` is the
 gitignored place to put it. Why one file per entry: two landings that both insert at the top of one file collide, and a
-merge queue bounces the second ; CLAUDE.md rule 6 holds: one entry per landing on
-main, newest first, the only history.
+merge queue bounces the second.
 
 THE HISTORY (every entry of the monolithic DEVLOG.md, migrated byte for byte; DEVLOG/README.md names
 the range, written by the migration itself) is looser than the rule for new entries: early headers carry no time,
 some a `:` after the date, twelve a double-encoded dash; 1191a-1191d carry a letter; and twenty numbers were used
 twice (008-014, 171-185). Each file keeps its header exactly; a number used
 twice is told apart by a letter in the FILE NAME (`0185b-…` renders above `0185a-…`, as the monolith ordered them), so
-the render order is the name order and needs no list. A NEW entry is held to the strict header and a plain number.
+the render order is the name order and needs no list. `check` holds a NEW entry to the strict header and a plain number.
 
-THE FLOW. The implementer writes `DEVLOG/pending-<slug>.md` whose first line is `## <Title>` (no number, no stamp) and
-whose body follows. `stamp <branch>` runs when the branch is enqueued: it allocates the number through
+THE FLOW. A branch carries `DEVLOG/pending-<slug>.md` whose first line is `## <Title>` (no number, no stamp) and
+whose body follows. `stamp <branch>` allocates the number through
 `scripts/orchestrator/alloc.py devlog` (so number order is STAMP order), renames the file to
 `NNNN-<slug>.md`, completes the header with the number and the current stamp, and commits that in the branch's
 worktree. A branch that merged an unlanded predecessor (a continuation or successor, a review finisher) carries that
@@ -38,8 +37,8 @@ index and prints git's own stderr (exit 3), and a stamp interrupted before its c
 A stamped entry keeps its number for good: GitHub orders the merge queue
 AFTER the stamp (each pull request enters it when its own checks finish, and each merge group is built on every group
 ahead of it), so a landing stamped earlier can reach main after one stamped later, and a bounced branch that lands
-again lands under the number it was first given. `check` is the landing rule (it covers only commits landing on main),
-run on every merge group in CI. A DEVLOG entry is optional: a landing may add none.
+again lands under the number it was first given. `check` validates the DEVLOG/ of the commits landing on main; CI
+runs it on every merge group. A landing may add no entry.
 
 WHAT `check` REFUSES (exit 1), on the committed trees of <base> and <rev>, never an index or a working tree:
   - a tree that still has the monolithic DEVLOG.md, a `pending-` file (an unstamped entry), or a DEVLOG/ file that is
@@ -57,7 +56,7 @@ WHAT `check` REFUSES (exit 1), on the committed trees of <base> and <rev>, never
   - a landing that deletes an entry <base> had: an entry FILE of <base> missing from <rev>, or, when <base> still has
     the monolithic DEVLOG.md (the one landing that migrates the log), a header line of it that no entry of <rev>
     carries, counted with multiplicity (the history repeats some headers).
-Exit 0: the landing carries its one entry. Exit 2: the range could not be read (NOT RUN, never a pass).
+Exit 0: the range passes. Exit 2: the range could not be read (NOT RUN, never a pass).
 """
 from __future__ import annotations
 
@@ -1098,7 +1097,7 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("stamp", help="number and stamp a branch's pending entry, in one commit in its worktree")
     s.add_argument("branch")
     s.add_argument("--coord", help="the coordination directory alloc.py reserves the number in")
-    c = sub.add_parser("check", help="the landing rule on the committed range base..rev")
+    c = sub.add_parser("check", help="the DEVLOG/ shape checks on the committed range base..rev")
     c.add_argument("--base", default="origin/main")
     c.add_argument("--rev", default="HEAD")
     sub.add_parser("next", help="the highest entry number in DEVLOG/")

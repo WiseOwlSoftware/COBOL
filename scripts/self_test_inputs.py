@@ -9,7 +9,7 @@ something it reads has changed (docs/rearchitecture/DESIGN-test-build-ci.md §3.
 pays for it: every implementer gate ran all 68, the slowest 4-8 minutes on a quiet host, and a fleet's
 gates ran them all at once until they passed the runner's time limit and failed every gate.
 scripts/self_tests.py therefore records, with each PASS, the CONTENT of everything the self-test read, and a
-gate reuses that PASS while all of it is unchanged (every gate, kb/Work PB3022). The gate runs the self-tests at all only
+gate reuses that PASS while all of it is unchanged. The gate runs the self-tests at all only
 for a change that TOUCHES TOOLING (scripts/inert_lane.py `Lane.tooling`): it is the tooling lane's, and
 these recorded inputs are what keep that lane to the self-tests the change can affect. CI's merge group and the Linux
 gate run every self-test and record.

@@ -3,8 +3,7 @@
 
     python scripts/verdict_line.py --self-test
 
-Every `enqueue.py land` ends on ONE line, `=== ENQUEUE: <OUTCOME> (<branch>) ===` (MANDATORY-PRACTICES P2: an agent
-blocks on it), and two programs touch that line: `enqueue.py` WRITES it and the landing lane (`land_lane.py`) READS its
+Every `enqueue.py land` ends on ONE line, `=== ENQUEUE: <OUTCOME> (<branch>) ===`, and two programs touch that line: `enqueue.py` WRITES it and the landing lane (`land_lane.py`) READS its
 outcome out of a run's log to classify the attempt. A prefix held as a literal in each of three programs, with the
 line's grammar a regex in the second, would force a change to the line's shape (a field, a terminator) in all of them
 with no test failing when one

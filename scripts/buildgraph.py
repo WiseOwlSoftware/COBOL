@@ -414,14 +414,7 @@ PARTITION_SUFFIX = re.compile(r"_P\d+$")
 #: The drift stage's rule (Graph.drift_stage): a class whose name ends with one of these.
 DRIFT_STAGE_SUFFIXES = ("DriftTests", "RatchetTests")
 #: The drift classes the stage leaves to the population, each with why.
-DRIFT_STAGE_EXCLUDED = {
-    "WiseOwl.Cobol.Tests.RepoDrift.AnalyzerBuildsOnceDriftTests":
-        "a Release build of the runtime in a copy of the tree: minutes, and it hangs under host load (kb/Work PB6641; "
-        "kb/Work PB7075 gives build-spawning tests a target of their own)",
-    "WiseOwl.Cobol.Tests.Conformance.BothRunnersVerdictDriftTests":
-        "the suite's in-process judgement (JudgedSuite: a compile and a run of every suite test, in partitions), a "
-        "behaviour class pinning no file: 1,107 of the stage's 2,786 s of measured class time and its longest host",
-}
+DRIFT_STAGE_EXCLUDED: dict[str, str] = {}
 
 
 @dataclass(frozen=True)
@@ -2077,18 +2070,15 @@ def self_test() -> int:
         transport_arms(root, arm)
         real_graph = load_targets()
         rt = real_graph.targets
-        arm("the real targets file loads: unit, conformance, characterization, the exclusive build-graph (keyed to the build "
-            "files, not the product's sources: DESIGN-landing-pipeline.md section 3.2) and the generated conformance-suite, which "
+        arm("the real targets file loads: unit, conformance, characterization and the generated conformance-suite, which "
             "conformance depends on and which comes first; @build expanded; the inventory is the generator's input and "
             "not conformance's",
-            sorted(real_graph.tests()) == ["build-graph", "characterization", "conformance", "repo-drift", "unit"]
-            and real_graph.exclusive() == ("BuildGraph",) and rt["build-graph"].stage == "exclusive"
-            and not rt["build-graph"].matches("src/WiseOwl.Cobol.Runtime/Program.cs")
-            and rt["build-graph"].matches("src/WiseOwl.Cobol.Runtime/WiseOwl.Cobol.Runtime.csproj")
+            sorted(real_graph.tests()) == ["characterization", "conformance", "unit"]
+            and real_graph.exclusive() == ()
             and list(real_graph.generated()) == ["conformance-suite"] and rt["conformance"].depends == ("conformance-suite",)
             and real_graph.order.index("conformance-suite") < real_graph.order.index("conformance")
             and "src/" in rt["conformance"].inputs and "@build" not in rt["conformance"].inputs
-            and "src/" in rt["unit"].inputs and not rt["unit"].broad and rt["repo-drift"].broad
+            and "src/" in rt["unit"].inputs and not rt["unit"].broad
             and rt["conformance-suite"].matches("tests/version-matrix/inventory/r.json")
             and not rt["conformance"].matches("tests/version-matrix/inventory/r.json")
             and not rt["conformance"].matches("conformance-suite/harness/generate.py")

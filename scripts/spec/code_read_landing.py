@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """THE LANDING CHECK OF THE CODE READS (DESIGN-spec-conformance-review.md section 10.6.1;
-DESIGN-test-build-ci.md section 3.17.2): a landing may not move the code a stored code read names, nor change the rule text
-a stored code read covers.
+DESIGN-test-build-ci.md section 3.17.2): refuses a change that moves the code a stored code read names, or changes the
+rule text a stored code read covers.
 
     python scripts/spec/code_read_landing.py [--rev REV] [--base BASE] [--root DIR]
 

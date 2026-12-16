@@ -95,7 +95,7 @@ that govern an entry (`devlog.py check`, `work.py check`, `rendered_views.py --c
 how they are read is a script edit, so a notes-only landing stays the inert lane and CI's linux-self-tests job, which runs
 every Linux self-test in each merge group, is where such a read is first seen. Since nothing else under an INERT entry
 is excused: the docs/ data four self-tests read until then without an entry (the conformance pages, the CI design
-ci_bounds.py cites, the fleet-optimization evidence, the 1985 and 2002 reconciliation records) are TOOLING_READS entries,
+ci_bounds.py cites, the 1985 and 2002 reconciliation records) are TOOLING_READS entries,
 the tooling lane; (c) a directory LISTING (`entries:`) records names, which
 change when a file is added or removed and not when any listed file is edited, so the proof checks the files a self-test
 read and its `paths:` and `content:` reads of a directory.
@@ -372,8 +372,6 @@ CLASSIFICATION = Classification(inert={
            "note, and by people; no test reads it since kb/Work PB2878 (the register drift tests became "
            "work_inventory.py; the retired-name sweep and the activation-boundary registry stopped reading it)",
 }, read={
-    "docs/rearchitecture/architecture-edges.json": "RepoDrift's ArchitectureEdgesDriftTests and BackendContractDriftTests",
-    "docs/rearchitecture/evidence/arch-census/": "RepoDrift's ArchCensusDriftTests (CensusRecord)",
     # Every held edition's rule catalog (inventory-schema.json editions.of `catalog`): a pattern, so an edition that gains
     # a catalog is a READ path the day it lands (the older-edition drift tests read the 1985 one).
     "docs/rearchitecture/spec-rule-catalog*.json": "RepoDrift's CatalogCoverageDriftTests and traceability-inventory drift "
@@ -431,7 +429,6 @@ CLASSIFICATION = Classification(inert={
                             "scripts/differential_fuzz.py and fuzz_batch.py",
        "docs/history/": "scripts/history_sha.py (the rewrite's commit map)",
        "docs/rearchitecture/DESIGN-test-build-ci.md": "scripts/ci_bounds.py (the section its docstring cites)",
-       "docs/rearchitecture/evidence/fleet-optimization/": "scripts/orchestrator/landing_measure.py and scripts/test_fuzz_triage.py",
        "docs/rearchitecture/spec-dispositions-2002/": "scripts/spec/cite.py, audit_code_citations.py, the lineage_reads and "
                                                      "measure_margin_levels self-tests",
        "docs/rearchitecture/spec-element-standing-1985.json": "scripts/selftests/spec/conformance_1985/test_render.py",
@@ -467,16 +464,8 @@ CLASSIFICATION = Classification(inert={
                                                                 "`--families` accepts are EmitFamily's members, fuzz_pair.known_families)",
        "src/WiseOwl.Cobol.Runtime/Control/RuntimeAbi.cs": "scripts/abi_pin.py (settling the ABI pin)",
        "src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin": "scripts/abi_pin.py (settling the ABI pin)",
-       "tests/WiseOwl.Cobol.Benchmarks/GeneratedCode/GeneratedProgramBenchmarks.cs": "scripts/arch/perf_baseline.py",
-       "tests/WiseOwl.Cobol.Benchmarks/Programs/": "scripts/arch/perf_baseline.py",
-       "tests/WiseOwl.Cobol.Tests.BuildGraph/WiseOwl.Cobol.Tests.BuildGraph.csproj": "scripts/linux-gate.sh",
        "tests/WiseOwl.Cobol.Tests.Characterization/WiseOwl.Cobol.Tests.Characterization.csproj": "scripts/linux-gate.sh",
        "tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj": "scripts/linux-gate.sh",
-       "tests/WiseOwl.Cobol.Tests.RepoDrift/ArchitectureEdgesDriftTests.cs": "scripts/selftests/settle/test_settle.py (the edges "
-                                                                             "settler runs its RatchetCommand)",
-       "tests/WiseOwl.Cobol.Tests.RepoDrift/WiseOwl.Cobol.Tests.RepoDrift.csproj": "scripts/linux-gate.sh",
-       "tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json": "scripts/selftests/settle/test_settle.py (settle.table_findings reads "
-                                                       "the classifications the pin declaration names)",
        "tests/WiseOwl.Cobol.Tests.Unit/CarrierLandingFormTests.cs": "scripts/spec/audit_annex_a1.py",
        "tests/WiseOwl.Cobol.Tests.Unit/Listing/citation-vectors.json": "scripts/spec/citation.py --self-test (the vectors it shares "
                                                                      "with the listing's C# reader, DESIGN-listing.md section 7.3)",
@@ -577,10 +566,6 @@ CLASSIFICATION = Classification(inert={
        "scripts/telemetry/usage_report.py": "imported by scripts/orchestrator/budget.py",
        "scripts/test_population.py": "every gate leg: it plans the population the compiler tests run",
        "toolchain.env": "every compiler test and the build: the SDK they run on (the toolchain manifest, kb/Work PB4007)",
-       "tools/ArchCensus/RuleFixtures.cs": "RepoDrift's ArchCensusDriftTests (CensusHost_DeclaresEveryRuleFixtureArm "
-                                           "holds the host's rule-fixture arms by name, kb/Work PB2744)",
-       "tools/ArchCensus/TestArtifacts.cs": "RepoDrift's ArchCensusDriftTests (CensusHost_NamesTheLocatorTheDriftTestsCall "
-                                            "pins its LocatorMetadataName to typeof(TestRepo), kb/Work PB3201)",
        "tools/rr/rr.war": "scripts/gen-grammar-diagrams.ps1 (the build's Exec and GrammarDiagramGeneratorDriftTests)",
    },
    # ⛔ CORPORA: THE ACCEPTED RESIDUE (b) (module docstring): the two INERT trees every

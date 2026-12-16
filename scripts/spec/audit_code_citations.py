@@ -13,8 +13,7 @@ citation in this repository has none: a statement-header comment (`// MOVE (§20
 the *clause number* and the *construct name* and no quoted text at all, so nothing checked them — and by
 2026-09 twenty-eight of them were wrong. Every one of the eight hand-verified first cases named a VALID clause
 belonging to a DIFFERENT REAL STATEMENT (`MOVE (§2023:14.9.24)` — §2023:14.9.24 is MERGE), so nothing that merely asks
-"does this clause exist" could see any of them either. This is `feedback_a_real_clause_can_answer_a_different_question`
-at grammar scale, and it had a measured consumer: the Phase-B dossier ranks a `.g4` rule against a subject partly
+"does this clause exist" could see any of them either. It had a measured consumer: the Phase-B dossier ranks a `.g4` rule against a subject partly
 BY THE CLAUSE ITS COMMENT CITES, so `phase_b_batch.py 14.9.25` (MOVE) handed an adjudicator `openFileSpec` as
 evidence about MOVE.
 
@@ -44,8 +43,8 @@ THE CHECKS, each narrow on purpose:
               the rule list of the cited kind, the ordinal, the sub-item path, `Format n`, `Table n`, and a paired
               quotation inside the cited rule. Until it, a 1985 rule number was checked by nothing (`§1985:XI.4.4.4
               GR99` passed this audit and `cite.py --check`). It reads PHANTOM's population and the inventory's store
-              records; the citations it refused when it landed are its BASELINE (`RESOLVE_BASELINE`), debt that may
-              only shrink. It reads every designator of a rule chain (`GR6/GR8`, `citation.chain`), each against the
+              records; the citations it refused when it was added are its BASELINE (`RESOLVE_BASELINE`), which it
+              does not report. It reads every designator of a rule chain (`GR6/GR8`, `citation.chain`), each against the
               clause the chain names. The ordinal family below has no FORMAT, RULE, SUBITEM or QUOTE-RULE arm:
               those questions are asked once, for every edition, by RESOLVE, whose quotation floor is
               `cite.MIN_WORDS` (four real words); a shorter quotation passes only as the whole text of the one unit
@@ -108,9 +107,8 @@ same question as which rules the standard prints (it carries a `parse_gaps` coun
 standard's own text is what every ordinal is resolved against and what vetoes a finding. Without it `--check`
 REFUSES (exit 2), exactly as PHANTOM does — see the last note.
 
-⚠ EVERY CHECK GATES EVERYWHERE. A check that lands with a backlog reports without gating (`MEASURED_BACKLOG`, empty
-now) while its sites are derived, and leaves that set when the last one is repaired; `--check-all` remains the gate for
-any future check that lands with a backlog of its own.
+⚠ EVERY CHECK FAILS `--check`. A check named in `MEASURED_BACKLOG` (empty now) reports without failing `--check`;
+`--check-all` fails on those too.
 
 ⚠ THE CONTEXT IS THE COMMENT BLOCK PLUS THE DECLARATION IT INTRODUCES, not the single line, and that is what
 makes SUBJECT quiet enough to gate on. A first draft matched line-by-line and reported 92 candidates of which 64
