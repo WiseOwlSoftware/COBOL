@@ -69,7 +69,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
         // a call of an operator method that prints as an infix or prefix operator (Int128's + - * and unary -, a comparison) is no atom
         Call { Target.Definition.Role: MethodRole.Operator, Receiver: null } call when ArithmeticSymbol(call.Target.Definition.Name) is not null
             || EqualitySymbol(call.Target.Definition.Name) is not null || call.Target.Definition.Name == "op_UnaryNegation" => false,
-        DefaultValue or Load or Call or New or NewArray or ArrayInit or SpanInit or ObjectInit or ArrayLength => true,
+        DefaultValue or Load or Call or New or NewArray or ArrayInit or SpanInit or ObjectInit or ArrayLength or PostIncrement => true,
         UnconvertedExpr => IsPrimaryText(text),
         _ => false,
     };
@@ -332,6 +332,27 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
 
     /// <summary><c>a.Length</c> of an array (kb/Work PB6912).</summary>
     string IEmitExprVisitor<string>.Visit(ArrayLength n) => $"{Operand(n.Array)}.Length";
+
+    /// <summary><c>local++</c>: the old value, the local increased by one.</summary>
+    /// <summary><c>receiver[index] op= value</c>.</summary>
+    string IEmitExprVisitor<string>.Visit(IndexerCompound n) => $"{Receiver(n.Receiver)}[{Print(n.Index)}] {CompoundOperator(n.Op)}= {Print(n.Value)}";
+
+    private static string CompoundOperator(BinaryOp op) => op switch
+    {
+        BinaryOp.Add => "+",
+        BinaryOp.Subtract => "-",
+        BinaryOp.Multiply => "*",
+        BinaryOp.Divide => "/",
+        BinaryOp.Remainder => "%",
+        BinaryOp.And => "&",
+        BinaryOp.Or => "|",
+        BinaryOp.Xor => "^",
+        BinaryOp.ShiftLeft => "<<",
+        BinaryOp.ShiftRight => ">>",
+        _ => throw new NotSupportedException($"{op} is no compound assignment operator"),
+    };
+
+    string IEmitExprVisitor<string>.Visit(PostIncrement n) => $"{Print(n.Place)}++";
 
     /// <summary><c>a ?? b</c> (kb/Work PB6912).</summary>
     string IEmitExprVisitor<string>.Visit(Coalesce n) => $"{Operand(n.Left)} ?? {Arm(n.Right)}";

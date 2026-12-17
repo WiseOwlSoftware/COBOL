@@ -878,7 +878,13 @@ internal sealed partial class PlaceTree
             ? _b.Store(_b.LocalAt(Local(identifying.Into)), PositionOf(identifying.Fragment))
             : (EmitExpr)_b.Load(_b.LocalAt(Local(l.Local)));
         if (!l.AsLong) return local;
-        return EmitTypeText.Is(local.Type, Primitive.Int64) ? local : _b.Convert(local, Long, ConversionKind.NumericWiden);
+        // a VALIDATE VARYING counter is an Int128 (§2023:13.18.64.4 GR1), which converts through its explicit operator, as the (long) cast calls it
+        return local.Type switch
+        {
+            PrimitiveType { Kind: Primitive.Int64 } => local,
+            PrimitiveType { Kind: Primitive.Int128 } => _b.Convert(local, Long, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_Int64),
+            _ => _b.Convert(local, Long, ConversionKind.NumericWiden),
+        };
     }
 
     /// <summary>C#'s binary numeric promotion of two positions (ECMA-334 clause 12.4.7.3): two <c>int</c> operands (a component ordinal base and a constant) add as <c>int</c>, any other pair
@@ -945,6 +951,10 @@ internal sealed partial class PlaceTree
 
     private EmitExpr ToOccurrence(EmitExpr e) =>
         EmitTypeText.Same(e.Type, OccurrenceType) ? e : _b.Convert(ToLong(e), OccurrenceType, ConversionKind.UserDefined, false, OccurrenceOfLong);
+
+    /// <summary><paramref name="e"/>, a position or a count, as a <c>long</c>: an <see cref="Occurrence"/> through its implicit conversion and an <c>int</c> widened, as a <c>(long)</c>
+    /// cast converts them; a <c>long</c> as it is.</summary>
+    public EmitExpr LongOf(EmitExpr e) => ToLong(e);
 
     private EmitExpr ToLong(EmitExpr e) =>
         EmitTypeText.Same(e.Type, OccurrenceType) ? _b.Convert(e, Long, ConversionKind.UserDefined, false, LongOfOccurrence)

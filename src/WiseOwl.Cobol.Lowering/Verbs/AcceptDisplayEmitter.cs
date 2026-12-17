@@ -218,28 +218,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
     /// alphanumeric / national / float / group stores — a second copy of <c>ElementaryMoveConverter.ConvertSource</c>.</summary>
     private void EmitAcceptTemporal(BoundAccept a)
     {
-        if (AcceptNodes.TryBuildClock(ctx, a, out var fill)) ctx.Writer.Node(fill);
-        else AcceptClockText(a);
+        ctx.Writer.Node(AcceptNodes.BuildClock(ctx, a));
         move.Emit(a.Store!);
-    }
-
-    /// <summary>⛔ ACCEPT'S DOOR (<see cref="Tree.EmitFamilies.Doors"/>): the clock fill of <see cref="EmitAcceptTemporal"/> as text, for a conceptual item <see cref="AcceptNodes"/> does not build.</summary>
-    private void AcceptClockText(BoundAccept a)
-    {
-        var conceptual = a.Conceptual!;
-        var item = conceptual.Item;
-        string call = a.Kind switch
-        {
-            AcceptKind.Date => $"{RuntimeApi.Access.AcceptSourceDate}()",                   // GR7 — YYMMDD
-            AcceptKind.DateYYYYMMDD => $"{RuntimeApi.Access.AcceptSourceDateYYYYMMDD}()",   // GR8 — YYYYMMDD (2002+)
-            AcceptKind.Day => $"{RuntimeApi.Access.AcceptSourceDay}()",                     // GR9 — YYDDD
-            AcceptKind.DayYYYYDDD => $"{RuntimeApi.Access.AcceptSourceDayYYYYDDD}()",       // GR10 — YYYYDDD (2002+)
-            AcceptKind.Time => $"{RuntimeApi.Access.AcceptSourceTime}()",                   // GR11 — HHMMSScc
-            _ => $"{RuntimeApi.Access.AcceptSourceDayOfWeek}()",                            // GR12 — 1=Monday … 7=Sunday
-        };
-        // The clock value is an unsigned integer that fits the conceptual item by construction (each AcceptSource
-        // reading is at most GR7–GR12's digit count), so the fill is the plain scale-0 numeric store.
-        string stored = ArithmeticEmitter.Narrow(RuntimeApi.NumStore(call, "0", item.ProfileName), item);
-        ctx.Writer.Line(PlaceRenderer.WriteCarrier(conceptual, stored));
     }
 }
