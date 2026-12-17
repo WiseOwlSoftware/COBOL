@@ -1,0 +1,24 @@
+      *>--- conformance-case
+      *> id: 2002-RV-15_65-T1_3
+      *> rules: [2002-RV-15.65-T1.3]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:15.65 Table 1 row 3 (Intrinsic functions). An output
+      *> test: the program must translate and run at 2002 and DISPLAY
+      *> exactly the lines its .out holds, the outcome the rule
+      *> requires. Placed from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REVNAT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-N PIC N(3) VALUE N"ABC".
+       PROCEDURE DIVISION.
+           DISPLAY FUNCTION DISPLAY-OF(FUNCTION REVERSE(WS-N))
+           IF FUNCTION BYTE-LENGTH(FUNCTION REVERSE(WS-N))
+              = FUNCTION BYTE-LENGTH(WS-N)
+               DISPLAY "SAME"
+           END-IF
+           STOP RUN.

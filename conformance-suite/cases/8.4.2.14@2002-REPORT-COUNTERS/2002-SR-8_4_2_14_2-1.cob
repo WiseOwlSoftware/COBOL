@@ -1,0 +1,39 @@
+      *>--- conformance-case
+      *> id: 2002-SR-8_4_2_14_2-1
+      *> rules: [2002-SR-8.4.2.14.2-1]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:8.4.2.14.2 SR1 (Report counters). An output test: the
+      *> program must translate and run at 2002 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RCTR.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT RPT-FILE ASSIGN TO "RCTROUT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  RPT-FILE
+           REPORT IS RPT.
+       WORKING-STORAGE SECTION.
+       01  WS-N PIC 9(4).
+       REPORT SECTION.
+       RD  RPT
+           PAGE LIMIT IS 60 LINES.
+       01  DL TYPE IS DETAIL LINE NUMBER IS PLUS 1.
+           05  COLUMN 1 PIC 9(4) SOURCE PAGE-COUNTER.
+       PROCEDURE DIVISION.
+           OPEN OUTPUT RPT-FILE
+           INITIATE RPT
+           MOVE PAGE-COUNTER TO WS-N
+           DISPLAY WS-N
+           MOVE LINE-COUNTER TO WS-N
+           DISPLAY WS-N
+           TERMINATE RPT
+           CLOSE RPT-FILE
+           STOP RUN.

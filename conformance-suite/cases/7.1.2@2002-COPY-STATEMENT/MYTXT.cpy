@@ -1,0 +1,1 @@
+       01 WS-MSG PIC X(2) VALUE "OK".

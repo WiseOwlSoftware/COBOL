@@ -1,0 +1,1 @@
+       01 W-ITEM PIC X VALUE "A".

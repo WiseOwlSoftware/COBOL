@@ -1,0 +1,30 @@
+      *>--- conformance-case
+      *> id: 2002-GR-13_16_1_3-1
+      *> rules: [2002-GR-13.16.1.3-1]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:13.16.1.3 GR1 (ALIGNED clause). An output test: the
+      *> program must translate and run at 2002 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ALIGNT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 G1.
+          05 A1 PIC 1(3) USAGE BIT.
+          05 B1 PIC 1(4) USAGE BIT.
+       01 G2.
+          05 A2 PIC 1(3) USAGE BIT.
+          05 B2 PIC 1(4) USAGE BIT ALIGNED.
+       01 N1 PIC 9.
+       01 N2 PIC 9.
+       PROCEDURE DIVISION.
+           MOVE FUNCTION BYTE-LENGTH(G1) TO N1
+           MOVE FUNCTION BYTE-LENGTH(G2) TO N2
+           DISPLAY N1
+           DISPLAY N2
+           STOP RUN.

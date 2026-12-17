@@ -1,0 +1,28 @@
+      *>--- conformance-case
+      *> id: 2002-GR-14_6_4-4
+      *> rules: [2002-GR-14.6.4-4]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:14.6.4 GR4 (Common phrases and features for statements).
+      *> An output test: the program must translate and run at 2002 and
+      *> DISPLAY exactly the lines its .out holds, the outcome the rule
+      *> requires. Placed from the confirmation pass's redraft (WEAK
+      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SZERR.
+       OPTIONS.
+           ARITHMETIC IS STANDARD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 X PIC 9(4) VALUE 0.
+       PROCEDURE DIVISION.
+           COMPUTE X = 10 ** 999 * 10 / 10 ** 999
+               ON SIZE ERROR
+                   DISPLAY "SIZE ERROR"
+               NOT ON SIZE ERROR
+                   DISPLAY "NO SIZE ERROR"
+           END-COMPUTE
+           DISPLAY "X=" X
+           STOP RUN.
