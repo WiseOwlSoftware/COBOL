@@ -43,8 +43,8 @@ internal sealed class TestWeights
 
     public IReadOnlyDictionary<(string Assembly, string Class), long> Tenths => _tenths;
 
-    /// <summary>The gated test projects are <c>WiseOwl.Cobol.Tests.&lt;key&gt;</c>; the weights file, the shards and the
-    /// gate's population check name an assembly by its key (<c>scripts/test_population.py</c> <c>GATED_ASSEMBLIES</c>).</summary>
+    /// <summary>The gated test projects are <c>WiseOwl.Cobol.Tests.&lt;key&gt;</c>; the weights file, the shards and CI's
+    /// population check name an assembly by its key.</summary>
     public static string AssemblyKey(string assemblyName)
     {
         const string Prefix = "WiseOwl.Cobol.Tests.";

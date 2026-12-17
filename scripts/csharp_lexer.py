@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """csharp_lexer.py - THE ONE LEXER OF A C# SOURCE FILE in the build and gate tooling.
 
-The readers of compiler-test sources, the BUILD TARGETS audit (`buildgraph.py`: what a test reads of the
-repository) and `source_reads.py` (which Markdown a test names), each need to know what part
+The readers of C# sources (`source_reads.py`: which Markdown a test names; the citation tools) each need to know what part
 of a file is code and what is text. If each carried its own lexer, a form one followed and the other did not (a
 verbatim literal ending in an escaped quote, a preprocessor line holding an apostrophe, an interpolation format) would make the
 two audits disagree on what a test runs. There is this one, and both read it: `parts` (the code with its literals blanked,
