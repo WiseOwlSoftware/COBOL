@@ -410,7 +410,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             case "LENGTH" or "BYTE-LENGTH" when ic.OverCurrentImage && ic.Args[0] is BoundFieldOperand { Place: { } vg }:
                 // §2023:15.50.4 RV7 / §2023:15.14.4 RV6 over a variable-length group's CURRENT-EXTENT IMAGE:
                 // the same string DISPLAY shows (A.1 item 57), whose storage characters are bytes.
-                return new NumX(Body(IntrinsicBody.ByteLength, IntrinsicDoors.VarGroupCurrentImage(vg, $"FUNCTION {sig.Name} of")), 0);
+                return new NumX(Body(IntrinsicBody.ByteLength, ctx.RequiredTree("IntrinsicRenderer").Places.CurrentImage(vg, transfer: true, $"FUNCTION {sig.Name} of")), 0);
             case "LENGTH":                                                      // §2023:15.50 runtime shapes
                 // (A group with a runtime length — an OCCURS DEPENDING table, dynamic-length items or
                 // dynamic-capacity tables beneath it — never arrives here: the binder's VariableLengthGroupSum
@@ -419,11 +419,11 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
                 // runtime shape (a ref-mod view, an ANY LENGTH / dynamic-length alphanumeric item, a nested
                 // string-function result) is the character-position count over the string image.
                 if (ic.LengthInBytes && ic.Args[0] is BoundFieldOperand { Place: { } lp })
-                    return new NumX(Body(IntrinsicBody.ByteLength, IntrinsicDoors.StorageOf(lp)), 0);
+                    return new NumX(Body(IntrinsicBody.ByteLength, StorageOf(lp)), 0);
                 return new NumX(Body(IntrinsicBody.Length, Str(ic.Args[0])), 0);
             case "BYTE-LENGTH":                                                 // §2023:15.14 runtime shapes
                 if (ic.Args[0] is BoundFieldOperand { Place: { } bp })
-                    return new NumX(Body(IntrinsicBody.ByteLength, IntrinsicDoors.StorageOf(bp)), 0);
+                    return new NumX(Body(IntrinsicBody.ByteLength, StorageOf(bp)), 0);
                 // A nested function result is not storage the renderer can slice; its string image is the value's
                 // characters, and the BYTES those occupy follow its §2023:15.2 category: a national
                 // result is 2 bytes per position (D-N1), a boolean result (implicit usage bit, §2023:15.2 GR2) packs 8
@@ -1246,6 +1246,9 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     private EmitExpr DblOf(BoundOperand a) => NumericRenderer.RealOf(num.AsNum(a, NumericArgument));
 
     // ── table(ALL) arguments — the enumeration seam (ISO §2023:15.3) ─────────────────────────────
+
+    /// <summary>The raw storage of an argument under a one-way transfer (CONVERT's ANY source, §2023:15.19.3 AR7; BYTE-LENGTH's argument): <see cref="PlaceTree.StorageImage"/>.</summary>
+    private EmitExpr StorageOf(Place p) => ctx.RequiredTree("IntrinsicRenderer").Places.StorageImage(p, transfer: true);
 
     /// <summary>The C# expression enumerating a table(ALL) argument's elements as a <c>T[]</c>:
     /// <c>IntrinsicArguments.AllArgs</c> over the place's ranges — each a lambda over the index vector, so a nested
@@ -2117,13 +2120,13 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     {
         // ⚠ transfer: true — CONVERT only READS the storage image (the Visit(BoundFieldOperand) twin):
         // a pointer-leaf strongly-typed group's image is its D-SLOT placeholder, the one image every reader gets.
-        BoundFieldOperand f => IntrinsicDoors.StorageOf(f.Place),
+        BoundFieldOperand f => StorageOf(f.Place),
         // A class-boolean item in grouping parentheses is a boolean EXPRESSION operand (§2023:8.8.2, "a boolean expression enclosed in
         // parentheses"; §2023:8.4.3.2.3 SR8 admits it as an argument), and the parentheses leave the item's own bits or characters as
         // they are (IntrinsicArgumentRules.StaticUsageOf reads the same item for the r7 usage screen): its storage image is the
         // item's, not the '0'/'1' text the boolean renderer would send. A COMPOUND boolean
         // expression has no storage and keeps its text.
-        BoundBoolOperand { Expr: BoundBoolRef { Place: var p } } => IntrinsicDoors.StorageOf(p),
+        BoundBoolOperand { Expr: BoundBoolRef { Place: var p } } => StorageOf(p),
         BoundStringLiteral { Category: PicCategory.National } sl => B.Call(RuntimeRefs.NationalImage.Bytes, null, Txt(sl.Value)),
         BoundStringLiteral { Category: PicCategory.Boolean } sl => B.Call(RuntimeRefs.CobolBits.Pack_String_Int32, null, Txt(sl.Value), Int(sl.Value.Length)),
         // A COUNTER REGISTER is a data item with a description (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1), so its storage is that

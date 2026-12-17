@@ -106,7 +106,7 @@ internal sealed partial class GroupImageCodec
         var b = s.B;
         if (!SlotWindow.CarriesTokenImage(slot)) return SeedNodes.SlotPlaceholder(b, f.Width);
         if (f.Occurs == 0) return SlotImageOf(b, slot, s.Read(s.Place(f)));
-        return b.Call(RuntimeRefs.String.Concat, null,
+        return b.Call(RuntimeRefs.String.Concat_StringArray, null,
             s.ConvertAll(s.Read(s.Place(f)), StructScope.Declared(f.Type) is ArrayType a ? a.Element : throw new InvalidOperationException($"the slot table '{f.Name}' is no array"), Str,
                 element => SlotImageOf(b, slot, element)));
     }
@@ -146,11 +146,11 @@ internal sealed partial class GroupImageCodec
         }
         var element = StructScope.Declared(f.Type) is ArrayType a ? a.Element : throw new InvalidOperationException($"the table '{f.Name}' is no array");
         if (f.IsGroupStruct)
-            return b.Call(RuntimeRefs.String.Concat, null,
+            return b.Call(RuntimeRefs.String.Concat_StringArray, null,
                 s.ConvertAll(s.Read(s.Place(f)), element, Str, e => b.Call(RecordStructMembers.AsImage(StructScope.StructOf(f.Source!)), b.AddressOf(ElementOf(e), EmitRefKind.In))));
         if (f.NumLeaf is { } numeric)
-            return b.Call(RuntimeRefs.String.Concat, null, s.ConvertAll(s.Read(s.Place(f)), element, Str, e => ImageOfCarrier(s.Ctx, b, e, numeric)));
-        return b.Call(RuntimeRefs.String.Concat, null, s.Read(s.Place(f)));
+            return b.Call(RuntimeRefs.String.Concat_StringArray, null, s.ConvertAll(s.Read(s.Place(f)), element, Str, e => ImageOfCarrier(s.Ctx, b, e, numeric)));
+        return b.Call(RuntimeRefs.String.Concat_StringArray, null, s.Read(s.Place(f)));
     }
 
     /// <summary>The place a lambda's element read stands for: the element is a parameter, whose address a struct member is called on.</summary>

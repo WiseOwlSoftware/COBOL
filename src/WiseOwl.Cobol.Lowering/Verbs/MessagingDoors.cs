@@ -47,29 +47,8 @@ internal static class MessagingDoors
         return StatementDoor.Capture(w, b, () => w.Line(PlaceRenderer.Write(place, EmitHole.Text(value))));
     }
 
-    /// <summary>The leaf vector of the group <paramref name="group"/> (<see cref="PlaceRenderer.GroupLeaves"/>).</summary>
-    public static EmitExpr GroupLeaves(TreeEmission tree, Place group) => tree.Builder.Text(PlaceRenderer.GroupLeaves(group), Leaves);
-
-    /// <summary>The leaf vector of a group whose image was just written, tags decoded (<see cref="PlaceRenderer.ImagedGroupLeaves"/>).</summary>
-    public static EmitExpr ImagedGroupLeaves(EmitBuilder b, Place group) => b.Text(PlaceRenderer.ImagedGroupLeaves(group), Leaves);
-
-    /// <summary>The store of the leaf vector <paramref name="leaves"/> into the group <paramref name="group"/> (<see cref="PlaceRenderer.WriteGroupLeaves"/>).</summary>
-    public static ImmutableArray<EmitStmt> WriteGroupLeaves(CodeWriter w, TreeEmission tree, Place group, EmitExpr leaves) =>
-        StatementDoor.Capture(w, tree.Builder, () => w.Line(PlaceRenderer.WriteGroupLeaves(group, EmitHole.Text(leaves))));
-
-    /// <summary>The character image of <paramref name="place"/>'s storage (<see cref="StorageImage.Of"/>), the tree's where it builds.</summary>
-    public static EmitExpr StorageImage(TreeEmission tree, Place place, string context, bool transfer)
-    {
-        var b = tree.Builder;
-        using var scope = b.Family(EmitFamily.FileInputOutput);
-        return PlaceTree.TryBuild(() => tree.Places.StorageImage(place, transfer), out var image)
-            ? image
-            : b.Text(Emit.StorageImage.Of(place, context, transfer), Text);
-    }
-
     /// <summary>The extent table beside a transferred record image (<see cref="RecordAreaImage.Extents"/>), or null when the record has none.</summary>
-    public static EmitExpr? Extents(EmitBuilder b, Place record) =>
-        RecordAreaImage.Extents(record, transfer: true) is { } text ? b.Text(text, RuntimeRefs.Types.RecordExtents) : null;
+    public static EmitExpr? Extents(TreeEmission tree, Place record) => RecordAreaImage.ExtentsExpr(tree, record, transfer: true);
 
     /// <summary>The interval of CONTINUE AFTER and RECEIVE ... WITH WAIT as the <c>long</c> the runtime takes (<see cref="StatementEmitter.IntervalCall"/>).</summary>
     public static EmitExpr Interval(EmitBuilder b, NumX seconds) => b.Text(StatementEmitter.IntervalCall(seconds), new PrimitiveType(Primitive.Int64));

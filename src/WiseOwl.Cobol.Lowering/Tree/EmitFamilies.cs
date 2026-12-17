@@ -79,9 +79,7 @@ public static class EmitFamilies
             [
             S("DataDivision/RecordStructEmitter.cs"), S("DataDivision/GroupImageCodec.cs"), S("DataDivision/PhysicalModel.cs"), S("DataDivision/GroupValueSlicer.cs"), S("DataDivision/SeedNodes.cs"),
             S("DataDivision/ImageInitializer.cs"), S("DataDivision/InitialStateBackground.cs"), S("DataDivision/DataEmitter.cs"), S("GroupAtomTable.cs"),
-            // every member but the door Expr, the one place a converted member's record-area image still becomes text (kb/Work PB6977)
-            .. M("Emit/RecordAreaImage.cs", "RecordAreaImage", "UsesWholeTable", "Of", "TryNode", "Node", "Text", "Extents", "SendImage", "SendExtents", "IsVarGroupRecord", "CurrentRecord",
-                "CurrentRecordLength"),
+            S("Emit/RecordAreaImage.cs"),
             S("Emit/StorageImage.cs"), S("DataDivision/GroupImageMembers.cs"), S("DataDivision/GroupVarMembers.cs"), S("DataDivision/LeafVectorMembers.cs"),
             S("DataDivision/StructScope.cs"), S("DataDivision/RecordStructMembers.cs"),
             ]).At(EmitFamilyStatus.Converted),
@@ -205,7 +203,8 @@ public static class EmitFamilies
             S("Emit/IntrinsicBodies.cs"), S("Emit/IntrinsicCarrierBodies.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.PlaceAccess, "data place access",
             S("Roslyn/PlaceRenderer.cs"), S("Roslyn/ReceiverContext.cs"), S("Roslyn/PlaceIdentification.cs"), S("Emit/OperandText.cs"), S("Emit/SendingRef.cs"),
-            S("Verbs/ReceivingStore.cs"), S("Roslyn/PlaceTree.cs"), S("Roslyn/PlaceTreeRegisters.cs"), S("Roslyn/PlaceFacts.cs")).At(EmitFamilyStatus.Converted),
+            S("Verbs/ReceivingStore.cs"), S("Roslyn/PlaceTree.cs"), S("Roslyn/PlaceTreeRegisters.cs"), S("Roslyn/PlaceTreeVarGroups.cs"),
+            S("Roslyn/PlaceTreeLeaves.cs"), S("Roslyn/PlaceFacts.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.NumericExpressions, "numeric expressions", S("Emit/NumericRenderer.cs")).At(EmitFamilyStatus.Converted),
     ];
 

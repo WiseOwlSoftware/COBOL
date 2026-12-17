@@ -137,3 +137,10 @@ instance ~[System.Runtime]System.ValueTuple`4::.ctor(!0,!1,!2,!3)void
 instance ~[System.Runtime]System.ValueTuple`5::.ctor(!0,!1,!2,!3,!4)void
 instance ~[System.Runtime]System.ValueTuple`6::.ctor(!0,!1,!2,!3,!4,!5)void
 instance ~[System.Runtime]System.ValueTuple`7::.ctor(!0,!1,!2,!3,!4,!5,!6)void
+#
+# The leaf vector of a strongly-typed group in a storage cell (Roslyn/PlaceTreeLeaves.cs, PlaceTree.GroupLeaves): a table member is the array of its occurrences,
+# Enumerable.ToArray of Enumerable.Select over Enumerable.Range(1, count), and a bit group's padded table filler the concatenation of its gaps' boolean positions.
+static [System.Linq]System.Linq.Enumerable::Range(i4,i4)[System.Runtime]System.Collections.Generic.IEnumerable`1<i4>
+static [System.Linq]System.Linq.Enumerable::Select`2([System.Runtime]System.Collections.Generic.IEnumerable`1<!!0>,[System.Runtime]System.Func`2<!!0,!!1>)[System.Runtime]System.Collections.Generic.IEnumerable`1<!!1>
+static [System.Linq]System.Linq.Enumerable::ToArray`1([System.Runtime]System.Collections.Generic.IEnumerable`1<!!0>)!!0[]
+static [System.Runtime]System.String::Concat([System.Runtime]System.Collections.Generic.IEnumerable`1<string>)string

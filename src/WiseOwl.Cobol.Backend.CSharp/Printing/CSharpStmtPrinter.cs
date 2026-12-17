@@ -64,6 +64,9 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
                 .Select(op => op.Kind == RecordedKind.Line ? HolePrinter.Splice(op, expressions) : Line(op.Node!, expressions))),
         // an if and a try are the statements of a size error's two phases (kb/Work PB6863: an arithmetic statement standing in an operand's evaluation step): C# reads
         // their braces and keywords on one line as on several
+        // a for loop whose variables no lambda captures (a cell-backed group's leaf-vector store, PlaceTree.WriteGroupLeaves): its header and its body's one line
+        While w => $"while ({expressions.Print(w.Condition)}) " + OneLine(w.Body, expressions),
+        For { Environment: null } f => $"for ({ForInit(f, expressions)}; {expressions.Print(f.Condition)}; {expressions.Print(f.Step)}) " + OneLine(f.Body, expressions),
         If s => $"if ({expressions.Print(s.Condition)}) " + OneLine(s.Then, expressions) + (s.Else is { } otherwise ? " else " + OneLine(otherwise, expressions) : ""),
         Try t => "try " + OneLine(t.Body, expressions)
             + string.Concat(t.Catches.Select(c => $" catch ({CSharpTypeText.Of(c.ExceptionType)}{(c.Variable is { } v ? " " + v.Name : "")})"
@@ -119,11 +122,13 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
     /// variable to it).</summary>
     bool IEmitStmtVisitor<bool>.Visit(For n)
     {
-        string init = $"{CSharpTypeText.Of(n.Init[0].Local.Type)} "
-            + string.Join(", ", n.Init.Select(d => d.Local.Name + (d.Init is { } value ? " = " + expressions.Target(value) : "")));
-        Braced($"for ({init}; {expressions.Print(n.Condition)}; {expressions.Print(n.Step)})", n.Body);
+        Braced($"for ({ForInit(n, expressions)}; {expressions.Print(n.Condition)}; {expressions.Print(n.Step)})", n.Body);
         return true;
     }
+
+    /// <summary>A for's declaration: one declaration of the first variable's type, each variable with its initial value.</summary>
+    private static string ForInit(For n, CSharpExprPrinter expressions) => $"{CSharpTypeText.Of(n.Init[0].Local.Type)} "
+        + string.Join(", ", n.Init.Select(d => d.Local.Name + (d.Init is { } value ? " = " + expressions.Target(value) : "")));
 
     /// <summary><c>do { … } while (condition);</c>: the body runs once before the first test (the PERFORM ... TEST AFTER loop, §2023:14.9.28.4 GR10b).</summary>
     bool IEmitStmtVisitor<bool>.Visit(DoWhile n)

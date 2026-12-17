@@ -69,17 +69,7 @@ src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/InitialStateBackground.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/DataEmitter.cs
 src/WiseOwl.Cobol.Lowering/GroupAtomTable.cs
-src/WiseOwl.Cobol.Lowering/Emit/RecordAreaImage.cs#RecordAreaImage.UsesWholeTable
-src/WiseOwl.Cobol.Lowering/Emit/RecordAreaImage.cs#RecordAreaImage.Of
-src/WiseOwl.Cobol.Lowering/Emit/RecordAreaImage.cs#RecordAreaImage.TryNode
-src/WiseOwl.Cobol.Lowering/Emit/RecordAreaImage.cs#RecordAreaImage.Node
-src/WiseOwl.Cobol.Lowering/Emit/RecordAreaImage.cs#RecordAreaImage.Text
-src/WiseOwl.Cobol.Lowering/Emit/RecordAreaImage.cs#RecordAreaImage.Extents
-src/WiseOwl.Cobol.Lowering/Emit/RecordAreaImage.cs#RecordAreaImage.SendImage
-src/WiseOwl.Cobol.Lowering/Emit/RecordAreaImage.cs#RecordAreaImage.SendExtents
-src/WiseOwl.Cobol.Lowering/Emit/RecordAreaImage.cs#RecordAreaImage.IsVarGroupRecord
-src/WiseOwl.Cobol.Lowering/Emit/RecordAreaImage.cs#RecordAreaImage.CurrentRecord
-src/WiseOwl.Cobol.Lowering/Emit/RecordAreaImage.cs#RecordAreaImage.CurrentRecordLength
+src/WiseOwl.Cobol.Lowering/Emit/RecordAreaImage.cs
 src/WiseOwl.Cobol.Lowering/Emit/StorageImage.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/GroupImageMembers.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/GroupVarMembers.cs
@@ -250,5 +240,7 @@ src/WiseOwl.Cobol.Lowering/Emit/SendingRef.cs
 src/WiseOwl.Cobol.Lowering/Verbs/ReceivingStore.cs
 src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs
 src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTreeRegisters.cs
+src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTreeVarGroups.cs
+src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTreeLeaves.cs
 src/WiseOwl.Cobol.Lowering/Roslyn/PlaceFacts.cs
 src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs
