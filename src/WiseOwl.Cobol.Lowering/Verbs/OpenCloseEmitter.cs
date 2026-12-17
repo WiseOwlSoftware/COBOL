@@ -47,7 +47,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
             {
             bool shared = sharing is not null || retry is not null;
             var key = UseTierEmitter.FileKey(b, file, self);
-            var (assign, dynamic) = io.Registration.ExecutingAssignment(file);
+            var (assign, dynamic) = io.Registration.ExecutingAssignment(b, file);
             if (shared)
             {
                 var (_, retryAmount) = io.RenderRetry(retry);
@@ -59,17 +59,17 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
                 var open = RuntimeRefs.CobolFile.OpenShared;
                 w.Node(b.Do(b.Call(open, null, key, FileDoors.EnumArg(b, open, 1, RuntimeApi.OpenModeOf(mode)), b.Constant(Flag, sharing is not null),
                     FileDoors.EnumArg(b, open, 3, sharing is { } sm ? FileDoors.SharingOf(sm) : FileSharing.AllOther), FileDoors.EnumArg(b, open, 4, FileDoors.RetryKindOf(retry)),
-                    FileDoors.Amount(b, retryAmount), FileDoors.EnumArg(b, open, 6, FileDoors.TapeOf(tape)), FileDoors.Expr(b, assign, Str), b.Constant(Flag, dynamic),
-                    FileDoors.Expr(b, io.Registration.LinageArg(file), open.Definition.ParameterTypes[9]))));
+                    FileDoors.Amount(b, retryAmount), FileDoors.EnumArg(b, open, 6, FileDoors.TapeOf(tape)), assign, b.Constant(Flag, dynamic),
+                    io.Registration.LinageArg(b, file))));
             }
             else
             {
-                var page = FileDoors.Expr(b, io.Registration.LinageArg(file), RuntimeRefs.CobolFile.OpenInput.Definition.ParameterTypes[3]);
+                var page = io.Registration.LinageArg(b, file);
                 if (tape is not BoundOpenTapePhrase.None)
                 {
                     var open = RuntimeRefs.CobolFile.OpenTape;
                     w.Node(b.Do(b.Call(open, null, key, FileDoors.EnumArg(b, open, 1, RuntimeApi.OpenModeOf(mode)), FileDoors.EnumArg(b, open, 2, FileDoors.TapeOf(tape)),
-                        FileDoors.Expr(b, assign, Str), b.Constant(Flag, dynamic), page)));
+                        assign, b.Constant(Flag, dynamic), page)));
                 }
                 else
                 {
@@ -80,7 +80,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
                         BoundOpenMode.IO => RuntimeRefs.CobolFile.OpenIO,
                         _ => RuntimeRefs.CobolFile.OpenInput,
                     };
-                    w.Node(b.Do(b.Call(open, null, key, FileDoors.Expr(b, assign, Str), b.Constant(Flag, dynamic), page)));
+                    w.Node(b.Do(b.Call(open, null, key, assign, b.Constant(Flag, dynamic), page)));
                 }
             }
             if (io.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);

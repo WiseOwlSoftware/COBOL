@@ -287,6 +287,11 @@ public sealed record NamedArg(string Name, bool IsField, EmitExpr Value) : EmitD
 /// A closure environment (the plan's section 2.1, closures): the lowering performed capture analysis once and states, on the block that owns the
 /// captured variables, which are captured (<paramref name="Fields"/>) and whether the lambdas capture <c>this</c>. A statement: it creates the
 /// environment at scope entry and runs <paramref name="Scope"/> in it. A captured variable is reached only through <see cref="CapturedPlace"/>.
+/// A parameter of the enclosing body is captured as one of <see cref="Parameters"/> (rule B21), filled from the parameter when the environment is created.
 /// The IL printer lays out the nested class, its creation, the delegate and its method; the C# printer prints the variable's name and the lambda.
 /// </summary>
-public sealed record DisplayClassDecl(int Id, ImmutableArray<Local> Fields, bool CapturesThis, Block Scope) : EmitStmt;
+public sealed record DisplayClassDecl(int Id, ImmutableArray<Local> Fields, bool CapturesThis, Block Scope) : EmitStmt
+{
+    /// <summary>The parameters of the enclosing body the environment captures (rule B21).</summary>
+    public ImmutableArray<CapturedParameter> Parameters { get; init; } = [];
+}

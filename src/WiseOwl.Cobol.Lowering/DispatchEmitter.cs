@@ -42,7 +42,6 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// <c>__Activate</c>'s prologue; <see cref="UseMachinery"/> and <see cref="DispatchMethod"/> are the USE machinery and the <c>__Dispatch</c> body behind their own doors.</summary>
     private sealed record ProgramDoors(
         Func<ImmutableArray<EmitMember>> ProducerMembers,
-        Func<UnconvertedStatements> FileRegistration,
         Func<UnconvertedStatements> ReportConstruction,
         Func<IReadOnlyList<BoundDeclarative>, int, bool, bool, ImmutableArray<EmitMember>> UseMachinery,
         Func<int, int, int, int, Block> DispatchMethod);
@@ -67,7 +66,6 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 dispatchState.SegmentEntry = segmentEntry;
                 return [.. alter, .. segments, .. reportWriter.EmitReportMembers(w)];   // per-report engine fields + line compose methods (Verbs/ReportWriterEmitter.cs)
             },
-            FileRegistration: () => Text(() => seqIo.Registration.EmitFileRegistration(w, keyedIo)),   // the file connectors' registrations: the sequential and keyed I-O emitters' text
             ReportConstruction: () => Text(() => reportWriter.EmitReportConstruction(w)),   // the report engines: the report writer's text
             UseMachinery: (decls, f3Handlers, hasIoChecked, hasF3Perform) => EmitUseMachinery(decls, f3Handlers, hasIoChecked, hasF3Perform, method: null),
             DispatchMethod: (fromPc, toPc, handlerFromPc, handlerToPc) => EmitDispatchMethod(bound, w, null, fromPc, toPc, inMethod: false, handlerFromPc, handlerToPc)));
@@ -131,9 +129,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 // ASSIGN … USING association are arguments of the OPEN/WRITE statements that read them, so
                 // nothing per-activation is installed on a connector at all.
                 var registered = Field(b, self, "__filesRegistered", Bool, isStatic: ctx.Data.UnitStaticWs);
-                var registration = doors.FileRegistration();
                 var register = new List<EmitStmt> { Set(b, registered, b.Constant(Bool, true)) };
-                AddRun(register, registration);
+                register.AddRange(seqIo.Registration.FileRegistration(keyedIo));   // the file connectors' registrations (FilesAndDeclaratives)
                 body.Add(b.If(b.Unary(UnaryOp.Not, b.Load(registered)), b.Block([.. register])));
                 // Report engines construct AFTER the registration block (hazard: the report FD must be
                 // registered before the engine's first write — REPORT_WRITER_DESIGN §4; ordering
@@ -617,7 +614,11 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         if (plan.RunUse)
         {
             var size = b.NewArray(Bool, b.Constant(Int, decls.Count + f3Handlers));   // §2023:14.9.49.4 GR2 re-entrancy guards
-            if (method is { } guardsTo) guardsTo.Place(b.LocalDecl(guards!, size));
+            if (method is { } guardsTo)
+            {
+                guardsTo.Place(b.LocalDecl(guards!, size));
+                dispatchState.MethodUse!.DeclareSlot(guards!);   // a format 1 SORT in the method's body registers them for §2023:14.9.40.4 GR17 (SortEmitter.UseScope)
+            }
             else members.Add(b.Stamp(new FieldDecl(DispatchState.UseActiveField, Flags, Nullability.Oblivious, false, true, Visibility.Private, [], size)));
             // The EC-model form (an EC-model group): __RunUse RETURNS the declarative's resume action (the dispatch result
             // protocol — EcEmitter): a RESUME statement unwinds via ResumeSignal (§2023:14.9.33; the

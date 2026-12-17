@@ -130,7 +130,7 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION.
             MAIN-PARA.
                 STOP RUN.
-            """), "a file", Unconverted),
+            """), "a file"),
         R("rfunction", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             FUNCTION-ID. RFUNCTION.

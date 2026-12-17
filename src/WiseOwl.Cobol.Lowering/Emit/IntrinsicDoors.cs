@@ -63,7 +63,7 @@ internal static class IntrinsicDoors
     /// <summary>⛔ A TABLE(ALL) ARGUMENT LIST OVER ONE ELEMENT EXPRESSION (<c>IntrinsicArguments.AllArgs&lt;T&gt;</c>, ISO §2023:15.3 AR13): the ranges of the enumerated levels, outermost
     /// first, each a lambda over the index vector (<c>v =&gt; (long)count</c>, so a nested dynamic-capacity table's capacity reads the outer occurrence's), the element lambda, and an
     /// optional lead lambda for the first. <paramref name="element"/> is <c>T</c>; <paramref name="elementValue"/> and <paramref name="lead"/> build each value over the index vector,
-    /// which the place tree reads as the lambda's parameter while it is built (<see cref="PlaceTree.DeclareParameter"/>).</summary>
+    /// which the place tree reads as the lambda's parameter while it is built (<see cref="PlaceTree.Bind"/>).</summary>
     public static EmitExpr TableAllArgs(EmitBuilder b, PlaceTree places, EmitType element, TableAllPlace all, Func<EmitExpr> elementValue, Func<EmitExpr>? lead)
     {
         var counts = all.Counts.Select(c => (EmitExpr)OverIndices(b, places, all, Long, () => places.LongOf(places.OccurrenceCount(c)))).ToImmutableArray();
@@ -89,7 +89,7 @@ internal static class IntrinsicDoors
     {
         var parameter = b.Stamp(new ParameterDecl(LocalNames.Of(all.Indices.Local), IndexVector, Nullability.Oblivious, null));
         EmitExpr body;
-        using (places.DeclareParameter(all.Indices.Local, 0, parameter.Name, IndexVector)) body = Returned(b, value(), result);
+        using (places.Bind(all.Indices.Local, b.ParamAt(0, parameter.Name, IndexVector))) body = Returned(b, value(), result);
         return b.Lambda(null, [parameter], b.Block(b.Return(body)), new GenericInstance(RuntimeRefs.Types.Func_2, [IndexVector, result]), isStatic: false);
     }
 

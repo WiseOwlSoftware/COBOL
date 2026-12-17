@@ -69,7 +69,7 @@ internal static class RecordAreaImage
 
     /// <summary>⛔ THE RECORD-AREA IMAGE AS AN OPERAND OF A CONVERTED MEMBER (kb/Work PB6977; DESIGN-emit-tree.md section 9): <see cref="TryNode"/>'s expression wherever
     /// <see cref="PlaceTree"/> builds the record's place, else <see cref="Text"/>'s through the hatch's expression door, the one place a converted member's record-area image
-    /// still becomes text. It is the sending twin of the store primitive <c>SequentialIoEmitter.EmitImageInto</c>, which owns the receiving door the same way, so a member
+    /// still becomes text. It is the sending twin of the store primitive <c>SequentialIoEmitter.ImageInto</c>, which owns the receiving door the same way, so a member
     /// that converts states neither door itself.</summary>
     public static EmitExpr Expr(TreeEmission tree, Place record, bool transfer = false, AreaUse use = AreaUse.Sending) =>
         TryNode(tree, record, transfer, use, out var image) ? image : tree.Builder.Text(Text(record, transfer, use), new PrimitiveType(Primitive.String));
@@ -140,6 +140,16 @@ internal static class RecordAreaImage
         RecordLayout.CarriesStructure(record.Item) && IsVarGroupRecord(record)
             ? $"{Extents(record)}.Medium()"
             : Extents(record);
+
+    /// <summary>⛔ <see cref="SendImage"/> AS AN OPERAND OF A CONVERTED MEMBER: <see cref="Expr"/> for a record no DYNAMIC LENGTH STRUCTURE lays out, else
+    /// <see cref="SendImage"/>'s text through the hatch's expression door (the structured medium image has no tree yet), the door <see cref="Expr"/> is.</summary>
+    public static EmitExpr SendImageExpr(TreeEmission tree, Place record, AreaUse use = AreaUse.Sending) =>
+        !RecordLayout.CarriesStructure(record.Item) ? Expr(tree, record, use: use) : tree.Builder.Text(SendImage(tree, record, use), new PrimitiveType(Primitive.String));
+
+    /// <summary>⛔ <see cref="SendExtents"/> AS AN OPERAND OF A CONVERTED MEMBER, or null when the record sends none: the extent table of a variable-length group record,
+    /// composed by the text renderers (<see cref="PlaceRenderer.VarGroupCurrentExtents"/>), through the hatch's expression door.</summary>
+    public static EmitExpr? SendExtentsExpr(TreeEmission tree, Place record) =>
+        SendExtents(record) is { } extents ? tree.Builder.Text(extents, new NullableType(RuntimeRefs.Types.RecordExtents)) : null;
 
     /// <summary>Is <paramref name="record"/> a variable-length GROUP record — the one arm of
     /// <see cref="Of"/> and <see cref="Extents"/> whose image is a contiguous composition.</summary>
