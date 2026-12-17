@@ -39,6 +39,7 @@ internal sealed class UnitEmitters
     public InitializeEmitter Initialize { get; }
     public ValidateEmitter Validate { get; }
     public CorrespondingEmitter Corresponding { get; }
+    public CharacterOperands Characters { get; }
     public InspectEmitter Inspect { get; }
     public StringEmitter Strings { get; }
     public PtrEmitter Ptr { get; }
@@ -84,8 +85,9 @@ internal sealed class UnitEmitters
         Evaluate = new EvaluateEmitter(Ctx, Cond, Statements, Debug);
         Initialize = new InitializeEmitter(Ctx, Move, Debug);
         Corresponding = new CorrespondingEmitter(Ctx, Num, Move, Arith, Ec, Statements);
-        Inspect = new InspectEmitter(Ctx, Num, Arith);
-        Strings = new StringEmitter(Ctx, Num, Arith, Ec, Move, Brackets, Statements);
+        Characters = new CharacterOperands(Ctx, Num);
+        Inspect = new InspectEmitter(Ctx, Num, Arith, Characters);
+        Strings = new StringEmitter(Ctx, Num, Arith, Ec, Move, Brackets, Statements, Characters);
         Set = new SetEmitter(Ctx, Num, Arith, Ptr, Move, Brackets, Debug);
         TableHold = new TableHoldEmitter(Ctx, Arith, Statements);   // the held form of a table(ALL) function argument
         SeqIo = new SequentialIoEmitter(Ctx, Num, Places, dispatchState, ecState, Arith, Ec, Move, Statements, Debug, Cond);
