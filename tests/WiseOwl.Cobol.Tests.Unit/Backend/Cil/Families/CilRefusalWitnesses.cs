@@ -277,7 +277,7 @@ internal static class CilRefusalWitnesses
             IDENTIFICATION DIVISION.
             CLASS-ID. RCLASS.
             END CLASS RCLASS.
-            """), "a CLASS-ID", Unconverted, ObjectOrientedUnits),
+            """), "a CLASS-ID", ObjectOrientedUnits),
         R("rprogspec", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RPROGSPEC.

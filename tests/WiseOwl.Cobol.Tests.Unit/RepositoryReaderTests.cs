@@ -446,6 +446,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
     internal static IReadOnlyList<RepositoryRecord> ReadLibrary(IReadOnlyList<RepositoryRecord> records)
     {
         var source = new StringBuilder();
+        source.AppendLine("using WiseOwl.Cobol.Runtime;");   // as every emitted module imports it, so the printer names its types simply (CSharpTypeText)
         source.AppendLine(RepositoryAttributeText.ModuleRecord("R",
             [.. records.Select(r => new RepositoryUnitRow(r.Kind, r.ExternalizedName, r.Name))], 2023, hasSignatures: true));
         for (int n = 0; n < records.Count; n++)
