@@ -188,8 +188,20 @@ internal readonly struct IntrinsicNodes(EmitBuilder b)
                 return (b.Convert(argument, parameter, ConversionKind.NumericWiden), 1);
             case GenericInstance { Definition: RuntimeType { Type.Name: "Nullable`1" }, Args: [var inner] } when EmitTypeText.Same(argument.Type, inner):
                 return (b.New(RuntimeRefs.Nullable_1.New.On(inner), argument), 1);
+            case GenericInstance { Definition: RuntimeType { Type.Name: "ReadOnlySpan`1" }, Args: [var spanElement] } when argument.Type is ArrayType array && EmitTypeText.Same(array.Element, spanElement):
+                return (b.Convert(argument, parameter, ConversionKind.UserDefined, false, RuntimeRefs.ReadOnlySpan_1.op_Implicit), 1);
             default:
                 return null;
         }
     }
+
+    /// <summary>The span type <c>ReadOnlySpan&lt;T&gt;</c> of <paramref name="element"/>.</summary>
+    public static EmitType SpanOf(EmitType element) => new GenericInstance(RuntimeRefs.Types.ReadOnlySpan_1, [element]);
+
+    /// <summary>The array <c>T[]</c> of the written <paramref name="items"/>.</summary>
+    public EmitExpr Array(EmitType element, IEnumerable<EmitExpr> items) => b.ArrayInit(element, [.. items]);
+
+    /// <summary>The return type of the body <paramref name="method"/> of the runtime type <paramref name="type"/> (its first overload's: the bodies of a name agree).</summary>
+    public static EmitType ReturnOf(string type, string method) =>
+        Catalogue.Value[(type, method)].FirstOrDefault()?.ReturnType ?? throw new InvalidOperationException($"the runtime catalogue has no static member {type}.{method}");
 }

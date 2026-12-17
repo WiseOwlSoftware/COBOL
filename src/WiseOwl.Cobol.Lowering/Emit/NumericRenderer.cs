@@ -1068,6 +1068,23 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// inexact result is the size error §2014:8.8.1.3.1.3.3 names.</summary>
     internal EmitExpr IntermediateModeNode => K.Mode(IntermediateRoundingOf(ctx.CurrentOptions));
 
+    /// <summary>The arithmetic a decimal intrinsic body evaluates its equivalent arithmetic expression in, as a node: <c>DecArithmetic.Sdidi(mode)</c>, the 34-digit SDIDI (§2023:8.8.1.5.2), or under ARITHMETIC IS STANDARD
+    /// <c>DecArithmetic.Standard(mode, rounding)</c>, the 32-digit standard intermediate data item (§2002:8.8.1.3), each operation at <see cref="IntermediateModeNode"/>; <c>rounding</c> is the mode
+    /// a function argument with no equivalent expression is rounded in where the dialect rounds it (<c>IntrinsicCarrierRules.RoundsStandardArgument</c>), else no rounding.</summary>
+    internal EmitExpr DecArithmeticNode
+    {
+        get
+        {
+            using var scope = Numeric();
+            if (!StandardIntermediate) return K.B.Call(RuntimeRefs.DecArithmetic.Sdidi, null, IntermediateModeNode);
+            var roundingType = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.CobolRounding]);
+            EmitExpr rounding = IntrinsicCarrierRules.RoundsStandardArgument("INTEGER", ctx.Data.DialectLevel)
+                ? K.B.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.CobolRounding), K.Mode(SidiRoundingOf))
+                : K.B.Default(roundingType);
+            return K.B.Call(RuntimeRefs.DecArithmetic.Standard, null, IntermediateModeNode, rounding);
+        }
+    }
+
     /// <summary>⛔ THE ONE RULE <see cref="IntermediateMode"/> spells: the decimal engine's mode under the options in force, as the typed value an emit-tree node
     /// states (<c>NumericMove</c>'s floating-point literal).</summary>
     internal static CobolRounding IntermediateRoundingOf(OptionsModel options) =>

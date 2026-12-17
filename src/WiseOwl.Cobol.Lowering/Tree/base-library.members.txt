@@ -87,3 +87,4 @@ instance [System.Runtime]System.Nullable`1::.ctor(!0)void
 #
 # Intrinsic functions (Emit/IntrinsicNodes.cs, ConstantFold.Fold): a folded Int128 past the long range is its two halves, as the text wrote it.
 instance ~[System.Runtime]System.Int128::.ctor(u8,u8)void
+static ~[System.Runtime]System.ReadOnlySpan`1::op_Implicit(!0[])~[System.Runtime]System.ReadOnlySpan`1<!0>

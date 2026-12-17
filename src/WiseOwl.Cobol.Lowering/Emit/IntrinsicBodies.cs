@@ -13,6 +13,28 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// <summary>The names of the <c>CobolIntrinsics</c> bodies <c>IntrinsicRenderer</c> emits, each anchored here.</summary>
 internal static class IntrinsicBody
 {
+    internal const string IntegerArg = nameof(CobolIntrinsics.IntegerArg);
+    internal const string IntegerArgReal = nameof(CobolIntrinsics.IntegerArgReal);
+    internal const string IntegerArgDec = nameof(CobolIntrinsics.IntegerArgDec);
+    internal const string IntegerArgScaled = nameof(CobolIntrinsics.IntegerArgScaled);
+    internal const string IntegerArgWide = nameof(CobolIntrinsics.IntegerArgWide);
+    internal const string IntegerArgWideReal = nameof(CobolIntrinsics.IntegerArgWideReal);
+    internal const string IntegerArgWideDec = nameof(CobolIntrinsics.IntegerArgWideDec);
+    internal const string IntegerArgWideScaled = nameof(CobolIntrinsics.IntegerArgWideScaled);
+    internal const string IntegerArgExact = nameof(CobolIntrinsics.IntegerArgExact);
+    internal const string IntegerArgSaturatingReal = nameof(CobolIntrinsics.IntegerArgSaturatingReal);
+    internal const string IntegerArgSaturatingDec = nameof(CobolIntrinsics.IntegerArgSaturatingDec);
+    internal const string IntegerArgUnboundedDec = nameof(CobolIntrinsics.IntegerArgUnboundedDec);
+    internal const string CheckedIntegerArgumentReal = nameof(CobolIntrinsics.CheckedIntegerArgumentReal);
+    internal const string CheckedIntegerArgumentDec = nameof(CobolIntrinsics.CheckedIntegerArgumentDec);
+    internal const string CheckedIntegerArgumentScaled = nameof(CobolIntrinsics.CheckedIntegerArgumentScaled);
+    internal const string CheckedIntegerArgumentWide = nameof(CobolIntrinsics.CheckedIntegerArgumentWide);
+    internal const string CheckedIntegerArgumentExact = nameof(CobolIntrinsics.CheckedIntegerArgumentExact);
+    internal const string DomainDec = nameof(CobolIntrinsics.DomainDec);
+    internal const string DomainReal = nameof(CobolIntrinsics.DomainReal);
+    internal const string DomainScaled = nameof(CobolIntrinsics.DomainScaled);
+    internal const string DomainDecAdmitted = nameof(CobolIntrinsics.DomainDecAdmitted);
+    internal const string DomainWideAdmitted = nameof(CobolIntrinsics.DomainWideAdmitted);
     internal const string AbsDec = nameof(CobolIntrinsics.AbsDec);
     internal const string AbsExact = nameof(CobolIntrinsics.AbsExact);
     internal const string AbsReal = nameof(CobolIntrinsics.AbsReal);

@@ -274,12 +274,19 @@ internal sealed partial class PlaceTree
 
     /// <summary>The length of a slice: the omitted-length sentinel for "to the end" (§2023:8.4.3.3.4 GR5c), a non-negative literal as written, and any other length through
     /// <c>CobolString.SpecifiedRefModLength</c>, which keeps it apart from the sentinel: <c>RuntimeApi.RefModLength</c>.</summary>
-    private EmitExpr SliceLength(RefModPlace r) => r.Length switch
+    private EmitExpr SliceLength(RefModPlace r) => SliceLengthOf(r.Length);
+
+    private EmitExpr SliceLengthOf(Position? length) => length switch
     {
         null => ToOccurrence(LongConstant(RuntimeApi.OmittedRefModLengthValue)),
-        { Int32Literal: >= 0 } length => ToOccurrence(PositionOf(length)),
-        { } length => _b.Call(SpecifiedRefModLength, null, ToOccurrence(PositionOf(length))),
+        { Int32Literal: >= 0 } fixedLength => ToOccurrence(PositionOf(fixedLength)),
+        { } specified => _b.Call(SpecifiedRefModLength, null, ToOccurrence(PositionOf(specified))),
     };
+
+    /// <summary>A reference-modification slice over an already-built character VALUE (a ref-modified function result, §2023:8.4.3.2.3 SR1: read-only), from the model's
+    /// <see cref="RefModSpec"/>: <see cref="Read"/>'s slice arm over <paramref name="value"/> in place of the inner item's read (<c>RuntimeApi.StrRefMod(value, rm)</c>).</summary>
+    public EmitExpr RefModOfValue(EmitExpr value, RefModSpec rm) =>
+        _b.Call(RefMod, null, value, ToOccurrence(PositionOf(rm.Start)), SliceLengthOf(rm.Length), _b.Constant(Bool, rm.AllowZeroLength));
 
     /// <summary>The number of positions a slice holds at execution, an <c>int</c>: <c>PlaceRenderer.SliceLength</c>, the measure a store into the slice's storage fits to
     /// (§2023:8.4.3.3.4 GR6's unique data item, whose length is a run-time value). A specified length is its value narrowed by the runtime's saturating
