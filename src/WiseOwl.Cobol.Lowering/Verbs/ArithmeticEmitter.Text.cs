@@ -15,7 +15,7 @@ internal sealed partial class ArithmeticEmitter
     private void WriteText(Place target, EmitExpr value) => ctx.Writer.Line(PlaceRenderer.Write(target, EmitHole.Text(value)));
 
     /// <summary>The fill of a reference-modified boolean receiver by a figurative bit pattern (the one figurative slice fill MOVE also uses).</summary>
-    private void FillSlice(RefModPlace slice, string bits) => ctx.Writer.Line(PlaceRenderer.WriteFill(slice, EmitText.CsLiteral(bits)));
+    private void FillSliceText(RefModPlace slice, string bits) => ctx.Writer.Line(PlaceRenderer.WriteFill(slice, EmitText.CsLiteral(bits)));
 
     /// <summary>The optional <c>blankWhenZero</c> argument text for a numeric-edited store when the receiver
     /// carries BLANK WHEN ZERO (ISO §2023:13.18.8 — zero stores all spaces, MOVE and arithmetic alike).</summary>

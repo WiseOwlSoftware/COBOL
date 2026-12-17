@@ -150,6 +150,15 @@ internal sealed partial class ArithmeticEmitter
         return b.Try(b.Block(body), [b.Catch(RuntimeRefs.Types.CobolSizeError, cse, filter, b.Block())]);
     }
 
+    /// <summary>The last exception status of a statement with an ON SIZE ERROR phrase (§2023:14.6.13.1.1): when the flag is set and the latched condition is one of
+    /// <paramref name="names"/> (the conditions of Table 13 the phrase enables, §2023:14.7.5), <c>ExceptionState.Set(name, true)</c>.</summary>
+    private EmitStmt SizeStatus(Local flag, Local ecn, IReadOnlyList<string> names)
+    {
+        var named = B.Chain(LogicalOp.OrElse, [.. names.Select(n => (EmitExpr)B.Call(RuntimeRefs.String.op_Equality, null, Load(ecn), Str(n)))]);
+        return B.If(B.Logical(LogicalOp.AndAlso, Load(flag), named),
+            B.Block(B.Commented(B.Do(B.Call(RuntimeRefs.ExceptionState.Set, null, Load(ecn), Flag(true), B.Default(Text), B.Default(Text))), "§2023:14.6.13.1.1 — the last exception status")));
+    }
+
     /// <summary>
     /// Run an arithmetic statement's per-receiver stores (<paramref name="emitStores"/>), wrapping them in the
     /// two-phase ON SIZE ERROR machinery (ISO §2023:14.7.5) when <paramref name="sizeErr"/> is present: a <c>__sizeErr</c>
@@ -241,8 +250,10 @@ internal sealed partial class ArithmeticEmitter
         ImmutableArray<EmitStmt> cleared = [.. debug.StoreFlags.Select(f => Assign(NewLocal(f, Bool), Flag(false)))];
         Add(B.Try(B.Block(body), SizeCatches(flag, ecnVar, scope.OnlyNames, cleared)));
 
-        if (ecnVar is not null)
-            Add(Door(() => ec.EmitSizeHandling(flag.Name, ecnVar.Name, statusNames, hasPhrase: sizeErr?.OnError is not null)));
+        // With an ON SIZE ERROR phrase the phrase takes the condition (§2023:14.6.13.1.3 #1): the last exception status is set and the phrase runs below. Without one the
+        // §2023:14.9.49 F3 selection and the fatal default follow (every EC-SIZE-* is fatal, Table 13), which the exception family's emitter still writes as text.
+        if (ecnVar is not null && sizeErr?.OnError is not null) Add(SizeStatus(flag, ecnVar, statusNames));
+        else if (ecnVar is not null) Add(Door(() => ec.EmitSizeHandling(flag.Name, ecnVar.Name, statusNames, hasPhrase: false)));
 
         Add(ConditionalPhrase.Pair(ctx.Writer, B, new PhraseStatements(this, statements), Load(flag), sizeErr?.OnError, sizeErr?.NotOnError,
             new NotPhraseNodes(Not(Load(flag)), ComplementsPhrase: true, Gate: null)));
