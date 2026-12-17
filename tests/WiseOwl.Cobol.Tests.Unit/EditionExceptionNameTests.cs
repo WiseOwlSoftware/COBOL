@@ -99,7 +99,8 @@ public sealed class EditionExceptionNameTests
     public void FunctionActivation_NamesTheEditionsLocateMissCondition(int edition, string expected)
     {
         string cs = Emit(FunctionAndCaller, edition);
-        Assert.Contains($"notFoundEc: \"{expected}\", asFunction: true", cs);
+        // CallProgram(name, caller, args, returning, notFoundEc, siteArgMismatchChecking, programSpecifiers, siteSizeTruncationChecking, asFunction, …)
+        Assert.Matches($@"ProgramRegistry\.CallProgram\(""PB6107F"", [^;]*?, ""{expected}"", (false|true), null, (false|true), true\b", cs);
     }
 
     private static string Emit(string source, int edition)

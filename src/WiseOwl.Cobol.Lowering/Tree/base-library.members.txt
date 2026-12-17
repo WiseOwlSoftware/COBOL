@@ -53,7 +53,6 @@ instance [System.Runtime]System.Text.StringBuilder::Append(char[])[System.Runtim
 instance [System.Runtime]System.Text.StringBuilder::Append(string)[System.Runtime]System.Text.StringBuilder
 instance [System.Runtime]System.Text.StringBuilder::Append(char,i4)[System.Runtime]System.Text.StringBuilder
 instance [System.Runtime]System.Text.StringBuilder::ToString()string
-static [System.Memory]System.MemoryExtensions::AsSpan`1(!!0[],i4)~[System.Runtime]System.Span`1<!!0>
 static [System.Runtime]System.Array::Fill`1(!!0[],!!0)void
 static [System.Runtime]System.Array::Empty`1()!!0[]
 instance [System.Runtime]System.Func`1::Invoke()!0
@@ -118,6 +117,8 @@ static ~[System.Runtime]System.ReadOnlySpan`1::op_Implicit(!0[])~[System.Runtime
 static [System.Runtime]System.Int128::Abs(~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
 instance [System.Runtime]System.OverflowException::.ctor()void
 #
+# The CALL and CANCEL statements (Verbs/CallEmitter.cs): the fatal default of an EC-PROGRAM catch arm reports the CobolCallException's message (ISO §2023:14.6.13.1.3).
+instance [System.Runtime]System.Exception::get_Message()string
 # typeof (TypeOf.cs, kb/Work PB7251 wave D): the OO class halves name each other's System.Type (the universal dispatch's class relation, §2023:9.3.6 match rule 3 d) 4./5.);
 # a TypeOf node's type is System.Type, and the IL printers print it as ldtoken then Type.GetTypeFromHandle.
 static [System.Runtime]System.Type::GetTypeFromHandle(~[System.Runtime]System.RuntimeTypeHandle)[System.Runtime]System.Type
@@ -137,10 +138,25 @@ instance ~[System.Runtime]System.ValueTuple`4::.ctor(!0,!1,!2,!3)void
 instance ~[System.Runtime]System.ValueTuple`5::.ctor(!0,!1,!2,!3,!4)void
 instance ~[System.Runtime]System.ValueTuple`6::.ctor(!0,!1,!2,!3,!4,!5)void
 instance ~[System.Runtime]System.ValueTuple`7::.ctor(!0,!1,!2,!3,!4,!5,!6)void
-#
-# The leaf vector of a strongly-typed group in a storage cell (Roslyn/PlaceTreeLeaves.cs, PlaceTree.GroupLeaves): a table member is the array of its occurrences,
-# Enumerable.ToArray of Enumerable.Select over Enumerable.Range(1, count), and a bit group's padded table filler the concatenation of its gaps' boolean positions.
+# SORT and MERGE (Verbs/SortEmitter.cs, SortEmitter.Table.cs): a table sort sorts the span of the table's current occurrences (MemoryExtensions.AsSpan of the array's
+# prefix, or of an element-number array) with CobolTable.SortInPlace; the element numbers' permutation places a REDEFINES view's elements back through a copy (Span.ToArray);
+# a key compares by value through its carrier's CompareTo; a shared area's managed slots are gathered per element by Enumerable.Select over Enumerable.Range.
+# A host record's characters are copied into a span of its buffer (HostEntryEmitter, PublishedRecordEmitter) through the same AsSpan.
+static [System.Memory]System.MemoryExtensions::AsSpan`1(!!0[])~[System.Runtime]System.Span`1<!!0>
+static [System.Memory]System.MemoryExtensions::AsSpan`1(!!0[],i4)~[System.Runtime]System.Span`1<!!0>
+static [System.Memory]System.MemoryExtensions::AsSpan`1(!!0[],i4,i4)~[System.Runtime]System.Span`1<!!0>
+instance [System.Runtime]System.Span`1::ToArray()!0[]
 static [System.Linq]System.Linq.Enumerable::Range(i4,i4)[System.Runtime]System.Collections.Generic.IEnumerable`1<i4>
 static [System.Linq]System.Linq.Enumerable::Select`2([System.Runtime]System.Collections.Generic.IEnumerable`1<!!0>,[System.Runtime]System.Func`2<!!0,!!1>)[System.Runtime]System.Collections.Generic.IEnumerable`1<!!1>
 static [System.Linq]System.Linq.Enumerable::ToArray`1([System.Runtime]System.Collections.Generic.IEnumerable`1<!!0>)!!0[]
+instance [System.Runtime]System.Int64::CompareTo(i8)i4
+instance [System.Runtime]System.Int128::CompareTo(~[System.Runtime]System.Int128)i4
+instance [System.Runtime]System.UInt64::CompareTo(u8)i4
+instance [System.Runtime]System.UInt128::CompareTo(~[System.Runtime]System.UInt128)i4
+instance [System.Runtime]System.Double::CompareTo(r8)i4
+instance [System.Runtime]System.Single::CompareTo(r4)i4
+instance [System.Runtime]System.Decimal::CompareTo(~[System.Runtime]System.Decimal)i4
+#
+# The leaf vector of a strongly-typed group in a storage cell (Roslyn/PlaceTreeLeaves.cs, PlaceTree.GroupLeaves): a table member is the array of its occurrences,
+# Enumerable.ToArray of Enumerable.Select over Enumerable.Range(1, count) (above), and a bit group's padded table filler the concatenation of its gaps' boolean positions.
 static [System.Runtime]System.String::Concat([System.Runtime]System.Collections.Generic.IEnumerable`1<string>)string

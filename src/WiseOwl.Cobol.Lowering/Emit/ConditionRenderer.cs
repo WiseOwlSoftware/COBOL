@@ -272,7 +272,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
             EmitExpr PtrRead(BoundOperand o) => o switch
             {
                 BoundFieldOperand f => ConditionDoors.PlaceRead(f.Place, RuntimeRefs.Types.ManagedPointer),
-                BoundAddressOperand ao => ConditionDoors.Address(ptr, ao, RuntimeRefs.Types.ManagedPointer),
+                BoundAddressOperand ao => ptr.AddressOperand(ao),
                 _ => K.DataPointerNull(),
             };
             return K.Identity(r.Op, K.SameDataTarget(PtrRead(r.Left), PtrRead(r.Right)));
@@ -287,7 +287,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
             EmitExpr PpRead(BoundOperand o) => o switch
             {
                 BoundFieldOperand f => ConditionDoors.PlaceRead(f.Place, RuntimeRefs.Types.ProgramPointer),
-                BoundAddressOperand ao => ConditionDoors.Address(ptr, ao, RuntimeRefs.Types.ProgramPointer),
+                BoundAddressOperand ao => ptr.AddressOperand(ao),
                 _ => K.ProgramPointerNull(),
             };
             return K.Identity(r.Op, K.SameProgramTarget(PpRead(r.Left), PpRead(r.Right)));

@@ -58,9 +58,6 @@ internal static class ConditionDoors
     /// <summary>The numeric profile of <paramref name="item"/> (the tree's reference where the unit has one).</summary>
     public static EmitExpr Profile(EmitContext ctx, DataItem item) => NumericDoors.Profile(ctx, item);
 
-    /// <summary>An address-identifier relation operand (<see cref="PtrEmitter.AddressOperandText"/>), typed <paramref name="type"/>.</summary>
-    public static EmitExpr Address(PtrEmitter ptr, BoundAddressOperand a, EmitType type) => Text(ptr.AddressOperandText(a), type);
-
     /// <summary>A formal's omitted-argument test (<see cref="CallEmitter.OmittedTest"/>), a <c>bool</c>.</summary>
     public static EmitExpr Omitted(OmittedProbe probe) => BoolText(CallEmitter.OmittedTest(probe));
 

@@ -41,7 +41,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
 
     private FileRegistrationEmitter? _registration;
     /// <summary>The registration of a file connector with the runtime: its organization, record areas, LINAGE, sharing and code set.</summary>
-    internal FileRegistrationEmitter Registration => _registration ??= new FileRegistrationEmitter(ctx, places, conditions, this);
+    internal FileRegistrationEmitter Registration => _registration ??= new FileRegistrationEmitter(ctx, num, places, conditions, this);
 
     /// <summary>The declarative hook after a verb's FILE STATUS store (GR6 — after the standard status routine,
     /// BEFORE the statement's phrase branches). A statement with ENABLED EC-I-O checking for this file (>>TURN,
@@ -77,8 +77,8 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// arm below asks its question before the declarative dispatch and runs the ROLLBACK after it, before a RESUME
     /// transfers control or DOC-A.1-103 ends the run unit.</para>
     public UseHookResult EmitUseHook(FileModel file, string verb, bool atEndHandled = false, bool invalidKeyHandled = false,
-        bool onExceptionHandled = false, string? notNormalLabel = null, bool sortMergeTransfer = false, bool verbDisposes = false,
-        string? useCompletedVar = null, bool successArm = false)
+        bool onExceptionHandled = false, LabelRef? notNormalLabel = null, bool sortMergeTransfer = false, bool verbDisposes = false,
+        Local? useCompleted = null, bool successArm = false)
     {
         var w = ctx.Writer;
         var b = FileDoors.Builder(ctx);
@@ -106,34 +106,32 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             // above it have already left.
             void Completed(EmitExpr value)
             {
-                if (useCompletedVar is { } name)
-                    w.Node(b.Commented(b.LocalDecl(b.NewLocal(name, Flag), value), "an applicable USE procedure ran and completed normally"));
+                if (useCompleted is { } used)
+                    w.Node(b.Commented(b.LocalDecl(used, value), "an applicable USE procedure ran and completed normally"));
             }
             // §2023:14.6.13.1.2 #1: a declarative that executes a RESUME does not complete normally. The ≥ 0 arm above
             // each of these already leaves the statement (a transfer of control), so the arm this adds is the
             // RESUME AT NEXT STATEMENT one, which otherwise falls through into the rest of the enclosing statement.
-            void NotNormal(int id)
+            void NotNormal(Local result)
             {
-                if (notNormalLabel is null) return;
-                foreach (var statement in FileDoors.Statements(w, b, $"if ({RuntimeApi.Access.DispatchResultTerminatesSortMerge}(__ior{id})) goto {notNormalLabel};"
-                    + "   // the procedure did not complete normally (§2023:14.6.13.1.2 #1) — the SORT/MERGE statement ends (§2023:14.9.33.4 GR2 a) 1.; §2023:14.9.24.4 GR7, GR12)"))
-                    w.Node(statement);
+                if (notNormalLabel is not { } label) return;
+                w.Node(b.Commented(b.If(b.Call(RuntimeRefs.DispatchResult.TerminatesSortMerge, null, b.Load(b.LocalAt(result))), b.Block(b.Goto(label))),
+                    "the procedure did not complete normally (§2023:14.6.13.1.2 #1) — the SORT/MERGE statement ends (§2023:14.9.33.4 GR2 a) 1.; §2023:14.9.24.4 GR7, GR12)"));
             }
+            EmitExpr Is(Local result, int value) => b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(result)), b.Constant(Int, value));
             if (ec.IoMaskFor(file) is not 0 and var mask)
             {
-                var (id, result) = EmitIoCheckEc(b, key, file, mask, atEndHandled, invalidKeyHandled, onExceptionHandled,
+                var result = EmitIoCheckEc(b, key, file, mask, atEndHandled, invalidKeyHandled, onExceptionHandled,
                     sortMergeTransfer, verbDisposes, successArm);
-                NotNormal(id);
-                Completed(b.Logical(LogicalOp.OrElse, b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(result)), b.Constant(Int, Runtime.Exceptions.DispatchResult.Normal)),
-                    b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(result)), b.Constant(Int, Runtime.Exceptions.DispatchResult.HandledNonfatal))));
+                NotNormal(result);
+                Completed(b.Logical(LogicalOp.OrElse, Is(result, Runtime.Exceptions.DispatchResult.Normal), Is(result, Runtime.Exceptions.DispatchResult.HandledNonfatal)));
                 // Checking enabled for THIS status's condition has already terminated (or dispatched) inside __IoCheckEc;
                 // what reaches here with NoHandler is a status whose condition is not enabled. Under __verbRule an
                 // ENABLED fatal condition with no procedure returns NoHandler too (the verb disposes of it, §2023:14.6.13.1.3
                 // 2)), so a SORT/MERGE transfer adds the "not enabled" half an explicit statement gets from that throw.
-                string noHandler = $"__ior{id} == {RuntimeApi.Access.DispatchResultNoHandler}";
-                string notEnabled = $"!{CheckingEnabled(FileKeyExpr(file), mask)}";
-                return new UseHookResult(notNormalLabel is not null, $"__ior{id} == {RuntimeApi.Access.DispatchResultNormal}",
-                    Uncovered(verbDisposes ? $"{noHandler} && {notEnabled}" : noHandler));
+                var noHandler = Is(result, Runtime.Exceptions.DispatchResult.NoHandler);
+                return new UseHookResult(notNormalLabel is not null, Is(result, Runtime.Exceptions.DispatchResult.Normal),
+                    Uncovered(verbDisposes ? b.Logical(LogicalOp.AndAlso, noHandler, b.Unary(UnaryOp.Not, CheckingEnabled(b, key, mask))) : noHandler));
             }
             if (!ctx.Element.UseDecls)
             {
@@ -148,15 +146,15 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             // The plain format 1 hook: the question, the selection, item 8's ROLLBACK and the RESUME transfer, written once
             // (EmitPlainIoCheck) for this file and for another element's (EmitForeignFileIoCheck). The termination below
             // turns on whether a procedure ran, so the answer is captured when the file has no FILE STATUS clause.
-            var plain = EmitPlainIoCheck(b, key, Item8Question(), atEndHandled, invalidKeyHandled, useCompletedVar,
+            var plain = EmitPlainIoCheck(b, key, Item8Question(), atEndHandled, invalidKeyHandled, useCompleted,
                 needRan: file.FileStatusOperand is null);
-            if (plain.EcId is { } plainId)
+            if (plain.Result is { } plainResult)
             {
-                NotNormal(plainId);
-                Completed(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(plain.Result!)), b.Constant(Int, Runtime.Exceptions.DispatchResult.Normal)));
-                return new UseHookResult(notNormalLabel is not null, null, Uncovered($"__ior{plainId} == {RuntimeApi.Access.DispatchResultNoHandler}"));
+                NotNormal(plainResult);
+                Completed(Is(plainResult, Runtime.Exceptions.DispatchResult.Normal));
+                return new UseHookResult(notNormalLabel is not null, null, Uncovered(Is(plainResult, Runtime.Exceptions.DispatchResult.NoHandler)));
             }
-            return new UseHookResult(false, null, Uncovered(plain.RanVar is null ? null : $"!{plain.RanVar}"));
+            return new UseHookResult(false, null, Uncovered(plain.Ran is { } ran ? b.Unary(UnaryOp.Not, b.Load(b.LocalAt(ran))) : null));
 
             // ⛔ A FATAL I-O STATUS WITH NEITHER A FILE STATUS CLAUSE NOR AN APPLICABLE USE PROCEDURE TERMINATES THE RUN
             // UNIT (Annex A.1 item 103, docs/CONFORMANCE.md DOC-A.1-103). §2023:9.1.13.1 leaves the action
@@ -173,7 +171,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             // say what becomes of the SORT/MERGE when the run unit continues. The verb's disposition
             // (SortEmitter.EmitDisposition) emits the termination AFTER its one rule that continues past a status nothing
             // covers (the GIVING WRITE's boundary), so for it this hook RETURNS the condition rather than emitting it.
-            UncoveredFatal? Uncovered(string? noProcedure)
+            UncoveredFatal? Uncovered(EmitExpr? noProcedure)
             {
                 if (file.FileStatusOperand is not null || onExceptionHandled || successArm) return null;
                 if (sortMergeTransfer) return new UncoveredFatal(noProcedure);
@@ -196,25 +194,28 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// that can end in one. It answers only whether a procedure ran (and, returning, completed normally): captured into
     /// <paramref name="ranVar"/> (else a generated <see cref="PlainIoCheck.RanVar"/> when <paramref name="needRan"/>), and
     /// discarded when neither is wanted.</para></summary>
-    private PlainIoCheck EmitPlainIoCheck(EmitBuilder b, EmitExpr key, Local? item8, bool atEnd, bool invalidKey, string? ranVar, bool needRan)
+    private PlainIoCheck EmitPlainIoCheck(EmitBuilder b, EmitExpr key, Local? item8, bool atEnd, bool invalidKey, Local? ran, bool needRan)
     {
         var w = ctx.Writer;
         var call = IoCheckCall(b, key, atEnd, invalidKey);
         if (ecState.Active)
         {
-            int id = ctx.Names.NextEc();
-            var result = b.NewLocal($"__ior{id}", Int);
+            var result = b.NewLocal($"__ior{ctx.Names.NextEc()}", Int);
             w.Node(b.LocalDecl(result, call));
             EmitItem8Rollback(b, item8);
-            foreach (var statement in FileDoors.Statements(w, b, dispatch.ResumeTransfer($"__ior{id}"))) w.Node(statement);
-            return new PlainIoCheck(id, null, result);
+            EmitResumeLanding(b, result);
+            return new PlainIoCheck(result, null);
         }
-        if (ranVar is null && needRan) ranVar = $"__ran{ctx.Names.NextEc()}";
-        if (ranVar is not null) w.Node(b.Commented(b.LocalDecl(b.NewLocal(ranVar, Flag), call), "an applicable USE procedure ran and completed normally"));
+        if (ran is null && needRan) ran = b.NewLocal($"__ran{ctx.Names.NextEc()}", Flag);
+        if (ran is not null) w.Node(b.Commented(b.LocalDecl(ran, call), "an applicable USE procedure ran and completed normally"));
         else w.Node(b.Do(call));
         EmitItem8Rollback(b, item8);
-        return new PlainIoCheck(null, ranVar);
+        return new PlainIoCheck(null, ran);
     }
+
+    /// <summary>The transfer a declarative's RESUME asks for, read from the selection's <paramref name="result"/> (§2023:14.9.33.4 GR3): the dispatch frame's landing
+    /// (<see cref="DispatchState.ResumeLandingNode"/>).</summary>
+    private void EmitResumeLanding(EmitBuilder b, Local result) => ctx.Writer.Node(dispatch.ResumeLandingNode(b.Load(b.LocalAt(result))));
 
     /// <summary>The call of the generated <c>__IoCheck(file, atEnd, invalidKey)</c>: a member of the program class, or the local function of an object's method
     /// (<see cref="DispatchState.UseMachineryCall"/>).</summary>
@@ -222,9 +223,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         dispatch.UseMachineryCall(b, ctx.RequiredTree("SequentialIoEmitter: an input-output statement").Self, "__IoCheck", [Str, Flag, Flag], ecState.Active ? Int : Flag,
             key, b.Constant(Flag, atEnd), b.Constant(Flag, invalidKey));
 
-    /// <summary>What <see cref="EmitPlainIoCheck"/> left behind: the <c>__ior</c> id under the EC model, else the bool that
+    /// <summary>What <see cref="EmitPlainIoCheck"/> left behind: the <c>__ior</c> selection result under the EC model, else the bool that
     /// a procedure ran (null when not wanted).</summary>
-    private readonly record struct PlainIoCheck(int? EcId, string? RanVar, Local? Result = null);
+    private readonly record struct PlainIoCheck(Local? Result, Local? Ran);
 
     /// <summary>The EC-I-O raise of one statement on one file: the <c>__IoCheckEc</c> call under the statement's mask for
     /// the file and the transfer a declarative's RESUME asks for. Returns the call's id (<c>__ior</c>id). The literals
@@ -233,34 +234,27 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// the statement's own checking for the raised name, and its ROLLBACK runs after it, before the transfer
     /// (<see cref="Item8Applies"/>; <paramref name="file"/> null is another element's file, whose commit control only
     /// the runtime knows).</summary>
-    private (int Id, Local Result) EmitIoCheckEc(EmitBuilder b, EmitExpr key, FileModel? file, int mask, bool atEnd, bool invalidKey, bool onException,
+    private Local EmitIoCheckEc(EmitBuilder b, EmitExpr key, FileModel? file, int mask, bool atEnd, bool invalidKey, bool onException,
         bool sortMergeTransfer, bool verbDisposes, bool successArm)
     {
         var w = ctx.Writer;
         Local? item8 = Item8Applies(file, sortMergeTransfer, onException, successArm)
             ? EmitItem8Question(b, key, CheckingEnabled(b, key, mask))
             : null;
-        int id = ctx.Names.NextEc();
         int locMask = ec.IoLocMaskFor(file);
         var (stmt, loc) = locMask != 0
             ? (b.Constant(Str, ecState.Info!.StatementName), b.Constant(Str, ecState.Info!.Location))
             : (b.Constant(Str, null), b.Constant(Str, null));
-        var result = b.NewLocal($"__ior{id}", Int);
+        var result = b.NewLocal($"__ior{ctx.Names.NextEc()}", Int);
         // the class's __IoCheckEc, or an object's method's own local function (EcEmitter.EmitIoCheckEc)
         w.Node(b.LocalDecl(result, dispatch.UseMachineryCall(b, ctx.RequiredTree("SequentialIoEmitter: an input-output statement").Self, "__IoCheckEc",
             [Str, Flag, Flag, Flag, Int, Int, Str, Str, Flag], Int,
             key, b.Constant(Flag, atEnd), b.Constant(Flag, invalidKey), b.Constant(Flag, onException), b.Constant(Int, mask), b.Constant(Int, locMask), stmt, loc,
             b.Constant(Flag, verbDisposes))));
         EmitItem8Rollback(b, item8);
-        foreach (var statement in FileDoors.Statements(w, b, dispatch.ResumeTransfer($"__ior{id}"))) w.Node(statement);
-        return (id, result);
+        EmitResumeLanding(b, result);
+        return result;
     }
-
-    /// <summary>The C# test that checking for the EC-I-O condition the file's last operation raised is enabled at this
-    /// statement: the raised name's bit in the statement's <paramref name="mask"/> for the file — the
-    /// <c>__en</c> the generated <c>__IoCheckEc</c> computes for the same status.</summary>
-    private static string CheckingEnabled(string fileKey, int mask) =>
-        $"(({mask} & {RuntimeApi.Access.ExceptionCatalogIoBit}({RuntimeApi.FileIoConditionName(fileKey)} ?? \"\")) != 0)";
 
     /// <summary>⛔ §2023:14.6.13.1.3 ITEM 8's ROLLBACK — THE ONE RULE, written once.
     /// <i>"If checking for the exception condition is not enabled, the implementor defines whether or not execution will
@@ -295,7 +289,8 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         return due;
     }
 
-    /// <summary>The test that checking for the EC-I-O condition the file's last operation raised is enabled at the statement (<see cref="CheckingEnabled(string, int)"/>'s nodes).</summary>
+    /// <summary>The test that checking for the EC-I-O condition the file's last operation raised is enabled at this statement: the raised name's bit in the statement's
+    /// <paramref name="mask"/> for the file — the <c>__en</c> the generated <c>__IoCheckEc</c> computes for the same status.</summary>
     private static EmitExpr CheckingEnabled(EmitBuilder b, EmitExpr key, int mask) =>
         b.Binary(BinaryOp.NotEqual, b.Binary(BinaryOp.And, b.Constant(Int, mask),
             b.Call(RuntimeRefs.ExceptionCatalog.IoBit, null, b.Coalesce(b.Call(RuntimeRefs.CobolFile.IoConditionName, null, key), b.Constant(Str, "")))), b.Constant(Int, 0));
@@ -327,7 +322,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// file's open mode; only a unit with no format 1 declarative has nothing to select.</para>
     /// Returns the C# test that no declarative qualified (the run unit then ends under DOC-A.1-103 unless an element gives
     /// the file a FILE STATUS item), or null when nothing could qualify.</summary>
-    public string? EmitForeignFileIoCheck(EmitExpr key, FileModel? named = null)
+    public EmitExpr? EmitForeignFileIoCheck(EmitExpr key, FileModel? named = null)
     {
         var w = ctx.Writer;
         var b = FileDoors.Builder(ctx);
@@ -340,12 +335,14 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
                 EmitItem8Rollback(b, item8);   // no declarative: question and ROLLBACK adjacent
                 return null;
             }
-            var plain = EmitPlainIoCheck(b, key, item8, atEnd: false, invalidKey: false, ranVar: null, needRan: true);
-            return plain.EcId is { } plainId ? $"__ior{plainId} == {RuntimeApi.Access.DispatchResultNoHandler}" : $"!{plain.RanVar}";
+            var plain = EmitPlainIoCheck(b, key, item8, atEnd: false, invalidKey: false, ran: null, needRan: true);
+            return plain.Result is { } plainResult ? NoHandler(b, plainResult) : b.Unary(UnaryOp.Not, b.Load(b.LocalAt(plain.Ran!)));
         }
-        var (id, _) = EmitIoCheckEc(b, key, named, mask, atEnd: false, invalidKey: false, onException: false,
-            sortMergeTransfer: false, verbDisposes: false, successArm: false);
-        return $"__ior{id} == {RuntimeApi.Access.DispatchResultNoHandler}";
+        return NoHandler(b, EmitIoCheckEc(b, key, named, mask, atEnd: false, invalidKey: false, onException: false,
+            sortMergeTransfer: false, verbDisposes: false, successArm: false));
+
+        static EmitExpr NoHandler(EmitBuilder b, Local result) =>
+            b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(result)), b.Constant(Int, Runtime.Exceptions.DispatchResult.NoHandler));
     }
 
     /// <summary>Does a directive that NAMES <paramref name="file"/> (a container's GLOBAL file this element can name) make
@@ -360,13 +357,13 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <c>CobolFile.TerminateOnUncoveredFatalStatus</c>. <paramref name="noProcedure"/> is the C# test that nothing
     /// covered it (null: nothing could). Called by every explicit statement's hook (<see cref="EmitUseHook"/>) and by the
     /// SORT/MERGE implicit transfers' disposition; <paramref name="verb"/> names the statement in the message.</summary>
-    internal void EmitUncoveredFatalTermination(FileModel file, string verb, string? noProcedure)
+    internal void EmitUncoveredFatalTermination(FileModel file, string verb, EmitExpr? noProcedure)
     {
         var b = FileDoors.Builder(ctx);
         using var family = b.Family(EmitFamily.FileInputOutput);
         var key = FileDoors.Key(ctx, b, file);
         var fatal = IoStatusClass.Fatal(b, b.Call(RuntimeRefs.CobolFile.Status, null, key));
-        var cond = noProcedure is null ? fatal : b.Logical(LogicalOp.AndAlso, fatal, FileDoors.Condition(b, noProcedure));
+        var cond = noProcedure is null ? fatal : b.Logical(LogicalOp.AndAlso, fatal, noProcedure);
         ctx.Writer.Node(b.If(cond, b.Block(b.Do(b.Call(RuntimeRefs.CobolFile.TerminateOnUncoveredFatalStatus, null, key, b.Constant(Str, verb))))));
     }
 
@@ -391,33 +388,13 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <para><see cref="Uncovered"/> is set for the SORT/MERGE implicit transfers only: the question
     /// DOC-A.1-103 asks of a fatal status, which the verb's disposition renders; null when the file's FILE STATUS
     /// clause covers the status. An explicit statement's hook renders that termination itself.</para></summary>
-    internal readonly record struct UseHookResult(bool Terminable, string? NotPhraseGate, UncoveredFatal? Uncovered = null);
+    internal readonly record struct UseHookResult(bool Terminable, EmitExpr? NotPhraseGate, UncoveredFatal? Uncovered = null);
 
     /// <summary>DOC-A.1-103's "nothing covers this status" for a file with no FILE STATUS clause:
     /// <see cref="NoProcedure"/> is the C# test that no USE procedure applied and no checking is enabled for the raised
     /// condition, or null when nothing could apply (the unit has no declaratives) — the argument
     /// <see cref="EmitUncoveredFatalTermination"/> takes.</summary>
-    internal readonly record struct UncoveredFatal(string? NoProcedure);
-
-    /// <summary>The C# <c>int</c> expression for one LINAGE clause operand (ISO §2023:13.18.34.4 GR6): the fixed literal
-    /// (GR6 a), or the data item's current value (GR6 b — scale 0 by SR2's elementary-unsigned-integer rule, with
-    /// a defensive rescale). A declared data-name that does not resolve to storage fails loud (§1.4).
-    /// <para><paramref name="absent"/> is what an OMITTED phrase renders, and it is the caller's decision because
-    /// the standard gives the two kinds of omission different meanings: §2023:13.18.34.4 GR1 says the
-    /// TOP and BOTTOM values ARE zero when their phrases are absent, so <c>"0"</c> is their value; an absent
-    /// FOOTING phrase has no value at all — GR1's <i>"If the FOOTING phrase is not specified, no end-of-page
-    /// condition independent of the page overflow condition exists"</i> — so it renders <c>"null"</c> and GR6
-    /// b) 2's value rule applies to every footing start that IS specified, zero included.</para></summary>
-    internal string LinageOpExpr(LinageOperand? op, string absent)
-    {
-        if (op is null) return absent;
-        if (op.Literal is { } lit) return lit.ToString();
-        if (op.Item is { } item && places.OccurrenceOf(item, op.Subscripts) is { } p)
-            // The integer landing (a P-scaled or unsigned-wide item by VALUE), then the ONE saturating narrowing
-            // — a bare `(int)` wrapped a 10-digit LINAGE value back into a small page.
-            return RuntimeApi.HostInt32(NumericRenderer.Align(num.FieldNum(p), 0));
-        return LoudValue("int", $"LINAGE operand '{op.DataName}' is not resolvable to storage (ISO §2023:13.18.34.3 SR2)");
-    }
+    internal readonly record struct UncoveredFatal(EmitExpr? NoProcedure);
 
     /// <summary>⛔ THE ONE rendering of a bound SHARING mode as the runtime <c>FileSharing</c> enum member
     /// (Phase 4d). <c>internal</c> rather than private because the SORT/MERGE implicit opens name a sharing mode
@@ -510,10 +487,13 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// record's current size (its OCCURS DEPENDING ON occurrences, §1985:II.2.1.4.2) and the floor. The image sent with it is the record AREA's
     /// (<see cref="SentRecordImage"/>, <see cref="FileModel.TransfersPastRecord"/>), so the runtime's cut keeps the area's content past the record.
     /// Null when the floor does not apply.</summary>
-    public static string? FloorLengthArg(TreeEmission? tree, FileModel file, Place record) =>
-        file.ReleaseFloor(record.Item) is { } floor
-            ? $"global::System.Math.Max(({RecordAreaImage.SendImage(tree, record)}).Length, {floor})"
-            : null;
+    public static EmitExpr? FloorLength(TreeEmission tree, FileModel file, Place record)
+    {
+        if (file.ReleaseFloor(record.Item) is not { } floor) return null;
+        var b = tree.Builder;
+        return b.Call(RuntimeRefs.Math.Max_Int32_Int32, null, b.Call(RuntimeRefs.String.get_Length, RecordAreaImage.SendImageExpr(tree, record)),
+            b.Constant(new PrimitiveType(Primitive.Int32), floor));
+    }
 
     /// <summary>⛔ THE ONE RECORD-AREA STORE of a READ / RETURN — "the record is made available in the record
     /// area" (ISO §2023:14.9.30.4 / §2023:14.9.34.4 GR3), and the area is EVERY record of the file (§2023:13.18.33.4 GR3) and of
@@ -525,9 +505,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// sent with (<paramref name="currentExtents"/> — D-FRA (v)), through
     /// <see cref="EmitOutOfLineInto"/>. Every READ organization and the sort RETURN route here, so no transfer
     /// can reach one half of the area and not the other.</summary>
-    public void EmitRecordAreaStore(FileModel file, Place? area, string areaImage, string currentRecord,
-        string currentExtents)
+    public void EmitRecordAreaStore(FileModel file, Place? area, EmitExpr areaImage, EmitExpr currentRecord, EmitExpr currentExtents)
     {
+        var b = FileDoors.Builder(ctx);
         // D-FRA (vi): a file of FIXED-length records holds a variable-length record in its fixed form, so the record
         // this READ just retrieved is decomposed at the members' maximum widths and each drops its space padding.
         bool fixedForm = file.FixedFormRecords;
@@ -535,18 +515,18 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         {
             if (RecordLayout.IsOutOfLineRecord(area.Item))
             {
-                Read.EmitOutOfLineInto(area, currentRecord, currentExtents, fixedForm);
+                Read.EmitOutOfLineInto(area, EmitHole.Text(currentRecord), EmitHole.Text(currentExtents), fixedForm);
                 // A file whose every record is out of line has no character window of its own, but a file of its
                 // SAME RECORD AREA clause may: the shared character area holds the record too (§2023:12.4.6.4.4 GR2;
                 // the READ twin of the released-record rule). It takes the CURRENT RECORD, not the
                 // area image: an out-of-line file's area image is cut to its own character width, which is not the record.
-                if (AreaCharacterViewFor(file, area.Item) is { } peerChars) ctx.Writer.Node(EmitImageInto(peerChars, currentRecord, storesIntoOwnItem: false));
+                if (AreaCharacterViewFor(file, area.Item) is { } peerChars) ctx.Writer.Node(ImageInto(b, peerChars, currentRecord, storesIntoOwnItem: false));
             }
-            else ctx.Writer.Node(EmitImageInto(area, areaImage, storesIntoOwnItem: file.AreaHasOneDescription));
+            else ctx.Writer.Node(ImageInto(b, area, areaImage, storesIntoOwnItem: file.AreaHasOneDescription));
         }
         foreach (var record in file.OutOfLineRecords)
             if (places.Of(record) is { } place)
-                Read.EmitOutOfLineInto(place, currentRecord, currentExtents, fixedForm);
+                Read.EmitOutOfLineInto(place, EmitHole.Text(currentRecord), EmitHole.Text(currentExtents), fixedForm);
     }
 
     /// <summary>⛔ THE CHARACTER-WINDOW RECORD a released OUT-OF-LINE (or FILE-phrase) record must reach for the shared character area to
@@ -580,57 +560,22 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// GR3, back to the state at the last COMMIT) hold bytes another description reads, so converting them would rewrite
     /// that description's content.</para>
     /// <para>⛔ IT RETURNS THE STATEMENT, AND WRITES NOTHING (kb/Work PB6999): the caller places it (<c>CodeWriter.Node</c>, or a converted member's statement list). The
-    /// store is <see cref="RecordAreaStore.TryImageInto"/>'s nodes wherever <see cref="PlaceTree"/> builds the record's place, with <paramref name="imageExpr"/> the
-    /// node it stands for (a hole) or the hatch's expression door; for any other place the text below is recorded as one run and returned.</para></summary>
-    public EmitStmt EmitImageInto(Place record, string imageExpr, bool storesIntoOwnItem)
+    /// store is <see cref="RecordAreaStore.TryImageInto"/>'s nodes; a group record with no character image (a pointer or object leaf the file carries no token for) is the
+    /// loud Tier-C island (§1.4), and a place <see cref="PlaceTree"/> states no store for is refused with the reason.</para></summary>
+    public EmitStmt ImageInto(EmitBuilder b, Place record, EmitExpr image, bool storesIntoOwnItem)
     {
-        if (ctx.Tree is { } tree)
-            using (tree.Builder.Family(EmitFamily.FileInputOutput))
-                if (RecordAreaStore.TryImageInto(tree, record, tree.Builder.Text(imageExpr, new PrimitiveType(Primitive.String)), storesIntoOwnItem, out var node))
-                    return node;
-        var w = ctx.Writer;
-        var run = w.OpenStatements();
-        // A character-image group record distributes the read image into its typed leaves via the generated FromImage.
-        // A Tier-B view record (a multi-01 FD whose shared area is a synthesized REDEFINES) has no struct to call
-        // FromImage on — its Read() is a string window — so splice the padded image into its backing via Write, as for
-        // an elementary record. (Mirrors EmitGroupImage's RedefViewPlace handling.)
-        if (record.Item.IsGroup)
-        {
-            // A STORAGE-boundary write: the WHOLE record image, whatever the record area's storage shape (a
-            // record struct, a Tier-B view over a shared area, an occurs-depending record) — the
-            // ONE full-image store. A mixed-usage record area distributes through the generated FromImage (its
-            // BINARY/PACKED/COMP-5/float leaves decode their byte slices — DESIGN §14.4/§8.2); a
-            // record that is variable-length or pointer/object-leafed is the loud Tier-C island inside the helper (§1.4).
-            // ⛔ THE FIT WIDTH IS THE RECORD'S BYTE EXTENT — §2023:14.9.30.4 GR14/GR15 measure a
-            // record in BYTES, and FromImage distributes a byte image. ByteWidth IS ImageWidth for every leaf
-            // kind but NATIONAL, so this is byte-identical for national-free records.
-            w.Line(PlaceRenderer.WriteRecordAreaImage(record, RuntimeApi.StrStore(imageExpr, $"{record.Item.ByteWidth}"),
-                $"record area '{record.Item.CobolName}' read"));
-            return run.Close();
-        }
-        // ⛔ AN ELEMENTARY RECORD AREA DECODES ITS STORAGE BYTES — the receiving inverse of
-        // RecordAreaImage.Of, arm for arm, through THE ONE elementary storage-area store: a record
-        // description entry may be a single elementary item of ANY usage, and §2023:14.9.30.4 GR13c / §2023:14.9.34.4
-        // GR3 make the record "available in the record area" — its bytes, whatever the item's representation.
-        // The area is fitted to the record's BYTE extent (§2023:14.9.30.4 GR14/GR15 measure a record in bytes).
-        // ⛔ A NATIONAL record area is NOT fitted first: NatReadWindow fills a position the image
-        // is too short to hold with the NATIONAL space, which is precisely §2023:14.9.30.4 GR15's "If the record-area
-        // associated with file-name-1 is specified implicitly or explicitly as national, a trailing space is
-        // defined to be the national space character" — a byte-level space pad would manufacture U+2020 instead.
-        var item = record.Item;
-        string area = item.Pic is { Usage: Usage.National } ? imageExpr : RuntimeApi.StrStore(imageExpr, $"{item.ByteWidth}");
-        string positions = ReceivingStore.StoragePositions(record);
-        w.Line(storesIntoOwnItem
-            ? ReceivingStore.StorageArea(record, area, positions)
-            : ReceivingStore.VerbatimStorageArea(record, area, positions));
-        return run.Close();
+        var tree = ctx.Tree ?? throw new InvalidOperationException($"the record area '{record.Item.CobolName}' is stored where no unit tree is open");
+        if (RecordAreaStore.TryImageInto(tree, record, image, storesIntoOwnItem, out var node)) return node;
+        if (record.Item.IsGroup && record is not (RedefViewPlace or RenamesPlace) && !record.ImageCapable && !record.RecordImageCapable)
+            return LoudStmt(b, TierCIsland.Reason(record.Item, $"record area '{record.Item.CobolName}' read"));
+        throw new InvalidOperationException($"no store of a record image into the record area '{record.Item.CobolName}' ({record.GetType().Name}) is stated as nodes");
     }
 
     /// <summary>After an I/O verb, the statement that stores the file's two-character I-O status into its FILE STATUS item (ISO §2023:9.1.13.1), or null when the
     /// SELECT declared none.
     /// <para>⛔ IT RETURNS THE STATEMENT, AND WRITES NOTHING (kb/Work PB6999): the caller places it (<c>CodeWriter.Node</c>, or a converted member's statement list). The
-    /// store is <see cref="RecordAreaStore.TryFileStatus"/>'s nodes wherever <see cref="PlaceTree"/> builds the item's place; for any other place the text below is recorded as
-    /// one run and returned.</para></summary>
+    /// store is <see cref="RecordAreaStore.TryFileStatus"/>'s nodes; a DECLARED FILE STATUS name that did not resolve, and a group item with no character image, are loud
+    /// (§1.4), and a place <see cref="PlaceTree"/> states no store for is refused with the reason.</para></summary>
     public EmitStmt? EmitStoreFileStatus(FileModel file)
     {
         // ISO §2023:12.4.5.8 / §2023:9.1.13.1 — the two-character status is stored into the FILE STATUS item as part of
@@ -639,31 +584,15 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         // An INHERITED GLOBAL file stores into the OWNER's status item (§2023:12.4.5.8.4 GR1 NOTE 1 - the item is updated by
         // contained-program references to the global file-name even though it is a LOCAL name of the owner): the item
         // is one of the file's clause operands, which the contained unit's table holds like every other.
+        var tree = ctx.Tree ?? throw new InvalidOperationException($"the FILE STATUS of '{file.CobolName}' is stored where no unit tree is open");
+        var b = tree.Builder;
         Place? place = places.FileStatusOf(file);
-        if (ctx.Tree is { } tree && file.FileStatusItem is { } statusItem && place is not null
-            && RecordAreaStore.TryFileStatus(tree, file, place, statusItem, out var node))
-            return node;
-        var w = ctx.Writer;
-        var run = w.OpenStatements();
         if (file.FileStatusItem is not { } item || place is null)
-        {
             // §1.4 loud-guard doctrine: a DECLARED FILE STATUS name that did not resolve is never silent.
-            w.Line(LoudStmt($"FILE STATUS item '{file.FileStatusOperand?.Name}' is not resolvable to storage (ISO §2023:12.4.5.8)"));
-            return run.Close();
-        }
-        string status = RuntimeApi.StrStore(RuntimeApi.FileStatus(FileKeyExpr(file)), $"{item.Pic?.Length ?? item.ImageWidth}");
-        if (item.IsGroup && place is not RedefViewPlace)
-        {
-            // Same image-capability rule as every other group receiver (DESIGN §14.4): a mixed-usage status group distributes via FromImage; only a
-            // VARIABLE-LENGTH group or a group with a pointer/object-class leaf stays loud (§1.4). A GROUP status item fills without conversion through the
-            // image facility (§2023:14.9.25.4 GR4 — the CCVS shape `01 SQ-FS2-STATUS. 03 KEY-1 PIC X. 03 KEY-2 PIC X.`); a struct field cannot take the
-            // raw string write.
-            w.Line(item.IsImageCapable
-                ? PlaceRenderer.WriteFullGroupImage(place, status, "FILE STATUS group")   // the ONE full-image store
-                : LoudStmt(TierCIsland.Reason(item, "FILE STATUS into group")));
-            return run.Close();
-        }
-        w.Line(PlaceRenderer.Write(place, status));
-        return run.Close();
+            return LoudStmt(b, $"FILE STATUS item '{file.FileStatusOperand?.Name}' is not resolvable to storage (ISO §2023:12.4.5.8)");
+        if (RecordAreaStore.TryFileStatus(tree, file, place, item, out var node)) return node;
+        // Same image-capability rule as every other group receiver (DESIGN §14.4): only a VARIABLE-LENGTH group or a group with a pointer/object-class leaf stays loud (§1.4).
+        if (item.IsGroup && place is not RedefViewPlace && !item.IsImageCapable) return LoudStmt(b, TierCIsland.Reason(item, "FILE STATUS into group"));
+        throw new InvalidOperationException($"no store of the I-O status of '{file.CobolName}' into its FILE STATUS item '{item.CobolName}' ({place.GetType().Name}) is stated as nodes");
     }
 }

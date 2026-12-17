@@ -60,7 +60,7 @@ internal static class RecordAreaImage
     }
 
     /// <summary>⛔ THE RECORD-AREA IMAGE AS AN OPERAND OF A CONVERTED MEMBER (kb/Work PB6977; DESIGN-emit-tree.md section 9): <see cref="Of"/>'s arms as nodes of the file
-    /// input-output family. It is the sending twin of the store primitive <c>SequentialIoEmitter.EmitImageInto</c>. A use's whole table is a CHARACTER-WINDOW record's: an
+    /// input-output family. It is the sending twin of the store primitive <c>SequentialIoEmitter.ImageInto</c>. A use's whole table is a CHARACTER-WINDOW record's: an
     /// out-of-line variable-length group has no window, so its image is its current composition whatever the use (D-FRA). An ELEMENTARY pointer or message-tag record sends its
     /// 8-position token, as one inside a group does (DOC-A.1-212, DOC-A.1-216); an object-reference record has no image (and no file section holds one, §2023:13.18.57.3 SR8). A
     /// record with a pointer or message-tag leaf sends the leaf's token: the group's image, which READ and RETURN decode back through <c>FromImage</c>
@@ -128,20 +128,47 @@ internal static class RecordAreaImage
     /// <para><paramref name="use"/> is how much of an OCCURS DEPENDING record the image spans (<see cref="AreaUse"/>): a
     /// record-name-1 sends the part its DEPENDING item specifies; the record AREA, which a statement sends for the bytes past a
     /// shorter record-name-1 or reads a key out of, is <see cref="AreaUse.Whole"/>.</para></summary>
-    public static string SendImage(TreeEmission? tree, Place record, AreaUse use = AreaUse.Sending) =>
-        !RecordLayout.CarriesStructure(record.Item) ? Of(tree, record, use: use)
-        : IsVarGroupRecord(record)
-            ? $"{PlaceRenderer.VarGroupCurrentExtents(record)}.MediumImage({Of(tree, record, use: use)})"
-            : RuntimeApi.DynStructureFrame(RecordLayout.StructureOf(record.Item)!.Code, Of(tree, record, use: use));
+    public static string SendImage(TreeEmission? tree, Place record, AreaUse use = AreaUse.Sending)
+    {
+        var unit = tree ?? TreeEmission.Current ?? throw new InvalidOperationException("a record's sent image outside the emission of a unit, which always holds its tree");
+        using var textLocals = unit.Places.AdoptTextLocals();
+        return EmitHole.Text(SendImageExpr(unit, record, use));
+    }
 
     /// <summary>The extent table that travels beside <see cref="SendImage"/> — <see cref="Extents"/>,
     /// widened to describe the MEDIUM image where a DYNAMIC LENGTH STRUCTURE lays a member out. A
     /// structured dynamic-length elementary record sends none: its image is its one component and the structure
     /// itself says where its data ends.</summary>
-    public static string? SendExtents(Place record) =>
-        RecordLayout.CarriesStructure(record.Item) && IsVarGroupRecord(record)
-            ? $"{Extents(record)}.Medium()"
-            : Extents(record);
+    public static string? SendExtents(Place record)
+    {
+        var unit = TreeEmission.Current ?? throw new InvalidOperationException("a record's sent extent table outside the emission of a unit, which always holds its tree");
+        using var textLocals = unit.Places.AdoptTextLocals();
+        return SendExtentsExpr(unit, record) is { } extents ? EmitHole.Text(extents) : null;
+    }
+
+    /// <summary>⛔ <see cref="SendImage"/> AS A NODE: <see cref="Expr"/> for a record no DYNAMIC LENGTH STRUCTURE lays out; a structured variable-length group's members framed
+    /// through its layout (<c>RecordExtents.MediumImage</c> over its current extents); a structured elementary record framed by its structure (ISO §2023:12.3.7.4 GR18 length
+    /// field, data, GR19 delimiter: <c>CobolDynStructure.FrameWith</c>).</summary>
+    public static EmitExpr SendImageExpr(TreeEmission tree, Place record, AreaUse use = AreaUse.Sending)
+    {
+        var image = Expr(tree, record, use: use);
+        if (!RecordLayout.CarriesStructure(record.Item)) return image;
+        using var family = tree.Builder.Family(EmitFamily.FileInputOutput);
+        var b = tree.Builder;
+        return IsVarGroupRecord(record)
+            ? b.Call(RuntimeRefs.RecordExtents.MediumImage, tree.Places.CurrentExtents(record, transfer: false), image)
+            : b.Call(RuntimeRefs.CobolDynStructure.FrameWith, null, b.Constant(new PrimitiveType(Primitive.Int32), RecordLayout.StructureOf(record.Item)!.Code), image);
+    }
+
+    /// <summary>⛔ <see cref="SendExtents"/> AS A NODE, or null when the record sends none: a variable-length group record's current extents
+    /// (<see cref="PlaceTree.CurrentExtents"/>), described for the MEDIUM image (<c>RecordExtents.Medium</c>) where a DYNAMIC LENGTH STRUCTURE lays a member out.</summary>
+    public static EmitExpr? SendExtentsExpr(TreeEmission tree, Place record)
+    {
+        if (ExtentsExpr(tree, record) is not { } extents) return null;
+        if (!RecordLayout.CarriesStructure(record.Item)) return extents;
+        using var family = tree.Builder.Family(EmitFamily.FileInputOutput);
+        return tree.Builder.Call(RuntimeRefs.RecordExtents.Medium, extents);
+    }
 
     /// <summary>Is <paramref name="record"/> a variable-length GROUP record — the one arm of
     /// <see cref="Of"/> and <see cref="Extents"/> whose image is a contiguous composition.</summary>

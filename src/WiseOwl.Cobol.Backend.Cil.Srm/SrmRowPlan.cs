@@ -35,7 +35,7 @@ internal sealed class SrmRowPlan
             {
                 FirstParameter.Add(parameter);
                 _methodRows.Add(m, method++);
-                parameter += m.ParameterNames.Length;
+                parameter += m.ParameterNames.Length + (m.ReturnAttributes.Count > 0 ? 1 : 0);
             }
         }
         NextField = field;
@@ -76,6 +76,9 @@ internal sealed class SrmRowPlan
 
     /// <summary>The MethodDef of <paramref name="method"/>.</summary>
     public MethodDefinitionHandle MethodOf(IlMethodDef method) => MetadataTokens.MethodDefinitionHandle(_methodRows[method]);
+
+    /// <summary>The row of <paramref name="method"/>'s first Param row: its return value's (sequence 0) when it has return attributes, else its first parameter's.</summary>
+    public int FirstParameterOf(IlMethodDef method) => FirstParameter[_methodRows[method] - 1];
 
     /// <summary>The FieldDef of <paramref name="field"/>.</summary>
     public FieldDefinitionHandle FieldOf(IlFieldDef field) => MetadataTokens.FieldDefinitionHandle(_fieldRows[field]);

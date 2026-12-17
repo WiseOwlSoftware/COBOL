@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
 /// ⛔ THE INPUT-OUTPUT STORE PRIMITIVES AS EMIT-TREE NODES (kb/Work PB6999; DESIGN-emit-tree.md sections 4 and 9): the store of a record image into a record area
-/// (<see cref="SequentialIoEmitter.EmitImageInto"/>) and of a file's I-O status into its FILE STATUS item (<see cref="SequentialIoEmitter.EmitStoreFileStatus"/>), built from
+/// (<see cref="SequentialIoEmitter.ImageInto"/>) and of a file's I-O status into its FILE STATUS item (<see cref="SequentialIoEmitter.EmitStoreFileStatus"/>), built from
 /// <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every runtime member, with no text of its own. Each primitive returns the statement these build, and
 /// writes the text it always wrote, as one recorded run, only for a place this class refuses: a REDEFINES view's window, a level-66 alias, a group with no image (the loud
 /// Tier-C island), a native numeric record (its decode is <c>NumericRenderer.CarrierOfImage</c>'s), a unit with no program class, and an unresolvable FILE STATUS item. So an
@@ -23,7 +23,7 @@ internal static class RecordAreaStore
     /// <see cref="PlaceTree.WriteRecordAreaImage"/>. An elementary record decodes its storage bytes (§2023:14.9.30.4 GR13c; §2023:14.9.34.4 GR3) through
     /// <see cref="ReceivingStore.StorageCharacters(EmitBuilder, DataItem, EmitExpr, bool)"/>: a national record is not fitted first, because the decode fills a position the image
     /// is too short to hold with the national space (§2023:14.9.30.4 GR15); every other one is fitted to its bytes. <paramref name="storesIntoOwnItem"/> is
-    /// <see cref="SequentialIoEmitter.EmitImageInto"/>'s: whether a boolean item's characters become boolean positions (determination D-B5).</summary>
+    /// <see cref="SequentialIoEmitter.ImageInto"/>'s: whether a boolean item's characters become boolean positions (determination D-B5).</summary>
     public static bool TryImageInto(TreeEmission tree, Place record, EmitExpr image, bool storesIntoOwnItem, [NotNullWhen(true)] out EmitStmt? statement)
     {
         statement = null;

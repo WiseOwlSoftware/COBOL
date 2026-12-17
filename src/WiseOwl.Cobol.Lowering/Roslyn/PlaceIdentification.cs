@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -103,6 +104,27 @@ internal static class PlaceIdentification
             string text = PositionOrRoot(fragment);
             writeText($"{(step.Again ? "" : "var ")}{name} = {text};");
         }
+    }
+
+    /// <summary>⛔ THE SCOPE OF A CLOSURE ENVIRONMENT'S CAPTURED IDENTIFICATION: a statement whose accessors read its identified storage from inside lambdas (a CALL's BY REFERENCE
+    /// carriers, ISO §2023:14.9.4.4 GR3a and §2023:14.2.3 GR8) declares its identification as ordinary locals (<see cref="Declare"/>), and the frame hands the statements it wrote to
+    /// <see cref="Closures.Convert(EmitBuilder, ImmutableArray{EmitStmt})"/>, which makes each local a lambda reads a captured variable of one environment over them. A statement that
+    /// wraps a capturing statement and reads the same identified places after it (the after-statement fires of a debugging section, which read the triggering CALL's identified
+    /// operand, X3.23-1985 USE FOR DEBUGGING GR5 d and §1985:IV.4.3.8) opens the frame first, around both, and the inner statement joins it. When no lambda reads a local, the
+    /// statements stand as they were written.</summary>
+    public static T InCaptureFrame<T>(EmitContext ctx, TreeEmission tree, Func<T> body)
+    {
+        if (tree.Places.CaptureFrameOpen) return body();
+        var b = tree.Builder;
+        T result = default!;
+        ImmutableArray<EmitStmt> scope;
+        tree.Places.CaptureFrameOpen = true;
+        try { scope = StatementDoor.Capture(ctx.Writer, b, () => result = body()); }
+        finally { tree.Places.CaptureFrameOpen = false; }
+        // the environment stands in the statement's own scope, as the text declared the locals there: each identification local has the binder's name of its own in the
+        // element (LocalNames.Of), so no name declared after the statement reuses one of its variables, and no block of its own is needed (Closures.NeedsBlock)
+        foreach (var statement in Closures.Convert(b, scope)) ctx.Writer.Node(statement);
+        return result;
     }
 
     private static string PositionOrRoot(IdentifiedFragment fragment) =>

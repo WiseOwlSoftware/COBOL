@@ -96,6 +96,9 @@ public sealed class EmitBuilder
     public Load Load(EmitPlace place) => new(place) { Origin = Current };
     /// <summary>The address of a place.</summary>
     public AddressOf AddressOf(EmitPlace place, EmitRefKind kind = EmitRefKind.Ref) => new(place, kind) { Origin = Current };
+
+    /// <summary>An out variable declaration (<c>out var name</c>): the out argument that declares <paramref name="local"/> (<see cref="AddressOf.Declares"/>).</summary>
+    public AddressOf OutDeclaration(Local local) => new(LocalAt(local), EmitRefKind.Out) { Declares = true, Origin = Current };
     /// <summary>An assignment.</summary>
     public Store Store(EmitPlace place, EmitExpr value) => new(place, value) { Origin = Current };
     /// <summary>A call; <paramref name="receiver"/> is null for a static method.</summary>
@@ -110,6 +113,12 @@ public sealed class EmitBuilder
     public New New(CtorRef ctor, params ImmutableArray<EmitExpr> args) => new(ctor, args) { Origin = Current };
     /// <summary>A new array.</summary>
     public NewArray NewArray(EmitType element, EmitExpr length) => new(element, length) { Origin = Current };
+    /// <summary>The argument at <paramref name="position"/> of a call of <paramref name="target"/>, left out so its parameter's declared default is passed (<see cref="OmittedArgument"/>, rule B20).</summary>
+    public OmittedArgument Omitted(MethodTarget target, int position) =>
+        new(EmitTypeText.Substitute(target.Definition.ParameterTypes[position], EmitTypeText.ArgumentsOf(target.Definition.DeclaringType), target.TypeArguments)) { Origin = Current };
+    /// <summary>The argument at <paramref name="position"/> of a construction by <paramref name="ctor"/>, left out so its parameter's declared default is passed (<see cref="OmittedArgument"/>, rule B20).</summary>
+    public OmittedArgument Omitted(CtorRef ctor, int position) =>
+        new(EmitTypeText.Substitute(ctor.ParameterTypes[position], EmitTypeText.ArgumentsOf(ctor.DeclaringType), [])) { Origin = Current };
     /// <summary>An array of its elements.</summary>
     public SpanInit SpanInit(EmitType element, params ImmutableArray<EmitExpr> elements) => new(element, elements) { Origin = Current };
 
@@ -263,7 +272,8 @@ public sealed class EmitBuilder
     /// <summary>A COBOL statement boundary.</summary>
     public StatementScope Statement(StatementSpan span, Block body) => new(span, body) { Origin = Current };
     /// <summary>A closure environment around <paramref name="scope"/>.</summary>
-    public DisplayClassDecl DisplayClass(int id, ImmutableArray<Local> fields, bool capturesThis, Block scope) => new(id, fields, capturesThis, scope) { Origin = Current };
+    public DisplayClassDecl DisplayClass(int id, ImmutableArray<Local> fields, bool capturesThis, Block scope, ImmutableArray<CapturedParameter> parameters = default) =>
+        new(id, fields, capturesThis, scope) { Parameters = parameters.IsDefault ? [] : parameters, Origin = Current };
     /// <summary>A recording of an unconverted emitter's writer calls (the hatch). Made by the recorder, never by a converted member.</summary>
     public UnconvertedStatements Unconverted(ImmutableArray<RecordedOperation> recording, string site) => new(recording, site) { Origin = Current };
 
