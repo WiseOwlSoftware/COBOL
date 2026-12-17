@@ -155,18 +155,18 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
     /// LINKAGE/LOCAL-STORAGE mapping) — the same composed initializer a field declaration gets, so a group
     /// local's OCCURS arrays and VALUE seeds are identical to field semantics (§2023:8.6.4: LOCAL-STORAGE
     /// re-initializes on every activation — a C# local declaration does exactly that).</summary>
-    public (string Type, string Init) RootDecl(DataItem item) => (item.EmitFieldType(), EmitHole.Text(fields.FieldInit(item)));
+    public (EmitType Type, EmitExpr Init) RootDecl(DataItem item) => (item.FieldTreeType(), fields.FieldInit(item));
 
     /// <summary>The (name, init) of a method-scoped Tier-B REDEFINES class's ONE string backing when
     /// <paramref name="root"/> is that class's canonical (M2-OO-1h step 3). The class-level field loop suppresses
     /// this backing (it is method-scoped), so <c>OoEmitMethod</c> emits it as a method LOCAL of type
     /// <c>string</c> — the members are windows over it (via <see cref="RedefViewPlace"/>). Null otherwise.</summary>
-    public (string Name, string Init)? MethodRedefinesBackingDecl(DataItem root) =>
+    public (string Name, EmitExpr Init)? MethodRedefinesBackingDecl(DataItem root) =>
         // A CELL-BACKED class (BASED / ADDRESS OF) has no stored string: its backing is the
         // class-level `ref` bridge over the cell, and a local of the same name would SHADOW it, splitting the
         // one storage area in two.
         root.Class is { Tier: RedefinesTier.StringCanonical, IsCellBacked: false } cls && ReferenceEquals(cls.Canonical, root)
-            ? (cls.BackingClrName, EmitHole.Text(images.AreaImage(root, cls.Width)))
+            ? (cls.BackingClrName, images.AreaImage(root, cls.Width))
             : null;
 
     private void EmitStructTypeDecls(DataItem item, CodeWriter w)
@@ -195,45 +195,42 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         var members = ImmutableArray.CreateBuilder<EmitMember>();
         foreach (var f in phys.PhysicalChildrenOf(item)) members.Add(StructField(b, f));
         var scope = new StructScope(ctx, b, item);
-        // An image-capable group gets the whole-group image facility (DESIGN §14.4), as members the tree holds; the variable-length group's
-        // current-extent members below are still a run of text that names those nodes through holes.
+        // An image-capable group gets the whole-group image facility (DESIGN §14.4), as members the tree holds: AsImage
+        // concatenates the leaves' character images — a string-stored leaf its characters, a NATIVE
+        // fixed-point leaf (DISPLAY/BINARY/PACKED) its zoned digit image (trailing-overpunch sign, the
+        // §2023:13.18.60 USAGE GR4 implementor representation) — and FromImage distributes a character image back
+        // into them. Used by whole-group MOVE / DISPLAY / compare / WRITE / RELEASE and the READ / RETURN
+        // record-area distribution; the SD/FD record codec IS this pair (§2023:8.2). Only a variable-length
+        // group or a group with a pointer/object-class leaf stays outside the static codec
+        // (DataItem.IsImageCapable + R40 — every NUMERIC leaf kind is in the image).
+        // ⚠ Gated on the ELEMENT shape (ElementImageCapable), not IsImageCapable: a dynamic-capacity
+        // TABLE's element struct has a well-defined per-occurrence image the current-extent composer
+        // concatenates (CS1061 without it) — the STATIC record codec still consults IsImageCapable at
+        // every consumer, so no dynamic group joins a record window; methods emitted ⊇ methods used.
+        // A group with a class pointer/object leaf gets the ONE-WAY AsImage only (the
+        // DISPLAY / MOVE-sender transfer image; EmitImageMethods withholds FromImage).
+        // A VARIABLE-LENGTH group instead carries CurrentImage() — the §2023:14.9.11.4 GR7 documented DISPLAY
+        // format (A.1 item 57): fixed members by the ONE member-image law, dynamic members
+        // at their current extent. DISPLAY-only — such a group stays out of the static record codec (D9).
+        // AND the AsVarImage()/FromVarImage() pair its ACTIVATION-BOUNDARY crossing needs (§2023:14.8.2.2 /
+        // §2023:14.8.3.2 admit such a group subject to §2023:8.5.1.12 compatibility). Both come from
+        // the same capability and the same member-image law, so a group that displays is a group that
+        // crosses; it still stays out of the STATIC record codec (D9 — a record window has a fixed width
+        // and this group does not).
+        // A variable-length group holding a class pointer/object leaf has the one-way CurrentImage()
+        // alone: the carrier's receiving side stores components back and a placeholder has no inverse, so the pair
+        // is withheld exactly as FromImage is for a fixed group (DataItem.CurrentExtentTransferImageCapable).
         if (item.ElementTransferImageCapable) members.AddRange(codec.ImageMembers(scope, item));
-        var run = w.OpenMembers();
+        else if (item.CurrentExtentTransferImageCapable)
         {
-
-            // An image-capable group gets the whole-group image facility (DESIGN §14.4): AsImage
-            // concatenates the leaves' character images — a string-stored leaf its characters, a NATIVE
-            // fixed-point leaf (DISPLAY/BINARY/PACKED) its zoned digit image (trailing-overpunch sign, the
-            // §2023:13.18.60 USAGE GR4 implementor representation) — and FromImage distributes a character image back
-            // into them. Used by whole-group MOVE / DISPLAY / compare / WRITE / RELEASE and the READ / RETURN
-            // record-area distribution; the SD/FD record codec IS this pair (§2023:8.2). Only a variable-length
-            // group or a group with a pointer/object-class leaf stays outside the static codec
-            // (DataItem.IsImageCapable + R40 — every NUMERIC leaf kind is in the image).
-            // ⚠ Gated on the ELEMENT shape (ElementImageCapable), not IsImageCapable: a dynamic-capacity
-            // TABLE's element struct has a well-defined per-occurrence image the current-extent composer
-            // concatenates (CS1061 without it) — the STATIC record codec still consults IsImageCapable at
-            // every consumer, so no dynamic group joins a record window; methods emitted ⊇ methods used.
-            // A group with a class pointer/object leaf gets the ONE-WAY AsImage only (the
-            // DISPLAY / MOVE-sender transfer image; EmitImageMethods withholds FromImage).
-            if (item.ElementTransferImageCapable) { }
-            // A VARIABLE-LENGTH group instead carries CurrentImage() — the §2023:14.9.11.4 GR7 documented DISPLAY
-            // format (A.1 item 57): fixed members by the ONE member-image law, dynamic members
-            // at their current extent. DISPLAY-only — such a group stays out of the static record codec (D9).
-            // AND the AsVarImage()/FromVarImage() pair its ACTIVATION-BOUNDARY crossing needs (§2023:14.8.2.2 /
-            // §2023:14.8.3.2 admit such a group subject to §2023:8.5.1.12 compatibility). Both come from
-            // the same capability and the same member-image law, so a group that displays is a group that
-            // crosses; it still stays out of the STATIC record codec (D9 — a record window has a fixed width
-            // and this group does not).
-            // A variable-length group holding a class pointer/object leaf has the one-way CurrentImage()
-            // alone: the carrier's receiving side stores components back and a placeholder has no inverse, so the pair
-            // is withheld exactly as FromImage is for a fixed group (DataItem.CurrentExtentTransferImageCapable).
-            else if (item.CurrentExtentTransferImageCapable)
+            members.Add(codec.CurrentImageMethod(scope, item));
+            if (item.CurrentExtentImageCapable || item.CurrentExtentMessageImageCapable)
             {
-                codec.EmitCurrentImageMethod(item, w, scope);
-                if (item.CurrentExtentImageCapable || item.CurrentExtentMessageImageCapable) codec.EmitVarImageMethods(item, w, scope);
+                members.Add(codec.AsVarImageMethod(scope, item));
+                members.AddRange(codec.LayoutMembers(scope, item));
+                members.Add(codec.FromVarImageMethod(scope, item));
             }
         }
-        members.AddRange(run.Close());
         // A strong group with no character image crosses an activation boundary as its LEAF VECTOR (ActivationCrossing.LeafCarried) — so it, and every group struct nested in it, gets the pair.
         if (WithinLeafCarried(item)) members.AddRange(LeafMembers(scope, item));
         return b.Stamp(new TypeDecl(item.StructName, TypeDeclKind.RecordStruct, Visibility.Private, [], members.ToImmutable(), []));

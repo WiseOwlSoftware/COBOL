@@ -236,7 +236,7 @@ internal static class BitImageCodec
     /// <see cref="PackedRun"/> (D19): the run's LEADER field, <paramref name="width"/> characters at character
     /// <paramref name="off"/> of the image <c>__s</c>, unpacks the shared byte(s) ONCE and distributes the boolean positions
     /// back to each member in declaration order; the continuations have Width 0 and consume no slice.</summary>
-    internal static IEnumerable<EmitStmt> RunFromImage(StructScope s, IReadOnlyList<DataItem> run, int off, int width)
+    internal static IEnumerable<EmitStmt> RunFromImage(StructScope s, IReadOnlyList<DataItem> run, int off, int width, Func<EmitExpr>? imageRead = null)
     {
         var b = s.B;
         int runBits = BitLayout.RunBitsOf(run);
@@ -247,7 +247,7 @@ internal static class BitImageCodec
         // breaks the same-level adjacency), and they all land in this one method scope.
         var carrier = b.NewLocal($"__bits{off}", SeedNodes.StringType);
         yield return b.LocalDecl(carrier, b.Call(RuntimeRefs.CobolBits.Unpack, null,
-            s.Substring(b.Load(s.Parameter(0, "__s", SeedNodes.StringType)), s.I(off), s.I(width)), s.I(runBits + (tail?.Bits ?? 0))));
+            s.Substring(imageRead is null ? b.Load(s.Parameter(0, "__s", SeedNodes.StringType)) : imageRead(), s.I(off), s.I(width)), s.I(runBits + (tail?.Bits ?? 0))));
         EmitExpr bits() => b.Load(b.LocalAt(carrier));
         int at = 0;
         foreach (var m in run)

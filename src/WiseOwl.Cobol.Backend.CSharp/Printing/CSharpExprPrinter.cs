@@ -124,11 +124,16 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     /// <c>Type.name</c>, or its name alone inside its own type (<see cref="EmitUnit.SelfType"/>).</summary>
     string IEmitPlaceVisitor<string>.Visit(FieldPlace n) => n.Instance switch
     {
-        null when n.Field.DeclaringType is ModuleType m && m.QualifiedName == selfType => n.Field.Name,
+        null when n.Field.DeclaringType is ModuleType m && IsSelf(m) => n.Field.Name,
         null => $"{StaticQualifier(n.Field.DeclaringType)}.{n.Field.Name}",
         Load { Place: ThisPlace } => n.Field.Name,
         var instance => $"{Receiver(instance)}.{n.Field.Name}",
     };
+
+    /// <summary>Whether <paramref name="type"/> is the type being printed: its qualified name is <see cref="EmitUnit.SelfType"/>, or the last of it when it is a private nested type a module
+    /// names by its simple name alone (a record struct, <c>ModuleTypeKeys</c>).</summary>
+    private bool IsSelf(ModuleType type) =>
+        type.QualifiedName == selfType || selfType is not null && selfType.EndsWith("." + type.QualifiedName, StringComparison.Ordinal);
 
     /// <summary>The type a static member is reached through. A type nested in another module type (<c>Host.Record</c>) is rooted at the module's namespace
     /// (<c>global::Cobol.S.Host.Record</c>): an expression's first name finds a MEMBER of the enclosing type before a type, so a record member spelled like the host
@@ -185,7 +190,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
             case MethodRole.Getter when n is { Args.IsEmpty: true, Receiver: Load { Place: ThisPlace } }:
                 return PropertyName(method);
             // a static property of the class being printed prints by its name alone, as a static field of it does (a static cell-backed backing's bridge)
-            case MethodRole.Getter when n is { Args.IsEmpty: true, Receiver: null } && method.DeclaringType is ModuleType self && self.QualifiedName == selfType:
+            case MethodRole.Getter when n is { Args.IsEmpty: true, Receiver: null } && method.DeclaringType is ModuleType self && IsSelf(self):
                 return PropertyName(method);
             case MethodRole.Getter:
                 return n.Args.IsEmpty ? $"{callee}.{PropertyName(method)}" : $"{callee}[{string.Join(", ", n.Args.Select(Print))}]";
@@ -355,7 +360,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     {
         Load { Place: ThisPlace } => n.Method.Name,
         { } receiver => $"{Receiver(receiver)}.{n.Method.Name}",
-        null => n.Method.DeclaringType is ModuleType m && m.QualifiedName == selfType ? n.Method.Name : $"{StaticQualifier(n.Method.DeclaringType)}.{n.Method.Name}",
+        null => n.Method.DeclaringType is ModuleType m && IsSelf(m) ? n.Method.Name : $"{StaticQualifier(n.Method.DeclaringType)}.{n.Method.Name}",
     };
 
     /// <summary><c>subject switch { pattern =&gt; value, …, _ =&gt; default }</c>.</summary>

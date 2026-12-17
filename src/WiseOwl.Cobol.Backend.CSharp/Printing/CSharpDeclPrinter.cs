@@ -61,6 +61,7 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
         return trailing.Count == 0 ? text : text + "   // " + string.Join(" ", trailing.Select(c => c.Text));
     }
 
+    private readonly Stack<TypeDeclKind> _kinds = new();   // the kind of the type being printed, innermost on top: an instance property of a record struct is readonly
     private readonly Stack<string> _typeNames = new();   // the type being printed, innermost on top: a constructor is spelled by its type's simple name
 
     private void Type(TypeDecl type)
@@ -79,7 +80,9 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
         writer.Indent();
         // in declaration order, never by kind (kb/Work PB6902): C# numbers the members it synthesizes by their declaring member's position
         _typeNames.Push(type.Name);
+        _kinds.Push(type.Kind);
         foreach (var member in type.Members) Member(member);
+        _kinds.Pop();
         _typeNames.Pop();
         writer.Outdent();
         writer.Line("}");
@@ -98,7 +101,7 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
         string type = (p.Type is ByRefType { Kind: EmitRefKind.Ref } ? "ref " : "") + TypeText(p.Type, p.Nullability);
         string head = p.ExplicitInterface is { } via
             ? $"{type} {expressions.InterfaceSpecifier(via)}.{p.Name}"
-            : $"{Access(p.Visibility)} {(p.IsStatic ? "static " : "")}{type} {p.Name}";
+            : $"{Access(p.Visibility)} {(p.IsStatic ? "static " : "")}{(!p.IsStatic && _kinds.TryPeek(out var owner) && owner == TypeDeclKind.RecordStruct ? "readonly " : "")}{type} {p.Name}";
         writer.Line(head);
         writer.Line("{");
         writer.Indent();
