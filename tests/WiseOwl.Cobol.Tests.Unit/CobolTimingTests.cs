@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Backend.CSharp;
-using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
@@ -217,18 +216,19 @@ public sealed class CobolTimingTests
                 _ => throw new InvalidOperationException($"the test builds no operand for the new carrier {carrier}"),
             };
             Assert.Equal(carrier, x.Carrier);
-            string call = StatementEmitter.ContinueAfterCall(x, "false");
-            string expected = carrier switch
+            var call = Assert.IsType<WiseOwl.Cobol.Lowering.Tree.Call>(NumericRenderer.ContinueAfterNode(x, checkLessThanZero: false));
+            var method = Assert.IsType<WiseOwl.Cobol.Lowering.Tree.MethodRef>(call.Target);
+            Assert.Equal("ContinueAfter", method.Name);
+            WiseOwl.Cobol.Lowering.Tree.EmitType domain = carrier switch
             {
-                NumXCarrier.Scaled => "CobolTiming.ContinueAfter((Int128)(e), 2, false)",
-                NumXCarrier.UnsignedWide => "CobolTiming.ContinueAfter((UInt128)(u), 2, false)",
-                NumXCarrier.Sdidi => "CobolTiming.ContinueAfter(d, false)",
-                _ => "CobolTiming.ContinueAfter(r, false)",
+                NumXCarrier.Scaled => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.Int128),
+                NumXCarrier.UnsignedWide => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.UInt128),
+                NumXCarrier.Sdidi => WiseOwl.Cobol.Lowering.Tree.RuntimeRefs.Types.CobolDec,
+                _ => new WiseOwl.Cobol.Lowering.Tree.PrimitiveType(WiseOwl.Cobol.Lowering.Tree.Primitive.Double),
             };
-            Assert.Equal(expected, call);
-            Assert.DoesNotContain("(long)", call);
-            Assert.DoesNotContain("ToUnscaled", call);
-            Assert.DoesNotContain("Position(", call);
+            Assert.Equal(domain, method.ParameterTypes[0]);   // the overload of the value's own domain
+            // the emitter narrows nothing: the value reaches the call widened (the scaled lane's long) or as it is, never through a narrowing conversion
+            Assert.DoesNotContain(call.Args, argument => argument is WiseOwl.Cobol.Lowering.Tree.Conversion { Kind: not WiseOwl.Cobol.Lowering.Tree.ConversionKind.NumericWiden });
         }
     }
 

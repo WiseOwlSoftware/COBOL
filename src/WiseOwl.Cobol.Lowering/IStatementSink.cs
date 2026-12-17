@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering;
 
@@ -21,5 +22,5 @@ internal interface IStatementSink
     bool EmitStatementList(IReadOnlyList<BoundStatement> stmts);
 
     /// <summary>Emit the bounded dispatch that runs one procedure range from inside a statement.</summary>
-    void EmitProcedureRange(PcRange range, string comment = "", string? lastUsedFlag = null);
+    void EmitProcedureRange(PcRange range, string comment = "", Local? lastUsed = null);
 }

@@ -1219,6 +1219,12 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     EmitType IEmitExprVisitor<EmitType>.Visit(LocalFunctionCall n)
     {
         var callee = FunctionInScope(n.Function);
+        if (callee is null && _open)
+        {
+            // a fragment of an unconverted body: the text around it declares the local function (an OO method's __MDispatch is placed as a node after the statement text that calls it)
+            foreach (var a in n.Args) Value(a);
+            return n.Type;
+        }
         if (callee is null)
         {
             Report(n, $"B15: the local function '{n.Function.Name}' is declared in no enclosing block");

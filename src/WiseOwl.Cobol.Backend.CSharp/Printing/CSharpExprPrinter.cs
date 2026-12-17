@@ -450,6 +450,7 @@ internal static class ConstantText
             char c => CSharpLiteral.Format(c, quote: true),
             bool b => b ? "true" : "false",
             int i => i.ToString(CultureInfo.InvariantCulture),
+            byte by => by.ToString(CultureInfo.InvariantCulture),   // an element of a byte span initializer, a constant conversion (the segment table of an overlayed program)
             ushort us => us.ToString(CultureInfo.InvariantCulture),   // an element of a ushort[] initializer, a constant conversion (kb/Work PB6902: a collating table)
             long l => l.ToString(CultureInfo.InvariantCulture) + "L",
             uint u => u.ToString(CultureInfo.InvariantCulture) + "U",

@@ -70,10 +70,6 @@ internal sealed class DispatchState
     /// (§2023:14.9.14.4 GR2), and a GOBACK passes its status only when it is false (§2023:14.9.18.4 GR3).</summary>
     public const string AsCalledField = "__asCalled";
 
-    /// <summary>The goto target NEXT SENTENCE jumps to (null in the last sentence). Written per sentence by the
-    /// paragraph-body emission.</summary>
-    public string? SentenceEndLabel { get; set; }
-
     /// <summary>Render the bounded dispatch call for ONE resolved procedure range — the single place a
     /// <see cref="PcRange"/> becomes a <c>__Dispatch(start, end)</c> statement (out-of-line PERFORM, SORT/MERGE
     /// INPUT/OUTPUT PROCEDURE). <paramref name="comment"/> is appended as a trailing <c>//</c> note.
@@ -222,18 +218,69 @@ internal sealed class DispatchState
     /// emits no unreferenced label (and its generated source is unchanged).</summary>
     public bool TransferUsed { get; private set; }
 
-    /// <summary>Open a transfer scope for one dispatch method, returning the previous scope for
-    /// <see cref="EndTransferScope"/> (the save/restore idiom of <see cref="SetF3Region"/>).</summary>
-    public (string Label, bool Used) BeginTransferScope(string label)
+    /// <summary>A label of a dispatch method that is declared where a statement first names it, or where the dispatcher plants it, whichever comes first: a label no statement jumps to
+    /// is declared where it stands, so a unit whose statements never name it builds the tree it built before the labels were nodes.</summary>
+    internal sealed class PendingLabel(EmitBuilder builder, string name)
     {
-        var saved = (TransferLabel, TransferUsed);
+        private LabelRef? _label;
+
+        /// <summary>The label, declared on first use.</summary>
+        public LabelRef Ref => _label ??= builder.NewLabel(name);
+    }
+
+    /// <summary>What <see cref="BeginTransferScope"/> saves: the scope of the dispatch method being left, restored by <see cref="EndTransferScope"/>.</summary>
+    internal readonly record struct TransferScope(string Label, bool Used, DispatchFrame? Frame);
+
+    /// <summary>⛔ THE NODES A DISPATCH METHOD'S STATEMENTS NAME (kb/Work PB6838 package 2-7): the builder that made the method's body, its two locals
+    /// <c>__pc</c> and <c>__atExit</c>, and the labels the paragraph bodies jump to (<see cref="TransferTarget"/>, the sentence ends, the PERFORMs'). A statement that is
+    /// nodes states a transfer as stores to those locals and a <see cref="Goto"/> of those labels, so the dispatcher, which declares them, and the statement agree on one
+    /// declaration instead of a spelling.</summary>
+    internal sealed class DispatchFrame(EmitBuilder builder, Local pc, Local atExit, PendingLabel transferTarget, LocalFunction? function)
+    {
+        /// <summary>The local function <c>__MDispatch</c> an OO method's dispatch body is, which a bounded dispatch of its own range calls; null for a program's instance <c>__Dispatch</c>.</summary>
+        public LocalFunction? Function { get; } = function;
+        public EmitBuilder Builder { get; } = builder;
+        public Local Pc { get; } = pc;
+        public Local AtExit { get; } = atExit;
+        public LabelRef TransferTarget => transferTarget.Ref;
+        public Dictionary<string, LabelRef> Labels { get; } = new(StringComparer.Ordinal);
+    }
+
+    private DispatchFrame? _frame;
+
+    /// <summary>The frame of the dispatch method being emitted: a statement is emitted inside one.</summary>
+    internal DispatchFrame Frame => _frame ?? throw new InvalidOperationException("internal: a control-flow statement was emitted outside every dispatch method");
+
+    /// <summary>The builder of the dispatch method being emitted.</summary>
+    public EmitBuilder Builder => Frame.Builder;
+
+    /// <summary>The label named <paramref name="name"/> in the dispatch method being emitted, made on first use: the planter and the jumps of a PERFORM's
+    /// <c>__pexit</c> and <c>__pcont</c>, a Format-3 PERFORM's <c>__f3fin</c> and <c>__f3end</c> and a SEARCH's labels share one declaration by name.</summary>
+    public LabelRef LabelNamed(string name)
+    {
+        var frame = Frame;
+        if (!frame.Labels.TryGetValue(name, out var label)) frame.Labels[name] = label = frame.Builder.NewLabel(name);
+        return label;
+    }
+
+    /// <summary>The label the paragraph body of the sentence being emitted jumps to for NEXT SENTENCE (null in the last sentence). Written per sentence by the paragraph-body emission.</summary>
+    public PendingLabel? SentenceEnd { get; set; }
+
+    /// <summary>Open a transfer scope for one dispatch method, returning the previous scope for
+    /// <see cref="EndTransferScope"/> (the save/restore idiom of <see cref="SetF3Region"/>). <paramref name="pc"/> and
+    /// <paramref name="atExit"/> are the method's locals <c>__pc</c> and <c>__atExit</c>, <paramref name="builder"/> the builder of its body and <paramref name="function"/> the local function it is
+    /// the body of, for an OO method.</summary>
+    internal TransferScope BeginTransferScope(string label, EmitBuilder builder, Local pc, Local atExit, LocalFunction? function)
+    {
+        var saved = new TransferScope(TransferLabel, TransferUsed, _frame);
         TransferLabel = label;
         TransferUsed = false;
+        _frame = new DispatchFrame(builder, pc, atExit, new PendingLabel(builder, label), function);
         return saved;
     }
 
-    /// <summary>Close a transfer scope opened by <see cref="BeginTransferScope"/>.</summary>
-    public void EndTransferScope((string Label, bool Used) saved) => (TransferLabel, TransferUsed) = saved;
+    /// <summary>Close a scope opened by <see cref="BeginTransferScope"/>.</summary>
+    internal void EndTransferScope(TransferScope saved) => (TransferLabel, TransferUsed, _frame) = (saved.Label, saved.Used, saved.Frame);
 
     /// <summary>Render "leave the current paragraph body and re-dispatch at <paramref name="pcExpr"/>" — the
     /// single place a transfer of control out of a paragraph becomes C# (GO TO and its alterable/DEPENDING forms,
@@ -284,6 +331,90 @@ internal sealed class DispatchState
 
     /// <summary>The <see cref="ExplicitTransferOut(string,string)"/> of a compile-time pc.</summary>
     public string ExplicitTransferOut(int pc, string comment = "") => ExplicitTransferOut(pc.ToString(), comment);
+
+    /// <summary>The program class's <c>__Dispatch</c> by its declared signature: <c>(int __startPc, int __exitPc, bool __direct = false[, bool __lastUsed = false])</c>, the last
+    /// parameter present when an independent segment's state is kept (<see cref="SegmentEntry"/>).</summary>
+    public MethodRef DispatchMethodRef(ModuleType self)
+    {
+        var @int = new PrimitiveType(Primitive.Int32);
+        var @bool = new PrimitiveType(Primitive.Boolean);
+        ImmutableArray<EmitType> parameters = SegmentEntry ? [@int, @int, @bool, @bool] : [@int, @int, @bool];
+        ImmutableArray<ParameterDefault> defaults = SegmentEntry
+            ? [new(DirectParamIndex, DirectParam, false), new(3, "__lastUsed", false)]
+            : [new(DirectParamIndex, DirectParam, false)];
+        return new MethodRef(self, "__Dispatch", parameters, @int, false, 0, MethodRole.Ordinary, defaults, false);
+    }
+
+    /// <summary>The twin of <see cref="DispatchCall"/>: the bounded dispatch that runs <paramref name="range"/> from a statement of the dispatch method being emitted, as nodes
+    /// — <c>if (__Dispatch(start, end, __direct[, flag]) == ElementReturn.Returned) return ElementReturn.Returned;</c> and, with <paramref name="lastUsed"/>, <c>flag = true;</c> —
+    /// the caller's open family stamping them. An empty range is refused as it is there.</summary>
+    public ImmutableArray<EmitStmt> DispatchCallNodes(ElementEmissionScope element, ModuleType? self, PcRange range, string comment = "", Local? lastUsed = null)
+    {
+        if (range.IsEmpty)
+            throw new InvalidOperationException(
+                $"internal: {element.DispatchName}{range} requested for an EMPTY procedure range — an empty specified "
+                + $"set of statements has no first statement to transfer to (ISO §2023:14.9.28.4 GR4/GR5)");
+        var b = Builder;
+        var @int = new PrimitiveType(Primitive.Int32);
+        var @bool = new PrimitiveType(Primitive.Boolean);
+        var args = ImmutableArray.CreateBuilder<EmitExpr>();
+        args.AddRange(b.Constant(@int, range.Start), b.Constant(@int, range.End), b.Load(b.ParamAt(DirectParamIndex, DirectParam, @bool)));
+        if (lastUsed is not null) args.Add(b.Load(b.LocalAt(lastUsed)));
+        else if (SegmentEntry && Frame.Function is null) args.Add(b.Constant(@bool, false));
+        EmitExpr call = Frame.Function is { } function
+            ? b.CallLocal(function, args.ToImmutable())
+            : self is null
+                ? throw new InvalidOperationException("internal: a program's bounded dispatch stands in a program class")
+                : b.Call(DispatchMethodRef(self), b.Load(b.ThisAt(self)), args.ToImmutable());
+        EmitStmt test = b.If(b.Binary(BinaryOp.Equal, call, b.Constant(@int, ElementReturn.Returned)), b.Block(b.Return(b.Constant(@int, ElementReturn.Returned))));
+        var list = ImmutableArray.CreateBuilder<EmitStmt>();
+        list.Add(comment.Length > 0 ? b.Commented(test, comment.TrimStart(' ', '/')) : test);
+        if (lastUsed is not null) list.Add(b.Do(b.Store(b.LocalAt(lastUsed), b.Constant(@bool, true))));
+        return list.ToImmutable();
+    }
+
+    /// <summary>The twin of <see cref="ResumeTransfer"/> outside an operand-evaluation step: a RESUME landing of <paramref name="result"/> — when it is a transfer
+    /// (<c>DispatchResult.IsTransfer</c>), the <paramref name="owed"/> after-statement debugging sections, then the explicit transfer to that pc (§2023:14.9.33.4 GR3).</summary>
+    public EmitStmt ResumeTransferNode(EmitExpr result, ImmutableArray<EmitStmt> owed)
+    {
+        if (InOperandEvaluation) throw new InvalidOperationException("internal: a RESUME landing of an operand-evaluation step unwinds, and a statement's landing is never emitted inside one");
+        var b = Builder;
+        var isTransfer = b.Call(RuntimeRefs.DispatchResult.IsTransfer, null, result);
+        return b.If(isTransfer, b.Block([.. owed, .. ExplicitTransferOutNodes(result)]));
+    }
+
+    // ── The same transfers as emit-tree nodes (kb/Work PB6838 package 2-7) ─────────────────────────────
+
+    /// <summary><c>__pc = <paramref name="pc"/>;</c>, the store the transfers share. The caller's open family stamps it.</summary>
+    public EmitStmt SetPcNode(EmitExpr pc)
+    {
+        var b = Builder;
+        return b.Do(b.Store(b.LocalAt(Frame.Pc), pc));
+    }
+
+    /// <summary><c>__pc = <paramref name="pc"/>;</c> of a compile-time pc.</summary>
+    public EmitStmt SetPcNode(int pc) => SetPcNode(Builder.Constant(new PrimitiveType(Primitive.Int32), pc));
+
+    /// <summary>The jump half of a transfer, as a node: <c>goto __xfer;</c>. The twin of <see cref="TransferJump"/>, which it keeps in step (the same refusal inside an
+    /// operand-evaluation step, the same <see cref="TransferUsed"/> mark).</summary>
+    public EmitStmt TransferJumpNode()
+    {
+        _ = TransferJump();
+        return Builder.Goto(Frame.TransferTarget);
+    }
+
+    /// <summary>The twin of <see cref="TransferOut(string,string)"/>: <c>__pc = pc; goto __xfer;</c>.</summary>
+    public ImmutableArray<EmitStmt> TransferOutNodes(EmitExpr pc) => [SetPcNode(pc), TransferJumpNode()];
+
+    /// <summary>The twin of <see cref="ExplicitTransferJump"/>: <c>__atExit = false; goto __xfer;</c>.</summary>
+    public ImmutableArray<EmitStmt> ExplicitTransferJumpNodes()
+    {
+        var b = Builder;
+        return [b.Do(b.Store(b.LocalAt(Frame.AtExit), b.Constant(new PrimitiveType(Primitive.Boolean), false))), TransferJumpNode()];
+    }
+
+    /// <summary>The twin of <see cref="ExplicitTransferOut(string,string)"/>: <c>__pc = pc; __atExit = false; goto __xfer;</c>.</summary>
+    public ImmutableArray<EmitStmt> ExplicitTransferOutNodes(EmitExpr pc) => [SetPcNode(pc), .. ExplicitTransferJumpNodes()];
 
     /// <summary>Render the RESUME landing of one dispatch result: a USE declarative / Format-3 handler that
     /// completed with RESUME AT procedure-name returns that paragraph's pc, and the raise site transfers there
@@ -395,6 +526,19 @@ internal sealed class DispatchState
         set.Add(Set(DebugFromField, number, DebugEntryFrom(element, cause, performed)));
         set.Add(Set(DebugInSectionField, new PrimitiveType(Primitive.Boolean), cause != "StartProgram" && InDebugSection(element)));
         return set.ToImmutable();
+    }
+
+    /// <summary>The program class's field that says the statement last begun lies in a debugging section (recorded with <see cref="DebugLineField"/> where a debugging section monitors a USE procedure).</summary>
+    public const string DebugRaisedInSectionField = "__dbgRaisedInSection";
+
+    /// <summary>§1985:XV.3.2.4 GR21 a: the DEBUG-LINE of a USE procedure's debugging section is the statement that causes the procedure to run — <c>__dbgLine = line; __dbgRaisedInSection = …;</c>, the
+    /// two fields of the program class the dispatcher declares, as nodes.</summary>
+    public ImmutableArray<EmitStmt> DebugLineNodes(ElementEmissionScope element, EmitBuilder b, ModuleType? self, int line)
+    {
+        if (self is null) throw new InvalidOperationException("internal: a debug trigger's line is recorded in a program class, and this unit stands in none");
+        EmitStmt Set(string field, EmitType type, object value) =>
+            b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, field, type, false)), b.Constant(type, value)));
+        return [Set(DebugLineField, new PrimitiveType(Primitive.Int32), line), Set(DebugRaisedInSectionField, new PrimitiveType(Primitive.Boolean), InDebugSection(element))];
     }
 
     /// <summary>The program class's field of the next debug trigger's transfer cause (<c>DebugCause</c>), which the dispatcher declares.</summary>

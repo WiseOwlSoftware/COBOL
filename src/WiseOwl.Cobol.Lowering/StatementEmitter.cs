@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Lowering;
@@ -29,6 +30,9 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     private MoveEmitter _move => _u.Move;
     private ArithmeticEmitter _arith => _u.Arith;
     private AlterSwitchEmitter _alterSwitch => _u.AlterSwitch;
+    private SetSwitchesEmitter _setSwitches => _u.SetSwitches;
+    private ExceptionPerformEmitter _exceptionPerform => _u.ExceptionPerform;
+    private SearchEmitter _search => _u.Search;
     private AcceptDisplayEmitter _acceptDisplay => _u.AcceptDisplay;
     private EvaluateEmitter _evaluate => _u.Evaluate;
     private InitializeEmitter _initialize => _u.Initialize;
@@ -62,15 +66,22 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     }
 
     /// <summary>Emit the bounded dispatch that runs ONE procedure range from inside a statement — an out-of-line
-    /// PERFORM, a SORT/MERGE INPUT or OUTPUT PROCEDURE. The ONE caller of <see cref="DispatchState.DispatchCall"/>
-    /// (<c>ProcedureRangeCheckingDriftTests</c> pins that): the range's paragraphs are OTHER source statements, so
+    /// PERFORM, a SORT/MERGE INPUT or OUTPUT PROCEDURE, as the nodes of <see cref="DispatchState.DispatchCallNodes"/> (the ONE caller of them:
+    /// <c>ProcedureRangeCheckingDriftTests</c> pins that): the range's paragraphs are OTHER source statements, so
     /// when the enclosing statement's guard has run-time checking flags standing they run inside an all-off
     /// <see cref="EcEmitter.EnterCheckingBaseline"/> scope and set only what their own lines enable (§2023:7.3.25.4
-    /// GR6). Nothing is emitted around the call when no flag guard encloses it.</summary>
-    public void EmitProcedureRange(PcRange range, string comment = "", string? lastUsedFlag = null)
+    /// GR6). Nothing is emitted around the call when no flag guard encloses it. <paramref name="lastUsed"/> is the per-PERFORM <c>bool</c> local an
+    /// ITERATIVE out-of-line PERFORM declared before its loop (null for every other call): the call passes it as the dispatch method's <c>__lastUsed</c>
+    /// argument and sets it, so the PERFORM's first execution of the range is the explicit transfer it is and every later one is the implicit transfer
+    /// from the control mechanism, which enters an independent segment in its last-used state (§1985:XVI.1.4.3, the last-used case (1); §1985:IV.4.4.2 GR1).</summary>
+    public void EmitProcedureRange(PcRange range, string comment = "", Local? lastUsed = null)
     {
         using (_ecEmit.EnterCheckingBaseline())
-            _ctx.Writer.Line(_dispatchState.DispatchCall(_ctx.Element, range, comment, lastUsedFlag));
+        {
+            var b = _dispatchState.Builder;
+            using var family = b.Family(Tree.EmitFamily.PerformAndGoTo);
+            foreach (var node in _dispatchState.DispatchCallNodes(_ctx.Element, _ctx.Tree?.Self, range, comment, lastUsed)) _ctx.Writer.Node(node);
+        }
     }
 
     /// <summary>Emit a statement list (a paragraph case, an IF branch, or an inline-PERFORM body), suppressing dead
@@ -110,7 +121,11 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
             ? _ctx.NativeArithmeticOperation.Push(native) : (Scoped<bool>.RestoreScope?)null;
         // §1985:XV.3.2.4 GR21 a: the DEBUG-LINE of a USE procedure's debugging section is the statement that causes the procedure to run.
         if (_ctx.Element.DebugActive && _ctx.Element.DebugUseProcedure && s.DebugLine > 0)
-            _ctx.Writer.Line($"__dbgLine = {s.DebugLine}; __dbgRaisedInSection = {(_dispatchState.InDebugSection(_ctx.Element) ? "true" : "false")};");
+        {
+            var b = _dispatchState.Builder;
+            using var debugging = b.Family(Tree.EmitFamily.Debugging);
+            foreach (var node in _dispatchState.DebugLineNodes(_ctx.Element, b, _ctx.Tree?.Self, s.DebugLine)) _ctx.Writer.Node(node);
+        }
         if (!s.OperandEvaluation || _dispatchState.InOperandEvaluation) return s.Accept(this);
         bool saved = _dispatchState.EnterOperandEvaluation();
         try { return s.Accept(this); }
@@ -140,63 +155,14 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
         return false;
     }
 
-    // X3.23-1985 USE FOR DEBUGGING (VCR 7.17): a GO TO transfer is DEBUG-CONTENTS SPACES (Transfer); EXIT PARAGRAPH
-    // returns to the paragraph end (a controlled fall-through into pc+1) — DEBUG-CONTENTS "FALL THROUGH". DEBUG-LINE
-    // is the transferring statement's own source line.
-    // ⛔ Every one of these leaves the paragraph body through DispatchState.TransferOut — `__pc = t; goto __xfer;`
-    // — and never through a bare `break;`, which C# binds to the innermost lowered container (an inline PERFORM's
-    // loop, a DEPENDING switch) rather than to the dispatcher (see EmitterState.cs).
-    public bool Visit(BoundGoTo n) { var w = _ctx.Writer; _dispatchState.EmitDebugCause(_ctx.Element, w, "Transfer", n.SourceLine); w.Line(_dispatchState.ExplicitTransferOut(n.TargetPc)); return true; }
-
-    // EXIT PARAGRAPH (§2023:14.9.14.4 GR6): control passes to "an implicit CONTINUE statement immediately following the
-    // last explicit statement of the current paragraph, preceding any return mechanisms for that paragraph" — pc+1,
-    // where the dispatcher's at-exit test fires the paragraph's PERFORM/SORT/USE return. GR6's NOTE names those
-    // return mechanisms (PERFORM, SORT, USE); an INLINE PERFORM is none of them — it is a loop inside the paragraph —
-    // so an enclosing inline PERFORM has no standing to intercept the transfer.
-    public bool Visit(BoundExitParagraph n) { var w = _ctx.Writer; _dispatchState.EmitDebugCause(_ctx.Element, w, "FallThrough", n.SourceLine); w.Line(_dispatchState.TransferOut(_dispatchState.CurrentPc + 1)); return true; }
-
-    // EXIT SECTION (§2023:14.9.14.4 GR7): transfer to the unnamed empty paragraph after the section's last paragraph
-    // (SectionEndPc+1) from ANY paragraph of the section. When the enclosing bounded dispatch was entered with its
-    // exit AT the section end (PERFORM SECTION / PERFORM … THRU the section end / SORT-or-USE / the top-level end
-    // wall), the section's return mechanism must fire — an explicit `return __pc` that mirrors the bounded loop's
-    // `__atExit` tail-check (which a MID-section EXIT SECTION cannot reach, since __atExit was captured for the
-    // current pc, not the section end). Otherwise (exit ≠ section end) the transfer lands on SectionEndPc+1 exactly
-    // as EXIT PARAGRAPH does at a paragraph boundary. The `return __pc` is the section's OWN return mechanism
-    // (GR7's "preceding any return mechanisms for that section") and must stay BEFORE the jump: it is a C# `return`,
-    // which no lowered container can capture, so it needs no label — but it is reached only when __pc has already
-    // been set, which is why the assignment is rendered first.
-    public bool Visit(BoundExitSection n)
-    {
-        var w = _ctx.Writer;
-        _dispatchState.EmitDebugCause(_ctx.Element, w, "FallThrough", n.SourceLine);
-        w.Line($"__pc = {n.SectionEndPc + 1};");
-        w.Line($"if (__exitPc == {n.SectionEndPc}) return __pc;   // §2023:14.9.14.4 GR7 — the section's PERFORM/SORT/USE return");
-        w.Line(_dispatchState.TransferJump());
-        return true;
-    }
-    public bool Visit(BoundExitPerform n) => _dispatchState.F3Cur.Region switch   // §2023:14.9.14.4 GR4/GR5; §2023:14.9.28.4 GR16
-    {
-        // Inside a Format-3 PERFORM: imp-1 → goto the implicit-CONTINUE-before-FINALLY label; a handler pc-range →
-        // throw ExitPerformSignal (crosses the nested __Dispatch a goto cannot leave); FINALLY (imp-5) → goto the
-        // end label. Each transfers control (returns true — the statement sequence terminates).
-        F3Region.Imp1 => Emit($"goto __f3fin{_dispatchState.F3Cur.Id};", terminated: true),
-        F3Region.Handler => Emit($"throw new ExitPerformSignal({_dispatchState.F3Cur.Id});", terminated: true),
-        F3Region.Finally => Emit($"goto __f3end{_dispatchState.F3Cur.Id};", terminated: true),
-        // Ordinary inline PERFORM: EXIT PERFORM → goto __pexit (past the loop, leaving EVERY nested VARYING level,
-        // §2023:14.9.14.4 GR5a); EXIT PERFORM CYCLE → goto __pcont (the loop-control boundary, so the VARYING augment +
-        // re-test still run, §2023:14.9.14.4 GR5b / §2023:14.9.28.4 GR13). A bare break/continue exits/cycles only the innermost
-        // C# loop, wrong for a multi-level VARYING (CA31/CA32). The __pexit/__pcont labels are emitted by EmitPerform.
-        F3Region.Inline => Emit(n.Cycle ? $"goto __pcont{_dispatchState.F3Cur.Id};" : $"goto __pexit{_dispatchState.F3Cur.Id};", terminated: true),
-        // ⛔ THE INVARIANT IS ESTABLISHED AT BIND TIME, SO THIS ARM THROWS. F3Region.None means "not inside
-        // any PERFORM", which ISO §2023:14.9.14.3 SR8 forbids for EXIT PERFORM — and ControlFlowBinder.BindExit
-        // REFUSES that program, so a BoundExitPerform can only reach here from a compiler defect. The arm does not emit
-        // `break;`/`continue;` as a "defensive fallback": a bare `break` would leave the pc
-        // dispatcher's `switch (__pc)` WITHOUT advancing __pc, so the enclosing `while` would re-enter the same
-        // paragraph forever. A fallback that silently means something hides a binder defect.
-        _ => throw new InvalidOperationException(
-            "EXIT PERFORM emitted outside any PERFORM region (ISO §2023:14.9.14.3 SR8 is enforced at bind time by "
-            + "ControlFlowBinder.BindExit — reaching this arm means the binder admitted a statement it must refuse)"),
-    };
+    // X3.23-1985 USE FOR DEBUGGING (VCR 7.17): a GO TO transfer is DEBUG-CONTENTS SPACES (Transfer); EXIT PARAGRAPH returns to the paragraph end
+    // (a controlled fall-through into pc+1) — DEBUG-CONTENTS "FALL THROUGH". DEBUG-LINE is the transferring statement's own source line.
+    // ⛔ Every one of these leaves the paragraph body through the dispatcher's transfer label (DispatchState.TransferOutNodes) and never through a bare `break;`,
+    // which C# binds to the innermost lowered container (an inline PERFORM's loop, a DEPENDING switch) rather than to the dispatcher (see EmitterState.cs).
+    public bool Visit(BoundGoTo n) { _controlFlow.EmitGoTo(n); return true; }
+    public bool Visit(BoundExitParagraph n) { _controlFlow.EmitExitParagraph(n); return true; }
+    public bool Visit(BoundExitSection n) { _controlFlow.EmitExitSection(n); return true; }
+    public bool Visit(BoundExitPerform n) { _controlFlow.EmitExitPerform(n); return true; }
 
     private bool Emit(string line, bool terminated) { _ctx.Writer.Line(line); return terminated; }
     public bool Visit(BoundGoToDepending n) { _controlFlow.EmitGoToDepending(n); return false; }
@@ -209,22 +175,6 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     public bool Visit(BoundSendToServer n) { _messaging.Emit(n); return false; }
     public bool Visit(BoundSendResponse n) { _messaging.Emit(n); return false; }
     public bool Visit(BoundReceiveMessage n) { _messaging.Emit(n); return false; }
-    /// <summary>⛔ THE CONTINUE AFTER SUSPENSION CALL, ONE ARM PER CARRIER. §2023:14.9.9.4 GR1: the sign
-    /// test (GR1a/GR1b: a fractional (-1,0) still sets the EC) and the m=0 truncation (the implicit COMPUTE without
-    /// ROUNDED) are taken by <c>CobolTiming.ContinueAfter</c> from the value in ITS OWN DOMAIN, which then clamps to
-    /// the maximum meaningful value through the carrier's SATURATING position reader. The emitter narrows nothing: a
-    /// <c>(long)</c> cast here wrapped 2^64 seconds to 0, the SDIDI low-digit landing turned 10^40 into 0, an
-    /// <c>(Int128)</c> cast of a UInt128 at or above 2^127 went negative, and a binary64 image rounds 0.999... up to
-    /// 1.0. A carrier this switch does not map throws, so the carrier drift test (every <see cref="NumXCarrier"/>
-    /// renders a call onto its own overload) fails the build of a fifth carrier before a user meets it.</summary>
-    internal static string ContinueAfterCall(NumX x, string check) => x.Carrier switch
-    {
-        NumXCarrier.Binary64 or NumXCarrier.Sdidi => RuntimeApi.ContinueAfter(x.Expr, check),
-        NumXCarrier.UnsignedWide => RuntimeApi.ContinueAfterScaled($"(UInt128)({x.Expr})", x.Scale.ToString(), check),
-        NumXCarrier.Scaled => RuntimeApi.ContinueAfterScaled($"(Int128)({x.Expr})", x.Scale.ToString(), check),
-        _ => throw new InvalidOperationException($"CONTINUE AFTER: no suspension call for the carrier {x.Carrier}"),
-    };
-
     /// <summary>⛔ THE INTERVAL OF A RECEIVE'S CONTINUE AFTER, ONE ARM PER CARRIER, THE SIBLING OF <see cref="ContinueAfterCall"/> (DESIGN-message-control.md
     /// §0 Q5): <c>CobolTiming.Interval</c> takes GR1's sign and whole seconds from the value in its own domain, the rule CONTINUE AFTER suspends by, so a RECEIVE waits exactly as
     /// long as the CONTINUE statement would. A carrier this switch does not map throws.</summary>
@@ -236,26 +186,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
         _ => throw new InvalidOperationException($"CONTINUE AFTER: no interval call for the carrier {x.Carrier}"),
     };
 
-    public bool Visit(BoundContinueAfter n)
-    {
-        // CONTINUE AFTER n SECONDS (§2023:14.9.9.4 GR1): the interval is evaluated ONCE and handed to
-        // the runtime on the carrier it evaluated on (ContinueAfterCall); the emitter narrows nothing.
-        var x = _num.Render(n.Seconds, ReceiverContext.None);
-        string check = n.CheckLessThanZero ? "true" : "false";
-        string call = ContinueAfterCall(x, check);
-        if (!n.CheckLessThanZero)
-        {
-            _ctx.Writer.Line(call + ";");
-            return false;
-        }
-        // §2023:14.6.13.1.4: the NONFATAL condition's USE-declarative selection at the raise
-        // point — the runtime reports the raise and the site dispatches; the nonfatal default is to
-        // continue, so no throw arm. The recorded-but-never-dispatched status left the golden's own
-        // generated handler pc as dead code.
-        using (_ctx.Writer.Block($"if ({call})"))
-            _ecEmit.EmitSelection("\"EC-CONTINUE-LESS-THAN-ZERO\"", terminate: null);
-        return false;
-    }
+    public bool Visit(BoundContinueAfter n) { _controlFlow.EmitContinueAfter(n); return false; }
 
     public bool Visit(BoundImplicitSeries n)
     {
@@ -281,23 +212,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
         return terminated;
     }
 
-    public bool Visit(BoundNextSentence n)
-    {
-        // §2023:14.9.19.4 GR4 (the THEN phrase) and GR6 (the ELSE phrase) state the SAME transfer — "control is
-        // transferred to an implicit CONTINUE statement immediately preceding the next separator period" — and the
-        // binder does not record which arm the node came from, so ONE lowering serves both and the two arms cannot
-        // diverge. Within a paragraph that is the label planted at the sentence boundary; in the
-        // LAST sentence there is no following sentence, so the implicit CONTINUE before the separator period IS the
-        // paragraph fall-through (pc+1 — the dispatcher's at-exit check then handles a PERFORM return), reached
-        // through the dispatcher transfer idiom. (A bare `break` would be wrong here: inside an inline PERFORM
-        // it binds to the loop, so control would resume after END-PERFORM — inside the very sentence GR4/GR6 say to
-        // leave — while the same statement in a NON-last sentence is correct, being a goto.)
-        var w = _ctx.Writer;
-        if (_dispatchState.SentenceEndLabel is { } lbl) { w.Line($"goto {lbl};"); return true; }
-        _dispatchState.EmitDebugCause(_ctx.Element, w, "FallThrough", n.SourceLine);   // to pc+1 (X3.23-1985 "FALL THROUGH", VCR 7.17)
-        w.Line(_dispatchState.TransferOut(_dispatchState.CurrentPc + 1));
-        return true;
-    }
+    public bool Visit(BoundNextSentence n) { _controlFlow.EmitNextSentence(n); return true; }
 
     public bool Visit(BoundUnsupported n) { _ctx.Writer.Line(LoudStmt(n.Feature)); return false; }
     // A skeleton's bound tree is never emitted (OoDriver.SkeletonClasses): reaching one here is a pipeline defect.
@@ -334,10 +249,10 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     // ── Conditionals / loops / SEARCH / EVALUATE ─────────────────────────────────────────────────────────────
     public bool Visit(BoundIf n) { _controlFlow.EmitIf(n); return false; }
     public bool Visit(BoundInlinePerform n) { _controlFlow.EmitInlinePerform(n); return false; }
-    public bool Visit(BoundExceptionPerform n) { _controlFlow.EmitExceptionPerform(n); return false; }
+    public bool Visit(BoundExceptionPerform n) { _exceptionPerform.EmitExceptionPerform(n); return false; }
     public bool Visit(BoundOutOfLinePerform n) { _controlFlow.EmitOutOfLinePerform(n); return false; }
     public bool Visit(BoundSetConditions n) { _set.EmitSet(n); return false; }
-    public bool Visit(BoundSetSwitches n) { _alterSwitch.EmitSetSwitches(n); return false; }
+    public bool Visit(BoundSetSwitches n) { _setSwitches.EmitSetSwitches(n); return false; }
     public bool Visit(BoundAlter n) { _alterSwitch.EmitAlter(n); return false; }
     public bool Visit(BoundGoToAlterable n) { _alterSwitch.EmitGoTo(n); return true; }
     public bool Visit(BoundSetTo n) { _set.EmitSetTo(n); return false; }
@@ -346,7 +261,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     public bool Visit(BoundHoldTableAll n) { _tableHold.Emit(n); return false; }
     public bool Visit(BoundSetSize n) { _set.EmitSetSize(n); return false; }
     public bool Visit(BoundSetContent n) { _set.EmitSetContent(n); return false; }
-    public bool Visit(BoundSearch n) { _controlFlow.EmitSearch(n); return false; }
+    public bool Visit(BoundSearch n) { _search.EmitSearch(n); return false; }
     public bool Visit(BoundEvaluate n) { _evaluate.Emit(n); return false; }
     public bool Visit(BoundInspect n) { _inspect.Emit(n); return false; }
     public bool Visit(BoundCorresponding n) { _corresponding.Emit(n); return false; }
