@@ -64,9 +64,10 @@ internal static class StorageTypes
         : item.Occurs is not null ? new ArrayType(item.ElementTreeType())
         : item.ElementTreeType();
 
-    /// <summary>The tree type of <paramref name="storage"/>.</summary>
+    /// <summary>The tree type of <paramref name="storage"/>: an object reference held as possibly null, as <see cref="ElementTreeType"/> holds it.</summary>
     public static EmitType Of(StorageType storage) => storage switch
     {
+        StorageType.Scalar { Carrier.Kind: CarrierKind.ObjectReference } s => new NullableType(CarrierTypes.Of(s.Carrier)),
         StorageType.Scalar s => CarrierTypes.Of(s.Carrier),
         StorageType.Record r => new ModuleType(r.StructName),
         StorageType.Array a => new ArrayType(Of(a.Element)),
