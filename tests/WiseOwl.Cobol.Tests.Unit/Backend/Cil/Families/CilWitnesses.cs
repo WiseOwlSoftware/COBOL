@@ -764,6 +764,44 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.9.28.4 GR10, GR12, GR13", "1\n2\n3\n4\n");
 
+    /// <summary>An inline PERFORM UNTIL with the TEST BEFORE phrase implied (the PerformAndGoTo family; its condition is the conditions family's). §2023:14.9.28.4 GR10: the statements
+    /// are performed until N = 3 is true, the condition tested before each pass, so they run for N 0, 1 and 2, each adding 1 and displaying N: <c>1 2 3</c>; the condition is then
+    /// true and control passes to the end of the PERFORM: <c>END</c>. The PERFORM encloses statements, so its code after them (the test) resumes its own sequence point.</summary>
+    public static readonly CilWitnessProgram PerformUntil = new("perfuntil", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PERFUNTIL.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 N PIC 9 VALUE 0.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            PERFORM UNTIL N = 3
+                ADD 1 TO N
+                DISPLAY N
+            END-PERFORM.
+            DISPLAY "END".
+            STOP RUN.
+        """), "§2023:14.9.28.4 GR10", "1\n2\n3\nEND\n");
+
+    /// <summary>An inline PERFORM WITH TEST AFTER (the PerformAndGoTo family). §2023:14.9.28.4 GR10: with TEST AFTER the PERFORM functions as with TEST BEFORE except that the
+    /// condition is tested after the statements execute, so they run once although N > 3 is already true when the PERFORM is entered: N becomes 6, <c>6</c>; the condition is then
+    /// true and control passes to the end of the PERFORM: <c>END</c>. The test follows the statements, so it resumes the PERFORM's point.</summary>
+    public static readonly CilWitnessProgram PerformTestAfter = new("perfafter", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PERFAFTER.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 N PIC 9 VALUE 5.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            PERFORM WITH TEST AFTER UNTIL N > 3
+                ADD 1 TO N
+                DISPLAY N
+            END-PERFORM.
+            DISPLAY "END".
+            STOP RUN.
+        """), "§2023:14.9.28.4 GR10", "6\nEND\n");
+
     /// <summary>EVALUATE (the IfAndEvaluate family; its comparisons are the conditions family's). §2023:14.9.13.4 GR4: the WHEN phrases are processed left to right and the first satisfied is selected (GR5a),
     /// and the statement ends with its statements (GR5c); N is 2, so <c>TWO</c>; with no WHEN selected, WHEN OTHER (GR5b) selects <c>OTHER</c> (M is 9).</summary>
     public static readonly CilWitnessProgram EvaluateForms = new("evalforms", 2023, Fixed("""
@@ -993,7 +1031,7 @@ internal static class CilWitnesses
         [Cil2, Cil3, Cil5, Cil5At85, Cil5At2002, DisplayForms, DisplayNoAdvancing, DisplayUponSyserr, MoveForms, MoveAt85, AddForms,
          AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue, NumericItemForms, NumericEditedAndFloat, GroupMove, BitAndNationalGroups,
          StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
-         GoToDepending, PerformTimes, PerformVarying, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
+         GoToDepending, PerformTimes, PerformVarying, PerformUntil, PerformTestAfter, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
          RaiseDeclarative, RaiseResumeNext, ValidateConditions, ValidateStatus];
 }

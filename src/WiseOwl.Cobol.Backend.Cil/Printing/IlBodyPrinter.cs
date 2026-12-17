@@ -43,8 +43,19 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     private readonly Dictionary<int, IlLabel> _labels = [];
     private readonly Dictionary<int, ImmutableArray<Block>> _labelRegions;
     private ImmutableArray<Block> _regions = [];   // the try bodies and handlers the printer is inside, outermost first
-    private readonly Stack<StatementSpan> _scopes = new();
+    private readonly Stack<Scope> _scopes = new();
+
+    /// <summary>A COBOL statement being printed: its span, and whether its sequence point is written, that is marked at an instruction no nested statement's point took
+    /// (<see cref="Instruction"/> the one it was last marked at). A statement whose code begins with a nested statement's has written none until its own code resumes, and that
+    /// point is its first, spanning the statement, as the C# back end writes it (DESIGN-listing section 6.9).</summary>
+    private sealed class Scope(StatementSpan span)
+    {
+        public StatementSpan Span { get; } = span;
+        public bool Written { get; set; }
+        public int Instruction { get; set; } = -1;
+    }
     private bool _resume;       // the next statement of the innermost scope follows a nested scope: it resumes the scope's point
+    private (StatementSpan Span, bool Resumed)? _point;   // the sequence point the code being printed carries; null when hidden or none yet
     private bool _hidden;       // the next statement outside every scope follows code inside one: it starts at a hidden point
     private IlLabel? _returnLabel;
     private IlLocal? _returnLocal;
@@ -126,8 +137,9 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     {
         if (statement is not StatementScope)
         {
+            // A label is no code: the point a nested statement left pending waits for the code after it (the C# back end writes a label hidden).
             if (_scopes.Count == 0) HiddenIfPending();
-            else if (_resume) Resume();
+            else if (_resume && statement is not Label) Resume();
         }
         return statement.Accept(this);
     }
@@ -137,6 +149,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         if (!_hidden) return;
         _hidden = false;
         if (_lastDocument is { } document) _il.MarkHiddenSequencePoint(document);
+        _point = null;
     }
 
     private IlDocument? _lastDocument;
@@ -144,7 +157,15 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     private void Resume()
     {
         _resume = false;
-        Point(_scopes.Peek(), resumed: true);
+        Mark(_scopes.Peek());
+    }
+
+    /// <summary>Mark the point of <paramref name="scope"/> at the next instruction: its first, spanning the statement, unless it has written one, then its verb.</summary>
+    private void Mark(Scope scope)
+    {
+        Point(scope.Span, resumed: scope.Written);
+        scope.Written = true;
+        scope.Instruction = _il.Count;
     }
 
     /// <summary>A sequence point of the statement at <paramref name="span"/>: its first spans the statement, a later one (<paramref name="resumed"/>, its code after a
@@ -156,6 +177,17 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         // The span the binder recorded, its end column exclusive as the portable PDB records it.
         (int endLine, int endColumn) = resumed ? span.ResumedPointEnd : span.PointEnd;
         _il.MarkSequencePoint(document, span.Line, span.Column, endLine, endColumn);
+        _point = (span, resumed);
+    }
+
+    /// <summary>The point a loop's header carries, at its entry: the loop's test (and a <c>for</c> loop's step) is code of the header, which the C# back end writes on the header's
+    /// line, so it carries the header's point however the code after a statement nested in the body left it (DESIGN-listing section 6.9).</summary>
+    private (StatementSpan Span, bool Resumed)? HeaderPoint() => _scopes.Count > 0 ? _point : null;
+
+    /// <summary>Mark <paramref name="header"/> (<see cref="HeaderPoint"/>) again where the loop's header code resumes after its body, when the body's code left another point.</summary>
+    private void ResumeHeader((StatementSpan Span, bool Resumed)? header)
+    {
+        if (header is { } point && _point != point) Point(point.Span, point.Resumed);
     }
 
     public bool Visit(Block n)
@@ -222,12 +254,14 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
 
     public bool Visit(While n)
     {
+        var header = HeaderPoint();
         IlLabel test = _il.DefineLabel(), body = _il.DefineLabel();
         _il.Branch(IlOp.Br, test);
         _il.MarkLabel(body);
         Statement(n.Body);
         _il.MarkLabel(test);
         HiddenAfter(n.Body);
+        ResumeHeader(header);
         Emit(n.Condition);
         _il.Branch(IlOp.Brtrue, body);
         return !IsTrue(n.Condition);
@@ -236,14 +270,20 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     public bool Visit(For n)
     {
         if (n.Environment is not null) throw Unprinted(n);   // a closure environment is not printed yet (DisplayClassDecl)
+        var header = HeaderPoint();
         foreach (var init in n.Init) Statement(init);
         IlLabel test = _il.DefineLabel(), body = _il.DefineLabel();
         _il.Branch(IlOp.Br, test);
         _il.MarkLabel(body);
         bool completes = Statement(n.Body);
-        if (completes) EmitDiscarded(n.Step);
+        if (completes)
+        {
+            ResumeHeader(header);
+            EmitDiscarded(n.Step);
+        }
         _il.MarkLabel(test);
         HiddenAfter(n.Body);
+        ResumeHeader(header);
         Emit(n.Condition);
         _il.Branch(IlOp.Brtrue, body);
         return !IsTrue(n.Condition);
@@ -254,6 +294,8 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         IlLabel body = _il.MarkNewLabel();
         Statement(n.Body);
         HiddenAfter(n.Body);
+        // The test follows the body on a line of its own (the C# back end's `while (condition);`): code after a nested statement, which resumes the scope's point.
+        if (_scopes.Count > 0 && _resume) Resume();
         Emit(n.Condition);
         _il.Branch(IlOp.Brtrue, body);
         return !IsTrue(n.Condition);
@@ -521,8 +563,11 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     {
         _hidden = false;
         _resume = false;
-        Point(n.Span);
-        _scopes.Push(n.Span);
+        // A nested statement's point at the instruction its enclosing statement's took replaces it (the builder keeps one point per instruction): that statement has written none.
+        if (_scopes.TryPeek(out var enclosing) && enclosing.Instruction == _il.Count) enclosing.Written = false;
+        var scope = new Scope(n.Span);
+        _scopes.Push(scope);
+        Mark(scope);
         bool completes;
         try
         {

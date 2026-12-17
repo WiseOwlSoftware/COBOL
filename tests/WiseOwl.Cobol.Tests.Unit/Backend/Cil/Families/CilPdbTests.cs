@@ -59,6 +59,8 @@ public sealed class CilPdbTests
             List<Statement> reachable = [.. statements.Where(s => !s.AfterUnconditionalEnd)];
             string[] expectedShapes = [.. reachable.Select(s => s.Span.Shape).Order(StringComparer.Ordinal)];
             HashSet<string> resumable = [.. reachable.Where(s => s.Encloses).Select(s => s.Verb.Shape)];
+            // a loop's test and step are code of its header, which carries the statement's first point again (DESIGN-listing section 6.9): only a statement that encloses another has one
+            HashSet<string> recurring = [.. reachable.Where(s => s.Encloses).Select(s => s.Span.Shape)];
 
             List<string>? first = null;
             foreach (CilCompilation c in compilations.Skip(1))
@@ -66,8 +68,9 @@ public sealed class CilPdbTests
                 string who = $"{BackendNames.Of(c.Backend)} on {witness}";
                 Assert.True(File.Exists(c.Pdb), $"{who}: no PDB beside the assembly");
                 List<Point> actual = Visible(c.Pdb, document: null);
-                // (a) One point per reachable statement at its span; every other point resumes an enclosing statement at its verb.
-                string[] firstShapes = [.. actual.Select(p => p.Shape).Where(shape => !resumable.Contains(shape)).Order(StringComparer.Ordinal)];
+                // (a) One point per reachable statement at its span; every other point resumes an enclosing statement, at its verb or, where its loop header's code resumes, at its span.
+                string[] firstShapes = [.. actual.Select(p => p.Shape).Where(shape => !resumable.Contains(shape)).GroupBy(shape => shape)
+                    .SelectMany(g => recurring.Contains(g.Key) ? g.Take(expectedShapes.Count(e => e == g.Key)) : g).Order(StringComparer.Ordinal)];
                 Assert.True(expectedShapes.SequenceEqual(firstShapes),
                     $"{who}: the visible sequence points are not one per reachable statement at its span (and the verbs of enclosing statements)\nstatements:\n  {string.Join("\n  ", expectedShapes)}\npoints:\n  {string.Join("\n  ", actual.Select(p => p.Shape).Order(StringComparer.Ordinal))}");
                 List<string> points = [.. actual.Select(p => p.ToString()).Order(StringComparer.Ordinal)];
@@ -87,11 +90,12 @@ public sealed class CilPdbTests
     /// ⛔ EACH POINT IS AT ITS STATEMENT'S FIRST INSTRUCTION (the lead's review item 5: a point one statement late passed
     /// the span test). In the dispatcher, in IL order:
     /// <list type="bullet">
-    /// <item>every sequence point is at an instruction boundary, and each statement's first visible point, in offset order,
-    /// follows the order the program states the statements (paragraph by paragraph, a nested statement after the one that
-    /// encloses it); any other visible point resumes a statement that encloses one already met;</item>
-    /// <item>the first statement of each paragraph has its point at that paragraph's case of the dispatcher's
-    /// <c>switch</c>, the paragraph's first instruction;</item>
+    /// <item>every sequence point is at an instruction boundary; every reachable statement has its first visible point, and
+    /// any other visible point resumes a statement already met that encloses another, at its verb or (its loop's test or step,
+    /// code of the loop's header) at its span. Code need not follow the order the statements are written: a TEST AFTER loop's
+    /// body precedes its test, and RETURN tests NOT AT END before AT END;</item>
+    /// <item>each paragraph's first instruction, its case of the dispatcher's <c>switch</c>, carries the first point of the
+    /// paragraph's first statement or of the statement its code begins with: the first statement nested in it, and so on;</item>
     /// <item>the code from a statement's point (its first or a resumed one) to the next point (visible or hidden) is that
     /// statement's: a DISPLAY's region loads exactly its own alphanumeric literals (<c>ldstr</c>, in the order written), and
     /// no other statement's region loads any DISPLAY literal of the program.</item>
@@ -123,26 +127,31 @@ public sealed class CilPdbTests
                 HashSet<int> boundaries = [.. instructions.Select(i => i.Offset)];
                 Assert.All(points, p => Assert.True(boundaries.Contains(p.Offset), $"{who}: a sequence point at IL_{p.Offset:X4}, inside an instruction"));
 
-                // the visible points in offset order: each is the next statement's first point, or resumes a statement already met that encloses another
-                List<(BoundStatement Statement, int Paragraph, bool First)> order = [.. paragraphs.SelectMany((p, pi) => p.Select((st, si) => (st, pi, si == 0)))];
+                // each paragraph's case carries the first point of its first statement or of the statement its code begins with
+                for (int pi = 0; pi < paragraphs.Count; pi++)
+                {
+                    if (paragraphs[pi].Count == 0) continue;
+                    int target = switchTargets[pi];
+                    HashSet<string> leading = [.. Leading(paragraphs[pi][0]).Select(Shape)];
+                    Assert.True(points.Any(p => p.Offset == target && !p.Hidden && leading.Contains(p.Shape)),
+                        $"{who}: paragraph {pi}'s case at IL_{target:X4} carries no first point of its leading statements ({string.Join("; ", leading)})");
+                }
+
+                // the visible points in offset order: each is a statement's first point, or resumes a statement already met that encloses another
                 var met = new List<BoundStatement>();
-                int k = 0;
                 foreach (var (start, _, shape) in points.Where(p => !p.Hidden))
                 {
                     BoundStatement statement;
-                    if (k < order.Count && Shape(order[k].Statement) == shape)
+                    if (statements.FirstOrDefault(st => !met.Contains(st) && Shape(st) == shape) is { } fresh)
                     {
-                        (statement, int pi, bool first) = order[k++];
-                        if (first)
-                            Assert.True(start == switchTargets[pi],
-                                $"{who}: paragraph {pi}'s first statement ({statement.GetType().Name}) has its point at IL_{start:X4}, its case at IL_{switchTargets[pi]:X4}");
+                        statement = fresh;
                         met.Add(statement);
                     }
                     else
                     {
-                        BoundStatement? resumed = met.LastOrDefault(st => VerbShape(st) == shape && Preorder(st).Skip(1).Any());
+                        BoundStatement? resumed = met.LastOrDefault(st => (VerbShape(st) == shape || Shape(st) == shape) && Preorder(st).Skip(1).Any());
                         Assert.True(resumed is not null,
-                            $"{who}: the visible point at IL_{start:X4} ({shape}) is neither statement {k}'s first point ({(k < order.Count ? Shape(order[k].Statement) : "none left")}) nor the verb of a statement met that encloses another");
+                            $"{who}: the visible point at IL_{start:X4} ({shape}) is neither a statement's first point nor the point of a statement met that encloses another");
                         statement = resumed!;
                     }
                     int end = points.Select(p => p.Offset).Where(o => o > start).DefaultIfEmpty(int.MaxValue).Min();
@@ -154,9 +163,17 @@ public sealed class CilPdbTests
                         Assert.True(!loaded.Any(displayLiterals.Contains),
                             $"{who}: {statement.GetType().Name}'s region [IL_{start:X4}, IL_{end:X4}) loads a DISPLAY's literal: [{string.Join(", ", loaded)}]");
                 }
-                Assert.True(k == order.Count, $"{who}: {order.Count - k} statements have no visible point in the dispatcher, the first {(k < order.Count ? order[k].Statement.GetType().Name : "")}");
+                List<BoundStatement> pointless = [.. statements.Where(st => !met.Contains(st))];
+                Assert.True(pointless.Count == 0, $"{who}: {pointless.Count} statements have no visible point in the dispatcher, the first {(pointless.Count > 0 ? pointless[0].GetType().Name : "")}");
             }
         });
+    }
+
+    /// <summary><paramref name="statement"/>, the first statement nested in it, the first nested in that, and so on: the statements whose point the code of
+    /// <paramref name="statement"/> may begin with (a TEST AFTER loop's code begins with its body's).</summary>
+    private static IEnumerable<BoundStatement> Leading(BoundStatement statement)
+    {
+        for (BoundStatement? s = Preorder(statement).FirstOrDefault(); s is not null; s = Preorder(s).Skip(1).FirstOrDefault()) yield return s;
     }
 
     /// <summary><paramref name="statement"/> and the statements nested in its phrases, in the order written: each statement that has a span, and so a point; a
