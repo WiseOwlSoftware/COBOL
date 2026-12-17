@@ -1,0 +1,34 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.Tree;
+
+namespace WiseOwl.Cobol.Lowering.Roslyn;
+
+/// <summary>
+/// The places and positions the data-address operands are built from (§2023:8.4.3.11, the pointer statements of §2023:14.9.39 Format 7, §2023:14.9.3 and §2023:14.9.15):
+/// a BASED item's implicit data-address pointer as a place a store assigns, the checked zero-based offset of a reference modifier's leftmost position, and an
+/// occurs-depending group's current extent in the positions a reference modifier counts. <c>PtrEmitter</c> is their caller.
+/// </summary>
+internal sealed partial class PlaceTree
+{
+    /// <summary>A BASED item's data-address pointer (§2023:8.6.5), the <c>ManagedPointer</c> field of the program class its binder named, as the place an ALLOCATE or a SET … ADDRESS OF
+    /// assigns (§2023:14.9.3.4 GR3, §2023:14.9.39.4 GR13). A field no BASED item of the unit declares is refused (<see cref="UnbuiltPlaceException"/>).</summary>
+    public EmitPlace PointerFieldPlace(string field)
+    {
+        bool isStatic = _pointerFields.TryGetValue(field, out bool declaredStatic) ? declaredStatic
+            : throw Unbuilt($"the data-address pointer {field}, which no BASED item of the unit's class declares");
+        return _b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, field, RuntimeRefs.Types.ManagedPointer, isStatic));
+    }
+
+    /// <summary>The checked ZERO-BASED offset of a reference modifier's leftmost position, an <c>int</c>, for an operand that needs the position and not the slice
+    /// (<c>ADDRESS OF identifier-1(leftmost:length)</c>, §2023:8.4.3.11.4 GR1 over §2023:8.4.3.3.4 GR5): <c>CobolString.RefModStartOffset</c> of the leftmost position and the length
+    /// as the slice states them (<see cref="SliceLengthOf"/>), tested against <paramref name="size"/>, identifier-1's positions.</summary>
+    public EmitExpr RefModStartOffset(RefModSpec spec, EmitExpr size) =>
+        _b.Call(RuntimeRefs.CobolString.RefModStartOffset, null, ToOccurrence(PositionOf(spec.Start)), SliceLengthOf(spec.Length), size, _b.Constant(Bool, spec.AllowZeroLength));
+
+    /// <summary>The current size of an occurs-depending group operand in the positions a reference modifier counts (§2023:13.18.38.4 GR8, §2023:8.4.3.3.4 GR5), an <c>int</c>: the
+    /// character positions of its storage image, or for a group that is as-if elementary the bit or national positions of its value (<see cref="CurrentPositions"/>), the three
+    /// channels <see cref="SendingGroupValue"/> reads, so an operand that needs the size cannot disagree with the read.</summary>
+    public EmitExpr CurrentExtentPositions(OdoGroupPlace o) => o.Item.IsAsIfElementary ? CurrentPositions(o) : CurrentChars(o);
+}

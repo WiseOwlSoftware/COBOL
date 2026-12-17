@@ -144,38 +144,9 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// receiver IS, which is why <see cref="BoundPointerReceiver"/> carries the kind per operand and the two
     /// spellings may be mixed in one statement. A separate node and a separate emitter for the GR13
     /// half at arity one could not express a mixed statement.</para></summary>
-    public void EmitSetPointer(BoundSetPointer s)
-    {
-        // A copy of one data pointer into identifier-5 receivers is emit-tree nodes; an ADDRESS OF sender and a based data-name-1 receiver keep the text (kb/Work PB6874).
-        if (s.Address is null && s.Receivers.All(r => r.Based is null)
-            && SetNodes.TryHandleCopy(ctx, SetNodes.HandleKind.DataPointer, [.. s.Receivers.Select(r => r.Pointer!)], s.Source, s.ToNull, out var nodes))
-        {
-            WriteNodes(nodes);
-            return;
-        }
-        // The sender is ONE operand OUTSIDE the printed repetition, so it is evaluated ONCE —
-        // which also makes `SET P1 P2 TO ADDRESS OF R` and a receiver that names the sender's own item agree
-        // with the rule. A TO NULL sender is the constant and needs no local.
-        string src = s.ToNull ? $"{RuntimeApi.Access.ManagedPointerNull}"
-            : ctx.SendOnce(s.Address is { } a ? ptr.AddressOfText(a)   // §2023:8.4.3.11 data-address-identifier sender
-                                              : PlaceRenderer.Read(s.Source!), s.Receivers.Count, PointerStem);
-        BoundOperand? sender = s.ToNull ? null : s.Address is { } ad ? new BoundAddressOperand(ad, null) : new BoundFieldOperand(s.Source!);
-        foreach (var r in s.Receivers)
-            if (r.Based is { } based) ptr.EmitSetAddressOfBased(based, src);       // GR13 — data-name-1
-            else ctx.Writer.Line(StorePointer(sender, s.Receivers.Count, r.Pointer!, src)   // GR12 — identifier-5
-                                 + "   // SET pointer (ISO §2023:14.9.39.4 GR12, Format 7)");
-    }
-
-    /// <summary>The store of a pointer-family SET's sending address <paramref name="src"/> into <paramref name="receiver"/>
-    /// — Formats 7, 8 and 9, whose general rules each say the receiver's "Item identification ... is done immediately before
-    /// the value of that data item is changed" (ISO §2023:14.9.39.4 GR12, GR14, GR16), so the sender is evaluated first
-    /// (<see cref="PlaceIdentification.SenderFirst"/>). With more than one receiver
-    /// <c>EmitCore.SendOnce</c> has already evaluated the sender into a local ahead of every store, and a TO NULL sender
-    /// (<paramref name="sender"/> null) evaluates nothing, so both store in place.</summary>
-    private static string StorePointer(BoundOperand? sender, int receivers, Place receiver, string src) =>
-        sender is not null && receivers == 1
-            ? PlaceIdentification.SenderFirst(sender, receiver, src, v => PlaceRenderer.Write(receiver, v))
-            : PlaceRenderer.Write(receiver, src);
+    public void EmitSetPointer(BoundSetPointer s) =>
+        ptr.EmitHandleCopy(PtrEmitter.HandleKind.DataPointer, [.. s.Receivers.Select(r => new PtrEmitter.HandleReceiver(r.Pointer, r.Based))],
+            s.ToNull ? null : s.Address is { } a ? new BoundAddressOperand(a, null) : new BoundFieldOperand(s.Source!));   // §2023:8.4.3.11 data-address-identifier sender
 
     /// <summary><c>SET LOCALE … TO …</c> (ISO §2023:14.9.39 Format 11): one call on the run unit's ONE
     /// <c>LocaleState</c> per (first operand, source) pair — GR22 (the user default), GR23a/b/c (the categories from a
@@ -226,41 +197,23 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
 
     /// <summary><c>SET program-pointer… TO {NULL | program-pointer}</c> (ISO §2023:14.9.39 Format 9; P10 Step 7):
     /// a straight carrier copy — the Format-4 data-pointer twin over <c>ProgramPointer</c>.</summary>
-    public void EmitSetProgramPointer(BoundSetProgramPointer s)
-    {
-        if (SetNodes.TryHandleCopy(ctx, SetNodes.HandleKind.ProgramPointer, s.Targets, s.Source, s.ToNull, out var nodes)) { WriteNodes(nodes); return; }
-        string src = s.ToNull ? $"{RuntimeApi.Access.ProgramPointerNull}"
-            : ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, ProgramPointerStem);   // §2023:14.9.39.4 GR16
-        BoundOperand? sender = s.ToNull ? null : new BoundFieldOperand(s.Source!);
-        foreach (var t in s.Targets)
-            ctx.Writer.Line(StorePointer(sender, s.Targets.Count, t, src) + "   // SET program-pointer (ISO §2023:14.9.39 Format 9)");
-    }
+    public void EmitSetProgramPointer(BoundSetProgramPointer s) =>
+        ptr.EmitHandleCopy(PtrEmitter.HandleKind.ProgramPointer, [.. s.Targets.Select(t => new PtrEmitter.HandleReceiver(t, null))], s.ToNull ? null : new BoundFieldOperand(s.Source!));
 
     /// <summary><c>SET function-pointer… TO {NULL | function-pointer}</c> (ISO §2023:14.9.39.2 Format 8; GR14 — the
     /// address is stored in each receiver in the order specified): the Format-9 twin, a carrier copy. The GR14
     /// EC-FUNCTION-PTR-INVALID screen belongs to the ADDRESS OF FUNCTION sender, not here — §2023:14.9.39.3 SR20 has
     /// already proven the two prototypes' signatures equal at bind and §2023:13.18.60.4 GR26 makes the sender's
     /// content NULL-or-same-signature by construction.</summary>
-    public void EmitSetFunctionPointer(BoundSetFunctionPointer s)
-    {
-        if (SetNodes.TryHandleCopy(ctx, SetNodes.HandleKind.FunctionPointer, s.Targets, s.Source, s.ToNull, out var nodes)) { WriteNodes(nodes); return; }
-        string src = s.ToNull ? $"{RuntimeApi.Access.FunctionPointerNull}"
-            : ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, FunctionPointerStem);   // §2023:14.9.39.4 GR14
-        BoundOperand? sender = s.ToNull ? null : new BoundFieldOperand(s.Source!);
-        foreach (var t in s.Targets)
-            ctx.Writer.Line(StorePointer(sender, s.Targets.Count, t, src) + "   // SET function-pointer (ISO §2023:14.9.39.2 Format 8)");
-    }
+    public void EmitSetFunctionPointer(BoundSetFunctionPointer s) =>
+        ptr.EmitHandleCopy(PtrEmitter.HandleKind.FunctionPointer, [.. s.Targets.Select(t => new PtrEmitter.HandleReceiver(t, null))], s.ToNull ? null : new BoundFieldOperand(s.Source!));
 
     /// <summary><c>SET message-tag TO {NULL | message-tag}</c> (ISO §2023:14.9.39.2 Format 17; GR40, GR41 read as D-SET17
     /// has it — data-name-4 is the receiver): a carrier copy, the Format-9 twin. The general rules' "Item
     /// identification ... immediately before the value is changed" clause belongs to the pointer formats; a message tag
     /// is a plain value, so the store is in place.</summary>
-    public void EmitSetMessageTag(BoundSetMessageTag s)
-    {
-        if (SetNodes.TryHandleCopy(ctx, SetNodes.HandleKind.MessageTag, [s.Target], s.Source, s.ToNull, out var nodes)) { WriteNodes(nodes); return; }
-        string src = s.ToNull ? $"{RuntimeApi.Access.MessageTagNull}" : PlaceRenderer.Read(s.Source!);
-        ctx.Writer.Line(PlaceRenderer.Write(s.Target, src) + "   // SET message-tag (ISO §2023:14.9.39 Format 17)");
-    }
+    public void EmitSetMessageTag(BoundSetMessageTag s) =>
+        ptr.EmitHandleCopy(PtrEmitter.HandleKind.MessageTag, [new PtrEmitter.HandleReceiver(s.Target, null)], s.ToNull ? null : new BoundFieldOperand(s.Source!));
 
     /// <summary><c>SET index-name… {UP|DOWN} BY amount</c> (ISO §2023:14.9.39 Format 2): the amount is evaluated ONCE
     /// through THE ONE landing (GR3 — "If arithmetic-expression-2 does not evaluate to an integer" ⇒
