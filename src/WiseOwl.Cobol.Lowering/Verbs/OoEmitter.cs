@@ -53,6 +53,17 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     private static Place MethodRootPlace(DataItem root) =>
         new MemberPlace(new AccessPath([LocalRootSegment.ForField(ActivationLocalOf(root), root)]), root);
 
+    /// <summary>The declaration of the local a method activation holds one of its roots in (<see cref="PlaceTree.DeclareRoot"/>), so the places of the method's body that start
+    /// at it build: <paramref name="init"/> is its initializer as the boundary code spells it.</summary>
+    private void RootLocal(CodeWriter w, LocalRootSegment root, string init, string comment)
+    {
+        var tree = Ctx.Tree!;
+        var b = tree.Builder;
+        var local = tree.Places.DeclareRoot(root);
+        var declaration = b.LocalDecl(local, b.Text(init, local.Type));
+        w.Node(w.IsCapturingText ? declaration : b.Commented(declaration, comment));
+    }
+
     /// <summary>The local that holds a METHOD root's own storage, the identity <c>OoDataBinder.BindMethodData</c> gave it
     /// (ISO §2023:8.6.4). Its declaration and every read spell it through <see cref="LocalNames.Of"/>, so they
     /// cannot name two locals.</summary>
@@ -1352,6 +1363,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     private void EmitMethod(BoundProgram bound, OoMethodSymbol m, BoundMethod boundMethod, DataEmitter fields, CodeWriter w, MethodRecord? record,
         string? superTarget = null)
     {
+        foreach (var (index, flag) in PresenceParameters(m)) Ctx.Tree!.Places.DeclarePresence(index, flag);
         string name = superTarget ?? m.ClrName;
         // The method's declaration (kb/Work PB7251 wave D): the one method ABI's signature (OoSignatureNodes), its slot in the type (SlotOf; a SUPER target is a direct,
         // non-virtual method), and with the method's repository record its attributes (DESIGN-external-repository §6.2).
@@ -1507,8 +1519,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                             : bf.ParamName;
                         // An OMITTED formal (§2023:14.9.23.4 GR9) has no argument: its storage starts at its initial state,
                         // which an unchecked reference reads (GR10 leaves it undefined — the documented leniency).
-                        w.Line($"ManagedPointer<{rType}> {LocalNames.Of(bf.Carrier)} = {bf.OmittedFlag} ? ManagedPointer<{rType}>.Cell({rInit}) : {adopt};   "
-                            + $"// LINKAGE formal {root.CobolName} — the argument's carrier, per-access (§2023:14.2.3 GR8)");
+                        RootLocal(w, LocalRootSegment.CarrierPointerTo(bf.Carrier, root, null), $"{bf.OmittedFlag} ? ManagedPointer<{rType}>.Cell({rInit}) : {adopt}",
+                            $"LINKAGE formal {root.CobolName} — the argument's carrier, per-access (§2023:14.2.3 GR8)");
                         continue;
                     }
                     if (bf.IsArea)
@@ -1552,15 +1564,15 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 }
                 if (root.Class is { Tier: RedefinesTier.StringCanonical }) continue;
                 var (type, init) = fields.RootDecl(root);
-                string local = LocalNames.Of(ActivationLocalOf(root));   // the root's own storage
+                var ownStorage = LocalRootSegment.ForField(ActivationLocalOf(root), root);   // the root's own storage
                 var formal = m.Binding!.Formals.FirstOrDefault(f => ReferenceEquals(f.Item, root));
                 if (formal is null && root is { IsAnyLength: true, Pic: { } anyPic })
                     // An ANY LENGTH RETURNING item starts as n repetitions of its picture symbol, n being the activator's
                     // receiver length (§2023:13.18.2.4 GR1b) — OoSignatureNodes's trailing parameter.
-                    w.Line($"{type} {local} = new string({RuntimeApi.AnyLengthFill(anyPic)}, {RetLenParam});   "
-                        + $"// LINKAGE {root.CobolName} (ANY LENGTH RETURNING — n is the activator's, §2023:13.18.2.4 GR1 b))");
+                    RootLocal(w, ownStorage, $"new string({RuntimeApi.AnyLengthFill(anyPic)}, {RetLenParam})",
+                        $"LINKAGE {root.CobolName} (ANY LENGTH RETURNING — n is the activator's, §2023:13.18.2.4 GR1 b))");
                 else if (formal is null)
-                    w.Line($"{type} {local} = {init};   // LINKAGE {root.CobolName} (§2023:14.2.3 GR6)");
+                    RootLocal(w, ownStorage, init, $"LINKAGE {root.CobolName} (§2023:14.2.3 GR6)");
                 else if (root.IsGroup)
                 {
                     // The image crossing: construct (arrays allocated), then distribute the caller's image
@@ -1572,7 +1584,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                     // side (`OoDataBinder`) applies no image screen and the relations' description of such a
                     // group (`ActivationDescriptions.Of` answers none) is asked only when an INVOKE or an
                     // override/implements PAIR exists, so a merely-DECLARED method must not emit uncompilable C#.
-                    w.Line($"{type} {local} = {init};   // LINKAGE formal {root.CobolName} (group — image crossing)");
+                    RootLocal(w, ownStorage, init, $"LINKAGE formal {root.CobolName} (group — image crossing)");
                     w.Line($"if (!{formal.OmittedFlag}) {{ " + (OoVarGroupCarried(root)
                         // §2023:8.5.1.12's component carrier — the variable-length twin of the
                         // image distribution, through the SAME ONE channel.
@@ -1589,9 +1601,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 else
                     // An ACTIVE-CLASS formal crosses as the universal type (OoFormalCrossingType) and is viewed as the
                     // containing class here — GR22 e) guarantees the invoker's class is that class or a subclass.
-                    w.Line($"{type} {local} = {formal.OmittedFlag} ? {init} : "
-                        + $"{(OoIsActiveClassFormal(root) ? $"({type})" : "")}{formal.ParamName}.Value;   "
-                        + $"// LINKAGE formal {root.CobolName} (BY REFERENCE copy-in; omitted → initial state)");
+                    RootLocal(w, ownStorage, $"{formal.OmittedFlag} ? {init} : {(OoIsActiveClassFormal(root) ? $"({type})" : "")}{formal.ParamName}.Value",
+                        $"LINKAGE formal {root.CobolName} (BY REFERENCE copy-in; omitted → initial state)");
             }
             foreach (var root in m.Binding!.LocalRoots)
             {
@@ -1602,8 +1613,8 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                     continue;
                 }
                 if (root.Class is { Tier: RedefinesTier.StringCanonical }) continue;   // a view — a window over the backing, no local
-                var (type, init) = fields.RootDecl(root);
-                w.Line($"{type} {LocalNames.Of(ActivationLocalOf(root))} = {init};   // LOCAL-STORAGE {root.CobolName} — re-initialized each activation (§2023:8.6.4)");
+                RootLocal(w, LocalRootSegment.ForField(ActivationLocalOf(root), root), fields.RootDecl(root).Init,
+                    $"LOCAL-STORAGE {root.CobolName} — re-initialized each activation (§2023:8.6.4)");
             }
             Ctx.ActivationLocalRoots = savedActivationRoots;
             // A method LOCAL/LINKAGE table's INDEXED BY cell is a per-activation local (§2023:8.6.4; M2-OO-1h step 4) —
@@ -1787,6 +1798,10 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             b.MethodGroup(new MethodRef(half, "__DescribeExternals", [Int], Void, isStatic: true, genericArity: 0), describe.ParameterTypes[0]),
             b.Constant(Int, m.Checking.ExternalCheckMask));
     }
+
+    /// <summary>The presence parameters of <paramref name="m"/>'s formals (<see cref="OoSignatureNodes.Parameters"/>: the third of each formal's triple, TRUE when the argument was
+    /// omitted, §2023:14.9.23.4 GR9), which a guarded reference to an omitted formal reads (<see cref="PlaceTree.DeclarePresence"/>).</summary>
+    private static IEnumerable<(int Index, string Name)> PresenceParameters(OoMethodSymbol m) => m.Binding!.Formals.Select((f, i) => (3 * i + 2, f.OmittedFlag));
 
     /// <summary>⛔ THE C# RETURN TYPE OF A METHOD — <see cref="OoCrossingType"/> of its RETURNING item,
     /// except for the rule-5 pairs C# cannot override covariantly. §2023:9.3.8.2.3 GR5 admits in interface-1 a returning item
