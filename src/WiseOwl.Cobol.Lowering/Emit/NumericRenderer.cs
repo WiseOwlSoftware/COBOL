@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
@@ -253,7 +254,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
         : x is { Real: true, Approximate: false } ? RuntimeApi.ExactFromBinary64(x.Expr)   // a float ITEM's content, every digit
         : x.Real ? RuntimeApi.ExactFromApproximation(x.Expr)                              // an engine's approximation: its shortest decimal, remembering the binary64
         : x.Dec ? x.WithPrecision is { } withPrecision
-            ? RuntimeApi.ExactFromDecWithPrecision(withPrecision)
+            ? RuntimeApi.ExactFromDecWithPrecision(EmitHole.Text(withPrecision))
             : RuntimeApi.ExactFromDec(x.Expr, x.Precision)
         : RuntimeApi.ExactFrom(x.Expr, x.Scale, x.FractionPrecision);
 
@@ -990,9 +991,10 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// (a NUMVAL value's written places, a power's or a function's result's; <c>CobolDec.FractionDigits</c>); else the value
     /// with the precision the compiler knows.</summary>
     private static string WithPrecisionOperand(NumX x, string dec) =>
-        x.WithPrecision ?? (x.RuntimePrecision
+        x.WithPrecision is { } withPrecision ? EmitHole.Text(withPrecision)
+        : x.RuntimePrecision
             ? RuntimeApi.DecOwnPrecision(dec)
-            : RuntimeApi.DecWithKnownPrecision(dec, x.FractionPrecision));
+            : RuntimeApi.DecWithKnownPrecision(dec, x.FractionPrecision);
 
     /// <summary>Does a FLOAT operand own this operation's lane — a floating-point data item or carrier literal
     /// (<c>Real</c> and not <see cref="NumX.Approximate"/>) or a floating-point receiver? When none
@@ -1738,7 +1740,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
         // A Dec operand is evaluated ONCE (CobolDec.Negate; `new CobolDec(-(x).Sig, (x).Exp)` evaluated it twice), and a
         // run-time precision rides along in its own spelling.
         : x.Dec ? new NumX(RuntimeApi.DecNegate(x.Expr), 0, Dec: true, Precision: x.Precision,
-            WithPrecision: x.WithPrecision is null ? null : RuntimeApi.DecWithPrecisionNegate(x.WithPrecision))
+            WithPrecision: x.WithPrecision is null ? null : RuntimeApi.DecWithPrecisionNegate(EmitHole.Text(x.WithPrecision)))
         : x.Wide ? new NumX(RuntimeApi.WideNegate(x.Expr), x.Scale, Digits: x.Digits, Wide: true, Precision: x.Precision)
         : x.Exact ? new NumX(RuntimeApi.ExactNegate(x.Expr), 0, Exact: true, Precision: x.Precision)
         : x.U ? new NumX($"(-{DeU(x).Expr})", x.Scale, Digits: x.Digits)   // negation is arithmetic — the Widen funnel applies

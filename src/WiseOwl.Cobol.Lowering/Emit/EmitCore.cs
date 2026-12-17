@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
@@ -265,10 +266,28 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
 /// <see cref="Digits"/> 0; <see cref="Precision"/> is the compile-time precision when every operand's is known, and <c>null</c>
 /// when only the run time knows it (the value carries it: <c>CobolExact.ImageWithPrecision</c>). Mutually exclusive with
 /// <see cref="Dec"/>, <see cref="Real"/>, <see cref="U"/> and <see cref="Wide"/>.</param>
-internal readonly record struct NumX(string Expr, int Scale, bool Dec = false, bool Real = false, bool U = false,
-    bool Approximate = false, int Digits = 0, bool Wide = false, int? Precision = null, string? WithPrecision = null,
+internal readonly record struct NumX(EmitExpr Node, int Scale, bool Dec = false, bool Real = false, bool U = false,
+    bool Approximate = false, int Digits = 0, bool Wide = false, int? Precision = null, EmitExpr? WithPrecision = null,
     bool Exact = false)
 {
+    /// <summary>⛔ THE VALUE AS TEXT, for a consumer that is not converted yet: the node as a hole (<see cref="EmitHole.Text"/>), which the C# printer prints as the node's C#. A
+    /// text a consumer assigns (<c>x with { Expr = … }</c>) enters the tree through <see cref="NumXText"/>, typed by this value's carrier. The text door dies with the
+    /// consumers' conversion (the switchover).</summary>
+    public string Expr
+    {
+        get => EmitHole.Text(Node);
+        init => Node = NumXText.Wrap(value, Dec, Real, U, Wide, Exact);
+    }
+
+    /// <summary>A value an unconverted producer wrote as C# text (an intrinsic function's body, a snapshot's name): the text enters the tree through <see cref="NumXText"/>, typed by
+    /// the carrier its flags name. <paramref name="WithPrecision"/> is the same text spelling of the paired value.</summary>
+    public NumX(string Expr, int Scale, bool Dec = false, bool Real = false, bool U = false, bool Approximate = false, int Digits = 0, bool Wide = false,
+        int? Precision = null, string? WithPrecision = null, bool Exact = false)
+        : this(NumXText.Wrap(Expr, Dec, Real, U, Wide, Exact), Scale, Dec, Real, U, Approximate, Digits, Wide, Precision,
+            WithPrecision is null ? null : NumXText.WrapWithPrecision(WithPrecision), Exact)
+    {
+    }
+
     /// <summary>⛔ AN SDIDI VALUE WHOSE PRECISION ONLY THE RUN TIME KNOWS: a
     /// <see cref="Dec"/> with no compile-time <see cref="Precision"/>, such as a NUMVAL value, a power formed on the SDIDI or
     /// a function's result, and every operation over one. Its precision is NOT its placeholder scale 0: giving it 0 would make
