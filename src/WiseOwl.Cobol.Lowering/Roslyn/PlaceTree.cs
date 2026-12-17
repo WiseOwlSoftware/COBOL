@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// that records its receipt, a decorator other than a reference-modified slice over an item read as characters and a group's image or bit or national positions (<see cref="GroupImagePlace"/>, <see cref="BitImagePlace"/>, <see cref="NatImagePlace"/>, stored back only when the group is no occurs-depending one), an elementary item's byte view (<see cref="NumericImagePlace"/>, <see cref="NationalBytesPlace"/>) (but an occurs-depending group's sending image or value, <see cref="SendingGroupImage"/> and <see cref="SendingGroupValue"/>), a bit or national group's leaf vector, and a position whose type the model does not state (a pointer displacement) throw
 /// <see cref="NotSupportedException"/> naming what is missing: the family package that needs one adds the fact and the arm, and a place it cannot build never prints as another.</para>
 /// </summary>
-internal sealed class PlaceTree
+internal sealed partial class PlaceTree
 {
     private static readonly MethodRef TableAt = RuntimeRefs.CobolTable.At_TArray_Occurrence;
     private static readonly MethodRef TableAtOdo = RuntimeRefs.CobolTable.At_TArray_Occurrence_Occurrence_Int32_Int32;
@@ -69,6 +69,7 @@ internal sealed class PlaceTree
     private readonly IReadOnlyDictionary<string, bool> _cellBridges;
     private readonly IReadOnlyDictionary<string, bool> _cellProperties;
     private readonly ImmutableArray<ModuleType> _containers;
+    private readonly IReadOnlyDictionary<string, bool> _pointerFields;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
 
     /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="staticRootFields"/> and <paramref name="staticIndexCells"/> are the unit's
@@ -79,11 +80,14 @@ internal sealed class PlaceTree
     /// cell-backed classes (EXTERNAL, ADDRESS OF, BASED), each a by-reference property over its cell, static or not (<c>OoEmitter.CellBackingBridges</c>). <paramref name="cellProperties"/>
     /// are the cells that are properties of the class rather than fields (an EXTERNAL area's run-unit cell, a BASED item's dereferencing cell; <c>OoEmitter.CellProperties</c>): a
     /// root of that name is the value its getter returns, which is no place. <paramref name="containerClasses"/> are the qualified names of the
-    /// unit's containing programs' classes, nearest first: the classes a walk out through <see cref="RuntimeApi.OuterField"/> passes (<see cref="ReportEngine"/>).</summary>
+    /// unit's containing programs' classes, nearest first: the classes a walk out through <see cref="RuntimeApi.OuterField"/> passes (<see cref="ReportEngine"/>).
+    /// <paramref name="pointerFields"/> are the implicit data-address pointers of the unit's BASED items (<c>ManagedPointer</c> fields of the class), each to whether it is static
+    /// (<c>OoEmitter.PointerFieldStatics</c>): the members a <see cref="PositionPointerOffset"/> reads.</summary>
     public PlaceTree(EmitBuilder builder, string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells,
         IReadOnlyDictionary<string, string> profileOwners, IReadOnlySet<string> referenceBridges, IReadOnlyDictionary<string, bool> cellBridges,
-        IReadOnlyDictionary<string, bool> cellProperties, IReadOnlyList<string> containerClasses)
+        IReadOnlyDictionary<string, bool> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlyDictionary<string, bool> pointerFields)
     {
+        _pointerFields = pointerFields;
         _b = builder;
         _self = new ModuleType(selfType);
         _staticRootFields = staticRootFields;
@@ -101,14 +105,19 @@ internal sealed class PlaceTree
     /// declaration is the one its places name.</summary>
     public void Declare(MethodLocal identity, Local local) => _locals[identity] = local;
 
+    /// <summary>The local a family declared for <paramref name="identity"/> (<see cref="Declare"/>), or false when the text declared it.</summary>
+    public bool TryLocal(MethodLocal identity, [NotNullWhen(true)] out Local? local) => _locals.TryGetValue(identity, out local);
+
     /// <summary>The value of <paramref name="p"/>: <c>PlaceRenderer.Read</c> of an elementary or table-element place (<see cref="MemberPlace"/>, <see cref="DynTablePlace"/>), and of
     /// a REDEFINES view whose window is the byte window (a <see cref="RedefViewPlace"/> of no <see cref="RedefViewPlace.Coding"/>) or a bit, national or dynamic-length slot window
     /// (<see cref="CodedWindowWrite"/>'s three codings): the characters of the class's one backing at
     /// the view's offset and width (§2023:13.18.44.4 GR1, the same storage area), <c>PlaceRenderer.ByteWindowRead</c>.</summary>
     public EmitExpr Read(Place p) => p switch
     {
+        // a dynamic-length LINKAGE item is read through a description that does not own its storage, so §2023:14.6.13.2 GR5's agreement with this one's maximum is asked at every
+        // sending read (§2023:14.2.3 GR8: the formal occupies the argument's storage, which the caller wrote through its own DYNAMIC LENGTH clause)
         MemberPlace m when PlaceRenderer.ReadsForeignDynamicLength(m.Item) =>
-            throw Unbuilt("a read of a dynamic-length LINKAGE item (the runtime's DynAgree agreement, kb/Work PB1118)"),
+            _b.Call(RuntimeRefs.CobolDynString.Agree, null, Value(Walk(m.Path, AccessDir.Sending)), _b.Constant(Int, m.Item.DynMaxSize)),
         MemberPlace m => Value(Walk(m.Path, AccessDir.Sending)),
         DynTablePlace d => Value(Walk(d.Path, AccessDir.Sending)),
         RedefViewPlace { Coding: null } v => _b.Call(Window, null, Value(Walk(v.Backing, AccessDir.Sending)), WindowStart(v), _b.Constant(Int, v.Width)),
@@ -120,6 +129,7 @@ internal sealed class PlaceTree
         RedefViewPlace { Coding: NationalWindow national } v =>
             _b.Call(RuntimeRefs.NationalImage.ReadWindow, null, Value(Walk(v.Backing, AccessDir.Sending)), Int32Of(v.Offset), _b.Constant(Int, national.Positions)),
         RedefViewPlace { Coding: DynSlotWindow slot } v => _b.Call(RuntimeRefs.CobolDynString.Agree, null, SlotContent(v, slot), _b.Constant(Int, v.ViewItem.DynMaxSize)),
+        RedefViewPlace { Coding: SlotWindow slot } v => SlotRead(v, slot),
         RedefViewPlace v => throw Unbuilt($"a read through a {v.Coding!.GetType().Name} of a REDEFINES view"),
         RefModPlace r => _b.Call(RefMod, null, SliceBase(r), SliceStart(r), SliceLength(r), _b.Constant(Bool, r.AllowZeroLength)),
         // a group read as the unique data item a reference modification forms over it (§2023:8.4.3.3.3 SR1): an alphanumeric group's storage image, a bit or national group's
@@ -131,7 +141,7 @@ internal sealed class PlaceTree
         NumericImagePlace n => NumericImage(n.Inner),
         NationalBytesPlace n => _b.Call(RuntimeRefs.NationalImage.Bytes, null, Read(n.Inner)),
         PlaceDecorator d => throw Unbuilt($"a read of a {d.GetType().Name} over a place (a slice, an image or a depending-count view)"),
-        _ => throw Unbuilt($"a read of a {p.GetType().Name}"),
+        _ => ReadRegister(p),
     };
 
     /// <summary>The statement that stores <paramref name="rhs"/> into <paramref name="p"/>: <c>PlaceRenderer.Write</c> of the same two places. A member stores through the sending
@@ -157,9 +167,18 @@ internal sealed class PlaceTree
             RedefViewPlace { Coding: BitWindow or NationalWindow or DynSlotWindow } v => CodedWindowWrite(v, rhs),
             RedefViewPlace v => throw Unbuilt($"a store through a {v.Coding!.GetType().Name} of a REDEFINES view"),
             PlaceDecorator d => throw Unbuilt($"a store into a {d.GetType().Name} over a place (a splice, an image or a depending-count view)"),
-            _ => throw Unbuilt($"a store into a {p.GetType().Name}"),
+            _ => WriteRegister(p, rhs),
         };
     }
+
+    /// <summary>The type of the value <see cref="Write"/> stores into <paramref name="p"/>: a data item's own storage type where the place is the item (a native carrier, or the characters of an item stored as
+    /// its image), the characters of every other place (a slice, an image, a window, a group's value).</summary>
+    public EmitType StoredType(Place p) => p switch
+    {
+        MemberPlace { Item.IsAsIfElementary: false } m => StorageTypes.Of(m.Path.Segments[^1].Type),
+        DynTablePlace { Item.IsAsIfElementary: false } d => StorageTypes.Of(d.Path.Segments[^1].Type),
+        _ => new PrimitiveType(Primitive.String),
+    };
 
     /// <summary>The place <paramref name="path"/> designates for a reference of direction <paramref name="dir"/>: <c>PlaceRenderer.RenderPath</c>. A path that ends in the value
     /// of a carrier designates a property, which is no place: it is read with <see cref="Read"/> and written with <see cref="Write"/>.</summary>
@@ -220,7 +239,10 @@ internal sealed class PlaceTree
     }
 
     /// <summary>A position as the <c>int</c> a runtime window helper takes, the text's <c>(int)(position)</c>: its <c>long</c> narrowed unchecked.</summary>
-    private EmitExpr Int32Of(Position position) => _b.Convert(ToLong(PositionOf(position)), Int, ConversionKind.NumericNarrowUnchecked);
+    private EmitExpr Int32Of(Position position) => ToInt32(PositionOf(position));
+
+    /// <summary><paramref name="e"/> as the <c>int</c> a runtime window helper takes: an <c>int</c> position (a component ordinal base) as it is, any other narrowed unchecked from its <c>long</c>.</summary>
+    private EmitExpr ToInt32(EmitExpr e) => EmitTypeText.Is(e.Type, Primitive.Int32) ? e : _b.Convert(ToLong(e), Int, ConversionKind.NumericNarrowUnchecked);
 
     /// <summary>The store of a figurative constant's fill character or an <c>ALL literal</c>'s literal, <paramref name="seed"/>, into the slice <paramref name="p"/>: the seed
     /// repeated character by character over every position of the slice (§2023:8.3.3.6.4 GR2, sized against the data item §2023:8.4.3.3.4 GR5 makes the slice), whose length
@@ -313,7 +335,7 @@ internal sealed class PlaceTree
         DynTableSegment dynamic => Placed(_b.DerefAt(_b.Call(Instance(dir == AccessDir.Sending ? RefSending : RefReceiving, (GenericInstance)StorageTypes.Of(at.Type)),
             Loaded(at), ToOccurrence(PositionOf(dynamic.OneBasedIndex)))), segment),
         CellTableSegment cellTable => new Access(null, _b.Call(DynTableAt, Loaded(at),
-            _b.Convert(ToLong(PositionOf(cellTable.Ordinal)), Int, ConversionKind.NumericNarrowUnchecked),
+            Int32Of(cellTable.Ordinal),
             _b.Constant(Int, cellTable.Min), _b.Constant(Int, cellTable.ElementWidth)), null, segment.Type),
     };
 
@@ -763,7 +785,7 @@ internal sealed class PlaceTree
         PositionItemRead r => PositionOfItem(Value(Walk(r.Path, AccessDir.Sending)), r.Item, r.Form),
         PositionLocal l => LocalPosition(l),
         PositionLocalElement e => _b.Load(_b.ElementAt(_b.Load(_b.LocalAt(Local(e.Vector.Local))), _b.Constant(Int, e.Index))),
-        PositionBinary b => _b.Binary(Operator(b.Op), ToLong(PositionOf(b.Left)), ToLong(PositionOf(b.Right))),
+        PositionBinary b => Arithmetic(Operator(b.Op), PositionOf(b.Left), PositionOf(b.Right)),
         PositionNegate n => _b.Unary(UnaryOp.Negate, ToLong(PositionOf(n.Operand))),
         // A written parenthesis keeps the source's order of evaluation: the tree states the structure, and the printer parenthesizes where the structure needs it.
         PositionGroup g => PositionOf(g.Inner),
@@ -771,7 +793,9 @@ internal sealed class PlaceTree
         PositionOffset o => o.Terms.Aggregate(PositionOf(o.Origin), (at, t) => _b.Binary(BinaryOp.Add, ToLong(at),
             _b.Binary(BinaryOp.Multiply, _b.Binary(BinaryOp.Subtract, ToLong(TermIndex(t)), LongConstant(1)), LongConstant(t.Stride)))),
         // A pointer's displacement states no type of its own yet: the pointer family adds it (kb/Work PB6878).
-        PositionPointerOffset or PositionPointerDynBase => throw Unbuilt($"a {p.GetType().Name} (its type is no fact of the model)"),
+        PositionPointerOffset ptr => _b.Call(RuntimeRefs.CobolPtr.OffsetOf, null, Pointer(ptr.PointerField)),
+        // the component ordinal base is the runtime's int: it stays an int where it meets an int (Arithmetic), as C# promotes it
+        PositionPointerDynBase ptr => _b.Call(RuntimeRefs.CobolPtr.DynBaseOf, null, Pointer(ptr.PointerField)),
     };
 
     /// <summary>A subscript term's one-based index, tested where the term locates a table element by arithmetic against the range its bound carries (§2023:8.4.2.3.4 GR2,
@@ -818,6 +842,20 @@ internal sealed class PlaceTree
         if (!l.AsLong) return local;
         return EmitTypeText.Is(local.Type, Primitive.Int64) ? local : _b.Convert(local, Long, ConversionKind.NumericWiden);
     }
+
+    /// <summary>C#'s binary numeric promotion of two positions (ECMA-334 clause 12.4.7.3): two <c>int</c> operands (a component ordinal base and a constant) add as <c>int</c>, any other pair
+    /// as <c>long</c>, as the text's implicit conversions chose. A constant is written as a <c>long</c> (<see cref="LongConstant"/>), so it narrows back where the other operand is an <c>int</c>.</summary>
+    private EmitExpr Arithmetic(BinaryOp op, EmitExpr left, EmitExpr right)
+    {
+        if ((IsInt(left) || IsInt(right)) && IntOf(left) is { } l && IntOf(right) is { } r) return _b.Binary(op, l, r);
+        return _b.Binary(op, ToLong(left), ToLong(right));
+    }
+
+    private static bool IsInt(EmitExpr e) => EmitTypeText.Is(e.Type, Primitive.Int32);
+
+    /// <summary>The <c>int</c> <paramref name="e"/> is: itself, or the <c>int</c> constant a <see cref="LongConstant"/> widened; else null.</summary>
+    private static EmitExpr? IntOf(EmitExpr e) => IsInt(e) ? e
+        : e is Conversion { Kind: ConversionKind.NumericWiden, Operand: Constant { Type: PrimitiveType { Kind: Primitive.Int32 } } constant } ? constant : null;
 
     private static BinaryOp Operator(PositionOperator op) => op switch
     {
@@ -868,8 +906,9 @@ internal sealed class PlaceTree
     }
 
     private EmitExpr ToOccurrence(EmitExpr e) =>
-        EmitTypeText.Same(e.Type, OccurrenceType) ? e : _b.Convert(e, OccurrenceType, ConversionKind.UserDefined, false, OccurrenceOfLong);
+        EmitTypeText.Same(e.Type, OccurrenceType) ? e : _b.Convert(ToLong(e), OccurrenceType, ConversionKind.UserDefined, false, OccurrenceOfLong);
 
     private EmitExpr ToLong(EmitExpr e) =>
-        EmitTypeText.Same(e.Type, OccurrenceType) ? _b.Convert(e, Long, ConversionKind.UserDefined, false, LongOfOccurrence) : e;
+        EmitTypeText.Same(e.Type, OccurrenceType) ? _b.Convert(e, Long, ConversionKind.UserDefined, false, LongOfOccurrence)
+        : IsInt(e) ? _b.Convert(e, Long, ConversionKind.NumericWiden) : e;
 }

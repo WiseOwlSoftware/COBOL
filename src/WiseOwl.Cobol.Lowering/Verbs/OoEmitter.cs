@@ -226,6 +226,11 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         return bridges;
     }
 
+    /// <summary>The implicit data-address pointer of each BASED item of the data forest (<see cref="PointerBackings"/> declares each), to whether it is static: the member a
+    /// <c>PositionPointerOffset</c> reads, which <c>PlaceTree</c> names through its declaring class.</summary>
+    public static IReadOnlyDictionary<string, bool> PointerFieldStatics(DataBindResult data) =>
+        data.StorageTier.BasedBridges.ToDictionary(static bridge => bridge.AddrField, bridge => data.StorageTier.StaticBasedBridgeAddrs.Contains(bridge.AddrField), StringComparer.Ordinal);
+
     /// <summary>A cell-backed class's backing, <c>private ref string B =&gt; ref cell.Ref;</c>: the by-reference property over the record image of the cell
     /// <paramref name="cell"/> reads.</summary>
     private static PropertyDecl RefBacking(EmitBuilder b, string name, bool isStatic, EmitExpr cell) =>

@@ -58,7 +58,15 @@ internal sealed class ProgramEmitter
 
     /// <summary>The CURRENT unit's collaborator set — re-created by <see cref="BeginUnit"/> at each unit
     /// switch (the ONE unit-switch entry all three unit kinds share, Step 9m/9n).</summary>
-    internal UnitEmitters Current { get; private set; } = null!;
+    internal UnitEmitters Current
+    {
+        get;
+        private set
+        {
+            field = value;
+            TreeEmission.Current = value.Ctx.Tree;
+        }
+    } = null!;
 
     /// <summary>Begin one emitted unit: re-create the per-unit context/renderer quadruple and every
     /// collaborator emitter over the fresh writer/data/resolver (the <see cref="UnitEmitters"/> ctor wires
@@ -66,9 +74,9 @@ internal sealed class ProgramEmitter
     /// interface: a contained program renders its containers' GLOBAL condition-names, whose THROUGH range carriers are the
     /// containers' (<see cref="RangeCollationFields"/>).</summary>
     internal void BeginUnit(CodeWriter w, DataBindResult data, PlaceTable places, BoundUnit? container, ElementEmissionScope element,
-        string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null)
+        string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null, IReadOnlySet<string>? cellBridges = null)
         => Current = new UnitEmitters(w, data, places, _names, _atoms, _dispatchState, _ecState, _oo,
-            _whenCompiledStamp, RangeCollationFields.Of(data, container), element, Containers(container), selfType, unitType, referenceBridges);
+            _whenCompiledStamp, RangeCollationFields.Of(data, container), element, Containers(container), selfType, unitType, referenceBridges, cellBridges);
 
     /// <summary>The containing programs of a unit whose innermost container is <paramref name="container"/>, nearest first, each with its class's qualified name: the
     /// classes that declare the profiles of the GLOBAL items the unit references (<see cref="TreeEmission.ProfileOwners"/>).</summary>

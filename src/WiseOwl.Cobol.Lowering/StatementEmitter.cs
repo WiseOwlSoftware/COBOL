@@ -327,7 +327,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     public bool Visit(BoundPositionValue n) { _arith.EmitPositionValue(n); return false; }
     public bool Visit(BoundIdentify n)
     {
-        foreach (var line in PlaceIdentification.Declarations(n)) Emit(line, false);
+        PlaceIdentification.Declare(_ctx, Tree.EmitFamily.PlaceAccess, n, line => Emit(line, false));
         return false;
     }
 
