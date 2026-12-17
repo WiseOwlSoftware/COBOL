@@ -174,7 +174,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             };
             Assert.Equal(carrier, x.Carrier);
             using var family = WiseOwl.Cobol.Lowering.Emit.NumXText.SharedBuilder.Family(WiseOwl.Cobol.Lowering.Tree.EmitFamily.IntrinsicFunctions);
-            string call = WiseOwl.Cobol.Lowering.Tree.EmitHole.Text(WiseOwl.Cobol.Lowering.Emit.IntrinsicRenderer.IntegerIntake(x, wide));
+            string call = WiseOwl.Cobol.Backend.CSharp.Printing.CSharpExprPrinter.OutsideAnyType.Print(WiseOwl.Cobol.Lowering.Emit.IntrinsicRenderer.IntegerIntake(x, wide));
             Assert.StartsWith("CobolIntrinsics.IntegerArg", call);
             // A scaled operand (scale != 0) and every non-scaled carrier go through the integrality-checked family; a
             // scale-0 operand is integral by construction and is the only shape that is not routed through it.

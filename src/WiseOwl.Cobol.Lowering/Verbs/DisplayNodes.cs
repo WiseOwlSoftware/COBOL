@@ -23,8 +23,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// and the LINAGE-COUNTER register of a file keyed by its name and the LINE-COUNTER and PAGE-COUNTER registers of a report the program or a containing program declares, as an
 /// unsigned integer item's characters (kb/Work PB6895).</para>
 /// <para><b>What it refuses, and keeps as text.</b> The statement is built whole or not at all: one operand of another shape keeps the whole statement on
-/// <see cref="AcceptDisplayEmitter"/>'s text. Refused, with the owner kb/Work PB6895 names: a numeric function's returned value that is no folded literal (<see cref="FunctionDeviceText"/>: those arms read
-/// their value from <see cref="NumericRenderer"/>'s text lanes), an arithmetic or boolean expression, a variable-length group in a storage cell, the current record, a reference-modified
+/// <see cref="AcceptDisplayEmitter"/>'s text. Refused, with the owner kb/Work PB6895 names: a numeric function's returned value under the digits form, an arithmetic or boolean expression, a variable-length group in a storage cell, the current record, a reference-modified
 /// item, a REDEFINES view and an item stored as its image (window places, kb/Work PB6878), and a place
 /// <see cref="PlaceTree"/> has no tree for.</para>
 /// </summary>
@@ -39,7 +38,7 @@ internal static class DisplayNodes
     /// <summary>The DISPLAY statement <paramref name="d"/> as one node, or false when any operand is refused.</summary>
     /// <param name="form">The <c>--numeric-display</c> form, read by <see cref="AcceptDisplayEmitter"/> alone, which hands it to both paths.</param>
     /// <param name="comma">The unit's decimal separator mode (DECIMAL-POINT IS COMMA).</param>
-    public static bool TryBuild(EmitContext ctx, BoundDisplay d, NumericDisplayForm form, bool comma, [NotNullWhen(true)] out EmitStmt? statement)
+    public static bool TryBuild(EmitContext ctx, NumericRenderer num, BoundDisplay d, NumericDisplayForm form, bool comma, [NotNullWhen(true)] out EmitStmt? statement)
     {
         statement = null;
         if (ctx.Tree is not { } tree) return false;
@@ -48,7 +47,7 @@ internal static class DisplayNodes
         var parts = ImmutableArray.CreateBuilder<EmitExpr>(d.Operands.Count);
         foreach (var operand in d.Operands)
         {
-            if (Characters(b, tree.Places, operand, form, comma) is not { } part) return false;
+            if (Characters(b, num, tree.Places, operand, form, comma) is not { } part) return false;
             parts.Add(part);
         }
         EmitExpr image = parts.Count switch
@@ -65,7 +64,7 @@ internal static class DisplayNodes
     }
 
     /// <summary>One operand's characters as DISPLAY shows them (<see cref="DisplayDeviceText.Of"/>), or null for an operand the class refuses.</summary>
-    private static EmitExpr? Characters(EmitBuilder b, PlaceTree places, BoundOperand operand, NumericDisplayForm form, bool comma) => operand switch
+    private static EmitExpr? Characters(EmitBuilder b, NumericRenderer num, PlaceTree places, BoundOperand operand, NumericDisplayForm form, bool comma) => operand switch
     {
         BoundStringLiteral s => b.Constant(Text, s.Value),
         // A function call the binder folded that GnuCOBOL leaves a call is a function's returned value under the decimal form, described by its value (FunctionDeviceText's
@@ -81,6 +80,10 @@ internal static class DisplayNodes
         BoundComputedOperand { Expr: BoundReportCounterRef counter } =>
             CounterRegister(b, counter, b.Call(counter.IsPage ? RuntimeRefs.CobolReport.get_PageCounter : RuntimeRefs.CobolReport.get_LineCounter,
                 places.ReportEngine(counter.ReportIndex, counter.Depth))),
+        // A function's returned value: a character-class function's characters (<c>OperandText.AsString</c>'s string channel), and under the decimal form a numeric function's
+        // temporary as its description shows it (DOC-A.1-92, FunctionDeviceText). The digits form keeps the text path's literal form.
+        BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean } call } => num.Intrinsics.RenderStringNode(call),
+        _ when form is NumericDisplayForm.Decimal => FunctionDeviceText.Node(operand, num),
         _ => null,
     };
 

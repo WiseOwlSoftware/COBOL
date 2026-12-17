@@ -87,3 +87,8 @@ src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.Pe
 src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.EmitHoists
 src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs
 src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs
+src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs
+src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.Nodes.cs
+src/WiseOwl.Cobol.Lowering/Emit/IntrinsicNodes.cs
+src/WiseOwl.Cobol.Lowering/Emit/IntrinsicBodies.cs
+src/WiseOwl.Cobol.Lowering/Emit/IntrinsicCarrierBodies.cs

@@ -65,21 +65,33 @@ internal static class IntrinsicDoors
     public static EmitExpr TableAllArgs(EmitType element, TableAllPlace all, EmitExpr elementValue, EmitExpr? lead, EmitType result)
     {
         string v = LocalNames.Of(all.Indices.Local);
-        return Text(RuntimeApi.TableAllArgs(EmitTypeText.Format(element), PlaceRenderer.AllCountLambdas(all), $"{v} => {EmitHole.Text(elementValue)}",
+        return Text(RuntimeApi.TableAllArgs(CsName(element), PlaceRenderer.AllCountLambdas(all), $"{v} => {EmitHole.Text(elementValue)}",
             lead is null ? null : $"{v} => {EmitHole.Text(lead)}"), result);
     }
 
     /// <summary>A list of table(ALL) enumerations and written elements in source order (<c>IntrinsicArguments.ArgConcat</c>).</summary>
     public static EmitExpr ArgConcat(EmitType element, IEnumerable<EmitExpr> parts, EmitType result) =>
-        Text(RuntimeApi.TableArgConcat(EmitTypeText.Format(element), parts.Select(EmitHole.Text)), result);
+        Text(RuntimeApi.TableArgConcat(CsName(element), parts.Select(EmitHole.Text)), result);
 
     /// <summary>The written elements of an argument run as the array they form (<c>new T[] { … }</c>), one part of an <see cref="ArgConcat"/>.</summary>
     public static EmitExpr ArrayOf(EmitType element, IEnumerable<EmitExpr> items, EmitType result) =>
-        Text($"new {EmitTypeText.Format(element)}[] {{ {string.Join(", ", items.Select(EmitHole.Text))} }}", result);
+        Text($"new {CsName(element)}[] {{ {string.Join(", ", items.Select(EmitHole.Text))} }}", result);
 
     /// <summary>A leading positional argument and a table(ALL) tail (<c>IntrinsicArguments.With</c>): <paramref name="method"/> over <paramref name="prefix"/>, the list's first element
     /// and the rest of it as a span, <paramref name="mid"/> between; the list is evaluated once.</summary>
     public static EmitExpr WithLeadTail(EmitExpr list, string variable, string typeName, string method, IEnumerable<EmitExpr> prefix, IEnumerable<EmitExpr> mid, EmitType result) =>
         Text(RuntimeApi.With(EmitHole.Text(list), variable,
             $"{typeName}.{method}({string.Concat(prefix.Select(p => EmitHole.Text(p) + ", "))}{variable}[0], {string.Concat(mid.Select(p => EmitHole.Text(p) + ", "))}{variable}.AsSpan(1))"), result);
+
+    /// <summary>The C# spelling of an element type of the door text (the names the text twin of the argument helpers took: <c>Int128</c>, <c>double</c>, <c>int</c>, <c>string</c>, a runtime type's own name).</summary>
+    private static string CsName(EmitType type) => type switch
+    {
+        PrimitiveType { Kind: Primitive.Int128 } => "Int128",
+        PrimitiveType { Kind: Primitive.Int32 } => "int",
+        PrimitiveType { Kind: Primitive.Int64 } => "long",
+        PrimitiveType { Kind: Primitive.Double } => "double",
+        PrimitiveType { Kind: Primitive.String } => "string",
+        RuntimeType r => r.Type.Name,
+        _ => throw new InvalidOperationException($"no door spelling of {EmitTypeText.Format(type)}"),
+    };
 }
