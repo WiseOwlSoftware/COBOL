@@ -168,7 +168,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
         {
             var body = ImmutableArray.CreateBuilder<EmitStmt>();
             string? noHandler = null;
-            body.AddRange(StatementDoor.Capture(w, b, () => noHandler = seqIo.EmitForeignFileIoCheck(refused.Name, named)));
+            body.AddRange(StatementDoor.Capture(w, b, () => noHandler = seqIo.EmitForeignFileIoCheck(Refused(), named)));
             EmitStmt terminate = b.Do(b.Call(RuntimeRefs.CobolFile.TerminateOnRefusalWithoutStatusItem, null, Refused(), b.Constant(Str, verb)));
             body.Add(noHandler is null ? terminate : b.If(MessagingDoors.Condition(b, noHandler), b.Block(terminate)));
             return body.ToImmutable();
