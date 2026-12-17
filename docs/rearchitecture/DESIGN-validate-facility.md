@@ -43,11 +43,19 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
   names the element (§2002:13.16.60, in data-division order, GR6e).
 - An OCCURS dimension is a `ValidateLoop` (as `InitializeLoop`; S1) over the table's CURRENT count (`OccurrenceCounts.Current`: the
   fixed count, the DEPENDING item's value, a dynamic table's capacity). GR7c fixes the count at the format stage "for this and all
-  subsequent stages", because a DESTINATION move (stage two) or a function a condition activates can change the DEPENDING item: when a
-  stage after the first runs, stage one reads each variable count where its walk meets the table (never ahead of it: a table under an
-  absent PRESENT WHEN subject is not met, so its DEPENDING item is not evaluated) and holds it, one statement-local for a table outside
-  every loop and a `List<long>` read back by a cursor, in walk order, for a table inside one (a dynamic table nested in another; an OCCURS
-  DEPENDING table cannot be: §2023:13.18.38.3 SR10 admits a subordinate OCCURS clause "If the DEPENDING ON phrase is not specified"); every later stage reads the held count. A fixed count is held by none.
+  subsequent stages", because a DESTINATION move (stage two) or a function a condition activates can change the DEPENDING item.
+  An OCCURS DEPENDING table is the trailing storage of its record and lies in no other table (§2023:13.18.38.3 SR1 b, SR22), so
+  identifier-1 holds at most one and stage one meets it at most once. The binder holds its count in a temporary of the DEPENDING item's
+  description (`ValidateBinder.HoldCounts`): filled as the statement begins (`BoundValidate.Counts`), so a reference made before stage
+  one meets the table reads a held value, and again by stage one where its walk meets the table (`ValidateLoop.Hold`; never ahead of it:
+  a table under an absent PRESENT WHEN subject is not met). A DEPENDING item that is an element of the operand is read there as a
+  condition reads it, its default where stage one established one (§2023:13.18.17.4 GR1). While the statement is bound,
+  `PlaceBuilder.HoldingCounts` makes every place read the hold for the table's clause: the loop's count, every group operand the table
+  lies in (each read at its current length, §2023:13.18.38.4 GR8, through `PlaceBuilder.AsOperand` where the walk reaches the group
+  through a cursor), every condition's reference, and every temporary made of such a group (`ValidateBinder.TempOf`). A dynamic
+  table's capacity is held by the emitter where stage one meets the table, one statement-local for a table outside every loop and a
+  `List<long>` read back by a cursor, in walk order, for one nested in another table; every later stage reads the held count. A fixed
+  count is held by none.
   GR8: identifier-1 in a record of a RECORD VARYING ... DEPENDING file (`BoundValidate.VaryingRecordFile`) is processed as though filled with
   spaces beyond the DEPENDING item's length; the emitter saves the record's image, stores it filled (`CobolFile.FilledBeyond`, the one
   short-record fill) for stages one to four, and stores the saved image back before stage five, before a raise of EC-VALIDATE-VARYING and at
@@ -204,7 +212,9 @@ OCCURS takes one status per occurrence (GR8).
   container (DEFAULT has no global-name rule, §2002:13.16.16.2) and a name the contained program re-declares (§2023:8.4.6.2.1 GR3a reads a
   reference in the element that writes it) are the container's items; their roots are bridged and placed in the contained program
   (`DataBinder.GlobalOperandRoots`). NOT in S2: a container's clause operand that evaluates a function or a method at each use (a staged
-  evaluation the screen cannot hand to another program; COBOL7363), a variable-length group with a DESTINATION clause (COBOL7363).
+  evaluation the screen cannot hand to another program; COBOL7363), a variable-length group (a dynamic-length item or a dynamic-capacity
+  table below it, §2023:8.5.1.12.1) with a DESTINATION clause (COBOL7363). A group above an OCCURS DEPENDING table is no variable-length
+  group: its DESTINATION moves it at the length its held count gives.
   A DEFAULT identifier that is an earlier element of the operand (GR10's exception) is read as a condition reads it (`ValidateBinder.ReadOf`):
   that element's own default where stage one establishes it, its content otherwise (§2023:13.18.17.4 GR1, GR2). The element's default is held
   first, and the selection steps run ahead of the move into the temporary (`ValidateDefault.Reads`). A later reference to a defaulted item by stages three and four is built in S3 (the content check) and S4
