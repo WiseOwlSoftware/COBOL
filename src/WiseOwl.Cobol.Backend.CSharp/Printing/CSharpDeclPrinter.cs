@@ -73,9 +73,11 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
             TypeDeclKind.StaticClass => "static class",
             TypeDeclKind.RecordStruct => "record struct",
             TypeDeclKind.Interface => "interface",
+            TypeDeclKind.Class => "class",
             _ => throw new InvalidOperationException($"the C# printer has no spelling for the type kind {type.Kind}"),
         };
-        string bases = type.Interfaces.IsDefaultOrEmpty ? "" : " : " + string.Join(", ", type.Interfaces.Select(CSharpTypeText.Of));
+        var listed = (type.BaseType is { } baseType ? [baseType] : (IEnumerable<EmitType>)[]).Concat(type.Interfaces).ToList();
+        string bases = listed.Count == 0 ? "" : " : " + string.Join(", ", listed.Select(CSharpTypeText.Of));
         writer.Line($"{Access(type.Visibility)} {kind} {type.Name}{bases}");
         writer.Line("{");
         writer.Indent();

@@ -97,6 +97,7 @@ internal static class IlPrinter
                 // (equality, ToString, the copy constructor) are no COBOL behavior, and no body names one
                 TypeDeclKind.RecordStruct => TypeAttributes.Sealed | TypeAttributes.SequentialLayout | TypeAttributes.BeforeFieldInit,
                 // an interface is abstract, extends nothing but the interfaces it lists, and holds the statics and nested types C# 8 gives it (ECMA-335 II.10.1.4)
+                TypeDeclKind.Class => TypeAttributes.BeforeFieldInit,
                 TypeDeclKind.Interface => TypeAttributes.Interface | TypeAttributes.Abstract | TypeAttributes.BeforeFieldInit,
                 _ => throw new IlModelException($"the IL printer prints no {type.Kind} yet: the family package that first admits one adds it (kb/Work PB6838 plan section 4.3)"),
             };
@@ -109,7 +110,9 @@ internal static class IlPrinter
                 _ => TypeAttributes.NestedPrivate,
             };
             bool isValueType = type.Kind == TypeDeclKind.RecordStruct;
-            IlType? baseType = type.Kind == TypeDeclKind.Interface ? null : refs.Imports.Type(isValueType ? RuntimeMembers.Types.ValueType : RuntimeMembers.Types.Object);
+            IlType? baseType = type.Kind == TypeDeclKind.Interface ? null
+                : type.BaseType is { } stated ? refs.Type(stated)
+                : refs.Imports.Type(isValueType ? RuntimeMembers.Types.ValueType : RuntimeMembers.Types.Object);
             IlTypeDef def = outer is null
                 ? refs.Module.DefineType(refs.Namespace, type.Name, kind | visibility, baseType, isValueType)
                 : outer.DefineNestedType(type.Name, kind | visibility, baseType, isValueType);
@@ -145,6 +148,7 @@ internal static class IlPrinter
                         break;
                     case ConstructorDecl c:
                         if (type.Kind == TypeDeclKind.StaticClass) throw new IlModelException($"the static class {type.Name} declares an instance constructor");
+                        if (type.BaseType is not null) throw new IlModelException($"{type.Name} derives from {EmitTypeText.Format(type.BaseType)} and declares a constructor: the node set states no call of the base's constructor yet");
                         IlMethodDef ctor = def.DefineMethod(ConstructorDecl.MetadataName, MethodAccess(c.Visibility) | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName,
                             new IlMethodSignature(true, Void, [.. c.Parameters.Select(p => refs.Type(p.SignatureType))]), [.. c.Parameters.Select(p => p.Name)]);
                         NoParameterAttributes(c.Parameters, $"{type.Name}..ctor");
@@ -159,8 +163,10 @@ internal static class IlPrinter
                         throw new IlModelException($"the IL printer prints no {member.GetType().Name}");
                 }
             // What C# gives a class that declares no constructor (ECMA-334 clause 15.11.5) and a type whose static fields have initializers (clause 15.12).
-            if (type.Kind == TypeDeclKind.SealedClass && type.Constructors.IsEmpty)
+            if (type.Kind is TypeDeclKind.SealedClass or TypeDeclKind.Class && type.Constructors.IsEmpty)
             {
+                if (type.BaseType is not null)
+                    throw new IlModelException($"{type.Name} derives from {EmitTypeText.Format(type.BaseType)} and declares no constructor: the implicit one calls the base's, which the node set states no call of yet");
                 IlMethodDef ctor = def.DefineMethod(ConstructorDecl.MetadataName,
                     MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName, new IlMethodSignature(true, Void, []), []);
                 refs.Declare(def, ConstructorDecl.MetadataName, [], ctor);

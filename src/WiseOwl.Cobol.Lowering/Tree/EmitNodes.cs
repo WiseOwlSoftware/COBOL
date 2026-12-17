@@ -60,6 +60,9 @@ public enum TypeDeclKind
     /// statics), and the interfaces it extends (<see cref="TypeDecl.Interfaces"/>, each a runtime interface or a module interface). It holds no instance state and no
     /// constructor (rule D21).</summary>
     Interface,
+    /// <summary>⛔ An open C# <c>class</c> (kb/Work PB7251 wave C1, the OO emitter's class halves): not sealed, so a subclass may derive from it, and with the base type
+    /// <see cref="TypeDecl.BaseType"/> states (rule D22).</summary>
+    Class,
 }
 
 /// <summary>⛔ HOW A METHOD OCCUPIES ITS TYPE'S SLOTS (C# <c>virtual</c>, <c>abstract</c>, <c>override</c>; ECMA-335 II.15.4.2 <c>virtual</c>, <c>newslot</c>, <c>final</c>, <c>abstract</c>; kb/Work PB7251
@@ -108,6 +111,10 @@ public sealed record TypeDecl(
     string Name, TypeDeclKind Kind, Visibility Visibility, ImmutableArray<EmitType> Interfaces, ImmutableArray<EmitMember> Members,
     ImmutableArray<AttributeUse> Attributes) : EmitMember
 {
+    /// <summary>⛔ THE BASE CLASS (ECMA-335 II.10.1.1 <c>extends</c>; kb/Work PB7251 wave C1): the runtime class or open module class this class derives from, or null for the
+    /// root every class has (<c>object</c>; a value type's <c>ValueType</c>). Only a <see cref="TypeDeclKind.Class"/> or <see cref="TypeDeclKind.SealedClass"/> states one (rule D22).</summary>
+    public EmitType? BaseType { get; init; }
+
     /// <summary>The constants of <see cref="Members"/>, in order.</summary>
     public ImmutableArray<ConstDecl> Constants => [.. Members.OfType<ConstDecl>()];
     /// <summary>The fields of <see cref="Members"/>, in order.</summary>

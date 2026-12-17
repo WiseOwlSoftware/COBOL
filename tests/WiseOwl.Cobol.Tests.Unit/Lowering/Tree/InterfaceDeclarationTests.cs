@@ -42,6 +42,24 @@ public sealed class InterfaceDeclarationTests
             ]),
     ], name);
 
+    /// <summary>An open class a class derives from and implements a module interface with (ECMA-335 II.10.1.1, II.12.2): the checker admits it (D22), the C# printer states the
+    /// base first, and Roslyn compiles it.</summary>
+    private static EmitModule Hierarchy() => Module(b =>
+    [
+        TypeOf(b, "IShape", TypeDeclKind.Interface, methods: [MethodOf(b, "Area", Int, parameters: [ParamOf(b, "width", Int)], body: b.Block()) with { Slot = MethodSlot.Abstract }]),
+        TypeOf(b, "Root", TypeDeclKind.Class),
+        TypeOf(b, "Square", TypeDeclKind.SealedClass, interfaces: [M("IShape")], methods: [MethodOf(b, "Area", Int, parameters: [ParamOf(b, "width", Int)])]) with { BaseType = M("Root") },
+    ]);
+
+    [Fact]
+    public void ADerivedClassThatImplementsAModuleInterface_IsSoundAndCompiles()
+    {
+        Assert.Empty(EmitTreeChecker.Check(Hierarchy()));
+        string text = PrintDeclared(Hierarchy());
+        Assert.Contains("public sealed class Square : Root, IShape", text, StringComparison.Ordinal);
+        Assert.Empty(CSharpErrors(text));
+    }
+
     [Fact]
     public void AnInterfaceOfAbstractMethodsAndStatics_IsSoundForTheChecker() => Assert.Empty(EmitTreeChecker.Check(Contract()));
 
