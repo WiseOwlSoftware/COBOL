@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Roslyn;
@@ -77,7 +78,7 @@ internal static class ConstantFold
         string? reason = null;
         try
         {
-            var node = ConstantExpressionParser.Parse(callText);
+            var node = ConstantExpressionParser.Parse(ConstantHoles.Expand(callText));
             bool constant = RunUnit.TryRunAmbientFree(() =>
             {
                 try { folded = EvaluateAcrossCultures(node); }
@@ -183,5 +184,51 @@ internal static class ConstantFold
         if (v >= long.MinValue + 1 && v <= long.MaxValue) return $"((global::System.Int128){Long((long)v)})";
         var bits = (UInt128)v;
         return $"new global::System.Int128(0x{(ulong)(bits >> 64):X16}UL, 0x{(ulong)bits:X16}UL)";
+    }
+}
+
+/// <summary>
+/// ⛔ THE CONSTANTS A HOLE STANDS FOR (DESIGN-emit-tree.md section 7): a call the renderer wrote as text names its arguments as holes where an argument is an emit-tree node
+/// (<see cref="EmitHole"/>), and the fold reads the constant such a node is. A <see cref="Constant"/>, an <c>Int128</c> widening or <c>Int128.Parse</c>/<c>UInt128.Parse</c> of
+/// constants, and a text an unconverted producer wrote (an <see cref="UnconvertedExpr"/> of one line, a folded call's literal) expand to the C# the parser reads; any other node
+/// keeps its marker, which the parser declines, so a call whose argument is not a constant is left as it is.
+/// </summary>
+internal static class ConstantHoles
+{
+    /// <summary>The text with every constant hole replaced by the literal it stands for.</summary>
+    public static string Expand(string text) => EmitHole.Has(text) ? EmitHole.Replace(text, Constant) : text;
+
+    private static string? Constant(EmitNode node)
+    {
+        switch (node)
+        {
+            case Constant { Value: long v }: return v < 0 ? $"({v.ToString(CultureInfo.InvariantCulture)}L)" : $"{v.ToString(CultureInfo.InvariantCulture)}L";
+            case Constant { Value: int v }: return v < 0 ? $"({v.ToString(CultureInfo.InvariantCulture)})" : v.ToString(CultureInfo.InvariantCulture);
+            case Constant { Value: bool v }: return v ? "true" : "false";
+            case Constant { Value: string v }: return CSharpLiteral.Format(v, quote: true);
+            case Conversion { Operand: var operand, To: PrimitiveType { Kind: Primitive.Int128 }, Kind: ConversionKind.UserDefined }:
+                return Expand(operand) is { } inner ? $"((global::System.Int128){inner})" : null;
+            case Call { Target.Definition: { Name: "Parse", DeclaringType: RuntimeType { Type.Name: "Int128" or "UInt128" } type }, Args: [Constant { Value: string digits }] }:
+                return $"{(type is RuntimeType { Type.Name: "Int128" } ? "global::System.Int128" : "global::System.UInt128")}.Parse({CSharpLiteral.Format(digits, quote: true)})";
+            case UnconvertedExpr { Recording: [{ Kind: RecordedKind.Line, Text: { } plain } line] } when line.Holes.IsDefaultOrEmpty:
+                return plain;
+            case UnconvertedExpr { Recording: [{ Kind: RecordedKind.Line } line] }:
+                return ExpandResolved(line);
+            default: return null;
+        }
+    }
+
+    private static string? Expand(EmitExpr operand) => Constant(operand);
+
+    /// <summary>A recorded line whose holes are numbered locally: each hole's node is expanded in place, or the line is not a constant.</summary>
+    private static string? ExpandResolved(RecordedOperation line)
+    {
+        string text = line.Text ?? "";
+        for (int i = line.Holes.Length - 1; i >= 0; i--)
+        {
+            if (Constant(line.Holes[i]) is not { } literal) return null;
+            text = text.Replace("\u0001" + i.ToString(CultureInfo.InvariantCulture) + "\u0002", literal, StringComparison.Ordinal);
+        }
+        return text;
     }
 }

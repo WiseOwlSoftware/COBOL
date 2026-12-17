@@ -197,6 +197,11 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
             case MethodRole.Operator when n.Receiver is null && n.Args.Length == 2 && EqualitySymbol(method.Name) is { } symbol:
                 // string's == and != (kb/Work PB6908: the USE tiers' `__f == key`): C# binds the operator the tree names, so the call prints as it
                 return $"{Operand(n.Args[0])} {symbol} {Operand(n.Args[1])}";
+            case MethodRole.Operator when n.Receiver is null && n.Args.Length == 2 && ArithmeticSymbol(method.Name) is { } arithmetic:
+                // Int128's + - * (the numeric lane's scaled arithmetic, NumNodes): C# binds the operator the tree names
+                return $"{Operand(n.Args[0])} {arithmetic} {Operand(n.Args[1])}";
+            case MethodRole.Operator when n.Receiver is null && n.Args.Length == 1 && method.Name == "op_UnaryNegation":
+                return $"-{Operand(n.Args[0])}";
             case MethodRole.Operator:
                 throw new NotSupportedException($"the C# printer prints no call of the operator {method.Name} yet: the family package that first builds one adds its arm (kb/Work PB6838, PB6870)");
         }
@@ -211,6 +216,9 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
 
     /// <summary>The C# symbol of an equality operator method of <c>string</c>, or null.</summary>
     private static string? EqualitySymbol(string name) => name switch { "op_Equality" => "==", "op_Inequality" => "!=", _ => null };
+
+    /// <summary>The C# symbol of an arithmetic operator method of <c>Int128</c>, or null.</summary>
+    private static string? ArithmeticSymbol(string name) => name switch { "op_Addition" => "+", "op_Subtraction" => "-", "op_Multiply" => "*", _ => null };
 
     /// <summary>The argument texts of a call whose options are named (<see cref="CallStyle.NamedArguments"/>): every argument of a parameter not named there by position, then each
     /// named one in the order given, <c>name: value</c>, left out when it is a constant equal to its default.</summary>
