@@ -45,7 +45,7 @@ internal static class FileDoors
         StatementDoor.Capture(w, b, () => w.Line(text));
 
     /// <summary>The gate of a statement's NOT phrase (<see cref="SequentialIoEmitter.UseHookResult.NotPhraseGate"/>) as a node, or null when no hook can interrupt a success.</summary>
-    public static EmitExpr? Gate(EmitBuilder b, SequentialIoEmitter.UseHookResult hook) => hook.NotPhraseGate is { } gate ? b.Text(gate, Flag) : null;
+    public static EmitExpr? Gate(EmitBuilder b, SequentialIoEmitter.UseHookResult hook) => hook.NotPhraseGate;
 
     /// <summary>A condition written as text.</summary>
     public static EmitExpr Condition(EmitBuilder b, string text) => b.Text(text, Flag);

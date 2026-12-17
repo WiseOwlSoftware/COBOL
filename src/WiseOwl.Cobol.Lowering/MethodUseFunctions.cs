@@ -28,7 +28,7 @@ internal sealed class MethodUseFunctions(EmitBuilder builder)
     public LocalFunction Declared(string name) =>
         Find(name) ?? throw new InvalidOperationException($"internal: the method's USE machinery declares no local function {name}");
 
-    /// <summary>Name the local <paramref name="slot"/> of the method (a report's cached selector delegate) by its name.</summary>
+    /// <summary>Name the local <paramref name="slot"/> of the method (a report's cached selector delegate, the USE re-entrancy guards <c>__useActive</c>) by its name.</summary>
     public void DeclareSlot(Local slot)
     {
         if (!_slots.TryAdd(slot.Name, slot)) throw new InvalidOperationException($"internal: the method's USE machinery names the local {slot.Name} twice");

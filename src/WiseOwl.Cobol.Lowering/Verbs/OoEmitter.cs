@@ -384,7 +384,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// field for each instance file, initialized once per object (a field initializer runs before the constructor's base call and body, so the registration sees it live), and
     /// the constructor that runs its base class's parameterless one, then registers each host file under its key (<see cref="UseTierEmitter.FileKey"/>), then constructs the report engines AFTER their FDs register
     /// (REPORT_WRITER_DESIGN §4), then tracks each instance file for the implicit CLOSE. An EXTERNAL file has a static literal key and no field; an SD is the runtime's sort work,
-    /// never a host connector. The registration and the report construction are their emitters' text (doors), each a run of it.</summary>
+    /// never a host connector. The registration is FileRegistrationEmitter's nodes; the report construction is its emitter's text (a door), a run of it.</summary>
     /// <para>⛔ Nothing else installs here. Dynamic file assignment (ISO §2023:12.4.5.3 GR3 b / §2023:9.1.21) and the LINAGE operand values (§2023:13.18.34.4 GR6b) travel with
     /// the OPEN/WRITE statements that read them, so this constructor and DispatchEmitter's <c>__Activate</c> cannot drift apart on them.</para>
     private ImmutableArray<EmitMember> FileMembers(string csName, EmitType baseType, DataBindResult data, CodeWriter w)
@@ -405,7 +405,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             return run.Close();
         }
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        body.Add(Text(() => U.SeqIo.Registration.EmitFileRegistration(w, U.KeyedIo)));   // each file registers under its key: a literal, or this.__fkey_X
+        body.AddRange(U.SeqIo.Registration.FileRegistration(U.KeyedIo));   // each file registers under its key: a literal, or this.__fkey_X
         body.Add(Text(() => U.ReportWriter.EmitReportConstruction(w)));   // a REPORT SECTION's engines, after their FDs register
         foreach (var f in hostFiles.Where(f => f.InstanceKeyField is not null))   // closed and dropped when the object is deleted (§2023:9.1.4)
             body.Add(b.Do(b.Call(RuntimeRefs.CobolObject.__TrackInstanceFile, b.Load(b.ThisAt(self)), UseTierEmitter.FileKey(b, f, self))));

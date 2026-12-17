@@ -62,6 +62,15 @@ internal static class IoStatusClass
     public static EmitExpr Unsuccessful(EmitBuilder b, EmitExpr status) =>
         b.Binary(BinaryOp.NotEqual, b.Call(RuntimeRefs.String.get_Chars, status, b.Constant(new PrimitiveType(Primitive.Int32), 0)), b.Constant(new PrimitiveType(Primitive.Char), SuccessfulClass));
 
+    /// <summary><see cref="Warning(string)"/> as emit-tree nodes: successful (<c>status[0] == '0'</c>) and not <c>"00"</c>.</summary>
+    public static EmitExpr Warning(EmitBuilder b, Func<EmitExpr> status) =>
+        b.Logical(LogicalOp.AndAlso, Successful(b, status()), b.Call(RuntimeRefs.String.op_Inequality, null, status(), b.Constant(new PrimitiveType(Primitive.String), "00")));
+
+    /// <summary><see cref="WriteBoundary(string)"/> as emit-tree nodes: the status is <c>"24"</c> or <c>"34"</c>.</summary>
+    public static EmitExpr WriteBoundary(EmitBuilder b, Func<EmitExpr> status) =>
+        b.Logical(LogicalOp.OrElse, b.Call(RuntimeRefs.String.op_Equality, null, status(), b.Constant(new PrimitiveType(Primitive.String), "24")),
+            b.Call(RuntimeRefs.String.op_Equality, null, status(), b.Constant(new PrimitiveType(Primitive.String), "34")));
+
     /// <summary>The class test: the status's first character (<c>string</c>'s indexer) is <paramref name="first"/>.</summary>
     private static EmitExpr FirstIs(EmitBuilder b, EmitExpr status, char first) =>
         b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.String.get_Chars, status, b.Constant(new PrimitiveType(Primitive.Int32), 0)), b.Constant(new PrimitiveType(Primitive.Char), first));

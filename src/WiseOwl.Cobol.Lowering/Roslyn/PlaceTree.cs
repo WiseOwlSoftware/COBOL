@@ -70,6 +70,7 @@ internal sealed partial class PlaceTree
     private readonly ImmutableArray<ModuleType> _containers;
     private readonly IReadOnlyDictionary<string, bool> _pointerFields;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
+    private readonly Dictionary<MethodLocal, EmitPlace> _boundPlaces = [];   // a position local that is no local of the body: a lambda's parameter, or a variable its environment captured
 
     /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="isStaticMember"/> answers whether a member of the
     /// class is static: <c>StorageTierSlice.IsStaticMember</c>, the one rule the declarations follow too (a root field, a static ADDRESS-OF cell, a BASED bridge's address, an index cell). <paramref name="profileOwners"/> maps each <c>NumProfile</c> field the unit's code may
@@ -136,25 +137,24 @@ internal sealed partial class PlaceTree
         public void Dispose() => places._inLocalFunction--;
     }
 
-    /// <summary>Declare that the statement local <paramref name="identity"/> is parameter <paramref name="index"/> of the lambda being built, named <paramref name="name"/> and of
-    /// <paramref name="type"/> (a table(ALL) enumeration's index vector, which the runtime hands each element and range lambda), until the returned scope ends: every position that
-    /// names the identity inside the lambda reads the parameter.</summary>
-    public IDisposable DeclareParameter(MethodLocal identity, int index, string name, EmitType type)
+    /// <summary>⛔ THE ONE BINDING OF A STATEMENT LOCAL TO A PLACE THAT IS NO LOCAL OF THE BODY, for the returned scope's life: a lambda's own parameter (<see cref="ParamPlace"/>, a
+    /// table(ALL) enumeration's index vector, which the runtime hands each element and range lambda), or the local <see cref="Closures.Lambda"/> turns into one, or a variable a closure
+    /// environment holds (<see cref="CapturedPlace"/>, a captured parameter among them). Every position that names <paramref name="identity"/> inside the scope reads
+    /// <paramref name="place"/>; a binding of an identity already bound is an internal fault (two scopes of one statement local never nest).</summary>
+    public IDisposable Bind(MethodLocal identity, EmitPlace place)
     {
-        _parameters.Add(identity, (index, name, type));
-        return new ParameterScope(_parameters, identity);
+        if (!_boundPlaces.TryAdd(identity, place))
+            throw new InvalidOperationException($"internal: the statement local '{identity}' is bound again inside the scope that binds it");
+        return new Binding(_boundPlaces, identity);
     }
 
-    private readonly Dictionary<MethodLocal, (int Index, string Name, EmitType Type)> _parameters = [];
-
-    private sealed class ParameterScope(Dictionary<MethodLocal, (int Index, string Name, EmitType Type)> parameters, MethodLocal identity) : IDisposable
+    private sealed class Binding(Dictionary<MethodLocal, EmitPlace> bound, MethodLocal identity) : IDisposable
     {
-        public void Dispose() => parameters.Remove(identity);
+        public void Dispose() => bound.Remove(identity);
     }
 
-    /// <summary>The variable <paramref name="identity"/> names: the lambda parameter it is declared as (<see cref="DeclareParameter"/>), else the local a family declared.</summary>
-    private EmitPlace VariableAt(MethodLocal identity) =>
-        _parameters.TryGetValue(identity, out var parameter) ? _b.ParamAt(parameter.Index, parameter.Name, parameter.Type) : _b.LocalAt(Local(identity));
+    /// <summary>The variable <paramref name="identity"/> names: the place it is bound to (<see cref="Bind"/>), else the local a family declared.</summary>
+    private EmitPlace VariableAt(MethodLocal identity) => _boundPlaces.TryGetValue(identity, out var bound) ? bound : _b.LocalAt(Local(identity));
 
     /// <summary>The local a family declared for <paramref name="identity"/> (<see cref="Declare"/>), or false when the text declared it.</summary>
     public bool TryLocal(MethodLocal identity, [NotNullWhen(true)] out Local? local) => _locals.TryGetValue(identity, out local);
@@ -307,8 +307,10 @@ internal sealed partial class PlaceTree
         // a pointer-class member's managed slot of the shared area, its own positions given the value's pointer image by the runtime's one store beside the slot and no other
         // member's positions touched (§2023:13.18.44.4 GR1; §2023:14.9.3.4 GR9): CobolPtr.SlotWrite, the twin of SlotRead
         if (v.Coding is SlotWindow pointerSlot)
-            return Received(v, _b.Do(_b.Call(new MethodInstance(RuntimeRefs.CobolPtr.SlotWrite, [v.ViewItem.ElementTreeType()]), null,
-                Value(Walk(pointerSlot.Cell, AccessDir.Receiving)), Int32Of(v.Offset), rhs)));
+            return EmitTypeText.Same(rhs.Type, v.ViewItem.ElementTreeType())
+                ? Received(v, _b.Do(_b.Call(new MethodInstance(RuntimeRefs.CobolPtr.SlotWrite, [v.ViewItem.ElementTreeType()]), null,
+                    Value(Walk(pointerSlot.Cell, AccessDir.Receiving)), Int32Of(v.Offset), rhs)))
+                : throw Unbuilt($"a store of a {EmitTypeText.Format(rhs.Type)} into the {EmitTypeText.Format(v.ViewItem.ElementTreeType())} slot of a pointer-class member (the slot holds the reference, never its image)");
         var backing = Value(Walk(v.Backing, AccessDir.Receiving));
         var spliced = v.Coding switch
         {
@@ -759,7 +761,9 @@ internal sealed partial class PlaceTree
     public EmitStmt WriteGroupImage(Place group, EmitExpr image) => group switch
     {
         RedefViewPlace { Coding: null } v => WindowWrite(v, image),
-        RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"a group image stored into a {group.GetType().Name} (its write distributes it)"),
+        // a level-66 alias is an alphanumeric group over the storage it spans (§2023:13.18.45.4 GR2): its group image is its value, distributed into its leaves (PlaceRenderer.WriteGroupImage's arm)
+        RenamesPlace n => WriteRenames(n, image),
+        RedefViewPlace or DebugRegisterPlace => throw Unbuilt($"a group image stored into a {group.GetType().Name} (its write distributes it)"),
         _ when !group.ImageCapable => throw Unbuilt("a group image stored into a group that has none (the Tier-C island)"),
         // §2023:13.18.38.4 GR8a: data-name-1 outside the group, so the image lands in the current extent only, spliced over the inner's image (PlaceRenderer.ReceiveInto)
         OdoGroupPlace o when PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving) =>
@@ -1034,8 +1038,14 @@ internal sealed partial class PlaceTree
     /// member that takes a profile declares it, named by the program class that declares it: the unit's own, or for a GLOBAL item of a containing program
     /// (§2023:13.18.27.4 GR2) the container's, which the text reaches by C#'s lookup through the enclosing class (kb/Work PB6886). A profile no class of the unit's chain
     /// declares (an item outside the program's data) is refused (<see cref="UnbuiltPlaceException"/>).</summary>
-    public EmitExpr Profile(DataItem item) => _profileOwners.TryGetValue(item.ProfileName, out var owner)
-        ? _b.AddressOf(_b.FieldAt(null, new FieldRef(owner == _self.QualifiedName ? _self : new ModuleType(owner), item.ProfileName, NumProfileType, true)), EmitRefKind.In)
+    public EmitExpr Profile(DataItem item) => _b.AddressOf(ProfileField(item), EmitRefKind.In);
+
+    /// <summary>The numeric profile of <paramref name="item"/> as a value, for the one runtime member that holds it by value: a SORT or MERGE key descriptor
+    /// (<c>CobolSort.Key</c>, whose numeric key decodes through it).</summary>
+    public EmitExpr ProfileValue(DataItem item) => _b.Load(ProfileField(item));
+
+    private EmitPlace ProfileField(DataItem item) => _profileOwners.TryGetValue(item.ProfileName, out var owner)
+        ? _b.FieldAt(null, new FieldRef(owner == _self.QualifiedName ? _self : new ModuleType(owner), item.ProfileName, NumProfileType, true))
         : throw Unbuilt($"the profile of {item.CobolName}, which no program class of the unit's containment chain declares");
 
     /// <summary><see cref="Profile"/> of <paramref name="item"/>, or false for a profile the class does not declare (<see cref="TryRead"/>).</summary>

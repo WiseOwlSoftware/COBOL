@@ -187,7 +187,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     string IEmitExprVisitor<string>.Visit(AddressOf n) => n.Kind switch
     {
         EmitRefKind.Ref => "ref " + Print(n.Place),
-        EmitRefKind.Out => "out " + Print(n.Place),
+        EmitRefKind.Out => n.Declares ? "out var " + Print(n.Place) : "out " + Print(n.Place),
         EmitRefKind.In => "in " + Print(n.Place),
         _ => throw new InvalidOperationException("the address of a place is not a by-value reference"),
     };
@@ -270,9 +270,24 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
         if (isParams && args is [.., ArrayInit expanded])
             return args.Take(args.Length - 1).Select((a, i) => Argument(parameters[i], a)).Concat(expanded.Elements.Select(e => ExpandedElement(e, expanded.Element, expanded.Elements.Length)));
         int count = args.Length;
-        while (count > 0 && !defaults.IsDefaultOrEmpty && defaults.FirstOrDefault(d => d.Position == count - 1) is { } d && args[count - 1] is Constant c && d.Matches(c.Value)) count--;
-        return args.Take(count).Select((a, i) => Argument(parameters[i], a));
+        while (count > 0 && !defaults.IsDefaultOrEmpty && defaults.FirstOrDefault(d => d.Position == count - 1) is { } d
+            && (args[count - 1] is Constant c && d.Matches(c.Value) || args[count - 1] is OmittedArgument)) count--;
+        int omitted = args.Take(count).ToList().FindIndex(a => a is OmittedArgument);
+        if (omitted < 0) return args.Take(count).Select((a, i) => Argument(parameters[i], a));
+        // an argument left out before one passed (rule B20): every later argument passed is named, as C# requires and as Roslyn compiles it (the named ones into temporaries)
+        return args.Take(omitted).Select((a, i) => Argument(parameters[i], a))
+            .Concat(Enumerable.Range(omitted, count - omitted).Where(i => args[i] is not OmittedArgument)
+                .Select(i => $"{ParameterName(defaults, i)}: {Argument(parameters[i], args[i])}"));
     }
+
+    /// <summary>The name of the optional parameter at <paramref name="position"/>, which a call names after an omitted argument (every parameter after an optional one is optional).</summary>
+    private static string ParameterName(ImmutableArray<ParameterDefault> defaults, int position) =>
+        (defaults.IsDefaultOrEmpty ? null : defaults.FirstOrDefault(d => d.Position == position))?.Name
+            ?? throw new InvalidOperationException($"the argument at position {position} follows an omitted one and its parameter declares no default to name it by (rule B20)");
+
+    /// <summary>An omitted argument prints only inside its call's argument list (<see cref="Arguments"/>), which leaves it out; anywhere else it is a defect of the tree (rule B20).</summary>
+    string IEmitExprVisitor<string>.Visit(OmittedArgument n) =>
+        throw new InvalidOperationException("an omitted argument stands outside a call's argument list (rule B20)");
 
     /// <summary>An argument. C# passes a value to an <c>in</c> parameter with no keyword, which is how every emitter wrote it.</summary>
     private string Argument(EmitType parameter, EmitExpr argument) =>

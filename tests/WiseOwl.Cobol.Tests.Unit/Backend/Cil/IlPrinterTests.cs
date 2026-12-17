@@ -86,10 +86,21 @@ public sealed class IlPrinterTests
             new If(new IsPattern(new Load(new ParamPlace(0, "m", nullableInt)), new PropertyPattern([]), held), new Block([new Return(Add(L(held), K(1)))]), null),
             new Return(K(-1)),
         ]), []);
-        var type = new TypeDecl("Probe", TypeDeclKind.StaticClass, Visibility.Public, [], [run, round, sum, twice, holds, filtered, present], []);
         // an instance method as a delegate bound to this (kb/Work PB6977): Func<int> Bind() => Seven;, the receiver, ldftn, newobj
         var counter = new ModuleType("Counter");
         var funcOfInt = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`1", 1)), [Int]);
+        // Func<int> LastOfLoop() { Func<int> made = null; for (int j = 0; j < 3; j = j + 1) made = () => j * 10; return made; }  a for's environment (For.Environment, ECMA-334
+        // §13.9.4): j is one variable for the whole loop, a field of an environment made at the for's entry, so the last lambda made reads the j the loop left, 3
+        var made = new Local(0, "made", funcOfInt);
+        var j = new Local(1, "j", Int);
+        var loopOf = new MethodDecl("LastOfLoop", [], funcOfInt, Nullability.Oblivious, true, Visibility.Public, new Block([
+            new LocalDecl(made, new DefaultValue(funcOfInt)),
+            new For([new LocalDecl(j, K(0))], new Binary(BinaryOp.Less, new Load(new CapturedPlace(3, j)), K(3), false),
+                new WiseOwl.Cobol.Lowering.Tree.Store(new CapturedPlace(3, j), Add(new Load(new CapturedPlace(3, j)), K(1))),
+                new Block([Set(made, new Lambda(3, [], new Block([new Return(new Binary(BinaryOp.Multiply, new Load(new CapturedPlace(3, j)), K(10), false))]), funcOfInt, false))])) { Environment = 3 },
+            new Return(L(made)),
+        ]), []);
+        var type = new TypeDecl("Probe", TypeDeclKind.StaticClass, Visibility.Public, [], [run, round, sum, twice, holds, filtered, present, loopOf], []);
         var seven = new MethodDecl("Seven", [], Int, Nullability.Oblivious, false, Visibility.Private, new Block([new Return(K(7))]), []);
         var bind = new MethodDecl("Bind", [], funcOfInt, Nullability.Oblivious, false, Visibility.Public, new Block([
             new Return(new MethodGroup(new MethodRef(counter, "Seven", [], Int, false, 0), funcOfInt, new Load(new ThisPlace(counter)))),
@@ -98,7 +109,26 @@ public sealed class IlPrinterTests
         var capture = new MethodDecl("Capture", [], funcOfInt, Nullability.Oblivious, false, Visibility.Public, new Block([
             new Return(new Lambda(null, [], new Block([new Return(new Call(new MethodRef(counter, "Seven", [], Int, false, 0), new Load(new ThisPlace(counter)), []))]), funcOfInt, false)),
         ]), []);
-        var bound = new TypeDecl("Counter", TypeDeclKind.SealedClass, Visibility.Public, [], [seven, bind, capture], []);
+        // Func<int, Func<int, int>> Adder(int seed) { int bias; bias = seed; return x => y => x + y + bias + Seven(); }  closures (kb/Work PB7251, rule B21): the outer
+        // environment holds bias and this; the outer lambda's own parameter x is captured by an environment made at its entry, which the inner lambda reaches with the outer
+        // one's bias and this through the enclosing-environment field
+        var funcOfIntInt = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`2", 2)), [Int, Int]);
+        var funcOfIntFunc = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`2", 2)), [Int, funcOfIntInt]);
+        var bias = new Local(10, "bias", Int);
+        var x = new Local(11, "x", Int);
+        var inner = new Lambda(2, [new ParameterDecl("y", Int, Nullability.Oblivious, null)], new Block([new Return(Add(Add(Add(
+            new Load(new CapturedPlace(2, x)), new Load(new ParamPlace(0, "y", Int))), new Load(new CapturedPlace(1, bias))),
+            new Call(new MethodRef(counter, "Seven", [], Int, false, 0), new Load(new ThisPlace(counter)), [])))]), funcOfIntInt, false);
+        var outer = new Lambda(1, [new ParameterDecl("x", Int, Nullability.Oblivious, null)], new Block([
+            new DisplayClassDecl(2, [], false, new Block([new Return(inner)])) { Parameters = [new CapturedParameter(0, x)] },
+        ]), funcOfIntFunc, false);
+        var adder = new MethodDecl("Adder", [new ParameterDecl("seed", Int, Nullability.Oblivious, null)], funcOfIntFunc, Nullability.Oblivious, false, Visibility.Public, new Block([
+            new DisplayClassDecl(1, [bias], true, new Block([
+                new ExprStmt(new WiseOwl.Cobol.Lowering.Tree.Store(new CapturedPlace(1, bias), new Load(new ParamPlace(0, "seed", Int)))),
+                new Return(outer),
+            ])),
+        ]), []);
+        var bound = new TypeDecl("Counter", TypeDeclKind.SealedClass, Visibility.Public, [], [seven, bind, capture, adder], []);
         return new EmitModule([], new ModuleDecl("IlPrinterProbe", [type, bound], []));
     }
 
@@ -128,6 +158,12 @@ public sealed class IlPrinterTests
             var bound = (Func<int>)counter.GetMethod("Bind")!.Invoke(Activator.CreateInstance(counter), [])!;
             Assert.Equal(7, bound());   // the delegate binds the instance method itself
             Assert.Equal(7, ((Func<int>)counter.GetMethod("Capture")!.Invoke(Activator.CreateInstance(counter), [])!)());   // the lambda reaches this
+            var adder = (Func<int, Func<int, int>>)counter.GetMethod("Adder")!.Invoke(Activator.CreateInstance(counter), [5])!;
+            Func<int, int> fromTen = adder(10);
+            Assert.Equal(42, fromTen(20));       // x 10 + y 20 + bias 5 + Seven() 7: each environment's variable, and this through the outer one
+            Assert.Equal(15, adder(1)(2));       // a second call of the outer lambda makes a second environment for its x: 1 + 2 + 5 + 7
+            Assert.Equal(43, fromTen(21));       // the first environment is untouched by the second
+            Assert.Equal(30, ((Func<int>)probe.GetMethod("LastOfLoop")!.Invoke(null, [])!)());   // the loop's one j, as the loop left it
             Assert.Equal(6, (int)probe.GetMethod("Present")!.Invoke(null, [5])!);      // a present int? stores its value
             Assert.Equal(-1, (int)probe.GetMethod("Present")!.Invoke(null, new object?[] { null })!);   // an absent one skips the arm
         });

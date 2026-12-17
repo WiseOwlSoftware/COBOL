@@ -297,17 +297,21 @@ public sealed class PlaceTreeTests
         Assert.Contains("no family declared", Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => unbound.PathPlace(undeclared, AccessDir.Sending)).Message);
     }
 
-    /// <summary>A table(ALL) enumeration's index vector is the parameter of the lambda being built while it is declared (ISO §2023:15.3 AR13: each element is the table's occurrence
-    /// the enumeration reaches), and outside that scope it is a local no family declared, refused by name.</summary>
+    /// <summary>A table(ALL) enumeration's index vector is the parameter of the lambda being built while it is bound (ISO §2023:15.3 AR13: each element is the table's occurrence
+    /// the enumeration reaches), and outside that scope it is a local no family declared, refused by name; bound again inside its scope, it refuses.</summary>
     [Fact]
-    public void AnIndexVectorIsTheLambdasParameter_WhileItIsDeclared()
+    public void AnIndexVectorIsTheLambdasParameter_WhileItIsBound()
     {
-        var (tree, _, printer, scope) = Make();
+        var (tree, b, printer, scope) = Make();
         using var family = scope;
         var vector = new LocalVector(new StatementLocal(StatementLocalRole.TableAllIndices, 0));
         var element = new PositionLocalElement(vector, 1);
-        using (tree.DeclareParameter(vector.Local, 0, "__all0", new ArrayType(new PrimitiveType(Primitive.Int64))))
+        var parameter = b.ParamAt(0, "__all0", new ArrayType(new PrimitiveType(Primitive.Int64)));
+        using (tree.Bind(vector.Local, parameter))
+        {
             Assert.Equal("__all0[1]", printer.Print(tree.PositionOf(element)));
+            Assert.Contains("bound again", Assert.Throws<InvalidOperationException>(() => tree.Bind(vector.Local, parameter)).Message);
+        }
         Assert.Contains("no family declared", Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => tree.PositionOf(element)).Message);
     }
 

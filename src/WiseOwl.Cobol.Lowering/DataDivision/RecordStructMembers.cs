@@ -99,6 +99,15 @@ internal static class RecordStructMembers
         new(structType, FromVarImageName, odo ? [RuntimeRefs.Types.CobolVarGroup, Bool, Int] : [RuntimeRefs.Types.CobolVarGroup, Bool], Void, false, 0, MethodRole.Ordinary,
             odo ? [new ParameterDefault(1, "__storage", false), new ParameterDefault(2, "__odo", int.MaxValue)] : [new ParameterDefault(1, "__storage", false)], false);
 
+    /// <summary>The name of the property through which a variable-length group's record struct hands out its record layout (<c>CobolContiguousLayout</c>,
+    /// <see cref="GroupVarMembers"/>).</summary>
+    public const string ContiguousLayoutName = "__Contiguous";
+
+    /// <summary>The getter of <c>__Contiguous</c> of the variable-length group's record struct <paramref name="structType"/>: the one layout object of the record type, which
+    /// decomposes a record read back and locates a key a variable-length member precedes.</summary>
+    public static MethodRef ContiguousLayout(ModuleType structType) =>
+        new(structType, "get_" + ContiguousLayoutName, [], RuntimeRefs.Types.CobolContiguousLayout, false, 0, MethodRole.Getter, [], false);
+
     /// <summary><c>WithLeaves(object?[])</c> of the record struct <paramref name="structType"/>, which returns the struct.</summary>
     public static MethodRef WithLeaves(ModuleType structType) => new(structType, WithLeavesName, [Leaves], structType, false, 0);
 }

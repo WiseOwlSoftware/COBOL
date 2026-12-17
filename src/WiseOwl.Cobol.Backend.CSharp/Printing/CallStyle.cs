@@ -26,7 +26,9 @@ internal static class CallStyle
         || method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "CobolVarGroup" } }
             && method.Name is "StoreTableComponent" or "StoreGroupTableComponent"
         || method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "CobolTable" } }
-            && method.Name is "ConcatImages" or "ConcatVarImages";
+            && method.Name is "ConcatImages" or "ConcatVarImages"
+        // a table SORT gathers an element's managed slots with Enumerable.Select(Enumerable.Range(0, n), __k => …): an inferred lambda's method carries no nullable context
+        || method.DeclaringType is RuntimeType { Type: { Namespace: "System.Linq", Name: "Enumerable" } } && method.Name == "Select";
 
     /// <summary>The optional parameters a call of <paramref name="method"/> passes BY NAME, in the order its C# writes them, or empty for a call that passes every argument by
     /// position. A named argument at its default (a constant equal to it) is left out. The order is IL, not style: C# evaluates named arguments in the order written, and when that
@@ -42,10 +44,12 @@ internal static class CallStyle
 
     /// <summary>The generic members whose C# call leaves the type argument to inference, by member identity (declaring type and member name): every emitter wrote the table accessor
     /// <c>CobolTable.At</c> and the omitted-formal guards <c>OmittedFormal.Ref</c> and <c>OmittedFormal.Carrier</c> without one (<c>CobolTable.At(table, i)</c>), since the argument is the
-    /// table's own element type. Every other generic member (<c>IntrinsicArguments.AllArgs</c>, <c>Fill</c>, <c>ArgConcat</c>) was written with its <c>&lt;T&gt;</c>, so it prints it.</summary>
+    /// table's own element type, and <c>Enumerable.ToArray</c> takes its sequence's. Every other generic member (<c>IntrinsicArguments.AllArgs</c>, <c>Fill</c>, <c>ArgConcat</c>) was written with its <c>&lt;T&gt;</c>, so it prints it.</summary>
     private static bool Infers(MethodRef method) =>
         method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime" } type }
             && (type.Name, method.Name) is ("CobolTable", "At") or ("OmittedFormal", "Ref") or ("OmittedFormal", "Carrier")
+        // the array of a sequence takes the sequence's element type (Enumerable.ToArray(Enumerable.Select(…)))
+        || method.DeclaringType is RuntimeType { Type: { Namespace: "System.Linq", Name: "Enumerable" } } && method.Name == "ToArray"
         // A record struct's image members convert a table with <c>Array.ConvertAll(table, __e => …)</c>: the element type is the table's own and the result type the lambda's,
         // and written out the string argument would be a non-null string of the nullable-annotated context, which the inferred one is not (a NullableAttribute on the cached delegate).
         || InfersLambdaParameters(method);
