@@ -31,7 +31,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         debug.LandBeforeIo();   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         string nameText = FileKeyExpr(wr.File);
         var name = FileDoors.Key(ctx, b, wr.File);
-        string image = io.Released.SentRecordImage(wr.File, wr.Record);   // THE ONE record-area channel (D-WRT1)
+        var image = io.Released.SentRecordImage(wr.File, wr.Record);   // THE ONE record-area channel (D-WRT1)
         // ⛔ ONE CALL FOR EVERY WRITE SHAPE. §2023:9.1.16/§2023:14.9.51.4 GR10-GR11 (P10 Step 8): the governed
         // WRITE — single locking releases the connector's prior lock, WITH LOCK locks the record written — and
         // both are ALL FILES rules, so the ADVANCING phrases are the statement's PRESENTATION shape and travel
@@ -46,7 +46,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         string lenArg = io.VaryingLengthArg(wr.File) ?? "-1";
         // §2023:14.9.51.4 GR4 — the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause: held in a local so the statement and the store after it see the SAME record.
-        string? released = io.Released.BeginReleasedRecord(wr.File, wr.Record, ref image);
+        var released = io.Released.BeginReleasedRecord(wr.File, wr.Record, ref image);
         // §2023:14.9.51.4 GR21 / GR22 key the line sequential strip, fill and character set on RECORD-NAME-1's category,
         // so the statement carries it. The image sent is record-name-1's own on a line sequential
         // file (FileModel.TransfersPastRecord is false for it), so the category is the Place's.
@@ -54,14 +54,14 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         foreach (var statement in io.Registration.NameOperandEntry(b, wr.File, wr.FormatEntry, writes: true)) w.Node(statement);
         var write = RuntimeRefs.CobolFile.WriteShared;
         var types = write.Definition.ParameterTypes;
-        string? extents = RecordAreaImage.SendExtents(wr.Record);
+        var extents = io.Released.SentExtents(wr.Record);
         int entry = io.Registration.NamedRecordEntry(wr.File, wr.Record, wr.FilePhrase) ?? RecordFormat.BySelectWhen;
-        w.Node(b.Do(b.Call(write, null, name, FileDoors.Image(b, image), FileDoors.Number(b, lenArg),
+        w.Node(b.Do(b.Call(write, null, name, image, FileDoors.Number(b, lenArg),
             FileDoors.EnumArg(b, write, 3, FileDoors.Lock(wr.Lock)), FileDoors.EnumArg(b, write, 4, FileDoors.RetryKindOf(wr.Retry)), FileDoors.Amount(b, retryAmount),
             io.Registration.LinageArg(b, wr.File), FileDoors.Expr(b, AdvanceArg(wr), types[7]),
-            extents is null ? b.Constant(types[8], null) : FileDoors.Expr(b, extents, types[8]),
+            extents ?? b.Constant(types[8], null),
             b.Constant(types[9], FileModel.IsNationalRecord(wr.Record.Item)), b.Constant(types[10], entry))));
-        io.Released.EndReleasedRecord(wr.File, wr.Record, released, lenArg);
+        io.Released.EndReleasedRecord(wr.File, wr.Record, released, FileDoors.Number(b, lenArg));
         // The §2023:9.1.14 status SNAPSHOT for a --permissive INVALID KEY phrase. Taken HERE, before
         // the FILE STATUS store and the USE hook, for the same reason the end-of-page flag is read in the `if`
         // header below: a declarative or a phrase body may operate on this same connector and move its status.
@@ -159,7 +159,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         if (rw.Unsupported is { } u) { w.Node(LoudStmt(b, u)); debug.LandBeforeIo(); return; }
         if (rw.FromMove is { } fromMove) move.Emit(fromMove);   // §2023:14.9.35.4 GR7a — the BOUND implicit MOVE
         debug.LandBeforeIo();   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
-        string image = io.Released.SentRecordImage(rw.File, rw.Record);   // THE ONE record-area channel (D-WRT1)
+        var image = io.Released.SentRecordImage(rw.File, rw.Record);   // THE ONE record-area channel (D-WRT1)
         // §2023:9.1.16/§2023:14.9.35.4 GR11-GR12 (P10 Step 8): EVERY sequential REWRITE routes through the governed
         // runtime entry — the pre-operation conflict check on the last-read record (51 leaves the record unrewritten)
         // and the GR12 lock discipline. Unconditional, and the runtime body governs every
@@ -168,20 +168,20 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         string rwLenArg = RewriteLengthArg(rw, io.VaryingLengthArg(rw.File));
         // §2023:14.9.35.4 GR6 — the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause: held in a local so the statement and the store after it see the SAME record.
-        string? released = io.Released.BeginReleasedRecord(rw.File, rw.Record, ref image);
+        var released = io.Released.BeginReleasedRecord(rw.File, rw.Record, ref image);
         // §2023:14.9.35.4 GR17c's space fill keys on record-name-1's category, carried by the statement.
         // A file with no record description entry translates the record by the entry of this REWRITE's FROM operand (§2002:13.16.22.3 GR2 c2).
         foreach (var statement in io.Registration.NameOperandEntry(b, rw.File, rw.FormatEntry, writes: true)) w.Node(statement);
         var name = FileDoors.Key(ctx, b, rw.File);
         var rewrite = RuntimeRefs.CobolFile.RewriteShared;
         var types = rewrite.Definition.ParameterTypes;
-        string? extents = RecordAreaImage.SendExtents(rw.Record);
+        var extents = io.Released.SentExtents(rw.Record);
         int entry = io.Registration.NamedRecordEntry(rw.File, rw.Record, rw.FilePhrase) ?? RecordFormat.BySelectWhen;
-        w.Node(b.Do(b.Call(rewrite, null, name, FileDoors.Image(b, image), FileDoors.Number(b, rwLenArg),
+        w.Node(b.Do(b.Call(rewrite, null, name, image, FileDoors.Number(b, rwLenArg),
             FileDoors.EnumArg(b, rewrite, 3, FileDoors.Lock(rw.Lock)), FileDoors.EnumArg(b, rewrite, 4, FileDoors.RetryKindOf(rw.Retry)), FileDoors.Amount(b, retryAmount),
-            extents is null ? b.Constant(types[6], null) : FileDoors.Expr(b, extents, types[6]),
+            extents ?? b.Constant(types[6], null),
             b.Constant(types[7], FileModel.IsNationalRecord(rw.Record.Item)), b.Constant(types[8], entry))));
-        io.Released.EndReleasedRecord(rw.File, rw.Record, released, rwLenArg);
+        io.Released.EndReleasedRecord(rw.File, rw.Record, released, FileDoors.Number(b, rwLenArg));
         // The §2023:9.1.14 status snapshot for a --permissive INVALID KEY phrase, taken before the status store and
         // the USE hook — the WRITE arm above carries the full reasoning.
         Local? rst = null;

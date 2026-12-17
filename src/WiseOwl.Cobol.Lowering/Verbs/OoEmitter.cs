@@ -1716,6 +1716,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                     ], dispatchBody));
                 if (dispatcher.Close() is { Recording.IsEmpty: false } after) activation.Add(after);
                 dispatch.BeforeReportingSelectors.Clear();   // the selectors are this method's locals — no other unit's statement may name them
+                dispatch.UseActiveLocal = null;   // the guard array is this method's local too
                 // The ACTIVATION boundary's checking scope (the INVOKE twin of ProgramTable.CallProgram):
                 // the method's statements are its own source text (§2023:7.3.25.4 GR6), so they start from all-off whatever
                 // guard the INVOKE ran under, and the activator's flags come back on return. Taken HERE, after

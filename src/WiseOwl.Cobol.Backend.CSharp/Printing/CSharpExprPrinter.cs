@@ -180,7 +180,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     string IEmitExprVisitor<string>.Visit(AddressOf n) => n.Kind switch
     {
         EmitRefKind.Ref => "ref " + Print(n.Place),
-        EmitRefKind.Out => "out " + Print(n.Place),
+        EmitRefKind.Out => n.Declares ? "out var " + Print(n.Place) : "out " + Print(n.Place),
         EmitRefKind.In => "in " + Print(n.Place),
         _ => throw new InvalidOperationException("the address of a place is not a by-value reference"),
     };

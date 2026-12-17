@@ -294,12 +294,15 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return default;
     }
 
+    /// <summary>A <c>while</c>: a local its condition declares (<see cref="AddressOf.Declares"/>) is in scope in the condition and the body only (ECMA-334 §7.7.1).</summary>
     Unit IEmitStmtVisitor<Unit>.Visit(While n)
     {
+        _localScopes.Add([]);
         Boolean(n, Value(n.Condition), "a while's condition");
         var exit = _flow.Copy();
         BlockBody(n.Body);
         _flow = exit;
+        _localScopes.RemoveAt(_localScopes.Count - 1);
         return default;
     }
 
@@ -770,6 +773,17 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitExprVisitor<EmitType>.Visit(AddressOf n)
     {
+        // an out variable declaration declares its local in the enclosing scope (a while's condition opens the loop's own, Visit(While))
+        if (n.Declares)
+        {
+            if (n is not { Kind: EmitRefKind.Out, Place: LocalPlace { Local: var declared } })
+                Report(n, $"a declaring address is an out address of a local, not a {n.Kind} address of a {n.Place.GetType().Name}");
+            else
+            {
+                if (!_declared.Add(declared.Id)) Report(n, $"local '{declared.Name}' is declared twice");
+                _localScopes[^1].Add(declared.Id);
+            }
+        }
         EmitType type = Place(n.Place, reading: n.Kind != EmitRefKind.Out);
         if (AssignedId(n.Place) is { } id) _flow.Assigned.Add(id);     // taking an address to pass as ref or out: the callee assigns, or the variable was already assigned
         if (n.Kind is EmitRefKind.Ref or EmitRefKind.Out) ReadOnlyThisWrite(n, n.Place, "takes the address of");

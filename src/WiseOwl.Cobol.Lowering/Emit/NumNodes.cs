@@ -69,10 +69,9 @@ internal readonly struct NumNodes(EmitBuilder b)
 
     // ── the scaled lane ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>A scaled value as the <c>Int128</c> a runtime parameter takes: a <c>long</c> or <c>ulong</c> through <c>Int128</c>'s implicit operator, an <c>Int128</c> as it is.</summary>
+    /// <summary>A scaled value as the <c>Int128</c> a runtime parameter takes: an <c>int</c>, a <c>long</c> or <c>ulong</c> through <c>Int128</c>'s implicit operator, an <c>Int128</c> as it is.</summary>
     public EmitExpr W(EmitExpr scaled) =>
-        scaled.Type is PrimitiveType { Kind: Primitive.Int32 } ? b.Convert(scaled, Wide128, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int32)
-        : NumValue.Widened(b, scaled) ?? throw new InvalidOperationException($"a scaled value is a long, a ulong or an Int128, not {EmitTypeText.Format(scaled.Type)}");
+        NumValue.Widened(b, scaled) ?? throw new InvalidOperationException($"a scaled value is an int, a long, a ulong or an Int128, not {EmitTypeText.Format(scaled.Type)}");
 
     /// <summary>A scaled value as a <c>long</c> (an Int128 narrowed through <c>Int128</c>'s explicit operator, as the text's <c>(long)</c> cast).</summary>
     public EmitExpr AsLong(EmitExpr scaled) => scaled.Type is PrimitiveType { Kind: Primitive.Int64 } ? scaled

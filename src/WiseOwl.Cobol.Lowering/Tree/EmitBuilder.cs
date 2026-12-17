@@ -93,6 +93,9 @@ public sealed class EmitBuilder
     public Load Load(EmitPlace place) => new(place) { Origin = Current };
     /// <summary>The address of a place.</summary>
     public AddressOf AddressOf(EmitPlace place, EmitRefKind kind = EmitRefKind.Ref) => new(place, kind) { Origin = Current };
+
+    /// <summary>An out variable declaration (<c>out var name</c>): the out argument that declares <paramref name="local"/> (<see cref="AddressOf.Declares"/>).</summary>
+    public AddressOf OutDeclaration(Local local) => new(LocalAt(local), EmitRefKind.Out) { Declares = true, Origin = Current };
     /// <summary>An assignment.</summary>
     public Store Store(EmitPlace place, EmitExpr value) => new(place, value) { Origin = Current };
     /// <summary>A call; <paramref name="receiver"/> is null for a static method.</summary>

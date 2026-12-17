@@ -141,6 +141,16 @@ internal static class RecordAreaImage
             ? $"{Extents(record)}.Medium()"
             : Extents(record);
 
+    /// <summary>⛔ <see cref="SendImage"/> AS AN OPERAND OF A CONVERTED MEMBER: <see cref="Expr"/> for a record no DYNAMIC LENGTH STRUCTURE lays out, else
+    /// <see cref="SendImage"/>'s text through the hatch's expression door (the structured medium image has no tree yet), the door <see cref="Expr"/> is.</summary>
+    public static EmitExpr SendImageExpr(TreeEmission tree, Place record, AreaUse use = AreaUse.Sending) =>
+        !RecordLayout.CarriesStructure(record.Item) ? Expr(tree, record, use: use) : tree.Builder.Text(SendImage(tree, record, use), new PrimitiveType(Primitive.String));
+
+    /// <summary>⛔ <see cref="SendExtents"/> AS AN OPERAND OF A CONVERTED MEMBER, or null when the record sends none: the extent table of a variable-length group record,
+    /// composed by the text renderers (<see cref="PlaceRenderer.VarGroupCurrentExtents"/>), through the hatch's expression door.</summary>
+    public static EmitExpr? SendExtentsExpr(TreeEmission tree, Place record) =>
+        SendExtents(record) is { } extents ? tree.Builder.Text(extents, new NullableType(RuntimeRefs.Types.RecordExtents)) : null;
+
     /// <summary>Is <paramref name="record"/> a variable-length GROUP record — the one arm of
     /// <see cref="Of"/> and <see cref="Extents"/> whose image is a contiguous composition.</summary>
     private static bool IsVarGroupRecord(Place record) =>

@@ -500,10 +500,13 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// record's current size (its OCCURS DEPENDING ON occurrences, §1985:II.2.1.4.2) and the floor. The image sent with it is the record AREA's
     /// (<see cref="SentRecordImage"/>, <see cref="FileModel.TransfersPastRecord"/>), so the runtime's cut keeps the area's content past the record.
     /// Null when the floor does not apply.</summary>
-    public static string? FloorLengthArg(TreeEmission? tree, FileModel file, Place record) =>
-        file.ReleaseFloor(record.Item) is { } floor
-            ? $"global::System.Math.Max(({RecordAreaImage.SendImage(tree, record)}).Length, {floor})"
-            : null;
+    public static EmitExpr? FloorLength(TreeEmission tree, FileModel file, Place record)
+    {
+        if (file.ReleaseFloor(record.Item) is not { } floor) return null;
+        var b = tree.Builder;
+        return b.Call(RuntimeRefs.Math.Max_Int32_Int32, null, b.Call(RuntimeRefs.String.get_Length, RecordAreaImage.SendImageExpr(tree, record)),
+            b.Constant(new PrimitiveType(Primitive.Int32), floor));
+    }
 
     /// <summary>⛔ THE ONE RECORD-AREA STORE of a READ / RETURN — "the record is made available in the record
     /// area" (ISO §2023:14.9.30.4 / §2023:14.9.34.4 GR3), and the area is EVERY record of the file (§2023:13.18.33.4 GR3) and of
@@ -515,9 +518,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// sent with (<paramref name="currentExtents"/> — D-FRA (v)), through
     /// <see cref="EmitOutOfLineInto"/>. Every READ organization and the sort RETURN route here, so no transfer
     /// can reach one half of the area and not the other.</summary>
-    public void EmitRecordAreaStore(FileModel file, Place? area, string areaImage, string currentRecord,
-        string currentExtents)
+    public void EmitRecordAreaStore(FileModel file, Place? area, EmitExpr areaImage, EmitExpr currentRecord, EmitExpr currentExtents)
     {
+        var b = FileDoors.Builder(ctx);
         // D-FRA (vi): a file of FIXED-length records holds a variable-length record in its fixed form, so the record
         // this READ just retrieved is decomposed at the members' maximum widths and each drops its space padding.
         bool fixedForm = file.FixedFormRecords;
@@ -525,18 +528,18 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         {
             if (RecordLayout.IsOutOfLineRecord(area.Item))
             {
-                Read.EmitOutOfLineInto(area, currentRecord, currentExtents, fixedForm);
+                Read.EmitOutOfLineInto(area, EmitHole.Text(currentRecord), EmitHole.Text(currentExtents), fixedForm);
                 // A file whose every record is out of line has no character window of its own, but a file of its
                 // SAME RECORD AREA clause may: the shared character area holds the record too (§2023:12.4.6.4.4 GR2;
                 // the READ twin of the released-record rule). It takes the CURRENT RECORD, not the
                 // area image: an out-of-line file's area image is cut to its own character width, which is not the record.
-                if (AreaCharacterViewFor(file, area.Item) is { } peerChars) ctx.Writer.Node(ImageInto(ctx.NodeBuilder, peerChars, FileDoors.Image(ctx.NodeBuilder, currentRecord), storesIntoOwnItem: false));
+                if (AreaCharacterViewFor(file, area.Item) is { } peerChars) ctx.Writer.Node(ImageInto(b, peerChars, currentRecord, storesIntoOwnItem: false));
             }
-            else ctx.Writer.Node(ImageInto(ctx.NodeBuilder, area, FileDoors.Image(ctx.NodeBuilder, areaImage), storesIntoOwnItem: file.AreaHasOneDescription));
+            else ctx.Writer.Node(ImageInto(b, area, areaImage, storesIntoOwnItem: file.AreaHasOneDescription));
         }
         foreach (var record in file.OutOfLineRecords)
             if (places.Of(record) is { } place)
-                Read.EmitOutOfLineInto(place, currentRecord, currentExtents, fixedForm);
+                Read.EmitOutOfLineInto(place, EmitHole.Text(currentRecord), EmitHole.Text(currentExtents), fixedForm);
     }
 
     /// <summary>⛔ THE CHARACTER-WINDOW RECORD a released OUT-OF-LINE (or FILE-phrase) record must reach for the shared character area to
