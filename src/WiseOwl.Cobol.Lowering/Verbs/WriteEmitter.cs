@@ -62,7 +62,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
             FileDoors.Expr(b, io.Registration.LinageArg(wr.File), types[6]), FileDoors.Expr(b, AdvanceArg(wr), types[7]),
             extents is null ? b.Constant(types[8], null) : FileDoors.Expr(b, extents, types[8]),
             b.Constant(types[9], FileModel.IsNationalRecord(wr.Record.Item)), b.Constant(types[10], entry))));
-        io.Released.EndReleasedRecord(wr.File, wr.Record, released, lenArg, RuntimeApi.FileStatus(nameText));
+        io.Released.EndReleasedRecord(wr.File, wr.Record, released, lenArg);
         // The §2023:9.1.14 status SNAPSHOT for a --permissive INVALID KEY phrase. Taken HERE, before
         // the FILE STATUS store and the USE hook, for the same reason the end-of-page flag is read in the `if`
         // header below: a declarative or a phrase body may operate on this same connector and move its status.
@@ -183,7 +183,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
             FileDoors.EnumArg(b, rewrite, 3, FileDoors.Lock(rw.Lock)), FileDoors.EnumArg(b, rewrite, 4, FileDoors.RetryKindOf(rw.Retry)), FileDoors.Amount(b, retryAmount),
             extents is null ? b.Constant(types[6], null) : FileDoors.Expr(b, extents, types[6]),
             b.Constant(types[7], FileModel.IsNationalRecord(rw.Record.Item)), b.Constant(types[8], entry))));
-        io.Released.EndReleasedRecord(rw.File, rw.Record, released, rwLenArg, RuntimeApi.FileStatus(FileKeyExpr(rw.File)));
+        io.Released.EndReleasedRecord(rw.File, rw.Record, released, rwLenArg);
         // The §2023:9.1.14 status snapshot for a --permissive INVALID KEY phrase, taken before the status store and
         // the USE hook — the WRITE arm above carries the full reasoning.
         Local? rst = null;

@@ -371,12 +371,17 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         var write = RuntimeRefs.CobolFile.WriteShared;
         var types = write.Definition.ParameterTypes;
         string? extents = RecordAreaImage.SendExtents(wr.Record);
-        w.Node(b.LocalDecl(st, b.Call(write, null, key, FileDoors.Image(b, wimg), FileDoors.Number(b, lenArg),
-            FileDoors.EnumArg(b, write, 3, FileDoors.Lock(wr.Lock)), FileDoors.EnumArg(b, write, 4, FileDoors.RetryKindOf(wr.Retry)), FileDoors.Amount(b, retryAmount),
-            FileDoors.Expr(b, seqIo.Registration.LinageArg(file), types[6]), b.Default(types[7]),
-            extents is null ? b.Constant(types[8], null) : FileDoors.Expr(b, extents, types[8]),
-            b.Constant(types[9], false), b.Constant(types[10], RecordFormat.BySelectWhen))));
-        seqIo.Released.EndReleasedRecord(file, wr.Record, released, lenArg, RuntimeApi.FileStatus(name));
+        if (extents is null)
+            w.Node(b.LocalDecl(st, b.Call(write, null, key, FileDoors.Image(b, wimg), FileDoors.Number(b, lenArg),
+                FileDoors.EnumArg(b, write, 3, FileDoors.Lock(wr.Lock)), FileDoors.EnumArg(b, write, 4, FileDoors.RetryKindOf(wr.Retry)), FileDoors.Amount(b, retryAmount),
+                FileDoors.Expr(b, seqIo.Registration.LinageArg(file), types[6]), b.Default(types[7]), b.Constant(types[8], null),
+                b.Constant(types[9], false), b.Constant(types[10], RecordFormat.BySelectWhen))));
+        else
+            // ⛔ A record with an extent table names it by `areaExtents:` after the skipped WriteAdvance default: a call whose argument list leaves a gap before a named argument makes Roslyn
+            // keep that argument in a temporary, so the IL's locals are the call text's own; the tree has no named argument, so the call is the door's text.
+            w.Node(b.LocalDecl(st, FileDoors.Expr(b, RuntimeApi.FileWriteShared(name, wimg, lenArg, SequentialIoEmitter.RuntimeRecordLock(wr.Lock), seqIo.RenderRetry(wr.Retry).Kind, retryAmount,
+                seqIo.Registration.LinageArg(file), areaExtents: extents), Str)));
+        seqIo.Released.EndReleasedRecord(file, wr.Record, released, lenArg);
         // §2023:14.9.51.4 GR29a/GR30 — sequential access (incl. EXTEND): the released RRN is MOVEd into the RELATIVE KEY
         // item during execution of the WRITE.
         if (file.AccessMode == FileAccessMode.Sequential && seqIo.Read.StoresRelativeKey(file))
@@ -426,7 +431,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         w.Node(b.LocalDecl(st, b.Call(rewrite, null, key, FileDoors.Image(b, rimg), FileDoors.Number(b, lenArg),
             FileDoors.EnumArg(b, rewrite, 3, FileDoors.Lock(rw.Lock)), FileDoors.EnumArg(b, rewrite, 4, FileDoors.RetryKindOf(rw.Retry)), FileDoors.Amount(b, retryAmount),
             extents is null ? b.Constant(types[6], null) : FileDoors.Expr(b, extents, types[6]), b.Constant(types[7], false), b.Constant(types[8], RecordFormat.BySelectWhen))));
-        seqIo.Released.EndReleasedRecord(file, rw.Record, released, lenArg, RuntimeApi.FileStatus(name));
+        seqIo.Released.EndReleasedRecord(file, rw.Record, released, lenArg);
         if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
         var hook = seqIo.EmitUseHook(file, "REWRITE", invalidKeyHandled: rw.InvalidKey?.Invalid is not null);
         foreach (var statement in seqIo.InvalidPhrase(b, st, rw.InvalidKey, hook)) w.Node(statement);
