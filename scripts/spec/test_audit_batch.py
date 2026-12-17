@@ -428,6 +428,32 @@ def main() -> int:
               code == 0 and [it["id"] for it in drafted.values()] == [d["rule-id"]]
               and all("ISO/IEC 1989:2002 COBOL program" in t and "THE 2002 RULE (§2002:" in t and "X3.23-1985" not in t
                       for t in asked))
+        # The confirm pass asks about each MATCHED draft only, and a WEAK or WRONG answer carries its own witness.
+        rid = d["rule-id"]
+        draft = {"program": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P.\n", "expected": {"outcome": "output",
+                 "output": ["X"]}, "basis": "planted"}
+        drafts_p = A.Pass(imported, "drafts")
+        drafts_p.answers_dir.mkdir(parents=True, exist_ok=True)
+        drafts_p.answer_file(A.custom_id("drafts", rid)).write_text(json.dumps({"id": rid, "answer": draft}),
+                                                                       encoding="utf-8", newline="\n")
+        runs_file = drafts_p.dir / "runs.json"
+        for verdict, planned in (("MISMATCH", []), ("MATCH", [rid])):
+            runs_file.write_text(json.dumps({"runs": {rid: {"verdict": verdict}}}), encoding="utf-8", newline="\n")
+            code, out = run(["plan", "--pass", "confirm", "--state", str(imported)], fake)
+            check(f"the confirm pass plans each draft the compiler matched, not a {verdict}" if not planned else
+                  "the confirm pass plans the matched draft, asked with its rule and draft at its edition",
+                  code == 0 and list(A.Pass(imported, "confirm").items()) == [A.custom_id("confirm", r) for r in planned]
+                  and all("THE 2002 RULE (§2002:" in A.prompt_text("confirm", it) and "PROGRAM-ID. P." in
+                          A.prompt_text("confirm", it) and "X3.23-1985" not in A.prompt_text("confirm", it)
+                          for it in A.Pass(imported, "confirm").items().values()))
+        it = next(iter(A.Pass(imported, "confirm").items().values()))
+        shapes = {"CONFIRMED": ({"verdict": "CONFIRMED", "basis": "b"}, True),
+                  "WEAK without its witness": ({"verdict": "WEAK", "basis": "b"}, False),
+                  "WEAK with its witness": ({"verdict": "WEAK", "basis": "b", "draft": draft}, True),
+                  "UNDECIDED without its question": ({"verdict": "UNDECIDED", "basis": "b"}, False),
+                  "an unknown verdict": ({"verdict": "MAYBE", "basis": "b"}, False)}
+        check("a confirm answer: CONFIRMED stands alone; WEAK carries its own witness; UNDECIDED asks its question",
+              all((A.parse_answer("confirm", it, json.dumps(obj))[0] is not None) == good for obj, good in shapes.values()))
         witnessed = {p["to"][0]: ("2002", "2023") for p in (u, f, g)} | {v["to"][0]: ("2023",)}
         planted_w = lineage_reads.Witnesses(
             {f"cases/X/{t}": lineage_reads.CaseInfo(f"cases/X/{t}", root, e, e, (), (t,), None) for t, e in witnessed.items()},
@@ -1041,7 +1067,7 @@ def main() -> int:
                                       "word_candidates": [], "counterparts": RULES_2023[:1], "id": "c1", "claim": "planted", "readers": {"map": None},
                                       "clause_1985": [dict(boxed, id="c1")], "near_1985": [],
                                       "feature_2023": RULES_2023[:1], "decided_2023": [],
-                                      "adjudication": {"verdict": "REMOVED"},
+                                      "adjudication": {"verdict": "REMOVED"}, "draft": {"program": "P", "expected": {"outcome": "output", "output": []}},
                                       "locator": "VI.5.8.3", "text": boxed["text"],
                                       "clause": {"locator": "VI.5.8", "document": "X3.23-1985", "module": "Nucleus",
                                                  "subject": "THE OCCURS CLAUSE", "rules": 1, "sample": [boxed["text"]]},
