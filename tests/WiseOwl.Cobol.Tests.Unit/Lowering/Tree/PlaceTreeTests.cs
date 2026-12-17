@@ -248,9 +248,9 @@ public sealed class PlaceTreeTests
 
     /// <summary>A root guarded by a *-ARG-OMITTED condition (§2023:14.9.4.4 GR12) is the runtime guard around the root's storage, the text's own form: a storage root through the
     /// guard's <c>ref</c> result, a carrier-resident formal's carrier passed through the guard and then read for its value, each reading the presence member its carrier's
-    /// <see cref="OmittedProbe"/> names; a method formal's presence parameter, which no program class can name, refuses.</summary>
+    /// <see cref="OmittedProbe"/> names; a method formal's presence, the parameter its method declared (<see cref="PlaceTree.DeclarePresence"/>), and an undeclared one refuses by name.</summary>
     [Fact]
-    public void AGuardedRoot_IsTheRuntimeGuard_AndAMethodFormalsPresenceRefuses()
+    public void AGuardedRoot_IsTheRuntimeGuard_AndAMethodFormalsPresenceIsItsDeclaredParameter()
     {
         var (tree, _, printer, scope) = Make();
         using var family = scope;
@@ -267,7 +267,9 @@ public sealed class PlaceTreeTests
         Assert.Equal("OmittedFormal.Carrier(__lnk3, __lnk3Omitted, ActivatedElementKind.Function, \"X\").Value", printer.Print(tree.Read(resident)));
 
         var method = new AccessPath([TestSegments.RootField("G", Long, new OmittedFormalGuard(new OmittedProbe.MethodFlag("__omitted2"), ActivatedElementKind.Method, "G"))]);
-        Assert.Contains("presence parameter __omitted2", Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => tree.PathPlace(method, AccessDir.Sending)).Message);
+        Assert.Contains("presence parameter __omitted2", Assert.Throws<InvalidOperationException>(() => tree.PathPlace(method, AccessDir.Sending)).Message);
+        tree.DeclarePresence(8, "__omitted2");
+        Assert.Equal("OmittedFormal.Ref(ref G, __omitted2, ActivatedElementKind.Method, \"G\")", printer.Print(tree.PathPlace(method, AccessDir.Sending)));
     }
 
     /// <summary>A BASED item's data-address pointer displaces a window by <c>CobolPtr.OffsetOf</c> of the pointer's field (a <c>long</c>) and a component ordinal by <c>CobolPtr.DynBaseOf</c> (an
@@ -293,6 +295,24 @@ public sealed class PlaceTreeTests
 
         var undeclared = new AccessPath([TestSegments.LocalRoot(new StatementLocal(StatementLocalRole.CorrespondingSendingAnchor, 9), Long)]);
         Assert.Contains("no family declared", Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => unbound.PathPlace(undeclared, AccessDir.Sending)).Message);
+    }
+
+    /// <summary>A table(ALL) enumeration's index vector is the parameter of the lambda being built while it is bound (ISO §2023:15.3 AR13: each element is the table's occurrence
+    /// the enumeration reaches), and outside that scope it is a local no family declared, refused by name; bound again inside its scope, it refuses.</summary>
+    [Fact]
+    public void AnIndexVectorIsTheLambdasParameter_WhileItIsBound()
+    {
+        var (tree, b, printer, scope) = Make();
+        using var family = scope;
+        var vector = new LocalVector(new StatementLocal(StatementLocalRole.TableAllIndices, 0));
+        var element = new PositionLocalElement(vector, 1);
+        var parameter = b.ParamAt(0, "__all0", new ArrayType(new PrimitiveType(Primitive.Int64)));
+        using (tree.Bind(vector.Local, parameter))
+        {
+            Assert.Equal("__all0[1]", printer.Print(tree.PositionOf(element)));
+            Assert.Contains("bound again", Assert.Throws<InvalidOperationException>(() => tree.Bind(vector.Local, parameter)).Message);
+        }
+        Assert.Contains("no family declared", Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => tree.PositionOf(element)).Message);
     }
 
     /// <summary>The path of a carrier's value is a property, which is no place: asked for as one, it refuses; read and written it is the accessor.</summary>

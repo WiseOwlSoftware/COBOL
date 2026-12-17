@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Emit;
-using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 using System.Collections.Immutable;
@@ -416,7 +415,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     private EmitExpr BlankImage(DataItem group, int width) => group.GroupUsage switch
     {
         GroupUsage.Bit => b.New(RuntimeRefs.String.New_Char_Int32, b.Constant(Char, '\0'), I(width)),
-        GroupUsage.National => b.Call(RuntimeRefs.NationalImage.Bytes, null, b.New(RuntimeRefs.String.New_Char_Int32, b.Constant(Char, ' '), I(width / RuntimeApi.BytesPerNational))),
+        GroupUsage.National => b.Call(RuntimeRefs.NationalImage.Bytes, null, b.New(RuntimeRefs.String.New_Char_Int32, b.Constant(Char, ' '), I(width / NationalImage.BytesPerNational))),
         _ => b.New(RuntimeRefs.String.New_Char_Int32, b.Constant(Char, ' '), I(width)),
     };
 

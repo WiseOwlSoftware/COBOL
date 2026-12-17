@@ -188,6 +188,20 @@ internal static class CilRefusalWitnesses
             MAIN-PARA.
                 GOBACK.
             """), "a parameter", ParametersAndLinkage, Unconverted),
+        // a group formal: the host entry class publishes its record struct (the Repository family, DESIGN-external-repository §6.2), which the IL printer takes; the
+        // formal's adaptation and its pointer cells are what it waits on
+        R("rpubgroup", 2023, CilWitnesses.Fixed("""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. RPUBGROUP.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 G.
+               05 A PIC 9.
+               05 B PIC X(2).
+            PROCEDURE DIVISION USING G.
+            MAIN-PARA.
+                GOBACK.
+            """), "a group parameter, whose record the host entry publishes", ParametersAndLinkage, PointersAndAllocation, Unconverted),
         R("rlocal", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RLOCAL.
@@ -277,7 +291,7 @@ internal static class CilRefusalWitnesses
             IDENTIFICATION DIVISION.
             CLASS-ID. RCLASS.
             END CLASS RCLASS.
-            """), "a CLASS-ID", Unconverted, ObjectOrientedUnits),
+            """), "a CLASS-ID", ObjectOrientedUnits),
         R("rprogspec", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RPROGSPEC.

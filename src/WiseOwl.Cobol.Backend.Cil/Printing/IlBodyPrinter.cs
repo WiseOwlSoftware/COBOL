@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using System.Reflection;
+using WiseOwl.Cobol.Backend.Cil.Catalog;
 using WiseOwl.Cobol.Backend.Cil.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -50,6 +52,10 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     private readonly Dictionary<int, IlEnvironment> _environments = [];   // the closure environments in scope, by id
     private readonly Dictionary<int, IlLocal> _environmentLocals = [];    // the instance of each environment this body made, by id
     private readonly List<IlEnvironment> _environmentScope = [];          // the environments in scope, innermost last
+    private IlLambdaHost.FrameLayout? _layout;   // the local functions this body calls and the frame of the locals they capture (LocalFunctionFrames)
+    private int? _frameArgument;                 // in a local function's body: the argument that holds the frame by reference; else the frame is a local of this body
+    private IlLocal? _frameLocal;
+    private bool _inFunction;                    // the body is a local function's: a ParamPlace is its own parameter, an EnclosingParamPlace the method's in the frame
 
     private IlBodyPrinter(IlReferences refs, bool isStatic, ImmutableArray<ParameterDecl> parameters, EmitType returns, IlLambdaHost lambdas,
         Func<string, IlDocument> document, Block body, IlEnvironment? environment)
@@ -76,7 +82,31 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         EmitType returns, Block body, IlMethodSignature signature, Action<IlBodyPrinter>? prologue = null, IlEnvironment? environment = null)
     {
         var printer = new IlBodyPrinter(refs, isStatic, parameters, returns, lambdas, document, body, environment);
+        LocalFunctionFrames.Frame frame = LocalFunctionFrames.Of(body);
+        if (!frame.Functions.IsEmpty)
+        {
+            IlLambdaHost.FrameLayout layout = printer._layout = lambdas.Lay(frame, isStatic);
+            foreach (LocalFunctionDecl function in frame.Functions)
+            {
+                IlMethodDef method = layout.Methods[function.Function.Id];
+                var functionPrinter = new IlBodyPrinter(refs, isStatic, function.Parameters, function.Function.Return, lambdas, document, function.Body, environment: null)
+                {
+                    _layout = layout,
+                    _frameArgument = layout.Type is null ? null : function.Parameters.Length + (isStatic ? 0 : 1),
+                    _inFunction = true,
+                };
+                method.Body = functionPrinter.Finish(function.Body, function.Function.Return, method.Signature);
+            }
+        }
+        printer.HoistCapturedParameters();
         prologue?.Invoke(printer);
+        return printer.Finish(body, returns, signature);
+    }
+
+    /// <summary>Print <paramref name="body"/>, which returns <paramref name="returns"/>, and its return block: the IL of a method or of a local function.</summary>
+    private IlBody Finish(Block body, EmitType returns, IlMethodSignature signature)
+    {
+        IlBodyPrinter printer = this;
         bool completes = printer.Statement(body);
         if (completes)
         {
@@ -153,6 +183,14 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
 
     public bool Visit(LocalDecl n)
     {
+        if (Held(n.Local) is { } field)
+        {
+            if (n.Init is not { } value) return true;
+            FrameAddress();
+            Emit(value);
+            _il.Emit(IlOp.Stfld, field);
+            return true;
+        }
         IlLocal local = LocalOf(n.Local);
         if (n.Init is { } init)
         {
@@ -452,7 +490,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             else
             {
                 handlers.Add(first);
-                if (c.Variable is { } variable) _il.Emit(IlOp.Stloc, LocalOf(variable));
+                if (c.Variable is { } variable) StoreTop(variable);
                 else _il.Emit(IlOp.Pop);
             }
             if (Region(c.Body, () => Statement(c.Body)))
@@ -485,7 +523,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         _il.Emit(IlOp.Ldc_I4, 0);
         _il.Branch(IlOp.Br, done);
         _il.MarkLabel(isType);
-        if (clause.Variable is { } variable) _il.Emit(IlOp.Stloc, LocalOf(variable));
+        if (clause.Variable is { } variable) StoreTop(variable);
         else _il.Emit(IlOp.Pop);
         Emit(condition);
         _il.Emit(IlOp.Ldc_I4, 0);
@@ -551,7 +589,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     };
 
     /// <summary>⛔ A closure environment (<see cref="DisplayClassDecl"/>), as C# lowers one: its class is made where the statement stands (<see cref="IlLambdaHost.DefineEnvironment"/>),
-    /// its instance held in a local, and filled with the environment it was made in, <c>this</c> when its lambdas capture it, and each captured parameter's value (rule B18), before
+    /// its instance held in a local, and filled with the environment it was made in, <c>this</c> when its lambdas capture it, and each captured parameter's value (rule B21), before
     /// its scope runs. A captured variable is a field of the instance (<see cref="CapturedPlace"/>).</summary>
     public bool Visit(DisplayClassDecl n)
     {
@@ -646,9 +684,9 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             ? field
             : throw new IlModelException($"closure environment {place.EnvironmentId} holds no variable '{place.Variable.Name}' here");
 
-    /// <summary>A local function (kb/Work PB6907) is not printed: Roslyn lowers a capturing one to a method of the containing type that takes a struct display class by
-    /// reference, which this printer does not reproduce, so the body that holds one is refused, as a closure environment is.</summary>
-    public bool Visit(LocalFunctionDecl n) => throw Unprinted(n);
+    /// <summary>A local function (kb/Work PB6907) is a method of the type, printed with the body that declares it (<see cref="Print"/>, <see cref="IlLambdaHost.Lay"/>): where it
+    /// is declared, nothing runs.</summary>
+    public bool Visit(LocalFunctionDecl n) => true;
 
     public bool Visit(UnconvertedStatements n) => throw new IlModelException(
         $"raw C# text recorded by {n.Site} reached the IL printer: Admission.Decide refuses every recording, so the module was printed without being admitted");
@@ -784,6 +822,15 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     {
         MethodRef definition = n.Target.Definition;
         bool viaCall = definition.IsStatic;
+        if (n.IsBaseCall)
+        {
+            // a base call (rule B17): `this`, then `call`, which runs the base's method as declared and never an override (ECMA-335 III.3.19)
+            if (definition.IsStatic || n.Receiver is not Load { Place: ThisPlace } self) throw new IlModelException($"the base call of {definition.Name} has no receiver this (rule B17)");
+            Emit(self);
+            Arguments(definition, n.Args);
+            _il.Emit(IlOp.Call, _refs.Method(n.Target));
+            return default;
+        }
         if (n.Receiver is { } receiver)
         {
             if (definition.IsStatic) throw new IlModelException($"a receiver for the static method {definition.Name}");
@@ -795,8 +842,9 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             else
             {
                 Emit(receiver);
-                // C# calls a method of its own class through `this` directly; any other instance call is callvirt, which also tests the receiver for null.
-                viaCall = receiver is Load { Place: ThisPlace } && definition.DeclaringType is ModuleType;
+                // C# calls a method of its own class through `this` directly unless the method is a virtual slot an override may replace (rule D23); any other instance
+                // call is callvirt, which also tests the receiver for null.
+                viaCall = receiver is Load { Place: ThisPlace } && definition.DeclaringType is ModuleType && !Overridable(n.Target);
             }
         }
         else if (!definition.IsStatic) throw new IlModelException($"no receiver for the instance method {definition.Name}");
@@ -820,6 +868,27 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                 _il.Emit(IlOp.Call, _refs.Method(new MethodRef(span, "op_Implicit", [new ArrayType(new GenericParameter(0, GenericOwner.Type))],
                     new GenericInstance(span, [new GenericParameter(0, GenericOwner.Type)]), true, 0).On(elements.Element)));
         }
+    }
+
+    /// <summary>Whether the module method <paramref name="target"/> names is a virtual slot an override may replace: virtual and not final (rule D23).</summary>
+    private bool Overridable(MethodTarget target) =>
+        _refs.Method(target) is IlMethodDef { Flags: var flags } && (flags & (MethodAttributes.Virtual | MethodAttributes.Final)) == MethodAttributes.Virtual;
+
+    /// <summary>The runtime type object of a type (rule B18): <c>ldtoken T</c>, then <c>System.Type.GetTypeFromHandle</c> (ECMA-335 III.4.17), as C# lowers <c>typeof</c>.</summary>
+    public Unit Visit(TypeOf n)
+    {
+        _il.Emit(IlOp.Ldtoken, _refs.Type(n.Operand));
+        _il.Emit(IlOp.Call, _refs.Imports.Method(RuntimeMembers.Type.GetTypeFromHandle));
+        return default;
+    }
+
+    /// <summary>A constructor's base call (<see cref="ConstructorDecl.Base"/>, rule D23), in its prologue: <c>this</c>, the arguments positionally against the base's
+    /// constructor, then <c>call</c> of it (ECMA-335 II.10.5.1).</summary>
+    internal void BaseConstructor(BaseConstructorCall call)
+    {
+        _il.EmitArgument(IlOp.Ldarg, 0);
+        Arguments(new MethodRef(call.Ctor.DeclaringType, ConstructorDecl.MetadataName, call.Ctor.ParameterTypes, new PrimitiveType(Primitive.Void), false, 0), call.Args);
+        _il.Emit(IlOp.Call, _refs.Constructor(call.Ctor));
     }
 
     public Unit Visit(New n)
@@ -876,10 +945,71 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         return default;
     }
 
-    /// <summary>A call of a local function, refused with its declaration (<see cref="Visit(LocalFunctionDecl)"/>).</summary>
-    public Unit Visit(LocalFunctionCall n) => throw Unprinted(n);
+    /// <summary>A call of a local function: its method, through <c>this</c> where the body has an instance, every argument written, then the body's frame by reference when its
+    /// functions capture a local (<see cref="IlLambdaHost.Lay"/>).</summary>
+    public Unit Visit(LocalFunctionCall n)
+    {
+        if (_layout is null || !_layout.Methods.TryGetValue(n.Function.Id, out IlMethodDef? method))
+            throw new IlModelException($"a call of the local function '{n.Function.Name}', which no enclosing body declares (rule B15)");
+        if (!_isStatic) _il.EmitArgument(IlOp.Ldarg, 0);
+        foreach (EmitExpr argument in n.Args) Emit(argument);
+        if (_layout.Type is not null) FrameAddress();
+        _il.Emit(IlOp.Call, method);
+        return default;
+    }
 
-    /// <summary>The declared default of the parameter at <paramref name="position"/>, which C# passes for an argument left out (ECMA-335 II.22.9 holds it in metadata; rule B17).</summary>
+    /// <summary>Copy each parameter of the method a local function of its body captures (<see cref="EnclosingParamPlace"/>) into its field of the frame, at the method's entry and
+    /// before any statement, as the C# compiler does: from then on the method and its local functions read and write the one variable the frame holds.</summary>
+    private void HoistCapturedParameters()
+    {
+        if (_layout is not { } layout) return;
+        foreach (var (index, field) in layout.ParameterFields.OrderBy(p => p.Key))
+        {
+            if (index < 0 || index >= _parameters.Length || _parameters[index].RefKind != EmitRefKind.None)
+                throw new IlModelException($"a local function captures parameter {index} of the method, which the method does not pass by value (rule B19)");
+            FrameAddress();
+            _il.EmitArgument(IlOp.Ldarg, index + (_isStatic ? 0 : 1));
+            _il.Emit(IlOp.Stfld, field);
+        }
+    }
+
+    /// <summary>The frame's field that holds the method's parameter <paramref name="index"/>: of a <see cref="ParamPlace"/> in the method's own body when a local function captures
+    /// it, and of every <see cref="EnclosingParamPlace"/> of a local function's body (which the frame always holds).</summary>
+    private IlFieldDef? HeldParameter(EmitPlace place) => place switch
+    {
+        ParamPlace p when !_inFunction && _layout is { } layout && layout.ParameterFields.TryGetValue(p.Index, out IlFieldDef? field) => field,
+        EnclosingParamPlace p => _inFunction && _layout is { } layout && layout.ParameterFields.TryGetValue(p.Index, out IlFieldDef? field) ? field
+            : throw new IlModelException($"the enclosing method's parameter '{p.Name}' is named outside a local function's body (rule B19)"),
+        _ => null,
+    };
+
+    /// <summary>The frame's field that holds <paramref name="local"/>, when a local function of this body captures it (<see cref="LocalFunctionFrames"/>).</summary>
+    private IlFieldDef? Held(Local local) => _layout is { } layout && layout.Fields.TryGetValue(local.Id, out IlFieldDef? field) ? field : null;
+
+    /// <summary>Push the frame's address: a local function's frame argument, or the address of the body's own frame local.</summary>
+    private void FrameAddress()
+    {
+        if (_frameArgument is int argument) { _il.EmitArgument(IlOp.Ldarg, argument); return; }
+        _frameLocal ??= _il.DeclareLocal(_layout!.Type!);
+        _il.Emit(IlOp.Ldloca, _frameLocal);
+    }
+
+    /// <summary>Store the value on the stack into <paramref name="local"/>: its IL local, or its field of the frame (through a temporary, since the frame's address comes first).</summary>
+    private void StoreTop(Local local)
+    {
+        if (Held(local) is not { } field)
+        {
+            _il.Emit(IlOp.Stloc, LocalOf(local));
+            return;
+        }
+        IlLocal temporary = _il.DeclareLocal(_refs.Type(local.Type));
+        _il.Emit(IlOp.Stloc, temporary);
+        FrameAddress();
+        _il.Emit(IlOp.Ldloc, temporary);
+        _il.Emit(IlOp.Stfld, field);
+    }
+
+    /// <summary>The declared default of the parameter at <paramref name="position"/>, which C# passes for an argument left out (ECMA-335 II.22.9 holds it in metadata; rule B20).</summary>
     private void EmitDefault(OmittedArgument omitted, ImmutableArray<ParameterDefault> defaults, int position, string callee)
     {
         var declared = (defaults.IsDefaultOrEmpty ? null : defaults.FirstOrDefault(d => d.Position == position))
@@ -888,8 +1018,8 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         else EmitConstant(omitted.ParameterType, declared.Value);
     }
 
-    /// <summary>An omitted argument is pushed by its call (<see cref="Arguments"/>), which reads the parameter's default; anywhere else it is a defect of the tree (rule B17).</summary>
-    public Unit Visit(OmittedArgument n) => throw new IlModelException("an omitted argument stands outside a call's argument list (rule B17)");
+    /// <summary>An omitted argument is pushed by its call (<see cref="Arguments"/>), which reads the parameter's default; anywhere else it is a defect of the tree (rule B20).</summary>
+    public Unit Visit(OmittedArgument n) => throw new IlModelException("an omitted argument stands outside a call's argument list (rule B20)");
 
     public Unit Visit(ObjectInit n)
     {
@@ -1266,7 +1396,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             {
                 _il.Emit(IlOp.Ldloca, temp);
                 _il.Emit(IlOp.Call, _refs.Method(RuntimeRefs.Nullable_1.GetValueOrDefault.On(held)));
-                _il.Emit(IlOp.Stloc, LocalOf(designation));
+                StoreTop(designation);
             }
             _il.Emit(IlOp.Ldc_I4, 1);
             _il.Branch(IlOp.Br, end);
@@ -1285,7 +1415,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     private void Capture(IsPattern n)
     {
         Emit(n.Operand);
-        _il.Emit(IlOp.Stloc, LocalOf(n.Designation!));
+        StoreTop(n.Designation!);
     }
 
     public Unit Visit(NullConditionalGet n) => throw Unprinted(n);
@@ -1328,8 +1458,16 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     {
         switch (place)
         {
+            case LocalPlace l when Held(l.Local) is { } field:
+                FrameAddress();
+                _il.Emit(IlOp.Ldfld, field);
+                return;
             case LocalPlace l:
                 _il.Emit(IlOp.Ldloc, LocalOf(l.Local));
+                return;
+            case ParamPlace or EnclosingParamPlace when HeldParameter(place) is { } held:
+                FrameAddress();
+                _il.Emit(IlOp.Ldfld, held);
                 return;
             case ParamPlace p:
                 _il.EmitArgument(IlOp.Ldarg, Argument(p));
@@ -1369,8 +1507,16 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     {
         switch (place)
         {
+            case LocalPlace l when Held(l.Local) is { } field:
+                FrameAddress();
+                _il.Emit(IlOp.Ldflda, field);
+                return;
             case LocalPlace l:
                 _il.Emit(IlOp.Ldloca, LocalOf(l.Local));
+                return;
+            case ParamPlace or EnclosingParamPlace when HeldParameter(place) is { } held:
+                FrameAddress();
+                _il.Emit(IlOp.Ldflda, held);
                 return;
             case ParamPlace p:
                 _il.EmitArgument(IsByRef(p) ? IlOp.Ldarg : IlOp.Ldarga, Argument(p));
@@ -1424,9 +1570,19 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         }
         switch (place)
         {
+            case LocalPlace l when Held(l.Local) is { } field:
+                FrameAddress();
+                Value();
+                _il.Emit(IlOp.Stfld, field);
+                break;
             case LocalPlace l:
                 Value();
                 _il.Emit(IlOp.Stloc, LocalOf(l.Local));
+                break;
+            case ParamPlace or EnclosingParamPlace when HeldParameter(place) is { } held:
+                FrameAddress();
+                Value();
+                _il.Emit(IlOp.Stfld, held);
                 break;
             case ParamPlace p when IsByRef(p):
                 _il.EmitArgument(IlOp.Ldarg, Argument(p));

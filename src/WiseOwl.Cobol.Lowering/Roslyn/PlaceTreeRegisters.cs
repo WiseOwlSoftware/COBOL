@@ -82,18 +82,6 @@ internal sealed partial class PlaceTree
             Value(Walk(slot.Cell, AccessDir.Sending)), Int32Of(v.Offset), SeedNodes.DefaultOf(_b, pic, pic.Carrier));
     }
 
-    /// <summary>The store of a pointer-class member of a cell-backed class into the area's MANAGED SLOT, the receiving twin of <see cref="SlotRead"/> (<c>PlaceRenderer.WriteView</c>'s
-    /// slot arm, <c>CobolPtr.SlotWrite</c>): the runtime stores the slot and the member's positions' pointer image beside it, and no other member's positions (§2023:13.18.44.4 GR1).
-    /// The cell is reached receiving: a store into an occurrence of a dynamic-capacity table's element creates it (§2023:8.5.1.9.3).
-    /// A value of any other type (the characters a caller holds for the member) refuses: the slot holds the reference itself, never its image.</summary>
-    private EmitStmt SlotWrite(RedefViewPlace v, SlotWindow slot, EmitExpr rhs)
-    {
-        var carrier = CarrierTypes.Of(v.ViewItem.Pic!.Carrier);
-        if (!EmitTypeText.Same(rhs.Type, carrier))
-            throw Unbuilt($"a store of a {EmitTypeText.Format(rhs.Type)} into the {EmitTypeText.Format(carrier)} slot of a pointer-class member (the slot holds the reference, never its image)");
-        return _b.Do(_b.Call(new MethodInstance(RuntimeRefs.CobolPtr.SlotWrite, [carrier]), null, Value(Walk(slot.Cell, AccessDir.Receiving)), Int32Of(v.Offset), rhs));
-    }
-
     /// <summary>The store of <paramref name="image"/> into a register or an engine's state, <c>PlaceRenderer.WriteText</c>'s arm for it: a report's sum counter's characters, which the engine
     /// keeps as stored (§2023:13.18.54.4 GR12), PAGE-COUNTER's integer (§2023:8.4.3.15.3 SR1), and a DEBUG-ITEM register member, which lands in the program's <c>__dbgItem</c> (X3.23-1985 VCR 7.17). The CAPACITY register is set only by SET
     /// Format 14 (§2023:13.18.38.3 SR30-32) and EXCEPTION-OBJECT is never a receiver (§2023:8.4.3.6.3 SR1): both are binder-screened, so a store reaching one is a defect.</summary>

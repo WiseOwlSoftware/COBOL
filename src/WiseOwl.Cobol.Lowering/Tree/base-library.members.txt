@@ -117,6 +117,9 @@ static ~[System.Runtime]System.ReadOnlySpan`1::op_Implicit(!0[])~[System.Runtime
 static [System.Runtime]System.Int128::Abs(~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
 instance [System.Runtime]System.OverflowException::.ctor()void
 #
+# typeof (TypeOf.cs, kb/Work PB7251 wave D): the OO class halves name each other's System.Type (the universal dispatch's class relation, §2023:9.3.6 match rule 3 d) 4./5.);
+# a TypeOf node's type is System.Type, and the IL printers print it as ldtoken then Type.GetTypeFromHandle.
+static [System.Runtime]System.Type::GetTypeFromHandle(~[System.Runtime]System.RuntimeTypeHandle)[System.Runtime]System.Type
 # VALIDATE (Verbs/ValidateEmitter.cs, §2023:14.9.50.4 GR5, GR7c): the indicators of an element a VALIDATE-STATUS clause names are a dictionary keyed by its occurrence numbers
 # (one long, or a value tuple of them outermost first), and what stage one held per occurrence (a PRESENT WHEN answer, a dynamic-capacity table's count, stage three's answer)
 # is a list the later stages read back in walk order.

@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// (ECMA-334 §13.9.4), captured in an environment of the for's own, opened at its entry (<see cref="For.Environment"/>), so a lambda made in the loop's body is made once per pass
 /// over the same environment, as C# makes it.</para>
 /// <para>A lambda's own parameters are variables of its body's scope (ECMA-334 §12.21.6.2): <see cref="Lambda"/> builds a lambda whose body names them as ordinary locals, and a
-/// parameter a lambda nested in it reads is captured in the body's environment (<see cref="CapturedParameter"/>, rule B18), copied in at the lambda's entry as C# copies it; the
+/// parameter a lambda nested in it reads is captured in the body's environment (<see cref="CapturedParameter"/>, rule B21), copied in at the lambda's entry as C# copies it; the
 /// others are read as the parameters they are (<see cref="ParamPlace"/>).</para></summary>
 internal static class Closures
 {

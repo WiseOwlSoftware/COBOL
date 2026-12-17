@@ -234,12 +234,32 @@ public sealed class EmitDeclarationRulesTests
         { "B15e", "B15: the local function 'g' is called where the local 'x' it reads is not definitely assigned" },
         { "B16", "B16: a var pattern has no designation to capture its subject" },
         { "B16b", "B16: a var pattern stands other than as the whole pattern of a designated pattern test" },
-        { "B17", "B17: argument 1 of 'WriteLine' is omitted, and its parameter declares no default" },
-        { "B17b", "B17: the omitted argument 2 of 'Opt' states int, the parameter is string" },
-        { "B17c", "B17: an omitted argument stands only as an argument of a call whose parameter declares a default" },
-        { "B18", "B18: the captured parameter 3 does not exist (the body has 1)" },
-        { "B18b", "B18: the captured parameter 0 is named 'x', not 'y'" },
-        { "B18c", "B18: the parameter 'x' is read where closure environment" },
+        { "B20", "B20: argument 1 of 'WriteLine' is omitted, and its parameter declares no default" },
+        { "B20b", "B20: the omitted argument 2 of 'Opt' states int, the parameter is string" },
+        { "B20c", "B20: an omitted argument stands only as an argument of a call whose parameter declares a default" },
+        { "B21", "B21: the captured parameter 3 does not exist (the body has 1)" },
+        { "B21b", "B21: the captured parameter 0 is named 'x', not 'y'" },
+        { "B21c", "B21: the parameter 'x' is read where closure environment" },
+        { "B17", "B17: the base call names 'M' of this:Other, which is no base class of Derived" },
+        { "B17b", "B17: the base call of 'M' has a receiver other than this" },
+        { "B17c", "B17: the base call of 'M' stands in a lambda or a local function" },
+        { "B18", "B18: typeof names string?" },
+        { "B19", "B19: the enclosing method's parameter 'n' is named outside the body of a local function" },
+        { "B19b", "B19: the enclosing method's parameter 'n' is passed by reference, which no local function captures" },
+        { "B19c", "B19: the enclosing method's parameter 0 is named 'n', not 'm'" },
+        { "D23", "D23: the virtual slot 'M' stands in a RecordStruct" },
+        { "D23b", "D23: the override 'M' names no overridden method" },
+        { "D23c", "which is no base class of C" },
+        { "D23d", "which is no virtual method that may be overridden (CS0506, CS0239)" },
+        { "D23e", "D23: the override 'M' is protected, and the method it overrides public (CS0507)" },
+        { "D23f", "D23: the new virtual slot 'M' stands in a sealed class (CS0549)" },
+        { "D23g", "D23: a member of the RecordStruct R is protected (CS0666)" },
+        { "D23h", "states no base call" },
+        { "D23i", "has no accessible parameterless one for the implicit constructor to call (CS1729)" },
+        { "D23j", "which converts to int by no implicit reference conversion (CS0508)" },
+        { "D23k", "D23: the virtual slot 'M' is private (CS0621)" },
+        { "D24", "D24: an interface declares a type initializer" },
+        { "D24b", "D24: the type declares 2 type initializers (CS0111)" },
     };
 
     private static EmitModule Planted(string rule) => rule switch
@@ -471,17 +491,63 @@ public sealed class EmitDeclarationRulesTests
         // through the local functions it calls; it reads no local declared after it (CS0841)
         // B16 (kb/Work PB7244): a var pattern captures its subject into the pattern test's designation, so it has one, and it is the test's whole pattern
         "B16" => Wrap(b => b.Block(b.Return(b.IsPattern(K(b, 1), b.VarPattern()))), ret: Bool),
+        // B17 (kb/Work PB7251 wave D): a base call runs a proper base's instance method on this, in the method's own body
+        "B17" => Module(b => [TypeOf(b, "Other", TypeDeclKind.Class, methods: [MethodOf(b, "M") with { Slot = MethodSlot.Virtual }]), TypeOf(b, "Base", TypeDeclKind.Class),
+            TypeOf(b, "Derived", methods: [MethodOf(b, "Run", body: b.Block(b.Do(b.BaseCall(M("Derived"), new MethodRef(M("Other"), "M", [], VoidT, false, 0)))))]) with { BaseType = M("Base") }]),
+        "B17b" => Module(b => [TypeOf(b, "Base", TypeDeclKind.Class, methods: [MethodOf(b, "M") with { Slot = MethodSlot.Virtual }]),
+            TypeOf(b, "Derived", methods: [MethodOf(b, "Run", parameters: [ParamOf(b, "other", M("Derived"))], body: b.Block(b.Do(
+                new Call(new MethodRef(M("Base"), "M", [], VoidT, false, 0), b.Load(b.ParamAt(0, "other", M("Derived"))), []) { Origin = EmitFamily.ProgramShell, IsBaseCall = true })))]) with { BaseType = M("Base") }]),
+        "B17c" => Module(b =>
+        {
+            var function = b.NewLocalFunction("Inner", VoidT);
+            return [TypeOf(b, "Base", TypeDeclKind.Class, methods: [MethodOf(b, "M") with { Slot = MethodSlot.Virtual }]),
+                TypeOf(b, "Derived", methods: [MethodOf(b, "Run", body: b.Block(
+                    b.LocalFunctionDecl(function, [], b.Block(b.Do(b.BaseCall(M("Derived"), new MethodRef(M("Base"), "M", [], VoidT, false, 0))))),
+                    b.Do(b.CallLocal(function))))]) with { BaseType = M("Base") }];
+        }),
+        // B18: typeof names a type with a runtime type object of its own
+        "B18" => Wrap(b => b.Block(b.Return(b.TypeOf(new NullableType(Str)))), ret: RuntimeRefs.Types.Type),
+        // B19 (kb/Work PB7251 wave D): a local function's body names its method's by-value parameter by the parameter's own index, name and type; the method names its own as a ParamPlace
+        "B19" => Wrap(b => b.Block(b.Return(b.Load(b.EnclosingParamAt(0, "n", Int)))), ret: Int, parameters: [new ParameterDecl("n", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
+        "B19b" => Wrap(b =>
+        {
+            var f = b.NewLocalFunction("f", Int);
+            return b.Block(b.LocalFunctionDecl(f, [], b.Block(b.Return(b.Load(b.EnclosingParamAt(0, "n", Int))))), b.Return(b.CallLocal(f)));
+        }, ret: Int, parameters: [new ParameterDecl("n", Int, Nullability.Oblivious, null, RefKind: EmitRefKind.Ref) { Origin = EmitFamily.Display }]),
+        "B19c" => Wrap(b =>
+        {
+            var f = b.NewLocalFunction("f", Int);
+            return b.Block(b.LocalFunctionDecl(f, [], b.Block(b.Return(b.Load(b.EnclosingParamAt(0, "m", Int))))), b.Return(b.CallLocal(f)));
+        }, ret: Int, parameters: [new ParameterDecl("n", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
+        // D23 (kb/Work PB7251 wave D): the class hierarchy's slots, protected access and the base constructor call
+        "D23" => Module(b => [RecordOf(b, "R", TypeDeclKind.RecordStruct, MethodOf(b, "M") with { Slot = MethodSlot.Virtual })]),
+        "D23b" => Module(b => [TypeOf(b, "Base", TypeDeclKind.Class), TypeOf(b, "C", methods: [MethodOf(b, "M") with { Slot = MethodSlot.Override }]) with { BaseType = M("Base") }]),
+        "D23c" => Module(b => [TypeOf(b, "Other", TypeDeclKind.Class, methods: [MethodOf(b, "M") with { Slot = MethodSlot.Virtual }]), TypeOf(b, "Base", TypeDeclKind.Class),
+            TypeOf(b, "C", methods: [MethodOf(b, "M") with { Slot = MethodSlot.Override, Overridden = new MethodRef(M("Other"), "M", [], VoidT, false, 0) }]) with { BaseType = M("Base") }]),
+        "D23d" => Module(b => [TypeOf(b, "Base", TypeDeclKind.Class, methods: [MethodOf(b, "M")]),
+            TypeOf(b, "C", methods: [MethodOf(b, "M") with { Slot = MethodSlot.Override, Overridden = new MethodRef(M("Base"), "M", [], VoidT, false, 0) }]) with { BaseType = M("Base") }]),
+        "D23e" => Module(b => [TypeOf(b, "Base", TypeDeclKind.Class, methods: [MethodOf(b, "M") with { Slot = MethodSlot.Virtual }]),
+            TypeOf(b, "C", methods: [MethodOf(b, "M", visibility: Visibility.Protected) with { Slot = MethodSlot.Override, Overridden = new MethodRef(M("Base"), "M", [], VoidT, false, 0) }]) with { BaseType = M("Base") }]),
+        "D23f" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "M") with { Slot = MethodSlot.Virtual }])]),
+        "D23g" => Module(b => [RecordOf(b, "R", TypeDeclKind.RecordStruct, FieldOf(b, "n", Int, visibility: Visibility.Protected))]),
+        "D23h" => Module(b => [TypeOf(b, "Base", TypeDeclKind.Class), TypeOf(b, "C", constructors: [Ctor(b)]) with { BaseType = M("Base") }]),
+        "D23i" => Module(b => [TypeOf(b, "Base", TypeDeclKind.Class, constructors: [Ctor(b, ParamOf(b, "n", Int))]), TypeOf(b, "C") with { BaseType = M("Base") }]),
+        "D23j" => Module(b => [TypeOf(b, "Base", TypeDeclKind.Class, methods: [MethodOf(b, "M", Int) with { Slot = MethodSlot.Virtual }]),
+            TypeOf(b, "C", methods: [MethodOf(b, "M", Long) with { Slot = MethodSlot.Override, Overridden = new MethodRef(M("Base"), "M", [], Int, false, 0) }]) with { BaseType = M("Base") }]),
+        "D23k" => Module(b => [TypeOf(b, "C", TypeDeclKind.Class, methods: [MethodOf(b, "M", visibility: Visibility.Private) with { Slot = MethodSlot.Virtual }])]),
+        "D24" => Module(b => [TypeOf(b, "I", TypeDeclKind.Interface) with { Members = [b.Stamp(new StaticConstructorDecl(b.Block()))] }]),
+        "D24b" => Module(b => [TypeOf(b, "C") with { Members = [b.Stamp(new StaticConstructorDecl(b.Block())), b.Stamp(new StaticConstructorDecl(b.Block()))] }]),
         "B16b" => Wrap(b => b.Block(b.Return(b.IsPattern(K(b, 1), b.AndPattern(b.VarPattern(), b.RelationalPattern(BinaryOp.Greater, K(b, 0)))))), ret: Bool),
-        // B17 (kb/Work PB7251): an argument left out passes its parameter's metadata default, so the parameter declares one and the node states its type; it is never a value of its own
-        "B17" => Wrap(b => b.Block(b.Do(b.Call(WriteLine, null, b.Omitted(WriteLine, 0))))),
-        "B17b" => Wrap(b => b.Block(b.Do(b.Call(OptionalText, null, K(b, 1), new OmittedArgument(Int) { Origin = EmitFamily.Display })))),
-        "B17c" => Wrap(b => b.Block(b.Return(b.Omitted(OptionalText, 1))), ret: Str),
-        // B18 (kb/Work PB7251): a captured parameter is the body's own parameter, held under its name and type, and inside its environment's scope it is read through the environment
-        "B18" => Wrap(b => b.Block(b.DisplayClass(b.NewEnvironment(), [], false, b.Block(), [new CapturedParameter(3, b.NewLocal("x", Int)) { Origin = EmitFamily.Display }])),
+        // B20 (kb/Work PB7251): an argument left out passes its parameter's metadata default, so the parameter declares one and the node states its type; it is never a value of its own
+        "B20" => Wrap(b => b.Block(b.Do(b.Call(WriteLine, null, b.Omitted(WriteLine, 0))))),
+        "B20b" => Wrap(b => b.Block(b.Do(b.Call(OptionalText, null, K(b, 1), new OmittedArgument(Int) { Origin = EmitFamily.Display })))),
+        "B20c" => Wrap(b => b.Block(b.Return(b.Omitted(OptionalText, 1))), ret: Str),
+        // B21 (kb/Work PB7251): a captured parameter is the body's own parameter, held under its name and type, and inside its environment's scope it is read through the environment
+        "B21" => Wrap(b => b.Block(b.DisplayClass(b.NewEnvironment(), [], false, b.Block(), [new CapturedParameter(3, b.NewLocal("x", Int)) { Origin = EmitFamily.Display }])),
             parameters: [new ParameterDecl("x", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
-        "B18b" => Wrap(b => b.Block(b.DisplayClass(b.NewEnvironment(), [], false, b.Block(), [new CapturedParameter(0, b.NewLocal("y", Int)) { Origin = EmitFamily.Display }])),
+        "B21b" => Wrap(b => b.Block(b.DisplayClass(b.NewEnvironment(), [], false, b.Block(), [new CapturedParameter(0, b.NewLocal("y", Int)) { Origin = EmitFamily.Display }])),
             parameters: [new ParameterDecl("x", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
-        "B18c" => Wrap(b => b.Block(b.DisplayClass(b.NewEnvironment(), [], false, b.Block(b.Return(b.Load(b.ParamAt(0, "x", Int)))),
+        "B21c" => Wrap(b => b.Block(b.DisplayClass(b.NewEnvironment(), [], false, b.Block(b.Return(b.Load(b.ParamAt(0, "x", Int)))),
             [new CapturedParameter(0, b.NewLocal("x", Int)) { Origin = EmitFamily.Display }])), ret: Int,
             parameters: [new ParameterDecl("x", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
         "B15" => Wrap(b => b.Block(b.Do(b.CallLocal(b.NewLocalFunction("f", Int))))),
@@ -575,7 +641,7 @@ public sealed class EmitDeclarationRulesTests
         Assert.Empty(CSharpErrors(text));
     }
 
-    /// <summary>⛔ A lambda's own parameter read by a lambda nested in it (kb/Work PB7251, rule B18; ECMA-334 §12.21.6.2): <see cref="Closures.Lambda"/> captures it in the outer body's
+    /// <summary>⛔ A lambda's own parameter read by a lambda nested in it (kb/Work PB7251, rule B21; ECMA-334 §12.21.6.2): <see cref="Closures.Lambda"/> captures it in the outer body's
     /// environment and reads every other parameter as itself, and the scope the outer lambda is made in captures its local and <c>this</c> for both. The checker admits the result and
     /// the C# it prints is the source an author writes, which Roslyn compiles.</summary>
     [Fact]
@@ -713,6 +779,18 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("B15c", "CS0128")]
     [InlineData("B15d", "CS0841")]
     [InlineData("B15e", "CS0165")]
+    [InlineData("B18", "CS8639")]
+    [InlineData("B19b", "CS1628")]
+    [InlineData("B19c", "CS0103")]
+    [InlineData("D23b", "CS0115")]
+    [InlineData("D23d", "CS0506")]
+    [InlineData("D23e", "CS0507")]
+    [InlineData("D23f", "CS0549")]
+    [InlineData("D23g", "CS0666")]
+    [InlineData("D23i", "CS7036")]   // C# reports the implicit constructor's missing argument as CS7036 where an explicit `: base()` would be CS1729
+    [InlineData("D23j", "CS0508")]
+    [InlineData("D23k", "CS0621")]
+    [InlineData("D24b", "CS0111")]
     public void EachDispatcherDefect_IsTheErrorCSharpReports(string rule, string error) =>
         Assert.Contains(error, CSharpErrors(PrintDeclared(Planted(rule))));
 

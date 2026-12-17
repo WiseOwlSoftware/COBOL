@@ -222,15 +222,11 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         else foreach (var statement in FileDoors.Statements(w, b, dispatch.ResumeTransfer(result.Name))) w.Node(statement);
     }
 
-    /// <summary>The call of the generated <c>__IoCheck(file, atEnd, invalidKey)</c>: a member of the program class, or the local function of an object's method (one identity per
-    /// method, <see cref="DispatchState.IoCheckFunction"/>).</summary>
-    private EmitExpr IoCheckCall(EmitBuilder b, EmitExpr key, bool atEnd, bool invalidKey)
-    {
-        EmitType returns = ecState.Active ? Int : Flag;
-        if (ctx.UseMachineryOwner is not { } self)
-            return b.CallLocal(dispatch.IoCheckFunction(b, returns), key, b.Constant(Flag, atEnd), b.Constant(Flag, invalidKey));
-        return b.Call(new MethodRef(self, "__IoCheck", [Str, Flag, Flag], returns, false, 0), b.Load(b.ThisAt(self)), key, b.Constant(Flag, atEnd), b.Constant(Flag, invalidKey));
-    }
+    /// <summary>The call of the generated <c>__IoCheck(file, atEnd, invalidKey)</c>: a member of the program class, or the local function of an object's method
+    /// (<see cref="DispatchState.UseMachineryCall"/>).</summary>
+    private EmitExpr IoCheckCall(EmitBuilder b, EmitExpr key, bool atEnd, bool invalidKey) =>
+        dispatch.UseMachineryCall(b, ctx.RequiredTree("SequentialIoEmitter: an input-output statement").Self, "__IoCheck", [Str, Flag, Flag], ecState.Active ? Int : Flag,
+            key, b.Constant(Flag, atEnd), b.Constant(Flag, invalidKey));
 
     /// <summary>What <see cref="EmitPlainIoCheck"/> left behind: the <c>__ior</c> selection result under the EC model, else the bool that
     /// a procedure ran (null when not wanted).</summary>
@@ -255,15 +251,11 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             ? (b.Constant(Str, ecState.Info!.StatementName), b.Constant(Str, ecState.Info!.Location))
             : (b.Constant(Str, null), b.Constant(Str, null));
         var result = b.NewLocal($"__ior{ctx.Names.NextEc()}", Int);
-        if (ctx.UseMachineryOwner is { } self)
-            w.Node(b.LocalDecl(result, b.Call(new MethodRef(self, "__IoCheckEc", [Str, Flag, Flag, Flag, Int, Int, Str, Str, Flag], Int, false, 0), b.Load(b.ThisAt(self)),
-                key, b.Constant(Flag, atEnd), b.Constant(Flag, invalidKey), b.Constant(Flag, onException), b.Constant(Int, mask), b.Constant(Int, locMask), stmt, loc,
-                b.Constant(Flag, verbDisposes))));
-        else
-            // an object's method declares __IoCheckEc as text beside its other members (EcEmitter), so its call is the door's
-            w.Node(b.LocalDecl(result, FileDoors.Expr(b, $"__IoCheckEc({EmitHole.Text(key)}, {(atEnd ? "true" : "false")}, "
-                + $"{(invalidKey ? "true" : "false")}, {(onException ? "true" : "false")}, {mask}, {locMask}, {(locMask != 0 ? CsLiteral(ecState.Info!.StatementName) : "null")}, "
-                + $"{(locMask != 0 ? CsLiteral(ecState.Info!.Location) : "null")}{(verbDisposes ? ", __verbRule: true" : "")})", Int)));
+        // the class's __IoCheckEc, or an object's method's own local function (EcEmitter.EmitIoCheckEc)
+        w.Node(b.LocalDecl(result, dispatch.UseMachineryCall(b, ctx.RequiredTree("SequentialIoEmitter: an input-output statement").Self, "__IoCheckEc",
+            [Str, Flag, Flag, Flag, Int, Int, Str, Str, Flag], Int,
+            key, b.Constant(Flag, atEnd), b.Constant(Flag, invalidKey), b.Constant(Flag, onException), b.Constant(Int, mask), b.Constant(Int, locMask), stmt, loc,
+            b.Constant(Flag, verbDisposes))));
         EmitItem8Rollback(b, item8);
         EmitResumeLanding(b, result);
         return result;

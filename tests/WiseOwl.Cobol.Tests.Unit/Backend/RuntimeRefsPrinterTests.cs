@@ -50,7 +50,7 @@ public sealed class RuntimeRefsPrinterTests
         Assert.Equal("CobolString.Store(v, w, false, '0')", Print(padded));
     }
 
-    /// <summary>An omitted argument (rule B17) is left out of the list, and C# then requires every later argument passed to be named (ECMA-334 12.6.2.2): the alternate key's
+    /// <summary>An omitted argument (rule B20) is left out of the list, and C# then requires every later argument passed to be named (ECMA-334 12.6.2.2): the alternate key's
     /// suppress value after the collation it leaves out, and the trailing ones dropped.</summary>
     [Fact]
     public void AnOmittedArgument_IsLeftOut_AndEveryLaterArgumentPassedIsNamed()

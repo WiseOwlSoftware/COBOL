@@ -364,8 +364,8 @@ branch-level IR" holds: the C# printer preserves structure and has no lowered fo
   `CilBackend` plus an `IIlWriter`.
 - **The repository attributes are the compiler's, not a back end's.** `RepositoryAttributes`
   (`Compiler/Backend/RepositoryAttributes.cs`) is the ONE place a repository attribute is decided (DESIGN-external-repository
-  §3.9, §6.2): it yields each attribute as values (type, constructor arguments, named arguments). The C# back end
-  spells those values as attribute text (`RepositoryAttributeRenderer`); `Backend.Cil` encodes the same values as
+  §3.9, §6.2): it yields each attribute as values (type, constructor arguments, named arguments). The lowering builds
+  those values as emit-tree attribute nodes (`RepositoryAttributeNodes`), which the C# printer spells as attribute text; `Backend.Cil` encodes the same values as
   custom-attribute blobs. A rule of DESIGN-external-repository §6.2 therefore lives once for every back end.
 - **Selection:** `--backend csharp|srm|cecil` (default `csharp`) through the host's `Backends.Create(BackendId)`, one
   direct construction per back end, no reflection. The names are `BackendNames`, the one set the option, the refusal
