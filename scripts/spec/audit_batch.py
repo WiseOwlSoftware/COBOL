@@ -239,12 +239,17 @@ control COPYs a library text: each text the COPY statements name, as the file `<
 name>.cpy` for COPY text-name OF library-name), lines separated by \\n.""",
     "confirm": COMMON + """
 An earlier writer drafted the minimal {standard} COBOL program below to witness the {year} rule below, with the outcome it
-said the rule requires; the compiler, run at the {year} standard, produced exactly that outcome. Decide whether the program is
-a WITNESS of this rule: a compiler that implemented THIS rule wrongly would produce another outcome.
-- CONFIRMED: it is; the outcome is decided by this rule's words (the basis quotes them).
+said the rule requires; the compiler was run on it at the {year} standard, and what it did is shown after the draft (when it
+did something else, its diagnostic or output is shown). Decide whether the program is a WITNESS of this rule: a correct
+compiler gives exactly the outcome the writer gave, and a compiler that implemented THIS rule wrongly would give another.
+Judge the draft by the {year} text alone: a compiler that disagrees with the draft is not thereby right.
+- CONFIRMED: it is; the outcome is decided by this rule's words (the basis quotes them), and every other line of the program
+  is valid {year} COBOL that a correct compiler accepts (so when the compiler disagreed, the compiler is wrong).
 - WEAK: the outcome is right but decided by another rule, or by nothing this rule states (a refusal for another error, an
   output any compiler gives whatever this rule says, a program that never reaches what the rule governs).
-- WRONG: the outcome the writer gave is not the one the {year} rule requires.
+- WRONG: the outcome the writer gave is not the one the {year} rule requires, or the program uses language the {year}
+  standard does not define or forbids (a feature of a later edition, a directive in the indicator area, a reserved word
+  used as a name) where the rule does not call for it.
 - UNDECIDED: the {year} text does not decide what a program shows (no observable outcome, an implementor choice the
   text leaves open): ask the question the texts leave open.
 For WEAK and WRONG write the witness yourself, in the same JSON shape as the draft: "program", "expected" (with "line" and
@@ -832,17 +837,19 @@ def plan_imported_drafts(state: pathlib.Path) -> list[dict[str, Any]]:
 
 
 def plan_confirm(state: pathlib.Path) -> list[dict[str, Any]]:
-    """Each draft the compiler MATCHED (run_drafts.py's `drafts/runs.json`), with its rule, its edition and the draft: the
-    check that the program witnesses its rule, never only that the compiler agreed with the writer (a refusal for another
-    error matches too). A MISMATCH or NO VERDICT is not asked: it is a candidate defect or a suspect draft."""
+    """Each draft the compiler judged (run_drafts.py's `drafts/runs.json`), with its rule, its edition, the draft and the
+    compiler's verdict and reason: a MATCH is checked to witness its rule, never only to agree with the writer (a refusal
+    for another error matches too); a MISMATCH is judged by the text, the draft right (a candidate defect, confirmed by
+    hand before it is filed) or wrong (its own redraft). A NO VERDICT (the harness could not run it) is not asked."""
     runs_file = Pass(state, "drafts").dir / "runs.json"
     if not runs_file.exists():
         raise SystemExit(f"{TOOL}: {runs_file} is missing: run run_drafts.py over the drafts first")
     runs = json.loads(runs_file.read_text(encoding="utf-8"))["runs"]
     drafts = answers_by_id(state, "drafts")
-    return [{"id": it["id"], "rule": it["rule"], "edition": it.get("edition", 1985), "draft": drafts[it["id"]]}
+    return [{"id": it["id"], "rule": it["rule"], "edition": it.get("edition", 1985), "draft": drafts[it["id"]],
+             "run_verdict": run["verdict"], "run_reason": run.get("reason", "")}
             for it in Pass(state, "drafts").items().values()
-            if (runs.get(it["id"]) or {}).get("verdict") == "MATCH" and it["id"] in drafts]
+            if (run := runs.get(it["id"]) or {}).get("verdict") in ("MATCH", "MISMATCH") and it["id"] in drafts]
 
 
 def plan_adjudicate(state: pathlib.Path) -> list[dict[str, Any]]:
@@ -989,8 +996,10 @@ def prompt_parts(pass_name: str, item: dict[str, Any]) -> tuple[str, str, str]:
                f"{c['subject'] or '-'}; {c['rules']} rule(s), the first of them):\n" + "\n".join(c["sample"]))
     elif pass_name == "confirm":
         shown = {k: item["draft"][k] for k in ("program", "expected", "basis", "files") if k in item["draft"]}
-        own = (f"{rule_block(item['rule'])}\n\nTHE DRAFT (the compiler at the {item.get('edition', 1985)} standard produced "
-               f"its expected outcome):\n{json.dumps(shown, ensure_ascii=False, indent=1)}")
+        own = (f"{rule_block(item['rule'])}\n\nTHE DRAFT:\n{json.dumps(shown, ensure_ascii=False, indent=1)}\n\n"
+               f"THE COMPILER AT THE {item.get('edition', 1985)} STANDARD: "
+               + ("gave exactly the outcome the draft expects." if item.get("run_verdict", "MATCH") == "MATCH" else
+                  f"did NOT give the outcome the draft expects: {item.get('run_reason', '')[:1500]}"))
     elif pass_name == "claims":
         own = f"THE CLAIM ({item['id']}):\n{item['claim']}\n\nTHE 1985 TEXT (§1985:{item['locator']}):\n{item['text']}"
     else:
