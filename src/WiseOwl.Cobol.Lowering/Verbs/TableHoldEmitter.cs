@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
-using System.Diagnostics.CodeAnalysis;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -27,18 +26,12 @@ internal sealed class TableHoldEmitter(EmitContext ctx, ArithmeticEmitter arith,
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Wide = new(Primitive.Int128);
 
-    public void Emit(BoundHoldTableAll hold)
-    {
-        if (TryNodes(hold, out var nodes)) StatementNodes.Put(ctx, [nodes]);
-        else HoldText(hold);
-    }
+    public void Emit(BoundHoldTableAll hold) => StatementNodes.Put(ctx, [Nodes(hold)]);
 
-    /// <summary>The hold as one block of nodes, or false for a unit that lowers no tree (an object-oriented method body, whose places are text) or a level whose count has no
-    /// tree (a report writer DEPENDING level).</summary>
-    private bool TryNodes(BoundHoldTableAll hold, [NotNullWhen(true)] out EmitStmt? block)
+    /// <summary>The hold as one block of nodes. A level whose count has no tree (<see cref="PlaceTree.UnbuiltPlaceException"/>) is a defect of the place tree, and it surfaces.</summary>
+    private EmitStmt Nodes(BoundHoldTableAll hold)
     {
-        block = null;
-        if (ctx.Tree is not { } tree) return false;
+        var tree = ctx.Tree ?? throw new InvalidOperationException("TableHoldEmitter: the unit has no emit tree (every program class and OO class half has one)");
         var b = tree.Builder;
         var places = tree.Places;
         using var family = b.Family(EmitFamily.Tables);
@@ -49,12 +42,7 @@ internal sealed class TableHoldEmitter(EmitContext ctx, ArithmeticEmitter arith,
         var stored = b.NewLocal($"{heldName}_n", Long);
         places.Declare(hold.Source.Indices.Local, source);
         places.Declare(hold.Held.Indices.Local, held);
-        EmitExpr? capacityTable = null;
-        if (hold.Held.Counts is [AllCount.Capacity capacity]
-            && !PlaceTree.TryBuild(() => places.PathValue(capacity.Register.Table, AccessDir.Sending), out capacityTable)) return false;
-        // a level's range is read when the level is entered, so each is built inside its loop; a range with no tree refuses the whole hold before any node is put
-        foreach (var count in hold.Source.Counts)
-            if (!PlaceTree.TryBuild(() => places.OccurrenceCount(count), out _)) return false;
+        EmitExpr? capacityTable = hold.Held.Counts is [AllCount.Capacity capacity] ? places.PathValue(capacity.Register.Table, AccessDir.Sending) : null;
         EmitExpr Stored() => b.Load(b.LocalAt(stored));
         EmitExpr Next() => b.Store(b.LocalAt(stored), b.Binary(BinaryOp.Add, Stored(), b.Constant(Long, 1L)));
 
@@ -76,9 +64,8 @@ internal sealed class TableHoldEmitter(EmitContext ctx, ArithmeticEmitter arith,
             body.AddRange(StatementNodes.Written(ctx, b, () => arith.StoreArith(countItem, new NumX(Stored(), 0), CobolRounding.Truncation)));
         // §2023:15.3 AR14: an ALL that yields no argument is EC-ARGUMENT-FUNCTION, raised where the argument is evaluated (GR2).
         body.Add(b.Do(b.Call(RuntimeRefs.IntrinsicArguments.RequireOccurrences, null, Stored())));
-        block = b.Commented(b.Block(body.ToImmutable()), "hold the table(ALL) argument at its place in the argument list (ISO §2023:8.4.3.2.4 GR2, §2023:15.3)",
+        return b.Commented(b.Block(body.ToImmutable()), "hold the table(ALL) argument at its place in the argument list (ISO §2023:8.4.3.2.4 GR2, §2023:15.3)",
             CommentPlacement.OwnLine);
-        return true;
     }
 
     /// <summary>The nested loops over the source's ALL levels, <c>for (long i = 1, n = count; i &lt;= n; i++) { source[level] = i; … }</c>; <paramref name="leaf"/> is the body at the
@@ -94,52 +81,5 @@ internal sealed class TableHoldEmitter(EmitContext ctx, ArithmeticEmitter arith,
             b.Binary(BinaryOp.LessOrEqual, I(), b.Load(b.LocalAt(n))),
             b.Store(b.LocalAt(i), b.Binary(BinaryOp.Add, I(), b.Constant(Long, 1L))),
             b.Block([b.Do(b.Store(b.ElementAt(b.Load(b.LocalAt(source)), b.Constant(Int, level)), I())), .. inner]));
-    }
-
-    /// <summary>⛔ THE TABLES FAMILY'S DOOR (<see cref="EmitFamilies.Doors"/>): <see cref="Emit"/> as text, for a unit that lowers no tree (an object-oriented method body reads its
-    /// places as text) and a level whose count has no tree. It dies when those units lower a tree.</summary>
-    private void HoldText(BoundHoldTableAll hold)
-    {
-        var w = ctx.Writer;
-        string source = LocalNames.Of(hold.Source.Indices.Local);
-        string held = LocalNames.Of(hold.Held.Indices.Local);
-        string stored = $"{held}_n";
-        using (w.Block("// hold the table(ALL) argument at its place in the argument list (ISO §2023:8.4.3.2.4 GR2, §2023:15.3)"))
-        {
-            w.Line($"long[] {source} = new long[{hold.Source.Counts.Count}];");
-            w.Line($"long[] {held} = new long[1];");
-            w.Line($"long {stored} = 0;");
-            if (hold.Held.Counts is [AllCount.Capacity capacity])
-            {
-                WalkText(hold, 0, source, () => w.Line($"{stored}++;"));
-                w.Line($"{PlaceRenderer.RenderPath(capacity.Register.Table, AccessDir.Sending)}.SetCapacity({stored});");
-                w.Line($"{stored} = 0;");
-            }
-            WalkText(hold, 0, source, () =>
-            {
-                w.Line($"{held}[0] = ++{stored};");
-                statements.EmitStatement(hold.Copy);
-            });
-            if (hold.Count is { } count)
-                arith.StoreArith(count, new NumX(stored, 0), CobolRounding.Truncation);
-            w.Line(RuntimeApi.TableRequireOccurrences(stored));
-        }
-    }
-
-    private void WalkText(BoundHoldTableAll hold, int level, string source, Action leaf)
-    {
-        var w = ctx.Writer;
-        if (level == hold.Source.Counts.Count)
-        {
-            leaf();
-            return;
-        }
-        string i = $"{source}_i{level}";
-        string n = $"{source}_n{level}";
-        using (w.Block($"for (long {i} = 1, {n} = (long)({PlaceRenderer.OccurrenceCount(hold.Source.Counts[level])}); {i} <= {n}; {i}++)"))
-        {
-            w.Line($"{source}[{level}] = {i};");
-            WalkText(hold, level + 1, source, leaf);
-        }
     }
 }

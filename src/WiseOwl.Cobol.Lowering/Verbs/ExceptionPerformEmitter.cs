@@ -29,7 +29,8 @@ internal sealed partial class ExceptionPerformEmitter(EmitContext ctx, DispatchS
     /// BEFORE FINALLY so imp-5 behaves as if in a Format-2 PERFORM (GR21).</summary>
     public void EmitExceptionPerform(BoundExceptionPerform p)
     {
-        if (ctx.Tree is not { } tree)
+        // the matcher calls __RunF3, a member of the unit's class, or in an object-oriented method a local function no node declares yet: that PERFORM is its text
+        if (ctx.Tree is not { } tree || ctx.SelectorOwner is null)
         {
             EmitTextExceptionPerform(p);
             return;

@@ -29,15 +29,16 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// family writes its nodes through it and keeps its text where it is null.</summary>
     public TreeEmission? Tree { get; } = tree;
 
-    /// <summary>The builder of the object-oriented method body being emitted (<c>OoEmitter</c> sets it as the body begins), where <see cref="Tree"/> is null: the statements of that body
-    /// write their nodes with it, so every local of the body takes its id from the one builder the body's own locals do.</summary>
-    public EmitBuilder? MethodBuilder { get; set; }
+    /// <summary>⛔ THE CLASS WHOSE MEMBERS THE EXCEPTION SELECTION MACHINERY IS (<c>__EcDispatch</c>, <c>__EcPerform</c>, <c>__RunF3</c>, <c>__EcObjDispatch</c>): the unit's class, or
+    /// null in an object-oriented method, whose selectors are local functions of the method (<c>DispatchEmitter</c> writes them as its text). The one answer every raise site and the
+    /// Format 3 PERFORM read: a method lowers into its class's tree, so the tree alone does not say where the selectors stand.</summary>
+    public ModuleType? SelectorOwner => Element.Kind == EmittedElementKind.Method ? null : Tree?.Self;
 
     private EmitBuilder? _ownBuilder;
 
-    /// <summary>⛔ THE BUILDER THE CODE NOW EMITTED WRITES NODES WITH: the unit's own (<see cref="Tree"/>), the method body's where an object-oriented method has no tree
-    /// (<see cref="MethodBuilder"/>), else one the context holds for the units that stand in neither, so a member that builds nodes never asks whether it may.</summary>
-    public EmitBuilder NodeBuilder => Tree?.Builder ?? MethodBuilder ?? (_ownBuilder ??= new EmitBuilder());
+    /// <summary>⛔ THE BUILDER THE CODE NOW EMITTED WRITES NODES WITH: the unit's own (<see cref="Tree"/>), else one the context holds for a unit that lowers no tree,
+    /// so a member that builds nodes never asks whether it may.</summary>
+    public EmitBuilder NodeBuilder => Tree?.Builder ?? (_ownBuilder ??= new EmitBuilder());
 
     /// <summary>The C# output writer.</summary>
     public CodeWriter Writer { get; } = writer;

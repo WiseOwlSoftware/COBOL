@@ -390,11 +390,11 @@ internal sealed partial class PlaceTree
 
     /// <summary>The boolean that is TRUE when the argument was omitted (<see cref="OmittedProbe"/>, the formal's one presence fact): a program or function formal's presence member
     /// of the program class (<see cref="OmittedProbe.Carrier.PresenceMember"/>), read through its getter. A method formal's presence is a parameter of the method, which no program
-    /// class's code names: the OO classes keep their text (no <see cref="TreeEmission"/>), so it refuses rather than print a name no tree declares.</summary>
+    /// class's code names, so it refuses until the OO method's signature is a declaration the tree states (<c>OoEmitter.EmitMethod</c> still writes it as text).</summary>
     private EmitExpr Presence(OmittedProbe presence) => presence switch
     {
         OmittedProbe.Carrier carrier => _b.Call(new MethodRef(_self, "get_" + carrier.PresenceMember, [], Bool, false, 0, MethodRole.Getter, [], false), _b.Load(_b.ThisAt(_self))),
-        OmittedProbe.MethodFlag flag => throw Unbuilt($"the presence parameter {flag.FlagParam} of a method formal (the OO classes carry no tree)"),
+        OmittedProbe.MethodFlag flag => throw Unbuilt($"the presence parameter {flag.FlagParam} of a method formal (the OO method's signature is still text)"),
     };
 
     /// <summary>The engine of the report at <paramref name="reportIndex"/> (<c>ReportModel.CsIndex</c>): the program class's instance field <see cref="RuntimeApi.ReportEngineField"/>
