@@ -210,18 +210,19 @@ public sealed record BackendArtifact(
 **Decision: the visitor *interface* is shared; the *implementation* is per-backend.** The exhaustive
 `IBoundStatementVisitor<T>` / `IBoundExprVisitor<T>` / `IBoundConditionVisitor<T>` / operand + bool visitors are
 source-generated from `[BoundNode]`. Those interfaces + the generated `Accept<T>` + the sealed hierarchy are the
-**shared model walk**. Each back end implements them once (the two CIL writers share one implementation, in `Backend.Cil`):
+**shared model walk**. The lowering (`WiseOwl.Cobol.Lowering`) implements them once, for every back end, and builds the emit
+tree (DESIGN-emit-tree.md); each back end prints that tree and reads no bound statement:
 
-| Concern | C# back end | CIL back ends (the lowering is shared by the two writers; the writers read only the finished `IlModule`) |
-|---|---|---|
-| statement dispatch | `StatementEmitter : IBoundStatementVisitor<bool>` | `StatementLowering` (`Backend.Cil/Lowering/`), over the bound statements |
-| numeric expr | `ExpressionRenderer : IBoundExprVisitor<NumX>` (C# text) | the lowering's own arms, emitting onto an `IlBodyBuilder` (IL stack) |
-| condition | `ConditionRenderer : IBoundConditionVisitor<string>` | the same, a branch by kind to a label |
-| lvalue | `PlaceRenderer` (structure → C# read/write) | the place lowering (structure → `ldfld`/`stfld`/`ldelema`…) |
-| control flow | preserves structure (`if`/`while`/`switch`) | structure→branch lowering in `Backend.Cil`, shared by the two CIL writers and by no other back end (SSOT §1.1) |
+| Concern | The lowering (every back end) | C# back end | CIL back ends (one printer shared by the two writers; the writers read only the finished `IlModule`) |
+|---|---|---|---|
+| statement dispatch | `StatementEmitter : IBoundStatementVisitor<bool>` → statement nodes | `CSharpPrinter` | `IlBodyPrinter` (`Backend.Cil/Printing/`) |
+| numeric expr | `ExpressionRenderer` → expression nodes | printed as C# | emitted onto an `IlBodyBuilder` (IL stack) |
+| condition | `ConditionRenderer` → condition nodes | printed as C# | a branch by kind to a label |
+| lvalue | `PlaceRenderer` → place nodes | C# read/write | `ldfld`/`stfld`/`ldelema`… |
+| control flow | structured nodes (`if`/`while`/`switch`) | preserved | structure→branch lowering in the IL printer, shared by the two CIL writers and by no other back end (SSOT §1.1) |
 
-The **exhaustiveness guarantee is inherited for free**: a new `BoundStatement` leaf is a compile error in *both*
-`StatementEmitter` and `CilStatementEmitter` — the source generator forces every back end's visitor to add an arm.
+The **exhaustiveness guarantee is inherited for free**: a new `BoundStatement` leaf is a compile error in
+`StatementEmitter`, the one visitor every back end's code comes from.
 
 ### 2.3 One runtime, one ABI catalogue — how a CIL back end names `WiseOwl.Cobol.Runtime` and the base library
 
@@ -343,16 +344,10 @@ building emit-tree nodes through `EmitBuilder`, and, for a family not yet conver
 framework refs), and hands packaging to `AssemblyPackager` (kb/Work PB6838, PB6839; `DESIGN-emit-tree.md`). It is the
 **only** owner of Roslyn.
 
-**The CIL back ends: two writers under one lowering.** Both are direct CIL writers that emit no C# and need no Roslyn.
-Today their lowering still reads the bound program itself, once, in `Backend.Cil` (`CilBackend.Emit`, `CilLowering`),
-and hands a writer one `IlModule`; this is the interim the emit tree retires (kb/Work PB6838). The IL printer that
-retires it exists (`Backend.Cil/Printing/IlPrinter.cs`, plan r2 P3): it prints the same `EmitModule` the
-C# printer prints, lowering its structured control to branches privately, and admission is the tree's (§3.6). The
-program shell (its member runs and the module header) is nodes, and the printer prints a COBOL program end to end: its
-tests print hand-built trees and the pilot program through both writers, verify them, and run them against Roslyn's
-build (`IlPrinterProgramTests`). The live CIL back ends do not call it yet, because no family is Converted and the
-explicit back ends admit only Converted families: the next package wires `CilBackend` to `IlPrinter`, promotes the pilot
-rows and deletes the interim lowering in one change. No library's types cross the writer seam (§3.5). The
+**The CIL back ends: two writers under one printer.** Both are direct CIL writers that emit no C# and need no Roslyn.
+They print the same `EmitModule` the C# printer prints (`Backend.Cil/Printing/IlPrinter.cs`, kb/Work PB6939), lowering its
+structured control to branches privately; admission is the tree's (§3.6), and a CIL back end reads no bound statement.
+No library's types cross the writer seam (§3.5). The
 branch-level lowering is shared by the two CIL writers and by no other back end, so DESIGN.md §1.1's "no shared
 branch-level IR" holds: the C# printer preserves structure and has no lowered form.
 
@@ -363,8 +358,8 @@ branch-level IR" holds: the C# printer preserves structure and has no lowered fo
   package. Cecil resolves referenced assemblies on read, and on write when an attribute has an enum-typed argument, so
   its writer installs `NoLoadAssemblyResolver`, which never loads from disk: references are built by hand from the
   seam's data.
-- **`CilBackend`** is the common half of both: it lowers (`CilLowering.Lower`), and when the lowering returns a module
-  it writes the PE (and the portable PDB when `BackendOptions.EmitPdb`) through the file protocol of every back end
+- **`CilBackend : TreePrinterBackend`** is the common half of both: it admits the tree (`Admission.Decide`, floor
+  `Converted`), prints it (`IlPrinter.Print`), and writes the PE (and the portable PDB when `BackendOptions.EmitPdb`) through the file protocol of every back end
   (`OutputFileProtocol.Replace`, the PDB after the assembly), then `AssemblyPackager.Package`. A back end is
   `CilBackend` plus an `IIlWriter`.
 - **The repository attributes are the compiler's, not a back end's.** `RepositoryAttributes`
@@ -475,9 +470,9 @@ composes the C# printer and an IL printer over the one emit tree:
 - The selection is `--backend`, else the variable `WISEOWL_COBOL_BACKEND`, else `auto` (`BackendSelection`); a name that
   is no back end is an error naming its source, never a default. `--emit-csharp` is accepted under `auto` and `csharp`,
   where the `.g.cs` is always printed, and refused under `srm` and `cecil`.
-- The phases are `Lower` (the one lowering) and `PrintCSharp` (the C# printer over the tree); the IL printer's phases
-  (`CheckTree`, `PrintIl`, `WriteIl`) and the crash wrapping of an IL printer's internal failure (`CIL0003`) arrive when
-  the back end composes the IL printer (P3's wiring), because no program reaches it before a family is `Lowered`.
+- The phases are `Lower` (the one lowering), then `PrintCSharp` (the C# printer) or, under a CIL back end, `PrintIl`
+  (admission and the IL printer) and `WriteIl` (the writer). An IL printer's internal failure on a tree it admitted is
+  `CIL0003` (`IlModelException`), a defect of the compiler, never a refusal.
 - `IlBodyBuilder` types the evaluation stack as it walks a body's control flow (`IlStackTypes`): an
   operand, store, argument, return or join of a verification type its rule does not accept (ECMA-335 III.1.5,
   III.1.8.1.2.3, III.1.7.5) is an `IlStackTypeException`, the back end's `CIL0002`, raised when the body is built
@@ -487,30 +482,27 @@ composes the C# printer and an IL printer over the one emit tree:
 
 **Refusal.** A program that uses what the lowering does not compile is refused, never compiled another way:
 
-- Admission is a whitelist (`CilLowering.Admit`, `ProgramLowering.Unlowered`, each `StatementLowering` arm): a program
-  is lowered only when every fact of it that the C# back end reads to decide what to emit is one the lowering states a
-  rule for. A new statement kind cannot compile without an arm (the visitor is generated from the closed hierarchy). There is no separate predicate that could drift from the lowering: the
-  arm that cannot lower is the arm that refuses.
-- Refusals come in two tiers. `Admit` collects every refusal the compilation and its one unit draw; data items and
-  statements are read only for an admitted unit. Each family and shape is reported once, with the source position when
-  there is one. The lowering then discards the module and returns no file. `CilBackend` returns a `BackendArtifact` with
-  `Refused = true` and one error diagnostic per refusal.
-- The diagnostic code is `CIL0001` (`CilRefusal.Code`), the CIL back ends' own identifier as Roslyn's `CS` codes are the
-  C# back end's: it says nothing against the source. The message names the back end, the family and shape, and the
-  back end that compiles the program: "the srm back end does not compile *the MOVE statement: ...* yet; compile this
-  program with --backend csharp".
+- Admission is the tree's (`Admission.Decide`, §3.6): every node is judged by the family that stamped it, and a node of
+  a family below `Converted`, or raw C# text an unconverted producer recorded, declines. There is no separate predicate
+  that could drift from the printer: what the lowering built as nodes of a Converted family is what the printer prints.
+- Every decline is reported, once per family and site, with the source position of the statement that holds it.
+  `CilBackend` then writes no file and returns a `BackendArtifact` with `Refused = true` and one error diagnostic per
+  decline.
+- The diagnostic code is `CIL0001` (`CilBackend.RefusalCode`), the CIL back ends' own identifier as Roslyn's `CS` codes are
+  the C# back end's: it says nothing against the source. The message names the back end, the family and the back end
+  that compiles the program: "the srm back end does not compile this program yet: *the ADD, SUBTRACT, MULTIPLY, DIVIDE
+  and COMPUTE statements still recorded as raw C# text by ...*; compile it with --backend csharp". Raw text a member-level
+  door records (the program class's unconverted members) names no family.
 - `CompilerDriver` maps a refused artifact to `Outcome.BackendRefused`, distinct from `Outcome.BackendError` (a back end
   failed on a program it should compile: the compiler is wrong, exit 70). The command line returns exit status **69**
   (POSIX sysexits `EX_UNAVAILABLE`) for `BackendRefused`: the program is legal and another back end compiles it. The
   listing's outcome is `ListingOutcome.BackendRefused`.
 
 Every concrete bound statement type belongs to exactly one family (`EmitFamilies`); every family that is `Converted` or
-`Lowered` has a witness program that compiles under both writers, runs, and gives the C# back end's output; every
-refusal the interim CIL lowering's source states (each `Refuse` of `CilLowering.Admit`, `ProgramLowering` and
-`StatementLowering`, each `Unlowered` shape) has a refusal witness that draws it, or is one no program reaches (a file
-statement needs a file, which `Admit` refuses first). A refusal is witnessed, not a family: an `Unconverted` family
-whose statements the interim lowering compiles has no refused witness, because `Admission.Decide` refuses every family
-below its floor. `ConvertedFamilySources.txt` (read by analyzer WOCA0006) lists the sources of the `Converted` and
+`Lowered` has a witness program that compiles under both writers, runs, and gives the C# back end's output
+(`CilWitnesses`); the frontier witnesses (`CilRefusalWitnesses`) each name the families a program waits on, and the test
+holds the refusal to exactly that set, so converting a family turns its witnesses into programs that must run as C# runs
+them. `ConvertedFamilySources.txt` (read by analyzer WOCA0006) lists the sources of the `Converted` and
 `Lowered` families, and the analyzer holds those members free of raw C# text (per member; DESIGN-emit-tree.md
 section 9). Lowering the next family is: write its arms, change its status in `EmitFamilies.All`, and give it its witnesses.
 

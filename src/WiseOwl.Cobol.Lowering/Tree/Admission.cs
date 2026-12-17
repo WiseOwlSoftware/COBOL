@@ -66,6 +66,12 @@ public static class Admission
             public EmitFamily Family;
             public bool IsNode;
             public string? Site;
+            /// <summary>A raw-text node's recording: the statements open where the walk stands in it, innermost last, and whether its span is the statement it records as
+            /// text (<see cref="ScalarItem"/>).</summary>
+            public Stack<(StatementSpan Span, EmitFamily Family)>? OpenStatements;
+            public bool Located;
+            /// <summary>The construct family of the statement a raw-text node records as text, once located.</summary>
+            public EmitFamily StatementFamily;
         }
 
         private readonly Stack<Frame> _stack = new();
@@ -90,9 +96,13 @@ public static class Admission
             if (Done || !frame.IsNode) return;   // a type or a member reference states no origin: it is no node of a family
             bool raw = frame.Kind is nameof(UnconvertedStatements) or nameof(UnconvertedExpr) or nameof(UnconvertedMembers);
             string? text = null;
+            // A raw-text node is declined in the name of the statement it records as text when it records one (a sentence's run, opened by the member that holds
+            // it), else in its own family's name, else by its site alone.
+            if (raw && frame.StatementFamily is >= EmitFamily.ProgramShell and <= EmitFamily.NumericExpressions)
+                frame.Family = frame.StatementFamily;
             if (raw)
                 text = frame.Family is >= EmitFamily.ProgramShell and <= EmitFamily.NumericExpressions
-                    ? $"{TitleOf(frame.Family)} still writes raw C# text ({frame.Site ?? "an emitter"})"
+                    ? $"{TitleOf(frame.Family)} still recorded as raw C# text by {frame.Site ?? "an emitter"}"
                     : $"raw C# text recorded by {frame.Site ?? "an emitter"}";
             else if (frame.Family == EmitFamily.None)
                 text = $"a {frame.Kind} was built outside every family scope";
@@ -127,7 +137,27 @@ public static class Admission
 
         public void Item(object? node) => Child("", node);
 
-        public void ScalarItem(object? value) { }
+        /// <summary>A raw-text node's recorded operation: the node's span becomes the innermost statement open at its first line of text, so the reason names the statement
+        /// still written as text, and not the member that opened the run (a sentence's run holds statements recorded as nodes too).</summary>
+        public void ScalarItem(object? value)
+        {
+            if (value is not RecordedOperation op || _stack.Count == 0) return;
+            Frame top = _stack.Peek();
+            if (top.Kind is not (nameof(UnconvertedStatements) or nameof(UnconvertedExpr) or nameof(UnconvertedMembers)) || top.Located) return;
+            switch (op.Kind)
+            {
+                case RecordedKind.BeginStatement when op.Span is { } span:
+                    (top.OpenStatements ??= new()).Push((span, op.Family));
+                    break;
+                case RecordedKind.EndStatement when top.OpenStatements is { Count: > 0 } open:
+                    open.Pop();
+                    break;
+                case RecordedKind.Line when top.OpenStatements is { Count: > 0 } open:
+                    (top.Span, top.StatementFamily) = open.Peek();
+                    top.Located = true;
+                    break;
+            }
+        }
 
         private static string TitleOf(EmitFamily family) =>
             family is >= EmitFamily.ProgramShell and <= EmitFamily.NumericExpressions ? EmitFamilies.Of(family).Title : family.ToString();

@@ -15,8 +15,8 @@ namespace WiseOwl.Cobol.Analyzers;
 /// <c>CSharpRecorder</c>, or the <c>Close</c> of a run of text nested in either, such as <c>MemberRun.Close</c>), or a method group of one
 /// (<c>lines.ForEach(w.Line)</c>, <c>Action&lt;string&gt; e = w.Line</c>), one of the builder's hatch doors (<c>EmitBuilder.Text</c>,
 /// <c>Unconverted</c>, <c>UnconvertedExpr</c>), or a hatch node made by <c>new</c> (<c>UnconvertedStatements</c>, <c>UnconvertedExpr</c>,
-/// <c>UnconvertedMembers</c>). A member of an Unconverted family may write text as before: the ratchet (<c>UnconvertedCSharpRatchetDriftTests</c>)
-/// holds that set, and this rule holds the converted side of the same line.
+/// <c>UnconvertedMembers</c>). A member of an Unconverted family may write text as before; admission (<c>Admission.Decide</c>) keeps the CIL back ends off
+/// that text, and this rule keeps it out of a Converted family's members.
 /// <para><b>THE UNIT IS THE MEMBER.</b> A family owns a whole file or, in a file several families share, members of it
 /// (<c>FamilySource.Member</c>). The rule judges each raw-text site by the member that holds it, keyed <c>Type.Member(ParameterTypes)</c>
 /// (<see cref="MemberKey"/>: a lambda or a local function belongs to the member that holds it, an accessor to its property or event), so one
@@ -195,8 +195,7 @@ public sealed class ConvertedFamilyRawTextAnalyzer : DiagnosticAnalyzer
 
     /// <summary>⛔ THE ONE DEFINITION OF RAW TEXT: whether <paramref name="operation"/> writes raw C# as text, and the type and member that name it. It is a
     /// call (<see cref="IsRawText"/>) or a method group (<c>lines.ForEach(w.Line)</c>) of a text-recording method, or a hatch node made by <c>new</c>. The analyzer judges every
-    /// operation of a Converted member by it, and the ratchet (<c>UnconvertedCSharpRatchetDriftTests</c>) censuses every member of the lowering by the same call, so the two
-    /// cannot disagree on what a site is.</summary>
+    /// operation of a Converted member by it.</summary>
     public static bool TryRawText(IOperation operation, out string type, out string method)
     {
         switch (operation)

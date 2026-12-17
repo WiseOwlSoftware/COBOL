@@ -166,8 +166,8 @@ public sealed class EmitBuilder
 
     /// <summary>⛔ UNCONVERTED TEXT AS AN OPERAND OF A CONVERTED NODE (kb/Work PB6863; the migration hatch's expression door): <paramref name="text"/>, which an emitter
     /// that is not converted yet wrote or returned, becomes an <see cref="UnconvertedExpr"/> of type <paramref name="type"/> that replays it, its holes (<see cref="EmitHole"/>)
-    /// resolved. A text that is nothing but one hole is that node itself, so a node that crossed into text and back is not wrapped. Each call is a site of the ratchet
-    /// (<c>UnconvertedCSharpRatchetDriftTests</c>) and of the analyzer that keeps a Converted family's file free of raw text (WOCA0006): the number of them only falls.</summary>
+    /// resolved. A text that is nothing but one hole is that node itself, so a node that crossed into text and back is not wrapped. Each call is a raw-text site the analyzer
+    /// refuses in a Converted family's members (WOCA0006).</summary>
     public EmitExpr Text(string text, EmitType type, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
     {
         EmitHole.Check(text);

@@ -1,6 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics;
+using WiseOwl.Cobol.Backend.Cil;
+using Xunit;
+using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Backend.Cil.Cecil;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Backend.Cil.Srm;
@@ -46,6 +50,36 @@ internal static class CilWitness
 
     /// <summary>The two CIL back ends.</summary>
     public static IReadOnlyList<BackendId> Cil { get; } = [BackendId.CilSrm, BackendId.CilCecil];
+
+    /// <summary>⛔ A REFUSAL NAMES EXACTLY THE WITNESS'S PENDING FAMILIES (kb/Work PB6939): <paramref name="c"/> is refused
+    /// (<see cref="CompilerDriver.Outcome.BackendRefused"/>) with <see cref="CilBackend.RefusalCode"/> errors only, each naming one family of
+    /// <paramref name="pending"/> (a node of it below Converted, or a statement of it still recorded as text; <see cref="EmitFamily.Unconverted"/> for raw text a door
+    /// records, which no family owns yet), every family of the list named by one, and no
+    /// assembly or PDB of the witness's own written. A conversion that admits a statement, or a regression that refuses one, changes the set and fails here until
+    /// the list says what is true.</summary>
+    public static void AssertRefusedNaming(CilWitnessProgram witness, CilCompilation c, IReadOnlyList<EmitFamily> pending)
+    {
+        string who = Describe(c);
+        Assert.True(c.Result.Status == CompilerDriver.Outcome.BackendRefused,
+            $"{who}\nthe IL printer takes the witness: empty its Pending list ({string.Join(", ", pending)}) so its run is compared");
+        Diagnostic[] errors = [.. c.Result.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)];
+        Assert.All(errors, d => Assert.True(d.Code == CilBackend.RefusalCode, $"{who}: {d.Code}: {d.Message}"));
+        string Named(Diagnostic d) =>
+            EmitFamilies.All.Where(row => d.Message.Contains(": " + row.Title + " ", StringComparison.Ordinal)).OrderByDescending(row => row.Title.Length).Select(row => row.Family.ToString()).FirstOrDefault()
+            ?? nameof(EmitFamily.Unconverted);   // raw text a door records, which no family owns yet
+        string[] named = [.. errors.Select(Named).Distinct().Order(StringComparer.Ordinal)];
+        string[] expected = [.. pending.Select(f => f.ToString()).Distinct().Order(StringComparer.Ordinal)];
+        Assert.True(expected.SequenceEqual(named),
+            $"{who}: the refusals name [{string.Join(", ", named)}], the witness's Pending list [{string.Join(", ", expected)}]\n  "
+            + string.Join("\n  ", errors.Select(d => d.Message)));
+        Assert.False(File.Exists(c.Dll), $"{who}: the refused compilation wrote {c.Dll}");
+        Assert.False(File.Exists(c.Pdb), $"{who}: the refused compilation wrote {c.Pdb}");
+        if (witness.Repository is null)
+        {
+            Assert.Empty(Directory.EnumerateFiles(c.Directory, "*.dll"));
+            Assert.Empty(Directory.EnumerateFiles(c.Directory, "*.pdb"));
+        }
+    }
 
     /// <summary>A new instance of the back end <paramref name="id"/>, constructed directly (the CLI's <c>Backends.Create</c>
     /// is internal to the CLI).</summary>
@@ -119,16 +153,17 @@ internal static class CilWitness
 /// <param name="Edition">The edition it is compiled under.</param>
 /// <param name="Source">The program text.</param>
 /// <param name="Rule">The rule the expected output is computed from, or the shape a refusal witness reaches.</param>
-/// <param name="Expected">The standard output, each line ended by <c>\n</c>; null for a refusal witness.</param>
+/// <param name="Expected">The standard output, each line ended by <c>\n</c>; null for a frontier witness, whose expected output is the C# image's.</param>
 /// <param name="ExitCode">The exit status the run must end with.</param>
 internal sealed record CilWitnessProgram(string Name, int Edition, string Source, string Rule, string? Expected = null, int ExitCode = 0)
 {
     /// <summary>The source's reference format: fixed, as the lead's probes are written.</summary>
     public InitialReferenceFormat Format { get; init; } = InitialReferenceFormat.Fixed;
 
-    /// <summary>For a refusal witness, every refusal the CIL back ends must answer with, in the order the lowering meets
-    /// them: the family and the shape (null when the whole family is refused). Empty for an accepted witness.</summary>
-    public IReadOnlyList<(EmitFamily Family, string? Shape)> Refusals { get; init; } = [];
+    /// <summary>The families the IL printer refuses the witness in the name of (kb/Work PB6939): a node of one below Converted, or a statement of one still recorded
+    /// as text. Exactly these are named (<see cref="CilWitness.AssertRefusedNaming"/>), so the list changes with each conversion that touches the witness, and a
+    /// witness whose list empties joins every test of <see cref="CilWitnesses.Admitted"/>. Empty for a witness the IL printer takes.</summary>
+    public IReadOnlyList<EmitFamily> Pending { get; init; } = [];
 
     /// <summary>A program the C# back end compiles into the witness's directory before the witness, so the witness's
     /// external repository holds its module; null for none.</summary>

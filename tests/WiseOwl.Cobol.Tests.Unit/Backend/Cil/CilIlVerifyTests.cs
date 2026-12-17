@@ -42,7 +42,7 @@ public sealed class CilIlVerifyTests
         }
     }
 
-    public static TheoryData<string> Witnesses => [.. CilWitnesses.All.Select(w => w.Name)];
+    public static TheoryData<string> Witnesses => [.. CilWitnesses.Admitted.Select(w => w.Name)];
 
     private const string LoweredSource = """
                IDENTIFICATION DIVISION.
@@ -53,7 +53,7 @@ public sealed class CilIlVerifyTests
                01 B PIC 9(3).
                PROCEDURE DIVISION.
                    MOVE 2 TO B.
-                   ADD B TO A.
+                   MOVE B TO A.
                    DISPLAY A.
                    STOP RUN.
         """;
@@ -304,7 +304,7 @@ public sealed class CilIlVerifyTests
     {
         byte[] planted = PlantInDispatcher(p =>
         {
-            Instruction loopTest = p.Dispatcher.Body.Instructions.Single(i => i.OpCode == OpCodes.Blt_Un);
+            Instruction loopTest = p.LoopTest;
             p.Il.InsertBefore(loopTest, Instruction.Create(OpCodes.Pop));
             return InPassOfAProfile(p);
         });
@@ -321,7 +321,7 @@ public sealed class CilIlVerifyTests
     {
         byte[] planted = PlantInDispatcher(p =>
         {
-            Instruction loopTest = p.Dispatcher.Body.Instructions.Single(i => i.OpCode == OpCodes.Blt_Un);
+            Instruction loopTest = p.LoopTest;
             FieldDefinition profile = (FieldDefinition)InPassOfAProfile(p).Single(i => i.OpCode == OpCodes.Ldsflda).Operand;
             p.Il.InsertBefore(loopTest, Instruction.Create(OpCodes.Ldsflda, profile));
             p.Il.InsertBefore(loopTest, Instruction.Create(OpCodes.Initobj, profile.FieldType));
@@ -337,6 +337,11 @@ public sealed class CilIlVerifyTests
     /// static profile.</summary>
     private sealed record PlantSite(ModuleDefinition Module, MethodDefinition Dispatcher, ILProcessor Il, FieldDefinition InitOnly)
     {
+        /// <summary>The dispatcher's loop test: its one conditional branch back to the loop head, reached only by falling out of a paragraph or
+        /// through the entry block's jump to it.</summary>
+        public Instruction LoopTest => Dispatcher.Body.Instructions.Single(i =>
+            i.OpCode.FlowControl == FlowControl.Cond_Branch && i.Operand is Instruction target && target.Offset < i.Offset);
+
         public VariableDefinition Local(TypeReference type)
         {
             VariableDefinition local = new(type);

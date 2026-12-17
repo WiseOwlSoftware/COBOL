@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 
 /// <summary>
 /// ⛔ A COBOL PROGRAM'S EMIT TREE, PRINTED AS IL: a program of the pilot's constructs (elementary DISPLAY data, MOVE, DISPLAY, STOP RUN) lowers
-/// to a module of nodes only, which <see cref="Admission"/> admits once the pilot's families are Converted (the statuses P4 sets; here the test's own), and
+/// to a module of nodes only, which <see cref="Admission"/> admits because the pilot's families are Converted (kb/Work PB6939), and
 /// <see cref="IlPrinter"/> prints for each IL writer: the image verifies, runs, and writes what the Roslyn image of the same program writes. The DISPLAY after STOP RUN is
 /// no IL (C# compiles no unreachable statement).
 /// </summary>
@@ -51,10 +51,14 @@ public sealed class IlPrinterProgramTests : WiseOwlCobolTestBase
         Assert.Empty(EmitTreeChecker.Check(module));
         AdmissionResult admitted = Admission.Decide(module, AdmissionPolicy.Explicit, PilotConverted());
         Assert.True(admitted.Admitted, string.Join("\n", admitted.Reasons));
-        // and today, with every family Unconverted, the explicit back end declines it by family, never by raw text
+        // the live table's pilot rows are Converted (kb/Work PB6939), so the explicit back end takes it today
         AdmissionResult today = Admission.Decide(module, AdmissionPolicy.Explicit);
-        Assert.False(today.Admitted);
-        Assert.All(today.Reasons, r => Assert.Null(r.Site));
+        Assert.True(today.Admitted, string.Join("\n", today.Reasons));
+        // and with every family Unconverted it declines it by family, never by raw text
+        EmitFamilyStatuses unconverted = EmitFamilies.All.Aggregate(EmitFamilyStatuses.Current, static (t, row) => t.With(row.Family, EmitFamilyStatus.Unconverted));
+        AdmissionResult before = Admission.Decide(module, AdmissionPolicy.Explicit, unconverted);
+        Assert.False(before.Admitted);
+        Assert.All(before.Reasons, r => Assert.Null(r.Site));
     }
 
     [Theory]

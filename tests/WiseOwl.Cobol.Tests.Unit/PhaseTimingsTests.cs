@@ -1,7 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Backend.CSharp;
+using WiseOwl.Cobol.Backend.Cil.Cecil;
+using WiseOwl.Cobol.Backend.Cil.Srm;
 using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
@@ -19,11 +22,16 @@ public sealed class PhaseTimingsTests : WiseOwlCobolTestBase
     [Fact]
     public void ThePhaseList_IsPinned() =>
         Assert.Equal(
-            ["Preprocess", "LexParse", "Bind", "Validate", "Lower", "PrintCSharp", "RoslynCompile", "RoslynEmit", "Write", "Listing"],
+            ["Preprocess", "LexParse", "Bind", "Validate", "Lower", "PrintCSharp", "RoslynCompile", "RoslynEmit", "PrintIl", "WriteIl", "Write", "Listing"],
             Enum.GetNames<CompilePhase>());
 
-    [Fact]
-    public void AFullCompile_SpansEveryPhaseAndEveryDeclaredBindPass()
+    /// <summary>A compile spans every phase its back end runs, and no other: the C# back end prints C# and runs Roslyn, a CIL back end
+    /// prints and writes IL; neither asked for a listing.</summary>
+    [Theory]
+    [InlineData("csharp")]
+    [InlineData("cecil")]
+    [InlineData("srm")]
+    public void AFullCompile_SpansEveryPhaseOfItsBackEnd_AndEveryDeclaredBindPass(string backend)
     {
         string src = Path.Combine(TempDir, "pb6810.cob");
         File.WriteAllText(src, """
@@ -34,17 +42,20 @@ public sealed class PhaseTimingsTests : WiseOwlCobolTestBase
                 DISPLAY "X".
                 STOP RUN.
             """);
+        CodeGenBackend codegen = backend switch { "csharp" => new RoslynBackend(), "cecil" => new CecilBackend(), _ => new SrmBackend() };
+        CompilePhase[] notRun = backend == "csharp"
+            ? [CompilePhase.PrintIl, CompilePhase.WriteIl, CompilePhase.Listing]
+            : [CompilePhase.PrintCSharp, CompilePhase.RoslynCompile, CompilePhase.RoslynEmit, CompilePhase.Listing];
         var timings = PhaseTimings.Start();
         try
         {
             var result = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(2023), Path.ChangeExtension(src, ".dll"), SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
+                src, EditionInfo.Of(2023), Path.ChangeExtension(src, ".dll"), SourceFormat: InitialReferenceFormat.Free), codegen);
             Assert.True(result.Success, string.Join("; ", result.Errors));
         }
         finally { timings.Stop(); }
 
-        // Every phase but Listing (no listing was asked) recorded a span.
-        Assert.Equal(Enum.GetValues<CompilePhase>().Where(p => p != CompilePhase.Listing), timings.RecordedPhases);
+        Assert.Equal(Enum.GetValues<CompilePhase>().Except(notRun), timings.RecordedPhases);
         // Every pass of both manifests was spanned: a new pass is covered by the runner's span with no edit here.
         string[] declared = [.. BindPipeline.Build(program: null!).Select(p => p.Name), .. BindPipeline.GroupTail().Select(p => p.Name)];
         Assert.Subset(timings.PassNames.ToHashSet(), declared.ToHashSet());

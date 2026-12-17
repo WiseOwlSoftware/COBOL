@@ -1,5 +1,86 @@
 # The sources of the Converted and Lowered emit families (kb/Work PB6857, PB6838, PB6954): ConvertedFamilyRawTextAnalyzer (WOCA0006) refuses raw C#
 # (a CodeWriter or CSharpRecorder call, a hatch door, a hatch node) in each member they own. One entry per line: a repository-relative path owns the whole
-# file; path#Type.Member owns that member of a file several families share (its overloads and a nested type's members too). No family is Converted yet;
-# EmitFamiliesDriftTests holds the table equal to FamilySource.TableEntry of every source of the Converted and Lowered rows (kb/Work PB6855;
-# DESIGN-emit-tree.md section 9).
+# file; path#Type.Member owns that member of a file several families share (its overloads and a nested type's members too). It holds FamilySource.TableEntry of every source of the Converted and Lowered rows
+# of EmitFamilies, in table order: a family promoted to Converted adds its sources here in the same change (DESIGN-emit-tree.md section 9). A source left out is
+# not checked by WOCA0006, but its raw text still cannot reach a CIL back end: admission declines every hatch node.
+
+src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs
+src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.ProgramClassEmitter
+src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.EmitProgramClass
+src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.ActivateBody
+src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.QualifiedClassName
+src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.FormalPresence
+src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.GlobalPresence
+src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.ReferenceBridges
+src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.IsByReference
+src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.GlobalBridge
+src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.Anchored
+src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.OutTo
+src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.AreaCarrier
+src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.Note
+src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.ChainHasGlobalUse
+src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.EmitRunGlobalUse
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.Dispatcher
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.DispatchBody
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.UseMachinery
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.EmitDebugRunner
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.DebugFields
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.RunDebugMethod
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.DispatchMethod
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.BoundedDispatch
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.LastElementPc
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.Param
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.AddRun
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.This
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.UnitSelf
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.Field
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.Set
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.ContainsNextSentence
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.HasNextSentence
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.UseProcedureExitFilter
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.ProgramDoors
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.BodyDoors
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.UseDoors
+src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#DispatchEmitter.LocalUse
+src/WiseOwl.Cobol.Lowering/HostEntryEmitter.cs
+src/WiseOwl.Cobol.Lowering/ModuleRegistrarEmitter.cs#ModuleRegistrarEmitter.EmitModuleRegistrar
+src/WiseOwl.Cobol.Lowering/ModuleRegistrarEmitter.cs#ModuleRegistrarEmitter.RegisterUnit
+src/WiseOwl.Cobol.Lowering/ModuleRegistrarEmitter.cs#ModuleRegistrarEmitter.Registration
+src/WiseOwl.Cobol.Lowering/ModuleRegistrarEmitter.cs#ModuleRegistrarEmitter.Call
+src/WiseOwl.Cobol.Lowering/ModuleRegistrarEmitter.cs#ModuleRegistrarEmitter.EmitMain
+src/WiseOwl.Cobol.Lowering/ModuleRegistrarEmitter.cs#ModuleRegistrarEmitter.EmitEmptyEntry
+src/WiseOwl.Cobol.Lowering/UnitEmitters.cs
+src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs
+src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs
+src/WiseOwl.Cobol.Lowering/Roslyn/CollationEmit.cs
+src/WiseOwl.Cobol.Lowering/Emit/RangeCollationFields.cs
+src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs
+src/WiseOwl.Cobol.Lowering/DataDivision/NumProfileTree.cs
+src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs
+src/WiseOwl.Cobol.Lowering/Roslyn/FigurativeLiterals.cs
+src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#AcceptDisplayEmitter.EmitDisplay
+src/WiseOwl.Cobol.Lowering/Verbs/DisplayNodes.cs
+src/WiseOwl.Cobol.Lowering/Emit/DisplayDeviceText.cs
+src/WiseOwl.Cobol.Lowering/Emit/FunctionDeviceText.cs
+src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.Emit
+src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.EmitReceiver
+src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.TryNode
+src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.EmitElementMoves
+src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.ElementLoopHeadOf
+src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.ElementLoop
+src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.ElementLoopHead
+src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.TryOverlapPrefill
+src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.TryInPlaceStore
+src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.GroupRoute
+src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs
+src/WiseOwl.Cobol.Lowering/Verbs/AlphanumericMove.cs
+src/WiseOwl.Cobol.Lowering/Verbs/NumericMove.cs
+src/WiseOwl.Cobol.Lowering/Verbs/GroupMove.cs
+src/WiseOwl.Cobol.Lowering/Verbs/ZeroLengthItemMove.cs
+src/WiseOwl.Cobol.Lowering/Verbs/MovedRecordBuilder.cs
+src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.Emit
+src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.Deferred
+src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.DeferralRegion
+src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.PendingName
+src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.EmitHoists
+src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs

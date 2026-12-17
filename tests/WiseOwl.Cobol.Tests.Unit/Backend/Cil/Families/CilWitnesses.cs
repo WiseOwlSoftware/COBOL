@@ -1,10 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Lowering.Tree;
+
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
-/// THE ACCEPTED WITNESSES OF THE CIL LOWERING (kb/Work PB6834 P6): the lead's probes, and one program per shape an arm of
-/// <c>StatementLowering</c> and <c>ProgramLowering</c> lowers. Each expected output is COMPUTED FROM THE RULE ITS
+/// THE WITNESSES OF THE CIL BACK ENDS (kb/Work PB6834 P6, PB6939): the lead's probes, and one program per shape of the Converted families the
+/// IL printer prints (<see cref="Admitted"/>), or of a family it waits on (<see cref="Waiting"/>). Each expected output is COMPUTED FROM THE RULE ITS
 /// <see cref="CilWitnessProgram.Rule"/> cites, worked in the comment above it, never copied from a run; every citation
 /// was checked with <c>scripts/spec/cite.py --check</c>.
 /// <para>The decimal device form of a numeric item is the implementor-defined conversion of §2023:14.9.11.4 GR1, as
@@ -48,7 +50,7 @@ internal static class CilWitnesses
                    GOBACK.
 
         """, "§2023:14.9.11.4 GR1, §2023:14.9.25.4 GR6, §2023:14.9.2.4 GR1, §2023:14.9.18.4 GR3",
-        "HELLO WORLD\n000000000000000014+0006\n+0006\n");
+        "HELLO WORLD\n000000000000000014+0006\n+0006\n") { Pending = [EmitFamily.Arithmetic] };
 
     /// <summary>cil3: ADD 5 TO N forms 1003, further from zero than N's three digits permit: EC-SIZE-TRUNCATION
     /// (§2023:14.7.5), fatal, with checking not enabled, so the implementor defines the disposition (§2023:14.6.13.1.3 GR8):
@@ -77,7 +79,7 @@ internal static class CilWitnesses
                    DISPLAY "NOT REACHED".
 
         """, "§2023:14.7.5, §2023:14.6.13.1.3 GR8 (DOC-A.1-70), §2023:14.9.11.4 GR9, §2023:14.6.8.2, §2023:14.9.42.4 GR6",
-        "N=003 W=-12345678901234567890 x y\nNOADV!\n890\n");
+        "N=003 W=-12345678901234567890 x y\nNOADV!\n890\n") { Pending = [EmitFamily.Arithmetic] };
 
     private const string Cil5Source = """
                IDENTIFICATION DIVISION.
@@ -103,7 +105,10 @@ internal static class CilWitnesses
     /// <summary>cil5 under COBOL-85: the same output; DOC-A.1-56's decimal form is the default at every <c>--std</c>.</summary>
     public static readonly CilWitnessProgram Cil5At85 = Cil5 with { Name = "cil5x85", Edition = 85 };
 
-    // ── DISPLAY (StatementLowering.Visit(BoundDisplay)) ─────────────────────────────────────────────────────────────────
+    /// <summary>cil5 under COBOL 2002: the same output, for the same reason.</summary>
+    public static readonly CilWitnessProgram Cil5At2002 = Cil5 with { Name = "cil5x02", Edition = 2002 };
+
+    // ── DISPLAY ─────────────────────────────────────────────────────────────────
 
     /// <summary>The operand-count arms (one operand; two to four, one <c>string.Concat</c>; five and more, the array form)
     /// and each numeric device form. One operand: <c>ONE</c>. Four: <c>abcd</c>. Six: <c>123456</c> (§2023:14.9.11.4 GR6:
@@ -177,7 +182,7 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.9.11.4 GR1, GR8", "before\nafter\n") { Stderr = "to-err -012\n" };
 
-    // ── MOVE (StatementLowering.Visit(BoundMove)) ───────────────────────────────────────────────────────────────────────
+    // ── MOVE ───────────────────────────────────────────────────────────────────────
 
     /// <summary>MOVE to several receivers, in the order written (§2023:14.9.25.4 GR1), from a negative literal and from
     /// items, into narrow and wide (more than 18 digits) receivers. MOVE -42 TO U S W: U unsigned takes the absolute value
@@ -229,7 +234,7 @@ internal static class CilWitnesses
             DISPLAY "NOT REACHED".
         """), "§1985:VI.6.19.4 GR4b, §1985:VI.6.24.4 GR1", "-007 007\n");
 
-    // ── ADD (StatementLowering.Visit(BoundAddTo)) ───────────────────────────────────────────────────────────────────────
+    // ── ADD ───────────────────────────────────────────────────────────────────────
 
     /// <summary>ADD with a receiver that is also an operand: the initial evaluation is done once, before any receiver is
     /// stored (§2023:14.7.7 GR4), so ADD A A TO A B with A 1 and B 10 sums 1 + 1 = 2 (§2023:14.9.2.4 GR1), A becomes 3 and
@@ -255,7 +260,7 @@ internal static class CilWitnesses
             ADD 1 2 3 TO A.
             DISPLAY A.
             STOP RUN.
-        """), "§2023:14.7.7 GR4, §2023:14.9.2.4 GR1", "03 12\n-092\n14\n09\n");
+        """), "§2023:14.7.7 GR4, §2023:14.9.2.4 GR1", "03 12\n-092\n14\n09\n") { Pending = [EmitFamily.Arithmetic] };
 
     /// <summary>ADD under COBOL 2002, the first edition whose unphrased size error is fatal, so the arm admits it
     /// (DialectBehavior.UnphrasedSizeErrorIsFatal): the initial evaluation is 2 + 3 = 5 (§2002:14.8.2.3 GR1), A 10 becomes
@@ -272,14 +277,14 @@ internal static class CilWitnesses
             ADD 2 3 TO A B.
             DISPLAY A " " B.
             STOP RUN.
-        """), "§2002:14.8.2.3 GR1", "15 +01\n");
+        """), "§2002:14.8.2.3 GR1", "15 +01\n") { Pending = [EmitFamily.Arithmetic] };
 
     /// <summary>ADD under COBOL 2014, by the 2014 text: the same program gives the same values (§2014:14.9.2.3 GR1):
     /// <c>15 +01</c>.</summary>
     public static readonly CilWitnessProgram AddAt2014 = new("add2014", 2014, AddAt2002.Source.Replace("ADD2002", "ADD2014", StringComparison.Ordinal),
-        "§2014:14.9.2.3 GR1", "15 +01\n");
+        "§2014:14.9.2.3 GR1", "15 +01\n") { Pending = [EmitFamily.Arithmetic] };
 
-    // ── GOBACK before the end (StatementLowering.Visit(BoundGoback)) ────────────────────────────────────────────────────
+    // ── GOBACK before the end ────────────────────────────────────────────────────
 
     /// <summary>GOBACK in the middle of a paragraph of a main program, followed by a DISPLAY and a second paragraph: a
     /// program not under the control of a calling runtime element operates as if executing a STOP statement
@@ -304,7 +309,7 @@ internal static class CilWitnesses
     /// next DISPLAY on that device continues the line, so standard error carries <c>e1e2</c> and one advance. Items with no
     /// VALUE clause: their initial value is undefined (§2023:A.2 item 19, which refers to §2023:13.18.63.4 GR4), so any value
     /// conforms; WiseOwl COBOL starts a numeric DISPLAY item at zero in every back end (the C# back end's field default and
-    /// <c>ProgramLowering.InitialValue</c>'s "zero with none"), and the equivalence test holds the three back ends equal:
+    /// the IL printer's, which prints the same initial value from the tree), and the equivalence test holds the three back ends equal:
     /// Z PIC S9(3) is <c>+000</c>, U PIC 9(2) <c>00</c>.</summary>
     public static readonly CilWitnessProgram ErrorDeviceNoAdvancingAndNoValue = new("errnoadv", 2023, Fixed("""
         IDENTIFICATION DIVISION.
@@ -325,8 +330,14 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.9.11.4 GR1, GR9; §2023:A.2", "+000 00\n") { Stderr = "e1e2\n" };
 
+    /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
+    public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
+
+    /// <summary>The accepted witnesses that wait for a family's conversion (<see cref="CilWitnessProgram.Pending"/>).</summary>
+    public static IReadOnlyList<CilWitnessProgram> Waiting => [.. All.Where(static w => w.Pending.Count > 0)];
+
     /// <summary>Every accepted witness.</summary>
     public static IReadOnlyList<CilWitnessProgram> All { get; } =
-        [Cil2, Cil3, Cil5, Cil5At85, DisplayForms, DisplayNoAdvancing, DisplayUponSyserr, MoveForms, MoveAt85, AddForms,
+        [Cil2, Cil3, Cil5, Cil5At85, Cil5At2002, DisplayForms, DisplayNoAdvancing, DisplayUponSyserr, MoveForms, MoveAt85, AddForms,
          AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue];
 }

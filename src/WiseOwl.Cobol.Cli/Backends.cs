@@ -36,8 +36,9 @@ internal static class Backends
     // and a compile loads only the assemblies of the back end it selects: auto or csharp load no Backend.Cil* assembly, cecil and srm no Roslyn (the plan's D9, held by
     // BackendLoadingDriftTests).
     // auto prefers the current IL default, Cecil (the plan's amendment 12: which IL writer is auto's is PB6838 P3's measurement); it prints C# while no family is Lowered.
+    // Its IL printer is a delegate to Cecil(), which constructs nothing until auto admits a program to IL, so auto loads no Backend.Cil* assembly until then.
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-    private static CodeGenBackend Auto(bool emitTree) => new AutoBackend(new RoslynBackend { EmitTree = emitTree }, BackendId.CilCecil);
+    private static CodeGenBackend Auto(bool emitTree) => new AutoBackend(new RoslynBackend { EmitTree = emitTree }, BackendId.CilCecil, Cecil);
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     private static CodeGenBackend CSharp(bool emitTree) => new RoslynBackend { EmitTree = emitTree };
@@ -46,5 +47,5 @@ internal static class Backends
     private static CodeGenBackend Srm() => new SrmBackend();
 
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-    private static CodeGenBackend Cecil() => new CecilBackend();
+    private static TreePrinterBackend Cecil() => new CecilBackend();
 }

@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 /// </summary>
 public sealed class CilLoweredDifferentialTests : WiseOwlCobolTestBase
 {
-    // A = 40; B = 2; A = A + B. §2023:14.9.10 DISPLAY of an unsigned integer DISPLAY item writes its digit characters,
-    // all three of PIC 9(3): "042".
+    // A = 40; B = 2; A = B (§2023:14.9.25.4 GR6, an elementary numeric move; §2023:14.6.8.2 GR4, aligned by decimal point with zero fill, so A holds 2). DISPLAY of an unsigned integer DISPLAY item writes its
+    // digit characters (§2023:14.9.11.4 GR1, DOC-A.1-56), all three of PIC 9(3): "002".
     private const string Program = """
                IDENTIFICATION DIVISION.
                PROGRAM-ID. LOWERED.
@@ -30,7 +30,7 @@ public sealed class CilLoweredDifferentialTests : WiseOwlCobolTestBase
                PROCEDURE DIVISION.
                    DISPLAY "SUM".
                    MOVE 2 TO B.
-                   ADD B TO A.
+                   MOVE B TO A.
                    DISPLAY A.
                    STOP RUN.
         """;
@@ -63,7 +63,7 @@ public sealed class CilLoweredDifferentialTests : WiseOwlCobolTestBase
         {
             var (ok, stdout, detail) = RunAssembly(dll);
             Assert.True(ok, $"{dll}: {detail}");
-            Assert.Equal("SUM\n042", stdout.ReplaceLineEndings("\n"));
+            Assert.Equal("SUM\n002", stdout.ReplaceLineEndings("\n"));
         }
     }
 }
