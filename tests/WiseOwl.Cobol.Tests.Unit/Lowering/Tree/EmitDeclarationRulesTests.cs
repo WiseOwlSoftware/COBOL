@@ -22,6 +22,7 @@ public sealed class EmitDeclarationRulesTests
     private static readonly RuntimeType Equatable = new(new TypeRef("System.Runtime", "System", "IEquatable`1", 1));
     private static readonly RuntimeType NullableT = new(new TypeRef("System.Runtime", "System", "Nullable`1", 1));
     private static readonly RuntimeType Obsolete = new(new TypeRef("System.Runtime", "System", "ObsoleteAttribute", 0));
+    private static readonly MethodRef OptionalText = new(ConsoleT, "Opt", [Int, Str], VoidT, true, 0, MethodRole.Ordinary, [new ParameterDefault(1, "s", null)], false);
     private static readonly MethodRef SumParams = new(ConsoleT, "Sum", [new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "ReadOnlySpan`1", 1)), [Int])], VoidT, true, 0, MethodRole.Ordinary, [], true);
     private static readonly EmitType InvalidOperation = new RuntimeType(new TypeRef("System.Runtime", "System", "InvalidOperationException", 0));
     private static readonly EmitType ActionT = new RuntimeType(new TypeRef("System.Runtime", "System", "Action", 0));
@@ -233,6 +234,12 @@ public sealed class EmitDeclarationRulesTests
         { "B15e", "B15: the local function 'g' is called where the local 'x' it reads is not definitely assigned" },
         { "B16", "B16: a var pattern has no designation to capture its subject" },
         { "B16b", "B16: a var pattern stands other than as the whole pattern of a designated pattern test" },
+        { "B20", "B20: argument 1 of 'WriteLine' is omitted, and its parameter declares no default" },
+        { "B20b", "B20: the omitted argument 2 of 'Opt' states int, the parameter is string" },
+        { "B20c", "B20: an omitted argument stands only as an argument of a call whose parameter declares a default" },
+        { "B21", "B21: the captured parameter 3 does not exist (the body has 1)" },
+        { "B21b", "B21: the captured parameter 0 is named 'x', not 'y'" },
+        { "B21c", "B21: the parameter 'x' is read where closure environment" },
         { "B17", "B17: the base call names 'M' of this:Other, which is no base class of Derived" },
         { "B17b", "B17: the base call of 'M' has a receiver other than this" },
         { "B17c", "B17: the base call of 'M' stands in a lambda or a local function" },
@@ -531,6 +538,18 @@ public sealed class EmitDeclarationRulesTests
         "D24" => Module(b => [TypeOf(b, "I", TypeDeclKind.Interface) with { Members = [b.Stamp(new StaticConstructorDecl(b.Block()))] }]),
         "D24b" => Module(b => [TypeOf(b, "C") with { Members = [b.Stamp(new StaticConstructorDecl(b.Block())), b.Stamp(new StaticConstructorDecl(b.Block()))] }]),
         "B16b" => Wrap(b => b.Block(b.Return(b.IsPattern(K(b, 1), b.AndPattern(b.VarPattern(), b.RelationalPattern(BinaryOp.Greater, K(b, 0)))))), ret: Bool),
+        // B20 (kb/Work PB7251): an argument left out passes its parameter's metadata default, so the parameter declares one and the node states its type; it is never a value of its own
+        "B20" => Wrap(b => b.Block(b.Do(b.Call(WriteLine, null, b.Omitted(WriteLine, 0))))),
+        "B20b" => Wrap(b => b.Block(b.Do(b.Call(OptionalText, null, K(b, 1), new OmittedArgument(Int) { Origin = EmitFamily.Display })))),
+        "B20c" => Wrap(b => b.Block(b.Return(b.Omitted(OptionalText, 1))), ret: Str),
+        // B21 (kb/Work PB7251): a captured parameter is the body's own parameter, held under its name and type, and inside its environment's scope it is read through the environment
+        "B21" => Wrap(b => b.Block(b.DisplayClass(b.NewEnvironment(), [], false, b.Block(), [new CapturedParameter(3, b.NewLocal("x", Int)) { Origin = EmitFamily.Display }])),
+            parameters: [new ParameterDecl("x", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
+        "B21b" => Wrap(b => b.Block(b.DisplayClass(b.NewEnvironment(), [], false, b.Block(), [new CapturedParameter(0, b.NewLocal("y", Int)) { Origin = EmitFamily.Display }])),
+            parameters: [new ParameterDecl("x", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
+        "B21c" => Wrap(b => b.Block(b.DisplayClass(b.NewEnvironment(), [], false, b.Block(b.Return(b.Load(b.ParamAt(0, "x", Int)))),
+            [new CapturedParameter(0, b.NewLocal("x", Int)) { Origin = EmitFamily.Display }])), ret: Int,
+            parameters: [new ParameterDecl("x", Int, Nullability.Oblivious, null) { Origin = EmitFamily.Display }]),
         "B15" => Wrap(b => b.Block(b.Do(b.CallLocal(b.NewLocalFunction("f", Int))))),
         "B15b" => Wrap(b =>
         {
@@ -619,6 +638,38 @@ public sealed class EmitDeclarationRulesTests
         Assert.Contains("public ref int total", text, StringComparison.Ordinal);
         Assert.Contains("return ref global::Cobol.T.Prog.total;", text, StringComparison.Ordinal);
         Assert.Contains("return ref outer.Count;", text, StringComparison.Ordinal);
+        Assert.Empty(CSharpErrors(text));
+    }
+
+    /// <summary>⛔ A lambda's own parameter read by a lambda nested in it (kb/Work PB7251, rule B21; ECMA-334 §12.21.6.2): <see cref="Closures.Lambda"/> captures it in the outer body's
+    /// environment and reads every other parameter as itself, and the scope the outer lambda is made in captures its local and <c>this</c> for both. The checker admits the result and
+    /// the C# it prints is the source an author writes, which Roslyn compiles.</summary>
+    [Fact]
+    public void ClosuresLambda_CapturesAParameterANestedLambdaReads_PrintsAsCSharpRoslynCompiles()
+    {
+        var self = new ModuleType("Prog");
+        var funcOfIntInt = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`2", 2)), [Int, Int]);
+        var funcOfIntFunc = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`2", 2)), [Int, funcOfIntInt]);
+        DisplayClassDecl? held = null;
+        var module = Wrap(b =>
+        {
+            var bias = b.NewLocal("bias", Int);
+            var x = b.NewLocal("x", Int);
+            var z = b.NewLocal("z", Int);
+            var y = b.NewLocal("y", Int);
+            var inner = Closures.Lambda(b, [y], [b.Return(b.Binary(BinaryOp.Add, b.Binary(BinaryOp.Add, b.Load(b.LocalAt(x)), b.Load(b.LocalAt(y))),
+                b.Binary(BinaryOp.Add, b.Load(b.LocalAt(bias)), b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, "n", Int, false))))))], funcOfIntInt, isStatic: false);
+            // z, the outer lambda's second parameter, is read only by the outer body: it stays the parameter
+            var outer = Closures.Lambda(b, [x, z], [b.Do(b.Store(b.LocalAt(x), b.Binary(BinaryOp.Add, b.Load(b.LocalAt(x)), b.Load(b.LocalAt(z))))), b.Return(inner)],
+                new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`3", 3)), [Int, Int, funcOfIntInt]), isStatic: false);
+            var scope = Closures.Convert(b, [b.LocalDecl(bias, K(b, 5)), b.Return(outer)]);
+            held = (DisplayClassDecl)((Block)((Lambda)((Return)((DisplayClassDecl)scope.Single()).Scope.Statements[1]).Value!).Body).Statements.Single();
+            return b.Block(scope);
+        }, ret: new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`3", 3)), [Int, Int, funcOfIntInt]), fields: b => [FieldOf(b, "n", Int)]);
+        Assert.Equal([0], held!.Parameters.Select(p => p.Index));   // x captured; z read as the parameter
+        Assert.Empty(EmitTreeChecker.Check(module));
+        string text = PrintDeclared(module);
+        Assert.Contains("return (int x, int z) => { x = x + z; return (int y) => (x + y) + (bias + n); };", text, StringComparison.Ordinal);
         Assert.Empty(CSharpErrors(text));
     }
 

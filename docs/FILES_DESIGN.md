@@ -1214,7 +1214,7 @@ place its rule is written:
 | `ApplyPostReadLockActions` | GR11 b)/c)/d), the only lock actions that ARE conditioned on success |
 | `ReleasePriorRecordLocks` | §2023:12.4.5.9.4 GR6 / §2023:14.9.30.4 GR11a, for all four governed verbs |
 
-`SequentialIoEmitter` renders it through `RuntimeApi.FileReadSharedOk`, which wraps the call in `[0] == '0'` so
+The SORT and MERGE USING loop (`SortEmitter.EmitInputFile`) builds it as a node wrapped in `IoStatusClass.Successful` (`[0] == '0'`), so
 its bool contract is unchanged; `KeyedIoEmitter` renders `ReadKind.Next`/`Previous` through the same entry.
 **Format 2 has its own governed entry, `FileRegistry.ReadKeyedShared`**, built to the same shape and for the
 same reason: it OWNS the physical retrieval so the GR9 check and the GR7 ceiling precede it. It replaced a
@@ -1840,7 +1840,7 @@ length of the receiving file: with the NATIONAL space when there is one record d
 item or an elementary item of usage national and category numeric, numeric-edited or boolean (a), and with the
 alphanumeric space otherwise (c); arm b), several record descriptions with SELECT WHEN clauses, takes the national space when the SELECTED
 entry is described as national (decided at run time, `CobolFile.SelectedRecordIsNational`; see the FORMAT and SELECT WHEN section). `FileModel.ShortRecordFillNational`
-is that one test, over the file's own record descriptions, and `RuntimeApi.ShortRecordFillNational` its one emitter. It is NOT the connector's `NationalRecordArea`, which is
+is that one test, over the file's own record descriptions, and `SortEmitter.ShortRecordFillNational` its one emitter. It is NOT the connector's `NationalRecordArea`, which is
 §2023:14.9.30.4 GR15's per-record-area test for the READ's own fill (any national record description of the FD, so a
 `PIC 9(3) USAGE NATIONAL` record got the alphanumeric space and a two-record FD with one national record the
 national one). `RecordFill.Fit` is the one right-fill both use; the USING release calls `CobolSort.FillTo` with the

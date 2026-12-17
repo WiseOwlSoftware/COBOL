@@ -108,6 +108,12 @@ public sealed record AddressOf(EmitPlace Place, EmitRefKind Kind) : EmitExpr
 {
     /// <inheritdoc/>
     public override EmitType Type => new ByRefType(Place.Type, Kind);
+
+    /// <summary>True when the address is an OUT VARIABLE DECLARATION, C#'s <c>out var x</c>: the argument declares the local it names (<see cref="EmitBuilder.OutDeclaration"/>),
+    /// whose scope is the enclosing statement's (ECMA-334 §7.7.1: a <see cref="While"/>'s condition and body, else the enclosing block). Only an <c>out</c> address of a local
+    /// declares. A while whose condition declares its loop variable is the loop C# lowers with the test at the top (the variable is the loop's own), which a local declared
+    /// before the loop does not reproduce.</summary>
+    public bool Declares { get; init; }
 }
 
 /// <summary>An assignment: stores the value and is itself the value stored, so it may serve as an assignment expression.</summary>

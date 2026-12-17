@@ -66,6 +66,8 @@ public sealed class SrmWriter : IIlWriter
                 int firstParameter = plan.FirstParameter[methodIndex++];
                 md.AddMethodDefinition(method.Flags, method.ImplFlags, md.GetOrAddString(method.Name),
                     references.MethodSignature(method.Signature), bodyOffset, MetadataTokens.ParameterHandle(firstParameter));
+                // the return value's Param row (sequence 0, no name) precedes the parameters' when its attributes need a parent (ECMA-335 II.22.33)
+                if (method.ReturnAttributes.Count > 0) md.AddParameter(ParameterAttributes.None, default, 0);
                 for (int p = 0; p < method.ParameterNames.Length; p++)
                     md.AddParameter(ParameterAttributes.None, md.GetOrAddString(method.ParameterNames[p]), p + 1);
                 debug?.AddMethod(handle, method, locals);
@@ -88,7 +90,17 @@ public sealed class SrmWriter : IIlWriter
             foreach (IlFieldDef field in type.Fields)
                 foreach (IlAttribute attribute in field.Attributes) AddAttribute(md, references, plan.FieldOf(field), attribute);
             foreach (IlMethodDef method in type.Methods)
+            {
                 foreach (IlAttribute attribute in method.Attributes) AddAttribute(md, references, plan.MethodOf(method), attribute);
+                int parameterRow = plan.FirstParameterOf(method);
+                if (method.ReturnAttributes.Count > 0)
+                {
+                    foreach (IlAttribute attribute in method.ReturnAttributes) AddAttribute(md, references, MetadataTokens.ParameterHandle(parameterRow), attribute);
+                    parameterRow++;
+                }
+                for (int p = 0; p < method.ParameterNames.Length; p++, parameterRow++)
+                    foreach (IlAttribute attribute in method.ParameterAttributes(p)) AddAttribute(md, references, MetadataTokens.ParameterHandle(parameterRow), attribute);
+            }
         }
 
         MethodDefinitionHandle entryPoint = module.EntryPoint is { } entry ? plan.MethodOf(entry) : default;

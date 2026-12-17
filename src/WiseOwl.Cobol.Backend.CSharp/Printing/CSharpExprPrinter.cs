@@ -187,7 +187,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     string IEmitExprVisitor<string>.Visit(AddressOf n) => n.Kind switch
     {
         EmitRefKind.Ref => "ref " + Print(n.Place),
-        EmitRefKind.Out => "out " + Print(n.Place),
+        EmitRefKind.Out => n.Declares ? "out var " + Print(n.Place) : "out " + Print(n.Place),
         EmitRefKind.In => "in " + Print(n.Place),
         _ => throw new InvalidOperationException("the address of a place is not a by-value reference"),
     };
@@ -251,15 +251,22 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
 
     /// <summary>The argument texts of a call whose options are named (<see cref="CallStyle.NamedArguments"/>): every argument of a parameter not named there by position, then each
     /// named one in the order given, <c>name: value</c>, left out when it is a constant equal to its default.</summary>
-    private IEnumerable<string> NamedArguments(ImmutableArray<EmitExpr> args, MethodRef method, ImmutableArray<string> names)
+    private IEnumerable<string> NamedArguments(ImmutableArray<EmitExpr> args, MethodRef method, ImmutableArray<string> names) =>
+        NamedArguments(args, method.ParameterTypes, method.Defaults, method.Name, names);
+
+    /// <summary><see cref="NamedArguments(ImmutableArray{EmitExpr}, MethodRef, ImmutableArray{string})"/> for any member: <paramref name="member"/> names it in a refusal. A
+    /// <c>default(T)</c> of a value type is its parameter's default as a constant is.</summary>
+    private IEnumerable<string> NamedArguments(ImmutableArray<EmitExpr> args, ImmutableArray<EmitType> parameters, ImmutableArray<ParameterDefault> defaults, string member,
+        ImmutableArray<string> names)
     {
-        var options = names.Select(name => method.Defaults.SingleOrDefault(d => d.Name == name)
-            ?? throw new InvalidOperationException($"{method.Name} has no optional parameter '{name}' for its call to name (CallStyle.NamedArguments)")).ToList();
+        var options = names.Select(name => defaults.SingleOrDefault(d => d.Name == name)
+            ?? throw new InvalidOperationException($"{member} has no optional parameter '{name}' for its call to name (CallStyle.NamedArguments)")).ToList();
         int first = options.Min(o => o.Position);
         if (options.Count != args.Length - first || options.Any(o => o.Position >= args.Length))
-            throw new InvalidOperationException($"{method.Name}: CallStyle.NamedArguments names {options.Count} option(s), and they are not every parameter from position {first} of {args.Length}");
-        return args.Take(first).Select((a, i) => Argument(method.ParameterTypes[i], a))
-            .Concat(options.Where(o => !(args[o.Position] is Constant c && o.Matches(c.Value))).Select(o => $"{o.Name}: {Argument(method.ParameterTypes[o.Position], args[o.Position])}"));
+            throw new InvalidOperationException($"{member}: CallStyle.NamedArguments names {options.Count} option(s), and they are not every parameter from position {first} of {args.Length}");
+        static bool AtDefault(ParameterDefault option, EmitExpr arg) => arg is Constant c && option.Matches(c.Value) || arg is DefaultValue && option.Value is null;
+        return args.Take(first).Select((a, i) => Argument(parameters[i], a))
+            .Concat(options.Where(o => !AtDefault(o, args[o.Position])).Select(o => $"{o.Name}: {Argument(parameters[o.Position], args[o.Position])}"));
     }
 
     /// <summary>The argument texts of a call: the tree states every argument, and the C# leaves out each last one that is a constant equal to its parameter's default (what the
@@ -270,9 +277,24 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
         if (isParams && args is [.., ArrayInit expanded])
             return args.Take(args.Length - 1).Select((a, i) => Argument(parameters[i], a)).Concat(expanded.Elements.Select(e => ExpandedElement(e, expanded.Element, expanded.Elements.Length)));
         int count = args.Length;
-        while (count > 0 && !defaults.IsDefaultOrEmpty && defaults.FirstOrDefault(d => d.Position == count - 1) is { } d && args[count - 1] is Constant c && d.Matches(c.Value)) count--;
-        return args.Take(count).Select((a, i) => Argument(parameters[i], a));
+        while (count > 0 && !defaults.IsDefaultOrEmpty && defaults.FirstOrDefault(d => d.Position == count - 1) is { } d
+            && (args[count - 1] is Constant c && d.Matches(c.Value) || args[count - 1] is OmittedArgument)) count--;
+        int omitted = args.Take(count).ToList().FindIndex(a => a is OmittedArgument);
+        if (omitted < 0) return args.Take(count).Select((a, i) => Argument(parameters[i], a));
+        // an argument left out before one passed (rule B20): every later argument passed is named, as C# requires and as Roslyn compiles it (the named ones into temporaries)
+        return args.Take(omitted).Select((a, i) => Argument(parameters[i], a))
+            .Concat(Enumerable.Range(omitted, count - omitted).Where(i => args[i] is not OmittedArgument)
+                .Select(i => $"{ParameterName(defaults, i)}: {Argument(parameters[i], args[i])}"));
     }
+
+    /// <summary>The name of the optional parameter at <paramref name="position"/>, which a call names after an omitted argument (every parameter after an optional one is optional).</summary>
+    private static string ParameterName(ImmutableArray<ParameterDefault> defaults, int position) =>
+        (defaults.IsDefaultOrEmpty ? null : defaults.FirstOrDefault(d => d.Position == position))?.Name
+            ?? throw new InvalidOperationException($"the argument at position {position} follows an omitted one and its parameter declares no default to name it by (rule B20)");
+
+    /// <summary>An omitted argument prints only inside its call's argument list (<see cref="Arguments"/>), which leaves it out; anywhere else it is a defect of the tree (rule B20).</summary>
+    string IEmitExprVisitor<string>.Visit(OmittedArgument n) =>
+        throw new InvalidOperationException("an omitted argument stands outside a call's argument list (rule B20)");
 
     /// <summary>An argument. C# passes a value to an <c>in</c> parameter with no keyword, which is how every emitter wrote it.</summary>
     private string Argument(EmitType parameter, EmitExpr argument) =>
@@ -289,7 +311,12 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     private static string PropertyName(MethodRef accessor) =>
         accessor.Name.Length > 4 && accessor.Name.IndexOf('_') == 3 ? accessor.Name[4..] : throw new InvalidOperationException($"the accessor {accessor.Name} is no get_/set_ name");
 
-    string IEmitExprVisitor<string>.Visit(New n) => $"new {CSharpTypeText.Of(n.Ctor.DeclaringType)}({string.Join(", ", Arguments(n.Args, n.Ctor.ParameterTypes, n.Ctor.Defaults, n.Ctor.IsParams))})";
+    string IEmitExprVisitor<string>.Visit(New n)
+    {
+        var named = CallStyle.NamedArguments(n.Ctor);
+        var args = named.IsEmpty ? Arguments(n.Args, n.Ctor.ParameterTypes, n.Ctor.Defaults, n.Ctor.IsParams) : NamedArguments(n.Args, n.Ctor.ParameterTypes, n.Ctor.Defaults, "new " + CSharpTypeText.Of(n.Ctor.DeclaringType), named);
+        return $"new {CSharpTypeText.Of(n.Ctor.DeclaringType)}({string.Join(", ", args)})";
+    }
 
     string IEmitExprVisitor<string>.Visit(NewArray n) => $"new {CSharpTypeText.Of(n.Element)}[{Print(n.Length)}]";
 

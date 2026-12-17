@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using OdoTail = WiseOwl.Cobol.Runtime.OdoTail;
 
@@ -159,12 +160,7 @@ internal sealed partial class GroupImageCodec
     // ── the OCCURS DEPENDING tail ────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The tail as the runtime states it: <c>new OdoTail(elem, max, comps[, lead, positionsPerCharacter[, trailing]])</c>, or <c>default</c> for a group that holds none.</summary>
-    private static EmitExpr OdoTailNode(StructScope s, OdoTail odo)
-    {
-        var b = s.B;
-        if (odo.Max <= 0) return b.Default(RuntimeRefs.Types.OdoTail);
-        return b.New(RuntimeRefs.OdoTail.New, s.I(odo.Elem), s.I(odo.Max), s.I(odo.Comps), s.I(odo.Lead), s.I(odo.PositionsPerCharacter), s.I(odo.Trailing));
-    }
+    private static EmitExpr OdoTailNode(StructScope s, OdoTail odo) => CellLayoutNodes.OdoTail(s.B, odo);
 
     /// <summary>How many trailing characters of a member's maximum image lie beyond <paramref name="count"/> occurrences of its OCCURS DEPENDING table — <c>OdoTail.CutAt</c>.</summary>
     private static EmitExpr CutAt(StructScope s, OdoTail odo, EmitExpr count) =>
@@ -455,7 +451,7 @@ internal sealed partial class GroupImageCodec
     private const string ContiguousField = "__contiguous";
 
     /// <summary>The name of the property that hands out the layout object.</summary>
-    private const string ContiguousProperty = "__Contiguous";
+    private const string ContiguousProperty = RecordStructMembers.ContiguousLayoutName;
 
     // ── FromVarImage ─────────────────────────────────────────────────────────────────────────────────────────────────
 

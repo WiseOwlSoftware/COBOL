@@ -109,18 +109,15 @@ internal sealed partial class PlaceTree
             _b.Call(new MethodInstance(RuntimeRefs.Enumerable.Select, [Int, element]), null, _b.Call(RuntimeRefs.Enumerable.Range, null, _b.Constant(Int, 1), count),
                 IndexLambda(k, element, value)));
 
-    /// <summary>The lambda <c>k =&gt; value</c> of <c>Func&lt;int, T&gt;</c>, its parameter declared to the tree while <paramref name="value"/> is built, so every position that names
-    /// the occurrence variable reads it. A table nested in a table reads the enclosing lambda's occurrence variable, a capture of a lambda's parameter the closure conversion does
-    /// not state yet (<see cref="Closures"/>): it refuses with that reason.</summary>
+    /// <summary>The lambda <c>k =&gt; value</c> of <c>Func&lt;int, T&gt;</c>, its occurrence variable bound (<see cref="Bind"/>) while <paramref name="value"/> is built, so every
+    /// position that names it reads it. A table nested in a table reads the enclosing lambda's occurrence variable from inside its own lambda, which
+    /// <see cref="Closures.Lambda"/> captures.</summary>
     private Lambda IndexLambda(string k, EmitType result, Func<EmitExpr> value)
     {
-        if (_parameters.Count > 0)
-            throw new InvalidOperationException($"the occurrence variable {k} of a table nested in a table of a cell-backed group reads the enclosing lambda's parameter, "
-                + "a capture the closure conversion (Tree/Closures.cs) does not state for a lambda's parameter");
-        var parameter = _b.Stamp(new ParameterDecl(k, Int, Nullability.Oblivious, null));
+        var occurrence = _b.NewLocal(k, Int);
         EmitExpr body;
-        using (DeclareParameter(new CSharpLocal(k), 0, k, Int)) body = value();
-        return _b.Lambda(null, [parameter], _b.Block(_b.Return(body)), new GenericInstance(RuntimeRefs.Types.Func_2, [Int, result]), isStatic: false);
+        using (Bind(new CSharpLocal(k), _b.LocalAt(occurrence))) body = value();
+        return Closures.Lambda(_b, [occurrence], [_b.Return(body)], new GenericInstance(RuntimeRefs.Types.Func_2, [Int, result]), isStatic: false);
     }
 
     /// <summary>The statements that store the leaf vector <paramref name="leaves"/> into the cell-backed group at <paramref name="cur"/>, the exact inverse of
@@ -181,20 +178,18 @@ internal sealed partial class PlaceTree
         var table = CellTable(at);
         var tableType = (GenericInstance)table.Type;
         var cellType = tableType.Args[0];
-        string e = $"__le{depth}", part = $"__lp{depth}";
-        var cellParameter = _b.Stamp(new ParameterDecl(e, cellType, Nullability.Oblivious, null));
-        // the part is declared object? (a nullable annotation is the parameter's, never its type's, D10)
-        var objectType = new PrimitiveType(Primitive.Object);
-        var partParameter = _b.Stamp(new ParameterDecl(part, objectType, Nullability.Nullable, null));
-        var partValue = _b.Load(_b.ParamAt(1, part, objectType));
+        // the part is an object? of the delegate; its parameter states the object (a nullable annotation is the parameter's, never its type's, D10)
+        var cell = _b.NewLocal($"__le{depth}", cellType);
+        var part = _b.NewLocal($"__lp{depth}", new PrimitiveType(Primitive.Object));
+        var partValue = _b.Load(_b.LocalAt(part));
         ImmutableArray<EmitStmt> store;
-        using (DeclareParameter(new CSharpLocal(e), 0, e, cellType))
+        using (Bind(new CSharpLocal(cell.Name), _b.LocalAt(cell)))
         {
-            var element = ViewCursor.AtElementCell(c, new CSharpLocal(e));
+            var element = ViewCursor.AtElementCell(c, new CSharpLocal(cell.Name));
             store = c.IsGroup ? CellLeavesStore(element, partValue, depth + 1) : [LeafCarrierWrite(element.ToPlace(), Unboxed(partValue, c.ElementTreeType()))];
         }
-        var body = _b.Block(_b.If(_b.IsNull(partValue, negated: true), _b.Block(store), null), _b.Return(_b.Load(_b.ParamAt(0, e, cellType))));
-        var lambda = _b.Lambda(null, [cellParameter, partParameter], body, new GenericInstance(RuntimeRefs.Types.Func_3, [cellType, NullableObject, cellType]), isStatic: false);
+        var lambda = Closures.Lambda(_b, [cell, part], [_b.If(_b.IsNull(partValue, negated: true), _b.Block(store), null), _b.Return(_b.Load(_b.LocalAt(cell)))],
+            new GenericInstance(RuntimeRefs.Types.Func_3, [cellType, NullableObject, cellType]), isStatic: false);
         return _b.Do(_b.Call(new MethodInstance(Instance(RuntimeRefs.CobolDynTable_1.Recreate, tableType), [NullableObject]), table,
             // the entry cast to the vector it is, then viewed as the parameter's IReadOnlyList<object?> (an array's reference conversion, no run-time test)
             _b.Convert(_b.Convert(slot, LeafVector, ConversionKind.Reference), new GenericInstance(RuntimeRefs.Types.IReadOnlyList_1, [NullableObject]), ConversionKind.Reference),

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>
 /// ⛔ THE COMPILER HALF OF THE COMMUNICATION FACILITY (ISO/IEC 1989:2002 Annex A; docs/rearchitecture/DESIGN-communication-facility.md §5). Every statement renders one
 /// call of <c>WiseOwl.Cobol.Runtime.Communication.MessageControl</c>: the CD's area goes over as its image, through <see cref="RecordAreaImage.Of"/>, the one record-area channel, and
-/// the image the call returns comes back through <see cref="SequentialIoEmitter.EmitImageInto"/>, its receiving inverse, verbatim, because other descriptions of the area read the same storage.
+/// the image the call returns comes back through <see cref="SequentialIoEmitter.ImageInto"/>, its receiving inverse, verbatim, because other descriptions of the area read the same storage.
 /// </summary>
 internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num, PlaceTable places, SequentialIoEmitter seqIo, IStatementSink statements, DebugTriggerEmitter debug)
 {
@@ -53,7 +53,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
             // the area's image goes back through the record area's one receiving store, which takes the call's node where the place has a tree
             yield return b.If(b.Unary(UnaryOp.Not, b.Load(set)), b.Block(
                 b.Do(b.Store(set, b.Constant(Flag, true))),
-                seqIo.EmitImageInto(area, EmitHole.Text(image), storesIntoOwnItem: false)));
+                seqIo.ImageInto(b, area, image, storesIntoOwnItem: false)));
         }
     }
 
@@ -132,7 +132,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
     }
 
     private void StoreArea(BoundCommunicationStatement n, EmitExpr call) =>
-        ctx.Writer.Node(seqIo.EmitImageInto(n.Area, EmitHole.Text(call), storesIntoOwnItem: false));
+        ctx.Writer.Node(seqIo.ImageInto(ctx.NodeBuilder, n.Area, call, storesIntoOwnItem: false));
 
     /// <summary>A.2.5.3 GR3-GR5: the receipt fills the area and the receiving item, and its answer picks the phrase.</summary>
     private void EmitReceive(EmitBuilder b, BoundCommunicationStatement n, EmitExpr cd)
@@ -146,10 +146,10 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
         EmitExpr Read(MethodTarget property) => b.Call(property, b.Load(b.LocalAt(receipt)));
         w.Node(b.LocalDecl(receipt, b.Call(receive, null, cd, EnumArg(b, receive, 1, n.Cd.Format), RecordAreaImage.Expr(tree, n.Area), b.Constant(Flag, n.Segment),
             RecordAreaImage.Expr(tree, into, use: AreaUse.Receiving), b.Constant(Flag, n.NoData is not null))));
-        w.Node(seqIo.EmitImageInto(n.Area, EmitHole.Text(Read(RuntimeRefs.CommunicationReceipt.get_Area)), storesIntoOwnItem: false));
+        w.Node(seqIo.ImageInto(b, n.Area, Read(RuntimeRefs.CommunicationReceipt.get_Area), storesIntoOwnItem: false));
         // A reference-modified receiver is a window, whose write splices; the image store is for an item's whole storage.
         if (into is RefModPlace) foreach (var splice in MessagingDoors.Write(w, tree, into, Read(RuntimeRefs.CommunicationReceipt.get_Into))) w.Node(splice);
-        else w.Node(seqIo.EmitImageInto(into, EmitHole.Text(Read(RuntimeRefs.CommunicationReceipt.get_Into)), storesIntoOwnItem: false));
+        else w.Node(seqIo.ImageInto(b, into, Read(RuntimeRefs.CommunicationReceipt.get_Into), storesIntoOwnItem: false));
         // §1985:XV.3.2.4 GR8 b: a cd-name's section runs after a RECEIVE "that does not result in the execution of the NO DATA
         // imperative-statement". The WITH DATA statements are inside the RECEIVE (§1985:XIV.3.5.4 GR4), so the section lands after them.
         if (n.WithData is null && n.NoData is null)

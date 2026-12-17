@@ -33,8 +33,4 @@ internal static class DebugDoors
     /// (<see cref="DebugTriggerEmitter.PhraseFlags.Mark"/>'s text twin).</summary>
     public static string MarkText(DebugTriggerEmitter.PhraseFlags flags, int index, string condition) =>
         flags.FlagOf(index) is { } flag ? $"({flag.Name} = true) && ({condition})" : condition;
-
-    /// <summary>The sections owed before a transfer as the statements of one text line, each a hole of its node, for a RESUME landing a text caller still spells
-    /// (<see cref="DispatchState.ResumeTransfer"/>); empty when nothing is owed.</summary>
-    public static string OwedText(DebugTriggerEmitter debug) => string.Join(" ", debug.OwedStatements().Select(EmitHole.Text));
 }

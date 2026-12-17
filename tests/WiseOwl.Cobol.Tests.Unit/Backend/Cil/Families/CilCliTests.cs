@@ -66,7 +66,7 @@ public sealed class CilCliTests
     [MemberData(nameof(CilBackEnds))]
     public void TheCommand_RefusesARefusedWitness_With69AndCil0001_AndWritesNothing(string backend)
     {
-        CilWitnessProgram witness = CilRefusalWitnesses.All.Single(w => w.Name == "rcall");
+        CilWitnessProgram witness = CilRefusalWitnesses.All.Single(w => w.Name == "rreport");
         string dir = ScratchDirectory.Create($"cil-cli-refused-{backend}-");
         try
         {

@@ -53,6 +53,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly Dictionary<int, Flow> _forward = [];               // the flow into a label from the gotos that precede it
     private readonly List<HashSet<int>> _blockLabels = [];              // the labels of each enclosing block, outermost first
     private readonly Dictionary<int, ImmutableArray<Local>> _environments;   // the closure environments in scope, each its captured variables (shared with the lambdas inside)
+    private readonly Dictionary<int, int> _capturedParameters = [];      // B21: a parameter of this body an environment in scope captured, by index, to the environment's id
     private readonly Stack<int> _finallyDepthMarks = new();             // block-label depth at each enclosing finally entry
     private readonly Stack<bool> _handlers = new();                     // the enclosing handler bodies, innermost on top: true a catch, false a finally (B6)
     private Flow _flow = new();
@@ -295,12 +296,15 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return default;
     }
 
+    /// <summary>A <c>while</c>: a local its condition declares (<see cref="AddressOf.Declares"/>) is in scope in the condition and the body only (ECMA-334 §7.7.1).</summary>
     Unit IEmitStmtVisitor<Unit>.Visit(While n)
     {
+        _localScopes.Add([]);
         Boolean(n, Value(n.Condition), "a while's condition");
         var exit = _flow.Copy();
         BlockBody(n.Body);
         _flow = exit;
+        _localScopes.RemoveAt(_localScopes.Count - 1);
         return default;
     }
 
@@ -534,7 +538,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     Unit IEmitStmtVisitor<Unit>.Visit(DisplayClassDecl n)
     {
-        if (!_environments.TryAdd(n.Id, n.Fields)) Report(n, $"closure environment {n.Id} is declared twice");
+        if (!_environments.TryAdd(n.Id, [.. n.Fields, .. n.Parameters.Select(p => p.Variable)])) Report(n, $"closure environment {n.Id} is declared twice");
         // ⛔ a captured variable is a variable (kb/Work PB6912): definitely assigned by a store before it is read, as C# holds the local it prints as (CS0165), so the C# printer
         // declares it with no initializer and Roslyn's IL stores nothing the tree does not
         foreach (var field in n.Fields)
@@ -542,7 +546,25 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             if (!_declared.Add(field.Id)) Report(n, $"captured variable '{field.Name}' is declared twice");
             _flow.Assigned.Remove(field.Id);
         }
+        // ⛔ B21: a captured parameter is a parameter of this body, by value, held under its own name and type (C# copies it into the display class at the scope's entry, so it
+        // is assigned there); inside the scope it is reached only through the environment
+        foreach (var captured in n.Parameters)
+        {
+            if (!_declared.Add(captured.Variable.Id)) Report(n, $"captured variable '{captured.Variable.Name}' is declared twice");
+            if (captured.Index < 0 || captured.Index >= _parameters.Length) Report(n, $"B21: the captured parameter {captured.Index} does not exist (the body has {_parameters.Length})");
+            else
+            {
+                var parameter = _parameters[captured.Index];
+                Same(n, captured.Variable.Type, parameter.Type, $"B21: the captured parameter {captured.Index}");
+                if (captured.Variable.Name != parameter.Name) Report(n, $"B21: the captured parameter {captured.Index} is named '{parameter.Name}', not '{captured.Variable.Name}'");
+                if (parameter.RefKind != EmitRefKind.None) Report(n, $"B21: the by-reference parameter '{parameter.Name}' is captured");
+                if (!_capturedParameters.TryAdd(captured.Index, n.Id)) Report(n, $"B21: the parameter '{parameter.Name}' is captured twice");
+            }
+            _flow.Assigned.Add(captured.Variable.Id);
+        }
         BlockBody(n.Scope);
+        foreach (var captured in n.Parameters)
+            if (_capturedParameters.TryGetValue(captured.Index, out int owner) && owner == n.Id) _capturedParameters.Remove(captured.Index);
         _environments.Remove(n.Id);
         return default;
     }
@@ -605,6 +627,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (n.Index < 0 || n.Index >= _parameters.Length) Report(n, $"parameter {n.Index} does not exist (the body has {_parameters.Length})");
         else
         {
+            if (_capturedParameters.TryGetValue(n.Index, out int environment))
+                Report(n, $"B21: the parameter '{n.Name}' is read where closure environment {environment} holds it, not through that environment");
             Same(n, n.ParameterType, _parameters[n.Index].Type, $"parameter {n.Index}");
             if (n.Name != _parameters[n.Index].Name) Report(n, $"parameter {n.Index} is named '{_parameters[n.Index].Name}', not '{n.Name}'");
         }
@@ -770,6 +794,17 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitExprVisitor<EmitType>.Visit(AddressOf n)
     {
+        // an out variable declaration declares its local in the enclosing scope (a while's condition opens the loop's own, Visit(While))
+        if (n.Declares)
+        {
+            if (n is not { Kind: EmitRefKind.Out, Place: LocalPlace { Local: var declared } })
+                Report(n, $"a declaring address is an out address of a local, not a {n.Kind} address of a {n.Place.GetType().Name}");
+            else
+            {
+                if (!_declared.Add(declared.Id)) Report(n, $"local '{declared.Name}' is declared twice");
+                _localScopes[^1].Add(declared.Id);
+            }
+        }
         EmitType type = Place(n.Place, reading: n.Kind != EmitRefKind.Out);
         if (AssignedId(n.Place) is { } id) _flow.Assigned.Add(id);     // taking an address to pass as ref or out: the callee assigns, or the variable was already assigned
         if (n.Kind is EmitRefKind.Ref or EmitRefKind.Out) ReadOnlyThisWrite(n, n.Place, "takes the address of");
@@ -802,7 +837,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         ReadOnlyThisCall(n, method, n.Receiver);
         if (n.IsBaseCall) BaseCall(n, method);
         else if (n.Receiver is { } receiver) Instance(n, Value(receiver), method.DeclaringType, $"the receiver of '{method.Name}'");
-        Arguments(n, method.Name, method.ParameterTypes, EmitTypeText.ArgumentsOf(method.DeclaringType), n.Target.TypeArguments, n.Args, method.IsParams);
+        Arguments(n, method.Name, method.ParameterTypes, EmitTypeText.ArgumentsOf(method.DeclaringType), n.Target.TypeArguments, n.Args, method.IsParams, method.Defaults);
         return n.Type;
     }
 
@@ -845,17 +880,25 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     EmitType IEmitExprVisitor<EmitType>.Visit(New n)
     {
         ModuleCtor(n, n.Ctor);
-        Arguments(n, "constructor of " + T(n.Ctor.DeclaringType), n.Ctor.ParameterTypes, EmitTypeText.ArgumentsOf(n.Ctor.DeclaringType), [], n.Args, n.Ctor.IsParams);
+        Arguments(n, "constructor of " + T(n.Ctor.DeclaringType), n.Ctor.ParameterTypes, EmitTypeText.ArgumentsOf(n.Ctor.DeclaringType), [], n.Args, n.Ctor.IsParams, n.Ctor.Defaults);
         return n.Type;
     }
 
     /// <summary>Each argument's type equals its parameter's, a by-ref parameter taking a by-ref argument of the same element (an <c>in</c> parameter also takes a <c>ref</c>).</summary>
-    private void Arguments(EmitNode node, string callee, ImmutableArray<EmitType> parameters, ImmutableArray<EmitType> typeArgs, ImmutableArray<EmitType> methodArgs, ImmutableArray<EmitExpr> args, bool isParams)
+    private void Arguments(EmitNode node, string callee, ImmutableArray<EmitType> parameters, ImmutableArray<EmitType> typeArgs, ImmutableArray<EmitType> methodArgs, ImmutableArray<EmitExpr> args, bool isParams,
+        ImmutableArray<ParameterDefault> defaults = default)
     {
         if (parameters.Length != args.Length) { Report(node, $"'{callee}' takes {parameters.Length} argument(s), {args.Length} given"); foreach (var a in args) Value(a); return; }
         for (int i = 0; i < args.Length; i++)
         {
             var expected = EmitTypeText.Substitute(parameters[i], typeArgs, methodArgs);
+            if (args[i] is OmittedArgument omitted)
+            {
+                // B20: an omitted argument passes its parameter's declared default, so the parameter has one, and the node states the parameter's type
+                if (defaults.IsDefaultOrEmpty || !defaults.Any(d => d.Position == i)) Report(omitted, $"B20: argument {i + 1} of '{callee}' is omitted, and its parameter declares no default");
+                if (!EmitTypeText.Same(omitted.ParameterType, expected)) Report(omitted, $"B20: the omitted argument {i + 1} of '{callee}' states {T(omitted.ParameterType)}, the parameter is {T(expected)}");
+                continue;
+            }
             if (isParams && i == args.Length - 1 && args[i] is ArrayInit expanded)
             {
                 // B3: the expanded form of a params call: the elements of the last parameter's element type
@@ -894,8 +937,16 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return n.Type;
     }
 
+    /// <summary>B20: an omitted argument is no value of its own; <see cref="Arguments"/> takes it where it stands as an argument of a call, and anywhere else it is refused.</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(OmittedArgument n)
+    {
+        Report(n, "B20: an omitted argument stands only as an argument of a call whose parameter declares a default");
+        return n.Type;
+    }
+
     /// <summary>A collection expression read as a span: each element is a value of the element type (B10, kb/Work PB6912: constants of a primitive integral type in the published record's layout
     /// arguments, whose elements the C# compiler keeps in static data; any value of the element type where the elements are computed, the intrinsic functions' variadic lists, which it keeps on the stack).</summary>
+
     EmitType IEmitExprVisitor<EmitType>.Visit(SpanInit n)
     {
         foreach (var element in n.Elements) Same(element, TargetValue(element), n.Element, "B10: a span element");

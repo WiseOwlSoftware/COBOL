@@ -108,6 +108,13 @@ public sealed record BoundCallProgram(
     /// EC-PROGRAM-NOT-FOUND. Runtime dispatch is otherwise identical (the shared activation ABI).</summary>
     public bool IsFunction { get; init; }
 
+    /// <summary>⛔ THE ACTIVATION'S OWN IDENTIFICATION POINT (ISO §2023:14.9.4.4 GR3a: "item identification is done for identifier-3 at the beginning of the execution of the
+    /// CALL statement"; §2023:14.2.3 GR8 fixes each BY REFERENCE argument's storage area at the same point; §2023:8.4.3.2.4 GR1 makes a function activation's the same): the
+    /// run-time fragments of the aliasing operands (<c>CallBinder.IdentifyAliasing</c>) evaluated into statement locals, which <see cref="Args"/> and <see cref="Returning"/>
+    /// read. The activation owns it rather than a pre-op ahead of it because the activated element reaches that storage through the activating element's accessors for the
+    /// whole activation, so the identified locals live as long as the accessors that read them. Null when no aliasing operand has a run-time fragment.</summary>
+    public BoundIdentify? Identify { get; init; }
+
     /// <summary>True when this CALL was written with the archaic ON OVERFLOW spelling (in either the ON or the NOT
     /// ON phrase) — the COBOL-74-carried synonym for ON EXCEPTION, REMOVED at ISO 2023 (Annex E.2 item 1c). The
     /// edition gate reads this in <see cref="Validation.VersionConformancePass"/> (rearch PHASE-03 Step 14d); the

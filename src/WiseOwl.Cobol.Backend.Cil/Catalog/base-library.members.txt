@@ -60,6 +60,11 @@ instance [System.Runtime]System.Func`4::.ctor(object,i)void
 instance [System.Runtime]System.Int128::CompareTo(~[System.Runtime]System.Int128)i4
 instance [System.Runtime]System.Int32::ToString()string
 instance [System.Runtime]System.Int64::CompareTo(i8)i4
+instance [System.Runtime]System.UInt64::CompareTo(u8)i4
+instance [System.Runtime]System.UInt128::CompareTo(~[System.Runtime]System.UInt128)i4
+instance [System.Runtime]System.Double::CompareTo(r8)i4
+instance [System.Runtime]System.Single::CompareTo(r4)i4
+instance [System.Runtime]System.Decimal::CompareTo(~[System.Runtime]System.Decimal)i4
 instance [System.Runtime]System.Int64::ToString([System.Runtime]System.IFormatProvider)string
 instance [System.Runtime]System.Nullable`1::.ctor(!0)void
 instance [System.Runtime]System.Nullable`1::GetValueOrDefault()!0

@@ -155,7 +155,7 @@ internal static class IlPrinter
                             throw new IlModelException($"{type.Name}'s constructor states {(c.Base is null ? "no" : "a")} base call and the class {(type.BaseType is null ? "no" : "a")} base type (rule D23)");
                         IlMethodDef ctor = def.DefineMethod(ConstructorDecl.MetadataName, MethodAccess(c.Visibility) | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName,
                             new IlMethodSignature(true, Void, [.. c.Parameters.Select(p => refs.Type(p.SignatureType))]), [.. c.Parameters.Select(p => p.Name)]);
-                        NoParameterAttributes(c.Parameters, $"{type.Name}..ctor");
+                        ParameterAttributes(ctor, c.Parameters);
                         refs.Declare(def, ConstructorDecl.MetadataName, [.. c.Parameters.Select(p => p.SignatureType)], ctor);
                         _constructors.Add(c, ctor);
                         break;
@@ -184,9 +184,6 @@ internal static class IlPrinter
 
         private IlMethodDef DefineMethod(TypeDecl type, IlTypeDef def, MethodDecl m)
         {
-            NoParameterAttributes(m.Parameters, $"{type.Name}.{m.Name}");
-            if (!m.ReturnAttributes.IsEmpty)
-                throw new IlModelException($"{type.Name}.{m.Name} carries a return-value attribute, which the seam cannot state (a Param row of sequence 0)");
             var signature = new IlMethodSignature(!m.IsStatic, refs.Type(m.Return), [.. m.Parameters.Select(p => refs.Type(p.SignatureType))]);
             ImmutableArray<EmitType> parameters = [.. m.Parameters.Select(p => p.SignatureType)];
             IlMethodDef made;
@@ -212,6 +209,8 @@ internal static class IlPrinter
                 CovariantOverride(def, made, m.Overridden, m.Return);
             }
             foreach (AttributeUse attribute in m.Attributes) made.AddAttribute(Attribute(attribute));
+            foreach (AttributeUse attribute in m.ReturnAttributes) made.AddReturnAttribute(Attribute(attribute));
+            ParameterAttributes(made, m.Parameters);
             return made;
         }
 
@@ -265,10 +264,11 @@ internal static class IlPrinter
         private static bool Implements(TypeDecl type, string name, ImmutableArray<EmitType> parameters, EmitType returns) =>
             type.Interfaces.OfType<RuntimeType>().Any(face => IlReferences.Catalogues(face, name, parameters, returns));
 
-        private static void NoParameterAttributes(ImmutableArray<ParameterDecl> parameters, string where)
+        /// <summary>Each parameter's custom attributes, on its Param row (ECMA-335 II.22.33).</summary>
+        private void ParameterAttributes(IlMethodDef method, ImmutableArray<ParameterDecl> parameters)
         {
-            if (parameters.Any(p => !p.Attributes.IsEmpty))
-                throw new IlModelException($"{where} carries a parameter attribute, which the seam cannot state (a Param row's custom attribute)");
+            for (int i = 0; i < parameters.Length; i++)
+                foreach (AttributeUse attribute in parameters[i].Attributes) method.AddParameterAttribute(i, Attribute(attribute));
         }
 
         private string InterfaceName(EmitType face) => face switch

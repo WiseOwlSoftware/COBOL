@@ -51,6 +51,12 @@ internal sealed class DataEmitter
     public (string Name, string Init)? MethodRedefinesBackingDecl(DataItem root) =>
         _structs.MethodRedefinesBackingDecl(root) is var (name, init) ? (name, EmitHole.Text(init)) : null;
 
+    /// <summary><see cref="RecordStructEmitter.RootDecl"/>: the root field's type and its composed initializer as a node.</summary>
+    public (EmitType Type, EmitExpr Init) RootDeclNode(DataItem item) => _structs.RootDecl(item);
+
+    /// <summary><see cref="RecordStructEmitter.MethodRedefinesBackingDecl"/>: the backing's name and its initial image as a node, or null.</summary>
+    public (string Name, EmitExpr Init)? MethodRedefinesBackingDeclNode(DataItem root) => _structs.MethodRedefinesBackingDecl(root);
+
     /// <summary>See <see cref="ImageInitializer.NewCell"/>: an ADDRESS-OF-taken record's cell, declared and re-made per
     /// activation (<c>OoEmitter</c>).</summary>
     public string NewCell(DataItem root, int width) => EmitHole.Text(NewCellNode(root, width));

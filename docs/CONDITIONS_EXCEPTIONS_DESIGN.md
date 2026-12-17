@@ -164,7 +164,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   `BoundOutOfLinePerform.EntersDeclarative` (the range is declarative, `ctx.Enclosing.Declarative` is null — a
   PERFORM written INSIDE a declarative is not it: its RESUME belongs to whatever ran the enclosing declarative), and
   `ControlFlowEmitter.EmitPerformedRange` wraps that one execution of the range in `catch (ResumeSignal)` — NEXT
-  STATEMENT completes the range (the control phrase goes on), procedure-name is `ResumeTransfer`. Emitted only in a
+  STATEMENT completes the range (the control phrase goes on), procedure-name is `ResumeLandingNode`. Emitted only in a
   unit that has a RESUME (`ElementEmissionScope.UnitHasResume`), so every other PERFORM is byte-identical.
 - **The TURN fold runs at BIND time, not emit time:** bound nodes carry no parse context, so the
   binder (which has the statement's line) queries the TurnState and wraps the statement in `BoundEcChecked`
@@ -353,7 +353,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
     `StatementBinder.BindStatement` wraps a statement that drained any in `BoundActivationSite` (the
     `ProcedureBindState.OperandEvaluations` cursor, entered at zero per statement, so a nested statement's steps count only toward it).
     `StatementEmitter.EmitStatement` emits a marked step inside `DispatchState`'s operand-evaluation scope, and
-    inside it the ONE landing, `DispatchState.ResumeTransfer`, THROWS `RaiseResumeSignal` for RESUME AT
+    inside it the ONE landing, `DispatchState.ResumeLandingNode`, THROWS `RaiseResumeSignal` for RESUME AT
     procedure-name and for RESUME AT NEXT STATEMENT; `EcEmitter.EmitActivationSite` catches it around the statement
     with the ordinary landing. No raise site chooses its landing (`EcEmitter.EmitSelection` takes none), and a
     statement-level `goto` requested inside the scope is an internal error rather than a CS0159 against generated

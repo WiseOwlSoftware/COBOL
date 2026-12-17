@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <see cref="RecordAreaImage.Extents"/>, decided by the same predicate. A function or method value (SEND's identifier-1 may be one) has no record area and
 /// sends its operand text.</item>
 /// <item>RECEIVE stores the message by the receiving inverse a READ uses, arm for arm: an out-of-line identifier-1 (a variable-length group, a dynamic-length item)
-/// through <see cref="ReadEmitter.EmitOutOfLineInto"/>, any other through <see cref="SequentialIoEmitter.EmitImageInto"/>, left-justified and space-filled as a group
+/// through <see cref="ReadEmitter.EmitOutOfLineInto"/>, any other through <see cref="SequentialIoEmitter.ImageInto"/>, left-justified and space-filled as a group
 /// move is (§2023:14.9.25.4). data-name-2 takes the length through the ordinary numeric store (<see cref="ArithmeticEmitter.StoreArith"/>) and data-name-1 takes the tag.</item>
 /// <item>⛔ THE EXCEPTION CONDITION IS THE RUNTIME'S, THE SELECTION THE SITE'S. <c>AsyncMessaging</c> sets the condition to exist when the statement's own
 /// <see cref="IProfiledStatement.CheckingProfile"/> enables it; the site then takes the §2023:14.6.13.1.3 / §2023:14.6.13.1.4 path over the raised name
@@ -101,7 +101,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
             received.AddRange(StatementDoor.Capture(w, b, () => seqIo.Read.EmitOutOfLineInto(n.Into, EmitHole.Text(Image()),
                 EmitHole.Text(Read(b, RuntimeRefs.MessageOutcome.get_Extents, m)), fixedForm: false)));
         else if (!SlotWindow.CarriedBySlot(n.Into.Item))
-            received.Add(seqIo.EmitImageInto(n.Into, EmitHole.Text(Image()), storesIntoOwnItem: false));
+            received.Add(seqIo.ImageInto(b, n.Into, Image(), storesIntoOwnItem: false));
         else
             received.AddRange(MessagingDoors.Write(w, tree, n.Into, b.Call(RuntimeRefs.AsyncMessaging.TagOf, null, Image(), Slots())));
         // "The slots follow" (design section 4.4): a token names a tag of the SENDING run unit, so each tag the store decoded is resolved against the

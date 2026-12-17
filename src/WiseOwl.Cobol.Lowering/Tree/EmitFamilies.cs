@@ -72,7 +72,7 @@ public static class EmitFamilies
         Unit(EmitFamily.ContainedAndAttributedPrograms, "contained, COMMON, INITIAL and RECURSIVE programs").At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.FunctionsAndPrototypes, "function definitions and prototypes").At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ObjectOrientedUnits, "class, interface and method definitions"),
-        Unit(EmitFamily.ParametersAndLinkage, "parameters, RETURNING, LINKAGE and LOCAL-STORAGE data", S("ActivatedFormalEmitter.cs"), S("ActivationDescriptionTree.cs")),
+        Unit(EmitFamily.ParametersAndLinkage, "parameters, RETURNING, LINKAGE and LOCAL-STORAGE data", S("ActivatedFormalEmitter.cs"), S("ActivationDescriptionTree.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ZonedIntegerData, "numeric DISPLAY integer data items", S("DataDivision/ValueInitializer.cs"), S("DataDivision/NumProfileTree.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.AlphanumericData, "alphanumeric data items", S("DataDivision/FieldInitializer.cs"), S("Roslyn/FigurativeLiterals.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.GroupRecords, "group items and records",
@@ -94,9 +94,11 @@ public static class EmitFamilies
         Unit(EmitFamily.FloatingData, "floating-point data items").At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.NationalAndBooleanData, "national, boolean and bit data items", S("DataDivision/BitImageCodec.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ConditionNames, "condition-names", S("Emit/MembershipRenderer.cs")).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.ExternalAndGlobalData, "EXTERNAL, GLOBAL, BASED and static storage", S("EmitterState.cs")),
+        Unit(EmitFamily.ExternalAndGlobalData, "EXTERNAL, GLOBAL, BASED and static storage", S("EmitterState.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.FilesAndDeclaratives, "files and declaratives",
-            [.. M("Verbs/SequentialIoEmitter.cs", "SequentialIoEmitter", "EmitImageInto", "EmitStoreFileStatus"), .. M("Verbs/KeyedIoEmitter.cs", "KeyedIoEmitter", "EmitRegistration", "AlternateRegistrations", "ConnectorKeyIndex", "KeyDescriptorOrder", "KeySegments", "KeyWindows", "KeyWindow", "CollationLit")]),
+            [S("Verbs/FileRegistrationEmitter.cs"), .. M("Verbs/SequentialIoEmitter.cs", "SequentialIoEmitter", "ImageInto", "EmitStoreFileStatus"),
+             .. M("Verbs/KeyedIoEmitter.cs", "KeyedIoEmitter", "Places", "Registration", "AlternateRegistration", "KeyWindowSpec", "AlternateRegistrations", "ConnectorKeyIndex",
+                 "KeyDescriptorOrder", "KeySegments", "ContiguousLayout", "KeyWindows", "KeyWindow", "Collation", "Suppression")]).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ExceptionMachinery, "exception-condition checking", S("EcEmitter.cs"), S("EcRaiseSites.cs"), S("ExceptionSelectionEmitter.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ReportScreenCommunicationSections, "the REPORT, SCREEN and COMMUNICATION sections",
             // the report's engine construction, presence probes and compose methods: every member of the report writer's file but the statements' (the ReportWriter row)
@@ -157,9 +159,9 @@ public static class EmitFamilies
             [typeof(BoundSetPointer), typeof(BoundSetProgramPointer), typeof(BoundSetFunctionPointer), typeof(BoundSetFunctionAddress), typeof(BoundSetEntry),
              typeof(BoundSetPointerUpDown), typeof(BoundAllocate), typeof(BoundFree)],
             [
-                S("Verbs/PtrEmitter.cs"),
-                .. M("Verbs/SetEmitter.cs", "SetEmitter", "EmitSetPointer", "StorePointer", "PointerAmountName", "CsLiteral", "EmitSetProgramPointer", "EmitSetFunctionPointer", "EmitSetMessageTag"),
-            ]),
+                S("Verbs/PtrEmitter.cs"), S("Roslyn/PlaceTreeAddresses.cs"),
+                .. M("Verbs/SetEmitter.cs", "SetEmitter", "EmitSetPointer", "PointerAmountName", "EmitSetProgramPointer", "EmitSetFunctionPointer", "EmitSetMessageTag"),
+            ]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.StringHandling, "the INSPECT, STRING and UNSTRING statements",
             [typeof(BoundInspect), typeof(BoundStringStmt), typeof(BoundUnstringStmt), typeof(BoundIdentify)], S("Verbs/InspectEmitter.cs"), S("Verbs/StringEmitter.cs"), S("Emit/CharacterOperands.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.InitializeAndValidate, "the INITIALIZE and VALIDATE statements",
@@ -169,11 +171,11 @@ public static class EmitFamilies
              typeof(BoundKeyedWrite), typeof(BoundKeyedRewrite), typeof(BoundKeyedDelete), typeof(BoundKeyedStart), typeof(BoundKeyedDeleteFile)],
             // the sequential WRITE and REWRITE; the rest of the input-output emitters are the files' text until their members convert (the FilesAndDeclaratives unit)
             [.. M("Verbs/WriteEmitter.cs", "WriteEmitter", "EmitWrite", "EmitRewrite", "AdvanceArg", "RewriteLengthArg", "LinesExpr"),
-             .. M("Verbs/ReadEmitter.cs", "ReadEmitter", "EmitRead", "FlagName"), S("Verbs/OpenCloseEmitter.cs"), S("Verbs/ReleasedRecordEmitter.cs"), S("Verbs/IoStatusClass.cs"), S("Verbs/RecordAreaStore.cs"),
-             .. M("Verbs/SequentialIoEmitter.cs", "SequentialIoEmitter", "OpenClose", "Write", "Read", "Released", "Registration", "EmitUseHook", "EmitPlainIoCheck", "IoCheckCall", "EmitIoCheckEc", "EmitItem8Question", "CheckingEnabled", "EmitItem8Rollback", "Item8Applies", "EmitForeignFileIoCheck", "ForeignFileCheckedApart", "EmitUncoveredFatalTermination", "EmitNotPhrase", "InvalidPhrase", "LinageOpExpr", "RuntimeSharing", "RenderRetry", "RetryTimes", "RetrySeconds", "RuntimeRecordLock", "VaryingDepending", "VaryingLengthArg", "FloorLengthArg", "EmitRecordAreaStore", "AreaCharacterViewFor", "UseHookResult", "UncoveredFatal", "PlainIoCheck"),
+             .. M("Verbs/ReadEmitter.cs", "ReadEmitter", "EmitRead", "EmitRecordLanding", "StoreLandedRecord", "JudgeLandedRecord", "EmitSuccessfulLanding", "EmitReadLengthStore", "StoresRelativeKey", "EmitRelativeKeyStore", "OdoRecordExceedsMaximum"), S("Verbs/OpenCloseEmitter.cs"), S("Verbs/ReleasedRecordEmitter.cs"), S("Verbs/IoStatusClass.cs"), S("Verbs/RecordAreaStore.cs"),
+             .. M("Verbs/SequentialIoEmitter.cs", "SequentialIoEmitter", "OpenClose", "Write", "Read", "Released", "Registration", "EmitUseHook", "EmitPlainIoCheck", "IoCheckCall", "EmitIoCheckEc", "EmitItem8Question", "CheckingEnabled", "EmitItem8Rollback", "Item8Applies", "EmitForeignFileIoCheck", "ForeignFileCheckedApart", "EmitUncoveredFatalTermination", "EmitNotPhrase", "InvalidPhrase", "RuntimeSharing", "RenderRetry", "RetryTimes", "RetrySeconds", "RuntimeRecordLock", "VaryingDepending", "VaryingLengthArg", "FloorLength", "EmitRecordAreaStore", "AreaCharacterViewFor", "UseHookResult", "UncoveredFatal", "PlainIoCheck"),
              .. M("Verbs/KeyedIoEmitter.cs", "KeyedIoEmitter", "EmitRead", "EmitWrite", "EmitRewrite", "EmitDelete", "EmitDeleteFile", "EmitStart", "StartLength", "Rrn")]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.SortAndMerge, "the SORT, MERGE, RELEASE and RETURN statements",
-            [typeof(BoundSort), typeof(BoundTableSort), typeof(BoundMerge), typeof(BoundRelease), typeof(BoundReturn)], S("Verbs/SortEmitter.cs")),
+            [typeof(BoundSort), typeof(BoundTableSort), typeof(BoundMerge), typeof(BoundRelease), typeof(BoundReturn)], S("Verbs/SortEmitter.cs"), S("Verbs/SortEmitter.Table.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.ReportWriter, "the report writer statements",
             [typeof(BoundInitiate), typeof(BoundGenerate), typeof(BoundTerminate), typeof(BoundSuppress)],
             [
@@ -182,7 +184,8 @@ public static class EmitFamilies
                     "Builder", "ChainSelects", "EmitBeforeReportingSelectors", "EmitMethodBeforeReportingSelectors", "SelectorBody", "SelectorMethod",
                     "SelectorParameters", "SelectorName", "SelectorField"),
             ]).At(EmitFamilyStatus.Converted),
-        Row(EmitFamily.InterProgramCommunication, "the CALL and CANCEL statements", [typeof(BoundCallProgram), typeof(BoundCancel)], S("Verbs/CallEmitter.cs")),
+        Row(EmitFamily.InterProgramCommunication, "the CALL and CANCEL statements", [typeof(BoundCallProgram), typeof(BoundCancel)], S("Verbs/CallEmitter.cs"),
+            S("Verbs/CallArgumentNodes.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.ObjectOrientedStatements, "the object-oriented statements",
             [typeof(BoundInvoke), typeof(BoundInvokeUniversal), typeof(BoundInvokeNull), typeof(BoundSetObjectRef), typeof(BoundObjectView), typeof(BoundSelfReference),
              typeof(BoundMethodReturn), typeof(BoundRaiseObject)],
@@ -203,7 +206,7 @@ public static class EmitFamilies
             S("Emit/IntrinsicBodies.cs"), S("Emit/IntrinsicCarrierBodies.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.PlaceAccess, "data place access",
             S("Roslyn/PlaceRenderer.cs"), S("Roslyn/ReceiverContext.cs"), S("Roslyn/PlaceIdentification.cs"), S("Emit/OperandText.cs"), S("Emit/SendingRef.cs"),
-            S("Verbs/ReceivingStore.cs"), S("Roslyn/PlaceTree.cs"), S("Roslyn/PlaceTreeRegisters.cs"), S("Roslyn/PlaceTreeVarGroups.cs"),
+            S("Verbs/ReceivingStore.cs"), S("Roslyn/PlaceTree.cs"), S("Roslyn/PlaceTreeRegisters.cs"), S("Roslyn/PlaceTreeRenames.cs"), S("Roslyn/PlaceTreeVarGroups.cs"),
             S("Roslyn/PlaceTreeLeaves.cs"), S("Roslyn/PlaceFacts.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.NumericExpressions, "numeric expressions", S("Emit/NumericRenderer.cs")).At(EmitFamilyStatus.Converted),
     ];
@@ -242,10 +245,12 @@ public static class EmitFamilies
         S("Verbs/StringHandlingDoors.cs"), S("Emit/CharacterOperandDoors.cs"), S("Verbs/InitializeDoors.cs"),
         S("Verbs/MessagingDoors.cs"), S("Verbs/ReportWriterDoors.cs"), S("Verbs/FileDoors.cs"),
         .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetToText", "SetUpDownText", "SetCapacityText", "SetSizeText", "SetIeeeText", "SetConditionsText",
-            "LandAmount", "StoreSetTarget", "AugmentSetTargetText"),
+            "LandAmount", "StoreSetTarget", "AugmentSetTargetText", "CsLiteral"),
         S("Verbs/ControlFlowDoors.cs"),
         S("Verbs/ArithmeticEmitter.Text.cs"),
         S("Verbs/DebugDoors.cs"), S("EcDoors.cs"),
+        // the pointer, CALL, CANCEL and activation families' doors (wave D2)
+        S("Verbs/InterProgramDoors.cs"), S("Verbs/CallEmitter.Doors.cs"), S("Verbs/PtrEmitter.Doors.cs"), S("EmitterState.Doors.cs"),
     ];
 
     /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as
