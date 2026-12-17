@@ -52,8 +52,10 @@ internal sealed class ExpansionFileInspector(RepositoryIndexCache cache)
         Foreign,
     }
 
-    /// <summary>The directory the compilation's output lives in, where an expansion's own assembly is written (§2023:10.5).</summary>
-    internal string OutputDirectory => Path.GetDirectoryName(_cache.Output ?? Path.GetFullPath("x.dll"))!;
+    /// <summary>The directory the compilation's output lives in, where an expansion's own assembly is written (§2023:10.5); null for a
+    /// bind with no output (an in-process bind, <see cref="RepositorySearchSpace.None"/>), which writes no assembly and so has no file
+    /// for an expansion's own: every expansion it makes is in the group.</summary>
+    internal string? OutputDirectory => _cache.Output is { } output ? Path.GetDirectoryName(output) : null;
 
     /// <summary>What <paramref name="path"/>, the file an expansion externalized <paramref name="externalizedName"/> would be written to, holds,
     /// with the reason in words for <see cref="TargetFile.Skewed"/> and <see cref="TargetFile.Foreign"/>.</summary>

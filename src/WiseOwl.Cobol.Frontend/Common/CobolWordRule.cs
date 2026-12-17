@@ -100,7 +100,9 @@ public static class CobolWordRule
               + $"{MaxLength(dialectLevel)}-character maximum for COBOL-{dialectLevel} "
               + EditionInfo.Of(dialectLevel).Cite(
                   "(§1985:IV.4.2.2.1 — \"a character-string of not more than 30 characters\")",
-                  "(ISO §2023:8.3.2.1 — COBOL-2023 raised the limit to 63)")
+                  "(ISO §2023:8.3.2.1 — COBOL-2023 raised the limit to 63)",
+                  y2002: "(ISO §2002:8.3.1.1 — \"a character-string of not more than 31 characters\")",
+                  y2014: "(ISO §2014:8.3.1.1 — \"a character-string of not more than 31 characters\")")
             : null;
     }
 
