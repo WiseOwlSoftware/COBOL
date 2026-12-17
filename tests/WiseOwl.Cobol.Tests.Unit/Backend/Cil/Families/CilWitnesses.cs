@@ -852,6 +852,44 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.9.37.4 GR3b", "FOUND\n2\n");
 
+    // ── Exception statements: RAISE, RESUME and the declarative that selects them ───────
+
+    /// <summary>RAISE of an enabled nonfatal user-defined condition. The condition exists, the USE AFTER EXCEPTION CONDITION declarative for it runs (§2023:14.9.29.4 GR1;
+    /// §2023:14.6.13.1.4 #3), shows <c>H</c>, and because the condition is nonfatal and the declarative completes normally control continues after the RAISE: <c>A</c>.</summary>
+    public static readonly CilWitnessProgram RaiseDeclarative = new("raisedecl", 2023, Fixed(">>TURN EC-USER-RZ CHECKING ON\n") + Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. RAISEDECL.
+        PROCEDURE DIVISION.
+        DECLARATIVES.
+        HZ SECTION. USE AFTER EXCEPTION CONDITION EC-USER-RZ.
+        HZ-P.
+            DISPLAY "H".
+        END DECLARATIVES.
+        MAIN SECTION.
+        MAIN-P.
+            RAISE EXCEPTION EC-USER-RZ.
+            DISPLAY "A".
+            STOP RUN.
+        """), "§2023:14.9.29.4 GR1", "H\nA\n");
+
+    /// <summary>RESUME AT NEXT STATEMENT ends the declarative the RAISE selected, and control goes to the statement after the RAISE (§2023:14.9.33.4 GR2): <c>H</c> then <c>A</c>.</summary>
+    public static readonly CilWitnessProgram RaiseResumeNext = new("raiseresume", 2023, Fixed(">>TURN EC-USER-RZ CHECKING ON\n") + Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. RAISERESUME.
+        PROCEDURE DIVISION.
+        DECLARATIVES.
+        HZ SECTION. USE AFTER EXCEPTION CONDITION EC-USER-RZ.
+        HZ-P.
+            DISPLAY "H".
+            RESUME AT NEXT STATEMENT.
+        END DECLARATIVES.
+        MAIN SECTION.
+        MAIN-P.
+            RAISE EXCEPTION EC-USER-RZ.
+            DISPLAY "A".
+            STOP RUN.
+        """), "§2023:14.9.33.4 GR2", "H\nA\n");
+
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -864,5 +902,6 @@ internal static class CilWitnesses
          AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue, NumericItemForms, NumericEditedAndFloat, GroupMove, BitAndNationalGroups,
          StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
          GoToDepending, PerformTimes, PerformVarying, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
-         AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions];
+         AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
+         RaiseDeclarative, RaiseResumeNext];
 }

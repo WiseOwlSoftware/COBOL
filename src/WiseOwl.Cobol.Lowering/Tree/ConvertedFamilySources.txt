@@ -93,6 +93,10 @@ src/WiseOwl.Cobol.Lowering/Emit/NumValue.cs
 src/WiseOwl.Cobol.Lowering/Emit/NumNodes.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/BitImageCodec.cs
 src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs
+src/WiseOwl.Cobol.Lowering/EcEmitter.cs
+src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs
+src/WiseOwl.Cobol.Lowering/ExceptionSelectionEmitter.cs
+src/WiseOwl.Cobol.Lowering/Verbs/DebugTriggerEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#AcceptDisplayEmitter.EmitDisplay
 src/WiseOwl.Cobol.Lowering/Verbs/DisplayNodes.cs
 src/WiseOwl.Cobol.Lowering/Emit/DisplayDeviceText.cs
@@ -143,9 +147,8 @@ src/WiseOwl.Cobol.Lowering/Verbs/ReceiverBracketEmitter.cs#ReceiverBracketEmitte
 src/WiseOwl.Cobol.Lowering/Verbs/ReceiverBracketEmitter.cs#ReceiverBracketEmitter.Find
 src/WiseOwl.Cobol.Lowering/Verbs/ReceiverBracketEmitter.cs#ReceiverBracketEmitter.Scope
 src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs
-src/WiseOwl.Cobol.Lowering/Verbs/AlterSwitchEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs
-src/WiseOwl.Cobol.Lowering/Verbs/BinderResidueNodes.cs
+src/WiseOwl.Cobol.Lowering/Verbs/AlterSwitchEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.SetEmitter
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.EmitSetTo
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.WriteNodes
@@ -165,8 +168,10 @@ src/WiseOwl.Cobol.Lowering/Verbs/SetNodes.cs
 src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs
 src/WiseOwl.Cobol.Lowering/Emit/CharacterOperands.cs
+src/WiseOwl.Cobol.Lowering/Verbs/ExceptionPerformEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.EmitSetLocale
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.EmitSaveLocale
+src/WiseOwl.Cobol.Lowering/Verbs/BinderResidueNodes.cs
 src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs
 src/WiseOwl.Cobol.Lowering/Emit/ClassConditionRenderer.cs
 src/WiseOwl.Cobol.Lowering/Emit/ConditionNodes.cs

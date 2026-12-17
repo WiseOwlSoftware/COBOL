@@ -33,6 +33,12 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// write their nodes with it, so every local of the body takes its id from the one builder the body's own locals do.</summary>
     public EmitBuilder? MethodBuilder { get; set; }
 
+    private EmitBuilder? _ownBuilder;
+
+    /// <summary>⛔ THE BUILDER THE CODE NOW EMITTED WRITES NODES WITH: the unit's own (<see cref="Tree"/>), the method body's where an object-oriented method has no tree
+    /// (<see cref="MethodBuilder"/>), else one the context holds for the units that stand in neither, so a member that builds nodes never asks whether it may.</summary>
+    public EmitBuilder NodeBuilder => Tree?.Builder ?? MethodBuilder ?? (_ownBuilder ??= new EmitBuilder());
+
     /// <summary>The C# output writer.</summary>
     public CodeWriter Writer { get; } = writer;
 

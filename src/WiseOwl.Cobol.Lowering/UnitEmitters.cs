@@ -77,7 +77,8 @@ internal sealed class UnitEmitters
         Cond = new ConditionRenderer(Num, Ctx, Statements, Ptr);   // an address-identifier relation operand reads through Ptr
 
         Debug = new DebugTriggerEmitter(Ctx, Places, Num);   // the data-name, file-name and cd-name USE FOR DEBUGGING triggers (docs/CONTROL_FLOW_DESIGN.md D20)
-        dispatchState.OwedBeforeTransfer = Debug.OwedBeforeTransferText;   // the RESUME landing runs the sections the abandoned statements owe
+        dispatchState.OwedBeforeTransfer = () => DebugDoors.OwedText(Debug);   // the RESUME landing runs the sections the abandoned statements owe
+        dispatchState.OwedBeforeTransferNodesOf = Debug.OwedStatements;
         Brackets = new ReceiverBracketEmitter(Ctx, Statements);
         Converter = new ElementaryMoveConverter(Ctx, Num);
         Move = new MoveEmitter(Ctx, Num, Places, Brackets, Debug, Converter);

@@ -97,7 +97,7 @@ internal static class CilRefusalWitnesses
             "SET of a switch"),
         R("rinspect", 2023, Program("RINSPECT", "01 K PIC 9(3) VALUE 0.", "    INSPECT N TALLYING K FOR ALL \"1\"."), "INSPECT TALLYING into a counter (the counter is read and stored through the place text until place access converts)"),
         R("rpointer", 2023, Program("RPOINTER", "01 P USAGE POINTER.", "    SET P TO NULL."), "SET of a pointer", PointersAndAllocation),
-        R("rraise", 2023, Program("RRAISE", "", "    RAISE EXCEPTION EC-SIZE-OVERFLOW."), "RAISE (its exception machinery is refused at admission, before any statement)", ExceptionStatements),
+        R("rraise", 2023, Program("RRAISE", "", "    RAISE EXCEPTION EC-SIZE-OVERFLOW."), "RAISE (its exception machinery is a tree)"),
         R("rlocale", 2023, Program("RLOCALE", "", "    SET LOCALE LC_ALL TO USER-DEFAULT."), "SET LOCALE"),
         R("rinvoke", 2023, Program("RINVOKE", "01 O USAGE OBJECT REFERENCE.", "    INVOKE O \"Run\"."), "INVOKE", ObjectOrientedStatements),
         R("rcommit", 2023, Program("RCOMMIT", "", "    COMMIT."), "COMMIT", MessagingAndTransactions),
@@ -115,7 +115,7 @@ internal static class CilRefusalWitnesses
         R("rvaluezero", 2023, Program("RVALUEZERO", "01 A PIC 9 VALUE ZERO.", ""), "VALUE ZERO"),
 
         // ── The compilation and the unit ──
-        R("rturn", 2023, CilWitnesses.Fixed(">>TURN EC-ALL CHECKING ON") + Program("RTURN", "", ""), "TURN checking on", ExceptionStatements),
+        R("rturn", 2023, CilWitnesses.Fixed(">>TURN EC-ALL CHECKING ON") + Program("RTURN", "", ""), "TURN checking on"),
         R("rfiles", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RFILES.

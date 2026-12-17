@@ -76,7 +76,7 @@ public sealed class OperandActivationDriftTests
         string body = lambda.Groups["b"].Value;
         Assert.Contains("ProgramRegistry.CallProgram(", body);
         Assert.Contains("ExceptionState.TakeRaisedPropagation(", body);
-        Assert.Contains("throw new RaiseResumeSignal(", body);
+        Assert.Matches(@"throw new (?:global::[\w.]+\.)?RaiseResumeSignal\(", body);
         Assert.DoesNotContain("goto ", body);
         // Two landings — the PERFORM's and the COMPUTE's — and every operand selection throws rather than falls
         // through. Per activation the pickup has TWO selections: the exception-OBJECT arm's F4 landing (`__or`, the
@@ -84,9 +84,9 @@ public sealed class OperandActivationDriftTests
         // EcEmitter.EmitSelection). The item-4 conversion of an object no declarative took is no
         // selection of its own any more: it re-stages the NAMED EC-OO-EXCEPTION, which the named arm raises under the
         // ACTIVATOR's checking — so 2 × 1 `__r` and 2 × 1 `__or`.
-        Assert.Equal(2, Regex.Matches(cs, @"catch \(RaiseResumeSignal __as\d+\)").Count);
-        Assert.Equal(2, Regex.Matches(cs, @"DispatchResult\.SuppressesFatal\(__r\d+\)\) throw new RaiseResumeSignal\(__r\d+\);").Count);
-        Assert.Equal(2, Regex.Matches(cs, @"DispatchResult\.SuppressesFatal\(__or\d+\)\) throw new RaiseResumeSignal\(__or\d+\);").Count);
+        Assert.Equal(2, Regex.Matches(cs, @"catch \((?:global::[\w.]+\.)?RaiseResumeSignal __as\d+\)").Count);
+        Assert.Equal(2, Regex.Matches(cs, @"DispatchResult\.SuppressesFatal\(__r\d+\)\)\s*\{?\s*throw new (?:global::[\w.]+\.)?RaiseResumeSignal\(__r\d+\);").Count);
+        Assert.Equal(2, Regex.Matches(cs, @"DispatchResult\.SuppressesFatal\(__or\d+\)\)\s*\{?\s*throw new (?:global::[\w.]+\.)?RaiseResumeSignal\(__or\d+\);").Count);
         Assert.Equal(2, Regex.Matches(cs, @"TakeRaisedPropagation\(").Count);
     }
 
@@ -127,11 +127,11 @@ public sealed class OperandActivationDriftTests
         var lambda = Regex.Match(cs, @"new (?:global::System\.)?Func<bool>\(\(\) => \{(?<b>.*?)return ", RegexOptions.Singleline);
         Assert.True(lambda.Success, cs);
         string body = lambda.Groups["b"].Value;
-        Assert.Contains("throw new RaiseResumeSignal(", body);
+        Assert.Matches(@"throw new (?:global::[\w.]+\.)?RaiseResumeSignal\(", body);
         Assert.DoesNotContain("goto ", body);
         // Both IFs carry a landing, and both stores' selections throw (the lambda's and the hoisted one's).
-        Assert.Equal(2, Regex.Matches(cs, @"catch \(RaiseResumeSignal __as\d+\)").Count);
-        Assert.Equal(2, Regex.Matches(cs, @"DispatchResult\.SuppressesFatal\(__r\d+\)\) throw new RaiseResumeSignal\(__r\d+\);").Count);
+        Assert.Equal(2, Regex.Matches(cs, @"catch \((?:global::[\w.]+\.)?RaiseResumeSignal __as\d+\)").Count);
+        Assert.Equal(2, Regex.Matches(cs, @"DispatchResult\.SuppressesFatal\(__r\d+\)\)\s*\{?\s*throw new (?:global::[\w.]+\.)?RaiseResumeSignal\(__r\d+\);").Count);
     }
 
     /// <summary>The control: a statement with no operand activation binds no landing.</summary>
