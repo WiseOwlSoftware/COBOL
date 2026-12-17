@@ -138,8 +138,7 @@ public static class EmitFamilies
              typeof(BoundImplicitSeries), typeof(BoundReceiverBrackets)],
             [
                 S("Verbs/EvaluateEmitter.cs"), S("Verbs/StatementNodes.cs"),
-                // every member but the door Receive, whose stores other families still write as text around the statement's size-error flag (kb/Work PB6838 package 2-7)
-                .. M("Verbs/ReceiverBracketEmitter.cs", "ReceiverBracketEmitter", "Emit", "Identify", "Settle", "HasBrackets", "Settles", "ClosesAfterStore", "Unsettled", "Find", "Scope"),
+                S("Verbs/ReceiverBracketEmitter.cs"),
             ]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.PerformAndGoTo, "the PERFORM, GO TO and EXIT statements",
             [typeof(BoundInlinePerform), typeof(BoundOutOfLinePerform), typeof(BoundGoTo), typeof(BoundExitParagraph), typeof(BoundExitSection), typeof(BoundExitPerform)],
@@ -247,7 +246,7 @@ public static class EmitFamilies
         S("Verbs/MessagingDoors.cs"), S("Verbs/ReportWriterDoors.cs"), S("Verbs/FileDoors.cs"),
         .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetToText", "SetUpDownText", "SetCapacityText", "SetSizeText", "SetIeeeText", "SetConditionsText",
             "LandAmount", "StoreSetTarget", "AugmentSetTargetText"),
-        S("Verbs/ControlFlowDoors.cs"), S("Verbs/ReceiverBracketEmitter.cs", "ReceiverBracketEmitter.Receive"),
+        S("Verbs/ControlFlowDoors.cs"),
         S("Verbs/ArithmeticEmitter.Text.cs"),
         S("Verbs/DebugDoors.cs"), S("EcDoors.cs"), S("ExceptionSelectionDoors.cs"), S("Verbs/ExceptionPerformDoors.cs"),
     ];

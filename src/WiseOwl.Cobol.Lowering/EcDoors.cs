@@ -116,10 +116,6 @@ internal sealed partial class EcEmitter
     public string EmitConditionSelection(string ecName, string? detailExpr = null) =>
         SelectCondition(ecName, detailExpr is null ? null : () => B.Text(detailExpr, StrT)).Name;
 
-    /// <summary>The size handling over the names of a latched flag and size-error name.</summary>
-    public void EmitSizeHandling(string flag, string ecnVar, IReadOnlyList<string> enabled, bool hasPhrase) =>
-        EmitSizeHandling(() => B.Text(flag, BoolT), () => B.Text(ecnVar, StrT), enabled, hasPhrase);
-
     /// <summary>The overflow raise over a text flag.</summary>
     public void EmitOverflow(string ovfFlag, string ecName, bool hasPhrase) => EmitOverflow(B.Text(ovfFlag, BoolT), ecName, hasPhrase);
 

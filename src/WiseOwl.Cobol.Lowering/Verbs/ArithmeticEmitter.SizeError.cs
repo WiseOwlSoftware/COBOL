@@ -73,7 +73,7 @@ internal sealed partial class ArithmeticEmitter
     {
         var at = debug.IdentifiedAtStore(receiver);
         var scope = _scope;
-        Bracketed(receiver, inSizeError ? scope?.Flag?.Name : null, () =>
+        Bracketed(receiver, inSizeError ? scope?.Flag : null, () =>
         {
             if (!inSizeError) { emitOne(at); return; }
             if (scope?.Flag is not { } flag)
@@ -111,11 +111,11 @@ internal sealed partial class ArithmeticEmitter
 
     /// <summary><paramref name="body"/> with <paramref name="receiver"/>'s object-property accessors around it, when it has any: the accessors are the statements
     /// <see cref="ReceiverBracketEmitter"/> writes, so they take <see cref="Door"/>.</summary>
-    private void Bracketed(Place receiver, string? flagName, Action body)
+    private void Bracketed(Place receiver, Local? flag, Action body)
     {
         if (!brackets.HasBrackets(receiver)) { body(); return; }
         var scope = _scope;
-        Add(Door(() => brackets.Receive(receiver, flagName, () =>
+        Add(Door(() => brackets.Receive(receiver, flag, () =>
         {
             foreach (var statement in Under(scope, body)) ctx.Writer.Node(statement);
         })));
@@ -253,7 +253,7 @@ internal sealed partial class ArithmeticEmitter
         // With an ON SIZE ERROR phrase the phrase takes the condition (§2023:14.6.13.1.3 #1): the last exception status is set and the phrase runs below. Without one the
         // §2023:14.9.49 F3 selection and the fatal default follow (every EC-SIZE-* is fatal, Table 13), which the exception family's emitter still writes as text.
         if (ecnVar is not null && sizeErr?.OnError is not null) Add(SizeStatus(flag, ecnVar, statusNames));
-        else if (ecnVar is not null) Add(Door(() => ec.EmitSizeHandling(flag.Name, ecnVar.Name, statusNames, hasPhrase: false)));
+        else if (ecnVar is not null) Add(Door(() => ec.EmitSizeHandling(() => Load(flag), () => Load(ecnVar), statusNames, hasPhrase: false)));
 
         Add(ConditionalPhrase.Pair(ctx.Writer, B, new PhraseStatements(this, statements), Load(flag), sizeErr?.OnError, sizeErr?.NotOnError,
             new NotPhraseNodes(Not(Load(flag)), ComplementsPhrase: true, Gate: null)));
