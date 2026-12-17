@@ -37,6 +37,11 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         // a block of one-line statements is one line too, a scope for its locals (ECMA-334 clause 13.3): an operand's evaluation step that a captured
         // text holds (a variable-length group MOVE, which names its sending image in a local before the store)
         Block b => b.Statements.IsEmpty ? "{ }" : "{ " + string.Join(" ", b.Statements.Select(inner => OneLine(inner, expressions))) + " }",
+        // an if is one line when its branches are (an IF a captured text holds: an operand's evaluation step guarded by a condition)
+        If i => $"if ({expressions.Print(i.Condition)}) {Line(i.Then, expressions)}" + (i.Else is { } otherwise ? $" else {Line(otherwise, expressions)}" : ""),
+        // a run of text a producer wrote inside a captured text: its lines as they were written, which the text that holds it splices
+        UnconvertedStatements { Recording: var lines } when lines.All(static op => op.Kind == WiseOwl.Cobol.Lowering.RecordedKind.Line) =>
+            string.Join("\n", lines.Select(op => HolePrinter.Splice(op, expressions))),
         _ => throw new NotSupportedException($"a {statement.GetType().Name} is more than one line and cannot stand inside a text (kb/Work PB6863)"),
     };
 
@@ -93,9 +98,17 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         return true;
     }
 
-    bool IEmitStmtVisitor<bool>.Visit(DoWhile n) => throw Unbuilt(n);
+    /// <summary><c>do { … } while (condition);</c>: the body runs once before the first test (the PERFORM ... TEST AFTER loop, §2023:14.9.28.4 GR10b).</summary>
+    bool IEmitStmtVisitor<bool>.Visit(DoWhile n)
+    {
+        writer.Line("do");
+        Braces(n.Body);
+        writer.Line($"while ({expressions.Print(n.Condition)});");
+        return true;
+    }
 
-    bool IEmitStmtVisitor<bool>.Visit(Loop n) => throw Unbuilt(n);
+    /// <summary><c>while (true) { … }</c>: a loop that ends by a jump, a return or a throw.</summary>
+    bool IEmitStmtVisitor<bool>.Visit(Loop n) { Braced("while (true)", n.Body); return true; }
 
     /// <summary><c>switch (value) { case v: { … } … default: { … } }</c> (kb/Work PB6906, the dispatcher's <c>switch (__pc)</c>): each section prints its case labels, then its body in
     /// braces (its own scope, so two sections may each declare a local of one name). A section leaves the switch when its body completes (the tree's rule, <see cref="SwitchSection"/>),

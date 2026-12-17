@@ -74,8 +74,8 @@ internal static class CilRefusalWitnesses
         R("raccept", 2023, Program("RACCEPT", "", "    ACCEPT N."), "ACCEPT", Accept),
         R("rsubtract", 2023, Program("RSUBTRACT", "", "    SUBTRACT 1 FROM N."), "SUBTRACT", Arithmetic),
         R("rexitprogram", 2023, Program("REXITPROGRAM", "", "    EXIT PROGRAM."), "EXIT PROGRAM"),
-        R("rif", 2023, Program("RIF", "", "    IF N = 1 DISPLAY \"x\" END-IF."), "IF", IfAndEvaluate),
-        R("rperform", 2023, Program("RPERFORM", "", "    PERFORM 2 TIMES\n        DISPLAY \"x\"\n    END-PERFORM."), "an inline PERFORM", PerformAndGoTo),
+        R("rif", 2023, Program("RIF", "", "    IF N = 1 DISPLAY \"x\" END-IF."), "IF (its condition is text until the conditions family builds nodes)", Conditions),
+        R("rperform", 2023, Program("RPERFORM", "", "    PERFORM 2 TIMES\n        DISPLAY \"x\"\n    END-PERFORM."), "an inline PERFORM"),
         R("ralter", 85, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RALTER.
@@ -89,7 +89,7 @@ internal static class CilRefusalWitnesses
                 STOP RUN.
             P3.
                 STOP RUN.
-            """), "ALTER and the GO TO it alters", AlterAndGoToDepending, PerformAndGoTo, Unconverted),
+            """), "ALTER and the GO TO it alters"),
         R("rinitialize", 2023, Program("RINITIALIZE", "", "    INITIALIZE N."), "INITIALIZE"),
         R("rcall", 2023, Program("RCALL", "", "    CALL \"SUBPROG\"."), "CALL", InterProgramCommunication),
         R("rset", 2023, Program("RSET", "", "    SET SW1 TO ON.",

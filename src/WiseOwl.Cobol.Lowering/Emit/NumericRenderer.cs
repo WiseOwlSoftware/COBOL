@@ -1553,6 +1553,41 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             : K.RescaleEscape(x.Node, x.Scale, 0, CobolRounding.TowardGreater);
     }
 
+    /// <summary>⛔ A COBOL INTEGER VALUE NARROWED TO A HOST <c>int</c> AS A NODE (the tree twin of <c>RuntimeApi.HostInt32</c>): the saturating <c>CobolNum.Position32</c> over the value's integer landing, never
+    /// a C# cast, which wraps a value past the carrier. A GO TO DEPENDING selector is read this way (§2023:14.9.17.4 GR2: a value outside 1..n transfers nowhere).</summary>
+    public static EmitExpr HostInt32Node(NumX x)
+    {
+        using var scope = Numeric();
+        return K.HostInt32(AlignNode(x, 0));
+    }
+
+    /// <summary>⛔ THE CONTINUE AFTER SUSPENSION CALL, ONE ARM PER CARRIER (the node twin of the former text). §2023:14.9.9.4 GR1: the sign test (GR1a/GR1b: a fractional (-1,0) still sets the EC)
+    /// and the m=0 truncation (the implicit COMPUTE without ROUNDED) are taken by <c>CobolTiming.ContinueAfter</c> from the value in ITS OWN DOMAIN, which then clamps to the maximum meaningful
+    /// value through the carrier's SATURATING position reader. The emitter narrows nothing: a <c>(long)</c> cast wrapped 2^64 seconds to 0, the SDIDI low-digit landing turned 10^40 into 0,
+    /// an <c>(Int128)</c> cast of a UInt128 at or above 2^127 went negative, and a binary64 image rounds 0.999... up to 1.0. A carrier this switch does not map throws, so the carrier drift
+    /// test (every <see cref="NumXCarrier"/> calls its own overload) fails the build of a fifth carrier before a user meets it.</summary>
+    public static EmitExpr ContinueAfterNode(NumX x, bool checkLessThanZero)
+    {
+        using var scope = Numeric();
+        var b = K.B;
+        var check = b.Constant(NumNodes.Bool, checkLessThanZero);
+        return x.Carrier switch
+        {
+            NumXCarrier.Binary64 => b.Call(RuntimeRefs.CobolTiming.ContinueAfter_Double_Boolean, null, x.Node, check),
+            NumXCarrier.Sdidi => b.Call(RuntimeRefs.CobolTiming.ContinueAfter_CobolDec_Boolean, null, x.Node, check),
+            NumXCarrier.UnsignedWide => b.Call(RuntimeRefs.CobolTiming.ContinueAfter_UInt128_Int32_Boolean, null, x.Node, K.I(x.Scale), check),
+            NumXCarrier.Scaled => b.Call(RuntimeRefs.CobolTiming.ContinueAfter_Int128_Int32_Boolean, null, K.W(x.Node), K.I(x.Scale), check),
+            _ => throw new InvalidOperationException($"CONTINUE AFTER: no suspension call for the carrier {x.Carrier}"),
+        };
+    }
+
+    /// <summary>The <see cref="HostInt32Node"/> twin for a host <c>long</c> (<c>CobolNum.Position</c>): a PERFORM's TIMES count (§2023:14.9.28.4 GR7).</summary>
+    public static EmitExpr HostInt64Node(NumX x)
+    {
+        using var scope = Numeric();
+        return K.HostInt64(AlignNode(x, 0));
+    }
+
     /// <summary>Render a STOP RUN / GOBACK termination-status phrase to a C# <c>long</c> exit-status expression
     /// (ISO §2023:14.9.42.4 GR5 / §2023:14.9.18.4 GR10): the status VALUE truncated to an integer at scale 0 when present
     /// (SR3 — an integer is passed to the OS), else the implementor error/normal indication ERROR ⇒ 1 / NORMAL ⇒ 0
