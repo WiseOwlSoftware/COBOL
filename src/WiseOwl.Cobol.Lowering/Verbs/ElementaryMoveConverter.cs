@@ -480,7 +480,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// <c>ArithmeticEmitter.ScaleOf</c> (a numeric-edited receiver's scale is its MASK's) and the digits
     /// <c>ReceiverContext.Of</c>'s integer-digit rule (from <c>DigitPositions</c>, never the '9' count — under-counting
     /// breaks the saturation-is-visible invariant).</summary>
-    private ReceiverContext SenderContext(DataItem target)
+    internal static ReceiverContext SenderContext(DataItem target)
     {
         if (target.Pic is not { } pic) return ReceiverContext.None;
         // The ONE receiver-scale rule (RuntimeApi.ReceiverScaleOf): pic.Scale alone is 0 for a format-2 LOCALE item,

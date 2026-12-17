@@ -144,7 +144,7 @@ internal static class NumericMove
     /// and for a place that is a window or a view (kb/Work PB6878). The 1985 and 2002 sign holder that keeps the sender's sign stores through
     /// <see cref="SendersSignStored"/>.</summary>
     private static PrimitiveType? ImageReceiverCarrier(Place target) =>
-        target is MemberPlace or DynTablePlace
+        target is MemberPlace or DynTablePlace or RedefViewPlace { Coding: null }
         && target.Item is { IsGroup: false, StoreAsImage: true, Pic: { Category: PicCategory.Numeric, IsFloat: false, LocaleEdit: null } pic }
             ? NarrowingCarrier(pic)
             : null;
@@ -264,7 +264,7 @@ internal static class NumericMove
     /// <summary>A numeric-edited receiver held in its own string field (<c>RuntimeApi.EditFormatFor</c>'s three forms: the fixed-point mask's <c>CobolEdit.Format</c>, the
     /// floating-point mask's <c>CobolEdit.FormatFloatStore</c> and the LOCALE picture's <c>CobolLocaleEdit.Format</c>), PICTURE EDITING rules included.</summary>
     private static bool IsEditedReceiver(Place target) =>
-        target is MemberPlace or DynTablePlace
+        target is MemberPlace or DynTablePlace or RedefViewPlace { Coding: null }
         && target.Item is { IsGroup: false, StoreAsImage: false, IsDynamicLength: false, IsAnyLength: false, Pic: { Category: PicCategory.NumericEdited } pic }
         && (pic.EditMask is not null || pic.LocaleEdit is not null);
 
@@ -396,6 +396,15 @@ internal static class NumericMove
     /// <summary>The default the method <paramref name="method"/> declares for its parameter at <paramref name="position"/>, as a constant of that parameter's type.</summary>
     private static EmitExpr DefaultOf(EmitBuilder b, MethodRef method, int position) =>
         b.Constant(method.ParameterTypes[position], method.Defaults.Single(d => d.Position == position).Value);
+
+    /// <summary>The carrier a fixed-point receiver's store narrows to, and whether the receiver holds that value as its character image (<paramref name="holdsImage"/>, a leaf of a
+    /// group the program uses as a whole, <see cref="ImageReceiverCarrier"/>) or in the carrier itself (<see cref="NativeCarrier"/>); null for a window, a view, a float and every
+    /// other receiver. The statements that store a landed numeric value into a receiver other than MOVE's (ACCEPT, <see cref="AcceptNodes"/>) ask it.</summary>
+    internal static PrimitiveType? StoreCarrier(Place target, out bool holdsImage)
+    {
+        holdsImage = ImageReceiverCarrier(target) is not null;
+        return ReceiverCarrier(target) ?? ImageReceiverCarrier(target);
+    }
 
     /// <summary>The carrier of a receiver of the class, or null (<see cref="NativeCarrier"/>).</summary>
     private static PrimitiveType? ReceiverCarrier(Place target) => target is MemberPlace or DynTablePlace ? NativeCarrier(target.Item) : null;
@@ -630,7 +639,7 @@ internal static class NumericMove
     }
 
     /// <summary>The <c>Int128</c> a store returns, narrowed to the receiver's carrier as <see cref="Stored"/> states it.</summary>
-    private static EmitExpr Narrowed(EmitBuilder b, EmitExpr store, PrimitiveType carrier) =>
+    internal static EmitExpr Narrowed(EmitBuilder b, EmitExpr store, PrimitiveType carrier) =>
         carrier.Kind switch
         {
             Primitive.Int64 => b.Convert(store, Long, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_Int64),

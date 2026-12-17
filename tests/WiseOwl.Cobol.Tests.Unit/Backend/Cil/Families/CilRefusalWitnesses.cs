@@ -55,7 +55,7 @@ internal static class CilRefusalWitnesses
     [
         // ── Statements ──
         R("rdispnumlit", 2023, Program("RDISPNUMLIT", "", "    DISPLAY 5."), "DISPLAY of a numeric literal"),
-        R("rmoverecv", 2023, Program("RMOVERECV", "01 X PIC X.", "    MOVE 1 TO X."), "MOVE to an alphanumeric item", Move),
+        R("rmoverecv", 2023, Program("RMOVERECV", "01 X PIC X.", "    MOVE 1 TO X."), "MOVE to an alphanumeric item"),
         R("rmovezero", 2023, Program("RMOVEZERO", "", "    MOVE ZERO TO N."), "MOVE of a figurative constant"),
         R("rmoveall", 2023, Program("RMOVEALL", "", "    MOVE ALL \"1\" TO N."), "MOVE ALL literal"),
         R("rmovegroup", 2023, Program("RMOVEGROUP", "01 G.\n    05 X PIC X.\n01 M PIC 9(3) VALUE 1.", "    MOVE G TO M."), "MOVE of a group to a numeric item"),
@@ -71,7 +71,7 @@ internal static class CilRefusalWitnesses
         R("rgobackstatus", 2023, Program("RGOBACKSTATUS", "", "    GOBACK WITH NORMAL STATUS."), "GOBACK WITH NORMAL STATUS"),
 
         // ── Statement families ──
-        R("raccept", 2023, Program("RACCEPT", "", "    ACCEPT N."), "ACCEPT", Accept),
+        R("raccept", 2023, Program("RACCEPT", "", "    ACCEPT N."), "ACCEPT"),
         R("rsubtract", 2023, Program("RSUBTRACT", "", "    SUBTRACT 1 FROM N."), "SUBTRACT", Arithmetic),
         R("rexitprogram", 2023, Program("REXITPROGRAM", "", "    EXIT PROGRAM."), "EXIT PROGRAM"),
         R("rif", 2023, Program("RIF", "", "    IF N = 1 DISPLAY \"x\" END-IF."), "IF", IfAndEvaluate),
@@ -94,11 +94,11 @@ internal static class CilRefusalWitnesses
         R("rcall", 2023, Program("RCALL", "", "    CALL \"SUBPROG\"."), "CALL", InterProgramCommunication),
         R("rset", 2023, Program("RSET", "", "    SET SW1 TO ON.",
             "ENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    SWITCH-1 IS SW1 ON STATUS IS SW1-ON."),
-            "SET of a switch", Set),
+            "SET of a switch"),
         R("rinspect", 2023, Program("RINSPECT", "01 K PIC 9(3) VALUE 0.", "    INSPECT N TALLYING K FOR ALL \"1\"."), "INSPECT TALLYING into a counter (the counter store is the arithmetic emitter's raw text until it converts)", Unconverted),
         R("rpointer", 2023, Program("RPOINTER", "01 P USAGE POINTER.", "    SET P TO NULL."), "SET of a pointer", PointersAndAllocation),
         R("rraise", 2023, Program("RRAISE", "", "    RAISE EXCEPTION EC-SIZE-OVERFLOW."), "RAISE (its exception machinery is refused at admission, before any statement)", ExceptionStatements),
-        R("rlocale", 2023, Program("RLOCALE", "", "    SET LOCALE LC_ALL TO USER-DEFAULT."), "SET LOCALE", Locale),
+        R("rlocale", 2023, Program("RLOCALE", "", "    SET LOCALE LC_ALL TO USER-DEFAULT."), "SET LOCALE"),
         R("rinvoke", 2023, Program("RINVOKE", "01 O USAGE OBJECT REFERENCE.", "    INVOKE O \"Run\"."), "INVOKE", ObjectOrientedStatements),
         R("rcommit", 2023, Program("RCOMMIT", "", "    COMMIT."), "COMMIT", MessagingAndTransactions),
         R("rmovecorr", 2023, Program("RMOVECORR", "01 G1.\n    05 A PIC 9.\n01 G2.\n    05 A PIC 9.", "    MOVE CORRESPONDING G1 TO G2."),

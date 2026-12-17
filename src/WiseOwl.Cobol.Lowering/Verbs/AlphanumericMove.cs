@@ -65,8 +65,8 @@ internal static class AlphanumericMove
                 return PlaceTree.TryBuild(() => tree.Places.WriteFill(slice, b.Constant(StringType, MoveClassifier.FillFor(f, slice).ToString())), out statement);
             case BoundAllLiteral all:
                 return PlaceTree.TryBuild(() => tree.Places.WriteFill(slice, b.Constant(StringType, all.Literal)), out statement);
-            case BoundStringLiteral s:
-                statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, slice, b.Constant(StringType, s.Value), StringType,
+            case BoundStringLiteral or BoundNumericLiteral:
+                statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, slice, b.Constant(StringType, LiteralCharacters(sender)), StringType,
                     v => tree.Places.TryWrite(slice, v, out var store) ? store : null);
                 return statement is not null;
             case BoundFieldOperand field when tree.Places.TryRead(field.Place, out var read) && read.Type is PrimitiveType { Kind: Primitive.String }:
@@ -92,7 +92,7 @@ internal static class AlphanumericMove
         var item = target.Item;
         EmitExpr? characters = sender switch
         {
-            BoundStringLiteral s => b.Constant(StringType, s.Value),
+            BoundStringLiteral or BoundNumericLiteral => b.Constant(StringType, LiteralCharacters(sender)),
             BoundFieldOperand field when places.TryRead(field.Place, out var read) && read.Type is PrimitiveType { Kind: Primitive.String } => read,
             _ => null,
         };
@@ -137,7 +137,7 @@ internal static class AlphanumericMove
     /// store of both categories): no editing, no dynamic or ANY LENGTH, no stored image. A national group receives as the elementary national item of its as-if PICTURE N(m)
     /// (§2023:13.18.29.4 GR2b), its value stored through <see cref="PlaceTree.Write"/>'s <c>FromNat</c> (kb/Work PB6894).</summary>
     private static bool IsReceiver(Place target) =>
-        target is MemberPlace or DynTablePlace
+        target is MemberPlace or DynTablePlace or RedefViewPlace { Coding: null }
         && target.Item is { IsDynamicLength: false, IsAnyLength: false, StoreAsImage: false } item
         && (!item.IsGroup || item.IsAsIfElementary)
         && item.OperandPic is { Category: PicCategory.Alphanumeric or PicCategory.National, IsCharacterEdited: false };
@@ -149,7 +149,7 @@ internal static class AlphanumericMove
     /// bytes included (<c>OperandText.FieldAsString</c>'s slice arm).</summary>
     private static bool IsSender(BoundOperand sender) => sender switch
     {
-        BoundStringLiteral or BoundAllLiteral or BoundFigurative => true,
+        BoundStringLiteral or BoundNumericLiteral or BoundAllLiteral or BoundFigurative => true,
         BoundFieldOperand f => HoldsItsCharacters(f.Place) || f.Place is RefModPlace,
         _ => false,
     };
@@ -160,6 +160,17 @@ internal static class AlphanumericMove
         p is MemberPlace or DynTablePlace
         && p.Item is { IsGroup: false, IsAnyLength: false, StoreAsImage: false, FunctionValueSeparator: null }
         && p.Item.Pic is { Category: PicCategory.Alphanumeric or PicCategory.National };
+
+    /// <summary>The characters a literal sender delivers to a character receiver: a nonnumeric literal's content, a numeric literal's digits as written WITHOUT its sign, "if the
+    /// sending operand is described as being signed numeric, the operational sign is not moved" (§2023:14.9.25.4 GR6a).</summary>
+    private static string LiteralCharacters(BoundOperand literal) => literal switch
+    {
+        BoundStringLiteral s => s.Value,
+        BoundNumericLiteral n => NumericLiteralCharacters(n),
+        _ => throw new ArgumentException("not a literal sender", nameof(literal)),
+    };
+
+    private static string NumericLiteralCharacters(BoundNumericLiteral n) => n.Image is ['+' or '-', .. var digits] ? digits : n.Image;
 
     /// <summary>The value stored into <paramref name="target"/>, <c>ElementaryMoveConverter.ConvertSource</c>'s expression for <paramref name="sender"/> as nodes. A figurative constant and an
     /// <c>ALL literal</c> are the whole-width fill (§2023:8.3.3.6.4 GR2: repeated "until the size of the resultant string is greater than or equal to the number of character
@@ -177,6 +188,8 @@ internal static class AlphanumericMove
                 return b.New(StringOfFill, b.Constant(CharType, MoveClassifier.FillFor(f, target)), b.Constant(IntType, width));
             case BoundStringLiteral s:
                 return Fit(b, b.Constant(StringType, s.Value), width, target.Justified);
+            case BoundNumericLiteral n:
+                return Fit(b, b.Constant(StringType, NumericLiteralCharacters(n)), width, target.Justified);
             case BoundFieldOperand field:
                 return places.TryRead(field.Place, out var read) && read.Type is PrimitiveType { Kind: Primitive.String } ? Fit(b, read, width, target.Justified) : null;
             default:
