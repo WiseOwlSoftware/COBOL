@@ -56,7 +56,7 @@ internal sealed partial class EcEmitter
         var r = b.NewLocal($"__r{ctx.Names.NextEc()}", IntT);
         w.Node(b.LocalDecl(r, DispatchCall(ecName(), b.Constant(StrT, ""))));
         // The ONE landing: it unwinds by itself inside an operand-evaluation step.
-        foreach (var statement in Landing(b.Load(b.LocalAt(r)), r.Name)) w.Node(statement);
+        w.Node(dispatch.ResumeLandingNode(b.Load(b.LocalAt(r))));
         if (terminate is null)
             return r;   // nonfatal: declarative completed / RESUME NEXT / no handler all continue (§2023:14.6.13.1.4 3)/4))
         EmitExpr Result() => b.Load(b.LocalAt(r));
@@ -189,8 +189,8 @@ internal sealed partial class EcEmitter
     private CatchClause ResumeCatch(EmitBuilder b, string name, string why)
     {
         var signal = b.NewLocal(name, RuntimeRefs.Types.RaiseResumeSignal);
-        var landing = Landing(b.Call(RuntimeRefs.RaiseResumeSignal.get_TargetPc, b.Load(b.LocalAt(signal))), name + ".TargetPc");
-        return b.Catch(RuntimeRefs.Types.RaiseResumeSignal, signal, null, b.Block([.. landing]));
+        var landing = dispatch.ResumeLandingNode(b.Call(RuntimeRefs.RaiseResumeSignal.get_TargetPc, b.Load(b.LocalAt(signal))));
+        return b.Catch(RuntimeRefs.Types.RaiseResumeSignal, signal, null, b.Block(landing));
     }
 
     /// <summary>RAISE identifier-1 (ISO §2023:14.9.29.4 GR2; §2023:14.6.13.1.5): set EXCEPTION-OBJECT, run the F4 declarative if one matches (GR14; GR3: F4 REPLACES the F1/F3 tiers for object
@@ -204,7 +204,7 @@ internal sealed partial class EcEmitter
         w.Node(Note(b.Do(b.Call(RuntimeRefs.ExceptionState.SetObject, null, ObjectOperand(ro.Source))), "§2023:14.6.13.1.5 (1)/(2) — EXCEPTION-OBJECT + the status sentinel"));
         var r = b.NewLocal($"__r{id}", IntT);
         w.Node(b.LocalDecl(r, ObjectDispatch(b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null))));
-        foreach (var statement in Landing(b.Load(b.LocalAt(r)), r.Name)) w.Node(statement);
+        w.Node(dispatch.ResumeLandingNode(b.Load(b.LocalAt(r))));
         // Normal/ResumeNext/NoHandler: declarative completed / RESUME NEXT / no match: continue after RAISE (§2023:14.9.29.4 GR2); the continue-after-RAISE path IS the normal exit
         // (GR2: never fatal by itself).
         return false;
