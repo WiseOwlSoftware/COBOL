@@ -48,6 +48,9 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     private bool _hidden;       // the next statement outside every scope follows code inside one: it starts at a hidden point
     private IlLabel? _returnLabel;
     private IlLocal? _returnLocal;
+    private IlLambdaHost.FrameLayout? _layout;   // the local functions this body calls and the frame of the locals they capture (LocalFunctionFrames)
+    private int? _frameArgument;                 // in a local function's body: the argument that holds the frame by reference; else the frame is a local of this body
+    private IlLocal? _frameLocal;
 
     private IlBodyPrinter(IlReferences refs, bool isStatic, ImmutableArray<ParameterDecl> parameters, EmitType returns, IlLambdaHost lambdas,
         Func<string, IlDocument> document, Block body)
@@ -67,7 +70,29 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         EmitType returns, Block body, IlMethodSignature signature, Action<IlBodyPrinter>? prologue = null)
     {
         var printer = new IlBodyPrinter(refs, isStatic, parameters, returns, lambdas, document, body);
+        LocalFunctionFrames.Frame frame = LocalFunctionFrames.Of(body);
+        if (!frame.Functions.IsEmpty)
+        {
+            IlLambdaHost.FrameLayout layout = printer._layout = lambdas.Lay(frame, isStatic);
+            foreach (LocalFunctionDecl function in frame.Functions)
+            {
+                IlMethodDef method = layout.Methods[function.Function.Id];
+                var functionPrinter = new IlBodyPrinter(refs, isStatic, function.Parameters, function.Function.Return, lambdas, document, function.Body)
+                {
+                    _layout = layout,
+                    _frameArgument = layout.Type is null ? null : function.Parameters.Length + (isStatic ? 0 : 1),
+                };
+                method.Body = functionPrinter.Finish(function.Body, function.Function.Return, method.Signature);
+            }
+        }
         prologue?.Invoke(printer);
+        return printer.Finish(body, returns, signature);
+    }
+
+    /// <summary>Print <paramref name="body"/>, which returns <paramref name="returns"/>, and its return block: the IL of a method or of a local function.</summary>
+    private IlBody Finish(Block body, EmitType returns, IlMethodSignature signature)
+    {
+        IlBodyPrinter printer = this;
         bool completes = printer.Statement(body);
         if (completes)
         {
@@ -144,6 +169,14 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
 
     public bool Visit(LocalDecl n)
     {
+        if (Held(n.Local) is { } field)
+        {
+            if (n.Init is not { } value) return true;
+            FrameAddress();
+            Emit(value);
+            _il.Emit(IlOp.Stfld, field);
+            return true;
+        }
         IlLocal local = LocalOf(n.Local);
         if (n.Init is { } init)
         {
@@ -424,7 +457,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             else
             {
                 handlers.Add(first);
-                if (c.Variable is { } variable) _il.Emit(IlOp.Stloc, LocalOf(variable));
+                if (c.Variable is { } variable) StoreTop(variable);
                 else _il.Emit(IlOp.Pop);
             }
             if (Region(c.Body, () => Statement(c.Body)))
@@ -457,7 +490,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         _il.Emit(IlOp.Ldc_I4, 0);
         _il.Branch(IlOp.Br, done);
         _il.MarkLabel(isType);
-        if (clause.Variable is { } variable) _il.Emit(IlOp.Stloc, LocalOf(variable));
+        if (clause.Variable is { } variable) StoreTop(variable);
         else _il.Emit(IlOp.Pop);
         Emit(condition);
         _il.Emit(IlOp.Ldc_I4, 0);
@@ -524,9 +557,9 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
 
     public bool Visit(DisplayClassDecl n) => throw Unprinted(n);
 
-    /// <summary>A local function (kb/Work PB6907) is not printed: Roslyn lowers a capturing one to a method of the containing type that takes a struct display class by
-    /// reference, which this printer does not reproduce, so the body that holds one is refused, as a closure environment is.</summary>
-    public bool Visit(LocalFunctionDecl n) => throw Unprinted(n);
+    /// <summary>A local function (kb/Work PB6907) is a method of the type, printed with the body that declares it (<see cref="Print"/>, <see cref="IlLambdaHost.Lay"/>): where it
+    /// is declared, nothing runs.</summary>
+    public bool Visit(LocalFunctionDecl n) => true;
 
     public bool Visit(UnconvertedStatements n) => throw new IlModelException(
         $"raw C# text recorded by {n.Site} reached the IL printer: Admission.Decide refuses every recording, so the module was printed without being admitted");
@@ -780,8 +813,44 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         return default;
     }
 
-    /// <summary>A call of a local function, refused with its declaration (<see cref="Visit(LocalFunctionDecl)"/>).</summary>
-    public Unit Visit(LocalFunctionCall n) => throw Unprinted(n);
+    /// <summary>A call of a local function: its method, through <c>this</c> where the body has an instance, every argument written, then the body's frame by reference when its
+    /// functions capture a local (<see cref="IlLambdaHost.Lay"/>).</summary>
+    public Unit Visit(LocalFunctionCall n)
+    {
+        if (_layout is null || !_layout.Methods.TryGetValue(n.Function.Id, out IlMethodDef? method))
+            throw new IlModelException($"a call of the local function '{n.Function.Name}', which no enclosing body declares (rule B15)");
+        if (!_isStatic) _il.EmitArgument(IlOp.Ldarg, 0);
+        foreach (EmitExpr argument in n.Args) Emit(argument);
+        if (_layout.Type is not null) FrameAddress();
+        _il.Emit(IlOp.Call, method);
+        return default;
+    }
+
+    /// <summary>The frame's field that holds <paramref name="local"/>, when a local function of this body captures it (<see cref="LocalFunctionFrames"/>).</summary>
+    private IlFieldDef? Held(Local local) => _layout is { } layout && layout.Fields.TryGetValue(local.Id, out IlFieldDef? field) ? field : null;
+
+    /// <summary>Push the frame's address: a local function's frame argument, or the address of the body's own frame local.</summary>
+    private void FrameAddress()
+    {
+        if (_frameArgument is int argument) { _il.EmitArgument(IlOp.Ldarg, argument); return; }
+        _frameLocal ??= _il.DeclareLocal(_layout!.Type!);
+        _il.Emit(IlOp.Ldloca, _frameLocal);
+    }
+
+    /// <summary>Store the value on the stack into <paramref name="local"/>: its IL local, or its field of the frame (through a temporary, since the frame's address comes first).</summary>
+    private void StoreTop(Local local)
+    {
+        if (Held(local) is not { } field)
+        {
+            _il.Emit(IlOp.Stloc, LocalOf(local));
+            return;
+        }
+        IlLocal temporary = _il.DeclareLocal(_refs.Type(local.Type));
+        _il.Emit(IlOp.Stloc, temporary);
+        FrameAddress();
+        _il.Emit(IlOp.Ldloc, temporary);
+        _il.Emit(IlOp.Stfld, field);
+    }
 
     public Unit Visit(ObjectInit n)
     {
@@ -1158,7 +1227,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             {
                 _il.Emit(IlOp.Ldloca, temp);
                 _il.Emit(IlOp.Call, _refs.Method(RuntimeRefs.Nullable_1.GetValueOrDefault.On(held)));
-                _il.Emit(IlOp.Stloc, LocalOf(designation));
+                StoreTop(designation);
             }
             _il.Emit(IlOp.Ldc_I4, 1);
             _il.Branch(IlOp.Br, end);
@@ -1177,7 +1246,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     private void Capture(IsPattern n)
     {
         Emit(n.Operand);
-        _il.Emit(IlOp.Stloc, LocalOf(n.Designation!));
+        StoreTop(n.Designation!);
     }
 
     public Unit Visit(NullConditionalGet n) => throw Unprinted(n);
@@ -1216,6 +1285,10 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     {
         switch (place)
         {
+            case LocalPlace l when Held(l.Local) is { } field:
+                FrameAddress();
+                _il.Emit(IlOp.Ldfld, field);
+                return;
             case LocalPlace l:
                 _il.Emit(IlOp.Ldloc, LocalOf(l.Local));
                 return;
@@ -1253,6 +1326,10 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     {
         switch (place)
         {
+            case LocalPlace l when Held(l.Local) is { } field:
+                FrameAddress();
+                _il.Emit(IlOp.Ldflda, field);
+                return;
             case LocalPlace l:
                 _il.Emit(IlOp.Ldloca, LocalOf(l.Local));
                 return;
@@ -1304,6 +1381,11 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         }
         switch (place)
         {
+            case LocalPlace l when Held(l.Local) is { } field:
+                FrameAddress();
+                Value();
+                _il.Emit(IlOp.Stfld, field);
+                break;
             case LocalPlace l:
                 Value();
                 _il.Emit(IlOp.Stloc, LocalOf(l.Local));

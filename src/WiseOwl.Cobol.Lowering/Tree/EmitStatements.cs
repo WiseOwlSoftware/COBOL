@@ -111,8 +111,8 @@ public sealed record Try(Block Body, ImmutableArray<CatchClause> Catches, Block?
 /// whole block that declares it (a call may precede the declaration) and in no other. Its body reads and writes the enclosing body's locals declared before it (it captures
 /// them: an OO method's dispatcher and USE machinery reach the method's data so, and a local of the method's name shadows a member of the class, §2023:14.9.49.4 GR4a); a
 /// <see cref="ParamPlace"/> in it names one of <paramref name="Parameters"/>, never the enclosing method's. It is an instance function where the enclosing body has an instance.
-/// A call of it is a <see cref="LocalFunctionCall"/>. The C# printer prints it where it stands; the IL printers refuse it (Roslyn's closure conversion of a capturing local
-/// function, a struct display class passed by reference to a method of the containing type, is not reproduced), as they refuse a <see cref="DisplayClassDecl"/>.
+/// A call of it is a <see cref="LocalFunctionCall"/>. The C# printer prints it where it stands; the IL printer writes it as a method of the containing type, the
+/// locals it captures the fields of the body's frame, which it takes by reference (<see cref="LocalFunctionFrames"/>).
 /// </summary>
 public sealed record LocalFunctionDecl(LocalFunction Function, ImmutableArray<ParameterDecl> Parameters, Block Body) : EmitStmt;
 
