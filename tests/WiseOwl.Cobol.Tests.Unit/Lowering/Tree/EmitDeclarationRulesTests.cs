@@ -194,8 +194,6 @@ public sealed class EmitDeclarationRulesTests
         { "B7j", "a case guard is a constant" },
         { "B7k", "a string switch's value is the null literal" },
         { "B10", "a span element" },
-        { "B10b", "which is no primitive integral type" },
-        { "B10c", "a span element is no constant" },
         { "B11", "Load stands as an expression statement" },
         { "B11b", "Binary stands as a for's step" },
         { "B11c", "Call stands as an expression statement" },
@@ -401,12 +399,8 @@ public sealed class EmitDeclarationRulesTests
             var e = b.NewLocal("e", ExceptionT);
             return b.Block(b.LocalDecl(e, b.Constant(ExceptionT, null)), b.Do(b.Call(new MethodRef(ExceptionT, "get_Message", [], Str, false, 0, MethodRole.Getter, [], false), b.Load(b.LocalAt(e)))));
         }),
-        // B10 (kb/Work PB6912): a span of constants holds constants of its element type (CS0029: a string in a ReadOnlySpan<int>)
+        // B10 (kb/Work PB6912): a span of constants holds constants of its element type (CS0029: a string in a ReadOnlySpan<int>); a span of computed values or of another element type is the intrinsic functions' variadic list, which the checker admits
         "B10" => Wrap(b => b.Block(b.Do(b.Call(RuntimeRefs.VarGroupRunCodec.RunOf, null, b.Constant(Str, ""), b.SpanInit(Int, b.Constant(Str, "a")), b.SpanInit(Int))))),
-        // B10's other two parts: C# admits both, so they are the node set's contract that a span is constant integral data, held by the checker alone
-        "B10b" => Wrap(b => b.Block(b.Do(b.Call(RuntimeRefs.VarGroupRunCodec.RunOf, null, b.Constant(Str, ""), b.SpanInit(Str, b.Constant(Str, "a")), b.SpanInit(Int))))),
-        "B10c" => Wrap(b => b.Block(b.Do(b.Call(RuntimeRefs.VarGroupRunCodec.RunOf, null, b.Constant(Str, ""), b.SpanInit(Int, b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "count", Int, false)))), b.SpanInit(Int)))),
-            fields: b => [FieldOf(b, "count", Int)]),
         "B9" => Wrap(b => b.Block(b.Return(b.IsNull(b.Constant(Int, 1)))), ret: Bool),
         "B9b" => Wrap(b => b.Block(b.Return(b.IsNull(b.Constant(Str, null)))), ret: Bool),
         "B9c" => Wrap(b => b.Block(b.Return(b.IsNull(b.Lambda(null, [], b.Block(b.Return(K(b, 1))), FuncOfInt, isStatic: true)))), ret: Bool),

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 
@@ -10,10 +11,10 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// <summary>
 /// ⛔ THE ONE COMPILE-TIME FOLD OF AN INTRINSIC-FUNCTION CALL (the compiler folds anything it can at
 /// compile time, rather than at runtime; <c>docs/INTRINSICS_DESIGN.md</c> section "Compile-time fold").
-/// <para>The renderer has already decided everything about a call: which runtime body, at which argument carrier, with which arguments. The text
-/// it writes for the call (<see cref="RuntimeApi.Intrinsic"/>, <see cref="RuntimeApi.DateFn"/>) is parsed (<see cref="ConstantExpressionParser"/>),
+/// <para>The renderer has already decided everything about a call: which runtime body, at which argument carrier, with which arguments. The call node
+/// it builds (<see cref="IntrinsicNodes"/>) is read as the C# a constant call is written in (<see cref="ConstantHoles"/>) and parsed (<see cref="ConstantExpressionParser"/>),
 /// and when every part of it is a constant it is EVALUATED BY THE RUNTIME BODY ITSELF, by reflection over the runtime assembly the program will
-/// run against, and the call is replaced by the literal of the same static type. There is no second implementation of any function in the
+/// run against, and the call is replaced by the constant node of the same static type (<see cref="Fold"/>). There is no second implementation of any function in the
 /// compiler, and a function added to the runtime folds with no edit here.</para>
 /// <para>What keeps a fold the run-time behaviour, not an approximation of it:
 /// (1) the body runs with NO ambient run unit (<see cref="RunUnit.TryRunAmbientFree"/>), so a body that reads the clock, the random sequence, the
@@ -69,19 +70,20 @@ internal static class ConstantFold
         public void Dispose() => s_disabledHere.Value = prior;
     }
 
-    /// <summary>The text of <paramref name="callText"/>, a runtime call the renderer wrote, folded to its literal when it is a constant call;
+    /// <summary>⛔ THE TEXT TWIN OF <see cref="Fold"/> (dies with its last text caller, <c>RuntimeApi.Intrinsic</c>, at the switchover): the text of <paramref name="callText"/>, a runtime call the renderer wrote, folded to its literal when it is a constant call;
     /// otherwise <paramref name="callText"/> itself.</summary>
     public static string Call(string callText)
     {
         if (!Enabled) return callText;
         string? folded = null;
+        FoldedValue? foldedValue = null;
         string? reason = null;
         try
         {
             var node = ConstantExpressionParser.Parse(ConstantHoles.Expand(callText));
             bool constant = RunUnit.TryRunAmbientFree(() =>
             {
-                try { folded = EvaluateAcrossCultures(node); }
+                try { foldedValue = EvaluateAcrossCultures(node); folded = foldedValue.Value.Text; }
                 catch (FoldDeclined d) { reason = d.Message; throw; }
             });
             if (!constant && reason is null) reason = "the body touched the run unit or raised";
@@ -101,12 +103,77 @@ internal static class ConstantFold
         return callText;
     }
 
-    private static string EvaluateAcrossCultures(ConstantNode node)
+    /// <summary><paramref name="call"/>, a runtime call the renderer built, folded to the constant node of its value when it is a constant call; otherwise <paramref name="call"/> itself.</summary>
+    public static EmitExpr Fold(EmitBuilder b, EmitExpr call)
+    {
+        if (!Enabled) return call;
+        FoldedValue? folded = null;
+        string? reason = null;
+        string? callText = ConstantHoles.TextOf(call);
+        if (callText is null) reason = "an argument is not a constant";
+        else
+        {
+            try
+            {
+                var node = ConstantExpressionParser.Parse(callText);
+                bool constant = RunUnit.TryRunAmbientFree(() =>
+                {
+                    try { folded = EvaluateAcrossCultures(node); }
+                    catch (FoldDeclined d) { reason = d.Message; throw; }
+                });
+                if (!constant && reason is null) reason = "the body touched the run unit or raised";
+            }
+            catch (FoldDeclined d)
+            {
+                reason = d.Message;
+            }
+        }
+        if (folded is { } value && reason is null && Constant(b, value.Value, value.Type) is { } literal)
+        {
+            Interlocked.Increment(ref s_folded);
+            if (s_mode == Mode.Trace) Console.Error.WriteLine($"FOLD   {callText} => {value.Text}");
+            return literal;
+        }
+        Interlocked.Increment(ref s_declined);
+        if (s_mode == Mode.Trace) Console.Error.WriteLine($"KEEP   {callText}   ({reason ?? "the result has no constant node"})");
+        return call;
+    }
+
+    /// <summary>A folded value: the value, its static type, and its literal text (the culture comparison's witness).</summary>
+    private readonly record struct FoldedValue(object Value, Type Type, string Text);
+
+    /// <summary>The constant node of <paramref name="value"/> in the static type <paramref name="type"/> the call declared, or null when the type has no literal: the node
+    /// <see cref="Render"/>'s text spells.</summary>
+    private static EmitExpr? Constant(EmitBuilder b, object value, Type type)
+    {
+        var k = new NumNodes(b);
+        if (type == typeof(long)) return b.Constant(NumNodes.Long, (long)value);
+        if (type == typeof(int)) return b.Constant(NumNodes.Int, (int)value);
+        if (type == typeof(bool)) return b.Constant(NumNodes.Bool, (bool)value);
+        if (type == typeof(string)) return b.Constant(NumNodes.Str, (string)value);
+        if (type == typeof(Int128)) return Wide(b, k, (Int128)value);
+        if (type == typeof(CobolDec))
+        {
+            var d = (CobolDec)value;
+            return b.Call(RuntimeRefs.CobolDec.From, null, Wide(b, k, d.Sig), b.Constant(NumNodes.Int, -d.Exp));
+        }
+        if (type == typeof(double)) return b.Constant(NumNodes.Dbl, (double)value);
+        return null;
+    }
+
+    private static EmitExpr Wide(EmitBuilder b, NumNodes k, Int128 v)
+    {
+        if (v >= long.MinValue + 1 && v <= long.MaxValue) return k.W(b.Constant(NumNodes.Long, (long)v));
+        var bits = (UInt128)v;
+        return b.New(RuntimeRefs.Int128.New, b.Constant(NumNodes.ULong, (ulong)(bits >> 64)), b.Constant(NumNodes.ULong, (ulong)bits));
+    }
+
+    private static FoldedValue EvaluateAcrossCultures(ConstantNode node)
     {
         var thread = Thread.CurrentThread;
         var culture = thread.CurrentCulture;
         var uiCulture = thread.CurrentUICulture;
-        string? first = null;
+        FoldedValue? first = null;
         try
         {
             foreach (string name in s_cultures)
@@ -118,8 +185,8 @@ internal static class ConstantFold
                 thread.CurrentUICulture = c;
                 var (value, type) = ConstantEvaluator.Evaluate(node);
                 string text = Render(value, type) ?? throw new FoldDeclined($"result type {type?.Name} has no literal");
-                if (first is null) first = text;
-                else if (first != text) throw new FoldDeclined("the value depends on the culture");
+                if (first is null) first = new FoldedValue(value!, type!, text);
+                else if (first.Value.Text != text) throw new FoldDeclined("the value depends on the culture");
             }
         }
         finally
@@ -154,7 +221,7 @@ internal static class ConstantFold
 
     /// <summary>The literal of a binary64 value: the shortest round-trip text ("R") with the <c>D</c> suffix, read back through the parser and compared by bits, so the literal is the value
     /// exactly or no literal. A NaN, an infinity and a negative zero have no such literal and keep the call.</summary>
-    private static string Binary64(double v)
+    internal static string Binary64(double v)
     {
         if (!double.IsFinite(v) || (v == 0 && double.IsNegative(v))) throw new FoldDeclined("a binary64 NaN, infinity or negative zero has no literal");
         string digits = Math.Abs(v).ToString("R", CultureInfo.InvariantCulture);
@@ -195,6 +262,9 @@ internal static class ConstantFold
 /// </summary>
 internal static class ConstantHoles
 {
+    /// <summary>The C# a constant call node is written as (the grammar <see cref="ConstantExpressionParser"/> reads), or null when any part of it is no constant.</summary>
+    public static string? TextOf(EmitExpr call) => Constant(call);
+
     /// <summary>The text with every constant hole replaced by the literal it stands for.</summary>
     public static string Expand(string text) => EmitHole.Has(text) ? EmitHole.Replace(text, Constant) : text;
 
@@ -203,7 +273,8 @@ internal static class ConstantHoles
         switch (node)
         {
             case Constant { ConstantType: RuntimeType enumType, Value: { } enumValue } when Enumerator(enumType, enumValue) is { } members:
-                return string.Join(" | ", members.Select(member => enumType.Type.Name + "." + member));
+                return string.Join(" | ", members.Select(member => enumType.Type.Name.Replace('+', '.') + "." + member));
+            case Constant { Value: null, ConstantType: PrimitiveType { Kind: Primitive.String } }: return "null";
             case Constant { Value: long v }: return v < 0 ? $"({v.ToString(CultureInfo.InvariantCulture)}L)" : $"{v.ToString(CultureInfo.InvariantCulture)}L";
             case Constant { Value: int v }: return v < 0 ? $"({v.ToString(CultureInfo.InvariantCulture)})" : v.ToString(CultureInfo.InvariantCulture);
             case Constant { Value: bool v }: return v ? "true" : "false";
@@ -214,13 +285,29 @@ internal static class ConstantHoles
                 return Expand(operand) is { } inner ? $"((global::System.Int128){inner})" : null;
             case Conversion { Operand: var real, To: PrimitiveType { Kind: Primitive.Double }, Kind: ConversionKind.Identity or ConversionKind.NumericWiden }:
                 return Expand(real) is { } realText ? $"((double){realText})" : null;
-            case New { Ctor.DeclaringType: GenericInstance { Args: [PrimitiveType { Kind: Primitive.Int32 }] }, Args: [var present] } when Expand(present) is { } presentText:
-                return presentText;   // an int entering an int? parameter folds as the int it is, as the text the call used to be
+            case Load { Place: FieldPlace { Instance: null, Field: { IsStatic: true, DeclaringType: RuntimeType owner } field } }:
+                return $"{owner.Type.Name}.{field.Name}";   // CobolDec.E, CobolDec.Pi: a static member the parser reads
+            case SpanInit { Elements: var spanElements } when ExpandAll(spanElements) is { } spanTexts:
+                return $"[{string.Join(", ", spanTexts)}]";
+            case ArrayInit { Element: var arrayElement, Elements: var arrayElements } when ElementName(arrayElement) is { } elementName && ExpandAll(arrayElements) is { } arrayTexts:
+                return $"new {elementName}[] {{ {string.Join(", ", arrayTexts)} }}";
+            case Conversion { Operand: { Type: ArrayType } array, Kind: ConversionKind.UserDefined, UserMethod.Name: "op_Implicit" }:
+                return Expand(array);   // an array entering a ReadOnlySpan parameter folds as the array it is
+            case Constant { Value: double real }:
+                return ConstantFold.Binary64(real);
+            case New { Ctor.DeclaringType: GenericInstance { Args: [PrimitiveType { Kind: Primitive.Int32 or Primitive.Int64 }] }, Args: [var present] } when Expand(present) is { } presentText:
+                return presentText;   // an int entering an int? parameter (a long a long?) folds as the number it is, as the text the call used to be
+            case DefaultValue { ValueType: GenericInstance { Args: [PrimitiveType { Kind: Primitive.Int64 }] } }:
+                return "null";
+            case DefaultValue { ValueType: GenericInstance { Definition: RuntimeType { Type.Name: "Nullable`1" } } }:
+                return "null";   // a nullable enum (the rounding a standard-decimal intermediate leaves unstated)
+            case New { Ctor.DeclaringType: var wideType, Args: [Constant { Value: ulong high }, Constant { Value: ulong low }] } when wideType is PrimitiveType { Kind: Primitive.Int128 } or RuntimeType { Type.Name: "Int128" }:
+                return $"new global::System.Int128(0x{high:X16}UL, 0x{low:X16}UL)";
             case DefaultValue { ValueType: GenericInstance { Args: [PrimitiveType { Kind: Primitive.Int32 }] } }:
-                return "default(int?)";
-            case Call { Target.Definition: { DeclaringType: RuntimeType callee } method, Receiver: null, Args: var arguments } when ExpandAll(WithoutDefaults(method, arguments)) is { } texts:
+                return "null";
+            case Call { Target.Definition: { DeclaringType: RuntimeType callee } method, Receiver: null, Args: var arguments } when ArgumentTexts(method, arguments) is { } texts:
                 return $"{callee.Type.Name}.{method.Name}({string.Join(", ", texts)})";
-            case Call { Target.Definition: { } instance, Receiver: { } receiver, Args: var instanceArguments } when Constant(receiver) is { } receiverText && ExpandAll(WithoutDefaults(instance, instanceArguments)) is { } instanceTexts:
+            case Call { Target.Definition: { } instance, Receiver: { } receiver, Args: var instanceArguments } when Constant(receiver) is { } receiverText && ArgumentTexts(instance, instanceArguments) is { } instanceTexts:
                 return instance.Name.StartsWith("get_", StringComparison.Ordinal) && instanceTexts.Count == 0
                     ? $"({receiverText}).{instance.Name[4..]}"
                     : $"({receiverText}).{instance.Name}({string.Join(", ", instanceTexts)})";
@@ -236,14 +323,51 @@ internal static class ConstantHoles
 
     private static string? Expand(EmitExpr operand) => Constant(operand);
 
-    /// <summary>The arguments without the trailing ones that state the parameter's own default (the text the call used to be left them out, and the parser reads no <c>default(int?)</c>).</summary>
-    private static System.Collections.Immutable.ImmutableArray<EmitExpr> WithoutDefaults(MethodRef method, System.Collections.Immutable.ImmutableArray<EmitExpr> arguments)
+    /// <summary>The argument texts of a call as the text it used to be wrote them: an argument that states the parameter's own default is left out, and the arguments after a left-out one are named
+    /// (the parser reads no <c>default(T)</c>); null when an argument is no constant.</summary>
+    private static List<string>? ArgumentTexts(MethodRef method, System.Collections.Immutable.ImmutableArray<EmitExpr> arguments)
     {
+        // a params call's expanded form: the elements are the last arguments, as the text the call used to be wrote them
+        if (method.IsParams && arguments is [.., ArrayInit expanded])
+        {
+            var fixedTexts = ArgumentTexts(method, arguments[..^1]);
+            return fixedTexts is not null && ExpandAll(expanded.Elements) is { } elementTexts ? [.. fixedTexts, .. elementTexts] : null;
+        }
         int count = arguments.Length;
-        while (count > 0 && method.Defaults.FirstOrDefault(d => d.Position == count - 1) is { } declared
-            && (arguments[count - 1] is DefaultValue && declared.Value is null || arguments[count - 1] is Constant { Value: var stated } && Equals(stated, declared.Value))) count--;
-        return arguments[..count];
+        while (count > 0 && StatesDefault(method, arguments, count - 1)) count--;
+        var texts = new List<string>(count);
+        bool omitted = false;
+        for (int i = 0; i < count; i++)
+        {
+            var declared = method.Defaults.FirstOrDefault(d => d.Position == i);
+            if (declared is not null && StatesDefault(method, arguments, i))
+            {
+                omitted = true;
+                continue;
+            }
+            if (Constant(arguments[i]) is not { } text) return null;
+            if (!omitted) texts.Add(text);
+            else if (declared is not null) texts.Add($"{declared.Name}: {text}");
+            else return null;
+        }
+        return texts;
     }
+
+    private static bool StatesDefault(MethodRef method, System.Collections.Immutable.ImmutableArray<EmitExpr> arguments, int at) =>
+        method.Defaults.FirstOrDefault(d => d.Position == at) is { } declared
+        && (arguments[at] is DefaultValue && declared.Value is null
+            || arguments[at] is Constant { Value: null } && declared.Value is null
+            || arguments[at] is Constant { Value: var stated and not null } && Equals(stated, declared.Value));
+
+    private static string? ElementName(EmitType element) => element switch
+    {
+        PrimitiveType { Kind: Primitive.String } => "string",
+        PrimitiveType { Kind: Primitive.Int32 } => "int",
+        PrimitiveType { Kind: Primitive.Int64 } => "long",
+        PrimitiveType { Kind: Primitive.Double } => "double",
+        PrimitiveType { Kind: Primitive.Int128 } => "global::System.Int128",
+        _ => null,
+    };
 
     private static List<string>? ExpandAll(System.Collections.Immutable.ImmutableArray<EmitExpr> operands)
     {

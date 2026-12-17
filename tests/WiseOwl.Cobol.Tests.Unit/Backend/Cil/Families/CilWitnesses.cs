@@ -690,5 +690,5 @@ internal static class CilWitnesses
         [Cil2, Cil3, Cil5, Cil5At85, Cil5At2002, DisplayForms, DisplayNoAdvancing, DisplayUponSyserr, MoveForms, MoveAt85, AddForms,
          AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue, NumericItemForms, NumericEditedAndFloat, GroupMove, BitAndNationalGroups,
          StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
-         GoToDepending, PerformTimes, PerformVarying, EvaluateForms];
+         GoToDepending, PerformTimes, PerformVarying, EvaluateForms, .. IntrinsicCilWitnesses.All];
 }

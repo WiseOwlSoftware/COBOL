@@ -81,13 +81,13 @@ public sealed class DisplayNodesTests
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The thirteen DISPLAYs of the class are statement nodes of the DISPLAY family, none of them holding a hole or text.</summary>
+    /// <summary>The fourteen DISPLAYs of the class are statement nodes of the DISPLAY family, none of them holding a hole or text.</summary>
     [Fact]
     public void EveryDisplayOfTheClass_IsOneDisplayStatementNode_AndNoOtherDisplayIs()
     {
         var (recorded, _) = Lower();
         var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Display).ToList();
-        Assert.Equal(13, nodes.Count);
+        Assert.Equal(14, nodes.Count);
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
         Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
@@ -132,13 +132,14 @@ public sealed class DisplayNodesTests
         Assert.Contains("public readonly string CurrentImage(int __odo)", printed, StringComparison.Ordinal);
     }
 
-    /// <summary>A numeric function's returned value is not the class: its DISPLAY stays the text its emitter writes (kb/Work PB6895 states why).</summary>
+    /// <summary>A numeric function's returned value is the class too: its DISPLAY is a node (the temporary its value describes, <c>FunctionValueField.DeviceText</c>, DOC-A.1-92), and no DISPLAY
+    /// keeps its text.</summary>
     [Fact]
-    public void TheOtherDisplays_KeepTheirText()
+    public void TheNumericFunctionDisplay_IsANode()
     {
         var (recorded, printed) = Lower();
         Assert.Contains("FunctionValueField.Max(", printed, StringComparison.Ordinal);
-        Assert.Equal(1, recorded.Count(o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.Contains("global::System.Console.WriteLine(", StringComparison.Ordinal)));
+        Assert.Equal(0, recorded.Count(o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.Contains("global::System.Console.WriteLine(", StringComparison.Ordinal)));
     }
 
     private const string CounterSource = """

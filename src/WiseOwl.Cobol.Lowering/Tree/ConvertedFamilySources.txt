@@ -156,4 +156,9 @@ src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.EmitSaveLocale
 src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs
 src/WiseOwl.Cobol.Lowering/Emit/ClassConditionRenderer.cs
 src/WiseOwl.Cobol.Lowering/Emit/ConditionNodes.cs
+src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs
+src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.Nodes.cs
+src/WiseOwl.Cobol.Lowering/Emit/IntrinsicNodes.cs
+src/WiseOwl.Cobol.Lowering/Emit/IntrinsicBodies.cs
+src/WiseOwl.Cobol.Lowering/Emit/IntrinsicCarrierBodies.cs
 src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs

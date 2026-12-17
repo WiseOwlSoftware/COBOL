@@ -4,6 +4,8 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
@@ -31,21 +33,42 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// <para>The arguments are evaluated ONCE: a selecting function builds one <c>FunctionValueField</c> per argument (its value and
 /// its description) and the runtime picks, so a nested function, a RANDOM argument and a table(ALL) are each read a single time.</para>
 /// </summary>
-internal sealed class FunctionDeviceText(NumericRenderer num)
+internal sealed partial class FunctionDeviceText(NumericRenderer num)
 {
     /// <summary>The C# string expression DISPLAY evaluates for <paramref name="op"/> when it is a numeric function's returned value
     /// (a call, the binder's run-time LENGTH sum, or a folded call GnuCOBOL does not fold), else null.</summary>
-    public static string? Of(BoundOperand op, NumericRenderer num) => op switch
+    public static EmitExpr? Node(BoundOperand op, NumericRenderer num)
     {
-        BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Numeric } ic } => new FunctionDeviceText(num).CallText(ic),
-        // FUNCTION LENGTH / BYTE-LENGTH of a variable-length group: the binder's arithmetic sum, the run-time LENGTH GnuCOBOL does not fold.
-        BoundComputedOperand { Expr: BoundBinary sum } => new FunctionDeviceText(num).ValueText(num.Render(sum, ReceiverContext.None)),
-        // A folded value written as a floating-point literal (the algebraic extreme of a floating-point item: 999E+999) is a
-        // floating-point value, which keeps the image a floating-point literal has.
-        BoundNumericLiteral { FunctionValue: true } lit when IsUnfoldedByGnuCobol(lit) =>
-            new FunctionDeviceText(num).ValueText(num.AsNum(lit, ReceiverContext.None)),
-        _ => null,
-    };
+        using var own = Own();
+        return op switch
+        {
+            BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Numeric } ic } => new FunctionDeviceText(num).CallText(ic),
+            // FUNCTION LENGTH / BYTE-LENGTH of a variable-length group: the binder's arithmetic sum, the run-time LENGTH GnuCOBOL does not fold.
+            BoundComputedOperand { Expr: BoundBinary sum } => new FunctionDeviceText(num).ValueText(num.Render(sum, ReceiverContext.None)),
+            // A folded value written as a floating-point literal (the algebraic extreme of a floating-point item: 999E+999) is a
+            // floating-point value, which keeps the image a floating-point literal has.
+            BoundNumericLiteral { FunctionValue: true } lit when IsUnfoldedByGnuCobol(lit) =>
+                new FunctionDeviceText(num).ValueText(num.AsNum(lit, ReceiverContext.None)),
+            _ => null,
+        };
+    }
+
+    private static EmitBuilder B => NumNodes.Shared.B;
+
+    private static NumNodes K => NumNodes.Shared;
+
+    private static EmitBuilder.FamilyScope Own() => B.Family(EmitFamily.IntrinsicFunctions);
+
+    private static EmitExpr Int(int value) => K.I(value);
+
+    private static EmitExpr Fold(EmitExpr call) => ConstantFold.Fold(B, call);
+
+    /// <summary>The length of the temporary a numeric function's returned value is: <c>FunctionValueField.Length</c> (positions, §2023:15.50.4) or <c>ByteLength</c> (§2023:15.14.4 RV1).</summary>
+    public EmitExpr Length(BoundOperand function, bool bytes)
+    {
+        using var own = Own();
+        return Fold(B.Call(bytes ? RuntimeRefs.FunctionValueField.get_ByteLength : RuntimeRefs.FunctionValueField.get_Length, Field(function)));
+    }
 
     /// <summary>⛔ IS THIS OPERAND A NUMERIC OR INTEGER FUNCTION'S RETURNED VALUE, whose temporary <see cref="Field"/> describes?
     /// A call, the run-time LENGTH sum of a variable-length group (<c>FUNCTION LENGTH (VG)</c>: GnuCOBOL's 4-byte
@@ -71,9 +94,12 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
 
     private bool Comma => num.UnitDecimalPointIsComma;
 
-    private string CallText(BoundIntrinsicCall ic) => Describes(ic)
-        ? RuntimeApi.FunctionFieldText(CallField(ic), Comma)
+    private EmitExpr CallText(BoundIntrinsicCall ic) => Describes(ic)
+        ? FieldText(CallField(ic))
         : ValueText(num.Render(ic, ReceiverContext.None, keepWide: true));
+
+    /// <summary>The characters DISPLAY writes for a <c>FunctionValueField</c>: its <c>DeviceText</c>.</summary>
+    private EmitExpr FieldText(EmitExpr field) => Fold(B.Call(RuntimeRefs.FunctionValueField.DeviceText, field, K.Flag(Comma)));
 
     /// <summary>Does the call's temporary come from its arguments' items rather than from its value alone?</summary>
     private static bool Describes(BoundIntrinsicCall ic) => ic.Sig.DeviceForm switch
@@ -91,19 +117,19 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     /// <remarks>INTAKE(EXACT) - the value is read as the renderer carries it, a scaled integer, an SDIDI or the exact wide form
     /// (a call's value is rendered with keepWide, and this is where that value SETTLES, into its every digit),
     /// never lifted or rounded.</remarks>
-    private string ValueText(NumX x)
+    private EmitExpr ValueText(NumX x)
     {
-        if (x.Real) return RuntimeApi.FloatDisplay(x.Expr);
-        if (x.Dec) return RuntimeApi.FunctionDeviceTextDec(x.Expr, Comma);
-        if (x.Wide) return RuntimeApi.FunctionDeviceTextWide(x.Expr, x.Scale, Comma);
+        if (x.Real) return B.Call(RuntimeRefs.CobolFloat.Display_Double, null, x.Node);
+        if (x.Dec) return Fold(B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_CobolDec_Boolean, null, x.Node, K.Flag(Comma)));
+        if (x.Wide) return B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_CobolWide_Int32_Boolean, null, x.Node, Int(x.Scale), K.Flag(Comma));
         // A run-time-scaled exact value (INTEGER (P + 2.0E0)) settles into the temporary that keeps every digit.
-        if (x.Exact) return RuntimeApi.FunctionFieldText(RuntimeApi.FunctionFieldOfExact(x.Expr, num.IntermediateMode), Comma);
-        if (x.U) return RuntimeApi.FunctionDeviceTextDec(num.DecOperand(x), Comma);
-        return RuntimeApi.FunctionDeviceTextScaled(x.Expr, x.Scale, Comma);
+        if (x.Exact) return FieldText(B.Call(RuntimeRefs.FunctionValueField.OfExact, null, x.Node, num.IntermediateModeNode));
+        if (x.U) return Fold(B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_CobolDec_Boolean, null, num.DecOperandNode(x), K.Flag(Comma)));
+        return Fold(B.Call(RuntimeRefs.CobolNum.DeviceFunctionText_Int128_Int32_Boolean, null, K.W(x.Node), Int(x.Scale), K.Flag(Comma)));
     }
 
     /// <summary>The <c>FunctionValueField</c> a call evaluates to, as a C# expression.</summary>
-    private string CallField(BoundIntrinsicCall ic)
+    private EmitExpr CallField(BoundIntrinsicCall ic)
     {
         if (Describes(ic))
         {
@@ -111,14 +137,13 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
             switch (ic.Sig.DeviceForm, ic.ComparesStrings ? null : ic.Sig.Name)
             {
                 case (FunctionDeviceForm.FixedDigits, _):
-                    return RuntimeApi.FunctionFieldOfDigits(num.DecOperand(num.Render(ic, ReceiverContext.None)), ic.Sig.DeviceDigits);
-                case (_, "ABS"): return RuntimeApi.FunctionFieldAbs(Field(ic.Args[0]));
-                case (_, "MAX"): return RuntimeApi.FunctionFieldMax(ArgumentList(ic));
-                case (_, "MIN"): return RuntimeApi.FunctionFieldMin(ArgumentList(ic));
+                    return B.Call(RuntimeRefs.FunctionValueField.OfDigits, null, num.DecOperandNode(num.Render(ic, ReceiverContext.None)), Int(ic.Sig.DeviceDigits));
+                case (_, "ABS"): return B.Call(RuntimeRefs.FunctionValueField.Abs, Field(ic.Args[0]));
+                case (_, "MAX"): return new IntrinsicNodes(B).StaticUnfolded("FunctionValueField", nameof(FunctionValueField.Max), ArgumentList(ic));
+                case (_, "MIN"): return new IntrinsicNodes(B).StaticUnfolded("FunctionValueField", nameof(FunctionValueField.Min), ArgumentList(ic));
                 case (_, "MEDIAN"):
-                    return num.StandardDecimal
-                        ? RuntimeApi.FunctionFieldMedianStandard(num.IntermediateMode, ArgumentList(ic))
-                        : RuntimeApi.FunctionFieldMedian(num.IntermediateMode, ArgumentList(ic));
+                    return new IntrinsicNodes(B).StaticUnfolded("FunctionValueField", num.StandardDecimal ? nameof(FunctionValueField.MedianStandard) : nameof(FunctionValueField.Median),
+                        [num.IntermediateModeNode, .. ArgumentList(ic)]);
                 case (_, "MEAN"): return Field(ic.Args[0]);
             }
         }
@@ -129,32 +154,32 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     /// image that names it, as the operand lift <c>DecFromApproximation</c> reads it; a binary64 the program computed (F + 0, which is no
     /// approximation) orders by its EXACT value, as <c>DecFromBinary64</c> lifts it - the one order MAX, MIN and an odd MEDIAN take on
     /// COMPUTE, so DISPLAY selects the same argument.</summary>
-    private string FloatField(NumX x) =>
-        x.Approximate ? RuntimeApi.FunctionFieldOfFloat(x.Expr) : RuntimeApi.FunctionFieldOfBinary64(x.Expr, num.IntermediateMode);
+    private EmitExpr FloatField(NumX x) =>
+        x.Approximate ? B.Call(RuntimeRefs.FunctionValueField.OfFloat, null, x.Node) : B.Call(RuntimeRefs.FunctionValueField.OfBinary64, null, x.Node, num.IntermediateModeNode);
 
     /// <summary>A value that describes its own temporary, as a field.</summary>
     /// <remarks>INTAKE(LIFTED) - an exact scaled value is lifted to the SDIDI through the one operand lift; an SDIDI and a binary64 pass
     /// through, and a value on the exact wide form SETTLES here into a temporary that keeps every digit.</remarks>
-    private string ValueField(NumX x) =>
+    private EmitExpr ValueField(NumX x) =>
         x.Real ? FloatField(x)
-        : x.Dec ? RuntimeApi.FunctionFieldOfValue(x.Expr)
-        : x.Wide ? RuntimeApi.FunctionFieldOfWide(x.Expr, x.Scale)
-        : x.Exact ? RuntimeApi.FunctionFieldOfExact(x.Expr, num.IntermediateMode)
-        : RuntimeApi.FunctionFieldOfValue(num.DecOperand(x));
+        : x.Dec ? B.Call(RuntimeRefs.FunctionValueField.OfValue, null, x.Node)
+        : x.Wide ? B.Call(RuntimeRefs.FunctionValueField.OfWide, null, x.Node, Int(x.Scale))
+        : x.Exact ? B.Call(RuntimeRefs.FunctionValueField.OfExact, null, x.Node, num.IntermediateModeNode)
+        : B.Call(RuntimeRefs.FunctionValueField.OfValue, null, num.DecOperandNode(x));
 
     /// <summary>The argument list of a selecting function: the comma list, or one array expression when a table(ALL) is among
     /// the arguments (each of its elements is an argument).</summary>
-    private string ArgumentList(BoundIntrinsicCall ic) =>
-        num.Intrinsics.ArgArray(ic, 0, RuntimeApi.FunctionFieldType, Field)
-        ?? string.Join(", ", ic.Args.Select(Field));
+    private EmitExpr[] ArgumentList(BoundIntrinsicCall ic) =>
+        num.Intrinsics.ArgArray(ic, 0, RuntimeRefs.Types.FunctionValueField, Field) is { } array ? [array] : [.. ic.Args.Select(Field)];
 
     /// <summary>One operand as the <c>FunctionValueField</c> expression it evaluates to - its value and its description. For an argument of a
     /// selecting function it is the field the returned value would copy; for a numeric function's returned value
     /// (<see cref="IsNumericFunctionResult"/>) it is the temporary that DISPLAY shows (<see cref="Of"/>) and LENGTH measures
     /// (<c>RuntimeApi.FunctionFieldLength</c>).</summary>
     /// <remarks>INTAKE(EXACT) - the argument's value and description are read once, unlanded and unrounded within the SDIDI's lift.</remarks>
-    public string Field(BoundOperand a)
+    public EmitExpr Field(BoundOperand a)
     {
+        using var own = Own();
         switch (a)
         {
             case BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Numeric } nested }:
@@ -180,7 +205,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
             // has, so it is described as the unheld argument is: by its value.
             // A held DATE-OF-INTEGER / DAY-OF-INTEGER keeps its fixed digits: they do not depend on the value (CallField).
             case BoundFieldOperand { Place.Item.FunctionDeviceDigits: int deviceDigits }:
-                return RuntimeApi.FunctionFieldOfDigits(num.DecOperand(num.AsNum(a, ReceiverContext.None)), deviceDigits);
+                return B.Call(RuntimeRefs.FunctionValueField.OfDigits, null, num.DecOperandNode(num.AsNum(a, ReceiverContext.None)), Int(deviceDigits));
             case BoundFieldOperand { Place.Item.FunctionValueSeparator: not null }:
                 return ValueField(num.AsNum(a, ReceiverContext.None, keepWide: true));
             // A whole data item (a reference-modified slice is no declared item, Place.DescribedItem); a floating-point item orders by
@@ -190,8 +215,8 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
                 // The copy's length is the item's own, by the one reading the binder gives FUNCTION LENGTH(field) and BYTE-LENGTH(field):
                 // positions (§2023:15.50.4 RV2/r3) and bytes (§2023:15.14.4 RV1) differ for a usage-national item.
                 return pic.IsFloat
-                    ? RuntimeApi.FunctionFieldOfFloatItem(num.DecOperand(read), place.Item.ProfileName, OperandText.AsTransferString(a, num, "DISPLAY of"), place.Item.ByteWidth)
-                    : RuntimeApi.FunctionFieldOfItem(num.DecOperand(read), place.Item.ProfileName, ItemLength.Positions(place.Item), place.Item.ByteWidth);
+                    ? B.Call(RuntimeRefs.FunctionValueField.OfFloatItem, null, num.DecOperandNode(read), NumericDoors.Profile(num.Context, place.Item), IntrinsicDoors.TransferString(a, num, "DISPLAY of"), Int(place.Item.ByteWidth))
+                    : B.Call(RuntimeRefs.FunctionValueField.OfItem, null, num.DecOperandNode(read), NumericDoors.Profile(num.Context, place.Item), Int(ItemLength.Positions(place.Item)), Int(place.Item.ByteWidth));
             default:
                 // An arithmetic expression (GnuCOBOL evaluates it into a temporary), a register, an index: described by its value, and
                 // an expression past the Int128 carrier holds every digit (GnuCOBOL's temporary is arbitrary-precision).
@@ -199,26 +224,23 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
                 NumX value = num.AsNum(a, ReceiverContext.None, keepWide: true);
                 // A binary64 expression (F + 0, NumX.Real) is a binary64 temporary, as ValueField describes a nested function's, so a
                 // MEDIAN's mean reads the same middle kind on DISPLAY as on COMPUTE.
-                return value.Real ? FloatField(value)
-                    : value.Wide ? RuntimeApi.FunctionFieldOfWide(value.Expr, value.Scale)
-                    : value.Exact ? RuntimeApi.FunctionFieldOfExact(value.Expr, num.IntermediateMode)
-                    : RuntimeApi.FunctionFieldOfValue(num.DecOperand(value));
+                return ValueField(value);
         }
     }
 
     /// <summary>A numeric literal argument: GnuCOBOL's literal field has a digit position for every digit written (a leading
     /// zero too), the fraction digits written, and a sign position when a sign was written. A floating-point literal is described
     /// by its value. <see cref="BoundNumericLiteral.Text"/> is always the canonical dot-decimal spelling.</summary>
-    private string LiteralField(BoundNumericLiteral lit)
+    private EmitExpr LiteralField(BoundNumericLiteral lit)
     {
-        string value = num.DecOperand(num.AsNum(lit, ReceiverContext.None));
+        EmitExpr value = num.DecOperandNode(num.AsNum(lit, ReceiverContext.None));
         string text = lit.Text;
-        if (IsFloatingPoint(text)) return RuntimeApi.FunctionFieldOfValue(value);
+        if (IsFloatingPoint(text)) return B.Call(RuntimeRefs.FunctionValueField.OfValue, null, value);
         bool signed = text.Length > 0 && text[0] is '+' or '-';
         string magnitude = signed ? text[1..] : text;
         int point = magnitude.IndexOf('.');
         int digits = magnitude.Count(char.IsAsciiDigit);
         int scale = point < 0 ? 0 : magnitude.Length - point - 1;
-        return RuntimeApi.FunctionFieldOfLiteral(value, digits, scale, signed);
+        return B.Call(RuntimeRefs.FunctionValueField.OfLiteral, null, value, Int(digits), Int(scale), K.Flag(signed));
     }
 }
