@@ -135,6 +135,11 @@ public abstract record MethodTarget : EmitValue
     public abstract MethodRef Definition { get; }
     /// <summary>The method's type arguments; empty for a method that is not generic.</summary>
     public abstract ImmutableArray<EmitType> TypeArguments { get; }
+
+    /// <summary>The method's identity, <c>Type.Name&lt;args&gt;(parameters)</c>. Sealed so no record below prints its members: <see cref="Definition"/> of a
+    /// <see cref="MethodRef"/> is the method itself, which a printout of every member would print without end.</summary>
+    public sealed override string ToString() =>
+        $"{Definition.DeclaringType}.{MethodName}{(TypeArguments.IsEmpty ? "" : "<" + string.Join(", ", TypeArguments) + ">")}({string.Join(", ", Definition.ParameterTypes)})";
 }
 
 /// <summary>What a method is to the language that names it: the C# printer prints a property accessor as the property (<c>x.Prop</c>, <c>x[i]</c>, <c>x.Prop = v</c>) and refuses

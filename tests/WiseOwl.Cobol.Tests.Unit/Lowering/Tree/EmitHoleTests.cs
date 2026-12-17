@@ -180,8 +180,10 @@ public sealed class EmitHoleTests
     {
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.Move);
-        var loop = b.Loop(b.Block());
-        var module = new EmitModule([new EmitUnit("u", new UnconvertedStatements([new RecordedOperation(RecordedKind.Statement, Node: loop)], "test")
+        // a checked operator: no family builds one yet, so the C# printer has no spelling of it
+        var sum = b.NewLocal("sum", new PrimitiveType(Primitive.Int32));
+        var unbuilt = b.LocalDecl(sum, b.Binary(BinaryOp.Add, b.Constant(new PrimitiveType(Primitive.Int32), 1), b.Constant(new PrimitiveType(Primitive.Int32), 2), isChecked: true));
+        var module = new EmitModule([new EmitUnit("u", new UnconvertedStatements([new RecordedOperation(RecordedKind.Statement, Node: unbuilt)], "test")
             { Origin = EmitFamily.Unconverted })], new ModuleDecl("m", [], []));
         Assert.Throws<NotSupportedException>(() => CSharpPrinter.Print(module));
     }

@@ -216,7 +216,7 @@ public sealed class EmitTreeCheckerTests
         AssertFinding(Wrap(b => b.Block(Use(b, b.Binary(BinaryOp.Divide, b.Constant(Int, 1), b.Constant(Int, 1), isChecked: true)))), "has no checked form");
         AssertFinding(Wrap(b => b.Block(Use(b, b.Unary(UnaryOp.Not, b.Constant(Int, 1))))), "no operator of the tree takes it");
         AssertFinding(Wrap(b => b.Block(b.If(b.Constant(Int, 1), b.Block()))), "an if's condition is int, expected bool");
-        AssertFinding(Wrap(b => b.Block(b.Do(b.Logical(LogicalOp.AndAlso, b.Constant(Bool, true), b.Constant(Int, 1))))), "the right of AndAlso is int, expected bool");
+        AssertFinding(Wrap(b => b.Block(b.Do(b.Logical(LogicalOp.AndAlso, b.Constant(Bool, true), b.Constant(Int, 1))))), "operand 2 of AndAlso is int, expected bool");
         Assert.Empty(Findings(Wrap(b => b.Block(Use(b, b.Binary(BinaryOp.Equal, b.Constant(Int, 1), b.Constant(Int, 1)))))));
     }
 

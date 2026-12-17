@@ -763,7 +763,7 @@ internal static class CilWitnesses
             END-PERFORM.
             DISPLAY I.
             STOP RUN.
-        """), "§2023:14.9.28.4 GR10, GR12, GR13", "1\n2\n3\n4\n") { Pending = [EmitFamily.Conditions, EmitFamily.Unconverted] };
+        """), "§2023:14.9.28.4 GR10, GR12, GR13", "1\n2\n3\n4\n") { Pending = [EmitFamily.PlaceAccess] };
 
     /// <summary>EVALUATE (the IfAndEvaluate family; its comparisons are the conditions family's). §2023:14.9.13.4 GR4: the WHEN phrases are processed left to right and the first satisfied is selected (GR5a),
     /// and the statement ends with its statements (GR5c); N is 2, so <c>TWO</c>; with no WHEN selected, WHEN OTHER (GR5b) selects <c>OTHER</c> (M is 9).</summary>
@@ -787,7 +787,7 @@ internal static class CilWitnesses
                 WHEN OTHER DISPLAY "OTHER"
             END-EVALUATE.
             STOP RUN.
-        """), "§2023:14.9.13.4 GR4, GR5", "TWO\nOTHER\n") { Pending = [EmitFamily.Conditions] };
+        """), "§2023:14.9.13.4 GR4, GR5", "TWO\nOTHER\n") { Pending = [EmitFamily.PlaceAccess] };
 
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
