@@ -1293,6 +1293,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
 
     /// <summary>The CORRECTLY-ROUNDED binary32 of this value in one rounding — <see cref="CobolFloat.ScaledToSingle"/>,
     /// never <see cref="ToDouble"/> narrowed.</summary>
+    [GeneratedCodeCallable, CorrectlyRounded]
     public float ToSingle() => CobolFloat.ScaledToSingle(Sig, -Exp);
 
     /// <summary>The text image of an SDIDI intermediate used as an intrinsic function's returned value in a

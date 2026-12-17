@@ -388,10 +388,13 @@ internal static class EmitText
     /// form.</para></summary>
     public static NumX UnscaledLit(string text)
     {
+        var k = NumNodes.Shared;
+        using var scope = k.B.Family(EmitFamily.NumericExpressions);
         if (!WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryUnscaledParts(text, out string digits, out int scale))
-            return new NumX(text.Trim().TrimStart('+'), 0, Real: true);
-        var (lit, u) = IntLiteralX(digits);
-        return new NumX(lit, scale, U: u, Digits: WiseOwl.Cobol.Frontend.Common.NumericLiteral.UnscaledDigitBound(digits));
+            // a floating-point literal's own text is a binary64 constant (the literal the source wrote, read exactly as C# reads it)
+            return new NumX(k.B.Constant(new PrimitiveType(Primitive.Double), double.Parse(text.Trim().TrimStart('+'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture)), 0, Real: true);
+        var literal = k.IntLiteral(digits, out bool u);
+        return new NumX(literal, scale, U: u, Digits: WiseOwl.Cobol.Frontend.Common.NumericLiteral.UnscaledDigitBound(digits));
     }
 
     /// <summary>The C# literal for an unscaled integer digit string: <c>…L</c> while it fits <see cref="long"/>
