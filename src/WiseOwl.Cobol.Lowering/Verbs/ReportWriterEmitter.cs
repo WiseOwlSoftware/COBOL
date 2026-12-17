@@ -1227,23 +1227,35 @@ internal sealed class ReportWriterEmitter(
     private static readonly EmitType SelectorDelegate = new GenericInstance(RuntimeRefs.Types.Func_2, [SelectorInt, SelectorBool]);
 
     /// <summary>The engine argument a GENERATE / TERMINATE passes: this unit's cached selector for
-    /// <paramref name="r"/>, or nothing when no declarative in its GR4 chain names a group of the report.</summary>
-    private string SelectorArgument(ReportModel r) =>
-        dispatch.BeforeReportingSelectors.Contains(r)
-            ? $"{SelectorField(r)} ??= __gi => {SelectorName(r)}(__gi, false)"
-            : "";
+    /// <paramref name="r"/> (<c>__brSel_r ??= __gi => __BeforeReporting_r(__gi, false)</c>), or the null delegate when no declarative in its GR4 chain names a group of the report.</summary>
+    private EmitExpr SelectorArgument(EmitBuilder b, ReportModel r)
+    {
+        if (!dispatch.BeforeReportingSelectors.Contains(r)) return b.Constant(SelectorDelegate, null);
+        if (ctx.Tree is not { } tree) return ReportWriterDoors.CachedSelector(b, SelectorField(r), SelectorName(r), SelectorDelegate);   // an OO method's local function and slot
+        var self = tree.Self;
+        EmitPlace Field() => b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, SelectorField(r), SelectorDelegate, false));
+        var gi = b.Stamp(new ParameterDecl("__gi", SelectorInt, Nullability.Oblivious, null));
+        var delegateBody = b.Block(b.Return(b.Call(SelectorMethod(self, r), b.Load(b.ThisAt(self)), b.Load(b.ParamAt(0, "__gi", SelectorInt)), b.Constant(SelectorBool, false))));
+        return b.Coalesce(b.Load(Field()), b.Store(Field(), b.Lambda(null, [gi], delegateBody, SelectorDelegate, isStatic: false)));
+    }
 
     /// <summary>The engine of <paramref name="r"/> as THIS unit reaches it — its own field, or the declaring
     /// container's through the <c>__outer</c> chain for an inherited GLOBAL report (§2023:13.18.27.4 GR2).</summary>
-    private string Engine(ReportModel r) => RuntimeApi.ReportEngine(r.CsIndex, ctx.Data.Reports.Depth(r));
+    private EmitExpr Engine(EmitBuilder b, ReportModel r) =>
+        ctx.Tree is { } tree ? tree.Places.ReportEngine(r.CsIndex, ctx.Data.Reports.Depth(r)) : ReportWriterDoors.Engine(b, r.CsIndex, ctx.Data.Reports.Depth(r));
+
+    /// <summary>The builder of the statement's nodes: the unit's tree's (an object-oriented method's is its class half's).</summary>
+    private EmitBuilder Builder => ctx.Tree?.Builder ?? throw new InvalidOperationException("a report writer statement is emitted where no builder is open");
 
     // ── Verb emission (ISO §2023:14.9.21 / §2023:14.9.16 / §2023:14.9.46) ───────────────────────────────────────────────────
 
     /// <summary>INITIATE: one engine call per report, in written order (§2023:14.9.21.4 GR5).</summary>
     public void EmitInitiate(BoundInitiate s)
     {
+        var b = Builder;
+        using var family = b.Family(EmitFamily.ReportWriter);
         foreach (var r in s.Reports)
-            ctx.Writer.Line($"{Engine(r)}.Initiate();");
+            ctx.Writer.Node(b.Do(b.Call(RuntimeRefs.CobolReport.Initiate, Engine(b, r))));
     }
 
     /// <summary>GENERATE: detail reporting names the detail group and prints it; summary reporting (the report-name form,
@@ -1251,25 +1263,30 @@ internal sealed class ReportWriterEmitter(
     /// (<see cref="BoundGenerate.SummaryDetail"/>).</summary>
     public void EmitGenerate(BoundGenerate s)
     {
+        var b = Builder;
+        using var family = b.Family(EmitFamily.ReportWriter);
         if (s.Detail is { } det && det.Name is null)
         {
             // A GENERATE-able detail always has a data-name (§2023:13.16.3 SR7) — unreachable unless the binder let
             // an unnamed group through; loud, never a silent wrong-group generate (§1.4).
-            ctx.Writer.Line(LoudStmt($"GENERATE of an unnamed detail group of report {s.Report.Name}"));
+            ctx.Writer.Node(LoudStmt(b, $"GENERATE of an unnamed detail group of report {s.Report.Name}"));
             return;
         }
-        string sel = SelectorArgument(s.Report);
-        string call = s.Detail is { } d ? $"Generate({CsLiteral(d.Name!)}" : $"GenerateSummary({(s.SummaryDetail is { } sd ? CsLiteral(sd.Name!) : "null")}";
-        EmitPresenting(() => ctx.Writer.Line($"{Engine(s.Report)}.{call}{(sel.Length > 0 ? ", " + sel : "")});"));
+        var selector = SelectorArgument(b, s.Report);
+        var name = s.Detail is { } d ? b.Constant(SelectorText, d.Name!) : b.Constant(SelectorText, s.SummaryDetail is { } sd ? sd.Name! : null);
+        var call = s.Detail is not null ? RuntimeRefs.CobolReport.Generate : RuntimeRefs.CobolReport.GenerateSummary;
+        EmitPresenting(b, () => [b.Do(b.Call(call, Engine(b, s.Report), name, selector))]);
     }
 
     /// <summary>TERMINATE: one engine call per report, in written order (§2023:14.9.46.4 GR4).</summary>
-    public void EmitTerminate(BoundTerminate s) =>
-        EmitPresenting(() =>
-        {
-            foreach (var r in s.Reports)
-                ctx.Writer.Line($"{Engine(r)}.Terminate({SelectorArgument(r)});");
-        });
+    public void EmitTerminate(BoundTerminate s)
+    {
+        var b = Builder;
+        using var family = b.Family(EmitFamily.ReportWriter);
+        EmitPresenting(b, () => [.. s.Reports.Select(r => (EmitStmt)b.Do(b.Call(RuntimeRefs.CobolReport.Terminate, Engine(b, r), SelectorArgument(b, r))))]);
+    }
+
+    private static readonly PrimitiveType SelectorText = new(Primitive.String);
 
     /// <summary>The engine call(s) of a PRESENTING statement — a GENERATE or TERMINATE, the two statements that print report
     /// lines — inside the checking scope that carries the statement's EC-SIZE enablement to the compose and presence
@@ -1281,14 +1298,13 @@ internal sealed class ReportWriterEmitter(
     /// the ONE save/set/restore every statement guard opens (<see cref="EcEmitter.OpenGateFlags"/>), so a USE BEFORE
     /// REPORTING procedure the engine runs between two groups starts from its own baseline and the flags stand again for
     /// the next compose. A statement whose line enables none of them emits the bare call.</summary>
-    private void EmitPresenting(Action emitCalls)
+    private void EmitPresenting(EmitBuilder b, Func<ImmutableArray<EmitStmt>> calls)
     {
         var enabled = ecState.EnabledChecks;
-        if (enabled == SizeChecks.None) { emitCalls(); return; }
-        string[] flags = [.. EcState.SizeCheckRows.Where(row => (enabled & row.Bit) != 0).Select(row => row.Flag)];
-        using (ec.OpenGateFlags(flags))
-        using (ctx.Writer.Block("try"))
-            emitCalls();
+        var statements = enabled == SizeChecks.None
+            ? calls()
+            : ReportWriterDoors.UnderChecking(ctx.Writer, b, ec, [.. EcState.SizeCheckRows.Where(row => (enabled & row.Bit) != 0).Select(row => row.Flag)], calls());
+        foreach (var statement in statements) ctx.Writer.Node(statement);
     }
 
     /// <summary>SUPPRESS PRINTING (§2023:14.9.45): name the group of the enclosing USE BEFORE REPORTING procedure
@@ -1296,8 +1312,12 @@ internal sealed class ReportWriterEmitter(
     /// instance of that group only when the statement executes during that group's own hook (GR1/GR2)
     /// — printing, page advance, NEXT GROUP and LINE-COUNTER changes, but NOT the end-of-group sum reset.
     /// The argument is the group's ordinal in its report description: the <c>ReportGroup.Index</c> that
-    /// <see cref="EmitReportConstruction"/>'s AddGroup order assigns and the §2023:14.9.49.4 GR4 selector switches on.</summary>
-    public void EmitSuppress(BoundSuppress s) =>
-        ctx.Writer.Line($"{Engine(s.Report)}.SuppressPrinting({s.Report.Groups.IndexOf(s.Group)});   "
-            + $"// §2023:14.9.45.4 GR1 — {s.Group.Name ?? "(unnamed group)"}");
+    /// <see cref="EmitReportConstruction"/>'s AddGroup order assigns and the §2023:14.9.49.4 GR3 selector switches on.</summary>
+    public void EmitSuppress(BoundSuppress s)
+    {
+        var b = Builder;
+        using var family = b.Family(EmitFamily.ReportWriter);
+        ctx.Writer.Node(b.Commented(b.Do(b.Call(RuntimeRefs.CobolReport.SuppressPrinting, Engine(b, s.Report), b.Constant(SelectorInt, s.Report.Groups.IndexOf(s.Group)))),
+            $"§2023:14.9.45.4 GR1 — {s.Group.Name ?? "(unnamed group)"}"));
+    }
 }

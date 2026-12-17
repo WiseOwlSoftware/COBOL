@@ -171,6 +171,12 @@ internal sealed class DispatchState
     public string RunUseCall(int id, PcRange range) =>
         $"__RunUse({id}, {NonEmpty(id, range).Start}, {range.End})";
 
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<EmitBuilder, LocalFunction> _ioChecks = new();
+
+    /// <summary>The identity of an object's method's local function <c>__IoCheck</c> (one per method, whose builder is <paramref name="b"/>): the statements that call it and the machinery that
+    /// declares it (<c>DispatchEmitter.UseMachinery</c>) name the same one.</summary>
+    public LocalFunction IoCheckFunction(EmitBuilder b, EmitType returns) => _ioChecks.GetValue(b, key => key.NewLocalFunction("__IoCheck", returns));
+
     /// <summary>The same call as a node: <c>this.__RunUse(id, start, end)</c> of the program class <paramref name="self"/>, whose <c>__RunUse</c> returns the
     /// declarative's resume action under the EC model (<paramref name="returnsAction"/>) and nothing otherwise (DispatchEmitter.EmitUseMachinery declares it).</summary>
     public EmitExpr RunUseNode(EmitBuilder b, ModuleType self, int id, PcRange range, bool returnsAction)

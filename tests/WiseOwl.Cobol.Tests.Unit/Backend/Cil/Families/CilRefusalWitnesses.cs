@@ -100,7 +100,7 @@ internal static class CilRefusalWitnesses
         R("rraise", 2023, Program("RRAISE", "", "    RAISE EXCEPTION EC-SIZE-OVERFLOW."), "RAISE (its exception machinery is a tree)"),
         R("rlocale", 2023, Program("RLOCALE", "", "    SET LOCALE LC_ALL TO USER-DEFAULT."), "SET LOCALE"),
         R("rinvoke", 2023, Program("RINVOKE", "01 O USAGE OBJECT REFERENCE.", "    INVOKE O \"Run\"."), "INVOKE", ObjectOrientedStatements),
-        R("rcommit", 2023, Program("RCOMMIT", "", "    COMMIT."), "COMMIT", MessagingAndTransactions),
+        R("rcommit", 2023, Program("RCOMMIT", "", "    COMMIT."), "COMMIT, whose foreign-file check (the USE hook of a file this element does not describe) is emit-tree nodes"),
         R("rmovecorr", 2023, Program("RMOVECORR", "01 G1.\n    05 A PIC 9.\n01 G2.\n    05 A PIC 9.", "    MOVE CORRESPONDING G1 TO G2."),
             "MOVE CORRESPONDING"),
         // ── Data ──
@@ -130,7 +130,7 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION.
             MAIN-PARA.
                 STOP RUN.
-            """), "a file", FileInputOutput, Unconverted),
+            """), "a file", Unconverted),
         R("rfunction", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             FUNCTION-ID. RFUNCTION.
@@ -217,7 +217,7 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION.
             MAIN-PARA.
                 STOP RUN.
-            """), "a REPORT SECTION, whose file the compilation's admission refuses first; the unit's facts are still read", FileInputOutput, ReportScreenCommunicationSections, Unconverted),
+            """), "a REPORT SECTION, whose file the compilation's admission refuses first; the unit's facts are still read", ReportScreenCommunicationSections, Unconverted),
         R("rcommunication", 85, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RCOMMUNICATION.
@@ -228,7 +228,7 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION.
             MAIN-PARA.
                 STOP RUN.
-            """), "a COMMUNICATION SECTION", MessagingAndTransactions),
+            """), "a COMMUNICATION SECTION"),
         R("rdebug", 85, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RDEBUG.
