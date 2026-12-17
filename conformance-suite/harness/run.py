@@ -48,7 +48,7 @@ whole run (never one narrowed by `--test`) replaces it, and an `--editions` run 
 ran and keeps every other edition's.
 
 Exit status: 0 GREEN (or a baseline recorded), 1 RED, 2 a usage or configuration error.
-Standard library only (§5), with this repository's scripts/standard_streams.py and scripts/gate_slot.py (the host-wide child
+Standard library only (§5), with this repository's scripts/standard_streams.py and scripts/child_slots.py (the host-wide child
 budget, kb/Work PB6807): Windows, Linux and z/OS.
 """
 from __future__ import annotations
@@ -82,7 +82,7 @@ import config  # noqa: E402  (this directory's: the adapter, profile and baselin
 from config import FAIL, NO_VERDICT, NOT_APPLICABLE, PASS, VERDICTS, Step, StepContext  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
-import gate_slot  # noqa: E402  (scripts/: the host-wide child budget, kb/Work PB6807)
+import child_slots as slots  # noqa: E402  (scripts/: the host-wide child budget, kb/Work PB6807)
 
 VERDICT = "=== CONFORMANCE RUN: "
 #: The default hang guard per process, in seconds: generous, a guard against a hang and never a time expectation.
@@ -122,17 +122,17 @@ def _feed(stream, data: bytes) -> None:
         pass
 
 
-_child_slots: gate_slot.ChildSlots | None = None
+_child_slots: slots.ChildSlots | None = None
 _child_slots_guard = threading.Lock()
 
 
-def child_slots() -> gate_slot.ChildSlots:
+def child_slots() -> slots.ChildSlots:
     """THE HOST-WIDE CHILD BUDGET this process draws from (kb/Work PB6807), made once: `--jobs` bounds this run's threads, the
-    pool bounds every child process of every run, test host and gate on the machine."""
+    pool bounds every child process of every run and test host on the machine."""
     global _child_slots
     with _child_slots_guard:
         if _child_slots is None:
-            _child_slots = gate_slot.ChildSlots.from_environment()
+            _child_slots = slots.ChildSlots.from_environment()
         return _child_slots
 
 
@@ -1188,7 +1188,7 @@ def self_test() -> int:
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         # The arms draw their stub processes' slots from a pool of their own, never the host's (kb/Work PB6807).
-        os.environ[gate_slot.CHILD_DIR_ENV] = str(root / "child-slots")
+        os.environ[slots.CHILD_DIR_ENV] = str(root / "child-slots")
         stub = root / "stubcc.py"
         stub.write_text(_STUB, encoding="utf-8", newline="\n")
         for test_id, (directives, out, _) in {**stub_tests, **hang_tests}.items():
@@ -1450,7 +1450,7 @@ def self_test() -> int:
 
         global _child_slots
         (root / "worker-slots").mkdir()
-        saved_slots, _child_slots = _child_slots, gate_slot.ChildSlots(root / "worker-slots", cap=1)
+        saved_slots, _child_slots = _child_slots, slots.ChildSlots(root / "worker-slots", cap=1)
         try:
             probe_pool = WorkerPool(None, ("unused",), 1)   # type: ignore[arg-type]  (the server is only carried)
             fake = _SlotProbe()

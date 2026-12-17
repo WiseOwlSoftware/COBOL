@@ -56,12 +56,12 @@ import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SUITE = REPO / "conformance-suite"
-sys.path.insert(0, str(REPO / "scripts"))  # detached, process_job, standard_streams
+sys.path.insert(0, str(REPO / "scripts"))  # host_os, process_job, standard_streams
 sys.path.insert(0, str(SUITE / "harness"))  # the suite runner's adapter reader and its output rule
 import config as suite_config  # noqa: E402
 import run as suite_run  # noqa: E402
 import toolchain  # noqa: E402  (THE target framework, read from Directory.Build.props: kb/Work PB5971)
-from detached import open_shared_log  # noqa: E402  (the one opener of a log this tool shares with the tree it runs)
+from host_os import open_shared_log  # noqa: E402  (the one opener of a log this tool shares with the tree it runs)
 from process_job import ProcessJob  # noqa: E402  (the one way to hold, and kill, a whole process tree)
 from standard_streams import ensure_utf8  # noqa: E402
 
