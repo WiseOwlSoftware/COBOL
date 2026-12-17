@@ -557,10 +557,20 @@ internal static class EmitDeclarationChecker
                 foreach (var inherited in decl.Interfaces.OfType<ModuleType>()) Add(inherited);
             }
             foreach (var listed in type.Interfaces.OfType<ModuleType>()) Add(listed);
+            // a public instance member of a base class of the module implements an interface member too (C# interface mapping, ECMA-334 clause 18.6.5)
+            var chain = new List<TypeDecl> { type };
+            for (var up = type.BaseType; up is not null;)
+            {
+                if (up is not ModuleType baseModule) return;   // a runtime class's public members (BASE's New, FactoryObject) may implement the interface's: unseen
+                if (!types.TryGetValue(baseModule.QualifiedName, out var baseDecl) || baseDecl.HasUnconvertedMembers) return;   // text, or a class of another assembly: unseen
+                chain.Add(baseDecl);
+                up = baseDecl.BaseType;
+                if (chain.Count > types.Count) return;   // a cycle: D22 reports it
+            }
             foreach (var (name, face) in interfaces.OrderBy(i => i.Key, StringComparer.Ordinal))
                 foreach (var member in face.Methods.Where(m => m.Slot == MethodSlot.Abstract))
                 {
-                    bool implemented = type.Methods.Any(m => m.ExplicitInterface is null && !m.IsStatic && m.Visibility == Visibility.Public && m.Name == member.Name
+                    bool implemented = chain.SelectMany(t => t.Methods).Any(m => m.ExplicitInterface is null && !m.IsStatic && m.Visibility == Visibility.Public && m.Name == member.Name
                         && m.Parameters.Length == member.Parameters.Length && m.Parameters.Zip(member.Parameters).All(p => EmitTypeText.Same(p.First.SignatureType, p.Second.SignatureType))
                         && EmitTypeText.Same(m.Return, member.Return));
                     if (!implemented) Report(type, qualified, $"D22: the type implements neither {name}.{member.Name} nor lists it explicitly (CS0535)");
