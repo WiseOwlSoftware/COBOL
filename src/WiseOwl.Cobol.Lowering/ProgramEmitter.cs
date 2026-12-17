@@ -169,8 +169,8 @@ internal sealed class ProgramEmitter
             if (comp.Expansions.EmittedHere(cls.Symbol.ClrName))
             {
                 var (halves, interfaces, copies) = _oo.EmitClassUnit(cls, rendered, w);
-                Unit($"class {cls.Symbol.ClrName}", halves, null, interfaces);
-                if (!copies.IsEmpty) Unit($"class {cls.Symbol.ClrName} copies", copies, null);
+                Unit($"class {cls.Symbol.ClrName}", [], null, [.. halves, .. interfaces]);
+                if (!copies.IsEmpty) Unit($"class {cls.Symbol.ClrName} copies", [], null, [.. copies]);
             }
         foreach (var skeleton in comp.Expansions.Skeletons)
             Unit($"skeleton {skeleton.ClrName}", [], null, OoEmitter.EmitSkeletonUnit(skeleton, comp.PublishesSignatures));
