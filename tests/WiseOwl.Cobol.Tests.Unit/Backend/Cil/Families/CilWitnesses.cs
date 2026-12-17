@@ -983,6 +983,41 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.9.15.4 GR1c", "NOT-ALLOC\nAFTER\nKEPT\n");
 
+    // ── EXTERNAL and GLOBAL data ───────
+
+    /// <summary>The record E-REC is external in both programs, so INNER's E-REC is the same data (§2023:13.18.22.4 GR1), and G is a global name the contained INNER references
+    /// without describing it (§2023:13.18.27.4 GR2). INNER shows the values EXTGLOB left: <c>ABC42</c>; it moves XYZ into the shared record and adds 1 to G (§2023:14.9.2.4 GR1),
+    /// and after its GOBACK returns control (§2023:14.9.18.4 GR2) EXTGLOB shows both: <c>XYZ43</c>. It waits on the CALL and on the reads of an external record and a global item, which <c>PlaceTree</c> does not build yet, so DISPLAY reads them through its door's text.</summary>
+    public static readonly CilWitnessProgram ExternalAndGlobal = new("extglobal", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. EXTGLOB.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 E-REC EXTERNAL.
+            05 E1 PIC X(3).
+        01 G PIC 9(2) GLOBAL VALUE 42.
+        PROCEDURE DIVISION.
+        MAIN-P.
+            MOVE "ABC" TO E1.
+            CALL "INNER".
+            DISPLAY E1 G.
+            STOP RUN.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. INNER.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 E-REC EXTERNAL.
+            05 E1 PIC X(3).
+        PROCEDURE DIVISION.
+        INNER-P.
+            DISPLAY E1 G.
+            MOVE "XYZ" TO E1.
+            ADD 1 TO G.
+            GOBACK.
+        END PROGRAM INNER.
+        END PROGRAM EXTGLOB.
+        """), "§2023:13.18.22.4 GR1, §2023:13.18.27.4 GR2", "ABC42\nXYZ43\n") { Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display, WiseOwl.Cobol.Lowering.Tree.EmitFamily.InterProgramCommunication] };
+
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -996,5 +1031,5 @@ internal static class CilWitnesses
          StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
          GoToDepending, PerformTimes, PerformVarying, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
-         RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated];
+         RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal];
 }

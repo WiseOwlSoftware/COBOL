@@ -91,6 +91,7 @@ src/WiseOwl.Cobol.Lowering/Emit/NumValue.cs
 src/WiseOwl.Cobol.Lowering/Emit/NumNodes.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/BitImageCodec.cs
 src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs
+src/WiseOwl.Cobol.Lowering/EmitterState.cs
 src/WiseOwl.Cobol.Lowering/EcEmitter.cs
 src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs
 src/WiseOwl.Cobol.Lowering/ExceptionSelectionEmitter.cs

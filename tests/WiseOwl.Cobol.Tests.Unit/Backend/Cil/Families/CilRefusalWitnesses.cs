@@ -199,7 +199,7 @@ internal static class CilRefusalWitnesses
                 STOP RUN.
             """), "LOCAL-STORAGE", Unconverted),
         R("rtypedef", 2023, Program("RTYPEDEF", "01 T TYPEDEF PIC 9.", ""), "a TYPEDEF"),
-        R("rexternal", 2023, Program("REXTERNAL", "01 A PIC 9 EXTERNAL.", ""), "an EXTERNAL item's backing", ExternalAndGlobalData),
+        R("rexternal", 2023, Program("REXTERNAL", "01 A PIC 9 EXTERNAL.", ""), "an EXTERNAL item's backing"),
         R("rreport", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RREPORT.
