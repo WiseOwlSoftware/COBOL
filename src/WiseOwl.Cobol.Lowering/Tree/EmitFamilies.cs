@@ -185,7 +185,7 @@ public static class EmitFamilies
             S("Verbs/CommunicationEmitter.cs"), S("Verbs/MessagingEmitter.cs"), S("Verbs/TransactionEmitter.cs")),
         Row(EmitFamily.Locale, "the SET LOCALE statement", [typeof(BoundSetLocale), typeof(BoundSaveLocale)],
             [.. M("Verbs/SetEmitter.cs", "SetEmitter", "EmitSetLocale", "EmitSaveLocale")]).At(EmitFamilyStatus.Converted),
-        Row(EmitFamily.BinderResidue, "a statement the binder refused or deferred", [typeof(BoundUnsupported), typeof(BoundDeferredToExpansion), typeof(BoundRejected)]),
+        Row(EmitFamily.BinderResidue, "a statement the binder refused or deferred", [typeof(BoundUnsupported), typeof(BoundDeferredToExpansion), typeof(BoundRejected)], S("Verbs/BinderResidueNodes.cs")).At(EmitFamilyStatus.Converted),
 
         Unit(EmitFamily.Conditions, "conditions", S("Emit/ConditionRenderer.cs"), S("Emit/ClassConditionRenderer.cs"), S("Emit/ConditionNodes.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.IntrinsicFunctions, "intrinsic functions", S("Emit/IntrinsicRenderer.cs"), S("Emit/IntrinsicRenderer.Nodes.cs"), S("Emit/IntrinsicNodes.cs"),
