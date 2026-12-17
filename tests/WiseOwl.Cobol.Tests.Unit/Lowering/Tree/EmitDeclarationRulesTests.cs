@@ -242,7 +242,7 @@ public sealed class EmitDeclarationRulesTests
         { "B21c", "B21: the parameter 'x' is read where closure environment" },
         { "B17", "B17: the base call names 'M' of this:Other, which is no base class of Derived" },
         { "B17b", "B17: the base call of 'M' has a receiver other than this" },
-        { "B17c", "B17: the base call of 'M' stands in a lambda or a local function" },
+        { "B17c", "B17: the base call of 'M' stands in a lambda" },
         { "B18", "B18: typeof names string?" },
         { "B19", "B19: the enclosing method's parameter 'n' is named outside the body of a local function" },
         { "B19b", "B19: the enclosing method's parameter 'n' is passed by reference, which no local function captures" },
@@ -497,14 +497,11 @@ public sealed class EmitDeclarationRulesTests
         "B17b" => Module(b => [TypeOf(b, "Base", TypeDeclKind.Class, methods: [MethodOf(b, "M") with { Slot = MethodSlot.Virtual }]),
             TypeOf(b, "Derived", methods: [MethodOf(b, "Run", parameters: [ParamOf(b, "other", M("Derived"))], body: b.Block(b.Do(
                 new Call(new MethodRef(M("Base"), "M", [], VoidT, false, 0), b.Load(b.ParamAt(0, "other", M("Derived"))), []) { Origin = EmitFamily.ProgramShell, IsBaseCall = true })))]) with { BaseType = M("Base") }]),
-        "B17c" => Module(b =>
-        {
-            var function = b.NewLocalFunction("Inner", VoidT);
-            return [TypeOf(b, "Base", TypeDeclKind.Class, methods: [MethodOf(b, "M") with { Slot = MethodSlot.Virtual }]),
-                TypeOf(b, "Derived", methods: [MethodOf(b, "Run", body: b.Block(
-                    b.LocalFunctionDecl(function, [], b.Block(b.Do(b.BaseCall(M("Derived"), new MethodRef(M("Base"), "M", [], VoidT, false, 0))))),
-                    b.Do(b.CallLocal(function))))]) with { BaseType = M("Base") }];
-        }),
+        "B17c" => Module(b => [TypeOf(b, "Base", TypeDeclKind.Class, methods: [MethodOf(b, "M") with { Slot = MethodSlot.Virtual }]),
+            TypeOf(b, "Derived", methods: [MethodOf(b, "Run", body: b.Block(
+                b.LocalDecl(b.NewLocal("inner", RuntimeRefs.Types.Action),
+                    b.Lambda(null, [], b.Block(b.Do(b.BaseCall(M("Derived"), new MethodRef(M("Base"), "M", [], VoidT, false, 0)))), RuntimeRefs.Types.Action, isStatic: false))))])
+                with { BaseType = M("Base") }]),
         // B18: typeof names a type with a runtime type object of its own
         "B18" => Wrap(b => b.Block(b.Return(b.TypeOf(new NullableType(Str)))), ret: RuntimeRefs.Types.Type),
         // B19 (kb/Work PB7251 wave D): a local function's body names its method's by-value parameter by the parameter's own index, name and type; the method names its own as a ParamPlace

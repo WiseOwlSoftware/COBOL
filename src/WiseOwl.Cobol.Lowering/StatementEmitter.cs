@@ -206,9 +206,17 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     {
         // Render children consecutively (D-P2); "terminates" iff the last child does (a GET/SET
         // wrapper never changes the wrapped statement's fall-through shape).
-        bool terminated = false;
-        foreach (var step in n.Steps) terminated = EmitStatement(step);
-        return terminated;
+        bool Steps()
+        {
+            bool terminated = false;
+            foreach (var step in n.Steps) terminated = EmitStatement(step);
+            return terminated;
+        }
+        // An INVOKE's BY REFERENCE views read the identification its sequence declared from inside their lambdas (§2023:14.9.23.4 GR7a, §2023:14.2.3 GR8): the sequence is
+        // one capture frame around both.
+        if (!OoEmitter.CapturesIdentification(n) || _ctx.Tree is not { } tree) return Steps();
+        using var statements = tree.Builder.Family(Tree.EmitFamily.ObjectOrientedStatements);
+        return PlaceIdentification.InCaptureFrame(_ctx, tree, Steps);
     }
 
     public bool Visit(BoundNextSentence n) { _controlFlow.EmitNextSentence(n); return true; }
@@ -344,7 +352,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     // accessors) has its frame opened around the fires as well.
     public bool Visit(BoundDebugTriggered n)
     {
-        if (!CallEmitter.CapturesIdentification(n.Inner) || _ctx.Tree is not { } tree) return _debug.Emit(n, EmitStatement);
+        if (!(CallEmitter.CapturesIdentification(n.Inner) || OoEmitter.CapturesIdentification(n.Inner)) || _ctx.Tree is not { } tree) return _debug.Emit(n, EmitStatement);
         using var debugging = tree.Builder.Family(Tree.EmitFamily.Debugging);
         return PlaceIdentification.InCaptureFrame(_ctx, tree, () => _debug.Emit(n, EmitStatement));
     }

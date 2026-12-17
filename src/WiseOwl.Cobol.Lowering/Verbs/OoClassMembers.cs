@@ -106,8 +106,10 @@ internal sealed partial class OoEmitter
         return ClassNamed(DerivationTypeName(host, position, m.IsFactory));
     }
 
-    /// <summary><paramref name="m"/>'s C# method, declared by <paramref name="declaring"/> under <paramref name="name"/> (its own name, or its SUPER target's).</summary>
-    private static MethodRef MethodRefOf(EmitType declaring, string name, OoMethodSymbol m) => new(declaring, name, ParameterTypesOf(m), ReturnTypeOf(m), false, 0);
+    /// <summary><paramref name="m"/>'s C# method, declared by <paramref name="declaring"/> under <paramref name="name"/> (its own name, or its SUPER target's), returning the type
+    /// of <paramref name="typed"/> (by default <paramref name="m"/>; a class's C# interface types each method by the root of its override chain).</summary>
+    private static MethodRef MethodRefOf(EmitType declaring, string name, OoMethodSymbol m, OoMethodSymbol? typed = null) =>
+        new(declaring, name, ParameterTypesOf(m), ReturnTypeOf(typed ?? m), false, 0);
 
     /// <summary>The slot of <paramref name="m"/>'s C# method in the type being rendered (D7's total modifier table): virtual by default (§2023:9.3.6 runtime-class dispatch); an
     /// override (<see cref="Overrides"/>) overrides the method a base call there reaches, sealed when it is FINAL and its class is not already sealed; a FINAL root method, or any
@@ -135,20 +137,27 @@ internal sealed partial class OoEmitter
     private static Block ForwardingBody(EmitBuilder b, EmitExpr call, EmitType returns, bool cast) =>
         EmitTypeText.Is(returns, Primitive.Void) ? b.Block(b.Do(call)) : b.Block(b.Return(Returned(b, call, returns, cast)));
 
-    /// <summary>The call a SUPER that selected <paramref name="selected"/> makes in the type being rendered (§2023:8.4.3.8.4 GR3/GR4; <see cref="SuperCallTarget"/>): a base call
-    /// of the selected method when the emitted derivation reaches it below, else a direct call of its SUPER TARGET in the type that defines it, through <c>this</c> as that type.</summary>
-    private Call SuperCall(EmitBuilder b, ModuleType self, OoMethodSymbol selected, ImmutableArray<EmitExpr> args)
+    /// <summary>⛔ A SUPER call as a node (§2023:8.4.3.8.4 GR3/GR4), of the method <paramref name="method"/> the selected definition <paramref name="selected"/> overrides or is, made in
+    /// the type being rendered, <paramref name="self"/>: through the virtual SUPER ENTRY of the class whose definitions the type renders when <paramref name="entry"/> (an
+    /// unqualified SUPER) and the class has one; else a non-virtual base call when the emitted derivation reaches the selected method below the type, naming the type that
+    /// defines it; else the selected method's SUPER TARGET in the type that defines it, reached directly.</summary>
+    private Call SuperCall(EmitBuilder b, ModuleType self, OoMethodSymbol? selected, MethodRef method, bool entry, params ImmutableArray<EmitExpr> args)
     {
-        var f = _frame ?? throw new InvalidOperationException($"OoEmitter: a SUPER call of '{selected.Name}' outside a class's derivation");
-        if (f.Stack.SuperCallReaches(f.Position, selected))
-            return b.BaseCall(self, MethodRefOf(DeclaringTypeOf(f.Stack, selected), selected.ClrName, selected), args);
-        var (host, position) = f.Stack.DefinitionSite(selected.Owner);
-        if (host.Origin is OoSymbolOrigin.Source && !host.SuperTargets.Contains((position, selected)))
+        MethodRef Named(EmitType type, string name) => method with { DeclaringType = type, Name = name, Role = MethodRole.Ordinary };
+        if (entry && selected is not null && _frame is { } f && f.Rendered.SuperEntries.Contains((selected.RosterKey, selected.IsFactory)))
+            return b.Call(Named(self, NamingConvention.SuperEntryName(f.Rendered, selected.ClrName)), b.Load(b.ThisAt(self)), args);
+        if (selected is null || _frame is not { } frame || frame.Stack.SuperCallReaches(frame.Position, selected))
+        {
+            // the base call names the method of the type that defines what it reaches: the selected definition's (DeclaringTypeOf), or the declaring runtime type's
+            return b.BaseCall(self, selected is null || _frame is not { } at ? method : method with { DeclaringType = DeclaringTypeOf(at.Stack, selected) }, args);
+        }
+        var (host, hostPosition) = frame.Stack.DefinitionSite(selected.Owner);
+        if (host.Origin is OoSymbolOrigin.Source && !host.SuperTargets.Contains((hostPosition, selected)))
             throw new InvalidOperationException($"OoEmitter: SUPER selects '{selected.Owner.Name}'.'{selected.Name}', which no base call "
-                + $"of '{f.Stack.Name}' reaches and no SUPER target renders (OoClassTable.ResolveSuperCalls)");
-        var hostType = ClassNamed(DerivationTypeName(host, position, selected.IsFactory));
-        return b.Call(MethodRefOf(hostType, NamingConvention.SuperTargetName(selected.Owner, selected.ClrName), selected),
-            b.Convert(b.Load(b.ThisAt(self)), hostType, ConversionKind.Reference), args);
+                + $"of '{frame.Stack.Name}' reaches and no SUPER target renders (OoClassTable.ResolveSuperCalls)");
+        var hostType = ClassNamed(DerivationTypeName(host, hostPosition, selected.IsFactory));
+        return b.Call(Named(hostType, NamingConvention.SuperTargetName(selected.Owner, selected.ClrName)),
+            b.Convert(b.Load(b.ThisAt(self)), hostType, ConversionKind.Reference, isImplicit: false), args);
     }
 
     /// <summary>The covariant-return adapters of the IMPLEMENTS conformances of <paramref name="owner"/>'s object half (D-I1), in the type <paramref name="self"/> of
@@ -189,11 +198,12 @@ internal sealed partial class OoEmitter
     /// two differ (a method of BASE returns the runtime's type, which the entry declares).</summary>
     private MethodDecl SuperEntry(EmitBuilder b, ModuleType self, OoClassSymbol containing, OoMethodSymbol declared, OoMethodSymbol reach, MethodRef? overridden)
     {
+        var f = _frame ?? throw new InvalidOperationException($"OoEmitter: the SUPER entry of '{declared.Name}' outside a class's derivation");
         var parameters = OoSignatureNodes.Parameters(b, declared, null);
         var (returns, nullability) = OoSignatureNodes.Return(declared);
         bool cast = reach.Standard is StandardMethod.None && !EmitTypeText.Same(ReturnTypeOf(reach), returns);
         return b.Stamp(new MethodDecl(NamingConvention.SuperEntryName(containing, declared.ClrName), parameters, returns, nullability, false, Visibility.Protected,
-                ForwardingBody(b, SuperCall(b, self, reach, PassThrough(b, parameters)), returns, cast), []))
+                ForwardingBody(b, SuperCall(b, self, reach, MethodRefOf(DeclaringTypeOf(f.Stack, reach), reach.ClrName, reach), entry: false, PassThrough(b, parameters)), returns, cast), []))
             with { Slot = overridden is null ? MethodSlot.Virtual : MethodSlot.Override, Overridden = overridden };
     }
 

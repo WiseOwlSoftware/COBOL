@@ -5,7 +5,6 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
-using WiseOwl.Cobol.Runtime.Globalization;
 using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Lowering.Roslyn;
@@ -3005,8 +3004,6 @@ internal static class RuntimeApi
         public const string AcceptSourceDeviceFloat = $"{nameof(AcceptSource)}.{nameof(AcceptSource.DeviceFloat)}";
         public const string AcceptSourceTime = $"{nameof(AcceptSource)}.{nameof(AcceptSource.Time)}";
 
-        public const string CharacterClassificationResolve = $"{nameof(CharacterClassification)}.{nameof(CharacterClassification.Resolve)}";
-
         public const string DispatchResultHandledNonfatal = $"{nameof(DispatchResult)}.{nameof(DispatchResult.HandledNonfatal)}";
         public const string DispatchResultIsTransfer = $"{nameof(DispatchResult)}.{nameof(DispatchResult.IsTransfer)}";
         public const string DispatchResultNoHandler = $"{nameof(DispatchResult)}.{nameof(DispatchResult.NoHandler)}";
@@ -3080,8 +3077,6 @@ internal static class RuntimeApi
         public const string FunctionPointerSameTarget = $"{nameof(FunctionPointer)}.{nameof(FunctionPointer.SameTarget)}";
 
         public const string LocaleCategorySetAll = $"{nameof(LocaleCategorySet)}.{nameof(LocaleCategorySet.All)}";
-
-        public const string LocalePhraseKindNone = $"{nameof(LocalePhraseKind)}.{nameof(LocalePhraseKind.None)}";
 
         public const string ManagedPointerAt = $"{nameof(ManagedPointer)}.{nameof(ManagedPointer.At)}";
         public const string ManagedPointerNull = $"{nameof(ManagedPointer)}.{nameof(ManagedPointer.Null)}";

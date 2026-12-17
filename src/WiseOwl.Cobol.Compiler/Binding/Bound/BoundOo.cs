@@ -73,6 +73,14 @@ public sealed record BoundInvoke(
     public BoundStatement WithCheckingProfile(WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile profile)
         => this with { CheckingProfile = profile };
 
+    /// <summary>The class the method was resolved in (§2023:9.3.6): the receiver's class for an INVOKE through a typed object reference or a class-name, null when the method
+    /// was found otherwise (SELF, SUPER, an interface's prototype, a property's accessor). Its emitted derivation names the type that declares the method's C# member
+    /// (<c>OoClassSymbol.DefinitionSite</c>): a class that carries its superclass as a copy declares the copy's methods in a type of its own.</summary>
+    public OoClassSymbol? ReceiverClass { get; init; }
+
+    /// <summary>The interface the method was resolved in (§2023:14.9.23.3 SR4e): the receiver's interface for an INVOKE through a reference described with an interface-name, null
+    /// otherwise. The interface that declares the method's C# member is the one that presents it (<c>OoInterfaceSymbol.Presenting</c>).</summary>
+    public OoInterfaceSymbol? ReceiverInterface { get; init; }
 }
 
 /// <summary>One bound INVOKE argument (deep-dive D6; §2023:14.9.23.4 GR6): the FORMAL it corresponds to
