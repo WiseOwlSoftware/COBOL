@@ -156,7 +156,6 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         EmitExpr ReadOk() => IoStatusClass.Successful(b, b.Call(read, null, key, b.Constant(types[1], rd.Kind == ReadKind.Previous),
             FileDoors.EnumArg(b, read, 2, FileDoors.Lock(rd.Locks.Lock)), b.Constant(types[3], rd.Locks.AdvancingOnLock), b.Constant(types[4], rd.Locks.IgnoringLock),
             FileDoors.EnumArg(b, read, 5, FileDoors.RetryKindOf(rd.Locks.Retry)), FileDoors.Amount(b, retryAmount), b.AddressOf(b.LocalAt(image), EmitRefKind.Out)));
-        w.Node(b.LocalDecl(image));
         // §2023:9.1.13.6 GR4b: a record that LANDS with an OCCURS DEPENDING ON item making it too long
         // makes the READ unsuccessful — '34' — so the verdict on the READ is known only after the area store, and
         // every success-only step (length store, INTO, NOT AT END) follows the verdict, not the physical retrieval.
@@ -165,11 +164,15 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         string? tooLong = OdoRecordExceedsMaximum(rd.File);
         if (tooLong is not null)
         {
+            // `bool __rok = Read(..., out var image)`: Roslyn lays the declared local out before the expression variable of its initializer
             var verdict = b.NewLocal($"__rok{ctx.Names.NextRead()}", Flag);
-            w.Node(b.LocalDecl(verdict, cond));
+            w.Node(b.LocalDecl(verdict));
+            w.Node(b.LocalDecl(image));
+            w.Node(b.Do(b.Store(b.LocalAt(verdict), cond)));
             w.Node(b.If(b.Load(b.LocalAt(verdict)), b.Block(StatementDoor.Capture(w, b, () => EmitRecordLanding(rd.File, tmp, tooLong, new ReadVerdict.SuccessFlag(verdict.Name))))));
             cond = b.Load(b.LocalAt(verdict));
         }
+        if (tooLong is null) w.Node(b.LocalDecl(image));
         var success = b.Block(StatementDoor.Capture(w, b, () =>
         {
             if (tooLong is null) EmitRecordLanding(rd.File, tmp, null, new ReadVerdict.SuccessFlag(FlagName(cond)));
