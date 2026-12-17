@@ -1505,6 +1505,55 @@ internal static class CilWitnesses
         """), "§2023:14.9.40.4 GR12, GR15, §2023:14.9.24.4 GR3, GR12, §2023:9.1.13.2 GR1",
         "S00\n1AAA\n2BBB\n3CCC\nEOF10\nM00\n3CCC\n2BBB\n1AAA\nEOF10\n") { Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.FileInputOutput] };
 
+    /// <summary>A report (REPORT SECTION and the report writer statements) whose engine, groups, presence probe, compose methods and SUM registration the IL printers
+    /// build. INITIATE sets LINE-COUNTER to zero and PAGE-COUNTER to 1 (§2023:14.9.21.4 GR1). The report has no PAGE clause, so each group's first relative line is
+    /// LINE-COUNTER + integer-2 (§2023:13.18.35.4 GR5c) and each later one LINE-COUNTER + integer-2 (GR7b), LINE-COUNTER then holding that line's number (GR1, GR6).
+    /// With X = 5 the detail's second line is absent, as though omitted (§2023:13.18.41.4 GR2b), so LINE-COUNTER is 1; with X = 6 both lines print, 2 and 3; with X = 7
+    /// one, 4. TERMINATE prints the FINAL control footing (§2023:14.9.46.4 GR3b) two lines on, 6. PAGE-COUNTER never moves (no page advance in an unpaged report).
+    /// LINE-COUNTER and PAGE-COUNTER display in their implementor-defined ten digits (§2023:8.4.3.15.4 GR1, docs/conformance).</summary>
+    public static readonly CilWitnessProgram ReportCounters = new("rptcounters", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. RPTCTR.
+        ENVIRONMENT DIVISION.
+        INPUT-OUTPUT SECTION.
+        FILE-CONTROL.
+            SELECT PRT ASSIGN TO "rptctr.txt".
+        DATA DIVISION.
+        FILE SECTION.
+        FD  PRT REPORT IS R.
+        WORKING-STORAGE SECTION.
+        01  X PIC 9 VALUE 5.
+        REPORT SECTION.
+        RD  R CONTROL IS FINAL.
+        01  D1 TYPE DETAIL.
+            03  LINE PLUS 1.
+                05  COLUMN 1 PIC X(3) VALUE "ABC".
+            03  LINE PLUS 1 PRESENT WHEN X = 6.
+                05  COLUMN 1 PIC X(3) VALUE "DEF".
+        01  TYPE CONTROL FOOTING FINAL.
+            03  S1 PIC 9(3) SUM X.
+            03  LINE PLUS 2.
+                05  COLUMN 1 PIC X(5) VALUE "TOTAL".
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            OPEN OUTPUT PRT.
+            INITIATE R.
+            DISPLAY LINE-COUNTER OF R " " PAGE-COUNTER OF R.
+            GENERATE D1.
+            DISPLAY LINE-COUNTER OF R.
+            ADD 1 TO X.
+            GENERATE D1.
+            DISPLAY LINE-COUNTER OF R.
+            ADD 1 TO X.
+            GENERATE D1.
+            DISPLAY LINE-COUNTER OF R.
+            TERMINATE R.
+            DISPLAY LINE-COUNTER OF R " " PAGE-COUNTER OF R.
+            CLOSE PRT.
+            STOP RUN.
+        """), "§2023:14.9.21.4 GR1, §2023:13.18.35.4 GR5c, GR6, GR7b, §2023:13.18.41.4 GR2b, §2023:14.9.46.4 GR3b",
+        "0000000000 0000000001\n0000000001\n0000000003\n0000000004\n0000000006 0000000001\n");
+
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -1519,5 +1568,5 @@ internal static class CilWitnesses
          GoToDepending, PerformTimes, PerformVarying, PerformUntil, PerformTestAfter, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
          RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, CallForms, CallChecked, LinkageFormals,
-         SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, SortProcedures, SortUsingGiving];
+         SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, SortProcedures, SortUsingGiving, ReportCounters];
 }

@@ -55,6 +55,7 @@ internal sealed class UnitEmitters
     public CommunicationEmitter Communication { get; }
     public MessagingEmitter Messaging { get; }
     public ReportWriterEmitter ReportWriter { get; }
+    public ReportSectionEmitter ReportSection { get; }
     public ControlFlowEmitter ControlFlow { get; }
     public CallEmitter Call { get; }
     public StatementEmitter Statements { get; }
@@ -102,12 +103,13 @@ internal sealed class UnitEmitters
         Communication = new CommunicationEmitter(Ctx, Num, Places, SeqIo, Statements, Debug);   // the communication facility
         Messaging = new MessagingEmitter(Ctx, Num, ecState, Ec, SeqIo, Arith, Statements);   // the asynchronous messaging facility
         Sort = new SortEmitter(Ctx, Places, dispatchState, SeqIo, Move, Arith, Ec, Statements, Debug);   // no NumericRenderer since RELEASE moved to the ONE record-area channel
-        ReportWriter = new ReportWriterEmitter(Ctx, Num, Places, Converter, Cond, dispatchState, ecState, Ec);
+        ReportWriter = new ReportWriterEmitter(Ctx, dispatchState, ecState, Ec);
         ControlFlow = new ControlFlowEmitter(Ctx, Num, Cond, dispatchState, Set, Brackets, Statements, Debug, Ec);
         ExceptionPerform = new ExceptionPerformEmitter(Ctx, dispatchState, Statements);
         Search = new SearchEmitter(Ctx, Cond, Set, Brackets, Statements, Debug, Ec, dispatchState);   // SEARCH with EC-RANGE checking and no AT END dispatches through the one EcEmitter selection (CA36)
         Call = new CallEmitter(Ctx, Num, ecState, Ec, Move, Records, dispatchState, Ptr, Brackets, Statements, Debug);
-        Dispatch = new DispatchEmitter(Ctx, dispatchState, ecState, ReportWriter, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);
+        ReportSection = new ReportSectionEmitter(Ctx, Num, Places, Converter, Cond, ecState, Call);   // the REPORT SECTION's engines, over the activation boundary's image pair
+        Dispatch = new DispatchEmitter(Ctx, dispatchState, ecState, ReportSection, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);
     }
 
     /// <summary>The cells of the unit's class that are properties, each to whether it is static: its own (<see cref="OoEmitter.CellProperties"/>) and the by-value bridges over a

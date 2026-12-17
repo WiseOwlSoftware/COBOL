@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
 /// <summary>The TEXT TWINS of the activation's rules (a door, DESIGN-emit-tree.md section 4): the boundary image and its write-back, the argument area, the presence
-/// test and the figurative fill as C# text, for the callers not yet converted (the INVOKE lane, Report Writer, the activated element's formals, the module registrar);
+/// test and the figurative fill as C# text, for the callers not yet converted (the INVOKE lane, the activated element's formals, the module registrar);
 /// each says the same rule as its node form in <c>CallArgumentNodes.cs</c>. Also the GOBACK, EXIT PROGRAM and RAISING forms <see cref="TerminationNodes"/> refuses,
 /// which stay text until the Termination family builds them.</summary>
 internal sealed partial class CallEmitter
@@ -257,10 +257,10 @@ internal sealed partial class CallEmitter
         // caller-side ArgText screen above gives it no cover). Its READ twin `CallStringRead` stages
         // the Tier-C loud through `OperandText.FieldImage`, so the two are kept in lockstep. Routing EVERY non-RedefViewPlace group to
         // `WriteFullGroupImage` makes the lockstep a STRUCTURAL fact — `WriteGroupImage`'s own arm order stages
-        // the same loud — instead of something a drift test has to assert. All FIVE live callers inherit it with
+        // the same loud — instead of something a drift test has to assert. Every live caller inherits it with
         // no edit: ProgramEmitter's callee formal copy-in (ProgramEmitter.cs), the CALL BY REFERENCE cell
-        // (CallEmitter.cs), the two INVOKE argument write-backs (OoEmitter.cs — the BY REFERENCE copy-out and
-        // the RETURNING delivery), and ReportWriterEmitter's `CONTROL IS <group>` restore.
+        // (CallEmitter.cs) and the two INVOKE argument write-backs (OoEmitter.cs — the BY REFERENCE copy-out and
+        // the RETURNING delivery); the report section's `CONTROL IS <group>` restore takes the node twin, CallArgumentNodes.BoundaryStore.
         // The RECEIVING twin of CallStringRead's first arm: a ref-modded operand splices its slice back
         // (§2023:8.4.3.3.4 GR6 — an elementary alphanumeric item over the slice), and takes NEITHER the group image
         // store NOR the numeric decode/re-encode below, whose predicates both read through to the INNER item.

@@ -27,7 +27,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 /// its selectors still write. What stays text, and why, kb/Work PB6906 lists.</para>
 /// </summary>
 internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchState, EcState ecState,
-    ReportWriterEmitter reportWriter, SequentialIoEmitter seqIo, KeyedIoEmitter keyedIo,
+    ReportSectionEmitter reportSection, SequentialIoEmitter seqIo, KeyedIoEmitter keyedIo,
     EcEmitter ec, IStatementSink statements, TransactionEmitter transactions, CommunicationEmitter communication)
 {
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -42,7 +42,6 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// <c>__Activate</c>'s prologue; <see cref="UseMachinery"/> and <see cref="DispatchMethod"/> are the USE machinery and the <c>__Dispatch</c> body behind their own doors.</summary>
     private sealed record ProgramDoors(
         Func<ImmutableArray<EmitMember>> ProducerMembers,
-        Func<UnconvertedStatements> ReportConstruction,
         Func<IReadOnlyList<BoundDeclarative>, int, bool, bool, ImmutableArray<EmitMember>> UseMachinery,
         Func<int, int, int, int, Block> DispatchMethod);
 
@@ -51,12 +50,6 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// open.</summary>
     public ImmutableArray<EmitMember> EmitDispatcher(BoundProgram bound, CodeWriter w)
     {
-        UnconvertedStatements Text(Action write)
-        {
-            var run = w.OpenStatements();
-            write();
-            return run.Close();
-        }
         return Dispatcher(bound, new ProgramDoors(
             ProducerMembers: () =>
             {
@@ -64,9 +57,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 var alter = AlterSwitchEmitter.Fields(bound, tree.Builder);   // the per-altered-paragraph mutable GO TO target fields (control-flow design D4)
                 var segments = AlterSwitchEmitter.SegmentState(bound, tree.Builder, tree.Self, out bool segmentEntry);   // an independent segment's initial state (§1985:XVI.1.4.3)
                 dispatchState.SegmentEntry = segmentEntry;
-                return [.. alter, .. segments, .. reportWriter.EmitReportMembers(w)];   // per-report engine fields + line compose methods (Verbs/ReportWriterEmitter.cs)
+                return [.. alter, .. segments, .. reportSection.EmitReportMembers()];   // per-report engine fields, presence probes and line compose methods (Verbs/ReportSectionEmitter.cs)
             },
-            ReportConstruction: () => Text(() => reportWriter.EmitReportConstruction(w)),   // the report engines: the report writer's text
             UseMachinery: (decls, f3Handlers, hasIoChecked, hasF3Perform) => EmitUseMachinery(decls, f3Handlers, hasIoChecked, hasF3Perform, method: null),
             DispatchMethod: (fromPc, toPc, handlerFromPc, handlerToPc) => EmitDispatchMethod(bound, w, null, fromPc, toPc, inMethod: false, handlerFromPc, handlerToPc)));
     }
@@ -138,9 +130,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 if (ctx.Data.Reports.Declared.Count > 0)
                 {
                     var constructed = Field(b, self, "__reportsConstructed", Bool);
-                    var construction = doors.ReportConstruction();
                     var construct = new List<EmitStmt> { Set(b, constructed, b.Constant(Bool, true)) };
-                    AddRun(construct, construction);
+                    construct.AddRange(reportSection.EmitReportConstruction());
                     body.Add(b.If(b.Unary(UnaryOp.Not, b.Load(constructed)), b.Block([.. construct])));
                 }
             }
@@ -192,12 +183,6 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
 
     private static ParameterDecl Param(EmitBuilder b, string name, EmitType type, Constant? defaultValue = null, bool isParams = false) =>
         b.Stamp(new ParameterDecl(name, type, Nullability.Oblivious, defaultValue, isParams));
-
-    /// <summary>A run of statements recorded as text joins a body where it stands; an empty one is no statement.</summary>
-    private static void AddRun(List<EmitStmt> body, UnconvertedStatements run)
-    {
-        if (!run.Recording.IsEmpty) body.Add(run);
-    }
 
     /// <summary>The program's instance <c>__Dispatch</c>, by its declared signature (<see cref="EmitDispatcher"/>): every dispatch method is declared
     /// <c>(int __startPc, int __exitPc, bool __direct = false[, bool __lastUsed = false])</c>, and a call that leaves the options out passes their defaults.</summary>

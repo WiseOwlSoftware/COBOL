@@ -60,7 +60,7 @@ internal sealed class TreeEmission
     /// answer for the declarations) is a field of <paramref name="selfType"/>, and every profile of a GLOBAL item of a containing program (§2023:13.18.27.4 GR2: a contained
     /// program references it, the container holds it) is a field of the nearest container whose data declares it, named by that container's class. The registers a report
     /// declares outside the storage forest, each SUM entry's (§2023:13.18.54.4 GR1) and PAGE-COUNTER's (§2023:8.4.3.15.4 GR1), are fields of the class of the program whose RD
-    /// declares the report (<c>ReportWriterEmitter.EmitReportMembers</c>), a GLOBAL report's those of its container's.</summary>
+    /// declares the report (<c>ReportSectionEmitter.EmitReportMembers</c>), a GLOBAL report's those of its container's.</summary>
     /// <param name="containers">The unit's containing programs' data, nearest first, each with its class's qualified name.</param>
     /// <param name="classRegisters">The registers the unit's class declares outside its data: the 1985 DEBUG-SUB-1, DEBUG-SUB-2 and DEBUG-SUB-3 of a debug-active program
     /// (§1985:XV.3.2.4 GR10; <c>DispatchEmitter.DebugFields</c>), whose profiles are fields of the class.</param>

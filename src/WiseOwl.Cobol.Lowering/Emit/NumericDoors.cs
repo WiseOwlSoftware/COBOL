@@ -60,11 +60,6 @@ internal static class NumericDoors
         return tree.Builder.Load(tree.Places.IndexCellPlace(field));
     }
 
-    /// <summary>A report's LINE-COUNTER or PAGE-COUNTER.</summary>
-    public static EmitExpr ReportCounter(int reportIndex, int depth, bool isPage) => Text(RuntimeApi.ReportCounterRead(reportIndex, depth, isPage), Long);
-
-    /// <summary>A report VARYING counter's compose-local integer.</summary>
-    public static EmitExpr Local(string name, EmitType type) => Text(name, type);
 
     /// <summary>A position's value (§2023:8.4.3.3.4), a long.</summary>
     public static EmitExpr Position(EmitContext ctx, Position p)

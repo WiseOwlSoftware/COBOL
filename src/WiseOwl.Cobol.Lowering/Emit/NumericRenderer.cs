@@ -426,17 +426,21 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         public NumX Visit(BoundReportCounterRef n)
     {
         using var scope = Numeric();
-        return 
-            new(NumericDoors.ReportCounter(n.Report.CsIndex, n.Depth, n.IsPage), 0);
+        var tree = ctx.RequiredTree("a LINE-COUNTER or PAGE-COUNTER read");
+        return new(K.B.Call(n.IsPage ? RuntimeRefs.CobolReport.get_PageCounter : RuntimeRefs.CobolReport.get_LineCounter, tree.Places.ReportEngine(n.Report.CsIndex, n.Depth)), 0);
     }
 
     // A SUM counter read (ISO §2023:13.18.54.4 GR4 — the counter is its printable entry's source item): an unscaled
     // integer at the counter's PICTURE-derived scale (GR1), engine-sourced.
-    // A report VARYING counter read (ISO §2023:13.18.64.4 GR3/GR4): the compose-local integer counter, scale 0.
+    // A report VARYING counter read (ISO §2023:13.18.64.4 GR3/GR4): the compose-local Int128 counter the report section declared
+    // (ReportSectionEmitter.VaryingCounters), scale 0. A read where no declaration stands is a counter out of its §2023:13.18.64.3 SR2 scope, which bind refused.
         public NumX Visit(BoundVaryingCounterRef n)
     {
         using var scope = Numeric();
-        return new(NumericDoors.Local(LocalNames.Of(n.Counter), NumNodes.Long), 0);
+        var tree = ctx.RequiredTree("a report VARYING counter read");
+        if (!tree.Places.TryLocal(n.Counter, out var local))
+            throw new InvalidOperationException($"the report VARYING counter {LocalNames.Of(n.Counter)} is read where no occurrence of its entry declared it (§2023:13.18.64.3 SR2)");
+        return new(K.B.Load(K.B.LocalAt(local)), 0);
     }
     // An OCCURS DEPENDING table's current extent (ISO §2023:13.18.38.4 GR8; the §2023:15.50.4 RV4b / §2023:15.14.4 RV2b channel):
     // CobolTable.OdoExtent over data-name-1's current count — scale 0, EC-BOUND-ODO inside.
