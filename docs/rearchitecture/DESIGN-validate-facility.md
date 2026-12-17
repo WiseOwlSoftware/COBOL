@@ -158,8 +158,12 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    the temporary, `RefModBinder.RefModView`): `conformance:cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-many-defaults` reads twenty
    in one relation and one function argument list. The default values are the statement's (`BoundValidate.Defaults`, one `ValidateDefault` per
    element, shared with stages two and three): each temporary is filled once, ahead of stage one; the value depends on no occurrence and nothing
-   of the statement runs before stage one. NOT YET, each COBOL7363: such a reference in a subscript, a reference modifier's position or the
-   argument of a function activated ahead of the test; a reference through another view of the item. When identifier-1 is a table element,
+   of the statement runs before stage one. A reference in a subscript or a reference modifier's position (a `PositionItemRead`) reads
+   its selection there, and the argument of a function activated ahead of the test reads its selection filled ahead of the activation: the
+   substitution is a policy over the generated `BoundOperandRewrite`, so every place the reference walk counts as a reference is
+   substituted (`conformance:cases/13.18.17-DEFAULT/pb7235-default-read-in-position`,
+   `conformance:cases/13.18.17-DEFAULT/pb7235-default-read-in-function-argument`). NOT YET, COBOL7363: a reference through another view of
+   the item. When identifier-1 is a table element,
    a reference to an occurrence outside the operand reads the content: `ReadOf` decides from the two extents where both occurrences are
    literal (`StorageExtent.OfStore`), and otherwise selects the default only while the model's run-time test holds
    (`StorageExtent.WithinAtRunTime`: each table step's occurrence position equal, level by level, and a window's byte offset inside the
