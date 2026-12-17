@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Lowering.Roslyn;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
@@ -17,18 +18,6 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// </summary>
 internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, ArithmeticEmitter arith, MoveEmitter move, IStatementSink statements, DebugTriggerEmitter debug, SequentialIoEmitter io)
 {
-
-    /// <summary>Render the governed sequential-organization READ call (§2023:14.9.30.4 GR9–GR12 over the ordinal lock
-    /// identity, plus the GR22 skip-scan) as the plain read's BOOL. The runtime entry is the ONE governed
-    /// Format-1 read shared with the keyed emitter, so <c>previous</c> is passed explicitly — taken from the
-    /// <see cref="BoundRead.Kind"/> §2023:14.9.30.4 GR19 carries.</summary>
-    private string EmitReadSharedCall(BoundRead rd, string name, string tmp)
-    {
-        var (retryKind, retryAmount) = io.RenderRetry(rd.Locks.Retry);
-        return RuntimeApi.FileReadSharedOk(name, rd.Kind == ReadKind.Previous ? "true" : "false", SequentialIoEmitter.RuntimeRecordLock(rd.Locks.Lock),
-            rd.Locks.AdvancingOnLock ? "true" : "false", rd.Locks.IgnoringLock ? "true" : "false",
-            retryKind, retryAmount, tmp);
-    }
 
     /// <summary>How a READ arm holds §2023:9.1.13.6 GR4b's '34' verdict in its own control state, the one part of
     /// the record-landing protocol (<see cref="EmitRecordLanding(FileModel, string, ReadVerdict, bool)"/>) that differs
@@ -142,11 +131,16 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     public void EmitRead(BoundRead rd)
     {
         var w = ctx.Writer;
-        if (rd.Unsupported is { } u) { w.Line(LoudStmt(u)); debug.LandAfterAction(); return; }
+        var b = FileDoors.Builder(ctx);
+        using var family = b.Family(EmitFamily.FileInputOutput);
+        if (rd.Unsupported is { } u) { w.Node(LoudStmt(b, u)); debug.LandAfterAction(); return; }
         string name = FileKeyExpr(rd.File);
-        string tmp = $"__rd{ctx.Names.NextRead()}";
+        var key = FileDoors.Key(ctx, b, rd.File);
+        var image = b.NewLocal($"__rd{ctx.Names.NextRead()}", Str);
+        string tmp = image.Name;
         // A file with no record description entry translates the record by the entry of this READ's INTO operand (§2002:13.16.22.3 GR2 c1).
-        if (io.Registration.NameOperandEntryStatements(rd.File, rd.FormatEntry, writes: false) is { } named) w.Line(named);
+        if (io.Registration.NameOperandEntryStatements(rd.File, rd.FormatEntry, writes: false) is { } named)
+            foreach (var statement in FileDoors.Statements(w, b, named)) w.Node(statement);
         // §2023:9.1.16 record locking on the sequential organization (P10 Step 8): EVERY READ routes through the
         // governed runtime entry — the next ordinal's pre-read conflict check (§2023:14.9.30.4 GR9, FPI unchanged on a
         // 51 per GR10a), the GR11 lock discipline, and the GR22 ADVANCING ON LOCK skip-scan. Unconditional:
@@ -156,23 +150,29 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         // §2023:14.9.30.4 GR19's read kind rides INSIDE that one call as the direction of the retrieval; GR21's
         // sequential-file rules b)/c) then select the record NUMBER from it. With one call shape
         // there is no second place to drop it (a dropped kind would turn `READ … PREVIOUS` into a forward read).
-        string readCall = EmitReadSharedCall(rd, name, tmp);
+        var read = RuntimeRefs.CobolFile.ReadShared;
+        var types = read.Definition.ParameterTypes;
+        var (_, retryAmount) = io.RenderRetry(rd.Locks.Retry);
+        EmitExpr ReadOk() => IoStatusClass.Successful(b, b.Call(read, null, key, b.Constant(types[1], rd.Kind == ReadKind.Previous),
+            FileDoors.EnumArg(b, read, 2, FileDoors.Lock(rd.Locks.Lock)), b.Constant(types[3], rd.Locks.AdvancingOnLock), b.Constant(types[4], rd.Locks.IgnoringLock),
+            FileDoors.EnumArg(b, read, 5, FileDoors.RetryKindOf(rd.Locks.Retry)), FileDoors.Amount(b, retryAmount), b.AddressOf(b.LocalAt(image), EmitRefKind.Out)));
+        w.Node(b.LocalDecl(image));
         // §2023:9.1.13.6 GR4b: a record that LANDS with an OCCURS DEPENDING ON item making it too long
         // makes the READ unsuccessful — '34' — so the verdict on the READ is known only after the area store, and
         // every success-only step (length store, INTO, NOT AT END) follows the verdict, not the physical retrieval.
         // The landing is the ONE protocol (EmitRecordLanding); this arm holds the verdict in a bool local.
-        string cond = readCall;
+        EmitExpr cond = ReadOk();
         string? tooLong = OdoRecordExceedsMaximum(rd.File);
         if (tooLong is not null)
         {
-            cond = $"__rok{ctx.Names.NextRead()}";
-            w.Line($"bool {cond} = {readCall};");
-            using (w.Block($"if ({cond})"))
-                EmitRecordLanding(rd.File, tmp, tooLong, new ReadVerdict.SuccessFlag(cond));
+            var verdict = b.NewLocal($"__rok{ctx.Names.NextRead()}", Flag);
+            w.Node(b.LocalDecl(verdict, cond));
+            w.Node(b.If(b.Load(b.LocalAt(verdict)), b.Block(StatementDoor.Capture(w, b, () => EmitRecordLanding(rd.File, tmp, tooLong, new ReadVerdict.SuccessFlag(verdict.Name))))));
+            cond = b.Load(b.LocalAt(verdict));
         }
-        using (w.Block($"if ({cond})"))
+        var success = b.Block(StatementDoor.Capture(w, b, () =>
         {
-            if (tooLong is null) EmitRecordLanding(rd.File, tmp, null, new ReadVerdict.SuccessFlag(cond));
+            if (tooLong is null) EmitRecordLanding(rd.File, tmp, null, new ReadVerdict.SuccessFlag(FlagName(cond)));
             EmitSuccessfulLanding(rd.File, sequentialRetrieval: true);
             if (io.EmitStoreFileStatus(rd.File) is { } statusStore) w.Node(statusStore);
             // ⛔ A SUCCESSFUL READ RUNS THE EC HOOK TOO: a '0x' status (04, 06, 09 …) is
@@ -197,8 +197,8 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
                 if (rd.InvalidKey?.NotInvalid is { } notInvalid) io.EmitNotPhrase(hook, notInvalid);
             }
             debug.LandAfterActionKeeping();   // after the NOT phrases, which are inside the READ; kept for the arm below: a READ that delivered none runs the section too unless its AT END statement ran
-        }
-        using (w.Block("else"))
+        }));
+        var failure = b.Block(StatementDoor.Capture(w, b, () =>
         {
             if (io.EmitStoreFileStatus(rd.File) is { } statusStore) w.Node(statusStore);
             io.EmitUseHook(rd.File, "READ", atEndHandled: rd.AtEnd is not null);
@@ -212,16 +212,18 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
             // so after the USE hook above, on every unsuccessful READ whose AT END statement did not run (D20).
             if (rd.AtEnd is { } at)
             {
-                using (w.Block($"if ({IoStatusClass.AtEnd(RuntimeApi.FileStatus(name))})"))
-                    statements.EmitStatementList(at);
-                if (debug.HasFileNameAfterAction)
-                    using (w.Block("else"))
-                        debug.LandFileNameAfterFailure();
+                var atEnd = b.Block(StatementDoor.Capture(w, b, () => statements.EmitStatementList(at)));
+                var otherwise = debug.HasFileNameAfterAction ? b.Block(StatementDoor.Capture(w, b, debug.LandFileNameAfterFailure)) : null;
+                w.Node(b.If(IoStatusClass.AtEnd(b, b.Call(RuntimeRefs.CobolFile.Status, null, key)), atEnd, otherwise));
             }
             else debug.LandFileNameAfterFailure();
             debug.DiscardAfterAction();
-        }
+        }));
+        w.Node(b.If(cond, success, failure));
     }
+
+    /// <summary>The name of the bool local a READ's verdict was held in (<see cref="ReadVerdict.SuccessFlag"/>'s text), when the landing runs inside the success arm.</summary>
+    private static string FlagName(EmitExpr verdict) => verdict is Load { Place: LocalPlace local } ? local.Local.Name : "";
 
     /// <summary>Make the current record available in ONE out-of-line record (D-FRA) — the
     /// receiving inverse of <see cref="RecordAreaImage.SendImage"/>'s out-of-line arms, arm for arm: a
@@ -292,6 +294,9 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     /// record of the other types, so the rule is asked of a file with exactly ONE record description. The
     /// DEPENDING ON item may lie in the record or outside it; it is read AFTER the record has landed, which is the
     /// only moment a count carried in the record has a value.</para></summary>
+    private static readonly PrimitiveType Str = new(Primitive.String);
+    private static readonly PrimitiveType Flag = new(Primitive.Boolean);
+
     private string? OdoRecordExceedsMaximum(FileModel file)
     {
         // ⛔ EDITION: the rule is 2023's alone — the 1985, 2002 and 2014 permanent-error lists have no such

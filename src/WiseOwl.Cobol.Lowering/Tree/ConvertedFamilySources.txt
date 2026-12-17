@@ -150,6 +150,9 @@ src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.EmitRewrite
 src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.AdvanceArg
 src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.RewriteLengthArg
 src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.LinesExpr
+src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.ReadEmitter
+src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.EmitRead
+src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.FlagName
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.SetEmitter
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.EmitSetTo
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.WriteNodes
