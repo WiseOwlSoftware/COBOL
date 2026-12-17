@@ -153,8 +153,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
     {
         if (ctx.Data.Reports.Visible.Where(r => ReferenceEquals(r.File, file)).ToList() is not { Count: > 0 } reports) return null;
         var local = b.NewLocal($"__rptAct{ctx.Names.NextEc()}", new PrimitiveType(Primitive.Boolean));
-        var anyActive = reports.Select(r => (EmitExpr)b.Call(RuntimeRefs.CobolReport.get_IsActive, ReportEngine(b, self, r)))
-            .Aggregate((left, right) => b.Logical(LogicalOp.OrElse, left, right));
+        var anyActive = b.Chain(LogicalOp.OrElse, [.. reports.Select(r => (EmitExpr)b.Call(RuntimeRefs.CobolReport.get_IsActive, ReportEngine(b, self, r)))]);
         return (b.LocalDecl(local, anyActive), local);
     }
 

@@ -120,8 +120,26 @@ public sealed class EmitBuilder
     public Unary Unary(UnaryOp op, EmitExpr operand) => new(op, operand) { Origin = Current };
     /// <summary>A binary operator.</summary>
     public Binary Binary(BinaryOp op, EmitExpr left, EmitExpr right, bool isChecked = false) => new(op, left, right, isChecked) { Origin = Current };
-    /// <summary>A short-circuit operator.</summary>
-    public Logical Logical(LogicalOp op, EmitExpr left, EmitExpr right) => new(op, left, right) { Origin = Current };
+    /// <summary>A short-circuit operator over <paramref name="left"/> and <paramref name="right"/>; an operand that is itself a chain of the same operator joins this one,
+    /// since <c>(a || b) || c</c> and <c>a || (b || c)</c> are the one test <c>a || b || c</c> (each operand runs only while none before it has decided).</summary>
+    public Logical Logical(LogicalOp op, EmitExpr left, EmitExpr right) => Logical(op, [left, right]);
+    /// <summary>A short-circuit operator over <paramref name="operands"/>, two or more, each a chain of the same operator flattened into this one.</summary>
+    public Logical Logical(LogicalOp op, params ReadOnlySpan<EmitExpr> operands)
+    {
+        if (operands.Length < 2) throw new ArgumentException($"a {op} chain has at least two operands", nameof(operands));
+        var flat = ImmutableArray.CreateBuilder<EmitExpr>(operands.Length);
+        foreach (var operand in operands)
+            if (operand is Logical same && same.Op == op) flat.AddRange(same.Operands);
+            else flat.Add(operand);
+        return new(op, flat.DrainToImmutable()) { Origin = Current };
+    }
+    /// <summary>The chain of <paramref name="op"/> over <paramref name="operands"/>, one or more: a single operand is itself, no chain.</summary>
+    public EmitExpr Chain(LogicalOp op, IReadOnlyList<EmitExpr> operands) => operands.Count switch
+    {
+        0 => throw new ArgumentException($"a {op} chain has an operand", nameof(operands)),
+        1 => operands[0],
+        _ => Logical(op, [.. operands]),
+    };
     /// <summary>A conditional expression.</summary>
     public Conditional Conditional(EmitExpr condition, EmitExpr whenTrue, EmitExpr whenFalse) => new(condition, whenTrue, whenFalse) { Origin = Current };
     public ArrayLength ArrayLength(EmitExpr array) => new(array) { Origin = Current };

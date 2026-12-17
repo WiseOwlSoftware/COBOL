@@ -28,7 +28,7 @@ internal sealed class EvaluateEmitter(EmitContext ctx, ConditionRenderer cond, I
             // The arm's phrases are OR-ed in source order, each marked evaluated inside its own condition, so one an earlier phrase
             // short-circuited stays unmarked (BoundEvaluate.PhraseOperands numbers the phrases across the statement).
             var terms = arm.Matches.Select(m => ControlFlowDoors.Condition(b, phrases.Mark(phrase++, cond.Render(m)))).ToList();
-            tests.Add(terms.Aggregate((left, right) => b.Logical(LogicalOp.OrElse, left, right)));
+            tests.Add(b.Chain(LogicalOp.OrElse, terms));
             thens.Add(StatementNodes.List(ctx, b, statements, arm.Statements, out _));
         }
         // ⛔ THE "ONLY WHEN OTHER" ARM IS NOW UNREACHABLE FROM SOURCE, AND IT IS NOT WHERE THE BUG WAS. §2023:14.9.13.2's outer `{ … } …` group is unbracketed, so an EVALUATE has at least

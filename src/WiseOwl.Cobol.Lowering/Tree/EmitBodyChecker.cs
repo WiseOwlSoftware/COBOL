@@ -946,10 +946,11 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     EmitType IEmitExprVisitor<EmitType>.Visit(Logical n)
     {
-        Boolean(n, Value(n.Left), $"the left of {n.Op}");
+        if (n.Operands.Length < 2) Report(n, $"{n.Op} of {n.Operands.Length} operand(s)");
+        Boolean(n, Value(n.Operands[0]), $"the first operand of {n.Op}");
         var entry = _flow.Copy();
-        Boolean(n, Value(n.Right), $"the right of {n.Op}");
-        _flow = entry;                                  // the right operand may not run: its assignments do not count
+        for (int i = 1; i < n.Operands.Length; i++) Boolean(n, Value(n.Operands[i]), $"operand {i + 1} of {n.Op}");
+        _flow = entry;                                  // an operand after the first may not run: its assignments do not count
         return n.Type;
     }
 
@@ -1138,7 +1139,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         Constant => true,
         Unary u => FoldsToConstant(u.Operand),
         Binary bin => FoldsToConstant(bin.Left) && FoldsToConstant(bin.Right),
-        Logical l => FoldsToConstant(l.Left) && FoldsToConstant(l.Right),
+        Logical l => l.Operands.All(FoldsToConstant),
         Conditional c => FoldsToConstant(c.Condition) && FoldsToConstant(c.WhenTrue) && FoldsToConstant(c.WhenFalse),
         Conversion { UserMethod: null, To: PrimitiveType { Kind: not Primitive.Object } } c => FoldsToConstant(c.Operand),   // a boxing is no constant
         StringConcat sc => sc.Parts.All(FoldsToConstant),

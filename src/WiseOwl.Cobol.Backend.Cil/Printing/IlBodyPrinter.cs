@@ -888,10 +888,14 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
 
     public Unit Visit(Logical n)
     {
+        // each operand but the last decides the chain when it is false (&&) or true (||); the last one's value is the chain's
         IlLabel shortCut = _il.DefineLabel(), end = _il.DefineLabel();
-        Emit(n.Left);
-        _il.Branch(n.Op == LogicalOp.AndAlso ? IlOp.Brfalse : IlOp.Brtrue, shortCut);
-        Emit(n.Right);
+        for (int i = 0; i < n.Operands.Length - 1; i++)
+        {
+            Emit(n.Operands[i]);
+            _il.Branch(n.Op == LogicalOp.AndAlso ? IlOp.Brfalse : IlOp.Brtrue, shortCut);
+        }
+        Emit(n.Operands[^1]);
         _il.Branch(IlOp.Br, end);
         _il.MarkLabel(shortCut);
         _il.Emit(IlOp.Ldc_I4, n.Op == LogicalOp.AndAlso ? 0 : 1);

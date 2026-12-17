@@ -87,7 +87,7 @@ internal sealed class MembershipRenderer(NumericRenderer num, EmitContext ctx, C
         // §2023:13.16.4 GR3 makes a condition-name "the value, values, or range of values associated with the
         // condition-name", so a condition-name associated with NO value can only be false — that is the one
         // total answer, and it keeps an already-failed compile from failing a SECOND time in the backend.
-        return tests.Count == 0 ? k.Flag(false) : tests.Aggregate((left, right) => k.B.Logical(LogicalOp.OrElse, left, right));
+        return tests.Count == 0 ? k.Flag(false) : k.B.Chain(LogicalOp.OrElse, tests);
     }
 
     /// <summary>The collating weights for a THROUGH range, when its clause named one with

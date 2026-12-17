@@ -182,8 +182,8 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
         string?[] values = farthest
             ? [range.Farthest, range.FarthestNegative]
             : [range.Nearest, range.FarthestNegative is null ? null : "-" + range.Nearest];
-        EmitExpr equal = values.OfType<string>().Select(v =>
-            cond.RelationalNode(new BoundRelational(f, RelationalOperator.Equal, new BoundNumericLiteral(v)))).Aggregate((l, r) => K.B.Logical(LogicalOp.OrElse, l, r));
+        EmitExpr equal = K.B.Chain(LogicalOp.OrElse, [.. values.OfType<string>().Select(v =>
+            cond.RelationalNode(new BoundRelational(f, RelationalOperator.Equal, new BoundNumericLiteral(v))))]);
         return folds ? equal : K.B.Logical(LogicalOp.AndAlso, numericTest, equal);
     }
 
