@@ -153,6 +153,15 @@ src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.LinesExpr
 src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.ReadEmitter
 src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.EmitRead
 src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.FlagName
+src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter.KeyedIoEmitter
+src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter.EmitRead
+src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter.EmitWrite
+src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter.EmitRewrite
+src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter.EmitDelete
+src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter.EmitDeleteFile
+src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter.EmitStart
+src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter.StartLength
+src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter.Rrn
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.SetEmitter
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.EmitSetTo
 src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#SetEmitter.WriteNodes

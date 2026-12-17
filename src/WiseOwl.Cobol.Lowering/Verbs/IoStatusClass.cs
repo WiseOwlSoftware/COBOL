@@ -58,6 +58,10 @@ internal static class IoStatusClass
     /// <summary>The node twin of <see cref="Fatal(string)"/>: <c>ExceptionCatalog.IsFatalIoStatus(status)</c> (kb/Work PB6908, the EC-I-O hook).</summary>
     public static EmitExpr Fatal(EmitBuilder b, EmitExpr status) => b.Call(RuntimeRefs.ExceptionCatalog.IsFatalIoStatus, null, status);
 
+    /// <summary><see cref="Unsuccessful(string)"/> as emit-tree nodes: the status's first character is not <c>'0'</c>.</summary>
+    public static EmitExpr Unsuccessful(EmitBuilder b, EmitExpr status) =>
+        b.Binary(BinaryOp.NotEqual, b.Call(RuntimeRefs.String.get_Chars, status, b.Constant(new PrimitiveType(Primitive.Int32), 0)), b.Constant(new PrimitiveType(Primitive.Char), SuccessfulClass));
+
     /// <summary>The class test: the status's first character (<c>string</c>'s indexer) is <paramref name="first"/>.</summary>
     private static EmitExpr FirstIs(EmitBuilder b, EmitExpr status, char first) =>
         b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.String.get_Chars, status, b.Constant(new PrimitiveType(Primitive.Int32), 0)), b.Constant(new PrimitiveType(Primitive.Char), first));
