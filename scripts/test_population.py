@@ -1467,7 +1467,9 @@ def main(argv: list[str]) -> int:
     try:
         if args.cmd == "list":
             names, raw = list_population(args.project, args.configuration)
-            Path(args.out).write_text(raw, encoding="utf-8", newline="\n")
+            out = Path(args.out)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(raw, encoding="utf-8", newline="\n")
             print(f"test_population: {sum(names.values()):,} cases listed for {args.project} -> {args.out}")
             return RC_EXACT
         if args.cmd == "audit-trx-readers":
