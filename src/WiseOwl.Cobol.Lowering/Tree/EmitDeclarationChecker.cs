@@ -214,50 +214,57 @@ internal static class EmitDeclarationChecker
     }
 
     /// <summary>⛔ Whether <paramref name="ancestor"/> is a proper base class of <paramref name="type"/> (rules B17, D23): the module classes of its base chain, then the runtime class that ends
-    /// it and the runtime classes that class derives from, by the runtime's metadata (<see cref="RuntimeClassMembers"/>).</summary>
-    internal static bool IsProperBase(Dictionary<string, TypeDecl> types, TypeDecl type, EmitType ancestor)
+    /// it and the runtime classes that class derives from, by the runtime's metadata (<see cref="RuntimeClassMembers"/>). Null when the chain reaches a class the module only
+    /// names (an OO class of another assembly, EmitModule.OoTypes) before it answers: Roslyn reads that class, and the IL printer refuses a module that names one.</summary>
+    internal static bool? IsProperBase(Dictionary<string, TypeDecl> types, TypeDecl type, EmitType ancestor)
     {
         int steps = 0;
         for (var up = type.BaseType; up is not null && steps++ <= types.Count;)
         {
             if (EmitTypeText.Same(up, ancestor)) return true;
             if (up is RuntimeType runtime) return ancestor is RuntimeType a && RuntimeClassMembers.DerivesFrom(runtime.Type, a.Type);
-            up = up is ModuleType m && types.TryGetValue(m.QualifiedName, out var decl) ? decl.BaseType : null;
+            if (up is not ModuleType m || !types.TryGetValue(m.QualifiedName, out var decl)) return up is ModuleType ? null : false;
+            up = decl.BaseType;
         }
         return false;
     }
 
     /// <summary>Whether the class <paramref name="type"/> derives from <paramref name="ancestor"/> (a covariant return, D23): a module class through its base chain, a runtime class by
-    /// the runtime's metadata.</summary>
-    internal static bool DerivesFrom(Dictionary<string, TypeDecl> types, EmitType type, EmitType ancestor) => type switch
+    /// the runtime's metadata; null where the answer lies in a class the module only names (<see cref="IsProperBase"/>).</summary>
+    internal static bool? DerivesFrom(Dictionary<string, TypeDecl> types, EmitType type, EmitType ancestor) => type switch
     {
-        ModuleType m => types.TryGetValue(m.QualifiedName, out var decl) && IsProperBase(types, decl, ancestor),
+        ModuleType m => types.TryGetValue(m.QualifiedName, out var decl) ? IsProperBase(types, decl, ancestor) : null,
         RuntimeType r => ancestor is RuntimeType a && RuntimeClassMembers.DerivesFrom(r.Type, a.Type),
         _ => false,
     };
 
-    /// <summary>The access of the virtual, non-final method <paramref name="method"/> names, as an override states it, or null when it names no method that may be overridden: a
-    /// module class's virtual slot or override, or a runtime class's virtual member (a runtime <c>protected internal</c> member is overridden as protected from this assembly).</summary>
-    internal static Visibility? OverridableAccess(Dictionary<string, TypeDecl> types, MethodRef method)
+    /// <summary>The access of the virtual, non-final method <paramref name="method"/> names, as an override states it (<see cref="Overridable.Access"/> null when it names no method
+    /// that may be overridden): a module class's virtual slot or override, or a runtime class's virtual member (a runtime <c>protected internal</c> member is overridden as
+    /// protected from this assembly). Unknown (<see cref="Overridable.Known"/> false) for a method of a class the module only names, or one its text members may declare.</summary>
+    internal static Overridable OverridableAccess(Dictionary<string, TypeDecl> types, MethodRef method)
     {
         if (method.DeclaringType is ModuleType m)
         {
-            if (!types.TryGetValue(m.QualifiedName, out var decl)) return null;
+            if (!types.TryGetValue(m.QualifiedName, out var decl)) return new(false, null);
             bool Matches(string name, IEnumerable<EmitType> parameters) => name == method.Name && parameters.Select(EmitTypeText.Format).SequenceEqual(method.ParameterTypes.Select(EmitTypeText.Format));
             if (decl.Methods.FirstOrDefault(x => Matches(x.Name, x.Parameters.Select(p => p.SignatureType))) is { } declared)
-                return declared.Slot is MethodSlot.Virtual or MethodSlot.Override ? declared.Visibility : null;
+                return new(true, declared.Slot is MethodSlot.Virtual or MethodSlot.Override ? declared.Visibility : null);
             if (decl.Properties.FirstOrDefault(x => Matches(x.GetterName, [])) is { } property)
-                return property.Slot is MethodSlot.Virtual or MethodSlot.Override ? property.Visibility : null;
-            return null;
+                return new(true, property.Slot is MethodSlot.Virtual or MethodSlot.Override ? property.Visibility : null);
+            return new(!decl.HasUnconvertedMembers, null);
         }
-        return method.DeclaringType is RuntimeType r ? RuntimeClassMembers.OverridableAccess(r.Type, method.Name, [.. method.ParameterTypes.Select(RuntimeInterfaceMembers.Shape)]) : null;
+        return new(true, method.DeclaringType is RuntimeType r ? RuntimeClassMembers.OverridableAccess(r.Type, method.Name, [.. method.ParameterTypes.Select(RuntimeInterfaceMembers.Shape)]) : null);
     }
+
+    /// <summary>What <see cref="OverridableAccess"/> knows of an overridden method: whether the checker can see its declaration, and its access when it may be overridden.</summary>
+    internal readonly record struct Overridable(bool Known, Visibility? Access);
 
     /// <summary>Whether the class <paramref name="baseType"/> has a constructor of no parameters a derived class may call: a module class that declares none or one, or a runtime class
     /// with a public or protected one.</summary>
     internal static bool HasParameterlessConstructor(Dictionary<string, TypeDecl> types, EmitType baseType) => baseType switch
     {
-        ModuleType m => types.TryGetValue(m.QualifiedName, out var decl) && (decl.Constructors.IsEmpty || decl.Constructors.Any(c => c.Parameters.IsEmpty && c.Visibility != Visibility.Private)),
+        // a class the module only names (EmitModule.OoTypes) is Roslyn's to read
+        ModuleType m => !types.TryGetValue(m.QualifiedName, out var decl) || decl.Constructors.IsEmpty || decl.Constructors.Any(c => c.Parameters.IsEmpty && c.Visibility != Visibility.Private),
         RuntimeType r => RuntimeClassMembers.HasParameterlessConstructor(r.Type),
         _ => false,
     };
@@ -580,10 +587,14 @@ internal static class EmitDeclarationChecker
             if (overridden.Name != name || overridden.IsStatic || overridden.GenericArity != 0 || overridden.ParameterTypes.Length != parameters.Length
                 || !overridden.ParameterTypes.Zip(parameters).All(x => EmitTypeText.Same(x.First, x.Second)))
                 Report(member, where, $"D23: the override '{name}' names {overridden.Name}, of another name, staticness or parameters (CS0115)");
-            if (!IsProperBase(types, type, overridden.DeclaringType)) { Report(member, where, $"D23: the override '{name}' names a method of {EmitTypeText.Format(overridden.DeclaringType)}, which is no base class of {qualified}"); return; }
-            if (!EmitTypeText.Same(returns, overridden.ReturnType) && !DerivesFrom(types, returns, overridden.ReturnType))
+            // a class the module only names (EmitModule.OoTypes) answers none of these here: Roslyn reads it, and the IL printer refuses a module that names one
+            bool? isBase = IsProperBase(types, type, overridden.DeclaringType);
+            if (isBase == false) { Report(member, where, $"D23: the override '{name}' names a method of {EmitTypeText.Format(overridden.DeclaringType)}, which is no base class of {qualified}"); return; }
+            if (!EmitTypeText.Same(returns, overridden.ReturnType) && DerivesFrom(types, returns, overridden.ReturnType) == false)
                 Report(member, where, $"D23: the override '{name}' returns {EmitTypeText.Format(returns)}, neither {EmitTypeText.Format(overridden.ReturnType)} nor a class derived from it (CS0508)");
-            if (OverridableAccess(types, overridden) is not { } access) Report(member, where, $"D23: the override '{name}' names {EmitTypeText.Format(overridden.DeclaringType)}.{overridden.Name}, which is no virtual method that may be overridden (CS0506, CS0239)");
+            var overridable = OverridableAccess(types, overridden);
+            if (!overridable.Known) return;
+            if (overridable.Access is not { } access) Report(member, where, $"D23: the override '{name}' names {EmitTypeText.Format(overridden.DeclaringType)}.{overridden.Name}, which is no virtual method that may be overridden (CS0506, CS0239)");
             else if (access != visibility) Report(member, where, $"D23: the override '{name}' is {visibility.ToString().ToLowerInvariant()}, and the method it overrides {access.ToString().ToLowerInvariant()} (CS0507)");
         }
 
@@ -702,7 +713,10 @@ internal static class EmitDeclarationChecker
             foreach (var (name, face) in interfaces.OrderBy(i => i.Key, StringComparer.Ordinal))
                 foreach (var member in face.Methods.Where(m => m.Slot == MethodSlot.Abstract))
                 {
-                    bool implemented = chain.SelectMany(t => t.Methods).Any(m => m.ExplicitInterface is null && !m.IsStatic && m.Visibility == Visibility.Public && m.Name == member.Name
+                    // a public instance method of its name and signature, or an explicit implementation of it (C#'s interface mapping takes the explicit one first)
+                    bool implemented = chain.SelectMany(t => t.Methods).Any(m => (m.ExplicitInterface is null ? !m.IsStatic && m.Visibility == Visibility.Public
+                            : m.ExplicitInterface is ModuleType e && e.QualifiedName == name)
+                        && m.Name == member.Name
                         && m.Parameters.Length == member.Parameters.Length && m.Parameters.Zip(member.Parameters).All(p => EmitTypeText.Same(p.First.SignatureType, p.Second.SignatureType))
                         && EmitTypeText.Same(m.Return, member.Return));
                     if (!implemented) Report(type, qualified, $"D22: the type implements neither {name}.{member.Name} nor lists it explicitly (CS0535)");
@@ -719,6 +733,34 @@ internal static class EmitDeclarationChecker
                 if (i is RuntimeType { Type.Arity: not 0 }) Report(type, qualified, $"D4: the interface {EmitTypeText.Format(i)} is generic and named without its arguments");
             }
             if (type.Kind == TypeDeclKind.StaticClass && !type.Interfaces.IsDefaultOrEmpty) Report(type, qualified, "D4: a static class implements an interface");
+        }
+
+        /// <summary>⛔ D16 for an explicit implementation of a member of an interface the module declares (kb/Work PB7251 wave D, the OO covariant-return adapter): the type lists
+        /// the interface or one that inherits it, the interface declares an abstract method of its name, parameters and return, and the implementation is a private instance
+        /// method, implemented once. An interface of another assembly the module only names (EmitModule.OoTypes) is unseen here: Roslyn reads it, and the IL printer refuses
+        /// a module that names one.</summary>
+        private void ModuleExplicit(MethodDecl m)
+        {
+            string where = At(m.Name);
+            if (m.ExplicitInterface is not ModuleType face) { Report(m, where, $"D16: the explicit implementation of '{m.Name}' names {EmitTypeText.Format(m.ExplicitInterface!)}, which is no interface"); return; }
+            if (m.IsStatic) Report(m, where, $"D16: the explicit implementation of {face.QualifiedName}.{m.Name} is static");
+            if (m.Visibility != Visibility.Private) Report(m, where, $"D16: the explicit implementation of {face.QualifiedName}.{m.Name} has an access of its own");
+            if (!types.TryGetValue(face.QualifiedName, out var decl)) return;
+            if (decl.Kind != TypeDeclKind.Interface) { Report(m, where, $"D16: the explicit implementation of '{m.Name}' names {face.QualifiedName}, which is no interface"); return; }
+            var listed = new HashSet<string>(StringComparer.Ordinal);
+            void Add(ModuleType f)
+            {
+                if (!listed.Add(f.QualifiedName) || !types.TryGetValue(f.QualifiedName, out var d)) return;
+                foreach (var inherited in d.Interfaces.OfType<ModuleType>()) Add(inherited);
+            }
+            foreach (var f in type.Interfaces.OfType<ModuleType>()) Add(f);
+            if (!listed.Contains(face.QualifiedName)) Report(m, where, $"D16: the type implements {face.QualifiedName}.{m.Name} explicitly but neither lists {face.QualifiedName} nor lists an interface that inherits it");
+            if (!decl.Methods.Any(a => a.Slot == MethodSlot.Abstract && a.Name == m.Name && EmitTypeText.Same(a.Return, m.Return) && a.Parameters.Length == m.Parameters.Length
+                    && a.Parameters.Zip(m.Parameters).All(p => EmitTypeText.Same(p.First.SignatureType, p.Second.SignatureType))))
+                Report(m, where, $"D16: {face.QualifiedName} declares no method {m.Name}({string.Join(", ", m.Parameters.Select(p => EmitTypeText.Format(p.SignatureType)))}) of {EmitTypeText.Format(m.Return)}");
+            if (type.Methods.Count(o => o.ExplicitInterface is ModuleType e && e.QualifiedName == face.QualifiedName && o.Name == m.Name
+                    && o.Parameters.Select(p => EmitTypeText.Format(p.SignatureType)).SequenceEqual(m.Parameters.Select(p => EmitTypeText.Format(p.SignatureType)))) > 1)
+                Report(m, where, $"D16: {face.QualifiedName}.{m.Name} is implemented explicitly twice");
         }
 
         /// <summary>D16 and D17 (kb/Work PB6879): the explicit implementations name the interfaces and members the runtime declares, and every abstract member of every
@@ -758,8 +800,10 @@ internal static class EmitDeclarationChecker
                 if (!members.Any(m => m.Name == name && m.IsProperty == isProperty && m.Parameters.SequenceEqual(parameters.Select(RuntimeInterfaceMembers.Shape)) && m.Type == RuntimeInterfaceMembers.Shape(result)))
                     Report(node, where, $"D16: {key} declares no {(isProperty ? "property" : "method")} {name}({Parameters(parameters)}) of {RuntimeInterfaceMembers.Shape(result)}");
             }
-            foreach (var m in type.Methods.Where(m => m.ExplicitInterface is not null))
-                Explicit(m, m.ExplicitInterface!, m.Name, false, [.. m.Parameters.Select(p => p.SignatureType)], m.Return, m.IsStatic, m.Visibility);
+            foreach (var m in type.Methods.Where(m => m.ExplicitInterface is RuntimeType))
+                Explicit(m, (RuntimeType)m.ExplicitInterface!, m.Name, false, [.. m.Parameters.Select(p => p.SignatureType)], m.Return, m.IsStatic, m.Visibility);
+            foreach (var m in type.Methods.Where(m => m.ExplicitInterface is not (null or RuntimeType)))
+                ModuleExplicit(m);
             foreach (var p in type.Properties.Where(p => p.ExplicitInterface is not null))
                 Explicit(p, p.ExplicitInterface!, p.Name, true, [], p.Type, p.IsStatic, p.Visibility);
 
@@ -769,7 +813,7 @@ internal static class EmitDeclarationChecker
             bool FitsProperty(PropertyDecl p, InterfaceMember member) => p.Name == member.Name && RuntimeInterfaceMembers.Shape(p.Type) == member.Type;
             bool Explicitly(string key, InterfaceMember member) => member.IsProperty
                 ? type.Properties.Any(p => p.ExplicitInterface is { } e && RuntimeInterfaceMembers.Key(e.Type) == key && FitsProperty(p, member))
-                : type.Methods.Any(m => m.ExplicitInterface is { } e && RuntimeInterfaceMembers.Key(e.Type) == key && Fits(m, member));
+                : type.Methods.Any(m => m.ExplicitInterface is RuntimeType e && RuntimeInterfaceMembers.Key(e.Type) == key && Fits(m, member));
             MethodDecl? ImplicitMethod(InterfaceMember member) => member.IsProperty ? null : type.Methods.FirstOrDefault(m => m.ExplicitInterface is null && !m.IsStatic && Fits(m, member));
             PropertyDecl? ImplicitProperty(InterfaceMember member) => member.IsProperty ? type.Properties.FirstOrDefault(p => p.ExplicitInterface is null && !p.IsStatic && FitsProperty(p, member)) : null;
             bool ImplementsItself(string key, InterfaceMember member) =>

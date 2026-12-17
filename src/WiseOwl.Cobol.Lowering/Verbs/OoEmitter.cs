@@ -28,7 +28,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 /// (DESIGN-external-repository §7.1, §9.1) — the class's or interface's facts, each method's on the CLR method that implements
 /// it, each property's on the type of its accessors (§2023:6.2). The record is the one the binder wrote (<see cref="OoClassUnit.Record"/>,
 /// <paramref name="ifaceRecords"/>): this emitter transcribes it and never encodes one.</para></summary>
-internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
+internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     ProgramEmitter program,
     IReadOnlyDictionary<OoInterfaceSymbol, DataBindResult> ifaceData,
     IReadOnlyDictionary<OoInterfaceSymbol, RepositoryRecord> ifaceRecords,
@@ -423,8 +423,11 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             .Concat(cls.Symbol.IsCarried ? [NamingConvention.ClassInterfaceName(cls.Symbol.ClrName)] : [])
             .Concat(implementedHere.SelectMany(c => c.Implements.Select(i => i.ClrName).Append(NamingConvention.ClassInterfaceName(c.ClrName))))
             .Distinct().ToList();
-        var instExtras = AdapterExtras(cls.Symbol);
-        foreach (var c in implementedHere) instExtras.AddRange(AdapterExtras(c));
+        var members = new EmitBuilder();
+        using var memberFamily = members.Family(EmitFamily.ObjectOrientedUnits);
+        var instSelf = new ModuleType(cls.Symbol.ClrName);
+        var instExtras = new List<EmitMember>(Adapters(members, cls.Symbol, instSelf, cls.Symbol));
+        foreach (var c in implementedHere) instExtras.AddRange(Adapters(members, cls.Symbol, instSelf, c));
         // §2023:16.2.2.2 GR1 — FactoryObject "determines the class of the object": the runtime BASE reads it from this
         // override, and the most-derived class's override is the runtime class's factory. Only a class that has
         // BASE's object interface has one (§2023:16.1: "This use is not required").
@@ -432,10 +435,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         // §2023:9.3.6 match rule 3 d) 4./5. — "the class specified in the invocation" of a universal INVOKE is the class of the
         // object it runs on; each half names the other half's type, so the run-time relation can ask an ACTIVE-CLASS
         // formal's question of either (CobolObject.__FactoryClassType / __InstanceClassType).
-        instExtras.Add($"protected override global::System.Type? __FactoryClassType => typeof({cls.Symbol.FactoryClrName});");
-        if (lifeCycle)
-            instExtras.Add($"protected override {OoStandardClasses.BaseFactoryClrName} __FactoryOfClass => {cls.Symbol.FactoryClrName}."
-                + $"{NamingConvention.FactoryInstanceField};   // FactoryObject (ISO §2023:16.2.2.2 GR1)");
+        instExtras.Add(FactoryClassTypeOverride(members, cls.Symbol.FactoryClrName));
+        if (lifeCycle) instExtras.Add(FactoryOfClassOverride(members, cls.Symbol.FactoryClrName));   // FactoryObject (ISO §2023:16.2.2.2 GR1)
         // The class's repository record (ISO §2023:8.13; DESIGN-external-repository §6.2): its [CobolUnit] always, and with
         // --repository-update on its facts and tables on this type, each method's on its CLR method, each property's on the
         // type of its accessors. The record's methods are the object roster, then the factory roster (the binder's encoder).
@@ -453,7 +454,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         var text = ImmutableArray.CreateBuilder<TypeDecl>();
         text.Add(EmitTypeHalf(cls.Name, cls.Symbol.ClrName, cls.Symbol.HalfKey(factory: false), instBase, instFaces,
             cls.Data, cls.Places, cls.Bound, cls.Symbol.Methods, w,
-            headerExtras: instExtras.Count > 0 ? instExtras : null,
+            headerMembers: instExtras,
             sealedType: cls.Symbol.IsFinal,
             typeAttributes: instAttributes,
             methodRecords: methodRecords?.Take(cls.Symbol.Methods.Count).ToList()));
@@ -467,17 +468,11 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             .Concat(cls.Symbol.IsCarried ? [NamingConvention.FactoryInterfaceName(cls.Symbol.ClrName)] : [])
             .Concat(implementedHere.SelectMany(c => c.FactoryImplements.Select(i => i.ClrName).Append(NamingConvention.FactoryInterfaceName(c.ClrName))))
             .Distinct().ToList();
-        var extras = new List<string>
+        // The factory object (§2023:9.3.14.2), the current run unit's; a factory with any superclass hides that superclass's accessor (FactoryInstance).
+        var extras = new List<EmitMember>
         {
-            // The factory object (§2023:9.3.14.2: "created before it is first referenced by a run unit" and "deleted
-            // after it is last referenced by a run unit") is the CURRENT RUN UNIT's, created on first reference
-            // (RunUnit.FactoryObject) — never a process-lifetime static, which outlived the run unit with all its
-            // factory data. A factory with ANY superclass hides that superclass's accessor — a COBOL
-            // class's, or the runtime __FACTORY_BASE's, which declares the same singleton so that BASE's own factory is
-            // reached as every other is.
-            $"public {(cls.Symbol.Base is not null ? "new " : "")}static {cls.Symbol.FactoryClrName} "
-                + $"{NamingConvention.FactoryInstanceField} => {RuntimeApi.FactoryObject(cls.Symbol.FactoryClrName)};",
-            $"protected override global::System.Type? __InstanceClassType => typeof({cls.Symbol.ClrName});",
+            FactoryInstance(members, cls.Symbol.FactoryClrName, hides: cls.Symbol.Base is not null),
+            InstanceClassTypeOverride(members, cls.Symbol.ClrName),
         };
         // New's creation step (§2023:16.2.1.2 GR1), exactly when the class has BaseFactoryInterface through INHERITS
         // (§2023:16.2; §2023:9.3.9): a covariant override of __FACTORY_BASE.__Create, so New invoked on a subclass's factory —
@@ -485,31 +480,21 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         // constructor IS the initialization (deep-dive D4); __FACTORY_BASE.__New wraps it with GR2's
         // resource-failure leg. A class that does not inherit BASE has no New at all.
         if (lifeCycle)
-            extras.Add($"protected override {cls.Symbol.ClrName} __Create() => new {cls.Symbol.ClrName}();   // New (ISO §2023:16.2.1.2 GR1)");
+            extras.Add(CreateOverride(members, cls.Symbol.ClrName, ClassNamed(CopyBaseOf(cls.Symbol, copies, copies.Count, factory: true)),
+                ClassNamed(CopyBaseOf(cls.Symbol, copies, copies.Count, factory: false))));   // New (ISO §2023:16.2.1.2 GR1)
         // The class's METHOD working-storage is static data (OO deep-dive D3), so a new run unit cannot make it fresh
         // by construction: each half that has any emits __ResetStatics (the ONE predicate, DataBindResult.EmitsStaticReset,
         // shared with RecordStructEmitter), and the factory ADOPTS both into the run unit that creates it — reset at
         // its start (§2023:14.6.2.3.2 case 1) and released at its termination (§2023:14.6.11 3/4/6). The base
         // call keeps a superclass's own adoption on the chain.
         // A copy of an imported class renders the unit its carried definition bound to (OoClassSymbol.CopySource).
-        var copyUnits = copies.Select(c => group.FirstOrDefault(u => ReferenceEquals(u.Symbol, c.CopySource ?? c)) is { } u ? u
-            : throw new InvalidOperationException($"OoEmitter: class '{cls.Name}' carries a copy of '{c.Name}', which this module does not bind (OoClassTableBuilder refuses it COBOL9467 or COBOL9468)"))
-            .ToList();
-        var adopt = new[] { (cls.Data, cls.Symbol.ClrName), (cls.FactoryData, cls.Symbol.FactoryClrName) }
-            .Concat(copyUnits.SelectMany((u, k) => new[]
-            {
-                (u.Data, NamingConvention.CopyClassName(cls.Symbol.ClrName, k + 1)),
-                (u.FactoryData, NamingConvention.FactoryClassName(NamingConvention.CopyClassName(cls.Symbol.ClrName, k + 1))),
-            }))
-            .Where(h => h.Item1.EmitsStaticReset)
-            .Select(h => $"runUnit.AdoptStaticStorage({h.Item2}.__ResetStatics);")
-            .ToList();
-        if (adopt.Count > 0)
-            extras.Add("protected override void __AdoptRunUnitStorage(RunUnit runUnit) { base.__AdoptRunUnitStorage(runUnit); "
-                + string.Join(" ", adopt) + " }   // method WORKING-STORAGE → this run unit (ISO §2023:14.6.2.3.2 / §2023:14.6.11)");
+        var copyUnits = CopyUnits(cls, group);
+        var adopt = StaticResetOwners(cls, group);
+        if (adopt.Count > 0)   // method WORKING-STORAGE → this run unit (ISO §2023:14.6.2.3.2 / §2023:14.6.11)
+            extras.Add(AdoptRunUnitStorageOverride(members, cls.Symbol.FactoryClrName, BaseAdoption(cls.Symbol, group), adopt));
         _frame = new(cls.Symbol, 0, Factory: true, publishes);
         text.Add(EmitTypeHalf(cls.Name, cls.Symbol.FactoryClrName, cls.Symbol.HalfKey(factory: true), facBase, facFaces,
-            cls.FactoryData, cls.FactoryPlaces, cls.FactoryBound, cls.Symbol.FactoryMethods, w, extras,
+            cls.FactoryData, cls.FactoryPlaces, cls.FactoryBound, cls.Symbol.FactoryMethods, w, headerMembers: extras,
             sealedType: cls.Symbol.IsFinal,
             typeAttributes: record is null ? [] : [.. RepositoryAttributes.PropertyAttributes(record.Class!, factory: true)],
             methodRecords: methodRecords?.Skip(cls.Symbol.Methods.Count).ToList()));
@@ -520,6 +505,38 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             copied.AddRange(EmitCopy(cls.Symbol, copies, k, copyUnits[k], publishes, w));
         // the module's order is the types' order in its metadata: the halves, the class interfaces, then the copies
         return (text.ToImmutable(), cls.Symbol.IsCarried ? EmitClassInterfaces(cls.Symbol) : [], copied.ToImmutable());
+    }
+
+    /// <summary>The bound unit of each class whose definitions <paramref name="cls"/> carries as a copy (<see cref="OoClassSymbol.CopiedSuperclasses"/>), in its order: a copy of an
+    /// imported class renders the unit its carried definition bound to (<see cref="OoClassSymbol.CopySource"/>).</summary>
+    private static List<OoClassUnit> CopyUnits(OoClassUnit cls, IReadOnlyList<OoClassUnit> group) =>
+        [.. cls.Symbol.CopiedSuperclasses().Select(c => group.FirstOrDefault(u => ReferenceEquals(u.Symbol, c.CopySource ?? c)) is { } u ? u
+            : throw new InvalidOperationException($"OoEmitter: class '{cls.Name}' carries a copy of '{c.Name}', which this module does not bind (OoClassTableBuilder refuses it COBOL9467 or COBOL9468)"))];
+
+    /// <summary>The types of <paramref name="cls"/>'s derivation whose method WORKING-STORAGE its factory adopts (OO deep-dive D3): each half, its own and each copy's, that emits
+    /// <c>__ResetStatics</c> (the ONE predicate, <see cref="DataBindResult.EmitsStaticReset"/>, shared with RecordStructEmitter).</summary>
+    private static List<string> StaticResetOwners(OoClassUnit cls, IReadOnlyList<OoClassUnit> group) =>
+        [.. new[] { (cls.Data, cls.Symbol.ClrName), (cls.FactoryData, cls.Symbol.FactoryClrName) }
+            .Concat(CopyUnits(cls, group).SelectMany((u, k) => new[]
+            {
+                (u.Data, NamingConvention.CopyClassName(cls.Symbol.ClrName, k + 1)),
+                (u.FactoryData, NamingConvention.FactoryClassName(NamingConvention.CopyClassName(cls.Symbol.ClrName, k + 1))),
+            }))
+            .Where(h => h.Item1.EmitsStaticReset)
+            .Select(h => h.Item2)];
+
+    /// <summary>The <c>__AdoptRunUnitStorage</c> a factory's own adoption runs first, by a base call: the nearest factory down the emitted bases that declares one (a class of the
+    /// module whose factory adopts any storage, <see cref="StaticResetOwners"/>), else the runtime root's; a class the module only imports answers for itself, as its own
+    /// factory type (Roslyn reads it; the IL printer refuses a module that names one). A copy's factory declares none: its class's factory adopts the copy's storage.</summary>
+    private static MethodRef BaseAdoption(OoClassSymbol cls, IReadOnlyList<OoClassUnit> group)
+    {
+        for (var below = cls.EmittedBase; below is not null && ClassNamed(below.ClrName) is ModuleType; below = below.EmittedBase)
+        {
+            var unit = group.FirstOrDefault(u => ReferenceEquals(u.Symbol, below));
+            if (unit is null || StaticResetOwners(unit, group).Count > 0)
+                return new MethodRef(new ModuleType(NamingConvention.FactoryClassName(below.ClrName)), "__AdoptRunUnitStorage", [RuntimeRefs.Types.RunUnit], OoSignatureNodes.Void, false, 0);
+        }
+        return RuntimeRefs.CobolObject.__AdoptRunUnitStorage;
     }
 
     /// <summary>The type of a class's emitted derivation being rendered: <see cref="Stack"/>'s own type
@@ -571,38 +588,6 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             ? ("this", NamingConvention.SuperEntryName(f.Rendered, selected.ClrName))
             : SuperCallTarget(selected, methodClrName);
 
-    /// <summary>⛔ THE SUPER ENTRIES of the type being rendered: the virtual entry of each unqualified SUPER search of
-    /// the class whose definitions it renders (<see cref="OoClassSymbol.SuperEntries"/>), whose body reaches the method the class's
-    /// superclass resolves the name to, and, in a class's own type, an override of each entry of its lineage where the class, as
-    /// the runtime class, answers §2023:8.4.3.8.4 GR3 otherwise (<see cref="OoClassSymbol.SuperEntryOverrides"/>). Each takes the
-    /// signature of the method its class's superclass resolves the name to and passes its parameters through, as a covariant
-    /// adapter does (<see cref="AdapterExtras"/>).</summary>
-    private void EmitSuperEntries(CodeWriter w)
-    {
-        if (_frame is not { } f) return;
-        foreach (var (key, factory) in f.Rendered.SuperEntries.Where(e => e.Factory == f.Factory))
-            if (f.Rendered.SuperEntryDefault(key, factory) is { } declared)
-                EmitSuperEntry(f.Rendered, declared, declared, "virtual", w);
-        if (f.Position == 0)
-            foreach (var o in f.Stack.SuperEntryOverrides.Where(o => o.Factory == f.Factory))
-                EmitSuperEntry(o.Containing, o.Declared, o.Answer, "override", w);
-    }
-
-    /// <summary>One SUPER entry of <paramref name="containing"/> (see <see cref="EmitSuperEntries"/>), declared with the signature of
-    /// <paramref name="declared"/>, its body reaching <paramref name="reach"/>.</summary>
-    private void EmitSuperEntry(OoClassSymbol containing, OoMethodSymbol declared, OoMethodSymbol reach, string modifier, CodeWriter w)
-    {
-        var (retType, sig) = OoSignatureOf(declared, record: null);   // a method of BASE: the runtime's member (OoReturnClrType)
-        string args = string.Join(", ", declared.Binding!.Formals.Select(f => OoArgPair(f.ParamName, f.AreaParam, f.OmittedFlag))
-            .Concat(OoReturnsAnyLength(declared) ? [RetLenParam] : []));
-        var (target, method) = SuperCallTarget(reach, reach.ClrName);
-        string conversion = retType == "void" || reach.Standard is not StandardMethod.None || OoReturnClrType(reach) == retType ? "" : $"({retType})";
-        w.Line($"protected {modifier} {retType} {NamingConvention.SuperEntryName(containing, declared.ClrName)}({sig}) => "
-            + $"{conversion}{target}.{method}({args});   // SUPER \"{declared.Name}\" of '{containing.Name}': '{reach.Owner.Name}'.'{reach.Name}' "
-            + "(ISO §2023:8.4.3.8.4 GR3)");
-        w.Line();
-    }
-
     /// <summary>The C# base of the emitted type at <paramref name="position"/> of a class's derivation stack: position 0 is the
     /// class's own type, position k (1-based) its k-th copy (<see cref="EmitCopy"/>). Each derives from the copy below it, and the
     /// last from the emitted base's type — the derivation every C# base call walks.</summary>
@@ -621,22 +606,6 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         : name == DataItem.WordIdentifier(OoStandardClasses.BaseName) ? RuntimeRefs.Types.BASE
         : name == OoStandardClasses.BaseFactoryClrName ? RuntimeRefs.Types.__FACTORY_BASE
         : new ModuleType(name);
-
-    /// <summary>The covariant-return adapters of the IMPLEMENTS conformances of <paramref name="owner"/>'s object half (D-I1).</summary>
-    private List<string> AdapterExtras(OoClassSymbol owner) => adapters
-        .Where(a => !a.Factory && ReferenceEquals(a.Impl.Owner, owner))
-        .Select(a =>
-        {
-            var (protoRet, protoSig) = OoSignatureOf(a.Proto, record: null);   // an adapter is no COBOL method (§2023:6.2 "Anchoring")
-            string args = string.Join(", ", a.Proto.Binding!.Formals.Select(f => OoArgPair(f.ParamName, f.AreaParam, f.OmittedFlag))
-                .Concat(OoReturnsAnyLength(a.Proto) ? [RetLenParam] : []));
-            // The conversion to the PROTOTYPE's type is explicit whenever the two return types differ: rule 5 c) 2. is a
-            // class (implicit upcast, the cast is redundant) but rule 5 a) admits an INTERFACE-typed return for a
-            // universal prototype, which C# converts to the universal class only by a cast.
-            string conv = protoRet == "void" ? "" : $"({protoRet})";
-            return $"{protoRet} {a.Iface.ClrName}.{a.Proto.ClrName}({protoSig}) => {conv}this.{a.Impl.ClrName}({args});   // covariant-return adapter (§2023:9.3.8.2.3 5a/5c2)";
-        })
-        .ToList();
 
     /// <summary>⛔ ONE COPY OF A SUPERCLASS'S DEFINITIONS (§2002:9.3.9 NOTE: "the subclasses are treated as if their source code had a
     /// copy of the superclass definitions"). The <paramref name="k"/>-th class of
@@ -661,19 +630,21 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             var copyFaces = implementedHere.SelectMany(c => (factory ? c.FactoryImplements : c.Implements).Select(i => i.ClrName)
                     .Append(factory ? NamingConvention.FactoryInterfaceName(c.ClrName) : NamingConvention.ClassInterfaceName(c.ClrName)))
                 .Distinct().ToList();
-            List<string> adapterExtras = factory ? [] : [.. implementedHere.SelectMany(AdapterExtras)];
+            var members = new EmitBuilder();
+            using var memberFamily = members.Family(EmitFamily.ObjectOrientedUnits);
+            List<EmitMember> adapterExtras = factory ? [] : [.. implementedHere.SelectMany(c => Adapters(members, cls, new ModuleType(type), c))];
             // A copy of an imported class: its factory type, initialized before any of its methods runs (RunUnit.FactoryObject), verifies the
             // deployed class still carries the definition the copy was made from (docs/OO_DESIGN.md, "A copy of an imported class", R2).
-            if (factory && copied.CopyOf is { } imported)
-                adapterExtras.Add(RuntimeApi.CopiedDefinitionCheck(NamingConvention.FactoryClassName(type), imported.ClrName,
-                    imported.Record!.Class!.Definition!.Digest));
+            string? typeInitializer = factory && copied.CopyOf is { } imported
+                ? RuntimeApi.CopiedDefinitionCheck(NamingConvention.FactoryClassName(type), imported.ClrName, imported.Record!.Class!.Definition!.Digest)
+                : null;
             _frame = new(cls, k + 1, factory, publishes);
             try
             {
                 halves.Add(EmitTypeHalf(copied.Name, factory ? NamingConvention.FactoryClassName(type) : type, copied.HalfKey(factory), copyBase, copyFaces,
                     factory ? of.FactoryData : of.Data, factory ? of.FactoryPlaces : of.Places, factory ? of.FactoryBound : of.Bound,
                     factory ? copied.FactoryMethods : copied.Methods, w,
-                    headerExtras: adapterExtras.Count > 0 ? adapterExtras : null,
+                    headerMembers: adapterExtras, typeInitializerText: typeInitializer,
                     sealedType: false, typeAttributes: [], methodRecords: null, emits: m => cls.CopyRenders(k + 1, m)));
             }
             finally { _frame = null; }
@@ -763,8 +734,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// module's top-level text.</summary>
     private TypeDecl EmitTypeHalf(string cobolName, string csName, string describerPath, EmitType baseType, IReadOnlyList<string> interfaces,
         DataBindResult data, PlaceTable places, BoundProgram bound, IReadOnlyList<OoMethodSymbol> roster,
-        CodeWriter w, IReadOnlyList<string>? headerExtras, bool sealedType,
-        IReadOnlyList<AttributeApplication> typeAttributes, IReadOnlyList<MethodRecord>? methodRecords, Func<OoMethodSymbol, bool>? emits = null)
+        CodeWriter w, IReadOnlyList<EmitMember> headerMembers, bool sealedType,
+        IReadOnlyList<AttributeApplication> typeAttributes, IReadOnlyList<MethodRecord>? methodRecords, Func<OoMethodSymbol, bool>? emits = null,
+        string? typeInitializerText = null)
     {
         if (methodRecords is not null && methodRecords.Count != roster.Count)
             throw new InvalidOperationException($"OoEmitter: {csName} has {roster.Count} methods and {methodRecords.Count} method records");
@@ -776,8 +748,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         // The class's members, in declaration order: the nodes the converted producers write and the text the rest still writes between them (the class-body door).
         var run = w.OpenMembers();
         {
-            foreach (string line in headerExtras ?? [])
-                w.Line(line);
+            if (typeInitializerText is not null) w.Line(typeInitializerText);
+            foreach (var member in headerMembers) w.Member(member);
             var fields = new DataEmitter(Ctx);
             fields.Emit();   // WS → INSTANCE fields (D3/D11); method WS → statics; VALUE inits = field initializers (D4)
             // The class's OBJECT-COMPUTER members (ISO §2023:12.3.6 — §2023:11.3: a CLASS-ID's ENVIRONMENT DIVISION applies to its
@@ -824,6 +796,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                     .Select(t => t.Method).ToHashSet()
                 : [];
             bool everyTarget = _frame is { Publishes: true };
+            var slots = new EmitBuilder();
+            using var slotFamily = slots.Family(EmitFamily.ObjectOrientedUnits);
             for (int i = 0; i < roster.Count; i++)
             {
                 bool slot = emits?.Invoke(roster[i]) ?? true;
@@ -834,9 +808,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 }
                 string target = NamingConvention.SuperTargetName(roster[i].Owner, roster[i].ClrName);
                 EmitMethod(bound, roster[i], bound.Methods![i], fields, w, record: null, superTarget: target);
-                if (slot) EmitSuperTargetSlot(roster[i], target, w, methodRecords?[i]);
+                if (slot) w.Member(SuperTargetSlot(slots, self, roster[i], target, methodRecords?[i]));
             }
-            EmitSuperEntries(w);
+            foreach (var entry in SuperEntries(slots, self)) w.Member(entry);
             EmitCobolInvoke(cobolName, emits is null ? roster : [.. roster.Where(emits)], w);   // D10: the universal-dispatch switch (BOTH halves —
                                                        // a universal reference can hold a factory object)
         }
@@ -1838,19 +1812,6 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         // returning item needs it, so every other signature is unchanged.
         if (OoReturnsAnyLength(m)) parameters.Add($"int {RetLenParam}");
         return (retType, string.Join(", ", parameters));
-    }
-
-    /// <summary>The method slot of a method its type renders as a SUPER TARGET (<see cref="EmitMethod"/>): the slot's modifiers and
-    /// repository record, its body a call of the target with the slot's own parameters, as a covariant adapter passes them
-    /// (<see cref="AdapterExtras"/>), so the method has one body however it is reached.</summary>
-    private void EmitSuperTargetSlot(OoMethodSymbol m, string target, CodeWriter w, MethodRecord? record)
-    {
-        var (retType, sig) = OoSignatureOf(m, record);
-        EmitMethodRecord(record, w);
-        string args = string.Join(", ", m.Binding!.Formals.Select(f => OoArgPair(f.ParamName, f.AreaParam, f.OmittedFlag))
-            .Concat(OoReturnsAnyLength(m) ? [RetLenParam] : []));
-        w.Line($"public {MethodModifiers(m)}{retType} {m.ClrName}({sig}) => this.{target}({args});   // METHOD-ID {m.Name}: its SUPER target's body (kb/Work PB5580)");
-        w.Line();
     }
 
     /// <summary>A method's repository attributes, on the lines before its declaration: its <c>[CobolMethod]</c> and its

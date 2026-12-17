@@ -162,13 +162,14 @@ public sealed record FieldDecl(
     string Name, EmitType Type, Nullability Nullability, bool IsStatic, bool IsReadOnly, Visibility Visibility, ImmutableArray<AttributeUse> Attributes,
     EmitExpr? Initializer = null) : EmitMember;
 
-/// <summary>A method with its body. A parameter is by value or by <c>ref</c> (<see cref="ParameterDecl.RefKind"/>); it is static or an instance method, never virtual (the node set declares no base and no
-/// overridable member). <paramref name="ExplicitInterface"/> is the interface whose member this method implements EXPLICITLY (C# <c>void ICobolProgram.Activate()</c>;
-/// ECMA-335 II.22.27 a MethodImpl, a private virtual final method): <paramref name="Name"/> is that member's name, the interface is one the type lists or one of its
-/// bases (rule D16), and the method has no access of its own (<see cref="Visibility.Private"/>). Null for an ordinary method (kb/Work PB6879).</summary>
+/// <summary>A method with its body. A parameter is by value or by <c>ref</c> (<see cref="ParameterDecl.RefKind"/>); it is static or an instance method, and an instance method of a
+/// class may be a virtual slot or an override of one (<see cref="Slot"/>, rule D23). <paramref name="ExplicitInterface"/> is the interface whose member this method implements
+/// EXPLICITLY (C# <c>void ICobolProgram.Activate()</c>; ECMA-335 II.22.27 a MethodImpl, a private virtual final method): a runtime interface, or an interface the module declares
+/// (<see cref="ModuleType"/>: the OO covariant-return adapter, §2023:9.3.8.2.3 5a/5c2, kb/Work PB7251 wave D). <paramref name="Name"/> is that member's name, the interface is one
+/// the type lists or one of its bases (rule D16), and the method has no access of its own (<see cref="Visibility.Private"/>). Null for an ordinary method (kb/Work PB6879).</summary>
 public sealed record MethodDecl(
     string Name, ImmutableArray<ParameterDecl> Parameters, EmitType Return, Nullability ReturnNullability, bool IsStatic, Visibility Visibility, Block Body,
-    ImmutableArray<AttributeUse> Attributes, RuntimeType? ExplicitInterface = null) : EmitMember
+    ImmutableArray<AttributeUse> Attributes, EmitType? ExplicitInterface = null) : EmitMember
 {
     /// <summary>⛔ A READONLY INSTANCE MEMBER of a record struct (C# <c>readonly</c> on the method; ECMA-335 II.23.2.1 a by-ref <c>this</c> the method does not write through;
     /// kb/Work PB6912 step 3: the published record's <c>__Land</c>, <c>__Put</c> and <c>AsImage</c>): its body stores to no instance field and calls no setter of an
