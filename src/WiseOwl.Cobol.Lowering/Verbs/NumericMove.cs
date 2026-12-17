@@ -397,6 +397,15 @@ internal static class NumericMove
     private static EmitExpr DefaultOf(EmitBuilder b, MethodRef method, int position) =>
         b.Constant(method.ParameterTypes[position], method.Defaults.Single(d => d.Position == position).Value);
 
+    /// <summary>The carrier a fixed-point receiver's store narrows to, and whether the receiver holds that value as its character image (<paramref name="holdsImage"/>, a leaf of a
+    /// group the program uses as a whole, <see cref="ImageReceiverCarrier"/>) or in the carrier itself (<see cref="NativeCarrier"/>); null for a window, a view, a float and every
+    /// other receiver. The statements that store a landed numeric value into a receiver other than MOVE's (ACCEPT, <see cref="AcceptNodes"/>) ask it.</summary>
+    internal static PrimitiveType? StoreCarrier(Place target, out bool holdsImage)
+    {
+        holdsImage = ImageReceiverCarrier(target) is not null;
+        return ReceiverCarrier(target) ?? ImageReceiverCarrier(target);
+    }
+
     /// <summary>The carrier of a receiver of the class, or null (<see cref="NativeCarrier"/>).</summary>
     private static PrimitiveType? ReceiverCarrier(Place target) => target is MemberPlace or DynTablePlace ? NativeCarrier(target.Item) : null;
 
@@ -630,7 +639,7 @@ internal static class NumericMove
     }
 
     /// <summary>The <c>Int128</c> a store returns, narrowed to the receiver's carrier as <see cref="Stored"/> states it.</summary>
-    private static EmitExpr Narrowed(EmitBuilder b, EmitExpr store, PrimitiveType carrier) =>
+    internal static EmitExpr Narrowed(EmitBuilder b, EmitExpr store, PrimitiveType carrier) =>
         carrier.Kind switch
         {
             Primitive.Int64 => b.Convert(store, Long, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Explicit_Int128_Returns_Int64),

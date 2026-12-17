@@ -62,6 +62,10 @@ src/WiseOwl.Cobol.Lowering/Emit/NumValue.cs
 src/WiseOwl.Cobol.Lowering/Emit/NumNodes.cs
 src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#AcceptDisplayEmitter.EmitDisplay
 src/WiseOwl.Cobol.Lowering/Verbs/DisplayNodes.cs
+src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#AcceptDisplayEmitter.EmitAccept
+src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#AcceptDisplayEmitter.EmitAcceptDevice
+src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#AcceptDisplayEmitter.EmitAcceptTemporal
+src/WiseOwl.Cobol.Lowering/Verbs/AcceptNodes.cs
 src/WiseOwl.Cobol.Lowering/Emit/DisplayDeviceText.cs
 src/WiseOwl.Cobol.Lowering/Emit/FunctionDeviceText.cs
 src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.Emit

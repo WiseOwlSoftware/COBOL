@@ -381,6 +381,30 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.9.25.4 GR6, §2023:13.18.40.4 GR14d, §2023:14.9.11.4 GR1", "+0012.50 +0000002.50    2.50\n");
 
+    // ── Data movement: ACCEPT ────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>ACCEPT from the standard input device with nothing on it, and from the clock. Format 1 transfers "the same size as the receiving data item" from the device
+    /// (§2023:14.9.1.4 GR3), aligned left (GR4a); with the input exhausted every position is a space, so A, PIC X(5), holds five spaces. The fixed-point receiver N, PIC 9(3),
+    /// takes GR1's implementor-defined conversion (docs/conformance/7/DOC-A.1-1.md: the record read back as DISPLAY's decimal form), and a record of spaces is zero, <c>000</c>.
+    /// Format 2 stores the clock reading
+    /// into the conceptual unsigned integer item of GR12's one digit and then MOVEs it to D (GR6); the reading is nondeterministic, so the witness runs the statement and
+    /// shows its own bracket, the shape under test being that the fill and the MOVE print under both IL writers.</summary>
+    public static readonly CilWitnessProgram AcceptForms = new("acceptforms", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. ACCEPTFORMS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 A PIC X(5) VALUE "ABCDE".
+        01 N PIC 9(3) VALUE 7.
+        01 D PIC 9 VALUE 0.
+        PROCEDURE DIVISION.
+            ACCEPT A
+            ACCEPT N
+            ACCEPT D FROM DAY-OF-WEEK
+            DISPLAY "[" A "] " N
+            STOP RUN.
+        """), "§2023:14.9.1.4 GR1, GR3, GR4a, GR6, GR12", "[     ] 000\n");
+
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -390,5 +414,5 @@ internal static class CilWitnesses
     /// <summary>Every accepted witness.</summary>
     public static IReadOnlyList<CilWitnessProgram> All { get; } =
         [Cil2, Cil3, Cil5, Cil5At85, Cil5At2002, DisplayForms, DisplayNoAdvancing, DisplayUponSyserr, MoveForms, MoveAt85, AddForms,
-         AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue, NumericItemForms, NumericEditedAndFloat];
+         AddAt2002, AddAt2014, GobackMidParagraph, ErrorDeviceNoAdvancingAndNoValue, NumericItemForms, NumericEditedAndFloat, AcceptForms];
 }

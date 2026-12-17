@@ -81,14 +81,23 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
         else EmitAcceptTemporal(a);
     }
 
-    /// <summary>Format 1 — the device transfer (ISO §2023:14.9.1.4 GR1–GR5). <c>AcceptSource.Device(n)</c> returns
+    /// <summary>The Format 1 transfer as nodes (<see cref="AcceptNodes"/>) where the receiver is one the tree states, and <see cref="AcceptDeviceText"/> otherwise.</summary>
+    private void EmitAcceptDevice(Place target)
+    {
+        if (AcceptNodes.TryBuildDevice(ctx, target, ctx.NumericDisplay, num.UnitDecimalPointIsComma, out var node)) ctx.Writer.Node(node);
+        else AcceptDeviceText(target);
+    }
+
+    /// <summary>⛔ ACCEPT'S DOOR (kb/Work PB6906 decision 9; <see cref="Tree.EmitFamilies.Doors"/>): Format 1 as text, for a receiver <see cref="AcceptNodes"/> does not build (a REDEFINES
+    /// view's window, a numeric byte view, an occurs-depending group's current extent: places whose trees the place family has not stated). It records the hatch, which admission declines by
+    /// this site; it belongs to no family until those places convert. Format 1 — the device transfer (ISO §2023:14.9.1.4 GR1–GR5). <c>AcceptSource.Device(n)</c> returns
     /// EXACTLY n characters (left-aligned, space-padded, excess ignored), so each receiver shape stores it whole:
     /// a character group distributes via <c>FromImage</c>; an elementary string field takes it directly; a native
     /// numeric receiver converts per the compile option <c>--numeric-display</c> (GR1 — conversion is
     /// implementor-defined): <c>decimal</c> (the default) reads DISPLAY's own decimal form back
     /// (<c>AcceptSource.DeviceNumeric</c>), <c>digits</c> decodes the zoned/separate-sign image per the receiver's
     /// profile through <c>ParseDisplay</c>, non-digits contributing no digit.</summary>
-    private void EmitAcceptDevice(Place target)
+    private void AcceptDeviceText(Place target)
     {
         var w = ctx.Writer;
         var item = target.Item;
@@ -209,6 +218,14 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
     /// alphanumeric / national / float / group stores — a second copy of <c>ElementaryMoveConverter.ConvertSource</c>.</summary>
     private void EmitAcceptTemporal(BoundAccept a)
     {
+        if (AcceptNodes.TryBuildClock(ctx, a, out var fill)) ctx.Writer.Node(fill);
+        else AcceptClockText(a);
+        move.Emit(a.Store!);
+    }
+
+    /// <summary>⛔ ACCEPT'S DOOR (<see cref="Tree.EmitFamilies.Doors"/>): the clock fill of <see cref="EmitAcceptTemporal"/> as text, for a conceptual item <see cref="AcceptNodes"/> does not build.</summary>
+    private void AcceptClockText(BoundAccept a)
+    {
         var conceptual = a.Conceptual!;
         var item = conceptual.Item;
         string call = a.Kind switch
@@ -224,6 +241,5 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
         // reading is at most GR7–GR12's digit count), so the fill is the plain scale-0 numeric store.
         string stored = ArithmeticEmitter.Narrow(RuntimeApi.NumStore(call, "0", item.ProfileName), item);
         ctx.Writer.Line(PlaceRenderer.WriteCarrier(conceptual, stored));
-        move.Emit(a.Store!);
     }
 }

@@ -324,6 +324,19 @@ internal static class ReceivingStore
         _ => image,
     };
 
+    /// <summary><see cref="CharacterPositions(Place)"/> as nodes, an <c>int</c>: a reference-modified receiver's slice, the length of its read, a group's character
+    /// positions, a dynamic-length item's maximum, an ANY LENGTH item's carrier length and an elementary item's text positions. Null for an occurs-depending group whose data-name-1
+    /// lies outside it (its current extent, <c>PlaceRenderer.CurrentPositionsExpr</c>), which has no tree yet; throws <see cref="PlaceTree.UnbuiltPlaceException"/> for a place without one.</summary>
+    internal static EmitExpr? CharacterPositions(EmitBuilder b, PlaceTree places, Place target) => target switch
+    {
+        RefModPlace => b.Call(RuntimeRefs.String.get_Length, places.Read(target)),
+        OdoGroupPlace odo when PlaceRenderer.UsesCurrentExtent(odo, AccessDir.Receiving) => null,
+        _ when target.Item.IsGroup => b.Constant(NodeInt, target.Item.AsIfPic?.Length ?? target.Item.ImageWidth),
+        _ when target.Item.IsDynamicLength => b.Constant(NodeInt, DynamicReceivingSize(target.Item)),
+        _ when target.Item.IsAnyLength => AnyLengthWidth(b, places, target),
+        _ => b.Constant(NodeInt, target.Item.Pic is { } pic ? DataItem.DisplayTextWidthOf(pic) : 0),
+    };
+
     /// <summary>The SIZE of a receiving operand in CHARACTER POSITIONS at execution — a C# int expression, because an
     /// ANY LENGTH receiver's size is its carrier's (ISO §2023:13.18.2.4 GR1b), "n is the length of the corresponding
     /// argument or returning item of the activating runtime element") and so is not known to the binder. It is the
