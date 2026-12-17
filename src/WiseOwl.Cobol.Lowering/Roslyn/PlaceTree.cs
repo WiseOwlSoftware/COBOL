@@ -159,6 +159,9 @@ internal sealed partial class PlaceTree
     /// <summary>The local a family declared for <paramref name="identity"/> (<see cref="Declare"/>), or false when the text declared it.</summary>
     public bool TryLocal(MethodLocal identity, [NotNullWhen(true)] out Local? local) => _locals.TryGetValue(identity, out local);
 
+    /// <summary>Whether a capture frame is open around the statement being emitted (<see cref="PlaceIdentification.InCaptureFrame"/>), which a capturing statement inside it joins.</summary>
+    public bool CaptureFrameOpen { get; set; }
+
     /// <summary>The value of <paramref name="p"/>: <c>PlaceRenderer.Read</c> of an elementary or table-element place (<see cref="MemberPlace"/>, <see cref="DynTablePlace"/>), and of
     /// a REDEFINES view whose window is the byte window (a <see cref="RedefViewPlace"/> of no <see cref="RedefViewPlace.Coding"/>) or a bit, national or dynamic-length slot window
     /// (<see cref="CodedWindowWrite"/>'s three codings): the characters of the class's one backing at
@@ -972,6 +975,10 @@ internal sealed partial class PlaceTree
     /// (<see cref="PositionIndexCell"/>) and a SET of the index-name stores into (kb/Work PB6874).</summary>
     public EmitPlace IndexCellPlace(string cell) => Member(cell, Long);
 
+    /// <summary>The member <paramref name="name"/> of the program class, of type <paramref name="type"/>, as a place: a static field on the class, an instance field on
+    /// <c>this</c>, or the variable a by-reference bridge returns, as the class declares it.</summary>
+    public EmitPlace MemberPlace(string name, EmitType type) => Member(name, type);
+
     private EmitExpr LocalPosition(PositionLocal l)
     {
         var local = l.Local is IdentifyingLocal identifying
@@ -1040,8 +1047,8 @@ internal sealed partial class PlaceTree
     /// declares (an item outside the program's data) is refused (<see cref="UnbuiltPlaceException"/>).</summary>
     public EmitExpr Profile(DataItem item) => _b.AddressOf(ProfileField(item), EmitRefKind.In);
 
-    /// <summary>The numeric profile of <paramref name="item"/> as a value, for the one runtime member that holds it by value: a SORT or MERGE key descriptor
-    /// (<c>CobolSort.Key</c>, whose numeric key decodes through it).</summary>
+    /// <summary>The numeric profile of <paramref name="item"/> as a value, for the runtime members that hold it by value: a SORT or MERGE key descriptor
+    /// (<c>CobolSort.Key</c>, whose numeric key decodes through it) and the activation boundary's adoption and RETURNING delivery (<c>CobolArgAdapt</c>).</summary>
     public EmitExpr ProfileValue(DataItem item) => _b.Load(ProfileField(item));
 
     private EmitPlace ProfileField(DataItem item) => _profileOwners.TryGetValue(item.ProfileName, out var owner)

@@ -458,7 +458,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// DEBUG-LINE/DEBUG-NAME/DEBUG-CONTENTS for the triggering occurrence, then run the debugging declarative body
     /// over the bounded pc range. Guarded by the OBJECT-TIME switch (<c>RunUnit.DebugMode</c>, default ON — the CCVS
     /// posture) and by the causing statement's place: a statement appearing in a debugging section causes no debugging section (§1985:XV.3.2.4 GR1;
-    /// <see cref="EmitterState.EmitDebugCause"/> records it at each transfer), so a statement of a USE procedure the section PERFORMs does. Emitted ONLY for a debug-active program.</summary>
+    /// <see cref="DispatchState.DebugCauseNodes"/> records it at each transfer), so a statement of a USE procedure the section PERFORMs does. Emitted ONLY for a debug-active program.</summary>
     private IEnumerable<EmitMember> EmitDebugRunner(EmitBuilder b, ModuleType self)
     {
         var cause = RuntimeRefs.Types.DebugCause;

@@ -62,8 +62,9 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
             or RecordedKind.BeginStatement or RecordedKind.EndStatement or RecordedKind.Statement) =>
             string.Join("\n", lines.Where(static op => op.Kind is RecordedKind.Line or RecordedKind.Statement)
                 .Select(op => op.Kind == RecordedKind.Line ? HolePrinter.Splice(op, expressions) : Line(op.Node!, expressions))),
-        // a closure environment in a lambda's one-line body (kb/Work PB7251: a lambda whose parameter a lambda nested in it reads): its variables' declarations, then its scope's
-        // statements, in the scope that holds it, as it prints on lines of its own
+        // a closure environment in a one-line body (kb/Work PB7251): a lambda whose parameter a lambda nested in it reads, or a CALL standing in an operand's evaluation step (a
+        // user-defined function's activation) that captures its identified storage; its variables' declarations, then its scope's statements, in the scope that holds it, as it
+        // prints on lines of its own
         DisplayClassDecl d => JoinOneLines(d.Fields.Select(f => $"{CSharpTypeText.Of(f.Type)} {f.Name};").Concat(d.Scope.Statements.Select(inner => OneLine(inner, expressions)))),
         // an if and a try are the statements of a size error's two phases (kb/Work PB6863: an arithmetic statement standing in an operand's evaluation step): C# reads
         // their braces and keywords on one line as on several

@@ -71,7 +71,8 @@ public sealed class OperandActivationDriftTests
                        STOP RUN.
                    END PROGRAM OADRIFT1.
             """);
-        var lambda = Regex.Match(cs, @"new (?:global::System\.)?Func<bool>\(\(\) => \{(?<b>.*?)return ", RegexOptions.Singleline);
+        // the body runs to the lambda's own return, the last statement before its invocation
+        var lambda = Regex.Match(cs, @"new (?:global::System\.)?Func<bool>\(\(\) => \{(?<b>.*?)\breturn [^;]*;\s*\}\)\.Invoke\(\)", RegexOptions.Singleline);
         Assert.True(lambda.Success, cs);
         string body = lambda.Groups["b"].Value;
         Assert.Contains("ProgramRegistry.CallProgram(", body);
@@ -124,7 +125,8 @@ public sealed class OperandActivationDriftTests
                        END-IF.
                        STOP RUN.
             """);
-        var lambda = Regex.Match(cs, @"new (?:global::System\.)?Func<bool>\(\(\) => \{(?<b>.*?)return ", RegexOptions.Singleline);
+        // the body runs to the lambda's own return, the last statement before its invocation
+        var lambda = Regex.Match(cs, @"new (?:global::System\.)?Func<bool>\(\(\) => \{(?<b>.*?)\breturn [^;]*;\s*\}\)\.Invoke\(\)", RegexOptions.Singleline);
         Assert.True(lambda.Success, cs);
         string body = lambda.Groups["b"].Value;
         Assert.Matches(@"throw new (?:global::[\w.]+\.)?RaiseResumeSignal\(", body);

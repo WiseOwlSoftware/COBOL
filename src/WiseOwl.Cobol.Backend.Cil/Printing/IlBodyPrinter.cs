@@ -574,6 +574,11 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     /// answers its truth as 0 or 1 (<c>cgt.un</c> against 0, as C# compiles it) to <c>endfilter</c>.</summary>
     private void Filter(CatchClause clause, EmitExpr condition)
     {
+        // The filter's code is its enclosing statement's, as a statement's first instruction is: C# marks a sequence point at the `when` clause, under the #line in force,
+        // which is the statement's resumed one after a statement nested in it (a catch body laid out before this clause), else the statement's own (DESIGN-listing
+        // section 6.9). Unmarked, it would fall in the region of the nested statement laid out before it, and a debugger would stop there.
+        if (_scopes.Count == 0) HiddenIfPending();
+        else if (_resume) Resume();
         IlLabel isType = _il.DefineLabel(), done = _il.DefineLabel();
         _il.Emit(IlOp.Isinst, _refs.Type(clause.ExceptionType));
         _il.Emit(IlOp.Dup);
@@ -1133,7 +1138,36 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         }
     }
 
-    public Unit Visit(CloneWith n) => throw Unprinted(n);
+    /// <summary>A <c>with</c> expression as C# lowers it (the C# records feature specification, "with expression"; a record struct's, the record structs specification): a record class is copied by its <c>&lt;Clone&gt;$</c> method and
+    /// each init setter called on the copy, which <c>dup</c> keeps on the stack; a record struct is copied by value into a temporary, each setter called through its address,
+    /// and the temporary read.</summary>
+    public Unit Visit(CloneWith n)
+    {
+        IlType type = _refs.Type(n.Type);
+        Emit(n.Record);
+        if (type.IsValueType)
+        {
+            IlLocal temp = _il.DeclareLocal(type);
+            _il.Emit(IlOp.Stloc, temp);
+            foreach (PropertyInit init in n.Inits)
+            {
+                _il.Emit(IlOp.Ldloca, temp);
+                Initialize(init, viaAddress: true);
+            }
+            _il.Emit(IlOp.Ldloc, temp);
+            return default;
+        }
+        _il.Emit(IlOp.Callvirt, _refs.Method(new MethodRef(n.Type, CloneMethodName, [], n.Type, false, 0)));
+        foreach (PropertyInit init in n.Inits)
+        {
+            _il.Emit(IlOp.Dup);
+            Initialize(init, viaAddress: false);
+        }
+        return default;
+    }
+
+    /// <summary>The name C# gives a record class's copy method, the clone method a <c>with</c> expression calls (the C# records feature specification, "Copy and Clone members").</summary>
+    private const string CloneMethodName = "<Clone>$";
 
     /// <summary>A conversion (the plan's section 2.1: the lowering inserts every one; ECMA-335 III.3.27 to III.3.29 and III.4.1 to III.4.33).</summary>
     public Unit Visit(Conversion n)

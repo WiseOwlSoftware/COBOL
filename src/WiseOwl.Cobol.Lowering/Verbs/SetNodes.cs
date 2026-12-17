@@ -17,16 +17,15 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <see cref="AlphanumericMove"/>: each format is built from <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every runtime call, with no hole and no text of its own.
 /// <para><b>What it converts.</b> SET Format 1 and 2 (<c>TO value</c>, <c>UP BY</c>/<c>DOWN BY</c>) over index-name and index-data-item receivers (native, or holding their image), and a Format 1 fixed-point numeric receiver held in its native carrier or its storage image (GR2c, the MOVE's store), with an amount that is an
 /// integer or floating-point literal, an index-name, an index data item, or a fixed-point or floating-point numeric data item, held in its native carrier or stored as its image (<see cref="AmountOf"/>, three lanes); Format 3 (external switches); Format 4 (condition-names TO TRUE or FALSE, the VALUE recipe's node stored into the
-/// conditional variable); Format 10 (a pointer moved by the same amounts); Format 13 (<c>SET LAST EXCEPTION TO OFF</c>); Format 14 (a
-/// dynamic table's capacity) with the same amounts; Formats 7 (identifier receivers, no <c>ADDRESS OF</c> sender), 8, 9 and 17 (a handle copy); Formats 11 and 12 (the run unit's locale state);
-/// the canonical floating-point values of Format 15; and Formats 9 and 8 with the address-identifiers <c>ENTRY</c> and <c>ADDRESS OF FUNCTION</c> whose not-found condition is not
-/// checked (the numeric-content arm of Format 15 is the MOVE the binder built, <c>NumericMove</c>'s). The amount is evaluated ONCE through the landing <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1, GR3, GR29: a value that "does not
+/// conditional variable); Format 13 (<c>SET LAST EXCEPTION TO OFF</c>); Format 14 (a
+/// dynamic table's capacity) with the same amounts; Formats 11 and 12 (the run unit's locale state);
+/// and the canonical floating-point values of Format 15 (the numeric-content arm of Format 15 is the MOVE the binder built, <c>NumericMove</c>'s). The pointer formats 7, 8, 9, 10 and 17
+/// and the address-identifiers are <see cref="PtrEmitter"/>'s. The amount is evaluated ONCE through the landing <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1, GR3, GR29: a value that "does not
 /// result in an integer", or lies outside the implementor range, is the unsuccessful statement with every receiver unchanged), and every receiver is stored inside the landing's success leg.</para>
 /// <para><b>What it refuses, and keeps as text.</b> An amount that is an arithmetic expression or a function (its value is <c>NumericRenderer</c>'s text, the arithmetic family's
 /// to convert), a floating-point numeric receiver, a receiver with object-property accessors
 /// around its store, a place <see cref="PlaceTree"/> has no tree for (among them a receiver identified again at its store into a local its statement declared as text). A refusal builds nothing and allocates nothing, and the
-/// statement keeps the text <see cref="SetEmitter"/> writes. Not built here, each with its owner in DESIGN-emit-tree.md: a conditional variable that is a REDEFINES view, an occurs-depending group or a group with no image, Format 5, ENTRY and ADDRESS OF FUNCTION with a checked
-/// not-found condition (its raise is <c>EcEmitter</c>'s text), and every SET of an object-oriented unit (it has no tree).</para>
+/// statement keeps the text <see cref="SetEmitter"/> writes. Not built here, each with its owner in DESIGN-emit-tree.md: a conditional variable that is a REDEFINES view, an occurs-depending group or a group with no image, and Format 5.</para>
 /// </summary>
 internal static class SetNodes
 {
@@ -223,178 +222,6 @@ internal static class SetNodes
     /// null for an index data item and for every item the MOVE's store refuses.</summary>
     private static PrimitiveType? NumericReceiver(DataItem item) =>
         item.Pic is { Usage: Usage.Index } ? null : NumericMove.NativeCarrier(item);
-
-    // ── Formats 7, 8, 9 and 17: a handle copy ───────────────────────────────────────────────────
-
-    /// <summary>The kind of handle a pointer-format SET copies: it decides the family whose scope the nodes stand in, the runtime's NULL constant and the stem of the local a
-    /// several-receiver statement evaluates the sender into (<c>EmitContext.SendOnce</c>'s).</summary>
-    internal enum HandleKind { DataPointer, ProgramPointer, FunctionPointer, MessageTag }
-
-    /// <summary><c>SET receiver… TO {NULL | sender}</c> over data pointers (Format 7, identifier-5 receivers only), program pointers (Format 9), function pointers (Format 8) and a message
-    /// tag (Format 17): the sender's handle is evaluated once (§2023:14.9.39.4 GR12: "the address identified by identifier-6 is stored in each data item referenced by identifier-5 in the order specified"; GR14 and GR16 say the
-    /// same of function and program pointers) and stored into each receiver in order. A receiver's "Item identification of the data item referenced by identifier-5 is done immediately before"
-    /// its value is changed (GR12), so with ONE receiver that identifies
-    /// at run time beside a sender that does, the sender is evaluated first into a local (<see cref="PlaceIdentification.SenderFirst"/>'s rule).</summary>
-    public static bool TryHandleCopy(EmitContext ctx, HandleKind kind, IReadOnlyList<Place> receivers, Place? source, bool toNull, [NotNullWhen(true)] out ImmutableArray<EmitStmt> statements)
-    {
-        statements = default;
-        if (ctx.Tree is not { } tree) return false;
-        var b = tree.Builder;
-        using var family = b.Family(kind switch { HandleKind.MessageTag => EmitFamily.MessagingAndTransactions, _ => EmitFamily.PointersAndAllocation });
-        var nullRef = kind switch
-        {
-            HandleKind.DataPointer => RuntimeRefs.ManagedPointer.Null,
-            HandleKind.ProgramPointer => RuntimeRefs.ProgramPointer.Null,
-            HandleKind.FunctionPointer => RuntimeRefs.FunctionPointer.Null,
-            _ => RuntimeRefs.MessageTag.Null,
-        };
-        var nothing = b.Load(b.FieldAt(null, nullRef));
-        EmitExpr? sent = null;
-        if (!toNull && !tree.Places.TryRead(source!, out sent)) return false;
-        var sender = toNull ? nothing : sent!;
-        // Every receiver's store builds before a local is allocated: a refusal leaves nothing behind.
-        if (receivers.Any(r => !tree.Places.TryWrite(r, sender, out _))) return false;
-        string stem = kind switch { HandleKind.DataPointer => SetEmitter.PointerStem, HandleKind.ProgramPointer => SetEmitter.ProgramPointerStem, _ => SetEmitter.FunctionPointerStem };
-        var result = ImmutableArray.CreateBuilder<EmitStmt>();
-        if (!toNull && kind != HandleKind.MessageTag && receivers.Count > 1)
-        {
-            // The sender is ONE operand outside the printed repetition: evaluated once into a local ahead of every store.
-            var once = b.NewLocal(ctx.SendOnceName(stem), sender.Type);
-            result.Add(b.LocalDecl(once, sender));
-            foreach (var r in receivers) result.Add(tree.Places.Write(r, b.Load(b.LocalAt(once))));
-        }
-        else if (!toNull && kind != HandleKind.MessageTag && PlaceIdentification.SenderFirstApplies(new BoundFieldOperand(source!), receivers[0]))
-            result.Add(PlaceIdentification.SenderFirst(b, true, new BoundFieldOperand(source!), receivers[0], sender, sender.Type, v => tree.Places.Write(receivers[0], v))!);
-        else
-            foreach (var r in receivers) result.Add(tree.Places.Write(r, sender));
-        statements = result.ToImmutable();
-        return true;
-    }
-
-    // ── Formats 8 and 9: a pointer to a unit located by name ───────────────────────────────────
-
-    /// <summary><c>SET program-pointer… TO ENTRY {literal | identifier}</c> (Format 9 with the address-identifier of §2023:8.4.3.13): the named program is located ONCE through
-    /// <c>ProgramRegistry.EntryOf</c> (GR1: the content of identifier-1, or the literal), and the result is stored into each receiver in order (§2023:14.9.39.4 GR16). A
-    /// program not located leaves the NULL address, which is stored (§2023:8.4.3.13.4 GR4); with EC-PROGRAM-NOT-FOUND checked (<paramref name="checkNotFound"/>) the raise is
-    /// <c>EcEmitter</c>'s text, so the statement keeps <c>PtrEmitter.EmitSetEntry</c>'s.</summary>
-    public static bool TryEntry(EmitContext ctx, BoundSetEntry s, bool checkNotFound, [NotNullWhen(true)] out ImmutableArray<EmitStmt> statements)
-    {
-        statements = default;
-        if (checkNotFound || ctx.Tree is not { } tree) return false;
-        var b = tree.Builder;
-        using var family = b.Family(EmitFamily.PointersAndAllocation);
-        if (UnitName(ctx, b, tree.Places, s.NameLiteral, s.NamePlace) is not { } name) return false;
-        var probe = b.Load(b.FieldAt(null, RuntimeRefs.ProgramPointer.Null));
-        if (s.Targets.Any(t => !tree.Places.TryWrite(t, probe, out _))) return false;
-        int id = ctx.Names.NextPtr();
-        var nameLocal = b.NewLocal($"__ppNm{id}", Text);
-        var notFound = b.NewLocal($"__ppNf{id}", Bool);
-        var located = b.NewLocal($"__ppE{id}", RuntimeRefs.Types.ProgramPointer);
-        var result = ImmutableArray.CreateBuilder<EmitStmt>();
-        result.Add(b.LocalDecl(nameLocal, name));
-        result.Add(b.LocalDecl(notFound));
-        result.Add(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramRegistry.EntryOf, null, b.Load(b.LocalAt(nameLocal)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))));
-        foreach (var t in s.Targets) result.Add(tree.Places.Write(t, b.Load(b.LocalAt(located))));
-        statements = result.ToImmutable();
-        return true;
-    }
-
-    /// <summary><c>SET function-pointer… TO ADDRESS OF FUNCTION {function-prototype-name-1 | identifier-1}</c> (Format 8 with the address-identifier of §2023:8.4.3.12): the
-    /// function is located ONCE through <c>ProgramRegistry.FunctionAddressOf</c> (§2023:8.4.3.12.4 GR1 and GR2, the externalized function-name), and when the receivers' prototype
-    /// has a compile-time signature (<see cref="BoundSetFunctionAddress.ExpectedFormals"/> nonnegative) the located function is screened by
-    /// <c>ProgramRegistry.FunctionSignatureMatches</c>: one of a different signature changes no receiver (§2023:14.9.39.4 GR14), and otherwise the address is stored into each
-    /// receiver in order. A function not located leaves the NULL address, which is stored (§2023:8.4.3.12.4 GR4). With EC-FUNCTION-NOT-FOUND checked, or EC-FUNCTION-PTR-INVALID
-    /// checked under a screen, the raise is <c>EcEmitter</c>'s text, so the statement keeps <c>PtrEmitter.EmitSetFunctionAddress</c>'s.</summary>
-    public static bool TryFunctionAddress(EmitContext ctx, BoundSetFunctionAddress s, bool checkNotFound, bool checkInvalid,
-        [NotNullWhen(true)] out ImmutableArray<EmitStmt> statements)
-    {
-        statements = default;
-        bool screen = s.ExpectedFormals >= 0;
-        if (checkNotFound || (screen && checkInvalid) || ctx.Tree is not { } tree) return false;
-        var b = tree.Builder;
-        using var family = b.Family(EmitFamily.PointersAndAllocation);
-        if (UnitName(ctx, b, tree.Places, s.NameLiteral, s.NamePlace) is not { } name) return false;
-        var probe = b.Load(b.FieldAt(null, RuntimeRefs.FunctionPointer.Null));
-        if (s.Targets.Any(t => !tree.Places.TryWrite(t, probe, out _))) return false;
-        int id = ctx.Names.NextPtr();
-        var nameLocal = b.NewLocal($"__fpNm{id}", Text);
-        var notFound = b.NewLocal($"__fpNf{id}", Bool);
-        var located = b.NewLocal($"__fpA{id}", RuntimeRefs.Types.FunctionPointer);
-        var result = ImmutableArray.CreateBuilder<EmitStmt>();
-        result.Add(b.LocalDecl(nameLocal, name));
-        result.Add(b.LocalDecl(notFound));
-        result.Add(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramRegistry.FunctionAddressOf, null, b.Load(b.LocalAt(nameLocal)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))));
-        var stores = s.Targets.Select(t => tree.Places.Write(t, b.Load(b.LocalAt(located)))).ToImmutableArray();
-        if (screen)
-        {
-            var bad = b.NewLocal($"__fpBad{id}", Bool);
-            var matches = b.Call(RuntimeRefs.ProgramRegistry.FunctionSignatureMatches, null, b.Load(b.LocalAt(located)), b.Constant(Int, s.ExpectedFormals));
-            result.Add(b.LocalDecl(bad, b.Unary(UnaryOp.Not, matches)));
-            result.Add(b.If(b.Unary(UnaryOp.Not, b.Load(b.LocalAt(bad))), b.Block(stores)));
-        }
-        else
-            result.AddRange(stores);
-        statements = result.ToImmutable();
-        return true;
-    }
-
-    /// <summary>The name an address-identifier locates a unit by (§2023:8.4.3.12.4 GR1 and §2023:8.4.3.13.4 GR1): the literal, or the content of identifier-1 formed in the
-    /// compiled program's edition spelling (<c>ExternalizedNames.FormInEdition</c>, <c>RuntimeApi.ExternalizedNameInEdition</c>'s rule; at 2023 the content as it is). The
-    /// content is the item's characters (<c>PtrEmitter.NameImage</c>, <c>OperandText.FieldImage</c>'s arms): an elementary alphanumeric or national item held in its own
-    /// string field (<see cref="AlphanumericMove.HoldsItsCharacters"/>), a reference-modified item's slice (its read, §2023:8.4.3.3.4 GR6), and an alphanumeric or national
-    /// group's value (<see cref="PlaceTree.SendingGroupValue"/>, §2023:13.18.29.4 GR2b and GR3); an item stored as its image keeps the text.</summary>
-    private static EmitExpr? UnitName(EmitContext ctx, EmitBuilder b, PlaceTree places, string? literal, Place? place)
-    {
-        if (literal is not null) return b.Constant(Text, literal);
-        if (place is null || NameCharacters(places, place) is not { Type: PrimitiveType { Kind: Primitive.String } } characters) return null;
-        int level = ctx.Data.DialectLevel;
-        return CobolNames.HasEditionSpelling(level) ? b.Call(RuntimeRefs.ExternalizedNames.FormInEdition, null, characters, b.Constant(Int, level)) : characters;
-    }
-
-    /// <summary>The characters of identifier-1 that name a unit (<see cref="UnitName"/>'s three places), or null for a place whose characters have no tree.</summary>
-    private static EmitExpr? NameCharacters(PlaceTree places, Place place) => place switch
-    {
-        RefModPlace slice => places.TryRead(slice, out var read) ? read : null,
-        { Item.IsGroup: true } group => PlaceTree.TryBuild(() => places.SendingGroupValue(group), out var value) ? value : null,
-        _ => AlphanumericMove.HoldsItsCharacters(place) && places.TryRead(place, out var read) ? read : null,
-    };
-
-    // ── Format 10: a pointer moved by an amount ─────────────────────────────────────────────────
-
-    /// <summary><c>SET pointer… {UP | DOWN} BY amount</c> (§2023:14.9.39 Format 10): the amount evaluates ONCE on its lane (<see cref="AmountOf"/>'s), and each pointer takes <c>CobolPtr.UpByAmount</c> of an
-    /// exact scaled <c>Int128</c>, <c>UpByAmountReal</c> of a binary64 value or <c>UpByAmountDec</c> of a standard decimal one (<c>PtrEmitter.EmitSetPointerUpDown</c>'s three arms), each of which holds every rule over the statement: GR18's NULL trap, GR19's integrality test on the amount and
-    /// GR20's range test on the resulting address. DOWN is a flag, never a negated amount, which at the carrier's boundary would be the overflow the guard exists to catch.</summary>
-    public static bool TryPointerUpDown(EmitContext ctx, BoundSetPointerUpDown s, [NotNullWhen(true)] out ImmutableArray<EmitStmt> statements)
-    {
-        statements = default;
-        if (ctx.Tree is not { } tree) return false;
-        var b = tree.Builder;
-        using var family = b.Family(EmitFamily.PointersAndAllocation);
-        if (AmountOf(ctx, b, tree.Places, s.Amount, landed: true) is not { } amount) return false;
-        var moved = new List<(Place Target, EmitExpr Current)>();
-        foreach (var t in s.Targets)
-        {
-            if (!tree.Places.TryRead(t, out var current) || !tree.Places.TryWrite(t, current, out _)) return false;
-            moved.Add((t, current));
-        }
-        var by = b.NewLocal(SetEmitter.PointerAmountName(ctx.Names.NextPtr()), amount.LocalType);
-        var result = ImmutableArray.CreateBuilder<EmitStmt>();
-        result.Add(b.LocalDecl(by, amount.Lane == AmountLane.Scaled ? Exact(b, amount.Value) : amount.Value));
-        foreach (var (target, current) in moved)
-        {
-            var amountBy = b.Load(b.LocalAt(by));
-            var down = b.Constant(Bool, s.Down);
-            var moveBy = amount.Lane switch
-            {
-                AmountLane.Binary64 => b.Call(RuntimeRefs.CobolPtr.UpByAmountReal, null, current, amountBy, down),
-                AmountLane.Decimal => b.Call(RuntimeRefs.CobolPtr.UpByAmountDec, null, current, amountBy, down),
-                _ => b.Call(RuntimeRefs.CobolPtr.UpByAmount, null, current, amountBy, b.Constant(Int, amount.Scale), down),
-            };
-            result.Add(tree.Places.Write(target, moveBy));
-        }
-        statements = result.ToImmutable();
-        return true;
-    }
 
     // ── Format 13 ──────────────────────────────────────────────────────────────────────────────
 

@@ -111,7 +111,13 @@ internal sealed class CecilModuleBuilder
                 ((MethodDefinition)Method(over.Body)).Overrides.Add(Method(over.Declaration));
             AddAttributes(cecil.CustomAttributes, seam.Attributes);
             foreach (IlFieldDef field in seam.Fields) AddAttributes(((FieldDefinition)Field(field)).CustomAttributes, field.Attributes);
-            foreach (IlMethodDef method in seam.Methods) AddAttributes(((MethodDefinition)Method(method)).CustomAttributes, method.Attributes);
+            foreach (IlMethodDef method in seam.Methods)
+            {
+                var cecilMethod = (MethodDefinition)Method(method);
+                AddAttributes(cecilMethod.CustomAttributes, method.Attributes);
+                AddAttributes(cecilMethod.MethodReturnType.CustomAttributes, method.ReturnAttributes);
+                for (int p = 0; p < method.ParameterNames.Length; p++) AddAttributes(cecilMethod.Parameters[p].CustomAttributes, method.ParameterAttributes(p));
+            }
         }
         AddAttributes(_module.Assembly.CustomAttributes, _source.AssemblyAttributes);
 

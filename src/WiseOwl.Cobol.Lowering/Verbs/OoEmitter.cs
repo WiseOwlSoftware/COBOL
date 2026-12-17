@@ -347,7 +347,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // (CallExternalBacking.Descriptor); its VALUE identity is the RECORD NAME's own VALUE clause
             // specification, not the subordinate items' clauses.
             var d = ext.Descriptor;
-            EmitExpr byteCount = d.ByteCount is { } bc ? b.New(new CtorRef(nullableInt, [int32]), b.Constant(int32, bc)) : b.Constant(nullableInt, null);
+            EmitExpr byteCount = d.ByteCount is { } bc ? b.New(RuntimeRefs.Nullable_1.New.On(int32), b.Constant(int32, bc)) : b.Constant(nullableInt, null);
             body.Add(Describe(ext.ExternalName, b.New(RuntimeRefs.ExternalRecordDescriptor.New, byteCount, Text(d.ValueImage), Text(d.StrongTypeKey), b.Constant(flag, d.ConstantRecord)),
                 "§2023:14.8.4.3 / §2023:13.18.22.4 GR6"));
         }
@@ -1272,8 +1272,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         else if (s.SourceIsSelf) sender = _ => b.Load(b.ThisAt(tree.Self));
         else if (s.SourceFactoryCs is { } fac)
         {
-            var factory = new ModuleType(fac);
-            sender = _ => b.Call(FactoryInstanceGetter(factory), null);
+            sender = _ => b.Call(FactoryInstanceGetter(fac), null);
         }
         else if (s.Targets.Count > 1)
         {
@@ -1318,7 +1317,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// — what <c>VarGroupConversion.FromImage</c> / <c>OverlaidImage</c> convert between; null when the
     /// argument is itself variable-length (it composes its own carrier) or is not a group place a shape can be stated for.
     /// A redefinition or cell VIEW of a group is that group's storage and has its shape like any other (a group passed BY
-    /// REFERENCE is claimed onto a cell — the INVOKE twin of <c>CallEmitter.BoundaryAtoms</c>); a
+    /// REFERENCE is claimed onto a cell — the INVOKE twin of <c>CallEmitter.BoundaryAtomsNode</c>); a
     /// reference-modified operand denotes no item, so it has none. Bind has already run the §2023:8.5.1.12 relation, so the
     /// pair is compatible here, as it is for a MOVE.</summary>
     private static (GroupAtom[] Argument, GroupAtom[] Formal)? FixedArgumentShapes(Place arg, DataItem formal) =>
@@ -2055,7 +2054,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             call = b.Call(calledOn, b.Load(b.LocalAt(factory)));
         }
         else
-            call = b.Call(newMethod, b.Call(FactoryInstanceGetter(new ModuleType(FactoryClassOf(inv.ClassClrName))), null));
+            call = b.Call(newMethod, b.Call(FactoryInstanceGetter(FactoryClassOf(inv.ClassClrName)), null));
         w.Node(b.Commented(tree.Places.Write(ret, b.Constant(new NullableType(ObjectTypeOf(ret)), null)), "§2023:16.2.1.2 GR2 — NULL unless New creates the object"));
         w.Node(b.Commented(tree.Places.Write(ret, AsObjectOf(b, call, ret)), "INVOKE … \"New\" (ISO §2023:16.2.1.2)"));
         U.Call.EmitActivationReturned(inv);   // a NEW OVERRIDE is a user method: it returns like any other
@@ -2075,14 +2074,14 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         {
             // the base call names the method of the type that defines what it reaches: the selected definition's, or the declaring runtime type's
             var declaring = selected is null || _frame is not { } at ? method.DeclaringType
-                : at.Stack.DefinitionSite(selected.Owner) is var (definer, position) ? new ModuleType(DerivationTypeName(definer, position, selected.IsFactory)) : method.DeclaringType;
+                : at.Stack.DefinitionSite(selected.Owner) is var (definer, position) ? ClassNamed(DerivationTypeName(definer, position, selected.IsFactory)) : method.DeclaringType;
             return b.BaseCall(self, method with { DeclaringType = declaring }, args);
         }
         var (host, hostPosition) = frame.Stack.DefinitionSite(selected.Owner);
         if (host.Origin is OoSymbolOrigin.Source && !host.SuperTargets.Contains((hostPosition, selected)))
             throw new InvalidOperationException($"OoEmitter: SUPER selects '{selected.Owner.Name}'.'{selected.Name}', which no base call "
                 + $"of '{frame.Stack.Name}' reaches and no SUPER target renders (OoClassTable.ResolveSuperCalls)");
-        var hostType = new ModuleType(DerivationTypeName(host, hostPosition, selected.IsFactory));
+        var hostType = ClassNamed(DerivationTypeName(host, hostPosition, selected.IsFactory));
         return b.Call(Named(hostType, NamingConvention.SuperTargetName(selected.Owner, selected.ClrName)),
             b.Convert(b.Load(b.ThisAt(self)), hostType, ConversionKind.Reference, isImplicit: false), args);
     }

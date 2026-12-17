@@ -928,6 +928,236 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.9.33.4 GR2", "H\nA\n");
 
+    // ── Pointers: ADDRESS OF, SET of a pointer, SET UP and DOWN, ALLOCATE and FREE ───────
+
+    /// <summary>A data-pointer with no VALUE clause starts as null (§2023:13.18.63.4 GR4): <c>NULL</c>. ADDRESS OF W is the address of W (§2023:8.4.3.11.4 GR1), stored in P
+    /// and in Q (§2023:14.9.39.4 GR12); SET P UP BY 2 adds two bytes to P's address (GR20) and so does SET Q UP BY 2, so the two reference the same address and are equal
+    /// (§2023:8.8.4.2.16): <c>EQUAL</c>; Q moved down by 1 no longer is: <c>UNEQUAL</c>. ALLOCATE 4 CHARACTERS RETURNING Q obtains four bytes and sets Q to their address
+    /// (§2023:14.9.3.4 GR4a), which is not NULL: <c>ALLOCATED</c>; FREE Q releases them and sets Q to NULL (§2023:14.9.15.4 GR1a): <c>FREED</c>. FREE of the NULL Q takes no
+    /// action (GR1b), so EC-STORAGE-NOT-ALLOC, whose checking is not enabled here either way, is not raised and Q stays NULL: <c>STILL</c>. ALLOCATE of 0 characters sets P to
+    /// NULL (§2023:14.9.3.4 GR2): <c>ZERO</c>.</summary>
+    public static readonly CilWitnessProgram PointerForms = new("ptrforms", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PTRFORMS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 P USAGE POINTER.
+        01 Q USAGE POINTER.
+        01 W PIC X(6) VALUE "ABCDEF".
+        PROCEDURE DIVISION.
+        MAIN-P.
+            IF P = NULL DISPLAY "NULL" END-IF.
+            SET P TO ADDRESS OF W.
+            SET Q TO ADDRESS OF W.
+            SET P UP BY 2.
+            SET Q UP BY 2.
+            IF P = Q DISPLAY "EQUAL" END-IF.
+            SET Q DOWN BY 1.
+            IF P NOT = Q DISPLAY "UNEQUAL" END-IF.
+            ALLOCATE 4 CHARACTERS RETURNING Q.
+            IF Q NOT = NULL DISPLAY "ALLOCATED" END-IF.
+            FREE Q.
+            IF Q = NULL DISPLAY "FREED" END-IF.
+            FREE Q.
+            IF Q = NULL DISPLAY "STILL" END-IF.
+            ALLOCATE 0 CHARACTERS RETURNING P.
+            IF P = NULL DISPLAY "ZERO" END-IF.
+            STOP RUN.
+        """), "§2023:8.4.3.11.4 GR1, §2023:14.9.39.4 GR12, §2023:14.9.39.4 GR20, §2023:8.8.4.2.16, §2023:14.9.3.4 GR4, §2023:14.9.15.4 GR1",
+        "NULL\nEQUAL\nUNEQUAL\nALLOCATED\nFREED\nSTILL\nZERO\n");
+
+    /// <summary>A based item over a pointer's address. ADDRESS OF W stored in P (§2023:14.9.39.4 GR12) and assigned to the based item R (GR13) makes R W's first four characters:
+    /// <c>ABCD</c>. SET P UP BY 2 adds two bytes (GR20), and R assigned from it starts at W's third character: <c>CDEF</c>. ALLOCATE R RETURNING Q obtains four bytes and sets
+    /// both R's address and Q to them (§2023:14.9.3.4 GR3, GR4a, GR4b), so moving to R leaves W as it was: <c>WXYZABCDEF</c>, and R's address equals Q (§2023:8.8.4.2.16):
+    /// <c>SAME</c>. It waits on the reads of a based item's subordinates, which <c>PlaceTree</c> does not build yet, so the DISPLAY of R1 and R2 reads them through its door's text.</summary>
+    public static readonly CilWitnessProgram PointerBased = new("ptrbased", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PTRBASED.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 P USAGE POINTER.
+        01 Q USAGE POINTER.
+        01 W PIC X(6) VALUE "ABCDEF".
+        01 R BASED.
+            05 R1 PIC X(2).
+            05 R2 PIC X(2).
+        PROCEDURE DIVISION.
+        MAIN-P.
+            SET P TO ADDRESS OF W.
+            SET ADDRESS OF R TO P.
+            DISPLAY R1 R2.
+            SET P UP BY 2.
+            SET ADDRESS OF R TO P.
+            DISPLAY R1 R2.
+            ALLOCATE R RETURNING Q.
+            MOVE "WXYZ" TO R.
+            DISPLAY R W.
+            IF ADDRESS OF R = Q DISPLAY "SAME" END-IF.
+            STOP RUN.
+        """), "§2023:14.9.39.4 GR13, §2023:14.9.39.4 GR20, §2023:14.9.3.4 GR4", "ABCD\nCDEF\nWXYZABCDEF\nSAME\n") { Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display] };
+
+    /// <summary>FREE of a data-pointer that addresses W, storage no ALLOCATE obtained, sets EC-STORAGE-NOT-ALLOC to exist (§2023:14.9.15.4 GR1c), a nonfatal condition
+    /// (§2023:14.6.13.1.6, Table 13) whose checking is on, so its declarative runs (§2023:14.6.13.1.4 #3): <c>NOT-ALLOC</c>; it completes normally, and control continues after the
+    /// FREE: <c>AFTER</c>. GR1c changes nothing, so P still addresses W: <c>KEPT</c>.</summary>
+    public static readonly CilWitnessProgram FreeNotAllocated = new("ptrfreenotalloc", 2023, Fixed(">>TURN EC-STORAGE-NOT-ALLOC CHECKING ON\n") + Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PTRFREENA.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 W PIC X(4).
+        01 P USAGE POINTER.
+        PROCEDURE DIVISION.
+        DECLARATIVES.
+        NA SECTION. USE AFTER EXCEPTION CONDITION EC-STORAGE-NOT-ALLOC.
+        NA-P.
+            DISPLAY "NOT-ALLOC".
+        END DECLARATIVES.
+        MAIN SECTION.
+        MAIN-P.
+            SET P TO ADDRESS OF W.
+            FREE P.
+            DISPLAY "AFTER".
+            IF P NOT = NULL DISPLAY "KEPT" END-IF.
+            STOP RUN.
+        """), "§2023:14.9.15.4 GR1c", "NOT-ALLOC\nAFTER\nKEPT\n");
+
+    // ── EXTERNAL and GLOBAL data ───────
+
+    /// <summary>The record E-REC is external in both programs, so INNER's E-REC is the same data (§2023:13.18.22.4 GR1), and G is a global name the contained INNER references
+    /// without describing it (§2023:13.18.27.4 GR2). INNER shows the values EXTGLOB left: <c>ABC42</c>; it moves XYZ into the shared record and adds 1 to G (§2023:14.9.2.4 GR1),
+    /// and after its GOBACK returns control (§2023:14.9.18.4 GR2) EXTGLOB shows both: <c>XYZ43</c>. It waits on the CALL and on the reads of an external record and a global item, which <c>PlaceTree</c> does not build yet, so DISPLAY reads them through its door's text.</summary>
+    public static readonly CilWitnessProgram ExternalAndGlobal = new("extglobal", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. EXTGLOB.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 E-REC EXTERNAL.
+            05 E1 PIC X(3).
+        01 G PIC 9(2) GLOBAL VALUE 42.
+        PROCEDURE DIVISION.
+        MAIN-P.
+            MOVE "ABC" TO E1.
+            CALL "INNER".
+            DISPLAY E1 G.
+            STOP RUN.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. INNER.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 E-REC EXTERNAL.
+            05 E1 PIC X(3).
+        PROCEDURE DIVISION.
+        INNER-P.
+            DISPLAY E1 G.
+            MOVE "XYZ" TO E1.
+            ADD 1 TO G.
+            GOBACK.
+        END PROGRAM INNER.
+        END PROGRAM EXTGLOB.
+        """), "§2023:13.18.22.4 GR1, §2023:13.18.27.4 GR2", "ABC42\nXYZ43\n") { Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display] };
+
+    // ── CALL and CANCEL ───────
+
+    /// <summary>The activations of a contained program, by a literal and by an identifier's value (§2023:14.9.4.4 GR3b), each a CALL of INNER in its last-used state
+    /// (§2023:14.2.3, INNER is not INITIAL): <c>IN1</c>, <c>IN2</c>. A program that cannot be located runs the ON EXCEPTION phrase (GR3h): <c>NF</c>; a successful call runs
+    /// NOT ON EXCEPTION after the activation returns (GR3i): <c>IN3</c>, <c>OK</c>. After CANCEL the next CALL activates INNER in its initial state (§2023:14.9.5.4 GR3): <c>IN1</c>.</summary>
+    public static readonly CilWitnessProgram CallForms = new("callforms", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. CALLFORMS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 NM PIC X(5) VALUE "INNER".
+        PROCEDURE DIVISION.
+        MAIN-P.
+            CALL "INNER".
+            CALL NM.
+            CALL "NOSUCH"
+                ON EXCEPTION DISPLAY "NF"
+                NOT ON EXCEPTION DISPLAY "FOUND"
+            END-CALL.
+            CALL "INNER"
+                ON EXCEPTION DISPLAY "NF"
+                NOT ON EXCEPTION DISPLAY "OK"
+            END-CALL.
+            CANCEL "INNER".
+            CALL "INNER".
+            STOP RUN.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. INNER.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 K PIC 9 VALUE 0.
+        PROCEDURE DIVISION.
+        INNER-P.
+            ADD 1 TO K.
+            DISPLAY "IN" K.
+            GOBACK.
+        END PROGRAM INNER.
+        END PROGRAM CALLFORMS.
+        """), "§2023:14.9.4.4 GR3b, GR3h, GR3i; §2023:14.9.5.4 GR3", "IN1\nIN2\nNF\nIN3\nOK\nIN1\n");
+
+    /// <summary>With EC-PROGRAM-NOT-FOUND checking enabled, a CALL of a program that cannot be located sets the exception status (§2023:14.6.13.1.1) and its ON EXCEPTION
+    /// phrase takes the condition (§2023:14.9.4.4 GR3h item 1, §2023:14.6.13.1.3 #1): <c>NF</c>, then the status names it (§2023:15.33.3 rule 1, 31 positions):
+    /// <c>EC-PROGRAM-NOT-FOUND</c>.</summary>
+    public static readonly CilWitnessProgram CallChecked = new("callchecked", 2023, Fixed(">>TURN EC-PROGRAM-NOT-FOUND CHECKING ON\n") + Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. CALLCHECKED.
+        PROCEDURE DIVISION.
+        MAIN-P.
+            CALL "NOSUCH"
+                ON EXCEPTION DISPLAY "NF"
+            END-CALL.
+            DISPLAY FUNCTION EXCEPTION-STATUS.
+            STOP RUN.
+        """), "§2023:14.9.4.4 GR3h, §2023:14.6.13.1.1", "NF\nEC-PROGRAM-NOT-FOUND           \n");
+
+    /// <summary>The activated element's LINKAGE and LOCAL-STORAGE data and its RETURNING item. TWICE's formal X receives the literal 21 (§2023:14.2.3 GR9), TWICE adds 21
+    /// to it in its RETURNING item, and the function's value is the temporary item that item describes (§2023:8.4.3.2.4 GR1), 42 at PIC 9(3): <c>042</c>. SUBR's
+    /// LOCAL-STORAGE item is allocated and set to its initial state each time SUBR is activated (§2023:8.6.4), so each of the two CALLs shows <c>6</c>. (A CALL's
+    /// RETURNING target is carried as its image, whose DISPLAY is still the Display family's text, so the program-to-program delivery is the rcallusing frontier's.)</summary>
+    public static readonly CilWitnessProgram LinkageFormals = new("linkformals", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        FUNCTION-ID. TWICE.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 X PIC 9(2).
+        01 R PIC 9(3).
+        PROCEDURE DIVISION USING X RETURNING R.
+        TWICE-P.
+            MOVE X TO R.
+            ADD 21 TO R.
+            GOBACK.
+        END FUNCTION TWICE.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. LINKF.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            FUNCTION TWICE.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 N PIC 9(3) VALUE 0.
+        PROCEDURE DIVISION.
+        MAIN-P.
+            MOVE FUNCTION TWICE(21) TO N.
+            DISPLAY N.
+            CALL "SUBR".
+            CALL "SUBR".
+            STOP RUN.
+        END PROGRAM LINKF.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. SUBR.
+        DATA DIVISION.
+        LOCAL-STORAGE SECTION.
+        01 L PIC 9 VALUE 5.
+        PROCEDURE DIVISION.
+        SUBR-P.
+            ADD 1 TO L.
+            DISPLAY L.
+            GOBACK.
+        END PROGRAM SUBR.
+        """), "§2023:14.2.3 GR9; §2023:8.4.3.2.4 GR1; §2023:8.6.4", "042\n6\n6\n");
+
     /// <summary>A sequential file written and read back. OPEN OUTPUT and the WRITE complete successfully, I-O status 00 (§2023:9.1.13.2 GR1); the record read back is the
     /// record written, with status 00; the second READ finds no next logical record, so its AT END phrase runs with status 10 (§2023:9.1.13.4 GR1):
     /// <c>00</c>, <c>00</c>, <c>ABCDE00</c>, <c>EOF10</c>.</summary>
@@ -1288,6 +1518,6 @@ internal static class CilWitnesses
          StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
          GoToDepending, PerformTimes, PerformVarying, PerformUntil, PerformTestAfter, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
-         RaiseDeclarative, RaiseResumeNext, SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus,
-         TableSort, SortProcedures, SortUsingGiving];
+         RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, CallForms, CallChecked, LinkageFormals,
+         SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, SortProcedures, SortUsingGiving];
 }
