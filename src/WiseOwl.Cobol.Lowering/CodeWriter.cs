@@ -42,6 +42,9 @@ public sealed class CodeWriter
     private StringBuilder? _capture;                           // inside CaptureText: the captured lines, which are never recorded
     private int _capturedIndent;                               // the capture's own indentation
 
+    /// <summary>Whether the writer is inside <see cref="CaptureText(Action)"/>: what is written lands in a text, and no run of text can open.</summary>
+    public bool IsCapturingText => _capture is not null;
+
     /// <summary>⛔ OPEN A RUN OF THE MODULE'S TOP-LEVEL TEXT (kb/Work PB6980): until <see cref="UnitRun.Close"/>, what the emitters write is text of an emitted unit, at
     /// the module's top level, which the module's builder places as a unit's body or a part of one (<see cref="EmitUnit.Body"/>). A unit run is the outermost run: the runs
     /// of members and of statements stand inside one, and a converted member may stand in it (<see cref="Member"/>), where the C# printer prints it. The caller's file and

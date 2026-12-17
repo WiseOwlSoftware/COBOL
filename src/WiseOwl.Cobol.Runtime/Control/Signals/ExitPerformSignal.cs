@@ -14,6 +14,8 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// dispatch mechanism. An <c>EXIT PERFORM</c> inside imperative-statement-1 or FINALLY (imp-5) is a plain
 /// <c>goto</c>, never this signal.
 /// </summary>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
 public sealed class ExitPerformSignal(int id) : Exception
 {
     /// <summary>The <c>PerformId</c> of the owning Format-3 PERFORM whose boundary catches this signal.</summary>

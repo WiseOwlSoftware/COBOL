@@ -61,10 +61,11 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         return Dispatcher(bound, new ProgramDoors(
             ProducerMembers: () =>
             {
-                var run = w.OpenMembers();
-                AlterSwitchEmitter.EmitFields(bound, w);   // the per-altered-paragraph mutable GO TO target fields (control-flow design D4)
-                dispatchState.SegmentEntry = AlterSwitchEmitter.EmitSegmentState(bound, w);   // an independent segment's initial state (§1985:XVI.1.4.3)
-                return [.. run.Close(), .. reportWriter.EmitReportMembers(w)];   // per-report engine fields + line compose methods (Verbs/ReportWriterEmitter.cs)
+                var tree = ctx.Tree!;
+                var alter = AlterSwitchEmitter.Fields(bound, tree.Builder);   // the per-altered-paragraph mutable GO TO target fields (control-flow design D4)
+                var segments = AlterSwitchEmitter.SegmentState(bound, tree.Builder, tree.Self, out bool segmentEntry);   // an independent segment's initial state (§1985:XVI.1.4.3)
+                dispatchState.SegmentEntry = segmentEntry;
+                return [.. alter, .. segments, .. reportWriter.EmitReportMembers(w)];   // per-report engine fields + line compose methods (Verbs/ReportWriterEmitter.cs)
             },
             FileRegistration: () => Text(() => seqIo.Registration.EmitFileRegistration(w, keyedIo)),   // the file connectors' registrations: the sequential and keyed I-O emitters' text
             ReportConstruction: () => Text(() => reportWriter.EmitReportConstruction(w)),   // the report engines: the report writer's text
@@ -203,14 +204,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
 
     /// <summary>The program's instance <c>__Dispatch</c>, by its declared signature (<see cref="EmitDispatcher"/>): every dispatch method is declared
     /// <c>(int __startPc, int __exitPc, bool __direct = false[, bool __lastUsed = false])</c>, and a call that leaves the options out passes their defaults.</summary>
-    private MethodRef DispatchMethod(ModuleType self)
-    {
-        ImmutableArray<EmitType> parameters = dispatchState.SegmentEntry ? [Int, Int, Bool, Bool] : [Int, Int, Bool];
-        ImmutableArray<ParameterDefault> defaults = dispatchState.SegmentEntry
-            ? [new(DispatchState.DirectParamIndex, DispatchState.DirectParam, false), new(3, "__lastUsed", false)]
-            : [new(DispatchState.DirectParamIndex, DispatchState.DirectParam, false)];
-        return new MethodRef(self, "__Dispatch", parameters, Int, false, 0, MethodRole.Ordinary, defaults, false);
-    }
+    private MethodRef DispatchMethod(ModuleType self) => dispatchState.DispatchMethodRef(self);
 
     /// <summary>The call of the program's <c>__Dispatch</c> over [<paramref name="start"/>..<paramref name="end"/>] from a frame that does not test its result for the
     /// element's return: <c>__direct</c> (and <c>__lastUsed</c>) false.</summary>
@@ -284,7 +278,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// <para>This member is the body's doors (kb/Work PB6906 decision 9): each sentence is a run of the statement emitters' text it opens and closes (as nodes when the run
     /// holds only nodes, <see cref="CodeWriter.StatementRun.CloseAsNodes"/>), and the two reads of an independent segment's table are text (kb/Work PB6907).
     /// <see cref="DispatchBody"/> builds the rest as nodes.</para></summary>
-    public Block EmitDispatchMethod(BoundProgram bound, CodeWriter w, EmitBuilder? method, int fromPc, int toPc, bool inMethod, int handlerFromPc = 0, int handlerToPc = -1)
+    public Block EmitDispatchMethod(BoundProgram bound, CodeWriter w, EmitBuilder? method, int fromPc, int toPc, bool inMethod, int handlerFromPc = 0, int handlerToPc = -1,
+        LocalFunction? dispatchFunction = null)
     {
         if (inMethod != method is not null)
             throw new InvalidOperationException("internal: a method's dispatcher is built with the method's builder, and a program's __Dispatch with the program's tree");
@@ -297,7 +292,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 bool terminated = statements.EmitStatementList(sentence);
                 return (run.CloseAsNodes(b), terminated);
             });
-        return DispatchBody(bound, b, doors, fromPc, toPc, inMethod, handlerFromPc, handlerToPc);
+        return DispatchBody(bound, b, doors, fromPc, toPc, inMethod, handlerFromPc, handlerToPc, dispatchFunction);
     }
 
     /// <summary>The door of a dispatch body (<see cref="EmitDispatchMethod"/>): a sentence's statements and whether they end by transferring control.</summary>
@@ -306,20 +301,20 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
 
     /// <summary>The dispatch body <see cref="EmitDispatchMethod"/> describes, as nodes built with <paramref name="b"/>; its sentences and the segment table's reads arrive
     /// through <paramref name="doors"/>.</summary>
-    private Block DispatchBody(BoundProgram bound, EmitBuilder b, BodyDoors doors, int fromPc, int toPc, bool inMethod, int handlerFromPc, int handlerToPc)
+    private Block DispatchBody(BoundProgram bound, EmitBuilder b, BodyDoors doors, int fromPc, int toPc, bool inMethod, int handlerFromPc, int handlerToPc, LocalFunction? dispatchFunction)
     {
         var self = inMethod ? null : ctx.Tree!.Self;
         using var shell = b.Family(EmitFamily.ProgramShell);
         // Each dispatch method owns its transfer label: a `goto` may not leave the C# member it is written in, and
         // an OO method's __MDispatch is a LOCAL FUNCTION (design SSOT §9.10), so the program's label is not in
         // scope there. Save/restore keeps a nested emission (a class unit emitted while a program is open) honest.
-        var savedXfer = dispatchState.BeginTransferScope(ctx.Element.DispatchName == "__Dispatch" ? "__xfer" : "__mxfer");
         // §1985:XVI.1.4.3: a call returns control to the caller's segment in its LAST-USED state, so the
         // caller's __seg is restored however the call ends, and every pc entered from another segment enters that segment.
         bool segmentEntry = dispatchState.SegmentEntry && !inMethod;
         int count = bound.Paragraphs.Count;   // the class's __N in a method: one pc space
         var pc = b.NewLocal("__pc", Int);
         var atExit = b.NewLocal("__atExit", Bool);
+        var savedXfer = dispatchState.BeginTransferScope(ctx.Element.DispatchName == "__Dispatch" ? "__xfer" : "__mxfer", b, pc, atExit, dispatchFunction);
         EmitExpr Pc() => b.Load(b.LocalAt(pc));
         EmitExpr ExitPc() => b.Load(b.ParamAt(1, "__exitPc", Int));
 
@@ -385,7 +380,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // overwrite a target the statement set. Planted only when a transfer was rendered, so a
         // transfer-free unit's generated source is unchanged.
         if (dispatchState.TransferUsed)
-            loop.Add(b.Commented(b.Label(b.NewLabel(dispatchState.TransferLabel)),
+            loop.Add(b.Commented(b.Label(dispatchState.Frame.TransferTarget),
                 "a transfer of control out of a paragraph (ISO §2023:14.9.14.4 GR6/GR7, §2023:14.9.17.4, §2023:14.9.19.4 GR4/GR6, §2023:14.9.33.4 GR3)"));
         // a named THRU exit paragraph COMPLETED (an explicit GO TO cleared __atExit — §2023:14.6.3 rule 1)
         loop.Add(b.If(b.Logical(LogicalOp.AndAlso, b.Load(b.LocalAt(atExit)), b.Binary(BinaryOp.Equal, Pc(), b.Binary(BinaryOp.Add, ExitPc(), b.Constant(Int, 1)))),
@@ -444,17 +439,17 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             for (int k = 0; k < sentences.Count; k++)
             {
                 bool last = k == sentences.Count - 1;
-                string? label = needLabels && !last ? $"__sent{pc}_{k}" : null;
-                dispatchState.SentenceEndLabel = label;
+                DispatchState.PendingLabel? label = needLabels && !last ? new DispatchState.PendingLabel(b, $"__sent{pc}_{k}") : null;
+                dispatchState.SentenceEnd = label;
                 // Unlike intra-sentence dead code, a LABELLED sentence boundary is reachable via NEXT SENTENCE even
                 // after an unconditional transfer — so only skip remaining sentences when no labels exist.
                 if (terminated && !needLabels) break;
                 var (sentence, ends) = doors.Sentence(sentences[k]);
                 terminated = ends;
                 body.AddRange(sentence);
-                if (label is not null) body.Add(b.Label(b.NewLabel(label)));
+                if (label is not null) body.Add(b.Label(label.Ref));
             }
-            dispatchState.SentenceEndLabel = null;
+            dispatchState.SentenceEnd = null;
             return terminated;
         }
     }
