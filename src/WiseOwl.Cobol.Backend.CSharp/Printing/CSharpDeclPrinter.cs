@@ -32,6 +32,14 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
 
     bool IEmitMemberVisitor<bool>.Visit(ConstructorDecl n) { Constructor(n); return true; }
 
+    /// <summary>A type initializer (rule D24): <c>static C()</c> and its body.</summary>
+    bool IEmitMemberVisitor<bool>.Visit(StaticConstructorDecl n)
+    {
+        writer.Line($"static {_typeNames.Peek()}()");
+        CSharpStmtPrinter.Print(n.Body, writer, expressions);
+        return true;
+    }
+
     /// <summary>A nested type: its members print with it as the type being printed (<see cref="CSharpExprPrinter.Nested"/>).</summary>
     bool IEmitMemberVisitor<bool>.Visit(TypeDecl n) { new CSharpDeclPrinter(writer, expressions.Nested(n.Name)).Type(n); return true; }
 

@@ -46,6 +46,7 @@ internal static class EmitDeclarationChecker
         new("D21", "a method is abstract in a type that is no interface, or an interface's method is not abstract, is static, is not public, has a statement in its body, has an explicit interface, or is readonly, or an interface declares an instance field, property, auto-implemented property or constructor, or lists a type that is no interface (a module type of another kind; a name the module declares no type of is the shape walker's); a method that hides an inherited one is no interface's", "CS0500, CS0501, CS0531, CS0525, CS0526, CS0535, CS0246 (an interface is its own contract)", "II.10.1.4 (an interface type has no instance fields), II.15.4.2.2 (an abstract method is virtual, of an abstract type, and has no body)"),
         new("D22", "a type states a base type that is no class (a value type, an interface, a sealed or static class, or an array), or that is the type itself or derives from it, or a type that is no class states one; a class that lists a module interface leaves an abstract member of it, or of an interface it inherits, unimplemented by a public instance method of its name and signature", "CS0509, CS0527, CS0146, CS0535", "II.10.1.1 (a type extends one class and no cycle of extension is admitted), II.12.2 (a class implements every virtual member of its interfaces)"),
         new("D23", "a virtual slot (virtual, override, sealed override) is no instance method or getter of a class, or is private, explicit, readonly or hiding; a virtual slot stands in a sealed class; an override names no virtual, non-final method of a proper base class of its name, parameters and access, or returns a type that is neither the overridden one nor a class derived from it; a member that is no override names an overridden one; a member of a type that is no class is protected; a constructor of a class with a base states no base call, a constructor of one without states one, or a base call names a constructor of another type; a class with a base and no constructor derives from one with no accessible parameterless constructor", "CS0506, CS0507, CS0508, CS0115, CS0549, CS0621, CS0666, CS0239, CS1729", "II.10.3 (overriding: a virtual method of a base class, the same signature, an access no narrower than family, a final method not overridden), II.10.3.4 (a covariant return through a MethodImpl), II.10.5.1 (an instance constructor calls a base constructor)"),
+        new("D24", "a type declares two type initializers, or an interface declares one", "CS0111", "II.10.5.3 (a type has at most one type initializer, .cctor)"),
         new("B1", "a body names a member of a module type that the type does not declare with that shape (a field by name, type and staticness, a method or getter by exact signature, a property, a constructor by its parameter types: a declared one, or the parameterless one of a sealed class or record struct that declares none, and none of a static class), reads a constant through a field reference, or stores to a readonly field outside a constructor of its type through this, or takes its address by ref or out", "CS0117, CS1061, CS1729, CS0191, CS0198, CS0712, CS0266", "II.22.25, II.22.38 (a MemberRef resolves), II.16.1.2 (initonly)"),
         new("B2", "an implicit conversion stands anywhere other than the value of a typed target (a store, a local's initializer, a method's return, an array element, a member initializer), where C# would not apply the conversion the tree states: it would type the operand by its own type (an int multiply, another overload), or names an explicit operator (op_Explicit), which C# applies only to a cast", "(C# only: an implicit conversion prints as its operand)", "(C# only: conv, box and op_Implicit are explicit in IL)"),
         new("B3", "a call of a params method passes the last argument as an array initializer whose element type is not the parameter's element (T of T[], ReadOnlySpan<T> or Span<T>), or the parameter is no params-shaped type", "CS1503, CS1061", "II.22.11 (a ParamArray custom attribute marks the last parameter), III.3.19 (call arguments match the signature)"),
@@ -82,7 +83,7 @@ internal static class EmitDeclarationChecker
         ["TypeDecl.Visibility"] = "D2 D14",
         ["TypeDecl.Interfaces"] = "D4 D21 D22",
         ["TypeDecl.BaseType"] = "D22",
-        ["TypeDecl.Members"] = "D1 D5 D6 D7 D9 D17 B1",
+        ["TypeDecl.Members"] = "D1 D5 D6 D7 D9 D17 D24 B1",
         ["TypeDecl.Attributes"] = "D15",
         ["UnconvertedMembers.Recording"] = "D17 B1",
         ["UnconvertedMembers.Site"] = "none: the emitter that recorded the members, named in a refusal; no printer spells it",
@@ -170,6 +171,9 @@ internal static class EmitDeclarationChecker
         ["FieldDecl.BlankLinesBefore"] = "none: trivia, the blank lines the C# printer writes before the member; no metadata or IL states it",
         ["MethodDecl.Comments"] = "none: trivia the C# printer prints beside the member; no metadata or IL states it",
         ["MethodDecl.BlankLinesBefore"] = "none: trivia, the blank lines the C# printer writes before the member; no metadata or IL states it",
+        ["StaticConstructorDecl.Body"] = "none: checked as the body of a static method of no parameters and no return (EmitBodyChecker)",
+        ["StaticConstructorDecl.Comments"] = "none: trivia the C# printer prints beside the member; no metadata or IL states it",
+        ["StaticConstructorDecl.BlankLinesBefore"] = "none: trivia, the blank lines the C# printer writes before the member; no metadata or IL states it",
         ["ConstructorDecl.Comments"] = "none: trivia the C# printer prints beside the member; no metadata or IL states it",
         ["ConstructorDecl.BlankLinesBefore"] = "none: trivia, the blank lines the C# printer writes before the member; no metadata or IL states it",
         ["PropertyDecl.Comments"] = "none: trivia the C# printer prints beside the member; no metadata or IL states it",
@@ -280,6 +284,10 @@ internal static class EmitDeclarationChecker
         RuntimeType r => RuntimeClassMembers.HasParameterlessConstructor(r.Type),
         _ => false,
     };
+
+    /// <summary>A type initializer as the method it is to a body: <c>.cctor</c>, a static method of no parameters and no return.</summary>
+    internal static MethodDecl AsMethod(StaticConstructorDecl initializer) =>
+        new(StaticConstructorDecl.MetadataName, [], new PrimitiveType(Primitive.Void), Nullability.Oblivious, true, Visibility.Private, initializer.Body, []) { Origin = initializer.Origin };
 
     /// <summary>A constructor as the method it is to a body: <c>.ctor</c>, its parameters, no return, an instance method of the constructor's visibility.</summary>
     internal static MethodDecl AsMethod(ConstructorDecl ctor) =>
@@ -531,6 +539,7 @@ internal static class EmitDeclarationChecker
             foreach (var p in type.AutoProperties) Declared(p, At(p.Name), p.Type, p.Nullability, "property", isReturn: false, p.Visibility);
             ReadOnlyMembers();
             Constructors();
+            TypeInitializers();
             Slots();
         }
 
@@ -612,6 +621,15 @@ internal static class EmitDeclarationChecker
 
         /// <summary>D19 and, over each constructor's parameters, D10 to D12 and D14 (kb/Work PB6902). A record struct may declare one constructor, public and of no parameters
         /// (kb/Work PB6912: C# 10's explicit parameterless struct constructor, which must be public, CS8958); the node set gives a struct no other.</summary>
+        private void TypeInitializers()
+        {
+            var initializers = type.StaticConstructors;
+            if (initializers.IsEmpty) return;
+            string where = At(StaticConstructorDecl.MetadataName);
+            if (type.Kind == TypeDeclKind.Interface) Report(initializers[0], where, "D24: an interface declares a type initializer, which the node set gives none");
+            if (initializers.Length > 1) Report(initializers[1], where, $"D24: the type declares {initializers.Length} type initializers (CS0111)");
+        }
+
         private void Constructors()
         {
             var signatures = new HashSet<string>(StringComparer.Ordinal);

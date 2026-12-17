@@ -205,4 +205,12 @@ internal sealed partial class OoEmitter
         return OoSignatureNodes.WithRecord(b, b.Stamp(new MethodDecl(m.ClrName, parameters, returns, nullability, false, Visibility.Public, ForwardingBody(b, call, returns, cast: false), []))
             with { Slot = slot, Overridden = overridden, Comments = [b.Stamp(new Comment($"METHOD-ID {m.Name}: its SUPER target's body (kb/Work PB5580)", CommentPlacement.OwnLine))] }, record);
     }
+
+    /// <summary>⛔ THE TYPE INITIALIZER OF A COPY OF AN IMPORTED CLASS'S FACTORY (docs/OO_DESIGN.md, "A copy of an imported class", R2): before any of the copy's methods runs
+    /// (<c>RunUnit.FactoryObject</c> initializes the factory type first), it verifies the deployed class <paramref name="imported"/> still carries the definition the copy was made
+    /// from, by its digest; a stale copy's methods are unavailable (ISO §2023:14.9.23.4 GR7b).</summary>
+    private static StaticConstructorDecl CopiedDefinitionCheck(EmitBuilder b, OoClassSymbol imported) =>
+        b.Stamp(new StaticConstructorDecl(b.Block(b.Commented(
+            b.Do(b.Call(RuntimeRefs.CopiedDefinition.Verify, null, b.TypeOf(new ModuleType(imported.ClrName)), b.Constant(Str, imported.Record!.Class!.Definition!.Digest))),
+            "a stale copy's methods are unavailable (ISO §2023:14.9.23.4 GR7b)"))));
 }

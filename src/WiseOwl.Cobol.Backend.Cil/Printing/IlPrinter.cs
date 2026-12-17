@@ -110,6 +110,8 @@ internal static class IlPrinter
                 (_, Visibility.Protected) => TypeAttributes.NestedFamily,
                 _ => TypeAttributes.NestedPrivate,
             };
+            // a type that declares a type initializer runs it at its first use, never earlier: it is not beforefieldinit (ECMA-335 II.10.5.3.2; ECMA-334 clause 15.12)
+            if (!type.StaticConstructors.IsEmpty) kind &= ~TypeAttributes.BeforeFieldInit;
             bool isValueType = type.Kind == TypeDeclKind.RecordStruct;
             IlType? baseType = type.Kind == TypeDeclKind.Interface ? null
                 : type.BaseType is { } stated ? refs.Type(stated)
@@ -159,6 +161,8 @@ internal static class IlPrinter
                         break;
                     case TypeDecl:
                         break;   // pass 1 defined it
+                    case StaticConstructorDecl:
+                        break;   // the type initializer, defined below with the static field initializers it runs after
                     case AutoPropertyDecl or UnconvertedMembers:
                         throw new IlModelException($"the IL printer prints no {member.GetType().Name} yet: the family package that first admits one adds it (kb/Work PB6838 plan section 4.3)");
                     default:
@@ -172,7 +176,7 @@ internal static class IlPrinter
                 refs.Declare(def, ConstructorDecl.MetadataName, [], ctor);
                 _defaultConstructors.Add(def, ctor);
             }
-            if (type.Fields.Any(f => f.IsStatic && f.Initializer is not null))
+            if (type.Fields.Any(f => f.IsStatic && f.Initializer is not null) || !type.StaticConstructors.IsEmpty)
                 _staticConstructors.Add(def, def.DefineMethod(".cctor",
                     MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName,
                     new IlMethodSignature(false, Void, []), []));
@@ -331,7 +335,9 @@ internal static class IlPrinter
             if (_staticConstructors.TryGetValue(def, out IlMethodDef? cctor))
             {
                 lambdas.Member = ".cctor";
-                cctor.Body = IlBodyPrinter.Print(refs, lambdas, document, true, [], Void(), new Block([]), cctor.Signature, p =>
+                // the static field initializers, then the declared type initializer's body (ECMA-334 clause 15.12; rule D24: at most one)
+                Block declared = type.StaticConstructors is [var initializer] ? initializer.Body : new Block([]);
+                cctor.Body = IlBodyPrinter.Print(refs, lambdas, document, true, [], Void(), declared, cctor.Signature, p =>
                 {
                     foreach (FieldDecl f in type.Fields.Where(f => f.IsStatic && f.Initializer is not null))
                     {
