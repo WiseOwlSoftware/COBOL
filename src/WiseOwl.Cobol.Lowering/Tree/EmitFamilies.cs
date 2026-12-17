@@ -85,7 +85,13 @@ public static class EmitFamilies
             S("Emit/StorageImage.cs"), S("DataDivision/GroupImageMembers.cs"), S("DataDivision/GroupVarMembers.cs"), S("DataDivision/LeafVectorMembers.cs"),
             S("DataDivision/StructScope.cs"), S("DataDivision/RecordStructMembers.cs"),
             ]).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.Tables, "tables (OCCURS)", S("DataDivision/OccurrenceRunEmit.cs"), S("Verbs/TableHoldEmitter.cs"), S("Roslyn/PositionRenderer.cs")),
+        Unit(EmitFamily.Tables, "tables (OCCURS)",
+            [
+                S("DataDivision/OccurrenceRunEmit.cs"),
+                // every member but the doors HoldText and WalkText, the text of a unit that lowers no tree
+                .. M("Verbs/TableHoldEmitter.cs", "TableHoldEmitter", "Emit", "TryNodes", "Walk"),
+                S("Roslyn/PositionRenderer.cs"),
+            ]).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.EditedData, "edited data items", S("Emit/NumValue.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.BinaryPackedData, "binary and packed-decimal data items", S("Emit/NumNodes.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.FloatingData, "floating-point data items").At(EmitFamilyStatus.Converted),
@@ -186,7 +192,7 @@ public static class EmitFamilies
             S("Emit/IntrinsicBodies.cs"), S("Emit/IntrinsicCarrierBodies.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.PlaceAccess, "data place access",
             S("Roslyn/PlaceRenderer.cs"), S("Roslyn/ReceiverContext.cs"), S("Roslyn/PlaceIdentification.cs"), S("Emit/OperandText.cs"), S("Emit/SendingRef.cs"),
-            S("Verbs/ReceivingStore.cs")),
+            S("Verbs/ReceivingStore.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.NumericExpressions, "numeric expressions", S("Emit/NumericRenderer.cs")).At(EmitFamilyStatus.Converted),
     ];
 
@@ -226,6 +232,7 @@ public static class EmitFamilies
         .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetToText", "SetUpDownText", "SetCapacityText", "SetSizeText", "SetIeeeText", "SetConditionsText", "SetLocaleText", "SaveLocaleText",
             "LandAmount", "StoreSetTarget", "AugmentSetTarget"),
         S("Verbs/ControlFlowDoors.cs"), S("Verbs/ReceiverBracketEmitter.cs", "ReceiverBracketEmitter.Receive"),
+        .. M("Verbs/TableHoldEmitter.cs", "TableHoldEmitter", "HoldText", "WalkText"),
         S("Verbs/ArithmeticEmitter.Text.cs"), .. M("Verbs/ConditionalPhrase.cs", "ConditionalPhrase", "EmitPair", "EmitNot"),
     ];
 

@@ -50,7 +50,7 @@ internal static class CilWitnesses
                    GOBACK.
 
         """, "§2023:14.9.11.4 GR1, §2023:14.9.25.4 GR6, §2023:14.9.2.4 GR1, §2023:14.9.18.4 GR3",
-        "HELLO WORLD\n000000000000000014+0006\n+0006\n") { Pending = [EmitFamily.PlaceAccess] };
+        "HELLO WORLD\n000000000000000014+0006\n+0006\n");
 
     /// <summary>cil3: ADD 5 TO N forms 1003, further from zero than N's three digits permit: EC-SIZE-TRUNCATION
     /// (§2023:14.7.5), fatal, with checking not enabled, so the implementor defines the disposition (§2023:14.6.13.1.3 GR8):
@@ -79,7 +79,7 @@ internal static class CilWitnesses
                    DISPLAY "NOT REACHED".
 
         """, "§2023:14.7.5, §2023:14.6.13.1.3 GR8 (DOC-A.1-70), §2023:14.9.11.4 GR9, §2023:14.6.8.2, §2023:14.9.42.4 GR6",
-        "N=003 W=-12345678901234567890 x y\nNOADV!\n890\n") { Pending = [EmitFamily.PlaceAccess] };
+        "N=003 W=-12345678901234567890 x y\nNOADV!\n890\n");
 
     private const string Cil5Source = """
                IDENTIFICATION DIVISION.
@@ -313,7 +313,7 @@ internal static class CilWitnesses
             ADD 1 2 3 TO A.
             DISPLAY A.
             STOP RUN.
-        """), "§2023:14.7.7 GR4, §2023:14.9.2.4 GR1", "03 12\n-092\n14\n09\n") { Pending = [EmitFamily.PlaceAccess] };
+        """), "§2023:14.7.7 GR4, §2023:14.9.2.4 GR1", "03 12\n-092\n14\n09\n");
 
     /// <summary>ADD under COBOL 2002, the first edition whose unphrased size error is fatal, so the arm admits it
     /// (DialectBehavior.UnphrasedSizeErrorIsFatal): the initial evaluation is 2 + 3 = 5 (§2002:14.8.2.3 GR1), A 10 becomes
@@ -330,12 +330,12 @@ internal static class CilWitnesses
             ADD 2 3 TO A B.
             DISPLAY A " " B.
             STOP RUN.
-        """), "§2002:14.8.2.3 GR1", "15 +01\n") { Pending = [EmitFamily.PlaceAccess] };
+        """), "§2002:14.8.2.3 GR1", "15 +01\n");
 
     /// <summary>ADD under COBOL 2014, by the 2014 text: the same program gives the same values (§2014:14.9.2.3 GR1):
     /// <c>15 +01</c>.</summary>
     public static readonly CilWitnessProgram AddAt2014 = new("add2014", 2014, AddAt2002.Source.Replace("ADD2002", "ADD2014", StringComparison.Ordinal),
-        "§2014:14.9.2.3 GR1", "15 +01\n") { Pending = [EmitFamily.PlaceAccess] };
+        "§2014:14.9.2.3 GR1", "15 +01\n");
 
     // ── The arithmetic statements: SIZE ERROR, REMAINDER, ROUNDED, COMPUTE ───────
 
@@ -359,7 +359,7 @@ internal static class CilWitnesses
                 NOT ON SIZE ERROR DISPLAY "OK " N
             END-ADD.
             STOP RUN.
-        """), "§2023:14.7.5 GR8", "SE 998\nOK 999\n") { Pending = [EmitFamily.PlaceAccess, EmitFamily.Unconverted] };
+        """), "§2023:14.7.5 GR8", "SE 998\nOK 999\n") { Pending = [EmitFamily.Unconverted] };
 
     /// <summary>DIVIDE ... REMAINDER. 17 / 5 stores the quotient 3 and the remainder 17 - (3 * 5) = 2 (§2023:14.9.12.4 GR6 c and GR7): <c>3 2</c>.</summary>
     public static readonly CilWitnessProgram DivideRemainder = new("divremainder", 2023, Fixed("""
@@ -392,7 +392,7 @@ internal static class CilWitnesses
                 ON SIZE ERROR DISPLAY "SE " Q " " R
             END-DIVIDE.
             STOP RUN.
-        """), "§2023:14.7.5 GR8", "SE 3 2\n") { Pending = [EmitFamily.PlaceAccess, EmitFamily.Unconverted] };
+        """), "§2023:14.7.5 GR8", "SE 3 2\n") { Pending = [EmitFamily.Unconverted] };
 
     /// <summary>COMPUTE with the phrase and literal operands only. 500 + 600 = 1100 does not fit PIC 999: R keeps 7 and the ON SIZE ERROR imperative runs (§2023:14.7.5 GR8 rules 2
     /// and 3): <c>SE 007</c>.</summary>
@@ -728,7 +728,7 @@ internal static class CilWitnesses
         P3.
             DISPLAY "P3".
             STOP RUN.
-        """), "§2023:14.9.17.4 GR2", "FALL\nP2\n") { Pending = [EmitFamily.PlaceAccess] };
+        """), "§2023:14.9.17.4 GR2", "FALL\nP2\n");
 
     /// <summary>An out-of-line PERFORM of a range with TIMES, and a bare out-of-line PERFORM (the PerformAndGoTo family). §2023:14.9.28.4 GR9: the range P1 THRU P2 executes
     /// twice, each time P1 then P2: <c>A B A B</c>; control then returns to the statement after the PERFORM (GR5): <c>DONE</c>; the bare PERFORM of P1 runs it once: <c>A</c>.
@@ -763,7 +763,7 @@ internal static class CilWitnesses
             END-PERFORM.
             DISPLAY I.
             STOP RUN.
-        """), "§2023:14.9.28.4 GR10, GR12, GR13", "1\n2\n3\n4\n") { Pending = [EmitFamily.PlaceAccess] };
+        """), "§2023:14.9.28.4 GR10, GR12, GR13", "1\n2\n3\n4\n") { NestedStatements = true };
 
     /// <summary>EVALUATE (the IfAndEvaluate family; its comparisons are the conditions family's). §2023:14.9.13.4 GR4: the WHEN phrases are processed left to right and the first satisfied is selected (GR5a),
     /// and the statement ends with its statements (GR5c); N is 2, so <c>TWO</c>; with no WHEN selected, WHEN OTHER (GR5b) selects <c>OTHER</c> (M is 9).</summary>
@@ -787,7 +787,7 @@ internal static class CilWitnesses
                 WHEN OTHER DISPLAY "OTHER"
             END-EVALUATE.
             STOP RUN.
-        """), "§2023:14.9.13.4 GR4, GR5", "TWO\nOTHER\n") { Pending = [EmitFamily.PlaceAccess] };
+        """), "§2023:14.9.13.4 GR4, GR5", "TWO\nOTHER\n") { NestedStatements = true };
 
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];

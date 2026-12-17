@@ -728,7 +728,16 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         return default;
     }
 
-    public Unit Visit(SpanInit n) => throw Unprinted(n);
+    /// <summary>A read-only span of its elements (B10): the array of them, converted by <c>ReadOnlySpan&lt;T&gt;.op_Implicit(T[])</c>. The span reads the same elements the C# compiler's
+    /// static-data or stack span holds; only where they live differs, which no reader of a <c>ReadOnlySpan&lt;T&gt;</c> observes.</summary>
+    public Unit Visit(SpanInit n)
+    {
+        Visit(new ArrayInit(n.Element, n.Elements));
+        var span = (GenericInstance)n.Type;
+        _il.Emit(IlOp.Call, _refs.Method(new MethodRef(span.Definition, "op_Implicit", [new ArrayType(new GenericParameter(0, GenericOwner.Type))],
+            new GenericInstance(span.Definition, [new GenericParameter(0, GenericOwner.Type)]), true, 0).On(n.Element)));
+        return default;
+    }
 
     /// <summary>A call of a local function, refused with its declaration (<see cref="Visit(LocalFunctionDecl)"/>).</summary>
     public Unit Visit(LocalFunctionCall n) => throw Unprinted(n);

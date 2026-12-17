@@ -1,0 +1,12 @@
+Cobol.evalforms._PRG_EVALFORMS::__Dispatch instance default int32(int32, int32, boolean) @ evalforms.cob (9,12)-(13,24) Field
+  roslyn: field Cobol.evalforms._PRG_EVALFORMS::N : int64 ; field Cobol.evalforms._PRG_EVALFORMS::_P_2 : valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile ; field Cobol.evalforms._PRG_EVALFORMS::__sendval2_EVALUATE : int64 ; field Cobol.evalforms._PRG_EVALFORMS::__sendval2_EVALUATE : int64
+  cil:    field Cobol.evalforms._PRG_EVALFORMS::N : int64 ; field Cobol.evalforms._PRG_EVALFORMS::_P_2 : valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile ; field Cobol.evalforms._PRG_EVALFORMS::__sendval2_EVALUATE : int64 ; field Cobol.evalforms._PRG_EVALFORMS::__sendval2_EVALUATE : int64 ; field Cobol.evalforms._PRG_EVALFORMS::__sendval2_EVALUATE : int64
+Cobol.evalforms._PRG_EVALFORMS::__Dispatch instance default int32(int32, int32, boolean) @ evalforms.cob (9,12)-(9,20) Field
+  roslyn: field Cobol.evalforms._PRG_EVALFORMS::__sendval2_EVALUATE : int64
+  cil:    
+Cobol.evalforms._PRG_EVALFORMS::__Dispatch instance default int32(int32, int32, boolean) @ evalforms.cob (14,12)-(18,24) Field
+  roslyn: field Cobol.evalforms._PRG_EVALFORMS::M : int64 ; field Cobol.evalforms._PRG_EVALFORMS::_P_3 : valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile ; field Cobol.evalforms._PRG_EVALFORMS::__sendval3_EVALUATE : int64 ; field Cobol.evalforms._PRG_EVALFORMS::__sendval3_EVALUATE : int64
+  cil:    field Cobol.evalforms._PRG_EVALFORMS::M : int64 ; field Cobol.evalforms._PRG_EVALFORMS::_P_3 : valuetype [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile ; field Cobol.evalforms._PRG_EVALFORMS::__sendval3_EVALUATE : int64 ; field Cobol.evalforms._PRG_EVALFORMS::__sendval3_EVALUATE : int64 ; field Cobol.evalforms._PRG_EVALFORMS::__sendval3_EVALUATE : int64
+Cobol.evalforms._PRG_EVALFORMS::__Dispatch instance default int32(int32, int32, boolean) @ evalforms.cob (14,12)-(14,20) Field
+  roslyn: field Cobol.evalforms._PRG_EVALFORMS::__sendval3_EVALUATE : int64
+  cil:    
