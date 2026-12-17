@@ -270,17 +270,29 @@ public sealed class PlaceTreeTests
         Assert.Contains("presence parameter __omitted2", Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => tree.PathPlace(method, AccessDir.Sending)).Message);
     }
 
-    /// <summary>A position that the model states with no type (a pointer displacement) and a local no family declared refuse by name; none prints.</summary>
+    /// <summary>A BASED item's data-address pointer displaces a window by <c>CobolPtr.OffsetOf</c> of the pointer's field (a <c>long</c>) and a component ordinal by <c>CobolPtr.DynBaseOf</c> (an
+    /// <c>int</c>, which stays an <c>int</c> where it meets one, as C# promotes it); a pointer no BASED item of the unit's class declares, and a local no family declared, refuse by name.</summary>
     [Fact]
-    public void WhatTheModelDoesNotYetType_Refuses_AndNeverPrintsAsAnotherPlace()
+    public void ABasedItemsPointerDisplacesAWindow_AndAnUndeclaredPointerOrLocalRefusesByName()
     {
-        var (tree, _, _, scope) = Make();
-        using var family = scope;
+        var b = new EmitBuilder();
+        using var scope = b.Family(EmitFamily.Move);
+        var tree = new PlaceTree(b, "P", None, None, NoProfiles, new HashSet<string>(), new Dictionary<string, bool>(), new Dictionary<string, bool>(), [],
+            new Dictionary<string, bool> { ["_ptr"] = false, ["_sptr"] = true });
+        var printer = new CSharpExprPrinter("P");
+        Assert.Equal("CobolPtr.OffsetOf(_ptr)", printer.Print(tree.PositionOf(new PositionPointerOffset("_ptr"))));
+        Assert.Equal("CobolPtr.OffsetOf(_sptr)", printer.Print(tree.PositionOf(new PositionPointerOffset("_sptr"))));
+        var ordinal = tree.PositionOf(new PositionBinary(new PositionConstant(2), PositionOperator.Add, new PositionPointerDynBase("_ptr")));
+        Assert.Equal(new PrimitiveType(Primitive.Int32), ordinal.Type);
+        Assert.Equal("2 + CobolPtr.DynBaseOf(_ptr)", printer.Print(ordinal));
+
+        var (unbound, _, _, unboundScope) = Make();
+        using var family = unboundScope;
         var pointer = new AccessPath([TestSegments.RootField("T", new StorageType.Array(Long)), TestSegments.FixedTable(new PositionPointerOffset("PTR"), Long)]);
-        Assert.Contains("PositionPointerOffset", Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => tree.PathPlace(pointer, AccessDir.Sending)).Message);
+        Assert.Contains("data-address pointer PTR", Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => unbound.PathPlace(pointer, AccessDir.Sending)).Message);
 
         var undeclared = new AccessPath([TestSegments.LocalRoot(new StatementLocal(StatementLocalRole.CorrespondingSendingAnchor, 9), Long)]);
-        Assert.Contains("no family declared", Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => tree.PathPlace(undeclared, AccessDir.Sending)).Message);
+        Assert.Contains("no family declared", Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => unbound.PathPlace(undeclared, AccessDir.Sending)).Message);
     }
 
     /// <summary>The path of a carrier's value is a property, which is no place: asked for as one, it refuses; read and written it is the accessor.</summary>

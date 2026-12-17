@@ -160,7 +160,7 @@ public sealed class RecordAreaStoreTests
     /// <summary>⛔ THE SENDING HALF OF THE RECORD-AREA CHANNEL IS A NODE (kb/Work PB6999): the image a WRITE sends (<c>RecordAreaImage.Of</c>: §2023:14.9.51.4 GR4's "logical record
     /// released by the successful execution of the WRITE statement", the record area's storage) is a file input-output expression, carried in the WRITE's text as a hole, wherever <c>PlaceTree</c> builds the record's place:
     /// the group record's image, the alphanumeric record's characters, the national record's UTF-16BE pairs (docs/CONFORMANCE.md D-N1) and the usage-bit record's packed bits.
-    /// A native numeric record's bytes are <c>NumericRenderer</c>'s text (no hole), and print as they always did.</summary>
+    /// A native numeric record's bytes are <c>NumericRenderer</c>'s text, which holds its place reads as holes of the place family and no file input-output node.</summary>
     [Fact]
     public void TheImageAWriteSends_IsAFileInputOutputNode_WhereThePlaceBuilds()
     {
@@ -173,7 +173,7 @@ public sealed class RecordAreaStoreTests
                 $"the WRITE of {file} carries no file input-output image node: {line.Text}");
         }
         var numeric = WriteLine(recorded, "FC");
-        Assert.True(numeric.Holes.IsDefaultOrEmpty, $"a native numeric record's image has no tree yet, but the WRITE of FC carries a node: {numeric.Text}");
+        Assert.False(numeric.Holes.Any(h => h.Origin == EmitFamily.FileInputOutput), $"a native numeric record's image has no file input-output tree yet, but the WRITE of FC carries one: {numeric.Text}");
         string printed = CSharpPrinter.Print(module);
         string[] expected =
         [
