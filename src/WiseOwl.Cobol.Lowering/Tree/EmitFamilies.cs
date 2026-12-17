@@ -121,7 +121,7 @@ public static class EmitFamilies
                     "TryOverlapPrefill", "TryInPlaceStore", "GroupRoute"),
                 S("Verbs/ElementaryMoveConverter.cs"), S("Verbs/AlphanumericMove.cs"), S("Verbs/NumericMove.cs"), S("Verbs/ComputedNumericMove.cs"), S("Verbs/GroupMove.cs"), S("Verbs/ZeroLengthItemMove.cs"),
                 S("Verbs/MovedRecordBuilder.cs"),
-                // every member but the doors DeferredText and HoistText
+                // every member but the door HoistText
                 .. M("Verbs/CorrespondingEmitter.cs", "CorrespondingEmitter", "Emit", "Deferred", "DeferralRegion", "PendingName", "EmitHoists"),
             ]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.Arithmetic, "the arithmetic statements",
@@ -129,7 +129,7 @@ public static class EmitFamilies
              typeof(BoundMultiplyBy), typeof(BoundMultiplyGiving), typeof(BoundDivideInto), typeof(BoundDivideGiving),
              typeof(BoundDivideRemainder), typeof(BoundCompute), typeof(BoundComputeBoolean), typeof(BoundPositionValue)],
             [S("Verbs/ArithmeticEmitter.cs"), S("Verbs/ArithmeticEmitter.SizeError.cs"), S("Verbs/ArithmeticEmitter.Stores.cs"), S("Verbs/ArithmeticEmitter.Remainder.cs"),
-            // the node pair and its private statement run; EmitPair and EmitNot are the text twins the unconverted verbs still call (Doors)
+            // the node pair and its private statement run
             .. M("Verbs/ConditionalPhrase.cs", "ConditionalPhrase", "Pair", "Not", "Imperative")]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.Termination, "the STOP, GOBACK and EXIT PROGRAM statements",
             [typeof(BoundStop), typeof(BoundStopLiteral), typeof(BoundGoback), typeof(BoundExitProgram)], S("Verbs/TerminationNodes.cs")).At(EmitFamilyStatus.Converted),
@@ -138,8 +138,7 @@ public static class EmitFamilies
              typeof(BoundImplicitSeries), typeof(BoundReceiverBrackets)],
             [
                 S("Verbs/EvaluateEmitter.cs"), S("Verbs/StatementNodes.cs"),
-                // every member but the door Receive, whose stores other families still write as text around the statement's size-error flag (kb/Work PB6838 package 2-7)
-                .. M("Verbs/ReceiverBracketEmitter.cs", "ReceiverBracketEmitter", "Emit", "Identify", "Settle", "HasBrackets", "Settles", "ClosesAfterStore", "Unsettled", "Find", "Scope"),
+                S("Verbs/ReceiverBracketEmitter.cs"),
             ]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.PerformAndGoTo, "the PERFORM, GO TO and EXIT statements",
             [typeof(BoundInlinePerform), typeof(BoundOutOfLinePerform), typeof(BoundGoTo), typeof(BoundExitParagraph), typeof(BoundExitSection), typeof(BoundExitPerform)],
@@ -167,7 +166,7 @@ public static class EmitFamilies
         Row(EmitFamily.StringHandling, "the INSPECT, STRING and UNSTRING statements",
             [typeof(BoundInspect), typeof(BoundStringStmt), typeof(BoundUnstringStmt), typeof(BoundIdentify)], S("Verbs/InspectEmitter.cs"), S("Verbs/StringEmitter.cs"), S("Emit/CharacterOperands.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.InitializeAndValidate, "the INITIALIZE and VALIDATE statements",
-            [typeof(BoundInitialize), typeof(BoundValidate)], S("Verbs/InitializeEmitter.cs"), S("Verbs/ValidateEmitter.cs")),
+            [typeof(BoundInitialize), typeof(BoundValidate)], S("Verbs/InitializeEmitter.cs"), S("Verbs/ValidateEmitter.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.FileInputOutput, "the input-output statements",
             [typeof(BoundOpen), typeof(BoundClose), typeof(BoundUnlock), typeof(BoundWrite), typeof(BoundRead), typeof(BoundRewrite), typeof(BoundKeyedRead),
              typeof(BoundKeyedWrite), typeof(BoundKeyedRewrite), typeof(BoundKeyedDelete), typeof(BoundKeyedStart), typeof(BoundKeyedDeleteFile)],
@@ -239,16 +238,16 @@ public static class EmitFamilies
         S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatcher"), S("DispatchEmitter.cs", "DispatchEmitter.EmitDispatchMethod"), S("DispatchEmitter.cs", "DispatchEmitter.EmitUseMachinery"),
         S("ModuleRegistrarEmitter.cs", "ModuleRegistrarEmitter.EmitEntryWrapper"), S("ProgramClassEmitter.cs", "ProgramClassEmitter.ClassBody"),
         S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.DisplayText"), S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.AcceptDeviceText"),
-        S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.AcceptClockText"), S("StatementDoor.cs", "StatementDoor.Capture"), S("Roslyn/UnconvertedCallerStoreHole.cs", "UnconvertedCallerStoreHole.TryWrite"),
-        .. M("Verbs/MoveEmitter.cs", "MoveEmitter", "ZeroLengthItemText", "ElementMovesText", "EmitStore", "EmitOverlapStore", "EmitInPlaceStore", "EmitGroupToElementaryMove",
+        S("StatementDoor.cs", "StatementDoor.Capture"), S("Roslyn/UnconvertedCallerStoreHole.cs", "UnconvertedCallerStoreHole.TryWrite"),
+        .. M("Verbs/MoveEmitter.cs", "MoveEmitter", "ZeroLengthItemText", "EmitStore", "EmitOverlapStore", "EmitInPlaceStore", "EmitGroupToElementaryMove",
             "EmitGroupMove", "VariableLengthGroupMove"),
-        .. M("Verbs/CorrespondingEmitter.cs", "CorrespondingEmitter", "DeferredText", "HoistText"),
+        S("Verbs/CorrespondingEmitter.cs", "CorrespondingEmitter.HoistText"),
         S("Verbs/StringHandlingDoors.cs"), S("Emit/CharacterOperandDoors.cs"), S("Verbs/SearchDoors.cs"), S("Verbs/InitializeDoors.cs"),
         S("Verbs/MessagingDoors.cs"), S("Verbs/ReportWriterDoors.cs"), S("Verbs/FileDoors.cs"),
-        .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetToText", "SetUpDownText", "SetCapacityText", "SetSizeText", "SetIeeeText", "SetConditionsText", "SetLocaleText", "SaveLocaleText",
+        .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetToText", "SetUpDownText", "SetCapacityText", "SetSizeText", "SetIeeeText", "SetConditionsText",
             "LandAmount", "StoreSetTarget", "AugmentSetTargetText"),
-        S("Verbs/ControlFlowDoors.cs"), S("Verbs/ReceiverBracketEmitter.cs", "ReceiverBracketEmitter.Receive"),
-        S("Verbs/ArithmeticEmitter.Text.cs"), .. M("Verbs/ConditionalPhrase.cs", "ConditionalPhrase", "EmitPair", "EmitNot"),
+        S("Verbs/ControlFlowDoors.cs"),
+        S("Verbs/ArithmeticEmitter.Text.cs"),
         S("Verbs/DebugDoors.cs"), S("EcDoors.cs"), S("ExceptionSelectionDoors.cs"), S("Verbs/ExceptionPerformDoors.cs"),
     ];
 

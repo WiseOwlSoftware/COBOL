@@ -143,6 +143,12 @@ public sealed class EmitBuilder
     /// <summary>A conditional expression.</summary>
     public Conditional Conditional(EmitExpr condition, EmitExpr whenTrue, EmitExpr whenFalse) => new(condition, whenTrue, whenFalse) { Origin = Current };
     public ArrayLength ArrayLength(EmitExpr array) => new(array) { Origin = Current };
+    public PostIncrement PostIncrement(Local local) => new(LocalAt(local)) { Origin = Current };
+    /// <summary><c>receiver[index] op= value</c> through an indexer's accessors.</summary>
+    public IndexerCompound IndexerCompound(EmitExpr receiver, MethodTarget getter, MethodTarget setter, EmitExpr index, BinaryOp op, EmitExpr value) =>
+        new(receiver, getter, setter, index, op, value) { Origin = Current };
+    /// <summary><c>variable++</c> of a captured variable (or any variable place the checker admits).</summary>
+    public PostIncrement PostIncrement(EmitPlace place) => new(place) { Origin = Current };
     public IsPattern IsPattern(EmitExpr operand, EmitPattern pattern, Local? designation = null) => new(operand, pattern, designation) { Origin = Current };
     public PropertyPattern PropertyPattern(params ImmutableArray<PropertySubpattern> subpatterns) => new(subpatterns) { Origin = Current };
     public VarPattern VarPattern() => new() { Origin = Current };
