@@ -192,7 +192,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// size error condition may occur as a result of). It governs the receivers an implicit COMPUTE can have — numeric
     /// and numeric-edited (§2023:13.18.53.3 SR3) — and nothing else. It is the FINAL TRANSFER only: the operations that develop
     /// the result take the checked kernels from the render's own checking state (<c>NumericRenderer.Taken</c>, from <c>EcState.EnabledChecks</c>, which the
-    /// report compose sets for its checked render — <c>ReportWriterEmitter.UnderPresentingChecking</c>), as every other
+    /// report compose sets for its checked render — <c>ReportSectionEmitter.UnderPresentingChecking</c>), as every other
     /// receiver-less render does.</param>
     public string ConvertSource(BoundOperand source, DataItem target, string? runtimeWidth = null,
         CobolRounding rounding = CobolRounding.Truncation, bool raiseOnSizeError = false)

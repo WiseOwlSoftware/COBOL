@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -216,7 +217,6 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     // short-circuited &&/|| operand position skips them exactly when COBOL's rule 1 skips the operand.
     public EmitExpr Visit(BoundUdfEvaluated n)
     {
-        if (_asText) return TextWindow(n);
         var b = K.B;
         var steps = n.Activations.SelectMany(PreOps).ToList();
         return K.Evaluated(b.Block([.. steps, b.Return(Node(n.Inner))]));
@@ -233,6 +233,11 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     /// activation is marked <c>OperandEvaluation</c> at bind, so its pickup leaves by throwing to the carrying
     /// statement's <c>BoundActivationSite</c> — never by a <c>goto</c> — and it can run inside the lambda.</para></summary>
     private IEnumerable<EmitStmt> PreOps(BoundStatement s) => StatementDoor.Capture(ctx.Writer, K.B, () => statements.EmitStatement(s));
+
+    /// <summary>Operand-evaluation steps as statements, in order, through the ONE statement emitter (<see cref="PreOps"/>): the steps a per-evaluation window (<see cref="Visit(BoundUdfEvaluated)"/>)
+    /// runs, and every report-section clause operand the report section evaluates in a compose, a presence probe, a sum addition, a VARYING setting or a CODE read
+    /// (<c>ReportSectionEmitter.Steps</c>) — one emission, never a second.</summary>
+    internal ImmutableArray<EmitStmt> Steps(IEnumerable<BoundStatement> steps) => [.. steps.SelectMany(PreOps)];
 
     internal EmitExpr RelationalNode(BoundRelational r)
     {
@@ -699,8 +704,12 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     internal Weights NationalWeights => ctx.Data.Configuration.NationalCollating is null ? Weights.Native : new(CollationField(ObjectComputerEmit.NationalProgramCollation));
 
     /// <summary>The <c>CobolCollation</c> carrier field <paramref name="name"/> of the unit's own type (<c>ObjectComputerEmit.Members</c> declares it).</summary>
-    private EmitExpr CollationField(string name) => K.B.Load(K.B.FieldAt(null,
-        new FieldRef(new ModuleType(ctx.UnitType ?? throw new InvalidOperationException("a collating carrier is named outside every unit")), name, RuntimeRefs.Types.CobolCollation, true)));
+    private EmitExpr CollationField(string name)
+    {
+        using var scope = Scope();   // a carrier is asked for outside a condition's build too (the report section's CONTROL break test)
+        return K.B.Load(K.B.FieldAt(null,
+            new FieldRef(new ModuleType(ctx.UnitType ?? throw new InvalidOperationException("a collating carrier is named outside every unit")), name, RuntimeRefs.Types.CobolCollation, true)));
+    }
 
     /// <summary>Read a relation operand as a '0'/'1' boolean string (for a boolean-expression relation): a
     /// boolean expression via <see cref="BooleanRenderer"/>, a boolean field via its <c>Place.Read()</c>, a

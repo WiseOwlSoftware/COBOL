@@ -62,7 +62,7 @@ public static class EmitFamilies
                     "GlobalPresence", "ReferenceBridges", "IsByReference", "GlobalBridge", "Anchored", "OutTo", "AreaCarrier", "Note", "ChainHasGlobalUse", "EmitRunGlobalUse"),
                 // every member but the two doors, EmitDispatcher and EmitDispatchMethod (kb/Work PB6906 decision 9)
                 .. M("DispatchEmitter.cs", "DispatchEmitter", "Dispatcher", "DispatchBody", "EmitUseMachinery", "UsePlan", "PlanOf", "MethodUseFunctions", "EmitDebugRunner", "DebugFields",
-                    "RunDebugMethod", "DispatchMethod", "BoundedDispatch", "LastElementPc", "Param", "AddRun", "This", "Field", "Set", "ContainsNextSentence", "HasNextSentence",
+                    "RunDebugMethod", "DispatchMethod", "BoundedDispatch", "LastElementPc", "Param", "This", "Field", "Set", "ContainsNextSentence", "HasNextSentence",
                     "UseProcedureExitFilter", "ProgramDoors", "BodyDoors", "LocalUse"),
                 S("HostEntryEmitter.cs"),
                 // every member but EmitEntryWrapper, the door of a formal the MOVE's record builder writes as text (kb/Work PB6906 decision 9)
@@ -101,11 +101,9 @@ public static class EmitFamilies
                  "KeyDescriptorOrder", "KeySegments", "ContiguousLayout", "KeyWindows", "KeyWindow", "Collation", "Suppression")]).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ExceptionMachinery, "exception-condition checking", S("EcEmitter.cs"), S("EcRaiseSites.cs"), S("ExceptionSelectionEmitter.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ReportScreenCommunicationSections, "the REPORT, SCREEN and COMMUNICATION sections",
-            // the report's engine construction, presence probes and compose methods: every member of the report writer's file but the statements' (the ReportWriter row)
-            [.. M("Verbs/ReportWriterEmitter.cs", "ReportWriterEmitter", "Data", "EmitReportMembers", "Note", "PlanOf", "EmitPresenceProbe", "PresenceSlotCount", "EmitCompose",
-                "EmitFieldPlacements", "EmitAnchorSeeds", "RepetitionTest", "LinePresent", "EmitVaryingCounters", "VaryValue", "VaryInteger", "PresentExpr", "EmitSteps", "StepsText",
-                "StepsOf", "InnerOf", "FieldImage", "UnderPresentingChecking", "RenderChecked", "KeptOnProhibitedInexact", "TransferImage", "FieldReferenceSource", "FieldComputeSource",
-                "EmitReportConstruction", "SumAddition", "RegisterCrossEngineAdditions", "RolledRegistration", "InDependencyOrder", "RegisterInDefinitionOrder", "RegisterRolled")]),
+            // the report engines, their construction, the presence probes and the compose methods (the screen section has no lowering of its own; the communication
+            // facility's activation is the MessagingAndTransactions row's)
+            S("Verbs/ReportSectionEmitter.cs"), S("Verbs/ReportSectionEmitter.Construction.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.Debugging, "debugging declaratives", S("Verbs/DebugTriggerEmitter.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.Repository, "the external repository", S("PublishedRecordEmitter.cs"), S("RepositoryAttributeNodes.cs")).At(EmitFamilyStatus.Converted),
 
@@ -178,12 +176,8 @@ public static class EmitFamilies
             [typeof(BoundSort), typeof(BoundTableSort), typeof(BoundMerge), typeof(BoundRelease), typeof(BoundReturn)], S("Verbs/SortEmitter.cs"), S("Verbs/SortEmitter.Table.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.ReportWriter, "the report writer statements",
             [typeof(BoundInitiate), typeof(BoundGenerate), typeof(BoundTerminate), typeof(BoundSuppress)],
-            [
-                // the statements and the USE BEFORE REPORTING selectors they hand the engine; the report's own members and compose methods are the REPORT section's text
-                .. M("Verbs/ReportWriterEmitter.cs", "ReportWriterEmitter", "EmitInitiate", "EmitGenerate", "EmitTerminate", "EmitSuppress", "EmitPresenting", "SelectorArgument", "Engine",
-                    "Builder", "ChainSelects", "EmitBeforeReportingSelectors", "EmitMethodBeforeReportingSelectors", "SelectorBody", "SelectorMethod",
-                    "SelectorParameters", "SelectorName", "SelectorField"),
-            ]).At(EmitFamilyStatus.Converted),
+            // the statements and the USE BEFORE REPORTING selectors they hand the engine; the report's own members and compose methods are the REPORT section row's
+            S("Verbs/ReportWriterEmitter.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.InterProgramCommunication, "the CALL and CANCEL statements", [typeof(BoundCallProgram), typeof(BoundCancel)], S("Verbs/CallEmitter.cs"),
             S("Verbs/CallArgumentNodes.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.ObjectOrientedStatements, "the object-oriented statements",

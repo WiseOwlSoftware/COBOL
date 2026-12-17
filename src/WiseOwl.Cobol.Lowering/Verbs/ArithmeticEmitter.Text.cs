@@ -26,12 +26,4 @@ internal sealed partial class ArithmeticEmitter
         StoreNarrowing.Wide => expr,
         _ => $"(long)({expr})",
     };
-
-    /// <summary>The unchecked keep of §2023:14.7.4.3 rule 7 (<see cref="ProhibitedInexactKeep"/>) around the text <paramref name="emit"/> writes, for a report printable
-    /// item's implicit COMPUTE.</summary>
-    internal static void EmitProhibitedInexactKeep(CodeWriter w, NameAllocator names, Action emit)
-    {
-        using (w.Block("try")) emit();
-        w.Line(RuntimeApi.ProhibitedInexactKeepCatch($"__cse{names.NextEc()}"));
-    }
 }

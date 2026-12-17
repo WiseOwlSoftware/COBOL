@@ -488,7 +488,7 @@ internal sealed class EcState
     public EcStatementInfo? Info { get; set; }
 
     /// <summary>True while the code being emitted runs with some statement's run-time checking state STANDING — a
-    /// guard's flags (inside an <c>EcEmitter.OpenGateFlags</c> scope) or its ambient statement context (inside
+    /// guard's flags (inside an <c>EcEmitter.OpenGateScope</c> scope) or its ambient statement context (inside
     /// <c>EcEmitter.EmitChecked</c>'s <c>EnterStatement</c>, which the same <c>CheckingFlags</c> value carries) — and not yet re-based by an <c>EcEmitter.EnterCheckingBaseline</c> one. Read only by
     /// <c>EnterCheckingBaseline</c>, so the all-off scope around other source statements is emitted exactly where a
     /// statement's checking state could leak into them, and a statement list no such statement encloses emits
@@ -533,7 +533,7 @@ internal sealed class EcState
     /// <summary>Pushed true (read <c>Over(false)</c>) while the report compose renders its CHECKED twin of one of its numeric renders:
     /// the compose is compiled once, outside every statement, and runs as part of whichever GENERATE or TERMINATE
     /// presents the line, so it is rendered both ways and selects at run time on the presenting statement's EC-SIZE
-    /// enablement (<c>ReportWriterEmitter.UnderPresentingChecking</c>, the one writer). Its receiver-less numeric renders
+    /// enablement (<c>ReportSectionEmitter.UnderPresentingChecking</c>, the one writer). Its receiver-less numeric renders
     /// then pass that enablement, read at run time (<c>RuntimeApi.SizeChecksEnabled</c>), to the checked operators
     /// instead of a compile-time <see cref="SizeChecks"/>.</summary>
     public Scoped<bool> ComposeSizeChecking { get; } = new();

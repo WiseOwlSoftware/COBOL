@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// ⛔ THE RAISE SITES OF THE EXCEPTION-CONDITION MACHINERY AS EMIT-TREE NODES (kb/Work PB7251; DESIGN-emit-tree.md section 9; ISO §2023:14.6.13): what a statement writes where a condition
 /// is set to exist and where the checking of a statement is scoped, built from <c>RuntimeRefs</c> and the program class's own members. Each member writes its statements through
 /// <see cref="CodeWriter.Node"/>, so the statement emitters that call it, whatever they still are, take it unchanged; a caller that nests statements inside one of the scopes
-/// (<see cref="OpenGateFlags"/>, <see cref="EnterCheckingBaseline"/>) writes them between the open and the dispose, and the scope closes them as the nodes of its <c>try</c>.
+/// (<see cref="OpenGateScope"/>, <see cref="EnterCheckingBaseline"/>) writes them between the open and the dispose, and the scope closes them as the nodes of its <c>try</c>.
 /// <para>An operand is a factory, because a node stands in one place and the selection reads some of them more than once. The text callers (<c>EcDoors.cs</c>) hand their text in as a node through <see cref="EmitBuilder.Text"/>.</para>
 /// </summary>
 internal sealed partial class EcEmitter
@@ -433,7 +433,7 @@ internal sealed partial class EcEmitter
     // ── The ambient checking flags: ONE save/restore discipline ───────────────────────────────────────────
     //
     // Enablement belongs to the SOURCE TEXT of the executing statement (§2023:7.3.25.4 GR6), and the run-time `ExceptionState.<Flag>` bits are how a raise site deep in the runtime learns it.
-    // So every change to them is a SCOPE with a saved value, never a set/reset pair: a statement guard SAVES, sets its own flags, and RESTORES (OpenGateFlags); and wherever control reaches OTHER
+    // So every change to them is a SCOPE with a saved value, never a set/reset pair: a statement guard SAVES, sets its own flags, and RESTORES (OpenGateScope); and wherever control reaches OTHER
     // source statements while a guard's flags stand, those statements start from ALL-OFF (EnterCheckingBaseline): a nested statement list, a procedure range run by a PERFORM / SORT / MERGE
     // (StatementEmitter.EmitProcedureRange), a USE procedure or F3 handler (__RunUse), a method body (OoEmitter), and a CALL / function activation (the runtime's ProgramTable.CallProgram).
     // The emitter tracks statically whether any guard's flags are standing (EcState.FlagsStanding), so a statement list that no flag guard encloses (every paragraph, every EC-free program)
@@ -444,10 +444,7 @@ internal sealed partial class EcEmitter
     /// The scope restores the SAVED value rather than clearing the flag, which would assume it had been off: a guarded statement executed while an ENCLOSING statement's guard stands would
     /// clear that statement's enable, and a later raise site of the enclosing statement would read "not enabled" (§2023:14.6.13.1.1: "if checking for an exception condition is not enabled,
     /// the exception condition will not be raised"; the converse holds for an enabled one).</summary>
-    internal CheckingScope OpenGateScope(IReadOnlyList<string> flags) => OpenGateScope(flags, wrapsStatements: true);
-
-    /// <summary>The scope of <see cref="OpenGateScope(IReadOnlyList{string})"/>; <paramref name="wrapsStatements"/> false is the text protocol (see <see cref="OpenGateFlags"/>).</summary>
-    private CheckingScope OpenGateScope(IReadOnlyList<string> flags, bool wrapsStatements)
+    internal CheckingScope OpenGateScope(IReadOnlyList<string> flags)
     {
         if (flags.Count == 0) return default;
         var b = B;
@@ -457,7 +454,7 @@ internal sealed partial class EcEmitter
         foreach (var f in flags) ctx.Writer.Node(b.Do(b.Call(GateSetter(f), null, b.Constant(BoolT, true))));
         bool standing = ecState.FlagsStanding;
         ecState.FlagsStanding = true;
-        return wrapsStatements ? OpenScope(saved, standing) : new CheckingScope(this, null, saved, standing, textBlock: false);
+        return OpenScope(saved, standing);
     }
 
     /// <summary>The setter of the ambient flag <paramref name="flag"/> (<c>ExceptionState.&lt;Flag&gt;</c>).</summary>
@@ -481,23 +478,23 @@ internal sealed partial class EcEmitter
         return OpenScope(saved, savedStanding: true);
     }
 
-    /// <summary>The scope <see cref="OpenGateFlags"/> / <see cref="EnterCheckingBaseline"/> hand out; <c>default</c> is the no-op scope. Disposing it closes the statements written since it
+    /// <summary>The scope <see cref="OpenGateScope"/> / <see cref="EnterCheckingBaseline"/> hand out; <c>default</c> is the no-op scope. Disposing it closes the statements written since it
     /// opened as a <c>try</c> whose <c>finally</c> is the ONE restore.</summary>
-    internal readonly struct CheckingScope(EcEmitter owner, CodeWriter.StatementRun? run, Local saved, bool savedStanding, bool textBlock = true) : IDisposable
+    internal readonly struct CheckingScope(EcEmitter owner, CodeWriter.StatementRun? run, Local saved, bool savedStanding) : IDisposable
     {
         public void Dispose()
         {
             if (owner is null) return;
-            owner.CloseScope(run, saved, savedStanding, textBlock);
+            owner.CloseScope(run, saved, savedStanding);
         }
     }
 
-    private void CloseScope(CodeWriter.StatementRun? run, Local saved, bool savedStanding, bool textBlock)
+    private void CloseScope(CodeWriter.StatementRun? run, Local saved, bool savedStanding)
     {
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionMachinery);
         var restore = b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.RestoreChecking, null, b.Load(b.LocalAt(saved)))));
-        if (run is null) CloseTextScope(restore, textBlock);
+        if (run is null) CloseTextScope(restore);
         else ctx.Writer.Node(b.Try(b.Block(run.CloseAsNodes(b)), [], restore));
         ecState.FlagsStanding = savedStanding;
     }

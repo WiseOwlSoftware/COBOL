@@ -222,7 +222,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   TURN directive is specified"); the `ExceptionState.<Flag>` bits are only how a raise site deep in the runtime
   learns it. So there is ONE discipline, realized at every boundary: a statement guard SAVES the state
   (`ExceptionState.SaveChecking`), sets its own flags, and RESTORES it in its `finally`
-  (`EcEmitter.OpenGateFlags` → `RestoreChecking`) — never `= false`, which cleared an ENCLOSING guard's enable (an
+  (`EcEmitter.OpenGateScope` → `RestoreChecking`) — never `= false`, which cleared an ENCLOSING guard's enable (an
   inline-PERFORM's UNTIL stopped raising and the loop ran off the table). And wherever control reaches OTHER source
   statements while a guard's flags stand, those statements start from ALL-OFF (`PushAllCheckingOff` … `RestoreChecking`):
   a nested statement list (`EcEmitter.EnterNestedStatements` → `EnterCheckingBaseline`), a procedure range run by a
