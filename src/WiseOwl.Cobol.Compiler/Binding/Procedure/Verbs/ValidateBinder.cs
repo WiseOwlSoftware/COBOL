@@ -496,8 +496,20 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private BoundOperand? StatusSender(Core.ValidateStatusClauseContext s)
     {
         if (s.literal() is { } lit) return host.Expr.LiteralOperand(lit);
-        if (host.Expr.LiteralAliasOf(s.refDataReference1) is { } alias) return host.Expr.AliasOperand(alias);
-        return host.Expr.ResolveSending(s.refDataReference1).PlaceOrReported(ctx.Edition) is { } p ? new BoundFieldOperand(p) : null;
+        return SenderOf(s.refDataReference1, "a VALIDATE-STATUS clause's sending operand");
+    }
+
+    /// <summary>Identifier-1 of a DEFAULT or VALIDATE-STATUS clause, a sending operand of the MOVE the clause makes (§2023:13.18.17.3 SR2), classified
+    /// as every procedure operand is (<c>ExpressionBinder.ClassifyBareReference</c>): a VARYING counter of the entry or of an entry above it in scope
+    /// (§2023:13.18.64.4 GR4 NOTE: "as a source data item ... or as part of the identifier in the DEFAULT clause"), a constant-name or symbolic-character
+    /// standing for a literal (§2023:13.10.3 SR2), a keyword-omitted function, a register, or the data item the reference resolves to. An index-name
+    /// is no MOVE sending operand (§2023:13.18.38.3 SR7). Null when the reference is refused (reported).</summary>
+    private BoundOperand? SenderOf(Core.DataReferenceContext dref, string where)
+    {
+        using var at = ctx.Edition.At(dref);
+        var sender = host.Expr.FieldOperand(dref);
+        if (host.Expr.ScreenIndexNameOperand(sender, WrittenSource.Of(dref), where)) return null;
+        return sender is BoundOperandError ? null : sender;
     }
 
     /// <summary>The entries that contain VALIDATE-STATUS clauses a VALIDATE statement of this element can reach, in data-division order: this element's
@@ -637,8 +649,12 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         return (null, null);
     }
 
-    /// <summary>The operands of <paramref name="clauses"/> for one VALIDATE statement. For this element's own entry they are resolved here,
-    /// in the scope of the source element that declares the entry (each statement's own resolution). For a container's entry they are the
+    /// <summary>The operands of <paramref name="clauses"/> for one VALIDATE statement. For this element's own entry they are resolved here, once
+    /// per statement (<see cref="OperandState.Operands"/>), in the scope of the source element that declares the entry. Each DESTINATION receiver
+    /// is identified at its store (<c>ExpressionBinder.ResolveReceivingAtStore</c>; §2023:14.9.25.4 GR1, the rules of the MOVE statement the clause
+    /// makes, §2023:13.18.18.4 GR1), so a subscript lowered to a temporary reads the VARYING counter of the occurrence being distributed and every
+    /// store stage two made before it. The DEFAULT identifier's identification is kept for the steps that fill its default
+    /// (<see cref="ClauseOperands.DefaultIdentification"/>), which run at each occurrence where it names a counter. For a container's entry they are the
     /// operands the container bound in its own scope (<see cref="ValidationClauseBindings"/>): the clause's words
     /// name what the container sees, a local item of the container or one this program re-declares, and are never resolved here. Null when
     /// the operands are refused (reported here) or were reported by their resolution.</summary>
@@ -660,28 +676,33 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     + "or a method at each use, which this stage does not carry into a contained program");
             return bound;
         }
+        if (operand.State.Operands.TryGetValue(item, out var resolved)) return resolved;
         // The VARYING counters of the entry and the entries above it are nameable (a subscript of a DESTINATION receiver or of the DEFAULT identifier,
         // §2023:13.18.64.4 GR4 NOTE): the statement establishes each, for a table it walks (ValidateLoop) or one identifier-1 pins (ValidatePinned).
         var counters = CountersInScope(item);
         using var declaring = ctx.Data.EnterScopeOf(item);   // the entry's own element's names, as ScreenClauses resolved them
-        return InCounterScope(counters, () =>
+        resolved = InCounterScope(counters, () =>
         {
             var receivers = new List<ClauseReceiver>();
             foreach (var dref in clauses.Destination?.dataReference() ?? [])
             {
-                if (host.Expr.ResolveReceiving(dref) is not { } receiver) return null;   // reported by ScreenClauses' resolution
+                if (host.Expr.ResolveReceivingAtStore(dref) is not { } receiver) return null;   // reported by ScreenClauses' resolution
                 receivers.Add(new ClauseReceiver(receiver, WrittenSource.Of(dref)));
             }
             BoundOperand? sender = null;
-            if (clauses.Default is { } d && !IsNone(d) && (sender = DefaultSender(d)) is null) return null;   // reported by ScreenClauses
+            List<BoundStatement>? identification = null;
+            if (clauses.Default is { } d && !IsNone(d) && ((sender, identification) = host.Window.Capture(() => DefaultSender(d))).sender is null)
+                return null;   // reported by ScreenClauses
             var statusSenders = new List<BoundOperand>(clauses.Status.Count);
             foreach (var status in clauses.Status)
             {
                 if (StatusSender(status) is not { } statusSender) return null;   // reported by ScreenClauses
                 statusSenders.Add(statusSender);
             }
-            return new ClauseOperands(sender, receivers, statusSenders);
+            return new ClauseOperands(sender, receivers, statusSenders) { DefaultIdentification = identification ?? [] };
         });
+        operand.State.Operands[item] = resolved;
+        return resolved;
     }
 
     /// <summary>The rule the edition in force numbers, designated for a message (the facility begins at 2002, so no 1985 rule exists).</summary>
@@ -698,10 +719,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     {
         if (d.literal() is { } lit) return host.Expr.LiteralOperand(lit);
         if (IsNone(d)) return null;
-        // A constant-name or symbolic-character stands where literal-1 does (§2023:13.10.3 SR2), asked FIRST as every procedure
-        // operand asks it (ExpressionBinder.ClassifyBareReference).
-        if (host.Expr.LiteralAliasOf(d.dataReference()) is { } alias) return host.Expr.AliasOperand(alias);
-        return host.Expr.ResolveSending(d.dataReference()).PlaceOrReported(ctx.Edition) is { } p ? new BoundFieldOperand(p) : null;
+        return SenderOf(d.dataReference(), "a DEFAULT clause's sending operand");
     }
 
     /// <summary>DEFAULT NONE (§2002:13.16.16.1): the context-sensitive word (§2023:8.10), which the grammar reads as a one-word data reference.</summary>
@@ -909,6 +927,11 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private sealed class OperandState
     {
         public readonly Dictionary<DataItem, (DataItem Temp, Place Held)> ByItem = new(ReferenceEqualityComparer.Instance);
+
+        /// <summary>The clause operands of each entry of this element the statement reaches, resolved once (<see cref="OperandsOf"/>): a receiver
+        /// identified at its store is one written reference, whose identification the statement places at each of its stores. Null where the
+        /// resolution was refused.</summary>
+        public readonly Dictionary<DataItem, ClauseOperands?> Operands = new(ReferenceEqualityComparer.Instance);
 
         /// <summary>The statement's hold of each occurs-depending table's number of occurrences, by the OCCURS clause that declares the table or a
         /// temporary's copy of it (<see cref="HoldCounts"/>, <see cref="TempOf"/>).</summary>
@@ -1124,7 +1147,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         Place? held = null;
         if (holdsDefault)
         {
-            if (!TryHoldDefault(item, operands?.DefaultSender, operand, out var hold)) return false;
+            if (!TryHoldDefault(item, operands, operand, out var hold)) return false;
             held = hold.Held;
         }
 
@@ -1154,8 +1177,9 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// asked and filled ahead of stage one (<see cref="BoundValidate.Defaults"/>): <paramref name="sender"/>, the DEFAULT clause's literal or
     /// identifier, moved there; with none (no DEFAULT clause, or DEFAULT NONE, GR4), the implicit INITIALIZE value. False, reported, when the
     /// default cannot be held or the DEFAULT clause breaks §2002:14.8.46.3 GR10.</summary>
-    private bool TryHoldDefault(DataItem item, BoundOperand? sender, Operand operand, out (DataItem Temp, Place Held) held)
+    private bool TryHoldDefault(DataItem item, ClauseOperands? operands, Operand operand, out (DataItem Temp, Place Held) held)
     {
+        var sender = operands?.DefaultSender;
         if (operand.State.ByItem.TryGetValue(item, out held)) return true;
         string name = item.DisplayName;
         if (item.IsGroup && VariableLengthCompatibility.IsVariableLength(item))
@@ -1203,21 +1227,22 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             initialize = host.Init.BindImplicitDefault(tempPlace);
         held = (temp, tempPlace);
         operand.State.ByItem[item] = held;
-        var fill = new ValidateDefault(tempPlace, selection, fromClause, initialize);
-        if (sender is BoundFieldOperand { Place: var reads } && DefaultReadsCounter(item))
+        var fill = new ValidateDefault(tempPlace, [.. operands?.DefaultIdentification ?? [], .. selection], fromClause, initialize);
+        if (sender is not null && DefaultReadsCounter(item))
         {
-            // A DEFAULT identifier that names a VARYING counter (§2023:13.18.64.4 GR4 NOTE: "as part of the identifier in the DEFAULT clause") reads a
-            // value of the occurrence, so the default is established again at each occurrence of each stage, after the counters (ValidateLoop.Refills).
-            // Each stage reads the same occurrence of the same identifier, so the value is stage one's while no stage-two move changes the
-            // identifier's storage, which BindOperand asks once the operand's DESTINATION clauses are bound.
+            // A DEFAULT identifier that is a VARYING counter or names one (§2023:13.18.64.4 GR4 NOTE: "as a source data item ... or as part of the
+            // identifier in the DEFAULT clause") reads a value of the occurrence, so the default is established again at each occurrence of each
+            // stage, after the counters (ValidateLoop.Refills). The counter's value is the occurrence's in every stage (GR3, GR4); a data item the
+            // identifier reads is stage one's value while no stage-two move changes its storage, which BindOperand asks once the operand's
+            // DESTINATION clauses are bound.
             _refills.Peek().Add(fill);
-            operand.State.OccurrenceDefaults.Add((item, reads));
+            if (sender is BoundFieldOperand { Place: var reads }) operand.State.OccurrenceDefaults.Add((item, reads));
         }
         else operand.State.Fills.Add(fill);
         return true;
     }
 
-    /// <summary>Whether <paramref name="item"/>'s DEFAULT identifier names a VARYING counter of its entry or of an entry above it
+    /// <summary>Whether <paramref name="item"/>'s DEFAULT identifier is or names a VARYING counter of its entry or of an entry above it
     /// (§2002:13.16.62.2 SR2), so its value depends on the occurrence.</summary>
     private bool DefaultReadsCounter(DataItem item) =>
         ClausesOf(item).Clauses?.Default?.dataReference() is { } written
@@ -1275,7 +1300,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         }
         ClauseOperands? operands = null;
         if (fromClause && (operands = OperandsOf(declared!, container, operand)) is null) return ReferenceRead.Refusal;   // reported by ScreenClauses
-        if (!TryHoldDefault(item, operands?.DefaultSender, operand, out var held)) return ReferenceRead.Refusal;
+        if (!TryHoldDefault(item, operands, operand, out var held)) return ReferenceRead.Refusal;
         if (inOperand is not null) established = new BoundLogical(LogicalOperator.And, [inOperand, established]);
         if (SelectionOf(item, read, established, held.Held, operand) is not { } selected) return ReferenceRead.Refusal;
         if (refMod is null) return ReferenceRead.Default(selected.Place, selected.Select);
