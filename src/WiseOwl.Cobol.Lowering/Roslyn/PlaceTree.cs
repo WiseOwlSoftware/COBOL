@@ -120,6 +120,26 @@ internal sealed partial class PlaceTree
 
     private readonly Dictionary<string, int> _presence = [];
 
+    /// <summary>Declare that the statement local <paramref name="identity"/> is parameter <paramref name="index"/> of the lambda being built, named <paramref name="name"/> and of
+    /// <paramref name="type"/> (a table(ALL) enumeration's index vector, which the runtime hands each element and range lambda), until the returned scope ends: every position that
+    /// names the identity inside the lambda reads the parameter.</summary>
+    public IDisposable DeclareParameter(MethodLocal identity, int index, string name, EmitType type)
+    {
+        _parameters.Add(identity, (index, name, type));
+        return new ParameterScope(_parameters, identity);
+    }
+
+    private readonly Dictionary<MethodLocal, (int Index, string Name, EmitType Type)> _parameters = [];
+
+    private sealed class ParameterScope(Dictionary<MethodLocal, (int Index, string Name, EmitType Type)> parameters, MethodLocal identity) : IDisposable
+    {
+        public void Dispose() => parameters.Remove(identity);
+    }
+
+    /// <summary>The variable <paramref name="identity"/> names: the lambda parameter it is declared as (<see cref="DeclareParameter"/>), else the local a family declared.</summary>
+    private EmitPlace VariableAt(MethodLocal identity) =>
+        _parameters.TryGetValue(identity, out var parameter) ? _b.ParamAt(parameter.Index, parameter.Name, parameter.Type) : _b.LocalAt(Local(identity));
+
     /// <summary>The local a family declared for <paramref name="identity"/> (<see cref="Declare"/>), or false when the text declared it.</summary>
     public bool TryLocal(MethodLocal identity, [NotNullWhen(true)] out Local? local) => _locals.TryGetValue(identity, out local);
 
@@ -835,7 +855,7 @@ internal sealed partial class PlaceTree
         PositionIndexCell ix => IndexCell(ix.Cell),
         PositionItemRead r => PositionOfItem(Value(Walk(r.Path, AccessDir.Sending)), r.Item, r.Form),
         PositionLocal l => LocalPosition(l),
-        PositionLocalElement e => _b.Load(_b.ElementAt(_b.Load(_b.LocalAt(Local(e.Vector.Local))), _b.Constant(Int, e.Index))),
+        PositionLocalElement e => _b.Load(_b.ElementAt(_b.Load(VariableAt(e.Vector.Local)), _b.Constant(Int, e.Index))),
         PositionBinary b => Arithmetic(Operator(b.Op), PositionOf(b.Left), PositionOf(b.Right)),
         PositionNegate n => _b.Unary(UnaryOp.Negate, ToLong(PositionOf(n.Operand))),
         // A written parenthesis keeps the source's order of evaluation: the tree states the structure, and the printer parenthesizes where the structure needs it.
@@ -874,7 +894,7 @@ internal sealed partial class PlaceTree
         AllCount.Capacity cap => Capacity(Walk(cap.Register.Table, AccessDir.Sending)),
         // §2023:13.18.38.4 GR13: data-name-1 inside [integer-1, integer-2 - 1], else integer-2; never clamped, never EC-BOUND-ODO
         AllCount.ReportDepending d => _b.Convert(_b.Call(RuntimeRefs.CobolReport.DependingCount, null,
-            _b.Call(Position32, null, _b.Convert(ToLong(CountRead(d.Depending)), Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int64)),
+            _b.Call(Position32, null, WideOf(CountRead(d.Depending))),
             _b.Constant(Int, d.MinOccurs), _b.Constant(Int, d.MaxOccurs)), Long, ConversionKind.NumericWiden),
     };
 
@@ -895,7 +915,7 @@ internal sealed partial class PlaceTree
     {
         var local = l.Local is IdentifyingLocal identifying
             ? _b.Store(_b.LocalAt(Local(identifying.Into)), PositionOf(identifying.Fragment))
-            : (EmitExpr)_b.Load(_b.LocalAt(Local(l.Local)));
+            : (EmitExpr)_b.Load(VariableAt(l.Local));
         if (!l.AsLong) return local;
         // a VALIDATE VARYING counter is an Int128 (§2023:13.18.64.4 GR1), which converts through its explicit operator, as the (long) cast calls it
         return local.Type switch
@@ -974,6 +994,12 @@ internal sealed partial class PlaceTree
     /// <summary><paramref name="e"/>, a position or a count, as a <c>long</c>: an <see cref="Occurrence"/> through its implicit conversion and an <c>int</c> widened, as a <c>(long)</c>
     /// cast converts them; a <c>long</c> as it is.</summary>
     public EmitExpr LongOf(EmitExpr e) => ToLong(e);
+
+    /// <summary><paramref name="e"/>, a position or a count, as the <c>Int128</c> <c>CobolNum.Position32</c> takes: an <see cref="Occurrence"/> through its own implicit conversion to
+    /// <c>Int128</c>, any other through its <c>long</c> and <c>Int128</c>'s implicit conversion, as C# chooses the conversion of the argument.</summary>
+    private EmitExpr WideOf(EmitExpr e) => EmitTypeText.Same(e.Type, OccurrenceType)
+        ? _b.Convert(e, Wide, ConversionKind.UserDefined, false, WideOfOccurrence)
+        : _b.Convert(ToLong(e), Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int64);
 
     private EmitExpr ToLong(EmitExpr e) =>
         EmitTypeText.Same(e.Type, OccurrenceType) ? _b.Convert(e, Long, ConversionKind.UserDefined, false, LongOfOccurrence)

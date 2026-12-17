@@ -1253,11 +1253,12 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <paramref name="element"/> from the element operand (its subscripts are the index variable's slots).</summary>
     /// <param name="lead">When given, renders the FIRST enumerated element instead (<c>IntrinsicArguments.AllArgs</c>'s
     /// lead lambda) — the table(ALL) is the leading argument and its first element is argument-1.</param>
-    private static EmitExpr AllArgsExpr(TableAllPlace all, EmitType csType, Func<BoundOperand, EmitExpr> element,
+    private EmitExpr AllArgsExpr(TableAllPlace all, EmitType csType, Func<BoundOperand, EmitExpr> element,
         Func<BoundOperand, EmitExpr>? lead = null)
     {
         var e = new BoundFieldOperand(all.Element);
-        return IntrinsicDoors.TableAllArgs(csType, all, element(e), lead?.Invoke(e), new ArrayType(csType));
+        var tree = ctx.RequiredTree("IntrinsicRenderer");
+        return IntrinsicDoors.TableAllArgs(tree.Builder, tree.Places, csType, all, () => element(e), lead is null ? null : () => lead(e));
     }
 
     /// <summary>The argument list from position <paramref name="from"/> on as ONE <c>T[]</c> expression when a
