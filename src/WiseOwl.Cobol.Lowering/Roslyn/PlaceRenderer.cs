@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Lowering.Roslyn;
@@ -38,8 +39,19 @@ internal static class PlaceRenderer
         ? RuntimeApi.PositionRead(Read(p), p.Item.ProfileName, refMod: false)
         : RuntimeApi.PositionDigits(Read(p));
 
-    /// <summary>A C# expression that reads <paramref name="p"/>'s current value.</summary>
-    public static string Read(Place p) => p switch
+    /// <summary>A C# expression that reads <paramref name="p"/>'s current value: the node <see cref="PlaceTree.Read"/> builds, as a hole, where the unit has a tree and the place builds
+    /// (the text's caller composes text around it until its family converts); the text below for a form no tree is stated for yet and for a unit that has no tree.</summary>
+    public static string Read(Place p)
+    {
+        if (TreeEmission.Current is { } tree)
+        {
+            using var scope = tree.Builder.Family(EmitFamily.PlaceAccess);
+            if (tree.Places.TryRead(p, out var node)) return EmitHole.Text(node);
+        }
+        return ReadText(p);
+    }
+
+    private static string ReadText(Place p) => p switch
     {
         // A reference-modified slice inner(start:length) (ISO §2023:8.4.3.3): a substring of the inner field's image.
         RefModPlace r => RuntimeApi.StrRefMod(Read(r.Inner), RmStart(r), RmLen(r), r.AllowZeroLength),
