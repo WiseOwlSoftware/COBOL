@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE HOST-WIDE CHILD BUDGET (DESIGN-test-build-ci.md §3.11.3): a counting semaphore across the threads and
-/// processes of the machine, in C# (<see cref="ChildSlotPool"/>) and in Python (<c>scripts/gate_slot.py</c>'s <c>ChildSlots</c>,
+/// processes of the machine, in C# (<see cref="ChildSlotPool"/>) and in Python (<c>scripts/child_slots.py</c>'s <c>ChildSlots</c>,
 /// the pool run.py draws from), over one lock-file protocol. Every test names a directory of its own, never the host's.
 /// </summary>
 public sealed class ChildSlotPoolTests : IDisposable

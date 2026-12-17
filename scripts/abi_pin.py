@@ -27,7 +27,7 @@ own bump (`bump`, or `repin`), and the measuring test writes the hashes of the m
 progress: it writes the pin's counters into `Directory.Build.props` and `RuntimeAbi.cs`, measures the tree and stages the three.
 
 ⛔ A SETTLE THAT FAILS SAYS WHOSE FAILURE IT IS. `settle` returns a `Failure(cause, why)`, the cause one of
-the two `merge-*` rows of gate_verdict.NOT_RUN_CAUSES, the gate's one classification by who can fix a cause: MERGE_BLOCKED
+two classes, by who can fix it: MERGE_BLOCKED
 (the host's: a build output another process holds, a full disk, a command that cannot start, a git write refused; no finisher
 can fix it and a retry may clear it) or MERGE_FAILED (the tree's own: a malformed pin or owned file, a build or the
 measuring test that is red, a measurement that wrote no pin).
@@ -61,15 +61,14 @@ TEST_FILTER = "FullyQualifiedName~RuntimeAbiPinDriftTests"
 NL = chr(10)
 _VERSION = re.compile(r"(<Version>)(\d+)(\.0\.0</Version>)")
 _CALL_ABI = re.compile(r"(public static int CallAbi \{ get; \} = )(\d+)(;)")
-#: THE TWO CLASSES OF A CLEAN MERGE THAT COULD NOT BE COMPLETED: the tags of the two `merge-*` rows of
-#: gate_verdict.NOT_RUN_CAUSES, the gate's ONE classification of a cause by who can fix it. BLOCKED is a cause outside the merged tree, which no
+#: THE TWO CLASSES OF A SETTLE THAT COULD NOT BE COMPLETED, by who can fix it. BLOCKED is a cause outside the tree, which no
 #: finisher fixes and a retry may clear; FAILED is the merged tree's own. The settle's Failure carries them.
 MERGE_BLOCKED, MERGE_FAILED = "merge-blocked", "merge-failed"
 #: What a failed build or test run says when the cause is the host's, not the tree's, ON A LINE THAT REPORTS THE FAILURE
 #:: MSBuild's copy of an output over a file another process holds, once its retries are spent (`error
 #: MSB3027`, or `error MSB3021`: the language server of a session holds an analyzer DLL, an antivirus scan holds a new
-#: one), a full disk, and a command that cannot start (gate_slot.py's `run` lets the spawn's FileNotFoundError reach its
-#: stderr when there is no `dotnet` on the PATH).
+#: one), a full disk, and a command that cannot start (an OSError from the spawn itself,
+#: when there is no `dotnet` on the PATH).
 _HOST_ERROR = re.compile(r"\berror\s+MSB3027\b|\berror\s+MSB3021\b", re.IGNORECASE)
 _HOST_PHRASE = re.compile(r"being used by another process|is locked by|not enough space on the disk"
                           r"|No space left on device|FileNotFoundError", re.IGNORECASE)
@@ -132,21 +131,19 @@ def _sub(path: pathlib.Path, pattern: re.Pattern, number: str) -> None:
 
 
 def run_measurement(repo: pathlib.Path) -> Failure | None:
-    """Build the Unit tests and run RuntimeAbiPinDriftTests in WRITE mode, under the shared gate slot (it is a build):
-    None, or why it failed, classified (failure: a build output another process holds is the host's, MERGE_BLOCKED, and a
+    """Build the Unit tests and run RuntimeAbiPinDriftTests in WRITE mode: None, or why it failed, classified (failure: a build output another process holds is the host's, MERGE_BLOCKED, and a
     command that cannot start is too). The filter is asserted to select something first (filter_population.py: vstest
-    answers an unmatched filter with a passing run of zero tests) and the run is scrubbed of the gate's
+    answers an unmatched filter with a passing run of zero tests) and the run is scrubbed of the narrowing
     environment (test_population.scrubbed_env); the write switch is the one variable added."""
-    slot = [sys.executable, str(HERE / "gate_slot.py"), "run", "--repo", str(repo), "--label", "abi_pin: measure", "--"]
     spawn = {"cwd": repo, "capture_output": True, "text": True, "encoding": "utf-8", "errors": "replace"}
     try:
-        guard = subprocess.run([*slot, sys.executable, str(HERE / "filter_population.py"), "--filter", TEST_FILTER, "--filtered",
+        guard = subprocess.run([sys.executable, str(HERE / "filter_population.py"), "--filter", TEST_FILTER, "--filtered",
                                 TEST_PROJECT, "--allow-build"], env=scrubbed_env(), **spawn)
         if guard.returncode != 0:
             said = guard.stdout + guard.stderr
             return failure(f"the measuring filter's population check failed (filter_population.py rc {guard.returncode}):{NL}{said}", said)
         run = ["dotnet", "test", TEST_PROJECT, "-c", "Debug", "--filter", TEST_FILTER, "--nologo"]
-        p = subprocess.run([*slot, *run], env={**scrubbed_env(), WRITE_VARIABLE: "1"}, **spawn)
+        p = subprocess.run(run, env={**scrubbed_env(), WRITE_VARIABLE: "1"}, **spawn)
     except OSError as e:
         return Failure(MERGE_BLOCKED, f"a command of the measurement could not start ({e}): is the .NET SDK installed?")
     said = p.stdout + p.stderr

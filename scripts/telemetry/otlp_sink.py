@@ -28,8 +28,8 @@ import pathlib
 import socket
 import subprocess
 import sys
-sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams and detached
-from detached import open_shared_text  # noqa: E402  (THE one opener of a file several processes or threads append to)
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams and host_os
+from host_os import open_shared_text  # noqa: E402  (THE one opener of a file several processes or threads append to)
 from standard_streams import ensure_utf8  # noqa: E402
 
 HOST, PORT = "127.0.0.1", 4318

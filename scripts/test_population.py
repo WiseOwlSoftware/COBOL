@@ -44,10 +44,6 @@ stays distinct from the character.
 
 ⛔ THE SCRUB (DESIGN-test-build-ci.md §3.14.3). Three channels can make a whole-assembly `dotnet test` run a PART of its assembly while
 exiting 0, and every one of them is an ENVIRONMENT variable:
-  WISEOWL_COBOL_GATE_*     the gate's own channels to a test host (`WISEOWL_COBOL_GATE_FIRST`, the classes its orderer
-                           runs first; scripts/gate_host.py `FIRST_CLASSES`; and `WISEOWL_COBOL_GATE_ONLY`, the cases a
-                           re-gate of a measured tree still has to run, `ONLY_CASES`, whose passes `check` composes
-                           through its `carried`): only the gate may hand them to a host;
   VSTest*                  MSBuild imports every environment variable as a property, and the VSTest target reads
                            `VSTestTestCaseFilter`, `VSTestSetting`, `VSTestListTests`, … — MEASURED:
                            `VSTestTestCaseFilter=FullyQualifiedName~Snapshot` narrowed Characterization from 33
@@ -82,7 +78,6 @@ from __future__ import annotations
 
 import argparse
 import ast
-import json
 import os
 import re
 import subprocess
@@ -106,7 +101,7 @@ RC_EXACT, RC_RED, RC_ERROR = 0, 1, 2
 #: CI's weighted shards (tests/_shared/Gate/GateShard.cs `GateShard`): the one narrowing a WORKFLOW may set,
 #: because the workflow that sets it checks its shards' union with `check` (`audit_callers` holds it to that).
 SHARD = "WISEOWL_COBOL_SHARD"
-_SCRUBBED_PREFIXES = ("WISEOWL_COBOL_GATE_", "VSTEST")
+_SCRUBBED_PREFIXES = ("VSTEST",)
 _SCRUBBED_NAMES = frozenset({"RUNSETTINGSFILEPATH", SHARD})
 
 
@@ -191,36 +186,27 @@ def parse_listing(text: str, source: str) -> Counter:
     """The display names a `dotnet test --list-tests` output lists, as a multiset (xunit truncates long theory
     arguments with `···`, so one name can cover several rows).
 
-    ⛔ ONE LINE RULE WITH THE RETRY FILE: a listed name is written whole as one line
-    of a retry file (`gate_legs.Legs.plan`, ONLY_CASES), which the host reads with .NET's `File.ReadAllLines` and
-    matches by its exact display name (tests/_shared/Gate/GateOnly.cs `GateOnly`). That reader breaks a line at `\\n`, `\\r`
-    and `\\r\\n` only, so a listing line is too: never `str.splitlines`, which also breaks at U+0085, U+2028, U+2029,
-    `\\v`, `\\f` and U+001C-U+001E and would turn one display name holding one of them into two names that never run. A
-    name holding a carriage return of its own could not survive a retry file's line, so it is refused, named."""
+    ⛔ ONE LINE RULE: a listing line ends at `\\n`, with a `\\r` before it dropped, and nowhere else: never
+    `str.splitlines`, which also breaks at U+0085, U+2028, U+2029, `\\v`, `\\f` and U+001C-U+001E and would turn one
+    display name holding one of them into two names that never meet their trx results. A name holding a carriage
+    return of its own cannot be told from a line end, so it is refused, named."""
     if LISTED_MARK not in text:
         raise PopulationError(f"{source}: no `{LISTED_MARK}` line — not a `dotnet test --list-tests` output")
     lines = [line.removesuffix("\r") for line in text.split(LISTED_MARK, 1)[1].split("\n")]
     if broken := [line for line in lines if "\r" in line and LISTED_LINE.match(line)]:
-        raise PopulationError(f"{source}: listed name(s) holding a carriage return, which no retry file line can carry: "
+        raise PopulationError(f"{source}: listed name(s) holding a carriage return, which cannot be told from a line end: "
                               + "; ".join(repr(b[4:])[:120] for b in broken[:3]))
     return Counter(line[4:] for line in lines if LISTED_LINE.match(line))
 
 
 def list_population(project: str | Path, configuration: str | None = None,
-                    cwd: str | Path = REPO, handed: dict[str, str] | None = None, built: str | Path | None = None,
-                    **spawn) -> tuple[Counter, str]:
-    """Discover `project`'s population with `--list-tests`, scrubbed, in English. Returns (names, raw output).
-    `handed`: the generated outputs the gate hands the project's host (kb/Work PB5231; gate_generated.py `Generations.handed`), set after
-    the scrub, so discovery reads the suite the host will run. `spawn` is extra `subprocess` keyword arguments: a
-    gate-slot holder passes `**slot.spawn_kwargs()`, so the listing runs inside the cap like every other child of the
-    holder (DESIGN §3.14.6). `built`: the project's BUILT assembly: the listing then starts on the dll, so
-    no MSBuild evaluation of the project runs (about 2 to 4 s of CPU a start); `project` still names it in a failure."""
-    cmd = ["dotnet", "test", str(built), "--list-tests"] if built is not None else ["dotnet", "test", str(project), "--no-build", "--list-tests"]
+                    cwd: str | Path = REPO) -> tuple[Counter, str]:
+    """Discover `project`'s population with `--list-tests`, scrubbed, in English. Returns (names, raw output)."""
+    cmd = ["dotnet", "test", str(project), "--no-build", "--list-tests"]
     if configuration:
         cmd += ["--configuration", configuration]
-    # The caller's `env` (a slot holder's, say) is scrubbed like any other: nothing may narrow the population.
-    env = {**scrubbed_env(spawn.pop("env", None)), "DOTNET_CLI_UI_LANGUAGE": "en", **(handed or {})}
-    proc = subprocess.run(cmd, cwd=cwd, capture_output=True, env=env, **spawn)
+    env = {**scrubbed_env(), "DOTNET_CLI_UI_LANGUAGE": "en"}
+    proc = subprocess.run(cmd, cwd=cwd, capture_output=True, env=env)
     try:
         # STRICT: a mis-decoded name would read as NEVER RAN beside a NOT IN THE POPULATION twin.
         text = proc.stdout.decode("utf-8")
@@ -271,7 +257,7 @@ class TrxCases:
 
 def trx_root(path: str | Path) -> ET.Element:
     """THE ONE READER of a trx file: its root element, or an `UnreadableTrx` that names the file. Every
-    consumer of a trx under scripts/ (the population check's `read_trx`, the gate's `red_classes`,
+    consumer of a trx under scripts/ (the population check's `read_trx`,
     the profiler) reads through it, so none can fail with a parse error that names no file."""
     try:
         root = ET.parse(path).getroot()
@@ -280,160 +266,6 @@ def trx_root(path: str | Path) -> ET.Element:
     if root.tag != TRX_NS + "TestRun":
         raise UnreadableTrx(path, f"not a trx file (root element {root.tag})")
     return root
-
-
-def _red_definitions(paths: list[str | Path]):
-    """Every `<UnitTest>` definition in these trx files one of whose results Failed (red_classes, red_cases). A file that
-    cannot be read raises `UnreadableTrx` naming it."""
-    for path in paths:
-        root = trx_root(path)
-        failed = {r.get("testId", "") for r in root.iter(TRX_NS + "UnitTestResult") if r.get("outcome") == "Failed"}
-        yield from (u for u in root.iter(TRX_NS + "UnitTest") if u.get("id", "") in failed)
-
-
-def red_classes(paths: list[str | Path]) -> set[str]:
-    """THE CLASSES WITH A RED CASE in these trx files: the `className` of the test method of every
-    definition one of whose results Failed — the spelling the weights file, the shards and the gate's orderer use
-    (tests/_shared/Gate/GateShard.cs `GateShard.ClassOf`). A file that cannot be read raises `UnreadableTrx` naming it."""
-    classes: set[str] = set()
-    for u in _red_definitions(paths):
-        method = u.find(TRX_NS + "TestMethod")
-        if method is not None and method.get("className"):
-            classes.add(method.get("className"))
-    return classes
-
-
-def red_cases(paths: list[str | Path]) -> set[str]:
-    """THE RED CASES in these trx files, by the definition's `name` (the spelling `read_trx` counts, so a merge-queue
-    red is compared case by case with a local gate's record: the landing lane's classification). A file
-    that cannot be read raises `UnreadableTrx` naming it."""
-    return {u.get("name", "") for u in _red_definitions(paths)}
-
-
-#: The elements of a result's `<Output>` whose text a failure's judgement reads (`failed_texts`).
-_FAILURE_TEXT_TAGS = frozenset(TRX_NS + t for t in ("Message", "StackTrace", "StdOut", "StdErr"))
-
-
-def _failed_results(paths: list[str | Path]):
-    """Every Failed `<UnitTestResult>` in these trx files, with its definition's `name` (`red_cases`' spelling). A file
-    that cannot be read raises `UnreadableTrx` naming it."""
-    for path in paths:
-        root = trx_root(path)
-        names = {u.get("id", ""): u.get("name", "") for u in root.iter(TRX_NS + "UnitTest")}
-        for r in root.iter(TRX_NS + "UnitTestResult"):
-            if r.get("outcome") == "Failed":
-                yield names.get(r.get("testId", ""), r.get("testName", "")), r
-
-
-def failed_texts(paths: list[str | Path]) -> dict[str, str]:
-    """EVERY FAILED CASE'S TEXT in these trx files, by the definition's `name` (`red_cases`' spelling):
-    each Failed result's error message, stack trace and standard output and error, joined; a case failed in several
-    results keeps every text. What `host_resources.judge` reads to tell a host's resource exhaustion from a test red. A
-    file that cannot be read raises `UnreadableTrx` naming it."""
-    texts: dict[str, list[str]] = defaultdict(list)
-    for name, r in _failed_results(paths):
-        out = r.find(TRX_NS + "Output")
-        parts = [] if out is None else [e.text for e in out.iter() if e.text and e.tag in _FAILURE_TEXT_TAGS]
-        texts[name].append("\n".join(parts))
-    return {n: "\n".join(t) for n, t in texts.items()}
-
-
-#: An xunit assertion's own first line (`Assert.Equal() Failure: Values differ`): it names the assertion that failed and,
-#: after the colon, in what way; what it compared is on the lines under it (`_COMPARED`). An assertion given a message
-#: starts with that message, and an exception with its type and its message. `Assert.True()` and `Assert.False()` have no
-#: way to give (`Assert.True() Failure`): the lines under them only restate the header (`Expected: True`).
-_ASSERTION_HEADER = re.compile(r"Assert\.\w+\(\) Failure(?P<how>: \S)?")
-#: A line under an assertion's header that says what it compared: a label of words and a colon, then the value
-#: (`Expected: 1`, `Actual:   2`, `Collection: [1, 2, 3]`, `Not found:  4`). xunit pads each value with spaces to
-#: align the lines. An `Assert.All` lists each item that failed, its index before the label (`[1]: Item:  2`, padded to
-#: the width of the widest index), then the item's `Error:`, the message of the assertion that failed on it.
-_COMPARED = re.compile(r"(?P<item>\[\d+\]: +)?[A-Z][a-z]*(?: [a-z]+)*:(?: |$)")
-#: The line xunit draws above or below the lines of a comparison, an arrow at the column of the first difference
-#: (`↓ (pos 3)`): a line of the comparison's own, which says nothing the lines it points at do not.
-_POSITION_MARK = re.compile(r"[↓↑]")
-#: A string xunit quotes (`"a  b"`, its escapes included) or a run of spaces outside one: a run outside a string is
-#: padding, and one inside is the string's own.
-_PADDING = re.compile(r'("(?:\\.|[^"\\])*")| {2,}')
-#: What joins the header and the lines under it in the one line a cause is.
-_JOIN = " | "
-#: The exceptions that only carry another. xunit writes each exception an exception carries on a line of its own,
-#: `---- <type> : <message>`, with one more `----` for each level.
-_CARRIERS = frozenset({"System.AggregateException", "System.TypeInitializationException",
-                       "System.Reflection.TargetInvocationException"})
-#: The most characters of a cause a verdict line carries (`failure_cause`).
-CAUSE_CHARS = 400
-
-
-def _cut(text: str, room: int) -> str:
-    """`text` cut to `room` characters, an ellipsis in the place of the rest."""
-    return text if len(text) <= room else text[:room - 1] + "…"
-
-
-def _share(lengths: list[int], room: int) -> list[int]:
-    """`room` characters shared out fairly among lines of these lengths: a line no longer than its share keeps its whole
-    length, and what it leaves is shared equally by the longer ones, so every line keeps its start."""
-    shares = [0] * len(lengths)
-    for served, i in enumerate(sorted(range(len(lengths)), key=lengths.__getitem__)):
-        shares[i] = min(lengths[i], room // (len(lengths) - served))
-        room -= shares[i]
-    return shares
-
-
-def _compared(header: str, below: list[str]) -> str | None:
-    """THE CAUSE OF AN ASSERTION whose header says in what way it failed and whose next lines say what it compared: the
-    header and the lines of `below` that follow it directly (`_COMPARED`, the position marks among them left out; the run
-    ends at the first line of another kind, a carried exception's `----` line among them, and before the second item an
-    `Assert.All` lists: the first item that failed names the cause), each with its padding collapsed (`_PADDING`),
-    joined into one line (`_JOIN`) and cut to CAUSE_CHARS so that the start of every line is kept (`_share`). None when
-    no line follows the header that says what it compared."""
-    compared: list[str] = []
-    items = 0
-    for line in below:
-        if _POSITION_MARK.match(line):
-            continue
-        label = _COMPARED.match(line)
-        items += bool(label and label["item"])
-        if not label or items > 1:
-            break
-        compared.append(line)
-    if not compared:
-        return None
-    lines = [_PADDING.sub(lambda m: m[1] or " ", line) for line in (header, *compared)]
-    shares = _share([len(line) for line in lines], CAUSE_CHARS - len(_JOIN) * (len(lines) - 1))
-    return _JOIN.join(_cut(line, share) for line, share in zip(lines, shares))
-
-
-def failure_cause(message: str) -> str | None:
-    """THE CAUSE A FAILED CASE'S OWN ERROR MESSAGE NAMES: its first line, or, when that line is an exception that only
-    carries another (`_CARRIERS`), the first line of the one it carries; for an assertion's header
-    (`_ASSERTION_HEADER`), which says in what way it failed and not what it compared, that header with the lines under it
-    that say what the assertion compared (`_compared`). None when the message is empty, or when its assertion's header
-    stands alone: with no way given, or with no line under it that says what was compared. At most CAUSE_CHARS
-    characters."""
-    lines = [line.strip() for line in message.splitlines() if line.strip()]
-    for i, line in enumerate(lines):
-        if i and not line.startswith("----"):   # the carrier's own message past its first line
-            continue
-        text = line.lstrip("-").strip()
-        if text.partition(" : ")[0] in _CARRIERS:
-            continue
-        if header := _ASSERTION_HEADER.match(text):
-            return _compared(text, lines[i + 1:]) if header["how"] else None
-        return _cut(text, CAUSE_CHARS)
-    return None
-
-
-def failure_causes(paths: list[str | Path]) -> dict[str, str]:
-    """EACH FAILED CASE'S OWN NAMED CAUSE in these trx files (`failure_cause` of the error message of its first Failed
-    result that names one), by the definition's `name`; a case whose messages name none is absent. What the preflight's
-    verdict says it observed (`gate_legs.read_preflight`). A file that cannot be read raises `UnreadableTrx` naming
-    it."""
-    causes: dict[str, str] = {}
-    for name, r in _failed_results(paths):
-        message = r.find(f"{TRX_NS}Output/{TRX_NS}ErrorInfo/{TRX_NS}Message")
-        if name not in causes and message is not None and (cause := failure_cause(message.text or "")):
-            causes[name] = cause
-    return causes
 
 
 #: What makes a live tool a trx writer: the vstest logger argument naming the trx file (split here, so this file's own
@@ -482,46 +314,6 @@ def read_trx(path: str | Path) -> TrxCases:
     return TrxCases(definitions, skipped)
 
 
-def passed_cases(paths: list[str | Path]) -> Counter:
-    """THE CASES THESE TRX FILES PASSED, by definition name in the trx's own spelling (kb/Work PB5099): a definition
-    with at least one Passed result and no Failed one. A failed case, a harness non-observation (a Failed result) and a
-    skipped one (NotExecuted: no Passed) are NOT passes, so a re-gate runs them again. A file that cannot be read raises
-    `UnreadableTrx` naming it."""
-    passed: Counter = Counter()
-    for path in paths:
-        root = trx_root(path)
-        outcomes: dict[str, set[str]] = defaultdict(set)
-        for r in root.iter(TRX_NS + "UnitTestResult"):
-            outcomes[r.get("testId", "")].add(r.get("outcome", ""))
-        for u in root.iter(TRX_NS + "UnitTest"):
-            seen = outcomes[u.get("id", "")]
-            if "Passed" in seen and "Failed" not in seen:
-                passed[u.get("name", "")] += 1
-    return passed
-
-
-def failed_results(path: str | Path) -> int:
-    """HOW MANY RESULTS THIS TRX RECORDS AS Failed (kb/Work PB5099): the count a host's own `Failed!  - Failed: N` verdict
-    line must equal when its red is fully explained by the cases the trx names; a file that cannot be read raises
-    `UnreadableTrx` naming it."""
-    return sum(r.get("outcome") == "Failed" for r in trx_root(path).iter(TRX_NS + "UnitTestResult"))
-
-
-def not_passed(listed: Counter, passed: Counter) -> dict[str, int]:
-    """THE CASES A RETRY RUNS (kb/Work PB5099): the listed names (as `--list-tests` prints them) that `passed` (trx
-    spelling, `passed_cases`) does not cover, each with how many of its listed cases are left. A name run at all runs
-    every case of it, so a retry file carries the name once."""
-    left: dict[str, int] = {}
-    pool = Counter(passed)
-    for name in sorted(listed):
-        spelled = trx_spelling(name)
-        covered = min(listed[name], pool[spelled])
-        pool[spelled] -= covered
-        if listed[name] > covered:
-            left[name] = listed[name] - covered
-    return left
-
-
 # ── the check ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 
@@ -536,8 +328,6 @@ class Population:
     ran_twice: Counter
     not_listed: Counter
     stopped_early: bool
-    #: Cases an earlier run of the same tree passed and this check counts as ran (`check`'s `carried`, kb/Work PB5099).
-    carried: int = 0
     #: ONE-LEG FAMILIES: the listed cases of the families declared for the OTHER leg, which this leg's
     #: shards must not run (`exempted`, their count; `exempt_leg`, the leg the check was told it is), and any of them that
     #: did run, RAN ON THE WRONG LEG (red).
@@ -558,7 +348,6 @@ class Population:
 
     def verdict_line(self) -> str:
         tally = (f"{self.ran:,}/{self.discovered:,} cases ran (skipped {self.skipped:,}"
-                 + (f", {self.carried:,} carried from earlier runs of this tree" if self.carried else "")
                  + f") across {self.trx_files} trx"
                  + (f"; {self.exempted:,} cases exempt on the {self.exempt_leg} leg (one-leg families)" if self.exempted else ""))
         if self.exact:
@@ -600,18 +389,15 @@ def _partition_names(listed: Counter, stem: str) -> set[str]:
 
 
 def check(label: str, listed: Counter, trx_paths: list[str], stopped_early: bool = False,
-          carried: Counter | None = None, one_leg: OneLeg | None = None) -> Population:
+          one_leg: OneLeg | None = None) -> Population:
     """Did the union of `trx_paths` execute exactly `listed`? Raises PopulationError when it cannot tell.
     `one_leg`: on this leg the families declared for the other one must NOT have run: their listed cases
     leave the expectation (they are not NEVER RAN), any of them in the trx is RAN ON THE WRONG LEG, and the verdict line
     counts them. A declared family that matches no listed class is a PopulationError (a rename or a stale stem would
-    silently exempt, or never check, nothing), as is a leg the declaration does not know.
-    `carried` (kb/Work PB5099): passes of EARLIER runs of the same tree (`passed_cases`, trx spelling) that this run did
-    not repeat. A name this run executed is judged by this run alone (its result supersedes), and a carried name the
-    listing never printed is dropped, so a carry can never make a case RAN TWICE or hide a NEVER RAN."""
+    silently exempt, or never check, nothing), as is a leg the declaration does not know."""
     if not listed:
         raise PopulationError(f"{label}: the population is EMPTY — a check over nothing can never be clean")
-    if not trx_paths and not carried:
+    if not trx_paths:
         raise PopulationError(f"{label}: no trx file given")
     listed = spelled_as_trx(listed, label)   # ONE SPELLING: the trx logger's, on both sides
     exempt_names: set[str] = set()
@@ -639,8 +425,7 @@ def check(label: str, listed: Counter, trx_paths: list[str], stopped_early: bool
     wrong_leg = Counter({n: c for n, c in definitions.items() if n in exempt_names})
     for n in wrong_leg:
         del definitions[n]
-    kept = ((carried or Counter()) - definitions) & listed   # what this run did not repeat, of what was listed
-    seen = definitions + kept
+    seen = definitions
     over = definitions - listed
     ran_twice = Counter({n: c for n, c in over.items() if n in listed})
     not_listed = Counter({n: c for n, c in over.items() if n not in listed})
@@ -648,7 +433,7 @@ def check(label: str, listed: Counter, trx_paths: list[str], stopped_early: bool
     return Population(label=label, discovered=sum(listed.values()),
                       ran=sum(seen.values()) - skip_total, skipped=skip_total, trx_files=len(trx_paths),
                       never_ran=listed - seen, ran_twice=ran_twice, not_listed=not_listed,
-                      stopped_early=stopped_early, carried=sum(kept.values()), exempted=exempted,
+                      stopped_early=stopped_early, exempted=exempted,
                       exempt_leg=one_leg.leg if one_leg else "", wrong_leg=wrong_leg)
 
 
@@ -870,19 +655,6 @@ def synthetic_listing(path: Path, names: list[str]) -> str:
     return str(path)
 
 
-#: xunit.assert's own message for two collections that differ at their first element (a drift test comparing a list of
-#: files with what the tree holds), as a failed case's trx holds it: the lines end CR LF, as xunit writes them on
-#: Windows, and the marks above and below the values point at the first element.
-COLLECTIONS_DIFFER = "\r\n".join((
-    "Assert.Equal() Failure: Collections differ",
-    " " * 43 + "↓ (pos 0)",
-    'Expected: string[]                        ["IlDisassembler.cs", "MetadataNames.cs", "ObjectCodeMapReader.cs", '
-    '"RepositoryIndex.cs", "RepositoryReader.cs"]',
-    'Actual:   OrderedIterator<string, string> ["AssemblyPackager.cs", "IlDisassembler.cs", "MetadataNames.cs", '
-    '"ObjectCodeMapReader.cs", "RepositoryIndex.cs", ···]',
-    " " * 43 + "↑ (pos 0)"))
-
-
 def self_test() -> int:
     from scratch_repo import remove_tree, scratch_dir  # noqa: PLC0415  (scripts/: the one scratch fixture)
     results: list[tuple[str, bool, str]] = []
@@ -991,32 +763,6 @@ def self_test() -> int:
         arm("definitions, not result names: an unserializable theory's per-row results are not cases",
             p.exact, p.verdict_line())
 
-        # THE RETRY OF A MEASURED TREE (kb/Work PB5099): passes carried from an earlier run, the rest run again.
-        first_run = synthetic_trx(d / "first-run.trx", [(n, ok()) for n in population[:3]]
-                                  + [(population[3], ["Failed"]), (population[4], ok()), ("N.C.Skipped", ["NotExecuted"])])
-        carried = passed_cases([first_run])
-        again = not_passed(listed, carried)
-        arm("passed_cases keeps a definition with a Passed result and no Failed one: a failed row, a skip and a "
-            "non-observation are not passes, and the retry names exactly the cases left, once each",
-            carried == Counter(population[:3] + [population[4]]) and again == {trunc: 1, "N.C.Skipped": 1}, str(again))
-        retry = synthetic_trx(d / "retry.trx", [(trunc, ok()), (trunc, ok()), ("N.C.Skipped", ["NotExecuted"])])
-        p = check("retry", listed, [retry], carried=carried)
-        arm("a retry composes with the passes it carried: EXACT, the carried count named on the line, the skip still "
-            "counted skipped", p.exact and p.ran == 5 and p.carried == 3 and p.skipped == 1
-            and "3 carried from earlier runs of this tree" in p.verdict_line(), p.verdict_line())
-        p = check("retry-short", listed, [synthetic_trx(d / "retry-short.trx", [("N.C.Skipped", ["NotExecuted"])])],
-                  carried=carried)
-        arm("a case neither carried nor run again is still NEVER RAN, and a retry that repeats a carried case "
-            "supersedes it instead of running it twice",
-            p.never_ran == Counter({trunc: 1}) and not p.ran_twice
-            and check("repeat", listed, [synthetic_trx(d / "repeat.trx", full)], carried=carried).exact,
-            p.verdict_line())
-        p = check("all-carried", listed, [], carried=carried + Counter({"N.C.Skipped": 1, "N.Not.Listed": 3}))
-        rc, why = rc_of(lambda: check("none", listed, []).exact)
-        arm("a carry the listing never printed is dropped, never a NOT IN THE POPULATION; no trx and no carry is still "
-            "an ERROR", not p.not_listed and p.carried == 5 and rc == RC_ERROR and "no trx file" in why,
-            f"{p.verdict_line()} {why}")
-
         p = check("foreign", listed, [synthetic_trx(d / "foreign.trx", full + [("Other.Assembly.Test", ok())])])
         arm("a definition the listing never printed is NOT IN THE POPULATION", not p.exact
             and p.not_listed == Counter({"Other.Assembly.Test": 1}), p.verdict_line())
@@ -1084,26 +830,26 @@ def self_test() -> int:
         odd = 'N.T.M(text: "a b\u0085c\x0cd")'
         crlf = parse_listing(f"{LISTED_MARK}\r\n    {odd}\r\n    N.T.Plain\r\n", "crlf")
         rc, why = rc_of(lambda: parse_listing(f"{LISTED_MARK}\n    N.T.M(text: \"a\rb\")\n", "cr"))
-        arm("ONE LINE RULE with the retry file (kb/Work PB5872 follow-up B): a listed name holding U+2028, U+0085 or a "
-            "form feed stays ONE name, as .NET's ReadAllLines reads its retry-file line, and a CRLF listing loses only its "
-            "line ends; a name holding a carriage return, which no retry line can carry, is refused, named",
+        arm("ONE LINE RULE (kb/Work PB5872 follow-up B): a listed name holding U+2028, U+0085 or a "
+            "form feed stays ONE name, and a CRLF listing loses only its "
+            "line ends; a name holding a carriage return, which cannot be told from a line end, is refused, named",
             crlf == Counter({odd: 1, "N.T.Plain": 1}) and rc == RC_ERROR and "carriage return" in why,
             f"{crlf} {why}")
 
-        scrubbed = ["WISEOWL_COBOL_GATE_FIRST", "wiseowl_cobol_gate_first", "WISEOWL_COBOL_GATE_ANYTHING", "VSTestTestCaseFilter",
+        scrubbed = ["VSTestTestCaseFilter", "vstesttestcasefilter",
                     "VSTestSetting", "vstest_host_debug", "RunSettingsFilePath"]
-        kept = ["WISEOWL_COBOL_COMPILE_CACHE", "PATH", "RUNSETTINGS", "WISEOWL_COBOL_GATE"]
+        kept = ["WISEOWL_COBOL_COMPILE_CACHE", "PATH", "RUNSETTINGS", "WISEOWL_COBOL_GATE_FIRST"]
         scrubbed.append("wiseowl_cobol_shard")
         kept.append("WISEOWL_COBOL_SHARDS")
-        arm("the scrub rule names the gate's channel (WISEOWL_COBOL_GATE_*), VSTest*, RunSettingsFilePath and CI's shard "
+        arm("the scrub rule names VSTest*, RunSettingsFilePath and CI's shard "
             "variable (any case), nothing else", all(map(is_scrubbed, scrubbed)) and not any(map(is_scrubbed, kept))
             and is_scrubbed(SHARD))
-        planted = {**os.environ, "WISEOWL_COBOL_GATE_LEG": "1", "VSTestTestCaseFilter": "X~Y", "W71D_KEEP": "kept"}
+        planted = {**os.environ, "VSTestSetting": "s", "VSTestTestCaseFilter": "X~Y", "W71D_KEEP": "kept"}
         probe = subprocess.run([sys.executable, __file__, "scrubbed", sys.executable, "-c",
                                 "import os; print(sorted(k for k in os.environ if k.upper() in "
-                                "('WISEOWL_COBOL_GATE_LEG', 'VSTESTTESTCASEFILTER', 'W71D_KEEP')))"],
+                                "('VSTESTSETTING', 'VSTESTTESTCASEFILTER', 'W71D_KEEP')))"],
                                env=planted, capture_output=True, text=True)
-        arm("`scrubbed <command>` runs the command without a planted gate variable or VSTest variable",
+        arm("`scrubbed <command>` runs the command without a planted VSTest variable",
             probe.returncode == 0 and probe.stdout.strip() == "['W71D_KEEP']", probe.stdout + probe.stderr)
 
         r = d / "repo"
@@ -1125,7 +871,7 @@ def self_test() -> int:
             "scripts/NOTES.md": "run dotnet test tests/X by hand\n",
             ".github/workflows/bad.yml": "jobs:\n  a:\n    env:\n      VSTestTestCaseFilter: x\n    steps:\n"
                                         "      - run: dotnet test tests/X\n"
-                                        "      - run: echo \"WISEOWL_COBOL_GATE_LEG=1\" >> $GITHUB_ENV\n",
+                                        "      - run: echo \"VSTestSetting=1\" >> $GITHUB_ENV\n",
             ".github/workflows/good.yml": "jobs:\n  a:\n    env:\n      WISEOWL_COBOL_NIST_STD: '2023'\n    steps:\n"
                                          "      - run: dotnet test tests/X\n",
             # CI's shards: set where the workflow checks their union, a narrowing everywhere else.
@@ -1153,197 +899,10 @@ def self_test() -> int:
             and sum(1 for o in offenders if o.startswith(".github/workflows/bad.yml")) == 2, f"sites {sites}")
         remove_tree(r)
 
-        # THE RED CLASSES: the classes of the definitions with a Failed result, read through trx_root.
-        reds = d / "reds"
-        reds.mkdir()
-        red_files = [synthetic_trx(reds / "a.trx", [("N.A.One", ["Passed"]), ("N.A.Two", ["Failed"]),
-                                                    ("N.B.T(x: \"a.b\")", ["Failed"])]),
-                     synthetic_trx(reds / "b.trx", [("N.C.One", ["NotExecuted"]), ("N.D.One", ["Passed", "Failed"])])]
-        arm("red_classes: the class of every definition with a Failed result, across files; none for a pass or a skip",
-            red_classes(red_files) == {"N.A", "N.B", "N.D"} and red_classes([]) == set(), str(red_classes(red_files)))
-        (reds / "torn.trx").write_text("<TestRun", encoding="utf-8", newline="\n")
-        rc, why = rc_of(lambda: red_classes([reds / "torn.trx"]))
-        arm("red_classes: an unreadable trx raises UnreadableTrx naming the file", rc == RC_ERROR and "torn.trx" in why, why)
-        arm("red_cases: the name of every definition with a Failed result, across files (the landing lane's "
-            "classification compares them with a gate record, kb/Work PB4271); none for a pass or a skip",
-            red_cases(red_files) == {"N.A.Two", "N.B.T(x: \"a.b\")", "N.D.One"} and red_cases([]) == set(),
-            str(red_cases(red_files)))
         arm("the XML range is stated once, as escapes: the kept and the rewritten characters are its two sides",
             all(ord(ch) < 0x80 for ch in XML_RANGE) and _IS_XML.match("\ud7ff") and _IS_XML.match("\ue000")
             and _IS_XML.match("\ufffd") and not _IS_XML.match("\uffff") and _NOT_XML.search("\uffff")
             and _NOT_XML.search("\U0001d15e") and not _NOT_XML.search("\t\n\r ~"), XML_RANGE)
-
-    # THE CAUSE A MESSAGE NAMES (`failure_cause`): the messages are xunit.assert 2.9.2's own for a failed assertion, one
-    # arm for each shape of what it compared. A mark (`↓ (pos 3)`) is a line of its own; an indent is xunit's alignment.
-    def says(*lines: str) -> str | None:
-        return failure_cause("\n".join(lines))
-
-    got = failure_cause(COLLECTIONS_DIFFER)
-    arm("failure_cause: two collections that differ at their first element, a list of files and what the tree holds: the "
-        "header, the expected and the actual in one line, each whole with its padding collapsed, so the element the "
-        "actual holds that the expected does not is on the line",
-        got == ("Assert.Equal() Failure: Collections differ | Expected: string[] [\"IlDisassembler.cs\", "
-                "\"MetadataNames.cs\", \"ObjectCodeMapReader.cs\", \"RepositoryIndex.cs\", \"RepositoryReader.cs\"] | "
-                "Actual: OrderedIterator<string, string> [\"AssemblyPackager.cs\", \"IlDisassembler.cs\", "
-                "\"MetadataNames.cs\", \"ObjectCodeMapReader.cs\", \"RepositoryIndex.cs\", ···]"), repr(got))
-    shapes = (
-        ("two values", (
-            "Assert.Equal() Failure: Values differ", "Expected: 1", "Actual:   2"),
-         "Assert.Equal() Failure: Values differ | Expected: 1 | Actual: 2"),
-        ("two strings, a mark above them and one below", (
-            "Assert.Equal() Failure: Strings differ", "              ↓ (pos 3)", 'Expected: "abcdef"',
-            'Actual:   "abcxyz"', "              ↑ (pos 3)"),
-         'Assert.Equal() Failure: Strings differ | Expected: "abcdef" | Actual: "abcxyz"'),
-        ("two strings, the mark below them alone (the shorter ends where the other goes on)", (
-            "Assert.Equal() Failure: Strings differ", 'Expected: "abc"', 'Actual:   "abcd"', "              ↑ (pos 3)"),
-         'Assert.Equal() Failure: Strings differ | Expected: "abc" | Actual: "abcd"'),
-        ("two strings that differ in a run of spaces, which is the string's own and stays", (
-            "Assert.Equal() Failure: Strings differ", "             ↓ (pos 2)", 'Expected: "a  b"', 'Actual:   "a b"',
-            "             ↑ (pos 2)"),
-         'Assert.Equal() Failure: Strings differ | Expected: "a  b" | Actual: "a b"'),
-        ("two strings with runs of spaces and escapes of their own, the run beside the difference left whole", (
-            "Assert.Equal() Failure: Strings differ", "                               ↓ (pos 20)",
-            'Expected: "INE < THAN SPACE    PASS  SEQ-TEST-GF-6\\n "',
-            'Actual:   "INE < THAN SPACE    FAIL* SEQ-TEST-GF-6\\n\\n"', "                               ↑ (pos 20)"),
-         'Assert.Equal() Failure: Strings differ | Expected: "INE < THAN SPACE    PASS  SEQ-TEST-GF-6\\n " | '
-         'Actual: "INE < THAN SPACE    FAIL* SEQ-TEST-GF-6\\n\\n"'),
-        ("two collections, the window xunit cuts around the first difference", (
-            "Assert.Equal() Failure: Collections differ", "                        ↓ (pos 17)",
-            "Expected: [···, 16, 17, 18, 19, 20, ···]", "Actual:   [···, 16, 17, 999, 19, 20, ···]",
-            "                        ↑ (pos 17)"),
-         "Assert.Equal() Failure: Collections differ | Expected: [···, 16, 17, 18, 19, 20, ···] | "
-         "Actual: [···, 16, 17, 999, 19, 20, ···]"),
-        ("an item not found in a collection", (
-            "Assert.Contains() Failure: Item not found in collection", "Collection: [1, 2, 3]", "Not found:  4"),
-         "Assert.Contains() Failure: Item not found in collection | Collection: [1, 2, 3] | Not found: 4"),
-        ("a sub-string not found", (
-            "Assert.Contains() Failure: Sub-string not found", 'String:    "Hello World"', 'Not found: "foo"'),
-         'Assert.Contains() Failure: Sub-string not found | String: "Hello World" | Not found: "foo"'),
-        ("an item that was found, the mark between the header and the lines", (
-            "Assert.DoesNotContain() Failure: Item found in collection", "                ↓ (pos 1)",
-            "Collection: [1, 2, 3]", "Found:      2"),
-         "Assert.DoesNotContain() Failure: Item found in collection | Collection: [1, 2, 3] | Found: 2"),
-        ("a collection that held more than one item", (
-            "Assert.Single() Failure: The collection contained 2 items", "Collection: [1, 2]"),
-         "Assert.Single() Failure: The collection contained 2 items | Collection: [1, 2]"),
-        ("a collection that was not empty", (
-            "Assert.Empty() Failure: Collection was not empty", "Collection: [1, 2, 3]"),
-         "Assert.Empty() Failure: Collection was not empty | Collection: [1, 2, 3]"),
-        ("a value outside its range", (
-            "Assert.InRange() Failure: Value not in range", "Range:  (1 - 3)", "Actual: 9"),
-         "Assert.InRange() Failure: Value not in range | Range: (1 - 3) | Actual: 9"),
-        ("a count that differs, a label of two words", (
-            "Assert.Collection() Failure: Mismatched item count", "Collection:     [1, 2, 3]", "Expected count: 1",
-            "Actual count:   3"),
-         "Assert.Collection() Failure: Mismatched item count | Collection: [1, 2, 3] | Expected count: 1 | "
-         "Actual count: 3"),
-        ("an exception that was not thrown, the expected alone", (
-            "Assert.Throws() Failure: No exception was thrown",
-            "Expected: typeof(System.InvalidOperationException)"),
-         "Assert.Throws() Failure: No exception was thrown | Expected: typeof(System.InvalidOperationException)"),
-        ("an inspector that failed, its own assertion nested: the run ends at the stack trace", (
-            "Assert.Collection() Failure: Item comparison failure", "                ↓ (pos 1)", "Collection: [1, 2]",
-            "Error:      Assert.Equal() Failure: Values differ", "            Expected: 5", "            Actual:   2",
-            "            Stack Trace:", "               at N.Case.Inspect(Int32 x)"),
-         "Assert.Collection() Failure: Item comparison failure | Collection: [1, 2] | "
-         "Error: Assert.Equal() Failure: Values differ | Expected: 5 | Actual: 2"),
-        ("the items an Assert.All lists, the first alone: its index, its item and its error, the assertion nested under "
-         "the error read as any other", (
-            "Assert.All() Failure: 2 out of 3 items in the collection did not pass.", "[1]: Item:  2",
-            "     Error: Assert.Equal() Failure: Values differ", "            Expected: 1", "            Actual:   2",
-            "[2]: Item:  3", "     Error: Assert.Equal() Failure: Values differ", "            Expected: 1",
-            "            Actual:   3"),
-         "Assert.All() Failure: 2 out of 3 items in the collection did not pass. | [1]: Item: 2 | "
-         "Error: Assert.Equal() Failure: Values differ | Expected: 1 | Actual: 2"),
-        ("an Assert.All whose item failed with a message of the test's own", (
-            "Assert.All() Failure: 1 out of 2 items in the collection did not pass.", '[1]: Item:  "b.cs"',
-            "     Error: b.cs must start with a"),
-         'Assert.All() Failure: 1 out of 2 items in the collection did not pass. | [1]: Item: "b.cs" | '
-         "Error: b.cs must start with a"),
-        ("an Assert.All whose item failed on two strings, the marks inside its error left out", (
-            "Assert.All() Failure: 1 out of 2 items in the collection did not pass.", '[1]: Item:  "abd"',
-            "     Error: Assert.Equal() Failure: Strings differ", "                         ↓ (pos 2)",
-            '            Expected: "abc"', '            Actual:   "abd"', "                         ↑ (pos 2)"),
-         'Assert.All() Failure: 1 out of 2 items in the collection did not pass. | [1]: Item: "abd" | '
-         'Error: Assert.Equal() Failure: Strings differ | Expected: "abc" | Actual: "abd"'),
-        ("an Assert.All whose item is a collection: a `[` after the label is the item's value, not another index", (
-            "Assert.All() Failure: 1 out of 1 items in the collection did not pass.", "[0]: Item:  [1, 2]",
-            "     Error: Assert.Single() Failure: The collection contained 2 items", "            Collection: [1, 2]"),
-         "Assert.All() Failure: 1 out of 1 items in the collection did not pass. | [0]: Item: [1, 2] | "
-         "Error: Assert.Single() Failure: The collection contained 2 items | Collection: [1, 2]"),
-        ("an Assert.All whose indexes xunit pads to one width: the first item's lines alone", (
-            "Assert.All() Failure: 3 out of 12 items in the collection did not pass.", "[9]:  Item:  9",
-            "      Error: item 9 is too big", "[10]: Item:  10", "      Error: item 10 is too big", "[11]: Item:  11",
-            "      Error: item 11 is too big"),
-         "Assert.All() Failure: 3 out of 12 items in the collection did not pass. | [9]: Item: 9 | "
-         "Error: item 9 is too big"),
-        ("an Assert.All whose item failed with a message of several lines: its first line, xunit not indenting the rest", (
-            "Assert.All() Failure: 1 out of 2 items in the collection did not pass.", '[1]: Item:  "b"',
-            "     Error: line one", "line two", "line three"),
-         'Assert.All() Failure: 1 out of 2 items in the collection did not pass. | [1]: Item: "b" | Error: line one'),
-        ("an Assert.All inside an Assert.All: the inner items are items too, so the run ends at the first of them", (
-            "Assert.All() Failure: 2 out of 2 items in the collection did not pass.", "[0]: Item:  [1, 2]",
-            "     Error: Assert.All() Failure: 1 out of 2 items in the collection did not pass.",
-            "            [1]: Item:  2", "                 Error: x is 2", "[1]: Item:  [3, 4]",
-            "     Error: Assert.All() Failure: 2 out of 2 items in the collection did not pass.",
-            "            [0]: Item:  3", "                 Error: x is 3", "            [1]: Item:  4",
-            "                 Error: x is 4"),
-         "Assert.All() Failure: 2 out of 2 items in the collection did not pass. | [0]: Item: [1, 2] | "
-         "Error: Assert.All() Failure: 1 out of 2 items in the collection did not pass."),
-        ("an exception of another type, which xunit carries on a `----` line the run ends at", (
-            "Assert.Throws() Failure: Exception type was not an exact match",
-            "Expected: typeof(System.InvalidOperationException)", "Actual:   typeof(System.ArgumentException)",
-            "---- System.ArgumentException : the value (Parameter 'x')"),
-         "Assert.Throws() Failure: Exception type was not an exact match | "
-         "Expected: typeof(System.InvalidOperationException) | Actual: typeof(System.ArgumentException)"),
-        ("an assertion a carrier carries, its header on a `----` line", (
-            "System.TypeInitializationException : The type initializer for 'N.Char' threw an exception.",
-            "---- Assert.Equal() Failure: Collections differ", "                ↓ (pos 1)", 'Expected: ["a", "b"]',
-            'Actual:   ["a", "c"]', "                ↑ (pos 1)"),
-         'Assert.Equal() Failure: Collections differ | Expected: ["a", "b"] | Actual: ["a", "c"]'),
-        ("an assertion an AggregateException carries, the header and its lines also inside the carrier's own first line", (
-            "System.AggregateException : One or more errors occurred. (Assert.Equal() Failure: Values differ",
-            "Expected: 1", "Actual:   2)", "---- Assert.Equal() Failure: Values differ", "Expected: 1", "Actual:   2"),
-         "Assert.Equal() Failure: Values differ | Expected: 1 | Actual: 2"),
-    )
-    for shape, lines, want in shapes:
-        got = says(*lines)
-        arm(f"failure_cause: {shape}: the header and the lines that say what it compared, in one line, the marks and "
-            "the padding left out", got == want, repr(got))
-    stands_alone = (("Assert.Single() Failure: The collection was empty",), ("Assert.NotEmpty() Failure: Collection was empty",),
-                    ("Assert.Equal() Failure: Values differ",), ("Assert.Equal() Failure: Values differ", "↓ (pos 0)"),
-                    ("Assert.True() Failure", "Expected: True", "Actual:   False"),
-                    ("Assert.False() Failure", "Expected: False", "Actual:   True"))
-    arm("failure_cause: a header that stands alone names no cause: nothing under it, only a mark, or the lines that "
-        "restate a header that gives no way (Assert.True, Assert.False)",
-        [says(*lines) for lines in stands_alone] == [None] * len(stands_alone), repr([says(*lines) for lines in stands_alone]))
-    every = [line for i in range(40) for line in (f"{f'[{i}]:':<5} Item:  {i}", "      Error: Assert.Equal() Failure: Values differ",
-                                                  "             Expected: -1", f"             Actual:   {i}")]
-    got = says("Assert.All() Failure: 40 out of 40 items in the collection did not pass.", *every)
-    arm("failure_cause: an Assert.All that fails on every item: the first item's lines alone, not a cut over the forty",
-        got == "Assert.All() Failure: 40 out of 40 items in the collection did not pass. | [0]: Item: 0 | "
-               "Error: Assert.Equal() Failure: Values differ | Expected: -1 | Actual: 0", repr(got))
-    many = lambda tag: "[" + ", ".join(f'"{tag}{i:03}"' for i in range(100)) + "]"   # noqa: E731  (far past CAUSE_CHARS)
-    got = says("Assert.Equal() Failure: Collections differ", "Expected: " + many("a"), "Actual:   " + many("b"))
-    parts = (got or "").split(_JOIN)
-    arm("failure_cause: two collections far longer than CAUSE_CHARS: the cause is CAUSE_CHARS long, the header whole, "
-        "and the expected and the actual each keep their start in an equal share, an ellipsis where they were cut",
-        got is not None and len(got) == CAUSE_CHARS and [len(p) for p in parts] == [42, 176, 176]
-        and parts[0] == "Assert.Equal() Failure: Collections differ" and parts[1].startswith('Expected: ["a000", "a001", ')
-        and parts[2].startswith('Actual: ["b000", "b001", ') and parts[1].endswith("…") and parts[2].endswith("…"), repr(got))
-    got = says("Assert.Contains() Failure: Item not found in collection", "Collection: " + many("a"), "Not found:  99")
-    parts = (got or "").split(_JOIN)
-    arm("failure_cause: a short line beside a long one keeps its whole length and the long one takes what it leaves",
-        got is not None and len(got) == CAUSE_CHARS and [len(p) for p in parts] == [55, 326, 13]
-        and parts[2] == "Not found: 99" and parts[1].startswith('Collection: ["a000", "a001", ') and parts[1].endswith("…"),
-        repr(got))
-    header = "Assert.Equal() Failure: Values differ"
-    fit = CAUSE_CHARS - len(header) - len(_JOIN) - len("Expected: ")
-    whole, cut = says(header, "Expected: " + "x" * fit), says(header, "Expected: " + "x" * (fit + 1))
-    arm("failure_cause: a cause of exactly CAUSE_CHARS characters is whole, and one character more is cut to CAUSE_CHARS "
-        "with the header whole",
-        whole == f"{header} | Expected: {'x' * fit}" and len(whole) == CAUSE_CHARS
-        and cut == f"{header} | Expected: {'x' * (fit - 1)}…" and len(cut) == CAUSE_CHARS, f"{whole!r} {cut!r}")
 
     # THE REAL TREE (these three audits). Each must
     # also SEE its population: a scan that stopped seeing the callers, writers or readers it names would report a clean

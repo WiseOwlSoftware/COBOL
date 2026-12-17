@@ -8,8 +8,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ THE HOST-WIDE CHILD BUDGET IS ONE SEMAPHORE ACROSS TWO LANGUAGES (DESIGN-test-build-ci.md §3.11.3): run.py's
-/// children hold slots through <c>scripts/gate_slot.py</c>, the test host's through <see cref="ChildSlotPool"/>, and they must
-/// exclude each other. These two witnesses start <c>gate_slot.py</c> and git, so they live with the assembly that runs run.py;
+/// children hold slots through <c>scripts/child_slots.py</c>, the test host's through <see cref="ChildSlotPool"/>, and they must
+/// exclude each other. These two witnesses start <c>child_slots.py</c> and git, so they live with the assembly that runs run.py;
 /// the pool's own behaviour is Unit's <c>ChildSlotPoolTests</c>. Each names a directory of its own, never the host's.
 /// </summary>
 public sealed class ChildSlotCrossLanguageTests : IDisposable
@@ -18,7 +18,7 @@ public sealed class ChildSlotCrossLanguageTests : IDisposable
 
     public void Dispose() => ScratchDirectory.Remove(_work);
 
-    /// <summary>A PYTHON holder (<c>gate_slot.py child-run</c>, what run.py's every child is) excludes this pool, its label is
+    /// <summary>A PYTHON holder (<c>child_slots.py run</c>, what run.py's every child is) excludes this pool, its label is
     /// visible here, and the OS frees its slot when it dies: the two languages are one semaphore.</summary>
     [Fact]
     public void APythonHolderExcludesThePool_AndTheOsFreesItsSlotWhenItDies()
@@ -29,7 +29,7 @@ public sealed class ChildSlotCrossLanguageTests : IDisposable
         var psi = new ProcessStartInfo("python") { WorkingDirectory = TestRepo.Root };
         psi.Environment[ChildSlotPool.DirectoryVariable] = dir;
         psi.Environment["PYTHONIOENCODING"] = "utf-8";
-        foreach (string a in (string[])[TestRepo.At("scripts", "gate_slot.py"), "child-run", "--label", "python-holder", "--",
+        foreach (string a in (string[])[TestRepo.At("scripts", "child_slots.py"), "run", "--label", "python-holder", "--",
                      "python", "-c", "import sys; print('held', flush=True); sys.stdin.read()"])
             psi.ArgumentList.Add(a);
         using var holder = LiveProcess.Start(psi);
@@ -47,7 +47,7 @@ public sealed class ChildSlotCrossLanguageTests : IDisposable
     }
 
     /// <summary>The slot directory is the git common directory's, found from the files git keeps and equal to what git says, in
-    /// a main checkout and in a linked worktree alike (gate_slot.py's <c>slot_dir</c> asks git).</summary>
+    /// a main checkout and in a linked worktree alike (child_slots.py's <c>git_common_dir</c> reads the same files).</summary>
     [Fact]
     public void TheGitCommonDirectoryIsWhatGitSays()
     {
