@@ -107,7 +107,7 @@ internal static class IlPrinter
             IlTypeDef def = outer is null
                 ? refs.Module.DefineType(refs.Namespace, type.Name, kind | visibility, objectType)
                 : outer.DefineNestedType(type.Name, kind | visibility, objectType);
-            string qualified = outerName.Length == 0 ? type.Name : outerName + "." + type.Name;
+            string qualified = ModuleTypeKeys.Of(type, outerName.Length == 0 ? null : outerName);
             refs.Declare(qualified, type, def);
             made.Add((type, def));
             foreach (TypeDecl nested in type.Nested) DefineType(nested, def, qualified, made);
