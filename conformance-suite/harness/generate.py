@@ -1577,8 +1577,7 @@ def load_implementor_only(path: Path, rows: dict[str, dict[str, Any]], older: di
     choice (DESIGN-conformance-suite.md section 6.1), and its problems. An entry is refused unless its row is a row of an
     older held edition (`older`); it states every field of IMPLEMENTOR_ONLY_FIELDS; its citation names the document the row's
     own citation names (`§1985:`, or `§1989:` for a row of the 1989 amendment), whose rule must hold its quote (checked
-    by scripts/spec/audit_doc_citations.py's PAIRS arm, cite.py's ruling, in the gate); its `refuted` is a relative repository path inside conformance-suite/ (the
-    suite target's inputs, scripts/build_targets.json); and that file holds a record of the row that attacked
+    by scripts/spec/audit_doc_citations.py's PAIRS arm, cite.py's ruling, in the gate); its `refuted` is a relative repository path inside conformance-suite/; and that file holds a record of the row that attacked
     this question (`ruling` IMPLEMENTOR_ONLY_RULING) and whose outcome is UPHELD: a ruling that no portable program can show
     the row stands only after an independent refuter tried to write one and failed. A record of another question (a
     derivation's refutation, an adjudication's) is no such record, though it names the row and says UPHELD."""

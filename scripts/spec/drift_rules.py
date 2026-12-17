@@ -85,7 +85,7 @@ SEGMENT_HELPER = re.compile(r'\bstatic\s+string\s+(\w+)\(\s*params\s+string\[\]\
 CASE_HELPER = re.compile(r"\bstatic\s+string\s+(\w+)\(\s*string\s+id\s*\)\s*=>[^;]*\bs_suiteCases\b")
 BESIDE_HELPER = re.compile(r"\bstatic\s+string\s+(\w+)\(\s*string\s+id\s*,\s*string\s+name\s*\)\s*=>[^;]*\b(\w+)\(\s*id\s*\)")
 #: `X(string directory, string repoRelative) => ...`: a computed path DECLARED to lie under a literal directory, which is
-#: what a call reads (kb/Work PB5230; the BUILD TARGETS audit reads it the same way, scripts/buildgraph.py `WITHIN`).
+#: what a call reads (kb/Work PB5230).
 WITHIN_HELPER = re.compile(r"\bstatic\s+string\s+(\w+)\(\s*string\s+directory\s*,\s*string\s+repoRelative\s*\)\s*=>")
 #: The trees `s_suiteCases` files a test id under: `s_suiteCases = new(() => new[] { Suite("cases"), ... }`.
 CASE_TREES = re.compile(r"\bs_suiteCases\s*=\s*new\([^{]*\{([^}]*)\}")

@@ -104,13 +104,6 @@ TRX_NS = "{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}"
 RAN_OUTCOMES = frozenset({"Passed", "Failed"})
 RC_EXACT, RC_RED, RC_ERROR = 0, 1, 2
 
-#: THE GATED ASSEMBLIES — every whole-population run's test projects, by the key the gate, the weights file and CI's
-#: shards name them with (the test assembly's name without `WiseOwl.Cobol.Tests.`), in the order the gate starts their
-#: hosts. Their ONE statement is the targets file (scripts/build_targets.json: each target's `assembly` and `project`,
-#: in its order), read here so no second list can drift from it (kb/Work PB5230).
-GATED_ASSEMBLIES = {t["assembly"]: t["project"].rstrip("/") for t in json.loads(
-    (REPO / "scripts" / "build_targets.json").read_text(encoding="utf-8"))["targets"].values() if t.get("kind") == "test"}
-
 #: CI's weighted shards (tests/_shared/Gate/GateShard.cs `GateShard`): the one narrowing a WORKFLOW may set,
 #: because the workflow that sets it checks its shards' union with `check` (`audit_callers` holds it to that).
 SHARD = "WISEOWL_COBOL_SHARD"
