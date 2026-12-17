@@ -72,6 +72,7 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
             TypeDeclKind.SealedClass => "sealed class",
             TypeDeclKind.StaticClass => "static class",
             TypeDeclKind.RecordStruct => "record struct",
+            TypeDeclKind.Interface => "interface",
             _ => throw new InvalidOperationException($"the C# printer has no spelling for the type kind {type.Kind}"),
         };
         string bases = type.Interfaces.IsDefaultOrEmpty ? "" : " : " + string.Join(", ", type.Interfaces.Select(CSharpTypeText.Of));
@@ -117,6 +118,12 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
         Attributes(m.ReturnAttributes, "return: ");
         string parameters = string.Join(", ", m.Parameters.Select(Parameter));
         string result = TypeText(m.Return, m.ReturnNullability);
+        if (m.Slot == MethodSlot.Abstract)
+        {
+            // an interface's contract: a signature with no access and no body (a hiding one states `new`)
+            writer.Line(Trailing(m, $"{(m.HidesInherited ? "new " : "")}{result} {m.Name}({parameters});"));
+            return;
+        }
         writer.Line(m.ExplicitInterface is { } via
             ? $"{result} {expressions.InterfaceSpecifier(via)}.{m.Name}({parameters})"
             : $"{Access(m.Visibility)} {(m.IsStatic ? "static " : "")}{(m.IsReadOnly ? "readonly " : "")}{result} {m.Name}({parameters})");

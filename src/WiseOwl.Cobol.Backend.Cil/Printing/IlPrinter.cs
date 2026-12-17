@@ -96,6 +96,8 @@ internal static class IlPrinter
                 // a record struct is a value type of sequential layout (ECMA-335 II.10.1.2), the layout C# gives a struct; the members C# synthesizes for a record
                 // (equality, ToString, the copy constructor) are no COBOL behavior, and no body names one
                 TypeDeclKind.RecordStruct => TypeAttributes.Sealed | TypeAttributes.SequentialLayout | TypeAttributes.BeforeFieldInit,
+                // an interface is abstract, extends nothing but the interfaces it lists, and holds the statics and nested types C# 8 gives it (ECMA-335 II.10.1.4)
+                TypeDeclKind.Interface => TypeAttributes.Interface | TypeAttributes.Abstract | TypeAttributes.BeforeFieldInit,
                 _ => throw new IlModelException($"the IL printer prints no {type.Kind} yet: the family package that first admits one adds it (kb/Work PB6838 plan section 4.3)"),
             };
             TypeAttributes visibility = (outer, type.Visibility) switch
@@ -107,7 +109,7 @@ internal static class IlPrinter
                 _ => TypeAttributes.NestedPrivate,
             };
             bool isValueType = type.Kind == TypeDeclKind.RecordStruct;
-            IlType baseType = refs.Imports.Type(isValueType ? RuntimeMembers.Types.ValueType : RuntimeMembers.Types.Object);
+            IlType? baseType = type.Kind == TypeDeclKind.Interface ? null : refs.Imports.Type(isValueType ? RuntimeMembers.Types.ValueType : RuntimeMembers.Types.Object);
             IlTypeDef def = outer is null
                 ? refs.Module.DefineType(refs.Namespace, type.Name, kind | visibility, baseType, isValueType)
                 : outer.DefineNestedType(type.Name, kind | visibility, baseType, isValueType);
@@ -121,7 +123,7 @@ internal static class IlPrinter
 
         public void DefineMembers(TypeDecl type, IlTypeDef def)
         {
-            foreach (RuntimeType face in type.Interfaces) def.AddInterface(refs.Type(face));
+            foreach (EmitType face in type.Interfaces) def.AddInterface(refs.Type(face));
             foreach (AttributeUse attribute in type.Attributes) def.AddAttribute(Attribute(attribute));
             foreach (EmitMember member in type.Members)
                 switch (member)
@@ -178,7 +180,14 @@ internal static class IlPrinter
             var signature = new IlMethodSignature(!m.IsStatic, refs.Type(m.Return), [.. m.Parameters.Select(p => refs.Type(p.SignatureType))]);
             ImmutableArray<EmitType> parameters = [.. m.Parameters.Select(p => p.SignatureType)];
             IlMethodDef made;
-            if (m.ExplicitInterface is { } face)
+            if (m.Slot == MethodSlot.Abstract)
+            {
+                // an interface's slot: public, abstract and virtual in a slot of its own (ECMA-335 II.15.4.2.2); the checker holds it to an interface (D21)
+                made = def.DefineMethod(m.Name, MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.NewSlot | MethodAttributes.Abstract | MethodAttributes.Virtual,
+                    signature, [.. m.Parameters.Select(p => p.Name)]);
+                refs.Declare(def, m.Name, parameters, made);
+            }
+            else if (m.ExplicitInterface is { } face)
             {
                 made = def.DefineMethod(InterfaceName(face) + "." + m.Name, ExplicitFlags, signature, [.. m.Parameters.Select(p => p.Name)]);
                 def.AddOverride(made, refs.Method(new MethodRef(face, m.Name, parameters, m.Return, false, 0)));
@@ -215,7 +224,7 @@ internal static class IlPrinter
         /// <summary>Whether an instance member of <paramref name="type"/> implements a member of one of its interfaces implicitly: the interface declares an instance method of the
         /// name and signature (ECMA-334 clause 18.6.5, interface mapping).</summary>
         private static bool Implements(TypeDecl type, string name, ImmutableArray<EmitType> parameters, EmitType returns) =>
-            type.Interfaces.Any(face => IlReferences.Catalogues(face, name, parameters, returns));
+            type.Interfaces.OfType<RuntimeType>().Any(face => IlReferences.Catalogues(face, name, parameters, returns));
 
         private static void NoParameterAttributes(ImmutableArray<ParameterDecl> parameters, string where)
         {
@@ -253,6 +262,8 @@ internal static class IlPrinter
             foreach (EmitMember member in type.Members)
                 switch (member)
                 {
+                    case MethodDecl { Slot: MethodSlot.Abstract }:
+                        break;   // an interface's slot: no body
                     case MethodDecl m:
                         IlMethodDef method = _methods[m];
                         lambdas.Member = m.Name;

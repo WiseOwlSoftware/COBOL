@@ -91,7 +91,7 @@ public static class EmitTreeChecker
             CheckFragments(shape, types, ooTypes, findings, "unit " + unit.Name);
         }
         foreach (var (qualified, type) in types)
-            foreach (var method in type.Methods.Concat(type.Properties.Select(EmitDeclarationChecker.Getter)).Concat(type.Constructors.Select(EmitDeclarationChecker.AsMethod)))
+            foreach (var method in type.Methods.Where(m => m.Slot == MethodSlot.Direct).Concat(type.Properties.Select(EmitDeclarationChecker.Getter)).Concat(type.Constructors.Select(EmitDeclarationChecker.AsMethod)))
                 new EmitBodyChecker(types, findings, qualified + "." + method.Name, qualified, method, ooTypes).CheckBody(method.Body);
         CheckFragments(shape, types, ooTypes, findings, "module " + module.Declaration.Name);
         return [.. findings];
