@@ -72,7 +72,7 @@ public sealed class EmitTreeDumpTests
         var run = w.OpenUnit();
         w.Line("a;");
         w.Indent();
-        using (w.MapStatement(RootedSpan)) w.Line("b;");
+        using (w.MapStatement(RootedSpan, EmitFamily.Display)) w.Line("b;");
         w.HideUnmappedLines(Root);
         string text = EmitTreeDump.Dump(run.Close(), Root);
         Assert.Contains("Recording[6]\n", text, StringComparison.Ordinal);

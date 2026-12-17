@@ -7,12 +7,10 @@ using static WiseOwl.Cobol.Lowering.Tree.EmitFamily;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
-/// THE REFUSAL WITNESSES OF THE CIL LOWERING (kb/Work PB6834 P6): for every refusing shape string of
-/// <c>CilLowering.Admit</c>, <c>ProgramLowering.Unlowered</c> and <c>StatementLowering</c>, a program that reaches it,
-/// and for every family the lowering refuses whole, a program that uses it. Each states EVERY refusal the program draws,
-/// in the order the lowering meets them (the admission's facts, then the data, then the statements in source order), so
-/// a refusal that goes missing or appears is a failure. Each program is otherwise a valid COBOL program the C# back end
-/// compiles (<c>CilRefusalTests</c> proves it), so the refusal is the back end's, never the source's.
+/// THE FRONTIER WITNESSES OF THE IL PRINTER (kb/Work PB6834 P6, PB6939): one program per construct the bound-tree CIL lowering refused, kept as the IL printer's
+/// frontier. Each states the families its tree holds that are not Converted yet (<see cref="CilWitnessProgram.Pending"/>). While one of them is below Converted the IL
+/// printer refuses the program and writes nothing; once none is, the program compiles under both IL writers and runs as the C# image of the same tree runs
+/// (<c>CilRefusalTests</c> holds both). Each program is a valid COBOL program the C# back end compiles, so a refusal is the back end's, never the source's.
 /// </summary>
 internal static class CilRefusalWitnesses
 {
@@ -32,10 +30,9 @@ internal static class CilRefusalWitnesses
             STOP RUN.
         """);
 
-    private static CilWitnessProgram R(string name, int edition, string source, string rule, params (EmitFamily, string?)[] refusals) =>
-        new(name, edition, source, rule) { Refusals = refusals };
+    private static CilWitnessProgram R(string name, int edition, string source, string rule, params EmitFamily[] pending) =>
+        new(name, edition, source, rule) { Pending = pending };
 
-    private const string NotZoned = "an elementary item that is not numeric with usage DISPLAY";
 
     /// <summary>A program the external repository publishes, for a witness that names it.</summary>
     private static readonly string PublishedProgram = CilWitnesses.Fixed("""
@@ -53,53 +50,32 @@ internal static class CilRefusalWitnesses
         END CLASS PUBCLASS.
         """);
 
-    /// <summary>Every refusal witness.</summary>
+    /// <summary>Every frontier witness.</summary>
     public static IReadOnlyList<CilWitnessProgram> All { get; } =
     [
-        // ── StatementLowering: the shapes a lowered arm refuses ──────────────────────────────────────────────────────────
-        R("rdispnumlit", 2023, Program("RDISPNUMLIT", "", "    DISPLAY 5."), "DISPLAY of a numeric literal",
-            (Display, "an operand that is neither an alphanumeric literal nor an elementary numeric DISPLAY integer item")),
-        R("rmoverecv", 2023, Program("RMOVERECV", "01 X PIC X.", "    MOVE 1 TO X."), "MOVE to an alphanumeric item",
-            (AlphanumericData, $"{NotZoned} (X)"),
-            (Move, "a receiving operand that is not an elementary numeric DISPLAY integer item")),
-        R("rmovezero", 2023, Program("RMOVEZERO", "", "    MOVE ZERO TO N."), "MOVE of a figurative constant",
-            (Move, "a sending operand that is neither an integer numeric literal nor an elementary numeric DISPLAY integer item")),
-        R("rmoveall", 2023, Program("RMOVEALL", "", "    MOVE ALL \"1\" TO N."), "MOVE ALL literal",
-            (Move, "a move that is not an elementary conversion (a group move, a figurative fill, an overlapping move)")),
-        R("rmovegroup", 2023, Program("RMOVEGROUP", "01 G.\n    05 X PIC X.\n01 M PIC 9(3) VALUE 1.", "    MOVE G TO M."), "MOVE of a group to a numeric item",
-            (GroupRecords, "a group item (G)"),
-            (ZonedIntegerData, "a numeric item held as its character image (M)"),
-            (Move, "a receiving operand that is not an elementary numeric DISPLAY integer item")),
-        R("rmovesend", 2023, Program("RMOVESEND", "", "    MOVE 1.5 TO N."), "MOVE of a literal with a fraction",
-            (Move, "a sending operand that is neither an integer numeric literal nor an elementary numeric DISPLAY integer item")),
+        // ── Statements ──
+        R("rdispnumlit", 2023, Program("RDISPNUMLIT", "", "    DISPLAY 5."), "DISPLAY of a numeric literal"),
+        R("rmoverecv", 2023, Program("RMOVERECV", "01 X PIC X.", "    MOVE 1 TO X."), "MOVE to an alphanumeric item", Move),
+        R("rmovezero", 2023, Program("RMOVEZERO", "", "    MOVE ZERO TO N."), "MOVE of a figurative constant"),
+        R("rmoveall", 2023, Program("RMOVEALL", "", "    MOVE ALL \"1\" TO N."), "MOVE ALL literal"),
+        R("rmovegroup", 2023, Program("RMOVEGROUP", "01 G.\n    05 X PIC X.\n01 M PIC 9(3) VALUE 1.", "    MOVE G TO M."), "MOVE of a group to a numeric item", GroupRecords, Unconverted),
+        R("rmovesend", 2023, Program("RMOVESEND", "", "    MOVE 1.5 TO N."), "MOVE of a literal with a fraction"),
         R("rmovesendval", 2023, Program("RMOVESENDVAL", "01 A PIC 9(3) VALUE 5.\n01 B PIC 9(3) VALUE 1.\n01 C PIC 9(3) VALUE 1.",
-            "    MOVE A TO B C."), "MOVE of an item to several receivers (the binder stores the sender once, before the moves)",
-            // The sending value's temporary is a data description of no section, at no level 01 or 77; the activation
-            // site is refused under the family of the statement written, the last step of the sequence it wraps.
-            (ParametersAndLinkage, "a data description outside the WORKING-STORAGE section"),
-            (GroupRecords, "an item that is not a level 01 or 77 WORKING-STORAGE entry (__SENDVAL-4)"),
-            (Move, "a statement with an operand evaluated before it (a sending item moved to several receivers, a function or inline invocation)")),
-        R("raddsize", 2023, Program("RADDSIZE", "", "    ADD 1 TO N ON SIZE ERROR DISPLAY \"E\" END-ADD."), "ADD ON SIZE ERROR",
-            (Arithmetic, "an ON SIZE ERROR or NOT ON SIZE ERROR phrase")),
-        R("radd85", 85, Program("RADD85", "", "    ADD 1 TO N."), "ADD under COBOL-85",
-            (Arithmetic, "an arithmetic statement under an edition whose unphrased size error is not fatal")),
-        R("raddfrac", 2023, Program("RADDFRAC", "", "    ADD 1.5 TO N."), "ADD of a literal with a fraction",
-            (Arithmetic, "an operand that is neither an integer literal nor an elementary numeric DISPLAY integer item of at most 18 digits")),
-        R("raddwideop", 2023, Program("RADDWIDEOP", "01 W PIC 9(20) VALUE 1.", "    ADD W TO N."), "ADD of a 20-digit operand",
-            (Arithmetic, "an operand that is neither an integer literal nor an elementary numeric DISPLAY integer item of at most 18 digits")),
-        R("raddwiderecv", 2023, Program("RADDWIDERECV", "01 W PIC 9(20) VALUE 1.", "    ADD 1 TO W."), "ADD to a 20-digit receiver",
-            (Arithmetic, "a receiving operand that is not an elementary numeric DISPLAY integer item of at most 18 digits")),
-        R("rstopstatus", 2023, Program("RSTOPSTATUS", "", "    STOP RUN WITH NORMAL STATUS."), "STOP RUN WITH NORMAL STATUS",
-            (Termination, "a WITH STATUS phrase")),
-        R("rgobackstatus", 2023, Program("RGOBACKSTATUS", "", "    GOBACK WITH NORMAL STATUS."), "GOBACK WITH NORMAL STATUS",
-            (Termination, "a RETURNING, RAISING or WITH STATUS phrase")),
+            "    MOVE A TO B C."), "MOVE of an item to several receivers (the binder stores the sender once, before the moves)"),
+        R("raddsize", 2023, Program("RADDSIZE", "", "    ADD 1 TO N ON SIZE ERROR DISPLAY \"E\" END-ADD."), "ADD ON SIZE ERROR", Arithmetic),
+        R("radd85", 85, Program("RADD85", "", "    ADD 1 TO N."), "ADD under COBOL-85", Arithmetic),
+        R("raddfrac", 2023, Program("RADDFRAC", "", "    ADD 1.5 TO N."), "ADD of a literal with a fraction", Arithmetic),
+        R("raddwideop", 2023, Program("RADDWIDEOP", "01 W PIC 9(20) VALUE 1.", "    ADD W TO N."), "ADD of a 20-digit operand", Arithmetic),
+        R("raddwiderecv", 2023, Program("RADDWIDERECV", "01 W PIC 9(20) VALUE 1.", "    ADD 1 TO W."), "ADD to a 20-digit receiver", Arithmetic),
+        R("rstopstatus", 2023, Program("RSTOPSTATUS", "", "    STOP RUN WITH NORMAL STATUS."), "STOP RUN WITH NORMAL STATUS"),
+        R("rgobackstatus", 2023, Program("RGOBACKSTATUS", "", "    GOBACK WITH NORMAL STATUS."), "GOBACK WITH NORMAL STATUS"),
 
-        // ── StatementLowering.Refused: a family not lowered, or a statement of a partial family with no arm yet ────────────
-        R("raccept", 2023, Program("RACCEPT", "", "    ACCEPT N."), "ACCEPT", (Accept, null)),
-        R("rsubtract", 2023, Program("RSUBTRACT", "", "    SUBTRACT 1 FROM N."), "SUBTRACT", (Arithmetic, null)),
-        R("rexitprogram", 2023, Program("REXITPROGRAM", "", "    EXIT PROGRAM."), "EXIT PROGRAM", (Termination, null)),
-        R("rif", 2023, Program("RIF", "", "    IF N = 1 DISPLAY \"x\" END-IF."), "IF", (IfAndEvaluate, null)),
-        R("rperform", 2023, Program("RPERFORM", "", "    PERFORM 2 TIMES\n        DISPLAY \"x\"\n    END-PERFORM."), "an inline PERFORM", (PerformAndGoTo, null)),
+        // ── Statement families ──
+        R("raccept", 2023, Program("RACCEPT", "", "    ACCEPT N."), "ACCEPT", Accept),
+        R("rsubtract", 2023, Program("RSUBTRACT", "", "    SUBTRACT 1 FROM N."), "SUBTRACT", Arithmetic),
+        R("rexitprogram", 2023, Program("REXITPROGRAM", "", "    EXIT PROGRAM."), "EXIT PROGRAM"),
+        R("rif", 2023, Program("RIF", "", "    IF N = 1 DISPLAY \"x\" END-IF."), "IF", IfAndEvaluate),
+        R("rperform", 2023, Program("RPERFORM", "", "    PERFORM 2 TIMES\n        DISPLAY \"x\"\n    END-PERFORM."), "an inline PERFORM", PerformAndGoTo),
         R("ralter", 85, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RALTER.
@@ -113,45 +89,33 @@ internal static class CilRefusalWitnesses
                 STOP RUN.
             P3.
                 STOP RUN.
-            """), "ALTER and the GO TO it alters", (AlterAndGoToDepending, null), (PerformAndGoTo, null)),
-        R("rinitialize", 2023, Program("RINITIALIZE", "", "    INITIALIZE N."), "INITIALIZE", (InitializeAndValidate, null)),
-        R("rcall", 2023, Program("RCALL", "", "    CALL \"SUBPROG\"."), "CALL", (InterProgramCommunication, null)),
+            """), "ALTER and the GO TO it alters", AlterAndGoToDepending, PerformAndGoTo, Unconverted),
+        R("rinitialize", 2023, Program("RINITIALIZE", "", "    INITIALIZE N."), "INITIALIZE"),
+        R("rcall", 2023, Program("RCALL", "", "    CALL \"SUBPROG\"."), "CALL", InterProgramCommunication),
         R("rset", 2023, Program("RSET", "", "    SET SW1 TO ON.",
             "ENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    SWITCH-1 IS SW1 ON STATUS IS SW1-ON."),
-            "SET of a switch", (Set, null)),
-        R("rinspect", 2023, Program("RINSPECT", "01 K PIC 9(3) VALUE 0.", "    INSPECT N TALLYING K FOR ALL \"1\"."), "INSPECT",
-            (StringHandling, null)),
-        R("rpointer", 2023, Program("RPOINTER", "01 P USAGE POINTER.", "    SET P TO NULL."), "SET of a pointer",
-            (PointersAndAllocation, $"{NotZoned} (P)"), (PointersAndAllocation, null)),
-        R("rraise", 2023, Program("RRAISE", "", "    RAISE EXCEPTION EC-SIZE-OVERFLOW."), "RAISE (its exception machinery is refused at admission, before any statement)", (ExceptionMachinery, null)),
-        R("rlocale", 2023, Program("RLOCALE", "", "    SET LOCALE LC_ALL TO USER-DEFAULT."), "SET LOCALE", (Locale, null)),
-        R("rinvoke", 2023, Program("RINVOKE", "01 O USAGE OBJECT REFERENCE.", "    INVOKE O \"Run\"."), "INVOKE",
-            (ObjectOrientedStatements, $"{NotZoned} (O)"), (ObjectOrientedStatements, null)),
-        R("rcommit", 2023, Program("RCOMMIT", "", "    COMMIT."), "COMMIT", (MessagingAndTransactions, null)),
+            "SET of a switch", Set),
+        R("rinspect", 2023, Program("RINSPECT", "01 K PIC 9(3) VALUE 0.", "    INSPECT N TALLYING K FOR ALL \"1\"."), "INSPECT", StringHandling),
+        R("rpointer", 2023, Program("RPOINTER", "01 P USAGE POINTER.", "    SET P TO NULL."), "SET of a pointer", GroupRecords, PointersAndAllocation),
+        R("rraise", 2023, Program("RRAISE", "", "    RAISE EXCEPTION EC-SIZE-OVERFLOW."), "RAISE (its exception machinery is refused at admission, before any statement)", ExceptionStatements),
+        R("rlocale", 2023, Program("RLOCALE", "", "    SET LOCALE LC_ALL TO USER-DEFAULT."), "SET LOCALE", Locale),
+        R("rinvoke", 2023, Program("RINVOKE", "01 O USAGE OBJECT REFERENCE.", "    INVOKE O \"Run\"."), "INVOKE", GroupRecords, ObjectOrientedStatements),
+        R("rcommit", 2023, Program("RCOMMIT", "", "    COMMIT."), "COMMIT", MessagingAndTransactions),
         R("rmovecorr", 2023, Program("RMOVECORR", "01 G1.\n    05 A PIC 9.\n01 G2.\n    05 A PIC 9.", "    MOVE CORRESPONDING G1 TO G2."),
-            "MOVE CORRESPONDING", (GroupRecords, "a group item (G1)"), (GroupRecords, "a group item (G2)"), (Move, null)),
+            "MOVE CORRESPONDING", GroupRecords, Unconverted),
+        // ── Data ──
+        R("rgroup", 2023, Program("RGROUP", "01 G.\n    05 A PIC 9.", ""), "a group item", GroupRecords, Unconverted),
+        R("ralnum", 2023, Program("RALNUM", "01 X PIC X(3).", ""), "an alphanumeric item"),
+        R("rfraction", 2023, Program("RFRACTION", "01 F PIC 9V9.", ""), "a fraction"),
+        R("rredefines", 2023, Program("RREDEFINES", "01 A PIC 9.\n01 B REDEFINES A PIC 9.", ""), "REDEFINES"),
+        R("rlevel88", 2023, Program("RLEVEL88", "01 A PIC 9.\n    88 A-ON VALUE 1.", ""), "a condition-name"),
+        R("rglobal", 2023, Program("RGLOBAL", "01 A PIC 9 GLOBAL.", ""), "GLOBAL"),
+        R("rsameas", 2023, Program("RSAMEAS", "01 B SAME AS N.", ""), "SAME AS"),
+        R("rsync", 2023, Program("RSYNC", "01 A PIC 9 SYNCHRONIZED.", ""), "SYNCHRONIZED"),
+        R("rvaluezero", 2023, Program("RVALUEZERO", "01 A PIC 9 VALUE ZERO.", ""), "VALUE ZERO"),
 
-        // ── ProgramLowering.Unlowered: the data ─────────────────────────────────────────────────────────────────────────
-        R("rgroup", 2023, Program("RGROUP", "01 G.\n    05 A PIC 9.", ""), "a group item", (GroupRecords, "a group item (G)")),
-        R("ralnum", 2023, Program("RALNUM", "01 X PIC X(3).", ""), "an alphanumeric item", (AlphanumericData, $"{NotZoned} (X)")),
-        R("rfraction", 2023, Program("RFRACTION", "01 F PIC 9V9.", ""), "a fraction",
-            (ZonedIntegerData, "a numeric item with a fraction or a scaling position (F)")),
-        R("rredefines", 2023, Program("RREDEFINES", "01 A PIC 9.\n01 B REDEFINES A PIC 9.", ""), "REDEFINES",
-            (GroupRecords, "an item that redefines, is redefined or is renamed (A)"),
-            (GroupRecords, "an item that redefines, is redefined or is renamed (B)")),
-        R("rlevel88", 2023, Program("RLEVEL88", "01 A PIC 9.\n    88 A-ON VALUE 1.", ""), "a condition-name",
-            (ConditionNames, "an item with condition-names (A)")),
-        R("rglobal", 2023, Program("RGLOBAL", "01 A PIC 9 GLOBAL.", ""), "GLOBAL",
-            (ExternalAndGlobalData, "an EXTERNAL, GLOBAL, BASED, CONSTANT RECORD, PROPERTY, ANY LENGTH or DYNAMIC LENGTH item (A)")),
-        R("rsameas", 2023, Program("RSAMEAS", "01 B SAME AS N.", ""), "SAME AS",
-            (GroupRecords, "a TYPEDEF, TYPE or SAME AS item (B)")),
-        R("rsync", 2023, Program("RSYNC", "01 A PIC 9 SYNCHRONIZED.", ""), "SYNCHRONIZED",
-            (ZonedIntegerData, "a BLANK WHEN ZERO, JUSTIFIED, SYNCHRONIZED, ALIGNED or SELECT WHEN item (A)")),
-        R("rvaluezero", 2023, Program("RVALUEZERO", "01 A PIC 9 VALUE ZERO.", ""), "VALUE ZERO",
-            (ZonedIntegerData, "a VALUE that is not an integer literal (A)")),
-
-        // ── CilLowering.Admit: the compilation and the unit ─────────────────────────────────────────────────────────────
-        R("rturn", 2023, CilWitnesses.Fixed(">>TURN EC-ALL CHECKING ON") + Program("RTURN", "", ""), "TURN checking on", (ExceptionMachinery, null)),
+        // ── The compilation and the unit ──
+        R("rturn", 2023, CilWitnesses.Fixed(">>TURN EC-ALL CHECKING ON") + Program("RTURN", "", ""), "TURN checking on", ExceptionStatements),
         R("rfiles", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RFILES.
@@ -166,7 +130,7 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION.
             MAIN-PARA.
                 STOP RUN.
-            """), "a file", (FilesAndDeclaratives, null)),
+            """), "a file", FileInputOutput, Unconverted),
         R("rfunction", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             FUNCTION-ID. RFUNCTION.
@@ -178,7 +142,7 @@ internal static class CilRefusalWitnesses
                 MOVE 1 TO R.
                 GOBACK.
             END FUNCTION RFUNCTION.
-            """), "a FUNCTION-ID", (FunctionsAndPrototypes, null), (ContainedAndAttributedPrograms, null)),
+            """), "a FUNCTION-ID", ParametersAndLinkage, Unconverted),
         R("rnested", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RNESTED.
@@ -192,15 +156,14 @@ internal static class CilRefusalWitnesses
                 GOBACK.
             END PROGRAM INNER.
             END PROGRAM RNESTED.
-            """), "a contained program", (ContainedAndAttributedPrograms, null),
-            (ProgramShell, "a compilation group of more than one program")),
+            """), "a contained program"),
         R("rinitial", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RINITIAL IS INITIAL.
             PROCEDURE DIVISION.
             MAIN-PARA.
                 STOP RUN.
-            """), "an INITIAL program", (ContainedAndAttributedPrograms, null)),
+            """), "an INITIAL program"),
         R("rtwo", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RTWO.
@@ -214,7 +177,7 @@ internal static class CilRefusalWitnesses
             MAIN-PARA.
                 GOBACK.
             END PROGRAM RTWOB.
-            """), "two programs", (ProgramShell, "a compilation group of more than one program")),
+            """), "two programs"),
         R("rlinkage", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RLINKAGE.
@@ -224,7 +187,7 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION USING P.
             MAIN-PARA.
                 GOBACK.
-            """), "a parameter", (ParametersAndLinkage, null)),
+            """), "a parameter", ParametersAndLinkage, Unconverted),
         R("rlocal", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RLOCAL.
@@ -234,10 +197,9 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION.
             MAIN-PARA.
                 STOP RUN.
-            """), "LOCAL-STORAGE", (ParametersAndLinkage, null)),
-        R("rtypedef", 2023, Program("RTYPEDEF", "01 T TYPEDEF PIC 9.", ""), "a TYPEDEF", (ExternalAndGlobalData, null)),
-        R("rexternal", 2023, Program("REXTERNAL", "01 A PIC 9 EXTERNAL.", ""), "an EXTERNAL item's backing",
-            (ParametersAndLinkage, null)),
+            """), "LOCAL-STORAGE", Unconverted),
+        R("rtypedef", 2023, Program("RTYPEDEF", "01 T TYPEDEF PIC 9.", ""), "a TYPEDEF"),
+        R("rexternal", 2023, Program("REXTERNAL", "01 A PIC 9 EXTERNAL.", ""), "an EXTERNAL item's backing", ExternalAndGlobalData, GroupRecords),
         R("rreport", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RREPORT.
@@ -255,8 +217,7 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION.
             MAIN-PARA.
                 STOP RUN.
-            """), "a REPORT SECTION, whose file the compilation's admission refuses first; the unit's facts are still read",
-            (FilesAndDeclaratives, null), (ReportScreenCommunicationSections, null)),
+            """), "a REPORT SECTION, whose file the compilation's admission refuses first; the unit's facts are still read", BinaryPackedData, FileInputOutput, ReportScreenCommunicationSections, Unconverted),
         R("rcommunication", 85, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RCOMMUNICATION.
@@ -267,7 +228,7 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION.
             MAIN-PARA.
                 STOP RUN.
-            """), "a COMMUNICATION SECTION", (ReportScreenCommunicationSections, null)),
+            """), "a COMMUNICATION SECTION", GroupRecords, MessagingAndTransactions),
         R("rdebug", 85, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RDEBUG.
@@ -282,7 +243,7 @@ internal static class CilRefusalWitnesses
             S SECTION.
             MAIN-PARA.
                 STOP RUN.
-            """), "USE FOR DEBUGGING", (Debugging, null)),
+            """), "USE FOR DEBUGGING"),
         R("rsegment", 85, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RSEGMENT.
@@ -290,7 +251,7 @@ internal static class CilRefusalWitnesses
             S1 SECTION 60.
             MAIN-PARA.
                 STOP RUN.
-            """), "an independent segment", (PerformAndGoTo, "independent segments")),
+            """), "an independent segment"),
         R("roptions", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. ROPTIONS.
@@ -299,7 +260,7 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION.
             MAIN-PARA.
                 STOP RUN.
-            """), "an OPTIONS paragraph", (ProgramShell, "an OPTIONS paragraph")),
+            """), "an OPTIONS paragraph"),
         R("rcollating", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RCOLLATING.
@@ -311,12 +272,12 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION.
             MAIN-PARA.
                 STOP RUN.
-            """), "a PROGRAM COLLATING SEQUENCE", (ProgramShell, "an OBJECT-COMPUTER classification or collating sequence")),
+            """), "a PROGRAM COLLATING SEQUENCE"),
         R("rclass", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             CLASS-ID. RCLASS.
             END CLASS RCLASS.
-            """), "a CLASS-ID", (ObjectOrientedUnits, null), (ProgramShell, "a compilation group that defines no program")),
+            """), "a CLASS-ID", Unconverted),
         R("rprogspec", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RPROGSPEC.
@@ -327,8 +288,7 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION.
             MAIN-PARA.
                 STOP RUN.
-            """), "a program specifier naming a program of the external repository",
-            (InterProgramCommunication, "program specifiers")) with { Repository = PublishedProgram },
+            """), "a program specifier naming a program of the external repository") with { Repository = PublishedProgram },
         R("rrepoclass", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RREPOCLASS.
@@ -342,8 +302,7 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION.
             MAIN-PARA.
                 STOP RUN.
-            """), "a class of the external repository", (Repository, null)) with { Repository = PublishedClass },
-        R("rdigits", 2023, Program("RDIGITS", "", ""), "--numeric-display digits",
-            (Display, "the digit-image form of a numeric item (--numeric-display digits)")) with { NumericDisplay = NumericDisplayForm.Digits },
+            """), "a class of the external repository", GroupRecords) with { Repository = PublishedClass },
+        R("rdigits", 2023, Program("RDIGITS", "", ""), "--numeric-display digits") with { NumericDisplay = NumericDisplayForm.Digits },
     ];
 }

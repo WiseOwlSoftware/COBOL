@@ -118,7 +118,7 @@ public sealed record StatementScope(StatementSpan Span, Block Body) : EmitStmt;
 
 /// <summary>
 /// ⛔ THE MIGRATION HATCH (kb/Work PB6838 decision 7): the exact <see cref="CodeWriter"/> operations an unconverted emitter made, replayed verbatim by the C# printer.
-/// The CIL back ends never admit it. The set of members allowed to make one only shrinks (<c>UnconvertedCSharpRatchetDriftTests</c>); the type is deleted when the set is empty.
+/// The CIL back ends never admit it. Analyzer WOCA0006 refuses one in a Converted family's members; the type is deleted when no family is below Converted.
 /// </summary>
 /// <param name="Recording">The calls, in the order they were made.</param>
 /// <param name="Site">The emitter member that recorded them, <c>file#member</c>, taken where the recording began.</param>

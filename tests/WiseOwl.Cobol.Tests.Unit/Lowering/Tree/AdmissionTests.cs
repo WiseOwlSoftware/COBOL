@@ -19,6 +19,10 @@ public sealed class AdmissionTests
 {
     private static readonly EmitFamilyStatuses Current = EmitFamilyStatuses.Current;
 
+    /// <summary>The table in which every family is Unconverted: the floor each test below moves one family from, whatever the live table says.</summary>
+    private static readonly EmitFamilyStatuses Unconverted =
+        EmitFamilies.All.Aggregate(Current, static (table, row) => table.With(row.Family, EmitFamilyStatus.Unconverted));
+
     private static EmitModule Raw(EmitFamily family, StatementSpan? span = null)
     {
         var b = new EmitBuilder();
@@ -33,7 +37,7 @@ public sealed class AdmissionTests
     {
         foreach (AdmissionPolicy policy in Enum.GetValues<AdmissionPolicy>())
         {
-            AdmissionResult result = Admission.Decide(Sound(), policy);
+            AdmissionResult result = Admission.Decide(Sound(), policy, Unconverted);
             Assert.False(result.Admitted);
             AdmissionReason reason = result.Reasons[0];
             Assert.Equal(EmitFamily.Display, reason.Family);
@@ -45,10 +49,10 @@ public sealed class AdmissionTests
     public void TheFloor_IsConvertedForAnExplicitBackEnd_AndLoweredForAuto()
     {
         EmitModule module = Sound();   // every node of the Display family
-        EmitFamilyStatuses converted = Current.With(EmitFamily.Display, EmitFamilyStatus.Converted);
+        EmitFamilyStatuses converted = Unconverted.With(EmitFamily.Display, EmitFamilyStatus.Converted);
         Assert.True(Admission.Decide(module, AdmissionPolicy.Explicit, converted).Admitted);
         Assert.False(Admission.Decide(module, AdmissionPolicy.Auto, converted).Admitted);
-        EmitFamilyStatuses lowered = Current.With(EmitFamily.Display, EmitFamilyStatus.Lowered);
+        EmitFamilyStatuses lowered = Unconverted.With(EmitFamily.Display, EmitFamilyStatus.Lowered);
         Assert.True(Admission.Decide(module, AdmissionPolicy.Auto, lowered).Admitted);
         Assert.True(Admission.Decide(module, AdmissionPolicy.Explicit, lowered).Admitted);
         Assert.Empty(Admission.Decide(module, AdmissionPolicy.Auto, lowered).Reasons);
@@ -68,7 +72,7 @@ public sealed class AdmissionTests
             Assert.Equal(EmitFamily.Move, reason.Family);
             Assert.Equal("WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.Emit", reason.Site);
             Assert.Equal(span, reason.Span);
-            Assert.Contains("the MOVE statement still writes raw C# text", reason.Text, StringComparison.Ordinal);
+            Assert.Contains("the MOVE statement still recorded as raw C# text by", reason.Text, StringComparison.Ordinal);
         }
         AdmissionReason hatch = Admission.Decide(Raw(EmitFamily.Unconverted), AdmissionPolicy.Auto).Reasons.Single();
         Assert.StartsWith("raw C# text recorded by WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#MoveEmitter.Emit", hatch.Text, StringComparison.Ordinal);
@@ -87,8 +91,8 @@ public sealed class AdmissionTests
         using (b.Family(EmitFamily.ProgramShell))
             module = new EmitModule([new EmitUnit("u", b.Block(Of(EmitFamily.Display), Of(EmitFamily.Move), Of(EmitFamily.Display)))], b.Stamp(new ModuleDecl("M", [], [])));
 
-        Assert.Single(Admission.Decide(module, AdmissionPolicy.Auto).Reasons);
-        ImmutableArray<AdmissionReason> all = Admission.Decide(module, AdmissionPolicy.Explicit).Reasons;
+        Assert.Single(Admission.Decide(module, AdmissionPolicy.Auto, Unconverted).Reasons);
+        ImmutableArray<AdmissionReason> all = Admission.Decide(module, AdmissionPolicy.Explicit, Unconverted).Reasons;
         Assert.Equal([EmitFamily.Display, EmitFamily.Move, EmitFamily.ProgramShell], all.Select(r => r.Family).Distinct());
         Assert.Equal(all.Length, all.Select(r => (r.Family, r.Text, r.Site)).Distinct().Count());
     }
@@ -115,6 +119,6 @@ public sealed class AdmissionTests
         AdmissionResult every = Admission.Decide(module, AdmissionPolicy.Explicit);
         Assert.False(every.Admitted);
         Assert.Contains(every.Reasons, r => r.Site is not null && Regex.IsMatch(r.Site, @"^WiseOwl\.Cobol\.Lowering/\w+\.cs#\w+$")
-            && r.Text.StartsWith("raw C# text recorded by", StringComparison.Ordinal));
+            && r.Text.Contains("raw C# text", StringComparison.Ordinal));
     }
 }

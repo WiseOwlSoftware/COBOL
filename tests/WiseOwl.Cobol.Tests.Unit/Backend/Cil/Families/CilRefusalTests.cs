@@ -1,52 +1,44 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Backend.Cil.Families;
-using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
-using WiseOwl.Cobol.Editions.Diagnostics;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
-/// ⛔ A PROGRAM THE CIL LOWERING DOES NOT COMPILE IS REFUSED BY NAME, AND NOTHING IS WRITTEN (kb/Work PB6834 P6;
-/// <c>CilBackend.Emit</c>). Each refusal witness (<see cref="CilRefusalWitnesses"/>) compiles under the C# back end, so the
-/// source is valid; under srm and under cecil the outcome is <see cref="CompilerDriver.Outcome.BackendRefused"/>, its
-/// diagnostics are exactly the CIL0001 refusals the witness states (family and shape, in order, no other error), and the
-/// compilation's directory holds no assembly and no PDB.
+/// ⛔ THE IL PRINTER'S FRONTIER (kb/Work PB6834 P6, PB6939; <c>CilBackend.Print</c>). Each frontier witness (<see cref="CilRefusalWitnesses"/>) compiles under the C# back
+/// end, so the source is valid. A witness with pending families (<see cref="CilWitnessProgram.Pending"/>) is refused by srm and cecil in the name of exactly those
+/// families, and nothing is written (<see cref="CilWitness.AssertRefusedNaming"/>); a witness with none compiles under both and its run writes what the C# image of
+/// the same tree writes. A family's conversion moves its witnesses across the frontier, and the test says which list to change.
 /// </summary>
 public sealed class CilRefusalTests
 {
-    /// <summary>The refusal witnesses, by name.</summary>
+    /// <summary>The frontier witnesses, by name.</summary>
     public static TheoryData<string> Witnesses => [.. CilRefusalWitnesses.All.Select(w => w.Name)];
 
     [Theory]
     [MemberData(nameof(Witnesses))]
-    public void BothCilBackEnds_RefuseTheWitness_ByExactlyItsRefusals_AndWriteNothing(string name)
+    public void BothCilBackEnds_RefuseTheWitness_NamingExactlyItsPendingFamilies_OrRunItAsCSharpDoes(string name)
     {
         CilWitnessProgram witness = CilRefusalWitnesses.All.Single(w => w.Name == name);
-        Assert.NotEmpty(witness.Refusals);
         CilWitness.WithEach(witness, CilWitness.All, compilations =>
         {
             CilCompilation csharp = compilations.Single(c => c.Backend == BackendId.CSharp);
-            Assert.True(csharp.Result.Success, "the refusal witness must be a program the C# back end compiles: " + CilWitness.Describe(csharp));
+            Assert.True(csharp.Result.Success, "the frontier witness must be a program the C# back end compiles: " + CilWitness.Describe(csharp));
+            var expected = CilWitness.Run(csharp);
             foreach (CilCompilation c in compilations.Where(c => c.Backend != BackendId.CSharp))
             {
-                string who = CilWitness.Describe(c);
-                Assert.True(c.Result.Status == CompilerDriver.Outcome.BackendRefused, who);
-                string[] expected = [.. witness.Refusals.Select(r => new CilRefusal(r.Family, r.Shape, null).ToDiagnostic(c.Backend).Message)];
-                string[] actual = [.. c.Result.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)
-                    .Select(d => d.Code == CilRefusal.Code ? d.Message : $"{d.Code}: {d.Message}")];
-                Assert.True(expected.SequenceEqual(actual),
-                    $"{who}\nexpected:\n  {string.Join("\n  ", expected)}\nactual:\n  {string.Join("\n  ", actual)}");
-                // Nothing of the witness's own is written (a repository module the witness reads was published before it).
-                Assert.False(File.Exists(c.Dll), $"{who}: the refused compilation wrote {c.Dll}");
-                Assert.False(File.Exists(c.Pdb), $"{who}: the refused compilation wrote {c.Pdb}");
-                if (witness.Repository is null)
+                if (witness.Pending.Count > 0)
                 {
-                    Assert.Empty(Directory.EnumerateFiles(c.Directory, "*.dll"));
-                    Assert.Empty(Directory.EnumerateFiles(c.Directory, "*.pdb"));
+                    CilWitness.AssertRefusedNaming(witness, c, witness.Pending);
+                    continue;
                 }
+                string who = CilWitness.Describe(c);
+                Assert.True(c.Result.Success, $"{who}\nthe witness names no pending family, so the IL printer must take it");
+                var run = CilWitness.Run(c);
+                Assert.True(expected.Stdout == run.Stdout, $"{who}: stdout\nexpected (csharp): {expected.Stdout}\nactual:            {run.Stdout}");
+                Assert.True(expected.Stderr == run.Stderr, $"{who}: stderr\nexpected (csharp): {expected.Stderr}\nactual:            {run.Stderr}");
+                Assert.True(expected.ExitCode == run.ExitCode, $"{who}: exit status {run.ExitCode}, csharp's {expected.ExitCode}");
             }
         });
     }

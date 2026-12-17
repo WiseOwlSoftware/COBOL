@@ -104,7 +104,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
         // (X3.23-1985 USE FOR DEBUGGING general rules 5 d / 6 c; DebugTriggerEmitter.LandBeforeTransfer).
         if (s is IBoundTransfersControl) _debug.LandBeforeTransfer();
         // DESIGN-listing.md section 6.9: the statement's code is mapped to where it is written, its sequence point at its first line of code.
-        using var mapped = _ctx.Writer.MapStatement(s.Span);
+        using var mapped = _ctx.Writer.MapStatement(s.Span, s.Span is null ? Tree.EmitFamily.None : Tree.EmitFamilies.Of(s).Family);
         // the arithmetic in force for the statement is the one the binder bound it under (§2002:8.8.1.3).
         using var arithmetic = s.NativeArithmeticOperation is { } native
             ? _ctx.NativeArithmeticOperation.Push(native) : (Scoped<bool>.RestoreScope?)null;

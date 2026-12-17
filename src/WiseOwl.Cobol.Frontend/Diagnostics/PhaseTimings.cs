@@ -27,6 +27,10 @@ public enum CompilePhase
     RoslynCompile,
     /// <summary>Roslyn: emit the PE and PDB.</summary>
     RoslynEmit,
+    /// <summary>A CIL back end: admitting the emit tree and printing it as an IL module (the IL printer; no Roslyn).</summary>
+    PrintIl,
+    /// <summary>A CIL back end: the writer (System.Reflection.Metadata or Cecil) encoding the module as the PE and portable PDB.</summary>
+    WriteIl,
     /// <summary>Writing the <c>.g.cs</c> and packaging the runtime beside the assembly.</summary>
     Write,
     /// <summary>Building and writing the source listing.</summary>

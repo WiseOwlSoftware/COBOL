@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 public sealed class CilMetadataSurfaceTests
 {
     /// <summary>The accepted witnesses, by name.</summary>
-    public static TheoryData<string> Witnesses => [.. CilWitnesses.All.Select(w => w.Name)];
+    public static TheoryData<string> Witnesses => [.. CilWitnesses.Admitted.Select(w => w.Name)];
 
     [Theory]
     [MemberData(nameof(Witnesses))]
@@ -71,7 +71,7 @@ public sealed class CilMetadataSurfaceTests
     /// and not from it; srm and cecil write the same rows, at 85 and at 2002, as the C# back end's image shows them.</summary>
     [Theory]
     [InlineData("cil5x85", 1)]
-    [InlineData("add2002", 0)]
+    [InlineData("cil5x02", 0)]
     public void TheIsCobol85MethodImpl_IsTheCSharpBackEnds_At85And2002(string name, int rows)
     {
         CilWitnessProgram witness = CilWitnesses.All.Single(w => w.Name == name);
