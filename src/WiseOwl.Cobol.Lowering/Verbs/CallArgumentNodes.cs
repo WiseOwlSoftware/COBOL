@@ -1,0 +1,579 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.DataDivision;
+using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime;
+
+namespace WiseOwl.Cobol.Lowering.Verbs;
+
+/// <summary>
+/// ⛔ THE ACTIVATING ELEMENT'S ARGUMENTS AS EMIT-TREE NODES (ISO §2023:14.2.3 GR8–GR10, §2023:14.9.4.4 GR3a, GR3d, GR11 and GR12; DESIGN-emit-tree.md section 4, the
+/// InterProgramCommunication family): one <c>CobolArg</c> per argument and for the RETURNING item, built from the ONE classification of a place's crossing
+/// (<see cref="ActivationCrossing"/>), so the activating element's carrier and the activated element's formal cannot drift apart. A BY REFERENCE carrier is an accessor over the
+/// argument's storage (<c>ManagedPointer&lt;T&gt;.OverField</c>, GR8's "same storage area") whose lambdas read the CALL's identified storage through the CALL's closure environment
+/// (<see cref="EmitCall"/>); a BY CONTENT or BY VALUE carrier is a snapshot cell (GR9, GR10). The CALL, the function activation and the INVOKE build their arguments here. A
+/// place reads and stores through <see cref="PlaceTree"/>, and through <see cref="InterProgramDoors"/> where the tree builds none; a value another family still renders as
+/// text (a MOVE's record, a group move's sender, a boolean value) enters as that family's door hole.
+/// </summary>
+internal sealed partial class CallEmitter
+{
+    private static readonly PrimitiveType Bool = new(Primitive.Boolean);
+    private static readonly PrimitiveType Int = new(Primitive.Int32);
+    private static readonly PrimitiveType Text = new(Primitive.String);
+    private static readonly PrimitiveType Real = new(Primitive.Double);
+    private static readonly PrimitiveType Wide = new(Primitive.Int128);
+    private static readonly EmitType Pointer = RuntimeRefs.Types.ManagedPointer;
+    private static readonly EmitType ArgType = RuntimeRefs.Types.CobolArg;
+    private static readonly EmitType NullableArg = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.CobolArg]);
+    private static readonly EmitType NullableSending = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.MoveSending]);
+    private static readonly EmitType NullableReal = new GenericInstance(RuntimeRefs.Types.Nullable_1, [new PrimitiveType(Primitive.Double)]);
+    private static readonly EmitType AtomArray = new ArrayType(RuntimeRefs.Types.GroupAtom);
+    private static readonly EmitType VarGroup = RuntimeRefs.Types.CobolVarGroup;
+
+    private TreeEmission Tree => ctx.Tree ?? throw new InvalidOperationException("internal: an activation stands in a unit that lowers no tree");
+
+    private EmitBuilder B => Tree.Builder;
+
+    /// <summary>The closure environment of the activation being built: its identification's captured variables, which the accessor lambdas read (<see cref="EmitCall"/>).
+    /// Null while no activation with an identification is being built.</summary>
+    private int? _environment;
+
+    // ── The argument ───────────────────────────────────────────────────────────────────────────
+
+    /// <summary>The <c>CobolArg</c> of one bound argument (caller side; design D1/D2): the carrier (<see cref="ArgCarrier"/>), landed for a known numeric formal
+    /// (<see cref="LandedForFormal"/>, §2023:14.2.3 GR9/GR10), described for §2023:14.9.4.4 GR3d (<see cref="Described(BoundCallArg, EmitExpr, bool)"/>), and, at a site that leaves the
+    /// crossing to the activation boundary, with GR9's sending operand stated (<see cref="WithMoveSending"/>). BY CONTENT and BY VALUE snapshot the value AT CALL INITIATION,
+    /// which also realizes GR3a's once-only evaluation for those modes.</summary>
+    internal EmitExpr Arg(BoundCallArg a, bool describe, bool landsAtRunTime)
+    {
+        bool approximateReal = false;
+        var built = Described(a, LandedForFormal(a, ArgCarrier(a, ref approximateReal)), describe);
+        return landsAtRunTime ? WithMoveSending(a, built, approximateReal) : built;
+    }
+
+    /// <summary><c>new CobolArg(mode, carrier, num, atoms, Length, Description, Area, Sending)</c>, every argument stated (the C# printer leaves out the trailing ones at their defaults).</summary>
+    private EmitExpr NewArg(CobolPassMode mode, EmitExpr carrier, EmitExpr? profile = null, EmitExpr? atoms = null, EmitExpr? area = null)
+    {
+        var b = B;
+        return b.New(RuntimeRefs.CobolArg.New, Mode(mode), AsPointer(carrier), NullableProfileOf(profile), atoms ?? b.Constant(AtomArray, null),
+            b.Constant(Int, RuntimeApi.UnstatedBoundaryLength), b.Constant(RuntimeRefs.Types.ActivationDescription, null), area ?? b.Constant(RuntimeRefs.Types.CellPointer, null),
+            b.Constant(NullableSending, null));
+    }
+
+    private EmitExpr Mode(CobolPassMode mode) => B.Constant(RuntimeRefs.Types.CobolPassMode, (int)mode);
+
+    /// <summary>A carrier as the <c>ManagedPointer</c> the argument holds: a <c>ManagedPointer&lt;T&gt;</c> upcast, which C# and the IL leave implicit.</summary>
+    private EmitExpr AsPointer(EmitExpr carrier) =>
+        EmitTypeText.Same(carrier.Type, Pointer) ? carrier : B.Convert(carrier, Pointer, ConversionKind.Reference);
+
+    private EmitExpr NullableProfileOf(EmitExpr? profile) =>
+        profile is null ? B.Constant(NullableProfile, null) : B.New(new CtorRef(NullableProfile, [RuntimeRefs.Types.NumProfile]), profile);
+
+    /// <summary><c>ManagedPointer&lt;T&gt;.Cell(value)</c>: a detached cell holding <paramref name="value"/>.</summary>
+    private EmitExpr Cell(EmitType carrier, EmitExpr value) => B.Call(RuntimeRefs.ManagedPointer_1.Cell.On(carrier), null, value);
+
+    /// <summary>A construct the compiler gives no argument value: <c>NotImplemented.Value&lt;string&gt;(feature)</c>, which fails loud when it is reached (§1.4).</summary>
+    private EmitExpr LoudText(string feature) => B.Call(RuntimeRefs.NotImplemented.Value.On(Text), null, B.Constant(Text, feature));
+
+    /// <summary>The argument's <c>CobolArg</c> before the §2023:14.2.3 GR9/GR10 landing <see cref="LandedForFormal"/> wraps around it.</summary>
+    /// <param name="a">The argument.</param>
+    /// <param name="approximateReal">Set when the argument is an expression whose binary64 value is an engine's APPROXIMATION (a function's returned value;
+    /// <c>NumX.Approximate</c>): the cell cannot say so, and the MOVE that sends it must read it by its shortest round-trip decimal (<c>MoveSending.Approximate</c>).</param>
+    private EmitExpr ArgCarrier(BoundCallArg a, ref bool approximateReal)
+    {
+        var b = B;
+        // §2023:14.9.4.4 GR11: the omitted argument crosses as the NULL carrier — CobolArgAdapt.Present answers false, the formal's adapters hand out the GR12 checked-raise
+        // carrier, and a forwarded omitted formal stays omitted (GR1c) because IsNull rides the carrier itself.
+        if (a.Omitted) return NewArg(CobolPassMode.Reference, b.Load(b.FieldAt(null, RuntimeRefs.ManagedPointer.Null)));
+        // §2023:14.9.4.2 Format 2's boolean-expression-1 — FIRST, because a boolean value is string-carried like an alphanumeric one and the arms below read a place or an
+        // operand this argument does not have. A known formal's record is filled by GR9's MOVE through the one boolean-argument record the INVOKE lane uses; with no formal
+        // known the value crosses as itself at §2023:8.8.2 rule 10's width (GR9's first regime).
+        if (a.ContentBool is { } cb)
+            return NewArg(a.Mode, Cell(Text, a.Formal is { } bf
+                ? InterProgramDoors.Text(b, BooleanArgumentRecord(cb, bf), Text)
+                : InterProgramDoors.Text(b, BooleanRenderer.RenderAtItemWidth(cb, num), Text)));
+        // ⛔ AN ADDRESS-IDENTIFIER CROSSES AS A DETACHED POINTER VALUE IN EVERY MODE: §2023:14.9.4.3 SR4 makes it a SENDING operand even BY REFERENCE and SR5 withholds the
+        // receiving role, so the carrier is a cell holding "the unique data item of class pointer" §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 create (Annex D.6.5.6.4: "it will
+        // never be updated even when passed by reference"). The mode still rides the wire for the activated element's adapters.
+        if (a.DataAddress is { } da) return NewArg(a.Mode, Cell(Pointer, AsPointer(ptr.AddressOf(da))));
+        if (a.ProgramAddress is { } pa) return NewArg(a.Mode, Cell(RuntimeRefs.Types.ProgramPointer, ptr.ProgramAddress(pa, callArgument: true)));
+        if (a.Place is { } p) return PlaceArg(a, p);
+        return ValueArg(a, ref approximateReal);
+    }
+
+    /// <summary>The <c>CobolArg</c> of an argument that is a data item (<see cref="ArgCarrier"/>), with the argument's CARRIED DESCRIPTION (<see cref="PlaceDescription"/>):
+    /// its whole numeric profile, because a formal that sees this storage as characters sees its representation (§2023:14.2.3 GR8 / GR9's first branch), and a group's
+    /// §2023:8.5.1.12 layout, the one description a variable-length group formal needs to meet a fixed-length group argument (§2023:14.8.2.2).</summary>
+    private EmitExpr PlaceArg(BoundCallArg a, Place p)
+    {
+        var b = B;
+        var (profile, atoms) = PlaceDescription(p);
+        // ⛔ Only a group with NO boundary image at all (a pointer or object-class leaf, a variable-length shape outside the current-extent gate) is loud: §2023:14.8.2.2
+        // admits a variable-length group across the boundary "subject to compatibility as described in 8.5.1.12", checked at bind.
+        if (HasNoBoundaryImage(p))
+            return NewArg(a.Mode, Cell(Text, LoudText(TierCIsland.Reason(p.Item, "CALL USING group"))));
+        // ⛔ FORWARDING A FORMAL PARAMETER AS AN ARGUMENT — §2023:8.8.4.8.4 GR1c and §2023:14.9.4.4 GR12, for every passing mode and every residency: omission is
+        // TRANSITIVE through any number of forwardings, and GR12 exempts this reference form ("except as an argument"), so the forward must not read the formal either.
+        // WholeFormal recognizes the case structurally, so a SUBITEM or subscripted reference keeps the ordinary build and still raises inside an omitted formal.
+        var forward = WholeFormal(p);
+        var probe = ctx.Element.WholeFormalProbe(p);
+        if (a.Mode == CobolPassMode.Reference)
+        {
+            // A CARRIER-RESIDENT formal's carrier IS the caller's storage (GR8), so passing it through is both the presence fact and the aliasing, and its argument's AREA
+            // rides along, so an area formal of the next activation is laid over the same positions.
+            if (forward is { CarrierResident: true } resident)
+                return NewArg(CobolPassMode.Reference, InterProgramDoors.FormalCarrier(b, resident.CarrierField), profile, atoms, ArgumentAreaNode(p));
+            // A NON-resident formal (an AREA formal, a variable-length group's image) is passed on as a fresh view over its storage, and only the PRESENCE is taken from the
+            // incoming carrier: rebuilding it unconditionally made an omitted group formal arrive at the next activation as PRESENT.
+            return NewArg(CobolPassMode.Reference, Forwarded(probe, RefCarrier(p)), profile, atoms, ArgumentAreaNode(p));
+        }
+        // §2023:14.2.3 GR9's MOVE leg: the record of a known non-numeric formal's description, filled by the MOVE, read through the same omitted-formal guard as the
+        // snapshot below (§2023:8.8.4.8.4 GR1c, §2023:14.9.4.4 GR12).
+        if (MovedFormal(a) is { } record)
+            return MovedArg(Forwarded(probe, Cell(Text, InterProgramDoors.Text(b, records.RecordValue(new BoundFieldOperand(p), record), Text))));
+        // ⛔ …and a KNOWN GROUP FORMAL's is GR4's non-elementary MOVE: "no conversion of data from one form of internal representation to another", so a USAGE BIT or
+        // USAGE NATIONAL elementary argument crosses as its STORAGE image, the one codec a MOVE to the group uses (StorageImage.GroupMoveSender).
+        if (GroupFormal(a) is not null && StorageImage.CarrierDiffersFromStorage(p))
+            return NewArg(a.Mode, Forwarded(probe, Cell(Text, GroupMoveSender(new BoundFieldOperand(p)))), profile, atoms);
+        // BY CONTENT — "a record … allocated by the activating element" (GR9) — and BY VALUE with an identifier argument (a function's BY VALUE formal, §2023:8.4.3.2.4 GR5c):
+        // both are value snapshots at activation initiation. ⛔ The snapshot READS the operand, so a forwarded formal's read is guarded (GR12), which also carries the
+        // omission on (GR1c). ⛔ A GROUP WHOSE VALUES RIDE MANAGED SLOTS crosses BY CONTENT as its detached record (ContentRecord), which the formal of the same type is laid
+        // over; its carrier is read only by a formal that cannot be, so it is a VIEW, read when (if ever) it is asked for.
+        var contentRecord = ContentRecordArea(a, p);
+        EmitExpr snapshot = contentRecord is not null
+            ? ReadOnlyTextView(ContentImage(p))
+            : ActivationCrossing.Of(p) switch
+            {
+                CallCrossing.VarGroup => Cell(VarGroup, InterProgramDoors.Text(b, PlaceRenderer.VarGroupBoundaryImage(p, "CALL argument"), VarGroup)),
+                CallCrossing.Text => Cell(Text, ContentImage(p)),
+                // Native and Managed both snapshot the storage's own value into a detached cell of its own carrier — GR9/GR10's allocated record, whose filling is "a COMPUTE
+                // statement without the ROUNDED phrase" for a numeric formal and "a SET statement" for one of class object or pointer.
+                _ => Cell(p.Item.ElementTreeType(), CarrierRead(p)),
+            };
+        return NewArg(a.Mode, Forwarded(probe, snapshot), profile, atoms, contentRecord);
+    }
+
+    /// <summary>The <c>CobolArg</c> of an argument that is no data item (<see cref="ArgCarrier"/>): a literal, a figurative constant, an arithmetic expression, a function
+    /// value or NULL.</summary>
+    private EmitExpr ValueArg(BoundCallArg a, ref bool approximateReal)
+    {
+        var b = B;
+        switch (a.Value)
+        {
+            // §2023:14.2.3 GR9's MOVE leg for every operand shape a MOVE can send, into the record of a known non-numeric formal's description: `12.5` into PIC ZZ9.99 is
+            // edited and `-5` into PIC X(4) loses its sign (§2023:14.9.25.4 GR6), a literal into a JUSTIFIED formal is right-justified.
+            case { } sent when sent is not BoundPredefinedNull && MovedFormal(a) is { } record:
+                return MovedArg(Cell(Text, InterProgramDoors.Text(b, records.RecordValue(sent, record), Text)));
+            // ⛔ A national literal (usage national, §2023:8.3.3.5.4 GR3a) into a KNOWN GROUP formal is GR4's unconverted move, so it crosses as its storage image; into any other
+            // formal it crosses as its characters.
+            case BoundStringLiteral s:
+                return NewArg(a.Mode, Cell(Text, GroupFormal(a) is not null ? GroupMoveSender(s) : b.Constant(Text, s.Value)));
+            // ⛔ ONE NUMERIC-ARGUMENT FUNNEL, except into a known formal of another category: a GROUP formal is §2023:14.9.25.4 GR4's non-elementary move, so the literal crosses as a
+            // MOVE of it to the group stores it (docs/CONFORMANCE.md D-B4).
+            case BoundNumericLiteral n when a.Formal is { IsGroup: true }:
+                return NewArg(a.Mode, Cell(Text, GroupMoveSender(n)));
+            case BoundNumericLiteral n:
+                return NumericLiteralArg(a.Mode, n.Text);
+            // ⛔ A CHARACTER-VALUED INTRINSIC FUNCTION-IDENTIFIER CROSSES ON THE STRING CHANNEL: §2023:15.4 puts the returned value in "a temporary elementary data item" of the
+            // function's category, so it crosses exactly as a nonnumeric literal of that category does — and into a KNOWN GROUP formal as GR4's unconverted move.
+            case BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean } } sc:
+                return NewArg(a.Mode, Cell(Text, GroupFormal(a) is not null ? GroupMoveSender(sc) : CharacterOperandDoors.AsString(b, num, sc, deSign: false, category: null)));
+            // ⛔ A NUMERIC FUNCTION'S VALUE INTO A KNOWN PLAIN-GROUP FORMAL IS GR4's UNCONVERTED MOVE: the digits of its value through the one group-move sender.
+            case BoundComputedOperand { IsNumericFunctionValue: true } nf when GroupFormal(a) is not null:
+                return NewArg(a.Mode, Cell(Text, GroupMoveSender(nf)));
+            case BoundComputedOperand expr:
+                return ComputedArg(a, expr, ref approximateReal);
+            // ⛔ NULL IS AN IDENTIFIER, NOT A FILL (§2023:8.4.3.1.2 Format 8, §2023:8.4.3.10.3 SR1a): it crosses in its OWN mode as the storage-free NULL carrier whose value the
+            // formal's own slot adapter supplies (§2023:14.8.2.3.3 hands it to a pointer or object-reference formal by a SET).
+            case BoundPredefinedNull:
+                return NewArg(a.Mode, b.Load(b.FieldAt(null, RuntimeRefs.PredefinedNullArgument.Instance)));
+            // ⛔ A FIGURATIVE CONSTANT / ALL LITERAL FILLS THE FORMAL'S ALLOCATED RECORD through the ONE fill the INVOKE lane shares (FigurativeArgumentImage).
+            case BoundAllLiteral or BoundFigurative:
+                return NewArg(CobolPassMode.Content, Cell(Text, FigurativeArgument(a.Value, a.Formal)));
+            default:
+                return NewArg(CobolPassMode.Content, Cell(Text, LoudText("CALL USING argument form")));
+        }
+    }
+
+    /// <summary>⛔ AN ARITHMETIC EXPRESSION OR NUMERIC FUNCTION VALUE snapshots its computed value (§2023:14.2.3 GR9/GR10; the CALL BY VALUE grammar leg binds Mode=Value, a
+    /// function's expression argument to a BY REFERENCE formal Mode=Content per §2023:8.4.3.2.4 GR5b).
+    /// <list type="bullet">
+    ///   <item>⛔ It is evaluated FOR THE FORMAL'S DESCRIPTION when the activating element knows it: GR9's second branch and GR10 make the crossing "a COMPUTE statement without
+    ///     the ROUNDED phrase" into a record of the formal's description, so a quotient lands at the formal's fraction digits (`AS NESTED USING BY VALUE 1 / 3` into
+    ///     PIC S9(5)V9(20) is not cut to 6 places). GR9's FIRST branch (no formal known) moves it "without conversion" and keeps the receiver-less render.</item>
+    ///   <item>⛔ An SDIDI value no formal can cut crosses at its own exponent (<c>CobolArgAdapt.SdidiValue</c>), and an engine's approximation by its shortest round-trip
+    ///     decimal (§2023:15.4: one value in every channel).</item>
+    ///   <item>⛔ The float lane crosses as a float (`01 F FLOAT-LONG VALUE 1.5` to a PIC S9(3)V99 formal is 001.50, GR10), and the fixed-point lane as an Int128 cell, the
+    ///     conversion WIDENING: a narrowing would cross an argument beyond 18 digits as its modular low-order bits.</item>
+    /// </list></summary>
+    private EmitExpr ComputedArg(BoundCallArg a, BoundComputedOperand expr, ref bool approximateReal)
+    {
+        var b = B;
+        ReceiverContext rcv = !a.Omitted && a.Mode is CobolPassMode.Content or CobolPassMode.Value
+                              && a.Formal is { IsGroup: false, Pic: { IsClassNumeric: true } formalPic }
+            ? ReceiverContext.Of(formalPic, CobolRounding.Truncation, rounded: false, ecState.EnabledChecks)
+            : ReceiverContext.None;
+        NumX rendered = NumericRenderer.DeU(num.Render(expr.Expr, rcv, outermost: !rcv.Receiverless));
+        if (rcv.Receiverless && num.SdidiOfNode(rendered) is { } dec)
+            return SdidiArg(a.Mode, dec);
+        if (rcv.Receiverless && rendered is { Real: true, Approximate: true })
+            return SdidiArg(a.Mode, b.Call(RuntimeRefs.CobolDec.FromApproximation, null, rendered.Node));
+        NumX x = num.Landed(rendered, rcv);
+        if (x.Real)
+        {
+            approximateReal = x.Approximate;
+            return NewArg(a.Mode, Cell(Real, ToReal(x.Node)));
+        }
+        return NewArg(a.Mode, Cell(Wide, ToWide(x.Node)), ValueProfile(38, x.Scale, signed: true));
+    }
+
+    /// <summary><c>CobolArgAdapt.SdidiValue(mode, dec, signEncoding)</c>: an SDIDI value crossing at its own exponent.</summary>
+    private EmitExpr SdidiArg(CobolPassMode mode, EmitExpr dec) =>
+        B.Call(RuntimeRefs.CobolArgAdapt.SdidiValue, null, Mode(mode), dec, B.Constant(RuntimeRefs.Types.SignEncoding, (int)ctx.SignEncoding));
+
+    /// <summary>A fixed-point value as the <c>Int128</c> the argument's cell holds: <c>(Int128)(value)</c>, through <c>Int128</c>'s implicit operator from a narrower
+    /// integer.</summary>
+    private EmitExpr ToWide(EmitExpr value) =>
+        EmitTypeText.Is(value.Type, Primitive.Int32) ? B.Convert(value, Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int32)
+        : NumValue.Widened(B, value) ?? throw new InvalidOperationException($"internal: a CALL argument's fixed-point value of type {EmitTypeText.Format(value.Type)} has no Int128 widening");
+
+    /// <summary>A native or managed place's value as its item's carrier type (<c>ElementTreeType</c>), the type the argument's cell is of: the place tree's read, or the
+    /// place access family's text where the tree builds none.</summary>
+    private EmitExpr CarrierRead(Place p)
+    {
+        var carrier = p.Item.ElementTreeType();
+        return Tree.Places.TryRead(p, out var read) ? CarrierValue(carrier, read) : InterProgramDoors.Text(B, PlaceRenderer.Read(p), carrier);
+    }
+
+    /// <summary>A read as the carrier type: the read itself, or its upcast to an object reference's carrier. The read and the carrier are of one type for every native
+    /// and managed item (the carrier IS the storage, §2023:14.2.3 GR8), so any other pair is a defect.</summary>
+    private EmitExpr CarrierValue(EmitType carrier, EmitExpr read) =>
+        EmitTypeText.Same(read.Type, carrier) ? read
+        : read.Type is not PrimitiveType && carrier is not PrimitiveType ? B.Convert(read, carrier, ConversionKind.Reference, isImplicit: true)
+        : throw new InvalidOperationException($"internal: a CALL argument's read of type {EmitTypeText.Format(read.Type)} is not of its carrier type {EmitTypeText.Format(carrier)}");
+
+    /// <summary>A binary64 value as <c>double</c>: <c>(double)(value)</c>, an identity conversion on a double and a widening on a float.</summary>
+    private EmitExpr ToReal(EmitExpr value) =>
+        // ⛔ stated even on a double: an explicit conversion to double rounds an intermediate held at a wider precision to binary64 (ECMA-335 III.3.27 conv.r8), the
+        // value the cell holds
+        B.Convert(value, Real, EmitTypeText.Is(value.Type, Primitive.Double) ? ConversionKind.Identity : ConversionKind.NumericWiden);
+
+    /// <summary>⛔ THE ONE numeric-LITERAL argument carrier, for every notation and every pass mode: the <c>(unscaled value, scale)</c> pair
+    /// <see cref="NumericLiteral.TryUnscaledParts"/> derives EXACTLY from the literal (§2023:8.3.3.3.2 rule 4; §2023:8.3.3.3.3 rule 5), so the two notations of one value cross
+    /// identically and the activated element's own conformance (GR9, GR10) receives the value the program wrote. The carrier and the digit meta come from the rendered value,
+    /// never from the source text (an exponent's digits are no significand digits).</summary>
+    private EmitExpr NumericLiteralArg(CobolPassMode mode, string literalText)
+    {
+        var b = B;
+        // Not a canonical numeric literal — the binder has already diagnosed it (COBOL1661, the §2023:8.3.3.3.3 SR2/SR3 form checks): loud, never a silent value.
+        if (!NumericLiteral.TryUnscaledParts(literalText, out string unscaled, out int scale))
+            return NewArg(mode, Cell(Text, LoudText($"CALL USING numeric literal '{literalText}'")));
+        var literal = SeedNodes.IntLiteral(b, unscaled);
+        int digits = unscaled.Count(char.IsAsciiDigit);
+        return NewArg(mode, Cell(literal.Type, literal), ValueProfile(digits, scale, signed: unscaled.Contains('-')));
+    }
+
+    /// <summary>The carried description of a numeric argument with NO data item behind it — a literal or a computed expression: a DISPLAY item of the value's own digit count
+    /// and scale, signed when the value can be negative (§2023:14.2.3 GR9's first branch allocates such an argument's record "of the same length as the argument").</summary>
+    private EmitExpr ValueProfile(int digits, int scale, bool signed) =>
+        NumProfileTree.Of(new PicInfo(PicCategory.Numeric, Usage.Display, Length: digits, Digits: digits, Scale: scale, Signed: signed), ctx.SignEncoding);
+
+    /// <summary>The <c>CobolArg</c> of GR9's moved record (<see cref="MovedFormal"/>): <paramref name="carrier"/>, a cell holding the record's characters, BY CONTENT and with no
+    /// numeric description — the record is of the formal's non-numeric description, which the activated element's own text adapter reads (GR11).</summary>
+    private EmitExpr MovedArg(EmitExpr carrier) => NewArg(CobolPassMode.Content, carrier);
+
+    /// <summary>A group move's sending image of <paramref name="sender"/> (<see cref="StorageImage.GroupMoveSender"/>, the Move family's text).</summary>
+    private EmitExpr GroupMoveSender(BoundOperand sender) => InterProgramDoors.Text(B, StorageImage.GroupMoveSender(sender, num, "CALL argument"), Text);
+
+    /// <summary><see cref="FigurativeArgumentImage"/> as a node: the fill at the record's width (§2023:8.3.3.6.4 GR2), in the formal's own category for HIGH-/LOW-VALUE.</summary>
+    internal EmitExpr FigurativeArgument(BoundOperand fill, DataItem? formal)
+    {
+        var b = B;
+        int? width = FigurativeFillWidth(formal);
+        return fill switch
+        {
+            // §2023:8.3.3.6.4 GR2's repetition is the ONE runtime rule EmitText.RepeatToWidth folds.
+            BoundAllLiteral all => b.Constant(Text, width is { } w ? EmitText.RepeatToWidth(all.Literal, w) : all.Literal),
+            BoundFigurative fig => b.New(RuntimeRefs.String.New_Char_Int32,
+                b.Constant(new PrimitiveType(Primitive.Char), formal is null ? MoveClassifier.FillFor(fig, PicCategory.Alphanumeric) : MoveClassifier.FillFor(fig, formal)),
+                b.Constant(Int, width ?? 1)),
+            _ => throw new ArgumentException($"{fill.GetType().Name} is not a figurative constant or ALL literal", nameof(fill)),
+        };
+    }
+
+    // ── The forward of a formal ────────────────────────────────────────────────────────────────
+
+    /// <summary>⛔ THE ONE PRESENCE FACT AS A NODE (§2023:8.8.4.8.4 GR1): true when the formal's argument was omitted. The program arm tests its null carrier; the method arm
+    /// reads its presence parameter (the OO method's signature is still text, so its presence parameter is the door's).</summary>
+    private EmitExpr Omitted(OmittedProbe probe) => probe switch
+    {
+        OmittedProbe.Carrier c => B.Call(RuntimeRefs.ManagedPointer.get_IsNull, InterProgramDoors.FormalCarrier(B, c.CarrierField)),
+        OmittedProbe.MethodFlag m => InterProgramDoors.Text(B, m.FlagParam, Bool),
+    };
+
+    /// <summary>Guard a freshly built argument carrier with the FORWARDED formal's presence (§2023:8.8.4.8.4 GR1c — omission is transitive; §2023:14.9.4.4 GR12 — a reference
+    /// "as an argument" is exempt, so the built carrier's read must not happen at all when the formal is omitted); <paramref name="built"/> itself when the argument is not a
+    /// formal forward. A conditional, not a runtime helper taking a factory: the omitted case allocates nothing and the present case allocates what it did before.</summary>
+    private EmitExpr Forwarded(OmittedProbe? formal, EmitExpr built) =>
+        formal is null ? built : B.Conditional(Omitted(formal), B.Load(B.FieldAt(null, RuntimeRefs.ManagedPointer.Null)), AsPointer(built));
+
+    // ── The storage area ───────────────────────────────────────────────────────────────────────
+
+    /// <summary>The area of a BY REFERENCE argument for any activation lane: a whole formal of the current source element passes on the area it occupies
+    /// (<c>ElementEmissionScope.WholeFormalArea</c>, the formal's text until the activation's formals convert), any other operand its own cell area (<see cref="AreaNode"/>);
+    /// null when it has none.</summary>
+    internal EmitExpr? ArgumentAreaNode(Place p) =>
+        ctx.Element.WholeFormalArea(p) is { } whole
+            ? whole == "null" ? null : InterProgramDoors.Text(B, whole, RuntimeRefs.Types.CellPointer)
+            : AreaNode(p);
+
+    /// <summary>⛔ THE STORAGE AREA OF A BY REFERENCE ARGUMENT as a node — <see cref="AreaOf"/>'s rule (§2023:14.2.3 GR8: "the activated runtime element operates as if the
+    /// formal parameter occupies the same storage area as the argument"): the cell and the offset the argument begins at, the same pair <c>ADDRESS OF</c> renders. The rule's
+    /// positions are the place access family's text (<see cref="PositionRenderer"/>), so the area enters as that text where it has one.</summary>
+    internal EmitExpr? AreaNode(Place p) => AreaOf(p, ctx.Atoms) is { } area ? InterProgramDoors.Text(B, area, RuntimeRefs.Types.CellPointer) : null;
+
+    /// <summary>⛔ THE BY CONTENT RECORD OF A GROUP WHOSE VALUES RIDE MANAGED SLOTS (§2023:14.2.3 GR9 — "as if this record does not occupy the same storage area as the
+    /// argument"): a DETACHED COPY of its area, the characters and every reference (<c>CobolArgAdapt.ContentRecord</c>), stated as the argument's <c>Area</c>, which the formal
+    /// (of the same type, §2023:14.8.2.2) is laid over. Null for every other argument, which crosses as its value.</summary>
+    private EmitExpr? ContentRecordArea(BoundCallArg a, Place p) =>
+        a.Mode is CobolPassMode.Content && ActivationCrossing.LeafCarried(p.Item) && ArgumentAreaNode(p) is { } area
+            ? B.Call(RuntimeRefs.CobolArgAdapt.ContentRecord, null, area, B.Constant(Int, p.Item.ByteWidth), B.Constant(Int, CellComponents.PerOccurrence(p.Item)))
+            : null;
+
+    /// <summary><c>ManagedPointer&lt;string&gt;.OverField(() =&gt; read, static _ =&gt; { })</c>: a view of <paramref name="read"/> that stores nothing.</summary>
+    private EmitExpr ReadOnlyTextView(EmitExpr read)
+    {
+        var b = B;
+        var ignored = b.Stamp(new ParameterDecl("_", Text, Nullability.Oblivious, null));
+        return b.Call(RuntimeRefs.ManagedPointer_1.OverField.On(Text), null, Getter(Text, read), b.Lambda(null, [ignored], b.Block(), Setter(Text), isStatic: true));
+    }
+
+    // ── The description ────────────────────────────────────────────────────────────────────────
+
+    /// <summary>⛔ THE DESCRIPTION a place's storage carries across the activation boundary, as the <c>CobolArg</c>'s profile and atoms: an elementary NUMERIC item's whole
+    /// <c>NumProfile</c> (<see cref="BoundaryProfileNode"/>) and a GROUP's §2023:8.5.1.12 atoms when it has a table or a variable-length member (<see cref="BoundaryAtoms"/>).
+    /// ONE renderer for the argument and the RETURNING item.</summary>
+    private (EmitExpr? Profile, EmitExpr? Atoms) PlaceDescription(Place p) =>
+        (BoundaryProfileNode(p.DescribedItem, ctx.SignEncoding), BoundaryAtomsNode(p));
+
+    /// <summary><see cref="BoundaryAtoms"/> as a node.</summary>
+    internal EmitExpr? BoundaryAtomsNode(Place p) =>
+        p.DescribedItem is { IsAsIfElementary: false } item && VariableLengthCompatibility.GroupAtoms(item) is { } atoms && VariableLengthCompatibility.HasTableOrVariable(atoms)
+            ? ctx.Atoms.RefNode(B, atoms)
+            : null;
+
+    /// <summary>⛔ THE ACTIVATING ELEMENT'S STATEMENT OF ONE ARGUMENT for §2023:14.9.4.4 GR3d's run-time comparison — wrapped around EVERY argument shape, so no arm can be left
+    /// undescribed: the argument's storage LENGTH (<see cref="ArgumentLength(Place)"/>) and its DESCRIPTION (<see cref="BoundCallArg.Description"/>). A reference-modified argument's
+    /// length is its EVALUATED length (§2023:8.4.3.3.4 GR5c), so its description takes the positions of the slice the carrier holds. Emitted only at a site that describes its
+    /// arguments (<paramref name="describe"/>).</summary>
+    private EmitExpr Described(BoundCallArg a, EmitExpr built, bool describe)
+    {
+        if (!describe) return built;
+        var b = B;
+        int length = a.Place is { } p ? ArgumentLength(p) : RuntimeApi.UnstatedBoundaryLength;
+        EmitExpr? description = a.Description is not { } d ? null
+            : a.Place is RefModPlace slice
+                ? b.CloneWith(ActivationDescriptionTree.Of(d), b.PropertyInit(RuntimeRefs.ActivationDescription.Positions,
+                    b.Call(RuntimeRefs.String.get_Length, InterProgramDoors.FieldImage(b, slice))))
+                : ActivationDescriptionTree.Of(d);
+        return Described(b, built, length, description);
+    }
+
+    /// <summary>⛔ THE ACTIVATING ELEMENT'S §2023:14.2.3 GR9/GR10 COMPUTE — wrapped around EVERY argument carrier shape, which is why it is a wrapper and not a branch. Only BY
+    /// CONTENT / BY VALUE into a known NUMERIC formal (<see cref="NumericLandingPic"/>: a USAGE INDEX formal is "of class index", GR9's SET leg). The landing is INSIDE the
+    /// argument expression, so its EC-SIZE-TRUNCATION raise (§2023:14.7.5 rule 4) happens while the arguments are built — before the activation, GR3g's ordering — under the
+    /// activating element's checking state, chosen at compile time (<c>EcState.SizeTruncationChecking</c>). The carrier is the PICTURE's (<c>PicInfo.Carrier</c>): the
+    /// allocated record is a data item of the formal's description.</summary>
+    private EmitExpr LandedForFormal(BoundCallArg a, EmitExpr built) =>
+        !a.Omitted && a.Mode is CobolPassMode.Content or CobolPassMode.Value && a.Formal is { } f && NumericLandingPic(f) is { } fp
+            ? B.Call(new MethodInstance(RuntimeRefs.CobolArgAdapt.LandForFormal, [CarrierTypes.Of(fp.Carrier)]), null,
+                built, NumProfileTree.Of(fp, ctx.SignEncoding), B.Constant(Int, fp.Scale), B.Constant(Bool, ecState.SizeTruncationChecking))
+            : built;
+
+    // ── GR9's sending operand ──────────────────────────────────────────────────────────────────
+
+    /// <summary>⛔ THE ACTIVATING ELEMENT'S HALF OF §2023:14.2.3 GR9's MOVE AT A SITE THAT CANNOT SEE THE FORMAL: the BY CONTENT argument's <c>CobolArg</c> with its
+    /// <c>Sending</c> stated — what a MOVE's SENDER decides, for the activated unit's <c>MoveLanding</c> to apply the receiver's half to (<c>ActivationConformance.LandArguments</c>).
+    /// A GROUP sends its storage image (§2023:14.9.25.4 GR4); an elementary item or literal its characters (GR6 a) drops the operational sign) and, numeric, its value; a figurative
+    /// one occurrence flagged for repetition (§2023:8.3.3.6.4 GR2); an expression, a function value or a boolean expression is read back from the cell it was evaluated into
+    /// ONCE (§2023:14.9.4.4 GR3a; <c>CobolArgAdapt.WithValueSending</c>), a numeric one marked computed (§2023:15.4.1: it has no representation of its own). Nothing for an
+    /// argument with no MOVE to send, or whose formal the site knows (then it performed the MOVE itself).</summary>
+    private EmitExpr WithMoveSending(BoundCallArg a, EmitExpr built, bool approximateReal)
+    {
+        var b = B;
+        if (a.Omitted || a.Mode is not CobolPassMode.Content || a.Formal is not null) return built;
+        var imageParameter = RuntimeRefs.CobolArgAdapt.WithValueSending.ParameterTypes[1];
+        if (a.ContentBool is not null)
+            return b.Call(RuntimeRefs.CobolArgAdapt.WithValueSending, null, built, b.Constant(imageParameter, null), b.Constant(Bool, false));
+        if (a.Value is BoundComputedOperand computed)
+            return b.Call(RuntimeRefs.CobolArgAdapt.WithValueSending, null, built,
+                StorageImage.Converter(computed) is { } converter ? InterProgramDoors.Text(b, converter, imageParameter) : b.Constant(imageParameter, null), b.Constant(Bool, approximateReal));
+        EmitExpr? sending = a.Place is { } p ? PlaceSending(p) : a.Value switch
+        {
+            BoundStringLiteral or BoundNumericLiteral => ElementarySending(a.Value),
+            // A figurative constant has no usage of its own: its characters are what it sends (no image).
+            BoundFigurative f => NewSending(FigurativeArgument(f, null), null, fill: true, value: f.Kind == 'Z' ? (ToWide(b.Constant(Int, 0)), 0) : null),
+            BoundAllLiteral all => NewSending(FigurativeArgument(all, null), null, fill: true),
+            _ => null,
+        };
+        return sending is null ? built : b.CloneWith(built, b.PropertyInit(RuntimeRefs.CobolArg.Sending, sending));
+    }
+
+    /// <summary>The sending operand of an argument PLACE (<see cref="WithMoveSending"/>), read under the forwarded formal's presence guard exactly as its carrier is
+    /// (§2023:8.8.4.8.4 GR1c, §2023:14.9.4.4 GR12), or null for storage a MOVE cannot send: a pointer or object reference, an index item, a group with no boundary image.</summary>
+    private EmitExpr? PlaceSending(Place p)
+    {
+        var b = B;
+        if (SlotWindow.CarriedBySlot(p.Item) || p.DescribedItem is { Pic.Usage: Usage.Index } || HasNoBoundaryImage(p)) return null;
+        var op = new BoundFieldOperand(p);
+        // A group's characters ARE its storage image (GR4): the one alphabet, so no image.
+        var sending = MoveClassifier.IsGroupSender(op)
+            ? NewSending(InterProgramDoors.Text(b, StorageImage.GroupMoveSender(op, num, "CALL argument"), Text), null, group: true)
+            : ElementarySending(op);
+        return ctx.Element.WholeFormalProbe(p) is { } probe ? b.Conditional(Omitted(probe), b.Constant(NullableSending, null), sending) : sending;
+    }
+
+    /// <summary>An elementary sender's characters as a MOVE sends them and the value of a numeric or numeric-edited one (§2023:14.9.25.4 GR5's de-editing is the numeric read's
+    /// own); a sender of usage national or bit states its representation beside its characters (<see cref="StorageImage.IfDiffers"/>). ⛔ A NUMERIC FUNCTION THE BINDER FOLDED TO
+    /// A LITERAL (FUNCTION LENGTH) is still a function's returned value (§2023:15.4.1), so it is marked computed.</summary>
+    private EmitExpr ElementarySending(BoundOperand op)
+    {
+        var b = B;
+        var chars = CharacterOperandDoors.AsString(b, num, op, deSign: true, category: null);
+        var image = StorageImage.IfDiffers(op, num, "CALL argument") is { } text ? InterProgramDoors.Text(b, text, Text) : null;
+        bool numeric = op switch
+        {
+            BoundNumericLiteral => true,
+            BoundFieldOperand f => f.Place.DescribedItem?.Pic?.Category is PicCategory.Numeric or PicCategory.NumericEdited,
+            _ => false,
+        };
+        if (!numeric) return NewSending(chars, image);
+        bool computed = op is BoundNumericLiteral { FunctionValue: true };
+        NumX x = num.AsNum(op, ReceiverContext.None, SendingRef.MoveToNumeric);
+        return x.Real ? NewSending(chars, image, real: ToReal(x.Node), computed: computed)
+            : x.Dec ? NewSending(chars, image, computed: computed)
+            : NewSending(chars, image, value: (ToWide(x.Node), x.Scale), computed: computed);
+    }
+
+    /// <summary><c>new MoveSending(characters, Group, Fill, Numeric, Unscaled, Scale, Real, StorageImage, Approximate, Computed)</c>, every argument stated, as a
+    /// <c>MoveSending?</c> (the argument's <c>Sending</c>).</summary>
+    private EmitExpr NewSending(EmitExpr characters, EmitExpr? image, bool group = false, bool fill = false, (EmitExpr Unscaled, int Scale)? value = null,
+        EmitExpr? real = null, bool computed = false)
+    {
+        var b = B;
+        bool numeric = value is not null || real is not null;
+        var sending = b.New(RuntimeRefs.MoveSending.New, characters, b.Constant(Bool, group), b.Constant(Bool, fill), b.Constant(Bool, numeric),
+            value is { } v ? v.Unscaled : b.Default(Wide), b.Constant(Int, value?.Scale ?? 0),
+            real is null ? b.Constant(NullableReal, null) : b.New(new CtorRef(NullableReal, [Real]), real),
+            image ?? b.Constant(Text, null), b.Constant(Bool, false), b.Constant(Bool, computed));
+        return b.New(new CtorRef(NullableSending, [RuntimeRefs.Types.MoveSending]), sending);
+    }
+
+    // ── The accessor carrier ───────────────────────────────────────────────────────────────────
+
+    /// <summary>⛔ AN ACCESSOR CARRIER OVER A CALLER PLACE — the BY REFERENCE / RETURNING aliasing form (design D1: <c>OverField</c> over the storage; a whole group crosses as
+    /// its character image, distributed back through its image store). One arm per <see cref="CallCrossing"/>, so the ACTIVATING element's carrier and the ACTIVATED element's
+    /// formal are built from the ONE classification. The lambdas read the activation's identified storage through its closure environment (<see cref="EmitCall"/>).</summary>
+    internal EmitExpr RefCarrier(Place p)
+    {
+        var tree = Tree;
+        var b = tree.Builder;
+        switch (ActivationCrossing.Of(p))
+        {
+            // §2023:14.8.2.2's variable-length sentence: the carrier is the group's current-extent components, aliased through the SAME OverField shape. ⛔ It reads the
+            // argument's STORAGE: a formal's fixed table past a dynamic-capacity table's capacity sees, and creates, the occurrences the table creates (§2023:14.2.3 GR8).
+            case CallCrossing.VarGroup:
+            {
+                var read = InterProgramDoors.Text(b, PlaceRenderer.VarGroupBoundaryImage(p, "CALL argument", byReference: true), VarGroup);
+                return OverField(VarGroup, read, value => InterProgramDoors.TextStatement(ctx.Writer, b,
+                    PlaceRenderer.WriteVarGroupImage(p, EmitHole.Text(value), "CALL boundary copy into")));
+            }
+            case CallCrossing.Text:
+                return OverField(Text, BoundaryImage(p), value => BoundaryCopy(p, value));
+            // Native AND Managed share one rendering — the item's own carrier over its own field — because both ARE their storage rather than an image of it (GR8's "same
+            // storage area"); two arms so the activated element's matching arms have something to be matched against.
+            default:
+            {
+                var carrier = p.Item.ElementTreeType();
+                return OverField(carrier, CarrierRead(p), value => InterProgramDoors.WriteOne(ctx.Writer, tree, p, value));
+            }
+        }
+    }
+
+    /// <summary><c>ManagedPointer&lt;T&gt;.OverField(() =&gt; read, __v =&gt; { write(__v); })</c>, both lambdas of the activation's closure environment.</summary>
+    private EmitExpr OverField(EmitType carrier, EmitExpr read, Func<EmitExpr, EmitStmt> write)
+    {
+        var b = B;
+        // an object reference's carrier is held as possibly null (StorageTypes.ElementTreeType): the parameter states it by its annotation, the type argument by its type
+        var (parameterType, nullability) = carrier is NullableType { Inner: var inner and not PrimitiveType } ? (inner, Nullability.Nullable) : (carrier, Nullability.Oblivious);
+        var value = b.Stamp(new ParameterDecl("__v", parameterType, nullability, null));
+        var store = b.Lambda(_environment, [value], b.Block(write(b.Load(b.ParamAt(0, "__v", parameterType)))), Setter(carrier), isStatic: false);
+        return b.Call(RuntimeRefs.ManagedPointer_1.OverField.On(carrier), null, Getter(carrier, read), store);
+    }
+
+    /// <summary><c>() =&gt; value</c>, a <c>Func&lt;T&gt;</c> of the activation's closure environment.</summary>
+    private Lambda Getter(EmitType carrier, EmitExpr value) =>
+        B.Lambda(_environment, [], B.Block(B.Return(value)), new GenericInstance(RuntimeRefs.Types.Func_1, [carrier]), isStatic: false);
+
+    private static EmitType Setter(EmitType carrier) => new GenericInstance(RuntimeRefs.Types.Action_1, [carrier]);
+
+    // ── The boundary image ─────────────────────────────────────────────────────────────────────
+
+    /// <summary>⛔ THE STRING IMAGE A PLACE CONTRIBUTES ACROSS THE ACTIVATION BOUNDARY (<see cref="CallStringRead(Place)"/>'s rule, arm for arm): a reference-modified operand's slice
+    /// (§2023:8.4.3.3.4 GR6), a bit or national group's ELEMENTARY value (§2023:14.8.2.1 NOTE), a group's FULL image (GR8 is a sending-operand rule, not a boundary one), an
+    /// image-carried numeric leaf's storage bytes, and otherwise the item's operand text.</summary>
+    internal EmitExpr BoundaryImage(Place p)
+    {
+        var tree = Tree;
+        var b = tree.Builder;
+        var places = tree.Places;
+        if (p is RefModPlace slice) return InterProgramDoors.FieldImage(b, slice);
+        if (IsAsIfGroupCrossing(p))
+            return PlaceTree.TryBuild(() => places.SendingGroupValue(FullAllocation(p)), out var value) ? value
+                : InterProgramDoors.Text(b, PlaceRenderer.SendingGroupValue(FullAllocation(p)), Text);
+        if (p.Item.IsGroup)
+            return PlaceTree.TryBuild(() => places.GroupImage(p, transfer: false), out var image) ? image : InterProgramDoors.Text(b, PlaceRenderer.GroupImage(p), Text);
+        if (IsImageCarriedNumeric(p)) return InterProgramDoors.Read(tree, p);
+        return InterProgramDoors.FieldImage(b, p);
+    }
+
+    /// <summary>⛔ THE BY CONTENT READ of a character-image argument — <see cref="BoundaryImage"/>, except that an OCCURS DEPENDING group sends only its current extent
+    /// (§2023:14.8.2.2: "For an occurs-depending group item passed by content, the length of the argument is determined by the rules of the OCCURS clause for a sending data item").</summary>
+    internal EmitExpr ContentImage(Place p)
+    {
+        if (p is not OdoGroupPlace) return BoundaryImage(p);
+        var tree = Tree;
+        return PlaceTree.TryBuild(() => tree.Places.SendingGroupValue(p), out var value) ? value
+            : InterProgramDoors.Text(tree.Builder, PlaceRenderer.SendingGroupValue(p, "CALL BY CONTENT argument"), Text);
+    }
+
+    /// <summary>⛔ A BOUNDARY COPY of a character image into its storage (<see cref="BoundaryCopyWrite(Place, string)"/>'s rule): <see cref="BoundaryStore"/>, except that a GROUP of a
+    /// cell-backed class takes the image as the copy it is, which records no receiving reference.</summary>
+    internal EmitStmt BoundaryCopy(Place p, EmitExpr value) =>
+        p.Item.IsGroup && FullAllocation(p) is RedefViewPlace v
+            ? InterProgramDoors.TextStatement(ctx.Writer, B, PlaceRenderer.WriteGroupCopy(v, EmitHole.Text(value)))
+            : BoundaryStore(p, value);
+
+    /// <summary>⛔ THE BOUNDARY WRITE HALF (<see cref="CallStringWrite(Place, string)"/>'s rule, the mirror of <see cref="BoundaryImage"/> arm for arm): a reference-modified operand splices
+    /// its slice back, a bit or national group distributes its elementary value, a group its FULL image, and an image-carried numeric leaf stores the text as it stands, fitted
+    /// to its character positions (content in, content out: §2023:14.2.3 GR8, §2023:14.6.5).</summary>
+    internal EmitStmt BoundaryStore(Place p, EmitExpr value)
+    {
+        var tree = Tree;
+        var b = tree.Builder;
+        var w = ctx.Writer;
+        if (p is RefModPlace) return InterProgramDoors.WriteOne(w, tree, p, value);
+        if (IsAsIfGroupCrossing(p)) return InterProgramDoors.WriteOne(w, tree, FullAllocation(p), value);
+        if (p.Item.IsGroup && p is not RedefViewPlace)
+            return PlaceTree.TryBuild(() => tree.Places.WriteFullGroupImage(p, value), out var stored) ? stored
+                : InterProgramDoors.TextStatement(w, b, PlaceRenderer.WriteFullGroupImage(p, EmitHole.Text(value), "CALL boundary copy"));
+        if (IsImageCarriedNumeric(p))
+            return InterProgramDoors.WriteOne(w, tree, p, b.Call(RuntimeRefs.CobolString.Store, null, value, b.Constant(Int, p.Item.ImageWidth), b.Constant(Bool, false), b.Constant(new PrimitiveType(Primitive.Char), ' ')));
+        return InterProgramDoors.WriteOne(w, tree, p, value);
+    }
+}

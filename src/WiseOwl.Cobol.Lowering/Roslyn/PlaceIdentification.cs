@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -103,6 +104,64 @@ internal static class PlaceIdentification
             string text = PositionOrRoot(fragment);
             writeText($"{(step.Again ? "" : "var ")}{name} = {text};");
         }
+    }
+
+    /// <summary>⛔ AN IDENTIFICATION POINT WHOSE LOCALS ARE THE VARIABLES OF A CLOSURE ENVIRONMENT: <see cref="Declare"/>, except that each fragment the tree builds is
+    /// assigned into a captured variable of <paramref name="environment"/> (<see cref="PlaceTree.Capture"/>) rather than declared as a local, and its local is added to
+    /// <paramref name="fields"/>, the environment's variables (<see cref="EmitBuilder.DisplayClass"/>). A statement whose accessors read its identified storage from inside
+    /// lambdas (a CALL's BY REFERENCE carriers, ISO §2023:14.9.4.4 GR3a and §2023:14.2.3 GR8) declares its identification this way, inside the environment's scope; a fragment
+    /// the tree does not build keeps its text declaration, which no node names.</summary>
+    public static void DeclareCaptured(EmitContext ctx, TreeEmission tree, EmitFamily family, BoundIdentify step, int environment, ICollection<Local> fields, Action<string> writeText)
+    {
+        var b = tree.Builder;
+        using var scope = b.Family(family);
+        foreach (var fragment in step.Fragments)
+        {
+            string name = LocalNames.Of(fragment.Local);
+            if (step.Again || !PlaceTree.TryBuild(() => fragment.Value is { } position ? tree.Places.PositionOf(position) : tree.Places.RootStorage(fragment.Cell!), out var value))
+            {
+                writeText($"{(step.Again ? "" : "var ")}{name} = {PositionOrRoot(fragment)};");
+                continue;
+            }
+            var local = b.NewLocal(name, value.Type);
+            fields.Add(local);
+            tree.Places.Declare(fragment.Local, local);
+            tree.Places.Capture(local, environment);
+            ctx.Writer.Node(b.Do(b.Store(b.Captured(environment, local), value)));
+        }
+    }
+
+    /// <summary>⛔ THE SCOPE OF A CLOSURE ENVIRONMENT'S CAPTURED IDENTIFICATION: the statements that declare the captured locals (<see cref="DeclareCaptured"/>) and every statement that
+    /// reads them stand in one <see cref="EmitBuilder.DisplayClass"/>. A statement that captures opens the frame around itself; a statement that wraps it and reads the same
+    /// identified places after it (the after-statement fires of a debugging section, which read the triggering CALL's identified operand, X3.23-1985 USE FOR DEBUGGING GR5 d and
+    /// §1985:IV.4.3.8) opens it first, around both, and the inner statement joins it. When nothing was captured, the statements stand as they were written.</summary>
+    public static T InCaptureFrame<T>(EmitContext ctx, TreeEmission tree, Func<CaptureFrame, T> body)
+    {
+        if (tree.Places.Frame is { } open) return body(open);
+        var b = tree.Builder;
+        var frame = new CaptureFrame(b);
+        T result = default!;
+        ImmutableArray<EmitStmt> scope;
+        tree.Places.Frame = frame;
+        try { scope = StatementDoor.Capture(ctx.Writer, b, () => result = body(frame)); }
+        finally { tree.Places.Frame = null; }
+        if (frame.Fields.Count == 0)
+            foreach (var statement in scope) ctx.Writer.Node(statement);
+        else
+            ctx.Writer.Node(b.DisplayClass(frame.Environment, [.. frame.Fields], capturesThis: true, b.Block(scope)));
+        return result;
+    }
+
+    /// <summary>One open capture frame (<see cref="InCaptureFrame"/>): its closure environment, allocated when first named, and the variables captured into it.</summary>
+    public sealed class CaptureFrame(EmitBuilder b)
+    {
+        private int? _environment;
+
+        /// <summary>The frame's closure environment.</summary>
+        public int Environment => _environment ??= b.NewEnvironment();
+
+        /// <summary>The environment's variables, in the order they were captured.</summary>
+        public List<Local> Fields { get; } = [];
     }
 
     private static string PositionOrRoot(IdentifiedFragment fragment) =>

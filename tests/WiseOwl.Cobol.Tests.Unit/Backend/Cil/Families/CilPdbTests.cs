@@ -7,6 +7,7 @@ using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering;
 using Xunit;
 
@@ -109,54 +110,60 @@ public sealed class CilPdbTests
             foreach (CilCompilation c in compilations)
             {
                 Assert.True(c.Result.Success, CilWitness.Describe(c));
-                string who = $"{BackendNames.Of(c.Backend)} on {witness}";
                 var bound = RepositoryCodecTests.BindFile(Path.Combine(c.Directory, c.Witness.SourceFile), c.Witness.Edition, c.Witness.Format);
-                // a statement after an unconditional STOP RUN or GOBACK in its paragraph has no code and no point (kb/Work PB6867)
-                HashSet<BoundStatement> unreachable = [.. StatementReachability.Of(bound.Units.Single().Bound).Where(r => r.AfterUnconditionalEnd).Select(r => r.Statement)];
-                List<List<BoundStatement>> paragraphs = [.. bound.Units.Single().Bound.Paragraphs
-                    .Select(p => p.Statements.Where(st => !unreachable.Contains(st)).SelectMany(Preorder).ToList())];
-                List<BoundStatement> statements = [.. paragraphs.SelectMany(p => p)];
-                HashSet<string> displayLiterals = [.. statements.OfType<BoundDisplay>().SelectMany(Literals)];
-
-                var (instructions, switchTargets) = DispatcherCode(c.Dll);
-                List<(int Offset, bool Hidden, string Shape)> points = DispatcherPoints(c.Dll, c.Pdb);
-                HashSet<int> boundaries = [.. instructions.Select(i => i.Offset)];
-                Assert.All(points, p => Assert.True(boundaries.Contains(p.Offset), $"{who}: a sequence point at IL_{p.Offset:X4}, inside an instruction"));
-
-                // the visible points in offset order: each is the next statement's first point, or resumes a statement already met that encloses another
-                List<(BoundStatement Statement, int Paragraph, bool First)> order = [.. paragraphs.SelectMany((p, pi) => p.Select((st, si) => (st, pi, si == 0)))];
-                var met = new List<BoundStatement>();
-                int k = 0;
-                foreach (var (start, _, shape) in points.Where(p => !p.Hidden))
-                {
-                    BoundStatement statement;
-                    if (k < order.Count && Shape(order[k].Statement) == shape)
-                    {
-                        (statement, int pi, bool first) = order[k++];
-                        if (first)
-                            Assert.True(start == switchTargets[pi],
-                                $"{who}: paragraph {pi}'s first statement ({statement.GetType().Name}) has its point at IL_{start:X4}, its case at IL_{switchTargets[pi]:X4}");
-                        met.Add(statement);
-                    }
-                    else
-                    {
-                        BoundStatement? resumed = met.LastOrDefault(st => VerbShape(st) == shape && Preorder(st).Skip(1).Any());
-                        Assert.True(resumed is not null,
-                            $"{who}: the visible point at IL_{start:X4} ({shape}) is neither statement {k}'s first point ({(k < order.Count ? Shape(order[k].Statement) : "none left")}) nor the verb of a statement met that encloses another");
-                        statement = resumed!;
-                    }
-                    int end = points.Select(p => p.Offset).Where(o => o > start).DefaultIfEmpty(int.MaxValue).Min();
-                    List<string> loaded = [.. instructions.Where(i => i.Offset >= start && i.Offset < end && i.String is not null).Select(i => i.String!)];
-                    if (statement is BoundDisplay display)
-                        Assert.True(Literals(display).SequenceEqual(loaded.Where(displayLiterals.Contains)),
-                            $"{who}: a DISPLAY's region [IL_{start:X4}, IL_{end:X4}) loads [{string.Join(", ", loaded)}], its literals are [{string.Join(", ", Literals(display))}]");
-                    else
-                        Assert.True(!loaded.Any(displayLiterals.Contains),
-                            $"{who}: {statement.GetType().Name}'s region [IL_{start:X4}, IL_{end:X4}) loads a DISPLAY's literal: [{string.Join(", ", loaded)}]");
-                }
-                Assert.True(k == order.Count, $"{who}: {order.Count - k} statements have no visible point in the dispatcher, the first {(k < order.Count ? order[k].Statement.GetType().Name : "")}");
+                // each program of the source (a contained program, the target of a CALL, included) has its own class and dispatcher
+                foreach (var unit in bound.Units)
+                    EachPointOfTheDispatcher(c, $"{BackendNames.Of(c.Backend)} on {witness}, program {unit.Name}", unit);
             }
         });
+    }
+
+    private static void EachPointOfTheDispatcher(CilCompilation c, string who, BoundUnit unit)
+    {
+        // a statement after an unconditional STOP RUN or GOBACK in its paragraph has no code and no point (kb/Work PB6867)
+        HashSet<BoundStatement> unreachable = [.. StatementReachability.Of(unit.Bound).Where(r => r.AfterUnconditionalEnd).Select(r => r.Statement)];
+        List<List<BoundStatement>> paragraphs = [.. unit.Bound.Paragraphs
+            .Select(p => p.Statements.Where(st => !unreachable.Contains(st)).SelectMany(Preorder).ToList())];
+        List<BoundStatement> statements = [.. paragraphs.SelectMany(p => p)];
+        HashSet<string> displayLiterals = [.. statements.OfType<BoundDisplay>().SelectMany(Literals)];
+
+        var (instructions, switchTargets) = DispatcherCode(c.Dll, unit.ClassName);
+        List<(int Offset, bool Hidden, string Shape)> points = DispatcherPoints(c.Dll, c.Pdb, unit.ClassName);
+        HashSet<int> boundaries = [.. instructions.Select(i => i.Offset)];
+        Assert.All(points, p => Assert.True(boundaries.Contains(p.Offset), $"{who}: a sequence point at IL_{p.Offset:X4}, inside an instruction"));
+
+        // the visible points in offset order: each is the next statement's first point, or resumes a statement already met that encloses another
+        List<(BoundStatement Statement, int Paragraph, bool First)> order = [.. paragraphs.SelectMany((p, pi) => p.Select((st, si) => (st, pi, si == 0)))];
+        var met = new List<BoundStatement>();
+        int k = 0;
+        foreach (var (start, _, shape) in points.Where(p => !p.Hidden))
+        {
+            BoundStatement statement;
+            if (k < order.Count && Shape(order[k].Statement) == shape)
+            {
+                (statement, int pi, bool first) = order[k++];
+                if (first)
+                    Assert.True(start == switchTargets[pi],
+                        $"{who}: paragraph {pi}'s first statement ({statement.GetType().Name}) has its point at IL_{start:X4}, its case at IL_{switchTargets[pi]:X4}");
+                met.Add(statement);
+            }
+            else
+            {
+                BoundStatement? resumed = met.LastOrDefault(st => VerbShape(st) == shape && Preorder(st).Skip(1).Any());
+                Assert.True(resumed is not null,
+                    $"{who}: the visible point at IL_{start:X4} ({shape}) is neither statement {k}'s first point ({(k < order.Count ? Shape(order[k].Statement) : "none left")}) nor the verb of a statement met that encloses another");
+                statement = resumed!;
+            }
+            int end = points.Select(p => p.Offset).Where(o => o > start).DefaultIfEmpty(int.MaxValue).Min();
+            List<string> loaded = [.. instructions.Where(i => i.Offset >= start && i.Offset < end && i.String is not null).Select(i => i.String!)];
+            if (statement is BoundDisplay display)
+                Assert.True(Literals(display).SequenceEqual(loaded.Where(displayLiterals.Contains)),
+                    $"{who}: a DISPLAY's region [IL_{start:X4}, IL_{end:X4}) loads [{string.Join(", ", loaded)}], its literals are [{string.Join(", ", Literals(display))}]");
+            else
+                Assert.True(!loaded.Any(displayLiterals.Contains),
+                    $"{who}: {statement.GetType().Name}'s region [IL_{start:X4}, IL_{end:X4}) loads a DISPLAY's literal: [{string.Join(", ", loaded)}]");
+        }
+        Assert.True(k == order.Count, $"{who}: {order.Count - k} statements have no visible point in the dispatcher, the first {(k < order.Count ? order[k].Statement.GetType().Name : "")}");
     }
 
     /// <summary><paramref name="statement"/> and the statements nested in its phrases, in the order written: each statement that has a span, and so a point; a
@@ -194,11 +201,11 @@ public sealed class CilPdbTests
 
     /// <summary>The program's dispatcher (<c>__Dispatch</c>): each instruction's offset and the string an <c>ldstr</c> loads,
     /// and the targets of its paragraph <c>switch</c> (its first), one per paragraph.</summary>
-    private static (List<(int Offset, string? String)> Instructions, int[] SwitchTargets) DispatcherCode(string dll)
+    private static (List<(int Offset, string? String)> Instructions, int[] SwitchTargets) DispatcherCode(string dll, string programClass)
     {
         using var pe = new PEReader(new MemoryStream(File.ReadAllBytes(dll)));
         MetadataReader md = pe.GetMetadataReader();
-        MethodDefinition dispatch = Dispatcher(md);
+        MethodDefinition dispatch = md.GetMethodDefinition(Dispatcher(md, programClass));
         byte[] il = pe.GetMethodBody(dispatch.RelativeVirtualAddress).GetILBytes()!;
         var instructions = new List<(int, string?)>();
         int[]? targets = null;
@@ -236,19 +243,21 @@ public sealed class CilPdbTests
     }
 
     /// <summary>The dispatcher's sequence points, visible and hidden, in IL offset order, each visible one with its span's <see cref="Point.Shape"/>.</summary>
-    private static List<(int Offset, bool Hidden, string Shape)> DispatcherPoints(string dll, string pdb)
+    private static List<(int Offset, bool Hidden, string Shape)> DispatcherPoints(string dll, string pdb, string programClass)
     {
         using var pe = new PEReader(new MemoryStream(File.ReadAllBytes(dll)));
         MetadataReader md = pe.GetMetadataReader();
-        MethodDefinitionHandle dispatch = md.MethodDefinitions.Single(h => md.GetString(md.GetMethodDefinition(h).Name) == "__Dispatch");
+        MethodDefinitionHandle dispatch = Dispatcher(md, programClass);
         using var provider = MetadataReaderProvider.FromPortablePdbStream(new MemoryStream(File.ReadAllBytes(pdb)));
         MetadataReader debug = provider.GetMetadataReader();
         return [.. debug.GetMethodDebugInformation(dispatch.ToDebugInformationHandle()).GetSequencePoints()
             .Select(p => (p.Offset, p.IsHidden, p.IsHidden ? "" : new Point("", p.StartLine, p.StartColumn, p.EndLine, p.EndColumn).Shape)).OrderBy(p => p.Offset)];
     }
 
-    private static MethodDefinition Dispatcher(MetadataReader md) =>
-        md.MethodDefinitions.Select(md.GetMethodDefinition).Single(m => md.GetString(m.Name) == "__Dispatch");
+    /// <summary>The dispatcher (<c>__Dispatch</c>) of the program whose class is <paramref name="programClass"/> (<see cref="BoundUnit.ClassName"/>).</summary>
+    private static MethodDefinitionHandle Dispatcher(MetadataReader md, string programClass) =>
+        md.MethodDefinitions.Single(h => md.GetMethodDefinition(h) is var m && md.GetString(m.Name) == "__Dispatch"
+            && md.GetString(md.GetTypeDefinition(m.GetDeclaringType()).Name) == programClass);
 
     /// <summary>The span of every statement of the witness's bound program, nested statements included (<see cref="Preorder"/>), as the lowering marks it (the end column
     /// exclusive, at least one past the start), and whether an unconditional STOP RUN or GOBACK precedes it in its paragraph (<see cref="StatementReachability"/>, the one reading the CIL census shares).

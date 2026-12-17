@@ -446,6 +446,11 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     /// answers its truth as 0 or 1 (<c>cgt.un</c> against 0, as C# compiles it) to <c>endfilter</c>.</summary>
     private void Filter(CatchClause clause, EmitExpr condition)
     {
+        // The filter's code is its enclosing statement's, as a statement's first instruction is: C# marks a sequence point at the `when` clause, under the #line in force,
+        // which is the statement's resumed one after a statement nested in it (a catch body laid out before this clause), else the statement's own (DESIGN-listing
+        // section 6.9). Unmarked, it would fall in the region of the nested statement laid out before it, and a debugger would stop there.
+        if (_scopes.Count == 0) HiddenIfPending();
+        else if (_resume) Resume();
         IlLabel isType = _il.DefineLabel(), done = _il.DefineLabel();
         _il.Emit(IlOp.Isinst, _refs.Type(clause.ExceptionType));
         _il.Emit(IlOp.Dup);

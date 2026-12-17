@@ -110,8 +110,10 @@ public sealed class AdmissionTests
     [Fact]
     public void ARealLoweredProgram_IsDeclined_ByTheEmitterThatStillWritesItsText()
     {
-        // a CALL is a statement whose emitter still writes its text (the family waits to be converted)
-        EmitModule module = EmitTreeLoweringTests.Lowered(EmitTreeLoweringTests.Source.Replace("ADD 1 TO N.", "CALL \"SUBPROG\"."));
+        // a file's registration is emitter text still (the family waits to be converted)
+        EmitModule module = EmitTreeLoweringTests.Lowered(EmitTreeLoweringTests.Source
+            .Replace("       DATA DIVISION.\n", "       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT F ASSIGN TO \"f.dat\".\n"
+                + "       DATA DIVISION.\n       FILE SECTION.\n       FD F.\n       01 FR PIC X(10).\n"));
         // auto stops at the first decline: the module header's unit, an empty block of the program shell, a family still unconverted
         AdmissionResult first = Admission.Decide(module, AdmissionPolicy.Auto);
         Assert.False(first.Admitted);

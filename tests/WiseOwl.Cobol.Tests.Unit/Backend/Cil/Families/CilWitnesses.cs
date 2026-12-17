@@ -1016,7 +1016,62 @@ internal static class CilWitnesses
             GOBACK.
         END PROGRAM INNER.
         END PROGRAM EXTGLOB.
-        """), "§2023:13.18.22.4 GR1, §2023:13.18.27.4 GR2", "ABC42\nXYZ43\n") { Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display, WiseOwl.Cobol.Lowering.Tree.EmitFamily.InterProgramCommunication] };
+        """), "§2023:13.18.22.4 GR1, §2023:13.18.27.4 GR2", "ABC42\nXYZ43\n") { Pending = [WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display] };
+
+    // ── CALL and CANCEL ───────
+
+    /// <summary>The activations of a contained program, by a literal and by an identifier's value (§2023:14.9.4.4 GR3b), each a CALL of INNER in its last-used state
+    /// (§2023:14.2.3, INNER is not INITIAL): <c>IN1</c>, <c>IN2</c>. A program that cannot be located runs the ON EXCEPTION phrase (GR3h): <c>NF</c>; a successful call runs
+    /// NOT ON EXCEPTION after the activation returns (GR3i): <c>IN3</c>, <c>OK</c>. After CANCEL the next CALL activates INNER in its initial state (§2023:14.9.5.4 GR3): <c>IN1</c>.</summary>
+    public static readonly CilWitnessProgram CallForms = new("callforms", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. CALLFORMS.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 NM PIC X(5) VALUE "INNER".
+        PROCEDURE DIVISION.
+        MAIN-P.
+            CALL "INNER".
+            CALL NM.
+            CALL "NOSUCH"
+                ON EXCEPTION DISPLAY "NF"
+                NOT ON EXCEPTION DISPLAY "FOUND"
+            END-CALL.
+            CALL "INNER"
+                ON EXCEPTION DISPLAY "NF"
+                NOT ON EXCEPTION DISPLAY "OK"
+            END-CALL.
+            CANCEL "INNER".
+            CALL "INNER".
+            STOP RUN.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. INNER.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 K PIC 9 VALUE 0.
+        PROCEDURE DIVISION.
+        INNER-P.
+            ADD 1 TO K.
+            DISPLAY "IN" K.
+            GOBACK.
+        END PROGRAM INNER.
+        END PROGRAM CALLFORMS.
+        """), "§2023:14.9.4.4 GR3b, GR3h, GR3i; §2023:14.9.5.4 GR3", "IN1\nIN2\nNF\nIN3\nOK\nIN1\n");
+
+    /// <summary>With EC-PROGRAM-NOT-FOUND checking enabled, a CALL of a program that cannot be located sets the exception status (§2023:14.6.13.1.1) and its ON EXCEPTION
+    /// phrase takes the condition (§2023:14.9.4.4 GR3h item 1, §2023:14.6.13.1.3 #1): <c>NF</c>, then the status names it (§2023:15.33.3 rule 1, 31 positions):
+    /// <c>EC-PROGRAM-NOT-FOUND</c>.</summary>
+    public static readonly CilWitnessProgram CallChecked = new("callchecked", 2023, Fixed(">>TURN EC-PROGRAM-NOT-FOUND CHECKING ON\n") + Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. CALLCHECKED.
+        PROCEDURE DIVISION.
+        MAIN-P.
+            CALL "NOSUCH"
+                ON EXCEPTION DISPLAY "NF"
+            END-CALL.
+            DISPLAY FUNCTION EXCEPTION-STATUS.
+            STOP RUN.
+        """), "§2023:14.9.4.4 GR3h, §2023:14.6.13.1.1", "NF\nEC-PROGRAM-NOT-FOUND           \n");
 
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
@@ -1031,5 +1086,5 @@ internal static class CilWitnesses
          StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
          GoToDepending, PerformTimes, PerformVarying, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
-         RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal];
+         RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, CallForms, CallChecked];
 }

@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// </summary>
 internal static class InterProgramDoors
 {
-    private static readonly PrimitiveType Text = new(Primitive.String);
+    private static readonly PrimitiveType StringType = new(Primitive.String);
 
     /// <summary>The value at <paramref name="place"/>: <see cref="PlaceTree"/>'s read, or the text <see cref="PlaceRenderer.Read"/> keeps for a place the tree states none for.</summary>
     public static EmitExpr Read(TreeEmission tree, Place place)
@@ -59,5 +59,23 @@ internal static class InterProgramDoors
     }
 
     /// <summary>The characters of an item that names a unit (§2023:8.4.3.12.4 GR1 a, §2023:8.4.3.13.4 GR1 a) where <see cref="PlaceTree"/> builds none: <see cref="OperandText.FieldImage"/>.</summary>
-    public static EmitExpr FieldImage(EmitBuilder b, Place name) => b.Text(OperandText.FieldImage(name), Text);
+    public static EmitExpr FieldImage(EmitBuilder b, Place name) => b.Text(OperandText.FieldImage(name), StringType);
+
+    /// <summary>A value another family still renders as C# text (a MOVE's record, a group move's sender, a boolean value, an activated element's formal carrier), as a hole
+    /// of <paramref name="type"/> in the activation's tree.</summary>
+    public static EmitExpr Text(EmitBuilder b, string text, EmitType type) => b.Text(text, type);
+
+    /// <summary>A statement another family still renders as C# text, as the nodes the activation's tree holds.</summary>
+    public static EmitStmt TextStatement(CodeWriter w, EmitBuilder b, string line)
+    {
+        var statements = StatementDoor.Capture(w, b, () => w.Line(line));
+        return statements is [var one] ? one : b.Block(statements);
+    }
+
+    /// <summary>A writer of the C# text lines another family renders (an identification fragment the place tree does not build, the omitted-RETURNING raise).</summary>
+    public static Action<string> Line(CodeWriter w) => w.Line;
+
+    /// <summary>The carrier of a formal of the activated element the activation forwards (§2023:8.8.4.8.4 GR1c): the formal's field, which the activated element's
+    /// declaration (<c>ActivatedFormalEmitter</c>) names in text.</summary>
+    public static EmitExpr FormalCarrier(EmitBuilder b, string carrierField) => b.Text(carrierField, RuntimeRefs.Types.ManagedPointer);
 }

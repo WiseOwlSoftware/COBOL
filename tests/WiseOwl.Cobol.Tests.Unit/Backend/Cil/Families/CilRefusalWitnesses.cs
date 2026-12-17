@@ -91,7 +91,7 @@ internal static class CilRefusalWitnesses
                 STOP RUN.
             """), "ALTER and the GO TO it alters"),
         R("rinitialize", 2023, Program("RINITIALIZE", "", "    INITIALIZE N."), "INITIALIZE"),
-        R("rcall", 2023, Program("RCALL", "", "    CALL \"SUBPROG\"."), "CALL", InterProgramCommunication),
+        R("rcall", 2023, Program("RCALL", "", "    CALL \"SUBPROG\"."), "CALL"),
         R("rset", 2023, Program("RSET", "", "    SET SW1 TO ON.",
             "ENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    SWITCH-1 IS SW1 ON STATUS IS SW1-ON."),
             "SET of a switch"),
