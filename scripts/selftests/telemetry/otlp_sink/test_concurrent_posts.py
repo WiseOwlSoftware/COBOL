@@ -6,7 +6,7 @@ opener of a file several writers append to). The server here listens on a port t
 scratch directory, never to the port or the directory of the machine's own sink. Each client keeps one connection
 open across its exports, as an OTLP exporter does, and the sink owes it that (HTTP/1.1 keep-alive): a sink that closed
 the connection after every answer would cost the host a connect and a TIME_WAIT entry per export.
-Run: python scripts/self_tests.py --only scripts/selftests/telemetry/otlp_sink/test_concurrent_posts.py"""
+Run: PYTHONPATH=scripts python scripts/selftests/telemetry/otlp_sink/test_concurrent_posts.py"""
 from __future__ import annotations
 
 import http.client

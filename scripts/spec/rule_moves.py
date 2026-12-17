@@ -28,7 +28,7 @@ the same); a split re-stamps the parent's digest only for a record decided again
 is `old-text`'s), and not when the record's `reason` QUOTES a carved paragraph (`QUOTE_WORDS` consecutive words): any
 other record keeps its digest, reads STALE and goes to adjudication (`older_restamps`).
 
-    Its cases: scripts/selftests/spec/rule_moves/test_rule_moves.py (python scripts/self_tests.py --only <it>).
+    Its cases: scripts/selftests/spec/rule_moves/test_rule_moves.py (PYTHONPATH=scripts python <it>).
 """
 from __future__ import annotations
 

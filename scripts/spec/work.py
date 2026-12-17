@@ -30,7 +30,7 @@ discarded. The views of the register are the subcommands below (kb/Work PB3799);
     python scripts/spec/work.py stats      # counts by kind/status/harm
     python scripts/spec/work.py backfill-editions [--write]             # seed `editions:` where a non-terminal note lacks it
     python scripts/spec/work.py set-editions --from <file.json> [--write]  # a recorded judgment: the value and its reason
-    python scripts/self_tests.py --only scripts/selftests/spec/work/test_work.py   # this module's cases (the frontmatter reader among them)
+    PYTHONPATH=scripts python scripts/selftests/spec/work/test_work.py   # this module's cases (the frontmatter reader among them)
 
 ⭐ `inventory_rows:` — THE BACK-LINK TO THE P14 TRACEABILITY INVENTORY.
 A note lists the `rule-id`s it owns; that list is the SSOT for ownership, and the note's prose

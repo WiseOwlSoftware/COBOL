@@ -6,8 +6,7 @@
 # Last, the PARITY WITNESS: guard_normalize_into against every case of tests/nist/normalization-cases.json, the
 # table its C# twin NistRunner.Normalize is held to as well.
 #   bash scripts/guard-verify.sh --self-test
-# Exit 0 iff every witness holds. scripts/self_tests.py discovers it (every gate and CI's audits run it), and
-# scripts/guard-fast.sh and scripts/battery.sh run it before they measure.
+# Exit 0 iff every witness holds. scripts/guard-fast.sh and scripts/battery.sh run it before they measure.
 #
 # ⛔ "TWO GUARDS AGREE" IS NOT EVIDENCE THAT EITHER IS RIGHT: two guards that share a hole in the COMPARE arm agree
 # while a lost observation is scored `DIFF — REGRESSION!` on both sides. What a

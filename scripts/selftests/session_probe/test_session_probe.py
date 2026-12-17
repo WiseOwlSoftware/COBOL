@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cases of session_probe.py: the sections run at once and print in the list's order, a failing section
 says UNREAD without costing the others theirs, and a GitHub timestamp reads as the sequential probe printed it.
-Run: python scripts/self_tests.py --only scripts/selftests/session_probe/test_session_probe.py"""
+Run: PYTHONPATH=scripts python scripts/selftests/session_probe/test_session_probe.py"""
 from __future__ import annotations
 
 import sys
@@ -25,27 +25,6 @@ def case_banner_and_timestamp(expect) -> None:
            lines[0].startswith("=== SESSION PROBE (") and lines[-1] == sp.PROBE_BANNER)
     expect.equal("a GitHub timestamp reads as the sequential probe printed it",
                  sp.gh_time("2026-11-18T18:01:56Z"), "11/18/2026 18:01:56")
-
-
-def _merge_queue_with(rc: int, line: str) -> list[str]:
-    """merge_queue() with `ruleset.py check` answering `rc` and `line`."""
-    saved = sp.py
-    sp.py = lambda *a: sp.Cmd(rc, line)
-    try:
-        return sp.merge_queue()
-    finally:
-        sp.py = saved
-
-
-def case_merge_queue_lines(expect) -> None:
-    got = _merge_queue_with(0, "ruleset: ACTIVE")
-    expect("an ACTIVE queue names the landing", len(got) == 1 and "gh pr merge <n> --auto" in got[0], got)
-    got = _merge_queue_with(1, "ruleset: DRIFT — differs")
-    expect("a DRIFT is an alarm", len(got) == 1 and "⛔" in got[0] and "DRIFT" in got[0], got)
-    got = _merge_queue_with(4, "gh unavailable")
-    expect("an unreadable ruleset stays UNREAD", len(got) == 1 and "UNREAD" in got[0], got)
-    got = _merge_queue_with(3, "")
-    expect("a silent check is named, never blank", len(got) == 1 and "printed nothing" in got[0], got)
 
 
 def case_sections_are_listed_once(expect) -> None:

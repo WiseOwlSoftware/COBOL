@@ -8,7 +8,7 @@ a dead gate's layer over a live lock reverts to that lock; `surrender` gives a l
 is born leased from a minted lease, and a probe nests over the train's lease; a job's beat reaches its lease under its
 own gate; a lease is alive from its take beside older heartbeat files; a worktree's holder is the first live layer
 of its lock, read through the stale layers over it; and an implementer nests over its own harness lock, never another's.
-Run: python scripts/self_tests.py --only scripts/selftests/worktree_lease/test_lease.py"""
+Run: PYTHONPATH=scripts python scripts/selftests/worktree_lease/test_lease.py"""
 from __future__ import annotations
 
 import contextlib

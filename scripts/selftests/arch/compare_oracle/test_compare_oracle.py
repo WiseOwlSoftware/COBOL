@@ -3,7 +3,7 @@
 each named when it differs (TOKENS, TREES) under the PARSE-ORACLE verdict, a gzipped blob is diffed as text, a manifest
 that names no kind is an emit capture (CSHARP, DIAGNOSTICS, ARCH-ORACLE), and two captures of different kinds are a
 usage error (exit 2), never a verdict.
-Run: python scripts/self_tests.py --only scripts/selftests/arch/compare_oracle/test_compare_oracle.py"""
+Run: PYTHONPATH=scripts python scripts/selftests/arch/compare_oracle/test_compare_oracle.py"""
 from __future__ import annotations
 
 import contextlib

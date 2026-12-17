@@ -100,8 +100,8 @@ UNWEIGHTED_LIMIT = 0.10
 
 #: The artifact prefix every test job's results carry: `test-results-<OS>-<job>`.
 ARTIFACT_PREFIX = "test-results-"
-#: A test SHARD's artifact (`test-results-<OS>-shard-<k>`, the pattern ci-gate downloads): the self-test jobs upload
-#: their verdict files under ARTIFACT_PREFIX too (scripts/self_tests.py, THE VERDICT FILE), and those hold no trx.
+#: A test SHARD's artifact (`test-results-<OS>-shard-<k>`, the pattern ci-gate downloads): other
+#: jobs' artifacts may share ARTIFACT_PREFIX and hold no trx.
 SHARD_ARTIFACTS = ARTIFACT_PREFIX + "*-shard-*"
 
 #: The window the nightly reads, and the workflow and event whose runs are the shards.
