@@ -48,7 +48,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
         // (--numeric-display DOC-A.1-56); every other operand is the transfer reader's, as above.
         // The statement is nodes when every operand is a shape DisplayNodes builds (kb/Work PB6892), and this text otherwise; the option is read
         // here, once, and handed to both paths.
-        if (DisplayNodes.TryBuild(ctx, d, ctx.NumericDisplay, num.UnitDecimalPointIsComma, out var node))
+        if (DisplayNodes.TryBuild(ctx, num, d, ctx.NumericDisplay, num.UnitDecimalPointIsComma, out var node))
         {
             ctx.Writer.Node(node);
             return;
