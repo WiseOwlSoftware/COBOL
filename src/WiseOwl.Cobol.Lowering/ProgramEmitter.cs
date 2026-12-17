@@ -58,7 +58,15 @@ internal sealed class ProgramEmitter
 
     /// <summary>The CURRENT unit's collaborator set — re-created by <see cref="BeginUnit"/> at each unit
     /// switch (the ONE unit-switch entry all three unit kinds share, Step 9m/9n).</summary>
-    internal UnitEmitters Current { get; private set; } = null!;
+    internal UnitEmitters Current
+    {
+        get;
+        private set
+        {
+            field = value;
+            TreeEmission.Current = value.Ctx.Tree;
+        }
+    } = null!;
 
     /// <summary>Begin one emitted unit: re-create the per-unit context/renderer quadruple and every
     /// collaborator emitter over the fresh writer/data/resolver (the <see cref="UnitEmitters"/> ctor wires

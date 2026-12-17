@@ -15,6 +15,16 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// </summary>
 internal sealed class TreeEmission
 {
+    private static readonly AsyncLocal<TreeEmission?> s_current = new();
+
+    /// <summary>⛔ THE TREE OF THE UNIT BEING EMITTED (<c>ProgramEmitter.Current</c>'s), for the text renderers that have no <see cref="EmitContext"/> to read it from:
+    /// <c>PlaceRenderer.Read</c> answers a hole of the node its <see cref="Places"/> builds. Temporary, like the holes: it dies with the last text renderer at the switchover.</summary>
+    public static TreeEmission? Current
+    {
+        get => s_current.Value;
+        set => s_current.Value = value;
+    }
+
     /// <summary>The qualified name of the program class the unit's code stands in.</summary>
     public string SelfType { get; }
 
