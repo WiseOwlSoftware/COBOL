@@ -21,8 +21,7 @@ runs in it.
 2. **CI's merge group is the run of the merged tree, of Linux and of Release** (`.github/workflows/build-and-test.yml`,
    §1.4): sixteen Linux and eight Windows weighted shards build the solution and run the test assemblies, Linux
    re-running the NIST goldens at `--std 2023 --permissive`; `ci-gate` checks their union against one listing per OS and
-   assembly (§3.14.4). Linux runs every target in Release. Windows runs Debug, and runs a target only when the build
-   store's ref holds no pass for it at the merged tree's key (§3.14.14).
+   assembly (§3.14.4). Linux runs every test assembly in Release, Windows in Debug (§3.14.14).
 3. **A test is not retried inside a run.**
 4. **The nightly runs the compiler tests too slow for every merge** (`.github/workflows/nightly.yml`, §1.4a): the CLI
    NIST guard, the 1985 suite against its record and the GnuCOBOL differential. It blocks nothing.
@@ -114,12 +113,8 @@ cancelled when its head moves; a push run never is. Main's ruleset requires a pu
   of main); always in a merge group or a dispatch; on a push to main only when no green non-PR run of this workflow
   already tested that commit (the merge queue advances main to the commit its group tested, so the matrix is not paid for
   twice; a pull request's own `ci-gate` is attached to its head commit and is never read as a verdict on the matrix).
-  When the matrix runs it plans each leg with `scripts/ci_plan.py plan` (§3.14.14): the leg's configuration, its test
-  assemblies and the generated targets they need.
-- **`linux-generate` / `windows-generate`** make the plan's generated targets (the conformance suite's manifests) once,
-  for every shard of the leg.
 - **`linux-shard` (16) and `windows-shard` (8)** each build the solution (TreatWarningsAsErrors) and run every test
-  assembly of the plan with `WISEOWL_COBOL_SHARD=k/N`; the test framework (tests/_shared/Gate/GateShard.cs) deals each
+  assembly with `WISEOWL_COBOL_SHARD=k/N`; the test framework (tests/_shared/Gate/GateShard.cs) deals each
   shard the classes `tests/_shared/test-weights.json` assigns it. Linux also re-runs the NIST goldens byte-exact at
   `--std 2023 --permissive` (INV-1-strong, VERSION_TEST_MATRIX_DESIGN §8). Every `dotnet test` step writes a TRX, and the
   job uploads it with the harness log through `./.github/actions/upload-results` (retried; an upload never decides a
@@ -127,8 +122,6 @@ cancelled when its head moves; a push run never is. Main's ruleset requires a pu
 - **`ci-gate`** is the check main's ruleset requires. It reports on every run (`if: always()`), passes only when every
   job it needs is `success` or `skipped`, and checks that the shards together ran the discovered population exactly
   once per OS and assembly (`scripts/test_population.py check`, INV-1-strong's cases included).
-- **`supersede`** cancels the merge-group runs the queue replaced (continue-on-error: it never decides a verdict). It
-  runs on `merge_group` only and is the one job granted `actions: write`.
 - **`toolchain-cache` / `package-cache`** save the toolchain, NuGet packages and the GnuCOBOL testsuite tarball under
   main on a push; every other job only restores them.
 
@@ -726,44 +719,17 @@ that installs the interpreter itself (`scripts/cloud/setup-env.sh`, `scripts/wsl
 names one directly. The rule covers the scripts; CI's other workflow steps name the runner image's interpreter
 (`python3` on ubuntu, `python` on windows).
 
-#### 3.14.14 The merge group's plan and its generated targets (kb/Work PB5235, PB5231)
+#### 3.14.14 The legs
 
-**The plan: the `changes` job's step** (`scripts/ci_plan.py plan`). For each leg of `CI_LEGS` it computes every target's
-key at the merged tree with `buildgraph.keys`, in the graph's topological order. Its outputs are, per leg, the
-configuration, the JSON list of assemblies to run, and `<leg>_generate`: the generated targets those assemblies depend on.
-Its log and the job's summary name, per leg and target, the key and either `RUN` or the record accepted. A crash fails
-`changes`, so `ci-gate` is red.
+| leg | configuration | what it proves |
+|---|---|---|
+| `linux` (`linux-shard`, 16 shards) | Release | Linux; Release; INV-1-strong; the merged tree on GitHub's runners |
+| `windows` (`windows-shard`, 8 shards) | Debug | Windows (line endings, paths, the console); Debug's assertions |
 
-**The Windows skip** (kept by kb/Work PB7234 because it pays). Only in a merge group does the plan read the build store's
-ref, `refs/cobol-build-store/passes` (`buildgraph.STORE_REF`: one parentless commit whose tree is `<target>/<key>.json`,
-outside `refs/heads/` and `refs/tags/`), fetched with `--no-filter` because the checkout is a `blob:none` partial clone. A
-record is accepted only when it sits at the key CI computed itself at the merged tree, names that target and key with
-`result: pass`, carries the leg's facets (platform, configuration, and the toolchain as `toolchain.summary` states it for
-`toolchain.env` at the merged tree), and the leg accepts records. A dispatch run or a push reads none and runs everything;
-a ref that cannot be read is a warning, and every target runs.
-
-| leg | configuration | accepts a record | what it proves that no record can |
-|---|---|---|---|
-| `linux` (`linux-shard`, 16 shards) | Release | no | Linux; Release; INV-1-strong; the merged tree on GitHub's runners |
-| `windows` (`windows-shard`, 8 shards) | Debug | yes | each target with no pass at the merged tree's key: whatever a merge of main changed in that target's inputs |
-
-So every test target runs on Linux in Release in every merge group, and INV-1-strong is always a step of the Linux
-Conformance run. Every configuration builds with `TreatWarningsAsErrors` (`Directory.Build.props`). A shard job runs only
-when the plan gives its leg a target; each test step runs only when its assembly is in that set, and `ci-gate` checks, per
-OS, the population of exactly the assemblies the plan ran.
-
-**Generated targets: made once per leg, handed to every shard.** A leg whose running targets depend on a generated target
-makes it ONCE, in its `<leg>-generate` job (`ci_plan.py generate`, through `buildgraph.bring_up_to_date`), and uploads
-`TestResults/generated/` as `generated-<leg>`. Every shard of the leg downloads it BY NAME into
-`TestResults/handed/generated-<leg>/` (`ci_plan.Leg.handed_dir`): download-artifact extracts a named artifact directly into
-its path, while a pattern that matches one artifact extracts it flat and one that matches several nests each under its
-name (`.github/actions/download-results` states the layout). The shard's listing is handed it (`ci_plan.py list`), and so
-is each host of a dependent target: its step sets the generated target's variable (`WISEOWL_COBOL_GATE_SUITE` for
-`conformance-suite`) to that directory. Without the hand-off each host would generate its own suite (`SuiteManifest`), a
-run no key names. After the hosts, each shard runs `ci_plan.py handed`: the output still has the digest the generation
-wrote, and no dependent host's own harness log (`<results directory>/<assembly>.observations.log`,
-`buildgraph.observation_log`) records generating its own. A shard job needs its leg's generate job and runs under
-`!cancelled() && !failure()`, so a generate job the plan skipped does not skip the shards, and one that failed does.
+Every merge group runs every test assembly on both legs. Every configuration builds with `TreatWarningsAsErrors`
+(`Directory.Build.props`). Each host that needs the conformance suite's manifests generates them from the tree it runs
+(`SuiteManifest`); shard 1 of each leg lists the population (`scripts/test_population.py list`, scrubbed) and `ci-gate`
+checks, per OS and assembly, that the shards' union is that population.
 
 ### 3.15 THE LINUX TOOL — CI's Linux legs under WSL, run by hand
 
