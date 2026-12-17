@@ -237,6 +237,23 @@ The JSON object: {"program": "the source text, lines separated by \\n", "expecte
 text"}}; "output" is given for output only, "line" and "control" for refused only, and "files" only when the program or its
 control COPYs a library text: each text the COPY statements name, as the file `<text-name>.cpy` (or `<library-name>/<text-
 name>.cpy` for COPY text-name OF library-name), lines separated by \\n.""",
+    "confirm": COMMON + """
+An earlier writer drafted the minimal {standard} COBOL program below to witness the {year} rule below, with the outcome it
+said the rule requires; the compiler, run at the {year} standard, produced exactly that outcome. Decide whether the program is
+a WITNESS of this rule: a compiler that implemented THIS rule wrongly would produce another outcome.
+- CONFIRMED: it is; the outcome is decided by this rule's words (the basis quotes them).
+- WEAK: the outcome is right but decided by another rule, or by nothing this rule states (a refusal for another error, an
+  output any compiler gives whatever this rule says, a program that never reaches what the rule governs).
+- WRONG: the outcome the writer gave is not the one the {year} rule requires.
+- UNDECIDED: the {year} text does not decide what a program shows (no observable outcome, an implementor choice the
+  text leaves open): ask the question the texts leave open.
+For WEAK and WRONG write the witness yourself, in the same JSON shape as the draft: "program", "expected" (with "line" and
+"control" for a refusal), "basis" and, only when the program COPYs a library text, "files". Use only language the {year}
+standard defines, fixed reference format (sequence area columns 1-6, indicator column 7, area A from column 8); a refusal
+violates the rule on exactly one line and carries the same program with that line made conforming as its control.
+The JSON object: {"verdict": "CONFIRMED|WEAK|WRONG|UNDECIDED", "basis": "the words of the rule that decide, or why they do
+not, at most 200 characters", "question": "UNDECIDED only: the question the texts leave open", "draft": {the witness, WEAK
+and WRONG only}}; "question" is empty and "draft" is absent unless the verdict asks for them.""",
     "adjudicate": COMMON + """
 Decide how ISO/IEC 1989:2023 carries one rule of ANSI X3.23-1985 (as amended by X3.23a-1989 and X3.23b-1993). You get
 candidate 2023 rules, the 1985 rule, and two earlier readers' answers, which disagree or found a difference: judge the texts
@@ -309,9 +326,11 @@ printed, at most 120 characters"}], "reason": "at most 200 characters"}; "mispri
 }
 #: The output tokens of one reply, for the estimate before a canary has measured them (thinking included).
 #: The recheck's is its canary's measured mean (22,300 over 20 replies on state-route).
-EST_OUTPUT_TOKENS = {"route": 1200, "map": 1500, "verify": 1500, "claims": 1200, "drafts": 2500, "adjudicate": 2500,
+EST_OUTPUT_TOKENS = {"route": 1200, "map": 1500, "verify": 1500, "claims": 1200, "drafts": 2500, "confirm": 2500,
+                     "adjudicate": 2500,
                      "refute": 2000, "recheck": 22000, "misprints": 1200}
-EFFORT = {"route": "high", "map": "medium", "verify": "high", "claims": "medium", "drafts": "medium", "adjudicate": "high",
+EFFORT = {"route": "high", "map": "medium", "verify": "high", "claims": "medium", "drafts": "medium", "confirm": "high",
+          "adjudicate": "high",
           "refute": "high", "recheck": "max", "misprints": "medium"}
 #: The most output tokens one reply may spend, thinking included: the recheck thinks at the highest effort over whole
 #: clauses, and a reply cut off at the limit is no answer.
@@ -321,7 +340,9 @@ ROUTED = "ROUTED"
 MAX_ROUTES = 8
 VERDICTS = {"route": {ROUTED, NONE}, "map": {SAME, DIFFERS, NONE}, "verify": {"UPHELD", "REFUTED", "UNSURE"},
             "claims": {"CONFIRMED", "REFUTED", "NOT-ADDRESSED"}, "refute": {"UPHELD", "REFUTED", "UNSURE"},
-            "misprints": {"MISPRINT", "CLEAN"}}
+            "misprints": {"MISPRINT", "CLEAN"},
+            # the record place_witnesses.py --confirm reads (its CONFIRMED, REDRAFTED and UNDECIDED decisions)
+            "confirm": {"CONFIRMED", "WEAK", "WRONG", "UNDECIDED"}}
 
 
 #: The passes whose answer is a change record: the change record's kinds, and UNDECIDED.
@@ -810,6 +831,20 @@ def plan_imported_drafts(state: pathlib.Path) -> list[dict[str, Any]]:
             for it in Pass(state, "map").items().values() if it["id"] in wanted]
 
 
+def plan_confirm(state: pathlib.Path) -> list[dict[str, Any]]:
+    """Each draft the compiler MATCHED (run_drafts.py's `drafts/runs.json`), with its rule, its edition and the draft: the
+    check that the program witnesses its rule, never only that the compiler agreed with the writer (a refusal for another
+    error matches too). A MISMATCH or NO VERDICT is not asked: it is a candidate defect or a suspect draft."""
+    runs_file = Pass(state, "drafts").dir / "runs.json"
+    if not runs_file.exists():
+        raise SystemExit(f"{TOOL}: {runs_file} is missing: run run_drafts.py over the drafts first")
+    runs = json.loads(runs_file.read_text(encoding="utf-8"))["runs"]
+    drafts = answers_by_id(state, "drafts")
+    return [{"id": it["id"], "rule": it["rule"], "edition": it.get("edition", 1985), "draft": drafts[it["id"]]}
+            for it in Pass(state, "drafts").items().values()
+            if (runs.get(it["id"]) or {}).get("verdict") == "MATCH" and it["id"] in drafts]
+
+
 def plan_adjudicate(state: pathlib.Path) -> list[dict[str, Any]]:
     """Each DISPUTED or OWN-ROW rule with its map item's candidates and both readers' answers (the map's, and the verify
     pass's for a SAME)."""
@@ -918,7 +953,7 @@ def prompt_parts(pass_name: str, item: dict[str, Any]) -> tuple[str, str, str]:
     block, or "" where the pass has no group; what is the item's own). The route pass's every request shares the list of
     every 2023 clause; a map request shares its clause's candidates with the other rules of that clause and kind."""
     shared, group = PROMPTS[pass_name], ""
-    if pass_name == "drafts":
+    if pass_name in ("drafts", "confirm"):
         # The edition the draft is written in: the item's (an imported run's plan names it), else 1985, the run the
         # pass was built for. Filled with replace, never format: the prompt's JSON shape holds braces of its own.
         year = int(item.get("edition", 1985))
@@ -952,6 +987,10 @@ def prompt_parts(pass_name: str, item: dict[str, Any]) -> tuple[str, str, str]:
         shared += "\n\nTHE 2023 CLAUSES:\n" + "\n".join(f"{x['id']} {x['subject'] or '-'}" for x in item["clauses_2023"])
         own = (f"THE 1985 CLAUSE ({c['document']} {c['locator']}, {c['module'] or 'no module'} module; subject: "
                f"{c['subject'] or '-'}; {c['rules']} rule(s), the first of them):\n" + "\n".join(c["sample"]))
+    elif pass_name == "confirm":
+        shown = {k: item["draft"][k] for k in ("program", "expected", "basis", "files") if k in item["draft"]}
+        own = (f"{rule_block(item['rule'])}\n\nTHE DRAFT (the compiler at the {item.get('edition', 1985)} standard produced "
+               f"its expected outcome):\n{json.dumps(shown, ensure_ascii=False, indent=1)}")
     elif pass_name == "claims":
         own = f"THE CLAIM ({item['id']}):\n{item['claim']}\n\nTHE 1985 TEXT (§1985:{item['locator']}):\n{item['text']}"
     else:
@@ -1071,6 +1110,11 @@ def parse_answer(pass_name: str, item: dict[str, Any], text: str) -> tuple[dict[
         kind = change_kinds().kinds.get(obj["verdict"])
         if kind and kind.chained and any(str(v or "").strip() for v in exception.values()):
             return None, f"a refusal that became an exception condition is a change, never {obj['verdict']}"
+    if pass_name == "confirm":
+        if obj["verdict"] in ("WEAK", "WRONG") and (why := draft_problem(obj.get("draft"))):
+            return None, f"a {obj['verdict']} answer carries its own witness: {why}"
+        if obj["verdict"] == "UNDECIDED" and not str(obj.get("question") or "").strip():
+            return None, "an UNDECIDED answer asks the question the texts leave open"
     if pass_name == "misprints":
         why = misprints_error(item["rule"]["text"], obj)
         if why:
@@ -1644,7 +1688,7 @@ def main(argv: list[str] | None = None, client_factory: Callable[[ApiKey], Any] 
         return import_reads(a.edition, pathlib.Path(a.reads), pathlib.Path(a.asked) if a.asked else None,
                             pathlib.Path(a.record) if a.record else lineage_reads.reads_dir(a.edition), state)
     p = Pass(state, a.pass_name)
-    if (state / READS).exists() and a.cmd != "status" and p.name != "drafts":
+    if (state / READS).exists() and a.cmd != "status" and p.name not in ("drafts", "confirm"):
         raise SystemExit(f"{TOOL}: {state} was imported from reads ({READS}): its {p.name} pass holds the reads' answers, "
                          "which no model answers")
     if p.inherited and a.cmd != "status":
@@ -1660,6 +1704,7 @@ def main(argv: list[str] | None = None, client_factory: Callable[[ApiKey], Any] 
             "verify": lambda: plan_verify(state),
             "claims": lambda: plan_claims(pathlib.Path(a.claims)),
             "drafts": lambda: plan_drafts(state),
+            "confirm": lambda: plan_confirm(state),
             "adjudicate": lambda: plan_adjudicate(state),
             "refute": lambda: plan_refute(state),
             "recheck": lambda: plan_recheck(pathlib.Path(a.catalog), pathlib.Path(a.catalog_2023), a.near_1985, state),
