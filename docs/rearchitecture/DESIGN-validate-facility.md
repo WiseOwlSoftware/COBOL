@@ -214,10 +214,12 @@ OCCURS takes one status per occurrence (GR8).
   (`ClauseFacts.RecordContentEntry`; `DataBinder.BindCondition` binds its value set as it binds a format-3 entry, and a named one is also
   an ordinary condition-name, §2023:13.16.4 GR4). `ValidateBinder.ScreenEntry` asks CLASS SR1 and format-5 SR27 (VALID with INVALID) once
   per entry, COBOL9446, and binds each CLASS operand once as a class condition; a FALSE phrase on a format-5 entry is COBOL9446 and the
-  format's connective pairing (SR29) COBOL2177. NOT in S3, each COBOL7363: a container's entry with a WHEN phrase validated in a contained program;
-  a group CLASS clause over a subordinate whose usage is neither display nor national. A group's CLASS test over a subordinate of
-  another class whose usage is display or national (numeric, numeric-edited, boolean) reads the item's characters, a reference-modified
-  view of its whole storage (§2023:13.18.11.4 GR3: "each character of the value"; `ContentChecks.CharacterView`). The VARYING validation leg moved to
+  format's connective pairing (SR29) COBOL2177. NOT in S3, COBOL7363: a container's entry with a WHEN phrase validated in a contained
+  program. `ValidateBinder.GroupClassCheck` decides how a group's CLASS test applies to each subordinate: an item of the test's own
+  classes as it is; an item of another class whose usage is display or national (numeric, numeric-edited, boolean) on its characters,
+  a reference-modified view of its whole storage (§2023:13.18.11.4 GR3: "each character of the value"; `ClassView.Characters`); an item
+  of another usage, which holds no characters, only for NUMERIC over a numeric item, as the class condition over the item, and
+  otherwise not at all (`docs/conformance/3/D-VALIDATE-CLASS-NON-CHARACTER.md`). The VARYING validation leg moved to
   S4: its counters are read only by the WHEN and INVALID WHEN conditions.
 - **S4 (IN PART: INVALID WHEN BUILT, stage four and EC-VALIDATE-RELATION; the default value the WHEN and INVALID WHEN conditions read,
   §2023:13.18.17.4 GR1, BUILT, section 4a; PRESENT WHEN format 2 and with it the selection among REDEFINES views, §2002:13.16.42.3 GR3,
