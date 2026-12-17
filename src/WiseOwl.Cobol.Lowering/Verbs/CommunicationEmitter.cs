@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
-using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
@@ -16,8 +15,6 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// </summary>
 internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num, PlaceTable places, SequentialIoEmitter seqIo, IStatementSink statements, DebugTriggerEmitter debug)
 {
-    private static string FormatOf(CommunicationDescription cd) => RuntimeApi.CommunicationEnum(cd.Format);
-
     /// <summary>The member that holds a CD's state in this program instance (<c>CdActivation</c>): what the program holds about the CD lives and dies with the instance, so a
     /// CANCELled program and each CALL of an INITIAL program start with none of it (§1985:XIV.2.2.4 GR31).</summary>
     private string ActivationOf(CommunicationDescription cd) => $"__cdActivation{ctx.Data.Communication.Declared.ToList().IndexOf(cd)}";
@@ -63,35 +60,52 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
     private const string InitialSetField = "__initialCdSet";
     private static readonly PrimitiveType Flag = new(Primitive.Boolean);
 
+    private static readonly PrimitiveType Str = new(Primitive.String);
+
+    /// <summary>The CD's activation member of this program instance, as a read.</summary>
+    private EmitExpr Activation(EmitBuilder b, CommunicationDescription cd)
+    {
+        var self = ctx.Tree!.Self;
+        return b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, ActivationOf(cd), RuntimeRefs.Types.CdActivation, false)));
+    }
+
+    /// <summary>A value of a run-time enumeration of the facility as the constant of <paramref name="target"/>'s parameter <paramref name="parameter"/>.</summary>
+    private static EmitExpr EnumArg<T>(EmitBuilder b, MethodTarget target, int parameter, T value) where T : struct, System.Enum =>
+        b.Constant(target.Definition.ParameterTypes[parameter], Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture));
+
     public void Emit(BoundCommunicationStatement n)
     {
-        string image = RecordAreaImage.Of(ctx.Tree, n.Area);
-        string cd = ActivationOf(n.Cd);
-        string format = FormatOf(n.Cd);
+        var tree = ctx.Tree!;
+        var b = tree.Builder;
+        using var family = b.Family(EmitFamily.MessagingAndTransactions);
+        var image = RecordAreaImage.Expr(tree, n.Area);
+        var cd = Activation(b, n.Cd);
         switch (n.Verb)
         {
             case CommunicationVerb.AcceptMessageCount:
-                StoreArea(n, RuntimeApi.McsAcceptMessageCount(image));
+                StoreArea(n, b.Call(RuntimeRefs.MessageControl.AcceptMessageCount, null, image));
                 break;
             case CommunicationVerb.Enable or CommunicationVerb.Disable:
-                string key = n.Key is { } written ? OperandText.AsTransferString(written, num, "the KEY phrase of") : "null";
-                string path = RuntimeApi.CommunicationEnum(n.Path);
-                StoreArea(n, n.Verb is CommunicationVerb.Enable
-                    ? RuntimeApi.McsEnable(cd, format, path, image, key)
-                    : RuntimeApi.McsDisable(cd, format, path, image, key));
+            {
+                var key = n.Key is { } written ? IntrinsicDoors.TransferString(written, num, "the KEY phrase of") : b.Constant(Str, null);
+                var call = n.Verb is CommunicationVerb.Enable ? RuntimeRefs.MessageControl.Enable : RuntimeRefs.MessageControl.Disable;
+                StoreArea(n, b.Call(call, null, cd, EnumArg(b, call, 1, n.Cd.Format), EnumArg(b, call, 2, n.Path), image, key));
                 break;
+            }
             case CommunicationVerb.Purge:
-                StoreArea(n, RuntimeApi.McsPurge(cd, format, image));
+                StoreArea(n, b.Call(RuntimeRefs.MessageControl.Purge, null, cd, EnumArg(b, RuntimeRefs.MessageControl.Purge, 1, n.Cd.Format), image));
                 break;
             case CommunicationVerb.Send:
-                string text = n.Text is { } from ? SendingText(from) : "null";
-                string indicator = n.IndicatorItem is { } item
-                    ? RuntimeApi.McsIndicatorOf(OperandText.AsTransferString(item, num, "SEND WITH"))
-                    : RuntimeApi.CommunicationEnum(n.Indicator);
-                StoreArea(n, RuntimeApi.McsSend(cd, format, image, text, indicator));
+            {
+                var text = n.Text is { } from ? SendingText(b, from) : b.Constant(Str, null);
+                var indicator = n.IndicatorItem is { } item
+                    ? b.Call(RuntimeRefs.MessageControl.IndicatorOf, null, IntrinsicDoors.TransferString(item, num, "SEND WITH"))
+                    : EnumArg(b, RuntimeRefs.MessageControl.Send, 4, n.Indicator);
+                StoreArea(n, b.Call(RuntimeRefs.MessageControl.Send, null, cd, EnumArg(b, RuntimeRefs.MessageControl.Send, 1, n.Cd.Format), image, text, indicator));
                 break;
+            }
             case CommunicationVerb.Receive:
-                EmitReceive(n, cd, format, image);
+                EmitReceive(b, n, cd);
                 break;
             default:
                 throw new InvalidOperationException($"unknown communication statement {n.Verb}");
@@ -101,46 +115,58 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
     /// <summary>⛔ THE TEXT OF SEND's identifier-1. §1985:XIV.3.6.4 GR3 counts the text length against "the size of the data
     /// item referenced by identifier-1", and "the size of an elementary data item or a group item is the number of characters in
     /// standard data format of the item" (§1985:IV.4.3.4), so at --std 85 an elementary item and a group are measured, and
-    /// transferred, in the same characters: an elementary binary or packed item as its digits (<see cref="OperandText.AsTransferString"/>),
+    /// transferred, in the same characters: an elementary binary or packed item as its digits (<see cref="IntrinsicDoors.TransferString(BoundOperand, NumericRenderer, string)"/>),
     /// and a group with such an item as its storage image with each of them replaced by its digits
     /// (<c>CobolStandardData.Image</c>), the size <see cref="ItemLength.StandardDataFormatCharacters"/> counts. From 2002 the CD's records
     /// are measured in storage positions (<c>CommunicationSectionBinder.CheckRecords</c>) and a group is its storage image.</summary>
-    private string SendingText(BoundOperand from)
+    private EmitExpr SendingText(EmitBuilder b, BoundOperand from)
     {
-        string text = OperandText.AsTransferString(from, num, "SEND FROM");
+        var text = IntrinsicDoors.TransferString(from, num, "SEND FROM");
         if (ctx.Data.DialectLevel >= 2002 || from is not BoundFieldOperand { Place: { } place } || place is RefModPlace) return text;
         if (place.Item.IsGroup)
-            return ItemLength.StandardLayout(place.Item) is { } layout ? RuntimeApi.StandardDataImage(text, layout) : text;
+            return ItemLength.StandardLayout(place.Item) is { } layout ? MessagingDoors.StandardDataImage(b, text, layout) : text;
         // A signed binary or packed item's DISPLAY image has a leading minus, a character the size does not count (§1985:VI.5.9.4 GR8d).
         return place.Item.Pic is { Signed: true } pic && ItemLength.IsStoredAsDigits(pic)
-            ? RuntimeApi.StandardDataCharacters(text, place.Item.ProfileName)
+            ? MessagingDoors.StandardDataCharacters(b, text, place.Item.ProfileName)
             : text;
     }
 
-    private void StoreArea(BoundCommunicationStatement n, string call) => ctx.Writer.Node(seqIo.EmitImageInto(n.Area, call, storesIntoOwnItem: false));
+    private void StoreArea(BoundCommunicationStatement n, EmitExpr call) =>
+        ctx.Writer.Node(seqIo.EmitImageInto(n.Area, EmitHole.Text(call), storesIntoOwnItem: false));
 
     /// <summary>A.2.5.3 GR3-GR5: the receipt fills the area and the receiving item, and its answer picks the phrase.</summary>
-    private void EmitReceive(BoundCommunicationStatement n, string cd, string format, string image)
+    private void EmitReceive(EmitBuilder b, BoundCommunicationStatement n, EmitExpr cd)
     {
         var w = ctx.Writer;
+        var tree = ctx.Tree!;
         // §1985:IV.4.3.8: identifier-1 was identified by the binder (BoundIdentify), before the MCS updates the CD, so the receipt lands in the place the statement identified.
         var into = n.Into!;
-        string receipt = $"__receipt{ctx.Names.NextEc()}";
-        w.Line($"var {receipt} = {RuntimeApi.McsReceive(cd, format, image, n.Segment, RecordAreaImage.Of(ctx.Tree, into, use: AreaUse.Receiving), n.NoData is not null)};");
-        w.Node(seqIo.EmitImageInto(n.Area, $"{receipt}.Area", storesIntoOwnItem: false));
+        var receive = RuntimeRefs.MessageControl.Receive;
+        var receipt = b.NewLocal($"__receipt{ctx.Names.NextEc()}", RuntimeRefs.Types.CommunicationReceipt);
+        EmitExpr Read(MethodTarget property) => b.Call(property, b.Load(b.LocalAt(receipt)));
+        w.Node(b.LocalDecl(receipt, b.Call(receive, null, cd, EnumArg(b, receive, 1, n.Cd.Format), RecordAreaImage.Expr(tree, n.Area), b.Constant(Flag, n.Segment),
+            RecordAreaImage.Expr(tree, into, use: AreaUse.Receiving), b.Constant(Flag, n.NoData is not null))));
+        w.Node(seqIo.EmitImageInto(n.Area, EmitHole.Text(Read(RuntimeRefs.CommunicationReceipt.get_Area)), storesIntoOwnItem: false));
         // A reference-modified receiver is a window, whose write splices; the image store is for an item's whole storage.
-        if (into is RefModPlace) w.Line(PlaceRenderer.Write(into, $"{receipt}.Into"));
-        else w.Node(seqIo.EmitImageInto(into, $"{receipt}.Into", storesIntoOwnItem: false));
+        if (into is RefModPlace) foreach (var splice in MessagingDoors.Write(w, tree, into, Read(RuntimeRefs.CommunicationReceipt.get_Into))) w.Node(splice);
+        else w.Node(seqIo.EmitImageInto(into, EmitHole.Text(Read(RuntimeRefs.CommunicationReceipt.get_Into)), storesIntoOwnItem: false));
         // §1985:XV.3.2.4 GR8 b: a cd-name's section runs after a RECEIVE "that does not result in the execution of the NO DATA
         // imperative-statement". The WITH DATA statements are inside the RECEIVE (§1985:XIV.3.5.4 GR4), so the section lands after them.
-        if (n.WithData is null && n.NoData is null) { debug.LandAfterAction(); return; }
-        using (w.Block($"if ({receipt}.DataAvailable)"))
+        if (n.WithData is null && n.NoData is null)
+        {
+            foreach (var landing in StatementDoor.Capture(w, b, debug.LandAfterAction)) w.Node(landing);
+            return;
+        }
+        var data = StatementDoor.Capture(w, b, () =>
         {
             using (debug.OweAfterAction())
                 if (n.WithData is { } yes) statements.EmitStatementList(yes);
             debug.LandAfterAction();
-        }
-        using (w.Block("else"))
+        });
+        var noData = StatementDoor.Capture(w, b, () =>
+        {
             if (n.NoData is { } no) statements.EmitStatementList(no);
+        });
+        w.Node(b.If(Read(RuntimeRefs.CommunicationReceipt.get_DataAvailable), b.Block(data), b.Block(noData)));
     }
 }
