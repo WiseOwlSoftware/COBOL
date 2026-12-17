@@ -108,6 +108,12 @@ public sealed record AddressOf(EmitPlace Place, EmitRefKind Kind) : EmitExpr
 {
     /// <inheritdoc/>
     public override EmitType Type => new ByRefType(Place.Type, Kind);
+
+    /// <summary>True when the address is an OUT VARIABLE DECLARATION, C#'s <c>out var x</c>: the argument declares the local it names (<see cref="EmitBuilder.OutDeclaration"/>),
+    /// whose scope is the enclosing statement's (ECMA-334 §7.7.1: a <see cref="While"/>'s condition and body, else the enclosing block). Only an <c>out</c> address of a local
+    /// declares. A while whose condition declares its loop variable is the loop C# lowers with the test at the top (the variable is the loop's own), which a local declared
+    /// before the loop does not reproduce.</summary>
+    public bool Declares { get; init; }
 }
 
 /// <summary>An assignment: stores the value and is itself the value stored, so it may serve as an assignment expression.</summary>
@@ -121,6 +127,11 @@ public sealed record Store(EmitPlace Place, EmitExpr Value) : EmitExpr
 /// struct receiver is an <see cref="AddressOf"/>. The receiver is null for a static method.</summary>
 public sealed record Call(MethodTarget Target, EmitExpr? Receiver, ImmutableArray<EmitExpr> Args) : EmitExpr
 {
+    /// <summary>⛔ A BASE CALL (C# <c>base.M(…)</c>; CLI <c>call</c>, never <c>callvirt</c>; kb/Work PB7251 wave D): the method a base class of the enclosing type declares, run on
+    /// <c>this</c> exactly as declared and never dispatched to an override (the OO universal dispatch's <c>base.__CobolInvoke</c>, §2023:9.3.6 step 4, and a SUPER call the derivation
+    /// reaches, §2023:8.4.3.8.4 GR3). Its receiver is <c>this</c>, and its method an instance method of a proper base class of the type (rule B17).</summary>
+    public bool IsBaseCall { get; init; }
+
     /// <inheritdoc/>
     public override EmitType Type => EmitTypeText.Substitute(Target.Definition.ReturnType, EmitTypeText.ArgumentsOf(Target.Definition.DeclaringType), Target.TypeArguments);
 }

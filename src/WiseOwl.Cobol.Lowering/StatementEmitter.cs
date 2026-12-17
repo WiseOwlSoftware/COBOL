@@ -346,7 +346,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     {
         if (!CallEmitter.CapturesIdentification(n.Inner) || _ctx.Tree is not { } tree) return _debug.Emit(n, EmitStatement);
         using var debugging = tree.Builder.Family(Tree.EmitFamily.Debugging);
-        return PlaceIdentification.InCaptureFrame(_ctx, tree, _ => _debug.Emit(n, EmitStatement));
+        return PlaceIdentification.InCaptureFrame(_ctx, tree, () => _debug.Emit(n, EmitStatement));
     }
     public bool Visit(BoundRaise n) => _ecEmit.EmitRaise(n);               // RAISE (§2023:14.9.29)
     public bool Visit(BoundResume n) => _ecEmit.EmitResume(n);   // RESUME (§2023:14.9.33) — unwinds, unless GR1 makes it a CONTINUE

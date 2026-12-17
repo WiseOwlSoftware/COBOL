@@ -100,15 +100,8 @@ internal sealed partial class DispatchState
         return [b.If(direct, b.Block(returned)), signal];
     }
 
-    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<EmitBuilder, LocalFunction> _ioChecks = new();
-
-    /// <summary>The identity of an object's method's local function <c>__IoCheck</c> (one per method, whose builder is <paramref name="b"/>): the statements that call it and the machinery that
-    /// declares it (<c>DispatchEmitter.UseMachinery</c>) name the same one.</summary>
-    public LocalFunction IoCheckFunction(EmitBuilder b, EmitType returns) => _ioChecks.GetValue(b, key => key.NewLocalFunction("__IoCheck", returns));
-
     /// <summary>The invocation of ONE selected declarative's use procedure — the single place a
-    /// <see cref="BoundDeclarative"/> becomes a call <c>this.__RunUse(id, start, end)</c> of the program class <paramref name="self"/>, whose <c>__RunUse</c> returns the
-    /// declarative's resume action under the EC model (<paramref name="returnsAction"/>) and nothing otherwise (DispatchEmitter.EmitUseMachinery declares it), for every selection
+    /// <see cref="BoundDeclarative"/> becomes a <c>__RunUse(id, start, end)</c> expression, for every selection
     /// path there is (<c>__IoCheck</c>, <c>__IoCheckEc</c>, <c>__EcDispatch</c>, <c>__EcObjDispatch</c>,
     /// <c>__RunGlobalUse</c> and the report engine's BEFORE REPORTING hook). The pair handed to
     /// <c>__RunUse</c> is the DECLARATIVE SECTION'S OWN RANGE and nothing else: ISO §2023:14.9.49.3 SR1 makes the use
@@ -129,19 +122,38 @@ internal sealed partial class DispatchState
     /// declaratives are executed"), which is not the same thing as emitting nothing the way
     /// <see cref="DispatchCallNodes"/>'s callers must. If that invariant is ever relaxed, the selector arms — not this
     /// renderer — are what must learn to say "selected, ran nothing".</para></summary>
-    public EmitExpr RunUseNode(EmitBuilder b, ModuleType self, int id, PcRange range, bool returnsAction)
+    public EmitExpr RunUseNode(EmitBuilder b, ModuleType unitClass, int id, PcRange range, bool returnsAction)
     {
         var @int = new PrimitiveType(Primitive.Int32);
-        var method = new MethodRef(self, "__RunUse", [@int, @int, @int], returnsAction ? @int : new PrimitiveType(Primitive.Void), false, 0);
-        return b.Call(method, b.Load(b.ThisAt(self)), b.Constant(@int, id), b.Constant(@int, NonEmpty(id, range).Start), b.Constant(@int, range.End));
+        return UseMachineryCall(b, unitClass, "__RunUse", [@int, @int, @int], returnsAction ? @int : new PrimitiveType(Primitive.Void),
+            b.Constant(@int, id), b.Constant(@int, NonEmpty(id, range).Start), b.Constant(@int, range.End));
     }
 
-    /// <summary>The same call of an OO method's local function <c>__RunUse</c> (<paramref name="runUse"/>; kb/Work PB6907), which DispatchEmitter.UseMachinery declares.</summary>
-    public EmitExpr RunUseNode(EmitBuilder b, LocalFunction runUse, int id, PcRange range)
+    /// <summary>The local functions of the USE machinery of the object-oriented method being emitted (<see cref="EnterMethodUse"/>), or null outside one.</summary>
+    public MethodUseFunctions? MethodUse { get; private set; }
+
+    /// <summary>Emit an object-oriented method's body with its USE machinery's local functions <paramref name="functions"/> in force; the scope's disposal ends it.</summary>
+    public IDisposable EnterMethodUse(MethodUseFunctions functions)
     {
-        var @int = new PrimitiveType(Primitive.Int32);
-        return b.CallLocal(runUse, b.Constant(@int, id), b.Constant(@int, NonEmpty(id, range).Start), b.Constant(@int, range.End));
+        if (MethodUse is not null) throw new InvalidOperationException("internal: an object-oriented method's USE machinery is entered inside another method's");
+        MethodUse = functions;
+        return new MethodUseScope(this);
     }
+
+    private sealed class MethodUseScope(DispatchState state) : IDisposable
+    {
+        public void Dispose() => state.MethodUse = null;
+    }
+
+    /// <summary>⛔ THE CALL OF A MEMBER OF THE USE MACHINERY (the selectors <c>__EcDispatch</c>, <c>__EcPerform</c>, <c>__RunF3</c> and <c>__EcObjDispatch</c>, the invoker
+    /// <c>__RunUse</c>, the input-output checks <c>__IoCheck</c> and <c>__IoCheckEc</c>): the local function of that name of the object-oriented method being emitted when it declares
+    /// one, else the member of the unit's class <paramref name="unitClass"/> (a program class, or the class half whose funnels serve the methods that select nothing of their own).
+    /// A method's own declaratives and Format-3 PERFORM make its selection its own (§2023:14.9.49.4 GR4 a): the source element containing the statement); the one answer every
+    /// caller reads, so no raise site, selector or input-output statement spells the choice.</summary>
+    public EmitExpr UseMachineryCall(EmitBuilder b, ModuleType unitClass, string name, ImmutableArray<EmitType> parameters, EmitType returns, params ImmutableArray<EmitExpr> args) =>
+        MethodUse?.Find(name) is { } function
+            ? b.CallLocal(function, args)
+            : b.Call(new MethodRef(unitClass, name, parameters, returns, false, 0), b.Load(b.ThisAt(unitClass)), args);
 
     private static PcRange NonEmpty(int id, PcRange range) =>
         range.IsEmpty
@@ -280,7 +292,7 @@ internal sealed partial class DispatchState
         return list.ToImmutable();
     }
 
-    /// <summary>The twin of <see cref="ResumeTransfer"/> outside an operand-evaluation step: a RESUME landing of <paramref name="result"/> — when it is a transfer
+    /// <summary><see cref="ResumeLandingNode"/> outside an operand-evaluation step: a RESUME landing of <paramref name="result"/> — when it is a transfer
     /// (<c>DispatchResult.IsTransfer</c>), the <paramref name="owed"/> after-statement debugging sections, then the explicit transfer to that pc (§2023:14.9.33.4 GR3).</summary>
     public EmitStmt ResumeTransferNode(EmitExpr result, ImmutableArray<EmitStmt> owed)
     {
@@ -341,16 +353,15 @@ internal sealed partial class DispatchState
     /// transfer out of the range (§2023:14.9.28.4 GR5), so this clears <c>__atExit</c> before the jump.</summary>
     public ImmutableArray<EmitStmt> ExplicitTransferOutNodes(EmitExpr pc) => [SetPcNode(pc), .. ExplicitTransferJumpNodes()];
 
-    /// <summary>The owed sections as nodes (<see cref="OwedBeforeTransfer"/>'s twin, wired by <c>UnitEmitters</c> beside it); none when no debug target exists.</summary>
+    /// <summary>The after-statement debugging sections the statements being emitted owe when control leaves them (<c>DebugTriggerEmitter.OwedStatements</c>), wired by
+    /// <c>UnitEmitters</c>; none when no debug target exists. The dispatch state owns every transfer's spelling, the debug emitter owns what the statements owe, and this is the one
+    /// edge between them.</summary>
     public Func<ImmutableArray<EmitStmt>>? OwedBeforeTransferNodesOf { get; set; }
 
     /// <summary>The statements that run the owed sections, as nodes.</summary>
     public ImmutableArray<EmitStmt> OwedBeforeTransferNodes() => OwedBeforeTransferNodesOf?.Invoke() ?? [];
 
-    /// <summary>Whether a dispatch method is being built, so a transfer can be stated as nodes (<see cref="Frame"/>).</summary>
-    public bool HasFrame => _frame is not null;
-
-    /// <summary>The twin of <see cref="ResumeTransfer(string,string)"/> over a result expression: inside an operand-evaluation step the landing unwinds
+    /// <summary>⛔ THE ONE RESUME LANDING, over a result expression: inside an operand-evaluation step the landing unwinds
     /// (<c>if (DispatchResult.SuppressesFatal(result)) throw new RaiseResumeSignal(result);</c>, §2023:14.9.33.4 GR2a.2), else it is
     /// <see cref="ResumeTransferNode"/> with the after-statement debugging sections the statements around the raise site owe.</summary>
     public EmitStmt ResumeLandingNode(EmitExpr result)
@@ -394,7 +405,7 @@ internal sealed partial class DispatchState
 
     /// <summary>⛔ THE SAME ASSIGNMENTS AS EMIT-TREE NODES (the dispatcher's own transfers: a paragraph's fall-through and the first activation's START PROGRAM): the
     /// fields of the program class <paramref name="self"/> that the dispatcher declares (<see cref="DebugCauseField"/> and its siblings), in the order the text writes them. None
-    /// when the debug facility is not active, as <see cref="EmitDebugCause"/> writes none.</summary>
+    /// when the debug facility is not active.</summary>
     public ImmutableArray<EmitStmt> DebugCauseNodes(ElementEmissionScope element, EmitBuilder b, ModuleType? self, string cause, int causingLine = 0, PcRange? performed = null)
     {
         if (!element.DebugActive) return [];

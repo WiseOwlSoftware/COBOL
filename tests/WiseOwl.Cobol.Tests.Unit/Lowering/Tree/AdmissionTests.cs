@@ -110,10 +110,12 @@ public sealed class AdmissionTests
     [Fact]
     public void ARealLoweredProgram_IsDeclined_ByTheEmitterThatStillWritesItsText()
     {
-        // a file's registration is emitter text still (the family waits to be converted)
+        // a report's description is emitter text still (the REPORT SECTION's family waits to be converted)
         EmitModule module = EmitTreeLoweringTests.Lowered(EmitTreeLoweringTests.Source
-            .Replace("       DATA DIVISION.\n", "       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT F ASSIGN TO \"f.dat\".\n"
-                + "       DATA DIVISION.\n       FILE SECTION.\n       FD F.\n       01 FR PIC X(10).\n"));
+            .Replace("       DATA DIVISION.\n", "       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT F ASSIGN TO \"r.txt\".\n"
+                + "       DATA DIVISION.\n       FILE SECTION.\n       FD F REPORT IS RPT.\n")
+            .Replace("       PROCEDURE DIVISION.\n", "       REPORT SECTION.\n       RD RPT PAGE LIMIT 66.\n       01 TYPE DETAIL LINE 1.\n"
+                + "           05 COLUMN 1 PIC X(2) VALUE \"HI\".\n       PROCEDURE DIVISION.\n"));
         // auto stops at the first decline: the module header's unit, an empty block of the program shell, a family still unconverted
         AdmissionResult first = Admission.Decide(module, AdmissionPolicy.Auto);
         Assert.False(first.Admitted);

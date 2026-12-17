@@ -31,11 +31,9 @@ internal sealed partial class EcEmitter
     /// <summary>A null string operand (a defaulted <c>string?</c> parameter the call states).</summary>
     private EmitExpr NoText() => B.Constant(StrT, null);
 
-    /// <summary>The call of the selector the unit's raise sites run (<see cref="Selector"/>): a member of the program class, or, in an object-oriented method, whose selectors are local functions no node declares yet, the text of the local function's call (<see cref="SelectorCallText"/>).</summary>
-    private EmitExpr DispatchCall(EmitExpr ecName, EmitExpr file) =>
-        Selector is not { } selector ? B.Constant(IntT, DispatchResult.NoHandler)
-        : ctx.UseMachineryOwner is { } self ? EcDispatchNode(B, self, ecName, file)
-        : SelectorCallText(selector, ecName, file);
+    /// <summary>The call of the selector the unit's raise sites run (<see cref="Selector"/>): a member of the unit's class, or an object-oriented method's own local function
+    /// (<see cref="DispatchState.UseMachineryCall"/>).</summary>
+    private EmitExpr DispatchCall(EmitExpr ecName, EmitExpr file) => EcDispatchNode(B, ctx.RequiredTree("EcEmitter: a raise site").Self, ecName, file);
 
     // ── The raise-site selection: ONE place for "select, land the RESUME, apply the fatal default" ────────────
 
@@ -58,7 +56,7 @@ internal sealed partial class EcEmitter
         var r = b.NewLocal($"__r{ctx.Names.NextEc()}", IntT);
         w.Node(b.LocalDecl(r, DispatchCall(ecName(), b.Constant(StrT, ""))));
         // The ONE landing: it unwinds by itself inside an operand-evaluation step.
-        foreach (var statement in Landing(b.Load(b.LocalAt(r)), r.Name)) w.Node(statement);
+        w.Node(dispatch.ResumeLandingNode(b.Load(b.LocalAt(r))));
         if (terminate is null)
             return r;   // nonfatal: declarative completed / RESUME NEXT / no handler all continue (§2023:14.6.13.1.4 3)/4))
         EmitExpr Result() => b.Load(b.LocalAt(r));
@@ -191,8 +189,8 @@ internal sealed partial class EcEmitter
     private CatchClause ResumeCatch(EmitBuilder b, string name, string why)
     {
         var signal = b.NewLocal(name, RuntimeRefs.Types.RaiseResumeSignal);
-        var landing = Landing(b.Call(RuntimeRefs.RaiseResumeSignal.get_TargetPc, b.Load(b.LocalAt(signal))), name + ".TargetPc");
-        return b.Catch(RuntimeRefs.Types.RaiseResumeSignal, signal, null, b.Block([.. landing]));
+        var landing = dispatch.ResumeLandingNode(b.Call(RuntimeRefs.RaiseResumeSignal.get_TargetPc, b.Load(b.LocalAt(signal))));
+        return b.Catch(RuntimeRefs.Types.RaiseResumeSignal, signal, null, b.Block(landing));
     }
 
     /// <summary>RAISE identifier-1 (ISO §2023:14.9.29.4 GR2; §2023:14.6.13.1.5): set EXCEPTION-OBJECT, run the F4 declarative if one matches (GR14; GR3: F4 REPLACES the F1/F3 tiers for object
@@ -206,7 +204,7 @@ internal sealed partial class EcEmitter
         w.Node(Note(b.Do(b.Call(RuntimeRefs.ExceptionState.SetObject, null, ObjectOperand(ro.Source))), "§2023:14.6.13.1.5 (1)/(2) — EXCEPTION-OBJECT + the status sentinel"));
         var r = b.NewLocal($"__r{id}", IntT);
         w.Node(b.LocalDecl(r, ObjectDispatch(b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null))));
-        foreach (var statement in Landing(b.Load(b.LocalAt(r)), r.Name)) w.Node(statement);
+        w.Node(dispatch.ResumeLandingNode(b.Load(b.LocalAt(r))));
         // Normal/ResumeNext/NoHandler: declarative completed / RESUME NEXT / no match: continue after RAISE (§2023:14.9.29.4 GR2); the continue-after-RAISE path IS the normal exit
         // (GR2: never fatal by itself).
         return false;
@@ -215,8 +213,7 @@ internal sealed partial class EcEmitter
     /// <summary>The exception-OBJECT selector call of a raise (<c>__EcObjDispatch</c>, §2023:14.9.49.4 GR14), or the no-declarative constant when this unit has no Format-4 declaratives.</summary>
     public EmitExpr ObjectDispatch(EmitExpr obj) =>
         !ctx.Element.UnitHasF4 ? B.Constant(IntT, DispatchResult.NoHandler)
-        : ctx.UseMachineryOwner is { } self ? B.Call(new MethodRef(self, "__EcObjDispatch", [ObjectT], IntT, false, 0), B.Load(B.ThisAt(self)), B.Convert(obj, ObjectT, ConversionKind.Reference, isImplicit: false))
-        : ObjectSelectorCallText(obj);
+        : dispatch.UseMachineryCall(B, ctx.RequiredTree("EcEmitter: a raise site").Self, "__EcObjDispatch", [ObjectT], IntT, B.Convert(obj, ObjectT, ConversionKind.Reference, isImplicit: false));
 
     // ── The BoundEcChecked wrapper (the statement EC context + the EC-ARGUMENT-FUNCTION ambient gate) ────────
 

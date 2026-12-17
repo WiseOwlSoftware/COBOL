@@ -42,7 +42,6 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// <c>__Activate</c>'s prologue; <see cref="UseMachinery"/> and <see cref="DispatchMethod"/> are the USE machinery and the <c>__Dispatch</c> body behind their own doors.</summary>
     private sealed record ProgramDoors(
         Func<ImmutableArray<EmitMember>> ProducerMembers,
-        Func<UnconvertedStatements> FileRegistration,
         Func<UnconvertedStatements> ReportConstruction,
         Func<IReadOnlyList<BoundDeclarative>, int, bool, bool, ImmutableArray<EmitMember>> UseMachinery,
         Func<int, int, int, int, Block> DispatchMethod);
@@ -67,9 +66,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 dispatchState.SegmentEntry = segmentEntry;
                 return [.. alter, .. segments, .. reportWriter.EmitReportMembers(w)];   // per-report engine fields + line compose methods (Verbs/ReportWriterEmitter.cs)
             },
-            FileRegistration: () => Text(() => seqIo.Registration.EmitFileRegistration(w, keyedIo)),   // the file connectors' registrations: the sequential and keyed I-O emitters' text
             ReportConstruction: () => Text(() => reportWriter.EmitReportConstruction(w)),   // the report engines: the report writer's text
-            UseMachinery: (decls, f3Handlers, hasIoChecked, hasF3Perform) => EmitUseMachinery(decls, f3Handlers, hasIoChecked, hasF3Perform, w, method: null),
+            UseMachinery: (decls, f3Handlers, hasIoChecked, hasF3Perform) => EmitUseMachinery(decls, f3Handlers, hasIoChecked, hasF3Perform, method: null),
             DispatchMethod: (fromPc, toPc, handlerFromPc, handlerToPc) => EmitDispatchMethod(bound, w, null, fromPc, toPc, inMethod: false, handlerFromPc, handlerToPc)));
     }
 
@@ -131,9 +129,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 // ASSIGN … USING association are arguments of the OPEN/WRITE statements that read them, so
                 // nothing per-activation is installed on a connector at all.
                 var registered = Field(b, self, "__filesRegistered", Bool, isStatic: ctx.Data.UnitStaticWs);
-                var registration = doors.FileRegistration();
                 var register = new List<EmitStmt> { Set(b, registered, b.Constant(Bool, true)) };
-                AddRun(register, registration);
+                register.AddRange(seqIo.Registration.FileRegistration(keyedIo));   // the file connectors' registrations (FilesAndDeclaratives)
                 body.Add(b.If(b.Unary(UnaryOp.Not, b.Load(registered)), b.Block([.. register])));
                 // Report engines construct AFTER the registration block (hazard: the report FD must be
                 // registered before the engine's first write — REPORT_WRITER_DESIGN §4; ordering
@@ -217,9 +214,6 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     }
 
     private static EmitExpr This(EmitBuilder b, ModuleType self) => b.Load(b.ThisAt(self));
-
-    /// <summary>The type of the unit being emitted where it stands in no program class (an OO class half, whose object files' keys are its fields), or null.</summary>
-    private ModuleType? UnitSelf() => ctx.UnitType is { } type ? new ModuleType(type) : null;
 
     /// <summary>The segment-number of the paragraph <paramref name="pc"/>, <c>__SegOf[pc]</c>: an element of the independent segment table, AlterSwitchEmitter's static
     /// <c>ReadOnlySpan&lt;byte&gt; __SegOf</c> property (§1985:XVI.3.2.4 GR1), read by the span's indexer on the address of the temporary that holds the property's value
@@ -315,6 +309,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         var pc = b.NewLocal("__pc", Int);
         var atExit = b.NewLocal("__atExit", Bool);
         var savedXfer = dispatchState.BeginTransferScope(ctx.Element.DispatchName == "__Dispatch" ? "__xfer" : "__mxfer", b, pc, atExit, dispatchFunction);
+        // an OO method's dispatch body is its local function's (design SSOT §9.10): the method's parameters its places read are captured there
+        using var functionBody = dispatchFunction is not null ? ctx.Tree!.Places.EnterLocalFunction() : (PlaceTree.LocalFunctionBody?)null;
         EmitExpr Pc() => b.Load(b.LocalAt(pc));
         EmitExpr ExitPc() => b.Load(b.ParamAt(1, "__exitPc", Int));
 
@@ -462,7 +458,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// DEBUG-LINE/DEBUG-NAME/DEBUG-CONTENTS for the triggering occurrence, then run the debugging declarative body
     /// over the bounded pc range. Guarded by the OBJECT-TIME switch (<c>RunUnit.DebugMode</c>, default ON — the CCVS
     /// posture) and by the causing statement's place: a statement appearing in a debugging section causes no debugging section (§1985:XV.3.2.4 GR1;
-    /// <see cref="EmitterState.EmitDebugCause"/> records it at each transfer), so a statement of a USE procedure the section PERFORMs does. Emitted ONLY for a debug-active program.</summary>
+    /// <see cref="DispatchState.DebugCauseNodes"/> records it at each transfer), so a statement of a USE procedure the section PERFORMs does. Emitted ONLY for a debug-active program.</summary>
     private IEnumerable<EmitMember> EmitDebugRunner(EmitBuilder b, ModuleType self)
     {
         var cause = RuntimeRefs.Types.DebugCause;
@@ -547,6 +543,44 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             Void, Nullability.Oblivious, false, Visibility.Private, b.Block([.. runRef]), []));
     }
 
+    /// <summary>An OO method's body, which its selection machinery joins (kb/Work PB6907): <paramref name="Builder"/> is the method's, <paramref name="MethodDispatch"/> its
+    /// dispatcher, the local function <c>__MDispatch</c> the method declares, and <paramref name="Place"/> puts a statement in the body where it stands (the guard array's
+    /// declaration, then the local functions of the machinery in order).</summary>
+    public sealed record LocalUse(EmitBuilder Builder, LocalFunction MethodDispatch, Action<EmitStmt> Place);
+
+    /// <summary>Which members of the USE machinery a unit declares: the invoker <c>__RunUse</c> for USE procedures or Format-3 PERFORM handlers, a selector per kind of
+    /// declarative, <c>__IoCheckEc</c> for an input-output statement under enabled checking, the Format-3 PERFORM's <c>__EcPerform</c> and <c>__RunF3</c>, and <c>__IoCheck</c>
+    /// for the Format-1 declaratives. The one rule <see cref="EmitUseMachinery"/> declares by and <see cref="MethodUseFunctions"/> names a method's functions by.</summary>
+    private sealed record UsePlan(bool RunUse, bool EcDispatch, bool ObjDispatch, bool IoCheckEc, bool F3Perform, bool IoCheck);
+
+    private UsePlan PlanOf(IReadOnlyList<BoundDeclarative> decls, bool hasIoChecked, bool hasF3Perform) => new(
+        RunUse: decls.Count > 0 || hasF3Perform,
+        EcDispatch: decls.Any(d => d.EcEntries is not null),
+        ObjDispatch: decls.Any(d => d.Eo is not null),
+        IoCheckEc: hasIoChecked,
+        F3Perform: ctx.Element.UnitHasF3Perform,
+        IoCheck: ctx.Element.UseDecls);
+
+    /// <summary>The local functions an OO method's USE machinery declares (<see cref="EmitUseMachinery"/> with <c>method</c>), named by <paramref name="b"/>, the method's builder,
+    /// before any is built: its reports' USE BEFORE REPORTING selectors are built first and call <c>__RunUse</c>, and the selectors call one another.</summary>
+    public MethodUseFunctions MethodUseFunctions(EmitBuilder b, IReadOnlyList<BoundDeclarative> decls, bool hasIoChecked, bool hasF3Perform)
+    {
+        var plan = PlanOf(decls, hasIoChecked, hasF3Perform);
+        var functions = new MethodUseFunctions(b);
+        bool ecModel = ecState.Active;
+        if (plan.RunUse) functions.Declare("__RunUse", ecModel ? Int : Void);
+        if (plan.EcDispatch) functions.Declare("__EcDispatch", Int);
+        if (plan.ObjDispatch) functions.Declare("__EcObjDispatch", Int);
+        if (plan.IoCheckEc) functions.Declare("__IoCheckEc", Int);
+        if (plan.F3Perform)
+        {
+            functions.Declare("__EcPerform", Int);
+            functions.Declare("__RunF3", Int);
+        }
+        if (plan.IoCheck) functions.Declare("__IoCheck", ecModel ? Int : Bool);
+        return functions;
+    }
+
     /// <summary>Emit the USE-declaratives machinery (ISO §2023:14.9.49; emitted ONLY when the program declares USE
     /// procedures — a declarative-free program's generated source is byte-identical): the per-section
     /// re-entrancy guards (GR2 — instance state, reset by a fresh activation instance §2023:14.6.2.3.2), the
@@ -557,91 +591,54 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// <para>⛔ THE ONE SELECTION-MACHINERY EMITTER for a program AND an OO method: a program's members are declarations of its class
     /// (returned); a method whose own declaratives (§2023:14.2.2 SR10 admits them) or Format-3 PERFORM give it a selection scope passes <paramref name="method"/>, so every
     /// member below becomes a statement of the emitted method's body, placed in order through <see cref="LocalUse.Place"/>: the guard array a local, <c>__RunUse</c> and
-    /// <c>__IoCheck</c> local functions (<see cref="LocalFunctionDecl"/>, kb/Work PB6907) — capturing the method's locals (its LINKAGE / LOCAL-STORAGE data, which its USE procedures reference) and
-    /// shadowing any class-level funnel of the same name, which is how each raise site in the body reaches the
-    /// declaratives of the source element containing it (§2023:14.9.49.4 GR4a) and never a sibling method's.
+    /// the selectors local functions (<see cref="LocalFunctionDecl"/>, kb/Work PB6907) — capturing the method's locals (its LINKAGE / LOCAL-STORAGE data, which its USE procedures
+    /// reference) — whose identities <see cref="MethodUseFunctions"/> named first, so each call in the body reaches the declaratives of the source element containing it
+    /// (§2023:14.9.49.4 GR4a) and never a sibling method's (<see cref="DispatchState.UseMachineryCall"/>).
     /// <paramref name="f3Handlers"/> is the handler slot count above the declarative slots — the unit's own
-    /// appended handlers for a program, the CLASS total for a method (the ONE <c>HandlerUseId</c> formula).</para>
-    /// <para>This member is the machinery's doors (kb/Work PB6906 decision 9): the exception-statements family's selectors, which <see cref="EcEmitter"/> still writes as text
-    /// between its node members (in a method, as text local functions between the statements <paramref name="method"/>'s <see cref="LocalUse.Place"/> places).
-    /// <see cref="UseMachinery"/> builds the rest as nodes.</para></summary>
-    public ImmutableArray<EmitMember> EmitUseMachinery(IReadOnlyList<BoundDeclarative> decls, int f3Handlers, bool hasIoChecked,
-        bool hasF3Perform, CodeWriter w, LocalUse? method)
+    /// appended handlers for a program, the CLASS total for a method (the ONE <c>HandlerUseId</c> formula).</para></summary>
+    public ImmutableArray<EmitMember> EmitUseMachinery(IReadOnlyList<BoundDeclarative> decls, int f3Handlers, bool hasIoChecked, bool hasF3Perform, LocalUse? method)
     {
+        var plan = PlanOf(decls, hasIoChecked, hasF3Perform);
         bool asLocal = method is not null;
-        // The exception-statements family's selectors (EcEmitter), text: a run of members of a program class, or local functions in a method's text.
-        // __EcDispatch and __IoCheckEc of a program class are node members (kb/Work PB6908), each standing between the runs of text where it was written.
-        ImmutableArray<EmitMember> Selectors()
-        {
-            var members = ImmutableArray.CreateBuilder<EmitMember>();
-            var selectors = asLocal ? null : w.OpenMembers();
-            void Member(MethodDecl? node)
-            {
-                if (node is null) return;
-                members.AddRange(selectors!.Close());
-                members.Add(node);
-                selectors = w.OpenMembers();
-            }
-            if (decls.Any(d => d.EcEntries is not null)) Member(ec.EmitDispatchSelector(decls, w, asLocal));
-            if (decls.Any(d => d.Eo is not null)) Member(ec.EmitObjDispatchSelector(decls, w, asLocal));   // F4 (EC-OO)
-            if (hasIoChecked) Member(ec.EmitIoCheckEc(decls, w, asLocal));
-            if (ctx.Element.UnitHasF3Perform)   // __EcPerform + __RunF3 (§2023:14.9.28 F3 interceptor)
-            {
-                Member(ec.EmitEcPerformMember(w, asLocal));
-                Member(ec.EmitRunF3(w, asLocal));
-            }
-            if (selectors is not null) members.AddRange(selectors.Close());
-            return members.ToImmutable();
-        }
-        return UseMachinery(decls, f3Handlers, hasIoChecked, hasF3Perform, new UseDoors(Selectors, method));
-    }
-
-    /// <summary>The doors of the USE machinery (<see cref="EmitUseMachinery"/>): the selectors' members (none in a method, whose selectors are its text), and an OO method's
-    /// body, or null for a program class.</summary>
-    private sealed record UseDoors(Func<ImmutableArray<EmitMember>> Selectors, LocalUse? Local);
-
-    /// <summary>An OO method's body, which its selection machinery joins (kb/Work PB6907): <paramref name="Builder"/> is the method's, <paramref name="MethodDispatch"/> its
-    /// dispatcher, the local function <c>__MDispatch</c> the method declares, and <paramref name="Place"/> puts a statement in the body where it stands among the text the
-    /// selectors write (the guard array's declaration, then the local functions <c>__RunUse</c> and <c>__IoCheck</c>).</summary>
-    public sealed record LocalUse(EmitBuilder Builder, LocalFunction MethodDispatch, Action<EmitStmt> Place);
-
-    /// <summary>The USE machinery <see cref="EmitUseMachinery"/> describes, as nodes: a program class's members, returned; an OO method's, handed to
-    /// <paramref name="doors"/>' <see cref="UseDoors.Local"/> text in the order they stand.</summary>
-    private ImmutableArray<EmitMember> UseMachinery(IReadOnlyList<BoundDeclarative> decls, int f3Handlers, bool hasIoChecked, bool hasF3Perform, UseDoors doors)
-    {
-        bool asLocal = doors.Local is not null;
+        if (asLocal && dispatchState.MethodUse is null)
+            throw new InvalidOperationException("internal: an object-oriented method's USE machinery is emitted outside the scope that names its local functions (DispatchState.EnterMethodUse)");
         var members = ImmutableArray.CreateBuilder<EmitMember>();
-        var b = doors.Local?.Builder ?? ctx.Tree!.Builder;   // an OO method stands in no program class: its local functions are statements of its body
-        var self = asLocal ? null : ctx.Tree!.Self;
+        var b = method?.Builder ?? ctx.Tree!.Builder;   // an OO method stands in no program class: its local functions are statements of its body
+        var self = ctx.RequiredTree("DispatchEmitter.EmitUseMachinery").Self;   // the program class, or the class half an OO method's functions are instance functions of
         using var shell = b.Family(EmitFamily.ProgramShell);
         var guards = asLocal ? b.NewLocal(DispatchState.UseActiveField, Flags) : null;
-        LocalFunction? runUse = null;   // an OO method's local __RunUse, which its __IoCheck's cases call
-        EmitPlace UseActive() => guards is { } local ? b.LocalAt(local) : Field(b, self!, DispatchState.UseActiveField, Flags);
+        EmitPlace UseActive() => guards is { } local ? b.LocalAt(local) : Field(b, self, DispatchState.UseActiveField, Flags);
         // The exception-checking (Format-3) PERFORM handler bodies (imp-2/3/4) are appended pc-ranges invoked by the
         // SAME __RunUse; each needs a __useActive slot above the declarative slots (§2023:14.9.28.4 GR17). H is 0 until the
         // pc-range synthesis wave, so a non-F3-PERFORM unit's array is byte-identical.
-        if (decls.Count > 0 || hasF3Perform)
+        if (plan.RunUse)
         {
             var size = b.NewArray(Bool, b.Constant(Int, decls.Count + f3Handlers));   // §2023:14.9.49.4 GR2 re-entrancy guards
-            if (doors.Local is { } guardsTo) guardsTo.Place(b.LocalDecl(guards!, size));
+            if (method is { } guardsTo)
+            {
+                guardsTo.Place(b.LocalDecl(guards!, size));
+                dispatchState.MethodUse!.DeclareSlot(guards!);   // a format 1 SORT in the method's body registers them for §2023:14.9.40.4 GR17 (SortEmitter.UseScope)
+            }
             else members.Add(b.Stamp(new FieldDecl(DispatchState.UseActiveField, Flags, Nullability.Oblivious, false, true, Visibility.Private, [], size)));
             // The EC-model form (an EC-model group): __RunUse RETURNS the declarative's resume action (the dispatch result
             // protocol — EcEmitter): a RESUME statement unwinds via ResumeSignal (§2023:14.9.33; the
             // StopRun/ProgramReturn exception-as-control precedent) and __RunUse converts it to the
             // action; normal completion is -1 (§2023:14.6.13.1.2). An EC-free build keeps the void form.
             bool ecModel = ecState.Active;
-            var body = EmitRunUseBody(self, UseActive, ecModel, inMethod: asLocal);
+            var body = EmitRunUseBody(asLocal ? null : self, UseActive, ecModel, inMethod: asLocal);
             ImmutableArray<ParameterDecl> parameters = [Param(b, "__id", Int), Param(b, "__startPc", Int), Param(b, "__endPc", Int)];
-            if (doors.Local is { } runUseTo)
-            {
-                runUse = b.NewLocalFunction("__RunUse", ecModel ? Int : Void);
-                runUseTo.Place(b.LocalFunctionDecl(runUse, parameters, body));
-            }
-            else members.Add(b.Stamp(new MethodDecl("__RunUse", parameters, ecModel ? Int : Void,
-                Nullability.Oblivious, false, Visibility.Private, body, [])));
+            Declare("__RunUse", parameters, ecModel ? Int : Void, body);
         }
-        members.AddRange(doors.Selectors());   // the exception-statements family's selectors (EmitUseMachinery)
-        if (!ctx.Element.UseDecls) return members.ToImmutable();   // an EC-only program (no F1/F2 declaratives) needs no plain __IoCheck hooks
+        // the exception-statements family's selectors (EcEmitter), each a member or a local function as the machinery is
+        if (plan.EcDispatch) Selector(ec.EmitDispatchSelector(decls, method));
+        if (plan.ObjDispatch) Selector(ec.EmitObjDispatchSelector(decls, method));   // F4 (EC-OO)
+        if (plan.IoCheckEc) Selector(ec.EmitIoCheckEc(decls, method));
+        if (plan.F3Perform)   // __EcPerform + __RunF3 (§2023:14.9.28 F3 interceptor)
+        {
+            Selector(ec.EmitEcPerformMember(method));
+            Selector(ec.EmitRunF3(method));
+        }
+        if (!plan.IoCheck) return members.ToImmutable();   // an EC-only program (no F1/F2 declaratives) needs no plain __IoCheck hooks
         // Under the EC model __RunUse RETURNS the declarative's resume action, and __IoCheck must HAND IT BACK
         // to the verb site — discarding it (`__RunUse(…); return;`) would leave a Format-1 declarative's RESUME AT
         // procedure-name untransferred on the plain (non-EC-masked) path of any I-O verb (RESUME NEXT
@@ -655,16 +652,26 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // bool (a void __RunUse that returns HAS completed normally — RESUME is an EC-model statement, and every
         // other not-normal completion unwinds by its own signal). Callers that do not need the answer discard it.
         bool ecInt = ecState.Active;
-        var ioCheck = IoCheckBody(self, decls, ecInt);
-        ImmutableArray<ParameterDecl> ioParameters = [Param(b, "__f", Str), Param(b, "__atEnd", Bool), Param(b, "__invKey", Bool)];
-        if (doors.Local is { } ioCheckTo) ioCheckTo.Place(b.LocalFunctionDecl(dispatchState.IoCheckFunction(b, ecInt ? Int : Bool), ioParameters, ioCheck));
-        else members.Add(b.Stamp(new MethodDecl("__IoCheck", ioParameters, ecInt ? Int : Bool,
-            Nullability.Oblivious, false, Visibility.Private, ioCheck, [])));
+        var ioCheck = IoCheckBody(decls, ecInt);
+        Declare("__IoCheck", [Param(b, "__f", Str), Param(b, "__atEnd", Bool), Param(b, "__invKey", Bool)], ecInt ? Int : Bool, ioCheck);
         return members.ToImmutable();
+
+        // a member of the machinery: a private method of the program class, or the method's local function of that name, placed where it stands
+        void Declare(string name, ImmutableArray<ParameterDecl> parameters, EmitType returns, Block body)
+        {
+            if (method is { } to) to.Place(b.LocalFunctionDecl(dispatchState.MethodUse!.Declared(name), parameters, body));
+            else members.Add(b.Stamp(new MethodDecl(name, parameters, returns, Nullability.Oblivious, false, Visibility.Private, body, [])));
+        }
+        // a selector EcEmitter built: the member it returns, or none when it placed the method's local function itself
+        void Selector(MethodDecl? member)
+        {
+            if (member is not null == asLocal) throw new InvalidOperationException("internal: a USE selector is a member of a program class and a local function of an object-oriented method");
+            if (member is not null) members.Add(member);
+        }
 
         // The body of __IoCheck(string __f, bool __atEnd, bool __invKey): no declarative for a successful status (ISO §2023:14.9.49.4 GR6) or one the
         // statement's own AT END or INVALID KEY phrase covers (§2023:9.1.13.1); else the file-name and open-mode tiers; else the outward walk.
-        Block IoCheckBody(ModuleType? self, IReadOnlyList<BoundDeclarative> decls, bool ecInt)
+        Block IoCheckBody(IReadOnlyList<BoundDeclarative> decls, bool ecInt)
         {
             EmitStmt None() => ecInt ? b.Return(b.Constant(Int, DispatchResult.Normal)) : b.Return(b.Constant(Bool, false));
             var file = b.Load(b.ParamAt(0, "__f", Str));
@@ -688,12 +695,10 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // local function (kb/Work PB6907)
             ImmutableArray<EmitStmt> Run(int i)
             {
-                var call = self is not null ? dispatchState.RunUseNode(b, self, i, decls[i].Range, ecState.Active)
-                    : dispatchState.RunUseNode(b, runUse ?? throw new InvalidOperationException("internal: an OO method's __IoCheck selects a declarative its __RunUse does not run"),
-                        i, decls[i].Range);
+                var call = dispatchState.RunUseNode(b, self, i, decls[i].Range, ecState.Active);
                 return ecInt ? [b.Return(call)] : [b.Do(call), b.Return(b.Constant(Bool, true))];
             }
-            body.AddRange(UseTierEmitter.EmitScopeTiers(b, decls, () => b.Load(b.ParamAt(0, "__f", Str)), self ?? UnitSelf(), Run));
+            body.AddRange(UseTierEmitter.EmitScopeTiers(b, decls, () => b.Load(b.ParamAt(0, "__f", Str)), self, Run));
             // No local declarative qualified — walk OUTWARD to the nearest containing program with a USE GLOBAL
             // declarative (ISO §2023:14.9.49.4 GR4b: "a qualifying declarative with the GLOBAL attribute in the next
             // inclusive directly containing source element", repeated outward). The declarative executes in the
@@ -701,7 +706,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             // RESUME, if any, resolves in the DECLARING program's own dispatch, never this one's pc space).
             if (ctx.Element.OuterGlobalUse)
             {
-                if (self is null || ctx.Element.OuterClass is not { } container)
+                if (asLocal || ctx.Element.OuterClass is not { } container)
                     throw new InvalidOperationException("internal: the outward USE GLOBAL walk is a contained program's, and this unit is no program class contained in another");
                 var outer = new ModuleType(container);
                 var walk = b.Call(new MethodRef(outer, "__RunGlobalUse", [Str], Bool, false, 0), b.Load(Field(b, self, RuntimeApi.OuterField, outer)), file);
@@ -742,7 +747,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
             {
                 if (self is not null) return BoundedDispatch(b, self, b.Load(b.ParamAt(1, "__startPc", Int)), b.Load(b.ParamAt(2, "__endPc", Int)));
                 // a method's dispatcher is its local function __MDispatch(__startPc, __exitPc, __direct), called with no direct return (the declaration's default)
-                return b.Do(b.CallLocal(doors.Local!.MethodDispatch, b.Load(b.ParamAt(1, "__startPc", Int)), b.Load(b.ParamAt(2, "__endPc", Int)), b.Constant(Bool, false)));
+                return b.Do(b.CallLocal(method!.MethodDispatch, b.Load(b.ParamAt(1, "__startPc", Int)), b.Load(b.ParamAt(2, "__endPc", Int)), b.Constant(Bool, false)));
             }
             EmitStmt Release() => Set(b, Slot(), b.Constant(Bool, false));
             var normal = b.Constant(Int, DispatchResult.Normal);

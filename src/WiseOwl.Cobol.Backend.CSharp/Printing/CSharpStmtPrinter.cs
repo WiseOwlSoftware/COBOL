@@ -62,6 +62,10 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
             or RecordedKind.BeginStatement or RecordedKind.EndStatement or RecordedKind.Statement) =>
             string.Join("\n", lines.Where(static op => op.Kind is RecordedKind.Line or RecordedKind.Statement)
                 .Select(op => op.Kind == RecordedKind.Line ? HolePrinter.Splice(op, expressions) : Line(op.Node!, expressions))),
+        // a closure environment in a one-line body (kb/Work PB7251): a lambda whose parameter a lambda nested in it reads, or a CALL standing in an operand's evaluation step (a
+        // user-defined function's activation) that captures its identified storage; its variables' declarations, then its scope's statements, in the scope that holds it, as it
+        // prints on lines of its own
+        DisplayClassDecl d => JoinOneLines(d.Fields.Select(f => $"{CSharpTypeText.Of(f.Type)} {f.Name};").Concat(d.Scope.Statements.Select(inner => OneLine(inner, expressions)))),
         // an if and a try are the statements of a size error's two phases (kb/Work PB6863: an arithmetic statement standing in an operand's evaluation step): C# reads
         // their braces and keywords on one line as on several
         If s => $"if ({expressions.Print(s.Condition)}) " + OneLine(s.Then, expressions) + (s.Else is { } otherwise ? " else " + OneLine(otherwise, expressions) : ""),
@@ -69,10 +73,6 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
             + string.Concat(t.Catches.Select(c => $" catch ({CSharpTypeText.Of(c.ExceptionType)}{(c.Variable is { } v ? " " + v.Name : "")})"
                 + (c.Filter is { } f ? $" when ({expressions.Print(f)})" : "") + " " + OneLine(c.Body, expressions)))
             + (t.Finally is { } final ? " finally " + OneLine(final, expressions) : ""),
-        // a closure environment prints as it does on lines of its own (Visit(DisplayClassDecl)): its locals, then its scope's statements, with no braces of its own; a
-        // CALL that stands in an operand's evaluation step (a user-defined function's activation) captures its identified storage in one
-        DisplayClassDecl d => JoinOneLines(d.Fields.Select(field => $"{CSharpTypeText.Of(field.Type)} {field.Name};")
-            .Concat(d.Scope.Statements.Select(inner => OneLine(inner, expressions)))),
         _ => throw new NotSupportedException($"a {statement.GetType().Name} is more than one line and cannot stand inside a text (kb/Work PB6863)"),
     };
 

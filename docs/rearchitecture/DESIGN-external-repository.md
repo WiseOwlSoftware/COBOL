@@ -358,7 +358,7 @@ Current LTS (`net10.0` until .NET 12 LTS), moving within the next LTS's first su
 release, no multi-targeting (no user base; the compiler deploys its own runtime).
 
 ### 3.9 The emission axis
-Roslyn renders the host-entry classes, the record structs and every attribute as C# (`RepositoryAttributes` is the one place what an attribute states is decided; `RepositoryAttributeRenderer` spells it as C# text outside a lowering, and `RepositoryAttributeNodes` builds the same application as emit-tree nodes inside one, the two held equal token for token by `RepositoryAttributeNodesTests`, kb/Work PB6912). A direct backend emits the same types and the same `RepositoryRecord`
+Roslyn renders the host-entry classes, the record structs and every attribute as C# (`RepositoryAttributes` is the one place what an attribute states is decided; `RepositoryAttributeNodes` builds each application as emit-tree nodes, which the C# printer prints as attribute text and an IL printer encodes as a blob, kb/Work PB6912). A direct backend emits the same types and the same `RepositoryRecord`
 through `MetadataBuilder` (§17.4 proves equal decoding). The repository requires no direct emission; adopting one for
 other reasons costs that backend's slices, not these.
 
@@ -813,7 +813,7 @@ a definition publish the same record shape from one `RepositoryRecord.Of(BoundUn
    split unambiguously. The word field is what §7.4's word rows read and what `FunctionByWord` (§8.3, D-R3 step 2)
    answers from without opening a unit's attributes; it equals `[CobolUnit]`'s `name` argument, and §17.4's test
    asserts that too. `RepositoryIndex` is the one reader of this encoding and `RepositoryAttributes` its one
-   writer (`RepositoryAttributeRenderer` spells it as C#).
+   writer (`RepositoryAttributeNodes` builds it as emit-tree nodes, which the C# printer spells).
 4. Data-names and the publishing unit's words: recorded for diagnostics, for the host surface and for `RepositoryScope`
    decoding; no comparator reads them (§6.3).
 5. An expansion's triple, key and placement; a skeleton's source, resolutions and compile state (§10.5).
@@ -1000,13 +1000,13 @@ prototype's formals and entries are joined by the prototype's index and the form
   parameter per formal); the record's tables (type declarations, structures, referenced prototypes) on the host-entry
   class, in §6.5's order.
 - *A method*: the cell carrier's method ABI crosses each formal as a TRIPLE — `ManagedPointer<T> <carrier>`,
-  `CellPointer? <area>`, `bool <omitted>` (`OoEmitter.OoSignatureOf` / `OoArgPair`) — and the attributes sit on the
+  `CellPointer? <area>`, `bool <omitted>` (`OoSignatureNodes` / `OoArgPair`) — and the attributes sit on the
   CARRIER, the triple's first parameter, the one that names the formal; the area and the omitted flag carry nothing
   (both are functions of the formal's description and mode). The trailing `int __retLen` of a method whose RETURNING
   item is ANY LENGTH (`OoEmitter.RetLenParam`, §2023:13.18.2.4 GR1b) carries nothing either: it is a fact of the
   RETURNING description, which the return value's tree records. Property accessors are methods and carry
   `[CobolMethod(Accessor, PropertyName)]` beside the same parameter attributes. An interface's members are emitted by the
-  same `OoSignatureOf` and carry the same attributes on the interface's own CLR methods. The covariant-return adapters
+  same `OoSignatureNodes` and carry the same attributes on the interface's own CLR methods. The covariant-return adapters
   (explicit interface implementations, §2023:9.3.8.2.3 5a / 5c2) are no COBOL method: they carry no `[CobolMethod]` and the
   reader skips every method without one. The FACTORY is its own CLR type (`OoClassSymbol.FactoryClrName`): the class's
   `[CobolUnit]` names it (`FactoryType`, a type-name string, never a `System.Type`), and each factory method carries
@@ -1014,7 +1014,7 @@ prototype's formals and entries are joined by the prototype's index and the form
 
 **Encoding — what an attribute argument can hold.** ECMA-335 §II.23.3 custom-attribute arguments are primitives,
 strings, `System.Type`, enums and one-dimensional arrays of those; a named argument is present only when the renderer
-writes it. Four rules map the model of §6.1 onto that, and `RepositoryAttributes` (the ONE place an attribute is decided; `RepositoryAttributeRenderer` spells it as C# text and `RepositoryAttributeNodes` as emit-tree nodes, held equal by `RepositoryAttributeNodesTests`) and the reader (the ONE decoder) are their two halves:
+writes it. Four rules map the model of §6.1 onto that, and `RepositoryAttributes` (the ONE place an attribute is decided; `RepositoryAttributeNodes` builds it as emit-tree nodes, which the C# printer spells) and the reader (the ONE decoder) are their two halves:
 1. **Enums are the runtime's own persisted vocabulary.** The compiler's model enums (`PicCategory`, `Usage`,
    `GroupUsage` in `PicInfo.cs`; `ObjectRefKind`, `DynamicLengthPrefix`, `NumericDisplayForm` in the compiler;
    `LiteralClass` in the Frontend) cannot type a property of an attribute in the runtime, which references neither. The
@@ -2141,8 +2141,8 @@ work edits the same member.
 
 | Code | What it is | Callers |
 |---|---|---|
-| `ModuleRegistrarEmitter.EmitEntryWrapper` | The one-segment `namespace Cobol.<S>` (§4.5); `[assembly: CobolRepository(schema, runtimeVersion, callAbi, Registrar)]` (`RepositoryAttributeRenderer.ModuleRecord`); `Register` private, `EnsureRegistered()` the one public member (through `RegisterModule`; the emitted `Main` calls it, so no path registers a module twice); `Main` only with a main unit (`ModuleRegistrarEmitter.MainUnit`), a library otherwise; `global::` on every foreign name | `ProgramTable.ProbeSiblingModule`, `RoslynBackend.Compile`, `AssemblyPackager.Package` |
-| `RepositoryAttributeRenderer.ModuleRecord` | The one place attribute syntax is written (§3.9). The assembly record carries `Units` (`HostEntryEmitter.EntryUnits` through `RepositoryAttributeRenderer.IndexOf`), `CompilerVersion` and `Edition` (`BoundCompilation.Edition`), and every host entry its `[CobolUnit]` (`RepositoryAttributeRenderer.UnitRecord`); with `--repository-update on` it carries `HasSignatures` and the signature attributes of every host entry: `UnitRecord` with the unit facts, `TableRecords` (type declarations, structures, referenced prototypes) on the class, `FormalRecord` on each `Call` parameter and `ReturningRecord` on its return value, each a transcription of `RepositoryCodec.Of`. For the OO arm, `[CobolUnit]` sits on every class and interface (and their rows in `Units`, `IndexOf`), and with signatures `UnitRecord`'s class facts, `MethodRecord` on each method, accessor and interface prototype (`OoEmitter.EmitMethodRecord`; the formals on the carriers through `OoEmitter.OoSignatureOf`) and `PropertyRecords` on the type of the accessors | `ProgramEmitter` (its one caller), `HostEntryEmitter`, `OoEmitter` |
+| `ModuleRegistrarEmitter.EmitEntryWrapper` | The one-segment `namespace Cobol.<S>` (§4.5); `[assembly: CobolRepository(schema, runtimeVersion, callAbi, Registrar)]` (`RepositoryAttributes.ModuleAttribute`, a node by `RepositoryAttributeNodes`); `Register` private, `EnsureRegistered()` the one public member (through `RegisterModule`; the emitted `Main` calls it, so no path registers a module twice); `Main` only with a main unit (`ModuleRegistrarEmitter.MainUnit`), a library otherwise; `global::` on every foreign name | `ProgramTable.ProbeSiblingModule`, `RoslynBackend.Compile`, `AssemblyPackager.Package` |
+| `RepositoryAttributes.ModuleAttribute` | The one place the module record is decided (§3.9). The assembly record carries `Units` (`HostEntryEmitter.EntryUnits`), `CompilerVersion` and `Edition` (`BoundCompilation.Edition`), and every host entry its `[CobolUnit]` (`RepositoryAttributes.UnitAttribute`); with `--repository-update on` it carries `HasSignatures` and the signature attributes of every host entry: `UnitRecord` with the unit facts, `TableRecords` (type declarations, structures, referenced prototypes) on the class, `FormalRecord` on each `Call` parameter and `ReturningRecord` on its return value, each a transcription of `RepositoryCodec.Of`. For the OO arm, `[CobolUnit]` sits on every class and interface (and their rows in `Units`, `IndexOf`), and with signatures `UnitRecord`'s class facts, `MethodRecord` on each method, accessor and interface prototype (`OoEmitter.EmitMethodRecord`; the formals on the carriers through `OoSignatureNodes`) and `PropertyRecords` on the type of the accessors | `ProgramEmitter` (its one caller), `HostEntryEmitter`, `OoEmitter` |
 | `CobolRepositoryAttribute` and the schema attributes | The schema version (§6.6) and the named properties `Units`, `HasSignatures`, `CompilerVersion`, `Edition` (§6.6); the schema enums of §6.2 rule 1 (`RepositoryEnums.cs`); `CobolUnitAttribute`; `RepositoryIndex` (§7.4: the header, the `Units` rows and the `AssemblyRef` names read without loading the assembly, the 65,536-unit cap as a typed `RepositoryReadFailure`). The signature attributes of programs, functions and prototypes (`CobolSignatureAttributes.cs`: `CobolFormalAttribute`, `CobolReturningAttribute`, `CobolDescriptionAttribute`, `CobolTypeDeclarationAttribute`, `CobolStructureAttribute`, `CobolPrototypeAttribute`, `CobolPrototypeFormalAttribute`, `CobolPrototypeDescriptionAttribute`, over the two never-applied field bases `CobolDescriptionFieldsAttribute` and `CobolFormalFieldsAttribute`), `CobolUnitAttribute`'s signature properties, `RepositoryReadFailure.NoSignatures` / `OtherSchemaVersion`, and `RepositoryIndex.SchemaAttributeName` / `DecodeSchemaAttribute` (the one decoding provider the compiler's `RepositoryReader` shares). The OO arm: `CobolMethodAttribute`, `CobolPropertyAttribute`, `CobolUnitAttribute`'s `Final`, `Superclasses`, `Carried`, `Implements`, `FactoryImplements` and `FactoryType`, and `RepositoryAccessor` | `PublicAPI.Unshipped.txt` |
 | `ProgramTable` | `ProbeSiblingModule` over `RepositoryLocator` / `RepositoryIndex` (§11.2: no case-insensitive scan, no reflection read of the record); the per-kind `CallName` dictionaries (`_programs`, `_functions`, filled where `RegisterModule` commits); `RuntimeFeatures.DynamicProbe`; the §11.2 classification (`RegisterModule` makes every registrar fault EC-PROGRAM-NOT-FOUND and commits a module's static resets before its nodes; `Create` classifies a registered program whose class or a dependency cannot be loaded or initialized as EC-PROGRAM-NOT-FOUND with the loader's message, as DOC-A.1-14 / -89 classify a module that cannot be loaded). `RegisterModule(registrar, runtimeVersion, callAbi, register)` is one registration set per run unit, with the version refusal and the staged commit refusing a duplicate outermost name (§11.2); `_probedNames` / `_probeFailure` are keyed by `ProbeKey` (the kind letter and the name); the probe reads `Registrar` from the record. `callerPath` is `string?` in `CallProgram` and `Cancel`, and the null arm (`CallFromHost`) is the outermost boundary that turns a STOP RUN or a run-unit-terminating fatal condition into the run-unit-ended result `RunUnitEndedException(ExitStatus, Abnormal)` after the §2023:14.6.11 actions | `ProgramRegistry`, `RuntimeFeatures`, `RunUnit` |
 | `ProgramRegistry` | `[EditorBrowsable(Never)]` on the type; its remarks state that it is the generated code's ABI over the ambient run unit, callable from generated code in other assemblies, with no contract for a hand-written caller (§4.4) | — |
@@ -2478,11 +2478,11 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
 
 ### 17.4 Backend-independence
 Slice 4, **landed (`RepositoryBackendIndependenceTests`)**. A fixture record set (the encoding fixtures,
-the codec's program group, a class, an interface and their program) written (a) by `RepositoryAttributes` and spelled by `RepositoryAttributeRenderer` through
+the codec's program group, a class, an interface and their program) written (a) by `RepositoryAttributes`, built as nodes by `RepositoryAttributeNodes` and printed through
 Roslyn and (b) by `MetadataBuilder` + the ECMA-335 custom-attribute encoders decodes equal; `Units` equals the record set.
 What makes (b) a second backend rather than a second statement of the encoding: the writer has two layers, two classes. `RepositoryAttributes` (the compiler's, `Compiler/Backend`) has the
 `…Attribute` / `…Attributes` members, which turn a record into `AttributeApplication` values (type, constructor arguments, named
-arguments in order) and hold every rule of §6.2; the C# back end's `RepositoryAttributeRenderer` has the `…Record` members, which spell those values as C# (`CSharp`), and the
+arguments in order) and hold every rule of §6.2; `RepositoryAttributeNodes` builds those values as emit-tree attribute nodes, which the C# printer spells, and the
 metadata writer encodes the same values. A `CilBackend` takes the first class as it is.
 
 ### 17.5 Trim and AOT tests
@@ -2711,8 +2711,8 @@ piece that finds this list incomplete makes the restructuring and corrects the l
    `Edition` (§6.6), and `RepositoryIndex` (the prefetched header, `Units` and `AssemblyRef` read, with §15.2's read caps as
    typed outcomes; §7.4), public with `[EditorBrowsable(Never)]`. In the
    compiler: `RepositoryRecord` (§6.1, in the persisted vocabulary) with `RepositoryRecord.Of(BoundUnit)` and its inverse
-   into the throw-away `DataItem` forest (§6.3), the `RepositoryVocabulary` translation, `RepositoryAttributeRenderer`
-   (which owns `ModuleRecordAttribute`) on host entries (the `Call` parameters and return value, §6.2 anchoring) and on OO
+   into the throw-away `DataItem` forest (§6.3), the `RepositoryVocabulary` translation, `RepositoryAttributes` and `RepositoryAttributeNodes`
+   on host entries (the `Call` parameters and return value, §6.2 anchoring) and on OO
    classes, their factory types, methods (the carrier of the parameter triple), accessors and interfaces, and
    `RepositoryReader` (§7.4's compiler half), whose failures are typed outcomes (REPO-3/-4/-5/-7's conditions, §14). The
    restricted-pointer and object-reference records of §6.4 (the decoder rebuilds `DataItem.RestrictedPrototype` with a
