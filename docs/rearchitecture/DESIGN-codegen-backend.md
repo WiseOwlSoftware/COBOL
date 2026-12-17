@@ -229,8 +229,8 @@ public sealed record BackendArtifact(
   interfaces), and the bound compilation carries the results (`BoundUnit.Record`, `OoClassUnit.Record`,
   `BoundCompilation.InterfaceRecords`), beside `BoundCompilation.PublishesSignatures` and `EntryUnits`, the units that
   publish. No backend names the codec; the compiler's `RepositoryAttributes` (`Compiler/Backend`) turns a record into `AttributeApplication` values (where every encoding rule
-  lives) and `RoslynBackend` writes those as attribute TEXT (`RepositoryAttributeRenderer.CSharp`, called through
-  `HostEntryEmitter` and `OoEmitter`), while a `CilBackend` would encode the same values with `MetadataBuilder` and the
+  lives) and the lowering builds those as emit-tree attribute nodes (`RepositoryAttributeNodes`, called through
+  `HostEntryEmitter` and the OO emitter), which `RoslynBackend` prints as attribute text, while a `CilBackend` would encode the same values with `MetadataBuilder` and the
   ECMA-335 custom-attribute encoders; `RepositoryReader` reads either back to an equal record
   (`RepositoryBackendIndependenceTests`, §17.4).
   **The expansion emission (DESIGN-external-repository §10.5).** What the backend is handed for a parameterized

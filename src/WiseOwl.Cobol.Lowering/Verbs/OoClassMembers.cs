@@ -83,7 +83,12 @@ internal sealed partial class OoEmitter
     private static EmitType ReturnTypeOf(OoMethodSymbol m) => OoSignatureNodes.Return(m).Type;
 
     /// <summary>The parameter types of <paramref name="m"/>'s C# method (<see cref="OoSignatureNodes.Parameters"/>).</summary>
-    private static ImmutableArray<EmitType> ParameterTypesOf(OoMethodSymbol m) => [.. OoSignatureNodes.Parameters(new EmitBuilder(), m, null).Select(p => p.Type)];
+    private static ImmutableArray<EmitType> ParameterTypesOf(OoMethodSymbol m)
+    {
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.ObjectOrientedUnits);
+        return [.. OoSignatureNodes.Parameters(b, m, null).Select(p => p.Type)];
+    }
 
     /// <summary>Each parameter of a method declared with <paramref name="parameters"/>, read as the argument of the method it forwards to.</summary>
     private static ImmutableArray<EmitExpr> PassThrough(EmitBuilder b, ImmutableArray<ParameterDecl> parameters) =>

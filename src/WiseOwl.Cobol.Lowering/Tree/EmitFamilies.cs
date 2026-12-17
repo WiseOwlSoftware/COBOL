@@ -107,7 +107,7 @@ public static class EmitFamilies
                 "StepsOf", "InnerOf", "FieldImage", "UnderPresentingChecking", "RenderChecked", "KeptOnProhibitedInexact", "TransferImage", "FieldReferenceSource", "FieldComputeSource",
                 "EmitReportConstruction", "SumAddition", "RegisterCrossEngineAdditions", "RolledRegistration", "InDependencyOrder", "RegisterInDefinitionOrder", "RegisterRolled")]),
         Unit(EmitFamily.Debugging, "debugging declaratives", S("Verbs/DebugTriggerEmitter.cs")).At(EmitFamilyStatus.Converted),
-        Unit(EmitFamily.Repository, "the external repository", S("PublishedRecordEmitter.cs"), S("RepositoryAttributeRenderer.cs")),
+        Unit(EmitFamily.Repository, "the external repository", S("PublishedRecordEmitter.cs"), S("RepositoryAttributeNodes.cs")),
 
         Row(EmitFamily.Display, "the DISPLAY statement", [typeof(BoundDisplay)],
             S("Verbs/AcceptDisplayEmitter.cs", "AcceptDisplayEmitter.EmitDisplay"), S("Verbs/DisplayNodes.cs"), S("Emit/DisplayDeviceText.cs"), S("Emit/FunctionDeviceText.cs")).At(EmitFamilyStatus.Converted),

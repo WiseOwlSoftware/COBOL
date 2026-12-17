@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// an EC condition: every activation step stays <c>ProgramTable.CallProgram</c>'s.</para>
 /// <para><b>The signature attributes are the unit's record, transcribed.</b> With <c>--repository-update on</c> the binder wrote
 /// each published unit's record (<see cref="BoundUnit.Record"/>; DESIGN-external-repository §6.2, §9.1), and
-/// <see cref="RepositoryAttributeRenderer"/> transcribes it onto the class, the <c>Call</c> parameters and its return value; a unit
+/// <see cref="RepositoryAttributeNodes"/> transcribes it onto the class, the <c>Call</c> parameters and its return value; a unit
 /// without one carries its identity alone.</para>
 /// <para>⛔ <b>THE DETACHED STORAGE IS IMAGE-STORED FOR A FIXED-POINT FORMAL.</b> ISO §2023:14.2.3 GR9 allocates "a data item with
 /// the same description and the same number of bytes as the formal parameter"; the entry holds a fixed-point one as its

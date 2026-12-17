@@ -246,7 +246,7 @@ public sealed class EmitDeclarationRulesTests
         { "D23g", "D23: a member of the RecordStruct R is protected (CS0666)" },
         { "D23h", "states no base call" },
         { "D23i", "has no accessible parameterless one for the implicit constructor to call (CS1729)" },
-        { "D23j", "neither int nor a class derived from it (CS0508)" },
+        { "D23j", "which converts to int by no implicit reference conversion (CS0508)" },
         { "D23k", "D23: the virtual slot 'M' is private (CS0621)" },
     };
 

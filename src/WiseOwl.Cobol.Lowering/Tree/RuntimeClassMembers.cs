@@ -14,6 +14,7 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 internal static class RuntimeClassMembers
 {
     private static readonly ConcurrentDictionary<(string, string), bool> s_derives = new();
+    private static readonly ConcurrentDictionary<(string, string), bool> s_converts = new();
     private static readonly ConcurrentDictionary<string, Visibility?> s_overridable = new(StringComparer.Ordinal);
     private static readonly ConcurrentDictionary<string, bool> s_parameterless = new(StringComparer.Ordinal);
 
@@ -21,6 +22,12 @@ internal static class RuntimeClassMembers
     public static bool DerivesFrom(TypeRef type, TypeRef ancestor) =>
         s_derives.GetOrAdd((RuntimeInterfaceMembers.Key(type), RuntimeInterfaceMembers.Key(ancestor)), _ =>
             RuntimeInterfaceMembers.Resolve(type) is { } t && RuntimeInterfaceMembers.Resolve(ancestor) is { } a && (t == a || t.IsSubclassOf(a)));
+
+    /// <summary>Whether a value of the runtime type <paramref name="type"/> converts to <paramref name="target"/> by an implicit reference conversion: a class to a base or an
+    /// interface it implements, an interface to one it inherits (<see cref="Type.IsAssignableFrom"/> of two reference types).</summary>
+    public static bool ConvertsByReference(TypeRef type, TypeRef target) =>
+        s_converts.GetOrAdd((RuntimeInterfaceMembers.Key(type), RuntimeInterfaceMembers.Key(target)), _ =>
+            RuntimeInterfaceMembers.Resolve(type) is { IsValueType: false } t && RuntimeInterfaceMembers.Resolve(target) is { IsValueType: false } a && a.IsAssignableFrom(t));
 
     /// <summary>The access an override of the runtime class <paramref name="owner"/>'s virtual, non-final instance member <paramref name="name"/> of the parameter shapes
     /// <paramref name="parameters"/> (<see cref="RuntimeInterfaceMembers.Shape"/>) states from a module of its own: public for a public member, protected for a protected or
