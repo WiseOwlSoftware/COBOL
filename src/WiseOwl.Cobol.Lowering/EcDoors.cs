@@ -1,13 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Collections.Immutable;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// ⛔ THE EXCEPTION-CONDITION MACHINERY'S DOORS (<see cref="EmitFamilies.Doors"/>; kb/Work PB7251): the text a transfer outside any dispatch frame still writes, the raised object a
+/// ⛔ THE EXCEPTION-CONDITION MACHINERY'S DOORS (<see cref="EmitFamilies.Doors"/>; kb/Work PB7251): the raised object a
 /// <c>RAISE identifier-1</c> reads as text, and the string-taking entry points the statement emitters of other families still call. Each adapter hands its text to the node path
 /// (<c>EcRaiseSites.cs</c>) as a node through <see cref="EmitBuilder.Text"/>, and each dies at the switchover with the text it serves.
 /// </summary>
@@ -15,12 +14,6 @@ internal sealed partial class EcEmitter
 {
     /// <summary>The raised object an <c>RAISE identifier-1</c> reads, as the exception-object type the runtime takes (<c>RuntimeApi.AsExceptionObject</c>).</summary>
     private EmitExpr ObjectOperand(Binding.Model.Place source) => B.Text(RuntimeApi.AsExceptionObject(PlaceRenderer.Read(source)), RuntimeRefs.Types.CobolObject);
-
-    /// <summary>The RESUME landing of a selection result (§2023:14.9.33.4 GR3): nodes where a dispatch method stands, else the text transfer the object-oriented unit still writes.</summary>
-    private ImmutableArray<EmitStmt> Landing(EmitExpr result, string resultText) =>
-        dispatch.HasFrame
-            ? [dispatch.ResumeLandingNode(result)]
-            : StatementDoor.Capture(ctx.Writer, B, () => ctx.Writer.Line(dispatch.ResumeTransfer(resultText, "")));
 
     /// <summary>The statement guard's flag scope for a caller that writes its own <c>try</c> block as text (the report writer's presenting statements): the save and the flags are written here and the
     /// scope's disposal writes the <c>finally</c> that restores, after the caller's block (<see cref="OpenGateScope(IReadOnlyList{string})"/> is the node scope that wraps its own).</summary>
