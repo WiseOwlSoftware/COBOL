@@ -62,13 +62,12 @@ internal static class GroupMove
     private static readonly PrimitiveType Wide = new(Primitive.Int128);
     private static readonly ArrayType LeafVector = new(new PrimitiveType(Primitive.Object));
     private static readonly CtorRef StringOfFill = new(StringType, [CharType, IntType]);
-    private static readonly MethodRef NationalBytes = RuntimeRefs.NationalImage.Bytes;
     private static readonly MethodRef BitsPack = RuntimeRefs.CobolBits.Pack_String_Int32;
 
     /// <summary>The statement that moves <paramref name="sender"/> into the group <paramref name="target"/> by <paramref name="route"/>'s arm, or false when the move is not
     /// this class or a place has no tree.</summary>
     /// <param name="senderFirst">Whether the move keeps the MOVE statement's own order of identification (<c>EmitReceiver</c>'s decision).</param>
-    public static bool TryBuildGroup(EmitContext ctx, Place target, BoundOperand sender, GroupMoveRoute route, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
+    public static bool TryBuildGroup(EmitContext ctx, OperandCharacters chars, Place target, BoundOperand sender, GroupMoveRoute route, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
     {
         statement = null;
         if (ctx.Tree is not { } tree) return false;
@@ -81,7 +80,7 @@ internal static class GroupMove
             case GroupMoveArm.AlignedLeaves:
                 return TryAlignedLeaves(tree, route.Pairs!, out statement);
             case GroupMoveArm.Image:
-                if (GroupImage(tree, sender, target.Item.ImageWidth) is not { } image) return false;
+                if (GroupImage(tree, chars, sender, target.Item.ImageWidth) is not { } image) return false;
                 statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, image, StringType,
                     value => PlaceTree.TryBuild(() => tree.Places.WriteGroupImage(target, value), out var store) ? store : null);
                 return statement is not null;
@@ -163,7 +162,7 @@ internal static class GroupMove
 
     /// <summary>The statement that moves the group <paramref name="sender"/> into the elementary <paramref name="target"/> (§2023:14.9.25.4 GR4), or false when the move is
     /// not this class or a place has no tree.</summary>
-    public static bool TryBuildToElementary(EmitContext ctx, Place target, BoundOperand sender, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
+    public static bool TryBuildToElementary(EmitContext ctx, OperandCharacters chars, Place target, BoundOperand sender, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
     {
         statement = null;
         if (ctx.Tree is not { } tree) return false;
@@ -178,7 +177,7 @@ internal static class GroupMove
         // to identifier-1's width (MoveEmitter.EmitGroupToElementaryMove's first arm).
         if (target is RefModPlace slice)
         {
-            if (SenderImage(tree, sender) is not { } sliced) return false;
+            if (SenderImage(tree, chars, sender) is not { } sliced) return false;
             statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, slice, sliced, StringType, value => ReceivingStore.SliceStorageArea(b, tree.Places, slice, value));
             return statement is not null;
         }
@@ -187,14 +186,14 @@ internal static class GroupMove
         // fitted to its carrier's current length (§2023:13.18.2.4 GR1b), MoveEmitter.EmitGroupToElementaryMove's two arms of a run-time width.
         if (item.IsDynamicLength || item.IsAnyLength)
         {
-            if (SenderImage(tree, sender) is not { } whole) return false;
+            if (SenderImage(tree, chars, sender) is not { } whole) return false;
             statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, whole, StringType, value => item.IsDynamicLength
                 ? ReceivingStore.DynamicContent(b, tree.Places, target, value)
                 : ReceivingStore.AnyLengthStorageArea(b, tree.Places, target, value));
             return statement is not null;
         }
         if (!ReceivingStore.IsStorageArea(target)) return false;
-        if (SenderImage(tree, sender) is not { } image) return false;
+        if (SenderImage(tree, chars, sender) is not { } image) return false;
         statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, image, StringType,
             value => ReceivingStore.StorageArea(b, tree.Places, target, AlphanumericMove.Fit(b, value, item.ByteWidth, item.Justified), booleanPositions: true));
         return statement is not null;
@@ -263,37 +262,21 @@ internal static class GroupMove
 
     /// <summary>The image a group receiver of <paramref name="width"/> character positions takes (<c>MoveEmitter.EmitGroupMove</c>'s image): a figurative constant's
     /// fill of the whole width, an <c>ALL literal</c> repeated to it (§2023:8.3.3.6.4 GR2), any other sender's image fitted to it by the alphanumeric store.</summary>
-    private static EmitExpr? GroupImage(TreeEmission tree, BoundOperand sender, int width)
+    private static EmitExpr? GroupImage(TreeEmission tree, OperandCharacters chars, BoundOperand sender, int width)
     {
         var b = tree.Builder;
         return sender switch
         {
             BoundFigurative f => b.New(StringOfFill, b.Constant(CharType, MoveClassifier.FillFor(f, PicCategory.Alphanumeric)), b.Constant(IntType, width)),
             BoundAllLiteral all => b.Constant(StringType, EmitText.RepeatToWidth(all.Literal, width)),
-            _ => SenderImage(tree, sender) is { } image ? AlphanumericMove.Fit(b, image, width, justified: false) : null,
+            _ => SenderImage(tree, chars, sender) is { } image ? AlphanumericMove.Fit(b, image, width, justified: false) : null,
         };
     }
 
-    /// <summary><c>StorageImage.GroupMoveSender</c> as nodes: the sending operand's storage image under GR4, or null for a sender whose image is still text (a reference-modified,
-    /// view or alias operand and a variable-length group in a storage cell, kb/Work PB6878; a numeric function value and every other computed sender, the arithmetic families).</summary>
-    private static EmitExpr? SenderImage(TreeEmission tree, BoundOperand sender)
-    {
-        var b = tree.Builder;
-        switch (sender)
-        {
-            case BoundFieldOperand { Place: var place }:
-                return FieldImage(tree, place, "group MOVE into");
-            case BoundNumericLiteral literal:
-                return b.Constant(StringType, RuntimeApi.NumGroupDigitsOf(literal.Text));
-            case BoundStringLiteral s when !StorageImage.RepresentationDiffersFromText(sender):
-                return b.Constant(StringType, s.Value);
-            case BoundStringLiteral { Category: PicCategory.National } s:
-                // a national literal's representation is its UTF-16BE pairs (StorageImage.RepresentationOfText; §2023:8.3.3.5.4 GR3a "usage NATIONAL")
-                return b.Call(NationalBytes, null, b.Constant(StringType, s.Value));
-            default:
-                return null;
-        }
-    }
+    /// <summary>The sending operand's storage image under GR4 (<see cref="StorageImage.GroupMoveSender(TreeEmission, OperandCharacters, BoundOperand, string)"/>, the one
+    /// group-move sender), or null for a sender whose place has no tree (<see cref="UnbuiltPlaceException"/>).</summary>
+    private static EmitExpr? SenderImage(TreeEmission tree, OperandCharacters chars, BoundOperand sender) =>
+        PlaceTree.TryBuild(() => StorageImage.GroupMoveSender(tree, chars, sender, "group MOVE into"), out var image) ? image : null;
 
     /// <summary><c>StorageImage.Of</c> of a field operand under a one-way transfer (<see cref="PlaceTree.StorageImage"/>): a group's image, or an elementary item's characters in
     /// its own alphabet serialized by its usage; <paramref name="context"/> names the operation in the loud message of an item with no image (the Tier-C island).</summary>
