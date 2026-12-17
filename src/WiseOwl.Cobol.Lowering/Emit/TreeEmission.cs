@@ -38,8 +38,7 @@ internal sealed class TreeEmission
     public ModuleType Self { get; }
 
     /// <param name="selfType">The qualified name of the program class the unit's code stands in.</param>
-    /// <param name="staticRootFields">The unit's static root fields (<c>StorageTierSlice.StaticRootFields</c>): a name in neither set is an instance member.</param>
-    /// <param name="staticIndexCells">The unit's static index cells (<c>StorageTierSlice.StaticIndexCells</c>).</param>
+    /// <param name="isStaticMember">Whether a member of the unit's class is static (<c>StorageTierSlice.IsStaticMember</c>).</param>
     /// <param name="profileOwners">The class that declares each <c>NumProfile</c> field the unit's code may name (<see cref="ProfileOwners"/>).</param>
     /// <param name="referenceBridges">The members of the unit's class that alias a containing program's storage by reference (a contained program's GLOBAL bridges,
     /// <c>ProgramClassEmitter.ReferenceBridges</c>): each is a by-reference property, never a field.</param>
@@ -48,13 +47,13 @@ internal sealed class TreeEmission
     /// <param name="cellProperties">The cells of the unit's cell-backed classes that are properties, each to whether it is static (<c>OoEmitter.CellProperties</c>).</param>
     /// <param name="containerClasses">The qualified names of the unit's containing programs' classes, nearest first (<see cref="PlaceTree"/>'s walk out of a contained program).</param>
     /// <param name="pointerFields">The implicit data-address pointer of each BASED item of the unit, each to whether it is static (<c>OoEmitter.PointerFieldStatics</c>).</param>
-    public TreeEmission(string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells, IReadOnlyDictionary<string, string> profileOwners,
+    public TreeEmission(string selfType, Func<string, bool> isStaticMember, IReadOnlyDictionary<string, string> profileOwners,
         IReadOnlySet<string> referenceBridges, IReadOnlyDictionary<string, bool> cellBridges, IReadOnlyDictionary<string, bool> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlyDictionary<string, bool> pointerFields)
     {
         SelfType = selfType;
         Builder = new EmitBuilder();
         Self = new ModuleType(selfType);
-        Places = new PlaceTree(Builder, selfType, staticRootFields, staticIndexCells, profileOwners, referenceBridges, cellBridges, cellProperties, containerClasses, pointerFields);
+        Places = new PlaceTree(Builder, selfType, isStaticMember, profileOwners, referenceBridges, cellBridges, cellProperties, containerClasses, pointerFields);
     }
 
     /// <summary>⛔ THE CLASS THAT DECLARES EACH <c>NumProfile</c> A UNIT'S CODE MAY NAME: every profile of the unit's own data (<c>RecordStructEmitter.ProfiledItems</c>, the one

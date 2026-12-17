@@ -62,8 +62,7 @@ internal sealed partial class PlaceTree
 
     private readonly EmitBuilder _b;
     private readonly ModuleType _self;
-    private readonly IReadOnlySet<string> _staticRootFields;
-    private readonly IReadOnlySet<string> _staticIndexCells;
+    private readonly Func<string, bool> _isStaticMember;
     private readonly IReadOnlyDictionary<string, string> _profileOwners;
     private readonly IReadOnlySet<string> _referenceBridges;
     private readonly IReadOnlyDictionary<string, bool> _cellBridges;
@@ -72,8 +71,8 @@ internal sealed partial class PlaceTree
     private readonly IReadOnlyDictionary<string, bool> _pointerFields;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
 
-    /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="staticRootFields"/> and <paramref name="staticIndexCells"/> are the unit's
-    /// static members (<c>StorageTierSlice</c>): a name in neither is an instance member. <paramref name="profileOwners"/> maps each <c>NumProfile</c> field the unit's code may
+    /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="isStaticMember"/> answers whether a member of the
+    /// class is static: <c>StorageTierSlice.IsStaticMember</c>, the one rule the declarations follow too (a root field, a static ADDRESS-OF cell, a BASED bridge's address, an index cell). <paramref name="profileOwners"/> maps each <c>NumProfile</c> field the unit's code may
     /// name to the qualified name of the program class that declares it (<c>TreeEmission.ProfileOwners</c>): the unit's own class, or a containing program's for a GLOBAL item.
     /// <paramref name="referenceBridges"/> are the members of the class that alias a containing program's storage by reference (its GLOBAL bridges): a root or an index cell
     /// of that name is the variable the bridge's getter returns, never a field of the class (kb/Work PB6902). <paramref name="cellBridges"/> are the backings of the unit's
@@ -83,15 +82,14 @@ internal sealed partial class PlaceTree
     /// unit's containing programs' classes, nearest first: the classes a walk out through <see cref="RuntimeApi.OuterField"/> passes (<see cref="ReportEngine"/>).
     /// <paramref name="pointerFields"/> are the implicit data-address pointers of the unit's BASED items (<c>ManagedPointer</c> fields of the class), each to whether it is static
     /// (<c>OoEmitter.PointerFieldStatics</c>): the members a <see cref="PositionPointerOffset"/> reads.</summary>
-    public PlaceTree(EmitBuilder builder, string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells,
+    public PlaceTree(EmitBuilder builder, string selfType, Func<string, bool> isStaticMember,
         IReadOnlyDictionary<string, string> profileOwners, IReadOnlySet<string> referenceBridges, IReadOnlyDictionary<string, bool> cellBridges,
         IReadOnlyDictionary<string, bool> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlyDictionary<string, bool> pointerFields)
     {
         _pointerFields = pointerFields;
         _b = builder;
         _self = new ModuleType(selfType);
-        _staticRootFields = staticRootFields;
-        _staticIndexCells = staticIndexCells;
+        _isStaticMember = isStaticMember;
         _profileOwners = profileOwners;
         _referenceBridges = referenceBridges;
         _cellBridges = cellBridges;
@@ -399,20 +397,20 @@ internal sealed partial class PlaceTree
         _cellProperties.TryGetValue(root.MemberClrName, out bool isStatic)
             ? new Access(null, _b.Call(new MethodRef(_self, "get_" + root.MemberClrName, [], StorageTypes.Of(root.Type), isStatic, 0, MethodRole.Getter, [], false),
                 isStatic ? null : _b.Load(_b.ThisAt(_self))), null, root.Type)
-            : Placed(Member(root.MemberClrName, StorageTypes.Of(root.Type), _staticRootFields), root);
+            : Placed(Member(root.MemberClrName, StorageTypes.Of(root.Type)), root);
 
     /// <summary>The value of the root <paramref name="root"/> names, read through its storage and never through a guard: <c>PlaceRenderer.RootStorage</c>, the cell a statement
     /// holds while it identifies a class's storage once (<see cref="PlaceIdentification.Declare"/>).</summary>
     public EmitExpr RootStorage(RootFieldSegment root) => Value(RootField(root));
 
-    /// <summary>A member of the program class that holds storage: its field, static when <paramref name="statics"/> names it, or, for a contained program's GLOBAL bridge, the
+    /// <summary>A member of the program class that holds storage: its field, static when the class declares it static (<c>StorageTierSlice.IsStaticMember</c>), or, for a contained program's GLOBAL bridge, the
     /// variable the bridge's getter returns (the containing program's storage, ISO §2023:13.18.27.4 GR2), or, for a cell-backed class's backing, the variable its bridge over
     /// the cell returns. Each prints as the member's name.</summary>
-    private EmitPlace Member(string name, EmitType type, IReadOnlySet<string> statics)
+    private EmitPlace Member(string name, EmitType type)
     {
         if (_referenceBridges.Contains(name)) return Bridge(name, type, isStatic: false);
         if (_cellBridges.TryGetValue(name, out var staticBridge)) return Bridge(name, type, staticBridge);
-        bool isStatic = statics.Contains(name);
+        bool isStatic = _isStaticMember(name);
         return _b.FieldAt(isStatic ? null : _b.Load(_b.ThisAt(_self)), new FieldRef(_self, name, type, isStatic));
     }
 
@@ -832,7 +830,7 @@ internal sealed partial class PlaceTree
 
     /// <summary>The <c>long</c> occurrence-number cell of an index-name (§2023:3.5: an index IS its 1-based occurrence number), as a place: the field a position reads
     /// (<see cref="PositionIndexCell"/>) and a SET of the index-name stores into (kb/Work PB6874).</summary>
-    public EmitPlace IndexCellPlace(string cell) => Member(cell, Long, _staticIndexCells);
+    public EmitPlace IndexCellPlace(string cell) => Member(cell, Long);
 
     private EmitExpr LocalPosition(PositionLocal l)
     {
