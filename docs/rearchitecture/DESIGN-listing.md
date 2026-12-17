@@ -2026,8 +2026,8 @@ read from what every backend produces, the ASSEMBLY and its PORTABLE PDB:
   the statement and each later one (its code after a statement nested in it) spanning its verb: both backends read the two
   ends from `StatementSpan.PointEnd` and `StatementSpan.ResumedPointEnd`. A statement's first point is at its first code,
   which follows its nested statements' when its code begins with theirs (a PERFORM WITH TEST AFTER's test), and a label
-  carries none; a loop's test and step are code of its header and carry the header's point again, as the C# backend
-  writes them on the header's line. A .NET debugger then steps
+  carries none; a loop's test and step are code of its header and carry what the C# backend's header line carries: the
+  statement's point when the header is its first code since that point, else a hidden point. A .NET debugger then steps
   through COBOL source under either backend.
 - **Coverage.** For every executable statement the parse built, the PDB holds a visible sequence point at the statement's
   COBOL position, and every visible point is at a statement's position, under either backend. The statements the standard
