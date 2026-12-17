@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using System.Reflection;
+using WiseOwl.Cobol.Backend.Cil.Catalog;
 using WiseOwl.Cobol.Backend.Cil.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -654,6 +656,15 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     {
         MethodRef definition = n.Target.Definition;
         bool viaCall = definition.IsStatic;
+        if (n.IsBaseCall)
+        {
+            // a base call (rule B17): `this`, then `call`, which runs the base's method as declared and never an override (ECMA-335 III.3.19)
+            if (definition.IsStatic || n.Receiver is not Load { Place: ThisPlace } self) throw new IlModelException($"the base call of {definition.Name} has no receiver this (rule B17)");
+            Emit(self);
+            Arguments(definition, n.Args);
+            _il.Emit(IlOp.Call, _refs.Method(n.Target));
+            return default;
+        }
         if (n.Receiver is { } receiver)
         {
             if (definition.IsStatic) throw new IlModelException($"a receiver for the static method {definition.Name}");
@@ -665,8 +676,9 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             else
             {
                 Emit(receiver);
-                // C# calls a method of its own class through `this` directly; any other instance call is callvirt, which also tests the receiver for null.
-                viaCall = receiver is Load { Place: ThisPlace } && definition.DeclaringType is ModuleType;
+                // C# calls a method of its own class through `this` directly unless the method is a virtual slot an override may replace (rule D23); any other instance
+                // call is callvirt, which also tests the receiver for null.
+                viaCall = receiver is Load { Place: ThisPlace } && definition.DeclaringType is ModuleType && !Overridable(n.Target);
             }
         }
         else if (!definition.IsStatic) throw new IlModelException($"no receiver for the instance method {definition.Name}");
@@ -689,6 +701,27 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                 _il.Emit(IlOp.Call, _refs.Method(new MethodRef(span, "op_Implicit", [new ArrayType(new GenericParameter(0, GenericOwner.Type))],
                     new GenericInstance(span, [new GenericParameter(0, GenericOwner.Type)]), true, 0).On(elements.Element)));
         }
+    }
+
+    /// <summary>Whether the module method <paramref name="target"/> names is a virtual slot an override may replace: virtual and not final (rule D23).</summary>
+    private bool Overridable(MethodTarget target) =>
+        _refs.Method(target) is IlMethodDef { Flags: var flags } && (flags & (MethodAttributes.Virtual | MethodAttributes.Final)) == MethodAttributes.Virtual;
+
+    /// <summary>The runtime type object of a type (rule B18): <c>ldtoken T</c>, then <c>System.Type.GetTypeFromHandle</c> (ECMA-335 III.4.17), as C# lowers <c>typeof</c>.</summary>
+    public Unit Visit(TypeOf n)
+    {
+        _il.Emit(IlOp.Ldtoken, _refs.Type(n.Operand));
+        _il.Emit(IlOp.Call, _refs.Imports.Method(RuntimeMembers.Type.GetTypeFromHandle));
+        return default;
+    }
+
+    /// <summary>A constructor's base call (<see cref="ConstructorDecl.Base"/>, rule D23), in its prologue: <c>this</c>, the arguments positionally against the base's
+    /// constructor, then <c>call</c> of it (ECMA-335 II.10.5.1).</summary>
+    internal void BaseConstructor(BaseConstructorCall call)
+    {
+        _il.EmitArgument(IlOp.Ldarg, 0);
+        Arguments(new MethodRef(call.Ctor.DeclaringType, ConstructorDecl.MetadataName, call.Ctor.ParameterTypes, new PrimitiveType(Primitive.Void), false, 0), call.Args);
+        _il.Emit(IlOp.Call, _refs.Constructor(call.Ctor));
     }
 
     public Unit Visit(New n)

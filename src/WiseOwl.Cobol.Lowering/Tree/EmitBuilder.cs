@@ -97,6 +97,12 @@ public sealed class EmitBuilder
     public Store Store(EmitPlace place, EmitExpr value) => new(place, value) { Origin = Current };
     /// <summary>A call; <paramref name="receiver"/> is null for a static method.</summary>
     public Call Call(MethodTarget target, EmitExpr? receiver, params ImmutableArray<EmitExpr> args) => new(target, receiver, args) { Origin = Current };
+    /// <summary>A base call (<see cref="Lowering.Tree.Call.IsBaseCall"/>): <paramref name="method"/>, declared by a base class of <paramref name="self"/>, run on <c>this</c> as declared.</summary>
+    public Call BaseCall(ModuleType self, MethodTarget method, params ImmutableArray<EmitExpr> args) => new(method, Load(ThisAt(self)), args) { Origin = Current, IsBaseCall = true };
+    /// <summary>A constructor's call of its base class's constructor (<see cref="ConstructorDecl.Base"/>).</summary>
+    public BaseConstructorCall BaseConstructor(CtorRef ctor, params ImmutableArray<EmitExpr> args) => new(ctor, args) { Origin = Current };
+    /// <summary>The <c>System.Type</c> of <paramref name="operand"/> (C# <c>typeof</c>).</summary>
+    public TypeOf TypeOf(EmitType operand) => new(operand) { Origin = Current };
     /// <summary>A construction.</summary>
     public New New(CtorRef ctor, params ImmutableArray<EmitExpr> args) => new(ctor, args) { Origin = Current };
     /// <summary>A new array.</summary>

@@ -74,6 +74,14 @@ public enum MethodSlot
     Direct,
     /// <summary>An abstract slot of an interface's contract (CLI: <c>public hidebysig newslot abstract virtual</c>).</summary>
     Abstract,
+    /// <summary>⛔ A NEW VIRTUAL SLOT of a class (C# <c>virtual</c>; CLI <c>hidebysig newslot virtual</c>; kb/Work PB7251 wave D, the OO emitter's METHOD-ID, §2023:9.3.6 runtime-class
+    /// dispatch): an instance method of an open class, which a subclass may override (rule D23).</summary>
+    Virtual,
+    /// <summary>⛔ AN OVERRIDE of the virtual slot <see cref="MethodDecl.Overridden"/> names (C# <c>override</c>; CLI <c>hidebysig virtual</c>, reusing the base's slot, or a new slot with
+    /// a <c>.override</c> MethodImpl and <c>PreserveBaseOverridesAttribute</c> where its return type is a covariant one, ECMA-335 II.10.3.4; rule D23).</summary>
+    Override,
+    /// <summary>An override no subclass may override again (C# <c>sealed override</c>; CLI <c>hidebysig virtual final</c>; rule D23).</summary>
+    SealedOverride,
 }
 
 /// <summary>Who may see a declaration. The module is one assembly, so only <see cref="Private"/> narrows what a body may name; <see cref="Internal"/> and
@@ -86,6 +94,10 @@ public enum Visibility
     Internal,
     /// <summary>Public.</summary>
     Public,
+    /// <summary>⛔ Protected (C# <c>protected</c>; CLI <c>family</c>; kb/Work PB7251 wave D): the declaring class and the classes derived from it, in any assembly: the OO class halves'
+    /// overrides of the runtime's <c>protected internal</c> members (<c>__FactoryClassType</c>, <c>__Create</c>), which an override in another assembly states as <c>protected</c>
+    /// (ECMA-335 II.10.3.3: an override may narrow <c>famorassem</c> to <c>family</c> across assemblies). Only a member of a class is protected (rule D23).</summary>
+    Protected,
 }
 
 /// <summary>A member of a type (<see cref="TypeDecl.Members"/>): a constant, a field, a constructor, a method, a property, an auto-implemented property, a nested type, or a run of members still written as text
@@ -163,11 +175,18 @@ public sealed record MethodDecl(
     /// auto-implemented property through <c>this</c> (rule D20). Only an instance method of a record struct is one.</summary>
     public bool IsReadOnly { get; init; }
 
-    /// <summary>⛔ THE METHOD'S SLOT (<see cref="MethodSlot"/>): <see cref="MethodSlot.Direct"/> unless the method is an interface's abstract slot (rule D21).</summary>
+    /// <summary>⛔ THE METHOD'S SLOT (<see cref="MethodSlot"/>): <see cref="MethodSlot.Direct"/> unless the method is an interface's abstract slot (rule D21) or a class's virtual slot
+    /// or override of one (rule D23).</summary>
     public MethodSlot Slot { get; init; }
 
+    /// <summary>⛔ THE METHOD AN OVERRIDE OVERRIDES (kb/Work PB7251 wave D): the virtual method of a base class, by its exact identity (its declaring class, name, parameters and return),
+    /// for a method whose <see cref="Slot"/> is <see cref="MethodSlot.Override"/> or <see cref="MethodSlot.SealedOverride"/>, and null for every other (rule D23). An IL printer reads
+    /// it to state a covariant return's <c>.override</c> (ECMA-335 II.10.3.4); the C# printer prints <c>override</c> and C# finds the base member itself.</summary>
+    public MethodRef? Overridden { get; init; }
+
     /// <summary>⛔ THE METHOD HIDES AN INHERITED ONE of the same signature (C# <c>new</c>, which only the C# text spells; kb/Work PB7251 wave C1: an interface that presents a prototype its
-    /// several base interfaces both declare, §2023:11.6.3 SR5). In metadata a hiding slot is one more slot, so no IL printer states it. Only an interface's method hides (rule D21).</summary>
+    /// several base interfaces both declare, §2023:11.6.3 SR5). In metadata a hiding slot is one more slot, so no IL printer states it. A method that hides is an interface's or a
+    /// class's direct member, never a virtual slot (rules D21, D23).</summary>
     public bool HidesInherited { get; init; }
 
     /// <summary>The custom attributes of the method's return value (C# <c>[return: …]</c>; ECMA-335 II.22.33 the Param row of sequence 0, which carries them; kb/Work PB6912:
@@ -186,6 +205,11 @@ public sealed record ConstructorDecl(ImmutableArray<ParameterDecl> Parameters, V
 {
     /// <summary>The constructor's metadata name.</summary>
     public const string MetadataName = ".ctor";
+
+    /// <summary>⛔ THE BASE CONSTRUCTOR IT RUNS FIRST (C# <c>: base(…)</c>; ECMA-335 II.10.5.1: an instance constructor calls a constructor of its base class on <c>this</c> before any
+    /// other use of it; kb/Work PB7251 wave D, the OO class halves' file-registering constructor): required, and only allowed, for a constructor of a class that states a
+    /// <see cref="TypeDecl.BaseType"/> (rule D23). A class with no base runs <c>object</c>'s, which each printer calls itself.</summary>
+    public BaseConstructorCall? Base { get; init; }
 }
 
 /// <summary>A parameter of a method or a lambda; <paramref name="DefaultValue"/> is the constant a caller that omits it supplies. <paramref name="IsParams"/> marks a
@@ -220,6 +244,17 @@ public sealed record PropertyDecl(
 {
     /// <summary>The getter's metadata name.</summary>
     public string GetterName => "get_" + Name;
+
+    /// <summary>⛔ THE GETTER'S SLOT (kb/Work PB7251 wave D): <see cref="MethodSlot.Direct"/>, or an override of a base class's virtual property (C# <c>protected override Type?
+    /// __FactoryClassType =&gt; …</c>), whose getter overrides <see cref="Overridden"/> (rule D23).</summary>
+    public MethodSlot Slot { get; init; }
+
+    /// <summary>The getter an overriding property's getter overrides, by its exact identity, or null for a property that overrides nothing (rule D23).</summary>
+    public MethodRef? Overridden { get; init; }
+
+    /// <summary>The property hides an inherited member of its name (C# <c>new</c>, which only the C# text spells: the factory half's <c>__Instance</c>, which hides its superclass's,
+    /// §2023:9.3.14.2). No metadata states it (rule D23).</summary>
+    public bool HidesInherited { get; init; }
 }
 
 /// <summary>⛔ AN AUTO-IMPLEMENTED PROPERTY with a getter and a setter (C# <c>public T Name { get; set; }</c>; kb/Work PB6912 step 3: the published record's members, the

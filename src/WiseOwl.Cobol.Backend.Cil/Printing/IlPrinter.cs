@@ -107,6 +107,7 @@ internal static class IlPrinter
                 (null, _) => TypeAttributes.NotPublic,
                 (_, Visibility.Public) => TypeAttributes.NestedPublic,
                 (_, Visibility.Internal) => TypeAttributes.NestedAssembly,
+                (_, Visibility.Protected) => TypeAttributes.NestedFamily,
                 _ => TypeAttributes.NestedPrivate,
             };
             bool isValueType = type.Kind == TypeDeclKind.RecordStruct;
@@ -148,7 +149,8 @@ internal static class IlPrinter
                         break;
                     case ConstructorDecl c:
                         if (type.Kind == TypeDeclKind.StaticClass) throw new IlModelException($"the static class {type.Name} declares an instance constructor");
-                        if (type.BaseType is not null) throw new IlModelException($"{type.Name} derives from {EmitTypeText.Format(type.BaseType)} and declares a constructor: the node set states no call of the base's constructor yet");
+                        if ((type.BaseType is null) != (c.Base is null))
+                            throw new IlModelException($"{type.Name}'s constructor states {(c.Base is null ? "no" : "a")} base call and the class {(type.BaseType is null ? "no" : "a")} base type (rule D23)");
                         IlMethodDef ctor = def.DefineMethod(ConstructorDecl.MetadataName, MethodAccess(c.Visibility) | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName,
                             new IlMethodSignature(true, Void, [.. c.Parameters.Select(p => refs.Type(p.SignatureType))]), [.. c.Parameters.Select(p => p.Name)]);
                         NoParameterAttributes(c.Parameters, $"{type.Name}..ctor");
@@ -165,8 +167,6 @@ internal static class IlPrinter
             // What C# gives a class that declares no constructor (ECMA-334 clause 15.11.5) and a type whose static fields have initializers (clause 15.12).
             if (type.Kind is TypeDeclKind.SealedClass or TypeDeclKind.Class && type.Constructors.IsEmpty)
             {
-                if (type.BaseType is not null)
-                    throw new IlModelException($"{type.Name} derives from {EmitTypeText.Format(type.BaseType)} and declares no constructor: the implicit one calls the base's, which the node set states no call of yet");
                 IlMethodDef ctor = def.DefineMethod(ConstructorDecl.MetadataName,
                     MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName, new IlMethodSignature(true, Void, []), []);
                 refs.Declare(def, ConstructorDecl.MetadataName, [], ctor);
@@ -200,11 +200,12 @@ internal static class IlPrinter
             }
             else
             {
-                MethodAttributes flags = MethodAccess(m.Visibility) | MethodAttributes.HideBySig | (m.IsStatic ? MethodAttributes.Static : 0);
-                if (!m.IsStatic && Implements(type, m.Name, parameters, m.Return))
+                MethodAttributes flags = MethodAccess(m.Visibility) | MethodAttributes.HideBySig | (m.IsStatic ? MethodAttributes.Static : 0) | SlotFlags(m.Slot, m.Overridden, m.Return);
+                if (!m.IsStatic && m.Slot == MethodSlot.Direct && Implements(type, m.Name, parameters, m.Return))
                     flags |= MethodAttributes.Virtual | MethodAttributes.Final | MethodAttributes.NewSlot;
                 made = def.DefineMethod(m.Name, flags, signature, [.. m.Parameters.Select(p => p.Name)]);
                 refs.Declare(def, m.Name, parameters, made);
+                CovariantOverride(def, made, m.Overridden, m.Return);
             }
             foreach (AttributeUse attribute in m.Attributes) made.AddAttribute(Attribute(attribute));
             return made;
@@ -219,12 +220,40 @@ internal static class IlPrinter
                 def.AddOverride(getter, refs.Method(new MethodRef(face, p.GetterName, [], p.Type, false, 0)));
                 return getter;
             }
-            MethodAttributes flags = MethodAccess(p.Visibility) | MethodAttributes.HideBySig | MethodAttributes.SpecialName | (p.IsStatic ? MethodAttributes.Static : 0);
-            if (!p.IsStatic && Implements(type, p.GetterName, [], p.Type))
+            MethodAttributes flags = MethodAccess(p.Visibility) | MethodAttributes.HideBySig | MethodAttributes.SpecialName | (p.IsStatic ? MethodAttributes.Static : 0)
+                | SlotFlags(p.Slot, p.Overridden, p.Type);
+            if (!p.IsStatic && p.Slot == MethodSlot.Direct && Implements(type, p.GetterName, [], p.Type))
                 flags |= MethodAttributes.Virtual | MethodAttributes.Final | MethodAttributes.NewSlot;
             IlMethodDef made = def.DefineMethod(p.GetterName, flags, signature, []);
             refs.Declare(def, p.GetterName, [], made);
+            CovariantOverride(def, made, p.Overridden, p.Type);
             return made;
+        }
+
+        /// <summary>The flags of a class member's slot (rule D23; ECMA-335 II.10.3): a new virtual slot is <c>newslot virtual</c>; an override reuses its base's slot
+        /// (<c>virtual</c>, <c>final</c> when sealed), or, where it returns a type derived from the overridden method's, takes a slot of its own that a <c>.override</c> binds
+        /// (<see cref="CovariantOverride"/>), as C# 9's covariant returns lower.</summary>
+        private static MethodAttributes SlotFlags(MethodSlot slot, MethodRef? overridden, EmitType returns)
+        {
+            MethodAttributes covariant = overridden is { } o && !EmitTypeText.Same(o.ReturnType, returns) ? MethodAttributes.NewSlot : 0;
+            return slot switch
+            {
+                MethodSlot.Direct => 0,
+                MethodSlot.Virtual => MethodAttributes.Virtual | MethodAttributes.NewSlot,
+                MethodSlot.Override => MethodAttributes.Virtual | covariant,
+                MethodSlot.SealedOverride => MethodAttributes.Virtual | MethodAttributes.Final | covariant,
+                _ => throw new IlModelException($"the slot {slot} is an interface's contract, which no class member takes"),
+            };
+        }
+
+        /// <summary>⛔ A COVARIANT RETURN'S OVERRIDE (ECMA-335 II.10.3.4; the lowering of C# 9's covariant returns): an override returning a type derived from the overridden
+        /// method's return is a slot of its own, so a MethodImpl names the slot it overrides and <c>PreserveBaseOverridesAttribute</c> keeps a call through the base's slot
+        /// reaching the most derived override.</summary>
+        private void CovariantOverride(IlTypeDef def, IlMethodDef made, MethodRef? overridden, EmitType returns)
+        {
+            if (overridden is null || EmitTypeText.Same(overridden.ReturnType, returns)) return;
+            def.AddOverride(made, refs.Method(overridden));
+            made.AddAttribute(new IlAttribute(refs.Imports.Method(RuntimeMembers.PreserveBaseOverridesAttribute.New), [], []));
         }
 
         /// <summary>Whether an instance member of <paramref name="type"/> implements a member of one of its interfaces implicitly: the interface declares an instance method of the
@@ -249,6 +278,7 @@ internal static class IlPrinter
         {
             Visibility.Public => FieldAttributes.Public,
             Visibility.Internal => FieldAttributes.Assembly,
+            Visibility.Protected => FieldAttributes.Family,
             _ => FieldAttributes.Private,
         };
 
@@ -256,6 +286,7 @@ internal static class IlPrinter
         {
             Visibility.Public => MethodAttributes.Public,
             Visibility.Internal => MethodAttributes.Assembly,
+            Visibility.Protected => MethodAttributes.Family,
             _ => MethodAttributes.Private,
         };
 
@@ -283,13 +314,13 @@ internal static class IlPrinter
                     case ConstructorDecl c:
                         IlMethodDef ctor = _constructors[c];
                         lambdas.Member = ConstructorDecl.MetadataName;
-                        ctor.Body = IlBodyPrinter.Print(refs, lambdas, document, false, c.Parameters, Void(), c.Body, ctor.Signature, p => InstancePrologue(p, instanceInits));
+                        ctor.Body = IlBodyPrinter.Print(refs, lambdas, document, false, c.Parameters, Void(), c.Body, ctor.Signature, p => InstancePrologue(p, instanceInits, type, c.Base));
                         break;
                 }
             if (_defaultConstructors.TryGetValue(def, out IlMethodDef? implicitCtor))
             {
                 lambdas.Member = ConstructorDecl.MetadataName;
-                implicitCtor.Body = IlBodyPrinter.Print(refs, lambdas, document, false, [], Void(), new Block([]), implicitCtor.Signature, p => InstancePrologue(p, instanceInits));
+                implicitCtor.Body = IlBodyPrinter.Print(refs, lambdas, document, false, [], Void(), new Block([]), implicitCtor.Signature, p => InstancePrologue(p, instanceInits, type, null));
             }
             if (_staticConstructors.TryGetValue(def, out IlMethodDef? cctor))
             {
@@ -308,8 +339,9 @@ internal static class IlPrinter
         }
 
         /// <summary>What every instance constructor of a class runs before its body (ECMA-334 clause 15.11.3): the instance field initializers in textual order, then
-        /// <c>object</c>'s constructor.</summary>
-        private void InstancePrologue(IlBodyPrinter printer, FieldDecl[] initialized)
+        /// the base's constructor: <c>object</c>'s for a class with no base type, the one the constructor's base call names (rule D23), or, for the constructor C# gives a
+        /// derived class that declares none, the base's parameterless one (ECMA-334 clause 15.11.5).</summary>
+        private void InstancePrologue(IlBodyPrinter printer, FieldDecl[] initialized, TypeDecl type, BaseConstructorCall? call)
         {
             foreach (FieldDecl f in initialized)
             {
@@ -317,8 +349,13 @@ internal static class IlPrinter
                 printer.Push(f.Initializer!);
                 printer.Builder.Emit(IlOp.Stfld, _fields[f]);
             }
-            printer.Builder.EmitArgument(IlOp.Ldarg, 0);
-            printer.Builder.Emit(IlOp.Call, refs.Imports.Method(RuntimeMembers.Object.New));
+            if (call is not null) printer.BaseConstructor(call);
+            else if (type.BaseType is { } baseType) printer.BaseConstructor(new BaseConstructorCall(new CtorRef(baseType, []), []));
+            else
+            {
+                printer.Builder.EmitArgument(IlOp.Ldarg, 0);
+                printer.Builder.Emit(IlOp.Call, refs.Imports.Method(RuntimeMembers.Object.New));
+            }
         }
 
         // ── attributes ───────────────────────────────────────────────────────────────────────────────────────────────

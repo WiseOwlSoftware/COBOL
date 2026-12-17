@@ -47,11 +47,13 @@ public abstract class CobolObject
     /// its factory type). ISO §2023:9.3.6 match rule 3 d) 5. asks it of the object a method is invoked on: an ACTIVE-CLASS
     /// FACTORY formal "shall evaluate to an object reference to the factory of the class specified in the invocation"
     /// (<see cref="ActivationMatch.Matches"/>).</summary>
+    [GeneratedCodeCallable]
     protected internal virtual Type? __FactoryClassType => null;
 
     /// <summary>The INSTANCE type of the class this FACTORY object belongs to — overridden by every emitted factory
     /// class. Null for an instance object (whose own type is its class). §2023:9.3.6 match rule 3 d) 4.: an ACTIVE-CLASS
     /// formal "shall evaluate to an object reference of the same class specified in the invocation".</summary>
+    [GeneratedCodeCallable]
     protected internal virtual Type? __InstanceClassType => null;
 
     /// <summary>Normalize an identifier-2 method-name value (§2023:14.9.23.4 GR2a): the content IS a
@@ -73,6 +75,7 @@ public abstract class CobolObject
     /// whose class or factory half has method working-storage overrides it, adopting its own two resets and then
     /// calling the base, so every class on the inheritance chain adopts its static storage; a class with none
     /// inherits this empty root.</summary>
+    [GeneratedCodeCallable]
     protected internal virtual void __AdoptRunUnitStorage(RunUnit runUnit) { }
 
     /// <summary>The INVOKE null-receiver guard (§2023:14.9.23.4 GR5): emitted before every instance dispatch —
