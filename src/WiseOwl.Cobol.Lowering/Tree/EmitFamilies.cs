@@ -100,7 +100,7 @@ public static class EmitFamilies
         Unit(EmitFamily.FilesAndDeclaratives, "files and declaratives",
             [S("Verbs/FileRegistrationEmitter.cs"), .. M("Verbs/SequentialIoEmitter.cs", "SequentialIoEmitter", "ImageInto", "EmitStoreFileStatus"),
              .. M("Verbs/KeyedIoEmitter.cs", "KeyedIoEmitter", "Places", "Registration", "AlternateRegistration", "KeyWindowSpec", "AlternateRegistrations", "ConnectorKeyIndex",
-                 "KeyDescriptorOrder", "KeySegments", "ContiguousLayout", "KeyWindows", "KeyWindow", "Collation", "Suppression")]),
+                 "KeyDescriptorOrder", "KeySegments", "ContiguousLayout", "KeyWindows", "KeyWindow", "Collation", "Suppression")]).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ExceptionMachinery, "exception-condition checking", S("EcEmitter.cs"), S("EcRaiseSites.cs"), S("ExceptionSelectionEmitter.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ReportScreenCommunicationSections, "the REPORT, SCREEN and COMMUNICATION sections",
             // the report's engine construction, presence probes and compose methods: every member of the report writer's file but the statements' (the ReportWriter row)

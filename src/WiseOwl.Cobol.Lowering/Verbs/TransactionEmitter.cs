@@ -167,10 +167,10 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
         ImmutableArray<EmitStmt> Foreign(FileModel? named)
         {
             var body = ImmutableArray.CreateBuilder<EmitStmt>();
-            string? noHandler = null;
+            EmitExpr? noHandler = null;
             body.AddRange(StatementDoor.Capture(w, b, () => noHandler = seqIo.EmitForeignFileIoCheck(Refused(), named)));
             EmitStmt terminate = b.Do(b.Call(RuntimeRefs.CobolFile.TerminateOnRefusalWithoutStatusItem, null, Refused(), b.Constant(Str, verb)));
-            body.Add(noHandler is null ? terminate : b.If(MessagingDoors.Condition(b, noHandler), b.Block(terminate)));
+            body.Add(noHandler is null ? terminate : b.If(noHandler, b.Block(terminate)));
             return body.ToImmutable();
         }
         // A container's GLOBAL file this element can name, whose checking a directive naming it decides apart from the
