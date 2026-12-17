@@ -709,11 +709,12 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     ///   checking off, or in an exempt context, the decode stays the tolerant deterministic one the standard's
     ///   "undefined" permits.</item>
     /// </list>
-    /// <paramref name="profile"/> is the item's numeric profile as the caller's tree references it (<c>PlaceTree.TryProfile</c>), or null for its name.</summary>
+    /// <paramref name="profile"/> is the item's numeric profile as the caller's tree references it (<c>PlaceTree.TryProfile</c>), or null for the unit's tree's own reference
+    /// (<see cref="NumericDoors.Profile(TreeEmission, DataItem)"/>).</summary>
     internal static NumX WindowedNode(EmitExpr image, DataItem item, PicInfo pic, SendingRef sending, WindowedRead read, EmitExpr? profile = null)
     {
         using var scope = Numeric();
-        profile ??= NumericDoors.Profile(item.ProfileName);
+        profile ??= NumericDoors.Profile(TreeEmission.Current, item);
         if (pic.IsFloat)
             using (K.B.Family(EmitFamily.FloatingData))
             {

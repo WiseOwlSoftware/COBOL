@@ -169,6 +169,10 @@ internal sealed record CilWitnessProgram(string Name, int Edition, string Source
     /// external repository holds its module; null for none.</summary>
     public string? Repository { get; init; }
 
+    /// <summary>The files the run must leave in its directory, by name, each with its records ended by <c>\n</c> (a line sequential file's record delimiter, compared with
+    /// <c>\r\n</c> read as <c>\n</c>): the output a program writes to a file rather than to standard output, a report's printed lines among them. Empty for none.</summary>
+    public IReadOnlyDictionary<string, string> Files { get; init; } = new Dictionary<string, string>();
+
     /// <summary>The standard error the run must write; empty unless the program displays upon the error device.</summary>
     public string Stderr { get; init; } = "";
 
