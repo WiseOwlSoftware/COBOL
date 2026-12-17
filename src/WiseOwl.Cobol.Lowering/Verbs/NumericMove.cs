@@ -144,7 +144,7 @@ internal static class NumericMove
     /// and for a place that is a window or a view (kb/Work PB6878). The 1985 and 2002 sign holder that keeps the sender's sign stores through
     /// <see cref="SendersSignStored"/>.</summary>
     private static PrimitiveType? ImageReceiverCarrier(Place target) =>
-        target is MemberPlace or DynTablePlace
+        target is MemberPlace or DynTablePlace or RedefViewPlace { Coding: null }
         && target.Item is { IsGroup: false, StoreAsImage: true, Pic: { Category: PicCategory.Numeric, IsFloat: false, LocaleEdit: null } pic }
             ? NarrowingCarrier(pic)
             : null;
@@ -264,7 +264,7 @@ internal static class NumericMove
     /// <summary>A numeric-edited receiver held in its own string field (<c>RuntimeApi.EditFormatFor</c>'s three forms: the fixed-point mask's <c>CobolEdit.Format</c>, the
     /// floating-point mask's <c>CobolEdit.FormatFloatStore</c> and the LOCALE picture's <c>CobolLocaleEdit.Format</c>), PICTURE EDITING rules included.</summary>
     private static bool IsEditedReceiver(Place target) =>
-        target is MemberPlace or DynTablePlace
+        target is MemberPlace or DynTablePlace or RedefViewPlace { Coding: null }
         && target.Item is { IsGroup: false, StoreAsImage: false, IsDynamicLength: false, IsAnyLength: false, Pic: { Category: PicCategory.NumericEdited } pic }
         && (pic.EditMask is not null || pic.LocaleEdit is not null);
 
