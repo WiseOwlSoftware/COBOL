@@ -89,7 +89,7 @@ def run(argv: list[str], fake: FakeBatches) -> tuple[object, str]:
     code: object = None
     with contextlib.redirect_stdout(out):
         try:
-            code = A.main(argv, client_factory=lambda key: client(fake) if key == KEY else None)
+            code = A.main(argv, client_factory=lambda api: client(fake) if api.key == KEY else None)
         except SystemExit as e:
             code = e.code
         except Crash:
@@ -420,6 +420,14 @@ def main() -> int:
             code, out = run([cmd[0], "--state", str(imported), *cmd[1:]], fake)
             check(f"an imported run's passes are the reads': `{cmd[0]}` is refused and no batch is made",
                   isinstance(code, str) and "imported from reads" in code)
+        code, out = run(["plan", "--pass", "drafts", "--state", str(imported)], fake)
+        drafted = A.Pass(imported, "drafts").items()
+        asked = [A.prompt_text("drafts", it) for it in drafted.values()]
+        check("an imported run plans its drafts by model: exactly the rules its reads decided need an own witness, each "
+              "asked in its own edition's language and rule block, never 1985's",
+              code == 0 and [it["id"] for it in drafted.values()] == [d["rule-id"]]
+              and all("ISO/IEC 1989:2002 COBOL program" in t and "THE 2002 RULE (§2002:" in t and "X3.23-1985" not in t
+                      for t in asked))
         witnessed = {p["to"][0]: ("2002", "2023") for p in (u, f, g)} | {v["to"][0]: ("2023",)}
         planted_w = lineage_reads.Witnesses(
             {f"cases/X/{t}": lineage_reads.CaseInfo(f"cases/X/{t}", root, e, e, (), (t,), None) for t, e in witnessed.items()},

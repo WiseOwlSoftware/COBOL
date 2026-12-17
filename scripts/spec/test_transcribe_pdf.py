@@ -59,7 +59,7 @@ def run(argv, fake, pdf, parts=None, key_wanted=KEY):
     code = None
     with contextlib.redirect_stdout(out):
         try:
-            code = T.main(argv, client_factory=lambda key: client(fake) if key == key_wanted else None,
+            code = T.main(argv, client_factory=lambda api: client(fake) if api.key == key_wanted else None,
                           pdf_override=pdf, parts=parts)
         except SystemExit as e:
             code = e.code
