@@ -58,7 +58,7 @@ public sealed record BoundValidate(Place Written, IReadOnlyList<ValidateStep> St
 /// identifier is an earlier element of the operand (§2023:14.9.50.4 GR10's exception), the steps that select the value a reference to it reads,
 /// its own default where that is established and its content otherwise (§2023:13.18.17.4 GR1: "any subsequent reference to that data item ...
 /// uses the default value"); empty otherwise. A default whose identifier is or names a VARYING counter is filled at each occurrence of each stage
-/// (<see cref="ValidateLoop.Refills"/>); every other one does not depend on the occurrence, so one temporary serves every occurrence of a table's
+/// (<see cref="ValidateLoop.Establishes"/>); every other one does not depend on the occurrence, so one temporary serves every occurrence of a table's
 /// element, filled once, ahead of stage one, where nothing of the statement has run yet: stage one establishes it where GR1's circumstance holds,
 /// which each reader asks per occurrence.</summary>
 public sealed record ValidateDefault(Place Held, IReadOnlyList<BoundStatement> Reads, BoundMove? FromClause, BoundInitialize? Initialize);
@@ -85,6 +85,10 @@ public closed record ValidateStep
 
     /// <summary>The table loops of this step (<see cref="ValidateLoop"/>), itself and those below it, in definition order.</summary>
     public abstract IEnumerable<ValidateLoop> Loops();
+
+    /// <summary>The default values stage one establishes at each occurrence (<see cref="ValidateLoop.Establishes"/>,
+    /// <see cref="ValidatePinned.Establishes"/>) in this step and those below it, in definition order.</summary>
+    public abstract IEnumerable<ValidateDefault> OccurrenceDefaults();
 }
 
 /// <summary>One element of a VALIDATE operand. <see cref="FormatValid"/> is stage one's test (§2023:14.9.50.4 GR6 a: "Each elementary data item is
@@ -123,6 +127,9 @@ public sealed record ValidateElement(Place Place, BoundCondition? FormatValid,
 
     /// <inheritdoc/>
     public override IEnumerable<ValidateLoop> Loops() => [];
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateDefault> OccurrenceDefaults() => [];
 }
 
 /// <summary>One OCCURS dimension below identifier-1 (§2023:14.9.50.4 GR7 b: "each occurrence of the data item to be processed independently of the
@@ -133,7 +140,7 @@ public sealed record ValidateElement(Place Place, BoundCondition? FormatValid,
 /// "any number of counters, defined as data-names in the VARYING clause, are initially set and implicitly incremented for each occurrence, whenever
 /// the repeating data item is processed", and §2023:13.18.64.4 GR3 establishes them "for each repetition of the associated data item during each
 /// stage", so every stage's loop declares them and sets them at the start of each occurrence, before the body reads them.
-/// <see cref="Refills"/> are the default values of the elements of <see cref="Body"/> whose DEFAULT identifier names such a counter: the value
+/// <see cref="Establishes"/> are the default values of the elements of <see cref="Body"/> whose DEFAULT identifier names such a counter: the value
 /// depends on the occurrence, so it is established again at the start of each occurrence of each stage, after the counters, where a default
 /// that depends on no occurrence is established once ahead of stage one (<see cref="BoundValidate.Defaults"/>).</para>
 /// <para><see cref="Hold"/> is, for an occurs-depending table, the evaluation of its DEPENDING item "as soon as the clause is encountered during the
@@ -142,7 +149,7 @@ public sealed record ValidateElement(Place Place, BoundCondition? FormatValid,
 /// DEPENDING item that is an element of the operand is read as a condition reads it, its default where stage one established one (§2023:13.18.17.4
 /// GR1). Empty for any other table. A loop with a hold is kept when its body is empty: the hold is the step stage one takes.</para></summary>
 public sealed record ValidateLoop(MethodLocal Var, AllCount Count, IReadOnlyList<ValidateStep> Body, IReadOnlyList<ValidateCounter> Counters,
-    IReadOnlyList<ValidateDefault> Refills, IReadOnlyList<BoundStatement> Hold) : ValidateStep
+    IReadOnlyList<ValidateDefault> Establishes, IReadOnlyList<BoundStatement> Hold) : ValidateStep
 {
     /// <inheritdoc/>
     public override IEnumerable<ValidateElement> Elements() => Body.SelectMany(s => s.Elements());
@@ -152,6 +159,9 @@ public sealed record ValidateLoop(MethodLocal Var, AllCount Count, IReadOnlyList
 
     /// <inheritdoc/>
     public override IEnumerable<ValidateLoop> Loops() => [this, .. Body.SelectMany(s => s.Loops())];
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateDefault> OccurrenceDefaults() => [.. Establishes, .. Body.SelectMany(s => s.OccurrenceDefaults())];
 }
 
 /// <summary>The occurrence identifier-1's subscript pins in one table it lies in whose entry wrote a VARYING clause (§2023:14.9.50.4 GR7a:
@@ -160,10 +170,10 @@ public sealed record ValidateLoop(MethodLocal Var, AllCount Count, IReadOnlyList
 /// each repetition of the associated data item": at each stage they are set for occurrence 1 (GR3 a) and advanced for each occurrence up to
 /// <see cref="Occurrence"/> (GR3 b), so a BY phrase that reads a counter yields the value a walk of the whole table gives the occurrence, and a
 /// function either phrase activates is activated as often. <see cref="Var"/> counts those occurrences, by its identity (the backend names it);
-/// <see cref="Refills"/> are the default values that read a counter and depend on no repetition below (as <see cref="ValidateLoop.Refills"/>).
+/// <see cref="Establishes"/> are the default values that read a counter and depend on no repetition below (as <see cref="ValidateLoop.Establishes"/>).
 /// Outermost table first: an inner pinned table is a step of the outer one's <see cref="Body"/>.</summary>
 public sealed record ValidatePinned(MethodLocal Var, Position Occurrence, IReadOnlyList<ValidateCounter> Counters,
-    IReadOnlyList<ValidateDefault> Refills, IReadOnlyList<ValidateStep> Body) : ValidateStep
+    IReadOnlyList<ValidateDefault> Establishes, IReadOnlyList<ValidateStep> Body) : ValidateStep
 {
     /// <inheritdoc/>
     public override IEnumerable<ValidateElement> Elements() => Body.SelectMany(s => s.Elements());
@@ -173,6 +183,9 @@ public sealed record ValidatePinned(MethodLocal Var, Position Occurrence, IReadO
 
     /// <inheritdoc/>
     public override IEnumerable<ValidateLoop> Loops() => Body.SelectMany(s => s.Loops());
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateDefault> OccurrenceDefaults() => [.. Establishes, .. Body.SelectMany(s => s.OccurrenceDefaults())];
 }
 
 /// <summary>A group of the operand that is an element of its own (<see cref="Group"/>: its entry wrote a DESTINATION clause, a CLASS clause or
@@ -190,6 +203,9 @@ public sealed record ValidateGroup(ValidateElement Group, IReadOnlyList<Validate
 
     /// <inheritdoc/>
     public override IEnumerable<ValidateLoop> Loops() => Members.SelectMany(s => s.Loops());
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateDefault> OccurrenceDefaults() => Members.SelectMany(s => s.OccurrenceDefaults());
 }
 
 /// <summary>An element of the operand whose entry wrote a PRESENT WHEN clause, format 2 (§2002:13.16.39; §2023:13.18.41), with the steps of the element
@@ -209,6 +225,9 @@ public sealed record ValidatePresent(BoundCondition Present, IReadOnlyList<Valid
 
     /// <inheritdoc/>
     public override IEnumerable<ValidateLoop> Loops() => Body.SelectMany(s => s.Loops());
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateDefault> OccurrenceDefaults() => Body.SelectMany(s => s.OccurrenceDefaults());
 }
 
 /// <summary>An element of the operand that the FOR phrase of a VALIDATE-STATUS clause names (§2023:13.18.62; <see cref="Target"/>), with the steps of
@@ -229,6 +248,9 @@ public sealed record ValidateStatusMark(ValidateStatusTarget Target, IReadOnlyLi
 
     /// <inheritdoc/>
     public override IEnumerable<ValidateLoop> Loops() => Body.SelectMany(s => s.Loops());
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateDefault> OccurrenceDefaults() => Body.SelectMany(s => s.OccurrenceDefaults());
 }
 
 /// <summary>One data item a VALIDATE-STATUS clause's FOR phrase names within the operand (identifier-2, §2023:13.18.62.2), at <see cref="Item"/>'s
