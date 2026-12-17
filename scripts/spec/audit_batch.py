@@ -252,8 +252,12 @@ Judge the draft by the {year} text alone: a compiler that disagrees with the dra
   used as a name) where the rule does not call for it.
 - UNDECIDED: the {year} text does not decide what a program shows (no observable outcome, an implementor choice the
   text leaves open): ask the question the texts leave open.
-For WEAK and WRONG write the witness yourself, in the same JSON shape as the draft: "program", "expected" (with "line" and
-"control" for a refusal), "basis" and, only when the program COPYs a library text, "files". Use only language the {year}
+For WEAK and WRONG write the witness yourself, in exactly the draft's JSON shape: {"program": "the source text, lines
+separated by \\n", "expected": {"outcome": "refused|output", "output": ["each DISPLAYed line", ...], "line": the violating
+line's number, "control": "the conforming program"}, "basis": "...", "files": {"NAME.cpy": "the library text"}}: "outcome"
+is exactly "refused" (the compiler must refuse the program) or "output" (it runs and DISPLAYs exactly those lines, a list
+of strings); "output" for output only, "line" (counting the program's first line as 1) and "control" for refused only,
+"files" only when the program or its control COPYs a library text. Use only language the {year}
 standard defines, fixed reference format (sequence area columns 1-6, indicator column 7, area A from column 8); a refusal
 violates the rule on exactly one line and carries the same program with that line made conforming as its control.
 The JSON object: {"verdict": "CONFIRMED|WEAK|WRONG|UNDECIDED", "basis": "the words of the rule that decide, or why they do
