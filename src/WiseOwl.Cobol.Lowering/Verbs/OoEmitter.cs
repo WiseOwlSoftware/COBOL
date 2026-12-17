@@ -1363,7 +1363,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             using var unitFamily = b.Family(EmitFamily.ObjectOrientedUnits);
             var (returns, nullability) = OoSignatureNodes.Return(m);
             return OoSignatureNodes.WithRecord(b, b.Stamp(new MethodDecl(name, OoSignatureNodes.Parameters(b, m, record), returns, nullability, false, Visibility.Public, body, []))
-                with { Slot = slot, Overridden = overridden }, record);
+                with { Slot = slot, Overridden = overridden, Comments = [b.Stamp(new Comment($"METHOD-ID {m.Name} (ISO §2023:11.7)", CommentPlacement.OwnLine))] }, record);
         }
         if (m.PropertySubject is { } subject)
         {
