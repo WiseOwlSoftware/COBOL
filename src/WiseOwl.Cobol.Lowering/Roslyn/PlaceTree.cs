@@ -167,7 +167,7 @@ internal sealed partial class PlaceTree
             RedefViewPlace { Coding: BitWindow or NationalWindow or DynSlotWindow } v => CodedWindowWrite(v, rhs),
             RedefViewPlace v => throw Unbuilt($"a store through a {v.Coding!.GetType().Name} of a REDEFINES view"),
             PlaceDecorator d => throw Unbuilt($"a store into a {d.GetType().Name} over a place (a splice, an image or a depending-count view)"),
-            _ => throw Unbuilt($"a store into a {p.GetType().Name}"),
+            _ => WriteRegister(p, rhs),
         };
     }
 
