@@ -1,27 +1,25 @@
 #!/usr/bin/env python3
 """process_job.py — THE ONE WAY a script holds a WHOLE PROCESS TREE it can stop.
 
-    from process_job import ProcessJob, bind_current
+    from process_job import ProcessJob
     with ProcessJob.start(argv, cwd=..., env=..., stdout=fh, stderr=fh) as job:
         rc = job.wait(timeout_s)        # subprocess.TimeoutExpired past it
         job.kill()                      # the root AND every process it started, orphaned or in a job of its own
         job.alive()                     # the pids still in the tree once the root has exited
-        job.cpu_seconds()               # the CPU seconds the whole tree has used (the gate's hang watchdog)
-    bind_current()                      # Windows: this process joins a kill-on-close job (gate_slot's tree)
-    kill_group_tree(pid)                # POSIX: detached.kill_tree's tree, read as a job's is
+    kill_group_tree(pid)                # POSIX: host_os.kill_tree's tree, read as a job's is
     python scripts/process_job.py --self-test
 
 ⛔ WHY. On Windows a kill reaches one process: `subprocess.run(timeout=)` kills a self-test's `pwsh` and nothing it
 has started, so `orchestrate.ps1` test supervisors run on after their gates, and one that holds the runner's stdout pipe
-makes `subprocess.run`'s post-kill `communicate()` (no timeout on Windows) wait on it, so the gate's HANG detector itself
+makes `subprocess.run`'s post-kill `communicate()` (no timeout on Windows) wait on it, so the caller's own deadline
 hangs. `taskkill /T` walks the tree by PARENT id, so it cannot reach a grandchild whose parent has already exited.
 
 THE MECHANISM.
   * Windows: the root starts SUSPENDED, joins a fresh Job object with KILL_ON_JOB_CLOSE, and only then resumes, so no
-    process it starts can escape the job (the job grants no breakaway: detached.py's CREATE_BREAKAWAY_FROM_JOB is refused
+    process it starts can escape the job (the job grants no breakaway: a CREATE_BREAKAWAY_FROM_JOB is refused
     inside it, and its target stays in the tree). `kill` is TerminateJobObject; closing the handle (the `with` block's
     end, or this process dying) kills whatever is still in it. Nested jobs are supported (Windows 8+), so a tree inside
-    gate_slot's own job works, and a job a member starts is in the tree.
+    another job works, and a job a member starts is in the tree.
   * POSIX: the root leads a new session (`start_new_session`), and its environment carries the tree's MARK (JOBS_ENV):
     the ids of every job the starting process is in, with the new job's own id added, whatever environment the caller
     passes. Every process of the tree inherits the mark, and a job a member starts keeps it and adds its own id, so a
@@ -30,12 +28,12 @@ THE MECHANISM.
     names one of the tree's jobs (its own, and every job a member started: a job's id names its owner), or its parent
     is a member, or an earlier read of the tree found it a member: a process stays one while it lives, since the
     kernel empties /proc/<pid>/environ as soon as a dying process releases its memory, while its state still reads
-    running, and its parent may have exited by then. `alive`, `cpu_seconds` and `kill` read that one membership
+    running, and its parent may have exited by then. `alive` and `kill` read that one membership
     (`_PosixTree.read`). The kill FREEZES the
     tree before it kills it: it stops every member (SIGSTOP) and reads again until no running member is left
     unstopped, so no child a member starts as the kill runs is lost with its parent, then kills each (SIGKILL) and
     reads again until none runs. Every signal goes through a pidfd opened before the process is read again, so it
-    reaches the process the read found or none, never one that took its pid after the read (`detached.signal_exact`).
+    reaches the process the read found or none, never one that took its pid after the read (`host_os.signal_exact`).
     THE RESIDUE, a stated limit the self-test pins: a process outside the root's group whose environment names no job
     of the tree (it was replaced at an exec, as `env -i` and `sudo` do, or is not ours to read) and whose parent is no
     member (it exited) is not reached; and POSIX has no kill on close, so a job whose owner dies outside a kill (a
@@ -43,8 +41,7 @@ THE MECHANISM.
     there is: `kill` is `killpg(SIGKILL)` and `alive` asks the group. The test hosts' child tree reads the same
     membership by the same mark (tests/_shared/ChildTree.cs), so the two nest across the languages (JOBS_ENV).
   * Windows: no process of the tree is execution-speed throttled (EcoQoS): the root opts out before it resumes, and
-    every later member when the sweep (`_Unthrottler`) finds it in the job. `unthrottle_tree` does the
-    same for the calling process and everything it starts (the gate).
+    every later member when the sweep (`_Unthrottler`) finds it in the job.
   * Both: `kill` returns only once EVERY member is gone, so the caller may then delete the files the tree held
     (`ProcessJob.kill`); a member that outlives the bound fails it loudly, naming the pid.
 Callers give the child FILES, never pipes, for its output: a pipe an orphan still holds blocks its reader, a file never
@@ -63,7 +60,7 @@ from typing import TYPE_CHECKING, Iterable, Mapping
 from standard_streams import ensure_utf8  # this directory's: UTF-8 standard streams, called first in __main__
 
 if TYPE_CHECKING:
-    from detached import ProcStat
+    from host_os import ProcStat
 
 IS_WINDOWS = os.name == "nt"
 
@@ -106,13 +103,6 @@ if IS_WINDOWS:
         _fields_ = [("NumberOfAssignedProcesses", wintypes.DWORD), ("NumberOfProcessIdsInList", wintypes.DWORD),
                     ("ProcessIdList", ctypes.c_size_t * _PID_LIST_MAX)]
 
-    class _BASIC_ACCOUNTING(ctypes.Structure):
-        _fields_ = [("TotalUserTime", ctypes.c_int64), ("TotalKernelTime", ctypes.c_int64),
-                    ("ThisPeriodTotalUserTime", ctypes.c_int64), ("ThisPeriodTotalKernelTime", ctypes.c_int64),
-                    ("TotalPageFaultCount", wintypes.DWORD), ("TotalProcesses", wintypes.DWORD),
-                    ("ActiveProcesses", wintypes.DWORD), ("TotalTerminatedProcesses", wintypes.DWORD)]
-
-    _JobObjectBasicAccountingInformation = 1
     _JobObjectBasicProcessIdList = 3
     _JobObjectExtendedLimitInformation = 9
     _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000
@@ -190,33 +180,6 @@ if IS_WINDOWS:
             _k32.CloseHandle(job)
             raise
         return job
-
-
-_CURRENT_JOB = None  # kept for the life of the process: closing it would kill the tree it holds
-
-
-def bind_current() -> None:
-    """Windows: put THIS process in a kill-on-close Job object, so every process it starts from now on is in the job
-    and dies with it (gate_slot's slot holder). Idempotent. POSIX: nothing — the caller's own mechanism applies."""
-    global _CURRENT_JOB
-    if not IS_WINDOWS or _CURRENT_JOB is not None:
-        return
-    job = _new_job()
-    _check(_k32.AssignProcessToJobObject(job, _k32.GetCurrentProcess()))
-    _CURRENT_JOB = job
-
-
-def bound_peak_bytes() -> int | None:
-    """Windows: the PEAK COMMIT of the job `bind_current` bound this process into (PeakJobMemoryUsed: the most private
-    memory its processes, nested jobs' included, held at once since the bind), in bytes: a gate slot holder's whole tree,
-    what the admission threshold is measured from. None when this process bound no job (POSIX, or no slot
-    was taken)."""
-    if not IS_WINDOWS or _CURRENT_JOB is None:
-        return None
-    info = _EXTENDED_LIMIT()
-    _check(_k32.QueryInformationJobObject(_CURRENT_JOB, _JobObjectExtendedLimitInformation, ctypes.byref(info),
-                                          ctypes.sizeof(info), None))
-    return int(info.PeakJobMemoryUsed)
 
 
 def _set_power_throttling(handle, control: int, on: int) -> None:
@@ -397,70 +360,6 @@ class _Unthrottler:
 
 
 _UNTHROTTLER = _Unthrottler() if IS_WINDOWS else None
-_TREE_JOB = None  # the membership job `unthrottle_tree` put this process in, kept for the life of the process
-
-
-def unthrottle_tree() -> None:
-    """Windows: opt THIS process, and every process it starts from now on, its descendants' descendants and orphans
-    included, out of execution-speed throttling (`_Unthrottler`): the process joins a Job object that limits nothing
-    (no kill on close; a child may break away, as `detached.py`'s do), whose members the sweep opts out. The gate calls
-    it first. Idempotent. A refusal raises OSError: the caller says it. POSIX: nothing."""
-    global _TREE_JOB
-    if not IS_WINDOWS or _TREE_JOB is not None:
-        return
-    _set_unthrottled(_k32.GetCurrentProcess())
-    job = _k32.CreateJobObjectW(None, None)
-    _check(job)
-    info = _EXTENDED_LIMIT()
-    info.BasicLimitInformation.LimitFlags = _JOB_OBJECT_LIMIT_BREAKAWAY_OK
-    try:
-        _check(_k32.SetInformationJobObject(job, _JobObjectExtendedLimitInformation, ctypes.byref(info),
-                                            ctypes.sizeof(info)))
-        _check(_k32.AssignProcessToJobObject(job, _k32.GetCurrentProcess()))
-    except OSError:
-        _k32.CloseHandle(job)
-        raise
-    _TREE_JOB = job
-    _UNTHROTTLER.watch(job)
-
-
-#: Windows priority classes (GetPriorityClass); the two a child inherits from its creator are IDLE and BELOW_NORMAL.
-_IDLE_PRIORITY_CLASS, _BELOW_NORMAL_PRIORITY_CLASS = 0x40, 0x4000
-#: POSIX: the niceness BelowNormal is read as. A child inherits its creator's niceness.
-BELOW_NORMAL_NICE = 10
-
-
-def below_normal() -> None:
-    """⛔ WHOLE-POPULATION WORK RUNS BELOW NORMAL, BY CONSTRUCTION (DESIGN-test-build-ci.md section 3.14.6, THE CHECK
-    POOL): lower THIS process, and so every process it starts from now on, to BelowNormal. Windows: the
-    BELOW_NORMAL priority class, which a child created with no class of its own inherits; POSIX: a niceness of at least
-    BELOW_NORMAL_NICE, which every child inherits. A process already lower (Idle, a higher niceness) stays where it is,
-    and one is never raised. Called first by every entry point of whole-population work (the gate, the audits-only run,
-    the preflight, the self-tests' runner, the probe), so a lane, an agent or a hand that starts one at Normal cannot run
-    its build, its hosts or its audits beside a BelowNormal gate at Normal. OSError when the system refuses."""
-    if IS_WINDOWS:
-        me = _k32.GetCurrentProcess()
-        if _k32.GetPriorityClass(me) in (_IDLE_PRIORITY_CLASS, _BELOW_NORMAL_PRIORITY_CLASS):
-            return
-        _check(_k32.SetPriorityClass(me, _BELOW_NORMAL_PRIORITY_CLASS))
-        return
-    now = os.getpriority(os.PRIO_PROCESS, 0)
-    if now < BELOW_NORMAL_NICE:
-        os.setpriority(os.PRIO_PROCESS, 0, BELOW_NORMAL_NICE)
-
-
-def runs_below_normal(pid: int) -> bool:
-    """Whether process `pid` runs at BelowNormal or lower (`below_normal`'s reading). OSError when it cannot be read."""
-    if IS_WINDOWS:
-        handle = _k32.OpenProcess(_PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
-        _check(handle)
-        try:
-            got = _k32.GetPriorityClass(handle)
-            _check(got)
-        finally:
-            _k32.CloseHandle(handle)
-        return got in (_IDLE_PRIORITY_CLASS, _BELOW_NORMAL_PRIORITY_CLASS)
-    return os.getpriority(os.PRIO_PROCESS, pid) >= BELOW_NORMAL_NICE
 
 
 # ── THE TREE ON POSIX (the module docstring, THE MECHANISM) ────────────────────────────────────────────────────────
@@ -519,7 +418,7 @@ def _tree_readable() -> bool:
 
 def _new_job_id() -> str:
     """Linux: the id of a job this process starts (JOBS_ENV), which names this process as its owner."""
-    from detached import proc_stat  # noqa: PLC0415  (this directory's: the one parse of /proc/<pid>/stat)
+    from host_os import proc_stat  # noqa: PLC0415  (this directory's: the one parse of /proc/<pid>/stat)
     me = os.getpid()
     stat = proc_stat(me)
     if stat is None:
@@ -552,7 +451,7 @@ class _PosixTree:
 
     def read(self) -> "dict[int, ProcStat]":
         """Every member as /proc reads it now, by pid, a zombie included (`ProcStat.running` tells which run)."""
-        from detached import proc_stat  # noqa: PLC0415  (this directory's: the one parse of /proc/<pid>/stat)
+        from host_os import proc_stat  # noqa: PLC0415  (this directory's: the one parse of /proc/<pid>/stat)
         with self._lock:
             if not self.group_ended:
                 try:
@@ -595,10 +494,10 @@ class _PosixTree:
         before its stop is read with that parent still there to link it, so the last read holds every member, and each
         is then killed (SIGKILL). A kill without the freeze can end a parent before its newest child is read, and that
         child, re-parented, can then fall outside the read. Every signal goes to a process the read just found
-        (`detached.signal_exact`), never to the calling process. With `wait` (`ProcessJob.kill`) it returns once a read
+        (`host_os.signal_exact`), never to the calling process. With `wait` (`ProcessJob.kill`) it returns once a read
         finds no member running, killing any it finds still running. Past `deadline` OSError names the members still
         running, every stopped one killed first."""
-        from detached import signal_exact  # noqa: PLC0415  (this directory's: the one signal to a process just read)
+        from host_os import signal_exact  # noqa: PLC0415  (this directory's: the one signal to a process just read)
         me = os.getpid()
         stopped: set[tuple[int, int]] = set()
         try:
@@ -626,7 +525,7 @@ class _PosixTree:
 
 
 def kill_group_tree(group: int) -> None:
-    """POSIX: kill the tree anchored at the process group `group`, `detached.kill_tree`'s: every process of the group,
+    """POSIX: kill the tree anchored at the process group `group`, `host_os.kill_tree`'s: every process of the group,
     every descendant of one by parent link, and every process of a job one of them started (`_PosixTree`, the read of a
     job's tree), without waiting for them to end. Where the tree cannot be read (no /proc), the group alone."""
     if not _tree_readable():
@@ -635,7 +534,7 @@ def kill_group_tree(group: int) -> None:
         except ProcessLookupError:
             pass
         return
-    from detached import proc_stat  # noqa: PLC0415  (this directory's: the one parse of /proc/<pid>/stat)
+    from host_os import proc_stat  # noqa: PLC0415  (this directory's: the one parse of /proc/<pid>/stat)
     leader = proc_stat(group)
     _PosixTree(group, None if leader is None else leader.start).end(time.monotonic() + ProcessJob.KILL_BOUND_S, False)
 
@@ -655,7 +554,7 @@ class ProcessJob:
         if not IS_WINDOWS:
             if not _tree_readable():
                 return cls(subprocess.Popen(argv, start_new_session=True, **kw))
-            from detached import proc_stat  # noqa: PLC0415  (this directory's: the one parse of /proc/<pid>/stat)
+            from host_os import proc_stat  # noqa: PLC0415  (this directory's: the one parse of /proc/<pid>/stat)
             own = _new_job_id()
             kw["env"] = {**(os.environ if kw.get("env") is None else kw["env"]), JOBS_ENV: mark_value(os.environ, own)}
             p = subprocess.Popen(argv, start_new_session=True, **kw)
@@ -697,7 +596,7 @@ class ProcessJob:
 
     def alive(self) -> list[int]:
         """The pids of the tree still running (the root's included while it runs). Running is `ProcStat.running`, the
-        state `detached.pid_alive`, the scripts' one liveness probe, reads: a zombie holds nothing and is dead. On Linux
+        state `host_os.pid_alive`, the scripts' one liveness probe, reads: a zombie holds nothing and is dead. On Linux
         the members are `_PosixTree.read`'s; `killpg(pgid, 0)` alone answers for a zombie too, and a killed orphan
         stays one until whatever adopted it reaps it (a CI runner's subreaper reaps late: the merge group of #1475 read
         the killed grandchild as still in the tree). Where there is no /proc the group signal is all there is."""
@@ -712,26 +611,6 @@ class ProcessJob:
         if self._job is None:
             return []
         return _job_pids(self._job)
-
-    def cpu_seconds(self) -> float | None:
-        """The CPU seconds (user and kernel) the WHOLE tree has used since it started, every member's, the exited ones'
-        included (what the gate's hang watchdog reads, `gate_watchdog`). Windows: the job's accounting
-        (JobObjectBasicAccountingInformation, which counts every process ever in the job). Linux: the running members'
-        utime and stime and their reaped children's (/proc/<pid>/stat fields 14 to 17), from the read `alive` makes,
-        so a member that exited and was reaped by another member still counts; one reaped by a process outside the tree
-        does not, so the reading can fall, and a reader compares it only with its own earlier reading (a fall is no
-        progress). None where it cannot be read (no job, no /proc): the caller cannot judge the tree's idleness and
-        must say so."""
-        if not IS_WINDOWS:
-            if self._tree is None:
-                return None
-            return sum(stat.cpu_ticks for stat in self._tree.read().values() if stat.running) / os.sysconf("SC_CLK_TCK")
-        if self._job is None:
-            return None
-        info = _BASIC_ACCOUNTING()
-        _check(_k32.QueryInformationJobObject(self._job, _JobObjectBasicAccountingInformation, ctypes.byref(info),
-                                              ctypes.sizeof(info), None))
-        return (info.TotalUserTime + info.TotalKernelTime) / 1e7   # 100-nanosecond units
 
     def kill(self) -> None:
         """Kill the root and every process of its tree, orphaned or in a job of its own, and return only once EVERY one
@@ -851,7 +730,7 @@ def _self_test() -> int:
         if not ok:
             fails.append(name)
 
-    from detached import pid_alive, proc_stat  # this directory's: the one liveness probe
+    from host_os import pid_alive, proc_stat  # this directory's: the one liveness probe
     from sharedfile import await_text, read_text  # this directory's: the one read of a file another process writes
 
     if sys.platform.startswith("linux"):
@@ -948,10 +827,10 @@ def _self_test() -> int:
                 real = _k32.TerminateJobObject
                 _k32.TerminateJobObject = lambda _job, _code: (job.popen.kill(), True)[1]
             else:
-                import detached  # noqa: PLC0415  (this directory's: the signal the tree's kill sends)
-                real, real_exact = os.killpg, detached.signal_exact
+                import host_os  # noqa: PLC0415  (this directory's: the signal the tree's kill sends)
+                real, real_exact = os.killpg, host_os.signal_exact
                 os.killpg = lambda pg, sig: os.kill(pg, sig) if sig else real(pg, sig)
-                detached.signal_exact = lambda pid, start, sig: pid == job.pid and real_exact(pid, start, sig)
+                host_os.signal_exact = lambda pid, start, sig: pid == job.pid and real_exact(pid, start, sig)
             try:
                 job.kill()
                 raised = "kill() returned with a member still running"
@@ -961,7 +840,7 @@ def _self_test() -> int:
                 if IS_WINDOWS:
                     _k32.TerminateJobObject = real
                 else:
-                    os.killpg, detached.signal_exact = real, real_exact
+                    os.killpg, host_os.signal_exact = real, real_exact
             check("a member the kill does not end fails kill() loudly, naming its pid", raised, True)
             del job.KILL_BOUND_S
         check("the real kill then ends the survivor", pid_alive(grand), False)
@@ -978,7 +857,7 @@ def _self_test() -> int:
     #   fork    the next level is a plain child; it sleeps on          orphan   the same; it exits
     #   detach  the next level leads a session of its own (POSIX); it exits
     #   leave   the next level leads a session of its own (POSIX) in an environment without the mark; it sleeps on
-    #   sleep   it sleeps                                              spin     it spins (CPU), until killed
+    #   sleep   it sleeps
     # The waits are hang guards, never a verdict. Whatever a case finds, its end ends every process it made that still
     # runs and reaps the ones this test adopted (`end_case`), so a failing case leaves nothing behind either.
     def hang_guard(done, what: str, limit_s: float = 120.0) -> None:
@@ -995,24 +874,8 @@ def _self_test() -> int:
         stat = proc_stat(pid)
         return stat is not None and stat.running and stat.start == start
 
-    def own_cpu(pid: int) -> float:
-        """The CPU seconds process `pid` alone has used, 0.0 once it cannot be read."""
-        if not IS_WINDOWS:
-            stat = proc_stat(pid)
-            return 0.0 if stat is None else stat.cpu_ticks / os.sysconf("SC_CLK_TCK")
-        from ctypes import byref, c_ulonglong  # noqa: PLC0415  (this function's own: `ctypes` is a Linux arm's name here)
-        handle = _k32.OpenProcess(_PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
-        if not handle:
-            return 0.0
-        try:
-            times = [c_ulonglong() for _ in range(4)]   # creation, exit, kernel, user
-            ok = _k32.GetProcessTimes(handle, *(byref(t) for t in times))
-            return (times[2].value + times[3].value) / 1e7 if ok else 0.0
-        finally:
-            _k32.CloseHandle(handle)
-
     def end_case(who: dict[int, tuple[int, int | None]]) -> None:
-        from detached import signal_exact  # noqa: PLC0415  (this directory's: the one signal to a process just read)
+        from host_os import signal_exact  # noqa: PLC0415  (this directory's: the one signal to a process just read)
         for pid, start in who.values():
             if running(pid, start):
                 if IS_WINDOWS:
@@ -1046,17 +909,13 @@ def _self_test() -> int:
         "os.replace(tmp, os.path.join(d, f'{name}.{level}.pid'))\n"
         "if step == 'job':\n"
         "    job.wait()\n"
-        "end = time.monotonic() + 600\n"
-        "if step == 'spin':\n"
-        "    while time.monotonic() < end:\n"
-        "        sum(range(10000))\n"
-        "elif step not in ('orphan', 'detach'):\n"
+        "if step not in ('orphan', 'detach'):\n"
         "    time.sleep(600)\n")
 
     case_numbers = itertools.count()
 
     def nest_case(d: str, label: str, steps: list[str], residue: tuple[int, ...] = (), blind: bool = False) -> None:
-        """Run one case: the job, the levels `steps` make, what `alive`, `cpu_seconds` and `kill` read of them. A level
+        """Run one case: the job, the levels `steps` make, what `alive` and `kill` read of them. A level
         in `residue` is THE RESIDUE (the module docstring): on POSIX the tree does not reach it, as the case says. With
         `blind`, on Linux, the tree is read once more after `alive` listed every member with every environment reading
         empty, as the kernel shows a process whose exit has released its memory: each member must still be listed."""
@@ -1080,14 +939,6 @@ def _self_test() -> int:
                 for level in exits:
                     hang_guard(lambda: not running(*who[level]), f"the exit of level {level}")
                 live = {level: pid for level, (pid, _) in who.items() if level not in exits}
-                if steps[-1] == "spin":
-                    spinner, first = live[len(steps) - 1], outer.cpu_seconds() or 0.0
-                    while ((outer.cpu_seconds() or 0.0) - first < 0.5 and own_cpu(spinner) < 2.0
-                           and running(*who[len(steps) - 1])):
-                        time.sleep(0.05)
-                    check(f"{label}: the outer job's cpu_seconds counts the spinning process (0.5 CPU-s of it shows "
-                          "before it has spun 2 CPU-s of its own)",
-                          (outer.cpu_seconds() or 0.0) - first >= 0.5, True)
                 listed = set(outer.alive())
                 check(f"{label}: before the kill, the outer job's alive lists every process of the jobs inside it",
                       sorted(pid for level, pid in live.items() if level not in beyond and pid not in listed), [])
@@ -1124,31 +975,10 @@ def _self_test() -> int:
             nest_case(d, "a member that starts a session of its own and exits, as a detached launch does",
                       ["fork", "detach", "sleep"], blind=True)
             nest_case(d, "a session started in an environment without the mark, its parent alive", ["leave", "sleep"])
-            nest_case(d, "a nested job's spinning process", ["job", "spin"])
             nest_case(d, "THE RESIDUE: a session started in an environment without the mark, its parent exited",
                       ["leave", "orphan", "sleep"], residue=(2,))
     else:
         print("SKIP: the nested-job cases: no /proc to read the tree from, so the group is all there is")
-
-    # THE TREE'S CPU: a root that starts a busy grandchild and waits counts the grandchild's CPU; a tree
-    # that only sleeps counts next to none. Each spins or sleeps until its marker file is removed, so no clock decides it.
-    with tempfile.TemporaryDirectory(prefix="process-job-cpu-") as d:
-        def tree(work: str) -> list[str]:
-            child = [sys.executable, "-c", f"import os, time\nwhile os.path.exists({os.path.join(d, 'go')!r}): {work}"]
-            return [sys.executable, "-c", f"import subprocess; subprocess.Popen({child!r}).wait()"]
-        open(os.path.join(d, "go"), "w", encoding="utf-8", newline="\n").close()
-        with open(os.path.join(d, "o.txt"), "w", encoding="utf-8", newline="\n") as out, ProcessJob.start(tree("sum(range(10000))"), stdout=out,
-                                                                              stderr=out) as busy, \
-                ProcessJob.start(tree("time.sleep(0.05)"), stdout=out, stderr=out) as idle:
-            first = busy.cpu_seconds() or 0.0
-            while (busy.cpu_seconds() or 0.0) - first < 0.5:   # the busy grandchild's CPU reaches the root's job
-                if busy.popen.poll() is not None:
-                    break
-                time.sleep(0.05)
-            spent, slept = (busy.cpu_seconds() or 0.0) - first, idle.cpu_seconds()
-            os.remove(os.path.join(d, "go"))
-            check("cpu_seconds counts a grandchild's CPU in its tree", spent >= 0.5, True)
-            check("cpu_seconds of a sleeping tree is far below a busy one's", slept is not None and slept < spent, True)
 
     if IS_WINDOWS:
         # THE OPT-OUT OF POWER THROTTLING: the root before it resumes, a grandchild by the sweep. THE CONTROL is a
@@ -1199,12 +1029,8 @@ def _self_test() -> int:
                 # query must still tell its default state from the opt-out.
                 check("control: a process a sweep already opted out, put back in the default state, may be throttled",
                       default_reads_throttled(grandchild), True)
-        unthrottle_tree()
-        unthrottle_tree()
-        check("unthrottle_tree opts this process out, idempotently", throttled(os.getpid()), False)
         child = subprocess.Popen(sleeper, stdin=subprocess.DEVNULL)
         try:
-            check("unthrottle_tree opts out a child started by plain subprocess", settled(child.pid), True)
             check("the sweep's walk finds a child by its parent", child.pid in _descendants({os.getpid()}, _children()),
                   True)
             # A RECORDED PARENT PID OUTLIVES ITS PROCESS AND IS REUSED: a process that holds a pid now, but was created
@@ -1260,15 +1086,6 @@ def _self_test() -> int:
                 if late:
                     _k32.CloseHandle(late)
 
-    check("no job bound yet: bound_peak_bytes is None", bound_peak_bytes(), None)
-    if IS_WINDOWS:
-        bind_current()
-        bind_current()
-        check("bind_current is idempotent and holds one job", _CURRENT_JOB is not None, True)
-        # A child in the job commits 300 MiB and exits: the job's peak covers it, a reading no process of the tree holds now.
-        subprocess.run([sys.executable, "-c", "b = bytearray(300 << 20); b[::4096] = b'x' * len(b[::4096])"], check=True)
-        check("the bound job's peak commit covers a child's 300 MiB (kb/Work PB5697)",
-              (bound_peak_bytes() or 0) >= 300 << 20, True)
     print(f"process_job self-test: {'GREEN' if not fails else 'RED — ' + ', '.join(fails)}")
     return 1 if fails else 0
 

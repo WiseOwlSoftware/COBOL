@@ -587,8 +587,8 @@ def closes_rows_shape(it: dict) -> list[str]:
 
 def flaky_cases_shape(it: dict) -> list[str]:
     """`flaky_cases`: the test cases, by fully qualified name, that a defect says one gate of a tree could not judge and
-    the next observed and passed; a host that died or hung with no test on its stacks by `gate_verdict.host_case`
-    (`<assembly> host died`, `<assembly> host hung`). A flake is a defect with a root cause, never a retry. Checked for
+    the next observed and passed; a host that died or hung with no test on its stacks as `<assembly> host died` or
+    `<assembly> host hung`. A flake is a defect with a root cause, never a retry. Checked for
     shape: a list of non-empty names, on a defect only."""
     cases = it.get("flaky_cases")
     if cases is None:

@@ -19,13 +19,13 @@ from typing import Any, Iterator
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-# scripts/, for the one Windows share-retry rule (sharedfile.py), which gate_slot.py uses too. Appended,
+# scripts/, for the one Windows share-retry rule (sharedfile.py), which child_slots.py uses too. Appended,
 # so a module of the importer's own directory is never shadowed.
 _SCRIPTS = str(pathlib.Path(__file__).resolve().parents[1])
 if _SCRIPTS not in sys.path:
     sys.path.append(_SCRIPTS)
 import sharedfile  # noqa: E402
-from detached import pid_alive  # noqa: E402  (scripts/: THE one liveness probe)
+from host_os import pid_alive  # noqa: E402  (scripts/: THE one liveness probe)
 
 DEFAULT = r"E:\COBOL-coord"
 ENV = "COBOL_COORD_DIR"
@@ -245,7 +245,7 @@ def write_json(path: pathlib.Path, value: Any) -> None:
 
 def process_name(pid: int) -> str | None:
     """The image name of the RUNNING process `pid`, or None when no running process has that id (read-only; no psutil
-    here). Running is the operating system's answer (`detached.pid_alive`), never the listing's: a Windows snapshot can
+    here). Running is the operating system's answer (`host_os.pid_alive`), never the listing's: a Windows snapshot can
     still name an exited process whose object another handle keeps, and a Linux zombie keeps its /proc entry, so a dead
     worker once read as a live Python."""
     if not pid_alive(pid):
@@ -329,7 +329,7 @@ def runs_python(pid: int, mark: str) -> bool:
     """`pid` is a running Python process whose command line names `mark`: how a tool tells its own
     detached process from a dead one and from a stranger on a
     reused pid, its liveness asked of the operating system (`process_name`). An
-    UNREADABLE command line (a process not ours to open, which `detached.pid_alive` reads as running on both systems)
+    UNREADABLE command line (a process not ours to open, which `host_os.pid_alive` reads as running on both systems)
     cannot tell the two apart, and calling a live one dead would start a second beside it, so it reads as alive."""
     name = process_name(pid)
     if not name or "python" not in name.lower():

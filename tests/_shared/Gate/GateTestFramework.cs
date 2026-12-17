@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Shared.Gate;
 /// </summary>
 /// <remarks>
 /// <para>Ordering changes WHEN a case runs, never WHETHER (owner: "order, don't skip"): with no shard every
-/// discovered case runs, and the gate's population check (<c>scripts/test_population.py</c>) proves it by name.</para>
+/// discovered case runs, and CI's population check (<c>scripts/test_population.py</c>) proves it by name.</para>
 /// <para>⛔ WHY A REFUSAL IS AN EXECUTION ERROR AND NOT A THROW (evidence <c>b3-order-probe</c>): xunit catches a
 /// framework constructor that throws and silently falls back to its default framework, so every case runs and the
 /// run is green. An executor that throws is a "Catastrophic failure" with no verdict line and no trx result. An
@@ -51,9 +51,7 @@ internal sealed class GateExecutor(AssemblyName assemblyName, ISourceInformation
     }
 
     /// <summary>What this run executes, and the orderer that orders it (null for a refusal). A shard that cannot be read
-    /// or dealt refuses the run: every case becomes an execution error naming the cause. An orderer that cannot be made
-    /// (an unreadable first-classes file) costs the ORDER, never a case: xunit's order is kept and the cause is a
-    /// diagnostic message.</summary>
+    /// or dealt refuses the run: every case becomes an execution error naming the cause.</summary>
     private IReadOnlyList<IXunitTestCase> Select(List<IXunitTestCase> cases, out GateOrderer? orderer)
     {
         orderer = null;
@@ -80,25 +78,7 @@ internal sealed class GateExecutor(AssemblyName assemblyName, ISourceInformation
             return Refuse(cases, $"shard {shard} could not be dealt: {ex}");
         }
 
-        try
-        {
-            GateOnly? only = GateOnly.Read(Environment.GetEnvironmentVariable);
-            mine = only is null ? mine : only.CasesOf(mine);
-        }
-        catch (Exception ex)
-        {
-            return Refuse(cases, ex is GateOnlyException ? ex.Message : $"the retry's case names could not be read: {ex}");
-        }
-
-        try
-        {
-            orderer = GateOrderer.For(assemblyKey, TestWeights.Embedded(), Environment.GetEnvironmentVariable);
-        }
-        catch (Exception ex)
-        {
-            DiagnosticMessageSink.OnMessage(new DiagnosticMessage($"GATE ORDER: xunit's order is kept ({ex.Message})"));
-        }
-
+        orderer = new GateOrderer(assemblyKey, TestWeights.Embedded());
         return mine;
     }
 

@@ -873,7 +873,7 @@ internal sealed class ChildTree : IDisposable
         }
 
         /// <summary>Send <paramref name="signal"/> to process <paramref name="id"/> only while it is the process a read found
-        /// there, the one that started at <paramref name="start"/>, as <c>detached.signal_exact</c> does: a pidfd is opened
+        /// there, the one that started at <paramref name="start"/>, as <c>host_os.signal_exact</c> does: a pidfd is opened
         /// first and the process read again, and the signal goes through the pidfd, so it reaches the process the read saw or
         /// none, never one given the id after it. .NET signals a process by its id (<see cref="Process.Kill()"/> and
         /// <c>SafeProcessHandle.Signal</c> are <c>kill(2)</c>), so the pidfd calls are glibc's own (2.36 and later; Linux 5.3).
