@@ -31,11 +31,9 @@ internal sealed partial class EcEmitter
     /// <summary>A null string operand (a defaulted <c>string?</c> parameter the call states).</summary>
     private EmitExpr NoText() => B.Constant(StrT, null);
 
-    /// <summary>The call of the selector the unit's raise sites run (<see cref="Selector"/>): a member of the program class, or, in an object-oriented method, whose selectors are local functions no node declares yet, the text of the local function's call (<see cref="SelectorCallText"/>).</summary>
-    private EmitExpr DispatchCall(EmitExpr ecName, EmitExpr file) =>
-        Selector is not { } selector ? B.Constant(IntT, DispatchResult.NoHandler)
-        : ctx.UseMachineryOwner is { } self ? EcDispatchNode(B, self, ecName, file)
-        : SelectorCallText(selector, ecName, file);
+    /// <summary>The call of the selector the unit's raise sites run (<see cref="Selector"/>): a member of the unit's class, or an object-oriented method's own local function
+    /// (<see cref="DispatchState.UseMachineryCall"/>).</summary>
+    private EmitExpr DispatchCall(EmitExpr ecName, EmitExpr file) => EcDispatchNode(B, ctx.RequiredTree("EcEmitter: a raise site").Self, ecName, file);
 
     // ── The raise-site selection: ONE place for "select, land the RESUME, apply the fatal default" ────────────
 
@@ -215,8 +213,7 @@ internal sealed partial class EcEmitter
     /// <summary>The exception-OBJECT selector call of a raise (<c>__EcObjDispatch</c>, §2023:14.9.49.4 GR14), or the no-declarative constant when this unit has no Format-4 declaratives.</summary>
     public EmitExpr ObjectDispatch(EmitExpr obj) =>
         !ctx.Element.UnitHasF4 ? B.Constant(IntT, DispatchResult.NoHandler)
-        : ctx.UseMachineryOwner is { } self ? B.Call(new MethodRef(self, "__EcObjDispatch", [ObjectT], IntT, false, 0), B.Load(B.ThisAt(self)), B.Convert(obj, ObjectT, ConversionKind.Reference, isImplicit: false))
-        : ObjectSelectorCallText(obj);
+        : dispatch.UseMachineryCall(B, ctx.RequiredTree("EcEmitter: a raise site").Self, "__EcObjDispatch", [ObjectT], IntT, B.Convert(obj, ObjectT, ConversionKind.Reference, isImplicit: false));
 
     // ── The BoundEcChecked wrapper (the statement EC context + the EC-ARGUMENT-FUNCTION ambient gate) ────────
 
