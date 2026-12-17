@@ -80,9 +80,9 @@ public static class EmitFamilies
             S("DataDivision/ImageInitializer.cs"), S("DataDivision/InitialStateBackground.cs"), S("DataDivision/DataEmitter.cs"), S("GroupAtomTable.cs"),
             S("Emit/RecordAreaImage.cs"), S("Emit/StorageImage.cs")),
         Unit(EmitFamily.Tables, "tables (OCCURS)", S("DataDivision/OccurrenceRunEmit.cs"), S("Verbs/TableHoldEmitter.cs"), S("Roslyn/PositionRenderer.cs")),
-        Unit(EmitFamily.EditedData, "edited data items"),
-        Unit(EmitFamily.BinaryPackedData, "binary and packed-decimal data items"),
-        Unit(EmitFamily.FloatingData, "floating-point data items"),
+        Unit(EmitFamily.EditedData, "edited data items", S("Emit/NumValue.cs")).At(EmitFamilyStatus.Converted),
+        Unit(EmitFamily.BinaryPackedData, "binary and packed-decimal data items", S("Emit/NumNodes.cs")).At(EmitFamilyStatus.Converted),
+        Unit(EmitFamily.FloatingData, "floating-point data items").At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.NationalAndBooleanData, "national, boolean and bit data items", S("DataDivision/BitImageCodec.cs"), S("Emit/BooleanRenderer.cs")),
         Unit(EmitFamily.ConditionNames, "condition-names"),
         Unit(EmitFamily.ExternalAndGlobalData, "EXTERNAL, GLOBAL, BASED and static storage", S("EmitterState.cs")),
@@ -163,7 +163,7 @@ public static class EmitFamilies
         Unit(EmitFamily.PlaceAccess, "data place access",
             S("Roslyn/PlaceRenderer.cs"), S("Roslyn/ReceiverContext.cs"), S("Roslyn/PlaceIdentification.cs"), S("Emit/OperandText.cs"), S("Emit/SendingRef.cs"),
             S("Verbs/ReceivingStore.cs")),
-        Unit(EmitFamily.NumericExpressions, "numeric expressions", S("Emit/NumericRenderer.cs")),
+        Unit(EmitFamily.NumericExpressions, "numeric expressions", S("Emit/NumericRenderer.cs")).At(EmitFamilyStatus.Converted),
     ];
 
     private static readonly Dictionary<Type, EmitFamilyRow> s_byNode = All

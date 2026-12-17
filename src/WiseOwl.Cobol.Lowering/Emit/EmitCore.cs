@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
@@ -265,10 +266,29 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
 /// <see cref="Digits"/> 0; <see cref="Precision"/> is the compile-time precision when every operand's is known, and <c>null</c>
 /// when only the run time knows it (the value carries it: <c>CobolExact.ImageWithPrecision</c>). Mutually exclusive with
 /// <see cref="Dec"/>, <see cref="Real"/>, <see cref="U"/> and <see cref="Wide"/>.</param>
-internal readonly record struct NumX(string Expr, int Scale, bool Dec = false, bool Real = false, bool U = false,
-    bool Approximate = false, int Digits = 0, bool Wide = false, int? Precision = null, string? WithPrecision = null,
+internal readonly record struct NumX(EmitExpr Node, int Scale, bool Dec = false, bool Real = false, bool U = false,
+    bool Approximate = false, int Digits = 0, bool Wide = false, int? Precision = null, EmitExpr? WithPrecision = null,
     bool Exact = false)
 {
+    /// <summary>⛔ THE VALUE AS TEXT, for a consumer that is not converted yet: the node as a hole (<see cref="EmitHole.Text"/>), which the C# printer prints as the node's C#. A
+    /// text a consumer assigns (<c>x with { Expr = … }</c>) enters the tree through <see cref="NumXText"/>, typed by this value's carrier. The text door dies with the
+    /// consumers' conversion (the switchover).</summary>
+    public string Expr
+    {
+        // a node that is only a consumer's own text goes back out as that text, so text passing through the value is the text it was
+        get => Node is UnconvertedExpr { Recording: [{ Kind: RecordedKind.Line, Text: { } plain } line] } && line.Holes.IsDefaultOrEmpty ? plain : EmitHole.Text(Node);
+        init => Node = NumXText.Wrap(value, Dec, Real, U, Wide, Exact);
+    }
+
+    /// <summary>A value an unconverted producer wrote as C# text (an intrinsic function's body, a snapshot's name): the text enters the tree through <see cref="NumXText"/>, typed by
+    /// the carrier its flags name. <paramref name="WithPrecision"/> is the same text spelling of the paired value.</summary>
+    public NumX(string Expr, int Scale, bool Dec = false, bool Real = false, bool U = false, bool Approximate = false, int Digits = 0, bool Wide = false,
+        int? Precision = null, string? WithPrecision = null, bool Exact = false)
+        : this(NumXText.Wrap(Expr, Dec, Real, U, Wide, Exact), Scale, Dec, Real, U, Approximate, Digits, Wide, Precision,
+            WithPrecision is null ? null : NumXText.WrapWithPrecision(WithPrecision), Exact)
+    {
+    }
+
     /// <summary>⛔ AN SDIDI VALUE WHOSE PRECISION ONLY THE RUN TIME KNOWS: a
     /// <see cref="Dec"/> with no compile-time <see cref="Precision"/>, such as a NUMVAL value, a power formed on the SDIDI or
     /// a function's result, and every operation over one. Its precision is NOT its placeholder scale 0: giving it 0 would make
@@ -369,10 +389,13 @@ internal static class EmitText
     /// form.</para></summary>
     public static NumX UnscaledLit(string text)
     {
+        var k = NumNodes.Shared;
+        using var scope = k.B.Family(EmitFamily.NumericExpressions);
         if (!WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryUnscaledParts(text, out string digits, out int scale))
-            return new NumX(text.Trim().TrimStart('+'), 0, Real: true);
-        var (lit, u) = IntLiteralX(digits);
-        return new NumX(lit, scale, U: u, Digits: WiseOwl.Cobol.Frontend.Common.NumericLiteral.UnscaledDigitBound(digits));
+            // a floating-point literal's own text is a binary64 constant (the literal the source wrote, read exactly as C# reads it)
+            return new NumX(k.B.Constant(new PrimitiveType(Primitive.Double), double.Parse(text.Trim().TrimStart('+'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture)), 0, Real: true);
+        var literal = k.IntLiteral(digits, out bool u);
+        return new NumX(literal, scale, U: u, Digits: WiseOwl.Cobol.Frontend.Common.NumericLiteral.UnscaledDigitBound(digits));
     }
 
     /// <summary>The C# literal for an unscaled integer digit string: <c>…L</c> while it fits <see cref="long"/>

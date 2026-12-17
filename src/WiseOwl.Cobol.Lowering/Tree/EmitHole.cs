@@ -72,6 +72,21 @@ public static class EmitHole
     }
 
     /// <summary>Whether <paramref name="text"/> carries a hole marker.</summary>
+    /// <summary>The text with each hole replaced by <paramref name="map"/> of its node, or the hole kept where <paramref name="map"/> answers null. The compile-time fold
+    /// (<c>ConstantFold</c>) reads the constants a hole stands for through it.</summary>
+    public static string Replace(string text, Func<EmitNode, string?> map)
+    {
+        var rewritten = new StringBuilder(text.Length);
+        for (int i = 0; i < text.Length; i++)
+        {
+            char c = text[i];
+            if (c != Open || !TryMarker(text, i, out int global, out int next)) { rewritten.Append(c); continue; }
+            rewritten.Append(map(Table[global]) ?? text[i..next]);
+            i = next - 1;
+        }
+        return rewritten.ToString();
+    }
+
     public static bool Has(string text)
     {
         for (int i = text.IndexOf(Open, StringComparison.Ordinal); i >= 0; i = text.IndexOf(Open, i + 1, StringComparison.Ordinal))

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Numerics;
 using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
 
@@ -525,6 +526,7 @@ public sealed class CarrierLandingFormTests
     [Fact]
     public void EditedLanding_IsTotalOverTheNumXCarriers_AndNamesItsLandingForm()
     {
+        using var table = EmitHole.Begin();
         foreach (var carrier in Enum.GetValues<NumXCarrier>())
         {
             var x = carrier switch
@@ -537,14 +539,14 @@ public sealed class CarrierLandingFormTests
             };
             foreach (bool checkedLanding in new[] { true, false })
             {
-                string landed = NumericRenderer.EditedLanding(x, 2, CobolRounding.NearestEven, checkedLanding);
+                string landed = WiseOwl.Cobol.Backend.CSharp.Printing.CSharpExprPrinter.OutsideAnyType.Print(NumericRenderer.EditedLandingNode(x, 2, CobolRounding.NearestEven, checkedLanding));
                 string expected = (carrier, checkedLanding) switch
                 {
                     (NumXCarrier.Scaled, _) => "e",   // already at the receiver's scale: no rescale
                     (NumXCarrier.UnsignedWide, true) => "CobolNum.RescaleCheckedU(u, 2, 2, CobolRounding.NearestEven)",
                     (NumXCarrier.UnsignedWide, false) => "CobolNum.RescaleStoreCapU(u, 2, 2, CobolRounding.NearestEven)",
-                    (NumXCarrier.Sdidi, true) => "(d).ToUnscaledChecked(2, CobolRounding.NearestEven)",
-                    (NumXCarrier.Sdidi, false) => "(d).ToUnscaled(2, CobolRounding.NearestEven)",
+                    (NumXCarrier.Sdidi, true) => "d.ToUnscaledChecked(2, CobolRounding.NearestEven)",
+                    (NumXCarrier.Sdidi, false) => "d.ToUnscaled(2, CobolRounding.NearestEven)",
                     (_, true) => "CobolFloat.ToScaled(r, 2, CobolRounding.NearestEven)",
                     (_, false) => "CobolFloat.ToScaledUnchecked(r, 2, CobolRounding.NearestEven)",
                 };

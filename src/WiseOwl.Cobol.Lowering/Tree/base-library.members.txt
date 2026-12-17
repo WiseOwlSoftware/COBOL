@@ -74,3 +74,13 @@ static [System.Runtime]System.Math::Min(i8,i8)i8
 # omitted length's positions to the end too (PlaceRenderer.SliceLength's two Math.Max).
 static [System.Runtime]System.Math::Max(i4,i4)i4
 static [System.Runtime]System.Math::Max(i8,i8)i8
+#
+# The numeric expressions (Emit/NumNodes.cs): the scaled Int128 lane's sum, difference, product and negation are Int128's operator methods, and a literal past
+# Int128 is UInt128.Parse of its digits (the unsigned-wide lane's literal).
+static [System.Runtime]System.Int128::op_Addition(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
+static [System.Runtime]System.Int128::op_Subtraction(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
+static [System.Runtime]System.Int128::op_Multiply(~[System.Runtime]System.Int128,~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
+static [System.Runtime]System.Int128::op_UnaryNegation(~[System.Runtime]System.Int128)~[System.Runtime]System.Int128
+static [System.Runtime]System.UInt128::Parse(string)~[System.Runtime]System.UInt128
+# A precision argument the runtime takes as int? (CobolExact.From, FromWide, FromDec) is the nullable's constructor of the value (Emit/NumNodes.cs).
+instance [System.Runtime]System.Nullable`1::.ctor(!0)void
