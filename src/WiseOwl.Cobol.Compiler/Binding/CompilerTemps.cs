@@ -149,6 +149,30 @@ internal sealed class CompilerTemps(DataBinder data)
         return temp;
     }
 
+    /// <summary>A compiler-temp GRID: one cell for each occurrence of <paramref name="element"/>, a table element, so a value of each
+    /// occurrence is held apart (a VALIDATE default that depends on the occurrence, <c>ValidateBinder.TryHoldDefault</c>). The grid nests
+    /// one fixed table per entry of <paramref name="dimensions"/>, outermost first, each a group of no description of its own, and
+    /// <paramref name="cell"/>, the innermost member, is a clone of the element's description without its own OCCURS clause: the
+    /// element's own table, when it has one, is the innermost dimension. A cell is addressed by the element's occurrence numbers, one per
+    /// dimension (<c>PlaceBuilder.PlaceForItem</c>). It goes through <see cref="Create"/> like every other temporary.</summary>
+    internal DataItem CreateGrid(DataItem element, IReadOnlyList<int> dimensions, string cobolPrefix, string csPrefix, string tag, out DataItem cell)
+    {
+        var model = new DataItem { Level = 1, CobolName = cobolPrefix + "MODEL", ClrName = csPrefix + "model" };
+        DataItem parent = model;
+        for (int i = 0; i < dimensions.Count; i++)
+        {
+            var table = new DataItem { Level = 2 + i, CobolName = "FILLER", ClrName = csPrefix + "occ" + (i + 1), Occurs = dimensions[i] };
+            parent.AddMember(table);
+            parent = table;
+        }
+        parent.AddMember(CloneNode(element, parent, (null, null)));
+        var temp = Create(model, cobolPrefix, csPrefix, tag);
+        cell = temp;
+        for (int i = 0; i <= dimensions.Count; i++) cell = cell.Children[0];
+        Clones.Add((cell, element));   // the cell's storage form follows the element's (StorageFormPass)
+        return temp;
+    }
+
     /// <summary>Deep-clone one description node under a compiler temp (see <see cref="Create"/>):
     /// fresh <see cref="DataItem.Uid"/> (StructName/ProfileName ride on it), the immutable
     /// <see cref="DataItem.Pic"/> shared, the <see cref="DataItem.ClrName"/> uniquified among siblings — and,

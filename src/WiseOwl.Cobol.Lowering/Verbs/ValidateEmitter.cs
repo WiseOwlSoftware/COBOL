@@ -207,7 +207,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         string end = $"__vend{id}";
         string? unsuccessful = raisesVarying ? end : null;
         _endReached = false;
-        var plan = new StagePlan(counts, presence, (counters, occurrence) => EstablishCounters(counters, occurrence, unsuccessful), Refill, Mark);
+        var plan = new StagePlan(counts, presence, (counters, occurrence) => EstablishCounters(counters, occurrence, unsuccessful), Establish, Mark);
 
         // The number of occurrences of the occurs-depending table identifier-1 holds, held from the DEPENDING item as the statement begins, so every
         // reference made before stage one meets the table reads a value the statement holds (§2023:14.9.50.4 GR7 c; BoundValidate.Counts).
@@ -215,7 +215,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
 
         // The default values the later stages read (§2002:13.16.16.3 GR2, GR3): one per element, whatever the occurrence, held in its temporary
         // ahead of stage one, which establishes it where GR1's circumstance holds (each reader asks that per occurrence).
-        Refill(v.Defaults);
+        Establish(v.Defaults);
 
         // §2023:14.9.50.4 GR8: identifier-1 in a record of a RECORD VARYING ... DEPENDING file is "processed by the VALIDATE statement as though filled
         // or extended on the right, as applicable, by spaces" beyond the record length the DEPENDING item holds. The statement changes no content
@@ -481,9 +481,9 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     }
 
     /// <summary>Fill the temporaries of <paramref name="defaults"/>: the statement's default values ahead of stage one
-    /// (<see cref="BoundValidate.Defaults"/>), or those that read a counter, established again once the counters hold the occurrence's values
-    /// (<see cref="ValidateLoop.Refills"/>, <see cref="ValidatePinned.Refills"/>). Each runs its selection steps first (<see cref="ValidateDefault.Reads"/>).</summary>
-    private void Refill(IReadOnlyList<ValidateDefault> defaults)
+    /// (<see cref="BoundValidate.Defaults"/>), or, by stage one at each occurrence once the counters hold its values, the cell of a default that
+    /// depends on the occurrence (<see cref="ValidateLoop.Establishes"/>, <see cref="ValidatePinned.Establishes"/>). Each runs its selection steps first (<see cref="ValidateDefault.Reads"/>).</summary>
+    private void Establish(IReadOnlyList<ValidateDefault> defaults)
     {
         foreach (var d in defaults)
         {
@@ -577,7 +577,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     /// <summary>What every stage's walk shares: the occurrence counts stage one fixed (§2002:14.8.46.3 GR7c), and the record of each PRESENT WHEN
     /// clause's answer with its read cursor, null for a subject outside every loop.</summary>
     private sealed record StagePlan(Dictionary<ValidateLoop, (string Record, string? Cursor)> Counts, Dictionary<ValidatePresent, (string Record, string? Cursor)> Presence,
-        Action<IReadOnlyList<ValidateCounter>, string> EstablishCounters, Action<IReadOnlyList<ValidateDefault>> Refill, Action<ValidateStatusMark, bool, Action> Mark);
+        Action<IReadOnlyList<ValidateCounter>, string> EstablishCounters, Action<IReadOnlyList<ValidateDefault>> Establish, Action<ValidateStatusMark, bool, Action> Mark);
 
     /// <summary>The present subjects (<see cref="ValidatePresent"/>) of a step, each with whether a loop encloses it, through the exhaustive visitor.</summary>
     private sealed class PresentSubjects(bool inLoop) : IValidateStepVisitor<IEnumerable<(ValidatePresent Present, bool InLoop)>>
@@ -628,7 +628,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             // reads (l.Count) is that hold.
             if (first && l.Hold.Count > 0) w.Line(cond.StepsText(l.Hold).TrimEnd('\n'));
             // A loop the binder kept for its hold alone: no occurrence has a step, and no counter's expression activates a function.
-            if (l.Body.Count == 0 && l.Refills.Count == 0 && !l.Counters.Any(c => c.From is BoundUdfEvaluatedExpr || c.By is BoundUdfEvaluatedExpr))
+            if (l.Body.Count == 0 && (!first || l.Establishes.Count == 0) && !l.Counters.Any(c => c.From is BoundUdfEvaluatedExpr || c.By is BoundUdfEvaluatedExpr))
                 return false;
             string i = LocalNames.Of(l.Var);
             string count = PlaceRenderer.OccurrenceCount(l.Count);
@@ -672,7 +672,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             using (ctx.Writer.Block($"for (long {i} = 1; {i} <= {count}; {i}++)"))
             {
                 plan.EstablishCounters(l.Counters, i);
-                plan.Refill(l.Refills);
+                if (first) plan.Establish(l.Establishes);   // stage one assigns each occurrence's default to its cell (§2023:13.18.17.4 GR1)
                 foreach (var step in l.Body) step.Accept(this);
             }
         }
@@ -688,7 +688,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
                 foreach (var c in p.Counters) w.Line($"Int128 {LocalNames.Of(c.Counter)} = 0;");
                 using (w.Block($"for (long {o} = 1; {o} <= {PositionRenderer.Render(p.Occurrence)}; {o}++)"))
                     plan.EstablishCounters(p.Counters, o);
-                plan.Refill(p.Refills);
+                if (first) plan.Establish(p.Establishes);   // stage one assigns the occurrence's default to its cell (§2023:13.18.17.4 GR1)
                 foreach (var step in p.Body) step.Accept(this);
             }
             return false;
