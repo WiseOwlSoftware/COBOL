@@ -1,0 +1,60 @@
+      *>--- conformance-case
+      *> id: 2002-GR-13_16_52_3-6
+      *> rules: [2002-GR-13.16.52.3-6]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:13.16.52.3 GR6 (SUM clause). An output test: the program
+      *> must translate and run at 2002 and DISPLAY exactly the lines
+      *> its .out holds, the outcome the rule requires. Placed from the
+      *> confirmation pass's redraft (WRONG original) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SUMT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT RPT-FILE ASSIGN TO "SUMT.OUT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  RPT-FILE REPORT IS RPT.
+       WORKING-STORAGE SECTION.
+       01  WS-GRP PIC X.
+       01  WS-AMT PIC 9.
+       01  WS-O2 PIC 999.
+       01  WS-O3 PIC 999.
+       REPORT SECTION.
+       RD  RPT CONTROLS ARE FINAL WS-GRP.
+       01  DET TYPE DETAIL LINE PLUS 1.
+           05 D-AMT COLUMN 1 PIC 9 SOURCE WS-AMT.
+       01  GRP-FOOT TYPE CONTROL FOOTING WS-GRP LINE PLUS 1.
+           05 T1 COLUMN 1 PIC 999 SUM WS-AMT.
+       01  FIN-FOOT TYPE CONTROL FOOTING FINAL LINE PLUS 1.
+           05 T2 COLUMN 1 PIC 999 SUM T1.
+           05 T3 COLUMN 5 PIC 999 SUM D-AMT.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       FIN-USE SECTION.
+           USE BEFORE REPORTING FIN-FOOT.
+       FIN-PARA.
+           MOVE T2 TO WS-O2.
+           MOVE T3 TO WS-O3.
+           DISPLAY WS-O2.
+           DISPLAY WS-O3.
+       END DECLARATIVES.
+       MAIN-LINE SECTION.
+       MAIN-PARA.
+           OPEN OUTPUT RPT-FILE.
+           INITIATE RPT.
+           MOVE "A" TO WS-GRP.
+           MOVE 1 TO WS-AMT.
+           GENERATE DET.
+           MOVE 2 TO WS-AMT.
+           GENERATE DET.
+           MOVE "B" TO WS-GRP.
+           MOVE 3 TO WS-AMT.
+           GENERATE DET.
+           TERMINATE RPT.
+           CLOSE RPT-FILE.
+           STOP RUN.

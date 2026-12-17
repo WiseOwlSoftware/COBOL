@@ -1,0 +1,24 @@
+      *>--- conformance-case
+      *> id: 2002-RV-15_49_3-1
+      *> rules: [2002-RV-15.49.3-1]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:15.49.3 RV1 (MEDIAN function). An output test: the
+      *> program must translate and run at 2002 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the confirmation pass's redraft (WEAK original) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MEDODD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-R PIC 9(3).
+       01 WS-S PIC 9(3).
+       PROCEDURE DIVISION.
+           COMPUTE WS-R = FUNCTION MEDIAN(30 1 2)
+           DISPLAY WS-R
+           COMPUTE WS-S = FUNCTION MEDIAN(9 1 8 2 7)
+           DISPLAY WS-S
+           STOP RUN.
