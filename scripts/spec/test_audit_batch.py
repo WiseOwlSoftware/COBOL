@@ -2,7 +2,7 @@
 """Self-test for audit_batch.py: planted catalogs, a planted 1985 transcription and a FAKE Message Batches
 client (fake_batches.py). It makes no API call and opens no real key file. The stamp line it plants is built from pieces, so
 no tracked file carries one.
-Run: python scripts/spec/test_audit_batch.py   (every gate and CI run it through scripts/self_tests.py.)
+Run: python scripts/spec/test_audit_batch.py
 
 Cases: the map plan's candidates and its write-once plan; a full submit refused before a canary; the canary, with a crash
 between `create` and the state write adopted on the next run; a text-only request; collect before and after the batch ends,

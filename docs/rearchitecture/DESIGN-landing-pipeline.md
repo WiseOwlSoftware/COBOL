@@ -368,9 +368,7 @@ two branches each raise `135` to `136`, git sees one identical edit, and the tru
   each to entries only (`ScalarSummaries`: no top-level number named as a count, a total or a ceiling, and no top level
   of numbers alone, a count per name), and a declared path that names nothing is red. A ceiling is the number of
   entries, computed where it is read. The census is a compiler test and it opens every declared pin, so a pin is one
-  of that test's inputs: a pin under a tooling tree carries a `CODE_READS` entry in `scripts/lane_classification.py`
-  (`source_reads.PATH_DECLARATIONS`; DESIGN-test-build-ci.md section 3.18), so the gate's lane classification never
-  reads a change to it as tooling-only.
+  of that test's inputs.
 - "The file only shrinks" is checked by `scripts/pin_growth.py` (`python scripts/pin_growth.py`, by hand: since kb/Work
   PB7234 it is no gate audit), in place of a literal a merge can corrupt. Each declared file the change touches is read at the change's merge base
   and at its head, as committed, and its entries are compared by identity, as a multiset: each entry the change adds
@@ -441,11 +439,6 @@ its pid.
 
 - **Exclusion is at the take.** `worktree_lease.take` is an atomic create and refuses a worktree that holds a live
   lease, naming the holder. `worktree_lease.py take <worktree> --why "<words>"` takes one by hand.
-- **A gate is a holder.** `gate.py` takes the lease for its run when it is free, and runs under another holder's lease
-  only when handed its id (`--lease`, or `WISEOWL_COBOL_LEASE` in its environment); the `pre-commit` and
-  `pre-merge-commit` hooks under `.githooks/` (`scripts/hooks/lease_commit_guard.py`) refuse a commit in a worktree
-  whose live holder is a gate's lease. A commit made mid-gate by another agent, the TreeMoved red, is refused at the
-  commit.
 - **Nesting.** A gate handed a lease's id, and one that finds a lock that is no lease (an agent harness's `(pid N)`
   lock, an operator's hold), nests: its lease records the old reason in `under`, and its release writes it back. An
   implementer the harness gave a worktree of its own (`isolation: worktree`, locked `claude agent <agent id> (pid N)`)

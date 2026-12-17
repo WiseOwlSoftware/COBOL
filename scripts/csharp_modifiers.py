@@ -3,7 +3,7 @@
     import csharp_modifiers as cs                         # scripts/ is on every tool's module path
     cs.TYPE, cs.MEMBER, cs.DECLARATION, cs.LOCAL_FUNCTION, cs.ABSTRACT   # frozensets of words
     cs.alternation(cs.TYPE)                               # a regex alternation group of the words: `(?:public|...)`
-    python scripts/self_tests.py --only scripts/selftests/csharp_modifiers/test_vocabulary.py   # its cases and THE NET
+    PYTHONPATH=scripts python scripts/selftests/csharp_modifiers/test_vocabulary.py   # its cases and THE NET
 
 ⛔ WHY ONE VOCABULARY. Six repository tools read C# by pattern (the code-location resolver's twin, the drift-rule index,
 the source-unit reader, the branch survey, the build graph's audit, the vault-reference generator), and each wrote the

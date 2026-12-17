@@ -1103,7 +1103,7 @@ def self_test() -> int:
         (planted / "wiseowl" / "manifest.json").write_text(json.dumps({"editions": {
             "2002": [{"id": "cleared", "tree": "cases", "in-suite": True}, {"id": "uncleared", "tree": "cases", "in-suite": False},
                      {"id": "own", "tree": "wiseowl", "in-suite": False}],
-            "85": [{"id": "old", "tree": "cases", "in-suite": True}]}}), encoding="utf-8")
+            "85": [{"id": "old", "tree": "cases", "in-suite": True}]}}), encoding="utf-8", newline="\n")
         got = load_population(planted, ["2002"], None)
         check("arm: --population holds every cases/ test at the chosen edition, cleared or not, and no wiseowl/ test",
               {e: sorted(ts) for e, ts in got.items()} == {"2002": ["cleared", "uncleared"]}, got)

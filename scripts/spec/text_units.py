@@ -46,7 +46,7 @@ THE KEY (design point 3): a unit's disposition is keyed by its clause, the diges
 text (`digest`) and, among units of one clause whose digests are equal, their order. A repair anywhere in the text
 changes the digest, so an old disposition can never be carried to changed text.
 
-    Its cases: scripts/selftests/spec/text_units/test_text_units.py (python scripts/self_tests.py --only <it>).
+    Its cases: scripts/selftests/spec/text_units/test_text_units.py (PYTHONPATH=scripts python <it>).
 """
 from __future__ import annotations
 

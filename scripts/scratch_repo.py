@@ -16,8 +16,7 @@
 git helper of their own (as devlog.py `sh`, prune_worktrees.py `g`, rendered_views.py `git`, gate.py two,
 enqueue.py `sh`, landing_check.py `sh`, the plan_wave fixtures `git`), each with its own identity, its own checking (some
 raised with git's message, some with none, some never checked) and its own idea of the environment. A change to how a
-self-test drives git reached one helper and left the others behind. Measured: run outside scripts/self_tests.py
-(whose private global config turns automatic maintenance off), the prune_worktrees.py self-test started 74 background
+self-test drives git reached one helper and left the others behind. Measured: with automatic maintenance on, the prune_worktrees.py self-test started 74 background
 `git maintenance` processes in the repository it was still building.
 
 WHAT IT GUARANTEES, for every repository it creates and every command it runs:
@@ -28,7 +27,7 @@ WHAT IT GUARANTEES, for every repository it creates and every command it runs:
   SETTINGS    `init` writes REPO_CONFIG into the new repository's own config file (no extra git process): one identity,
               no automatic maintenance or `gc --auto` (NO_AUTO_MAINTENANCE carries the measurement)
               and no commit signing. Every git process in that repository reads it — the fixture's, the code
-              under test's, a linked worktree's — whoever runs the self-test: self_tests.py, CI, or a hand run.
+              under test's, a linked worktree's — whoever runs the self-test.
   CHECKING    `git` raises ScratchRepoError with the command, the directory and git's own message when git fails (an
               unchecked fixture command could leave a branch where the fixture never meant it, and a lifecycle FAIL on
               that branch would be the only trace); `run` is the unchecked form, for a command
@@ -83,11 +82,11 @@ import live_tools  # noqa: E402  (this directory's: the one list of the live too
 import selftest_layout  # noqa: E402  (this directory's: which files are self-test code by their place)
 from standard_streams import ensure_utf8  # noqa: E402
 
-#: The git identity every self-test commits under: written into each scratch repository's config by `init`, and into
-#: scripts/self_tests.py's private global config, from this one place.
+#: The git identity every self-test commits under: written into each scratch repository's config by `init`, from this one
+#: place.
 IDENTITY = ("self-test", "self-test@localhost")
 
-#: NO AUTOMATIC MAINTENANCE, in each scratch repository's config and in scripts/self_tests.py's private global config.
+#: NO AUTOMATIC MAINTENANCE, in each scratch repository's config.
 #: git starts `git maintenance run --auto --detach` after a commit, a merge, a fetch and (in the receiving repository) a
 #: push; in git 2.55 (CI's runner, WSL) that background process packs refs (`pack-refs --all --prune --auto`) and
 #: repacks (`repack -d -l`, `multi-pack-index write`) in the very scratch repository a self-test is still building and
@@ -112,7 +111,7 @@ class ScratchRepoError(RuntimeError):
 
 def config_text(entries: Sequence[tuple[str, str, str]]) -> str:
     """`(section, key, value)` entries in git's config-file form: the text `init` appends to a scratch repository's
-    config and scripts/self_tests.py writes as its private global config."""
+    config."""
     lines: list[str] = []
     for section, key, value in entries:
         lines += [f"[{section}]", f"\t{key} = {value}"]
@@ -447,22 +446,19 @@ GIT_LITERAL = re.compile(r"""["']git["']""")
 INIT_LITERAL = re.compile(r"""["']init["']""")
 #: A second reading of git's repository-selection variables (the fixture's `local_env_vars` is the one).
 LOCAL_ENV_VARS_LITERAL = re.compile(r"""["']--local-env-vars["']""")
-#: A second declaration of the self-test identity or the no-maintenance settings (self_tests.py imports the fixture's).
+#: A second declaration of the self-test identity or the no-maintenance settings.
 OWN_IDENTITY_OR_MAINTENANCE = re.compile(
     r"""^\s*(GIT_)?(IDENTITY|NO_AUTO_MAINTENANCE)\s*=|["']maintenance["']\s*,\s*["']auto["']""", re.MULTILINE)
 #: The two environment scrubs, each defined only at its home: the git child's, which drops git's
 #: repository-selection variables, and `dotnet test`'s, which drops the gate's handshake and the VSTest filters
 #:: two jobs, named apart so a caller cannot take one for its twin.
 ENVIRONMENT_SCRUBS = (("git_env", THIS), ("scrubbed_env", "scripts/test_population.py"))
-#: The runner's private global config takes the fixture's identity and maintenance settings from here.
-RUNNER_IMPORT = ("scripts/self_tests.py", "from scratch_repo import IDENTITY, NO_AUTO_MAINTENANCE")
 
 
 def rule_copies(repo: Path, paths: list[str]) -> list[str]:
     """Every copy of a rule this fixture owns among the repository-relative Python `paths` (this file left out): a code
     line that creates a repository, a second `git rev-parse --local-env-vars`, a second identity or maintenance
-    declaration, an environment scrub defined away from its home; and the runner not importing the fixture's
-    settings. This file must itself hold the rules the net looks for, or the net looks for nothing."""
+    declaration, an environment scrub defined away from its home. This file must itself hold the rules the net looks for, or the net looks for nothing."""
     own = (repo / THIS).read_text(encoding="utf-8")
     bad = [f"{THIS}: no longer holds the {name} rule, so the net for its copies is blind"
            for name, rule in (("--local-env-vars", LOCAL_ENV_VARS_LITERAL), ("identity", OWN_IDENTITY_OR_MAINTENANCE))
@@ -478,9 +474,6 @@ def rule_copies(repo: Path, paths: list[str]) -> list[str]:
             bad.append(f"{rel}: declares its own self-test identity or maintenance settings (import scratch_repo's)")
         bad += [f"{rel}: defines `{name}`, which {home} owns (a second environment scrub, or the twin's name)"
                 for name, home in ENVIRONMENT_SCRUBS if rel != home and re.search(rf"^\s*def {name}\(", text, re.MULTILINE)]
-    runner, line = RUNNER_IMPORT
-    if runner in paths and line not in (repo / runner).read_text(encoding="utf-8"):
-        bad.append(f"{runner}: no longer takes the fixture's identity and maintenance settings (`{line}`)")
     return bad
 
 
@@ -636,7 +629,6 @@ def self_test() -> int:
             "scripts/who.py": "GIT_IDENTITY = ('me', 'me@x')\nCFG = [('maintenance', 'auto', 'false')]\n",
             "scripts/twin.py": "def scrubbed_env():\n    return {}\n",
             "scripts/test_population.py": "def scrubbed_env():\n    return {}\n",
-            "scripts/self_tests.py": "from scratch_repo import IDENTITY\n",
             "scripts/clean.py": "ScratchRepo.init(p)\n",
         }
         for rel, text in files.items():
@@ -645,14 +637,12 @@ def self_test() -> int:
         got = rule_copies(planted, sorted(files))
         want = ["scripts/maker.py:2: creates a git repository itself; a self-test uses ScratchRepo.init: "
                 "subprocess.run(['git', '-C', d, 'init', '-q'])",
-                "scripts/self_tests.py: no longer takes the fixture's identity and maintenance settings "
-                "(`from scratch_repo import IDENTITY, NO_AUTO_MAINTENANCE`)",
                 "scripts/twin.py: defines `scrubbed_env`, which scripts/test_population.py owns (a second environment "
                 "scrub, or the twin's name)",
                 "scripts/vars.py: runs `git rev-parse --local-env-vars` itself (use scratch_repo.isolate or git_env)",
                 "scripts/who.py: declares its own self-test identity or maintenance settings (import scratch_repo's)"]
         check("rules once: a hand-made repository (never a comment), a second --local-env-vars reading, a second "
-              "identity, a scrub away from its home and a runner that no longer imports the settings are each named",
+              "identity, and a scrub away from its home are each named",
               sorted(got) == want and not any(g.startswith(("scripts/clean.py", "scripts/test_population.py"))
                                               for g in got), "\n".join(got))
         (planted / THIS).write_text("pass\n", encoding="utf-8", newline="\n")

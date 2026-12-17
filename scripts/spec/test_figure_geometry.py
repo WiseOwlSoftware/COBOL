@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Self-test for figure_geometry.py's bracket-versus-bar call: a foot belongs only to the stem whose stroke it starts in.
-Run: python scripts/spec/test_figure_geometry.py   (every gate and CI run it through scripts/self_tests.py.)
+Run: python scripts/spec/test_figure_geometry.py
 
 The rects are the vector geometry measured from the printed standard (no PDF needed here): SEND's ON EXCEPTION
 group (folio 726), where each choice bar stands 0.70 pt clear of the foot of the bracket outside it and was drawn as
