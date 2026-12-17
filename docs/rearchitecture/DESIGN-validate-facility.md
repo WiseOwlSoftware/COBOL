@@ -206,7 +206,13 @@ OCCURS takes one status per occurrence (GR8).
   INITIALIZE value; stage two moves none for DEFAULT NONE), the per-occurrence condition of §2002:13.16.16.3 GR1 (GR4's own for NONE), and one MOVE per receiver from
   the item and from the temporary. GR9 and GR10 are COBOL9098 through `StorageExtent.CertainlyOverlap`: the operand as subscripted against
   the clause's operand as subscripted, refused only where the overlap is certain at compile time (two literal occurrences of one table are
-  disjoint; a run-time subscript overlaps only when the other reference is a whole non-table item containing it). A contained program
+  disjoint; a run-time subscript overlaps only when the other reference is a whole non-table item containing it). Each statement resolves an
+  entry's operands once (`ValidateBinder.OperandsOf`) through the procedure operand chokepoints: identifier-1 of DEFAULT or VALIDATE-STATUS is
+  classified as every sending operand (`ExpressionBinder.FieldOperand`), so a VARYING counter of the entry or an entry above it is a sending
+  operand (§2023:13.18.64.4 GR4 NOTE, a default that is then established at each occurrence); a DESTINATION receiver is identified at its
+  store (`ResolveReceivingAtStore`, the MOVE statement's §2023:14.9.25.4 GR1), so a subscript computed into a temporary reads the occurrence's
+  counter and every store stage two made before it; the DEFAULT identifier's identification runs with the steps that fill its default
+  (`ClauseOperands.DefaultIdentification`, `ValidateDefault.Reads`). A contained program
   validating its container's GLOBAL record takes the container's clauses AS THE CONTAINER BOUND THEM (`ValidationClauseBindings`): the declaring element's `ValidateBinder.ScreenClauses` binds each GLOBAL entry's operands once, in its own scope, and
   every contained program moves through those operands, never resolving the clause's words in its own scope, so a local item of the
   container (DEFAULT has no global-name rule, §2002:13.16.16.2) and a name the contained program re-declares (§2023:8.4.6.2.1 GR3a reads a

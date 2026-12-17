@@ -13,7 +13,13 @@ internal readonly record struct ClauseReceiver(Place Place, string Written);
 /// the entry: <paramref name="DefaultSender"/> the DEFAULT clause's literal-1 or identifier-1 (null for DEFAULT NONE or no DEFAULT clause),
 /// <paramref name="Receivers"/> each identifier-1 of the DESTINATION clause in the order written, <paramref name="StatusSenders"/> the literal-1 or
 /// identifier-1 of each VALIDATE-STATUS clause in the order written (§2002:13.16.60.3 GR4).</summary>
-internal sealed record ClauseOperands(BoundOperand? DefaultSender, IReadOnlyList<ClauseReceiver> Receivers, IReadOnlyList<BoundOperand> StatusSenders);
+internal sealed record ClauseOperands(BoundOperand? DefaultSender, IReadOnlyList<ClauseReceiver> Receivers, IReadOnlyList<BoundOperand> StatusSenders)
+{
+    /// <summary>The steps that identify the DEFAULT identifier (a subscript or reference modifier lowered to a §2023:15.4 temporary), run where its
+    /// default is filled (<c>ValidateDefault.Reads</c>): a subscript that reads a VARYING counter is identified at each occurrence. Empty for a
+    /// container's operands, which its screen binds only where their identification evaluates nothing.</summary>
+    public IReadOnlyList<BoundStatement> DefaultIdentification { get; init; } = [];
+}
 
 /// <summary>One VALIDATE-STATUS clause of an entry as its screen read it (§2002:13.16.60; §2023:13.18.62): <paramref name="Error"/> true for the
 /// ERROR phrase, false for NO ERROR; <paramref name="On"/> the stages the ON phrase names; <paramref name="For"/> each identifier-2 in the order
