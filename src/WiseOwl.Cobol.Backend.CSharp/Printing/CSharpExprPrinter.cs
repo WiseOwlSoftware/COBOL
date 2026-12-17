@@ -151,7 +151,13 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
 
     /// <summary>The receiver of a member access: a struct's address (<see cref="AddressOf"/>, which the IL printer takes as <c>ldflda</c>) is the struct's place, since C# reaches a member of a
     /// struct place by name; any other receiver is an operand.</summary>
-    private string Receiver(EmitExpr receiver) => receiver is AddressOf address ? Print(address.Place) : Operand(receiver);
+    private string Receiver(EmitExpr receiver) => receiver switch
+    {
+        AddressOf address => Print(address.Place),
+        // a lambda names no delegate type until it is converted to one: `new Func<bool>(() => …).Invoke()`
+        Lambda lambda => $"new {CSharpTypeText.Of(lambda.Type)}({Print(lambda)})",
+        _ => Operand(receiver),
+    };
 
     string IEmitPlaceVisitor<string>.Visit(ElementPlace n) => $"{Operand(n.Array)}[{Print(n.Index)}]";
 
@@ -359,7 +365,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
         string head = $"{(n.IsStatic ? "static " : "")}({parameters}) => ";
         return n.Body.Statements is [Return { Value: { } value }]
             ? head + Target(value)
-            : head + "{ " + string.Concat(n.Body.Statements.Select(s => CSharpStmtPrinter.OneLine(s, this) + " ")) + "}";
+            : head + "{ " + CSharpStmtPrinter.JoinOneLines(n.Body.Statements.Select(s => CSharpStmtPrinter.OneLine(s, this))) + " }";
     }
 
     /// <summary>Whether the lambda about to print is an argument of a call that infers its type arguments (see <see cref="CallStyle.InfersLambdaParameters"/>).</summary>

@@ -11,20 +11,11 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
 /// ⛔ TEMPORARY INTEROP, DELETED AT THE SWITCHOVER: THE TEXT THE CONTROL-FLOW FAMILIES TAKE FROM PRODUCERS THAT ARE NOT CONVERTED YET (kb/Work PB6838 package 2-7, DESIGN-emit-tree.md
-/// section 5). It belongs to no family, so the families' members hold no raw text. <see cref="Condition"/> is the one door of every IF, EVALUATE, PERFORM and SEARCH condition
-/// until the conditions family (<c>ConditionRenderer</c>, which returns the condition as text) builds nodes, and dies with it; <see cref="VaryingIndexInit"/> is the SET family's
+/// section 5). It belongs to no family, so the families' members hold no raw text. <see cref="VaryingIndexInit"/> is the SET family's
 /// index-name landing, text the SET emitter writes.
 /// </summary>
 internal static class ControlFlowDoors
 {
-    /// <summary>The condition <paramref name="text"/> (<c>ConditionRenderer.Render</c>'s, a <c>bool</c> expression) as a node of <paramref name="b"/>: the node itself when the text is
-    /// one hole, else the hatch's expression.</summary>
-    public static EmitExpr Condition(EmitBuilder b, string text)
-    {
-        using var conditions = b.Family(EmitFamily.Conditions);   // the text is the conditions family's, so a refusal names the family that still owes it
-        return b.Text(text, new PrimitiveType(Primitive.Boolean));
-    }
-
     /// <summary>PERFORM VARYING's initialization of an INDEX-NAME induction variable (§2023:14.9.28.4 GR13 a; §2023:13.18.38.4 GR2): the FROM value through the SET-family amount landing
     /// (<see cref="SetEmitter.LandAmount"/>, which declares the value's temporary), inside it GR3's EC-RANGE-PERFORM-VARYING raise when the FROM operand is an identifier and range checking
     /// is on, then the SET-target store, as the statements those emitters write.</summary>

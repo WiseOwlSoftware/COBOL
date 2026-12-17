@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -53,11 +54,14 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         /// <summary>The "stored" flag of each fire that runs only when the statement stored into its item (<see cref="DebugFire.WhenStored"/>), by fire.</summary>
         public IReadOnlyDictionary<DebugFire, string> Stored { get; } = stored ?? new Dictionary<DebugFire, string>();
 
-        /// <summary><paramref name="condition"/> with the assignment that records phrase <paramref name="index"/> as evaluated in front of it
-        /// (unchanged when no fire depends on the phrase). The assignment is part of the condition's own expression, so it runs exactly when
-        /// the condition does.</summary>
-        public string Mark(int index, string condition) =>
-            names.TryGetValue(index, out var flag) ? $"({flag} = true) && ({condition})" : condition;
+        /// <summary><paramref name="condition"/> with the assignment that records phrase <paramref name="index"/> as evaluated in front of it (<c>(flag = true) &amp;&amp; condition</c>;
+        /// unchanged when no fire depends on the phrase). The assignment is part of the condition's own expression, so it runs exactly when the condition does.</summary>
+        public EmitExpr Mark(EmitBuilder b, int index, EmitExpr condition)
+        {
+            if (!names.TryGetValue(index, out var flag)) return condition;
+            var local = b.NewLocal(flag, new PrimitiveType(Primitive.Boolean));
+            return b.Logical(LogicalOp.AndAlso, b.Store(b.LocalAt(local), b.Constant(new PrimitiveType(Primitive.Boolean), true)), condition);
+        }
 
         /// <summary>The C# condition under which <paramref name="fire"/> runs: "any phrase it names was evaluated" and "the statement stored into the item",
         /// or null for an unguarded fire.</summary>
