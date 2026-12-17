@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// <c>record struct</c> per group, a static <c>NumProfile</c> per numeric leaf, the INDEXED BY cells, and one
 /// field per top-level item — a COBOL record IS a .NET record; no byte substrate, no flattening. Wired by
 /// <see cref="DataEmitter"/>.</summary>
-internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, GroupImageCodec codec, ImageInitializer images, FieldInitializer fields)
+internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, GroupImageCodec codec, ImageInitializer images, FieldInitializer fields)
 {
     /// <summary>Emit every WORKING-STORAGE / FILE-SECTION type, profile, index field, and root field.</summary>
     public void Emit()
@@ -232,11 +232,10 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
                 codec.EmitCurrentImageMethod(item, w, scope);
                 if (item.CurrentExtentImageCapable || item.CurrentExtentMessageImageCapable) codec.EmitVarImageMethods(item, w, scope);
             }
-            // A strong group with no character image crosses an activation boundary as its LEAF VECTOR
-            // (ActivationCrossing.LeafCarried) — so it, and every group struct nested in it, gets the pair.
-            if (WithinLeafCarried(item)) EmitLeafMethods(item, w);
         }
         members.AddRange(run.Close());
+        // A strong group with no character image crosses an activation boundary as its LEAF VECTOR (ActivationCrossing.LeafCarried) — so it, and every group struct nested in it, gets the pair.
+        if (WithinLeafCarried(item)) members.AddRange(LeafMembers(scope, item));
         return b.Stamp(new TypeDecl(item.StructName, TypeDeclKind.RecordStruct, Visibility.Private, [], members.ToImmutable(), []));
     }
 
@@ -254,73 +253,6 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
             if (ActivationCrossing.LeafCarried(a)) return true;
         return false;
     }
-
-    /// <summary>The leaf-vector pair of one record struct: <c>AsLeaves()</c> boxes each PHYSICAL field
-    /// in declaration order — an elementary field by value (an object reference as the reference), a fixed table of
-    /// elementary items as a copy of its array, a nested group by its own vector, a table of groups as an array of their
-    /// vectors, a dynamic-capacity table as an array of its CURRENT occurrences in the same element forms
-    /// — and <c>WithLeaves</c> returns this struct with every field made from such a vector. Two record structs of one
-    /// strong type have corresponding physical fields (§2023:8.5.3.1: the same elementary items at the same relative
-    /// positions with the same clauses), so a vector made by one is read by the other field for field — the copy-in
-    /// and copy-out of a BY REFERENCE crossing, the copy of a BY CONTENT one, a RETURNING delivery and a group MOVE.
-    /// <para>⛔ AN INSTANCE METHOD, BECAUSE A DYNAMIC-CAPACITY TABLE IS RECREATED IN ITS RECEIVER'S DESCRIPTION (ISO
-    /// §2023:14.6.9.2: "The operation recreates or overwrites the receiving table with a copy of the sending table"):
-    /// the receiving struct's own table states the FROM minimum, the expected capacity and the seed of every element it
-    /// creates, which a vector cannot carry, so the store asks the receiver's table for a recreated copy
-    /// (<c>CobolDynTable.Recreated</c>) and never shares a table, an array or an element with the sender.</para></summary>
-    private void EmitLeafMethods(DataItem item, CodeWriter w)
-    {
-        // ⛔ A STORED IMPLICIT FILLER IS NO MEMBER (Physical.FillerBits) but it IS DATA OF THE GROUP (§2023:8.5.1.6.3:
-        // "implicitly described as a filler elementary bit data item"), so it rides the vector AFTER the members, one string of
-        // boolean positions per entry of BitLayout.FillersOf, in that list's order: the cell-backed twin builds the
-        // same entries from BitLayout.WindowFillersOf, which enumerates the same positions (PlaceRenderer.CellLeaves).
-        var fillers = BitLayout.FillersOf(item);
-        var fs = phys.PhysicalChildrenOf(item).Where(f => f.FillerBits == 0).ToList();
-        // A strongly-typed group holds no REDEFINES subject (§2023:13.18.44.3 SR14), so its physical fields are its
-        // subordinate groups and elementary items one for one (PlaceRenderer.LeafFieldsOf walks the same members).
-        var members = item.Children.Where(c => c.IsGroup || c.IsElementary).ToList();
-        if (members.Count != fs.Count)
-            throw new InvalidOperationException(
-                $"the leaf vector of '{item.CobolName}' has {fs.Count} physical fields for {members.Count} members (kb/Work PB1116)");
-        string Out(PhysicalModel.Physical f, DataItem m) =>
-            m.IsDynamicTable
-                ? $"{f.Name}.CurrentOccurrencesAs(static __e => (object?){(m.IsGroup ? "__e.AsLeaves()" : "__e")})"
-                : (f.IsGroupStruct, f.Occurs > 0) switch
-                {
-                    (false, false) => f.Name,
-                    (false, true) => $"{f.Name}.Clone()",
-                    (true, false) => $"{f.Name}.AsLeaves()",
-                    (true, true) => $"global::System.Array.ConvertAll({f.Name}, __e => (object?)__e.AsLeaves())",
-                };
-        string In(PhysicalModel.Physical f, DataItem m, string v) =>
-            m.IsDynamicTable
-                // §2023:14.6.9.2's recreation in the receiver's description; the occurrences the sender carried are at least
-                // the FROM minimum (the two tables are one type's), so the blank part is never asked for.
-                ? $"__s.{f.Name} = __s.{f.Name}.Recreated((object?[]){v}!, (object?)null, static (__e, __p) => __p is null ? __e : "
-                  + (m.IsGroup ? "__e.WithLeaves((object?[])__p)" : $"({m.EmitElementType()})__p") + ");"
-                : (f.IsGroupStruct, f.Occurs > 0) switch
-                {
-                    (false, false) => $"__s.{f.Name} = ({f.TypeText}){v}!;",
-                    (false, true) => $"__s.{f.Name} = ({f.TypeText})(({f.TypeText}){v}!).Clone();",
-                    (true, false) => $"__s.{f.Name} = __s.{f.Name}.WithLeaves((object?[]){v}!);",
-                    (true, true) => FixedGroupTableIn(f, v),
-                };
-        w.Line($"public readonly object?[] {RecordStructMembers.AsLeavesName}() => [{string.Join(", ", fs.Select((f, i) => Out(f, members[i])).Concat(fillers.Select(f => f.ClrName)))}];   // kb/Work PB1116");
-        using (w.Block($"public readonly {item.StructName} {RecordStructMembers.WithLeavesName}(object?[] __l)"))
-        {
-            w.Line("var __s = this;");
-            for (int i = 0; i < fs.Count; i++) w.Line(In(fs[i], members[i], $"__l[{i}]"));
-            for (int j = 0; j < fillers.Count; j++) w.Line($"__s.{fillers[j].ClrName} = (string)__l[{fs.Count + j}]!;");
-            w.Line("return __s;");
-        }
-    }
-
-    /// <summary>The <c>WithLeaves</c> store of a fixed table of group structs: a copy of the receiver's array whose every
-    /// occurrence takes its own vector, so no occurrence is shared with the array the struct was copied from.</summary>
-    private static string FixedGroupTableIn(PhysicalModel.Physical f, string v) =>
-        "{ " + $"var __a = ({f.TypeText})__s.{f.Name}.Clone(); var __v = (object?[]){v}!; "
-        + "for (int __i = 0; __i < __a.Length; __i++) __a[__i] = __a[__i].WithLeaves((object?[])__v[__i]!); "
-        + $"__s.{f.Name} = __a; " + "}";
 
     /// <summary>⛔ THE ITEMS WHOSE <c>NumProfile</c> A UNIT'S CLASS DECLARES, in declaration order: every elementary numeric item of the unit's own data division, and the
     /// register of each OCCURS DYNAMIC CAPACITY table, an implicit VIEW over the table's Capacity with NO storage field whose DISPLAY and MOVE to alphanumeric

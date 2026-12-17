@@ -1239,6 +1239,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     /// inherited from one).</summary>
     private void Instance(EmitNode at, EmitType actual, EmitType declaring, string what)
     {
+        // an array is a System.Array (ECMA-335 I.8.9.1): its Clone, Length and the like are the base class's
+        if (EmitTypeText.Unref(actual) is ArrayType && declaring is RuntimeType { Type: { Namespace: "System", Name: "Array" } }) return;
         if (!EmitTypeText.Same(EmitTypeText.Unref(actual), declaring)) Report(at, $"{what} is {T(actual)}, expected {T(declaring)}");
     }
 

@@ -1,0 +1,161 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.Tree;
+
+namespace WiseOwl.Cobol.Lowering.DataDivision;
+
+internal sealed partial class RecordStructEmitter
+{
+    private static readonly PrimitiveType Obj = new(Primitive.Object);
+    private static readonly EmitType NullableObject = new NullableType(Obj);
+    private static readonly ArrayType LeafVector = new(NullableObject);
+
+    /// <summary>The leaf-vector pair of one record struct: <c>AsLeaves()</c> boxes each PHYSICAL field
+    /// in declaration order — an elementary field by value (an object reference as the reference), a fixed table of
+    /// elementary items as a copy of its array, a nested group by its own vector, a table of groups as an array of their
+    /// vectors, a dynamic-capacity table as an array of its CURRENT occurrences in the same element forms
+    /// — and <c>WithLeaves</c> returns this struct with every field made from such a vector. Two record structs of one
+    /// strong type have corresponding physical fields (§2023:8.5.3.1: the same elementary items at the same relative
+    /// positions with the same clauses), so a vector made by one is read by the other field for field — the copy-in
+    /// and copy-out of a BY REFERENCE crossing, the copy of a BY CONTENT one, a RETURNING delivery and a group MOVE.
+    /// <para>⛔ AN INSTANCE METHOD, BECAUSE A DYNAMIC-CAPACITY TABLE IS RECREATED IN ITS RECEIVER'S DESCRIPTION (ISO
+    /// §2023:14.6.9.2: "The operation recreates or overwrites the receiving table with a copy of the sending table"):
+    /// the receiving struct's own table states the FROM minimum, the expected capacity and the seed of every element it
+    /// creates, which a vector cannot carry, so the store asks the receiver's table for a recreated copy
+    /// (<c>CobolDynTable.Recreated</c>) and never shares a table, an array or an element with the sender.</para></summary>
+    private IEnumerable<EmitMember> LeafMembers(StructScope s, DataItem item)
+    {
+        var b = s.B;
+        // ⛔ A STORED IMPLICIT FILLER IS NO MEMBER (Physical.FillerBits) but it IS DATA OF THE GROUP (§2023:8.5.1.6.3:
+        // "implicitly described as a filler elementary bit data item"), so it rides the vector AFTER the members, one string of
+        // boolean positions per entry of BitLayout.FillersOf, in that list's order: the cell-backed twin builds the
+        // same entries from BitLayout.WindowFillersOf, which enumerates the same positions (PlaceRenderer.CellLeaves).
+        var fillers = BitLayout.FillersOf(item);
+        var fs = phys.PhysicalChildrenOf(item).Where(f => f.FillerBits == 0).ToList();
+        // A strongly-typed group holds no REDEFINES subject (§2023:13.18.44.3 SR14), so its physical fields are its
+        // subordinate groups and elementary items one for one (PlaceRenderer.LeafFieldsOf walks the same members).
+        var members = item.Children.Where(c => c.IsGroup || c.IsElementary).ToList();
+        if (members.Count != fs.Count)
+            throw new InvalidOperationException(
+                $"the leaf vector of '{item.CobolName}' has {fs.Count} physical fields for {members.Count} members (kb/Work PB1116)");
+        using var family = b.Family(EmitFamily.GroupRecords);
+        var self = s.Self;
+
+        // AsLeaves
+        var elements = fs.Select((f, i) => Out(s, f, members[i])).Concat(fillers.Select(f => ToObject(b, s.Read(s.StringPlace(f.ClrName))))).ToImmutableArray();
+        var asLeaves = s.Returning(RecordStructMembers.AsLeavesName, LeafVector, b.ArrayInit(NullableObject, elements));
+        yield return b.Stamp(asLeaves with { Comments = [b.Stamp(new Comment("kb/Work PB1116", CommentPlacement.OwnLine))] });
+
+        // WithLeaves
+        var vector = s.Param("__l", LeafVector);
+        var copy = b.NewLocal("__s", self);
+        var statements = new List<EmitStmt> { b.LocalDecl(copy, s.This) };
+        EmitExpr Leaf(int i) => b.Load(b.ElementAt(b.Load(b.ParamAt(0, "__l", LeafVector)), s.I(i)));
+        for (int i = 0; i < fs.Count; i++) statements.AddRange(In(s, copy, fs[i], members[i], Leaf(i)));
+        for (int j = 0; j < fillers.Count; j++)
+            statements.Add(s.Assign(b.FieldAt(b.Load(b.LocalAt(copy)), new FieldRef(self, fillers[j].ClrName, SeedNodes.StringType, false)),
+                b.Convert(Leaf(fs.Count + j), SeedNodes.StringType, ConversionKind.Reference)));
+        statements.Add(b.Return(b.Load(b.LocalAt(copy))));
+        yield return b.Stamp(new MethodDecl(RecordStructMembers.WithLeavesName, [vector], self, Nullability.Oblivious, false, Visibility.Public, b.Block([.. statements]), []) { IsReadOnly = true });
+    }
+
+    /// <summary>The value of <paramref name="expr"/> as an element of the leaf vector: boxed when a value, itself when a reference.</summary>
+    private static EmitExpr ToObject(EmitBuilder b, EmitExpr expr) =>
+        b.Convert(expr, Obj, EmitDeclarationChecker.IsValueType(NoTypes, expr.Type) ? ConversionKind.Box : ConversionKind.Reference, isImplicit: true);
+
+    private static readonly IReadOnlyDictionary<string, TypeDecl> NoTypes = new Dictionary<string, TypeDecl>();
+
+    /// <summary>One member's entry of <c>AsLeaves()</c>.</summary>
+    private static EmitExpr Out(StructScope s, PhysicalModel.Physical f, DataItem m)
+    {
+        var b = s.B;
+        var field = s.Place(f);
+        var element = StructScope.Declared(f.Type);
+        if (m.IsDynamicTable)
+        {
+            // the occurrences at the table's current capacity, each as its vector (a group) or itself
+            var type = ElementOf(f);
+            var parameter = b.Stamp(new ParameterDecl("__e", type, Nullability.Oblivious, null));
+            EmitExpr read = b.Load(b.ParamAt(0, "__e", type));
+            EmitExpr body = m.IsGroup ? b.Call(RecordStructMembers.AsLeaves(StructScope.StructOf(m)), b.AddressOf(b.ParamAt(0, "__e", type), EmitRefKind.In)) : read;
+            var lambda = b.Lambda(null, [parameter], b.Block(b.Return(Nullable(b, body))), new GenericInstance(RuntimeRefs.Types.Func_2, [type, NullableObject]), isStatic: true);
+            return ToObject(b, b.Call(new MethodInstance(RuntimeRefs.CobolDynTable_1.CurrentOccurrencesAs.On(type), [NullableObject]), s.Read(field), lambda));
+        }
+        return (f.IsGroupStruct, f.Occurs > 0) switch
+        {
+            (false, false) => ToObject(b, s.Read(field)),
+            (false, true) => b.Call(RuntimeRefs.Array.Clone, s.Read(field)),
+            (true, false) => ToObject(b, b.Call(RecordStructMembers.AsLeaves(StructScope.StructOf(f.Source!)), b.AddressOf(field, EmitRefKind.In))),
+            (true, true) => ToObject(b, s.ConvertAll(s.Read(field), ((ArrayType)element).Element, NullableObject,
+                e => Nullable(b, b.Call(RecordStructMembers.AsLeaves(StructScope.StructOf(f.Source!)), b.AddressOf(GroupImageCodec.ElementOf(e), EmitRefKind.In))))),
+        };
+    }
+
+    /// <summary>The statements of <c>WithLeaves</c> that make field <paramref name="f"/> of the copy from the vector entry <paramref name="v"/>.</summary>
+    private static IEnumerable<EmitStmt> In(StructScope s, Local copy, PhysicalModel.Physical f, DataItem m, EmitExpr v)
+    {
+        var b = s.B;
+        var field = b.FieldAt(b.Load(b.LocalAt(copy)), new FieldRef(s.Self, f.Name, StructScope.Declared(f.Type), false));
+        EmitExpr Leaves() => b.Convert(v, LeafVector, ConversionKind.Reference);
+        if (m.IsDynamicTable)
+        {
+            // §2023:14.6.9.2's recreation in the receiver's description; the occurrences the sender carried are at least
+            // the FROM minimum (the two tables are one type's), so the blank part is never asked for.
+            var type = ElementOf(f);
+            var element = b.Stamp(new ParameterDecl("__e", type, Nullability.Oblivious, null));
+            var part = b.Stamp(new ParameterDecl("__p", Obj, Nullability.Nullable, null));
+            EmitExpr e = b.Load(b.ParamAt(0, "__e", type)), p = b.Load(b.ParamAt(1, "__p", Obj));
+            EmitExpr stored = m.IsGroup
+                ? b.Call(RecordStructMembers.WithLeaves(StructScope.StructOf(m)), b.AddressOf(b.ParamAt(0, "__e", type), EmitRefKind.In), b.Convert(p, LeafVector, ConversionKind.Reference))
+                : b.Convert(p, type, EmitDeclarationChecker.IsValueType(NoTypes, type) ? ConversionKind.Unbox : ConversionKind.Reference);
+            var store = b.Lambda(null, [element, part], b.Block(b.Return(b.Conditional(b.IsNull(p), e, stored))),
+                new GenericInstance(RuntimeRefs.Types.Func_3, [type, NullableObject, type]), isStatic: true);
+            yield return s.Assign(field, b.Call(new MethodInstance(RuntimeRefs.CobolDynTable_1.Recreated.On(type), [NullableObject]),
+                b.AddressOf(field, EmitRefKind.In), b.Convert(Leaves(), new GenericInstance(RuntimeRefs.Types.IReadOnlyList_1, [NullableObject]), ConversionKind.Reference), b.Constant(NullableObject, null), store));
+            yield break;
+        }
+        var declared = StructScope.Declared(f.Type);
+        var kind = EmitDeclarationChecker.IsValueType(NoTypes, declared) ? ConversionKind.Unbox : ConversionKind.Reference;
+        switch (f.IsGroupStruct, f.Occurs > 0)
+        {
+            case (false, false):
+                yield return s.Assign(field, b.Convert(v, declared, kind));
+                break;
+            case (false, true):
+                yield return s.Assign(field, b.Convert(b.Call(RuntimeRefs.Array.Clone, b.Convert(v, declared, ConversionKind.Reference)), declared, ConversionKind.Reference));
+                break;
+            case (true, false):
+                yield return s.Assign(field, b.Call(RecordStructMembers.WithLeaves(StructScope.StructOf(f.Source!)), b.AddressOf(field, EmitRefKind.In), Leaves()));
+                break;
+            default:
+                // a copy of the receiver's array whose every occurrence takes its own vector, so no occurrence is shared with the array the struct was copied from
+                var array = b.NewLocal("__a", declared);
+                var vectors = b.NewLocal("__v", LeafVector);
+                yield return b.Block(
+                    b.LocalDecl(array, b.Convert(b.Call(RuntimeRefs.Array.Clone, s.Read(field)), declared, ConversionKind.Reference)),
+                    b.LocalDecl(vectors, Leaves()),
+                    s.ForEach(b.ArrayLength(b.Load(b.LocalAt(array))), i =>
+                    [
+                        s.Assign(b.ElementAt(b.Load(b.LocalAt(array)), s.Load(i)),
+                            b.Call(RecordStructMembers.WithLeaves(StructScope.StructOf(f.Source!)), b.AddressOf(b.ElementAt(b.Load(b.LocalAt(array)), s.Load(i)), EmitRefKind.In),
+                                b.Convert(b.Load(b.ElementAt(b.Load(b.LocalAt(vectors)), s.Load(i))), LeafVector, ConversionKind.Reference))),
+                    ]),
+                    s.Assign(field, b.Load(b.LocalAt(array))));
+                break;
+        }
+    }
+
+    /// <summary>The element type of the table field <paramref name="f"/>: a dynamic-capacity table's type argument.</summary>
+    private static EmitType ElementOf(PhysicalModel.Physical f) => StructScope.Declared(f.Type) switch
+    {
+        GenericInstance { Args: [var element] } => element,
+        ArrayType a => a.Element,
+        var other => throw new InvalidOperationException($"the table field '{f.Name}' is of {other}, no table"),
+    };
+
+    /// <summary>The expression as <c>(object?)</c>, the cast the lambdas of the vector write.</summary>
+    private static EmitExpr Nullable(EmitBuilder b, EmitExpr value) =>
+        b.Convert(value, NullableObject, EmitDeclarationChecker.IsValueType(NoTypes, value.Type) ? ConversionKind.Box : ConversionKind.Reference);
+}
