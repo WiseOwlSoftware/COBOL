@@ -97,8 +97,65 @@ public sealed class EmitNodeGenerator : IIncrementalGenerator
             sb.Append("        s.End();\n    }\n\n");
         }
         sb.Append("    private static global::System.Collections.Immutable.ImmutableArray<T> A<T>(global::System.Collections.Immutable.ImmutableArray<T> a) =>\n");
-        sb.Append("        a.IsDefault ? global::System.Collections.Immutable.ImmutableArray<T>.Empty : a;\n}\n");
+        sb.Append("        a.IsDefault ? global::System.Collections.Immutable.ImmutableArray<T>.Empty : a;\n}\n\n");
+        AppendRewrite(sb, leaves, roots);
         return sb.ToString();
+    }
+
+    /// <summary><c>EmitRewrite.Rewrite</c>: the structural rewrite of a node, its children first offered to a map that replaces one or leaves it (null) to be
+    /// rewritten below; a node none of whose children changed is returned as it is, else a copy of the same kind (<c>with</c>, so its origin and comment stay).
+    /// Generated from the same state <see cref="State"/> reads, so a property added to a kind is rewritten by existing.</summary>
+    private static void AppendRewrite(StringBuilder sb, List<INamedTypeSymbol> leaves, List<INamedTypeSymbol> roots)
+    {
+        const string Map = "global::System.Func<object, object?>";
+        const string Array = "global::System.Collections.Immutable.ImmutableArray";
+        sb.Append("/// <summary>The generated structural rewrite of the emit tree: <see cref=\"Rewrite\"/> offers every node, type and reference under a node to a map, which\n");
+        sb.Append("/// returns its replacement or null to have it rewritten below; an unchanged node is returned as it is.</summary>\n");
+        sb.Append("public static class EmitRewrite\n{\n");
+        sb.Append("    /// <summary><paramref name=\"node\"/> rewritten by <paramref name=\"map\"/>, offered first the node itself.</summary>\n");
+        sb.Append("    public static T Rewrite<T>(T node, ").Append(Map).Append(" map) where T : class => (T)M(node, map);\n\n");
+        sb.Append("    private static object M(object node, ").Append(Map).Append(" m) => m(node) ?? Below(node, m);\n\n");
+        sb.Append("    private static ").Append(Array).Append("<T> L<T>(").Append(Array).Append("<T> a, ").Append(Map).Append(" m) where T : class\n    {\n");
+        sb.Append("        if (a.IsDefault) return a;\n        ").Append(Array).Append("<T>.Builder? changed = null;\n");
+        sb.Append("        for (int i = 0; i < a.Length; i++)\n        {\n            var r = (T)M(a[i], m);\n");
+        sb.Append("            if (!ReferenceEquals(r, a[i])) (changed ??= a.ToBuilder())[i] = r;\n        }\n");
+        sb.Append("        return changed is null ? a : changed.ToImmutable();\n    }\n\n");
+        sb.Append("    private static object Below(object node, ").Append(Map).Append(" m)\n    {\n        switch (node)\n        {\n");
+        foreach (var leaf in leaves)
+        {
+            var children = Children(leaf, roots).ToList();
+            sb.Append("            case ").Append(leaf.Name).Append(" x:");
+            if (children.Count == 0)
+            {
+                sb.Append(" return x;\n");
+                continue;
+            }
+            sb.Append("\n            {\n");
+            for (int i = 0; i < children.Count; i++)
+            {
+                var (p, list, type) = children[i];
+                sb.Append("                var c").Append(i).Append(" = ");
+                if (list) sb.Append("L(x.").Append(p.Name).Append(", m);\n");
+                else sb.Append("x.").Append(p.Name).Append(" is { } v").Append(i).Append(" ? (").Append(type!.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat))
+                    .Append(")M(v").Append(i).Append(", m) : x.").Append(p.Name).Append(";\n");
+            }
+            sb.Append("                if (").Append(string.Join(" && ", children.Select((c, i) => c.List ? $"c{i} == x.{c.Property.Name}" : $"ReferenceEquals(c{i}, x.{c.Property.Name})")))
+                .Append(") return x;\n");
+            sb.Append("                return x with { ").Append(string.Join(", ", children.Select((c, i) => $"{c.Property.Name} = c{i}"))).Append(" };\n            }\n");
+        }
+        sb.Append("            default: throw new global::System.InvalidOperationException($\"{node.GetType().Name} is no kind of the emit tree\");\n        }\n    }\n}\n");
+    }
+
+    /// <summary>The properties of <paramref name="leaf"/>'s state that hold the tree: a node, type or reference, or an array of them (<c>List</c>).</summary>
+    private static IEnumerable<(IPropertySymbol Property, bool List, ITypeSymbol? Type)> Children(INamedTypeSymbol leaf, List<INamedTypeSymbol> roots)
+    {
+        foreach (var p in State(leaf))
+        {
+            var type = p.Type;
+            if (type is INamedTypeSymbol nullable && nullable.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T) type = nullable.TypeArguments[0];
+            if (IsTreeType(type, roots)) yield return (p, false, type.WithNullableAnnotation(NullableAnnotation.NotAnnotated));
+            else if (type is INamedTypeSymbol list && ElementOf(list) is { } element && IsTreeType(element, roots)) yield return (p, true, null);
+        }
     }
 
     /// <summary>Every property of <paramref name="leaf"/> that holds state, base type first, each in declaration order.</summary>

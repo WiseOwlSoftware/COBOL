@@ -75,34 +75,18 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
     /// flight. The shape is §2023:14.7.6's SIZE ERROR paragraph's: one latching flag, one dispatch after all pairs.</para>
     /// <para>Emitted only when EC-DATA-INCOMPATIBLE checking is enabled for this statement — with checking off
     /// no pair can raise, so the region would be pure overhead and the output stays byte-identical.</para>
-    /// <para>⛔ THE REGION IS EMIT-TREE NODES (kb/Work PB6894; <see cref="DeferralRegion"/>) wherever the unit lowers a tree: the implied statements are recorded as a run
+    /// <para>⛔ THE REGION IS EMIT-TREE NODES (kb/Work PB6894; <see cref="DeferralRegion"/>): the implied statements are recorded as a run
     /// (<see cref="CodeWriter.OpenStatements"/>) and are the <c>try</c>'s body, their nodes when every one is a node and otherwise the one hatch of their text
     /// (<see cref="CodeWriter.StatementRun.CloseAsNodes"/>), until each pair's shape converts (kb/Work PB6894's lines; ADD and SUBTRACT CORRESPONDING's pairs are the
-    /// arithmetic family's text). The text below is the region of a unit that lowers no tree.</para>
+    /// arithmetic family's).</para>
     /// </summary>
     private void Deferred(Action emitPairs)
     {
         if (!ec.Enabled("EC-DATA-INCOMPATIBLE")) { emitPairs(); return; }
         var w = ctx.Writer;
         string pending = PendingName(ctx.Names.NextEc());
-        if (ctx.Tree is { } tree)
-        {
-            foreach (var statement in DeferralRegion(tree.Builder, pending, StatementDoor.Capture(w, tree.Builder, emitPairs))) w.Node(statement);
-            return;
-        }
-        DeferredText(pending, emitPairs);
-    }
-
-    /// <summary>⛔ A DOOR (kb/Work PB6906 decision 9, PB6939; <see cref="EmitFamilies.Doors"/>): the deferral region as text, for a unit that lowers no tree. It belongs to no
-    /// family until such units lower one.</summary>
-    private void DeferredText(string pending, Action emitPairs)
-    {
-        var w = ctx.Writer;
-        w.Line($"string? {pending} = null;");
-        w.Line($"{RuntimeApi.Access.ExceptionStateDataIncompatibleDeferBegin}();");
-        using (w.Block("try")) emitPairs();
-        w.Line($"finally {{ {pending} = {RuntimeApi.Access.ExceptionStateDataIncompatibleDeferEnd}(); }}");
-        w.Line($"if ({pending} is not null) {RuntimeApi.Access.ExceptionStateDataIncompatibleError}({pending});");
+        var tree = ctx.RequiredTree("CorrespondingEmitter");
+        foreach (var statement in DeferralRegion(tree.Builder, pending, StatementDoor.Capture(w, tree.Builder, emitPairs))) w.Node(statement);
     }
 
     /// <summary>⛔ THE §2023:14.7.6 GR6 DEFERRAL REGION AS MOVE STATEMENT NODES (kb/Work PB6894; a CORRESPONDING statement is the Move family's, <c>EmitFamilies</c>): a
