@@ -134,7 +134,7 @@ internal static class TerminationNodes
 
     /// <summary>"Is one of this program's GLOBAL declarative procedures activated and not yet returned" (§2023:14.9.18.4 GR6), the tree twin of
     /// <see cref="ElementEmissionScope.InGlobalDeclarativeRangeTest"/>: the OR of the procedures' <see cref="DispatchState.UseActiveField"/> flags, or null when there is none.</summary>
-    private static EmitExpr? InGlobalDeclarativeRange(EmitBuilder b, TreeEmission tree, ElementEmissionScope element)
+    internal static EmitExpr? InGlobalDeclarativeRange(EmitBuilder b, TreeEmission tree, ElementEmissionScope element)
     {
         var flags = new FieldRef(tree.Self, DispatchState.UseActiveField, new ArrayType(Bool), false);
         EmitExpr? test = null;

@@ -17,11 +17,17 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
     public static void Print(EmitStmt statement, CSharpDirectiveWriter writer, CSharpExprPrinter expressions) =>
         new CSharpStmtPrinter(writer, expressions).Statement(statement);
 
-    /// <summary>The one line of a statement that is one line (an expression statement, a declaration, a return, a throw), as a captured text holds it.</summary>
+    /// <summary>The one line of a statement that is one line (an expression statement, a declaration, a return, a throw), as a captured text or a lambda's body holds it.
+    /// Its comments are delimited (<c>/* … */</c>), before it when they stand on their own line and after it when they end it: a <c>//</c> comment would swallow what
+    /// follows on the line.</summary>
     public static string OneLine(EmitStmt statement, CSharpExprPrinter expressions)
     {
-        if (statement.Comments.Length != 0) throw new NotSupportedException("a statement with a comment cannot stand inside a text");
-        return Line(statement, expressions);
+        string line = Line(statement, expressions);
+        if (statement.Comments.IsEmpty) return line;
+        string Delimited(CommentPlacement placement) =>
+            string.Concat(statement.Comments.Where(c => c.Placement == placement).Select(c => $"/* {c.Text.Replace("*/", "* /", StringComparison.Ordinal)} */"));
+        string before = Delimited(CommentPlacement.OwnLine), after = Delimited(CommentPlacement.EndOfLine);
+        return (before.Length > 0 ? before + " " : "") + line + (after.Length > 0 ? " " + after : "");
     }
 
     /// <summary>The one-line statements of a block, a space apart; a line break follows one that holds a <c>//</c> comment (a captured text's trailing comment), which would otherwise swallow the next.</summary>

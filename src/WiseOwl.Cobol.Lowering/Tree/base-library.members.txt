@@ -107,6 +107,7 @@ static [System.Runtime]System.Object::ReferenceEquals(object,object)bool
 #
 # STRING and UNSTRING (Verbs/StringEmitter.cs): a dynamic-length STRING receiver's working image is its content padded to the maximum size (D-DL2).
 instance [System.Runtime]System.String::PadRight(i4)string
+instance [System.Runtime]System.String::TrimEnd()string
 #
 # Intrinsic functions (Emit/IntrinsicNodes.cs, ConstantFold.Fold): a folded Int128 past the long range is its two halves, as the text wrote it.
 instance ~[System.Runtime]System.Int128::.ctor(u8,u8)void
