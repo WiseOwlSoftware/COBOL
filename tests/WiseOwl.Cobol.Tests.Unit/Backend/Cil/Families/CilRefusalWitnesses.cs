@@ -284,7 +284,7 @@ internal static class CilRefusalWitnesses
             PROCEDURE DIVISION.
             MAIN-PARA.
                 STOP RUN.
-            """), "a REPORT SECTION, whose file the compilation's admission refuses first; the unit's facts are still read", ReportScreenCommunicationSections, Unconverted),
+            """), "a REPORT SECTION: the engine, its group and the compose method"),
         R("rcommunication", 85, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RCOMMUNICATION.
