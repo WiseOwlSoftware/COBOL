@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 public sealed class CilEquivalenceTests
 {
     /// <summary>The accepted witnesses, by name.</summary>
-    public static TheoryData<string> Witnesses => [.. CilWitnesses.All.Select(w => w.Name)];
+    public static TheoryData<string> Witnesses => [.. CilWitnesses.Admitted.Select(w => w.Name)];
 
     [Theory]
     [MemberData(nameof(Witnesses))]
@@ -34,6 +34,32 @@ public sealed class CilEquivalenceTests
                 Assert.True(witness.Expected == run.Stdout, $"{who}: stdout\nexpected: {witness.Expected}\nactual:   {run.Stdout}\nstderr: {run.Stderr}");
                 Assert.True(witness.Stderr == run.Stderr, $"{who}: stderr\nexpected: {witness.Stderr}\nactual:   {run.Stderr}");
                 Assert.True(witness.ExitCode == run.ExitCode, $"{who}: exit status {run.ExitCode}, expected {witness.ExitCode}");
+            }
+        });
+    }
+
+    /// <summary>The accepted witnesses that wait for a family's conversion, by name.</summary>
+    public static TheoryData<string> WaitingWitnesses => [.. CilWitnesses.Waiting.Select(w => w.Name)];
+
+    /// <summary>⛔ A WAITING WITNESS IS REFUSED IN THE NAME OF EXACTLY THE FAMILIES IT WAITS FOR (kb/Work PB6939; <see cref="CilWitness.AssertRefusedNaming"/>), and the C#
+    /// back end runs it as its rule says. When a conversion admits it, this fails until its Pending list is emptied, so it rejoins <see cref="CilWitnesses.Admitted"/>.</summary>
+    [Theory]
+    [MemberData(nameof(WaitingWitnesses))]
+    public void AWaitingWitness_IsRefusedNamingTheFamiliesItWaitsFor_AndRunsUnderCSharp(string name)
+    {
+        CilWitnessProgram witness = CilWitnesses.All.Single(w => w.Name == name);
+        CilWitness.WithEach(witness, CilWitness.All, compilations =>
+        {
+            foreach (CilCompilation c in compilations)
+            {
+                if (c.Backend != BackendId.CSharp)
+                {
+                    CilWitness.AssertRefusedNaming(witness, c, witness.Pending);
+                    continue;
+                }
+                Assert.True(c.Result.Success, CilWitness.Describe(c));
+                var run = CilWitness.Run(c);
+                Assert.True(witness.Expected == run.Stdout, $"csharp on {witness}: stdout\nexpected: {witness.Expected}\nactual:   {run.Stdout}");
             }
         });
     }

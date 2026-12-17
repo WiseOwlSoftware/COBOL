@@ -13,21 +13,19 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
-/// ⛔ A DEBUGGER STOPS ONCE PER STATEMENT, AT THE STATEMENT'S TEXT, DEAD OR NOT (kb/Work PB6834; DESIGN-listing section
-/// 6.9). For each accepted witness:
+/// ⛔ A DEBUGGER STOPS ONCE PER REACHABLE STATEMENT, AT THE STATEMENT'S TEXT (kb/Work PB6834, PB6867; DESIGN-listing section 6.9). For each accepted witness:
 /// <list type="bullet">
-/// <item>the portable PDBs srm and cecil write hold, for every statement of the bound program, exactly one visible
-/// sequence point at the statement's span, and no other visible point; the two PDBs' points are equal;</item>
-/// <item>the C# back end's PDB is a comparison, not the authority (Roslyn is a guide): the SET of its distinct visible
-/// spans is a subset of the CIL points, and a CIL point it lacks belongs to an UNREACHABLE STATEMENT, one that follows an
-/// unconditional STOP RUN or GOBACK in its paragraph (Roslyn writes no point for code after the throw that ends the
-/// run unit), computed from the bound tree.</item>
+/// <item>the portable PDBs srm and cecil write hold, for every statement of the bound program that does not follow an unconditional STOP RUN or GOBACK in its
+/// paragraph, exactly one visible sequence point at the statement's span, and no other visible point; the two PDBs' points are equal. A statement after such an
+/// end is unreachable, has no code and so no point (kb/Work PB6867: the IL printer prints no statement after an unconditional transfer, as the C# compiler
+/// compiles none);</item>
+/// <item>the C# back end's PDB is a comparison, not the authority (Roslyn is a guide): the set of its distinct visible spans is exactly the CIL points.</item>
 /// </list>
 /// </summary>
 public sealed class CilPdbTests
 {
     /// <summary>The accepted witnesses, by name.</summary>
-    public static TheoryData<string> Witnesses => [.. CilWitnesses.All.Select(w => w.Name)];
+    public static TheoryData<string> Witnesses => [.. CilWitnesses.Admitted.Select(w => w.Name)];
 
     /// <summary>A visible sequence point, by its document's name and its span.</summary>
     internal readonly record struct Point(string Document, int Line, int Column, int EndLine, int EndColumn)
@@ -43,7 +41,7 @@ public sealed class CilPdbTests
 
     [Theory]
     [MemberData(nameof(Witnesses))]
-    public void CilPdb_HasOnePointPerStatement_AndCoversTheCSharpPdbsSpans_BeyondThemOnlyAfterAnUnconditionalEnd(string name)
+    public void CilPdb_HasOnePointPerReachableStatement_AndTheCSharpPdbsSpans(string name)
     {
         CilWitnessProgram witness = CilWitnesses.All.Single(w => w.Name == name);
         CilWitness.WithEach(witness, CilWitness.All, compilations =>
@@ -54,8 +52,7 @@ public sealed class CilPdbTests
             Assert.NotEmpty(statements);
             HashSet<string> reference = [.. Visible(csharp.Pdb, witness.SourceFile).Select(p => p.ToString())];
             Assert.NotEmpty(reference);
-            string[] expectedShapes = [.. statements.Select(s => s.Span.Shape).Order(StringComparer.Ordinal)];
-            HashSet<string> deadShapes = [.. statements.Where(s => s.AfterUnconditionalEnd).Select(s => s.Span.Shape)];
+            string[] expectedShapes = [.. statements.Where(s => !s.AfterUnconditionalEnd).Select(s => s.Span.Shape).Order(StringComparer.Ordinal)];
 
             List<string>? first = null;
             foreach (CilCompilation c in compilations.Skip(1))
@@ -63,20 +60,19 @@ public sealed class CilPdbTests
                 string who = $"{BackendNames.Of(c.Backend)} on {witness}";
                 Assert.True(File.Exists(c.Pdb), $"{who}: no PDB beside the assembly");
                 List<Point> actual = Visible(c.Pdb, document: null);
-                // (a) One point per statement at its span, no other.
+                // (a) One point per reachable statement at its span, no other.
                 string[] actualShapes = [.. actual.Select(p => p.Shape).Order(StringComparer.Ordinal)];
                 Assert.True(expectedShapes.SequenceEqual(actualShapes),
-                    $"{who}: the visible sequence points are not one per statement at its span\nstatements:\n  {string.Join("\n  ", expectedShapes)}\npoints:\n  {string.Join("\n  ", actualShapes)}");
+                    $"{who}: the visible sequence points are not one per reachable statement at its span\nstatements:\n  {string.Join("\n  ", expectedShapes)}\npoints:\n  {string.Join("\n  ", actualShapes)}");
                 List<string> points = [.. actual.Select(p => p.ToString()).Order(StringComparer.Ordinal)];
                 if (first is null) first = points;
                 else Assert.True(first.SequenceEqual(points), $"{who}: the points differ from srm's\nsrm:\n  {string.Join("\n  ", first)}\ncecil:\n  {string.Join("\n  ", points)}");
 
-                // (b) Against the C# back end: its distinct spans are CIL's, and CIL's extra spans are unreachable statements'.
+                // (b) Against the C# back end: its distinct spans are exactly CIL's.
                 List<string> missing = [.. reference.Where(r => !points.Contains(r))];
                 Assert.True(missing.Count == 0, $"{who}: spans of the C# back end's PDB the CIL PDB lacks:\n  {string.Join("\n  ", missing)}");
-                List<string> extra = [.. actual.Where(p => !reference.Contains(p.ToString()) && !deadShapes.Contains(p.Shape)).Select(p => p.ToString())];
-                Assert.True(extra.Count == 0,
-                    $"{who}: CIL points the C# back end's PDB lacks, of statements that do not follow an unconditional STOP RUN or GOBACK:\n  {string.Join("\n  ", extra)}");
+                List<string> extra = [.. points.Where(p => !reference.Contains(p))];
+                Assert.True(extra.Count == 0, $"{who}: CIL points the C# back end's PDB lacks:\n  {string.Join("\n  ", extra)}");
             }
         });
     }
@@ -108,7 +104,9 @@ public sealed class CilPdbTests
                 Assert.True(c.Result.Success, CilWitness.Describe(c));
                 string who = $"{BackendNames.Of(c.Backend)} on {witness}";
                 var bound = RepositoryCodecTests.BindFile(Path.Combine(c.Directory, c.Witness.SourceFile), c.Witness.Edition, c.Witness.Format);
-                List<List<BoundStatement>> paragraphs = [.. bound.Units.Single().Bound.Paragraphs.Select(p => p.Statements.ToList())];
+                // a statement after an unconditional STOP RUN or GOBACK in its paragraph has no code and no point (kb/Work PB6867)
+                HashSet<BoundStatement> unreachable = [.. StatementReachability.Of(bound.Units.Single().Bound).Where(r => r.AfterUnconditionalEnd).Select(r => r.Statement)];
+                List<List<BoundStatement>> paragraphs = [.. bound.Units.Single().Bound.Paragraphs.Select(p => p.Statements.Where(st => !unreachable.Contains(st)).ToList())];
                 List<BoundStatement> statements = [.. paragraphs.SelectMany(p => p)];
                 HashSet<string> displayLiterals = [.. statements.OfType<BoundDisplay>().SelectMany(Literals)];
 

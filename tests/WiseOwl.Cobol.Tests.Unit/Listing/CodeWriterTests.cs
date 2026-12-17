@@ -235,10 +235,10 @@ public sealed class CodeWriterTests
         var span = new StatementSpan("a.cob", 3, 8, 3, 20, 12);
         var f = new RecordedFragment();
         var w = f.Writer;
-        using (w.MapStatement(span))
+        using (w.MapStatement(span, WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display))
         {
-            using (w.MapStatement(span)) w.Line("F();");
-            using (w.MapStatement(null)) w.Line("G();");
+            using (w.MapStatement(span, WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display)) w.Line("F();");
+            using (w.MapStatement(null, WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display)) w.Line("G();");
         }
         var kinds = f.Text.Recording.Select(o => o.Kind).ToList();
         Assert.Equal([RecordedKind.BeginStatement, RecordedKind.Line, RecordedKind.Line, RecordedKind.EndStatement], kinds);
@@ -254,7 +254,7 @@ public sealed class CodeWriterTests
         w.HideUnmappedLines(null);
         using (w.Block("class C"))
         using (w.Block("void M()"))
-        using (w.MapStatement(span))
+        using (w.MapStatement(span, WiseOwl.Cobol.Lowering.Tree.EmitFamily.Display))
             w.Line("F();");
         string plain = w.ToString();
         string text = f.Print();

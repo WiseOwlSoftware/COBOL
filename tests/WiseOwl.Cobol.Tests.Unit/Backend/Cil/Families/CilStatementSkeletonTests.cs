@@ -201,7 +201,7 @@ public sealed class CilStatementSkeletonTests
     // ── The witnesses ───────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The accepted witnesses, by name.</summary>
-    public static TheoryData<string> Witnesses => [.. CilWitnesses.All.Select(w => w.Name)];
+    public static TheoryData<string> Witnesses => [.. CilWitnesses.Admitted.Select(w => w.Name)];
 
     private static bool Update => Environment.GetEnvironmentVariable("WISEOWL_COBOL_UPDATE_SNAPSHOTS") == "1";
 
