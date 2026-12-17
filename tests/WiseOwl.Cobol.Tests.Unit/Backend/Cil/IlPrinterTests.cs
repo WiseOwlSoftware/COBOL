@@ -79,7 +79,14 @@ public sealed class IlPrinterTests
                  new CatchClause(invalid, null, null, new Block([Set(r, K(2))]))], null),
             new Return(L(r)),
         ]), []);
-        var type = new TypeDecl("Probe", TypeDeclKind.StaticClass, Visibility.Public, [], [run, round, sum, twice, holds, filtered], []);
+        // if (m is { } t) return t + 1; return -1;  over an int?: the empty property pattern of a Nullable<T> tests HasValue and stores the T (§2023 has no say: a C# test form the tree states)
+        var nullableInt = new GenericInstance(RuntimeRefs.Types.Nullable_1, [Int]);
+        var held = new Local(0, "t", Int);
+        var present = new MethodDecl("Present", [new ParameterDecl("m", nullableInt, Nullability.Oblivious, null)], Int, Nullability.Oblivious, true, Visibility.Public, new Block([
+            new If(new IsPattern(new Load(new ParamPlace(0, "m", nullableInt)), new PropertyPattern([]), held), new Block([new Return(Add(L(held), K(1)))]), null),
+            new Return(K(-1)),
+        ]), []);
+        var type = new TypeDecl("Probe", TypeDeclKind.StaticClass, Visibility.Public, [], [run, round, sum, twice, holds, filtered, present], []);
         // an instance method as a delegate bound to this (kb/Work PB6977): Func<int> Bind() => Seven;, the receiver, ldftn, newobj
         var counter = new ModuleType("Counter");
         var funcOfInt = new GenericInstance(new RuntimeType(new TypeRef("System.Runtime", "System", "Func`1", 1)), [Int]);
@@ -87,7 +94,11 @@ public sealed class IlPrinterTests
         var bind = new MethodDecl("Bind", [], funcOfInt, Nullability.Oblivious, false, Visibility.Public, new Block([
             new Return(new MethodGroup(new MethodRef(counter, "Seven", [], Int, false, 0), funcOfInt, new Load(new ThisPlace(counter)))),
         ]), []);
-        var bound = new TypeDecl("Counter", TypeDeclKind.SealedClass, Visibility.Public, [], [seven, bind], []);
+        // Func<int> Capture() => () => Seven();  a lambda that captures this: the printer binds its method to the instance
+        var capture = new MethodDecl("Capture", [], funcOfInt, Nullability.Oblivious, false, Visibility.Public, new Block([
+            new Return(new Lambda(null, [], new Block([new Return(new Call(new MethodRef(counter, "Seven", [], Int, false, 0), new Load(new ThisPlace(counter)), []))]), funcOfInt, false)),
+        ]), []);
+        var bound = new TypeDecl("Counter", TypeDeclKind.SealedClass, Visibility.Public, [], [seven, bind, capture], []);
         return new EmitModule([], new ModuleDecl("IlPrinterProbe", [type, bound], []));
     }
 
@@ -116,6 +127,9 @@ public sealed class IlPrinterTests
             Type counter = a.GetTypes().Single(t => t.Name == "Counter");
             var bound = (Func<int>)counter.GetMethod("Bind")!.Invoke(Activator.CreateInstance(counter), [])!;
             Assert.Equal(7, bound());   // the delegate binds the instance method itself
+            Assert.Equal(7, ((Func<int>)counter.GetMethod("Capture")!.Invoke(Activator.CreateInstance(counter), [])!)());   // the lambda reaches this
+            Assert.Equal(6, (int)probe.GetMethod("Present")!.Invoke(null, [5])!);      // a present int? stores its value
+            Assert.Equal(-1, (int)probe.GetMethod("Present")!.Invoke(null, new object?[] { null })!);   // an absent one skips the arm
         });
     }
 

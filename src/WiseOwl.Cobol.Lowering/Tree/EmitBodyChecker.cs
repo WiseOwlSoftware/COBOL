@@ -1001,18 +1001,24 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         var subject = Value(n.Operand);
         if (n.Pattern is VarPattern && n.Designation is null) Report(n, "B16: a var pattern has no designation to capture its subject");
-        if (n.Pattern is PropertyPattern && (subject is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, subject) || n.Operand is Constant { Value: null }))
+        // a Nullable<T> value tested by the empty property pattern is C#'s `x is { } v`: its designation is the T the value holds (kb/Work PB7251, the message length of a RECEIVE)
+        var held = n.Pattern is PropertyPattern { Subpatterns.IsEmpty: true } && NullableValue(subject) is { } inner ? inner : null;
+        if (n.Pattern is PropertyPattern && held is null && (subject is GenericParameter or ByRefType || EmitDeclarationChecker.IsValueType(_types, subject) || n.Operand is Constant { Value: null }))
             Report(n, $"a property pattern tests a value of type {T(subject)}, which is no reference");
-        if (n.Pattern is not VarPattern) Pattern(n.Pattern, subject);
+        if (n.Pattern is not VarPattern && held is null) Pattern(n.Pattern, subject);
         if (n.Designation is { } designation)
         {
             if (n.Pattern is not (PropertyPattern or VarPattern)) Report(n, "a designation follows a pattern other than a property pattern or a var pattern");
             if (!_declared.Add(designation.Id)) Report(n, $"local '{designation.Name}' is declared twice");
             _localScopes[^1].Add(designation.Id);
-            Same(n, designation.Type, subject, $"the designation '{designation.Name}'");
+            Same(n, designation.Type, held ?? subject, $"the designation '{designation.Name}'");
         }
         return n.Type;
     }
+
+    /// <summary>The <c>T</c> of a <c>Nullable&lt;T&gt;</c> value type, or null for any other type.</summary>
+    internal static EmitType? NullableValue(EmitType type) =>
+        type is GenericInstance { Definition: RuntimeType { Type: { Namespace: "System", Name: "Nullable`1" } }, Args: [var inner] } ? inner : null;
 
     /// <summary>The flow where <paramref name="condition"/> is true: a pattern test's designation is assigned there.</summary>
     private void WhenTrue(EmitExpr condition)

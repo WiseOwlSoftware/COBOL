@@ -657,7 +657,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         bool ecInt = ecState.Active;
         var ioCheck = IoCheckBody(self, decls, ecInt);
         ImmutableArray<ParameterDecl> ioParameters = [Param(b, "__f", Str), Param(b, "__atEnd", Bool), Param(b, "__invKey", Bool)];
-        if (doors.Local is { } ioCheckTo) ioCheckTo.Place(b.LocalFunctionDecl(b.NewLocalFunction("__IoCheck", ecInt ? Int : Bool), ioParameters, ioCheck));
+        if (doors.Local is { } ioCheckTo) ioCheckTo.Place(b.LocalFunctionDecl(dispatchState.IoCheckFunction(b, ecInt ? Int : Bool), ioParameters, ioCheck));
         else members.Add(b.Stamp(new MethodDecl("__IoCheck", ioParameters, ecInt ? Int : Bool,
             Nullability.Oblivious, false, Visibility.Private, ioCheck, [])));
         return members.ToImmutable();

@@ -11,6 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
 /// Emits the OPEN (ISO §2023:14.9.27), CLOSE (§2023:14.9.6) and UNLOCK (§2023:14.9.47) statements, the implicit CLOSE of
@@ -24,9 +25,11 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
     public void EmitOpen(BoundOpen o)
     {
         var w = ctx.Writer;
+        var (b, self) = Nodes();
+        using var family = b.Family(EmitFamily.FileInputOutput);
         foreach (var (file, mode, sharing, retry, tape, unsupported) in o.Files)
         {
-            if (unsupported is { } u) { w.Line(LoudStmt(u)); continue; }
+            if (unsupported is { } u) { w.Node(LoudStmt(b, u)); continue; }
             // ⛔ PER FILE, NOT PER STATEMENT. §2023:14.9.27.4 GR20 makes a multi-group OPEN equal to one separate
             // OPEN statement per file-name, "each hav[ing] the same open mode specification, the
             // sharing-phrase, retry-phrase, and REWIND phrase as specified in the OPEN statement" — i.e. the
@@ -40,28 +43,50 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
             // ⛔ THE FILE IS "IN THE PROCESS OF BEING OPENED" IN THE STATEMENT'S MODE FOR ITS WHOLE EXECUTION, its USE procedure
             // included, and not beyond it (§1985:VII.4.6.4 GR5 b)–e), §2023:14.9.49.4 GR6 b)–e)): see EmitOpenScope, which places
             // the statement's run below inside the scope.
-            var body = w.OpenStatements();
+            var body = StatementDoor.Capture(w, b, () =>
+            {
             bool shared = sharing is not null || retry is not null;
+            var key = UseTierEmitter.FileKey(b, file, self);
+            var (assign, dynamic) = io.Registration.ExecutingAssignment(file);
             if (shared)
             {
-                string modeEnum = RuntimeApi.FileOpenModeExpr(mode);
-                var (retryKind, retryAmount) = io.RenderRetry(retry);
-                string shHas = sharing is not null ? "true" : "false";
-                string shVal = sharing is { } sm ? SequentialIoEmitter.RuntimeSharing(sm) : $"{RuntimeApi.Access.FileSharingAllOther}";
+                var (_, retryAmount) = io.RenderRetry(retry);
                 // ⛔ THE TAPE PHRASE TRAVELS ON BOTH ARMS. SHARING/RETRY and the per-file-name tape phrase are
                 // independent phrases of one general format (§2023:14.9.27.2), so an OPEN may carry both; a phrase
                 // honoured on only the plain arm would report '07' for `OPEN INPUT F WITH NO REWIND` and '00'
                 // for the same statement once a SHARING phrase was added — the two-arm dispatch this whole
                 // item is an instance of, and the same hole swallowed REVERSED.
-                w.Line($"{RuntimeApi.FileOpenShared(FileKeyExpr(file), $"{modeEnum}, {shHas}, {shVal}, {retryKind}, {retryAmount}, {RuntimeApi.OpenTapePhraseExpr(tape)}, {io.Registration.ExecutingElementArgs(file)}")};");
+                var open = RuntimeRefs.CobolFile.OpenShared;
+                w.Node(b.Do(b.Call(open, null, key, FileDoors.EnumArg(b, open, 1, RuntimeApi.OpenModeOf(mode)), b.Constant(Flag, sharing is not null),
+                    FileDoors.EnumArg(b, open, 3, sharing is { } sm ? FileDoors.SharingOf(sm) : FileSharing.AllOther), FileDoors.EnumArg(b, open, 4, FileDoors.RetryKindOf(retry)),
+                    FileDoors.Amount(b, retryAmount), FileDoors.EnumArg(b, open, 6, FileDoors.TapeOf(tape)), FileDoors.Expr(b, assign, Str), b.Constant(Flag, dynamic),
+                    FileDoors.Expr(b, io.Registration.LinageArg(file), open.Definition.ParameterTypes[9]))));
             }
             else
             {
-                w.Line($"{RuntimeApi.FileOpen(FileKeyExpr(file), mode, tape, io.Registration.ExecutingElementArgs(file))};");
+                var page = FileDoors.Expr(b, io.Registration.LinageArg(file), RuntimeRefs.CobolFile.OpenInput.Definition.ParameterTypes[3]);
+                if (tape is not BoundOpenTapePhrase.None)
+                {
+                    var open = RuntimeRefs.CobolFile.OpenTape;
+                    w.Node(b.Do(b.Call(open, null, key, FileDoors.EnumArg(b, open, 1, RuntimeApi.OpenModeOf(mode)), FileDoors.EnumArg(b, open, 2, FileDoors.TapeOf(tape)),
+                        FileDoors.Expr(b, assign, Str), b.Constant(Flag, dynamic), page)));
+                }
+                else
+                {
+                    var open = mode switch
+                    {
+                        BoundOpenMode.Output => RuntimeRefs.CobolFile.OpenOutput,
+                        BoundOpenMode.Extend => RuntimeRefs.CobolFile.OpenExtend,
+                        BoundOpenMode.IO => RuntimeRefs.CobolFile.OpenIO,
+                        _ => RuntimeRefs.CobolFile.OpenInput,
+                    };
+                    w.Node(b.Do(b.Call(open, null, key, FileDoors.Expr(b, assign, Str), b.Constant(Flag, dynamic), page)));
+                }
             }
             if (io.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
             io.EmitUseHook(file, "OPEN");   // a failed OPEN reaches a mode-scoped USE via the being-opened mode (GR6b)
-            foreach (var statement in EmitOpenScope(file, mode, body.Close())) w.Node(statement);
+            });
+            foreach (var statement in EmitOpenScope(file, mode, b.Block(body))) w.Node(statement);
         }
     }
 
@@ -114,9 +139,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
         if (io.EmitStoreFileStatus(file) is { } statusStore) body.Add(statusStore);
         if (useProcedures is not null)
         {
-            var hook = ctx.Writer.OpenStatements();
-            useProcedures();
-            body.Add(hook.Close());
+            body.AddRange(StatementDoor.Capture(ctx.Writer, b, useProcedures));
         }
         return ModeScope(b, self, file, begin, body.ToImmutable());
     }
@@ -180,6 +203,9 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
 
     private EmitBuilder? _unitBuilder;
 
+    private static readonly PrimitiveType Str = new(Primitive.String);
+    private static readonly PrimitiveType Flag = new(Primitive.Boolean);
+
     // ⛔ THERE IS NO COMPILE-TIME LOCK-GOVERNANCE PREDICATE, AND THERE MUST NEVER BE ONE AGAIN.
     // Whether a connector is open FOR FILE SHARING is a RUN-TIME fact: ISO §2023:9.1.15 — "The SHARING phrase on an
     // OPEN statement overrides the SHARING clause in the file control entry for establishing the sharing mode"
@@ -209,7 +235,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
             // the updated status, and a RESUME NEXT STATEMENT falls straight to the next implicit CLOSE. Raising
             // it before the close would let a RESUME AT transfer out with the file still open.
             // The checking state is the statement's enabled set (StatementRaiseDeclarations.NodeKindRaises declares the name on BoundClose).
-            string? active = null;
+            Local? active = null;
             if (ec.Enabled("EC-REPORT-NOT-TERMINATED"))
             {
                 var (b, self) = Nodes();
@@ -217,16 +243,18 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
                 if (ActiveReportOf(b, self, file) is { } report)
                 {
                     w.Node(report.Declaration);
-                    active = report.Active.Name;
+                    active = report.Active;
                 }
             }
             foreach (var statement in EmitCloseStatement(file, kind, useProcedures: () => io.EmitUseHook(file, "CLOSE"))) w.Node(statement);
             if (active is not null)
-                using (w.Block($"if ({active})"))
-                {
-                    // Nonfatal (Table 13) — -1/-2/-3 continue to the next implicit CLOSE (GR10).
-                    ec.EmitConditionRaise("EC-REPORT-NOT-TERMINATED", "§2023:14.9.6.4 GR5 — after the CLOSE completed");
-                }
+            {
+                var (b, _) = Nodes();
+                using var family = b.Family(EmitFamily.FileInputOutput);
+                // Nonfatal (Table 13) — -1/-2/-3 continue to the next implicit CLOSE (GR10).
+                w.Node(b.If(b.Load(b.LocalAt(active)), b.Block(StatementDoor.Capture(w, b, () =>
+                    ec.EmitConditionRaise("EC-REPORT-NOT-TERMINATED", "§2023:14.9.6.4 GR5 — after the CLOSE completed")))));
+            }
         }
     }
 
@@ -235,7 +263,9 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
     public void EmitUnlock(BoundUnlock ul)
     {
         var w = ctx.Writer;
-        w.Line($"{RuntimeApi.FileUnlock(FileKeyExpr(ul.File), ul.Records ? "true" : "false")};");
+        var (b, self) = Nodes();
+        using var family = b.Family(EmitFamily.FileInputOutput);
+        w.Node(b.Do(b.Call(RuntimeRefs.CobolFile.Unlock, null, UseTierEmitter.FileKey(b, ul.File, self), b.Constant(Flag, ul.Records))));
         if (io.EmitStoreFileStatus(ul.File) is { } statusStore) w.Node(statusStore);
         io.EmitUseHook(ul.File, "UNLOCK");
     }

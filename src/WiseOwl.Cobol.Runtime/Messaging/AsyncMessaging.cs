@@ -42,7 +42,7 @@ public readonly record struct MessageWait(MessageWaitKind Kind, long Seconds)
 /// </summary>
 [GeneratedCodeCallable]
 public readonly record struct MessageOutcome(
-    [property: GeneratedCodeCallable] bool Successful, [property: GeneratedCodeCallable] MessageTag Tag, [property: GeneratedCodeCallable] string? Image, RecordExtents? Extents, MessageSlot[]? Slots, [property: GeneratedCodeCallable] long? Length,
+    [property: GeneratedCodeCallable] bool Successful, [property: GeneratedCodeCallable] MessageTag Tag, [property: GeneratedCodeCallable] string? Image, [property: GeneratedCodeCallable] RecordExtents? Extents, [property: GeneratedCodeCallable] MessageSlot[]? Slots, [property: GeneratedCodeCallable] long? Length,
     [property: GeneratedCodeCallable] string? Raised, bool RaisedFatal, string? Detail);
 
 /// <summary>
