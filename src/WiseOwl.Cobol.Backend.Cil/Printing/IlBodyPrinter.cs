@@ -1051,6 +1051,30 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     /// admits one to an IL writer.</summary>
     public Unit Visit(IsPattern n)
     {
+        if (n.Pattern is PropertyPattern { Subpatterns.IsEmpty: true } && EmitBodyChecker.NullableValue(n.Operand.Type) is { } held)
+        {
+            // `x is { } v` of a Nullable<T>: the value is copied to a temporary, tested by HasValue, and on success its T is stored into the designation
+            var nullable = n.Operand.Type;
+            IlLabel absent = _il.DefineLabel(), end = _il.DefineLabel();
+            IlLocal temp = _il.DeclareLocal(_refs.Type(nullable));
+            Emit(n.Operand);
+            _il.Emit(IlOp.Stloc, temp);
+            _il.Emit(IlOp.Ldloca, temp);
+            _il.Emit(IlOp.Call, _refs.Method(RuntimeRefs.Nullable_1.get_HasValue.On(held)));
+            _il.Branch(IlOp.Brfalse, absent);
+            if (n.Designation is { } designation)
+            {
+                _il.Emit(IlOp.Ldloca, temp);
+                _il.Emit(IlOp.Call, _refs.Method(RuntimeRefs.Nullable_1.GetValueOrDefault.On(held)));
+                _il.Emit(IlOp.Stloc, LocalOf(designation));
+            }
+            _il.Emit(IlOp.Ldc_I4, 1);
+            _il.Branch(IlOp.Br, end);
+            _il.MarkLabel(absent);
+            _il.Emit(IlOp.Ldc_I4, 0);
+            _il.MarkLabel(end);
+            return default;
+        }
         if (n.Pattern is not VarPattern) throw Unprinted(n);
         Capture(n);
         _il.Emit(IlOp.Ldc_I4, 1);

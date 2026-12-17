@@ -118,7 +118,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         // GR3 - "the length ... of the message received", when the message carries one (a long? the outcome holds)
         var length = b.NewLocal($"{m.Name}len", Long);
         var lengthStore = StatementDoor.Capture(w, b, () => arith.StoreArith(n.Length, new NumX(b.Load(b.LocalAt(length)), 0), CobolRounding.Truncation));
-        foreach (var statement in MessagingDoors.WhenPresent(w, b, Read(b, RuntimeRefs.MessageOutcome.get_Length, m), length, lengthStore)) w.Node(statement);
+        w.Node(b.If(b.IsPattern(Read(b, RuntimeRefs.MessageOutcome.get_Length, m), b.PropertyPattern(), length), b.Block(lengthStore)));
         // GR1 a) - the tag of the requestor whose message this is
         var tag = MessagingDoors.Write(w, tree, n.From, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m)).Select(store => b.Commented(store, "GR1 a) - the tag of the requestor whose message this is")).ToImmutableArray();
         w.Node(b.If(b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.MessageTag.get_IsNull, Read(b, RuntimeRefs.MessageOutcome.get_Tag, m))), b.Block(tag)));
