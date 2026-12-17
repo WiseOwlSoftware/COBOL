@@ -23,7 +23,7 @@ on:
   workflow_dispatch:
 
 # A push run is never cancelled (it is that commit's only verdict); a pull request's run is superseded when its head
-# moves. Merge-group refs are unique per group, so the `supersede` job cancels the groups the queue replaced.
+# moves.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -35,10 +35,8 @@ concurrency:
 # log) through ./.github/actions/upload-results, so a red is read from the artifact without a re-run. No job sets a
 # variable that narrows a test run except WISEOWL_COBOL_SHARD.
 jobs:
-  # ── WHETHER THE MATRIX RUNS, AND WHAT EACH LEG RUNS. The plan (scripts/ci_plan.py) gives each leg its configuration
-  # (Linux Release, Windows Debug), its test assemblies and the generated targets they need. In a merge group it reads
-  # the build store's ref, and a Windows target whose pass the local gate recorded at this tree's exact key is not run
-  # again; Linux always runs every target. ──
+  # ── WHETHER THE MATRIX RUNS. When it does, every leg builds and runs every test assembly: Linux in Release, Windows in
+  # Debug. ──
   changes:
     name: changes (does this commit need the matrix?)
     runs-on: ubuntu-26.04
@@ -49,31 +47,7 @@ jobs:
     outputs:
       run_matrix: ${{ steps.decide.outputs.run_matrix }}
       reason: ${{ steps.decide.outputs.reason }}
-      linux_configuration: ${{ steps.plan.outputs.linux_configuration }}
-      linux_targets: ${{ steps.plan.outputs.linux_targets }}
-      linux_generate: ${{ steps.plan.outputs.linux_generate }}
-      windows_configuration: ${{ steps.plan.outputs.windows_configuration }}
-      windows_targets: ${{ steps.plan.outputs.windows_targets }}
-      windows_generate: ${{ steps.plan.outputs.windows_generate }}
     steps:
-      - id: checkout
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true  # one retry follows
-        with:
-          submodules: false
-          fetch-depth: 0
-          filter: blob:none
-      - if: steps.checkout.outcome != 'success'
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        with:
-          submodules: false
-          fetch-depth: 0
-          filter: blob:none
-      - name: Setup the toolchain (toolchain.env's exact versions, cached)
-        uses: ./.github/actions/setup-toolchain
-        timeout-minutes: 5
       - name: Decide whether the matrix runs
         id: decide
         shell: bash
@@ -106,144 +80,11 @@ jobs:
           { echo "run_matrix=$run_matrix"; echo "reason=$reason"; } >> "$GITHUB_OUTPUT"
           echo "run_matrix=$run_matrix: $reason"
           { echo "### changes"; echo; echo "\`run_matrix\` = **$run_matrix**: $reason"; } >> "$GITHUB_STEP_SUMMARY"
-      - name: Plan — each target's key per leg, and the passes the store ref holds (ci_plan.py)
-        id: plan
-        if: steps.decide.outputs.run_matrix == 'true'
-        shell: bash
-        env:
-          EVENT: ${{ github.event_name }}
-        run: |
-          set -euo pipefail
-          if [ "$EVENT" = "merge_group" ]; then records=(--remote origin); else records=(--no-records); fi
-          python3 scripts/ci_plan.py plan "${records[@]}" --github-output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
-
-  # ── Cancel the merge-group runs the queue replaced (an entry ahead failed or left, so GitHub rebuilt the groups
-  # behind it), so they release their runners. Every step is continue-on-error: it never decides a verdict. The sparse
-  # checkout lists every module scripts/orchestrator/cancel_superseded.py imports. ──
-  supersede:
-    name: supersede (cancel the merge-group runs the queue replaced)
-    if: github.event_name == 'merge_group'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    permissions:
-      actions: write          # cancel a superseded workflow run: this job only
-      contents: read          # the sparse checkout of the script
-      pull-requests: read     # the merge queue's entries (GraphQL mergeQueue), each a pull request
-    steps:
-      - id: checkout
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true  # one retry follows (kb/Work PB4324)
-        with:
-          submodules: false
-          # scripts/standard_streams.py: every orchestrator script imports its one UTF-8 switch (kb/Work PB3637)
-          # scripts/sparse_checkout.py (kb/Work PB3787) holds this list: every file the job runs, and every module those
-          # import anywhere in their text (a function body's lazy import too, kb/Work PB3810), must be listed, or the
-          # continue-on-error script step cancels nothing while the run stays green
-          sparse-checkout: |
-            scripts/orchestrator
-            scripts/standard_streams.py
-            scripts/live_tools.py
-            scripts/scratch_repo.py
-            scripts/selftest_layout.py
-            .github/actions/setup-toolchain
-            toolchain.env
-            scripts/install-tool.sh
-            scripts/toolchain.py
-          sparse-checkout-cone-mode: false
-      - id: checkout-retry
-        if: steps.checkout.outcome != 'success'
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true
-        with:
-          submodules: false
-          sparse-checkout: |
-            scripts/orchestrator
-            scripts/standard_streams.py
-            scripts/live_tools.py
-            scripts/scratch_repo.py
-            scripts/selftest_layout.py
-            .github/actions/setup-toolchain
-            toolchain.env
-            scripts/install-tool.sh
-            scripts/toolchain.py
-          sparse-checkout-cone-mode: false
-      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
-        if: steps.checkout.outcome == 'success' || steps.checkout-retry.outcome == 'success'
-        continue-on-error: true
-        uses: ./.github/actions/setup-toolchain
-        timeout-minutes: 5
-      - name: Cancel the superseded merge-group runs (cancel_superseded.py)
-        if: steps.checkout.outcome == 'success' || steps.checkout-retry.outcome == 'success'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          RUN_ID: ${{ github.run_id }}
-          SHA: ${{ github.sha }}
-        run: python3 scripts/orchestrator/cancel_superseded.py --repo "$REPO" --run-id "$RUN_ID" --sha "$SHA"
-      - name: Say that the checkout failed, so nothing was cancelled
-        if: steps.checkout.outcome != 'success' && steps.checkout-retry.outcome != 'success'
-        continue-on-error: true
-        env:
-          CHECKOUT_OUTCOME: ${{ steps.checkout-retry.outcome }}
-        run: echo "::warning::supersede - the checkout ended $CHECKOUT_OUTCOME, so no superseded merge-group run was cancelled; housekeeping never decides a verdict (kb/Work PB3820)"
-
-  # ── THE TEST MATRIX. Each leg runs what the plan gives it (`needs.changes.outputs.<leg>_configuration` and
-  # `<leg>_targets`), every test step gated on its assembly being in the set. Linux runs Release and every target;
-  # Windows runs Debug, the local gate's configuration, so a recorded local pass at this tree's key stands for it, and
-  # the Windows matrix is skipped when every target has one. Every build is TreatWarningsAsErrors. ──
-  # ── LINUX'S GENERATED TARGETS, MADE ONCE FOR EVERY SHARD (kb/Work PB5231, PB5235; scripts/ci_plan.py
-  # `generate`): the conformance suite's manifests are a generated target that Conformance's key takes the OUTPUT digest
-  # of. This job makes the plan's `linux_generate` once, traced, exactly as the gate does (`buildgraph.bring_up_to_date`),
-  # and every Linux shard downloads it and hands it to its Conformance listing and hosts in WISEOWL_COBOL_GATE_SUITE:
-  # without it each host generates its own (SuiteManifest), a suite no key names. A digest the plan took from the store
-  # ref must be reproduced (Nondeterministic otherwise). ──
-  linux-generate:
-    name: Linux generated targets (once, for every shard)
-    needs: changes
-    if: needs.changes.outputs.run_matrix == 'true' && needs.changes.outputs.linux_generate != '{}'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    outputs:
-      digests: ${{ steps.generate.outputs.digests }}
-    steps:
-      - id: checkout
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true  # one retry follows (kb/Work PB4324)
-        with:
-          submodules: false
-      - if: steps.checkout.outcome != 'success'
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        with:
-          submodules: false
-      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
-        uses: ./.github/actions/setup-toolchain
-        timeout-minutes: 5
-      - name: Generate the plan's generated targets, traced (ci_plan.py generate)
-        id: generate
-        shell: bash
-        env:
-          EXPECT: ${{ needs.changes.outputs.linux_generate }}
-        run: |
-          set -euo pipefail
-          . scripts/python-resolve.sh
-          "$PY" scripts/ci_plan.py generate --leg linux --expect "$EXPECT" --github-output "$GITHUB_OUTPUT"
-      - name: Upload the generated outputs (every Linux shard downloads them)
-        if: ${{ always() }}
-        uses: ./.github/actions/upload-results
-        with:
-          name: generated-linux
-          path: TestResults/generated/
 
   linux-shard:
     name: Linux shard ${{ matrix.shard }}/16
-    needs: [changes, linux-generate]
-    # `!failure()`: linux-generate is skipped when the plan generates nothing for this leg, which must not skip the shards.
-    if: ${{ !cancelled() && !failure() && needs.changes.outputs.run_matrix == 'true' && needs.changes.outputs.linux_targets != '[]' }}
+    needs: changes
+    if: ${{ needs.changes.outputs.run_matrix == 'true' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 35   # about 2x the longest recent shard run
     strategy:
@@ -292,49 +133,36 @@ jobs:
       # The Frontend's ANTLR generation needs java + pwsh (toolchain.env's, from ./.github/actions/setup-toolchain);
       # Generated/ is a PURE BUILD OUTPUT, untracked since DEVLOG 596 — a fresh checkout always regenerates, and a failed
       # generation FAILS the build.
-      - name: Build the solution (the plan's configuration)
-        run: dotnet build WiseOwl.Cobol.sln --configuration ${{ needs.changes.outputs.linux_configuration }}
-      # The POPULATIONS every Linux shard's trx is checked against (`ci-gate`), listed once, from shard 1's build: the
-      # assemblies the plan runs.
-      # The leg's generated outputs, made once by linux-generate (kb/Work PB5231, PB5235): the listing and every host
-      # that depends on one is handed its directory, so no host generates its own.
-      - name: Download the leg's generated outputs (made once by linux-generate)
-        if: needs.changes.outputs.linux_generate != '{}'
-        uses: ./.github/actions/download-results
-        with:
-          name: generated-linux
-          path: TestResults/handed/generated-linux
-      - name: List the discovered populations (shard 1; ci_plan.py list, scrubbed, handed the generated outputs)
+      - name: Build the solution (Release)
+        run: dotnet build WiseOwl.Cobol.sln --configuration Release
+      # The POPULATIONS every Linux shard's trx is checked against (`ci-gate`), listed once, from shard 1's build.
+      - name: List the discovered populations (shard 1; test_population.py list, scrubbed)
         if: matrix.shard == 1
         shell: bash
-        env:
-          TARGETS: ${{ needs.changes.outputs.linux_targets }}
         run: |
           set -euo pipefail
           . scripts/python-resolve.sh
-          # Each assembly of the plan's set, from its build target's project, its listing handed what the target depends
-          # on (ci_plan.py list; kb/Work PB5235): the JSON list never passes through the shell.
-          "$PY" scripts/ci_plan.py list --targets "$TARGETS" --configuration ${{ needs.changes.outputs.linux_configuration }} \
-            --generated "${{ github.workspace }}/TestResults/handed/generated-linux" --out-dir TestResults/${{ runner.os }}-shard
+          for asm in Unit Characterization Conformance; do
+            "$PY" scripts/test_population.py list --project tests/WiseOwl.Cobol.Tests.$asm/WiseOwl.Cobol.Tests.$asm.csproj --configuration Release \
+              --out TestResults/${{ runner.os }}-shard/$asm.list.txt
+          done
       - name: Unit, this shard
-        if: contains(fromJSON(needs.changes.outputs.linux_targets), 'Unit')
+        if: true
         env:
-          WISEOWL_COBOL_GATE_SUITE: ${{ github.workspace }}/TestResults/handed/generated-linux/conformance-suite
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/Unit.observations.log
-        run: dotnet test tests/WiseOwl.Cobol.Tests.Unit/WiseOwl.Cobol.Tests.Unit.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=Unit.trx" --results-directory TestResults/${{ runner.os }}-shard
+        run: dotnet test tests/WiseOwl.Cobol.Tests.Unit/WiseOwl.Cobol.Tests.Unit.csproj --no-build --configuration Release --logger "trx;LogFileName=Unit.trx" --results-directory TestResults/${{ runner.os }}-shard
       # The repository drift tests (kb/Work PB5230): the tests that bind the documents, records, scripts, CI files and test
       # sources to each other and to the compiler, split out of Unit so each assembly's target keys on its own inputs.
       - name: Characterization snapshots (behavior-neutrality gate), this shard
-        if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.linux_targets), 'Characterization') }}
+        if: ${{ !cancelled() }}
         env:
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/Characterization.observations.log
-        run: dotnet test tests/WiseOwl.Cobol.Tests.Characterization/WiseOwl.Cobol.Tests.Characterization.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=Characterization.trx" --results-directory TestResults/${{ runner.os }}-shard
+        run: dotnet test tests/WiseOwl.Cobol.Tests.Characterization/WiseOwl.Cobol.Tests.Characterization.csproj --no-build --configuration Release --logger "trx;LogFileName=Characterization.trx" --results-directory TestResults/${{ runner.os }}-shard
       - name: Conformance, this shard
-        if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.linux_targets), 'Conformance') }}
+        if: ${{ !cancelled() }}
         env:
-          WISEOWL_COBOL_GATE_SUITE: ${{ github.workspace }}/TestResults/handed/generated-linux/conformance-suite
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/Conformance.observations.log
-        run: dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --logger "trx;LogFileName=Conformance.trx" --results-directory TestResults/${{ runner.os }}-shard
+        run: dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build --configuration Release --logger "trx;LogFileName=Conformance.trx" --results-directory TestResults/${{ runner.os }}-shard
       # ── INV-1-STRONG (VERSION_TEST_MATRIX_DESIGN §8; rearch P3 step 8), A STEP OF EVERY LINUX SHARD: the full NIST golden
       # battery must re-run BYTE-EXACT at the shipping default edition in migration mode (--std 2023 --permissive) — the
       # roadmap's fatal-challenge criterion (a construct whose 2023 output differs from its 85 output is an un-gated
@@ -346,26 +174,12 @@ jobs:
       # match `NistDifferentialTests_P0.NistProgram_MatchesGolden`. INV-1 permissive CONTINUITY (compile-only, all four
       # editions) is the in-process VersionMatrixTests.Cobol85Program_StillCompilesAtLaterEdition, a Conformance case. ──
       - name: INV-1-strong, this shard (NIST goldens byte-exact at --std 2023 --permissive)
-        if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.linux_targets), 'Conformance') }}
+        if: ${{ !cancelled() }}
         env:
           WISEOWL_COBOL_NIST_STD: "2023"
           WISEOWL_COBOL_NIST_PERMISSIVE: "1"
-          WISEOWL_COBOL_GATE_SUITE: ${{ github.workspace }}/TestResults/handed/generated-linux/conformance-suite
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/Conformance.observations.log
-        run: dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build --configuration ${{ needs.changes.outputs.linux_configuration }} --filter "FullyQualifiedName~NistProgram_MatchesGolden" --logger "trx;LogFileName=inv1-strong.trx" --results-directory TestResults/${{ runner.os }}-shard
-      # ── THE HOSTS RAN WHAT THEY WERE HANDED (kb/Work PB5231 R1-2; gate.py `_check_generated`, in CI): each generated
-      # output still has the digest linux-generate wrote, and no host's harness log records generating its own. ──
-      - name: The hosts ran the generated outputs they were handed (ci_plan.py handed)
-        if: ${{ !cancelled() && needs.changes.outputs.linux_generate != '{}' }}
-        shell: bash
-        env:
-          TARGETS: ${{ needs.changes.outputs.linux_targets }}
-          DIGESTS: ${{ needs.linux-generate.outputs.digests }}
-        run: |
-          set -euo pipefail
-          . scripts/python-resolve.sh
-          "$PY" scripts/ci_plan.py handed --targets "$TARGETS" --digests "$DIGESTS" \
-            --generated "${{ github.workspace }}/TestResults/handed/generated-linux" --results TestResults/${{ runner.os }}-shard
+        run: dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build --configuration Release --filter "FullyQualifiedName~NistProgram_MatchesGolden" --logger "trx;LogFileName=inv1-strong.trx" --results-directory TestResults/${{ runner.os }}-shard
       - name: Upload test results (TRX + shard 1's population listings + harness log)
         if: ${{ always() }}
         uses: ./.github/actions/upload-results
@@ -373,60 +187,12 @@ jobs:
           name: test-results-${{ runner.os }}-shard-${{ matrix.shard }}
           path: TestResults/${{ runner.os }}-shard/
 
-  # The Windows twin of linux-shard: seven shards, the plan's configuration (Debug, the local gate's), the same weights
-  # and the same name check (`ci-gate`). The cross-platform net is load-bearing (the 2026-08-07 BOM break was
-  # Windows-caught), so a target runs here unless the owner's machine passed it at this merged tree's very key, on
-  # Windows, in Debug, under toolchain.env's tools (kb/Work PB5235; the plan's log names the record accepted).
-  # ── WINDOWS'S GENERATED TARGETS, MADE ONCE FOR EVERY SHARD (kb/Work PB5231, PB5235; scripts/ci_plan.py
-  # `generate`): the conformance suite's manifests are a generated target that Conformance's key takes the OUTPUT digest
-  # of. This job makes the plan's `windows_generate` once, traced, exactly as the gate does (`buildgraph.bring_up_to_date`),
-  # and every Windows shard downloads it and hands it to its Conformance listing and hosts in WISEOWL_COBOL_GATE_SUITE:
-  # without it each host generates its own (SuiteManifest), a suite no key names. A digest the plan took from the store
-  # ref must be reproduced (Nondeterministic otherwise). ──
-  windows-generate:
-    name: Windows generated targets (once, for every shard)
-    needs: changes
-    if: needs.changes.outputs.run_matrix == 'true' && needs.changes.outputs.windows_generate != '{}'
-    runs-on: windows-2025-vs2026
-    timeout-minutes: 10
-    outputs:
-      digests: ${{ steps.generate.outputs.digests }}
-    steps:
-      - id: checkout
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        continue-on-error: true  # one retry follows (kb/Work PB4324)
-        with:
-          submodules: false
-      - if: steps.checkout.outcome != 'success'
-        uses: actions/checkout@v7
-        timeout-minutes: 5
-        with:
-          submodules: false
-      - name: Setup the toolchain (toolchain.env's exact versions, cached; kb/Work PB4007)
-        uses: ./.github/actions/setup-toolchain
-        timeout-minutes: 5
-      - name: Generate the plan's generated targets, traced (ci_plan.py generate)
-        id: generate
-        shell: bash
-        env:
-          EXPECT: ${{ needs.changes.outputs.windows_generate }}
-        run: |
-          set -euo pipefail
-          . scripts/python-resolve.sh
-          "$PY" scripts/ci_plan.py generate --leg windows --expect "$EXPECT" --github-output "$GITHUB_OUTPUT"
-      - name: Upload the generated outputs (every Windows shard downloads them)
-        if: ${{ always() }}
-        uses: ./.github/actions/upload-results
-        with:
-          name: generated-windows
-          path: TestResults/generated/
-
+  # The Windows twin of linux-shard: eight shards, Debug (the local check's configuration), the same weights and the same
+  # population check (`ci-gate`). The cross-platform net is load-bearing (the 2026-08-07 BOM break was Windows-caught).
   windows-shard:
     name: Windows shard ${{ matrix.shard }}/8
-    needs: [changes, windows-generate]
-    # `!failure()`: windows-generate is skipped when the plan generates nothing for this leg, which must not skip the shards.
-    if: ${{ !cancelled() && !failure() && needs.changes.outputs.run_matrix == 'true' && needs.changes.outputs.windows_targets != '[]' }}
+    needs: changes
+    if: ${{ needs.changes.outputs.run_matrix == 'true' }}
     runs-on: windows-2025-vs2026
     timeout-minutes: 30
     strategy:
@@ -466,62 +232,36 @@ jobs:
       - name: Fetch GnuCOBOL testsuite (pinned 3.2, sha256-verified)
         shell: pwsh
         run: ./scripts/fetch-gnucobol-tests.ps1
-      - name: Build the solution (the plan's configuration, warnings-as-errors)
-        run: dotnet build WiseOwl.Cobol.sln --configuration ${{ needs.changes.outputs.windows_configuration }}
-      # The POPULATIONS every Windows shard's trx is checked against (`ci-gate`), listed once, from shard 1's build: the
-      # assemblies the plan runs.
-      # The leg's generated outputs, made once by windows-generate (kb/Work PB5231, PB5235): the listing and every host
-      # that depends on one is handed its directory, so no host generates its own.
-      - name: Download the leg's generated outputs (made once by windows-generate)
-        if: needs.changes.outputs.windows_generate != '{}'
-        uses: ./.github/actions/download-results
-        with:
-          name: generated-windows
-          path: TestResults/handed/generated-windows
-      - name: List the discovered populations (shard 1; ci_plan.py list, scrubbed, handed the generated outputs)
+      - name: Build the solution (Debug, warnings-as-errors)
+        run: dotnet build WiseOwl.Cobol.sln --configuration Debug
+      # The POPULATIONS every Windows shard's trx is checked against (`ci-gate`), listed once, from shard 1's build.
+      - name: List the discovered populations (shard 1; test_population.py list, scrubbed)
         if: matrix.shard == 1
         shell: bash
-        env:
-          TARGETS: ${{ needs.changes.outputs.windows_targets }}
         run: |
           set -euo pipefail
           . scripts/python-resolve.sh
-          # Each assembly of the plan's set, from its build target's project, its listing handed what the target depends
-          # on (ci_plan.py list; kb/Work PB5235): the JSON list never passes through the shell.
-          "$PY" scripts/ci_plan.py list --targets "$TARGETS" --configuration ${{ needs.changes.outputs.windows_configuration }} \
-            --generated "${{ github.workspace }}/TestResults/handed/generated-windows" --out-dir TestResults/${{ runner.os }}-shard
+          for asm in Unit Characterization Conformance; do
+            "$PY" scripts/test_population.py list --project tests/WiseOwl.Cobol.Tests.$asm/WiseOwl.Cobol.Tests.$asm.csproj --configuration Debug \
+              --out TestResults/${{ runner.os }}-shard/$asm.list.txt
+          done
       - name: Unit, this shard
-        if: contains(fromJSON(needs.changes.outputs.windows_targets), 'Unit')
+        if: true
         env:
-          WISEOWL_COBOL_GATE_SUITE: ${{ github.workspace }}/TestResults/handed/generated-windows/conformance-suite
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/Unit.observations.log
-        run: dotnet test tests/WiseOwl.Cobol.Tests.Unit/WiseOwl.Cobol.Tests.Unit.csproj --no-build --configuration ${{ needs.changes.outputs.windows_configuration }} --logger "trx;LogFileName=Unit.trx" --results-directory TestResults/${{ runner.os }}-shard
+        run: dotnet test tests/WiseOwl.Cobol.Tests.Unit/WiseOwl.Cobol.Tests.Unit.csproj --no-build --configuration Debug --logger "trx;LogFileName=Unit.trx" --results-directory TestResults/${{ runner.os }}-shard
       # The repository drift tests (kb/Work PB5230): the tests that bind the documents, records, scripts, CI files and test
       # sources to each other and to the compiler, split out of Unit so each assembly's target keys on its own inputs.
       - name: Characterization snapshots (behavior-neutrality gate), this shard
-        if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.windows_targets), 'Characterization') }}
+        if: ${{ !cancelled() }}
         env:
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/Characterization.observations.log
-        run: dotnet test tests/WiseOwl.Cobol.Tests.Characterization/WiseOwl.Cobol.Tests.Characterization.csproj --no-build --configuration ${{ needs.changes.outputs.windows_configuration }} --logger "trx;LogFileName=Characterization.trx" --results-directory TestResults/${{ runner.os }}-shard
+        run: dotnet test tests/WiseOwl.Cobol.Tests.Characterization/WiseOwl.Cobol.Tests.Characterization.csproj --no-build --configuration Debug --logger "trx;LogFileName=Characterization.trx" --results-directory TestResults/${{ runner.os }}-shard
       - name: Conformance, this shard
-        if: ${{ !cancelled() && contains(fromJSON(needs.changes.outputs.windows_targets), 'Conformance') }}
+        if: ${{ !cancelled() }}
         env:
-          WISEOWL_COBOL_GATE_SUITE: ${{ github.workspace }}/TestResults/handed/generated-windows/conformance-suite
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/Conformance.observations.log
-        run: dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build --configuration ${{ needs.changes.outputs.windows_configuration }} --logger "trx;LogFileName=Conformance.trx" --results-directory TestResults/${{ runner.os }}-shard
-      # ── THE HOSTS RAN WHAT THEY WERE HANDED (kb/Work PB5231 R1-2; gate.py `_check_generated`, in CI): each generated
-      # output still has the digest windows-generate wrote, and no host's harness log records generating its own. ──
-      - name: The hosts ran the generated outputs they were handed (ci_plan.py handed)
-        if: ${{ !cancelled() && needs.changes.outputs.windows_generate != '{}' }}
-        shell: bash
-        env:
-          TARGETS: ${{ needs.changes.outputs.windows_targets }}
-          DIGESTS: ${{ needs.windows-generate.outputs.digests }}
-        run: |
-          set -euo pipefail
-          . scripts/python-resolve.sh
-          "$PY" scripts/ci_plan.py handed --targets "$TARGETS" --digests "$DIGESTS" \
-            --generated "${{ github.workspace }}/TestResults/handed/generated-windows" --results TestResults/${{ runner.os }}-shard
+        run: dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build --configuration Debug --logger "trx;LogFileName=Conformance.trx" --results-directory TestResults/${{ runner.os }}-shard
       - name: Upload test results (TRX + shard 1's population listings + harness log)
         if: ${{ always() }}
         uses: ./.github/actions/upload-results
@@ -673,7 +413,7 @@ jobs:
   ci-gate:
     name: ci-gate
     if: always()
-    needs: [changes, supersede, linux-generate, linux-shard, windows-generate, windows-shard, toolchain-cache, package-cache]
+    needs: [changes, linux-shard, windows-shard, toolchain-cache, package-cache]
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
@@ -741,25 +481,20 @@ jobs:
         with:
           pattern: test-results-*-shard-*
           path: shards
-      - name: The shards' union is exactly the discovered population, per OS and assembly the plan ran (test_population.py check)
+      - name: The shards' union is exactly the discovered population, per OS and assembly (test_population.py check)
         if: needs.changes.outputs.run_matrix == 'true' && (needs.linux-shard.result == 'success' || needs.linux-shard.result == 'skipped') && (needs.windows-shard.result == 'success' || needs.windows-shard.result == 'skipped') && (needs.linux-shard.result == 'success' || needs.windows-shard.result == 'success')
         shell: bash
-        env:
-          LINUX_TARGETS: ${{ needs.changes.outputs.linux_targets }}
-          WINDOWS_TARGETS: ${{ needs.changes.outputs.windows_targets }}
         run: |
           fail=0
           for os in Linux Windows; do
-            # The assemblies the plan ran on this OS (a target it accepted a pass for was not run, and is not checked).
-            if [ "$os" = Linux ]; then ran="$LINUX_TARGETS"; else ran="$WINDOWS_TARGETS"; fi
-            for assembly in $(printf '%s' "$ran" | jq -r '.[]'); do
+            for assembly in Unit Characterization Conformance; do
               python3 scripts/test_population.py check --label "$assembly ($os shards)" --assembly "$assembly" --leg "$os" \
                 --listing shards/test-results-$os-shard-1/$assembly.list.txt \
                 --trx shards/test-results-$os-shard-*/$assembly.trx \
                 || { echo "::error::POPULATION MISMATCH ($assembly, $os): the shards' union is not the discovered population — see the names above (a shard whose artifact upload failed after its retries is absent here: its job's warning names it)"; fail=1; }
             done
           done
-          if printf '%s' "$LINUX_TARGETS" | jq -e 'index("Conformance") != null' > /dev/null; then
+          if true; then
             python3 scripts/test_population.py check --label "INV-1-strong (Linux shards)" --method NistProgram_MatchesGolden \
               --listing shards/test-results-Linux-shard-1/Conformance.list.txt \
               --trx shards/test-results-Linux-shard-*/inv1-strong.trx \
