@@ -30,7 +30,7 @@ internal sealed partial class ExceptionPerformEmitter(EmitContext ctx, DispatchS
     public void EmitExceptionPerform(BoundExceptionPerform p)
     {
         // the matcher calls __RunF3, a member of the unit's class, or in an object-oriented method a local function no node declares yet: that PERFORM is its text
-        if (ctx.Tree is not { } tree || ctx.SelectorOwner is null)
+        if (ctx.Tree is not { } tree || ctx.UseMachineryOwner is null)
         {
             EmitTextExceptionPerform(p);
             return;

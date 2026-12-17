@@ -29,10 +29,10 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// family writes its nodes through it and keeps its text where it is null.</summary>
     public TreeEmission? Tree { get; } = tree;
 
-    /// <summary>⛔ THE CLASS WHOSE MEMBERS THE EXCEPTION SELECTION MACHINERY IS (<c>__EcDispatch</c>, <c>__EcPerform</c>, <c>__RunF3</c>, <c>__EcObjDispatch</c>): the unit's class, or
-    /// null in an object-oriented method, whose selectors are local functions of the method (<c>DispatchEmitter</c> writes them as its text). The one answer every raise site and the
-    /// Format 3 PERFORM read: a method lowers into its class's tree, so the tree alone does not say where the selectors stand.</summary>
-    public ModuleType? SelectorOwner => Element.Kind == EmittedElementKind.Method ? null : Tree?.Self;
+    /// <summary>⛔ THE CLASS WHOSE MEMBERS THE USE MACHINERY IS (the exception selectors <c>__EcDispatch</c>, <c>__EcPerform</c>, <c>__RunF3</c> and <c>__EcObjDispatch</c>, the input-output
+    /// checks <c>__IoCheck</c> and <c>__IoCheckEc</c>, a report's USE BEFORE REPORTING selector): the unit's class, or null in an object-oriented method, where they are local functions of
+    /// the method (<c>DispatchEmitter.UseMachinery</c>). The one answer every caller of them reads: a method lowers into its class's tree, so the tree alone does not say where they stand.</summary>
+    public ModuleType? UseMachineryOwner => Element.Kind == EmittedElementKind.Method ? null : Tree?.Self;
 
     private EmitBuilder? _ownBuilder;
 
