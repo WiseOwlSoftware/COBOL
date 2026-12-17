@@ -40,6 +40,11 @@ internal static class OoClassTableBuilder
     /// <para><paramref name="expansionAssembly"/> is true for the compilation of an expansion's own assembly (<c>ExpansionAssemblies</c>), whose
     /// one class is an expansion though its text names no EXPANDS entry here.</para>
     /// </summary>
+    /// <summary>The rule that class and interface definitions within a compilation group have unique names, at the edition in
+    /// force: §2002:8.4.5.3 and §2014:8.4.5.3 (one paragraph for both kinds), §2023:8.4.6.4. COBOL-85 has no class.</summary>
+    static string UniqueNamesRule(EditionContext edition) =>
+        edition.Edition.CiteRuleFrom2002("§2002:8.4.5.3", "§2023:8.4.6.4", "§2014:8.4.5.3");
+
     internal static OoClassTable Build(OoExpansion.Result expanded, SourceElementScopes elements, SourceMap sources, EditionContext edition,
         CompileInputs inputs, IOoImporter? importer = null, bool expansionAssembly = false)
     {
@@ -84,7 +89,7 @@ internal static class OoClassTableBuilder
             {
                 edition.Error(DiagnosticCatalog.OoDefinitionNameNotUnique,
                     $"duplicate interface definition '{iname}' — interface definitions within a compilation group "
-                    + "shall have unique interface-names (ISO §2023:8.4.6.4)");
+                    + $"shall have unique interface-names ({UniqueNamesRule(edition)})");
                 continue;
             }
             table.Names.DeclareInterface(isym, ictx.interfaceName(0).Start);
@@ -284,7 +289,7 @@ internal static class OoClassTableBuilder
             {
                 edition.Error(DiagnosticCatalog.OoDefinitionNameNotUnique,
                     $"duplicate class definition '{name}' — object class definitions within a compilation group shall "
-                    + "have unique object-class-names (ISO §2023:8.4.6.4; class names compare case-insensitively and map to "
+                    + $"have unique object-class-names ({UniqueNamesRule(edition)}; class names compare case-insensitively and map to "
                     + "one emitted type)");
                 continue;
             }

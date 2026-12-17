@@ -3,5 +3,5 @@
  "rule-digest": "0d6d75066ca6",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#WindowScopeOf; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#Subscript",
- "test-ref": "conformance:cases/14.8.4@2002-CALL-STATEMENT/pb5762-call-by-reference-subscript-bound-2002"
+ "test-ref": "conformance:cases/14.8.4@2002-CALL-STATEMENT/pb5762-call-by-reference-subscript-bound-2002; conformance:cases/14.8.4@2002-CALL-statement/2002-GR-14_8_4_3-3"
 }
