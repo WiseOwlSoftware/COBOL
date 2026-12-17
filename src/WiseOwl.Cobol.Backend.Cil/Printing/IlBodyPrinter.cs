@@ -191,14 +191,28 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         _point = (span, resumed);
     }
 
-    /// <summary>The point a loop's header carries, at its entry: the loop's test (and a <c>for</c> loop's step) is code of the header, which the C# back end writes on the header's
-    /// line, so it carries the header's point however the code after a statement nested in the body left it (DESIGN-listing section 6.9).</summary>
-    private (StatementSpan Span, bool Resumed)? HeaderPoint() => _scopes.Count > 0 ? _point : null;
+    /// <summary>The point a loop's header carries inside a statement (<see cref="InScope"/>): the loop's test (and a <c>for</c> loop's step) is code of the header, which the C#
+    /// back end writes on the header's line, so it carries what that line carries however the body's code left the point (DESIGN-listing section 6.9). The line takes a point
+    /// only where one is due: the statement's point when the header is the first code after it was marked (<see cref="Point"/> non-null), and none, a hidden point, when the
+    /// statement's own code precedes the header on its earlier lines.</summary>
+    private readonly record struct Header(bool InScope, (StatementSpan Span, bool Resumed)? Point);
 
-    /// <summary>Mark <paramref name="header"/> (<see cref="HeaderPoint"/>) again where the loop's header code resumes after its body, when the body's code left another point.</summary>
-    private void ResumeHeader((StatementSpan Span, bool Resumed)? header)
+    /// <summary>The header of a loop that begins at the next instruction (<see cref="Header"/>).</summary>
+    private Header HeaderAt() => _scopes.TryPeek(out var scope) ? new Header(true, scope.Instruction == _il.Count ? _point : null) : new Header(false, null);
+
+    /// <summary>Give the code at the next instruction the point of <paramref name="header"/>, its loop's header, unless that code already carries it.</summary>
+    private void ResumeHeader(Header header)
     {
-        if (header is { } point && _point != point) Point(point.Span, point.Resumed);
+        if (!header.InScope) return;
+        if (header.Point is { } point)
+        {
+            if (_point != point) Point(point.Span, point.Resumed);
+        }
+        else if (_point is not null && _lastDocument is { } document)
+        {
+            _il.MarkHiddenSequencePoint(document);
+            _point = null;
+        }
     }
 
     public bool Visit(Block n)
@@ -265,7 +279,8 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
 
     public bool Visit(While n)
     {
-        var header = HeaderPoint();
+        var header = HeaderAt();
+        ResumeHeader(header);
         IlLabel test = _il.DefineLabel(), body = _il.DefineLabel();
         _il.Branch(IlOp.Br, test);
         _il.MarkLabel(body);
@@ -280,7 +295,8 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
 
     public bool Visit(For n)
     {
-        var header = HeaderPoint();
+        var header = HeaderAt();
+        ResumeHeader(header);
         if (n.Environment is { } id)
         {
             // the loop's variables are one variable for the whole loop (ECMA-334 §13.9.4), fields of an environment made at the for's entry, as C# makes it
@@ -300,8 +316,8 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         return ForLoop(n, header);
     }
 
-    /// <summary>A <c>for</c> loop after its variables are initialized: <paramref name="header"/> is the point its header carries (<see cref="HeaderPoint"/>).</summary>
-    private bool ForLoop(For n, (StatementSpan Span, bool Resumed)? header)
+    /// <summary>A <c>for</c> loop after its variables are initialized: <paramref name="header"/> is its header (<see cref="HeaderAt"/>).</summary>
+    private bool ForLoop(For n, Header header)
     {
         IlLabel test = _il.DefineLabel(), body = _il.DefineLabel();
         _il.Branch(IlOp.Br, test);
