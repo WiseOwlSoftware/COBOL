@@ -663,7 +663,9 @@ internal sealed partial class PlaceTree
     public EmitStmt WriteGroupImage(Place group, EmitExpr image) => group switch
     {
         RedefViewPlace { Coding: null } v => WindowWrite(v, image),
-        RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"a group image stored into a {group.GetType().Name} (its write distributes it)"),
+        // a level-66 alias is an alphanumeric group over the storage it spans (§2023:13.18.45.4 GR2): its group image is its value, distributed into its leaves (PlaceRenderer.WriteGroupImage's arm)
+        RenamesPlace n => WriteRenames(n, image),
+        RedefViewPlace or DebugRegisterPlace => throw Unbuilt($"a group image stored into a {group.GetType().Name} (its write distributes it)"),
         _ when !group.ImageCapable => throw Unbuilt("a group image stored into a group that has none (the Tier-C island)"),
         // §2023:13.18.38.4 GR8a: data-name-1 outside the group, so the image lands in the current extent only, spliced over the inner's image (PlaceRenderer.ReceiveInto)
         OdoGroupPlace o when PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving) =>

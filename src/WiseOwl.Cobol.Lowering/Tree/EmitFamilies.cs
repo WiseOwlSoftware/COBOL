@@ -209,7 +209,7 @@ public static class EmitFamilies
             S("Emit/IntrinsicBodies.cs"), S("Emit/IntrinsicCarrierBodies.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.PlaceAccess, "data place access",
             S("Roslyn/PlaceRenderer.cs"), S("Roslyn/ReceiverContext.cs"), S("Roslyn/PlaceIdentification.cs"), S("Emit/OperandText.cs"), S("Emit/SendingRef.cs"),
-            S("Verbs/ReceivingStore.cs"), S("Roslyn/PlaceTree.cs"), S("Roslyn/PlaceTreeRegisters.cs"), S("Roslyn/PlaceFacts.cs")).At(EmitFamilyStatus.Converted),
+            S("Verbs/ReceivingStore.cs"), S("Roslyn/PlaceTree.cs"), S("Roslyn/PlaceTreeRegisters.cs"), S("Roslyn/PlaceTreeRenames.cs"), S("Roslyn/PlaceFacts.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.NumericExpressions, "numeric expressions", S("Emit/NumericRenderer.cs")).At(EmitFamilyStatus.Converted),
     ];
 

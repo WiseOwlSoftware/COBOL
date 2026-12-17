@@ -45,11 +45,6 @@ internal static class FileDoors
     public static System.Collections.Immutable.ImmutableArray<EmitStmt> Statements(CodeWriter w, EmitBuilder b, string text) =>
         StatementDoor.Capture(w, b, () => w.Line(text));
 
-    /// <summary>The store of <paramref name="value"/> into a place <see cref="PlaceTree"/> states no write for yet (a level-66 RENAMES alias: <c>PlaceRenderer.Write</c>'s
-    /// distribution into the leaves it spans), as the statements its text records.</summary>
-    public static System.Collections.Immutable.ImmutableArray<EmitStmt> RefusedStore(CodeWriter w, EmitBuilder b, Place place, EmitExpr value) =>
-        Statements(w, b, Roslyn.PlaceRenderer.Write(place, EmitHole.Text(value)));
-
     /// <summary>The gate of a statement's NOT phrase (<see cref="SequentialIoEmitter.UseHookResult.NotPhraseGate"/>) as a node, or null when no hook can interrupt a success.</summary>
     public static EmitExpr? Gate(EmitBuilder b, SequentialIoEmitter.UseHookResult hook) => hook.NotPhraseGate;
 

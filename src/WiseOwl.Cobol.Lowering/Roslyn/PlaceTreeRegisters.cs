@@ -95,6 +95,7 @@ internal sealed partial class PlaceTree
         // §2023:8.4.3.15.3 SR1 admits PAGE-COUNTER wherever an integer data item may appear and SR3 bars only LINE-COUNTER from the receiving side: the engine keeps it
         ReportPageCounterPlace pc => _b.Do(_b.Call(RuntimeRefs.CobolReport.SetPageCounter, ReportEngine(pc.ReportIndex, pc.Depth), PageCounterValue(image))),
         DebugRegisterPlace d => DebugWrite(d.Member, image),
+        RenamesPlace n => WriteRenames(n, image),
         CapacityRegisterPlace => throw new InvalidOperationException("the CAPACITY register is set only by SET Format 14 (ISO §2023:13.18.38.3 SR30-32); a direct store must be rejected COBOL1523 at bind time and never reach PlaceTree.Write"),
         ExceptionObjectPlace => throw new InvalidOperationException("EXCEPTION-OBJECT shall not be specified as a receiving operand (ISO §2023:8.4.3.6.3 SR1); a store must be rejected at bind time and never reach PlaceTree.Write"),
         _ => throw Unbuilt($"a store into a {p.GetType().Name}"),
