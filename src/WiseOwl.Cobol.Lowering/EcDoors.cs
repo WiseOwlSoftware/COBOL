@@ -15,10 +15,6 @@ internal sealed partial class EcEmitter
     /// <summary>The raised object an <c>RAISE identifier-1</c> reads, as the exception-object type the runtime takes (<c>RuntimeApi.AsExceptionObject</c>).</summary>
     private EmitExpr ObjectOperand(Binding.Model.Place source) => B.Text(RuntimeApi.AsExceptionObject(PlaceRenderer.Read(source)), RuntimeRefs.Types.CobolObject);
 
-    /// <summary>The statement guard's flag scope for a caller that writes its own <c>try</c> block as text (the report writer's presenting statements): the save and the flags are written here and the
-    /// scope's disposal writes the <c>finally</c> that restores, after the caller's block (<see cref="OpenGateScope(IReadOnlyList{string})"/> is the node scope that wraps its own).</summary>
-    internal CheckingScope OpenGateFlags(IReadOnlyList<string> flags) => OpenGateScope(flags, wrapsStatements: false);
-
     /// <summary>Open the statement run of a checking scope: nodes, or, inside a text capture (which cannot open a run), the text of its <c>try</c>.</summary>
     private CheckingScope OpenScope(Local saved, bool savedStanding)
     {
@@ -31,9 +27,9 @@ internal sealed partial class EcEmitter
     }
 
     /// <summary>Close the text of a checking scope opened inside a text capture.</summary>
-    private void CloseTextScope(Block restore, bool textBlock)
+    private void CloseTextScope(Block restore)
     {
-        if (textBlock) ctx.Writer.CloseBrace();
+        ctx.Writer.CloseBrace();
         ctx.Writer.Line("finally");
         ctx.Writer.Node(restore);
     }
