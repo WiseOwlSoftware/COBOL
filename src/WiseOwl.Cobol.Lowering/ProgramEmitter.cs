@@ -174,18 +174,16 @@ internal sealed class ProgramEmitter
             }
         foreach (var skeleton in comp.Expansions.Skeletons)
             Unit($"skeleton {skeleton.ClrName}", [], null, OoEmitter.EmitSkeletonUnit(skeleton, comp.PublishesSignatures));
-        // the types the OO emitter declares as text, which a host entry's object-reference formal names (EmitModule.OoTypes, kb/Work PB6912); a skeleton is a declared
-        // type, and its name is the module's like theirs
-        var textTypes = classes.SelectMany(c => c.Symbol.FactoryOrInstanceClrNames)
+        // the class halves, class interfaces and skeletons are TypeDecls of the module, in one type scope with the host entries
+        var oneScopeTypes = classes.SelectMany(c => c.Symbol.FactoryOrInstanceClrNames)
             .Concat(comp.Interfaces.Select(i => i.ClrName))
-            .ToList();
-        var oneScopeTypes = textTypes.Concat(comp.Expansions.Skeletons.Select(s => s.ClrName)).ToList();
-        // A record's object-reference field names them too, by every type a reference to the class may be typed by (OoClassSymbol.ReferenceClrNames:
-        // a carried class's class and factory interfaces, which the OO emitter declares as text), and so do the imported classes and interfaces, which live in another
-        // assembly and reserve no name here (an imported carried class by its library's interfaces). The standard class BASE is no entry: a reference to it is the
-        // runtime's type (CarrierTypes), so a ModuleType naming BASE that no group class declares is refused. Interim until the imported ones are typed by their assembly.
-        // A class-only module's are the same: its classes' methods name them too (the exception-object selector's type patterns, kb/Work PB6909).
-        var ooTypes = textTypes
+            .Concat(comp.Expansions.Skeletons.Select(s => s.ClrName)).ToList();
+        // ⛔ THE OBJECT TYPES THE MODULE NAMES AND DOES NOT DECLARE (EmitModule.OoTypes): every type a reference to a class may be typed by (OoClassSymbol.ReferenceClrNames),
+        // the imported classes and interfaces, which live in another assembly (an imported carried class by its library's interfaces), and an expansion written apart (by the
+        // local name it is imported under), less the types the module declares (its class halves, class interfaces and skeletons are TypeDecls). Interim until the imported
+        // ones are typed by their assembly. The standard class BASE is no entry: a reference to it is the runtime's type (CarrierTypes), so a ModuleType naming BASE that no
+        // group class declares is refused.
+        var namedOoTypes = oneScopeTypes
             .Concat(classes.SelectMany(c => c.Symbol.ReferenceClrNames))
             .Concat(comp.Imported.Classes.SelectMany(c => c.ReferenceClrNames))
             .Concat(comp.Imported.Interfaces.Select(i => i.ClrName));
@@ -212,7 +210,7 @@ internal sealed class ProgramEmitter
         {
             Namespace = ns.ClrName,
             Imports = imports.ToImmutable(),
-        }), [.. ooTypes.Distinct(StringComparer.Ordinal)], w.TextRecords);
+        }), [.. namedOoTypes.Distinct(StringComparer.Ordinal).Except(types.Select(t => t.Name), StringComparer.Ordinal)], w.TextRecords);
     }
 
     /// <summary>Every program unit of the compilation — the top-level units and, recursively, their contained
