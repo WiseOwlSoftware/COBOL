@@ -124,11 +124,7 @@ src/WiseOwl.Cobol.Lowering/Verbs/ComputedNumericMove.cs
 src/WiseOwl.Cobol.Lowering/Verbs/GroupMove.cs
 src/WiseOwl.Cobol.Lowering/Verbs/ZeroLengthItemMove.cs
 src/WiseOwl.Cobol.Lowering/Verbs/MovedRecordBuilder.cs
-src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.Emit
-src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.Deferred
-src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.DeferralRegion
-src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.PendingName
-src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#CorrespondingEmitter.EmitHoists
+src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.SizeError.cs
 src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.Stores.cs
