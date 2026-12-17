@@ -192,7 +192,7 @@ internal sealed partial class CallEmitter
             // formal's own slot adapter supplies (§2023:14.8.2.3.3 hands it to a pointer or object-reference formal by a SET).
             case BoundPredefinedNull:
                 return NewArg(a.Mode, b.Load(b.FieldAt(null, RuntimeRefs.PredefinedNullArgument.Instance)));
-            // ⛔ A FIGURATIVE CONSTANT / ALL LITERAL FILLS THE FORMAL'S ALLOCATED RECORD through the ONE fill the INVOKE lane shares (FigurativeArgumentImage).
+            // ⛔ A FIGURATIVE CONSTANT / ALL LITERAL FILLS THE FORMAL'S ALLOCATED RECORD through the ONE fill the INVOKE lane shares (FigurativeArgument).
             case BoundAllLiteral or BoundFigurative:
                 return NewArg(CobolPassMode.Content, Cell(Text, FigurativeArgument(a.Value, a.Formal)));
             default:
@@ -290,7 +290,7 @@ internal sealed partial class CallEmitter
     /// <summary>A group move's sending image of <paramref name="sender"/> (<see cref="StorageImage.GroupMoveSender"/>, the Move family's text).</summary>
     private EmitExpr GroupMoveSender(BoundOperand sender) => InterProgramDoors.Text(B, StorageImage.GroupMoveSender(sender, num, "CALL argument"), Text);
 
-    /// <summary><see cref="FigurativeArgumentImage"/> as a node: the fill at the record's width (§2023:8.3.3.6.4 GR2), in the formal's own category for HIGH-/LOW-VALUE.</summary>
+    /// <summary>The ONE value of a figurative-constant / ALL-literal argument: the fill at the record's width (§2023:8.3.3.6.4 GR2), in the formal's own category for HIGH-/LOW-VALUE.</summary>
     internal EmitExpr FigurativeArgument(BoundOperand fill, DataItem? formal)
     {
         var b = B;
@@ -537,9 +537,11 @@ internal sealed partial class CallEmitter
 
     // ── The boundary image ─────────────────────────────────────────────────────────────────────
 
-    /// <summary>⛔ THE STRING IMAGE A PLACE CONTRIBUTES ACROSS THE ACTIVATION BOUNDARY (<see cref="CallStringRead(Place)"/>'s rule, arm for arm): a reference-modified operand's slice
-    /// (§2023:8.4.3.3.4 GR6), a bit or national group's ELEMENTARY value (§2023:14.8.2.1 NOTE), a group's FULL image (GR8 is a sending-operand rule, not a boundary one), an
-    /// image-carried numeric leaf's storage bytes, and otherwise the item's operand text.</summary>
+    /// <summary>⛔ THE STRING IMAGE A PLACE CONTRIBUTES ACROSS THE ACTIVATION BOUNDARY: a reference-modified operand's slice (an elementary alphanumeric item over the slice,
+    /// §2023:8.4.3.3.4 GR6, never the group arm), a bit or national group's ELEMENTARY value (§2023:14.8.2.1 NOTE: "A bit group or national group is treated as an elementary
+    /// item"), a group's FULL storage image — not its operand value, and not an occurs-depending group's current extent: a BY REFERENCE formal "occupies the same storage area as
+    /// the argument" (§2023:14.2.3 GR8) — an image-carried numeric leaf's storage bytes (GR9 moves the argument "without conversion"), and otherwise the item's operand text.
+    /// <see cref="BoundaryStore"/> is its mirror, arm for arm.</summary>
     internal EmitExpr BoundaryImage(Place p)
     {
         var tree = Tree;
@@ -565,14 +567,15 @@ internal sealed partial class CallEmitter
             : InterProgramDoors.Text(tree.Builder, PlaceRenderer.SendingGroupValue(p, "CALL BY CONTENT argument"), Text);
     }
 
-    /// <summary>⛔ A BOUNDARY COPY of a character image into its storage (<see cref="BoundaryCopyWrite(Place, string)"/>'s rule): <see cref="BoundaryStore"/>, except that a GROUP of a
-    /// cell-backed class takes the image as the copy it is, which records no receiving reference.</summary>
+    /// <summary>⛔ A BOUNDARY COPY of a character image into its storage — the write half of a BY REFERENCE argument's view and a formal's copy-in: <see cref="BoundaryStore"/>,
+    /// except that a GROUP of a cell-backed class takes the image as the copy it is, which records no receiving reference (a group's write half is a whole-image copy at the
+    /// return, whichever occurrences the activated element stored into).</summary>
     internal EmitStmt BoundaryCopy(Place p, EmitExpr value) =>
         p.Item.IsGroup && FullAllocation(p) is RedefViewPlace v
             ? InterProgramDoors.TextStatement(ctx.Writer, B, PlaceRenderer.WriteGroupCopy(v, EmitHole.Text(value)))
             : BoundaryStore(p, value);
 
-    /// <summary>⛔ THE BOUNDARY WRITE HALF (<see cref="CallStringWrite(Place, string)"/>'s rule, the mirror of <see cref="BoundaryImage"/> arm for arm): a reference-modified operand splices
+    /// <summary>⛔ THE BOUNDARY WRITE HALF (the mirror of <see cref="BoundaryImage"/> arm for arm): a reference-modified operand splices
     /// its slice back, a bit or national group distributes its elementary value, a group its FULL image, and an image-carried numeric leaf stores the text as it stands, fitted
     /// to its character positions (content in, content out: §2023:14.2.3 GR8, §2023:14.6.5).</summary>
     internal EmitStmt BoundaryStore(Place p, EmitExpr value)

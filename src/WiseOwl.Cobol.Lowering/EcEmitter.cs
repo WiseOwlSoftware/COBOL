@@ -139,7 +139,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
         ("EC-OO-METHOD", "OoMethodChecking"),                   // §2023:14.9.23.4 GR7b — method could not be located
         // FLAGGED too: §2023:14.9.23.4 GR7c raises only when checking is enabled in BOTH
         // elements, and this flag is how the ACTIVATOR's half reaches the callee's __CobolInvoke, which runs
-        // synchronously inside the guard. The method's half is a compile-time literal (OoEmitter.OoUnivStop).
+        // synchronously inside the guard. The method's half is a compile-time literal (OoEmitter.UniversalStop).
         ("EC-OO-UNIVERSAL", "OoUniversalChecking"),             // §2023:14.9.23.4 GR7c — universal-INVOKE conformance
         // The EC-EXTERNAL trio: FLAGGED for the same reason as EC-OO-UNIVERSAL — the flag IS
         // §2023:14.8.4.1's ACTIVATING-element half, read by every activation boundary before the activated element's
@@ -218,7 +218,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
         // The EC-SIZE family's one RUN-TIME reader is the report compose a GENERATE or TERMINATE runs, compiled outside
         // every statement: those two statements alone carry it there (ExceptionState.SizeOverflowChecking,
         // SizeUnderflowChecking and SizeTruncationChecking, one per name — EcState.SizeCheckRows), through this same
-        // OpenGateFlags scope (ReportWriterEmitter.EmitPresenting) — every other render and store
+        // OpenGateScope scope (ReportWriterEmitter.EmitPresenting) — every other render and store
         // selects its kernel at compile time. These rows stay null-flagged.
         ("EC-SIZE-TRUNCATION", null),                           // §2023:14.7.4.3 GR7 / §2023:11.9.11.2 GR3d — a PROHIBITED-inexact intermediate
     ];

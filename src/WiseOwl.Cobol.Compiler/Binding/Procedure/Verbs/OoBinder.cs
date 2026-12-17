@@ -1717,7 +1717,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // "not yet carried". It takes the shared §2023:14.8.2.3.3 verdict (rule 2a refuses any but ZERO into a
                 // numeric formal — ZERO arrived above as the numeric literal 0; rule 2d / §2023:14.8.2.2 SR2 ask the
                 // MOVE) and crosses on its own fill channel, which §2023:14.2.3 GR9 sizes at the method's formal
-                // (CallEmitter.FigurativeArgumentImage).
+                // (CallArgumentNodes.FigurativeArgument).
                 if (host.Params.ContentConformanceReason(formal, LiteralArg(literal2)) is { } fErr)
                 {
                     Err($"figurative-constant argument {literalText} for formal '{formal.DisplayName}': {fErr}");

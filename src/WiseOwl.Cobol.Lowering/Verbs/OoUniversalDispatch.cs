@@ -313,20 +313,11 @@ internal sealed partial class OoEmitter
         if (OoUnivImageBridged(item))
         {
             var native = item.ElementTreeType();
-            var store = native is PrimitiveType { Kind: var kind } ? kind switch
-            {
-                Primitive.Int64 => RuntimeRefs.CobolNum.StoreDisplay_String_RefNumProfile_Int64,
-                Primitive.UInt64 => RuntimeRefs.CobolNum.StoreDisplay_String_RefNumProfile_UInt64,
-                Primitive.Int128 => RuntimeRefs.CobolNum.StoreDisplay_String_RefNumProfile_Int128,
-                Primitive.UInt128 => RuntimeRefs.CobolNum.StoreDisplay_String_RefNumProfile_UInt128,
-                _ => null,
-            } : null;
-            if (store is null) throw new InvalidOperationException($"OoEmitter: the zoned universal formal '{item.CobolName}' is carried as {EmitTypeText.Format(native)}, which no CobolNum.StoreDisplay overload takes");
             // the current value's type selects the conversion of the storage form (a 64-bit carrier's zero is a constant, a 128-bit one's its default)
             EmitExpr current = native is PrimitiveType { Kind: Primitive.Int64 } ? b.Constant(native, 0L)
                 : native is PrimitiveType { Kind: Primitive.UInt64 } ? b.Constant(native, 0UL)
                 : b.Default(native);
-            return b.Call(store, null, FromObject(b, box, Str), profile.Profile(item), current);
+            return NumValue.CarrierOfDisplay(b, FromObject(b, box, Str), profile.Profile(item), current);
         }
         // An ACTIVE-CLASS formal crosses as the universal type (OoSignatureNodes.FormalCrossingType); an object reference as its own type.
         if (OoIsActiveClassFormal(item)) return FromObject(b, box, new NullableType(RuntimeRefs.Types.CobolObject));

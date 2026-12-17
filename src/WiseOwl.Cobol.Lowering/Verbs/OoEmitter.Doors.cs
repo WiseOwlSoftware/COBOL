@@ -42,10 +42,6 @@ internal sealed partial class OoEmitter
         return statements.ToImmutable();
     }
 
-    /// <summary>The REPORT SECTION's engines a class half constructs after its files register (<see cref="ReportWriterEmitter.EmitReportConstruction"/>, the report writer's text).</summary>
-    private ImmutableArray<EmitStmt> ReportConstruction(CodeWriter w, EmitBuilder b) =>
-        StatementDoor.Capture(w, b, () => U.ReportWriter.EmitReportConstruction(w));
-
     /// <summary>The staging of a method GOBACK's RAISING phrase (§2023:14.9.18.4 GR1b) whose condition is an exception object or the last exception status, which the
     /// termination family's nodes do not state (<see cref="CallEmitter.EmitRaisingStage"/>, the text of those two legs).</summary>
     private ImmutableArray<EmitStmt> RaisingStage(CodeWriter w, EmitBuilder b, BoundRaising raising, string verb) =>

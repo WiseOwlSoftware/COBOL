@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Oo;
 /// ⛔ THE ONE BUILDER OF <see cref="ActivationDescription"/>: the description of an operand
 /// crossing a UNIVERSAL object-reference dispatch, built from its data description entry for both sides — the caller's
 /// argument and RETURNING item (<c>OoBinder.OoBindUniversalInvoke</c>) and the method's formals and returning item
-/// (<c>OoEmitter.EmitCobolInvokeCase</c>) — so the two descriptions a run-time relation compares were derived by the
+/// (<c>OoEmitter.CobolInvokeCase</c>) — so the two descriptions a run-time relation compares were derived by the
 /// same code. The relations themselves (§2023:9.3.6 MATCH, §2023:14.8.2 / §2023:14.8.3 CONFORMANCE) are
 /// <see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/> and <see cref="ReturningConformance"/>, in the runtime.
 /// <para>It is no string compared for equality, which could not express

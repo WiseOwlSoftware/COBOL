@@ -352,7 +352,7 @@ public static class VarGroupConversion
     /// created occurrences of an INITIALIZED table keep the default in every item the callee did not store, and the
     /// intermediate ones are the default whole, as §2023:8.5.1.9.5 requires. A callee that only READS the occurrences past the
     /// capacity leaves it alone. A store that reached the area by a path that records no reference — a further activation's
-    /// boundary copy of the whole group back into it (<c>CallEmitter.BoundaryCopyWrite</c>), which would otherwise make a
+    /// boundary copy of the whole group back into it (<c>CallArgumentNodes.BoundaryCopy</c>), which would otherwise make a
     /// store into one occurrence a reference to all of them — is still recognised by its EFFECT: an occurrence whose image
     /// differs from the one the view showed was stored into.</para></summary>
     private static string OverlaidTable(string was, string now, int elementChars, Func<int, CobolVarGroup>? create,
