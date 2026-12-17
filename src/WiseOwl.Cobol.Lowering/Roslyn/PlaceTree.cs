@@ -186,8 +186,8 @@ internal sealed partial class PlaceTree
     {
         if (p is RefModPlace slice) return SliceWrite(slice, rhs, repeat: false);
         // the spliced image or positions of a group a reference modification formed its unique data item over, distributed back (PlaceRenderer.Write's three arms); an
-        // occurs-depending group's store of its current extent (§2023:13.18.38.4 GR8a) is a splice of its own and refuses
-        if (p is GroupImagePlace { Inner: not PlaceDecorator } image) return WriteGroupImage(image.Inner, rhs);
+        // occurs-depending group's image takes WriteGroupImage's §2023:13.18.38.4 GR8 direction split, its bit or national positions refuse
+        if (p is GroupImagePlace image) return WriteGroupImage(image.Inner, rhs);
         if (p is BitImagePlace { Inner: not PlaceDecorator } or NatImagePlace { Inner: not PlaceDecorator }) return WriteGroupValue(((PlaceDecorator)p).Inner, rhs);
         // the spliced bytes decoded back into the item they view, so a splice round-trips whatever the item's byte form (PlaceRenderer.Write's two arms)
         if (p is NumericImagePlace n) return Write(n.Inner, CarrierOfNumericImage(n.Inner, rhs));
@@ -323,10 +323,19 @@ internal sealed partial class PlaceTree
     {
         bool boolean = !repeat && r.Inner.Item.OperandPic is { Category: PicCategory.Boolean };
         var value = boolean ? _b.Call(BoolFromCharacters, null, characters) : characters;
-        var spliced = _b.Call(SpliceInto, null, SliceBase(r), SliceStart(r), SliceLength(r), value, _b.Constant(Char, boolean ? '0' : ' '),
+        var spliced = _b.Call(SpliceInto, null, SpliceBase(r), SliceStart(r), SliceLength(r), value, _b.Constant(Char, boolean ? '0' : ' '),
             _b.Constant(Bool, r.AllowZeroLength), _b.Constant(Bool, repeat));
         return Write(r.Inner, spliced);
     }
+
+    /// <summary>The characters a receiving slice is spliced into, <c>PlaceRenderer.SpliceBase</c>: a group's image as a RECEIVING operand presents it (§2023:13.18.38.4 GR8), a
+    /// depending-inside occurs-depending group its maximum length and a depending-outside one its current extent, which the store then splices back (<see cref="WriteGroupImage"/>);
+    /// any other inner item its read.</summary>
+    private EmitExpr SpliceBase(RefModPlace r) => r.Inner switch
+    {
+        GroupImagePlace { Inner: OdoGroupPlace o } => PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving) ? SendingGroupImage(o, transfer: false) : GroupImage(o.Inner, transfer: false),
+        _ => SliceBase(r),
+    };
 
     /// <summary>The characters of a reference-modified slice's inner item: its read, which must be a string.</summary>
     private EmitExpr SliceBase(RefModPlace r)
