@@ -127,11 +127,16 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     /// <c>Type.name</c>, or its name alone inside its own type (<see cref="EmitUnit.SelfType"/>).</summary>
     string IEmitPlaceVisitor<string>.Visit(FieldPlace n) => n.Instance switch
     {
-        null when n.Field.DeclaringType is ModuleType m && m.QualifiedName == selfType => n.Field.Name,
+        null when n.Field.DeclaringType is ModuleType m && IsSelf(m) => n.Field.Name,
         null => $"{StaticQualifier(n.Field.DeclaringType)}.{n.Field.Name}",
         Load { Place: ThisPlace } => n.Field.Name,
         var instance => $"{Receiver(instance)}.{n.Field.Name}",
     };
+
+    /// <summary>Whether <paramref name="type"/> is the type being printed: its qualified name is <see cref="EmitUnit.SelfType"/>, or the last of it when it is a private nested type a module
+    /// names by its simple name alone (a record struct, <c>ModuleTypeKeys</c>).</summary>
+    private bool IsSelf(ModuleType type) =>
+        type.QualifiedName == selfType || selfType is not null && selfType.EndsWith("." + type.QualifiedName, StringComparison.Ordinal);
 
     /// <summary>The type a static member is reached through. A type nested in another module type (<c>Host.Record</c>) is rooted at the module's namespace
     /// (<c>global::Cobol.S.Host.Record</c>): an expression's first name finds a MEMBER of the enclosing type before a type, so a record member spelled like the host
@@ -188,7 +193,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
             case MethodRole.Getter when n is { Args.IsEmpty: true, Receiver: Load { Place: ThisPlace } }:
                 return PropertyName(method);
             // a static property of the class being printed prints by its name alone, as a static field of it does (a static cell-backed backing's bridge)
-            case MethodRole.Getter when n is { Args.IsEmpty: true, Receiver: null } && method.DeclaringType is ModuleType self && self.QualifiedName == selfType:
+            case MethodRole.Getter when n is { Args.IsEmpty: true, Receiver: null } && method.DeclaringType is ModuleType self && IsSelf(self):
                 return PropertyName(method);
             case MethodRole.Getter:
                 return n.Args.IsEmpty ? $"{callee}.{PropertyName(method)}" : $"{callee}[{string.Join(", ", n.Args.Select(Print))}]";
@@ -210,8 +215,12 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
         }
         string generic = CallStyle.PrintsTypeArguments(n.Target) ? "<" + string.Join(", ", n.Target.TypeArguments.Select(CSharpTypeText.Of)) + ">" : "";
         var named = CallStyle.NamedArguments(method);
+        bool outer = _implicitLambdaParameters;
+        _implicitLambdaParameters = CallStyle.InfersLambdaParameters(method);
         var args = named.IsEmpty ? Arguments(n.Args, method.ParameterTypes, method.Defaults, method.IsParams) : NamedArguments(n.Args, method, named);
-        return $"{callee}.{method.Name}{generic}({string.Join(", ", args)})";
+        string text = $"{callee}.{method.Name}{generic}({string.Join(", ", args)})";
+        _implicitLambdaParameters = outer;
+        return text;
     }
 
     /// <summary>A call of a local function (kb/Work PB6907): its name and every argument, each at its parameter's typed target.</summary>
@@ -342,12 +351,19 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     /// C# makes the display class from what it captures.</summary>
     string IEmitExprVisitor<string>.Visit(Lambda n)
     {
-        string parameters = string.Join(", ", n.Parameters.Select(p => $"{CSharpTypeText.Of(p.Type)}{(p.Nullability == Nullability.Nullable ? "?" : "")} {p.Name}"));
+        // an argument of a call whose method infers its type arguments from the lambda (CallStyle.InfersLambdaParameters) names its parameters and no types: written out, a
+        // reference type is annotated non-null in the nullable-annotated context, which the inferred one is not
+        bool implicitTypes = _implicitLambdaParameters;
+        _implicitLambdaParameters = false;
+        string parameters = string.Join(", ", n.Parameters.Select(p => implicitTypes ? p.Name : $"{CSharpTypeText.Of(p.Type)}{(p.Nullability == Nullability.Nullable ? "?" : "")} {p.Name}"));
         string head = $"{(n.IsStatic ? "static " : "")}({parameters}) => ";
         return n.Body.Statements is [Return { Value: { } value }]
             ? head + Target(value)
             : head + "{ " + string.Concat(n.Body.Statements.Select(s => CSharpStmtPrinter.OneLine(s, this) + " ")) + "}";
     }
+
+    /// <summary>Whether the lambda about to print is an argument of a call that infers its type arguments (see <see cref="CallStyle.InfersLambdaParameters"/>).</summary>
+    private bool _implicitLambdaParameters;
 
     /// <summary>A method group: the method's name, qualified by its type unless it is the type being printed (kb/Work PB6902); an instance method's by its receiver unless
     /// the receiver is <c>this</c>, which C# leaves implicit as it does for a call (kb/Work PB6977).</summary>
@@ -355,7 +371,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     {
         Load { Place: ThisPlace } => n.Method.Name,
         { } receiver => $"{Receiver(receiver)}.{n.Method.Name}",
-        null => n.Method.DeclaringType is ModuleType m && m.QualifiedName == selfType ? n.Method.Name : $"{StaticQualifier(n.Method.DeclaringType)}.{n.Method.Name}",
+        null => n.Method.DeclaringType is ModuleType m && IsSelf(m) ? n.Method.Name : $"{StaticQualifier(n.Method.DeclaringType)}.{n.Method.Name}",
     };
 
     /// <summary><c>subject switch { pattern =&gt; value, …, _ =&gt; default }</c>.</summary>

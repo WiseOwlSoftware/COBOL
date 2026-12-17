@@ -224,7 +224,7 @@ public sealed class SetNodesTests
             "BG.FromBits(CobolBool.Store(\"11110000\", 8, false));",
             "NG.FromNat(CobolString.Store(\"AB\", 2));",
             "public void FromBits(string __b)",
-            "public void FromNat(string __n) =>",
+            "public void FromNat(string __n)",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);

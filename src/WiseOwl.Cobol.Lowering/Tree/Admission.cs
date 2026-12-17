@@ -47,7 +47,7 @@ public static class Admission
     public static AdmissionResult Decide(EmitModule module, AdmissionPolicy policy, EmitFamilyStatuses? statuses = null)
     {
         ArgumentNullException.ThrowIfNull(module);
-        var walker = new Walker(policy, statuses ?? EmitFamilyStatuses.Current);
+        var walker = new Walker(policy, statuses ?? EmitFamilyStatuses.Current, module.OoTypes.IsDefault ? [] : [.. module.OoTypes]);
         // The units first: a decline names the emitter that still writes text, and the module's own declaration (built under the hatch's family until the program shell
         // converts) follows them.
         foreach (EmitUnit unit in module.Units)
@@ -57,7 +57,7 @@ public static class Admission
     }
 
     /// <summary>The structural pass: one frame per node, the family and the enclosing statement span read from the node's own state (<see cref="EmitShape"/>).</summary>
-    private sealed class Walker(AdmissionPolicy policy, EmitFamilyStatuses statuses) : IEmitShapeSink
+    private sealed class Walker(AdmissionPolicy policy, EmitFamilyStatuses statuses, HashSet<string> ooTypes) : IEmitShapeSink
     {
         private sealed class Frame(string kind, StatementSpan? span)
         {
@@ -128,6 +128,12 @@ public static class Admission
 
         public void Child(string name, object? node)
         {
+            // A node that names a class or interface of the compilation names the type the OO emitter writes as text: no TypeDecl declares it for a back end that prints the tree
+            // (EmitModule.OoTypes), so the program waits on the family that declares classes, whatever family the node naming it is of.
+            if (node is ModuleType type && ooTypes.Contains(type.QualifiedName) && statuses.Of(EmitFamily.ObjectOrientedUnits) < _floor
+                && _seen.Add((EmitFamily.ObjectOrientedUnits, type.QualifiedName, null)))
+                Reasons.Add(new AdmissionReason(EmitFamily.ObjectOrientedUnits, _stack.Count > 0 ? _stack.Peek().Span : null, null,
+                    $"{TitleOf(EmitFamily.ObjectOrientedUnits)} is {statuses.Of(EmitFamily.ObjectOrientedUnits).ToString().ToLowerInvariant()}: the class {type.QualifiedName} is declared as text, which no back end prints"));
             if (node is not null && !Done) EmitShape.Describe(node, this);
         }
 

@@ -17,6 +17,17 @@ internal static class CallStyle
     /// <summary>Whether the call's method type arguments are written (<c>Method&lt;T&gt;(…)</c>) rather than left to inference.</summary>
     public static bool PrintsTypeArguments(MethodTarget target) => target is MethodInstance && !Infers(target.Definition);
 
+    /// <summary>Whether a lambda argument of the call is written with implicit parameter types (<c>__e =&gt; …</c>): a call of <c>Array.ConvertAll</c>, whose type arguments the lambda's
+    /// parameter and result give (see <see cref="Infers"/>).</summary>
+    public static bool InfersLambdaParameters(MethodRef method) =>
+        method.DeclaringType is RuntimeType { Type: { Namespace: "System", Name: "Array" } } && method.Name == "ConvertAll"
+        || method.DeclaringType is GenericInstance { Definition: RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "CobolDynTable`1" } } }
+            && method.Name is "CurrentOccurrencesAs" or "Recreated" or "CreatedAs" or "CurrentImage"
+        || method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "CobolVarGroup" } }
+            && method.Name is "StoreTableComponent" or "StoreGroupTableComponent"
+        || method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "CobolTable" } }
+            && method.Name is "ConcatImages" or "ConcatVarImages";
+
     /// <summary>The optional parameters a call of <paramref name="method"/> passes BY NAME, in the order its C# writes them, or empty for a call that passes every argument by
     /// position. A named argument at its default (a constant equal to it) is left out. The order is IL, not style: C# evaluates named arguments in the order written, and when that
     /// order is not the parameters' order Roslyn spills each non-constant argument to a temporary before the call (kb/Work PB6902 review round 1: printing
@@ -34,5 +45,8 @@ internal static class CallStyle
     /// table's own element type. Every other generic member (<c>IntrinsicArguments.AllArgs</c>, <c>Fill</c>, <c>ArgConcat</c>) was written with its <c>&lt;T&gt;</c>, so it prints it.</summary>
     private static bool Infers(MethodRef method) =>
         method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime" } type }
-        && (type.Name, method.Name) is ("CobolTable", "At") or ("OmittedFormal", "Ref") or ("OmittedFormal", "Carrier");
+            && (type.Name, method.Name) is ("CobolTable", "At") or ("OmittedFormal", "Ref") or ("OmittedFormal", "Carrier")
+        // A record struct's image members convert a table with <c>Array.ConvertAll(table, __e => …)</c>: the element type is the table's own and the result type the lambda's,
+        // and written out the string argument would be a non-null string of the nullable-annotated context, which the inferred one is not (a NullableAttribute on the cached delegate).
+        || InfersLambdaParameters(method);
 }

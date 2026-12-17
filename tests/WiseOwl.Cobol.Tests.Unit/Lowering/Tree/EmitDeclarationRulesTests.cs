@@ -631,7 +631,7 @@ public sealed class EmitDeclarationRulesTests
     [InlineData("D20i", "CS1605")]
     [InlineData("B1l", "CS0266")]
     [InlineData("B12", "CS8168")]
-    [InlineData("B12b", "CS8170")]
+    [InlineData("B12b", "CS8354")]   // a record struct's instance property prints readonly (CSharpDeclPrinter), so Roslyn reports the readonly member's CS8354 where a mutable one's is CS8170
     [InlineData("B12c", "CS8150")]
     [InlineData("B13", "CS8121")]
     [InlineData("B14b", "CS1510")]
@@ -709,13 +709,13 @@ public sealed class EmitDeclarationRulesTests
 
     /// <summary>A module of the shapes the narrowed set states is clean: a public sealed program class listing a runtime interface and implementing its one
     /// member implicitly (a public <c>Dispose</c>; the explicit form and its rules are InterfaceImplementationRulesTests'), with a constant, static, readonly
-    /// and instance fields, a static and an instance method (a defaulted parameter), a get-only property read through its getter, a private nested record struct used by
+    /// and instance fields, a static and an instance method (a defaulted parameter), a get-only property read through its getter, a private nested record struct (named by its simple name, ModuleTypeKeys) used by
     /// a private method and created by <c>new</c>, an attribute; and an internal static class.</summary>
     [Fact]
     public void AModuleThatKeepsEveryRule_IsClean()
     {
         var prog = M("Prog");
-        var rec = M("Prog.Rec");
+        var rec = M("Rec");
         var module = Module(b =>
         [
             TypeOf(b, "Prog", interfaces: [Disposable],
