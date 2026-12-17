@@ -445,6 +445,26 @@ internal sealed class DispatchState
     /// <summary>The statements that run the owed sections, each followed by a space, or "" when none is owed.</summary>
     public string OwedBeforeTransferText() => OwedBeforeTransfer?.Invoke() is { Length: > 0 } text ? text + " " : "";
 
+    /// <summary>The owed sections as nodes (<see cref="OwedBeforeTransfer"/>'s twin, wired by <c>UnitEmitters</c> beside it); none when no debug target exists.</summary>
+    public Func<ImmutableArray<EmitStmt>>? OwedBeforeTransferNodesOf { get; set; }
+
+    /// <summary>The statements that run the owed sections, as nodes.</summary>
+    public ImmutableArray<EmitStmt> OwedBeforeTransferNodes() => OwedBeforeTransferNodesOf?.Invoke() ?? [];
+
+    /// <summary>Whether a dispatch method is being built, so a transfer can be stated as nodes (<see cref="Frame"/>).</summary>
+    public bool HasFrame => _frame is not null;
+
+    /// <summary>The twin of <see cref="ResumeTransfer(string,string)"/> over a result expression: inside an operand-evaluation step the landing unwinds
+    /// (<c>if (DispatchResult.SuppressesFatal(result)) throw new RaiseResumeSignal(result);</c>, §2023:14.9.33.4 GR2a.2), else it is
+    /// <see cref="ResumeTransferNode"/> with the after-statement debugging sections the statements around the raise site owe.</summary>
+    public EmitStmt ResumeLandingNode(EmitExpr result)
+    {
+        var b = Builder;
+        if (!InOperandEvaluation) return ResumeTransferNode(result, OwedBeforeTransferNodes());
+        // RESUME leaves the statement the activation was specified in (§2023:14.9.33.4 GR2a.2)
+        return b.If(b.Call(RuntimeRefs.DispatchResult.SuppressesFatal, null, result), b.Block(b.Throw(b.New(RuntimeRefs.RaiseResumeSignal.New, result))));
+    }
+
     /// <summary>True while the statement emitter is emitting an operand-evaluation step
     /// (<see cref="Binding.Bound.BoundStatement.OperandEvaluation"/>) — opened by
     /// <c>StatementEmitter.EmitStatement</c>, the one place every step (hoisted, lambda-captured or

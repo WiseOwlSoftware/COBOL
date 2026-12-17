@@ -359,7 +359,7 @@ internal static class CilWitnesses
                 NOT ON SIZE ERROR DISPLAY "OK " N
             END-ADD.
             STOP RUN.
-        """), "§2023:14.7.5 GR8", "SE 998\nOK 999\n") { Pending = [EmitFamily.Unconverted] };
+        """), "§2023:14.7.5 GR8", "SE 998\nOK 999\n") { Pending = [EmitFamily.ExceptionMachinery] };
 
     /// <summary>DIVIDE ... REMAINDER. 17 / 5 stores the quotient 3 and the remainder 17 - (3 * 5) = 2 (§2023:14.9.12.4 GR6 c and GR7): <c>3 2</c>.</summary>
     public static readonly CilWitnessProgram DivideRemainder = new("divremainder", 2023, Fixed("""
@@ -392,7 +392,7 @@ internal static class CilWitnesses
                 ON SIZE ERROR DISPLAY "SE " Q " " R
             END-DIVIDE.
             STOP RUN.
-        """), "§2023:14.7.5 GR8", "SE 3 2\n") { Pending = [EmitFamily.Unconverted] };
+        """), "§2023:14.7.5 GR8", "SE 3 2\n") { Pending = [EmitFamily.ExceptionMachinery] };
 
     /// <summary>COMPUTE with the phrase and literal operands only. 500 + 600 = 1100 does not fit PIC 999: R keeps 7 and the ON SIZE ERROR imperative runs (§2023:14.7.5 GR8 rules 2
     /// and 3): <c>SE 007</c>.</summary>
@@ -409,7 +409,7 @@ internal static class CilWitnesses
                 NOT ON SIZE ERROR DISPLAY "OK " R
             END-COMPUTE.
             STOP RUN.
-        """), "§2023:14.7.5 GR8", "SE 007\n") { Pending = [EmitFamily.Unconverted] };
+        """), "§2023:14.7.5 GR8", "SE 007\n") { Pending = [EmitFamily.ExceptionMachinery] };
 
     /// <summary>ROUNDED. 7 / 2 = 3.5 into PIC 9 with ROUNDED and no MODE takes the DEFAULT ROUNDED mode, NEAREST-AWAY-FROM-ZERO (§2023:14.7.4.3 GR1, §2023:11.9.6.3 GR2), so the
     /// value two equally near is the one farther from zero: 4 (GR4). Without ROUNDED the store truncates (GR2): 3. NEAREST-EVEN takes 5 / 2 = 2.5 to the even 2 (GR5).</summary>

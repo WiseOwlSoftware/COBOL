@@ -261,9 +261,10 @@ public sealed class GroupMoveTests
     {
         var module = EmitTreeLoweringTests.Lowered(DeferredSource, dialect: 2023);
         var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
-        var region = Assert.Single(recorded, o => o.Kind == RecordedKind.Statement && o.Node is Try);
-        Assert.Equal(EmitFamily.Move, region.Node!.Origin);
-        string dump = EmitTreeDump.Dump(region.Node);
+        // the statement's own checking scope (ExceptionMachinery's try/finally) holds the region's try: one statement node whose tree names the region's end
+        var region = Assert.Single(recorded, o => o.Kind == RecordedKind.Statement && o.Node is Try { Origin: EmitFamily.ExceptionMachinery } scope
+            && EmitTreeDump.Dump(scope).Contains("DataIncompatibleDeferEnd", StringComparison.Ordinal));
+        string dump = EmitTreeDump.Dump(region.Node!);
         Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
         string printed = CSharpPrinter.Print(module);
         int begin = printed.IndexOf("ExceptionState.DataIncompatibleDeferBegin();", StringComparison.Ordinal);

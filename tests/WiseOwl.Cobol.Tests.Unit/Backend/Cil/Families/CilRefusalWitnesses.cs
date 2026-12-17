@@ -62,7 +62,7 @@ internal static class CilRefusalWitnesses
         R("rmovesend", 2023, Program("RMOVESEND", "", "    MOVE 1.5 TO N."), "MOVE of a literal with a fraction"),
         R("rmovesendval", 2023, Program("RMOVESENDVAL", "01 A PIC 9(3) VALUE 5.\n01 B PIC 9(3) VALUE 1.\n01 C PIC 9(3) VALUE 1.",
             "    MOVE A TO B C."), "MOVE of an item to several receivers (the binder stores the sender once, before the moves)"),
-        R("raddsize", 2023, Program("RADDSIZE", "", "    ADD 1 TO N ON SIZE ERROR DISPLAY \"E\" END-ADD."), "ADD ON SIZE ERROR", Unconverted),
+        R("raddsize", 2023, Program("RADDSIZE", "", "    ADD 1 TO N ON SIZE ERROR DISPLAY \"E\" END-ADD."), "ADD ON SIZE ERROR", ExceptionMachinery),
         R("radd85", 85, Program("RADD85", "", "    ADD 1 TO N."), "ADD under COBOL-85"),
         R("raddfrac", 2023, Program("RADDFRAC", "", "    ADD 1.5 TO N."), "ADD of a literal with a fraction"),
         R("raddwideop", 2023, Program("RADDWIDEOP", "01 W PIC 9(20) VALUE 1.", "    ADD W TO N."), "ADD of a 20-digit operand"),
@@ -97,7 +97,7 @@ internal static class CilRefusalWitnesses
             "SET of a switch"),
         R("rinspect", 2023, Program("RINSPECT", "01 K PIC 9(3) VALUE 0.", "    INSPECT N TALLYING K FOR ALL \"1\"."), "INSPECT TALLYING into a counter (the counter is read and stored through the place text until place access converts)"),
         R("rpointer", 2023, Program("RPOINTER", "01 P USAGE POINTER.", "    SET P TO NULL."), "SET of a pointer", PointersAndAllocation),
-        R("rraise", 2023, Program("RRAISE", "", "    RAISE EXCEPTION EC-SIZE-OVERFLOW."), "RAISE (its exception machinery is refused at admission, before any statement)", ExceptionStatements),
+        R("rraise", 2023, Program("RRAISE", "", "    RAISE EXCEPTION EC-SIZE-OVERFLOW."), "RAISE (its exception machinery is a tree)"),
         R("rlocale", 2023, Program("RLOCALE", "", "    SET LOCALE LC_ALL TO USER-DEFAULT."), "SET LOCALE"),
         R("rinvoke", 2023, Program("RINVOKE", "01 O USAGE OBJECT REFERENCE.", "    INVOKE O \"Run\"."), "INVOKE", ObjectOrientedStatements),
         R("rcommit", 2023, Program("RCOMMIT", "", "    COMMIT."), "COMMIT", MessagingAndTransactions),
@@ -115,7 +115,7 @@ internal static class CilRefusalWitnesses
         R("rvaluezero", 2023, Program("RVALUEZERO", "01 A PIC 9 VALUE ZERO.", ""), "VALUE ZERO"),
 
         // ── The compilation and the unit ──
-        R("rturn", 2023, CilWitnesses.Fixed(">>TURN EC-ALL CHECKING ON") + Program("RTURN", "", ""), "TURN checking on", ExceptionStatements),
+        R("rturn", 2023, CilWitnesses.Fixed(">>TURN EC-ALL CHECKING ON") + Program("RTURN", "", ""), "TURN checking on"),
         R("rfiles", 2023, CilWitnesses.Fixed("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. RFILES.

@@ -99,7 +99,7 @@ public static class EmitFamilies
         Unit(EmitFamily.ConditionNames, "condition-names", S("Emit/MembershipRenderer.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ExternalAndGlobalData, "EXTERNAL, GLOBAL, BASED and static storage", S("EmitterState.cs")),
         Unit(EmitFamily.FilesAndDeclaratives, "files and declaratives"),
-        Unit(EmitFamily.ExceptionMachinery, "exception-condition checking", S("EcEmitter.cs"), S("ExceptionSelectionEmitter.cs")),
+        Unit(EmitFamily.ExceptionMachinery, "exception-condition checking", S("EcEmitter.cs"), S("EcRaiseSites.cs"), S("ExceptionSelectionEmitter.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.ReportScreenCommunicationSections, "the REPORT, SCREEN and COMMUNICATION sections"),
         Unit(EmitFamily.Debugging, "debugging declaratives", S("Verbs/DebugTriggerEmitter.cs")).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.Repository, "the external repository", S("PublishedRecordEmitter.cs"), S("RepositoryAttributeRenderer.cs")),
@@ -178,7 +178,7 @@ public static class EmitFamilies
             S("Verbs/OoEmitter.cs")),
         Row(EmitFamily.ExceptionStatements, "the exception-condition statements",
             [typeof(BoundEcChecked), typeof(BoundRaise), typeof(BoundResume), typeof(BoundSetLastException), typeof(BoundExceptionPerform), typeof(BoundDebugTriggered),
-             typeof(BoundActivationSite)], S("Verbs/ExceptionPerformEmitter.cs")),
+             typeof(BoundActivationSite)], S("Verbs/ExceptionPerformEmitter.cs")).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.MessagingAndTransactions, "the messaging, communication and transaction statements",
             [typeof(BoundCommunicationStatement), typeof(BoundSendToServer), typeof(BoundSendResponse), typeof(BoundReceiveMessage), typeof(BoundSetMessageTag),
              typeof(BoundCommitRollback)],
@@ -234,7 +234,7 @@ public static class EmitFamilies
         S("Verbs/ControlFlowDoors.cs"), S("Verbs/ReceiverBracketEmitter.cs", "ReceiverBracketEmitter.Receive"),
         .. M("Verbs/TableHoldEmitter.cs", "TableHoldEmitter", "HoldText", "WalkText"),
         S("Verbs/ArithmeticEmitter.Text.cs"), .. M("Verbs/ConditionalPhrase.cs", "ConditionalPhrase", "EmitPair", "EmitNot"),
-        S("Verbs/DebugDoors.cs"),
+        S("Verbs/DebugDoors.cs"), S("EcDoors.cs"), S("ExceptionSelectionDoors.cs"), S("Verbs/ExceptionPerformDoors.cs"),
     ];
 
     /// <summary>The members of a file several owners share that a family owns, each <c>type.member</c>: a member the list leaves out is no family's, as
