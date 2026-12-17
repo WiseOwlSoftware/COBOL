@@ -160,6 +160,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     [Fact]
     public void EveryIntegerIntake_IsTotalOverTheNumXCarriers()
     {
+        using var table = WiseOwl.Cobol.Lowering.Tree.EmitHole.Begin();
         foreach (var carrier in Enum.GetValues<WiseOwl.Cobol.Lowering.Emit.NumXCarrier>())
         foreach (bool wide in new[] { false, true })
         {

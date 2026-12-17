@@ -214,6 +214,8 @@ internal static class ConstantHoles
                 return Expand(operand) is { } inner ? $"((global::System.Int128){inner})" : null;
             case Conversion { Operand: var real, To: PrimitiveType { Kind: Primitive.Double }, Kind: ConversionKind.Identity or ConversionKind.NumericWiden }:
                 return Expand(real) is { } realText ? $"((double){realText})" : null;
+            case New { Ctor.DeclaringType: GenericInstance { Args: [PrimitiveType { Kind: Primitive.Int32 }] }, Args: [var present] } when Expand(present) is { } presentText:
+                return presentText;   // an int entering an int? parameter folds as the int it is, as the text the call used to be
             case DefaultValue { ValueType: GenericInstance { Args: [PrimitiveType { Kind: Primitive.Int32 }] } }:
                 return "default(int?)";
             case Call { Target.Definition: { DeclaringType: RuntimeType callee } method, Receiver: null, Args: var arguments } when ExpandAll(WithoutDefaults(method, arguments)) is { } texts:
