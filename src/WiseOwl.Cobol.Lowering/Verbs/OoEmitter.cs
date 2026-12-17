@@ -274,11 +274,6 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// cell are computed on every read.</summary>
     internal static bool CellIsProperty(DataBindResult data, RedefinesClass cls) => !data.StorageTier.AddressableCellOf.ContainsKey(cls);
 
-    /// <summary>The fresh <c>StorageCell</c> of an ADDRESS-OF-taken record — seeded with the SAME VALUE-honoring
-    /// image expression the Tier-B stored backing uses (the based_pointer first-run lesson: a default image loses
-    /// VALUE). ONE composer for the member's declaration and a method's per-activation re-seed.</summary>
-    private string AddressableCellInit(DataItem canonical, int cellWidth) => new DataEmitter(Ctx).NewCell(canonical, cellWidth);
-
     /// <summary>⛔ THE PER-ACTIVATION DATA-POINTER SEEDS — ONE function for the method arm AND the
     /// cached-singleton program arm (<c>ActivatedFormalEmitter.EmitCallMethod</c>): for each cell-backed root of
     /// <paramref name="roots"/> — the activation's LOCAL-STORAGE roots and its non-formal LINKAGE roots — the member and
@@ -288,19 +283,24 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// starts a fresh cell holding its initial image (§2023:8.6.4 — local storage is "allocated and set to initial state each
     /// time the runtime element containing them is activated"). These are exactly the storage channels the root-field
     /// re-initialization loops skip (a cell-backed root has no root field), so every loop that re-initializes automatic
-    /// data for an activation also emits these.</summary>
-    internal IEnumerable<(string Member, string Type, string Fresh, string? End)> ActivationPointerSeeds(DataBindResult data, IEnumerable<DataItem> roots)
+    /// data for an activation also emits these. Each is the member of the type <paramref name="self"/> (static where <see cref="PointerBackings"/> declares it so), the
+    /// fresh value — the cell seeded with the SAME VALUE-honoring image the member's declaration takes (<c>DataEmitter.NewCellNode</c>; a default image loses VALUE) — and
+    /// the statement that ends this activation's life of a cell at its exit (§2023:8.6.4: LOCAL-STORAGE "persists while that instance of the runtime element is in active
+    /// state"); a BASED pointer owns no storage, so it has none.</summary>
+    internal IEnumerable<ActivationPointerSeed> ActivationPointerSeeds(EmitBuilder b, ModuleType self, DataBindResult data, IEnumerable<DataItem> roots)
     {
         foreach (var root in roots)
         {
             if (root.Class is not { IsCellBacked: true } cls || !ReferenceEquals(cls.Canonical, root)) continue;
             if (cls.BasedPointerField is { } addr)
-                yield return (addr, "ManagedPointer", $"{RuntimeApi.Access.ManagedPointerNull}", null);
+                yield return new(new FieldRef(self, addr, RuntimeRefs.Types.ManagedPointer, data.StorageTier.StaticBasedBridgeAddrs.Contains(addr)),
+                    b.Load(b.FieldAt(null, RuntimeRefs.ManagedPointer.Null)), null);
             else if (data.StorageTier.AddressableCellOf.TryGetValue(cls, out var cell))
-                // End = the statement that ends THIS activation's life of the cell at its exit (§2023:8.6.4: LOCAL-STORAGE "persists
-                // while that instance of the runtime element is in active state"). A BASED pointer owns no
-                // storage, so it has none.
-                yield return (cell, "StorageCell", AddressableCellInit(root, cls.Width), $"{cell}.End({RuntimeApi.Access.StorageEndActivationEnded});");
+            {
+                var member = new FieldRef(self, cell, CellType, data.LifetimeOfCell(cell) == CellLifetime.Static);
+                yield return new(member, new DataEmitter(Ctx).NewCellNode(root, cls.Width),
+                    b.Do(b.Call(RuntimeRefs.StorageCell.End, b.Load(ActivationPointerSeed.At(b, member)), b.Constant(RuntimeRefs.Types.StorageEnd, (int)StorageEnd.ActivationEnded))));
+            }
         }
     }
 
@@ -1517,13 +1517,15 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // The per-ACTIVATION data-pointer members: save the activator's, start this activation
             // fresh, and restore in the activation's finally — so a recursive INVOKE on the same object neither
             // inherits nor clobbers its caller's based address or LOCAL-STORAGE cell (§2023:8.6.4; §2023:8.6.5).
-            var ptrSeeds = ActivationPointerSeeds(Ctx.Data, m.Binding!.LocalRoots.Concat(m.Binding!.LinkageRoots)).ToList();
-            if (ptrSeeds.Count > 0)
+            var ptrSeeds = ActivationPointerSeeds(b, Ctx.RequiredTree("OoEmitter: a method's data-pointer seeds").Self, Ctx.Data,
+                m.Binding!.LocalRoots.Concat(m.Binding!.LinkageRoots)).ToList();
+            var ptrSaved = new List<Local>(ptrSeeds.Count);
+            foreach (var seed in ptrSeeds)
             {
-                var seeds = w.OpenStatements();
-                for (int i = 0; i < ptrSeeds.Count; i++)
-                    w.Line($"{ptrSeeds[i].Type} __ptrSv{i} = {ptrSeeds[i].Member}; {ptrSeeds[i].Member} = {ptrSeeds[i].Fresh};   // per-activation data-pointer storage (ISO §2023:8.6.4)");
-                body.Add(seeds.Close());
+                var saved = b.NewLocal($"__ptrSv{ptrSaved.Count}", seed.Member.Type);
+                ptrSaved.Add(saved);
+                body.Add(b.Commented(b.LocalDecl(saved, b.Load(seed.At(b))), "the activator's data-pointer storage, restored at the exit (ISO §2023:8.6.4)"));
+                body.Add(b.Commented(b.Do(b.Store(seed.At(b), seed.Fresh)), "per-activation data-pointer storage (ISO §2023:8.6.4)"));
             }
             // The ACTIVATION's nonfatal selector (the method twin of ProgramTable's install): a
             // condition raised at a RUNTIME site while this method executes selects over THIS method's declaratives
@@ -1822,11 +1824,10 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             // This activation's cells end BEFORE the activator's are restored (§2023:8.6.4 / §2023:8.6.5): a pointer
             // taken into the method's LOCAL-STORAGE is not a valid address once the method returns.
             var ending = ImmutableArray.CreateBuilder<EmitStmt>();
-            if (ptrSeeds.Count > 0)
+            for (int i = 0; i < ptrSeeds.Count; i++)
             {
-                var restore = w.OpenStatements();
-                w.Line(string.Concat(ptrSeeds.Select((p, i) => $"{(p.End is null ? "" : p.End + " ")}{p.Member} = __ptrSv{i}; ")));
-                ending.Add(restore.Close());
+                if (ptrSeeds[i].End is { } end) ending.Add(end);
+                ending.Add(b.Do(b.Store(ptrSeeds[i].At(b), b.Load(b.LocalAt(ptrSaved[i])))));
             }
             ending.Add(b.Do(b.Call(RuntimeRefs.ModuleStack.Pop, Stack())));
             body.Add(b.Commented(b.Try(b.Block(activation.ToImmutable()), [], b.Block(ending.ToImmutable())),
@@ -2602,4 +2603,15 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             : U.Converter.ConvertSource(new BoundFieldOperand(sp), a.Formal);
     }
 
+}
+
+/// <summary>One per-activation data-pointer seed (<see cref="OoEmitter.ActivationPointerSeeds"/>): the member <paramref name="Member"/> an activation starts afresh, the value
+/// <paramref name="Fresh"/> it starts from, and the statement <paramref name="End"/> that ends the activation's life of a cell (none for a BASED pointer).</summary>
+internal sealed record ActivationPointerSeed(FieldRef Member, EmitExpr Fresh, EmitStmt? End)
+{
+    /// <summary>The place of the member <paramref name="member"/> of the type being built: a static field, or the instance's.</summary>
+    public static EmitPlace At(EmitBuilder b, FieldRef member) => b.FieldAt(member.IsStatic ? null : b.Load(b.ThisAt(member.DeclaringType)), member);
+
+    /// <summary>The place of <see cref="Member"/>.</summary>
+    public EmitPlace At(EmitBuilder b) => At(b, Member);
 }

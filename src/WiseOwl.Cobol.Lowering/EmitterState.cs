@@ -465,9 +465,6 @@ internal sealed class DispatchState
     /// <summary>The statements that run the owed sections, as nodes.</summary>
     public ImmutableArray<EmitStmt> OwedBeforeTransferNodes() => OwedBeforeTransferNodesOf?.Invoke() ?? [];
 
-    /// <summary>Whether a dispatch method is being built, so a transfer can be stated as nodes (<see cref="Frame"/>).</summary>
-    public bool HasFrame => _frame is not null;
-
     /// <summary>The twin of <see cref="ResumeTransfer(string,string)"/> over a result expression: inside an operand-evaluation step the landing unwinds
     /// (<c>if (DispatchResult.SuppressesFatal(result)) throw new RaiseResumeSignal(result);</c>, §2023:14.9.33.4 GR2a.2), else it is
     /// <see cref="ResumeTransferNode"/> with the after-statement debugging sections the statements around the raise site owe.</summary>
