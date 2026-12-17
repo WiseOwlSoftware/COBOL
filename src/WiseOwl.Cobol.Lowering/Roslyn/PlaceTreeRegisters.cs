@@ -74,4 +74,34 @@ internal sealed partial class PlaceTree
         return _b.Call(new MethodInstance(RuntimeRefs.CobolPtr.SlotRead, [CarrierTypes.Of(pic.Carrier)]), null,
             Value(Walk(slot.Cell, AccessDir.Sending)), Int32Of(v.Offset), SeedNodes.DefaultOf(_b, pic, pic.Carrier));
     }
+
+    /// <summary>The store of the characters <paramref name="image"/> into a register or an engine's state, <c>PlaceRenderer.WriteText</c>'s arm for it: a report's sum counter, which the engine
+    /// keeps as stored (§2023:13.18.54.4 GR12), and a DEBUG-ITEM register member, which lands in the program's <c>__dbgItem</c> (X3.23-1985 VCR 7.17). The CAPACITY register is set only by SET
+    /// Format 14 (§2023:13.18.38.3 SR30-32) and EXCEPTION-OBJECT is never a receiver (§2023:8.4.3.6.3 SR1): both are binder-screened, so a store reaching one is a defect.</summary>
+    private EmitStmt WriteRegister(Place p, EmitExpr image) => p switch
+    {
+        ReportSumCounterPlace { Subscripts: { Count: > 0 } } => throw Unbuilt("a store into the occurrence of a repeating sum counter (its subscripts are a span of run-time values)"),
+        ReportSumCounterPlace s => _b.Do(_b.Call(RuntimeRefs.CobolReport.SetSumImage_Int32_String_RefNumProfile, ReportEngine(s.ReportIndex, s.Depth),
+            _b.Constant(Int, s.CounterId), image, Profile(s.RegisterItem))),
+        DebugRegisterPlace d => DebugWrite(d.Member, image),
+        CapacityRegisterPlace => throw new InvalidOperationException("the CAPACITY register is set only by SET Format 14 (ISO §2023:13.18.38.3 SR30-32); a direct store must be rejected COBOL1523 at bind time and never reach PlaceTree.Write"),
+        ExceptionObjectPlace => throw new InvalidOperationException("EXCEPTION-OBJECT shall not be specified as a receiving operand (ISO §2023:8.4.3.6.3 SR1); a store must be rejected at bind time and never reach PlaceTree.Write"),
+        _ => throw Unbuilt($"a store into a {p.GetType().Name}"),
+    };
+
+    private EmitStmt DebugWrite(DebugRegisterMember m, EmitExpr image)
+    {
+        var item = _b.Load(_b.FieldAt(_b.Load(_b.ThisAt(_self)), new FieldRef(_self, DebugItemField, RuntimeRefs.Types.DebugItem, false)));
+        return _b.Do(m switch
+        {
+            DebugRegisterMember.Item => _b.Call(RuntimeRefs.DebugItem.StoreImage, item, image),
+            DebugRegisterMember.Line => _b.Call(RuntimeRefs.DebugItem.StoreLine, item, image),
+            DebugRegisterMember.Name => _b.Call(RuntimeRefs.DebugItem.StoreName, item, image),
+            DebugRegisterMember.Sub1 => _b.Call(RuntimeRefs.DebugItem.StoreSub, item, _b.Constant(Int, 1), image),
+            DebugRegisterMember.Sub2 => _b.Call(RuntimeRefs.DebugItem.StoreSub, item, _b.Constant(Int, 2), image),
+            DebugRegisterMember.Sub3 => _b.Call(RuntimeRefs.DebugItem.StoreSub, item, _b.Constant(Int, 3), image),
+            DebugRegisterMember.Contents => _b.Call(RuntimeRefs.DebugItem.StoreContents, item, image),
+            _ => throw new InvalidOperationException($"unknown DEBUG-ITEM member '{m}'"),
+        });
+    }
 }
