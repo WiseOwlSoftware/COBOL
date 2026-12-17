@@ -71,4 +71,21 @@ internal static class FileDoors
         { Kind: RetryKind.Seconds } => FileRetryKind.Seconds,
         _ => FileRetryKind.Times,
     };
+
+    /// <summary>The sharing mode of an OPEN as the runtime's <c>FileSharing</c> (<see cref="SequentialIoEmitter.RuntimeSharing"/>). <see cref="SharingMode.None"/> names no mode to open a file in (kb/Work PB6343).</summary>
+    public static FileSharing SharingOf(SharingMode m) => m switch
+    {
+        SharingMode.AllOther => FileSharing.AllOther,
+        SharingMode.NoOther => FileSharing.NoOther,
+        SharingMode.ReadOnly => FileSharing.ReadOnly,
+        _ => throw new InvalidOperationException($"SharingMode.{m} names no sharing mode to open a file in (kb/Work PB6343)"),
+    };
+
+    /// <summary>The tape phrase of an OPEN as the runtime's <c>OpenTapePhrase</c> (<see cref="RuntimeApi.OpenTapePhraseExpr"/>).</summary>
+    public static OpenTapePhrase TapeOf(BoundOpenTapePhrase tape) => tape switch
+    {
+        BoundOpenTapePhrase.NoRewind => OpenTapePhrase.NoRewind,
+        BoundOpenTapePhrase.Reversed => OpenTapePhrase.Reversed,
+        _ => OpenTapePhrase.None,
+    };
 }

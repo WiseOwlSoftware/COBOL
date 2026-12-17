@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -62,22 +63,27 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     internal string? BeginReleasedRecord(FileModel file, Place record, ref string image)
     {
         if (!ReleasedRecordNeedsAlsoAvailable(file, record)) return null;
-        string local = $"__rel{ctx.Names.NextKeyedSeq()}";
-        ctx.Writer.Line($"string {local} = {image};");
-        image = local;
-        return local;
+        var b = FileDoors.Builder(ctx);
+        using var family = b.Family(EmitFamily.FileInputOutput);
+        var local = b.NewLocal($"__rel{ctx.Names.NextKeyedSeq()}", new PrimitiveType(Primitive.String));
+        ctx.Writer.Node(b.LocalDecl(local, FileDoors.Image(b, image)));
+        image = local.Name;
+        return local.Name;
     }
 
     /// <summary>The second half: after the statement, on a SUCCESSFUL completion only (§2023:14.9.35.4 GR6 "a successful
     /// execution"; the status is the connector's, read as the statement's own <paramref name="statusExpr"/>), store
     /// the released record — at the length GR13 gives it (<paramref name="lengthArg"/>) — into the other records of
     /// the area. A null <paramref name="released"/> (the rule has nothing to do) emits nothing.</summary>
-    internal void EndReleasedRecord(FileModel file, Place record, string? released, string lengthArg, string statusExpr)
+    internal void EndReleasedRecord(FileModel file, Place record, string? released, string lengthArg)
     {
         if (released is null) return;
-        using (ctx.Writer.Block($"if ({IoStatusClass.Successful(statusExpr)})"))
-            EmitReleasedRecordAlsoAvailable(file, record, RuntimeApi.FileReleasedRecord(released, lengthArg),
-                RecordAreaImage.SendExtents(record));
+        var w = ctx.Writer;
+        var b = FileDoors.Builder(ctx);
+        using var family = b.Family(EmitFamily.FileInputOutput);
+        var success = IoStatusClass.Successful(b, b.Call(RuntimeRefs.CobolFile.Status, null, FileDoors.Key(ctx, b, file)));
+        w.Node(b.If(success, b.Block(StatementDoor.Capture(w, b, () =>
+            EmitReleasedRecordAlsoAvailable(file, record, RuntimeApi.FileReleasedRecord(released, lengthArg), RecordAreaImage.SendExtents(record))))));
     }
 
     /// <summary>⛔ THE ONE "ALSO AVAILABLE" STORE of a released record — the WRITE / REWRITE / RELEASE twin of

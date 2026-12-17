@@ -175,7 +175,7 @@ public static class EmitFamilies
              typeof(BoundKeyedWrite), typeof(BoundKeyedRewrite), typeof(BoundKeyedDelete), typeof(BoundKeyedStart), typeof(BoundKeyedDeleteFile)],
             // the sequential WRITE and REWRITE; the rest of the input-output emitters are the files' text until their members convert (the FilesAndDeclaratives unit)
             [.. M("Verbs/WriteEmitter.cs", "WriteEmitter", "EmitWrite", "EmitRewrite", "AdvanceArg", "RewriteLengthArg", "LinesExpr"),
-             .. M("Verbs/ReadEmitter.cs", "ReadEmitter", "EmitRead", "FlagName"),
+             .. M("Verbs/ReadEmitter.cs", "ReadEmitter", "EmitRead", "FlagName"), S("Verbs/OpenCloseEmitter.cs"), S("Verbs/ReleasedRecordEmitter.cs"),
              .. M("Verbs/KeyedIoEmitter.cs", "KeyedIoEmitter", "EmitRead", "EmitWrite", "EmitRewrite", "EmitDelete", "EmitDeleteFile", "EmitStart", "StartLength", "Rrn")]).At(EmitFamilyStatus.Converted),
         Row(EmitFamily.SortAndMerge, "the SORT, MERGE, RELEASE and RETURN statements",
             [typeof(BoundSort), typeof(BoundTableSort), typeof(BoundMerge), typeof(BoundRelease), typeof(BoundReturn)], S("Verbs/SortEmitter.cs")),
