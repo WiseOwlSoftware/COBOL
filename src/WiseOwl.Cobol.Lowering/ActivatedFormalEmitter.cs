@@ -179,10 +179,10 @@ internal sealed class ActivatedFormalEmitter
         // none — NULL, the method arm's answer (a formal's storage is the activator's, adopted below, and the RETURNING
         // item keeps the last-used state every other program RETURNING item keeps).
         if (!unit.Initial && !unit.Recursive)
-            foreach (var (member, _, fresh, _) in _oo.ActivationPointerSeeds(unit.Data, unit.Data.Forest.LocalStorageRoots
+            foreach (var seed in _oo.ActivationPointerSeeds(b, self, unit.Data, unit.Data.Forest.LocalStorageRoots
                          .Concat(unit.Data.Linkage.Roots.Where(r => !ReferenceEquals(r, unit.Data.Linkage.Returning)
                              && !unit.Data.Linkage.Formals.Any(f => ReferenceEquals(f.Item, r))))))
-                w.Line($"{member} = {fresh};   // per-activation data-pointer storage (ISO §2023:14.6.2.3.2 action 5; §2023:8.6.4; §2023:8.6.5)");
+                w.Node(b.Commented(b.Do(b.Store(seed.At(b), seed.Fresh)), "per-activation data-pointer storage (ISO §2023:14.6.2.3.2 action 5; §2023:8.6.4; §2023:8.6.5)"));
         if (!unit.Initial && !unit.Recursive && unit.Data.Forest.LocalStorageRoots.Count > 0)
         {
             var fields = new DataEmitter(ctx);
