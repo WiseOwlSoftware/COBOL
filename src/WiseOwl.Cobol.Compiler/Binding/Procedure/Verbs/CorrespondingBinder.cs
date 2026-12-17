@@ -490,7 +490,9 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
             }
             PlaceCursor? at = _anchor;
             foreach (var step in chain) at = at?.Child(step);
-            if (at?.ToPlace() is not { } place) return null;
+            // A pair item is an operand of the implied statement: a group holding an occurs-depending table is read and written at its current
+            // length, as a reference the program wrote would be (§2023:14.7.6 rule 4 excludes only an item whose own entry has an OCCURS clause).
+            if (at is null || _refs.Places.AsOperand(at.ToPlace()) is not { } place) return null;
             if (_hoist is { } hoist && !_hoisted)
             {
                 _hoists.Add(hoist);

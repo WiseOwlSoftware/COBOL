@@ -729,6 +729,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         }
         ctx.Data.State.ValidationBindings.RecordValidated(place.Item);   // §2023:13.18.62.3 SR4 (ScreenStatusOperands)
         var operand = new Operand(place, written, new OperandState());
+        if (HoldCounts(operand) is not { } counts) return null;
+        using var holding = ctx.Refs.Places.HoldingCounts(operand.State.HeldCounts);
         var key = OccurrenceKey(place);
         if (PinnedTables(place, key, operand) is not { } pinned) return null;
         if (BindStatuses(operand, key) is not { } statuses) return null;
@@ -743,7 +745,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             var (occurrence, counters) = pinned[i];
             steps = [new ValidatePinned(NextLoopVar(), occurrence, counters, i == pinned.Count - 1 ? pinnedRefills : [], steps)];
         }
-        var validate = new BoundValidate(place, steps, operand.State.Fills, operand.State.Activates, VaryingRecordFile(place.Item), statuses);
+        var validate = new BoundValidate(place, steps, operand.State.Fills, operand.State.Activates, VaryingRecordFile(place.Item), statuses, counts);
         // A default established at each occurrence (ValidateLoop.Refills) is stage one's value in every later stage only while stage two moves
         // nothing into the storage its DEFAULT identifier reads.
         foreach (var (item, reads) in operand.State.OccurrenceDefaults)
@@ -754,6 +756,57 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 return null;
             }
         return validate;
+    }
+
+    /// <summary>The statement's hold of the number of occurrences of the occurs-depending table identifier-1 holds (§2023:14.9.50.4 GR7 c), with the
+    /// steps that fill it from the DEPENDING item as the statement begins (<see cref="BoundValidate.Counts"/>): a temporary of the DEPENDING item's
+    /// description, recorded by the table's clause (<see cref="OperandState.HeldCounts"/>) for every place of the statement to read
+    /// (<c>PlaceBuilder.HoldingCounts</c>). An occurs-depending table is the trailing storage of its record and contains no other (§2023:13.18.38.3 SR1
+    /// b, SR22), so identifier-1 holds at most one and stage one meets it at most once. Empty when identifier-1 holds none; null, reported, when the
+    /// hold cannot be made.</summary>
+    private List<BoundStatement>? HoldCounts(Operand operand)
+    {
+        if (DataItem.OdoTableBeneath(operand.Place.Item) is not { OccursSpec: { Depending: { } depending } spec } table
+            || ctx.Refs.Places.ResolveDepending(spec) is not { } read)
+            return [];
+        var temp = ctx.Data.Temps.Create(depending, "__VALCNT-", "__valcnt", table.DisplayName);
+        if (ctx.Refs.Places.ResolveItem(temp) is not { } held)
+        {
+            Unbuilt(operand.Written, $"the number of occurrences of the table '{table.DisplayName}' has a storage form this stage cannot hold");
+            return null;
+        }
+        operand.State.HeldCounts[spec] = held;
+        return [CountMove(read, held)];
+    }
+
+    /// <summary>The move that fills a count's hold <paramref name="held"/> from <paramref name="from"/>, the DEPENDING item or the value a reference
+    /// to it reads.</summary>
+    private BoundMove CountMove(Place from, Place held) =>
+        host.Move.BindMoveOf(new BoundFieldOperand(from), [held], ImplicitMovePhrase.ValidateOccurrenceCount with { ValidityAskedByStatement = true });
+
+    /// <summary>Stage one's evaluation of the DEPENDING item of <paramref name="table"/> where it meets the table (§2023:14.9.50.4 GR7 c;
+    /// <see cref="ValidateLoop.Hold"/>): the DEPENDING item read as a condition reads it, so one that is an element of the operand gives its default
+    /// where stage one established one (§2023:13.18.17.4 GR1: "any subsequent reference to that data item"). Empty for a table whose count the
+    /// statement does not hold; null when the read is refused (reported).</summary>
+    private IReadOnlyList<BoundStatement>? CountHold(DataItem table, Operand operand)
+    {
+        if (table.OccursSpec is not { } spec || !operand.State.HeldCounts.TryGetValue(spec, out var held)) return [];
+        if (spec.Depending is not { } depending || ctx.Refs.Places.ResolveOccurrence(depending, spec.DependingSubscripts) is not { } read) return [];
+        var reference = ReadOf(read, operand, $"the DEPENDING phrase of the OCCURS clause of '{table.DisplayName}'");
+        if (reference.Refused) return null;
+        return reference.Read is { } selected ? [.. reference.Select!, CountMove(selected, held)] : [CountMove(read, held)];
+    }
+
+    /// <summary>A temporary of <paramref name="item"/>'s description for this statement. A temporary of a group holding the occurs-depending table
+    /// whose count the statement holds holds a copy of that table, whose count is the same hold (<see cref="OperandState.HeldCounts"/>), so the
+    /// temporary is read and written at the length the item is.</summary>
+    private DataItem TempOf(DataItem item, string cobolPrefix, string csPrefix, Operand operand)
+    {
+        var temp = ctx.Data.Temps.Create(item, cobolPrefix, csPrefix, item.DisplayName);
+        if (DataItem.OdoTableBeneath(item) is { OccursSpec: { } spec } && operand.State.HeldCounts.TryGetValue(spec, out var held)
+            && DataItem.OdoTableBeneath(temp) is { OccursSpec: { } copy })
+            operand.State.HeldCounts[copy] = held;
+        return temp;
     }
 
     /// <summary>Stage five of the statement (§2002:14.8.46.3 GR6e): every entry whose VALIDATE-STATUS clause has a FOR phrase that references an element of
@@ -856,6 +909,10 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private sealed class OperandState
     {
         public readonly Dictionary<DataItem, (DataItem Temp, Place Held)> ByItem = new(ReferenceEqualityComparer.Instance);
+
+        /// <summary>The statement's hold of each occurs-depending table's number of occurrences, by the OCCURS clause that declares the table or a
+        /// temporary's copy of it (<see cref="HoldCounts"/>, <see cref="TempOf"/>).</summary>
+        public readonly Dictionary<OccursSpec, Place> HeldCounts = new(ReferenceEqualityComparer.Instance);
         public readonly List<ValidateDefault> Fills = [];
         public bool Activates;
 
@@ -961,7 +1018,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         // a ValidateGroup holding its subordinates' steps, so each stage orders it against them as its rule says (§2002:14.8.46.3 GR6c: a subordinate
         // before its group). Its CLASS clause checks each subordinate elementary item (§2002:13.16.11.3 GR4), so it travels down with the walk, never
         // tested on the group itself. A group with no stage of its own adds its subordinates' steps where it stands.
-        if (!BindElement(cur.ToPlace(), format: null, operand, classes: [], out var group)) return false;
+        if (!BindElement(ctx.Refs.Places.AsOperand(cur.ToPlace()), format: null, operand, classes: [], out var group)) return false;
         List<ValidateStep> members = group is null ? steps : [];
         if (!ExpandMembers(cur, members, operand, key, ClassTestOf(item) is { } own ? [.. classes, own] : classes)) return false;
         if (group is not null) steps.Add(new ValidateGroup(group, members));
@@ -1001,6 +1058,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 Unbuilt(written, $"the occurrences of the table '{name}' cannot be reached or counted here");
                 return false;
             }
+            if (CountHold(child, operand) is not { } hold) return false;
             // GR7b: the counters of the table's VARYING clause, "initially set and implicitly incremented for each occurrence".
             if (BindCounters(child, operand) is not { } counters) return false;
             var body = new List<ValidateStep>();
@@ -1008,8 +1066,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             bool expanded = Expand(element, body, operand, inner, below);
             var refills = _refills.Pop();
             if (!expanded) return false;
-            if (body.Count > 0 || counters.Any(c => c.From is BoundUdfEvaluatedExpr || c.By is BoundUdfEvaluatedExpr))
-                steps.Add(new ValidateLoop(v, count, body, counters, refills));
+            if (body.Count > 0 || hold.Count > 0 || counters.Any(c => c.From is BoundUdfEvaluatedExpr || c.By is BoundUdfEvaluatedExpr))
+                steps.Add(new ValidateLoop(v, count, body, counters, refills, hold));
         }
         return true;
     }
@@ -1106,7 +1164,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             Unbuilt(operand.Written, $"the default value of the variable-length group '{name}' is one this stage does not build");
             return false;
         }
-        var temp = ctx.Data.Temps.Create(item, "__VALDEF-", "__valdef", name);
+        var temp = TempOf(item, "__VALDEF-", "__valdef", operand);
         if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
         {
             Unbuilt(operand.Written, $"the default value of '{name}' has a storage form this stage cannot hold");
@@ -1197,7 +1255,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 + "occurrence, which this stage reads only in the item's own stages two and three");
             return ReferenceRead.Refusal;
         }
-        if (read is PlaceDecorator)
+        if (read is PlaceDecorator and not OdoGroupPlace)
         {
             Unbuilt(operand.Written, $"{phrase} reads '{name}', whose default value this stage reads only through a reference to the item itself");
             return ReferenceRead.Refusal;
@@ -1261,7 +1319,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private (DataItem Temp, Place Place, IReadOnlyList<BoundStatement> Select)? SelectionOf(DataItem item, Place read, BoundCondition established,
         Place held, Operand operand)
     {
-        var temp = ctx.Data.Temps.Create(item, "__VALSEL-", "__valsel", item.DisplayName);
+        var temp = TempOf(item, "__VALSEL-", "__valsel", operand);
         if (ctx.Refs.Places.ResolveItem(temp) is not { } place)
         {
             Unbuilt(operand.Written, $"the value a condition reads of '{item.DisplayName}' has a storage form this stage cannot hold");
