@@ -80,13 +80,8 @@ internal sealed partial class ArithmeticEmitter(EmitContext ctx, NumericRenderer
         finally { _active = false; }
     }
 
-    /// <summary>The fill of a reference-modified boolean receiver by a figurative bit pattern, the one figurative slice fill MOVE also uses (<see cref="PlaceTree.WriteFill"/>);
-    /// the text store where the unit has no tree to build it in.</summary>
-    private ImmutableArray<EmitStmt> FillSlice(RefModPlace slice, string bits)
-    {
-        if (ctx.Tree is { } tree && PlaceTree.TryBuild(() => tree.Places.WriteFill(slice, Str(bits)), out var fill)) return [fill];
-        return Door(() => FillSliceText(slice, bits));
-    }
+    /// <summary>The fill of a reference-modified boolean receiver by a figurative bit pattern, the one figurative slice fill MOVE also uses (<see cref="PlaceTree.WriteFill"/>).</summary>
+    private ImmutableArray<EmitStmt> FillSlice(RefModPlace slice, string bits) => [ctx.RequiredTree("ArithmeticEmitter").Places.WriteFill(slice, Str(bits))];
 
     /// <summary>⛔ THE DOOR OF THE STATEMENTS THAT ARE NOT CONVERTED YET (<see cref="StatementDoor"/>): what <paramref name="write"/> writes through the unit's writer, as nodes
     /// where it wrote nodes only. The run being built and the shape the statement stands in are not the door's: a statement it writes is a statement of its own.</summary>

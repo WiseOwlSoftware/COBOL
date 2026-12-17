@@ -42,16 +42,12 @@ internal static class AcceptNodes
     }
 
     /// <summary>The clock reading of <paramref name="a"/> stored into its conceptual item (§2023:14.9.1.4 GR7 to GR12), or false when the item is one the tree cannot state.</summary>
-    public static bool TryBuildClock(EmitContext ctx, BoundAccept a, [NotNullWhen(true)] out EmitStmt? statement)
+    public static EmitStmt BuildClock(EmitContext ctx, BoundAccept a)
     {
-        statement = null;
-        if (ctx.Tree is not { } tree) return false;
+        var tree = ctx.RequiredTree("ACCEPT FROM DATE, DAY, DAY-OF-WEEK or TIME");
         var b = tree.Builder;
-        var places = tree.Places;
         using var family = b.Family(EmitFamily.Accept);
-        try { statement = Clock(b, places, a); }
-        catch (PlaceTree.UnbuiltPlaceException) { statement = null; }
-        return statement is not null;
+        return Clock(b, tree.Places, a);
     }
 
     /// <summary>The statement of Format 1, or null for a receiver this class does not state; an unbuilt place throws <see cref="PlaceTree.UnbuiltPlaceException"/>.</summary>
@@ -105,8 +101,9 @@ internal static class AcceptNodes
         }
     }
 
-    /// <summary>The statement of Format 2's clock fill, or null for a conceptual item this class does not state.</summary>
-    private static EmitStmt? Clock(EmitBuilder b, PlaceTree places, BoundAccept a)
+    /// <summary>The statement of Format 2's clock fill. The conceptual item is the binder's unsigned integer of usage display (GR7 to GR12), which has a carrier and a profile; one
+    /// without is a defect of the binder's temp, and it is refused by name.</summary>
+    private static EmitStmt Clock(EmitBuilder b, PlaceTree places, BoundAccept a)
     {
         var conceptual = a.Conceptual!;
         var reading = a.Kind switch
@@ -118,7 +115,8 @@ internal static class AcceptNodes
             AcceptKind.Time => RuntimeRefs.AcceptSource.Time,                    // GR11: HHMMSScc
             _ => RuntimeRefs.AcceptSource.DayOfWeek,                             // GR12: 1 = Monday to 7 = Sunday
         };
-        if (NumericMove.StoreCarrier(conceptual, out bool holdsImage) is not { } carrier || !places.TryProfile(conceptual.Item, out var profile)) return null;
+        if (NumericMove.StoreCarrier(conceptual, out bool holdsImage) is not { } carrier || !places.TryProfile(conceptual.Item, out var profile))
+            throw new InvalidOperationException($"ACCEPT FROM a clock: the conceptual item '{conceptual.Item.CobolName}' has no numeric store carrier or profile (ISO §2023:14.9.1.4 GR6)");
         // The reading is an unsigned integer that fits the conceptual item by construction (at most GR7 to GR12's digit count), so the fill is the plain scale-0 numeric store.
         var stored = NumericMove.Stored(b, new NumValue(b.Call(reading, null), 0), profile, carrier);
         return places.Write(conceptual, holdsImage ? NumValue.ImageOfNarrowed(b, stored, profile) : stored);
