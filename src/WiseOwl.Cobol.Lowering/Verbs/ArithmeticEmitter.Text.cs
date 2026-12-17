@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 
@@ -14,8 +13,6 @@ internal sealed partial class ArithmeticEmitter
     /// <summary>A store into a place the tree builds nothing for, as the text <see cref="PlaceRenderer.Write"/> writes for it, its value one hole.</summary>
     private void WriteText(Place target, EmitExpr value) => ctx.Writer.Line(PlaceRenderer.Write(target, EmitHole.Text(value)));
 
-    /// <summary>The fill of a reference-modified boolean receiver by a figurative bit pattern (the one figurative slice fill MOVE also uses).</summary>
-    private void FillSliceText(RefModPlace slice, string bits) => ctx.Writer.Line(PlaceRenderer.WriteFill(slice, EmitText.CsLiteral(bits)));
 
     /// <summary>The optional <c>blankWhenZero</c> argument text for a numeric-edited store when the receiver
     /// carries BLANK WHEN ZERO (ISO §2023:13.18.8 — zero stores all spaces, MOVE and arithmetic alike).</summary>

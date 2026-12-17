@@ -208,6 +208,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
 
     public bool Visit(For n)
     {
+        if (n.Environment is not null) throw Unprinted(n);   // a closure environment is not printed yet (DisplayClassDecl)
         foreach (var init in n.Init) Statement(init);
         IlLabel test = _il.DefineLabel(), body = _il.DefineLabel();
         _il.Branch(IlOp.Br, test);
@@ -633,6 +634,11 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             StoreTo(store.Place, store.Value, keep: false);
             return;
         }
+        if (expression is PostIncrement increment)
+        {
+            Increment(increment, keep: false);
+            return;
+        }
         Emit(expression);
         if (!EmitTypeText.Is(expression.Type, Primitive.Void)) _il.Emit(IlOp.Pop);
     }
@@ -1011,6 +1017,13 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     {
         Emit(n.Left);
         Emit(n.Right);
+        EmitBinaryOperator(n);
+        return default;
+    }
+
+    /// <summary>The operator of <paramref name="n"/>, its two operands on the stack.</summary>
+    private void EmitBinaryOperator(Binary n)
+    {
         Primitive? kind = n.Left.Type is PrimitiveType p ? EmitOperators.Promoted(p.Kind) : null;
         bool unsigned = kind is Primitive.UInt32 or Primitive.UInt64;
         bool floating = kind is Primitive.Single or Primitive.Double;
@@ -1034,7 +1047,7 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             case BinaryOp.GreaterOrEqual: _il.Emit(unsigned || floating ? IlOp.Clt_Un : IlOp.Clt); Negate(); break;
             default: throw new IlModelException($"the IL printer prints no {n.Op}");
         }
-        return default;
+        return;
 
         void Negate()
         {
@@ -1086,6 +1099,52 @@ internal sealed class IlBodyPrinter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         _il.Emit(IlOp.Ldlen);
         _il.Emit(IlOp.Conv_I4);
         return default;
+    }
+
+    /// <summary><c>local++</c> as a value, as C# compiles it: the local, <c>dup</c> (the old value is the result), one added at the local's width, the sum stored back.</summary>
+    /// <summary><c>receiver[index] op= value</c> as Roslyn writes it: the receiver and the index each held in a temporary, then the setter's call on them of the getter's
+    /// call combined with the value.</summary>
+    public Unit Visit(IndexerCompound n)
+    {
+        if (IsValueType(n.Receiver.Type) || n.Receiver.Type is ByRefType) throw Unprinted(n);   // a struct receiver's element is reached by its address: no family builds one
+        IlLocal receiver = _il.DeclareLocal(_refs.Type(n.Receiver.Type)), index = _il.DeclareLocal(_refs.Type(n.Index.Type));
+        Emit(n.Receiver);
+        _il.Emit(IlOp.Stloc, receiver);
+        Emit(n.Index);
+        _il.Emit(IlOp.Stloc, index);
+        _il.Emit(IlOp.Ldloc, receiver);
+        _il.Emit(IlOp.Ldloc, index);
+        _il.Emit(IlOp.Ldloc, receiver);
+        _il.Emit(IlOp.Ldloc, index);
+        _il.Emit(IlOp.Callvirt, _refs.Method(n.Getter));
+        var combined = n.Expansion().Args[1];
+        Emit(n.Value);
+        EmitBinaryOperator((Binary)combined);
+        _il.Emit(IlOp.Callvirt, _refs.Method(n.Setter));
+        return default;
+    }
+
+    public Unit Visit(PostIncrement n)
+    {
+        Increment(n, keep: true);
+        return default;
+    }
+
+    /// <summary><c>local++</c>: the old value kept on the stack (<paramref name="keep"/>) or, as a statement, not loaded twice, as Roslyn writes a discarded increment.</summary>
+    private void Increment(PostIncrement n, bool keep)
+    {
+        if (n.Place is not LocalPlace place) throw Unprinted(n);
+        IlLocal local = LocalOf(place.Local);
+        _il.Emit(IlOp.Ldloc, local);
+        if (keep) _il.Emit(IlOp.Dup);
+        if (EmitTypeText.Is(n.Type, Primitive.Int64))
+        {
+            _il.Emit(IlOp.Ldc_I4, 1);
+            _il.Emit(IlOp.Conv_I8);
+        }
+        else _il.Emit(IlOp.Ldc_I4, 1);
+        _il.Emit(IlOp.Add);
+        _il.Emit(IlOp.Stloc, local);
     }
 
     public Unit Visit(Coalesce n)

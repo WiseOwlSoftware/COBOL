@@ -180,44 +180,11 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// <summary><c>SET LOCALE … TO …</c> (ISO §2023:14.9.39 Format 11): one call on the run unit's ONE
     /// <c>LocaleState</c> per (first operand, source) pair — GR22 (the user default), GR23a/b/c (the categories from a
     /// locale-name / a saved locale / the defaults); GR24 / GR21 are the runtime's EC-LOCALE-MISSING / -INVALID-PTR.</summary>
-    public void EmitSetLocale(BoundSetLocale s)
-    {
-        if (SetNodes.TrySetLocale(ctx, s, out var node)) ctx.Writer.Node(node);
-        else SetLocaleText(s);
-    }
-
-    /// <summary>⛔ LOCALE'S DOOR (<see cref="Tree.EmitFamilies.Doors"/>): <see cref="EmitSetLocale"/> as text, for a unit that lowers no tree or a saved-locale pointer whose place has no tree.</summary>
-    private void SetLocaleText(BoundSetLocale s)
-    {
-        string state = $"{RuntimeApi.Access.RunUnitCurrent}.Locale";
-        string cats = s.Categories == LocaleCategorySet.All ? $"{RuntimeApi.Access.LocaleCategorySetAll}"
-            : string.Join(" | ", Enum.GetValues<LocaleCategorySet>().Where(c => c is not (LocaleCategorySet.None or LocaleCategorySet.All) && s.Categories.HasFlag(c)).Select(c => $"LocaleCategorySet.{c}"));
-        string call = (s.SetsUserDefault, s.Source) switch
-        {
-            (true, LocaleSetSource.LocaleName) => $"{state}.SetUserDefaultFromLocale({CsLiteral(s.Locale!.External)})",
-            (true, _) => $"{state}.SetUserDefaultFromSaved({PlaceRenderer.Read(s.SavedPointer!)})",
-            (false, LocaleSetSource.LocaleName) => $"{state}.SetFromLocale({cats}, {CsLiteral(s.Locale!.External)})",
-            (false, LocaleSetSource.SavedPointer) => $"{state}.SetFromSaved({cats}, {PlaceRenderer.Read(s.SavedPointer!)})",
-            (false, LocaleSetSource.UserDefault) => $"{state}.SetFromUserDefault({cats})",
-            _ => $"{state}.SetFromSystemDefault({cats})",
-        };
-        ctx.Writer.Line($"{call};   // SET LOCALE (ISO §2023:14.9.39 Format 11{(s.SetsUserDefault ? ", GR22" : ", GR23")})");
-    }
+    public void EmitSetLocale(BoundSetLocale s) => ctx.Writer.Node(SetNodes.SetLocale(ctx, s));
 
     /// <summary><c>SET identifier TO LOCALE {LC_ALL | USER-DEFAULT}</c> (ISO §2023:14.9.39 Format 12; GR26/GR27): a saved-locale
     /// handle into the data-pointer.</summary>
-    public void EmitSaveLocale(BoundSaveLocale s)
-    {
-        if (SetNodes.TrySaveLocale(ctx, s, out var node)) ctx.Writer.Node(node);
-        else SaveLocaleText(s);
-    }
-
-    /// <summary>⛔ LOCALE'S DOOR (<see cref="Tree.EmitFamilies.Doors"/>): <see cref="EmitSaveLocale"/> as text, for a unit that lowers no tree or a receiver whose place has no tree.</summary>
-    private void SaveLocaleText(BoundSaveLocale s)
-    {
-        ctx.Writer.Line(PlaceRenderer.Write(s.Target, $"{RuntimeApi.Access.RunUnitCurrent}.Locale.Save(userDefault: {(s.UserDefault ? "true" : "false")})")
-            + $"   // SET … TO LOCALE {(s.UserDefault ? "USER-DEFAULT" : "LC_ALL")} (ISO §2023:14.9.39 Format 12)");
-    }
+    public void EmitSaveLocale(BoundSaveLocale s) => ctx.Writer.Node(SetNodes.SaveLocale(ctx, s));
 
     /// <summary>The name of the local one SET pointer UP/DOWN BY carries its amount in, from the unit's pointer-statement number.</summary>
     internal static string PointerAmountName(int id) => $"__ptrBy{id}";
