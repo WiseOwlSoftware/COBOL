@@ -26,19 +26,6 @@ internal sealed partial class CallEmitter
     internal static string? BoundaryProfile(DataItem? item, SignEncoding signEncoding) =>
         BoundaryProfileNode(item, signEncoding) is { } profile ? EmitHole.Text(profile) : null;
 
-    /// <summary>The emitted §2023:8.5.1.12 ATOMS of a group place that has a table or a variable-length member
-    /// (<c>CobolArg.Atoms</c>), or null when it has neither (its one §2023:8.5.1.12 fact is then its length,
-    /// which the runtime reads off the carrier). A reference-modified view is character storage, never a group.</summary>
-    internal static string? BoundaryAtoms(Place p, GroupAtomTable table) =>
-        // A redefinition or cell VIEW of a group is that group's storage and states its atoms like any other (the
-        // group a CALL claims onto a cell is one); a reference-modified one denotes no item.
-        // A bit / national group crosses as its ELEMENTARY value, which has no image layout.
-        p.DescribedItem is { IsAsIfElementary: false } item
-        && VariableLengthCompatibility.GroupAtoms(item) is { } atoms
-        && VariableLengthCompatibility.HasTableOrVariable(atoms)
-            ? table.Ref(atoms)
-            : null;
-
     /// <summary>⛔ THE STORAGE AREA OF A BY REFERENCE ARGUMENT — the C# expression of the cell area it
     /// occupies, or null when its storage is not a cell. ISO §2023:14.2.3 GR8: "If the argument is passed by reference,
     /// the activated runtime element operates as if the formal parameter occupies the same storage area as the argument."

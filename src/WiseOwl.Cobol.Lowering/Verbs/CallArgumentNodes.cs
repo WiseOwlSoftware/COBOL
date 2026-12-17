@@ -72,7 +72,7 @@ internal sealed partial class CallEmitter
         EmitTypeText.Same(carrier.Type, Pointer) ? carrier : B.Convert(carrier, Pointer, ConversionKind.Reference);
 
     private EmitExpr NullableProfileOf(EmitExpr? profile) =>
-        profile is null ? B.Constant(NullableProfile, null) : B.New(new CtorRef(NullableProfile, [RuntimeRefs.Types.NumProfile]), profile);
+        profile is null ? B.Constant(NullableProfile, null) : B.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.NumProfile), profile);
 
     /// <summary><c>ManagedPointer&lt;T&gt;.Cell(value)</c>: a detached cell holding <paramref name="value"/>.</summary>
     private EmitExpr Cell(EmitType carrier, EmitExpr value) => B.Call(RuntimeRefs.ManagedPointer_1.Cell.On(carrier), null, value);
@@ -356,12 +356,14 @@ internal sealed partial class CallEmitter
     // ── The description ────────────────────────────────────────────────────────────────────────
 
     /// <summary>⛔ THE DESCRIPTION a place's storage carries across the activation boundary, as the <c>CobolArg</c>'s profile and atoms: an elementary NUMERIC item's whole
-    /// <c>NumProfile</c> (<see cref="BoundaryProfileNode"/>) and a GROUP's §2023:8.5.1.12 atoms when it has a table or a variable-length member (<see cref="BoundaryAtoms"/>).
+    /// <c>NumProfile</c> (<see cref="BoundaryProfileNode"/>) and a GROUP's §2023:8.5.1.12 atoms when it has a table or a variable-length member (<see cref="BoundaryAtomsNode"/>).
     /// ONE renderer for the argument and the RETURNING item.</summary>
     private (EmitExpr? Profile, EmitExpr? Atoms) PlaceDescription(Place p) =>
         (BoundaryProfileNode(p.DescribedItem, ctx.SignEncoding), BoundaryAtomsNode(p));
 
-    /// <summary><see cref="BoundaryAtoms"/> as a node.</summary>
+    /// <summary>The §2023:8.5.1.12 ATOMS of a group place that has a table or a variable-length member (<c>CobolArg.Atoms</c>), or null when it has neither (its one
+    /// §2023:8.5.1.12 fact is then its length, which the runtime reads off the carrier). A redefinition or cell view of a group is that group's storage and states its atoms
+    /// like any other; a reference-modified view denotes no item, and a bit or national group crosses as its elementary value, which has no image layout.</summary>
     internal EmitExpr? BoundaryAtomsNode(Place p) =>
         p.DescribedItem is { IsAsIfElementary: false } item && VariableLengthCompatibility.GroupAtoms(item) is { } atoms && VariableLengthCompatibility.HasTableOrVariable(atoms)
             ? ctx.Atoms.RefNode(B, atoms)
@@ -469,9 +471,9 @@ internal sealed partial class CallEmitter
         bool numeric = value is not null || real is not null;
         var sending = b.New(RuntimeRefs.MoveSending.New, characters, b.Constant(Bool, group), b.Constant(Bool, fill), b.Constant(Bool, numeric),
             value is { } v ? v.Unscaled : b.Default(Wide), b.Constant(Int, value?.Scale ?? 0),
-            real is null ? b.Constant(NullableReal, null) : b.New(new CtorRef(NullableReal, [Real]), real),
+            real is null ? b.Constant(NullableReal, null) : b.New(RuntimeRefs.Nullable_1.New.On(Real), real),
             image ?? b.Constant(Text, null), b.Constant(Bool, false), b.Constant(Bool, computed));
-        return b.New(new CtorRef(NullableSending, [RuntimeRefs.Types.MoveSending]), sending);
+        return b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.MoveSending), sending);
     }
 
     // ── The accessor carrier ───────────────────────────────────────────────────────────────────

@@ -255,7 +255,10 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
 
         /// <summary>A value into a target of <paramref name="target"/>'s type: wrapped in its <see cref="Nullable{T}"/> for an OPTIONAL formal of a value type.</summary>
         private EmitExpr Into(EmitType target, EmitExpr value) =>
-            ReferenceEquals(target, value.Type) || EmitTypeText.Same(target, value.Type) ? value : b.New(new CtorRef(target, [value.Type]), value);
+            ReferenceEquals(target, value.Type) || EmitTypeText.Same(target, value.Type) ? value
+            : target is GenericInstance { Definition: var definition, Args: [var inner] } && EmitTypeText.Same(definition, RuntimeRefs.Types.Nullable_1) && EmitTypeText.Same(inner, value.Type)
+                ? b.New(RuntimeRefs.Nullable_1.New.On(inner), value)
+                : throw new InvalidOperationException($"internal: a host entry's {EmitTypeText.Format(value.Type)} value has no conversion to its target {EmitTypeText.Format(target)}");
 
         /// <summary>Whether an OPTIONAL formal's argument was omitted: its variable is null (of a value type, <c>!HasValue</c> on the parameter's own storage; rule B9).
         /// The text's <c>x is null</c> made Roslyn copy the <c>ref</c> parameter's <c>Nullable&lt;T&gt;</c> to a temporary before reading <c>HasValue</c>; the call reads it
@@ -316,7 +319,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             // 2. One CobolArg per formal over that storage, as a CALL site that checks EC-PROGRAM-ARG-MISMATCH renders it.
             EmitExpr args = formals.Count == 0 ? b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [RuntimeRefs.Types.CobolArg]), null)
                 : b.ArrayInit(RuntimeRefs.Types.CobolArg, [.. formals.Select(Arg)]);
-            EmitExpr ret = returning is null ? b.Constant(NullableArg, null) : b.New(new CtorRef(NullableArg, [RuntimeRefs.Types.CobolArg]), ArgOver(returning, CobolPassMode.Reference));
+            EmitExpr ret = returning is null ? b.Constant(NullableArg, null) : b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.CobolArg), ArgOver(returning, CobolPassMode.Reference));
             bool decodes = formals.Any(f => !f.ByValue) || returning is not null;
             if (decodes) body.Add(b.LocalDecl(_bad, b.Constant(RuntimeRefs.Types.FormatException, null)));
             // 3. The one activation boundary — the outermost one (callerPath null), with the activating half of GR3 d) on.
@@ -489,7 +492,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                     : at;
             }
             var built = NewArg(mode, b.Convert(carrier, RuntimeRefs.Types.ManagedPointer, ConversionKind.Reference),
-                f.Profile is { } p ? b.New(new CtorRef(NullableProfile, [RuntimeRefs.Types.NumProfile]), b.Load(ProfileAt(p))) : b.Constant(NullableProfile, null), area);
+                f.Profile is { } p ? b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.NumProfile), b.Load(ProfileAt(p))) : b.Constant(NullableProfile, null), area);
             return CallEmitter.Described(b, built, StorageLength(f), f.Activation is { } d ? ActivationDescriptionTree.Of(d) : null);
         }
 

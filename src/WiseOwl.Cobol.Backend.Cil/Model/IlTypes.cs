@@ -520,6 +520,8 @@ public sealed class IlFieldDef : IlField
 public sealed class IlMethodDef : IlMethod
 {
     private readonly List<IlAttribute> _attributes = [];
+    private readonly List<IlAttribute> _returnAttributes = [];
+    private readonly List<IlAttribute>[] _parameterAttributes;
     private IlBody? _body;
 
     internal IlMethodDef(IlTypeDef declaringType, string name, MethodAttributes flags, MethodImplAttributes implFlags,
@@ -531,6 +533,7 @@ public sealed class IlMethodDef : IlMethod
         ImplFlags = implFlags;
         Signature = signature;
         ParameterNames = parameterNames;
+        _parameterAttributes = [.. parameterNames.Select(_ => new List<IlAttribute>())];
     }
 
     /// <summary>The type that declares it.</summary>
@@ -572,6 +575,27 @@ public sealed class IlMethodDef : IlMethod
     {
         DeclaringType.Module.ThrowIfFinished();
         _attributes.Add(attribute);
+    }
+
+    /// <summary>The custom attributes of its return value: the parent of each is the Param row of sequence 0 (ECMA-335 II.22.33), which the method has exactly when
+    /// this list is not empty.</summary>
+    public IReadOnlyList<IlAttribute> ReturnAttributes => _returnAttributes;
+
+    /// <summary>Attach a custom attribute to its return value.</summary>
+    public void AddReturnAttribute(IlAttribute attribute)
+    {
+        DeclaringType.Module.ThrowIfFinished();
+        _returnAttributes.Add(attribute);
+    }
+
+    /// <summary>The custom attributes of parameter <paramref name="index"/> (0-based; the Param row of sequence <paramref name="index"/> + 1 is their parent).</summary>
+    public IReadOnlyList<IlAttribute> ParameterAttributes(int index) => _parameterAttributes[index];
+
+    /// <summary>Attach a custom attribute to parameter <paramref name="index"/> (0-based).</summary>
+    public void AddParameterAttribute(int index, IlAttribute attribute)
+    {
+        DeclaringType.Module.ThrowIfFinished();
+        _parameterAttributes[index].Add(attribute);
     }
 
     /// <inheritdoc/>

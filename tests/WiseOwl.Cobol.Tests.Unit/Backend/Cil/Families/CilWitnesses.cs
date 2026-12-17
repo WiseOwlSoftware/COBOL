@@ -1073,6 +1073,53 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.9.4.4 GR3h, §2023:14.6.13.1.1", "NF\nEC-PROGRAM-NOT-FOUND           \n");
 
+    /// <summary>The activated element's LINKAGE and LOCAL-STORAGE data and its RETURNING item. TWICE's formal X receives the literal 21 (§2023:14.2.3 GR9), TWICE adds 21
+    /// to it in its RETURNING item, and the function's value is the temporary item that item describes (§2023:8.4.3.2.4 GR1), 42 at PIC 9(3): <c>042</c>. SUBR's
+    /// LOCAL-STORAGE item is allocated and set to its initial state each time SUBR is activated (§2023:8.6.4), so each of the two CALLs shows <c>6</c>. (A CALL's
+    /// RETURNING target is carried as its image, whose DISPLAY is still the Display family's text, so the program-to-program delivery is the rcallusing frontier's.)</summary>
+    public static readonly CilWitnessProgram LinkageFormals = new("linkformals", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        FUNCTION-ID. TWICE.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 X PIC 9(2).
+        01 R PIC 9(3).
+        PROCEDURE DIVISION USING X RETURNING R.
+        TWICE-P.
+            MOVE X TO R.
+            ADD 21 TO R.
+            GOBACK.
+        END FUNCTION TWICE.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. LINKF.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            FUNCTION TWICE.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 N PIC 9(3) VALUE 0.
+        PROCEDURE DIVISION.
+        MAIN-P.
+            MOVE FUNCTION TWICE(21) TO N.
+            DISPLAY N.
+            CALL "SUBR".
+            CALL "SUBR".
+            STOP RUN.
+        END PROGRAM LINKF.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. SUBR.
+        DATA DIVISION.
+        LOCAL-STORAGE SECTION.
+        01 L PIC 9 VALUE 5.
+        PROCEDURE DIVISION.
+        SUBR-P.
+            ADD 1 TO L.
+            DISPLAY L.
+            GOBACK.
+        END PROGRAM SUBR.
+        """), "§2023:14.2.3 GR9; §2023:8.4.3.2.4 GR1; §2023:8.6.4", "042\n6\n6\n");
+
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -1086,5 +1133,5 @@ internal static class CilWitnesses
          StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
          GoToDepending, PerformTimes, PerformVarying, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
-         RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, CallForms, CallChecked];
+         RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, CallForms, CallChecked, LinkageFormals];
 }
