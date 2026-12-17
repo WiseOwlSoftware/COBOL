@@ -34,7 +34,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     /// <summary>The connector key of <paramref name="file"/>: its name, or the minted-key field of an object's file (<see cref="UseTierEmitter.FileKey"/>).</summary>
     private EmitExpr Key(EmitBuilder b, FileModel file) => UseTierEmitter.FileKey(b, file, ctx.Tree?.Self);
 
-    /// <summary><paramref name="value"/>, or the argument at <paramref name="position"/> left out so its parameter's default is passed (rule B17): a registration leaves out
+    /// <summary><paramref name="value"/>, or the argument at <paramref name="position"/> left out so its parameter's default is passed (rule B20): a registration leaves out
     /// what the connector defaults, so the arguments after it are named.</summary>
     internal static EmitExpr Or(EmitBuilder b, MethodTarget target, int position, EmitExpr? value) => value ?? b.Omitted(target, position);
 

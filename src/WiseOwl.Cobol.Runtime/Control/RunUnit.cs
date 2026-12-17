@@ -244,6 +244,7 @@ public sealed class RunUnit
     /// §2023:14.6.2.3.2 case 1, "The first time the function, method, or program in which it is described is activated in
     /// a run unit", holds even when the same loaded module served an earlier run unit in this process — and again at
     /// <see cref="Terminate"/>. Adopting the same reset twice is a no-op, and a reset that throws is not adopted.</summary>
+    [GeneratedCodeCallable]
     public void AdoptStaticStorage(Action reset)
     {
         if (_adoptedStaticStorage.Contains(reset)) return;

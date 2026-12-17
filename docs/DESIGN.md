@@ -1591,7 +1591,7 @@ round trip (the locked NC107A shape: `MOVE U5 TO U9`, `IF U22 > U12`). Non-align
   and closes too), set before the statement does anything so a refused OPEN ('41', '38') and a CLOSE that answers '30' have it, and
   ended with the statement so no later statement finds a failed OPEN's or CLOSE's mode.
   **⛔ THE PAIR HANDED TO `__RunUse` IS THE DECLARATIVE SECTION'S OWN `PcRange`, AND NOTHING SHORTENS IT**
-  (`BoundDeclarative.Range`, rendered at the ONE site `DispatchState.RunUseCall`). §2023:14.9.49.3 SR1 makes the use
+  (`BoundDeclarative.Range`, built at the ONE site `DispatchState.RunUseNode`). §2023:14.9.49.3 SR1 makes the use
   procedure "the remainder of the section", §2023:14.4.2 ends that section only at the next section header or END
   DECLARATIVES, §2023:14.6.3 GR1 puts the implied transfer back to the controlling USE at the last statement of the
   last procedure IN THE RANGE, and §2023:14.9.14.4 GR7's NOTE places the USE return mechanism after the section's last

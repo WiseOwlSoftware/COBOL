@@ -1168,28 +1168,28 @@ internal sealed class ReportWriterEmitter(
     /// TERMINATE statements select over ITS declaratives — GR4 a) — and, being contained in no source element with a
     /// procedure division (§2023:14.2.2 SR12/SR13), GR4 b)'s outward walk has nowhere to go. The selectors are LOCAL
     /// FUNCTIONS of the method (they call its local <c>__RunUse</c> and capture its data), over the reports its
-    /// class half owns: the same nodes as a program's, handed to the method's text (<paramref name="text"/>), since no node declares a local
-    /// function (kb/Work PB6907). The caller restores <see cref="DispatchState.BeforeReportingSelectors"/> after the body.</summary>
-    public void EmitMethodBeforeReportingSelectors(IReadOnlyList<BoundDeclarative> decls, LocalSelectorText text)
+    /// class half owns: the same nodes as a program's, each slot and function named in the method's <see cref="DispatchState.MethodUse"/> and placed in its body by
+    /// <paramref name="place"/> (kb/Work PB6907). The caller restores <see cref="DispatchState.BeforeReportingSelectors"/> after the body.</summary>
+    public void EmitMethodBeforeReportingSelectors(IReadOnlyList<BoundDeclarative> decls, Action<EmitStmt> place)
     {
         dispatch.BeforeReportingSelectors.Clear();
-        var b = new EmitBuilder();   // an OO method stands in no program class: its local functions are fragments of its text
+        var tree = ctx.RequiredTree("ReportWriterEmitter: a method's USE BEFORE REPORTING selectors");
+        var b = tree.Builder;
         using var family = b.Family(EmitFamily.ReportWriter);
         foreach (var r in ctx.Data.Reports.Visible)
         {
             if (!decls.Any(d => d.ReportGroup is { } g && r.Groups.Contains(g))) continue;
             dispatch.BeforeReportingSelectors.Add(r);
-            text.Slot(b.Commented(b.LocalDecl(b.NewLocal(SelectorField(r), SelectorDelegate), b.Constant(SelectorDelegate, null)),
-                $"RD {r.Name}: the cached selector (ISO §2023:14.9.49.4 GR4)"));
+            var functions = dispatch.MethodUse ?? throw new InvalidOperationException("internal: a method's USE BEFORE REPORTING selectors are built outside the scope that names its local functions");
+            var slot = b.NewLocal(SelectorField(r), SelectorDelegate);
+            functions.DeclareSlot(slot);
+            place(b.Commented(b.LocalDecl(slot, b.Constant(SelectorDelegate, null)), $"RD {r.Name}: the cached selector (ISO §2023:14.9.49.4 GR4)"));
             var tail = b.Commented(b.Return(b.Constant(SelectorBool, false)), "a method has no containing source element (GR4 b) exhausted)");
-            var body = SelectorBody(b, decls, r, i => [text.RunUse(i), b.Return(b.Constant(SelectorBool, true))], tail);
-            text.LocalFunction($"bool {SelectorName(r)}(int __gi, bool __globalOnly)   // RD {r.Name} — ISO §2023:14.9.49.4 GR4 / GR8", body);
+            var body = SelectorBody(b, decls, r, i => [b.Do(dispatch.RunUseNode(b, tree.Self, i, decls[i].Range, ecState.Active)), b.Return(b.Constant(SelectorBool, true))], tail);
+            place(b.Commented(b.LocalFunctionDecl(functions.Declare(SelectorName(r), SelectorBool), SelectorParameters(b), body),
+                $"RD {r.Name} — ISO §2023:14.9.49.4 GR4 / GR8", CommentPlacement.OwnLine));
         }
     }
-
-    /// <summary>An OO method's text, where its USE BEFORE REPORTING selectors stand (<see cref="EmitMethodBeforeReportingSelectors"/>): the cached-delegate slot's
-    /// declaration, a local function's header and body, and the run of a declarative through the method's local <c>__RunUse</c>.</summary>
-    internal sealed record LocalSelectorText(Action<EmitStmt> Slot, Action<string, Block> LocalFunction, Func<int, EmitStmt> RunUse);
 
     /// <summary>The ONE selector body (programs: a member; methods: a local function): the switch over the groups of
     /// <paramref name="r"/> that <paramref name="decls"/> name, each case running its declarative through <paramref name="runUse"/> — any
@@ -1231,17 +1231,21 @@ internal sealed class ReportWriterEmitter(
     private EmitExpr SelectorArgument(EmitBuilder b, ReportModel r)
     {
         if (!dispatch.BeforeReportingSelectors.Contains(r)) return b.Constant(SelectorDelegate, null);
-        if (ctx.UseMachineryOwner is not { } self) return ReportWriterDoors.CachedSelector(b, SelectorField(r), SelectorName(r), SelectorDelegate);   // an OO method's local function and slot
-        EmitPlace Field() => b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, SelectorField(r), SelectorDelegate, false));
+        var self = ctx.RequiredTree("ReportWriterEmitter: a GENERATE or TERMINATE").Self;
+        // the slot and selector of the program class, or an OO method's own local and local function (EmitMethodBeforeReportingSelectors)
+        var method = dispatch.MethodUse;
+        EmitPlace Slot() => method is not null ? b.LocalAt(method.Slot(SelectorField(r))) : b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, SelectorField(r), SelectorDelegate, false));
         var gi = b.Stamp(new ParameterDecl("__gi", SelectorInt, Nullability.Oblivious, null));
-        var delegateBody = b.Block(b.Return(b.Call(SelectorMethod(self, r), b.Load(b.ThisAt(self)), b.Load(b.ParamAt(0, "__gi", SelectorInt)), b.Constant(SelectorBool, false))));
-        return b.Coalesce(b.Load(Field()), b.Store(Field(), b.Lambda(null, [gi], delegateBody, SelectorDelegate, isStatic: false)));
+        EmitExpr Gi() => b.Load(b.ParamAt(0, "__gi", SelectorInt));
+        var select = method is not null ? (EmitExpr)b.CallLocal(method.Declared(SelectorName(r)), Gi(), b.Constant(SelectorBool, false))
+            : b.Call(SelectorMethod(self, r), b.Load(b.ThisAt(self)), Gi(), b.Constant(SelectorBool, false));
+        return b.Coalesce(b.Load(Slot()), b.Store(Slot(), b.Lambda(null, [gi], b.Block(b.Return(select)), SelectorDelegate, isStatic: false)));
     }
 
     /// <summary>The engine of <paramref name="r"/> as THIS unit reaches it — its own field, or the declaring
     /// container's through the <c>__outer</c> chain for an inherited GLOBAL report (§2023:13.18.27.4 GR2).</summary>
-    private EmitExpr Engine(EmitBuilder b, ReportModel r) =>
-        ctx.Tree is { } tree ? tree.Places.ReportEngine(r.CsIndex, ctx.Data.Reports.Depth(r)) : ReportWriterDoors.Engine(b, r.CsIndex, ctx.Data.Reports.Depth(r));
+    private EmitExpr Engine(ReportModel r) =>
+        ctx.RequiredTree("ReportWriterEmitter: a report's engine").Places.ReportEngine(r.CsIndex, ctx.Data.Reports.Depth(r));
 
     /// <summary>The builder of the statement's nodes: the unit's tree's (an object-oriented method's is its class half's).</summary>
     private EmitBuilder Builder => ctx.Tree?.Builder ?? throw new InvalidOperationException("a report writer statement is emitted where no builder is open");
@@ -1254,7 +1258,7 @@ internal sealed class ReportWriterEmitter(
         var b = Builder;
         using var family = b.Family(EmitFamily.ReportWriter);
         foreach (var r in s.Reports)
-            ctx.Writer.Node(b.Do(b.Call(RuntimeRefs.CobolReport.Initiate, Engine(b, r))));
+            ctx.Writer.Node(b.Do(b.Call(RuntimeRefs.CobolReport.Initiate, Engine(r))));
     }
 
     /// <summary>GENERATE: detail reporting names the detail group and prints it; summary reporting (the report-name form,
@@ -1274,7 +1278,7 @@ internal sealed class ReportWriterEmitter(
         var selector = SelectorArgument(b, s.Report);
         var name = s.Detail is { } d ? b.Constant(SelectorText, d.Name!) : b.Constant(SelectorText, s.SummaryDetail is { } sd ? sd.Name! : null);
         var call = s.Detail is not null ? RuntimeRefs.CobolReport.Generate : RuntimeRefs.CobolReport.GenerateSummary;
-        EmitPresenting(b, () => [b.Do(b.Call(call, Engine(b, s.Report), name, selector))]);
+        EmitPresenting(b, () => [b.Do(b.Call(call, Engine(s.Report), name, selector))]);
     }
 
     /// <summary>TERMINATE: one engine call per report, in written order (§2023:14.9.46.4 GR4).</summary>
@@ -1282,7 +1286,7 @@ internal sealed class ReportWriterEmitter(
     {
         var b = Builder;
         using var family = b.Family(EmitFamily.ReportWriter);
-        EmitPresenting(b, () => [.. s.Reports.Select(r => (EmitStmt)b.Do(b.Call(RuntimeRefs.CobolReport.Terminate, Engine(b, r), SelectorArgument(b, r))))]);
+        EmitPresenting(b, () => [.. s.Reports.Select(r => (EmitStmt)b.Do(b.Call(RuntimeRefs.CobolReport.Terminate, Engine(r), SelectorArgument(b, r))))]);
     }
 
     private static readonly PrimitiveType SelectorText = new(Primitive.String);
@@ -1316,7 +1320,7 @@ internal sealed class ReportWriterEmitter(
     {
         var b = Builder;
         using var family = b.Family(EmitFamily.ReportWriter);
-        ctx.Writer.Node(b.Commented(b.Do(b.Call(RuntimeRefs.CobolReport.SuppressPrinting, Engine(b, s.Report), b.Constant(SelectorInt, s.Report.Groups.IndexOf(s.Group)))),
+        ctx.Writer.Node(b.Commented(b.Do(b.Call(RuntimeRefs.CobolReport.SuppressPrinting, Engine(s.Report), b.Constant(SelectorInt, s.Report.Groups.IndexOf(s.Group)))),
             $"§2023:14.9.45.4 GR1 — {s.Group.Name ?? "(unnamed group)"}"));
     }
 }

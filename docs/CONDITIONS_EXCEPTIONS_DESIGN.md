@@ -716,7 +716,7 @@ selection now lives there too: `NonfatalIfEnabled` sets the last exception statu
 restored by `ProgramTable.ActivateMain`/`CallProgram` beside the ModuleStack frame — for its declarative. The
 interface member (`int NonfatalDispatch(string ec)`) defaults to the dispatch protocol's "no qualifying
 declarative", so a program with no Format-3 machinery overrides nothing and the zero-scaffolding invariant is
-untouched; a program with it emits one expression-bodied override onto its existing `EcDispatchExpr` funnel, so
+untouched; a program with it emits one expression-bodied override onto its existing `EcDispatchNode` funnel, so
 §2023:14.6.13.1.4 #2's "No associated USE EXCEPTION declarative is executed" (a PERFORM WHEN preempts) keeps holding
 through `__EcPerform`.
 

@@ -517,7 +517,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         // paragraphs"; §2023:14.4.2), and it is still SELECTED: §2023:14.9.49.4 GR3 says "the first declarative that
         // satisfies the selection criteria is executed and no other declaratives are executed", so the search
         // stops at it and nothing else may run. Giving it ONE no-op pc keeps that a plain bounded dispatch
-        // rather than a second selector shape — and it is the invariant DispatchState.RunUseCall asserts when it
+        // rather than a second selector shape — and it is the invariant DispatchState.RunUseNode asserts when it
         // refuses an empty PcRange. Relax this and the SELECTOR ARMS, not the renderer, are what must learn to
         // say "selected, ran nothing".
         CollectSectionBody(info, sec.sectionName().procedureName(), [.. leading.Skip(1)],

@@ -232,10 +232,7 @@ internal sealed partial class SortEmitter
     /// <summary><paramref name="build"/> with the place tree reading the zero-based position <paramref name="local"/> (<see cref="PositionRenderer.OneBased"/>) from that local.</summary>
     private T Bound<T>(Local local, Func<T> build)
     {
-        var name = new CSharpLocal(local.Name);
-        Tree.Places.Bind(name, B.LocalAt(local));
-        try { return build(); }
-        finally { Tree.Places.Unbind(name); }
+        using (Tree.Places.Bind(new CSharpLocal(local.Name), B.LocalAt(local))) return build();
     }
 
     /// <summary><c>Enumerable.ToArray(Enumerable.Select(source, parameter =&gt; value))</c>: the values <paramref name="value"/> builds for each element number of

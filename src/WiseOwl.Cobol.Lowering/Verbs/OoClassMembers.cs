@@ -1,0 +1,216 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.Tree;
+
+namespace WiseOwl.Cobol.Lowering.Verbs;
+
+/// <summary>
+/// ⛔ THE CLASS HALVES' OWN MEMBERS AS NODES (kb/Work PB7251 wave D; ISO §2023:9.3, the class's object and factory; OO deep-dive D1-D11): what each emitted type of a class's
+/// derivation states besides its data and its methods' bodies. The run-time class relation (<c>__FactoryClassType</c>, <c>__InstanceClassType</c>, §2023:9.3.6 match rule 3 d)
+/// 4./5.), FactoryObject's class (<c>__FactoryOfClass</c>, §2023:16.2.2.2 GR1), the factory singleton (<c>__Instance</c>, §2023:9.3.14.2), New's creation step (<c>__Create</c>,
+/// §2023:16.2.1.2 GR1), the adoption of method WORKING-STORAGE into the run unit (<c>__AdoptRunUnitStorage</c>, §2023:14.6.2.3.2, §2023:14.6.11), the covariant-return adapters
+/// (§2023:9.3.8.2.3 5a/5c2), the SUPER entries and targets (§2023:8.4.3.8.4 GR3/GR4) and each method's slot (D7). Every member that forwards to another passes its parameters
+/// through by the one method ABI (<see cref="OoSignatureNodes"/>).
+/// </summary>
+internal sealed partial class OoEmitter
+{
+    /// <summary>The getter of the factory singleton <c>F.__Instance</c> (§2023:9.3.14.2) of the factory type <paramref name="factory"/>.</summary>
+    private static MethodRef FactoryInstanceGetter(ModuleType factory) =>
+        new(factory, "get_" + NamingConvention.FactoryInstanceField, [], factory, true, 0, MethodRole.Getter, [], false);
+
+    /// <summary>The instance half's override of <c>CobolObject.__FactoryClassType</c>: the factory half's type (§2023:9.3.6 match rule 3 d) 5.).</summary>
+    private static PropertyDecl FactoryClassTypeOverride(EmitBuilder b, string factoryClr) =>
+        b.Stamp(new PropertyDecl("__FactoryClassType", RuntimeRefs.Types.Type, Nullability.Nullable, false, Visibility.Protected, b.Block(b.Return(b.TypeOf(new ModuleType(factoryClr))))))
+            with { Slot = MethodSlot.Override, Overridden = RuntimeRefs.CobolObject.get___FactoryClassType };
+
+    /// <summary>The factory half's override of <c>CobolObject.__InstanceClassType</c>: the instance half's type (§2023:9.3.6 match rule 3 d) 4.).</summary>
+    private static PropertyDecl InstanceClassTypeOverride(EmitBuilder b, string instanceClr) =>
+        b.Stamp(new PropertyDecl("__InstanceClassType", RuntimeRefs.Types.Type, Nullability.Nullable, false, Visibility.Protected, b.Block(b.Return(b.TypeOf(new ModuleType(instanceClr))))))
+            with { Slot = MethodSlot.Override, Overridden = RuntimeRefs.CobolObject.get___InstanceClassType };
+
+    /// <summary>The instance half's override of <c>BASE.__FactoryOfClass</c> (FactoryObject, §2023:16.2.2.2 GR1: it "determines the class of the object"): the class's factory
+    /// singleton, so the most derived override is the runtime class's factory.</summary>
+    private static PropertyDecl FactoryOfClassOverride(EmitBuilder b, string factoryClr)
+    {
+        var factory = new ModuleType(factoryClr);
+        return b.Stamp(new PropertyDecl("__FactoryOfClass", RuntimeRefs.Types.__FACTORY_BASE, Nullability.Oblivious, false, Visibility.Protected,
+                b.Block(b.Return(b.Convert(b.Call(FactoryInstanceGetter(factory), null), RuntimeRefs.Types.__FACTORY_BASE, ConversionKind.Reference, isImplicit: true)))))
+            with { Slot = MethodSlot.Override, Overridden = RuntimeRefs.BASE.get___FactoryOfClass };
+    }
+
+    /// <summary>The factory half's singleton accessor (§2023:9.3.14.2: the factory object is "created before it is first referenced by a run unit" and "deleted after it is last
+    /// referenced by a run unit"): the CURRENT RUN UNIT's, created on first reference (<c>RunUnit.FactoryObject</c>), never a process-lifetime static. A factory with any
+    /// superclass hides that superclass's accessor (a COBOL class's, or the runtime <c>__FACTORY_BASE</c>'s, which declares the same singleton).</summary>
+    private static PropertyDecl FactoryInstance(EmitBuilder b, string factoryClr, bool hides)
+    {
+        var factory = new ModuleType(factoryClr);
+        return b.Stamp(new PropertyDecl(NamingConvention.FactoryInstanceField, factory, Nullability.Oblivious, true, Visibility.Public,
+                b.Block(b.Return(b.Call(new MethodInstance(RuntimeRefs.RunUnit.FactoryObject, [factory]), b.Call(RuntimeRefs.RunUnit.get_Current, null))))))
+            with { HidesInherited = hides };
+    }
+
+    /// <summary>New's creation step (§2023:16.2.1.2 GR1): the factory half's covariant override of <c>__Create</c>, <c>new C()</c>, so New invoked on a subclass's factory, or
+    /// through SELF in an inherited factory method, creates the RUNTIME factory's class. It overrides the <c>__Create</c> of the factory its class's emitted base renders
+    /// (<paramref name="baseFactory"/>, creating <paramref name="baseInstance"/>), the runtime <c>__FACTORY_BASE</c>'s for a class that derives from BASE; the copies stacked
+    /// between declare none.</summary>
+    private static MethodDecl CreateOverride(EmitBuilder b, string instanceClr, EmitType baseFactory, EmitType baseInstance)
+    {
+        var instance = new ModuleType(instanceClr);
+        MethodRef overridden = baseFactory is RuntimeType ? RuntimeRefs.__FACTORY_BASE.__Create : new MethodRef(baseFactory, "__Create", [], baseInstance, false, 0);
+        return b.Stamp(new MethodDecl("__Create", [], instance, Nullability.Oblivious, false, Visibility.Protected, b.Block(b.Return(b.New(new CtorRef(instance, [])))), []))
+            with { Slot = MethodSlot.Override, Overridden = overridden };
+    }
+
+    /// <summary>The factory half's adoption of its class's method WORKING-STORAGE (OO deep-dive D3: static data) into the run unit that creates it, reset at its start
+    /// (§2023:14.6.2.3.2 case 1) and released at its termination (§2023:14.6.11 3/4/6): the base's adoption first (<paramref name="baseAdoption"/>, the nearest factory below
+    /// that declares one, so every class on the chain adopts its own), then each of <paramref name="resetOwners"/>' <c>__ResetStatics</c>.</summary>
+    private static MethodDecl AdoptRunUnitStorageOverride(EmitBuilder b, string factoryClr, MethodRef baseAdoption, IReadOnlyList<string> resetOwners)
+    {
+        var runUnit = b.Stamp(new ParameterDecl("runUnit", RuntimeRefs.Types.RunUnit, Nullability.Oblivious, null));
+        EmitExpr RunUnitArg() => b.Load(b.ParamAt(0, runUnit.Name, runUnit.Type));
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        body.Add(b.Do(b.BaseCall(new ModuleType(factoryClr), baseAdoption, RunUnitArg())));
+        foreach (string owner in resetOwners)
+            body.Add(b.Do(b.Call(RuntimeRefs.RunUnit.AdoptStaticStorage, RunUnitArg(),
+                b.MethodGroup(new MethodRef(new ModuleType(owner), "__ResetStatics", [], OoSignatureNodes.Void, true, 0), RuntimeRefs.Types.Action))));
+        return b.Stamp(new MethodDecl("__AdoptRunUnitStorage", [runUnit], OoSignatureNodes.Void, Nullability.Oblivious, false, Visibility.Protected, b.Block(body.ToImmutable()), []))
+            with { Slot = MethodSlot.Override, Overridden = RuntimeRefs.CobolObject.__AdoptRunUnitStorage };
+    }
+
+    /// <summary>The C# return type of <paramref name="m"/> as the method ABI states it, its nullability set apart (<see cref="OoSignatureNodes.Return"/>).</summary>
+    private static EmitType ReturnTypeOf(OoMethodSymbol m) => OoSignatureNodes.Return(m).Type;
+
+    /// <summary>The parameter types of <paramref name="m"/>'s C# method (<see cref="OoSignatureNodes.Parameters"/>).</summary>
+    private static ImmutableArray<EmitType> ParameterTypesOf(OoMethodSymbol m)
+    {
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.ObjectOrientedUnits);
+        return [.. OoSignatureNodes.Parameters(b, m, null).Select(p => p.Type)];
+    }
+
+    /// <summary>Each parameter of a method declared with <paramref name="parameters"/>, read as the argument of the method it forwards to.</summary>
+    private static ImmutableArray<EmitExpr> PassThrough(EmitBuilder b, ImmutableArray<ParameterDecl> parameters) =>
+        [.. parameters.Select((p, i) => (EmitExpr)b.Load(b.ParamAt(i, p.Name, p.Type)))];
+
+    /// <summary>The emitted type of <paramref name="stack"/>'s derivation that declares <paramref name="m"/>'s C# method: the runtime's <c>BASE</c> or <c>__FACTORY_BASE</c> for a
+    /// method of the standard class BASE (§2023:16.2), else the type that renders its owner's definitions (<see cref="OoClassSymbol.DefinitionSite"/>).</summary>
+    private static EmitType DeclaringTypeOf(OoClassSymbol stack, OoMethodSymbol m)
+    {
+        if (m.Standard is not StandardMethod.None) return m.IsFactory ? RuntimeRefs.Types.__FACTORY_BASE : RuntimeRefs.Types.BASE;
+        var (host, position) = stack.DefinitionSite(m.Owner);
+        return ClassNamed(DerivationTypeName(host, position, m.IsFactory));
+    }
+
+    /// <summary><paramref name="m"/>'s C# method, declared by <paramref name="declaring"/> under <paramref name="name"/> (its own name, or its SUPER target's).</summary>
+    private static MethodRef MethodRefOf(EmitType declaring, string name, OoMethodSymbol m) => new(declaring, name, ParameterTypesOf(m), ReturnTypeOf(m), false, 0);
+
+    /// <summary>The slot of <paramref name="m"/>'s C# method in the type being rendered (D7's total modifier table): virtual by default (§2023:9.3.6 runtime-class dispatch); an
+    /// override (<see cref="Overrides"/>) overrides the method a base call there reaches, sealed when it is FINAL and its class is not already sealed; a FINAL root method, or any
+    /// fresh slot of a FINAL class, is direct, because a virtual member of a sealed class is CS0549. COBOL never expresses hiding (§2023:11.7.3 SR4a), so the table is total.</summary>
+    private (MethodSlot Slot, MethodRef? Overridden) SlotOf(OoMethodSymbol m)
+    {
+        if (Overrides(m))
+        {
+            var f = _frame ?? throw new InvalidOperationException($"OoEmitter: '{m.Name}' overrides outside a class's derivation");
+            var reached = f.Stack.BaseCallReach(f.Position, m.RosterKey, m.IsFactory)
+                ?? throw new InvalidOperationException($"OoEmitter: '{m.Owner.Name}'.'{m.Name}' is an override that no base call of '{f.Stack.Name}' reaches (OoClassTable binds OVERRIDE to a method below)");
+            return (m.IsFinal && !m.Owner.IsFinal ? MethodSlot.SealedOverride : MethodSlot.Override, MethodRefOf(DeclaringTypeOf(f.Stack, reached), reached.ClrName, reached));
+        }
+        return (m.IsFinal || m.Owner.IsFinal ? MethodSlot.Direct : MethodSlot.Virtual, null);
+    }
+
+    /// <summary>The value <paramref name="call"/> returns, converted to <paramref name="to"/> where the two types differ: by a cast when the source states one
+    /// (<paramref name="cast"/>: an interface-typed value returned as the universal type, §2023:9.3.8.2.3 5a), else implicitly (a class to its base).</summary>
+    private static EmitExpr Returned(EmitBuilder b, EmitExpr call, EmitType to, bool cast) =>
+        cast ? b.Convert(call, to, ConversionKind.Reference)
+        : EmitTypeText.Same(call.Type, to) ? call
+        : b.Convert(call, to, ConversionKind.Reference, isImplicit: true);
+
+    /// <summary>A body that returns what <paramref name="call"/> returns (converted by <see cref="Returned"/>), or runs it for a method of no result.</summary>
+    private static Block ForwardingBody(EmitBuilder b, EmitExpr call, EmitType returns, bool cast) =>
+        EmitTypeText.Is(returns, Primitive.Void) ? b.Block(b.Do(call)) : b.Block(b.Return(Returned(b, call, returns, cast)));
+
+    /// <summary>The call a SUPER that selected <paramref name="selected"/> makes in the type being rendered (§2023:8.4.3.8.4 GR3/GR4; <see cref="SuperCallTarget"/>): a base call
+    /// of the selected method when the emitted derivation reaches it below, else a direct call of its SUPER TARGET in the type that defines it, through <c>this</c> as that type.</summary>
+    private Call SuperCall(EmitBuilder b, ModuleType self, OoMethodSymbol selected, ImmutableArray<EmitExpr> args)
+    {
+        var f = _frame ?? throw new InvalidOperationException($"OoEmitter: a SUPER call of '{selected.Name}' outside a class's derivation");
+        if (f.Stack.SuperCallReaches(f.Position, selected))
+            return b.BaseCall(self, MethodRefOf(DeclaringTypeOf(f.Stack, selected), selected.ClrName, selected), args);
+        var (host, position) = f.Stack.DefinitionSite(selected.Owner);
+        if (host.Origin is OoSymbolOrigin.Source && !host.SuperTargets.Contains((position, selected)))
+            throw new InvalidOperationException($"OoEmitter: SUPER selects '{selected.Owner.Name}'.'{selected.Name}', which no base call "
+                + $"of '{f.Stack.Name}' reaches and no SUPER target renders (OoClassTable.ResolveSuperCalls)");
+        var hostType = ClassNamed(DerivationTypeName(host, position, selected.IsFactory));
+        return b.Call(MethodRefOf(hostType, NamingConvention.SuperTargetName(selected.Owner, selected.ClrName), selected),
+            b.Convert(b.Load(b.ThisAt(self)), hostType, ConversionKind.Reference), args);
+    }
+
+    /// <summary>The covariant-return adapters of the IMPLEMENTS conformances of <paramref name="owner"/>'s object half (D-I1), in the type <paramref name="self"/> of
+    /// <paramref name="stack"/>'s derivation: each implements the prototype explicitly with the prototype's signature (an adapter is no COBOL method, §2023:6.2 "Anchoring") and
+    /// returns the implementing method's result cast to the prototype's type, which rule 5 c) 2. makes an upcast and rule 5 a) an interface-typed value returned as the universal
+    /// class, which C# converts only by a cast.</summary>
+    private ImmutableArray<EmitMember> Adapters(EmitBuilder b, OoClassSymbol stack, ModuleType self, OoClassSymbol owner) =>
+        [.. adapters.Where(a => !a.Factory && ReferenceEquals(a.Impl.Owner, owner)).Select(a =>
+        {
+            var parameters = OoSignatureNodes.Parameters(b, a.Proto, null);
+            var (returns, nullability) = OoSignatureNodes.Return(a.Proto);
+            var call = b.Call(MethodRefOf(DeclaringTypeOf(stack, a.Impl), a.Impl.ClrName, a.Impl), b.Load(b.ThisAt(self)), PassThrough(b, parameters));
+            return (EmitMember)b.Stamp(new MethodDecl(a.Proto.ClrName, parameters, returns, nullability, false, Visibility.Private, ForwardingBody(b, call, returns, cast: true), [],
+                new ModuleType(a.Iface.ClrName)));
+        })];
+
+    /// <summary>⛔ THE SUPER ENTRIES of the type being rendered: the virtual entry of each unqualified SUPER search of the class whose definitions it renders
+    /// (<see cref="OoClassSymbol.SuperEntries"/>), whose body reaches the method the class's superclass resolves the name to, and, in a class's own type, an override of each entry
+    /// of its lineage where the class, as the runtime class, answers §2023:8.4.3.8.4 GR3 otherwise (<see cref="OoClassSymbol.SuperEntryOverrides"/>). Each takes the signature of
+    /// the method its class's superclass resolves the name to and passes its parameters through, as a covariant adapter does.</summary>
+    private ImmutableArray<EmitMember> SuperEntries(EmitBuilder b, ModuleType self)
+    {
+        if (_frame is not { } f) return [];
+        var entries = ImmutableArray.CreateBuilder<EmitMember>();
+        foreach (var (key, factory) in f.Rendered.SuperEntries.Where(e => e.Factory == f.Factory))
+            if (f.Rendered.SuperEntryDefault(key, factory) is { } declared)
+                entries.Add(SuperEntry(b, self, f.Rendered, declared, declared, overridden: null));
+        if (f.Position == 0)
+            foreach (var o in f.Stack.SuperEntryOverrides.Where(o => o.Factory == f.Factory))
+                entries.Add(SuperEntry(b, self, o.Containing, o.Declared, o.Answer,
+                    MethodRefOf(ClassNamed(DerivationTypeName(f.Stack.DefinitionSite(o.Containing).Stack, f.Stack.DefinitionSite(o.Containing).Position, o.Factory)),
+                        NamingConvention.SuperEntryName(o.Containing, o.Declared.ClrName), o.Declared)));
+        return entries.ToImmutable();
+    }
+
+    /// <summary>One SUPER entry of <paramref name="containing"/> (see <see cref="SuperEntries"/>): protected, a new virtual slot or the override of <paramref name="overridden"/>,
+    /// declared with the signature of <paramref name="declared"/>, its body the SUPER call that reaches <paramref name="reach"/>, its result cast to the entry's type where the
+    /// two differ (a method of BASE returns the runtime's type, which the entry declares).</summary>
+    private MethodDecl SuperEntry(EmitBuilder b, ModuleType self, OoClassSymbol containing, OoMethodSymbol declared, OoMethodSymbol reach, MethodRef? overridden)
+    {
+        var parameters = OoSignatureNodes.Parameters(b, declared, null);
+        var (returns, nullability) = OoSignatureNodes.Return(declared);
+        bool cast = reach.Standard is StandardMethod.None && !EmitTypeText.Same(ReturnTypeOf(reach), returns);
+        return b.Stamp(new MethodDecl(NamingConvention.SuperEntryName(containing, declared.ClrName), parameters, returns, nullability, false, Visibility.Protected,
+                ForwardingBody(b, SuperCall(b, self, reach, PassThrough(b, parameters)), returns, cast), []))
+            with { Slot = overridden is null ? MethodSlot.Virtual : MethodSlot.Override, Overridden = overridden };
+    }
+
+    /// <summary>The method slot of a method its type renders as a SUPER TARGET (<see cref="EmitMethod"/>): the slot's modifiers and repository record, its body a call of the
+    /// target with the slot's own parameters, so the method has one body however it is reached (kb/Work PB5580).</summary>
+    private MethodDecl SuperTargetSlot(EmitBuilder b, ModuleType self, OoMethodSymbol m, string target, MethodRecord? record)
+    {
+        var parameters = OoSignatureNodes.Parameters(b, m, record);
+        var (returns, nullability) = OoSignatureNodes.Return(m);
+        var (slot, overridden) = SlotOf(m);
+        var call = b.Call(MethodRefOf(self, target, m), b.Load(b.ThisAt(self)), PassThrough(b, parameters));
+        return OoSignatureNodes.WithRecord(b, b.Stamp(new MethodDecl(m.ClrName, parameters, returns, nullability, false, Visibility.Public, ForwardingBody(b, call, returns, cast: false), []))
+            with { Slot = slot, Overridden = overridden, Comments = [b.Stamp(new Comment($"METHOD-ID {m.Name}: its SUPER target's body (kb/Work PB5580)", CommentPlacement.OwnLine))] }, record);
+    }
+
+    /// <summary>⛔ THE TYPE INITIALIZER OF A COPY OF AN IMPORTED CLASS'S FACTORY (docs/OO_DESIGN.md, "A copy of an imported class", R2): before any of the copy's methods runs
+    /// (<c>RunUnit.FactoryObject</c> initializes the factory type first), it verifies the deployed class <paramref name="imported"/> still carries the definition the copy was made
+    /// from, by its digest; a stale copy's methods are unavailable (ISO §2023:14.9.23.4 GR7b).</summary>
+    private static StaticConstructorDecl CopiedDefinitionCheck(EmitBuilder b, OoClassSymbol imported) =>
+        b.Stamp(new StaticConstructorDecl(b.Block(b.Commented(
+            b.Do(b.Call(RuntimeRefs.CopiedDefinition.Verify, null, b.TypeOf(new ModuleType(imported.ClrName)), b.Constant(Str, imported.Record!.Class!.Definition!.Digest))),
+            "a stale copy's methods are unavailable (ISO §2023:14.9.23.4 GR7b)"))));
+}

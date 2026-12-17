@@ -136,13 +136,13 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         dispatch.DebugCauseNodes(ctx.Element, B, ctx.Tree?.Self, cause, line, performed);
 
     /// <summary>The declaratives a format 1 SORT registers for §2023:14.9.40.4 GR17 (<c>EcEmitter.SortUseScope</c>): the unit's USE re-entrancy guards — the program
-    /// class's <c>__useActive</c> field, or the local of an object's method (<see cref="DispatchState.UseActiveLocal"/>) — or null when the scope has no EC-model declarative.</summary>
+    /// class's <c>__useActive</c> field, or the local of an object's method that selects its own (<see cref="MethodUseFunctions.Slot"/>) — or null when the scope has no EC-model declarative.</summary>
     private EmitExpr UseScope(EmitBuilder b)
     {
         if (ec.SortUseScope is null) return b.Constant(Obj, null);
         var guards = new ArrayType(Flag);
-        EmitExpr scope = dispatch.UseActiveLocal is { } local
-            ? b.Load(b.LocalAt(local))
+        EmitExpr scope = dispatch.MethodUse is { } method
+            ? b.Load(b.LocalAt(method.Slot(DispatchState.UseActiveField)))
             : b.Load(b.FieldAt(b.Load(b.ThisAt(Tree.Self)), new FieldRef(Tree.Self, DispatchState.UseActiveField, guards, false)));
         return b.Convert(scope, Obj, ConversionKind.Reference);
     }

@@ -3,7 +3,6 @@
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
-using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
@@ -114,29 +113,10 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
     /// the group operands' subscripts, is done at the START of the statement, not per implied statement): a
     /// <c>ref var</c> local aliases a member-path group (evaluating the ref-returning table-subscript accessor
     /// (<c>At</c>) exactly once, so the alias is a true lvalue the pair stores write through); a
-    /// <c>long</c> local pins a Tier-B REDEFINES view group's computed window offset. The <c>ref</c> local is an emit-tree node (<see cref="GroupMove.TryAnchor"/>,
-    /// kb/Work PB6873), declared to the unit's <c>PlaceTree</c> so the pairs rooted at it build as nodes too; a view's offset and a group with no tree keep their text.</summary>
+    /// <c>long</c> local pins a Tier-B REDEFINES view group's computed window offset. Each local is an emit-tree node (<see cref="GroupMove.Anchor"/>,
+    /// kb/Work PB6873), declared to the unit's <c>PlaceTree</c> so the pairs rooted at it build as nodes too.</summary>
     private void EmitHoists(IReadOnlyList<CorrespondingHoist> hoists)
     {
-        foreach (var h in hoists)
-        {
-            if (GroupMove.TryAnchor(ctx, h, out var anchor))
-            {
-                ctx.Writer.Node(anchor);
-                continue;
-            }
-            HoistText(h);
-        }
+        foreach (var h in hoists) ctx.Writer.Node(GroupMove.Anchor(ctx, h));
     }
-
-    /// <summary>⛔ A DOOR (kb/Work PB6906 decision 9, PB6939; <see cref="EmitFamilies.Doors"/>): a hoist <see cref="GroupMove.TryAnchor"/> does not build (a view's offset, a
-    /// group with no tree), as text. It belongs to no family until those places convert.</summary>
-    private void HoistText(CorrespondingHoist h) =>
-        ctx.Writer.Line(h switch
-        {
-            { RefGroup: { } g } => $"ref var {LocalNames.Of(h.Local)} = ref {PlaceRenderer.Read(g)};",
-            { ViewOffset: { } offset } => $"long {LocalNames.Of(h.Local)} = (long)({PositionRenderer.Render(offset)});",
-            _ => throw new System.InvalidOperationException(
-                $"CorrespondingHoist '{LocalNames.Of(h.Local)}' sets neither RefGroup nor ViewOffset — exactly one is set by construction"),
-        });
 }

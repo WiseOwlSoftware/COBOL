@@ -53,7 +53,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly Dictionary<int, Flow> _forward = [];               // the flow into a label from the gotos that precede it
     private readonly List<HashSet<int>> _blockLabels = [];              // the labels of each enclosing block, outermost first
     private readonly Dictionary<int, ImmutableArray<Local>> _environments;   // the closure environments in scope, each its captured variables (shared with the lambdas inside)
-    private readonly Dictionary<int, int> _capturedParameters = [];      // B18: a parameter of this body an environment in scope captured, by index, to the environment's id
+    private readonly Dictionary<int, int> _capturedParameters = [];      // B21: a parameter of this body an environment in scope captured, by index, to the environment's id
     private readonly Stack<int> _finallyDepthMarks = new();             // block-label depth at each enclosing finally entry
     private readonly Stack<bool> _handlers = new();                     // the enclosing handler bodies, innermost on top: true a catch, false a finally (B6)
     private Flow _flow = new();
@@ -64,6 +64,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly List<Dictionary<int, LocalFunctionInfo>> _functionScopes;
     private readonly LocalFunctionInfo? _inFunction;
     private readonly HashSet<int> _capturable;
+    private readonly ImmutableArray<ParameterDecl> _enclosingParameters;   // in a local function's body: the enclosing method's parameters (B19)
     private readonly List<(LocalFunctionCall Call, LocalFunctionInfo Callee, HashSet<int> Assigned)> _calls = [];
 
     /// <summary>A local function in scope (rule B15): its declaration, the enclosing locals its body reads and the local functions its body calls.</summary>
@@ -84,8 +85,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private EmitBodyChecker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method, bool isLambda,
         ImmutableArray<ParameterDecl> parameters, EmitType? returns, Dictionary<int, ImmutableArray<Local>> environments, bool open = false, string? lambdaReturn = null,
         IReadOnlySet<string>? ooTypes = null, List<Dictionary<int, LocalFunctionInfo>>? functionScopes = null, LocalFunctionInfo? inFunction = null,
-        HashSet<int>? capturable = null)
+        HashSet<int>? capturable = null, ImmutableArray<ParameterDecl> enclosingParameters = default)
     {
+        _enclosingParameters = enclosingParameters.IsDefault ? [] : enclosingParameters;
         (_types, _findings, _where, _selfType, _method, _isLambda, _parameters, _returns, _environments, _open, _lambdaReturn) =
             (types, findings, where, selfType, method, isLambda, parameters, returns, environments, open, lambdaReturn);
         _ooTypes = ooTypes ?? EmptyNames;
@@ -237,7 +239,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         var capturable = new HashSet<int>(_capturable);
         foreach (var scope in _localScopes) capturable.UnionWith(scope);
         var body = new EmitBodyChecker(_types, _findings, _where + $" (local function {n.Function.Name})", _selfType, _method, isLambda: false, n.Parameters, n.Function.Return,
-            _environments, open: _open, ooTypes: _ooTypes, functionScopes: _functionScopes, inFunction: info, capturable: capturable);
+            _environments, open: _open, ooTypes: _ooTypes, functionScopes: _functionScopes, inFunction: info, capturable: capturable, enclosingParameters: _parameters);
         body.CheckBody(n.Body);
         return default;
     }
@@ -544,19 +546,19 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             if (!_declared.Add(field.Id)) Report(n, $"captured variable '{field.Name}' is declared twice");
             _flow.Assigned.Remove(field.Id);
         }
-        // ⛔ B18: a captured parameter is a parameter of this body, by value, held under its own name and type (C# copies it into the display class at the scope's entry, so it
+        // ⛔ B21: a captured parameter is a parameter of this body, by value, held under its own name and type (C# copies it into the display class at the scope's entry, so it
         // is assigned there); inside the scope it is reached only through the environment
         foreach (var captured in n.Parameters)
         {
             if (!_declared.Add(captured.Variable.Id)) Report(n, $"captured variable '{captured.Variable.Name}' is declared twice");
-            if (captured.Index < 0 || captured.Index >= _parameters.Length) Report(n, $"B18: the captured parameter {captured.Index} does not exist (the body has {_parameters.Length})");
+            if (captured.Index < 0 || captured.Index >= _parameters.Length) Report(n, $"B21: the captured parameter {captured.Index} does not exist (the body has {_parameters.Length})");
             else
             {
                 var parameter = _parameters[captured.Index];
-                Same(n, captured.Variable.Type, parameter.Type, $"B18: the captured parameter {captured.Index}");
-                if (captured.Variable.Name != parameter.Name) Report(n, $"B18: the captured parameter {captured.Index} is named '{parameter.Name}', not '{captured.Variable.Name}'");
-                if (parameter.RefKind != EmitRefKind.None) Report(n, $"B18: the by-reference parameter '{parameter.Name}' is captured");
-                if (!_capturedParameters.TryAdd(captured.Index, n.Id)) Report(n, $"B18: the parameter '{parameter.Name}' is captured twice");
+                Same(n, captured.Variable.Type, parameter.Type, $"B21: the captured parameter {captured.Index}");
+                if (captured.Variable.Name != parameter.Name) Report(n, $"B21: the captured parameter {captured.Index} is named '{parameter.Name}', not '{captured.Variable.Name}'");
+                if (parameter.RefKind != EmitRefKind.None) Report(n, $"B21: the by-reference parameter '{parameter.Name}' is captured");
+                if (!_capturedParameters.TryAdd(captured.Index, n.Id)) Report(n, $"B21: the parameter '{parameter.Name}' is captured twice");
             }
             _flow.Assigned.Add(captured.Variable.Id);
         }
@@ -626,10 +628,29 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         else
         {
             if (_capturedParameters.TryGetValue(n.Index, out int environment))
-                Report(n, $"B18: the parameter '{n.Name}' is read where closure environment {environment} holds it, not through that environment");
+                Report(n, $"B21: the parameter '{n.Name}' is read where closure environment {environment} holds it, not through that environment");
             Same(n, n.ParameterType, _parameters[n.Index].Type, $"parameter {n.Index}");
             if (n.Name != _parameters[n.Index].Name) Report(n, $"parameter {n.Index} is named '{_parameters[n.Index].Name}', not '{n.Name}'");
         }
+        return n.Type;
+    }
+
+    /// <summary>⛔ B19: the enclosing method's parameter stands only in the body of one of its local functions (a method names its own as a <see cref="ParamPlace"/>; a lambda reaches
+    /// an outer variable through its closure environment), and is the enclosing method's parameter of that index, name and type, passed by value (CS1628: a by-reference
+    /// parameter is never captured).</summary>
+    EmitType IEmitPlaceVisitor<EmitType>.Visit(EnclosingParamPlace n)
+    {
+        if (_open) return n.Type;
+        if (_inFunction is null || _isLambda)
+        {
+            Report(n, $"B19: the enclosing method's parameter '{n.Name}' is named outside the body of a local function");
+            return n.Type;
+        }
+        if (n.Index < 0 || n.Index >= _enclosingParameters.Length) { Report(n, $"B19: the enclosing method has no parameter {n.Index} (it has {_enclosingParameters.Length})"); return n.Type; }
+        var declared = _enclosingParameters[n.Index];
+        Same(n, n.ParameterType, declared.Type, $"the enclosing method's parameter {n.Index}");
+        if (n.Name != declared.Name) Report(n, $"B19: the enclosing method's parameter {n.Index} is named '{declared.Name}', not '{n.Name}'");
+        if (declared.RefKind != EmitRefKind.None) Report(n, $"B19: the enclosing method's parameter '{declared.Name}' is passed by reference, which no local function captures");
         return n.Type;
     }
 
@@ -814,9 +835,46 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (n.Target is MethodRef && method.GenericArity != 0) Report(n, $"generic method '{method.Name}' is called without its type arguments");
         ModuleMethod(n, method);
         ReadOnlyThisCall(n, method, n.Receiver);
-        if (n.Receiver is { } receiver) Instance(n, Value(receiver), method.DeclaringType, $"the receiver of '{method.Name}'");
+        if (n.IsBaseCall) BaseCall(n, method);
+        else if (n.Receiver is { } receiver) Instance(n, Value(receiver), method.DeclaringType, $"the receiver of '{method.Name}'");
         Arguments(n, method.Name, method.ParameterTypes, EmitTypeText.ArgumentsOf(method.DeclaringType), n.Target.TypeArguments, n.Args, method.IsParams, method.Defaults);
         return n.Type;
+    }
+
+    /// <summary>⛔ B17 (kb/Work PB7251 wave D): a base call (<see cref="Call.IsBaseCall"/>, C# <c>base.M(…)</c>) runs an instance method of a proper base class of the enclosing type on
+    /// <c>this</c>, never an abstract one (CS0205), and stands in the method's own body: in a lambda or a local function C# makes a hidden accessor method of the type for it, which no
+    /// printer of the tree makes.</summary>
+    private void BaseCall(Call n, MethodRef method)
+    {
+        if (n.Receiver is not { } receiver) return;   // the instance rule above reported it
+        Value(receiver);
+        if (receiver is not Load { Place: ThisPlace }) Report(n, $"B17: the base call of '{method.Name}' has a receiver other than this");
+        if (_isLambda || _inFunction is not null) Report(n, $"B17: the base call of '{method.Name}' stands in a lambda or a local function");
+        if (_selfType is null || !_types.TryGetValue(_selfType, out var self)) { Report(n, $"B17: the base call of '{method.Name}' stands in no declared type"); return; }
+        if (EmitDeclarationChecker.IsProperBase(_types, self, method.DeclaringType) == false)
+            Report(n, $"B17: the base call names '{method.Name}' of {T(method.DeclaringType)}, which is no base class of {_selfType}");
+        else if (ModuleDeclOf(method.DeclaringType) is { } decl && decl.Methods.Any(m => m.Name == method.Name && m.Slot == MethodSlot.Abstract))
+            Report(n, $"B17: the base call names the abstract method '{method.Name}' (CS0205)");
+    }
+
+    /// <summary>⛔ B18 (kb/Work PB7251 wave D): a <see cref="TypeOf"/> names a type that has a runtime type object of its own: no by-reference type, no nullable annotation (CS8639)
+    /// and no generic parameter, which the node set declares on no method a typeof stands in (<c>typeof(void)</c> is <c>System.Void</c>, as C# and ldtoken both give it).</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(TypeOf n)
+    {
+        if (n.Operand is ByRefType or NullableType or GenericParameter)
+            Report(n, $"B18: typeof names {T(n.Operand)}, which has no runtime type object of its own");
+        return n.Type;
+    }
+
+    /// <summary>A constructor's base call (<see cref="ConstructorDecl.Base"/>, rule D23): a constructor of the module type it names, or of a runtime class, and arguments positional
+    /// against it; this checker is the constructor's parameters' with no instance (a static shape of them), so an argument that reads <c>this</c> is refused (CS0027).</summary>
+    public void CheckBaseConstructorCall(BaseConstructorCall call)
+    {
+        _localScopes.Add([]);
+        _family = call.Origin;
+        ModuleCtor(call, call.Ctor);
+        Arguments(call, "the base constructor of " + T(call.Ctor.DeclaringType), call.Ctor.ParameterTypes, EmitTypeText.ArgumentsOf(call.Ctor.DeclaringType), [], call.Args, call.Ctor.IsParams);
+        _localScopes.RemoveAt(_localScopes.Count - 1);
     }
 
     EmitType IEmitExprVisitor<EmitType>.Visit(New n)
@@ -836,9 +894,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             var expected = EmitTypeText.Substitute(parameters[i], typeArgs, methodArgs);
             if (args[i] is OmittedArgument omitted)
             {
-                // B17: an omitted argument passes its parameter's declared default, so the parameter has one, and the node states the parameter's type
-                if (defaults.IsDefaultOrEmpty || !defaults.Any(d => d.Position == i)) Report(omitted, $"B17: argument {i + 1} of '{callee}' is omitted, and its parameter declares no default");
-                if (!EmitTypeText.Same(omitted.ParameterType, expected)) Report(omitted, $"B17: the omitted argument {i + 1} of '{callee}' states {T(omitted.ParameterType)}, the parameter is {T(expected)}");
+                // B20: an omitted argument passes its parameter's declared default, so the parameter has one, and the node states the parameter's type
+                if (defaults.IsDefaultOrEmpty || !defaults.Any(d => d.Position == i)) Report(omitted, $"B20: argument {i + 1} of '{callee}' is omitted, and its parameter declares no default");
+                if (!EmitTypeText.Same(omitted.ParameterType, expected)) Report(omitted, $"B20: the omitted argument {i + 1} of '{callee}' states {T(omitted.ParameterType)}, the parameter is {T(expected)}");
                 continue;
             }
             if (isParams && i == args.Length - 1 && args[i] is ArrayInit expanded)
@@ -879,10 +937,10 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return n.Type;
     }
 
-    /// <summary>B17: an omitted argument is no value of its own; <see cref="Arguments"/> takes it where it stands as an argument of a call, and anywhere else it is refused.</summary>
+    /// <summary>B20: an omitted argument is no value of its own; <see cref="Arguments"/> takes it where it stands as an argument of a call, and anywhere else it is refused.</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(OmittedArgument n)
     {
-        Report(n, "B17: an omitted argument stands only as an argument of a call whose parameter declares a default");
+        Report(n, "B20: an omitted argument stands only as an argument of a call whose parameter declares a default");
         return n.Type;
     }
 
@@ -1285,6 +1343,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
             else if (n.Method.DeclaringType is not ModuleType declaring) Report(n, $"B5: the method group {n.Method.Name} is an instance method of {T(n.Method.DeclaringType)}, not of a module type");
             // an object class the OO emitter writes as text may declare the method virtual, which a delegate binds by ldvirtftn: the node binds by ldftn
             else if (_ooTypes.Contains(declaring.QualifiedName)) Report(n, $"B5: the method group {n.Method.Name} is an instance method of the object type {T(declaring)}, which may be virtual");
+            else if (ModuleDeclOf(declaring) is { } decl && decl.Methods.Any(m => m.Name == n.Method.Name && m.Slot != MethodSlot.Direct))
+                Report(n, $"B5: the method group {n.Method.Name} is a virtual slot of {T(declaring)}, which a delegate binds by ldvirtftn");
             else Instance(n, Value(receiver), n.Method.DeclaringType, $"the receiver of the method group {n.Method.Name}");
         }
         if (n.Method.GenericArity != 0) Report(n, $"B5: the method group {n.Method.Name} is generic");
@@ -1333,6 +1393,9 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         // an array is a System.Array (ECMA-335 I.8.9.1): its Clone, Length and the like are the base class's
         if (EmitTypeText.Unref(actual) is ArrayType && declaring is RuntimeType { Type: { Namespace: "System", Name: "Array" } }) return;
+        // a module class's instance is an instance of each class it derives from and each interface it implements (kb/Work PB7251 wave D: an OO class half calls the
+        // members it inherits, ECMA-335 III.4.2 callvirt on an object of a derived type); a class the module only names is Roslyn's to read
+        if (EmitTypeText.Unref(actual) is ModuleType && EmitDeclarationChecker.ConvertsByReference(_types, EmitTypeText.Unref(actual), declaring) != false) return;
         if (!EmitTypeText.Same(EmitTypeText.Unref(actual), declaring)) Report(at, $"{what} is {T(actual)}, expected {T(declaring)}");
     }
 
