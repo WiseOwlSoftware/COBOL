@@ -85,9 +85,7 @@ src/WiseOwl.Cobol.Lowering/DataDivision/LeafVectorMembers.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/StructScope.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructMembers.cs
 src/WiseOwl.Cobol.Lowering/DataDivision/OccurrenceRunEmit.cs
-src/WiseOwl.Cobol.Lowering/Verbs/TableHoldEmitter.cs#TableHoldEmitter.Emit
-src/WiseOwl.Cobol.Lowering/Verbs/TableHoldEmitter.cs#TableHoldEmitter.TryNodes
-src/WiseOwl.Cobol.Lowering/Verbs/TableHoldEmitter.cs#TableHoldEmitter.Walk
+src/WiseOwl.Cobol.Lowering/Verbs/TableHoldEmitter.cs
 src/WiseOwl.Cobol.Lowering/Roslyn/PositionRenderer.cs
 src/WiseOwl.Cobol.Lowering/Emit/NumValue.cs
 src/WiseOwl.Cobol.Lowering/Emit/NumNodes.cs

@@ -88,8 +88,7 @@ public static class EmitFamilies
         Unit(EmitFamily.Tables, "tables (OCCURS)",
             [
                 S("DataDivision/OccurrenceRunEmit.cs"),
-                // every member but the doors HoldText and WalkText, the text of a unit that lowers no tree
-                .. M("Verbs/TableHoldEmitter.cs", "TableHoldEmitter", "Emit", "TryNodes", "Walk"),
+                S("Verbs/TableHoldEmitter.cs"),
                 S("Roslyn/PositionRenderer.cs"),
             ]).At(EmitFamilyStatus.Converted),
         Unit(EmitFamily.EditedData, "edited data items", S("Emit/NumValue.cs")).At(EmitFamilyStatus.Converted),
@@ -232,7 +231,6 @@ public static class EmitFamilies
         .. M("Verbs/SetEmitter.cs", "SetEmitter", "SetToText", "SetUpDownText", "SetCapacityText", "SetSizeText", "SetIeeeText", "SetConditionsText", "SetLocaleText", "SaveLocaleText",
             "LandAmount", "StoreSetTarget", "AugmentSetTarget"),
         S("Verbs/ControlFlowDoors.cs"), S("Verbs/ReceiverBracketEmitter.cs", "ReceiverBracketEmitter.Receive"),
-        .. M("Verbs/TableHoldEmitter.cs", "TableHoldEmitter", "HoldText", "WalkText"),
         S("Verbs/ArithmeticEmitter.Text.cs"), .. M("Verbs/ConditionalPhrase.cs", "ConditionalPhrase", "EmitPair", "EmitNot"),
     ];
 
