@@ -814,7 +814,12 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             if (rt.IntoMove is { } intoMove) move.Emit(intoMove);
             using (debug.OweAfterAction())
                 if (rt.NotAtEnd is { } not)   // reached only on a record returned: the success arm itself
-                    ConditionalPhrase.EmitNot(ctx.Writer, statements, not, new NotPhraseCondition(null, ComplementsPhrase: false, Gate: null));
+                {
+                    var nb = ctx.NodeBuilder;
+                    using var notFamily = nb.Family(Tree.EmitFamily.SortAndMerge);
+                    foreach (var statement in ConditionalPhrase.Not(ctx.Writer, nb, statements, not, new NotPhraseNodes(null, ComplementsPhrase: false, Gate: null)))
+                        ctx.Writer.Node(statement);
+                }
             if (rt.IntoMove is not null) debug.LandAfterAction();   // §1985:XV.3.2.4 GR5 d: "immediately after execution of that statement" — NOT AT END is inside it
         }
         // §2023:14.9.34.4 GR3 — the at end condition: control transfers to imperative-statement-1, and on return from

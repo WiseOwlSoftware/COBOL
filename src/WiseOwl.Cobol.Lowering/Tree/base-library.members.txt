@@ -121,3 +121,19 @@ instance [System.Runtime]System.OverflowException::.ctor()void
 # typeof (TypeOf.cs, kb/Work PB7251 wave D): the OO class halves name each other's System.Type (the universal dispatch's class relation, §2023:9.3.6 match rule 3 d) 4./5.);
 # a TypeOf node's type is System.Type, and the IL printers print it as ldtoken then Type.GetTypeFromHandle.
 static [System.Runtime]System.Type::GetTypeFromHandle(~[System.Runtime]System.RuntimeTypeHandle)[System.Runtime]System.Type
+# VALIDATE (Verbs/ValidateEmitter.cs, §2023:14.9.50.4 GR5, GR7c): the indicators of an element a VALIDATE-STATUS clause names are a dictionary keyed by its occurrence numbers
+# (one long, or a value tuple of them outermost first), and what stage one held per occurrence (a PRESENT WHEN answer, a dynamic-capacity table's count, stage three's answer)
+# is a list the later stages read back in walk order.
+instance [System.Collections]System.Collections.Generic.List`1::.ctor()void
+instance [System.Collections]System.Collections.Generic.List`1::Add(!0)void
+instance [System.Collections]System.Collections.Generic.List`1::get_Item(i4)!0
+instance [System.Collections]System.Collections.Generic.Dictionary`2::.ctor()void
+instance [System.Collections]System.Collections.Generic.Dictionary`2::TryGetValue(!0,!1&)bool
+instance [System.Collections]System.Collections.Generic.Dictionary`2::get_Item(!0)!1
+instance [System.Collections]System.Collections.Generic.Dictionary`2::set_Item(!0,!1)void
+instance ~[System.Runtime]System.ValueTuple`2::.ctor(!0,!1)void
+instance ~[System.Runtime]System.ValueTuple`3::.ctor(!0,!1,!2)void
+instance ~[System.Runtime]System.ValueTuple`4::.ctor(!0,!1,!2,!3)void
+instance ~[System.Runtime]System.ValueTuple`5::.ctor(!0,!1,!2,!3,!4)void
+instance ~[System.Runtime]System.ValueTuple`6::.ctor(!0,!1,!2,!3,!4,!5)void
+instance ~[System.Runtime]System.ValueTuple`7::.ctor(!0,!1,!2,!3,!4,!5,!6)void

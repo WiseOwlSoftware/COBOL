@@ -890,6 +890,98 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.9.33.4 GR2", "H\nA\n");
 
+    // ── VALIDATE: the nodes of the InitializeAndValidate family ─────────────────────────────────────────────────────────────
+
+    /// <summary>VALIDATE's stages (§2023:14.9.50.4). REC "12ABC": A is valid on format and B is no 88-level INVALID value, so no internal indicator is set (GR5) and no
+    /// condition is raised; stage two moves B to its DESTINATION OUT-B (§2023:13.18.18.4 GR1, GR2), so OUTS is <c>**ABC</c>, and the last exception status indicates no exception, which
+    /// EXCEPTION-STATUS returns as 31 spaces (§2023:15.33.3 RV1). REC "1AXYZ": A "1A" is invalid on format and B "XYZ" invalid on content (the VALUE ... IS INVALID entry, a format 5 entry, takes
+    /// effect at content validation, §2023:13.18.63.4 GR25); stage two still moves "XYZ" to OUT-B (GR6 b runs whatever the indicators hold); stage five sets EC-VALIDATE-FORMAT and then EC-VALIDATE-CONTENT (GR6 e), so the
+    /// last exception status is EC-VALIDATE-CONTENT, left-justified in 31 positions (§2023:15.33.3 RV1); EC-VALIDATE is no fatal exception, and the run continues.</summary>
+    public static readonly CilWitnessProgram ValidateConditions = new("valec", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. VALEC.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 REC.
+           05 A PIC 99.
+           05 B PIC X(3) DESTINATION OUT-B.
+              88 VALUE "XYZ" IS INVALID.
+        01 OUTS.
+           05 OUT-A PIC XX.
+           05 OUT-B PIC X(3).
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            >>TURN EC-VALIDATE CHECKING ON
+            MOVE "12ABC" TO REC
+            MOVE ALL "*" TO OUTS
+            VALIDATE REC
+            DISPLAY OUTS " [" FUNCTION EXCEPTION-STATUS "]"
+            MOVE "1AXYZ" TO REC
+            VALIDATE REC
+            DISPLAY OUTS " [" FUNCTION EXCEPTION-STATUS "]"
+            STOP RUN.
+        """), "§2023:14.9.50.4 GR5, GR6, §2023:15.33.3 RV1",
+        "**ABC [                               ]\n**XYZ [EC-VALIDATE-CONTENT            ]\n");
+
+    /// <summary>VALIDATE-STATUS (§2023:13.18.62.4), at stage five in data-division order (§2023:14.9.50.4 GR6 e); the conformance case pb5577-validate-status-stages works each
+    /// value. Run 1 (N = 2): A "1A" is invalid on format, so MA's ERROR clause takes effect (GR2 a, GR4) <c>A BAD</c>; B "XYZ" is invalid on content (the VALUE ... IS INVALID
+    /// entry), so MB's ON FORMAT clause does not take effect and its ON CONTENT clause does (GR2 b, GR5) <c>B CON</c>; T(2) "X" is invalid on format, MT(2) is ERR-MARK <c>E</c>
+    /// and MT(1), MT(3) are initialized to spaces (GR6), MT2 is <c>2</c>; U(1), U(2) are valid (GR3 b, <c>V</c>), and U(3), beyond N = 2, is not processed, so MU(3) is
+    /// initialized (GR7); MR names REC, invalid on the kinds its subordinates are (GR6 e), <c>R</c>. Run 2 (N = 3): everything is valid but U(2) "X": MA is <c>A OK</c> (GR3 a),
+    /// MB, MT, MT2 are initialized, MU(2) is initialized and MU(1), MU(3) are <c>V</c>, MR is <c>R</c>. Run 3, VALIDATE A: only MA, whose FOR names A, changes (GR6). Run 4,
+    /// VALIDATE T(2): T(1) and T(3) are no elements of the operand, so MT(1) and MT(3) are unchanged, as MR is (GR6).</summary>
+    public static readonly CilWitnessProgram ValidateStatus = new("valstat", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. VALSTAT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 ERR-MARK CONSTANT AS "E".
+        01 R-TEXT PIC X VALUE "R".
+        01 N PIC 9.
+        01 REC.
+           05 A PIC 99.
+           05 B PIC X(3).
+              88 VALUE "XYZ" IS INVALID.
+           05 T PIC 9 OCCURS 3.
+           05 U PIC 9 OCCURS 1 TO 3 DEPENDING ON N.
+        01 MSGS.
+           05 MA PIC X(5) VALIDATE-STATUS "A BAD" WHEN ERROR FOR A
+                          VAL-STATUS IS "A OK" NO ERROR FOR A.
+           05 MB PIC X(5) VALIDATE-STATUS "B FMT" WHEN ERROR ON FORMAT
+                            FOR B
+                          VALIDATE-STATUS "B CON" WHEN ERROR ON CONTENT
+                            FOR B.
+           05 MT PIC X OCCURS 3 VALIDATE-STATUS ERR-MARK WHEN ERROR
+                          FOR T.
+           05 MT2 PIC X VALIDATE-STATUS "2" WHEN ERROR FOR T(2).
+           05 MU PIC X OCCURS 3 VALIDATE-STATUS "V" WHEN NO ERROR
+                          ON FORMAT CONTENT RELATION FOR U.
+           05 MR PIC X VALIDATE-STATUS R-TEXT WHEN ERROR
+                          FOR REC.
+        PROCEDURE DIVISION.
+        MAIN-PARA.
+            MOVE 3 TO N
+            MOVE "1AXYZ1X3123" TO REC
+            MOVE 2 TO N
+            MOVE ALL "*" TO MSGS
+            VALIDATE REC
+            DISPLAY "[" MSGS "]"
+            MOVE 3 TO N
+            MOVE "12ABC1231X3" TO REC
+            MOVE ALL "*" TO MSGS
+            VALIDATE REC
+            DISPLAY "[" MSGS "]"
+            MOVE "1AXYZ1X3123" TO REC
+            MOVE ALL "*" TO MSGS
+            VALIDATE A
+            DISPLAY "[" MSGS "]"
+            MOVE ALL "*" TO MSGS
+            VALIDATE T (2)
+            DISPLAY "[" MSGS "]"
+            STOP RUN.
+        """), "§2023:13.18.62.4 GR2-GR8, §2023:14.9.50.4 GR6",
+        "[A BADB CON E 2VV R]\n[A OK          V VR]\n[A BAD*************]\n[***********E*2****]\n");
+
     /// <summary>The accepted witnesses the IL printer takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -903,5 +995,5 @@ internal static class CilWitnesses
          StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
          GoToDepending, PerformTimes, PerformVarying, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
-         RaiseDeclarative, RaiseResumeNext];
+         RaiseDeclarative, RaiseResumeNext, ValidateConditions, ValidateStatus];
 }

@@ -75,7 +75,11 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             brackets.Settle(receivers);
             string? propagatedBare = EmitActivationReturned(c, reportRaised: c.NotOnException is not null);
             if (c.NotOnException is { } notBare)
-                ConditionalPhrase.EmitNot(w, statements, notBare, NotOnException(callErr: null, propagatedBare));
+            {
+                var nb = ctx.NodeBuilder;
+                using var notFamily = nb.Family(EmitFamily.InterProgramCommunication);
+                foreach (var statement in ConditionalPhrase.Not(w, nb, statements, notBare, NotOnException(nb, callErr: null, propagatedBare))) w.Node(statement);
+            }
             return false;
         }
         int id = ctx.Names.NextCall();
@@ -120,8 +124,11 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // CALL's staging — and NOT ON EXCEPTION runs only when the pickup raised nothing. A failed activation
         // stages nothing, so the pickup is a no-op on the ON EXCEPTION path.
         string? propagated = EmitActivationReturned(c, reportRaised: c.NotOnException is not null);
-        ConditionalPhrase.EmitPair(w, statements, $"__callErr{id}", c.OnException, c.NotOnException,
-            NotOnException(callErr: $"__callErr{id}", propagated));
+        var pb = ctx.NodeBuilder;
+        using (pb.Family(EmitFamily.InterProgramCommunication))
+            foreach (var statement in ConditionalPhrase.Pair(w, pb, statements, pb.Text($"__callErr{id}", Bool), c.OnException, c.NotOnException,
+                         NotOnException(pb, callErr: $"__callErr{id}", propagated)))
+                w.Node(statement);
         return false;
     }
 
@@ -131,9 +138,10 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// (<paramref name="propagated"/>, the pickup's raised flag, or null when the group emits no pickup).
     /// §2023:14.6.13.1.4 GR3 says the same from the other side: a nonfatal condition whose declarative completes
     /// normally leaves "the imperative-statement in that phrase … not executed".</summary>
-    private static NotPhraseCondition NotOnException(string? callErr, string? propagated) =>
-        new(callErr is null ? null : $"!{callErr}", ComplementsPhrase: true, propagated is null ? null : $"!{propagated}",
-            "§2023:14.9.4.4 GR3i — a successful call that propagated nothing");
+    private static NotPhraseNodes NotOnException(EmitBuilder b, string? callErr, string? propagated) =>
+        new(callErr is null ? null : b.Unary(UnaryOp.Not, b.Text(callErr, Bool)), ComplementsPhrase: true, propagated is null ? null : b.Unary(UnaryOp.Not, b.Text(propagated, Bool)));
+
+    private static readonly PrimitiveType Bool = new(Primitive.Boolean);
 
     /// <summary>⛔ WHETHER THIS SITE DESCRIBES ITS OPERANDS FOR §2023:14.9.4.4 GR3d)'s RUN-TIME CONFORMANCE CHECK:
     /// it checks EC-PROGRAM-ARG-MISMATCH, and the element it activates is not a definition this compilation group

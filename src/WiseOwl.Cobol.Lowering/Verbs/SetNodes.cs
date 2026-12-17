@@ -417,14 +417,12 @@ internal static class SetNodes
 
     /// <summary><c>SET LOCALE … TO …</c> (§2023:14.9.39 Format 11): one call on the run unit's locale state per (first operand, source) pair — GR22 sets the user default, GR23 the
     /// categories named from a locale-name, a saved locale or the defaults.</summary>
-    public static bool TrySetLocale(EmitContext ctx, BoundSetLocale s, [NotNullWhen(true)] out EmitStmt? statement)
+    public static EmitStmt SetLocale(EmitContext ctx, BoundSetLocale s)
     {
-        statement = null;
-        if (ctx.Tree is not { } tree) return false;
+        var tree = ctx.RequiredTree("SET LOCALE");
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Locale);
-        EmitExpr? saved = null;
-        if (s.SavedPointer is { } pointer && !tree.Places.TryRead(pointer, out saved)) return false;
+        EmitExpr? saved = s.SavedPointer is { } pointer ? tree.Places.Read(pointer) : null;
         var state = LocaleStateOf(b);
         var categories = b.Constant(RuntimeRefs.Types.LocaleCategorySet, (int)s.Categories);
         EmitExpr Name() => b.Constant(Text, s.Locale!.External);
@@ -437,20 +435,18 @@ internal static class SetNodes
             (false, LocaleSetSource.UserDefault) => b.Call(RuntimeRefs.LocaleState.SetFromUserDefault, state, categories),
             _ => b.Call(RuntimeRefs.LocaleState.SetFromSystemDefault, state, categories),
         };
-        statement = b.Do(call);
-        return true;
+        return b.Do(call);
     }
 
     /// <summary><c>SET identifier TO LOCALE {LC_ALL | USER-DEFAULT}</c> (§2023:14.9.39 Format 12, GR26 and GR27): the saved-locale handle stored into the data-pointer.</summary>
-    public static bool TrySaveLocale(EmitContext ctx, BoundSaveLocale s, [NotNullWhen(true)] out EmitStmt? statement)
+    public static EmitStmt SaveLocale(EmitContext ctx, BoundSaveLocale s)
     {
-        statement = null;
-        if (ctx.Tree is not { } tree) return false;
+        var tree = ctx.RequiredTree("SET ... TO LOCALE");
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Locale);
         // The handle is a SavedLocalePointer, stored into the data-pointer's ManagedPointer: a reference conversion to the base.
         var saved = b.Convert(b.Call(RuntimeRefs.LocaleState.Save, LocaleStateOf(b), b.Constant(Bool, s.UserDefault)), RuntimeRefs.Types.ManagedPointer, ConversionKind.Reference, true);
-        return tree.Places.TryWrite(s.Target, saved, out statement);
+        return tree.Places.Write(s.Target, saved);
     }
 
     // ── Format 15: the canonical floating-point values ─────────────────────────────────────────

@@ -52,7 +52,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly HashSet<string> _labelNames = new(StringComparer.Ordinal);   // every label name of the body (B8: C# names a label, so two of one name are one)
     private readonly Dictionary<int, Flow> _forward = [];               // the flow into a label from the gotos that precede it
     private readonly List<HashSet<int>> _blockLabels = [];              // the labels of each enclosing block, outermost first
-    private readonly Dictionary<int, DisplayClassDecl> _environments;   // the closure environments in scope (shared with the lambdas inside)
+    private readonly Dictionary<int, ImmutableArray<Local>> _environments;   // the closure environments in scope, each its captured variables (shared with the lambdas inside)
     private readonly Stack<int> _finallyDepthMarks = new();             // block-label depth at each enclosing finally entry
     private readonly Stack<bool> _handlers = new();                     // the enclosing handler bodies, innermost on top: true a catch, false a finally (B6)
     private Flow _flow = new();
@@ -81,7 +81,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         : this(types, findings, where, selfType, method, isLambda: false, method?.Parameters ?? [], method?.Return, [], ooTypes: ooTypes) { }
 
     private EmitBodyChecker(Dictionary<string, TypeDecl> types, List<EmitTreeFinding> findings, string where, string? selfType, MethodDecl? method, bool isLambda,
-        ImmutableArray<ParameterDecl> parameters, EmitType? returns, Dictionary<int, DisplayClassDecl> environments, bool open = false, string? lambdaReturn = null,
+        ImmutableArray<ParameterDecl> parameters, EmitType? returns, Dictionary<int, ImmutableArray<Local>> environments, bool open = false, string? lambdaReturn = null,
         IReadOnlySet<string>? ooTypes = null, List<Dictionary<int, LocalFunctionInfo>>? functionScopes = null, LocalFunctionInfo? inFunction = null,
         HashSet<int>? capturable = null)
     {
@@ -273,7 +273,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     {
         bool admitted = expr switch
         {
-            Store or New or ObjectInit or UnconvertedExpr or LocalFunctionCall => true,
+            Store or New or ObjectInit or UnconvertedExpr or LocalFunctionCall or PostIncrement or IndexerCompound => true,
             Call call => call.Target.Definition.Role is MethodRole.Ordinary or MethodRole.Setter,
             _ => false,
         };
@@ -312,12 +312,15 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         else if (n.Init.FirstOrDefault(d => !EmitTypeText.Same(d.Local.Type, n.Init[0].Local.Type)) is { } other)
             Report(n, $"a for's variable '{other.Local.Name}' is a {EmitTypeText.Format(other.Local.Type)} where its declaration states {EmitTypeText.Format(n.Init[0].Local.Type)}");
         foreach (var init in n.Init) Statement(init);
+        // a for whose variables a lambda captures opens their environment at its entry (For.Environment): inside it they are read through CapturedPlace
+        if (n.Environment is { } environment && !_environments.TryAdd(environment, [.. n.Init.Select(d => d.Local)])) Report(n, $"closure environment {environment} is declared twice");
         Boolean(n, Value(n.Condition), "a for's condition");
         var exit = _flow.Copy();
         BlockBody(n.Body);
         StatementExpression(n.Step, "a for's step");
         TypeArguments(n.Step, n.Step.Accept(this));       // a statement expression may be void: not a value
         _flow = exit;
+        if (n.Environment is { } opened) _environments.Remove(opened);
         _localScopes.RemoveAt(_localScopes.Count - 1);
         return default;
     }
@@ -529,7 +532,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
 
     Unit IEmitStmtVisitor<Unit>.Visit(DisplayClassDecl n)
     {
-        if (!_environments.TryAdd(n.Id, n)) Report(n, $"closure environment {n.Id} is declared twice");
+        if (!_environments.TryAdd(n.Id, n.Fields)) Report(n, $"closure environment {n.Id} is declared twice");
         // ⛔ a captured variable is a variable (kb/Work PB6912): definitely assigned by a store before it is read, as C# holds the local it prints as (CS0165), so the C# printer
         // declares it with no initializer and Roslyn's IL stores nothing the tree does not
         foreach (var field in n.Fields)
@@ -643,7 +646,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     EmitType IEmitPlaceVisitor<EmitType>.Visit(CapturedPlace n)
     {
         if (!_environments.TryGetValue(n.EnvironmentId, out var environment)) Report(n, $"closure environment {n.EnvironmentId} is not in scope");
-        else if (!environment.Fields.Any(f => f.Id == n.Variable.Id)) Report(n, $"closure environment {n.EnvironmentId} does not hold variable '{n.Variable.Name}'");
+        else if (!environment.Any(f => f.Id == n.Variable.Id)) Report(n, $"closure environment {n.EnvironmentId} does not hold variable '{n.Variable.Name}'");
         return n.Type;
     }
 
@@ -1032,6 +1035,24 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         return n.Type;
     }
 
+    /// <summary><c>local++</c> as a value (<see cref="PostIncrement"/>): the local is read and written, so it is in scope and definitely assigned, and it is an <c>int</c> or a <c>long</c>.</summary>
+    EmitType IEmitExprVisitor<EmitType>.Visit(IndexerCompound n)
+    {
+        if (n.Getter.Definition.Role is not MethodRole.Getter) Report(n, $"a compound assignment's getter {n.Getter.Definition.Name} is no getter");
+        if (n.Setter.Definition.Role is not MethodRole.Setter) Report(n, $"a compound assignment's setter {n.Setter.Definition.Name} is no setter");
+        // typed as what it means: the setter's call of the getter's call combined with the value
+        n.Expansion().Accept(this);
+        return n.Type;
+    }
+
+    EmitType IEmitExprVisitor<EmitType>.Visit(PostIncrement n)
+    {
+        if (n.Place is not (LocalPlace or CapturedPlace)) Report(n, $"an increment of a {n.Place.GetType().Name}, which is no local or captured variable");
+        var type = Place(n.Place, reading: true);
+        if (!EmitTypeText.Is(type, Primitive.Int32) && !EmitTypeText.Is(type, Primitive.Int64)) Report(n, $"an increment of a variable of type {T(type)}, which is no int or long");
+        return type;
+    }
+
     /// <summary>⛔ A PATTERN TEST (kb/Work PB6912): its subject is held to the pattern; a property pattern tests a reference (as B9 holds a null test's operand). Its designation is
     /// a local declared in the enclosing scope, of the subject's type, assigned only where the test is true (<see cref="WhenTrue"/>; C# CS0165 elsewhere).</summary>
     EmitType IEmitExprVisitor<EmitType>.Visit(IsPattern n)
@@ -1233,7 +1254,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         // what the lambda reads of any environment in scope, its own or an enclosing one, is what is definitely assigned where it is made (C#: CS0165 at the lambda;
         // a lambda of an inner environment reads an outer one's variable)
         foreach (var captures in _environments.Values)
-            foreach (var field in captures.Fields.Where(f => _flow.Dead || _flow.Assigned.Contains(f.Id))) body._flow.Assigned.Add(field.Id);
+            foreach (var field in captures.Where(f => _flow.Dead || _flow.Assigned.Contains(f.Id))) body._flow.Assigned.Add(field.Id);
         body.CheckBody(n.Body);
         return n.Type;
     }

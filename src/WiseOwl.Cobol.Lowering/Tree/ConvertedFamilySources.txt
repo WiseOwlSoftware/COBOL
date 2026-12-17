@@ -137,15 +137,7 @@ src/WiseOwl.Cobol.Lowering/Verbs/ConditionalPhrase.cs#ConditionalPhrase.Imperati
 src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs
 src/WiseOwl.Cobol.Lowering/Verbs/EvaluateEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/StatementNodes.cs
-src/WiseOwl.Cobol.Lowering/Verbs/ReceiverBracketEmitter.cs#ReceiverBracketEmitter.Emit
-src/WiseOwl.Cobol.Lowering/Verbs/ReceiverBracketEmitter.cs#ReceiverBracketEmitter.Identify
-src/WiseOwl.Cobol.Lowering/Verbs/ReceiverBracketEmitter.cs#ReceiverBracketEmitter.Settle
-src/WiseOwl.Cobol.Lowering/Verbs/ReceiverBracketEmitter.cs#ReceiverBracketEmitter.HasBrackets
-src/WiseOwl.Cobol.Lowering/Verbs/ReceiverBracketEmitter.cs#ReceiverBracketEmitter.Settles
-src/WiseOwl.Cobol.Lowering/Verbs/ReceiverBracketEmitter.cs#ReceiverBracketEmitter.ClosesAfterStore
-src/WiseOwl.Cobol.Lowering/Verbs/ReceiverBracketEmitter.cs#ReceiverBracketEmitter.Unsettled
-src/WiseOwl.Cobol.Lowering/Verbs/ReceiverBracketEmitter.cs#ReceiverBracketEmitter.Find
-src/WiseOwl.Cobol.Lowering/Verbs/ReceiverBracketEmitter.cs#ReceiverBracketEmitter.Scope
+src/WiseOwl.Cobol.Lowering/Verbs/ReceiverBracketEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/AlterSwitchEmitter.cs
@@ -168,6 +160,8 @@ src/WiseOwl.Cobol.Lowering/Verbs/SetNodes.cs
 src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs
 src/WiseOwl.Cobol.Lowering/Emit/CharacterOperands.cs
+src/WiseOwl.Cobol.Lowering/Verbs/InitializeEmitter.cs
+src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs
 src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.EmitWrite
 src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.EmitRewrite
 src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#WriteEmitter.AdvanceArg
