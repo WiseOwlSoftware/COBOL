@@ -82,13 +82,6 @@ internal sealed partial class PlaceTree
             Value(Walk(slot.Cell, AccessDir.Sending)), Int32Of(v.Offset), SeedNodes.DefaultOf(_b, pic, pic.Carrier));
     }
 
-    /// <summary>The store of <paramref name="value"/> into a pointer-class member's managed slot, the receiving twin of <see cref="SlotRead"/> (<c>PlaceRenderer.WriteView</c>'s
-    /// <see cref="SlotWindow"/> arm): <c>CobolPtr.SlotWrite</c> of the area's cell, reached RECEIVING (§2023:8.5.1.9.3), at the member's byte offset, which stores the slot and the
-    /// pointer image of the member's own positions and touches no other member's (§2023:13.18.44.4 GR1).</summary>
-    private EmitStmt SlotWrite(RedefViewPlace v, SlotWindow slot, EmitExpr value) =>
-        _b.Do(_b.Call(new MethodInstance(RuntimeRefs.CobolPtr.SlotWrite, [CarrierTypes.Of(v.ViewItem.Pic!.Carrier)]), null,
-            Value(Walk(slot.Cell, AccessDir.Receiving)), Int32Of(v.Offset), value));
-
     /// <summary>The store of <paramref name="image"/> into a register or an engine's state, <c>PlaceRenderer.WriteText</c>'s arm for it: a report's sum counter's characters, which the engine
     /// keeps as stored (§2023:13.18.54.4 GR12), PAGE-COUNTER's integer (§2023:8.4.3.15.3 SR1), and a DEBUG-ITEM register member, which lands in the program's <c>__dbgItem</c> (X3.23-1985 VCR 7.17). The CAPACITY register is set only by SET
     /// Format 14 (§2023:13.18.38.3 SR30-32) and EXCEPTION-OBJECT is never a receiver (§2023:8.4.3.6.3 SR1): both are binder-screened, so a store reaching one is a defect.</summary>

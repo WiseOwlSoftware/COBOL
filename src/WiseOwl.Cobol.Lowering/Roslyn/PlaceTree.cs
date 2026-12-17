@@ -103,6 +103,43 @@ internal sealed partial class PlaceTree
     /// declaration is the one its places name.</summary>
     public void Declare(MethodLocal identity, Local local) => _locals[identity] = local;
 
+    /// <summary>⛔ THE LOCAL A METHOD ACTIVATION HOLDS ONE OF ITS OWN ROOTS IN (an OO method's LOCAL-STORAGE or LINKAGE root, ISO §2023:8.6.4, or a carrier-resident
+    /// formal's carrier, §2023:14.2.3 GR8): a local named by its identity (<see cref="LocalNames.Of"/>) and typed as the access path model types the root's storage
+    /// (<see cref="StorageTypes.Of(StorageType)"/>), declared (<see cref="Declare"/>) so every place that starts at it builds. The caller states its declaration.</summary>
+    public Local DeclareRoot(LocalRootSegment root)
+    {
+        var local = _b.NewLocal(LocalNames.Of(root.Local), StorageTypes.Of(root.Type));
+        Declare(root.Local, local);
+        return local;
+    }
+
+    /// <summary>Declare that a method formal's presence parameter <paramref name="name"/> (<see cref="OmittedProbe.MethodFlag"/>, a <c>bool</c> TRUE when the argument was omitted)
+    /// is parameter <paramref name="index"/> of the method being built. Every method declares its own formals' before its body, so a later method's declaration replaces an
+    /// earlier one of the same name.</summary>
+    public void DeclarePresence(int index, string name) => _presence[name] = index;
+
+    private readonly Dictionary<string, int> _presence = [];
+
+    /// <summary>Declare that the statement local <paramref name="identity"/> is parameter <paramref name="index"/> of the lambda being built, named <paramref name="name"/> and of
+    /// <paramref name="type"/> (a table(ALL) enumeration's index vector, which the runtime hands each element and range lambda), until the returned scope ends: every position that
+    /// names the identity inside the lambda reads the parameter.</summary>
+    public IDisposable DeclareParameter(MethodLocal identity, int index, string name, EmitType type)
+    {
+        _parameters.Add(identity, (index, name, type));
+        return new ParameterScope(_parameters, identity);
+    }
+
+    private readonly Dictionary<MethodLocal, (int Index, string Name, EmitType Type)> _parameters = [];
+
+    private sealed class ParameterScope(Dictionary<MethodLocal, (int Index, string Name, EmitType Type)> parameters, MethodLocal identity) : IDisposable
+    {
+        public void Dispose() => parameters.Remove(identity);
+    }
+
+    /// <summary>The variable <paramref name="identity"/> names: the lambda parameter it is declared as (<see cref="DeclareParameter"/>), else the local a family declared.</summary>
+    private EmitPlace VariableAt(MethodLocal identity) =>
+        _parameters.TryGetValue(identity, out var parameter) ? _b.ParamAt(parameter.Index, parameter.Name, parameter.Type) : _b.LocalAt(Local(identity));
+
     /// <summary>The local a family declared for <paramref name="identity"/> (<see cref="Declare"/>), or false when the text declared it.</summary>
     public bool TryLocal(MethodLocal identity, [NotNullWhen(true)] out Local? local) => _locals.TryGetValue(identity, out local);
 
@@ -149,8 +186,8 @@ internal sealed partial class PlaceTree
     {
         if (p is RefModPlace slice) return SliceWrite(slice, rhs, repeat: false);
         // the spliced image or positions of a group a reference modification formed its unique data item over, distributed back (PlaceRenderer.Write's three arms); an
-        // occurs-depending group's store of its current extent (§2023:13.18.38.4 GR8a) is a splice of its own and refuses
-        if (p is GroupImagePlace { Inner: not PlaceDecorator } image) return WriteGroupImage(image.Inner, rhs);
+        // occurs-depending group's image takes WriteGroupImage's §2023:13.18.38.4 GR8 direction split, its bit or national positions refuse
+        if (p is GroupImagePlace image) return WriteGroupImage(image.Inner, rhs);
         if (p is BitImagePlace { Inner: not PlaceDecorator } or NatImagePlace { Inner: not PlaceDecorator }) return WriteGroupValue(((PlaceDecorator)p).Inner, rhs);
         // the spliced bytes decoded back into the item they view, so a splice round-trips whatever the item's byte form (PlaceRenderer.Write's two arms)
         if (p is NumericImagePlace n) return Write(n.Inner, CarrierOfNumericImage(n.Inner, rhs));
@@ -161,25 +198,32 @@ internal sealed partial class PlaceTree
         {
             MemberPlace m => Store(Walk(m.Path, AccessDir.Sending), rhs),
             DynTablePlace d => Store(Walk(d.Path, AccessDir.Receiving), rhs),
-            RedefViewPlace { Coding: null } v => WindowWrite(v, rhs),
-            RedefViewPlace { Coding: BitWindow or NationalWindow or DynSlotWindow } v => CodedWindowWrite(v, rhs),
-            RedefViewPlace { Coding: SlotWindow slot } v => Received(v, SlotWrite(v, slot, rhs)),
-            RedefViewPlace v => throw Unbuilt($"a store through a {v.Coding!.GetType().Name} of a REDEFINES view"),
+            RedefViewPlace v => WriteView(v, rhs),
             PlaceDecorator d => throw Unbuilt($"a store into a {d.GetType().Name} over a place (a splice, an image or a depending-count view)"),
             _ => WriteRegister(p, rhs),
         };
     }
 
+    /// <summary>The store of <paramref name="rhs"/> through the window of the REDEFINES view <paramref name="v"/>, <c>PlaceRenderer.WriteView</c>: the byte window
+    /// (<see cref="WindowWrite"/>) or the window's own coding (<see cref="CodedWindowWrite"/>), which is the value alphabet a bit or national group view is written in too
+    /// (§2023:13.18.29.4 GR1b, GR2b).</summary>
+    private EmitStmt WriteView(RedefViewPlace v, EmitExpr rhs) => v.Coding switch
+    {
+        null => WindowWrite(v, rhs),
+        BitWindow or NationalWindow or DynSlotWindow or SlotWindow => CodedWindowWrite(v, rhs),
+        _ => throw Unbuilt($"a store through a {v.Coding.GetType().Name} of a REDEFINES view"),
+    };
+
     /// <summary>The type of the value <see cref="Write"/> stores into <paramref name="p"/>: a data item's own storage type where the place is the item (a native carrier, or the characters of an item stored as
-    /// its image), the characters of every other place (a slice, an image, a window, a group's value).</summary>
+    /// its image) and a pointer-class member of a shared area (its slot holds the value), the characters of every other place (a slice, an image, a window, a group's value).</summary>
     public EmitType StoredType(Place p) => p switch
     {
         // PAGE-COUNTER is stored as the integer its register describes (§2023:8.4.3.15.3 SR1)
         ReportPageCounterPlace pc => CarrierTypes.Of(pc.RegisterItem.Pic!.Carrier),
         MemberPlace { Item.IsAsIfElementary: false } m => StorageTypes.Of(m.Path.Segments[^1].Type),
         DynTablePlace { Item.IsAsIfElementary: false } d => StorageTypes.Of(d.Path.Segments[^1].Type),
-        // a pointer-class member's managed slot holds the member's own carrier (SlotWrite), never characters
-        RedefViewPlace { Coding: SlotWindow } v => CarrierTypes.Of(v.ViewItem.Pic!.Carrier),
+        // a pointer-class member of a shared area is stored as its value in the area's managed slot (CodedWindowWrite)
+        RedefViewPlace { Coding: SlotWindow } v => v.ViewItem.ElementTreeType(),
         _ => new PrimitiveType(Primitive.String),
     };
 
@@ -244,6 +288,11 @@ internal sealed partial class PlaceTree
             var content = v.ViewItem.ImageUnit > 1 ? _b.Call(RuntimeRefs.NationalImage.Bytes, null, rhs) : rhs;
             return Received(v, _b.Do(_b.Call(RuntimeRefs.StorageCell.SetDynAt, Value(Walk(slot.Cell, AccessDir.Receiving)), Int32Of(slot.Ordinal), content)));
         }
+        // a pointer-class member's managed slot of the shared area, its own positions given the value's pointer image by the runtime's one store beside the slot and no other
+        // member's positions touched (§2023:13.18.44.4 GR1; §2023:14.9.3.4 GR9): CobolPtr.SlotWrite, the twin of SlotRead
+        if (v.Coding is SlotWindow pointerSlot)
+            return Received(v, _b.Do(_b.Call(new MethodInstance(RuntimeRefs.CobolPtr.SlotWrite, [v.ViewItem.ElementTreeType()]), null,
+                Value(Walk(pointerSlot.Cell, AccessDir.Receiving)), Int32Of(v.Offset), rhs)));
         var backing = Value(Walk(v.Backing, AccessDir.Receiving));
         var spliced = v.Coding switch
         {
@@ -282,10 +331,19 @@ internal sealed partial class PlaceTree
     {
         bool boolean = !repeat && r.Inner.Item.OperandPic is { Category: PicCategory.Boolean };
         var value = boolean ? _b.Call(BoolFromCharacters, null, characters) : characters;
-        var spliced = _b.Call(SpliceInto, null, SliceBase(r), SliceStart(r), SliceLength(r), value, _b.Constant(Char, boolean ? '0' : ' '),
+        var spliced = _b.Call(SpliceInto, null, SpliceBase(r), SliceStart(r), SliceLength(r), value, _b.Constant(Char, boolean ? '0' : ' '),
             _b.Constant(Bool, r.AllowZeroLength), _b.Constant(Bool, repeat));
         return Write(r.Inner, spliced);
     }
+
+    /// <summary>The characters a receiving slice is spliced into, <c>PlaceRenderer.SpliceBase</c>: a group's image as a RECEIVING operand presents it (§2023:13.18.38.4 GR8), a
+    /// depending-inside occurs-depending group its maximum length and a depending-outside one its current extent, which the store then splices back (<see cref="WriteGroupImage"/>);
+    /// any other inner item its read.</summary>
+    private EmitExpr SpliceBase(RefModPlace r) => r.Inner switch
+    {
+        GroupImagePlace { Inner: OdoGroupPlace o } => PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving) ? SendingGroupImage(o, transfer: false) : GroupImage(o.Inner, transfer: false),
+        _ => SliceBase(r),
+    };
 
     /// <summary>The characters of a reference-modified slice's inner item: its read, which must be a string.</summary>
     private EmitExpr SliceBase(RefModPlace r)
@@ -392,12 +450,14 @@ internal sealed partial class PlaceTree
     }
 
     /// <summary>The boolean that is TRUE when the argument was omitted (<see cref="OmittedProbe"/>, the formal's one presence fact): a program or function formal's presence member
-    /// of the program class (<see cref="OmittedProbe.Carrier.PresenceMember"/>), read through its getter. A method formal's presence is a parameter of the method, which no program
-    /// class's code names, so it refuses until the OO method's signature is a declaration the tree states (<c>OoEmitter.EmitMethod</c> still writes it as text).</summary>
+    /// of the program class (<see cref="OmittedProbe.Carrier.PresenceMember"/>), read through its getter; a method formal's, the parameter of the method its emitter declared
+    /// (<see cref="DeclarePresence"/>).</summary>
     private EmitExpr Presence(OmittedProbe presence) => presence switch
     {
         OmittedProbe.Carrier carrier => _b.Call(new MethodRef(_self, "get_" + carrier.PresenceMember, [], Bool, false, 0, MethodRole.Getter, [], false), _b.Load(_b.ThisAt(_self))),
-        OmittedProbe.MethodFlag flag => throw Unbuilt($"the presence parameter {flag.FlagParam} of a method formal (the OO method's signature is still text)"),
+        OmittedProbe.MethodFlag flag => _presence.TryGetValue(flag.FlagParam, out int index)
+            ? _b.Load(_b.ParamAt(index, flag.FlagParam, Bool))
+            : throw new InvalidOperationException($"PlaceTree: the presence parameter {flag.FlagParam} of a method formal, which the method being built did not declare (DeclarePresence)"),
     };
 
     /// <summary>The engine of the report at <paramref name="reportIndex"/> (<c>ReportModel.CsIndex</c>): the program class's instance field <see cref="RuntimeApi.ReportEngineField"/>
@@ -643,11 +703,28 @@ internal sealed partial class PlaceTree
     /// occurs-depending group, whose store splices the current extent, §2023:13.18.38.4 GR8) refuse, as <see cref="SendingGroupValue"/>'s arms do.</summary>
     private EmitStmt WriteGroupValue(Place group, EmitExpr value) => group switch
     {
-        RedefViewPlace or RenamesPlace or DebugRegisterPlace => throw Unbuilt($"a store of the value of a bit or national {group.GetType().Name} (its write is a window splice)"),
-        PlaceDecorator d => throw Unbuilt($"a store of the value of a bit or national {d.GetType().Name} (an occurs-depending extent)"),
+        // a REDEFINES view is written through its window, whose coding is the value alphabet (PlaceRenderer.ElementaryStore)
+        RedefViewPlace v => WriteView(v, value),
+        // §2023:13.18.38.4 GR8a (data-name-1 outside the group): only the current extent is stored, spliced over the inner's positions, a bit splice padding boolean zero;
+        // GR8b: the maximum length (PlaceRenderer.ElementaryWrite, the receiving direction)
+        OdoGroupPlace o when PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving) => WriteGroupValue(o.Inner, _b.Call(WindowInto, null, GroupValueAt(o.Inner), _b.Constant(Int, 1),
+            CurrentPositions(o), value, _b.Constant(Char, o.Item.GroupUsage is GroupUsage.Bit ? '0' : ' '))),
+        OdoGroupPlace o => WriteGroupValue(o.Inner, value),
+        RenamesPlace or DebugRegisterPlace => throw Unbuilt($"a store of the value of a bit or national {group.GetType().Name} (its write is a window splice)"),
+        PlaceDecorator d => throw Unbuilt($"a store of the value of a bit or national {d.GetType().Name} (a slice or an image view)"),
         MemberPlace m => _b.Do(StructCall(m.Path, AccessDir.Sending, StoreMember(group.Item), value)),
         DynTablePlace d => _b.Do(StructCall(d.Path, AccessDir.Receiving, StoreMember(group.Item), value)),
         _ => throw Unbuilt($"a store of the value of a bit or national {group.GetType().Name}"),
+    };
+
+    /// <summary>The positions a bit or national group holds now, which a current-extent store splices into (<c>PlaceRenderer.ElementaryValue</c>): a view's window read, a
+    /// group's own value, an element of a dynamic-capacity table reached RECEIVING (§2023:8.5.1.9.3, <c>PlaceRenderer.GroupTarget</c>).</summary>
+    private EmitExpr GroupValueAt(Place group) => group switch
+    {
+        RedefViewPlace v => Read(v),
+        MemberPlace m => StructCall(m.Path, AccessDir.Sending, ChannelMember(group.Item)),
+        DynTablePlace d => StructCall(d.Path, AccessDir.Receiving, ChannelMember(group.Item)),
+        _ => throw Unbuilt($"the value of a bit or national {group.GetType().Name} a current-extent store splices into"),
     };
 
     /// <summary>The struct member that stores a bit or national group's value (<c>PlaceRenderer.ElementaryStore</c>'s two channels).</summary>
@@ -819,7 +896,7 @@ internal sealed partial class PlaceTree
         PositionIndexCell ix => IndexCell(ix.Cell),
         PositionItemRead r => PositionOfItem(Value(Walk(r.Path, AccessDir.Sending)), r.Item, r.Form),
         PositionLocal l => LocalPosition(l),
-        PositionLocalElement e => _b.Load(_b.ElementAt(_b.Load(_b.LocalAt(Local(e.Vector.Local))), _b.Constant(Int, e.Index))),
+        PositionLocalElement e => _b.Load(_b.ElementAt(_b.Load(VariableAt(e.Vector.Local)), _b.Constant(Int, e.Index))),
         PositionBinary b => Arithmetic(Operator(b.Op), PositionOf(b.Left), PositionOf(b.Right)),
         PositionNegate n => _b.Unary(UnaryOp.Negate, ToLong(PositionOf(n.Operand))),
         // A written parenthesis keeps the source's order of evaluation: the tree states the structure, and the printer parenthesizes where the structure needs it.
@@ -858,7 +935,7 @@ internal sealed partial class PlaceTree
         AllCount.Capacity cap => Capacity(Walk(cap.Register.Table, AccessDir.Sending)),
         // §2023:13.18.38.4 GR13: data-name-1 inside [integer-1, integer-2 - 1], else integer-2; never clamped, never EC-BOUND-ODO
         AllCount.ReportDepending d => _b.Convert(_b.Call(RuntimeRefs.CobolReport.DependingCount, null,
-            _b.Call(Position32, null, _b.Convert(ToLong(CountRead(d.Depending)), Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int64)),
+            _b.Call(Position32, null, WideOf(CountRead(d.Depending))),
             _b.Constant(Int, d.MinOccurs), _b.Constant(Int, d.MaxOccurs)), Long, ConversionKind.NumericWiden),
     };
 
@@ -879,7 +956,7 @@ internal sealed partial class PlaceTree
     {
         var local = l.Local is IdentifyingLocal identifying
             ? _b.Store(_b.LocalAt(Local(identifying.Into)), PositionOf(identifying.Fragment))
-            : (EmitExpr)_b.Load(_b.LocalAt(Local(l.Local)));
+            : (EmitExpr)_b.Load(VariableAt(l.Local));
         if (!l.AsLong) return local;
         // a VALIDATE VARYING counter is an Int128 (§2023:13.18.64.4 GR1), which converts through its explicit operator, as the (long) cast calls it
         return local.Type switch
@@ -958,6 +1035,12 @@ internal sealed partial class PlaceTree
     /// <summary><paramref name="e"/>, a position or a count, as a <c>long</c>: an <see cref="Occurrence"/> through its implicit conversion and an <c>int</c> widened, as a <c>(long)</c>
     /// cast converts them; a <c>long</c> as it is.</summary>
     public EmitExpr LongOf(EmitExpr e) => ToLong(e);
+
+    /// <summary><paramref name="e"/>, a position or a count, as the <c>Int128</c> <c>CobolNum.Position32</c> takes: an <see cref="Occurrence"/> through its own implicit conversion to
+    /// <c>Int128</c>, any other through its <c>long</c> and <c>Int128</c>'s implicit conversion, as C# chooses the conversion of the argument.</summary>
+    private EmitExpr WideOf(EmitExpr e) => EmitTypeText.Same(e.Type, OccurrenceType)
+        ? _b.Convert(e, Wide, ConversionKind.UserDefined, false, WideOfOccurrence)
+        : _b.Convert(ToLong(e), Wide, ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int64);
 
     private EmitExpr ToLong(EmitExpr e) =>
         EmitTypeText.Same(e.Type, OccurrenceType) ? _b.Convert(e, Long, ConversionKind.UserDefined, false, LongOfOccurrence)
