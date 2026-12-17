@@ -37,7 +37,7 @@ THIS = "scripts/csharp_modifiers.py"
 DATA = Path(__file__).resolve().with_suffix(".json")
 #: The readers that spell no list of their own (each builds its pattern from this module or its JSON).
 READERS = ("scripts/spec/code_location.py", "scripts/spec/drift_rules.py", "scripts/arch/source_units.py",
-           "scripts/buildgraph.py", "scripts/gen-vault-reference.ps1")
+           "scripts/gen-vault-reference.ps1")
 
 
 def load(path: Path = DATA) -> dict[str, frozenset[str]]:

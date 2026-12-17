@@ -100,7 +100,7 @@ internal static class GateLegAudit
     }
 
     /// <summary>This run's repository root AS TEXT, the form arm (5) matches a case name against: no file is read through
-    /// it (the BUILD TARGETS audit judges this file's root references so, scripts/build_targets.json).</summary>
+    /// it.</summary>
     public static string HostRoot => TestRepo.Root;
 
     /// <summary>Arm (5): no discovered case of <paramref name="assembly"/> carries the repository root in its

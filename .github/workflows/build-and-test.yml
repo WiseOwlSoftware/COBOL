@@ -437,7 +437,6 @@ jobs:
             scripts/test_population.py
             scripts/one_leg_families.py
             tests/_shared/one-leg-families.json
-            scripts/build_targets.json
             scripts/ci_workflow.py
             .github/actions/download-results
             global.json
@@ -459,7 +458,6 @@ jobs:
             scripts/test_population.py
             scripts/one_leg_families.py
             tests/_shared/one-leg-families.json
-            scripts/build_targets.json
             scripts/ci_workflow.py
             .github/actions/download-results
             global.json
